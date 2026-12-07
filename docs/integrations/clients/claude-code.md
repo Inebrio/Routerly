@@ -48,6 +48,18 @@ Open `~/.claude/settings.json` and merge in:
 `CLAUDE_CODE_GATEWAY_HINT_HEADERS` makes Claude Code say which requests are side requests (classifier, titles), so
 Routerly [recognises them](../../concepts/routing.md#accessory-requests) without sending their text to a routing model.
 
+To serve these requests with a model of your choice and no routing model at all, turn on
+**Accessory requests without AI routing** in the router's **General** tab
+([how it works](../../concepts/routing.md#accessory-requests-rule)). Use a Claude model there: when Claude Code
+checks the safety of a command in auto mode through Routerly, this is the model that judges it.
+
+**Auto mode.** By default recent Claude Code versions ask Anthropic's server to check the safety of each action in
+auto mode, and through a gateway Claude Code may answer that auto mode cannot check actions in this session. Set
+`CLAUDE_CODE_AUTO_MODE_SERVER=0` next to the variables above: Claude Code then runs the check itself, as model
+requests sent through Routerly (checked with Claude Code 2.1.334). Routerly recognises them as accessory requests of
+kind classifier and serves them by the rule above; the verdict of that model decides whether the command runs or is
+blocked. With the rule off they are routed like any other request.
+
 `ANTHROPIC_BASE_URL` has no `/v1` suffix. Claude Code talks to the root of
 the Anthropic-compatible endpoint. Replace `http://localhost:3000` with your
 Routerly instance's URL and `sk-rt-YOUR_ROUTER_TOKEN` with a router token

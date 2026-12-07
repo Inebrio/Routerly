@@ -51,7 +51,7 @@ export function requestTraceLines(events: TimelineEvent[]): string[] {
   const trace = events.reduce<TraceEntry[]>((longest, e) => ((e.trace?.length ?? 0) > longest.length ? e.trace! : longest), []);
   return trace.flatMap((e) => {
     const line = e.message === 'router:fallback' ? fallbackTraceLine(e.details)
-      : e.message === 'compat:thinking-disabled' ? compatTraceLine(e.details)
+      : e.message === 'compat:thinking-disabled' || e.message === 'compat:effort-adjusted' ? compatTraceLine(e.details, e.message)
         : e.message === 'router:quota-selected' ? quotaSelectedTraceLine(e.details)
           : cacheTraceLine(e);
     // Under an Orchestrator the entry says which candidate Router it belongs to.

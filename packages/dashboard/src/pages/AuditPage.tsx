@@ -8,6 +8,9 @@ import type { AuditEntry } from '../api';
 import { DateRangePicker, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { useAuth } from '../AuthContext';
 import { useFilterState } from '../hooks/useFilterState';
+import { useRowLink } from '../hooks/useRowLink';
+import { Checkbox } from '../components/Checkbox';
+import { entrySummary } from '../utils/configChanges';
 
 const PAGE_SIZE = 50;
 
@@ -32,6 +35,7 @@ function fmt(ts: string): string {
 export function AuditPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const rowLink = useRowLink();
   const canRead = can('audit:read');
   const [entries, setEntries]     = useState<AuditEntry[]>([]);
   const [loading, setLoading]     = useState(true);
@@ -42,6 +46,7 @@ export function AuditPage() {
   const [emailFilter, setEmail]   = useFilterState<string>({ key: 'audit-filter-email', defaultValue: '' });
   const [actionFilter, setAction] = useFilterState<string>({ key: 'audit-filter-action', defaultValue: '' });
   const [resultFilter, setResult] = useFilterState<'all' | AuditEntry['result']>({ key: 'audit-filter-result', defaultValue: 'all' });
+  const [withChanges, setWithChanges] = useFilterState<boolean>({ key: 'audit-filter-withChanges', defaultValue: false });
   const [dateRange, setDateRange] = useFilterState<DateRange>({ key: 'audit-filter-dateRange', defaultValue: { from: '', to: '', label: 'All time' }, deserialize: parseStoredRange });
 
   const load = useCallback(async (p: number) => {
@@ -53,6 +58,7 @@ export function AuditPage() {
         ...(emailFilter ? { userId: emailFilter } : {}),
         ...(actionFilter ? { action: actionFilter } : {}),
         ...(resultFilter !== 'all' ? { result: resultFilter } : {}),
+        ...(withChanges ? { withChanges: true } : {}),
         ...(dateRange.from ? { from: dateRange.from } : {}),
         ...(dateRange.to ? { to: dateRange.to } : {}),
         page: p,
@@ -66,10 +72,10 @@ export function AuditPage() {
       setLoading(false);
     }
    
-  }, [canRead, emailFilter, actionFilter, dateRange, resultFilter]);
+  }, [canRead, emailFilter, actionFilter, dateRange, resultFilter, withChanges]);
 
   // Reset to page 1 when filters change
-  useEffect(() => { setPage(1); }, [emailFilter, actionFilter, dateRange, resultFilter]);
+  useEffect(() => { setPage(1); }, [emailFilter, actionFilter, dateRange, resultFilter, withChanges]);
 
   useEffect(() => { void load(page); }, [load, page]);
 
@@ -129,6 +135,11 @@ export function AuditPage() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
             <FilterLabel>&nbsp;</FilterLabel>
+            <Checkbox checked={withChanges} onChange={setWithChanges} label={t('audit.filters.withChanges')} testId="audit-filter-with-changes" />
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <FilterLabel>&nbsp;</FilterLabel>
             <button className="btn btn-sm btn-secondary" onClick={() => handleSearch()} disabled={loading}>
               <RefreshCw size={13} /> {t('audit.filters.refresh')}
             </button>
@@ -159,13 +170,13 @@ export function AuditPage() {
               </thead>
               <tbody>
                 {entries.map(e => (
-                  <tr key={e.id}>
+                  <tr key={e.id} data-testid="audit-row" {...rowLink(`/dashboard/settings/audit/${e.id}`)}>
                     <td>{fmt(e.timestamp)}</td>
                     <td>{e.email || e.userId}</td>
                     <td><code className="mono">{e.action}</code></td>
                     <td>{e.endpoint}</td>
                     <td><span style={{ color: RESULT_COLOR[e.result], fontWeight: 600 }}>{e.result}</span></td>
-                    <td style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.details ? JSON.stringify(e.details) : ''}</td>
+                    <td style={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={entrySummary(e, t)}>{entrySummary(e, t)}</td>
                   </tr>
                 ))}
               </tbody>

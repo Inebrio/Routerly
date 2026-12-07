@@ -9,6 +9,7 @@ import {
   type OptimizerResult,
 } from '@routerly/shared'
 import type { ProxyContext } from '../reverse-proxy/context.js'
+import { auxiliaryRuleApplies } from '../routing/auxiliary-request.js'
 import { OptimizerRegistry, setOptimizerRegistry } from './registry.js'
 import { passesSafetyGate } from './gate.js'
 import { requestHasPromptCache } from './prompt-cache.js'
@@ -50,6 +51,7 @@ function applyProcessor(registry: OptimizerRegistry): Processor<ProxyContext> {
     after: ['pii.input', 'guardrail.request'],
     async run(ctx) {
       if (ctx.result) return
+      if (auxiliaryRuleApplies(ctx)) return // an accessory request under the router's rule is sent as it is (ROUT-1221)
 
       const steps = ctx.router.optimizers?.steps
       if (!steps?.length) return

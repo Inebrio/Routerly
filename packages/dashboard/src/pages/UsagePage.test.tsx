@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { UsagePage } from './UsagePage';
@@ -147,7 +147,7 @@ describe('UsagePage — per-model table enriched columns', () => {
       byModel: {
         'openai/gpt-4o': {
           calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.01, errors: 0, success: 5, avgLatencyMs: 320, p95LatencyMs: 600,
+          cost: 0.01, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 320, p95LatencyMs: 600,
         },
       },
     });
@@ -164,7 +164,7 @@ describe('UsagePage — per-model table enriched columns', () => {
   it('malformed records never render "undefined"/"NaN" (ROUT-461)', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
-      byModel: { 'm/x': { calls: 1, cost: 0, errors: 0, success: 1, avgLatencyMs: 0, p95LatencyMs: 0 } },
+      byModel: { 'm/x': { calls: 1, cost: 0, errors: 0, errorsByStatus: {}, success: 1, avgLatencyMs: 0, p95LatencyMs: 0 } },
       records: [{ id: 'mal', timestamp: '2026-10-28T19:10:56.000Z', routerId: 'r', success: true }],
     } as never);
     const { container } = renderPage();
@@ -179,7 +179,7 @@ describe('UsagePage — per-model table enriched columns', () => {
       byModel: {
         'gone-model': {
           calls: 2, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.01, errors: 0, success: 2, avgLatencyMs: 100, p95LatencyMs: 100,
+          cost: 0.01, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 100, p95LatencyMs: 100,
         },
       },
       deletedModelIds: ['gone-model'],
@@ -198,7 +198,7 @@ describe('UsagePage — per-model table enriched columns', () => {
       byModel: {
         'openai/gpt-4o': {
           calls: 2, inputTokens: 100, outputTokens: 50, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.001, errors: 0, success: 2, avgLatencyMs: 200, p95LatencyMs: 400,
+          cost: 0.001, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 200, p95LatencyMs: 400,
         },
       },
     });
@@ -213,7 +213,7 @@ describe('UsagePage — per-model table enriched columns', () => {
       byModel: {
         'gpt-4o': {
           calls: 2, inputTokens: 100, outputTokens: 50, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.001, errors: 0, success: 2, avgLatencyMs: 200, p95LatencyMs: 400,
+          cost: 0.001, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 200, p95LatencyMs: 400,
         },
       },
     });
@@ -229,7 +229,7 @@ describe('UsagePage — per-model table enriched columns', () => {
       byModel: {
         'openai/gpt-4o': {
           calls: 2, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.001, errors: 0, success: 2, avgLatencyMs: 200, p95LatencyMs: 400,
+          cost: 0.001, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 200, p95LatencyMs: 400,
         },
       },
     });
@@ -279,6 +279,16 @@ describe('UsagePage — Guardrail filter button', () => {
     const btn = await screen.findByRole('button', { name: /^Guardrail \d/ });
     await userEvent.click(btn);
     expect(btn.className).toContain('btn-primary');
+  });
+
+  it('the HTTP status filter is sent to the service and listed in the reset (ROUT-1098)', async () => {
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+    renderPage();
+    const filter = await screen.findByTestId('http-status-filter');
+    await userEvent.click(within(filter).getByRole('button', { name: '429' }));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.some(c => c[6]?.status === '429')).toBe(true));
+    await userEvent.click(within(filter).getByRole('button', { name: /^(Unknown|httpStatusUnknown|usage.page.filters.httpStatusUnknown)$/ }));
+    await waitFor(() => expect(vi.mocked(getUsage).mock.calls.some(c => c[6]?.status === 'unknown')).toBe(true));
   });
 
   it('offers the Judge filter for the experiment judge calls (T72)', async () => {
@@ -362,12 +372,12 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     return {
       'cheap-model': {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-        cost: 0.001, errors: 0, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
+        cost: 0.001, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
         ...overrides,
       },
       'expensive-model': {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-        cost: 0.05, errors: 0, success: 10, avgLatencyMs: 150, p95LatencyMs: 300,
+        cost: 0.05, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 150, p95LatencyMs: 300,
       },
     };
   }
@@ -416,7 +426,7 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     const byModel = Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-        cost: 0.001 * (i + 1), errors: 0, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
+        cost: 0.001 * (i + 1), errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
       }])
     );
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
@@ -439,7 +449,7 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     const byModel = Object.fromEntries(
       Array.from({ length: 13 }, (_, i) => [`model-${String(i).padStart(2, '0')}`, {
         calls: 10, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-        cost: 0.001 * (i + 1), errors: 0, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
+        cost: 0.001 * (i + 1), errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 200, p95LatencyMs: 400,
       }])
     );
     vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), byModel });
@@ -472,7 +482,7 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
       byModel: {
         'zero-success': {
           calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.01, errors: 5, success: 0, avgLatencyMs: 100, p95LatencyMs: 200,
+          cost: 0.01, errors: 5, errorsByStatus: {}, success: 0, avgLatencyMs: 100, p95LatencyMs: 200,
         },
       },
     });
@@ -502,8 +512,8 @@ describe('UsagePage — Rank column and sortable per-model table', () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
-        'few-calls': { calls: 2, inputTokens: 500, outputTokens: 200, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.001, errors: 0, success: 2, avgLatencyMs: 100, p95LatencyMs: 200 },
-        'many-calls': { calls: 20, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, success: 20, avgLatencyMs: 150, p95LatencyMs: 300 },
+        'few-calls': { calls: 2, inputTokens: 500, outputTokens: 200, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.001, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'many-calls': { calls: 20, inputTokens: 5000, outputTokens: 2000, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, errorsByStatus: {}, success: 20, avgLatencyMs: 150, p95LatencyMs: 300 },
       },
     });
     renderPage();
@@ -715,8 +725,8 @@ describe('UsagePage — model table sort keys', () => {
   // (avoids modelId appearing twice in the row text — once in Model col, once in Provider col)
   function byModel2() {
     return {
-      'p/model-alpha': { calls: 5, inputTokens: 200, outputTokens: 100, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.002, errors: 1, success: 4, avgLatencyMs: 100, p95LatencyMs: 200 },
-      'p/model-beta':  { calls: 10, inputTokens: 800, outputTokens: 400, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.001, errors: 0, success: 10, avgLatencyMs: 50, p95LatencyMs: 100 },
+      'p/model-alpha': { calls: 5, inputTokens: 200, outputTokens: 100, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.002, errors: 1, errorsByStatus: {}, success: 4, avgLatencyMs: 100, p95LatencyMs: 200 },
+      'p/model-beta':  { calls: 10, inputTokens: 800, outputTokens: 400, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.001, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 50, p95LatencyMs: 100 },
     };
   }
 
@@ -815,8 +825,8 @@ describe('UsagePage — model table sort keys', () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
-        'x/tie-alpha': { calls: 10, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, success: 10, avgLatencyMs: 100, p95LatencyMs: 200 },
-        'x/tie-beta':  { calls: 10, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, success: 10, avgLatencyMs: 150, p95LatencyMs: 300 },
+        'x/tie-alpha': { calls: 10, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'x/tie-beta':  { calls: 10, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 150, p95LatencyMs: 300 },
       },
     });
     renderPage();
@@ -832,7 +842,7 @@ describe('UsagePage — model table sort keys', () => {
       ...makeStats(),
       byModel: {
         'x/cheap': { calls: 10, inputTokens: 5000, outputTokens: 2500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.000001, errors: 0, success: 10, avgLatencyMs: 100, p95LatencyMs: 200 },
+          cost: 0.000001, errors: 0, errorsByStatus: {}, success: 10, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -890,7 +900,7 @@ describe('UsagePage — provider fallback for slash-less id not in allModels', (
       ...makeStats(),
       byModel: {
         'noslash': { calls: 2, inputTokens: 100, outputTokens: 50, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.001, errors: 0, success: 2, avgLatencyMs: 100, p95LatencyMs: 200 },
+          cost: 0.001, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -902,7 +912,7 @@ describe('UsagePage — provider fallback for slash-less id not in allModels', (
       ...makeStats(),
       byModel: {
         'x/zero-calls': { calls: 0, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0, errors: 0, success: 0, avgLatencyMs: 0, p95LatencyMs: 0 },
+          cost: 0, errors: 0, errorsByStatus: {}, success: 0, avgLatencyMs: 0, p95LatencyMs: 0 },
       },
     });
     renderPage();
@@ -920,8 +930,8 @@ describe('UsagePage — model sort same-key desc→asc toggle', () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
-        'p/aaa': { calls: 5, inputTokens: 200, outputTokens: 100, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.001, errors: 0, success: 5, avgLatencyMs: 50, p95LatencyMs: 100 },
-        'p/zzz': { calls: 5, inputTokens: 200, outputTokens: 100, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.005, errors: 0, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'p/aaa': { calls: 5, inputTokens: 200, outputTokens: 100, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.001, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 50, p95LatencyMs: 100 },
+        'p/zzz': { calls: 5, inputTokens: 200, outputTokens: 100, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.005, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -943,8 +953,8 @@ describe('UsagePage — rank sort with one Infinity one finite', () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
-        'p/ok-model':  { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
-        'p/bad-model': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 5, success: 0, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'p/ok-model':  { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'p/bad-model': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 5, errorsByStatus: {}, success: 0, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -959,8 +969,8 @@ describe('UsagePage — rank sort with one Infinity one finite', () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
-        'p/ok-model2':  { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
-        'p/bad-model2': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 5, success: 0, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'p/ok-model2':  { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
+        'p/bad-model2': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.01, errors: 5, errorsByStatus: {}, success: 0, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -982,7 +992,7 @@ describe('UsagePage — byModel cost null fallback', () => {
       ...makeStats(),
       byModel: {
         'x/null-cost': { calls: 1, inputTokens: 100, outputTokens: 50, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: null as never, errors: 0, success: 1, avgLatencyMs: 100, p95LatencyMs: 200 },
+          cost: null as never, errors: 0, errorsByStatus: {}, success: 1, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -1002,7 +1012,7 @@ describe('UsagePage — byModel cost null fallback', () => {
 describe('UsagePage — fmtCost via per-model table', () => {
   function modelEntry(id: string, inputT: number, outputT: number, cost: number) {
     return { calls: 1, inputTokens: inputT, outputTokens: outputT, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-      cost, errors: 0, success: 1, avgLatencyMs: 100, p95LatencyMs: 200 };
+      cost, errors: 0, errorsByStatus: {}, success: 1, avgLatencyMs: 100, p95LatencyMs: 200 };
   }
 
   it('fmtCost(0): zero costPer1k renders $0 when cost is 0', async () => {
@@ -1049,7 +1059,7 @@ describe('UsagePage — zero-token model renders dash in Cost/1K', () => {
       ...makeStats(),
       byModel: {
         'x/zero-tok': { calls: 1, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0, errors: 0, success: 1, avgLatencyMs: 0, p95LatencyMs: 0 },
+          cost: 0, errors: 0, errorsByStatus: {}, success: 1, avgLatencyMs: 0, p95LatencyMs: 0 },
       },
     });
     renderPage();
@@ -1069,9 +1079,9 @@ describe('UsagePage — Infinity sentinels in model sort', () => {
       ...makeStats(),
       byModel: {
         'x/inf-a': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.01, errors: 5, success: 0, avgLatencyMs: 100, p95LatencyMs: 200 },
+          cost: 0.01, errors: 5, errorsByStatus: {}, success: 0, avgLatencyMs: 100, p95LatencyMs: 200 },
         'x/inf-b': { calls: 3, inputTokens: 600, outputTokens: 300, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.005, errors: 3, success: 0, avgLatencyMs: 80, p95LatencyMs: 160 },
+          cost: 0.005, errors: 3, errorsByStatus: {}, success: 0, avgLatencyMs: 80, p95LatencyMs: 160 },
       },
     });
     renderPage();
@@ -1088,10 +1098,10 @@ describe('UsagePage — Infinity sentinels in model sort', () => {
       byModel: {
         // zero tokens → costPer1k = Infinity (sentinel)
         'x/inf-c': { calls: 1, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.01, errors: 0, success: 1, avgLatencyMs: 100, p95LatencyMs: 200 },
+          cost: 0.01, errors: 0, errorsByStatus: {}, success: 1, avgLatencyMs: 100, p95LatencyMs: 200 },
         // positive tokens → finite costPer1k
         'x/fin-c': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0,
-          cost: 0.01, errors: 0, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
+          cost: 0.01, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 100, p95LatencyMs: 200 },
       },
     });
     renderPage();
@@ -1627,8 +1637,8 @@ describe('UsagePage — savings (T209)', () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats(),
       byModel: {
-        'openai/gpt-4o': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 200, cacheCreationInputTokens: 100, uncachedInputTokens: 700, unknownCacheCalls: 0, cost: 0.01, errors: 0, success: 5, avgLatencyMs: 320, p95LatencyMs: 600 },
-        'openai/gpt-4o-mini': { calls: 5, inputTokens: 2000, outputTokens: 1500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.002, errors: 0, success: 5, avgLatencyMs: 120, p95LatencyMs: 200 },
+        'openai/gpt-4o': { calls: 5, inputTokens: 1000, outputTokens: 500, cachedInputTokens: 200, cacheCreationInputTokens: 100, uncachedInputTokens: 700, unknownCacheCalls: 0, cost: 0.01, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 320, p95LatencyMs: 600 },
+        'openai/gpt-4o-mini': { calls: 5, inputTokens: 2000, outputTokens: 1500, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: 0.002, errors: 0, errorsByStatus: {}, success: 5, avgLatencyMs: 120, p95LatencyMs: 200 },
       },
     } as never);
     renderPage();
@@ -1668,7 +1678,7 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
   it('reads "—" for an unknown cost, never $0, in the cost card, the completion card and the model row', async () => {
     vi.mocked(getUsage).mockResolvedValue({
       ...makeStats({ totalCost: null, completionCost: null, routingCalls: 0, routingCost: 0 }),
-      byModel: { 'openai/gpt-4.1-nano': { calls: 6, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: null, errors: 0, success: 6, avgLatencyMs: 1, p95LatencyMs: 1 } },
+      byModel: { 'openai/gpt-4.1-nano': { calls: 6, inputTokens: 10, outputTokens: 5, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, cost: null, errors: 0, errorsByStatus: {}, success: 6, avgLatencyMs: 1, p95LatencyMs: 1 } },
     } as never);
     renderPage();
     await waitFor(() => expect(screen.getByText('Total cost')).toBeTruthy());
@@ -1687,8 +1697,8 @@ describe('UsagePage — unknown cost and routing card definition (ROUT-778)', ()
   it('tokens of calls without a count read n/a with the exclusion named, never 0 (ROUT-663)', async () => {
     const stats = makeStats({ unknownTokenCalls: 3 });
     stats.byModel = {
-      'web/claude': { calls: 3, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, unknownTokenCalls: 3, cost: null, errors: 0, success: 3, avgLatencyMs: 10, p95LatencyMs: 12 },
-      'api/gpt': { calls: 2, inputTokens: 1500, outputTokens: 700, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, unknownTokenCalls: 1, cost: 0.1, errors: 0, success: 2, avgLatencyMs: 10, p95LatencyMs: 12 },
+      'web/claude': { calls: 3, inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, unknownTokenCalls: 3, cost: null, errors: 0, errorsByStatus: {}, success: 3, avgLatencyMs: 10, p95LatencyMs: 12 },
+      'api/gpt': { calls: 2, inputTokens: 1500, outputTokens: 700, cachedInputTokens: 0, cacheCreationInputTokens: null, uncachedInputTokens: null, unknownCacheCalls: 0, unknownTokenCalls: 1, cost: 0.1, errors: 0, errorsByStatus: {}, success: 2, avgLatencyMs: 10, p95LatencyMs: 12 },
     } as never;
     vi.mocked(getUsage).mockResolvedValue(stats as never);
     renderPage();

@@ -28,6 +28,13 @@ describe('callSummaryLines', () => {
     expect(text).toContain('not available (subscription)');
   });
 
+  it('the decision line says where the effort came from under fixed effort per task, and nothing when off (ROUT-1251)', () => {
+    const on = summary();
+    on.decision = { ...on.decision!, applied: { effort: 'high' }, effortReason: 'changed' };
+    expect(callSummaryLines(on).join('\n')).toContain('Attempts 1, tier low, applied effort high, effort decided again: configuration changed');
+    expect(callSummaryLines(summary()).join('\n')).not.toMatch(/effort (kept|decided|first|not remembered|reason)/);
+  });
+
   it('an own call points to its client request', () => {
     const own: CallSummary = { recordId: 'k', callType: 'routing', purpose: 'llm', parent: { traceId: 't', recordId: 'p' }, response: { outcome: 'success', outputTokens: 5, providerMs: 10, routingMs: null, modelId: 'small' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null } } };
     expect(callSummaryLines(own).join('\n')).toContain('Belongs to the client request p');

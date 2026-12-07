@@ -250,7 +250,8 @@
         "model-preference": "Chính sách ưa thích mô hình",
         "quota-first": "Chính sách quota-first",
         "decision": "Mô hình quyết định",
-        "quota-reserve": "Chính sách dự trữ hạn ngạch"
+        "quota-reserve": "Chính sách dự trữ hạn ngạch",
+        "inertia": "Chính sách quán tính"
       },
       "descriptions": {
         "context": "Cho điểm mô hình dựa trên cửa sổ ngữ cảnh có sẵn. Gán 0 cho các mô hình có cửa sổ ngữ cảnh nhỏ hơn độ dài yêu cầu ước tính, ngăn chặn lỗi cắt ngắn.",
@@ -267,7 +268,8 @@
         "model-preference": "Khi khách hàng yêu cầu một mô hình cụ thể (không routerly/ada), trao một điểm bonus có thể cấu hình cho mô hình đó. Khi không có sở thích nào được bày tỏ, chính sách sẽ tình nguyện. Vị trí trong danh sách kiểm soát bao nhiêu sở thích có trọng lượng so với các chính sách khác.",
         "quota-first": "Ưu tiên các mô hình mà kết nối còn hạn mức miễn phí. Khi hết, mô hình nhận điểm cơ sở hoặc chỉ được thử như lựa chọn cuối cùng.",
         "decision": "Mô hình quyết định đánh giá yêu cầu. Ở chế độ $t(common.routingPolicies.settings.modeModels), nó cho điểm từng ứng viên; ở chế độ $t(common.routingPolicies.settings.modeIntents), nó nhận diện danh mục và loại bỏ các ứng viên nằm ngoài danh mục đó. Nếu nó không chắc chắn hoặc không trả lời, chính sách sẽ không hành động.",
-        "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn."
+        "quota-reserve": "Dành riêng phần cuối của hạn ngạch nhà cung cấp cho các router ưu tiên. Dưới mức dự trữ, các router khác thử các mô hình pay-per-use trước và chỉ sau đó mới dùng mô hình theo hạn ngạch; mô hình không bao giờ bị loại và không yêu cầu nào bị chặn.",
+        "inertia": "Giữ cuộc trò chuyện ở mô hình vẫn còn ngữ cảnh trong bộ nhớ đệm prompt, ngữ cảnh càng dài thì tác dụng càng mạnh, và thôi cản trở việc chuyển khi khoản tiết kiệm kỳ vọng của mô hình khác vượt chi phí ghi lại ngữ cảnh. Không có bộ nhớ đệm hợp lệ thì không làm gì."
       },
       "selectModel": "Chọn mô hình",
       "context": {
@@ -715,7 +717,9 @@
         "priceFrom": "Nguồn giá",
         "fromQuotaCost": "chi phí quy đổi của kết nối",
         "fromModel": "giá của mô hình",
-        "fromProvider": "giá công khai tại {{provider}}"
+        "fromProvider": "giá công khai tại {{provider}}",
+        "cache": "Bộ nhớ đệm prompt",
+        "noCache": "Không có bộ nhớ đệm hợp lệ: chính sách đã rút lui"
       },
       "decisionCode": {
         "no_model": "chưa cấu hình mô hình quyết định nào",
@@ -795,7 +799,25 @@
         "title": "Yêu cầu phụ",
         "byHeader": "Ứng dụng khách đã khai báo bằng tiêu đề lớp yêu cầu.",
         "bySignature": "Được nhận diện qua phần mở đầu lời nhắc hệ thống.",
-        "semanticSkipped": "Không chạy: văn bản của yêu cầu phụ không được gửi đến mô hình."
+        "semanticSkipped": "Không chạy: văn bản của yêu cầu phụ không được gửi đến mô hình.",
+        "first": "{{model}} được thử trước; không mô hình nào quyết định thứ tự.",
+        "reason": {
+          "no_match": "Mô hình client yêu cầu không có trong các mô hình của router: các chính sách của router không gọi mô hình sẽ sắp xếp chúng.",
+          "not_valid": "Hiện không mô hình ưu tiên nào phục vụ được: các chính sách của router không gọi mô hình sắp xếp các mô hình của nó."
+        },
+        "served": {
+          "router": "Không mô hình ưu tiên nào phục vụ được: các chính sách của router không gọi mô hình đã chọn {{model}}, không qua định tuyến AI."
+        },
+        "preferred": "Mô hình ưu tiên",
+        "leftOut": "Bị loại",
+        "notValid": {
+          "unavailable": "không khả dụng",
+          "not_chat": "không phải mô hình chat",
+          "costlier": "đắt hơn mô hình được yêu cầu",
+          "privacy": "bị loại do quyền riêng tư",
+          "resilience": "mạch đang mở",
+          "limit": "vượt giới hạn"
+        }
       },
       "resolvedModel": "Phân giải thành",
       "toolLoop": {
@@ -808,11 +830,40 @@
         "failedError": "{{model}} trả về lỗi.",
         "failedBudget": "{{model}} đã vượt ngân sách."
       },
+      "cacheAffinity": {
+        "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
+        "keptSkipped": "Không được hỏi, để giữ lại: {{policies}}.",
+        "resultKept": "Cuộc hội thoại vẫn trên {{model}}: không có model nào được hỏi để quyết định.",
+        "released": {
+          "limit": "{{model}} đã đạt giới hạn, nên cuộc hội thoại được định tuyến lại.",
+          "privacy": "{{model}} không đáp ứng các yêu cầu về quyền riêng tư, nên cuộc hội thoại được định tuyến lại.",
+          "resilience": "{{model}} đang hạ nhiệt hoặc kết nối gặp sự cố, nên cuộc hội thoại được định tuyến lại.",
+          "excluded_by_policy": "Một chính sách đã loại trừ {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "model_unavailable": "{{model}} không còn khả dụng với router này, nên cuộc hội thoại được định tuyến lại.",
+          "client_model": "Client đã yêu cầu một model khác với {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "demoted": "{{policies}} đã đưa {{model}} xuống cuối, nên cuộc hội thoại được định tuyến lại."
+        },
+        "notApplied": {
+          "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
+          "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
+        }
+      },
       "compat": {
         "title": "Đã tắt suy luận",
         "reason": {
           "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
           "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
+        },
+        "effort": {
+          "title": "Đã điều chỉnh mức nỗ lực",
+          "requested": "Mức nỗ lực được yêu cầu",
+          "sent": "Mức nỗ lực đã gửi",
+          "none": "không yêu cầu",
+          "removed": "không có (đã gỡ trường)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Mô hình không nhận mức nỗ lực suy luận trong yêu cầu có công cụ.",
+          "upstream_400_retry": "Nhà cung cấp từ chối công cụ kèm mức nỗ lực suy luận: lệnh gọi được thử lại một lần với mức none."
         }
       },
       "optimizerCache": {
@@ -986,6 +1037,13 @@
       "skippedSteps": "Số bước bị bỏ qua trên mô hình có bộ nhớ đệm prompt để bảo vệ bộ nhớ đệm: {{count}}.",
       "unavailable": "Không lấy được trạng thái bảo vệ bộ nhớ đệm.",
       "settingsLink": "Cài đặt bộ nhớ đệm của router"
+    },
+    "revisionConflict": {
+      "title": "Router đã thay đổi sau khi mở trang này: không có gì được lưu",
+      "partial": "Router đã thay đổi sau khi mở trang này: một phần thay đổi đã được lưu, phần còn lại thì không",
+      "discard": "Tải lại sẽ hủy các thay đổi chưa lưu.",
+      "reload": "Tải lại dữ liệu hiện tại",
+      "reloadFailed": "Không thể đọc dữ liệu hiện tại. Hãy thử lại."
     }
   },
   "profile": {
@@ -1351,7 +1409,26 @@
         "enable": "Bật",
         "disable": "Tắt"
       },
-      "noPermission": "Bạn không có quyền xem cài đặt."
+      "noPermission": "Bạn không có quyền xem cài đặt.",
+      "storage": {
+        "heading": "Dung lượng lịch sử",
+        "readOnly": "Chỉ đọc. Kích thước các tệp lịch sử và kết quả của lần dọn dẹp định kỳ áp dụng thời hạn lưu giữ.",
+        "usage": "Lịch sử yêu cầu",
+        "activity": "Hoạt động",
+        "records_one": "{{formatted}} bản ghi",
+        "records_other": "{{formatted}} bản ghi",
+        "since": "từ {{date}}",
+        "empty": "Trống, không có bản ghi",
+        "lastSweep": "Lần dọn dẹp gần nhất",
+        "never": "Chưa chạy kể từ khi dịch vụ khởi động",
+        "running": "Đang chạy",
+        "removed": "{{date}} · đã xóa: {{records}}",
+        "lastError": "Lỗi gần nhất",
+        "loadFailed": "Không thể đọc dung lượng lịch sử.",
+        "retry": "Thử lại",
+        "dataLoss": "Thời hạn lưu giữ mới chặt hơn hiện tại. Các bản ghi vượt giới hạn mới sẽ bị xóa ở lần dọn dẹp tiếp theo, trong vòng một phút, và hoàn tác thay đổi không khôi phục chúng.",
+        "dataLossConfirm": "Lưu và xóa bản ghi"
+      }
     },
     "notifications": {
       "providers": {
@@ -2108,6 +2185,15 @@
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
         "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
+        "auxiliaryRequests": "Yêu cầu phụ không qua định tuyến AI",
+        "auxiliaryRequestsHint": "Tiêu đề, tóm tắt và kiểm tra lệnh mà một client lập trình gửi kèm công việc sẽ đến mô hình chọn ở đây, không có mô hình nào quyết định. Tắt: chúng được định tuyến như mọi yêu cầu.",
+        "auxiliaryRequestsToggle": "Phục vụ chúng không qua định tuyến AI",
+        "auxiliaryServeWith": "Ai phục vụ chúng",
+        "auxiliaryServeWithClient": "Mô hình client yêu cầu",
+        "auxiliaryServeWithModels": "Mô hình riêng",
+        "auxiliaryServeWithRequired": "Hãy chọn ai phục vụ chúng để lưu.",
+        "auxiliaryModelRequired": "Hãy chọn mô hình phục vụ chúng để lưu.",
+        "auxiliaryClassifierHint": "Mô hình phục vụ chúng cũng đánh giá độ an toàn của các lệnh Claude Code ở chế độ auto: nên dùng một mô hình Claude.",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -2221,6 +2307,17 @@
         "empty": "Không có model embedding cho máy khách.",
         "add": "Thêm model embedding",
         "remove": "Xóa model embedding"
+      },
+      "warnings": {
+        "title": "Về cấu hình đã lưu",
+        "sharesLlm": "Mô hình chọn tuyến dùng cùng gói đăng ký {{provider}} với một số mô hình của router này. Khi gói hết hạn mức, việc chọn và trả lời cùng ngừng.",
+        "sharesCall": "Mô hình của cấu hình cuộc gọi dùng cùng gói đăng ký {{provider}} với một số mô hình của router này. Khi gói hết hạn mức, cả hai cùng ngừng.",
+        "noReserveNone": "Mô hình chọn tuyến nằm trên gói đăng ký {{provider}} và không có mô hình dự phòng. Khi gói hết hạn mức, việc định tuyến dừng lại.",
+        "noReserveSame": "Mô hình chọn tuyến nằm trên gói đăng ký {{provider}} và mọi mô hình dự phòng đều dùng cùng kết nối. Khi gói hết hạn mức, việc định tuyến dừng lại.",
+        "single": "Mọi mô hình của router này nằm trên một gói đăng ký {{provider}}. Khi hết, không còn gì để trả lời.",
+        "models": "Mô hình",
+        "suggested": "Mô hình dự phòng có thể thêm ở nhà cung cấp khác",
+        "profile": "Chính sách đến từ hồ sơ được gán: hãy đổi trong hồ sơ."
       }
     },
     "optimizer": {
@@ -2864,7 +2961,6 @@
         },
         "show": "Hiển thị",
         "configured": "Được cấu hình",
-        "embedding": "Nhúng",
         "resetFilters": "Đặt lại bộ lọc"
       },
       "empty": {
@@ -2882,9 +2978,7 @@
       },
       "badges": {
         "configured": "Được cấu hình",
-        "embedding": "nhúng",
-        "runsLocally": "Chạy cục bộ",
-        "decision": "Decision"
+        "runsLocally": "Chạy cục bộ"
       },
       "pagination": {
         "prev": "Trước",
@@ -2914,7 +3008,9 @@
         "present": "Đã nhập",
         "enableNow": "Bật ngay",
         "goToModels": "Đến các model của kết nối này",
-        "readOnly": "Chỉ đọc: việc nhập cần quyền quản lý kết nối và ghi model."
+        "readOnly": "Chỉ đọc: việc nhập cần quyền quản lý kết nối và ghi model.",
+        "importAs": "Nhập dưới dạng",
+        "asCatalog": "Theo danh mục"
       }
     },
     "form": {
@@ -2998,10 +3094,6 @@
         "legendYes": "mô hình làm được",
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
-          "decision": {
-            "label": "Mô hình quyết định",
-            "hint": "Trả lời các quyết định định tuyến qua chat, không phục vụ yêu cầu chat"
-          },
           "tools": {
             "label": "Gọi công cụ",
             "hint": "Lệnh gọi hàm và công cụ"
@@ -3017,10 +3109,6 @@
           "json": {
             "label": "Đầu ra JSON",
             "hint": "Phản hồi JSON có cấu trúc"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vector thay vì chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3102,7 +3190,29 @@
       },
       "saveChanges": "Lưu các thay đổi",
       "createClone": "Tạo bản sao",
-      "createModel": "Tạo mô hình"
+      "createModel": "Tạo mô hình",
+      "kind": {
+        "label": "Loại mô hình",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Quyết định"
+        },
+        "hints": {
+          "chat": "Trả lời các yêu cầu chat. Hãy khai báo bên dưới những gì nó hỗ trợ.",
+          "embedding": "Tạo embedding vector, không phải phản hồi chat.",
+          "decision": "Trả lời câu hỏi bằng các lựa chọn được định nghĩa trước. Không thể phục vụ yêu cầu chat."
+        },
+        "lockedProvider": "Nhà cung cấp này chỉ phục vụ mô hình quyết định nên không thể đổi loại.",
+        "errors": {
+          "kind_conflict": "Loại này xung đột với các khả năng đã khai báo cho mô hình này.",
+          "kind_not_supported": "Nhà cung cấp này chỉ phục vụ mô hình quyết định."
+        },
+        "inUse": {
+          "message": "Mô hình này được sử dụng ở những nơi này. Thay đổi loại của nó sẽ ảnh hưởng đến chúng:",
+          "confirm": "Đổi loại"
+        }
+      }
     },
     "page": {
       "title": "Mô hình",
@@ -3425,6 +3535,13 @@
       "callsMeasured": "{{count}} cuộc gọi được đo",
       "callsMeasured_other": "{{count}} cuộc gọi được đo",
       "empty": "Chưa có cuộc gọi nào trong cửa sổ này. Hướng khách hàng đến token thí nghiệm để bắt đầu so sánh.",
+      "countingRule": "Chỉ tính các lệnh gọi hoàn thành dùng token của thử nghiệm; các lệnh gọi dùng token của router, kể cả của một biến thể của nó, không được tính.",
+      "emptyWindow": {
+        "title": "Không có lệnh gọi hoàn thành nào được đo trong khoảng thời gian này",
+        "uncounted": "{{count}} bản ghi của thử nghiệm này không được tính: đó không phải lệnh gọi hoàn thành của client (ví dụ embeddings, âm thanh, hình ảnh, rerank hoặc lệnh gọi nội bộ cho định tuyến và guardrail) hoặc không có biến thể được gán.",
+        "uncounted_other": "{{count}} bản ghi của thử nghiệm này không được tính: đó không phải lệnh gọi hoàn thành của client (ví dụ embeddings, âm thanh, hình ảnh, rerank hoặc lệnh gọi nội bộ cho định tuyến và guardrail) hoặc không có biến thể được gán.",
+        "openToken": "Mở token của thử nghiệm"
+      },
       "notConclusive": "Chưa đủ thuyết phục: mỗi biến thể cần ít nhất {{minSamples}} cuộc gọi trong cửa sổ này. ",
       "explanation": "Số liệu tốt hơn của mỗi cặp được tôi: rẻ hơn trên mỗi cuộc gọi, nhanh hơn, điểm thẩm phán cao hơn. Phần trăm dưới một giá trị là khoảng cách của nó từ tay cánh tốt nhất. Điểm xét xử là trung bình chạy trên toàn bộ cuộc sống của thí nghiệm, vì vậy nó là con số duy nhất mà cửa sổ không thu hẹp.",
       "lowSample": "Mẫu thấp",
@@ -3611,7 +3728,8 @@
         "forbidden": "Bị cấm",
         "error": "Lỗi"
       },
-      "refresh": "Làm mới"
+      "refresh": "Làm mới",
+      "withChanges": "Chỉ thay đổi cấu hình"
     },
     "columns": {
       "timestamp": "Dấu thời gian",
@@ -3627,7 +3745,201 @@
       "page": "Trang {{page}} của {{totalPages}}",
       "total": "({{count}} tổng cộng)"
     },
-    "noPermission": "Bạn không có quyền xem nhật ký kiểm tra."
+    "noPermission": "Bạn không có quyền xem nhật ký kiểm tra.",
+    "summary": {
+      "changed": "Đã thay đổi: {{fields}}",
+      "changedMore": "Đã thay đổi: {{fields}} và thêm {{count}} mục",
+      "noChanges": "Đã lưu, không có thay đổi"
+    },
+    "actions": {
+      "router_update": "Router đã thay đổi",
+      "router_profiles_update": "Profiles của router đã thay đổi",
+      "profile_update": "Profile đã thay đổi",
+      "settings_update": "Cài đặt đã thay đổi"
+    },
+    "via": {
+      "session": "Bảng điều khiển",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Mục kiểm tra",
+      "back": "Quay lại nhật ký kiểm tra",
+      "notFoundTitle": "Không tìm thấy mục",
+      "errorTitle": "Không thể tải mục kiểm tra",
+      "notFoundBody": "Không có mục kiểm tra {{id}}, hoặc nằm ngoài các router bạn có thể xem.",
+      "sections": {
+        "details": "Chi tiết",
+        "changes": "Những gì đã thay đổi"
+      },
+      "fields": {
+        "when": "Khi nào",
+        "via": "Từ",
+        "object": "Đối tượng",
+        "revertOf": "Hoàn tác của",
+        "revertedBy": "Đã bị hoàn tác bởi"
+      },
+      "openEntry": "Mở mục đã bị hoàn tác",
+      "settingsObject": "Cài đặt",
+      "noChanges": "Lần lưu này không thay đổi gì, vì vậy không có gì để so sánh."
+    },
+    "changes": {
+      "field": "Trường",
+      "before": "Trước",
+      "after": "Sau",
+      "none": "Không có thay đổi"
+    },
+    "value": {
+      "notSet": "Chưa đặt",
+      "notRecorded": "Giá trị không được ghi lại",
+      "removed": "(đã gỡ)",
+      "yes": "Có",
+      "no": "Không",
+      "none": "Không có",
+      "complex": "Đã thay đổi"
+    },
+    "values": {
+      "mode": {
+        "redact": "Ẩn",
+        "reversible": "Có thể đảo ngược"
+      },
+      "logLevel": {
+        "debug": "Gỡ lỗi",
+        "info": "Thông tin",
+        "warn": "Cảnh báo",
+        "error": "Lỗi"
+      },
+      "serveWith": {
+        "client-model": "Mô hình mà khách hàng yêu cầu",
+        "models": "Danh sách mô hình"
+      },
+      "fallbackStrategy": {
+        "next-best": "Mô hình tốt kế tiếp",
+        "retry-after-cooldown": "Thử lại sau thời gian chờ",
+        "abort": "Dừng lại"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Tên",
+        "description": "Mô tả",
+        "kind": "Loại",
+        "candidates": "Router ứng cử viên",
+        "models": "Mô hình",
+        "notifications": "Kênh thông báo",
+        "routingProfileId": "Hồ sơ định tuyến",
+        "optimizerProfileId": "Hồ sơ tối ưu hóa",
+        "securityProfileId": "Hồ sơ bảo mật",
+        "profileId": "Hồ sơ",
+        "securityEnabled": "Bảo mật",
+        "optimizersEnabled": "Bộ tối ưu hóa"
+      },
+      "profile": {
+        "label": "Tên"
+      },
+      "settings": {
+        "notifications": "Thông báo",
+        "integrations": "Tích hợp",
+        "prometheusAuthToken": "Mã truy cập thống kê",
+        "sso": "Đăng nhập một lần",
+        "port": "Cổng",
+        "host": "Máy chủ",
+        "dashboardEnabled": "Bảng điều khiển",
+        "logLevel": "Mức ghi nhật ký",
+        "publicUrl": "URL công khai",
+        "channel": "Kênh cập nhật",
+        "metricsEnabled": "Thống kê",
+        "telemetry": "Điều khiển từ xa",
+        "requireMfa": "Yêu cầu xác thực hai yếu tố",
+        "defaultLanguage": "Ngôn ngữ mặc định",
+        "providerRepos": "Nguồn nhà cung cấp",
+        "usageRetention": "Lưu giữ sử dụng",
+        "traceContentRetentionHours": "Lưu giữ nội dung truy vết (giờ)",
+        "localLogin": "Đăng nhập cục bộ"
+      },
+      "sub": {
+        "routingModelId": "Mô hình định tuyến",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Mô hình định tuyến dự phòng",
+        "policies": "Chính sách",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Xếp hạng mô hình quyết định",
+        "timeoutMs": "Thời gian chờ (ms)",
+        "guardrails": "Tiêu chuẩn bảo vệ",
+        "pii": "Bảo vệ thông tin cá nhân (PII)",
+        "optimizers": "Tối ưu hóa",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Nội dung truy vết",
+        "moderationFallback": "Dự phòng giám sát nội dung",
+        "quotaPriority": "Ưu tiên mô hình theo hạn mức",
+        "quotaLastResort": "Mô hình hạn mức cuối cùng",
+        "quotaConsumptionAlert": "Cảnh báo sử dụng hạn mức",
+        "keepModelInToolLoop": "Giữ mô hình trong vòng lặp công cụ",
+        "auxiliaryRequests": "Yêu cầu phụ trợ",
+        "inhibitCacheRewrites": "Tránh ghi đè bộ nhớ đệm",
+        "inhibitCostlierModels": "Tránh mô hình có chi phí cao hơn",
+        "callConfig": "Cài đặt cuộc gọi",
+        "privacyRequirements": "Yêu cầu về quyền riêng tư",
+        "exceptions": "Ngoại lệ",
+        "selector": "Bộ chọn",
+        "fallbackStrategy": "Chiến lược dự phòng",
+        "label": "Tên",
+        "enabled": "Đã bật",
+        "config": "Cài đặt",
+        "type": "Loại",
+        "model": "Mô hình",
+        "modelId": "Mô hình",
+        "modelIds": "Các mô hình",
+        "fallbackModelIds": "Mô hình dự phòng",
+        "routerId": "Router",
+        "prompt": "Lời nhắc",
+        "limits": "Giới hạn",
+        "limitsMode": "Chế độ giới hạn",
+        "minConfidence": "Độ tin cậy tối thiểu",
+        "serveWith": "Phục vụ với",
+        "channels": "Kênh",
+        "detectInjection": "Phát hiện chèn lời nhắc",
+        "rules": "Quy tắc",
+        "mode": "Chế độ",
+        "zeroRetention": "Không lưu trữ",
+        "noTraining": "Không đào tạo",
+        "regions": "Khu vực",
+        "verifiedOnly": "Chỉ yêu cầu đã xác minh",
+        "id": "ID",
+        "name": "Tên",
+        "action": "Hành động",
+        "pattern": "Mẫu",
+        "entities": "Thực thể",
+        "policiesEnabled": "Chính sách được bật"
+      }
+    },
+    "undo": {
+      "button": "Hoàn tác thay đổi",
+      "confirm": "Hoàn tác thay đổi này? Các trường bên dưới trở về giá trị trước đó, và một mục kiểm tra mới ghi lại việc hoàn tác.",
+      "confirmButton": "Hoàn tác",
+      "confirmSecurityButton": "Hoàn tác và tắt bảo mật",
+      "goBack": "Trở về giá trị trước:",
+      "stay": "Giữ nguyên:",
+      "skipped": {
+        "redacted": "không được ghi lại",
+        "not_revertible": "không thể hoàn tác"
+      },
+      "securityOff": "Việc hoàn tác này tắt bảo mật của bộ định tuyến này: các rào chắn và bảo vệ dữ liệu cá nhân sẽ dừng.",
+      "needsPermission": "Để hoàn tác thay đổi này, bạn cần: {{permissions}}.",
+      "notRevertible": "Không thể hoàn tác thay đổi này.",
+      "done": "Đã hoàn tác thay đổi.",
+      "openNew": "Mở mục mới",
+      "conflict": "Cấu hình đã thay đổi sau mục này nên không có gì được hoàn tác. Hãy sửa từ trạng thái hiện tại.",
+      "conflictRemoved": "Đối tượng của thay đổi này không còn tồn tại nên không có gì được hoàn tác.",
+      "expected": "Mong đợi",
+      "current": "Hiện tại",
+      "forbidden": "Bạn không có quyền hoàn tác thay đổi này.",
+      "invalid": "Cấu hình trước đó không còn được chấp nhận: {{code}}",
+      "securityUnconfirmed": "Việc hoàn tác này tắt bảo mật của bộ định tuyến và chưa được xác nhận. Không có gì thay đổi.",
+      "failed": "Hoàn tác không thành công. Hãy thử lại.",
+      "confirmDataLossButton": "Hoàn tác và xóa bản ghi"
+    }
   },
   "usage": {
     "page": {
@@ -3676,7 +3988,9 @@
         "workOnly": "Chỉ công việc",
         "accessoryOnly": "Chỉ yêu cầu phụ",
         "cacheSwitch": "Đổi mô hình",
-        "cacheSwitchOn": "Chỉ các lần đổi mô hình"
+        "cacheSwitchOn": "Chỉ các lần đổi mô hình",
+        "httpStatus": "HTTP trạng thái",
+        "httpStatusUnknown": "Chưa biết"
       },
       "caller": {
         "all": "Tất cả",
@@ -3782,7 +4096,9 @@
         "sessionId": "ID phiên",
         "endUser": "Người dùng cuối",
         "tags": "Tags",
-        "auxiliary": "Yêu cầu phụ"
+        "auxiliary": "Yêu cầu phụ",
+        "httpStatus": "HTTP trạng thái",
+        "httpStatusUnknown": "Chưa biết"
       },
       "errorMessage": "Thông báo lỗi",
       "eventCount": "{{count}} sự kiện",
@@ -3887,6 +4203,8 @@
         "exception": "một quy tắc ngoại lệ đã chuyển lệnh gọi đến đây",
         "client_model_required": "máy khách chỉ định mô hình này và bộ định tuyến bắt buộc",
         "tool_loop_model_kept": "giữ mô hình của vòng lặp công cụ đang chạy",
+        "auxiliary_request": "yêu cầu phụ, được quy tắc của router phục vụ không qua định tuyến AI",
+        "cache_affinity": "cuộc trò chuyện giữ nguyên mô hình này (ưu tiên bộ nhớ đệm)",
         "single_candidate": "mô hình duy nhất có thể trả lời",
         "experiment": "do một thử nghiệm chọn",
         "orchestrator": "do một bộ điều phối chọn",
@@ -3951,6 +4269,20 @@
         "refusal": "Bị từ chối",
         "stop_sequence": "Đạt chuỗi dừng"
       }
+    },
+    "breakdown": {
+      "label": "Xếp hạng theo",
+      "by": {
+        "model": "Mô hình",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "So sánh với kỳ trước",
+      "compareNeedsWindow": "Chọn một kỳ có ngày bắt đầu để so sánh.",
+      "previousEmpty": "Không có lệnh gọi nào trong kỳ trước: các thay đổi hiển thị là n/a.",
+      "loadFailed": "Không đọc được bảng xếp hạng ({{error}}): các giá trị chưa xác định.",
+      "empty": "Không có lệnh gọi nào trong kỳ này.",
+      "tokenRemoved": "Token đã gỡ"
     }
   },
   "timeline": {
@@ -3979,7 +4311,7 @@
       "title": "Requests",
       "empty": "Không có yêu cầu nào phù hợp với bộ lọc này.",
       "loadFailedPrefix": "Không tải được dòng thời gian:",
-      "retry": "Retry",
+      "retry": "Thử lại",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4536,7 +4868,8 @@
     "reason": {
       "client_kept": "giá trị máy khách được giữ",
       "unsupported": "mô hình không hỗ trợ",
-      "invalid": "giá trị không hợp lệ"
+      "invalid": "giá trị không hợp lệ",
+      "tools_unsupported": "mô hình không nhận effort khi dùng công cụ"
     },
     "trace": {
       "title": "CẤU HÌNH CUỘC GỌI",
@@ -4583,7 +4916,8 @@
       "attempts": "Các mô hình đã thử",
       "inactive": {
         "no_policy": "Cấu hình cuộc gọi đang bật nhưng không có chính sách nào được bật: yêu cầu không bị sửa đổi."
-      }
+      },
+      "fixedEffort": "Nỗ lực cố định"
     },
     "editProfile": "Chỉnh sửa hồ sơ",
     "error": {
@@ -4668,6 +5002,19 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
+    },
+    "effortReason": {
+      "first_round": "bước đầu tiên của tác vụ",
+      "remembered": "giữ lại từ tác vụ",
+      "changed": "quyết định lại: cấu hình đã thay đổi",
+      "not_remembered": "không được ghi nhớ, quyết định như thường",
+      "unknown": "lý do không xác định"
+    },
+    "fixedEffort": {
+      "label": "Nỗ lực cố định cho mỗi tác vụ",
+      "hint": "Các bước dùng công cụ của một tác vụ giữ nỗ lực của vòng đầu tiên; giới hạn đầu ra và độ chi tiết theo từng vòng.",
+      "unused": "Không có cột nào quyết định nỗ lực: tùy chọn được áp dụng khi bạn đặt một giá trị.",
+      "pinned": "{{option}} đang bật: các vòng được ghim vào mô hình đã giữ nỗ lực của chúng; tùy chọn này giữ nó cả khi mô hình thay đổi."
     }
   },
   "privacy": {
@@ -4769,7 +5116,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Cấu hình cuộc gọi",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Xếp hạng bằng mô hình quyết định"
+        "ranking-decision": "Xếp hạng bằng mô hình quyết định",
+        "auxiliary-requests": "Yêu cầu phụ"
       },
       "passthrough": "Chuyển tiếp passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
       "intro": "Mỗi điểm đến được kiểm tra dựa trên các yêu cầu ở trên sử dụng các tuyên bố về quyền riêng tư được khai báo trên kết nối hoặc mô hình của nó. Các tuyên bố không biết không bao giờ đáp ứng yêu cầu.",
@@ -4829,7 +5177,8 @@
     "deleteAll": "Xóa tất cả văn bản ghi lại"
   },
   "decision": {
-    "egressNotice": "Nhà cung cấp này trả lời các câu hỏi về nội dung, do đó văn bản các yêu cầu và phản hồi mà một tính năng gửi đến nhà cung cấp này sẽ được chia sẻ với bên thứ ba đó. Chỉ sử dụng nếu chính sách dữ liệu của bạn cho phép."
+    "egressNotice": "Nhà cung cấp này trả lời các câu hỏi về nội dung, do đó văn bản các yêu cầu và phản hồi mà một tính năng gửi đến nhà cung cấp này sẽ được chia sẻ với bên thứ ba đó. Chỉ sử dụng nếu chính sách dữ liệu của bạn cho phép.",
+    "egressNoticeViaChat": "Mô hình này trả lời thông qua một nhà cung cấp chat: nội dung văn bản của yêu cầu và phản hồi được gửi đến đó, và độ tin cậy do chính mô hình tự khai báo, không được đo lường. Chỉ dùng nếu chính sách dữ liệu của bạn cho phép."
   },
   "mcpServers": {
     "title": "MCP servers",
@@ -5145,7 +5494,8 @@
     "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
     "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
     "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
-    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại.",
+    "revision_conflict": "Dữ liệu này đã thay đổi sau khi mở trang: không có gì được lưu. Tải lại trang để xem dữ liệu hiện tại."
   },
   "access": {
     "title": "Truy cập",

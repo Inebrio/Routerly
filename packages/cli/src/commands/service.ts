@@ -4,8 +4,10 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { getCurrentAccount, requireAccount } from '../store.js';
 import { formatUptime } from './status.js';
-import type { Settings, UsageRetentionConfig } from '@routerly/shared';
+import type { Settings, SweepStatus, UsageFileStats, UsageRetentionConfig, UsageStorage } from '@routerly/shared';
 import { LOG_LEVELS } from '@routerly/shared';
+import { ask } from '../prompt.js';
+import { fmtBytes, withoutApiConfirmHint } from '../lib/fmt.js';
 
 interface SystemInfo {
   version: string;
@@ -27,19 +29,57 @@ function parseBool(flag: string, value: string): boolean {
   return value === 'true';
 }
 
+/** `2026-11-07 10:00` (UTC, as the service stores it). */
+function fmtWhen(iso: string): string {
+  return `${iso.slice(0, 16).replace('T', ' ')} UTC`;
+}
+
+function fileLine(f: UsageFileStats): string {
+  if (f.bytes === 0 && f.records === 0) return 'empty';
+  const parts = [fmtBytes(f.bytes), `${f.records.toLocaleString('en-US')} record${f.records === 1 ? '' : 's'}`];
+  if (f.oldestAt) parts.push(`oldest ${fmtWhen(f.oldestAt)}`);
+  return parts.join(', ');
+}
+
+function removedText(r: SweepStatus['removed']): string {
+  const n = (v: number) => v.toLocaleString('en-US');
+  return `removed ${n(r.usage)} usage, ${n(r.activity)} activity, ${n(r.traceContent)} trace text${r.traceContent === 1 ? '' : 's'}`;
+}
+
+/** What the retention sweep did, one entry per line (ROUT-1243). `removed` is the last finished round, so it sits with its outcome. */
+export function sweepLines(s: SweepStatus | null): string[] {
+  if (!s) return [chalk.gray('not run since the service started')];
+  const lines: string[] = [];
+  if (s.running) lines.push(`running (started ${fmtWhen(s.lastStartedAt)})`);
+  if (s.lastFinishedAt === null) return lines;
+  if (s.lastError) {
+    lines.push(chalk.red(`last error ${fmtWhen(s.lastError.at)}: ${s.lastError.message}`));
+    lines.push(`${removedText(s.removed)} in that round`);
+    lines.push(s.lastSuccessAt ? `last success ${fmtWhen(s.lastSuccessAt)}` : chalk.gray('no successful round since the service started'));
+  } else {
+    lines.push(`last success ${fmtWhen(s.lastSuccessAt ?? s.lastFinishedAt)}, ${removedText(s.removed)}`);
+  }
+  return lines;
+}
+
 export function makeServiceCommand(): Command {
   const cmd = new Command('service').description('Control the Routerly service');
 
   cmd.command('status')
-    .description('Show current service configuration')
+    .description('Show current service configuration, the size of the usage history and the retention sweep')
+    .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
-  # Show version, uptime, port, models, and routers
+  # Show version, uptime, port, models, routers, history size and the last retention sweep
   routerly service status
+
+  # The same as JSON (storage is null when you may not read it or the service is older)
+  routerly service status --json
 `)
-    .action(async () => {
+    .action(async (opts: { json?: boolean }) => {
       const account = await getCurrentAccount();
       if (!account) {
+        if (opts.json) { console.error('Not logged in. Run: routerly auth login'); process.exit(1); }
         console.log(chalk.yellow('Not logged in. Run: routerly auth login'));
         return;
       }
@@ -51,6 +91,28 @@ Examples:
           api<unknown[]>('GET', '/api/models'),
           api<unknown[]>('GET', '/api/routers'),
         ]);
+        // Reading the storage needs settings:read and a service that has the route: unavailable is not an error.
+        let storage: UsageStorage | null = null;
+        try { storage = (await api<UsageStorage>('GET', '/api/usage/storage')) ?? null; } catch { /* not available */ }
+
+        if (opts.json) {
+          console.log(JSON.stringify({
+            server: account.serverUrl,
+            ...(info ? { version: info.version, uptimeSeconds: info.uptimeSeconds } : {}),
+            port: settings.port,
+            host: settings.host,
+            dashboardEnabled: settings.dashboardEnabled,
+            logLevel: settings.logLevel,
+            usageRetention: settings.usageRetention ?? null,
+            traceContentRetentionHours: settings.traceContentRetentionHours ?? 24,
+            defaultLanguage: settings.defaultLanguage ?? null,
+            models: models.length,
+            routers: routers.length,
+            listeningAddresses: settings.listeningAddresses ?? [],
+            storage,
+          }, null, 2));
+          return;
+        }
 
         console.log(chalk.bold('\nRouterly service status\n'));
         console.log(`  ${chalk.cyan('Server:')}        ${account.serverUrl}`);
@@ -68,6 +130,15 @@ Examples:
         if (retention?.maxSizeMb !== undefined) retentionParts.push(`${retention.maxSizeMb}MB`);
         console.log(`  ${chalk.cyan('Usage retention:')} ${retentionParts.length > 0 ? retentionParts.join(', ') : chalk.gray('not configured')}`);
         console.log(`  ${chalk.cyan('Trace text kept:')} ${settings.traceContentRetentionHours ?? 24}h`);
+        if (storage) {
+          console.log(`  ${chalk.cyan('Usage history:')}  ${fileLine(storage.usage)}`);
+          console.log(`  ${chalk.cyan('Activity log:')}   ${fileLine(storage.activity)}`);
+          const [first, ...rest] = sweepLines(storage.sweep);
+          console.log(`  ${chalk.cyan('Retention sweep:')} ${first}`);
+          for (const line of rest) console.log(`                   ${line}`);
+        } else {
+          console.log(`  ${chalk.cyan('Storage:')}       ${chalk.gray('not available')}`);
+        }
         console.log(`  ${chalk.cyan('Default language:')} ${settings.defaultLanguage ?? chalk.gray('en (default)')}`);
         console.log(`  ${chalk.cyan('Models:')}        ${models.length}`);
         console.log(`  ${chalk.cyan('Routers:')}      ${routers.length}`);
@@ -121,6 +192,10 @@ Examples:
 
   # Set the instance-wide default dashboard language (used until a user picks their own)
   routerly service configure --default-language de
+
+  # A stricter retention deletes records and undoing it does not bring them back:
+  # you are asked first, or pass --yes
+  routerly service configure --usage-retention-days 7 --yes
 `)
     .option('--port <port>', 'HTTP port to listen on')
     .option('--host <host>', 'Host to bind to')
@@ -134,12 +209,13 @@ Examples:
     .option('--usage-retention-max-mb <n>', 'Cap usage history file size in MB, dropping oldest records first (empty string clears it)')
     .option('--trace-content-retention-hours <n>', 'Hours captured prompt/response text is kept (default 24, 0 = never stored; lowering it deletes older text within a minute). Needs settings:write and trace:capture')
     .option('--default-language <code>', 'Instance-wide default dashboard language for users who haven\'t picked their own yet')
+    .option('--yes', 'Confirm a stricter retention that deletes records, without asking')
     .action(async (opts: {
       port?: string; host?: string; dashboard?: string;
       logLevel?: string; metrics?: string; metricsToken?: string;
       publicUrl?: string; requireMfa?: string;
       usageRetentionDays?: string; usageRetentionMaxMb?: string; traceContentRetentionHours?: string;
-      defaultLanguage?: string;
+      defaultLanguage?: string; yes?: boolean;
     }) => {
       const patch: Partial<Settings> = {};
       try {
@@ -196,7 +272,21 @@ Examples:
           return;
         }
 
-        await api<void>('PUT', '/api/settings', patch);
+        // A stricter retention deletes records and the undo does not bring them back (ROUT-1243): the service
+        // asks for confirmDataLoss; here it is given by --yes or after an answer in a terminal.
+        try {
+          await api<void>('PUT', '/api/settings', opts.yes ? { ...patch, confirmDataLoss: true } : patch);
+        } catch (err) {
+          if (!(err instanceof ApiError) || err.code !== 'data_loss_unconfirmed') throw err;
+          console.error(chalk.yellow(withoutApiConfirmHint(err.message)));
+          if (!process.stdin.isTTY) {
+            console.error(chalk.red('Pass --yes to confirm. Nothing was changed.'));
+            process.exit(1);
+          }
+          const { ok } = await ask([{ type: 'confirm', name: 'ok', message: 'Delete the records beyond the new limit?', default: false }]) as { ok: boolean };
+          if (!ok) return void console.log('Cancelled.');
+          await api<void>('PUT', '/api/settings', { ...patch, confirmDataLoss: true });
+        }
         console.log(chalk.green('✓ Settings updated.'));
         if (patch.port !== undefined || patch.host !== undefined) {
           console.log(chalk.yellow('Restart the service for --port/--host to take effect.'));

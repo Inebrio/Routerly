@@ -3,11 +3,11 @@ import { useTranslation, Trans } from 'react-i18next';
 import { Save, Plus, Trash2, ChevronDown, ChevronRight, ChevronUp, Globe, BarChart2, GitBranch, Activity, TrendingUp, Database, Webhook, Dog, Copy, Check, Shield, Lock, AlertTriangle, CheckCircle2, ShieldOff } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 import { SectionTabs } from '../components/SectionTabs';
-import { getSettings, updateSettings, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
+import { getSettings, updateSettings, getUsageStorage, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
 import { CATALOG_ERROR_CODES, isValidUpdateChannel } from '@routerly/shared';
 import type { CatalogErrorCause } from '@routerly/shared';
-import type { ApiError, Settings, SystemInfo, UpdateInfo, AvailableReleases, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
+import type { ApiError, Settings, SystemInfo, UsageStorage, UpdateInfo, AvailableReleases, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { useFieldErrors } from '../hooks/useFieldErrors';
@@ -121,6 +121,10 @@ export function SettingsGeneralTab() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState('');
+  // A stricter retention deletes records: the service asks for a confirmation first (ROUT-1243).
+  const [confirmingDataLoss, setConfirmingDataLoss] = useState(false);
+  // Bumped after a save so the storage block reads the new retention and sizes.
+  const [storageReload, setStorageReload] = useState(0);
   // Per-field messages from the error contract (`fields[].path`), shown under the field (ROUT-633).
   const { reset: resetFieldErrors, fromError, clear: clearFieldError, invalid, fieldError } = useFieldErrors();
 
@@ -162,18 +166,25 @@ export function SettingsGeneralTab() {
     } catch { /* silently ignore — the address is selectable text */ }
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    void save(false);
+  }
+
+  async function save(confirmDataLoss: boolean) {
+    setConfirmingDataLoss(false);
     setError('');
     resetFieldErrors();
     setSaving(true);
     setSaved(false);
     try {
-      const updated = await updateSettings(form);
+      const updated = await updateSettings(form, confirmDataLoss);
       setSettings(updated);
       setSaved(true);
+      setStorageReload(n => n + 1);
       setTimeout(() => setSaved(false), 3000);
     } catch (e) {
+      if ((e as ApiError).code === 'data_loss_unconfirmed') { setConfirmingDataLoss(true); return; }
       const paths = fromError(e);
       // Every message already sits under its field: the summary only points there instead of repeating it.
       const allInline = paths.length > 0 && paths.every(p => GENERAL_FIELD_PATHS.includes(p));
@@ -376,6 +387,8 @@ export function SettingsGeneralTab() {
 
       </div>
 
+      <StorageSection reload={storageReload} />
+
       <div style={{ marginBottom: 28 }}>
         <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           <Globe size={13} /> {t('settings.general.internationalization.heading')}
@@ -415,7 +428,94 @@ export function SettingsGeneralTab() {
         </button>
       </div>
 
+      {confirmingDataLoss && (
+        <ConfirmDialog
+          message={t('settings.general.storage.dataLoss')}
+          confirmLabel={t('settings.general.storage.dataLossConfirm')}
+          onCancel={() => setConfirmingDataLoss(false)}
+          onConfirm={() => void save(true)}
+        />
+      )}
+
     </form>
+  );
+}
+
+// ── History storage (ROUT-1245) ─────────────────────────────────────────────
+
+const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
+
+/** 1536 -> "1.5 kB" in the user's language. 1024 steps, like the CLI and the service's maxSizeMb limit (MB = 1024 * 1024 bytes). */
+export function formatBytes(bytes: number, lang: string): string {
+  let i = 0;
+  let n = bytes;
+  while (n >= 1024 && i < BYTE_UNITS.length - 1) { n /= 1024; i++; }
+  return new Intl.NumberFormat(lang, { style: 'unit', unit: BYTE_UNITS[i], unitDisplay: 'short', maximumFractionDigits: i === 0 ? 0 : 1 }).format(n);
+}
+
+/** Read-only: what the history files weigh and how the periodic cleanup went (GET /api/usage/storage). */
+function StorageSection({ reload }: { reload: number }) {
+  const { t, i18n } = useTranslation();
+  const [state, setState] = useState<{ kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: UsageStorage }>({ kind: 'loading' });
+
+  const load = React.useCallback(() => {
+    setState({ kind: 'loading' });
+    getUsageStorage()
+      .then(data => setState({ kind: 'ready', data }))
+      .catch(e => setState({ kind: 'error', message: e instanceof Error ? e.message : '' }));
+  }, []);
+  useEffect(() => { load(); }, [load, reload]);
+
+  const lang = i18n.language;
+  const date = (iso: string) => new Date(iso).toLocaleString(lang);
+  const records = (count: number) => t('settings.general.storage.records', { count, formatted: count.toLocaleString(lang) });
+  const file = (f: UsageStorage['usage']) => f.records === 0
+    ? t('settings.general.storage.empty')
+    : [
+        formatBytes(f.bytes, lang),
+        records(f.records),
+        f.oldestAt ? t('settings.general.storage.since', { date: new Date(f.oldestAt).toLocaleDateString(lang) }) : '',
+      ].filter(Boolean).join(' · ');
+
+  let body: React.ReactNode;
+  if (state.kind === 'loading') body = <div className="spinner" style={{ width: 16, height: 16 }} />;
+  else if (state.kind === 'error') {
+    body = (
+      <div className="form-error" role="alert" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <span>{t('settings.general.storage.loadFailed')}{state.message && <span className="notice-detail">{state.message}</span>}</span>
+        <button type="button" className="btn btn-secondary" onClick={load}>{t('settings.general.storage.retry')}</button>
+      </div>
+    );
+  } else {
+    const { usage, activity, sweep } = state.data;
+    const lastSweep = sweep?.running ? t('settings.general.storage.running')
+      : sweep?.lastFinishedAt ? t('settings.general.storage.removed', { date: date(sweep.lastFinishedAt), records: records(sweep.removed.usage + sweep.removed.activity) })
+      : t('settings.general.storage.never');
+    body = (
+      <div data-testid="settings-storage">
+        <InfoRow label={t('settings.general.storage.usage')} value={file(usage)} />
+        <InfoRow label={t('settings.general.storage.activity')} value={file(activity)} />
+        <InfoRow label={t('settings.general.storage.lastSweep')} value={lastSweep} />
+        {sweep?.lastError && (
+          <InfoRow
+            label={t('settings.general.storage.lastError')}
+            value={<span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, color: 'var(--danger)', wordBreak: 'normal', overflowWrap: 'anywhere' }}><AlertTriangle size={13} style={{ flexShrink: 0, alignSelf: 'center' }} aria-hidden="true" />{`${date(sweep.lastError.at)}: ${sweep.lastError.message}`}</span>}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ marginBottom: 28 }}>
+      <h3 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: 4 }}>
+        {t('settings.general.storage.heading')}
+      </h3>
+      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0 0 14px', lineHeight: 1.5 }}>
+        {t('settings.general.storage.readOnly')}
+      </p>
+      {body}
+    </div>
   );
 }
 
@@ -858,7 +958,7 @@ function formatUptime(seconds: number): string {
   return `${s}s`;
 }
 
-function InfoRow({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
+function InfoRow({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '9px 0', borderBottom: '1px solid var(--border)' }}>
       <span style={{ fontSize: '0.83rem', color: 'var(--text-muted)', flexShrink: 0, marginRight: 20 }}>{label}</span>

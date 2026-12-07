@@ -7,6 +7,9 @@ export const noApi: McpManagementApi = {
 }
 export const noDispatch: McpDispatch = async () => { throw new Error('the management API is not available in this test') }
 
+/** For the tests that call `list_routers` through the server: GET /api/routers answers an empty list. */
+export const routersDispatch: McpDispatch = async () => ({ statusCode: 200, payload: '[]' })
+
 export const TEST_MCP_ROUTER = {
   id: 'proj-1',
   name: 'Alpha',

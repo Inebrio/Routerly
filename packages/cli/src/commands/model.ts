@@ -1,8 +1,8 @@
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, providersConf, hasPrice, isDecisionModel, modelKind, normalizeCapabilities } from '@routerly/shared';
+import { CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
 import type { ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
@@ -11,9 +11,22 @@ import { ask } from '../prompt.js';
 
 const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
 
-/** What a model is for (chat, embedding, realtime...): same rule as the dashboard, from the upstream id and the capabilities. */
-const kindOfModel = (m: { id: string; upstreamModelId?: string; capabilities?: ModelCapabilities }): string =>
-  modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
+/**
+ * What a model is for (chat, embedding, decision...). The service answers `kind` (ROUT-1106); a server without it
+ * gets the same rule from the upstream id and the capabilities.
+ */
+const kindOfModel = (m: { id: string; upstreamModelId?: string; capabilities?: ModelCapabilities; kind?: string }): string =>
+  m.kind ?? modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
+
+/** Text of each kind an operator picks, for `model show`. */
+const KIND_TEXT: Record<string, string> = {
+  chat: 'chat model (serves chat requests)',
+  embedding: 'embedding model (serves /v1/embeddings; never a chat candidate)',
+  decision: 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.',
+};
+
+/** `--kind`: one of chat, embedding, decision (ROUT-1106). */
+const kindOption = (description: string) => new Option('--kind <kind>', description).choices([...SELECTABLE_KINDS]);
 
 export function limitWindowLabel(l: Limit): string {
   if (l.windowType === 'period') return String(l.period);
@@ -248,13 +261,15 @@ export function makeModelCommand(): Command {
     .description('List all registered models')
     .option('--connection <idOrLabel>', 'Only the models of this connection')
     .option('--status <status>', `Only models in this state (${MODEL_STATUSES.join('|')}; "enabled" = can receive traffic)`)
+    .addOption(kindOption('Only models of this kind'))
     .option('--json', 'Output raw JSON (adds a "status" field)')
     .addHelpText('after', `
 Examples:
   routerly model list
+  routerly model list --kind embedding
   routerly model list --connection openai --status new --json
 `)
-    .action(async (opts: { connection?: string; status?: string; json?: boolean }) => {
+    .action(async (opts: { connection?: string; status?: string; kind?: string; json?: boolean }) => {
       try {
         if (opts.status && !(MODEL_STATUSES as readonly string[]).includes(opts.status)) {
           throw new Error(`--status must be one of: ${MODEL_STATUSES.join(', ')}`);
@@ -277,6 +292,7 @@ Examples:
         // Availability flags: the instance wins over the flat model (same rule as `model show`).
         const flagsOf = (m: ModelConfig) => ({ ...(m as ModelConfig & Partial<ModelInstance>), ...instanceById.get(m.id) });
         if (conn) models = models.filter(m => (connectionByModelId.get(m.id) ?? (m as { connectionId?: string }).connectionId) === conn.id);
+        if (opts.kind) models = models.filter(m => kindOfModel(flagsOf(m)) === opts.kind);
 
         if (opts.json) {
           console.log(JSON.stringify(models.map(m => {
@@ -295,7 +311,7 @@ Examples:
           return;
         }
         if (models.length === 0) {
-          console.log(chalk.yellow(opts.connection || opts.status
+          console.log(chalk.yellow(opts.connection || opts.status || opts.kind
             ? 'No models match the filter.'
             : 'No models registered yet. Use `routerly model add` to add one.'));
           return;
@@ -369,7 +385,8 @@ Examples:
           if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
         }
       }
-      if (isDecisionModel(m)) console.log(line('Kind', 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.'));
+      const kind = kindOfModel(m);
+      console.log(line('Kind', KIND_TEXT[kind] ?? kind));
 
       console.log(line('Conformance', conformanceLabel(m.conformance)));
       if (m.conformance) {
@@ -556,6 +573,9 @@ Examples:
   # Decision model (TypeSafe AI): not a chat model, cannot serve chat requests
   routerly model add --id jev-latest --provider typesafe --api-key <key>
 
+  # Embedding model on an OpenAI-compatible endpoint (an id like text-embedding-* is embedding even without --kind)
+  routerly model add --id my-vectors --provider custom --endpoint https://inference.example.com/v1 --kind embedding
+
   # Custom endpoint with monthly budget cap
   routerly model add --id my-model --provider custom \\
     --endpoint https://inference.example.com/v1 \\
@@ -601,6 +621,7 @@ Examples:
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it)')
+    .addOption(kindOption('What the model is for: chat, embedding (serves /v1/embeddings) or decision (answers routing questions). Omitted: from the catalog and the id; the catalog sync keeps a kind you set'))
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
     .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
@@ -610,7 +631,7 @@ Examples:
       azureResource?: string; azureDeployment?: string; azureApiVersion?: string;
       awsRegion?: string; awsKeyId?: string; awsSecret?: string;
       vertexProject?: string; vertexLocation?: string; vertexSaKey?: string;
-      cfClearance?: string; timeout?: string; capabilities?: string; privacy?: string;
+      cfClearance?: string; timeout?: string; capabilities?: string; privacy?: string; kind?: string;
     }) => {
       rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
@@ -705,6 +726,7 @@ Examples:
         ...(timeout ? { timeout } : {}),
         ...(privacy !== undefined ? { privacy } : {}),
         ...(capabilities && Object.keys(capabilities).length ? { capabilities } : {}),
+        ...(opts.kind ? { kind: opts.kind } : {}),
         ...(limits?.length ? { limits } : {}),
         ...(opts.connection
           ? { connectionId }
@@ -729,8 +751,8 @@ Examples:
       };
 
       try {
-        await api<ModelConfig>('POST', '/api/models', body);
-        console.log(chalk.green(`✓ Model "${opts.id}" registered.`) + (preset ? chalk.gray(' (pricing from preset)') : ''));
+        const created = await api<ModelConfig & { kind?: string }>('POST', '/api/models', body);
+        console.log(chalk.green(`✓ Model "${opts.id}" registered.`) + (created?.kind ? chalk.gray(` Kind: ${created.kind}.`) : '') + (preset ? chalk.gray(' (pricing from preset)') : ''));
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) {
           console.error(chalk.red(`Model "${opts.id}" already exists. Use \`model remove\` first or \`model edit\`.`));
@@ -799,6 +821,9 @@ Examples:
   # Declare capabilities (bare key = true, key=false excludes the model; '' clears)
   routerly model edit gpt-4o --capabilities tools,vision,streaming=false
 
+  # Change what the model is for (chat, embedding, decision); the catalog sync keeps it
+  routerly model edit text-embedding-3-small --kind chat
+
   # Rename a model
   routerly model edit old-id --new-id new-id
 
@@ -820,6 +845,7 @@ Examples:
     .option('--cache-write-price <usd>', 'Cache write cost per 1M tokens in USD (empty string resets to the catalog value)')
     .option('--context-window <tokens>', 'Context window size in tokens')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it); empty string clears them)')
+    .addOption(kindOption('What the model is for: chat, embedding or decision. A model in use is changed anyway; the routers, profiles and experiments using it are listed'))
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
@@ -830,7 +856,7 @@ Examples:
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean;
+      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
     }) => {
       rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
@@ -900,6 +926,7 @@ Examples:
         ...(privacy !== undefined ? { privacy } : {}),
         // Omitted keeps the stored declarations; `{}` clears them.
         ...(capabilities ? { capabilities } : {}),
+        ...(opts.kind ? { kind: opts.kind } : {}),
         // Un-pin the fields: the service takes the catalog value right away.
         ...(resetFields.length ? { fieldOverrides: { ...existing.fieldOverrides, ...Object.fromEntries(resetFields.map(f => [f, false])) } } : {}),
         // PUT clears limits when the body omits them: resend the existing ones.
@@ -911,9 +938,10 @@ Examples:
       for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
 
       try {
-        await api<ModelConfig>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
+        const updated = await api<ModelConfig & { warnings?: { message: string }[] }>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
         const newId = opts.newId ?? id;
         console.log(chalk.green(`✓ Model "${newId}" updated.`));
+        for (const w of updated?.warnings ?? []) console.log(chalk.yellow(`Kind changed on a model in use. ${w.message}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {
           console.error(chalk.red(`Model "${id}" not found.`));
@@ -990,6 +1018,7 @@ Examples:
         pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
         local?: boolean;
         isConfigured: boolean;
+        kind?: string;
       }
 
       let entries: CatalogEntry[];
@@ -1019,7 +1048,7 @@ Examples:
       }
 
       const table = new Table({
-        head: ['Model', 'Provider', 'Context', 'Modalities', 'Input /1K', 'Output /1K'].map(h => chalk.cyan(h)),
+        head: ['Model', 'Provider', 'Type', 'Context', 'Modalities', 'Input /1K', 'Output /1K'].map(h => chalk.cyan(h)),
       });
 
       for (const e of entries) {
@@ -1036,6 +1065,7 @@ Examples:
         table.push([
           e.id + configured,
           e.provider,
+          kindOfModel(e),
           ctx,
           (e.modalities ?? []).join(', ') || '—',
           priceIn,

@@ -1,8 +1,8 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
-export type { PermissionCheckStatus } from '@routerly/shared';
+export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
@@ -182,7 +182,7 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     const fields = Array.isArray(body.fields) ? body.fields : undefined;
     const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
-      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' ? i18n.t(`apiErrors.${code}`)
+      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' || code === 'revision_conflict' ? i18n.t(`apiErrors.${code}`)
       : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
     throw httpError(message, res.status, code, fields);
   }
@@ -321,6 +321,8 @@ export interface Model {
   /** False when the model's connection is disabled: it receives no traffic. */
   connectionEnabled?: boolean;
   upstreamModelId?: string;
+  /** What the model is for, as the service serves it (ROUT-1106). Absent on an older service: the dashboard and the form derive it. */
+  kind?: 'chat' | 'embedding' | 'decision';
   /** Absent = price not tracked (ROUT-547): not 0 (free). */
   cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
   contextWindow?: number;
@@ -371,6 +373,8 @@ export interface CatalogEntry {
   /** Null = the catalog publishes no price (not tracked, not free). */
   pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
   local?: boolean;
+  /** What the model is for; `embedding` and `decision` stay for older services. */
+  kind?: 'chat' | 'embedding' | 'decision';
   embedding?: boolean;
   decision?: boolean;
   isConfigured: boolean;
@@ -385,9 +389,9 @@ export type ConnectionCatalogEntry = Omit<CatalogEntry, 'isConfigured'> & { pres
 export const getConnectionCatalog = (connectionId: string) =>
   request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
 /** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
-export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
+export const importCatalogModels = (connectionId: string, models: string[], enabled = true, kind?: 'chat' | 'embedding' | 'decision') =>
   request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
-    `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
+    `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled, ...(kind ? { kind } : {}) }) });
 
 export type ProviderCatalog = Record<string, {
   endpoint: string;
@@ -435,6 +439,8 @@ export const createModel = (data: {
   pricingTiers?: PricingTier[];
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** The type of the model; create sends it always, an update only when changed. */
+  kind?: 'chat' | 'embedding' | 'decision';
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>('/models', { method: 'POST', body: JSON.stringify(data) });
@@ -453,6 +459,8 @@ export const updateModel = (id: string, data: {
   pricingTiers?: PricingTier[];
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** The type of the model; create sends it always, an update only when changed. */
+  kind?: 'chat' | 'embedding' | 'decision';
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
@@ -477,7 +485,7 @@ export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
     .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'quota-reserve' | 'decision';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'quota-reserve' | 'decision' | 'inertia';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
@@ -487,7 +495,7 @@ import type {
   RouterConfig,
   RouterKind,
   RouterToken as SharedRouterToken,
-  RouterMember,
+  RouterMember as SharedRouterMember,
   RouterModelRef,
   CallConfig,
   AppliedCallConfig,
@@ -496,7 +504,9 @@ import type {
 export type { RouterKind } from '@routerly/shared';
 
 /** List/detail responses omit the raw token value: only creation returns it. */
-export type RouterToken = Omit<SharedRouterToken, 'token'>;
+export type RouterToken = Omit<SharedRouterToken, 'token'> & { revision: string };
+/** Every response carries `revision`: the dashboard sends it back on each write (ROUT-1254). */
+export type RouterMember = SharedRouterMember & { revision: string };
 
 export type GuardrailRuleType = 'regex' | 'semantic' | 'topic' | 'moderation';
 export type GuardrailTarget = 'request' | 'response' | 'both';
@@ -567,6 +577,8 @@ export interface OrchestratorCandidate {
  *  are optional to match what list/detail responses actually send, and
  *  `candidates` is the name-resolved wire shape, not the stored one. */
 export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & {
+  /** Always in a response; sent back on every write so a stale page gets a 409 instead of overwriting (ROUT-1254). */
+  revision: string;
   models: RouterModelRef[];
   tokens?: RouterToken[];
   members?: RouterMember[];
@@ -598,6 +610,8 @@ export const createRouter = (data: {
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
+  /** The revision the page read (`router.revision`, or the last write's response): a stale one is a 409 revision_conflict. */
+  revision: string;
   name: string;
   kind?: RouterKind;
   candidates?: { routerId: string; limits?: Limit[] }[];
@@ -639,11 +653,13 @@ export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyReq
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
-export const updateRouterToken = (id: string, tokenId: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
+/** `revision` is the token's own (`token.revision`): a stale one is a 409 revision_conflict. */
+export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
 export const deleteRouterToken = (id: string, tokenId: string) => request<void>(`/routers/${id}/tokens/${tokenId}`, { method: 'DELETE' });
 
 export const addRouterMember = (id: string, userId: string, role: string) => request<RouterMember>(`/routers/${id}/members`, { method: 'POST', body: JSON.stringify({ userId, role }) });
-export const updateRouterMember = (id: string, userId: string, role: string) => request<RouterMember>(`/routers/${id}/members/${userId}`, { method: 'PUT', body: JSON.stringify({ role }) });
+/** `revision` is the member's own (`member.revision`): a stale one is a 409 revision_conflict. */
+export const updateRouterMember = (id: string, userId: string, role: string, revision: string) => request<RouterMember>(`/routers/${id}/members/${userId}`, { method: 'PUT', body: JSON.stringify({ role, revision }) });
 export const removeRouterMember = (id: string, userId: string) => request<void>(`/routers/${id}/members/${userId}`, { method: 'DELETE' });
 
 // ── Users ─────────────────────────────────────────────────────────────────
@@ -733,6 +749,8 @@ export interface TraceEntry {
 export interface UsageRecord {
   id: string; timestamp: string; routerId: string; modelId: string;
   inputTokens: number; /** Provider reported no token counts (ROUT-663). */ tokensUnknown?: true; outputTokens: number; /** Cache reads and writes; absent = not measured (ROUT-1135). */ cachedInputTokens?: number; cacheCreationInputTokens?: number; uncachedInputTokens?: number; taskId?: string; cost: number; latencyMs: number; ttftMs?: number; tokensPerSec?: number; outcome: string;
+  /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
+  errorStatus?: number;
   callType?: CallType;
   requestType?: RequestType;
   /** Kind of an accessory request (ROUT-1110); absent = work. */
@@ -769,7 +787,7 @@ export interface UsageRecord {
   summary?: CallSummary;
 }
 
-import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries } from '@routerly/shared';
+import type { CallSummary, AuxiliaryKind, CacheTotals, QuotaConsumptionResponse, UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, RoutingPurpose, SavingsSummary, UsageQuotaReading, UsageSeries, UsageAggregateResponse, UsageGroupBy } from '@routerly/shared';
 export type { UsageByModelEntry, Integration, IntegrationTraces, IntegrationType, IntegrationTestResult, ProviderRepo, RequestType, SavingsSummary, UsageSeries };
 
 export interface UsageStats {
@@ -822,6 +840,8 @@ export interface GetUsageOptions {
   requestType?: string;
   auxiliary?: string;
   outcome?: string;
+  /** HTTP status of the failed attempt (e.g. `429`), or `unknown` for a failed call with no recorded status (ROUT-1098). */
+  status?: string;
   sessionId?: string;
   endUserId?: string;
   /** Only calls that moved their conversation to another model (ROUT-1108). */
@@ -834,13 +854,8 @@ export interface GetUsageOptions {
   series?: boolean;
 }
 
-export const getUsage = (period = 'monthly', routerId?: string, from?: string, to?: string, page?: number, pageSize?: number, opts?: GetUsageOptions) => {
-  const params = new URLSearchParams({ period });
-  if (routerId) params.set('routerId', routerId);
-  if (from) params.set('from', from);
-  if (to)   params.set('to', to);
-  if (page != null) params.set('page', String(page));
-  if (pageSize != null) params.set('pageSize', String(pageSize));
+/** The filters of the Usage page as query parameters: one definition for /usage and /usage/aggregate. */
+function setUsageFilters(params: URLSearchParams, opts?: GetUsageOptions): void {
   if (opts?.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
   if (opts?.modelIds?.length)   params.set('modelIds',   opts.modelIds.join(','));
   if (opts?.tokenIds?.length)   params.set('tokenIds',   opts.tokenIds.join(','));
@@ -848,14 +863,35 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   if (opts?.requestType && opts.requestType !== 'all') params.set('requestType', opts.requestType);
   if (opts?.auxiliary && opts.auxiliary !== 'all') params.set('auxiliary', opts.auxiliary);
   if (opts?.outcome  && opts.outcome  !== 'all') params.set('outcome',  opts.outcome);
+  if (opts?.status && opts.status !== 'all') params.set('status', opts.status);
   if (opts?.sessionId) params.set('sessionId', opts.sessionId);
   if (opts?.endUserId) params.set('endUserId', opts.endUserId);
   if (opts?.cacheSwitch) params.set('cacheSwitch', 'true');
   const eq = opts?.tag?.indexOf('=') ?? -1;
   if (opts?.tag && eq > 0 && eq < opts.tag.length - 1) params.set(`tag[${opts.tag.slice(0, eq)}]`, opts.tag.slice(eq + 1));
+}
+
+export const getUsage = (period = 'monthly', routerId?: string, from?: string, to?: string, page?: number, pageSize?: number, opts?: GetUsageOptions) => {
+  const params = new URLSearchParams({ period });
+  if (routerId) params.set('routerId', routerId);
+  if (from) params.set('from', from);
+  if (to)   params.set('to', to);
+  if (page != null) params.set('page', String(page));
+  if (pageSize != null) params.set('pageSize', String(pageSize));
+  setUsageFilters(params, opts);
   if (opts?.savings) params.set('savings', '1');
   if (opts?.series) params.set('series', '1');
   return request<UsageStats>(`/usage?${params.toString()}`);
+};
+
+/** Usage grouped by model, router token or router, optionally against the window just before (ROUT-1100). */
+export const getUsageAggregate = (groupBy: UsageGroupBy, opts: GetUsageOptions & { compare?: boolean }) => {
+  const params = new URLSearchParams({ groupBy, period: opts.from || opts.to ? 'custom' : 'all' });
+  if (opts.from) params.set('from', opts.from);
+  if (opts.to) params.set('to', opts.to);
+  if (opts.compare) params.set('compare', 'previous');
+  setUsageFilters(params, opts);
+  return request<UsageAggregateResponse>(`/usage/aggregate?${params.toString()}`);
 };
 
 /** Token consumption on quota models (ROUT-1062), the same window and router/token filters as the Usage page. */
@@ -877,6 +913,8 @@ export interface TimelineFilters {
   endUserId?: string;
   kind?: string;
   outcome?: string;
+  /** HTTP status filter, as in the usage filters (ROUT-1098). */
+  status?: string;
   modelIds?: string[];
   requestType?: string;
   auxiliary?: string;
@@ -1072,8 +1110,12 @@ export interface Settings {
 }
 
 export const getSettings = () => request<Settings>('/settings');
-export const updateSettings = (data: Partial<Settings>) =>
-  request<Settings>('/settings', { method: 'PUT', body: JSON.stringify(data) });
+/** `confirmDataLoss` answers the 422 `data_loss_unconfirmed` of a stricter retention (ROUT-1243). */
+export const updateSettings = (data: Partial<Settings>, confirmDataLoss = false) =>
+  request<Settings>('/settings', { method: 'PUT', body: JSON.stringify(confirmDataLoss ? { ...data, confirmDataLoss: true } : data) });
+
+/** What the history files weigh and how the last cleanup went (`settings:read`, ROUT-1243). */
+export const getUsageStorage = () => request<UsageStorage>('/usage/storage');
 
 // ── System info ──────────────────────────────────────────────────────────────
 export interface UpdateInfo {
@@ -1324,6 +1366,18 @@ export interface AuditEntry {
   details?: Record<string, unknown>;
 }
 
+/** One entry as GET /api/audit/:id answers it: what an undo would restore and the entries that already undid it (ROUT-1234). */
+export interface AuditEntryDetail extends AuditEntry {
+  revert?: { fields: string[]; skipped: { field: string; reason: 'redacted' | 'not_revertible' }[]; requires: Permission[]; reason?: string; message?: string };
+  revertedBy?: string[];
+}
+
+/** POST /api/audit/:id/revert (ROUT-1205): `changeId` is the new entry, absent when the save changed nothing. */
+export interface AuditRevertResult { revertOf: string; changeId?: string; reverted: string[]; skipped: { field: string; reason: string }[] }
+
+/** A field of a 409 `config_change_conflict`: what the undo expected and what is stored now (`*` = object removed). */
+export interface ConfigConflict { field: string; expected: unknown; current: unknown }
+
 export interface AuditPage {
   entries: AuditEntry[];
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
@@ -1349,17 +1403,26 @@ export const deleteIntegration = (id: string) =>
 export const testIntegration = (id: string) =>
   request<IntegrationTestResult>(`/integrations/${id}/test`, { method: 'POST' });
 
-export const getAuditLog = (params?: { userId?: string; action?: string; result?: string; from?: string; to?: string; page?: number; pageSize?: number }) => {
+export const getAuditLog = (params?: { userId?: string; action?: string; result?: string; from?: string; to?: string; withChanges?: boolean; page?: number; pageSize?: number }) => {
   const q = new URLSearchParams();
   if (params?.userId)                       q.set('userId', params.userId);
   if (params?.action)                       q.set('action', params.action);
   if (params?.result && params.result !== 'all') q.set('result', params.result);
+  if (params?.withChanges)                  q.set('withChanges', 'true');
   if (params?.from)                         q.set('from', params.from);
   if (params?.to)                           q.set('to', params.to);
   if (params?.page)                         q.set('page', String(params.page));
   if (params?.pageSize)                     q.set('pageSize', String(params.pageSize));
   return request<AuditPage>(`/audit${q.size ? '?' + q : ''}`);
 };
+
+export const getAuditEntry = (id: string) => request<AuditEntryDetail>(`/audit/${encodeURIComponent(id)}`);
+
+export const revertAuditEntry = (id: string, confirmDisableSecurity: boolean, confirmDataLoss = false) =>
+  request<AuditRevertResult>(`/audit/${encodeURIComponent(id)}/revert`, {
+    method: 'POST',
+    body: JSON.stringify({ ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}), ...(confirmDataLoss ? { confirmDataLoss: true } : {}) }),
+  });
 
 // ── Provider connections & model instances ───────────────────────────────────
 
@@ -1520,10 +1583,11 @@ export const deleteProfile = (id: string) => request<void>(`/profiles/${encodeUR
  * Binds one or more kinds at once. Omitted kinds are left as they are. A string
  * assigns that profile, `{ mode: 'custom' }` goes back to the router's own
  * settings, `null` is profile mode with no profile (optimizer and security only).
+ * `revision` is the router's (from the page or the previous write in the same save).
  */
 export const assignRouterProfiles = (
   routerId: string,
-  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>>,
+  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>> & { revision: string },
 ) => request<Router>(`/routers/${encodeURIComponent(routerId)}/profiles`, { method: 'PUT', body: JSON.stringify(body) });
 
 // ── Experiments (T73) ─────────────────────────────────────────────────────────

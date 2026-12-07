@@ -63,6 +63,9 @@ export type {
   Permission,
   Settings,
   UsageRetentionConfig,
+  SweepStatus,
+  UsageFileStats,
+  UsageStorage,
   ProviderRepo,
   UpdateChannel,
   UpdateChannelSetting,
@@ -220,6 +223,8 @@ export type {
   ResilienceEntry,
   ResilienceSnapshot,
   ResilienceStore,
+  ResiliencePauseReason,
+  ResiliencePauseOrigin,
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
@@ -235,10 +240,14 @@ export {
 } from './types/config.js';
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
-export type { QuotaCost, ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
+export type { QuotaCost, ConnectionQuota, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
+export { AUXILIARY_SERVE_WITH } from './types/config.js';
+export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf } from './types/inertia.js';
+export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 export { PROVIDERS } from './types/config.js';
 
 // Call configuration (effort / max output tokens / verbosity by request complexity)
@@ -248,9 +257,9 @@ export {
 } from './types/config.js';
 export type {
   CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallConfigInactiveReason, CallPolicyMode, CallValueRanges, CallValueAdjust,
+  CallSkipReason, CallEffortReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallConfigInactiveReason, CallPolicyMode, CallValueRanges, CallValueAdjust,
 } from './types/config.js';
-export type { NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterProfileRef } from './types/config.js';
+export type { NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterRoutingWarning, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';
 
 // Privacy metadata and routing requirements
@@ -279,7 +288,7 @@ export type { NotificationCategory, NotificationEventMeta } from './types/notifi
 // Usage request types: what a call asked for, derived from its path (T60)
 export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheQuotaMetrics, CacheQuotaSummary, CacheSwitchSummary,
 } from './types/usage.js';
 
 // Prompt-cache accounting of usage records (ROUT-1135)
@@ -328,8 +337,8 @@ export { API_ERROR_CODES } from './types/api-errors.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
 
 export { usesCompletionTokens, isReasoningModel, supportsVerbosity } from './types/openai-models.js';
-export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
-export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
+export { MODEL_KINDS, MODEL_TEST_CODES, SELECTABLE_KINDS, isUsableKind, kindFromId, modelKind, servingKind, kindConflict, capabilitiesForKind, classifyById } from './types/model-kind.js';
+export type { ModelKind, ModelTestCode, ModelTestResult, SelectableKind } from './types/model-kind.js';
 
 export type { McpGatewayToolScope, McpGatewayToolConfig, McpDiscoveredTool, McpServerConfig, McpServerView, McpOAuthConfig, McpOAuthState, McpOAuthStatus, McpOAuthStatusView, McpGatewaySecret, McpGatewayAccess, McpGatewayConfig, McpGatewaySecretView, McpGatewayView, McpCatalogEntry, McpTransport, McpStdioConfig, McpStdioView } from './types/mcp-gateway.js';
 export { MCP_GATEWAY_DEFAULT_TIMEOUT_MS, MCP_GATEWAY_DEFAULT_MAX_RESPONSE_BYTES, MCP_GATEWAY_TOOL_SEPARATOR, MCP_GATEWAY_SECRET_PREFIX } from './types/mcp-gateway.js';
@@ -339,6 +348,8 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
+export { USAGE_GROUP_BY } from './types/usage-aggregate.js';
+export type { UsageGroupBy, UsageAggregateFigures, UsageAggregateRow, UsageAggregateResponse } from './types/usage-aggregate.js';
 export type { QuotaConsumptionAlert, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
 export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';

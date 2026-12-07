@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import i18n from '../i18n';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
@@ -1296,6 +1296,18 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(container.querySelectorAll('details').length).toBe(0);
   });
 
+  it('says where the effort came from under fixed effort per task, and nothing when the option is off (ROUT-1251)', () => {
+    const entry = (extra: object) => ({ message: 'router:call-config', details: { tier: 'low', source: 'router', desired: { effort: 'low' }, ...extra } });
+    const { rerender } = render(<TraceEntryRenderer entry={entry({ effortReason: 'remembered' })} />);
+    expect(screen.getByText('Fixed effort')).toBeTruthy();
+    expect(screen.getByText('kept from the task')).toBeTruthy();
+    rerender(<TraceEntryRenderer entry={entry({ effortReason: 'from_the_future' })} />);
+    expect(screen.getByText('reason not recognized')).toBeTruthy();
+    expect(screen.queryByText(/from_the_future/)).toBeNull();
+    rerender(<TraceEntryRenderer entry={entry({})} />);
+    expect(screen.queryByText('Fixed effort')).toBeNull();
+  });
+
   it('tier mode keeps the "Configured" label and shows no proposal', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:call-config', details: { tier: 'low', source: 'router', policies: [{ type: 'llm', weight: 1, status: 'ok', tier: 'low' }], desired: { effort: 'low' } } }} />);
     expect(screen.queryByTestId('call-config-trace-proposal')).toBeNull();
@@ -1370,6 +1382,19 @@ describe('TraceEntryRenderer — captured text (ROUT-439)', () => {
     );
     expect(screen.getByText('streamed text')).toBeTruthy();
     expect(screen.getByText('judge me')).toBeTruthy();
+  });
+
+  it('collapses each captured text by default and expands one block independently', () => {
+    const long = 'x'.repeat(400);
+    render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {}, content: { messages: [{ role: 'system', content: long }, { role: 'user', content: 'second ' + long }] } }} />);
+    const [first, second] = screen.getAllByRole('button') as [HTMLElement, HTMLElement];
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText(long)).toBeNull();
+    fireEvent.click(first);
+    expect(screen.getByText(long)).toBeTruthy();
+    expect(second.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(first);
+    expect(screen.queryByText(long)).toBeNull();
   });
 
   it('shows no captured text block when the entry carries no content', () => {
@@ -1469,7 +1494,7 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
 
   it('renders no <details> and no toggle for any entry type', () => {
     const { container } = render(<>{entries.map((e, i) => <TraceEntryRenderer key={i} entry={e} />)}</>);
-    expect(container.querySelector('details, summary, [aria-expanded]')).toBeNull();
+    expect(container.querySelector('details, summary, [aria-expanded]:not([data-captured-toggle])')).toBeNull();
   });
 
   it('shows the full long text and the labelled values', () => {
@@ -1597,6 +1622,38 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
     expect(container.textContent).toContain('deepseek/m');
     expect(container.textContent).toContain('from_the_future');
     expect(container.textContent).not.toContain('common.trace');
+  });
+});
+
+describe('TraceEntryRenderer — compat effort adjusted (ROUT-1129)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', ...details } });
+
+  it('shows model, asked and sent effort and the reason for tools_unsupported', () => {
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'tools_unsupported', requested: 'high', sent: 'none' })} />);
+    expect(screen.getByText('Effort adjusted')).toBeTruthy();
+    expect(container.textContent).toContain('openai/gpt-6-luna');
+    expect(container.textContent).toContain('high');
+    expect(screen.getByText(/takes no reasoning effort in a request with tools/)).toBeTruthy();
+    expect(screen.queryByText('compat:effort-adjusted')).toBeNull();
+    expect(container.textContent).not.toContain('common.trace');
+  });
+
+  it('names the upstream_400_retry reason and shows a removed field in words', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'upstream_400_retry', requested: 'medium' })} />);
+    expect(screen.getByText(/retried once with effort none/)).toBeTruthy();
+    expect(container.textContent).toContain('field removed');
+    expect(container.textContent).not.toContain('common.trace');
+  });
+
+  it('shows an unknown reason as it is, and renders nothing compat for a call without the entry', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'from_the_future' })} />);
+    expect(container.textContent).toContain('from_the_future');
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'model:request', details: { modelId: 'a/b' } }} />);
+    expect(screen.queryByText('Effort adjusted')).toBeNull();
+    expect(screen.queryByText('Reasoning turned off')).toBeNull();
   });
 });
 
@@ -2067,6 +2124,70 @@ describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () =>
   });
 });
 
+describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('says the conversation stays on its model, and which policies were not asked', () => {
+    const { container } = show('router:cache-affinity', { note: 'kept', model: 'anthropic/a', skippedPolicies: ['llm', 'decision'] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a, the model that served the previous turn. Not asked, to keep it: AI routing policy, Decision policy.');
+    expect(container.textContent).not.toMatch(/router:cache-affinity|skippedPolicies|kept/);
+    cleanup();
+  });
+
+  it('no policy to skip: only the first sentence', () => {
+    show('router:cache-affinity', { note: 'kept', model: 'anthropic/a', skippedPolicies: [] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a, the model that served the previous turn.');
+    cleanup();
+  });
+
+  it('the result entry says no model was asked to decide, instead of the raw note', () => {
+    const { container } = show('router:result', { note: 'cache_affinity_kept', final: [{ model: 'anthropic/a', weight: 2 }, { model: 'anthropic/b', weight: 1 }] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a: no model was asked to decide.');
+    expect(container.textContent).not.toContain('cache_affinity_kept');
+    cleanup();
+  });
+
+  it.each([
+    ['limit', {}, 'anthropic/a has reached a limit, so the conversation is routed again.'],
+    ['privacy', {}, 'anthropic/a does not meet the privacy requirements, so the conversation is routed again.'],
+    ['resilience', {}, 'anthropic/a is cooling down or its connection is failing, so the conversation is routed again.'],
+    ['excluded_by_policy', {}, 'A policy excluded anthropic/a, so the conversation is routed again.'],
+    ['model_unavailable', {}, 'anthropic/a is no longer available to this router, so the conversation is routed again.'],
+    ['client_model', {}, 'The client asked for another model than anthropic/a, so the conversation is routed again.'],
+    ['demoted', { policies: ['health'] }, 'Health policy moved anthropic/a to the end, so the conversation is routed again.'],
+  ])('released for %s reads as a sentence', (reason, extra, sentence) => {
+    const { container } = show('router:cache-affinity', { note: 'released', reason, model: 'anthropic/a', ...extra });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe(sentence);
+    expect(container.textContent).not.toMatch(/excluded_by_policy|model_unavailable|client_model|released/);
+    cleanup();
+  });
+
+  it.each([
+    ['no_identity', 'No conversation could be recognised: no model is kept.'],
+    ['no_state', 'No previous turn is remembered (first turn, over 1 hour, or compacted history): no model is kept.'],
+  ])('not applied for %s', (reason, sentence) => {
+    show('router:cache-affinity', { note: 'not_applied', reason });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe(sentence);
+    cleanup();
+  });
+
+  it('a reason with no words yet keeps the generic facts', () => {
+    const { container } = show('router:cache-affinity', { note: 'released', reason: 'brand_new', model: 'x' });
+    expect(screen.queryByTestId('trace-cache-affinity')).toBeNull();
+    expect(container.textContent).toContain('brand_new');
+    cleanup();
+  });
+
+  it('the inertia policy result says why it abstained instead of the raw reason', () => {
+    const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'anthropic/a', point: 0.5, contribution: 0.5, detail: { reason: 'no_cache' } }] });
+    expect(container.textContent).toContain('Prompt cache');
+    expect(container.textContent).toContain('No valid cache: the policy abstained');
+    expect(container.textContent).not.toContain('no_cache');
+    cleanup();
+  });
+});
+
 describe('TraceEntryRenderer — accessory requests (ROUT-1110)', () => {
   it.each([
     ['header', 'The client declared it with its request class header.'],
@@ -2237,5 +2358,44 @@ describe('TraceEntryRenderer — llm-policy verdict (ROUT-1120)', () => {
     render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'a' } }} />);
     expect(screen.getByText('a')).toBeTruthy();
     expect(screen.queryByTestId('trace-llm-policy-attempts')).toBeNull();
+  });
+});
+
+describe('TraceEntryRenderer — accessory requests rule (ROUT-1222)', () => {
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  // ROUT-1111: router:result is the order decided before the call; the first model may fail and a reserve answer.
+  it('router:result with a preferred model first lists the reserves and never claims who served', () => {
+    const { container } = show('router:result', { note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated', final: [{ model: 'anthropic/claude-haiku-4-5', weight: 1, hasPrompt: false }, { model: 'openai/b', weight: 0.5, hasPrompt: false }] });
+    expect(screen.queryByTestId('trace-auxiliary-rule')).toBeNull();
+    expect(container.textContent).toContain('Accessory requests without AI routing');
+    expect(container.textContent).toContain('Accessory request Classifier');
+    expect(container.textContent).toContain('Who serves them Dedicated model');
+    expect(container.textContent).toContain('Reserve models openai/b');
+    expect(container.textContent).not.toMatch(/serves the request|Served by/);
+    expect(container.textContent).not.toContain('auxiliary_request');
+    cleanup();
+  });
+
+  it('router:result ordered by the router itself says so', () => {
+    show('router:result', { note: 'auxiliary_request', auxiliary: 'title', mode: 'client-model', served: 'router', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe("No preferred model could serve: the router's policies that do not call a model chose openai/c, without AI routing.");
+    cleanup();
+  });
+
+  it('router:auxiliary with no valid model names the reason and each model left out', () => {
+    const { container } = show('router:auxiliary', { kind: 'classifier', mode: 'models', preferred: ['openai/a', 'openai/old'], reason: 'not_valid', notValid: [{ model: 'openai/a', reason: 'limit' }, { model: 'openai/old', reason: 'brand_new' }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe("No preferred model can serve now: the router's policies that do not call a model order its models.");
+    expect(container.textContent).toContain('Preferred models openai/a, openai/old');
+    expect(container.textContent).toContain('openai/a (over a limit)');
+    expect(container.textContent).toContain('openai/old (brand_new)');
+    cleanup();
+  });
+
+  it('router:auxiliary with a first model says it is tried first', () => {
+    show('router:auxiliary', { kind: 'summary', mode: 'client-model', preferred: ['openai/a'], first: 'openai/a' });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe('openai/a is tried first; no model decides the order.');
+    cleanup();
   });
 });

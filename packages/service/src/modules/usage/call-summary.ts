@@ -46,7 +46,8 @@ function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefine
   if (r.routedBy === 'exception') return 'exception';
   if (r.experimentId) return 'experiment';
   const note = str(result?.note);
-  if (note === 'client_model_required' || note === 'tool_loop_model_kept') return note;
+  if (note === 'client_model_required' || note === 'tool_loop_model_kept' || note === 'auxiliary_request') return note;
+  if (note === 'cache_affinity_kept') return 'cache_affinity';
   if (note === 'single_candidate_bypass') return 'single_candidate';
   if (recap) {
     if (recap.decision !== undefined) return 'ranking_decision_model';
@@ -176,6 +177,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.callConfig ? { tier: record.callConfig.tier } : {}),
       ...(applied && Object.keys(applied).length > 0 ? { applied } : {}),
       ...(record.callConfig?.skipped?.length ? { skipped: record.callConfig.skipped.map((s) => ({ setting: s.setting, reason: s.reason })) } : {}),
+      ...(record.callConfig?.effortReason ? { effortReason: record.callConfig.effortReason } : {}),
       ...(record.experimentId ? { experimentId: record.experimentId } : {}),
       ...(record.orchestratorId ? { orchestratorId: record.orchestratorId } : {}),
     },

@@ -3,23 +3,36 @@ import { useAuth } from '../AuthContext';
 import { getProviderDescriptors, type ProviderDescriptor } from '../api';
 
 // Module-level cache so every page shares a single descriptors fetch.
-let cache: Record<string, string> | null = null;
-let inflight: Promise<Record<string, string>> | null = null;
+let cache: ProviderDescriptor[] | null = null;
+let inflight: Promise<ProviderDescriptor[] | null> | null = null;
 
-async function loadLabels(): Promise<Record<string, string>> {
-  if (cache) return cache;
+function loadDescriptors(): Promise<ProviderDescriptor[] | null> {
   if (!inflight) {
     // Promise.resolve().then wraps the call so a synchronous throw (e.g. an unmocked
     // getProviderDescriptors in a test) becomes a caught rejection, never an unhandled one.
     inflight = Promise.resolve()
       .then(() => getProviderDescriptors())
-      .then((ds: ProviderDescriptor[]) => {
-        cache = Object.fromEntries(ds.map((d) => [d.id, d.label]));
-        return cache;
-      })
-      .catch(() => ({}) as Record<string, string>);
+      .then((ds: ProviderDescriptor[]) => (cache = ds))
+      .catch(() => null);
   }
   return inflight;
+}
+
+/**
+ * The service provider descriptors, shared by every page. Undefined until loaded,
+ * when the load fails, or without connections:read (the endpoint would answer 403).
+ */
+export function useProviderDescriptors(): ProviderDescriptor[] | undefined {
+  const { can } = useAuth();
+  const allowed = can('connections:read');
+  const [descriptors, setDescriptors] = useState<ProviderDescriptor[] | undefined>(allowed ? cache ?? undefined : undefined);
+  useEffect(() => {
+    if (!allowed) return;
+    let alive = true;
+    void loadDescriptors().then((ds) => { if (alive && ds) setDescriptors(ds); });
+    return () => { alive = false; };
+  }, [allowed]);
+  return descriptors;
 }
 
 /**
@@ -28,14 +41,6 @@ async function loadLabels(): Promise<Record<string, string>> {
  * or when unknown. Source of truth is the service provider descriptors.
  */
 export function useProviderLabels(): (id: string) => string {
-  const { can } = useAuth();
-  const allowed = can('connections:read');
-  const [labels, setLabels] = useState<Record<string, string>>(cache ?? {});
-  useEffect(() => {
-    if (!allowed) return; // descriptors need connections:read: fall back to raw ids, no 403
-    let alive = true;
-    void loadLabels().then((l) => { if (alive) setLabels(l); });
-    return () => { alive = false; };
-  }, [allowed]);
-  return (id: string) => labels[id] ?? id;
+  const descriptors = useProviderDescriptors();
+  return (id: string) => descriptors?.find((d) => d.id === id)?.label ?? id;
 }

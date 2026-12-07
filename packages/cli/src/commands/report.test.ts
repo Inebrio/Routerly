@@ -88,6 +88,31 @@ describe('report usage', () => {
     expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*n\/a\s*│\s*240/);
   });
 
+  it('groups with --group-by and --compare through /api/usage/aggregate (ROUT-1100)', async () => {
+    const f = { calls: 4, errors: 1, inputTokens: 100, outputTokens: 10, cachedInputTokens: null, cacheCreationInputTokens: null, unknownCacheCalls: 4, unknownTokenCalls: 1, latencyMedianMs: 120, latencyP95Ms: 300, cost: null, unpricedCalls: 2 };
+    const delta = { ...f, calls: 3, cost: null };
+    mockApi.mockResolvedValue({
+      groupBy: 'token', window: { from: 'a', to: 'b' }, compareWindow: { from: 'c', to: 'd' },
+      totals: { ...f, previous: { ...f, calls: 1 }, delta },
+      rows: [{ key: 't1', ...f, previous: { ...f, calls: 1 }, delta }, { key: null, ...f, previous: { ...f, calls: 0 }, delta }],
+    });
+    const { out } = await run('usage', '--period', 'daily', '--group-by', 'token', '--compare', '--token', 't1,t2');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringMatching(/^\/api\/usage\/aggregate\?.*groupBy=token.*compare=previous/));
+    expect(mockApi.mock.calls[0]![1]).toContain('tokenIds=t1%2Ct2');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toMatch(/Router token\s*│\s*Calls/);
+    expect(text).toContain('(no router token)');
+    expect(text).toMatch(/\+3/);
+    expect(text).toContain('without a price');
+  });
+
+  it('refuses --compare without --group-by and an unknown group', async () => {
+    const { err } = await run('usage', '--compare');
+    expect(stripAnsi(err.join('\n'))).toContain('--compare needs --group-by');
+    expect((await run('usage', '--group-by', 'week')).err.join('\n')).toContain("unknown group 'week'");
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('prints usage table with model breakdown', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -612,6 +637,20 @@ describe('report calls', () => {
     const { err } = await run('calls', '--caller', 'garbage');
     expect(err.join('\n')).toContain("unknown caller 'garbage'");
     expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('--status is sent as the status filter and the HTTP column shows the status, n/a when unknown (ROUT-1098)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [
+      { ...usageFixture.records[0], outcome: 'error', errorStatus: 429 },
+      { ...usageFixture.records[0], outcome: 'error' },
+      { ...usageFixture.records[0], outcome: 'success' },
+    ] });
+    const { out } = await run('calls', '--status', '429,unknown');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('status=429%2Cunknown'));
+    const text = out.join('\n');
+    expect(text).toContain('HTTP');
+    expect(text).toContain('429');
+    expect(text).toContain('n/a');
   });
 
   it('appends --token filter as tokenIds', async () => {
@@ -1286,6 +1325,22 @@ describe('report call-config (ROUT-841)', () => {
     expect(text).toContain('Thinking off (ds-e2e): a tool-call turn came back without its reasoning');
     expect(text).toContain('Thinking off (ds-e2e): the provider refused the request about reasoning_content, retried once');
     expect(text).not.toContain('No call configuration decision');
+  });
+  it('ROUT-1127: names an effort adjustment, by reason, and the skip reason of the call', async () => {
+    mockApi.mockResolvedValue({
+      callConfig: { tier: 'high', source: 'router', applied: { maxOutputTokens: 4096 }, skipped: [{ setting: 'effort', reason: 'tools_unsupported' }] },
+      trace: [
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', reason: 'tools_unsupported', requested: 'high', sent: 'none' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-5.5', reason: 'tools_unsupported', requested: 'low' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'azure/x', reason: 'upstream_400_retry', requested: 'low', sent: 'none' } },
+        { message: 'router:call-config', details: { tier: 'high', source: 'router', policies: [], desired: {} } },
+      ],
+    });
+    const text = stripAnsi((await run('call-config', 'abc')).out.join('\n'));
+    expect(text).toContain('Effort adjusted (openai/gpt-6-luna): asked effort high, sent none; the model takes no reasoning effort in a request with tools');
+    expect(text).toContain('Effort adjusted (openai/gpt-5.5): asked effort low, sent none (field removed);');
+    expect(text).toContain('Effort adjusted (azure/x): asked effort low, sent none; the provider refused function tools with a reasoning effort, retried once with effort none');
+    expect(text).toContain('not sent: effort (the model takes no effort in a request with tools)');
   });
   it('ROUT-1057: --json carries the compat decisions', async () => {
     const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };

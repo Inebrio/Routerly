@@ -234,7 +234,7 @@ describe.each([
     expect(body).toContain(text);
   });
 
-  it.each([['mock-429', 429], ['mock-500', 500], ['mock-401', 401], ['sk-real-looking', 401]] as const)('%s answers %i', async (cred, status) => {
+  it.each([['mock-429', 429], ['mock-500', 500], ['mock-503', 503], ['mock-401', 401], ['sk-real-looking', 401]] as const)('%s answers %i', async (cred, status) => {
     expect((await call(cred)).status).toBe(status);
   });
 

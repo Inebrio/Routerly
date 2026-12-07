@@ -232,6 +232,14 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `inertia`
+
+**Type:** scoring, never excludes. Implementation: `routing/policies/inertia.ts` (`inertiaScores` is the pure formula, `inertiaPolicy` reads the state). Config contract in shared (`inertiaConfigIssues`, `INERTIA_DEFAULTS`, `INERTIA_RANGES`).
+
+State: `routing/conversationCache.ts` (ROUT-1108), extended, no second store. `ConversationTurn.cached` lists every model that holds the conversation's context (tokens, timestamp); the turn read at ingress is attached to the request object (`attachConversationTurn`) and the policy gets it with `conversationTurnOf` (computed again when the request did not go through ingress, as in simulation). A conversation without an id moves to a new slot at every turn and carries its models with it. The policy marks the turn `persist` and sets its duration; the tracker settles it after the answered call and writes `data/conversation-cache.json` (`CONFIG_PATHS.conversationCache`, `writeFileAtomic`, writes coalesced: one at a time, a later change schedules one more). The file is read once on first use; entries past their duration are dropped, a damaged file is ignored. Only conversations seen by an `inertia` policy are written.
+
+Scoring and the trace `detail` are described in [routing concepts](../concepts/routing.md#inertia).
+
 ### `window-pacing`
 
 **Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570, one read per connection per request). Config contract in shared (`windowPacingConfigIssues`, `WINDOW_PACING_DEFAULTS`).
@@ -276,7 +284,7 @@ If the embedding call itself fails (e.g. provider is unavailable), the policy de
 
 | Config key | Default | Description |
 |------------|---------|-------------|
-| `embedding_provider` | _(required)_ | `openai` or `ollama` |
+| `embedding_provider` | _(required)_ | `openai` or `ollama`; at call time the dialect follows the registered embedding model's provider (for example `ollama/nomic-embed-text` uses Ollama `/api/embed`) |
 | `embedding_model` | _(required)_ | Embedding model ID. The model must have `capabilities.embedding = true` in `models.json`. Credentials (`apiKey`, `endpoint`) are resolved from the model registry automatically. |
 | `embedding_endpoint` | — | Custom base URL override (useful for self-hosted Ollama). If not provided, the endpoint is looked up from the model registry. |
 | `embedding_api_key` | — | API key override. If not provided, the key is looked up from the model registry. |
@@ -438,6 +446,8 @@ non-streaming:
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
 | `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model demoted as unhealthy (health policy or open circuit breaker) or on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
 | `abort` | Return the provider error at the first upstream failure; no other model is tried. A local skip (budget refusal, unknown model) is not a failure and does not abort. |
+
+A candidate whose connection or model enters a cooldown or lockout while the request is running is skipped without a call once another attempt was made (traced as `router:fallback`, reason `cooldown`). The first candidate is always tried.
 
 - Streaming requests fail over only before the first chunk is sent.
 - Every decision is traced as a `router:fallback` entry

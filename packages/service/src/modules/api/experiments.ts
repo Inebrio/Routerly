@@ -7,7 +7,7 @@ import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js
 import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
-import { computeExperimentMetrics } from '../experiments/metrics.js';
+import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from '../experiments/metrics.js';
 
 // ── Route-local auth helpers (mirrors api.ts/profiles.ts; no shared route-helper module exists) ──
 
@@ -136,17 +136,13 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     // ponytail: an explicit ISO window, not the period vocabulary /api/usage uses.
     // The caller already knows which window it wants; the server needs no names for them.
     const { from, to } = req.query;
-    const since = from ? new Date(from) : null;
-    const until = to ? new Date(to) : null;
-    // A date-only bound means the whole day, the same reading /api/usage gives it.
-    if (since && from!.length <= 10) since.setHours(0, 0, 0, 0);
-    if (until && to!.length <= 10) until.setHours(23, 59, 59, 999);
-    const windowed = since || until
-      ? records.filter(r => {
-        const ts = new Date(r.timestamp);
-        return (!since || ts >= since) && (!until || ts <= until);
-      })
-      : records;
+    let windowed: typeof records;
+    try {
+      windowed = filterByWindow(records, from, to);
+    } catch (e) {
+      if (e instanceof InvalidWindowError) return reply.status(400).send({ error: 'invalid_window', message: e.message });
+      throw e;
+    }
     return reply.send(computeExperimentMetrics(found, windowed, routers));
   });
 

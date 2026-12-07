@@ -160,3 +160,41 @@ describe('PUT /api/routers/:id — callConfig', () => {
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })
+
+describe('callConfig.fixedEffortPerTask on routers (ROUT-1132)', () => {
+  const FIXED = { ...CONFIG, fixedEffortPerTask: true }
+  /** A user with a built-in role (no custom role stored). */
+  function authAs(roleId: string, routers: unknown[] = []) {
+    mockVerifyToken.mockReturnValue({ sub: 'u1' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ id: 'u1', email: 'u@x.io', roleId, routerIds: [] }]
+      if (type === 'routers') return routers
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    return { authorization: 'Bearer jwt', 'content-type': 'application/json' }
+  }
+
+  it('is saved and read back on POST and PUT; absent stays absent (nothing turned on)', async () => {
+    const created = await call('POST', '/api/routers', authAs('operator'), { name: 'F', callConfig: FIXED })
+    expect(created.statusCode).toBe(201)
+    expect(lastWrittenRouters()[0].callConfig.fixedEffortPerTask).toBe(true)
+    const updated = await call('PUT', '/api/routers/r1', authAs('admin', [storedRouter({ callConfig: CONFIG })]), { callConfig: FIXED })
+    expect(updated.statusCode).toBe(200)
+    expect(updated.json().callConfig.fixedEffortPerTask).toBe(true)
+    const kept = await call('PUT', '/api/routers/r1', authAs('admin', [storedRouter({ callConfig: CONFIG })]), { name: 'R2' })
+    expect('fixedEffortPerTask' in kept.json().callConfig).toBe(false)
+  })
+
+  it('a value that is not a boolean is a 400 invalid_call_config on its path', async () => {
+    const res = await call('PUT', '/api/routers/r1', authAs('admin', [storedRouter()]), { callConfig: { ...CONFIG, fixedEffortPerTask: 1 } })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'invalid_call_config', fields: [{ path: 'fixedEffortPerTask' }] })
+  })
+
+  it('needs router:write: viewer 403, operator and admin 200', async () => {
+    for (const [role, status] of [['viewer', 403], ['operator', 200], ['admin', 200]] as const) {
+      expect((await call('PUT', '/api/routers/r1', authAs(role, [storedRouter()]), { callConfig: FIXED })).statusCode).toBe(status)
+    }
+  })
+})

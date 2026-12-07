@@ -5,8 +5,10 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
+import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
+import { modelKind } from './model-kind.js';
 import type { QuotaConsumptionAlert } from './quota-consumption.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
@@ -71,7 +73,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision' | 'auxiliary-requests';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */
@@ -189,6 +191,35 @@ export interface ConnectionQuota {
   declared?: DeclaredQuotaWindow[];
   /** Key of the window that is this connection's free allowance (ROUT-571); the `quota-first` policy reads it. Absent = no free quota. */
   freeWindow?: string;
+  /** How much one token of each kind weighs on the quota, relative to an input token (ROUT-1258). A component left out = from the model price. */
+  weights?: QuotaWeights;
+}
+
+/** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
+export interface QuotaWeights {
+  input?: number;
+  output?: number;
+  cacheRead?: number;
+  cacheWrite?: number;
+}
+
+/** Where an effective quota weight comes from: set on the connection, ratio of the model price to its input price, or unknown. */
+export type QuotaWeightOrigin = 'set' | 'price' | 'unknown';
+
+/** One effective quota weight. `value` is null only when `origin` is 'unknown'. `priceProvider`: the pay-per-use twin whose list price gave the ratio. */
+export interface EffectiveQuotaWeight {
+  value: number | null;
+  origin: QuotaWeightOrigin;
+  priceProvider?: string;
+}
+
+/** The four effective quota weights of one model of a connection (GET /api/connections/:id/quota). */
+export interface EffectiveQuotaWeights {
+  modelId: string;
+  input: EffectiveQuotaWeight;
+  output: EffectiveQuotaWeight;
+  cacheRead: EffectiveQuotaWeight;
+  cacheWrite: EffectiveQuotaWeight;
 }
 
 /** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
@@ -496,8 +527,14 @@ export interface ModelCapabilities {
 /** True for a decision model (answers predefined questions, cannot serve chat). The one place that reads the flag. */
 export const isDecisionModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.decision === true;
 
-/** True for an embedding model as routing treats it (the flag, never a guess from the id). */
-export const isEmbeddingModel = (m: { capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => m?.capabilities?.embedding === true;
+/**
+ * True for an embedding model as routing treats it: the flag, or an embedding id with no declared flag (ROUT-1106;
+ * create and the startup migration store the flag, this covers a hand-edited file). `embedding: false` always wins.
+ */
+export const isEmbeddingModel = (m: { id?: string; upstreamModelId?: string; capabilities?: ModelCapabilities | null | undefined } | undefined): boolean => {
+  const id = m?.upstreamModelId || m?.id;
+  return !!m && (id === undefined ? m.capabilities?.embedding === true : modelKind({ id, capabilities: m.capabilities }) === 'embedding');
+};
 
 /** True when the model has a tracked price (absent `cost` = not tracked, `0` = free). The one place that reads it. */
 export const hasPrice = (m: { cost?: TokenCost | null | undefined }): m is { cost: TokenCost } => m.cost != null;
@@ -585,6 +622,8 @@ export type EffectiveModel = ModelConfig & {
   connectionEnabled?: boolean;
   /** Label of the connection, set only for OAuth connections (read-only, derived): a 401 names it (ROUT-935). Never stored. */
   connectionLabel?: string;
+  /** Set to `false` only when the connection turned the quota header source off: unified headers then never set a pause (ROUT-1199). Read-only, derived, never stored. */
+  quotaHeader?: false;
 };
 
 /**
@@ -626,9 +665,9 @@ export interface RouterModelRef {
   modelId: string;
   prompt?: string;
   /**
-   * Whether this model ref is active for the router. Persisted, but not yet
-   * consumed by the routing engine (a later plan will wire routing to honor it);
-   * toggled today via the MCP `toggle_model` write tool.
+   * Legacy flag: persisted and kept by PUT /api/routers/:id, but not consumed by the
+   * routing engine, and nothing writes it any more (the MCP `toggle_model` tool that
+   * flipped it was removed in ROUT-1235; a model leaves the router through `models`).
    */
   enabled?: boolean;
   /** How these limits interact with the global model limits */
@@ -639,7 +678,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision', 'inertia'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 /** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */
@@ -809,8 +848,20 @@ export interface CallConfig {
   tiers: Partial<Record<CallTier, CallSettings>>
   /** Input thresholds default to 2000 / 16000; output thresholds (tokens the client asks for) are unused when absent. */
   thresholds?: { mediumFromTokens?: number; highFromTokens?: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number }
+  /**
+   * Fixed effort per task (ROUT-1132): the effort decided on a task's first round is reused on its tool-loop
+   * continuations; the output cap and verbosity still follow each round. Absent or false = off.
+   */
+  fixedEffortPerTask?: boolean
 }
-export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid'
+/**
+ * Why a round ran with the effort it did under `fixedEffortPerTask` (ROUT-1132): `first_round` opened the task and
+ * remembers its effort; `remembered` reused the task's; `changed` decided again because the configuration no longer
+ * admits the remembered value; `not_remembered` decided normally (no memory: expired, lost, or no turn anchor).
+ */
+export type CallEffortReason = 'first_round' | 'remembered' | 'changed' | 'not_remembered'
+/** `tools_unsupported`: the model takes no reasoning effort in a request with tools, so the effort is not sent (ROUT-1127). */
+export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid' | 'tools_unsupported'
 export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }
 export interface AppliedCallConfig {
   tier: CallTier
@@ -819,6 +870,8 @@ export interface AppliedCallConfig {
   skipped?: CallSettingSkip[]
   /** A policy in `values` mode contributed: the settings are the policies' combination, not the tier's column (ROUT-841). */
   valuesCombined?: true
+  /** Present only with `fixedEffortPerTask` on: where the round's effort came from (ROUT-1132). */
+  effortReason?: CallEffortReason
 }
 
 // ── Validation (one source for service, CLI and dashboard) ──
@@ -1177,6 +1230,41 @@ export interface RouterEffectiveRouting {
   llmRouting?: RouterEffectiveLlmRouting;
 }
 
+/**
+ * Advice about a router's routing set-up (ROUT-1112): derived at read time by the service, read-only, never stored.
+ * Clients show it and never recompute it. `suggestedModelIds` are chat models of another provider, outside the
+ * routing chain, at most three: a suggestion only, nothing is added or switched on.
+ */
+export type RouterRoutingWarning =
+  | {
+      /** The model that routes (the first usable one of the chain) draws on the same subscription as at least one target. */
+      code: 'routing_model_shares_subscription';
+      source: 'llm-policy' | 'call-config';
+      modelId: string;
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
+    }
+  | {
+      /** The routing model of the `llm` policy is on a subscription and no reserve of another connection can take over. */
+      code: 'routing_model_no_reserve';
+      modelId: string;
+      providerId: string;
+      connectionId: string;
+      /** `none`: no usable reserve at all; `same_connection`: the reserves are all on the same connection. */
+      reserves: 'none' | 'same_connection';
+      suggestedModelIds: string[];
+    }
+  | {
+      /** Every target of the router is on one subscription: when its quota runs out, nothing is left to serve. */
+      code: 'targets_single_subscription';
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
+    };
+
 /** Maps a ProfileKind to its concrete profile type. */
 export type ProfileOfKind<K extends ProfileKind> = Extract<Profile, { kind: K }>;
 
@@ -1378,6 +1466,8 @@ export interface RouterMember {
    * 'assigned'.
    */
   origin?: 'creator' | 'assigned';
+  /** Response-only (never stored): hash of this member, to send back as `revision` on a write. */
+  revision?: string;
 }
 
 export interface TokenModelRef {
@@ -1399,6 +1489,8 @@ export interface RouterToken {
   createdAt: string; // ISO 8601
   /** ISO 8601 timestamp of last use (updated on each authenticated request) */
   lastUsedAt?: string;
+  /** Response-only (never stored): hash of this token without its secret and `lastUsedAt`. */
+  revision?: string;
   /** ISO 8601 expiry timestamp; absent or null means never expires */
   expiresAt?: string;
   /** Per-token model-specific budget overrides */
@@ -1468,6 +1560,17 @@ export interface LegacyRouterSwitches {
   allowCostlierModels?: boolean;
 }
 
+/** Who serves the auxiliary requests: the model the client asked for, or the dedicated `modelIds` (in order, the rest are fallbacks). */
+export const AUXILIARY_SERVE_WITH = ['client-model', 'models'] as const;
+export type AuxiliaryServeWith = typeof AUXILIARY_SERVE_WITH[number];
+
+export interface AuxiliaryRequestsConfig {
+  enabled: boolean;
+  serveWith?: AuxiliaryServeWith;
+  /** Chat models, in order; required and not empty with `serveWith: 'models'`, absent otherwise. */
+  modelIds?: string[];
+}
+
 export interface RouterConfig {
   id: string;
   name: string;
@@ -1490,6 +1593,10 @@ export interface RouterConfig {
   policies?: RoutingPolicy[];
   /** Response-only (never stored): what the routing really applies, see {@link RouterEffectiveRouting}. */
   effectiveRouting?: RouterEffectiveRouting;
+  /** Response-only (never stored, ignored in a body): advice about the routing set-up. `[]` = none; absent on an orchestrator. */
+  routingWarnings?: RouterRoutingWarning[];
+  /** Response-only (never stored, ignored in a body): hash of the stored router, see `revision` in the API docs. */
+  revision?: string;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
@@ -1576,6 +1683,11 @@ export interface RouterConfig {
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Auxiliary requests of a client (title, summary, topic detection, ...): which model serves them.
+   * Absent = off, nothing is decided for them (ROUT-1220). Kind `router` only.
+   */
+  auxiliaryRequests?: AuxiliaryRequestsConfig;
   /**
    * Keeps optimizers and the compactor from rewriting the part of the conversation already sent to a
    * provider with prompt cache, which would drop the cached prefix. Absent or `false` = nothing is
@@ -1945,6 +2057,41 @@ export interface UsageRetentionConfig {
   maxAgeDays?: number;
   /** Keep the file under this size in MB, dropping the oldest records first. Omitted = no size limit. */
   maxSizeMb?: number;
+}
+
+/** State of the periodic retention sweep, kept in memory by the service (ROUT-1243). `null` until a round started since boot. */
+export interface SweepStatus {
+  running: boolean;
+  lastStartedAt: string;
+  /** End of the last round that finished; null while the first one runs. */
+  lastFinishedAt: string | null;
+  /** End of the last round that succeeded for every file; null if none did yet. */
+  lastSuccessAt: string | null;
+  /** Error of the last finished round (no absolute paths); null after a clean round. */
+  lastError: { at: string; message: string } | null;
+  /** Records removed by the last finished round (not a total since boot). */
+  removed: { usage: number; activity: number; traceContent: number };
+}
+
+/** Size and content of one history file. A missing file is 0, 0, null. */
+export interface UsageFileStats {
+  bytes: number;
+  records: number;
+  /** Oldest record timestamp; null when no record has a readable one. */
+  oldestAt: string | null;
+}
+
+/** `GET /api/usage/storage` (ROUT-1243). */
+export interface UsageStorage {
+  usage: UsageFileStats;
+  activity: UsageFileStats;
+  retention: {
+    /** null = no limit configured. */
+    usageRetention: UsageRetentionConfig | null;
+    /** Effective hours: an absent setting reads as 24. */
+    traceContentRetentionHours: number;
+  };
+  sweep: SweepStatus | null;
 }
 
 // ─── Update info ─────────────────────────────────────────────────────────────
@@ -2322,6 +2469,11 @@ export interface CacheSwitchStat {
   /** USD of the rewritten tokens at this model's input price (cache write price when the provider reports writes). Null when the model has no price or the tokens are unknown. */
   cost: number | null;
   reason: 'model_change';
+  /**
+   * Set when the `inertia` policy in `always` mode held a model and this call was answered by another one (ROUT-1214): why the hold
+   * ended (the engine released it) or `upstream_failed` (the held model was tried and failed). Absent when the hold was kept or not set.
+   */
+  pinReleased?: PinReleaseReason | 'upstream_failed';
 }
 
 /** What a routing call (`callType: 'routing'`) decided for: the kind of policy that made it (ROUT-1102). */
@@ -2389,6 +2541,12 @@ export interface UsageRecord {
   tokensPerSec?: number;
   outcome: CallOutcome;
   errorMessage?: string;
+  /**
+   * HTTP status of the attempt: the provider's, or the one Routerly answered when it refused itself
+   * (503 no model, budget). Absent = unknown (success records, records written before 0.6.2, errors
+   * that carry no status); never inferred from the message (ROUT-1098).
+   */
+  errorStatus?: number;
   /**
    * Set on an `error` record when the provider refused the request for content policy
    * (classifier category `content-safety`). A refusal is an outcome of the request, not a
@@ -2512,6 +2670,8 @@ export interface UsageByModelEntry {
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
   errors: number;
+  /** `errors` split by HTTP status; `unknown` for failed calls with no recorded status (ROUT-1098). Sums to `errors`. */
+  errorsByStatus: Record<string, number>;
   /** Count of outcome === 'success' (for client-side successRate = success/calls). */
   success: number;
   /** Mean latencyMs over records that carry a latency (0 when none). */
