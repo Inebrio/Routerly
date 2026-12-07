@@ -3022,10 +3022,6 @@
         "legendYes": "modellen kan gjøre det",
         "legendNo": "forespørsler som trenger det hopper over denne modellen",
         "items": {
-          "decision": {
-            "label": "Beslutningsmodell",
-            "hint": "Besvarer rutingbeslutninger via chat uten å betjene chatforespørsler"
-          },
           "tools": {
             "label": "Verktøykall",
             "hint": "Funksjons- og verktøykall"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "JSON-utdata",
             "hint": "Strukturerte JSON-svar"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-embeddings i stedet for chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "Lagre endringer",
       "createClone": "Opprett klon",
-      "createModel": "Opprett modell"
+      "createModel": "Opprett modell",
+      "kind": {
+        "label": "Modelltype",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Beslutning"
+        },
+        "hints": {
+          "chat": "Svarer på chatforespørsler. Angi nedenfor hva den støtter.",
+          "embedding": "Genererer vektor-embeddinger, ikke chatsvar.",
+          "decision": "Svarer på spørsmål med forhåndsdefinerte alternativer. Den kan ikke håndtere chatforespørsler."
+        },
+        "lockedProvider": "Denne leverandøren betjener bare beslutningsmodeller, så typen kan ikke endres.",
+        "errors": {
+          "kind_conflict": "Typen er i konflikt med egenskapene som er angitt for denne modellen.",
+          "kind_not_supported": "Denne leverandøren betjener bare beslutningsmodeller."
+        }
+      }
     },
     "page": {
       "title": "Modeller",
@@ -4872,7 +4882,8 @@
     "deleteAll": "Slett all fanget tekst"
   },
   "decision": {
-    "egressNotice": "Denne leverandøren svarer på spørsmål om innhold, så teksten i forespørsler og svar som en funksjon sender til den, deles med tredjeparten. Bruk den kun hvis dataprivacy-policyen din tillater det."
+    "egressNotice": "Denne leverandøren svarer på spørsmål om innhold, så teksten i forespørsler og svar som en funksjon sender til den, deles med tredjeparten. Bruk den kun hvis dataprivacy-policyen din tillater det.",
+    "egressNoticeViaChat": "Denne modellen svarer via en chatleverandør: teksten i forespørsler og svar sendes til den, og sikkerheten angis av modellen selv, den er ikke målt. Bruk den bare hvis datapolicyen din tillater det."
   },
   "mcpServers": {
     "title": "MCP servers",

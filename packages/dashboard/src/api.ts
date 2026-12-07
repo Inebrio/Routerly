@@ -321,7 +321,7 @@ export interface Model {
   /** False when the model's connection is disabled: it receives no traffic. */
   connectionEnabled?: boolean;
   upstreamModelId?: string;
-  /** What the model is served as, answered by the server (ROUT-1106). Absent on older servers: the dashboard derives it. */
+  /** What the model is for, as the service serves it (ROUT-1106). Absent on an older service: the dashboard and the form derive it. */
   kind?: 'chat' | 'embedding' | 'decision';
   /** Absent = price not tracked (ROUT-547): not 0 (free). */
   cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
@@ -373,6 +373,8 @@ export interface CatalogEntry {
   /** Null = the catalog publishes no price (not tracked, not free). */
   pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
   local?: boolean;
+  /** What the model is for; `embedding` and `decision` stay for older services. */
+  kind?: 'chat' | 'embedding' | 'decision';
   embedding?: boolean;
   decision?: boolean;
   isConfigured: boolean;
@@ -437,6 +439,8 @@ export const createModel = (data: {
   pricingTiers?: PricingTier[];
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** The type of the model; create sends it always, an update only when changed. */
+  kind?: 'chat' | 'embedding' | 'decision';
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>('/models', { method: 'POST', body: JSON.stringify(data) });
@@ -455,6 +459,8 @@ export const updateModel = (id: string, data: {
   pricingTiers?: PricingTier[];
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** The type of the model; create sends it always, an update only when changed. */
+  kind?: 'chat' | 'embedding' | 'decision';
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
