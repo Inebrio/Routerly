@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Tür, bu model için belirtilen yeteneklerle çelişiyor.",
           "kind_not_supported": "Bu sağlayıcı yalnızca karar modellerine hizmet verir."
+        },
+        "inUse": {
+          "message": "Bu model bu yerlerde kullanılıyor. Türünü değiştirmek bunları etkiler:",
+          "confirm": "Türü değiştir"
         }
       }
     },

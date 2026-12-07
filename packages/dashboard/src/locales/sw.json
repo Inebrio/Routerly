@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Aina hii inakinzana na uwezo uliotangazwa kwa modeli hii.",
           "kind_not_supported": "Mtoa huduma huyu huhudumia modeli za uamuzi pekee."
+        },
+        "inUse": {
+          "message": "Modeli hii inatumika mahali hapa. Kubadilisha aina yake kutawaathiri:",
+          "confirm": "Badilisha aina"
         }
       }
     },

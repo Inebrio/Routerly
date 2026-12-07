@@ -8,6 +8,7 @@ vi.mock('../api', () => ({
   getModels: vi.fn(),
   createModel: vi.fn(),
   updateModel: vi.fn(),
+  getModelUsages: vi.fn(),
   testOpenAIOAuth: vi.fn(),
   testModel: vi.fn(),
   getProviders: vi.fn(),
@@ -48,8 +49,9 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors } from '../api';
+import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
+const mockGetModelUsages = vi.mocked(getModelUsages);
 const mockGetProviders = vi.mocked(getProviders);
 const mockCreateModel = vi.mocked(createModel as (...a: unknown[]) => Promise<unknown>);
 const mockUpdateModel = vi.mocked(updateModel as (...a: unknown[]) => Promise<unknown>);
@@ -190,6 +192,7 @@ beforeEach(() => {
   mockCreateModel.mockResolvedValue({});
   mockUpdateModel.mockResolvedValue({});
   mockGetConnections.mockResolvedValue([]);
+  mockGetModelUsages.mockResolvedValue([]);
   vi.mocked(getModelLimits).mockResolvedValue([]);
   mockGetDescriptors.mockResolvedValue([
     { id: 'openai-web', label: 'OpenAI (Web)', supportLevel: 'web', nativeCapabilities: {} },
@@ -4186,5 +4189,89 @@ describe('ModelFormPage — model type (ROUT-1210)', () => {
     await waitFor(() => expect(kindState()).toBe('Chat'));
     await user.click(screen.getByRole('button', { name: /Create model/ }));
     expect(await screen.findByText('The type conflicts with the capabilities declared for this model.')).toBeTruthy();
+  });
+});
+
+// ── ROUT-1211: changing the type of a model in use is confirmed with the places using it ──
+describe('ModelFormPage — type change on a model in use (ROUT-1211)', () => {
+  const inUse = [
+    { modelId: 'openai/gpt-5.2', type: 'router' as const, id: 'main', name: 'Main router' },
+    { modelId: 'openai/gpt-5.2', type: 'profile' as const, id: 'prod', name: 'Prod profile' },
+  ];
+  const lastUpdate = () => (mockUpdateModel.mock.calls[mockUpdateModel.mock.calls.length - 1] as unknown[])[1] as Record<string, unknown>;
+
+  async function openEditChangingType(user: ReturnType<typeof userEvent.setup>) {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', kind: 'chat', capabilities: { vision: true } })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(kindState()).toBe('Chat'));
+    await kindSet(user, 'Embedding');
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
+  }
+
+  it('confirms with the list of places, and saving sends the new type', async () => {
+    const user = userEvent.setup();
+    mockGetModelUsages.mockResolvedValue(inUse);
+    await openEditChangingType(user);
+    expect(mockGetModelUsages).toHaveBeenCalledWith(['openai/gpt-5.2']);
+    expect(await screen.findByText(/is used in these places/i)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Main router' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Prod profile' })).toBeTruthy();
+    expect(mockUpdateModel).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Change type/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
+    expect(lastUpdate().kind).toBe('embedding');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/models');
+  });
+
+  it('cancelling the confirmation writes nothing', async () => {
+    const user = userEvent.setup();
+    mockGetModelUsages.mockResolvedValue(inUse);
+    await openEditChangingType(user);
+    expect(await screen.findByText(/is used in these places/i)).toBeTruthy();
+    // Two Cancel buttons: the form's and the dialog's; the dialog's is the last in the DOM.
+    const cancels = screen.getAllByRole('button', { name: /^Cancel$/ });
+    await user.click(cancels[cancels.length - 1]!);
+    await waitFor(() => expect(screen.queryByText(/is used in these places/i)).toBeNull());
+    expect(mockUpdateModel).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('a model not used anywhere saves without a dialog', async () => {
+    const user = userEvent.setup();
+    mockGetModelUsages.mockResolvedValue([]);
+    await openEditChangingType(user);
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
+    expect(lastUpdate().kind).toBe('embedding');
+    expect(screen.queryByText(/is used in these places/i)).toBeNull();
+  });
+
+  it('an error reading the usages shows a page error and saves nothing', async () => {
+    const user = userEvent.setup();
+    mockGetModelUsages.mockRejectedValue(new Error('network down'));
+    await openEditChangingType(user);
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts.some(a => a.textContent?.includes('network down'))).toBe(true);
+    expect(screen.getByText('network down')).toBeTruthy();
+    expect(mockUpdateModel).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('saving an edit without changing the type makes no usages request', async () => {
+    const user = userEvent.setup();
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', kind: 'chat' })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(kindState()).toBe('Chat'));
+    await user.click(screen.getByRole('button', { name: /Save changes/ }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalledTimes(1));
+    expect(mockGetModelUsages).not.toHaveBeenCalled();
+  });
+
+  it('a viewer (no model:write) makes no usages request', async () => {
+    denied.push('model:write');
+    mockGetModels.mockResolvedValue([makeModel({ id: 'openai/gpt-5.2', kind: 'chat' })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(kindState()).toBe('Chat'));
+    fireEvent.submit(document.querySelector('form')!);
+    expect(mockGetModelUsages).not.toHaveBeenCalled();
   });
 });

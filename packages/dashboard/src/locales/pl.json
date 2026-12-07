@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Typ jest sprzeczny z możliwościami zadeklarowanymi dla tego modelu.",
           "kind_not_supported": "Ten dostawca obsługuje tylko modele decyzyjne."
+        },
+        "inUse": {
+          "message": "Ten model jest używany w tych miejscach. Zmiana jego typu wpłynie na nie:",
+          "confirm": "Zmień typ"
         }
       }
     },

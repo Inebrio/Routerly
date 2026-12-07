@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Salungat ang uri sa mga kakayahang idineklara para sa modelong ito.",
           "kind_not_supported": "Mga decision model lang ang sineserbisyuhan ng provider na ito."
+        },
+        "inUse": {
+          "message": "Ginagamit ang modelong ito sa mga lugar na ito. Ang pagbabago ng uri ay makaapekto sa mga ito:",
+          "confirm": "Palitan ang uri"
         }
       }
     },

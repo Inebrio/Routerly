@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Het type conflicteert met de mogelijkheden die voor dit model zijn opgegeven.",
           "kind_not_supported": "Deze provider bedient alleen beslissingsmodellen."
+        },
+        "inUse": {
+          "message": "Dit model wordt op deze plekken gebruikt. Het wijzigen van het type heeft invloed erop:",
+          "confirm": "Type wijzigen"
         }
       }
     },

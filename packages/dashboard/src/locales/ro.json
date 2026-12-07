@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Tipul intră în conflict cu capabilitățile declarate pentru acest model.",
           "kind_not_supported": "Acest furnizor deservește doar modele de decizie."
+        },
+        "inUse": {
+          "message": "Acest model este folosit în aceste locuri. Schimbarea tipului le afectează:",
+          "confirm": "Schimbă tipul"
         }
       }
     },

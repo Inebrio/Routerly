@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Typen står i konflikt med de funktioner som angetts för den här modellen.",
           "kind_not_supported": "Den här leverantören hanterar bara beslutsmodeller."
+        },
+        "inUse": {
+          "message": "Denna modell används på dessa platser. Att ändra typen påverkar dem:",
+          "confirm": "Ändra typ"
         }
       }
     },

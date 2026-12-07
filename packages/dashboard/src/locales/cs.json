@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "Typ je v rozporu se schopnostmi deklarovanými pro tento model.",
           "kind_not_supported": "Tento poskytovatel obsluhuje pouze rozhodovací modely."
+        },
+        "inUse": {
+          "message": "Tento model se v těchto místech používá. Změna jeho typu je ovlivní:",
+          "confirm": "Změnit typ"
         }
       }
     },

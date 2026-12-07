@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "A típus ütközik a modellhez megadott képességekkel.",
           "kind_not_supported": "Ez a szolgáltató csak döntési modelleket szolgál ki."
+        },
+        "inUse": {
+          "message": "Ezt a modellt ezeken a helyeken használjuk. A típus módosítása érinti őket:",
+          "confirm": "Típus módosítása"
         }
       }
     },

@@ -3135,6 +3135,10 @@
         "errors": {
           "kind_conflict": "该类型与此模型已声明的能力冲突。",
           "kind_not_supported": "此提供商仅提供决策模型。"
+        },
+        "inUse": {
+          "message": "此模型在这些位置使用。更改类型将影响它们：",
+          "confirm": "更改类型"
         }
       }
     },
