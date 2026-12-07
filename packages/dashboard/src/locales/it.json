@@ -4885,7 +4885,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configurazione delle chiamate",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Classifica con modello decisionale"
+        "ranking-decision": "Classifica con modello decisionale",
+        "auxiliary-requests": "Richieste accessorie"
       },
       "passthrough": "Il passthrough non è mai idoneo con requisiti di privacy attivi: usa la credenziale del client, quindi Routerly non conosce piano, regione o conservazione. Sono idonei solo i modelli propri del router.",
       "intro": "Ogni destinazione è verificata sui requisiti qui sopra con i claim privacy dichiarati sulla sua connessione o sul suo modello. Un claim sconosciuto non soddisfa mai un requisito.",

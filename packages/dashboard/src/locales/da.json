@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kaldkonfiguration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Rangering med beslutningsmodel"
+        "ranking-decision": "Rangering med beslutningsmodel",
+        "auxiliary-requests": "Hjælpeforespørgsler"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Hver destination kontrolleres mod kravene ovenfor ved brug af de privatlivskrav, der er angivet på dens forbindelse eller model. Ukendte krav opfylder aldrig et krav.",

@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "کال کی ترتیب",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "فیصلہ ماڈل سے درجہ بندی"
+        "ranking-decision": "فیصلہ ماڈل سے درجہ بندی",
+        "auxiliary-requests": "ذیلی درخواستیں"
       },
       "passthrough": "جب پرائیویسی شرائط فعال ہوں تو passthrough فارورڈ کبھی اہل نہیں ہوتا: یہ کلائنٹ کے اپنے اسناد استعمال کرتا ہے، اس لیے Routerly اس کا منصوبہ، علاقہ یا محفوظ کرنے کا دورانیہ نہیں جان سکتا۔ صرف اس روٹر کے اپنے ماڈلز اہل ہیں۔",
       "intro": "ہر منزل کو اوپر دیے گئے تقاضوں کے خلاف اس کی کنکشن یا ماڈل پر ظاہر کردہ پرائیویسی دعووں کے ذریعے چیک کیا جاتا ہے۔ نامعلوم دعوے کبھی بھی تقاضوں کو پورا نہیں کرتے۔",

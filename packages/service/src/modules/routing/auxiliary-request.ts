@@ -4,7 +4,7 @@
  * known signature. Never one with tools, never on the user's text, and no size heuristic: the second
  * stage of a real classifier asks for thousands of output tokens.
  */
-import type { AuxiliaryKind, TraceEntry } from '@routerly/shared';
+import type { AuxiliaryKind, AuxiliaryRequestsConfig, RouterConfig, TraceEntry } from '@routerly/shared';
 import type { ProxyContext } from '../reverse-proxy/context.js';
 import type { Processor } from '../../core/index.js';
 import { setTraceAuxiliary } from '../trace/store.js';
@@ -60,6 +60,20 @@ export function recognizeAuxiliary(headers: Record<string, unknown>, body: unkno
   if (declared) return { kind: kind ?? 'other', via: 'header' };
   return kind ? { kind, via: 'signature' } : undefined;
 }
+
+/**
+ * The router's rule for accessory requests (ROUT-1221), when it applies to a request of this kind: the request
+ * is accessory, the router is of kind `router` (an orchestrator applies the rule of the candidate that routes,
+ * a passthrough never offers it) and the rule is switched on. The one place that decides it; every processor
+ * that stands aside for such a request asks here.
+ */
+export function auxiliaryRuleOf(router: Pick<RouterConfig, 'kind' | 'auxiliaryRequests'>, kind: AuxiliaryKind | undefined): AuxiliaryRequestsConfig | undefined {
+  if (!kind || (router.kind ?? 'router') !== 'router') return undefined;
+  return router.auxiliaryRequests?.enabled === true ? router.auxiliaryRequests : undefined;
+}
+
+/** The rule as the context sees it: its current router (the candidate's, under an orchestrator) and the kind marked at ingress. */
+export const auxiliaryRuleApplies = (ctx: Pick<ProxyContext, 'router' | 'auxiliary'>): boolean => auxiliaryRuleOf(ctx.router, ctx.auxiliary) !== undefined;
 
 export function auxiliaryTraceEntry(found: AuxiliaryRecognition): TraceEntry {
   return { panel: 'router-request', message: 'request:auxiliary', details: { kind: found.kind, via: found.via } };

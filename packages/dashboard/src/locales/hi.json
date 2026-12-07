@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "कॉल कॉन्फ़िगरेशन",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "निर्णय मॉडल से रैंकिंग"
+        "ranking-decision": "निर्णय मॉडल से रैंकिंग",
+        "auxiliary-requests": "सहायक अनुरोध"
       },
       "passthrough": "जब गोपनीयता आवश्यकताएँ सक्रिय हों तो passthrough फॉरवर्ड कभी पात्र नहीं होता: यह ग्राहक के अपने क्रेडेंशियल का उपयोग करता है, इसलिए Routerly इसकी योजना, क्षेत्र या प्रतिधारण नहीं जान सकता। केवल इस राउटर के अपने मॉडल पात्र हैं।",
       "intro": "प्रत्येक गंतव्य को ऊपर की आवश्यकताओं के खिलाफ इसके कनेक्शन या मॉडल पर घोषित गोपनीयता दावों के अनुसार जांचा जाता है। अज्ञात दावे कभी भी कोई आवश्यकता पूरी नहीं करते।",

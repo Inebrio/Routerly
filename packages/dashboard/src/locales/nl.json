@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Oproepconfiguratie",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Rangschikking met beslissingsmodel"
+        "ranking-decision": "Rangschikking met beslissingsmodel",
+        "auxiliary-requests": "Hulpverzoeken"
       },
       "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
       "intro": "Elke bestemming wordt gecontroleerd aan de hand van de bovenstaande vereisten met de privacyclaims die op de verbinding of het model zijn gedeclareerd. Onbekende claims voldoen nooit aan een vereiste.",

@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasi panggilan",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Pemeringkatan model keputusan"
+        "ranking-decision": "Pemeringkatan model keputusan",
+        "auxiliary-requests": "Permintaan sampingan"
       },
       "passthrough": "Forward passthrough tidak pernah layak apabila keperluan privasi aktif: ia menggunakan kelayakan sendiri pelanggan, maka Routerly tidak dapat mengetahui pelan, wilayah atau pengekalan. Hanya model milik router ini sahaja layak.",
       "intro": "Setiap destinasi diperiksa berdasarkan keperluan di atas menggunakan tuntutan privasi yang diisytiharkan pada sambungan atau modelnya. Tuntutan yang tidak diketahui tidak pernah memenuhi keperluan.",

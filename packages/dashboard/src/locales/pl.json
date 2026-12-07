@@ -4847,7 +4847,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfiguracja wywołań",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Ranking modelem decyzyjnym"
+        "ranking-decision": "Ranking modelem decyzyjnym",
+        "auxiliary-requests": "Żądania pomocnicze"
       },
       "passthrough": "Przekazywanie passthrough nigdy nie jest dopuszczalne, gdy aktywne są wymagania prywatności: używa własnych poświadczeń klienta, więc Routerly nie może znać jego planu, regionu ani retencji. Dopuszczalne są tylko modele tego routera.",
       "intro": "Każdy cel jest sprawdzany względem wymagań powyżej na podstawie zadeklarowanych uprawnień prywatności dotyczących jego połączenia lub modelu. Nieznane uprawnienia nigdy nie spełniają wymagań.",

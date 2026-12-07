@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Aufrufkonfiguration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Ranking per Entscheidungsmodell"
+        "ranking-decision": "Ranking per Entscheidungsmodell",
+        "auxiliary-requests": "Nebenanfragen"
       },
       "passthrough": "Passthrough forward ist niemals berechtigt, solange Datenschutzanforderungen aktiv sind: Es verwendet die eigenen Anmeldeinformationen des Clients, daher kann Routerly nicht seinen Plan, seine Region oder seine Aufbewahrung kennen. Nur die eigenen Modelle dieses Routers sind berechtigt.",
       "intro": "Jedes Ziel wird anhand der oben genannten Anforderungen geprüft, basierend auf den auf seiner Verbindung oder seinem Modell deklarierten Datenschutzansprüchen. Unbekannte Ansprüche erfüllen niemals eine Anforderung.",

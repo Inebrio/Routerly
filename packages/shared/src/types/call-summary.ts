@@ -7,7 +7,7 @@ import type { CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
 
 /** Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2). */
 export const CALL_DECISION_REASONS = [
-  'exception', 'client_model_required', 'tool_loop_model_kept', 'cache_affinity', 'single_candidate', 'experiment', 'orchestrator',
+  'exception', 'client_model_required', 'tool_loop_model_kept', 'auxiliary_request', 'cache_affinity', 'single_candidate', 'experiment', 'orchestrator',
   'ranking_decision_model', 'policy', 'tie', 'selector', 'fallback_after_error', 'not_recorded',
 ] as const;
 export type CallDecisionReason = (typeof CALL_DECISION_REASONS)[number];

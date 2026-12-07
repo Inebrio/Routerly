@@ -469,7 +469,39 @@ What changes for such a request:
   says why;
 - deterministic policies (cost, context, capability and so on) read the real request, as before.
 
-Nothing else about the choice of the model changes, and there is nothing to enable.
+Nothing else about the choice of the model changes, and there is nothing to enable. With the rule below, though, the router itself can decide who serves them.
+
+### Serving accessory requests with a model of your choice {#accessory-requests-rule}
+
+A router of kind `router` can serve accessory requests without any model deciding which one: the router setting
+`auxiliaryRequests` (off when absent; see the [routers API](../api/management.md)) says who serves, `client-model`
+(the model the client asked for) or `models` (dedicated chat models, in order, which need not be targets of the router).
+A request of work (with tools, or declared `main`, `subagent`, ...) is never touched. An orchestrator applies the rule of
+the candidate router that routes the request; a passthrough router does not offer it.
+
+**Order.** The preferred models are, with `models`, the dedicated ones in order and then the model the client named
+(found among the targets by its name, with or without the connection, as for [`model-preference`](#model-preference)); with
+`client-model`, only that model. The preferred models go through the same filters as the targets: the price ceiling
+of [`inhibitCostlierModels`](#no-promotion-beyond-the-requested-model), [privacy requirements](./privacy.md), resilience and
+limits. The first valid one that does not have an open circuit is served, without scoring. The reserves, in order: the other
+valid preferred models, the other targets in the order of the router, then the models with an open circuit. An upstream error
+(5xx, 429, timeout, unreachable provider) goes to the next, as for any request. No model of routing is called, ever.
+
+**No preferred model is valid** (the requested model is not on the router, or every dedicated model is out): only the policies
+that answer from local data order the targets (cost, context, capability, health and so on; not `llm`, `decision` nor
+`semantic-intent`), with the positional weights of that list, and the default ranking even when the profile ranks with a
+decision model. With no such policy the targets stay in the order of the router. The rule wins over `model-preference`
+with `required`: there is no `model_not_available` for an accessory request.
+
+**Trace.** `router:auxiliary` (`kind`, `mode`, `preferred`, `served` or `reason` `no_match` / `not_valid`, `notValid`: why each model was
+left out: `unavailable`, `not_chat`, `costlier`, `privacy`, `resilience`, `limit`) and `router:result` with `note: auxiliary_request`, `auxiliary`, `mode`
+and `served`: `dedicated`, `client`, or `router` when the policies of the router ordered the targets.
+
+**What does not apply** to these requests: [call configuration](./call-configuration.md) (no decision, no call),
+routing memory, the tool-loop pin and memory, the [conversation cache](#inertia) affinity, the compactor, the optimizers and the
+response rewrite (they would change what the client expects back). They keep the guardrails, PII, privacy (the dedicated models
+are destinations of the router, role `auxiliary-requests`, and each attempt is checked again), limits, budgets, timeouts and
+the fallback of the router.
 
 ---
 ## No promotion beyond the requested model

@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "پیکربندی تماس",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "رتبه‌بندی با مدل تصمیم"
+        "ranking-decision": "رتبه‌بندی با مدل تصمیم",
+        "auxiliary-requests": "درخواست‌های جانبی"
       },
       "passthrough": "فوروارد passthrough هرگز در حالی که الزامات حریم خصوصی فعال است مجاز نیست: زیرا از اعتبارنامه خود مشتری استفاده می‌کند و Routerly نمی‌تواند برنامه، منطقه یا نگهداری آن را بداند. تنها مدل‌های خود این روتر مجاز هستند.",
       "intro": "هر مقصد با استفاده از ادعاهای حفظ حریم خصوصی اعلام‌شده در اتصال یا مدل آن در برابر نیازهای بالا بررسی می‌شود. ادعاهای ناشناخته هیچ‌گاه یک نیاز را برآورده نمی‌کنند.",

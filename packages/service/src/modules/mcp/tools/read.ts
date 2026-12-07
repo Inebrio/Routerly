@@ -9,7 +9,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
+import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, AUXILIARY_KINDS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
@@ -17,6 +17,7 @@ import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effect
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
 import { routeRequest, type RouteResult } from '../../routing/router.js'
+import { auxiliaryRuleOf } from '../../routing/auxiliary-request.js'
 import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
 import { readConfig } from '../../config/loader.js'
@@ -127,13 +128,14 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). With auxiliary (classifier, title, summary or other) the preview simulates an accessory request: when the router (kind router) has auxiliaryRequests enabled the order is the one of that rule (dedicated or requested model first, no routing model called, no call configuration, compactor or optimizer), with the router:auxiliary trace entry (kind, mode, preferred, served or the reason it did not, and why each model was left out) and the auxiliary_request note on router:result; with the rule off it is routed as before. Ignored for an orchestrator. No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
       ...ROUTER_ID_PROPERTY,
       model: { type: 'string' },
       messages: { type: 'array', items: { type: 'object' } },
+      auxiliary: { type: 'string', enum: [...AUXILIARY_KINDS], description: 'Simulate an accessory request of this kind.' },
     },
     additionalProperties: false,
   },
@@ -145,11 +147,18 @@ export const routePreviewTool: McpToolEntry = {
       routerId?: string
       model?: string
       messages?: ChatCompletionRequest['messages']
+      auxiliary?: string
     }
+    if (inp.auxiliary !== undefined && !(AUXILIARY_KINDS as readonly string[]).includes(inp.auxiliary)) {
+      return errorResult(`Invalid auxiliary. Expected one of: ${AUXILIARY_KINDS.join(', ')}`)
+    }
+    const auxiliary = inp.auxiliary as (typeof AUXILIARY_KINDS)[number] | undefined
     const resolved = resolveRouter(authCtx, inp.routerId)
     if ('error' in resolved) return resolved.error
+    // An accessory request under the router's rule is sent as it is: no optimizer, no compactor, no call configuration (ROUT-1221).
+    const rule = auxiliaryRuleOf(resolved.router, auxiliary)
     // The steps a request would run: the router's switch and bound profile decide, as in the pipeline.
-    const optimizerCache = await previewOptimizerCache(await applyProfiles(resolved.router), inp.model)
+    const optimizerCache = rule ? undefined : await previewOptimizerCache(await applyProfiles(resolved.router), inp.model)
 
     if (resolved.router.kind === 'orchestrator') {
       // Same ranking as forwardToRouter (single source of truth for the order); pure, no upstream call.
@@ -184,7 +193,7 @@ export const routePreviewTool: McpToolEntry = {
     try {
       result = await routeRequest(request, resolved.router, undefined, (entry) => {
         if (entry.message === 'router:promotion-guard') promotionGuard = entry.details as unknown as PromotionGuardTrace
-      })
+      }, undefined, undefined, undefined, undefined, undefined, undefined, auxiliary)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       if (!promotionGuard || !message.includes(COSTLIER_EXCLUDED)) throw err
@@ -193,10 +202,11 @@ export const routePreviewTool: McpToolEntry = {
     const call = result.callDecision
     // Config present but doing nothing (off, or on with no policy): say why. No config at all: field absent.
     const profileCallConfig = (await resolveRoutingProfile(resolved.router)).callConfig
-    const inactiveReason = !call && profileCallConfig ? callConfigInactiveReason(profileCallConfig) : null
+    const inactiveReason = !call && !rule && profileCallConfig ? callConfigInactiveReason(profileCallConfig) : null
     // Dry compactor decision per candidate (routers only; orchestrators and passthrough never compact).
     let models: unknown[] = result.models
-    if ((resolved.router.kind ?? 'router') === 'router') {
+    // The compactor does not act on an accessory request under the router's rule: nothing to decide per candidate.
+    if ((resolved.router.kind ?? 'router') === 'router' && !rule) {
       const byId = new Map((await listEffectiveModelsIncludingDisabled()).map((m) => [m.id, m]))
       const estimated = estimateInputTokens(request)
       models = result.models.map((c, i) => {

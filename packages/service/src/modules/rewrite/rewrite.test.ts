@@ -377,3 +377,16 @@ describe('ordering', () => {
     expect(traces.filter((t) => t.message === 'rewrite:applied')).toHaveLength(1)
   })
 })
+
+describe('rewrite processor, accessory request under the router\'s rule (ROUT-1221)', () => {
+  it('leaves the answer as the client expects it: no call, no trace', async () => {
+    const body = json(TEXT)
+    const before = structuredClone(body)
+    const router = { id: 'r1', rewrite: cfg(), auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }
+    const { ctx, traces } = ctxOf({ kind: 'json', body }, cfg(), { auxiliary: 'classifier', router } as never)
+    await run(ctx)
+    expect(ctx.result!.body).toEqual(before)
+    expect(calls).not.toHaveBeenCalled()
+    expect(traces).toEqual([])
+  })
+})

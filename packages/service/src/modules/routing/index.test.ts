@@ -396,4 +396,57 @@ describe('routing module', () => {
       expect(() => proc.run(ctx)).not.toThrow()
     })
   })
+  describe('accessory request under the router\'s rule (ROUT-1221)', () => {
+    const rule = { enabled: true, serveWith: 'client-model' as const }
+    const prepared = async () => {
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      return pipeline
+    }
+    const through = async (phase: string, id: string, ctx: ProxyContext) => {
+      const pipeline = await prepared()
+      await pipeline.orderedFor(phase as never).find((p) => p.id === id)!.run(ctx)
+    }
+
+    it.each([
+      ['routing.conversation-cache.ingress', { id: 'r1221a', policies: [], auxiliaryRequests: rule }],
+      ['routing.tool-loop.ingress', { id: 'r1221b', policies: [], keepModelInToolLoop: true, auxiliaryRequests: rule }],
+    ])('%s does nothing for an accessory request, and acts for a request of work', async (id, router) => {
+      const request: any = { model: 'x', messages: [{ role: 'user', content: 'q-1221' }] }
+      const accessory = baseCtx({ router: router as any, request, original: request, auxiliary: 'title' })
+      await through('ingress', id, accessory)
+      expect(accessory.conversationTurn).toBeUndefined()
+      expect(accessory.toolLoop).toBeUndefined()
+      const work = baseCtx({ router: router as any, request, original: request })
+      await through('ingress', id, work)
+      expect(work.conversationTurn ?? work.toolLoop).toBeDefined()
+      // The rule off: the request is handled as work.
+      const off = baseCtx({ router: { ...router, auxiliaryRequests: { ...rule, enabled: false } } as any, request, original: request, auxiliary: 'title' })
+      await through('ingress', id, off)
+      expect(off.conversationTurn ?? off.toolLoop).toBeDefined()
+    })
+
+    it('routing.memory remembers nothing for an accessory request', async () => {
+      const { getRoutingHistory } = await import('./routingMemoryStore.js')
+      const router: any = { id: 'r1221m', policies: [{ type: 'llm', enabled: true, config: { memory: true } }], auxiliaryRequests: rule }
+      const candidates = [{ model: 'm1', weight: 1 }]
+      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationId: 'c1221', candidates, auxiliary: 'classifier' }))
+      expect(getRoutingHistory('r1221m', 'c1221', 5)).toEqual([])
+      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationId: 'c1221', candidates }))
+      expect(getRoutingHistory('r1221m', 'c1221', 5)).toHaveLength(1)
+    })
+
+    it('routing.prepare drops the turn and the tool-loop key an orchestrator computed before the candidate was known', async () => {
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [] })
+      const stale = { conversationTurn: { key: 'k' } as any, toolLoop: { continuation: false } as any }
+      const accessory = baseCtx({ router: { id: 'r1221p', policies: [], auxiliaryRequests: rule } as any, auxiliary: 'summary', ...stale })
+      await through('routing.prepare', 'routing.prepare', accessory)
+      expect(accessory.conversationTurn).toBeUndefined()
+      expect(accessory.toolLoop).toBeUndefined()
+      const work = baseCtx({ router: { id: 'r1221p', policies: [], auxiliaryRequests: rule } as any, ...stale })
+      await through('routing.prepare', 'routing.prepare', work)
+      expect(work.conversationTurn).toBe(stale.conversationTurn)
+      expect(work.toolLoop).toBe(stale.toolLoop)
+    })
+  })
 })

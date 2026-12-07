@@ -4847,7 +4847,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "הגדרת קריאה",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "דירוג באמצעות מודל החלטה"
+        "ranking-decision": "דירוג באמצעות מודל החלטה",
+        "auxiliary-requests": "בקשות עזר"
       },
       "passthrough": "העברה ב-passthrough לעולם אינה מתאימה בזמן שדרישות פרטיות פעילות: היא משתמשת באישור של הלקוח עצמו, ולכן Routerly אינו יכול לדעת את התוכנית, האזור או השמירה שלה. רק מודלים של router זה מתאימים.",
       "intro": "כל יעד נבדק מול הדרישות לעיל באמצעות הטענות הפרטיות המוצהרות בחיבור או בדגם שלו. טענות לא מוכרות אף פעם אינן עונות על דרישה.",

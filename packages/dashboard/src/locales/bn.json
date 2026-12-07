@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "কল কনফিগারেশন",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং"
+        "ranking-decision": "সিদ্ধান্ত মডেল দিয়ে র‍্যাঙ্কিং",
+        "auxiliary-requests": "সহায়ক অনুরোধ"
       },
       "passthrough": "প্রাইভেসি শর্ত সক্রিয় থাকাকালীন passthrough ফরওয়ার্ড কখনোই উপযুক্ত নয়: এটি ক্লায়েন্টের নিজের ক্রেডেনশিয়াল ব্যবহার করে, তাই Routerly এর পরিকল্পনা, অঞ্চল বা রিটেনশন জানতে পারে না। শুধুমাত্র এই router-এর নিজস্ব মডেলগুলি উপযুক্ত।",
       "intro": "প্রতিটি ডেস্টিনেশন উপরের চাহিদাগুলোর বিরুদ্ধে যাচাই করা হয় তার সংযোগ বা মডেলে ঘোষিত প্রাইভেসি দাবির মাধ্যমে। অজানা দাবি কখনও কোন চাহিদা পূরণ করে না।",

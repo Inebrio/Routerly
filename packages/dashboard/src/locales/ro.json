@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configurare apel",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Clasare cu model de decizie"
+        "ranking-decision": "Clasare cu model de decizie",
+        "auxiliary-requests": "Cereri auxiliare"
       },
       "passthrough": "Redirectarea passthrough nu este niciodată eligibilă când cerințele de confidențialitate sunt active: folosește propriul credential al clientului, deci Routerly nu poate ști planul, regiunea sau retenția sa. Sunt eligibile doar modelele acestui router.",
       "intro": "Fiecare destinație este verificată în raport cu cerințele de mai sus folosind revendicările de confidențialitate declarate în conexiunea sau modelul său. Revendicările necunoscute nu satisfac niciodată o cerință.",

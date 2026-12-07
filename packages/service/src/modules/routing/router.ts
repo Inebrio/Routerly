@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, inertiaModeOf, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, inertiaModeOf, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, servingKind, PASSTHROUGH_MODEL_ID, type AuxiliaryKind, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { getTraceAuxiliary } from '../trace/store.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { readConfig } from '../config/loader.js';
@@ -32,6 +32,7 @@ import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
 import { evaluatePrivacy, isActive, mergeRequirements } from './privacy.js';
 import { matchClientModel } from './client-model.js';
+import { auxiliaryRuleOf } from './auxiliary-request.js';
 import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
 import { recallToolLoopRound, toolLoopState, toolLoopTask, type RememberedRound, type ToolLoopState } from './routingMemoryStore.js';
 import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
@@ -118,6 +119,8 @@ export interface ScoringResult {
   choice: { candidates: CandidateModel[]; namedIds: string[] };
   /** `inertia` in `always` mode held this model: it goes first and no model decided the order (ROUT-1214). */
   heldModel?: string;
+  /** Accessory request under the router's rule, ordered by the router itself (no preferred model served): the fields of the `auxiliary_request` note of `router:result` (ROUT-1221). */
+  auxiliaryResult?: Record<string, unknown>;
 }
 
 /**
@@ -165,9 +168,14 @@ export async function scoreCandidates(
   store?: ResilienceStore,
   privacyExtra?: PrivacyRequirements,
   loop?: LoopPin,
+  auxiliaryOverride?: AuxiliaryKind,
 ): Promise<ScoringResult> {
   const enabledPolicies = profile.policies.filter(p => p.enabled);
-  const auxiliary = traceId ? getTraceAuxiliary(traceId) : undefined;
+  const auxiliary = auxiliaryOverride ?? (traceId ? getTraceAuxiliary(traceId) : undefined);
+  // The router's rule for accessory requests (ROUT-1221): no model decides, the router's preferred models serve first.
+  const rule = auxiliaryRuleOf(router, auxiliary);
+  // Without a preferred model to serve, only the policies that answer from local data order the targets; the positional weights are those of that list.
+  const scoringPolicies = rule ? enabledPolicies.filter(p => POLICY_KIND[p.type as keyof typeof POLICY_KIND] === 'local') : enabledPolicies;
 
   // Peso posizionale per rank: la policy in posizione 1 vale N volte,
   // l'ultima vale 1. Formula: weight = total - idx (rank decrescente).
@@ -175,8 +183,8 @@ export async function scoreCandidates(
   // riflettendo naturalmente l'intenzione dell'utente nell'ordinarle.
   // Con 1 policy: weight=1. Con 3: 3,2,1. Con 5: 5,4,3,2,1.
   const inertiaPolicyEntry = enabledPolicies.find(p => p.type === 'inertia');
-  const total = enabledPolicies.length;
-  const policiesWithWeight = enabledPolicies.map((p, idx) => ({
+  const total = scoringPolicies.length;
+  const policiesWithWeight = scoringPolicies.map((p, idx) => ({
     position: idx + 1,
     type: p.type,
     weight: total - idx,
@@ -242,12 +250,32 @@ export async function scoreCandidates(
   const clientModelIds = clientModelNamed
     ? matchClientModel(request.model, candidates).map(c => c.model.id)
     : undefined;
-  const clientModelRequired = enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
+  // An accessory request under the rule never fails for a model the router does not have (ROUT-1221).
+  const clientModelRequired = !rule && enabledPolicies.some(p => p.type === 'model-preference' && p.config?.required === true)
     && router.kind !== 'passthrough' && clientModelNamed;
   if (clientModelRequired) {
     const wanted = matchClientModel(request.model, candidates);
     if (wanted.length === 0) throw new Error(`model_not_available: ${request.model}`);
     candidates = wanted;
+  }
+
+  // ── Accessory requests: the preferred models (ROUT-1221) ─────────────────
+  // The dedicated models (in order), then the model the client named resolved on the targets. A dedicated model need not be a
+  // target: it joins the pool here and goes through the same filters as the targets below. Why one is left out is kept for the trace.
+  const targetIds = new Set(candidates.map(c => c.model.id));
+  const preferredIds: string[] = [];
+  const notValid: Array<{ model: string; reason: string }> = [];
+  if (rule) {
+    const dedicated = rule.serveWith === 'models' ? [...new Set(rule.modelIds ?? [])] : [];
+    const named = clientModelNamed ? matchClientModel(request.model, candidates).map(c => c.model.id) : [];
+    preferredIds.push(...new Set([...dedicated, ...named]));
+    for (const id of dedicated) {
+      if (targetIds.has(id)) continue;
+      const model = allModels.find(m => m.id === id);
+      if (!model) notValid.push({ model: id, reason: 'unavailable' });
+      else if (servingKind(model) !== 'chat') notValid.push({ model: id, reason: 'not_chat' });
+      else candidates = [...candidates, { model }];
+    }
   }
 
   // ── No promotion beyond the requested model (ROUT-1067) ──────────────────
@@ -319,7 +347,7 @@ export async function scoreCandidates(
   // ancora validi.
   type LimitExclusion = { modelId: string; violated: LimitSnapshot[] };
   const excludedByLimits: LimitExclusion[] = [];
-  const validCandidates: CandidateModel[] = [];
+  let validCandidates: CandidateModel[] = [];
 
   // Outcomes are collected by index and folded in candidate order, so the order
   // declared in the router never depends on which limit check finishes first.
@@ -378,6 +406,38 @@ export async function scoreCandidates(
   });
   emit?.(intakeEntry);
 
+  // ── Accessory requests: who serves (ROUT-1221) ───────────────────────────
+  // The first preferred model that is valid and not demoted by resilience (an open circuit) serves, without scoring;
+  // the other preferred models and then the targets are its reserves. None: the targets alone, ordered by the local policies.
+  let auxServed: CandidateModel | undefined;
+  let auxEntry: TraceEntry | undefined;
+  let auxResult: Record<string, unknown> | undefined;
+  if (rule && auxiliary) {
+    const costlier = new Set(((guardTraceEntry?.details?.['excluded'] ?? []) as Array<{ model: string }>).map(e => e.model));
+    for (const id of preferredIds) {
+      if (notValid.some(n => n.model === id)) continue; // already said: not in the registry, not a chat model
+      const found = validCandidates.find(c => c.model.id === id);
+      if (found?.resilienceDemoted) notValid.push({ model: id, reason: 'resilience' });
+      else if (!found) {
+        notValid.push({ model: id, reason: costlier.has(id) ? 'costlier' : privacyExcludedIds.has(id) ? 'privacy' : resilienceExcluded.some(e => e.modelId === id) ? 'resilience' : excludedByLimits.some(e => e.modelId === id) ? 'limit' : 'unavailable' });
+      }
+    }
+    auxServed = preferredIds.map(id => validCandidates.find(c => c.model.id === id)).find(c => c !== undefined && !c.resilienceDemoted);
+    const mode = rule.serveWith ?? 'client-model';
+    auxEntry = te('router-request', 'router:auxiliary', {
+      kind: auxiliary,
+      mode,
+      preferred: preferredIds,
+      ...(auxServed ? { served: auxServed.model.id } : { reason: preferredIds.length === 0 ? 'no_match' : 'not_valid' }),
+      ...(notValid.length > 0 ? { notValid } : {}),
+    });
+    emit?.(auxEntry);
+    const dedicated = mode === 'models' ? (rule.modelIds ?? []) : [];
+    auxResult = { note: 'auxiliary_request', auxiliary, mode, served: auxServed ? (dedicated.includes(auxServed.model.id) ? 'dedicated' : 'client') : 'router' };
+    // Nothing preferred serves: only the targets are ordered, the models that joined the pool for this request leave it.
+    if (!auxServed) validCandidates = validCandidates.filter(c => targetIds.has(c.model.id));
+  }
+
   // After the intake entry, so the trace of a refused request still says which limit
   // (and which spend group) excluded every model.
   if (validCandidates.length === 0) {
@@ -391,7 +451,7 @@ export async function scoreCandidates(
   // Il modello ricordato resta soggetto a privacy/resilienza/limiti (e' tra i validCandidates);
   // gli altri restano come fallback. Nessun modello ricordato o non piu' valido: scoring normale.
   let pinned: CandidateModel | undefined;
-  if (router.keepModelInToolLoop && router.kind !== 'passthrough' && loop?.continuation) {
+  if (router.keepModelInToolLoop && router.kind !== 'passthrough' && !rule && loop?.continuation) {
     const remembered = loop.remembered;
     // A remembered model whose connection breaker is open (ROUT-985) is not kept: normal routing sends it last.
     const found = remembered ? validCandidates.find(c => c.model.id === remembered.model) : undefined;
@@ -410,7 +470,7 @@ export async function scoreCandidates(
   const affinityEntries: TraceEntry[] = [];
   let affinity: AffinityStart | undefined;
   let affinityTurn: ReturnType<typeof conversationTurnOf>;
-  if (inertiaModeOf(inertiaConfig) === 'always' && router.kind !== 'passthrough' && !clientModelRequired && !pinned) {
+  if (inertiaModeOf(inertiaConfig) === 'always' && router.kind !== 'passthrough' && !clientModelRequired && !pinned && !rule) {
     affinityTurn = conversationTurnOf(request, router.id, token?.id, conversationId);
     if (affinityTurn) markTurnForInertia(affinityTurn, inertiaSettings(inertiaConfig));
     affinity = startAffinity({
@@ -435,11 +495,19 @@ export async function scoreCandidates(
 
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
   // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
-  if (clientModelRequired || pinned || validCandidates.length === 1) {
+  // No local policy to order the targets of an accessory request: they stay in the order the router declares them.
+  const auxDeclaredOrder = rule !== undefined && !auxServed && scoringPolicies.length === 0;
+  if (clientModelRequired || pinned || auxServed || auxDeclaredOrder || validCandidates.length === 1) {
     // A connection whose breaker is open goes last here too (ROUT-985), in declared order within each group:
     // with `required` and two connections of the named model, the healthy one answers first.
     const demoted = validCandidates.filter(c => c.resilienceDemoted);
-    const ordered = [...validCandidates.filter(c => !c.resilienceDemoted), ...demoted];
+    // Accessory request served by a preferred model: the preferred ones first (in order), then the targets in declared order,
+    // the models with an open circuit last (the preferred ones before the others).
+    const isPreferred = (c: CandidateModel): boolean => preferredIds.includes(c.model.id);
+    const preferredFirst = (list: CandidateModel[]): CandidateModel[] => [...preferredIds.flatMap(id => list.filter(c => c.model.id === id)), ...list.filter(c => !isPreferred(c))];
+    const ordered = auxServed
+      ? [...preferredFirst(validCandidates.filter(c => !c.resilienceDemoted)), ...preferredFirst(demoted)]
+      : [...validCandidates.filter(c => !c.resilienceDemoted), ...demoted];
     let demotesEntry: TraceEntry | undefined;
     if (demoted.length > 0) {
       const demotedReasons = Object.fromEntries(demoted.map(c => [c.model.id, ['resilience']]));
@@ -447,7 +515,7 @@ export async function scoreCandidates(
       demotesEntry = te('router-response', 'router:demotes', { demoted: demotedReasons });
       emit?.(demotesEntry);
     }
-    const only = pinned ?? ordered[0]!;
+    const only = pinned ?? auxServed ?? ordered[0]!;
     log?.info(
       { modelId: only.model.id, totalCandidates: candidates.length },
       'routing: single valid model — bypassing policies, forwarding directly',
@@ -455,7 +523,7 @@ export async function scoreCandidates(
     const singleResult: RoutingCandidate = { model: only.model.id, weight: 1, ...(only.prompt ? { prompt: only.prompt } : {}) };
     // A pinned tool loop keeps the others as fallback. `required` keeps the other connections that serve the
     // same requested model, in the router's declared order (ROUT-1029): another model is never a fallback.
-    const fallbacks: RoutingCandidate[] = pinned || clientModelRequired
+    const fallbacks: RoutingCandidate[] = pinned || clientModelRequired || auxServed || auxDeclaredOrder
       ? ordered.filter(c => c !== only).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
       : [];
     // `always` holding the only valid model: the trace says it is kept, as it does when policies run (ROUT-1214).
@@ -467,13 +535,14 @@ export async function scoreCandidates(
     }
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : heldInBypass ? 'cache_affinity_kept' : 'single_candidate_bypass',
+      note: auxResult ? 'auxiliary_request' : clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : heldInBypass ? 'cache_affinity_kept' : 'single_candidate_bypass',
       ...(pinned && !clientModelRequired && loop?.task ? { task: loop.task } : {}),
+      ...(auxResult ? { auxiliary: auxResult['auxiliary'], mode: auxResult['mode'], served: auxResult['served'] } : {}),
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
       models: [singleResult, ...fallbacks],
-      trace: [...(guardTraceEntry ? [guardTraceEntry] : []), ...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, ...affinityEntries, ...(demotesEntry ? [demotesEntry] : []), bypassEntry],
+      trace: [...(guardTraceEntry ? [guardTraceEntry] : []), ...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, ...(auxEntry ? [auxEntry] : []), ...affinityEntries, ...(demotesEntry ? [demotesEntry] : []), bypassEntry],
       ...(pinned ? { pinnedModel: pinned.model.id } : {}),
     };
     return {
@@ -512,7 +581,8 @@ export async function scoreCandidates(
   });
   emit?.(policiesEntry);
 
-  const rankingAlgorithm = resolveRankingAlgorithm(profile.rankingAlgorithm, log);
+  // The ranking with a decision model asks a model: an accessory request under the rule is ranked by the default algorithm.
+  const rankingAlgorithm = rule ? DEFAULT_RANKING_ALGORITHM : resolveRankingAlgorithm(profile.rankingAlgorithm, log);
   const profileEntry = te('router-request', 'router:profile', {
     profileId: profile.id,
     selector: profile.selector,
@@ -523,7 +593,9 @@ export async function scoreCandidates(
 
   // The context policy keeps an over-window model alive only if the router compactor can act at all.
   const compactor = activeCompactor(router.compactor);
-  const compactorActive = compactor !== undefined && compactor.mode !== 'never' && compactor.policies.some(p => p.enabled);
+  const compactorActive = compactor !== undefined && compactor.mode !== 'never' && compactor.policies.some(p => p.enabled)
+    // The compactor does not act on an accessory request under the rule (ROUT-1221): no model is kept alive on its account.
+    && !rule;
 
   // The decision and llm policies' own entries (calls, outcome, abstention reason, attempts of the reserves) also go in the
   // returned trace, so route preview and simulation show them, not only the live stream of a real request (ROUT-1118).
@@ -677,6 +749,7 @@ export async function scoreCandidates(
     ...(privacyTraceEntry ? [privacyTraceEntry] : []),
     ...(resilienceTraceEntry ? [resilienceTraceEntry] : []),
     intakeEntry,
+    ...(auxEntry ? [auxEntry] : []),
     policiesEntry,
     profileEntry,
     ...decisionEntries,
@@ -714,6 +787,7 @@ export async function scoreCandidates(
     resilienceExcluded,
     choice: { candidates: validCandidates, namedIds: clientModelIds ?? [] },
     ...(holding && !heldRelease ? { heldModel: holding.held } : {}),
+    ...(auxResult ? { auxiliaryResult: auxResult } : {}),
   };
 }
 
@@ -728,20 +802,23 @@ export async function routeRequest(
   store?: ResilienceStore,
   privacyExtra?: PrivacyRequirements,
   toolLoop?: ToolLoopState,
+  auxiliaryOverride?: AuxiliaryKind,
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
-  const picked = pickCallConfig(profile);
+  // Marked at ingress on the request's trace (ROUT-1110); the preview names it itself.
+  const auxiliary = auxiliaryOverride ?? (traceId ? getTraceAuxiliary(traceId) : undefined);
+  // The router's rule for accessory requests (ROUT-1221): no call configuration, no tool-loop pin, no model decides.
+  const rule = auxiliaryRuleOf(router, auxiliary);
+  const picked = rule ? undefined : pickCallConfig(profile);
   // Tool loop (keepModelInToolLoop): a continuation whose turn is remembered reuses the call decision of its
   // first round and asks no model again; it is decided normally when the remembered model is released.
-  const loopState = router.keepModelInToolLoop && router.kind !== 'passthrough'
+  const loopState = router.keepModelInToolLoop && router.kind !== 'passthrough' && !rule
     ? (toolLoop ?? toolLoopState(request, router.id, token?.id))
     : undefined;
   const remembered = loopState?.continuation ? await recallToolLoopRound(loopState.key) : undefined;
   const loop: LoopPin | undefined = loopState
     ? { continuation: loopState.continuation, ...(loopState.key ? { task: toolLoopTask(loopState.key) } : {}), ...(remembered ? { remembered } : {}) }
     : undefined;
-  // Marked at ingress on the request's trace (ROUT-1110): the models that decide never read an accessory request's text.
-  const auxiliary = traceId ? getTraceAuxiliary(traceId) : undefined;
   // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
   // each with its own deadline; the decision never throws.
   const decideCall = (): Promise<CallDecision> | undefined => picked
@@ -762,7 +839,7 @@ export async function routeRequest(
     }
     if (!callDecision) {
       // Enabled but no policy on (ROUT-306): say so in the trace; the request is not touched. Disabled: no event.
-      if (profile.callConfig && callConfigInactiveReason(profile.callConfig) === 'no_policy') {
+      if (!rule && profile.callConfig && callConfigInactiveReason(profile.callConfig) === 'no_policy') {
         const entry = te('router-response', 'router:call-config', { inactive: 'no_policy', source: profile.id === 'custom' ? 'router' : 'profile' });
         emit?.(entry);
         return { ...result, trace: [...result.trace, entry] };
@@ -778,7 +855,7 @@ export async function routeRequest(
     emit?.(entry);
     return { ...result, trace: [...result.trace, entry], callDecision };
   };
-  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra, loop);
+  const sc = await scoreCandidates(request, router, profile, log, emit, token, traceId, conversationId, store, privacyExtra, loop, auxiliary);
   // Says in the trace that the chosen model draws on a quota, and why (ROUT-1049): bypass and scored alike.
   const withQuotaChoice = async (result: RouteResult): Promise<RouteResult> => {
     const entry = await quotaChoiceEntry({ router, chosen: result.models[0]?.model, ...sc.choice, pinnedModel: result.pinnedModel });
@@ -900,7 +977,7 @@ export async function routeRequest(
         : {}),
     })),
     ...(hasTie ? { tiedWinners: tiedWinners.map(c => c.model) } : {}),
-    ...(heldModel ? { note: 'cache_affinity_kept' } : {}),
+    ...(sc.auxiliaryResult ? sc.auxiliaryResult : heldModel ? { note: 'cache_affinity_kept' } : {}),
   });
   emit?.(resultEntry);
 

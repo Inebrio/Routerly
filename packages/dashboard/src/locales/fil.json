@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasyon ng tawag",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya"
+        "ranking-decision": "Pagraranggo gamit ang modelo ng pagpapasya",
+        "auxiliary-requests": "Mga pantulong na kahilingan"
       },
       "passthrough": "Ang passthrough forward ay hindi kailanman karapat-dapat habang aktibo ang mga kinakailangan sa privacy: ginagamit nito ang sariling kredensyal ng kliyente, kaya't hindi malalaman ng Routerly ang plano, rehiyon o pagpapanatili nito. Tanging ang sariling mga modelo ng router na ito ang karapat-dapat.",
       "intro": "Sinusuri ang bawat destinasyon laban sa mga kahilingang nasa itaas gamit ang privacy claims na dinideklara sa koneksyon o model nito. Hindi kailanman natutugunan ng mga hindi kilalang claim ang kinakailangan.",

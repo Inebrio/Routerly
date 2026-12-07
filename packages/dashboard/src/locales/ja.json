@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "呼び出し設定",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "判定モデルによるランキング"
+        "ranking-decision": "判定モデルによるランキング",
+        "auxiliary-requests": "補助リクエスト"
       },
       "passthrough": "プライバシー要件が有効な間はPassthrough転送は決して適格ではありません: クライアント自身の認証情報を使用するため、Routerlyはプラン、地域、保持を知ることができません。このルーター自身のモデルのみが適格です。",
       "intro": "宛先ごとに、その接続またはモデルで宣言されたプライバシークレームを使って上記要件をチェックします。未知のクレームは要件を満たしません。",

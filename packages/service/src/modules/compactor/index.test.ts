@@ -167,3 +167,26 @@ describe('compactor.apply and prompt cache (ROUT-1069)', () => {
     expect(ctx.sentPrefix?.['r']).toBeUndefined()
   })
 })
+
+describe('compactor.apply, accessory request under the router\'s rule (ROUT-1221)', () => {
+  const rule = { enabled: true, serveWith: 'client-model' }
+  it('sends it as it is: no check, no skip, no compaction; a request of work is checked as before', async () => {
+    const compactor = { enabled: true, contextCheck: true, mode: 'always', policies: [{ id: 'clear-tool-results', enabled: true }] }
+    const accessory = ctxFor({ window: 500, compactor })
+    Object.assign(accessory, { auxiliary: 'classifier', router: { ...accessory.router, auxiliaryRequests: rule } })
+    const before = JSON.stringify(accessory.request)
+    await compactorApply.run(accessory)
+    expect(accessory.skipAttempt).toBeUndefined()
+    expect(accessory.emit).not.toHaveBeenCalled()
+    expect(JSON.stringify(accessory.request)).toBe(before)
+    const work = ctxFor({ window: 500, compactor })
+    Object.assign(work, { router: { ...work.router, auxiliaryRequests: rule } })
+    await compactorApply.run(work)
+    expect(work.emit).toHaveBeenCalled()
+    // The rule off: an accessory request is a request like any other.
+    const off = ctxFor({ window: 500, compactor })
+    Object.assign(off, { auxiliary: 'classifier', router: { ...off.router, auxiliaryRequests: { ...rule, enabled: false } } })
+    await compactorApply.run(off)
+    expect(off.emit).toHaveBeenCalled()
+  })
+})

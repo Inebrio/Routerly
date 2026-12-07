@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Cấu hình cuộc gọi",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Xếp hạng bằng mô hình quyết định"
+        "ranking-decision": "Xếp hạng bằng mô hình quyết định",
+        "auxiliary-requests": "Yêu cầu phụ"
       },
       "passthrough": "Chuyển tiếp passthrough không bao giờ đủ điều kiện khi có yêu cầu bảo mật đang hoạt động: nó sử dụng thông tin xác thực của khách hàng, nên Routerly không thể biết kế hoạch, vùng hoặc lưu giữ của nó. Chỉ các mô hình riêng của router này đủ điều kiện.",
       "intro": "Mỗi điểm đến được kiểm tra dựa trên các yêu cầu ở trên sử dụng các tuyên bố về quyền riêng tư được khai báo trên kết nối hoặc mô hình của nó. Các tuyên bố không biết không bao giờ đáp ứng yêu cầu.",

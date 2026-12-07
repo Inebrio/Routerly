@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Çağırış konfiqurasiyası",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Qərar modeli ilə sıralama"
+        "ranking-decision": "Qərar modeli ilə sıralama",
+        "auxiliary-requests": "Köməkçi sorğular"
       },
       "passthrough": "Passthrough forward gizlilik tələbləri aktiv olduqda heç vaxt uyğun deyil: bu, müştərinin öz identifikasiya məlumatını istifadə edir, buna görə Routerly onun planını, bölgəsini və saxlanmasını bilə bilməz. Yalnız bu routerin öz modelləri uyğun gəlir.",
       "intro": "Hər bir hədəf yuxarıdakı tələblərə gizlilik iddiaları ilə uyğun olaraq yoxlanılır. Məlum olmayan iddialar heç vaxt tələbi ödəyə bilməz.",

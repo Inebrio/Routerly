@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Mpangilio wa maombi",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Upangaji kwa modeli ya uamuzi"
+        "ranking-decision": "Upangaji kwa modeli ya uamuzi",
+        "auxiliary-requests": "Maombi ya ziada"
       },
       "passthrough": "Upelekaji wa passthrough hauwezi kamwe kuwa halali wakati mahitaji ya faragha yakiendelea: hutumia vyeti vya mteja binafsi, kwa hivyo Routerly haiwezi kujua mpango wake, eneo au uhifadhi. Ni modeli za router hii pekee ndio halali.",
       "intro": "Kila eneo linakaguliwa dhidi ya mahitaji yaliyo juu kwa kutumia madai ya faragha yaliyotajwa kwenye muunganisho wake au mfano. Madai yasiyojulikana hayatimiza mahitaji.",

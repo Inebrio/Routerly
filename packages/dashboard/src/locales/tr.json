@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Çağrı yapılandırması",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Karar modeliyle sıralama"
+        "ranking-decision": "Karar modeliyle sıralama",
+        "auxiliary-requests": "Yardımcı istekler"
       },
       "passthrough": "Passthrough iletimi, gizlilik gereksinimleri etkinken asla uygun değildir: istemcinin kendi kimlik bilgilerini kullanır, bu nedenle Routerly planını, bölgesini veya saklama bilgisini bilemez. Sadece bu routerın kendi modelleri uygundur.",
       "intro": "Her hedef, bağlantısında veya modelinde beyan edilen gizlilik hakları kullanılarak yukarıdaki gereksinimlere karşı kontrol edilir. Bilinmeyen haklar asla bir gereksinimi karşılamaz.",

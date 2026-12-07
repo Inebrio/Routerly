@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "호출 구성",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "결정 모델 순위"
+        "ranking-decision": "결정 모델 순위",
+        "auxiliary-requests": "보조 요청"
       },
       "passthrough": "Passthrough 전달은 프라이버시 요구 사항이 활성화된 동안 절대 적격하지 않습니다: 클라이언트 자신의 자격 증명을 사용하므로 Routerly는 플랜, 리전 또는 보존을 알 수 없습니다. 이 라우터의 자체 모델만 적격합니다.",
       "intro": "각 대상은 연결 또는 모델에 선언된 개인 정보 클레임을 사용해 위 요구 사항을 확인합니다. 알려지지 않은 클레임은 요구 사항을 충족하지 않습니다.",

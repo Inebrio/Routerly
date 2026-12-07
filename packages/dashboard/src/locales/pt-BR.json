@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Configuração de chamadas",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Classificação por modelo de decisão"
+        "ranking-decision": "Classificação por modelo de decisão",
+        "auxiliary-requests": "Solicitações acessórias"
       },
       "passthrough": "O encaminhamento passthrough nunca é elegível enquanto os requisitos de privacidade estiverem ativos: ele usa a credencial do próprio cliente, então Routerly não pode conhecer seu plano, região ou retenção. Apenas os próprios modelos deste router são elegíveis.",
       "intro": "Cada destino é verificado contra os requisitos acima usando as reivindicações de privacidade declaradas em sua conexão ou modelo. Reivindicações desconhecidas nunca satisfazem um requisito.",

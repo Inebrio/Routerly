@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Anropskonfigurasjon",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Rangering med beslutningsmodell"
+        "ranking-decision": "Rangering med beslutningsmodell",
+        "auxiliary-requests": "Hjelpeforespørsler"
       },
       "passthrough": "Passthrough videresending er aldri kvalifisert mens personvernkrav er aktive: det bruker klientens egne legitimasjon, så Routerly kan ikke vite dens plan, region eller lagring. Kun denne routerens egne modeller er kvalifisert.",
       "intro": "Hver destinasjon sjekkes opp mot kravene ovenfor ved bruk av de personvernkrav som er deklarert på dens tilkobling eller modell. Ukjente krav tilfredsstiller aldri et krav.",

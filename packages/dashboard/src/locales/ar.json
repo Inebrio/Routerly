@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "تكوين الاستدعاء",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "الترتيب بنموذج القرار"
+        "ranking-decision": "الترتيب بنموذج القرار",
+        "auxiliary-requests": "الطلبات الإضافية"
       },
       "passthrough": "Passthrough forward غير مؤهل أبداً بينما تكون متطلبات الخصوصية سارية: فهو يستخدم اعتماد العميل الخاص، لذا لا يمكن لـ Routerly معرفة خطته أو نطاقه أو احتفاظه. فقط نماذج هذا router نفسها هي المؤهلة.",
       "intro": "يتم فحص كل وجهة مقابل المتطلبات أعلاه باستخدام ادعاءات الخصوصية المعلنة على اتصالها أو نموذجها. الادعاءات المجهولة لا تلبي شرطاً أبداً.",

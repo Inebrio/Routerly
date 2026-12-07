@@ -342,6 +342,15 @@ async function spendGroupViolations(routerId: string): Promise<LimitSnapshot[]> 
 }
 
 /**
+ * A dedicated model of the router's rule for accessory requests (ROUT-1221) need not be a target: it has no router-level
+ * limits, and the model's own limits, the token's and the spend groups still apply to it.
+ */
+function isDedicatedAuxiliary(router: RouterConfig, modelId: string): boolean {
+  const rule = router.auxiliaryRequests;
+  return rule?.enabled === true && rule.serveWith === 'models' && (rule.modelIds ?? []).includes(modelId);
+}
+
+/**
  * Restituisce lo snapshot dei consumi correnti per tutti i limiti effettivi
  * del modello, rispettando la gerarchia token > router > global.
  * Se non ci sono limiti configurati, restituisce [].
@@ -352,7 +361,7 @@ export async function getLimitUsageSnapshot(
   token?: RouterToken,
 ): Promise<LimitSnapshot[]> {
   const routerModelRef = router.models.find((m: { modelId: string }) => m.modelId === model.id);
-  if (!routerModelRef) return [];
+  if (!routerModelRef && !isDedicatedAuxiliary(router, model.id)) return [];
 
   const tokenModelRef = token?.models?.find((m: { modelId: string }) => m.modelId === model.id);
   const globalLimits  = modelLimits(model);
@@ -428,7 +437,7 @@ export async function isAllowed(
   token?: RouterToken,
 ): Promise<boolean> {
   const routerModelRef = router.models.find((m: { modelId: string }) => m.modelId === model.id);
-  if (!routerModelRef) return false;
+  if (!routerModelRef && !isDedicatedAuxiliary(router, model.id)) return false;
   if ((await spendGroupViolations(router.id)).length) return false;
 
   // Build effective limits applying mode: replace | extend | disable

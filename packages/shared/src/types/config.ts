@@ -73,7 +73,7 @@ export interface RouterPrivacyDiagnostics {
     modelId: string;
     /** Only for an orchestrator: the candidate router owning the model. */
     routerId?: string;
-    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision';
+    role: 'candidate' | 'routing-llm' | 'guardrail' | 'semantic-intent' | 'call-config' | 'decision-policy' | 'ranking-decision' | 'auxiliary-requests';
     /** Always true when requirements are not active. */
     eligible: boolean;
     /** Empty when eligible. */

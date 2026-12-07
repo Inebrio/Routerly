@@ -14,7 +14,7 @@ import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
 import { beginConversationTurn, attachConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
-import { auxiliaryIngress } from './auxiliary-request.js'
+import { auxiliaryIngress, auxiliaryRuleApplies } from './auxiliary-request.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
 import { matchException } from './passthrough-exceptions.js'
 import { migrateExceptionIds } from './passthrough-exceptions-migrate.js'
@@ -97,6 +97,9 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
     phase: 'routing.prepare',
     async run(ctx) {
       if (ctx.result) return
+      // Accessory request under this router's rule (ROUT-1221): what the ingress computed for the orchestrator (the conversation's
+      // cache turn, the tool-loop key) does not apply to it. prepare re-runs per candidate router, so a stale one is dropped here.
+      if (auxiliaryRuleApplies(ctx)) { delete ctx.conversationTurn; delete ctx.toolLoop }
       // An Orchestrator has no models of its own (`scoreCandidates` would throw
       // no_models_available on its empty `models`) — its candidate Routers are scored
       // separately by `forwardToRouter` (RTR-02), never through this model-oriented path.
@@ -255,6 +258,7 @@ const memory: Processor<ProxyContext> = {
   run(ctx) {
     // Asymmetry: routing memory is an OpenAI-lane concern only (routes/anthropic.ts has none).
     if (ctx.protocol !== 'openai') return
+    if (auxiliaryRuleApplies(ctx)) return // an accessory request under the rule leaves no routing memory (ROUT-1221)
     if (!ctx.conversationId) return
     const top = ctx.candidates?.[0]
     if (!top) return
@@ -275,6 +279,7 @@ const conversationCacheIngress: Processor<ProxyContext> = {
   phase: 'ingress',
   run(ctx) {
     if (ctx.router.kind === 'passthrough') return
+    if (auxiliaryRuleApplies(ctx)) return // an accessory request under the rule is not part of the conversation's cache (ROUT-1221)
     const turn = beginConversationTurn(ctx.router.id, ctx.token?.id, ctx.conversationId, ctx.request)
     if (turn) { ctx.conversationTurn = turn; attachConversationTurn(ctx.request, turn) }
   },
@@ -289,6 +294,7 @@ const toolLoopIngress: Processor<ProxyContext> = {
   phase: 'ingress',
   run(ctx) {
     if (!ctx.router.keepModelInToolLoop || ctx.router.kind === 'passthrough') return
+    if (auxiliaryRuleApplies(ctx)) return // an accessory request under the rule pins and remembers nothing (ROUT-1221)
     ctx.toolLoop = toolLoopState(ctx.request, ctx.router.id, ctx.token?.id)
   },
 }

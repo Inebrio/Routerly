@@ -1872,7 +1872,7 @@ curl "$ROUTERLY_URL/api/routers/$ROUTER_ID/privacy" -H "Authorization: Bearer $T
 | `requirements.router` | The router's own, or `null` |
 | `requirements.profile` | Only when a routing profile is bound |
 | `requirements.active` | `false` means every destination is eligible |
-| `destinations[].role` | `candidate`, `routing-llm`, `guardrail`, `semantic-intent`, `decision-policy`, `ranking-decision` or `call-config` |
+| `destinations[].role` | `candidate`, `routing-llm`, `guardrail`, `semantic-intent`, `decision-policy`, `ranking-decision`, `call-config` or `auxiliary-requests` (the dedicated models of the [accessory requests rule](../concepts/routing.md#accessory-requests)) |
 | `destinations[].routerId` | Orchestrator only: the candidate router the model belongs to |
 | `destinations[].reasons` | Empty when eligible. See [reasons](../concepts/privacy.md#requirements) |
 | `destinations[].claims` | Effective claims, each with `origin` (`connection` or `model`) and `expired` |
@@ -2923,6 +2923,8 @@ The captured prompt and answer text of the trace leaves only for a holder of `tr
 **Errors**: `404` record not found · `403` missing `report:read`
 
 On a router with [`keepModelInToolLoop`](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) on, the `trace` of a tool step carries `router:result` with `note: tool_loop_model_kept`, or `router:tool-loop`, with `details.task`: the 12-hex-digit fingerprint of the task.
+
+On an [accessory request](../concepts/routing.md#accessory-requests) of a router with the rule `auxiliaryRequests` on, the `trace` has `router:auxiliary` (`kind`, `mode`, `preferred`, `served` or `reason`: `no_match` or `not_valid`, and `notValid`: `{model, reason}` per model left out) and `router:result` carries `note: auxiliary_request`, `auxiliary`, `mode` and `served` (`dedicated`, `client` or `router`). The call summary (`decision.reason`) is `auxiliary_request`.
 
 Individual usage records for blocked requests carry `guardrailTriggered` (the rule identifier, e.g. `regex:pattern` or `injection:dan-mode`) and `blockedBy` (same value; present only when the outcome is `blocked`). Records where PII was redacted carry `piiRedacted` with an array of redacted entity types. Records where a guardrail triggered on the `flag` or `log` path carry `guardrailTriggered` but not `blockedBy`.
 

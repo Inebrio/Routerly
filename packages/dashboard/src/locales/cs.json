@@ -4847,7 +4847,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurace volání",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Řazení rozhodovacím modelem"
+        "ranking-decision": "Řazení rozhodovacím modelem",
+        "auxiliary-requests": "Pomocné požadavky"
       },
       "passthrough": "Passthrough přesměrování není nikdy způsobilé, dokud jsou aktivní požadavky na ochranu soukromí: používá klientovy vlastní přihlašovací údaje, takže Routerly nemůže znát jeho plán, region ani uchovávání. Způsobilé jsou pouze modely tohoto routeru.",
       "intro": "Každý cíl je ověřován podle výše uvedených požadavků pomocí soukromých nároků deklarovaných na jeho připojení nebo modelu. Neznámé nároky nikdy nesplňují požadavek.",

@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasi panggilan",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Pemeringkatan dengan model keputusan"
+        "ranking-decision": "Pemeringkatan dengan model keputusan",
+        "auxiliary-requests": "Permintaan tambahan"
       },
       "passthrough": "Pengalihan passthrough tidak pernah layak saat persyaratan privasi aktif: ini menggunakan kredensial klien sendiri, jadi Routerly tidak dapat mengetahui rencana, wilayah, atau retensinya. Hanya model router ini sendiri yang layak.",
       "intro": "Setiap tujuan diperiksa terhadap persyaratan di atas menggunakan klaim privasi yang dinyatakan pada koneksi atau modelnya. Klaim yang tidak diketahui tidak pernah memenuhi persyaratan.",

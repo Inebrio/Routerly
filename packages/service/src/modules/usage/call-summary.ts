@@ -46,7 +46,7 @@ function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefine
   if (r.routedBy === 'exception') return 'exception';
   if (r.experimentId) return 'experiment';
   const note = str(result?.note);
-  if (note === 'client_model_required' || note === 'tool_loop_model_kept') return note;
+  if (note === 'client_model_required' || note === 'tool_loop_model_kept' || note === 'auxiliary_request') return note;
   if (note === 'cache_affinity_kept') return 'cache_affinity';
   if (note === 'single_candidate_bypass') return 'single_candidate';
   if (recap) {

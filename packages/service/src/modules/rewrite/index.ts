@@ -6,6 +6,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { LLMCallContext } from '../reverse-proxy/execute.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
+import { auxiliaryRuleApplies } from '../routing/auxiliary-request.js'
 import { checkGuardrails } from '../guardrails/guardrails.js'
 import { createLlmBackend, RewriteBackendError, type RewriteBackend } from './backend.js'
 import { lostProtectedValues, textSkipReason } from './eligibility.js'
@@ -227,6 +228,7 @@ const processor: Processor<ProxyContext> = {
   async run(ctx) {
     const cfg = ctx.router.rewrite
     if (!cfg?.enabled) return // off: no call, no trace, the response is untouched
+    if (auxiliaryRuleApplies(ctx)) return // an accessory request under the router's rule gets the answer the client expects, untouched (ROUT-1221)
     if (seen.has(ctx)) return // recursion guard: one rewrite per request
     seen.add(ctx)
     const result = ctx.result

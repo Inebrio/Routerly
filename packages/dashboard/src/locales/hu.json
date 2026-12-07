@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Hívás konfiguráció",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Rangsorolás döntési modellel"
+        "ranking-decision": "Rangsorolás döntési modellel",
+        "auxiliary-requests": "Kiegészítő kérések"
       },
       "passthrough": "Passthrough továbbítás akkor sem jogosult, ha adatvédelmi követelmények aktívak: az ügyfél saját hitelesítő adatait használja, így a Routerly nem ismeri a terveit, régióját vagy megtartását. Csak ennek a routernek a saját modelljei jogosultak.",
       "intro": "Minden célpont ellenőrizve van a fenti követelmények alapján az adott kapcsolat vagy modell adatvédelmi igényei szerint. Ismeretlen igények soha nem elégítik ki a követelményeket.",

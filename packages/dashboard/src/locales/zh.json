@@ -4846,7 +4846,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "调用配置",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "决策模型排序"
+        "ranking-decision": "决策模型排序",
+        "auxiliary-requests": "辅助请求"
       },
       "passthrough": "只要隐私要求生效，Passthrough 转发永远不合格：它使用客户端自己的凭证，Routerly 无法知道其计划、区域或保存期限。只有本路由器自己的模型才合格。",
       "intro": "每个目的地都会根据其连接或模型声明的隐私声明与上述要求进行检查。未知声明永远不会满足要求。",

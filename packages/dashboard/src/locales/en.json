@@ -4847,7 +4847,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Call configuration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Decision-model ranking"
+        "ranking-decision": "Decision-model ranking",
+        "auxiliary-requests": "Accessory requests"
       },
       "passthrough": "Passthrough forward is never eligible while privacy requirements are active: it uses the client's own credential, so Routerly cannot know its plan, region or retention. Only this router's own models are eligible.",
       "intro": "Each destination is checked against the requirements above using the privacy claims declared on its connection or model. Unknown claims never satisfy a requirement.",
