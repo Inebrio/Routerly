@@ -137,19 +137,19 @@ export function AuditEntryPage() {
   const via = typeof d['via'] === 'string' ? d['via'] : undefined;
   const tokenId = typeof d['tokenId'] === 'string' ? d['tokenId'] : undefined;
   const revertOf = typeof d['revertOf'] === 'string' ? d['revertOf'] : undefined;
-  const entryLink = (eid: string, label: string, mono = false) => <Link key={eid} to={`/dashboard/settings/audit/${eid}`} className={mono ? 'mono' : undefined} style={{ marginRight: 8 }}>{label}</Link>;
+  const entryLink = (eid: string, label: string, mono = false) => <Link key={eid} to={`/dashboard/settings/audit/${eid}`} className={mono ? 'inline-link mono' : 'inline-link'} style={{ marginRight: 8 }}>{label}</Link>;
 
   // The object the change is about: linked when it exists and the user could read it, otherwise its id as it is.
   const object = (() => {
     if (!isConfigAction(entry.action)) return undefined;
-    if (scope === 'settings') return <Link to="/dashboard/settings/general">{t('audit.entry.settingsObject')}</Link>;
+    if (scope === 'settings') return <Link className="inline-link" to="/dashboard/settings/general">{t('audit.entry.settingsObject')}</Link>;
     if (!objectId) return undefined;
     if (scope === 'profile') {
       const p = lookups.profiles?.find(x => x.id === objectId);
-      return p ? <Link to={`/dashboard/routers/profiles/${objectId}`}>{profileLabel(t, p)}</Link> : <span className="mono" style={{ fontSize: '0.82rem' }}>{objectId}</span>;
+      return p ? <Link className="inline-link" to={`/dashboard/routers/profiles/${objectId}`}>{profileLabel(t, p)}</Link> : <span className="mono" style={{ fontSize: '0.82rem' }}>{objectId}</span>;
     }
     const r = lookups.routers?.find(x => x.id === objectId);
-    return r ? <Link to={`/dashboard/routers/${objectId}`}>{r.name}</Link> : <span className="mono" style={{ fontSize: '0.82rem' }}>{objectId}</span>;
+    return r ? <Link className="inline-link" to={`/dashboard/routers/${objectId}`}>{r.name}</Link> : <span className="mono" style={{ fontSize: '0.82rem' }}>{objectId}</span>;
   })();
 
   // Undo (ROUT-1232): offered only when something can go back, nobody undid it yet and the user holds every
