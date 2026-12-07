@@ -593,3 +593,111 @@ export const setProfilePolicyTool: McpToolEntry = {
     return jsonResult({ profileId: saved.id, version: saved.version, policies: saved.policies })
   },
 }
+
+const PROFILE_KINDS = ['routing', 'optimizer', 'security'] as const
+const CUSTOM_MODE = { type: 'object', properties: { mode: { type: 'string', enum: ['custom'] } }, required: ['mode'], additionalProperties: false } as const
+
+/**
+ * set_router_profiles (ROUT-1236): which routing, optimizer and security profile a router uses, through
+ * PUT /api/routers/:id/profiles, so the profile check, permission, revision, audit and undo are the route's.
+ */
+export const setRouterProfilesTool: McpToolEntry = {
+  name: 'set_router_profiles',
+  description:
+    "Choose the profiles of one router: routing, optimizer, security. Each takes a profile id (list_profiles) to use that profile, { mode: 'custom' } to go back to the router's own settings, or null (optimizer and security only) for no profile at all. Only the kinds given change; the router's own settings are kept either way. Answers the router as the API does, changeId (the entry to pass to revert_config_change; null when nothing changed) and notices: with a routing profile assigned, the router's own policies and call settings no longer apply. Same validation and errors as PUT /api/routers/:id/profiles. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      routing: { anyOf: [{ type: 'string' }, CUSTOM_MODE], description: "Routing profile id, or { mode: 'custom' } for the router's own policies." },
+      optimizer: { anyOf: [{ type: 'string' }, { type: 'null' }, CUSTOM_MODE], description: "Optimizer profile id, null for none, or { mode: 'custom' }." },
+      security: { anyOf: [{ type: 'string' }, { type: 'null' }, CUSTOM_MODE], description: "Security profile id, null for none, or { mode: 'custom' }." },
+      ...REVISION_PROPERTY,
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const unknown = Object.keys(args).filter((k) => ![...PROFILE_KINDS, 'routerId', 'revision'].includes(k))
+    if (unknown.length) return errorResult(`Unknown field${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}. Allowed: ${PROFILE_KINDS.join(', ')}. Nothing was changed.`)
+    const body: Record<string, unknown> = {}
+    for (const k of PROFILE_KINDS) if (args[k] !== undefined) body[k] = args[k]
+    if (Object.keys(body).length === 0) return errorResult(`Give at least one of ${PROFILE_KINDS.join(', ')}. Nothing was changed.`)
+    if (args.routerId !== undefined && typeof args.routerId !== 'string') return errorResult('routerId must be a router id or name')
+    const resolved = resolveRouter(authCtx, args.routerId as string | undefined)
+    if ('error' in resolved) return resolved.error
+    const stale = revisionError(args.revision, resolved.router)
+    if (stale) return stale
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}/profiles`, { body: { ...body, revision: args.revision } })
+    const missing = res.body as { error?: string; kind?: string } | null
+    if (res.status === 404 && missing?.error === 'profile_not_found') {
+      return errorResult(`404 profile_not_found (${missing.kind}: no ${missing.kind} profile "${String(body[missing.kind!])}"). Nothing was changed.`)
+    }
+    if (res.status >= 400) return apiResult(res)
+    const { changeId, allowCacheRewrites: _cache, allowCostlierModels: _costlier, ...router } = res.body as RouterConfig & LegacyRouterSwitches & { changeId?: string }
+    const notices = typeof body.routing === 'string'
+      ? [`The router uses routing profile ${body.routing}: its policies and call settings apply, not the router's own (kept, and in force again with routing: { mode: 'custom' }).`]
+      : []
+    return jsonResult({ router, changeId: changeId ?? null, notices })
+  },
+}
+
+/** The profile fields update_profile writes (ROUT-1236), the union of the PATCH schemas of the three kinds. */
+const PROFILE_FIELDS = [
+  'label', 'policies', 'selector', 'fallbackStrategy', 'callConfig', 'privacyRequirements', 'rankingAlgorithm',
+  'rankingDecision', 'traceContent', 'optimizers', 'guardrails', 'pii',
+] as const
+
+/**
+ * update_profile (ROUT-1236): the fields of one profile through PATCH /api/profiles/:id, so the per-kind validation
+ * (errors with fields), the built-in refusal, trace:capture for traceContent, the version bump, audit and undo are the route's.
+ */
+export const updateProfileTool: McpToolEntry = {
+  name: 'update_profile',
+  description:
+    "Change the fields of one profile you created (built-in profiles cannot be changed: clone one first). Routing profiles: label, policies (the whole list, each { type, enabled, config }), selector, fallbackStrategy, callConfig, privacyRequirements, rankingAlgorithm, rankingDecision, traceContent. Optimizer profiles: label, optimizers. Security profiles: label, guardrails, pii. Only the fields given change; null removes fallbackStrategy, callConfig, privacyRequirements, rankingAlgorithm, rankingDecision or traceContent. A field of another kind is an error. Same validation and errors as PATCH /api/profiles/:id. Answers the saved profile as get_profile and changeId (the entry to pass to revert_config_change; null when nothing changed). Requires the 'profiles:manage' permission; changing traceContent also requires 'trace:capture', and without it nothing is written.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      profileId: { type: 'string', description: 'Profile id (see list_profiles).' },
+      label: { type: 'string' },
+      policies: { type: 'array', items: { type: 'object', properties: { type: { type: 'string' }, enabled: { type: 'boolean' }, config: { type: 'object' } }, required: ['type', 'enabled'] } },
+      selector: { type: 'string' },
+      fallbackStrategy: { type: ['string', 'null'], enum: ['next-best', 'retry-after-cooldown', 'abort', null] },
+      callConfig: { type: ['object', 'null'] },
+      privacyRequirements: { type: ['object', 'null'] },
+      rankingAlgorithm: { type: ['string', 'null'] },
+      rankingDecision: { type: ['object', 'null'] },
+      traceContent: { type: ['boolean', 'null'] },
+      optimizers: { type: 'object' },
+      guardrails: { type: 'object' },
+      pii: { type: 'object' },
+    },
+    required: ['profileId'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'profiles:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const unknown = Object.keys(args).filter((k) => !([...PROFILE_FIELDS, 'profileId'] as string[]).includes(k))
+    if (unknown.length) return errorResult(`Unknown field${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}. Allowed: ${PROFILE_FIELDS.join(', ')}. Nothing was changed.`)
+    const { profileId } = args
+    if (typeof profileId !== 'string' || profileId.trim() === '') return errorResult('profileId must be a profile id (see list_profiles). Nothing was changed.')
+    const body: Record<string, unknown> = {}
+    for (const f of PROFILE_FIELDS) if (args[f] !== undefined) body[f] = args[f]
+    if (Object.keys(body).length === 0) return errorResult(`Give at least one of ${PROFILE_FIELDS.join(', ')}. Nothing was changed.`)
+    const res = await api.request('PATCH', `/api/profiles/${encodeURIComponent(profileId)}`, { body })
+    if (res.status === 404) return errorResult(`404 Profile "${profileId}" not found. Nothing was changed.`)
+    if (res.status === 409 && (res.body as { error?: string } | null)?.error === 'immutable_builtin_profile') {
+      return errorResult(`409 immutable_builtin_profile: "${profileId}" is a built-in profile and cannot be changed. Clone it first (CLI: routerly profiles clone ${profileId} --label "<name>"). Nothing was changed.`)
+    }
+    if (res.status >= 400) return apiResult(res)
+    const { changeId, ...profile } = res.body as RoutingProfile & { changeId?: string }
+    return jsonResult({ profile, changeId: changeId ?? null })
+  },
+}

@@ -113,6 +113,8 @@ describe('mcp module', () => {
         'get_router_routing',
         'set_routing_models',
         'update_router_config',
+        'set_router_profiles',
+        'update_profile',
         'list_config_changes',
         'revert_config_change',
         'list_experiments',
