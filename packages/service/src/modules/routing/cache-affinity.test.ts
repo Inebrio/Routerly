@@ -1,4 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { CONFIG_PATHS } from '../../lib/paths.js'
 
 // inertia in `always` mode (ROUT-1214): the real router and the real conversation cache. Only the data around them is faked:
 // config, limits, the resilience filter, and the policies that ask a model (spies) or whose answer the test needs to choose (health).
@@ -46,8 +50,9 @@ const always = P('inertia', { mode: 'always' })
 const cheapest = P('cheapest')
 const MIN = 60_000
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.clearAllMocks(); resetConversationCache()
+  vi.spyOn(CONFIG_PATHS, 'conversationCache', 'get').mockReturnValue(join(await mkdtemp(join(tmpdir(), 'cc-')), 'conversation-cache.json'))
   H.remotePrefer = 'c'; H.health = { demotes: [], excludes: [] }; H.resil = { excluded: [], demoted: [] }
 })
 

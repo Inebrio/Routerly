@@ -2181,6 +2181,28 @@ describe('routing policy enable', () => {
     exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
+  it('inertia: mode always and savings are sent, an unknown mode prints the same text as the API and exits 1 (ROUT-1214)', async () => {
+    for (const mode of ['always', 'savings']) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'inertia', '--config', JSON.stringify({ mode })]);
+      const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+      expect(body.policies[0]).toMatchObject({ type: 'inertia', config: { mode } });
+    }
+    mockApi.mockReset();
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'inertia', '--config', '{"mode":"bogus"}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('config.mode: mode must be one of always, savings');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
   it('enables existing disabled policy', async () => {
     const router = { ...baseRouter, policies: [{ type: 'health' as const, enabled: false }] };
     mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce(undefined);
