@@ -259,6 +259,8 @@ credentials are preserved.
 | `--clear-privacy` | Remove them. Mutually exclusive with `--privacy` (exit 1) |
 | `--quota-cost-input <usd>` / `--quota-cost-output <usd>` | Replace the [equivalent price](../concepts/routing.md#quota-cost). Both together, numbers `>= 0` (exit 1 otherwise, nothing sent) |
 | `--clear-quota-cost` | Remove it: `cheapest` uses the public price of each model again. Cannot be used with the two flags above |
+| `--quota-weights <json\|@file>` | Replace only the [quota weights](../reference/quota-sources.md#quota-weights) (`input`, `output`, `cacheRead`, `cacheWrite`, numbers `>= 0`; a component left out comes from the model price). The rest of the saved quota (declared windows, `freeWindow`, headers) is kept |
+| `--clear-quota-weights` | Remove only the quota weights; a quota left empty is removed. `--quota`/`--clear-quota`, `--quota-weights` and `--clear-quota-weights` are mutually exclusive (exit 1, nothing sent) |
 
 ```bash
 routerly connections edit c1 --label "Renamed"   # blank name regenerates it from the provider
@@ -269,6 +271,8 @@ routerly connections edit c1 --privacy @privacy.json
 routerly connections edit c1 --clear-privacy
 routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
 routerly connections edit c1 --clear-quota-cost
+routerly connections edit c1 --quota-weights '{"output":5,"cacheRead":0.1}'
+routerly connections edit c1 --clear-quota-weights
 ```
 
 `connections show` prints «Equivalent price (cheapest, decision)»: the stored value, «public list price of each model» for a quota connection without one, or «not used» for a pay-per-use connection. `show --json` and `list --json` carry `quotaCost`. Writing needs `connections:manage`.
@@ -283,7 +287,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows) and `edit` accepts `--clear-quota`; both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -309,6 +313,13 @@ routerly connections show <id|label> [--json]
 
 Show one connection. Credentials are never printed. `Provider name` appears only when the
 connection carries an upstream provider name. A **Privacy** block lists each claim (`value`, `source`, `verified`, `expires`, `EXPIRED` when past expiry) or `(not declared)`; `--json` returns the `privacy` object.
+
+The **Quota sources** section ends with the effective [quota weights](../reference/quota-sources.md#quota-weights) of each model of the connection, read from `GET /api/connections/:id/quota` (`connections:read`), with their origin: `set` (on the connection), `price` (ratio of the model price, with the pay-per-use twin that gave it), `n/d` (unknown). On a pay-per-use connection the title adds `not used: pay-per-use connection`.
+
+```
+  Quota weights (per model, relative to input):
+    sub/claude-sonnet  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price, anthropic)  cache write n/d
+```
 
 ```bash
 routerly connections show c1
@@ -3753,6 +3764,8 @@ routerly mcp tools
 │ set_router_fixed_effort            │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_quota_weights                  │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────

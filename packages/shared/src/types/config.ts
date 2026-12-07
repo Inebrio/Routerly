@@ -191,6 +191,35 @@ export interface ConnectionQuota {
   declared?: DeclaredQuotaWindow[];
   /** Key of the window that is this connection's free allowance (ROUT-571); the `quota-first` policy reads it. Absent = no free quota. */
   freeWindow?: string;
+  /** How much one token of each kind weighs on the quota, relative to an input token (ROUT-1258). A component left out = from the model price. */
+  weights?: QuotaWeights;
+}
+
+/** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
+export interface QuotaWeights {
+  input?: number;
+  output?: number;
+  cacheRead?: number;
+  cacheWrite?: number;
+}
+
+/** Where an effective quota weight comes from: set on the connection, ratio of the model price to its input price, or unknown. */
+export type QuotaWeightOrigin = 'set' | 'price' | 'unknown';
+
+/** One effective quota weight. `value` is null only when `origin` is 'unknown'. `priceProvider`: the pay-per-use twin whose list price gave the ratio. */
+export interface EffectiveQuotaWeight {
+  value: number | null;
+  origin: QuotaWeightOrigin;
+  priceProvider?: string;
+}
+
+/** The four effective quota weights of one model of a connection (GET /api/connections/:id/quota). */
+export interface EffectiveQuotaWeights {
+  modelId: string;
+  input: EffectiveQuotaWeight;
+  output: EffectiveQuotaWeight;
+  cacheRead: EffectiveQuotaWeight;
+  cacheWrite: EffectiveQuotaWeight;
 }
 
 /** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */

@@ -6,6 +6,7 @@ import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
 import { connectionView } from './connection-view.js'
+import { effectiveQuotaWeights } from '../../routing/quota-price.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, revisionError, REVISION_PROPERTY, ROUTER_ID_PROPERTY } from './context.js'
 
 /**
@@ -255,6 +256,69 @@ export const setConnectionQuotaCostTool: McpToolEntry = {
     })
     if (res.status >= 400) return apiResult(res)
     return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
+const WEIGHT_KEYS = ['input', 'output', 'cacheRead', 'cacheWrite'] as const
+
+/**
+ * set_quota_weights: sets or clears the quota weights of a connection (ROUT-1258) used by the resolved router.
+ * The weights live inside `quota`, which the PATCH replaces whole: the stored quota is read and sent back with
+ * only the weights changed, through PATCH /api/connections/:id so validation, permission and audit are the route's own.
+ */
+export const setQuotaWeightsTool: McpToolEntry = {
+  name: 'set_quota_weights',
+  description:
+    "Set how much one token of each kind weighs on the quota of a provider connection, relative to an input token (input, output, cacheRead, cacheWrite; numbers >= 0, 0 included), or remove them with clear: true. The weights given replace the saved ones; a component not given comes from the model price. Declared windows and the free window are kept. Only connections that serve a model of the router. The result shows the effective weights of each model with their origin (set, price, unknown). Weights never make a connection quota-based. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      input: { type: 'number', minimum: 0 },
+      output: { type: 'number', minimum: 0 },
+      cacheRead: { type: 'number', minimum: 0 },
+      cacheWrite: { type: 'number', minimum: 0 },
+      clear: { type: 'boolean' },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const { routerId, connection, clear } = args as { routerId?: string; connection?: unknown; clear?: unknown }
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const weights = Object.fromEntries(WEIGHT_KEYS.filter((k) => args[k] !== undefined).map((k) => [k, args[k]]))
+    const given = Object.keys(weights).length > 0
+    if (clear === true ? given : !given) {
+      return errorResult('Give at least one of input, output, cacheRead, cacheWrite, or clear: true to remove the weights. Nothing was changed.')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+    const instances = await readConfig('instances')
+    const servedIds = new Set(instances.filter((m) => m.connectionId === found.id).map((m) => m.id))
+    if (!resolved.router.models.some((m) => servedIds.has(m.modelId))) {
+      return errorResult(`Connection ${found.label} is not used by router ${resolved.router.name}. Nothing was changed.`)
+    }
+
+    const { weights: _saved, ...rest } = found.quota ?? {}
+    const quota = clear === true ? rest : { ...rest, weights }
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quota: Object.keys(quota).length > 0 ? quota : null },
+    })
+    if (res.status >= 400) return apiResult(res)
+    const saved = res.body as ProviderConnection
+    const models = instances.filter((m) => m.connectionId === found.id)
+    return jsonResult({ ...connectionView(saved), weights: models.map((m) => effectiveQuotaWeights(m, saved)) })
   },
 }
 

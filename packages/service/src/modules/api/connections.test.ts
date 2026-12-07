@@ -1365,6 +1365,51 @@ describe('catalog sync on connections (ROUT-437)', () => {
       await app.close()
     })
 
+    it('PATCH quota.weights keeps the declared windows and freeWindow sent with it; null clears the weights too (ROUT-1258)', async () => {
+      const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], freeWindow: 'unified-7d' }
+      seed(['connections:manage'], { connections: [conn({ quota: stored })] })
+      const res = await patch({ quota: { ...stored, weights: { input: 1, output: 0, cacheRead: 0.1, cacheWrite: 1.25 } } })
+      expect(res.statusCode).toBe(200)
+      expect(writtenConnection().quota).toEqual({ ...stored, weights: { input: 1, output: 0, cacheRead: 0.1, cacheWrite: 1.25 } })
+      seed(['connections:manage'], { connections: [conn({ quota: { ...stored, weights: { output: 4 } } })] })
+      await patch({ quota: null })
+      expect(writtenConnection()).not.toHaveProperty('quota')
+    })
+
+    it.each([
+      [{ input: -1 }, 'quota.weights.input'],
+      [{ output: 'a' }, 'quota.weights.output'],
+      [{ cacheRead: null }, 'quota.weights.cacheRead'],
+      [{ reads: 1 }, 'quota.weights'],
+    ])('PATCH quota.weights %j is a 400 validation_failed naming %s', async (weights, field) => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const res = await patch({ quota: { weights } })
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toBe('validation_failed')
+      expect(JSON.stringify(res.json().fields)).toContain(field)
+      expect(mockWriteConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+    })
+
+    it('GET quota returns the effective weights of each model of the connection with their origin (ROUT-1258)', async () => {
+      const app = await buildApp()
+      const instances = [
+        { id: 'openai/priced', connectionId: 'c1', upstreamModelId: 'priced', cost: { inputPerMillion: 2, outputPerMillion: 8, cachePerMillion: 0.5 } },
+        { id: 'openai/free', connectionId: 'c1', upstreamModelId: 'free', cost: { inputPerMillion: 0, outputPerMillion: 0 } },
+        { id: 'other/m', connectionId: 'c2', upstreamModelId: 'm', cost: { inputPerMillion: 1, outputPerMillion: 1 } },
+      ]
+      seed(['connections:read'], { connections: [conn({ quota: { weights: { output: 3 } } })], instances })
+      const res = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(res.statusCode).toBe(200)
+      const unknown = { value: null, origin: 'unknown' }
+      expect(res.json().weights).toEqual([
+        { modelId: 'openai/priced', input: { value: 1, origin: 'price' }, output: { value: 3, origin: 'set' }, cacheRead: { value: 0.25, origin: 'price' }, cacheWrite: unknown },
+        { modelId: 'openai/free', input: unknown, output: { value: 3, origin: 'set' }, cacheRead: unknown, cacheWrite: unknown },
+      ])
+      seed(['connections:read'], { connections: [conn()] })
+      expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).json().weights).toEqual([])
+      await app.close()
+    })
+
     it('PATCH quota needs connections:manage', async () => {
       seed(['connections:read'], { connections: [conn()] })
       expect((await patch({ quota: { header: false } })).statusCode).toBe(403)
