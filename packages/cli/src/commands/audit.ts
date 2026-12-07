@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, type ApiError } from '../api.js';
 import { ask } from '../prompt.js';
+import { withoutApiConfirmHint } from '../lib/fmt.js';
 
 interface AuditEntry {
   id: string;
@@ -236,7 +237,7 @@ Examples:
             return process.exit(1);
           }
           if (ae.code === 'security_disable_unconfirmed' && !confirmDisableSecurity) {
-            console.error(chalk.yellow(ae.message));
+            console.error(chalk.yellow(withoutApiConfirmHint(ae.message)));
             if (process.stdin.isTTY && !opts.json) {
               const { ok } = await ask([{ type: 'confirm', name: 'ok', message: 'Undo anyway and turn security off?', default: false }]) as { ok: boolean };
               if (ok) { confirmDisableSecurity = true; continue; }
@@ -244,7 +245,7 @@ Examples:
             fail('Pass --confirm-disable-security to confirm. Nothing was changed.');
           }
           if (ae.code === 'data_loss_unconfirmed' && !confirmDataLoss) {
-            console.error(chalk.yellow(ae.message));
+            console.error(chalk.yellow(withoutApiConfirmHint(ae.message)));
             if (process.stdin.isTTY && !opts.json) {
               const { ok } = await ask([{ type: 'confirm', name: 'ok', message: 'Undo anyway and delete the records beyond the restored limit?', default: false }]) as { ok: boolean };
               if (ok) { confirmDataLoss = true; continue; }
