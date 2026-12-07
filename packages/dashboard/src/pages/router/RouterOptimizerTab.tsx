@@ -1,3 +1,4 @@
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, ChevronRight, ShieldOff } from 'lucide-react';
@@ -36,7 +37,7 @@ import { profileLabel } from '../../utils/profiles';
 
 export function RouterOptimizerTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
   const { can } = useAuth();
   const canRead = can('optimizers:read');
   // Saving the pipeline or a profile assignment is a router update: it also needs router:write.
@@ -49,6 +50,8 @@ export function RouterOptimizerTab() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const [conflict, setConflict] = useState<{ partial: boolean } | null>(null);
+  const [reloading, setReloading] = useState(false);
 
   // Preview panel state
   const [sample, setSample] = useState('');
@@ -105,6 +108,7 @@ export function RouterOptimizerTab() {
     /* v8 ignore next */
     if (!router) return;
     setErr('');
+    setConflict(null);
     setSaving(true);
     // Each step sends the revision the previous one returned (the page's own would be a false conflict).
     let latest = router;
@@ -136,7 +140,8 @@ export function RouterOptimizerTab() {
     } catch (e) {
       // Stop at the failed write: show the last saved state (and its revision) as Security does.
       if (latest !== router) setRouter(latest);
-      setErr(e instanceof Error ? e.message : t('routers.optimizer.errors.saveFailed'));
+      if (isRevisionConflict(e)) setConflict({ partial: latest !== router });
+      else setErr(e instanceof Error ? e.message : t('routers.optimizer.errors.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -245,7 +250,8 @@ export function RouterOptimizerTab() {
   return (
     <>
     <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
-      {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+      {conflict && <RevisionConflictNotice partial={conflict.partial} reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
+        {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       <FeatureSwitch
         testId="optimizer-master"
         heading={<label className="form-label">{t('routers.optimizer.title')}</label>}

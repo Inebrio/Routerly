@@ -304,10 +304,13 @@ describe('RouterOptimizerTab', () => {
 const assignedRouter = { ...mockRouter, optimizerProfileId: 'optimizer-safe' };
 
 /** Like renderTab, but keeps the router in state so setRouter re-renders the tab. */
-function renderStatefulTab(initial: Record<string, unknown>) {
+// Mirrors RouterLayout: reloadRouter swaps in the stored router and remounts the tab.
+function renderStatefulTab(initial: Record<string, unknown>, fresh: Record<string, unknown> = initial) {
   function LayoutWrapper() {
     const [router, setRouter] = React.useState(initial);
-    return <Outlet context={{ router, setRouter }} />;
+    const [key, setKey] = React.useState(0);
+    const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+    return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/optimizer']}>
@@ -478,10 +481,30 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Custom' }));
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
-    expect(await screen.findByText('conflict')).toBeInTheDocument();
+    expect(await screen.findByText(/part of the changes was saved/)).toBeInTheDocument();
+    expect(screen.queryByText('conflict')).toBeNull();
     await user.click(screen.getByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
     expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
+  it('a conflict on the first step shows the notice, saves nothing; Reload brings the stored router and the next save sends its revision (ROUT-1256)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' }, { ...assignedRouter, revision: 'r9' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    // The remounted tab shows the stored state (profile assigned): the draft is gone.
+    await user.click(await screen.findByRole('button', { name: 'Custom' }));
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r10' });
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r9' });
   });
 
   it('switching to Custom keeps the stored custom steps and saves nothing until Save', async () => {

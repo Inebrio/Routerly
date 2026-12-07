@@ -1,3 +1,4 @@
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check } from 'lucide-react';
@@ -50,7 +51,7 @@ const isIntentPolicy = (p: { type: string; enabled: boolean; config?: Record<str
 
 export function RouterRoutingTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
   const { can } = useAuth();
   const canWrite = can('router:write');
   const canReadPrivacy = can('router:read');
@@ -61,6 +62,8 @@ export function RouterRoutingTab() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const [conflict, setConflict] = useState<{ partial: boolean } | null>(null);
+  const [reloading, setReloading] = useState(false);
 
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [targetModels, setTargetModels] = useState<TargetModel[]>([]);
@@ -274,6 +277,7 @@ export function RouterRoutingTab() {
     /* v8 ignore next */
     if (!router) return;
     setErr('');
+    setConflict(null);
 
     // Validate: target models cannot repeat
     const targetIds = targetModels.map(m => m.modelId);
@@ -328,7 +332,8 @@ export function RouterRoutingTab() {
       if (latest !== router) setRouter(latest);
       const fields = (err as { fields?: { path: string; message: string }[] }).fields;
       if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
-      setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
+      if (isRevisionConflict(err)) setConflict({ partial: latest !== router });
+      else setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -395,6 +400,7 @@ export function RouterRoutingTab() {
   return (
     <>
       <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
+        {conflict && <RevisionConflictNotice partial={conflict.partial} reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
         {draft.isPending && (
           <PendingProfileNotice
