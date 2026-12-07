@@ -4,6 +4,23 @@
  */
 export const INERTIA_DEFAULTS = { ttlMinutes: 5, fullStrengthTokens: 100_000, expectedCalls: 1 } as const;
 
+/**
+ * `always`: keep the model that served the conversation, as a constraint (ROUT-1214). `savings`: switch only when the saving pays the
+ * rewrite. An absent mode is never read as either: it keeps the score-only behaviour of ROUT-1201.
+ */
+export const INERTIA_MODES = ['always', 'savings'] as const;
+export type InertiaMode = (typeof INERTIA_MODES)[number];
+
+/** Why a held model was released (recorded in the trace and, with `upstream_failed`, in `cacheSwitch.pinReleased`). */
+export const PIN_RELEASE_REASONS = ['limit', 'privacy', 'resilience', 'excluded_by_policy', 'model_unavailable', 'client_model', 'demoted'] as const;
+export type PinReleaseReason = (typeof PIN_RELEASE_REASONS)[number];
+
+/** The mode of an inertia config, or undefined when absent or invalid. */
+export function inertiaModeOf(config: unknown): InertiaMode | undefined {
+  const m = config && typeof config === 'object' ? (config as Record<string, unknown>).mode : undefined;
+  return (INERTIA_MODES as readonly unknown[]).includes(m) ? (m as InertiaMode) : undefined;
+}
+
 /** Closed range of each field. */
 export const INERTIA_RANGES = {
   ttlMinutes: { min: 1, max: 60 },
@@ -11,7 +28,7 @@ export const INERTIA_RANGES = {
   expectedCalls: { min: 1, max: 100 },
 } as const;
 
-export type InertiaIssueCode = 'out_of_range' | 'not_a_number' | 'not_an_integer' | 'unknown_key' | 'not_an_object';
+export type InertiaIssueCode = 'out_of_range' | 'not_a_number' | 'not_an_integer' | 'unknown_key' | 'invalid_value' | 'not_an_object';
 
 export interface InertiaIssue {
   /** Path inside the config, e.g. `ttlMinutes`. */
@@ -27,8 +44,9 @@ export function inertiaConfigIssues(config: unknown): InertiaIssue[] {
   const c = config as Record<string, unknown>;
   const issues: InertiaIssue[] = [];
   for (const key of Object.keys(c)) {
-    if (!Object.prototype.hasOwnProperty.call(INERTIA_RANGES, key)) issues.push({ path: key, code: 'unknown_key', message: `unknown setting "${key}"` });
+    if (key !== 'mode' && !Object.prototype.hasOwnProperty.call(INERTIA_RANGES, key)) issues.push({ path: key, code: 'unknown_key', message: `unknown setting "${key}"` });
   }
+  if (c.mode !== undefined && inertiaModeOf(c) === undefined) issues.push({ path: 'mode', code: 'invalid_value', message: `mode must be one of ${INERTIA_MODES.join(', ')}` });
   for (const [key, { min, max }] of Object.entries(INERTIA_RANGES)) {
     const v = c[key];
     if (v === undefined) continue;

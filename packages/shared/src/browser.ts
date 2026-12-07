@@ -236,8 +236,8 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
-export { INERTIA_DEFAULTS, INERTIA_RANGES, inertiaConfigIssues } from './types/inertia.js';
-export type { InertiaIssue, InertiaIssueCode } from './types/inertia.js';
+export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf } from './types/inertia.js';
+export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';

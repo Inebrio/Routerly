@@ -717,7 +717,9 @@
         "priceFrom": "Priskilde",
         "fromQuotaCost": "tilkoblingens ekvivalente kostnad",
         "fromModel": "modellens pris",
-        "fromProvider": "offentlig pris hos {{provider}}"
+        "fromProvider": "offentlig pris hos {{provider}}",
+        "cache": "Prompt-cache",
+        "noCache": "Ingen gyldig cache: policyen avstod"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodell konfigurert",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} mislyktes; {{served}} svarte og beholder oppgaven.",
         "failedError": "{{model}} returnerte en feil.",
         "failedBudget": "{{model}} har overskredet budsjettet sitt."
+      },
+      "cacheAffinity": {
+        "kept": "Samtalen forblir på {{model}}, modellen som besvarte forrige runde.",
+        "keptSkipped": "Ikke spurt, for å beholde den: {{policies}}.",
+        "resultKept": "Samtalen forblir på {{model}}: ingen modell ble bedt om å avgjøre.",
+        "released": {
+          "limit": "{{model}} har nådd en grense, så samtalen rutes på nytt.",
+          "privacy": "{{model}} tilfredsstiller ikke personvernkravene, så samtalen rutes på nytt.",
+          "resilience": "{{model}} er i nedkjøling eller tilkoblingen svikter, så samtalen rutes på nytt.",
+          "excluded_by_policy": "En policy ekskluderte {{model}}, så samtalen rutes på nytt.",
+          "model_unavailable": "{{model}} er ikke lenger tilgjengelig for denne routeren, så samtalen rutes på nytt.",
+          "client_model": "Klienten ba om en annen modell enn {{model}}, så samtalen rutes på nytt.",
+          "demoted": "{{policies}} flyttet {{model}} til slutten, så samtalen rutes på nytt."
+        },
+        "notApplied": {
+          "no_identity": "Ingen samtale kunne gjenkjennes: ingen modell beholdes.",
+          "no_state": "Ingen forrige runde er husket (første runde, over 1 time, eller komprimert historikk): ingen modell beholdes."
+        }
       },
       "compat": {
         "title": "Resonnering av",
@@ -3928,6 +3948,7 @@
         "exception": "en unntaksregel sendte kallet hit",
         "client_model_required": "klienten oppga denne modellen, og ruteren krever den",
         "tool_loop_model_kept": "beholdt modellen fra den pågående verktøysløyfen",
+        "cache_affinity": "samtalen blir på denne modellen (cache-affinitet)",
         "single_candidate": "den eneste modellen som kunne svare",
         "experiment": "valgt av et eksperiment",
         "orchestrator": "valgt av en orkestrator",

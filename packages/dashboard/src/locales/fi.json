@@ -717,7 +717,9 @@
         "priceFrom": "Hinnan lähde",
         "fromQuotaCost": "yhteyden vastaava hinta",
         "fromModel": "mallin hinta",
-        "fromProvider": "julkinen hinta: {{provider}}"
+        "fromProvider": "julkinen hinta: {{provider}}",
+        "cache": "Kehotevälimuisti",
+        "noCache": "Ei kelvollista välimuistia: politiikka pidättäytyi."
       },
       "decisionCode": {
         "no_model": "päätösmallia ei ole määritetty",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} epäonnistui; {{served}} vastasi ja pitää tehtävän.",
         "failedError": "{{model}} palautti virheen.",
         "failedBudget": "{{model}} on ylittänyt budjettinsa."
+      },
+      "cacheAffinity": {
+        "kept": "Keskustelu pysyy mallissa {{model}}, joka vastasi edellisellä vuorolla.",
+        "keptSkipped": "Ei kysytty säilyttämisen vuoksi: {{policies}}.",
+        "resultKept": "Keskustelu pysyy mallissa {{model}}: mitään mallia ei pyydetty päättämään.",
+        "released": {
+          "limit": "{{model}} on saavuttanut rajan, joten keskustelu reititetään uudelleen.",
+          "privacy": "{{model}} ei täytä yksityisyysvaatimuksia, joten keskustelu reititetään uudelleen.",
+          "resilience": "{{model}} on jäähtymisvaiheessa tai sen yhteys on epävakaa, joten keskustelu reititetään uudelleen.",
+          "excluded_by_policy": "Politiikka sulki pois {{model}}, joten keskustelu reititetään uudelleen.",
+          "model_unavailable": "{{model}} ei ole enää saatavilla tälle routerille, joten keskustelu reititetään uudelleen.",
+          "client_model": "Asiakas pyysi eri mallia kuin {{model}}, joten keskustelu reititetään uudelleen.",
+          "demoted": "{{policies}} siirsi {{model}} viimeiseksi, joten keskustelu reititetään uudelleen."
+        },
+        "notApplied": {
+          "no_identity": "Keskustelua ei voitu tunnistaa: mitään mallia ei säilytetä.",
+          "no_state": "Edellistä vuoroa ei muisteta (ensimmäinen vuoro, yli 1 tunti tai tiivistetty historia): mitään mallia ei säilytetä."
+        }
       },
       "compat": {
         "title": "Päättely pois päältä",
@@ -3928,6 +3948,7 @@
         "exception": "poikkeussääntö ohjasi kutsun tänne",
         "client_model_required": "asiakas nimesi tämän mallin ja reititin vaatii sen",
         "tool_loop_model_kept": "säilytettiin käynnissä olevan työkaluluupin malli",
+        "cache_affinity": "keskustelu pysyy tässä mallissa (välimuistiaffiniteetti)",
         "single_candidate": "ainoa malli, joka pystyi vastaamaan",
         "experiment": "kokeilun valitsema",
         "orchestrator": "orkestraattorin valitsema",

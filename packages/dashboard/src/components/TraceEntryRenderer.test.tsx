@@ -2112,6 +2112,70 @@ describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () =>
   });
 });
 
+describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('says the conversation stays on its model, and which policies were not asked', () => {
+    const { container } = show('router:cache-affinity', { note: 'kept', model: 'anthropic/a', skippedPolicies: ['llm', 'decision'] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a, the model that served the previous turn. Not asked, to keep it: AI routing policy, Decision policy.');
+    expect(container.textContent).not.toMatch(/router:cache-affinity|skippedPolicies|kept/);
+    cleanup();
+  });
+
+  it('no policy to skip: only the first sentence', () => {
+    show('router:cache-affinity', { note: 'kept', model: 'anthropic/a', skippedPolicies: [] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a, the model that served the previous turn.');
+    cleanup();
+  });
+
+  it('the result entry says no model was asked to decide, instead of the raw note', () => {
+    const { container } = show('router:result', { note: 'cache_affinity_kept', final: [{ model: 'anthropic/a', weight: 2 }, { model: 'anthropic/b', weight: 1 }] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a: no model was asked to decide.');
+    expect(container.textContent).not.toContain('cache_affinity_kept');
+    cleanup();
+  });
+
+  it.each([
+    ['limit', {}, 'anthropic/a has reached a limit, so the conversation is routed again.'],
+    ['privacy', {}, 'anthropic/a does not meet the privacy requirements, so the conversation is routed again.'],
+    ['resilience', {}, 'anthropic/a is cooling down or its connection is failing, so the conversation is routed again.'],
+    ['excluded_by_policy', {}, 'A policy excluded anthropic/a, so the conversation is routed again.'],
+    ['model_unavailable', {}, 'anthropic/a is no longer available to this router, so the conversation is routed again.'],
+    ['client_model', {}, 'The client asked for another model than anthropic/a, so the conversation is routed again.'],
+    ['demoted', { policies: ['health'] }, 'Health policy moved anthropic/a to the end, so the conversation is routed again.'],
+  ])('released for %s reads as a sentence', (reason, extra, sentence) => {
+    const { container } = show('router:cache-affinity', { note: 'released', reason, model: 'anthropic/a', ...extra });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe(sentence);
+    expect(container.textContent).not.toMatch(/excluded_by_policy|model_unavailable|client_model|released/);
+    cleanup();
+  });
+
+  it.each([
+    ['no_identity', 'No conversation could be recognised: no model is kept.'],
+    ['no_state', 'No previous turn is remembered (first turn, over 1 hour, or compacted history): no model is kept.'],
+  ])('not applied for %s', (reason, sentence) => {
+    show('router:cache-affinity', { note: 'not_applied', reason });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe(sentence);
+    cleanup();
+  });
+
+  it('a reason with no words yet keeps the generic facts', () => {
+    const { container } = show('router:cache-affinity', { note: 'released', reason: 'brand_new', model: 'x' });
+    expect(screen.queryByTestId('trace-cache-affinity')).toBeNull();
+    expect(container.textContent).toContain('brand_new');
+    cleanup();
+  });
+
+  it('the inertia policy result says why it abstained instead of the raw reason', () => {
+    const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'anthropic/a', point: 0.5, contribution: 0.5, detail: { reason: 'no_cache' } }] });
+    expect(container.textContent).toContain('Prompt cache');
+    expect(container.textContent).toContain('No valid cache: the policy abstained');
+    expect(container.textContent).not.toContain('no_cache');
+    cleanup();
+  });
+});
+
 describe('TraceEntryRenderer — accessory requests (ROUT-1110)', () => {
   it.each([
     ['header', 'The client declared it with its request class header.'],

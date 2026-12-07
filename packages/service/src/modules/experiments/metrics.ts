@@ -20,6 +20,23 @@ function avg(values: number[]): number {
   return values.reduce((s, n) => s + n, 0) / values.length;
 }
 
+/** A record the comparison counts: the client's own chat/completion calls, never
+ * the gateway overhead (routing, guardrail, judge, compaction, rewrite) nor the
+ * non-chat request types (embeddings, rerank, images, audio). */
+function entersComparison(r: UsageRecord): boolean {
+  if (!isCompletionCall(r.callType)) return false;
+  return r.requestType === undefined || r.requestType === 'chat' || r.requestType === 'completion';
+}
+
+/** A record of this experiment: tagged with its id, or made with one of its own
+ * tokens even when the record carries no experimentId. */
+function belongsToExperiment(r: UsageRecord, experiment: ExperimentConfig): boolean {
+  if (r.experimentId === experiment.id) return true;
+  return r.experimentId === undefined
+    && r.tokenId !== undefined
+    && experiment.tokens.some(t => t.id === r.tokenId);
+}
+
 /**
  * Reads the experiment's arms out of the usage log.
  *
@@ -28,6 +45,8 @@ function avg(values: number[]): number {
  * counted, and only the client's own calls: the router's own decisions, the
  * guardrail passes and the judge's verdicts are gateway overhead and would make
  * the cheap variant look expensive for no reason the operator can act on.
+ * Everything else that belongs to the experiment is reported as uncountedRecords
+ * so the operator can see what the comparison leaves out.
  */
 export function computeExperimentMetrics(
   experiment: ExperimentConfig,
@@ -35,7 +54,9 @@ export function computeExperimentMetrics(
   routers: RouterConfig[] = [],
 ): ExperimentMetrics {
   const minSamples = experiment.minSamplesPerVariant ?? DEFAULT_MIN_SAMPLES_PER_VARIANT;
-  const mine = records.filter(r => r.experimentId === experiment.id && isCompletionCall(r.callType));
+  const counted = (r: UsageRecord) => r.experimentId === experiment.id && entersComparison(r);
+  const mine = records.filter(counted);
+  const uncountedRecords = records.filter(r => belongsToExperiment(r, experiment) && !counted(r)).length;
 
   const variants: ExperimentVariantMetrics[] = experiment.variants.map(variant => {
     const rows = mine.filter(r => r.experimentVariantId === variant.id);
@@ -72,8 +93,37 @@ export function computeExperimentMetrics(
     experimentId: experiment.id,
     minSamplesPerVariant: minSamples,
     totalCalls: mine.length,
+    uncountedRecords,
     variants,
     // An experiment with no variants is never ready: there is nothing to compare.
     ready: variants.length > 0 && variants.every(v => v.enoughSamples),
   };
+}
+
+/** Thrown when a window bound is present but not a valid date; the route answers 400. */
+export class InvalidWindowError extends Error {}
+
+/**
+ * Narrows usage records to a from/to window, the semantics the metrics routes
+ * share: an absent or empty bound means no limit, a date-only bound (`YYYY-MM-DD`)
+ * covers the whole day, an invalid bound is an error rather than an empty window.
+ */
+export function filterByWindow(records: UsageRecord[], from?: string, to?: string): UsageRecord[] {
+  let since: Date | null = null;
+  let until: Date | null = null;
+  if (from) {
+    since = new Date(from);
+    if (Number.isNaN(since.getTime())) throw new InvalidWindowError(`Invalid 'from' bound: ${from}`);
+    if (from.length <= 10) since.setHours(0, 0, 0, 0);
+  }
+  if (to) {
+    until = new Date(to);
+    if (Number.isNaN(until.getTime())) throw new InvalidWindowError(`Invalid 'to' bound: ${to}`);
+    if (to.length <= 10) until.setHours(23, 59, 59, 999);
+  }
+  if (!since && !until) return records;
+  return records.filter(r => {
+    const ts = new Date(r.timestamp);
+    return (!since || ts >= since) && (!until || ts <= until);
+  });
 }

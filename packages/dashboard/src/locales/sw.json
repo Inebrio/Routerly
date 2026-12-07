@@ -717,7 +717,9 @@
         "priceFrom": "Chanzo cha bei",
         "fromQuotaCost": "gharama sawa ya muunganisho",
         "fromModel": "bei ya muundo",
-        "fromProvider": "bei ya umma ya {{provider}}"
+        "fromProvider": "bei ya umma ya {{provider}}",
+        "cache": "Kache ya ombi",
+        "noCache": "Hakuna kache halali: sera ilijiepuka"
       },
       "decisionCode": {
         "no_model": "hakuna modeli ya maamuzi iliyosanidiwa",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} imeshindwa; {{served}} imejibu na inabaki na kazi.",
         "failedError": "{{model}} imerudisha hitilafu.",
         "failedBudget": "{{model}} imezidi bajeti yake."
+      },
+      "cacheAffinity": {
+        "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",
+        "keptSkipped": "Hakuulizwa, ili kuihifadhi: {{policies}}.",
+        "resultKept": "Mazungumzo yanaendelea kwenye {{model}}: hakuna modeli iliyoulizwa kuamua.",
+        "released": {
+          "limit": "{{model}} imefikia kikomo, kwa hivyo mazungumzo yameelekezwa tena.",
+          "privacy": "{{model}} haikutimiza mahitaji ya faragha, kwa hivyo mazungumzo yameelekezwa tena.",
+          "resilience": "{{model}} iko kwenye kipindi cha kupoa au muunganisho wake unashindwa, kwa hivyo mazungumzo yameelekezwa tena.",
+          "excluded_by_policy": "Sera iliondoa {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
+          "model_unavailable": "{{model}} haipatikani tena kwa router, kwa hivyo mazungumzo yameelekezwa tena.",
+          "client_model": "Mteja aliomba modeli tofauti na {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
+          "demoted": "{{policies}} waliweka {{model}} mwishoni, kwa hivyo mazungumzo yameelekezwa tena."
+        },
+        "notApplied": {
+          "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
+          "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
+        }
       },
       "compat": {
         "title": "Ufikiri umezimwa",
@@ -3928,6 +3948,7 @@
         "exception": "kanuni ya kipekee ilituma mwito hapa",
         "client_model_required": "mteja alitaja modeli hii na kipanga njia kinaihitaji",
         "tool_loop_model_kept": "modeli ya mzunguko wa zana unaoendelea ilidumishwa",
+        "cache_affinity": "mazungumzo yanabaki kwenye modeli hii (uhusiano wa akiba)",
         "single_candidate": "modeli pekee iliyoweza kujibu",
         "experiment": "iliyochaguliwa na jaribio",
         "orchestrator": "iliyochaguliwa na kiratibu",

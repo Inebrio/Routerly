@@ -511,6 +511,8 @@ const publicRouter = (r: RouterConfig) => ({
   // Null = no alert configured (ROUT-1062).
   quotaConsumptionAlert: r.quotaConsumptionAlert ?? null,
   keepModelInToolLoop: r.keepModelInToolLoop === true,
+  // Null = off (ROUT-1220).
+  auxiliaryRequests: r.auxiliaryRequests ?? null,
   inhibitCacheRewrites: r.inhibitCacheRewrites === true,
   inhibitCostlierModels: r.inhibitCostlierModels === true,
 })
@@ -524,7 +526,7 @@ const publicRouter = (r: RouterConfig) => ({
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, auxiliaryRequests (which model serves the auxiliary requests: { enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -550,7 +552,7 @@ export const listRoutersTool: McpToolEntry = {
 export const getRouterTool: McpToolEntry = {
   name: 'get_router',
   description:
-    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
+    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, auxiliaryRequests ({ enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',

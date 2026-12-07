@@ -5,6 +5,7 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
+import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import { modelKind } from './model-kind.js';
@@ -1517,6 +1518,17 @@ export interface LegacyRouterSwitches {
   allowCostlierModels?: boolean;
 }
 
+/** Who serves the auxiliary requests: the model the client asked for, or the dedicated `modelIds` (in order, the rest are fallbacks). */
+export const AUXILIARY_SERVE_WITH = ['client-model', 'models'] as const;
+export type AuxiliaryServeWith = typeof AUXILIARY_SERVE_WITH[number];
+
+export interface AuxiliaryRequestsConfig {
+  enabled: boolean;
+  serveWith?: AuxiliaryServeWith;
+  /** Chat models, in order; required and not empty with `serveWith: 'models'`, absent otherwise. */
+  modelIds?: string[];
+}
+
 export interface RouterConfig {
   id: string;
   name: string;
@@ -1629,6 +1641,11 @@ export interface RouterConfig {
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Auxiliary requests of a client (title, summary, topic detection, ...): which model serves them.
+   * Absent = off, nothing is decided for them (ROUT-1220). Kind `router` only.
+   */
+  auxiliaryRequests?: AuxiliaryRequestsConfig;
   /**
    * Keeps optimizers and the compactor from rewriting the part of the conversation already sent to a
    * provider with prompt cache, which would drop the cached prefix. Absent or `false` = nothing is
@@ -2375,6 +2392,11 @@ export interface CacheSwitchStat {
   /** USD of the rewritten tokens at this model's input price (cache write price when the provider reports writes). Null when the model has no price or the tokens are unknown. */
   cost: number | null;
   reason: 'model_change';
+  /**
+   * Set when the `inertia` policy in `always` mode held a model and this call was answered by another one (ROUT-1214): why the hold
+   * ended (the engine released it) or `upstream_failed` (the held model was tried and failed). Absent when the hold was kept or not set.
+   */
+  pinReleased?: PinReleaseReason | 'upstream_failed';
 }
 
 /** What a routing call (`callType: 'routing'`) decided for: the kind of policy that made it (ROUT-1102). */

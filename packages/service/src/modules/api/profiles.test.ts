@@ -126,6 +126,24 @@ describe('inertia config on profiles (ROUT-1201)', () => {
   })
 })
 
+describe('inertia mode on profiles (ROUT-1214)', () => {
+  const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Inertia mode', policies: [{ type: 'inertia', enabled: true, config }] })
+  it('POST accepts always and savings (201), an unknown mode is 400 on mode, a role without profiles:manage is 403', async () => {
+    const app = await buildApp()
+    for (const mode of ['always', 'savings']) {
+      const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode }) })
+      expect(ok.statusCode).toBe(201)
+      expect(JSON.parse(ok.body).policies[0].config).toEqual({ mode })
+    }
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode: 'bogus' }) })
+    const denied = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCfg({ mode: 'always' }) })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('mode must be one of always, savings')
+    expect(denied.statusCode).toBe(403)
+  })
+})
+
 describe('context policy config on profiles (ROUT-757)', () => {
   const withCtx = (config: unknown) => ({ kind: 'routing', label: 'Ctx', policies: [{ type: 'context', enabled: true, config }] })
 

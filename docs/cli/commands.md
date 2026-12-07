@@ -721,6 +721,7 @@ routerly router create [options]
 | `--candidate-limit <spec>` | Usage limit for a candidate router (repeatable), format `<routerId>:<metric>:period\|rolling:...:<value>`. Requires a matching `--candidate`. |
 | `--quota-alert` / `--quota-alert-tokens <n>` | Create the router with the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) enabled, above `n` tokens an hour. Without them the router has no alert. Kind `router` only |
 | `--no-quota-alert` | With `--quota-alert-tokens`: save the threshold, disabled |
+| `--auxiliary-requests <mode>` / `--auxiliary-model <id>` | Create the router with the [auxiliary requests](#routerly-router-edit) setting (`client` or `models` with at least one repeated `--auxiliary-model`; `off` is the default and sends nothing). Kind `router` only; needs `router:write` |
 
 ```bash
 # An orchestrator, routing to two candidate routers in priority order (first = highest priority)
@@ -770,6 +771,8 @@ routerly router edit <router> [options]
 | `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
 | `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
+| `--auxiliary-requests <mode>` | Who serves the auxiliary requests of a client (title, summary and the like): `off` (default, removes the setting), `client` (the model the client asked for) or `models` (dedicated models, see `--auxiliary-model`). Kind `router` only |
+| `--auxiliary-model <id>` | Dedicated chat model for the auxiliary requests; repeat it, the first is tried first and the others are reserves. Needs `--auxiliary-requests models`, which needs at least one |
 | `--inhibit-cache-rewrites` | Inhibit cache rewrites: optimizers and compactor keep the part of the conversation already sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache) as it was. Rewriting it makes the provider write the whole context again, at 1.25x the input price. Needs `router:write` and `optimizers:manage` |
 | `--no-inhibit-cache-rewrites` | A cached prefix may be rewritten (default). Same permissions. Both flags together are an error |
 | `--inhibit-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for (routers of kind `router`). Needs `router:write` |
@@ -1885,7 +1888,10 @@ routerly audit list [options]
 | `--from <date>` | Start date (ISO format, e.g. `2026-01-01`) |
 | `--to <date>` | End date (ISO format, e.g. `2026-12-31`); a date alone includes that whole day (UTC) |
 | `--limit <n>` | Max entries to return (default: 50) |
+| `--changes` | Only entries that recorded a configuration change (`withChanges=true`); these can be undone with `audit revert` |
 | `--json` | Output raw JSON |
+
+The first column is the entry `ID`, used by `audit show` and `audit revert`.
 
 Examples:
 
@@ -1894,9 +1900,51 @@ routerly audit list
 routerly audit list --user admin@example.com --limit 20
 routerly audit list --action model:create --json
 routerly audit list --from 2026-01-01 --to 2026-06-30
+routerly audit list --changes
 ```
 
 Requires `audit:read` permission.
+
+### `routerly audit show`
+
+Show one entry: who, when, action, result, the object (router or profile name; its id when you cannot read it or it is gone; `Settings`), `Undoes <id>` for an undo, and a `Field | Before | After` table. A value that was absent reads `not set`; a secret reads `value not recorded`. When the service reports them, `Undone by <id>` and `Undo requires: <permissions>` (or `Undo not available: <reason>`) are shown too.
+
+```
+routerly audit show <id> [--json]
+```
+
+`--json` prints the entry as returned by `GET /api/audit/:id`. Requires `audit:read` (admin and read-only roles; an operator gets `You need the audit:read permission to read audit entries.`, exit 1). An unknown entry, or one of a router outside your scope, gives `Audit entry <id> not found (or not visible to you).`, exit 1.
+
+### `routerly audit revert`
+
+Undo the configuration change recorded by an entry (`POST /api/audit/:id/revert`). The fields go back to their value before the change through the same route that made it, with your permissions, and a new audit entry (`Undoes <id>`) records it.
+
+```
+routerly audit revert <id> [--yes] [--confirm-disable-security] [--json]
+```
+
+| Option | Description |
+|--------|-------------|
+| `-y, --yes` | Do not ask for confirmation. Without a terminal it is required: otherwise the command exits 1 and writes nothing |
+| `--confirm-disable-security` | Confirm an undo that turns a router's security off. Without it the service refuses (`security_disable_unconfirmed`); in a terminal the CLI explains and asks again |
+| `--json` | Print the API answer (or the error body, exit 1) on stdout; needs `--yes`, the summary goes to stderr |
+
+The command first prints a summary (`<field>: <current> -> <restored>`), asks `Undo this change?` (default no), then reports `Undone <id>.`, the restored fields and the skipped ones (values not recorded, fields that cannot be undone). Refusals, exit 1, nothing written:
+
+- `Not undone: the configuration changed after this entry.` with `<field>: expected <v>, now <v>` per field (or `the router or profile no longer exists`): the entry was changed or already undone; undo the newer entry instead.
+- `Not undone: <message>` for an entry that cannot be undone, a missing permission or a validation error of the original route.
+
+Permissions: the permission of the original write, checked by the service: `router:write` for router changes, `profiles:manage` for profiles, `settings:write` for settings. Admin can undo everything; operator can undo router and profile changes (without `audit:read` the summary is skipped with a notice) and gets 403 on settings; read-only roles get 403. An API token undoes what its permissions allow.
+
+### Change id after writes
+
+After a write that records a configuration change (`router edit` and its subcommands, profile changes, settings), the CLI prints on stderr:
+
+```
+Change recorded: <id> (undo: routerly audit revert <id>)
+```
+
+Stdout and `--json` output are unchanged.
 
 ---
 
@@ -3600,6 +3648,8 @@ routerly mcp tools
 │ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
 │ set_router_cache_settings          │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
+│ set_auxiliary_requests             │ write │ config.store           │ router:write       │ scoped only │
 └────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 

@@ -1,5 +1,5 @@
 import type { PolicyFn, PolicyRoutingEntry } from './types.js';
-import { INERTIA_DEFAULTS, inertiaConfigIssues, modelHasPromptCache, type ModelConfig } from '@routerly/shared';
+import { INERTIA_DEFAULTS, inertiaConfigIssues, inertiaModeOf, modelHasPromptCache, type InertiaMode, type ModelConfig } from '@routerly/shared';
 import { ratesFor } from '../../../lib/cost.js';
 import { CACHE_TTL_ONE_HOUR_MS, conversationTurnOf, type ConversationTurn } from '../conversationCache.js';
 
@@ -18,20 +18,24 @@ import { CACHE_TTL_ONE_HOUR_MS, conversationTurnOf, type ConversationTurn } from
  *   S = (steady cost of the cheapest cached model − steady cost of the candidate) × expectedCalls
  *   steady cost = context × cache-read price + estimated output × output price
  *
- * No valid cache: abstains (every point 0.5). A model without prompt cache never gets the advantage. A price
+ * Modes (ROUT-1214). `savings`: with a warm cache the candidates for which the switch does not pay (or whose price is unknown) are
+ * demoted, never excluded. `always`: the routing engine holds the model that served the conversation (router.ts); this policy still
+ * scores, so the trace has its detail per candidate. No mode: scores only, as before; an absent mode is never read as `savings`.
+ *
+ * No valid cache: abstains (every point 0.5, `detail.reason` `no_cache`). A model without prompt cache never gets the advantage. A price
  * that is needed and unknown: `unscored` with `price_unknown`. Config contract: inertiaConfigIssues in shared.
  */
 const NEUTRAL = 0.5;
 const MILLION = 1_000_000;
 
-export interface InertiaSettings { ttlMinutes: number; fullStrengthTokens: number; expectedCalls: number; invalid: boolean }
+export interface InertiaSettings { ttlMinutes: number; fullStrengthTokens: number; expectedCalls: number; mode?: InertiaMode; invalid: boolean }
 
 /** Effective settings: each absent or invalid field takes its default. */
 export function inertiaSettings(config: unknown): InertiaSettings {
   const bad = new Set(inertiaConfigIssues(config).map(i => i.path));
   const c = (config && typeof config === 'object' && !Array.isArray(config) ? config : {}) as Record<string, unknown>;
   const pick = (k: keyof typeof INERTIA_DEFAULTS): number => (c[k] !== undefined && !bad.has(k) ? (c[k] as number) : INERTIA_DEFAULTS[k]);
-  return { ttlMinutes: pick('ttlMinutes'), fullStrengthTokens: pick('fullStrengthTokens'), expectedCalls: pick('expectedCalls'), invalid: bad.size > 0 };
+  return { ttlMinutes: pick('ttlMinutes'), fullStrengthTokens: pick('fullStrengthTokens'), expectedCalls: pick('expectedCalls'), ...(inertiaModeOf(c) ? { mode: inertiaModeOf(c)! } : {}), invalid: bad.size > 0 };
 }
 
 const round = (n: number, d = 4) => +n.toFixed(d);
@@ -78,10 +82,10 @@ export interface InertiaInput {
   now?: number;
 }
 
-export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntry[]; unscored: { model: string; reason: string }[] } {
+export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntry[]; unscored: { model: string; reason: string }[]; demotes?: string[] } {
   const { models, turn, settings, now = Date.now() } = input;
   const { valid, context, ttlMs, byId } = validCacheEntries(models, turn, settings, now);
-  if (valid.length === 0 || context === 0) return { routing: models.map(m => ({ model: m.id, point: NEUTRAL })), unscored: [] };
+  if (valid.length === 0 || context === 0) return { routing: models.map(m => ({ model: m.id, point: NEUTRAL, detail: { reason: 'no_cache' } })), unscored: [] };
 
   const strengthOf = (tokens: number) => Math.min(1, tokens / settings.fullStrengthTokens);
   const out = estimatedOutput(input.request);
@@ -96,6 +100,7 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
 
   const routing: PolicyRoutingEntry[] = [];
   const unscored: { model: string; reason: string }[] = [];
+  const demotes: string[] = [];
   for (const m of models) {
     const own = valid.find(c => c.model === m.id);
     if (own) {
@@ -106,27 +111,33 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
     const s = strengthOf(context);
     const p = pricesOf(m, context);
     const candidateSteady = steady(m);
-    if (!p || candidateSteady === null || stay === undefined) { unscored.push({ model: m.id, reason: 'price_unknown' }); continue; }
+    if (!p || candidateSteady === null || stay === undefined) { unscored.push({ model: m.id, reason: 'price_unknown' }); demotes.push(m.id); continue; }
     const rewriteCost = rewriteCostOf(m, context) ?? 0;
     const expectedSaving = (stay.cost! - candidateSteady) * settings.expectedCalls;
     const worthwhile = expectedSaving > rewriteCost;
+    if (!worthwhile) demotes.push(m.id);
     routing.push({
       model: m.id, point: worthwhile ? NEUTRAL : round(NEUTRAL - NEUTRAL * s),
       detail: { ...common(reference), strength: round(s), rewriteCost: round(rewriteCost, 6), expectedSaving: round(expectedSaving, 6), switchWorthwhile: worthwhile },
     });
   }
-  return { routing, unscored };
+  return { routing, unscored, ...(settings.mode === 'savings' && demotes.length > 0 ? { demotes } : {}) };
+}
+
+/**
+ * The policy is on for this router: the conversation's cache state is kept on disk. The duration is the policy's, so the state is read
+ * back with it. Also called by the router in `always` mode for a turn that never reaches the policy (a single candidate).
+ */
+export function markTurnForInertia(turn: ConversationTurn, settings: InertiaSettings): void {
+  turn.persist = true;
+  if (turn.ttlMs !== CACHE_TTL_ONE_HOUR_MS) turn.ttlMs = settings.ttlMinutes * 60_000;
 }
 
 export const inertiaPolicy: PolicyFn = async ({ request, candidates, config, log, routerId, token, conversationId }) => {
   const settings = inertiaSettings(config);
   if (settings.invalid) log?.warn({ config }, 'inertia: saved config is not valid, defaults used for the invalid fields');
   const turn = routerId ? conversationTurnOf(request, routerId, token?.id, conversationId) : undefined;
-  // The policy is on for this router: the conversation's cache state is kept on disk. The duration is the policy's, so the state is read back with it.
-  if (turn) {
-    turn.persist = true;
-    if (turn.ttlMs !== CACHE_TTL_ONE_HOUR_MS) turn.ttlMs = settings.ttlMinutes * 60_000;
-  }
-  const { routing, unscored } = inertiaScores({ models: candidates.map(c => c.model), turn, request, settings });
-  return { routing, ...(unscored.length > 0 ? { unscored } : {}) };
+  if (turn) markTurnForInertia(turn, settings);
+  const { routing, unscored, demotes } = inertiaScores({ models: candidates.map(c => c.model), turn, request, settings });
+  return { routing, ...(unscored.length > 0 ? { unscored } : {}), ...(demotes ? { demotes } : {}) };
 };

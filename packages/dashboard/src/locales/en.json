@@ -717,7 +717,9 @@
         "priceFrom": "Price from",
         "fromQuotaCost": "equivalent cost of the connection",
         "fromModel": "model price",
-        "fromProvider": "public price at {{provider}}"
+        "fromProvider": "public price at {{provider}}",
+        "cache": "Prompt cache",
+        "noCache": "No valid cache: the policy abstained"
       },
       "decisionCode": {
         "no_model": "no decision model configured",
@@ -905,6 +907,24 @@
         "summary-timeout": "The summary model did not answer in time.",
         "empty-summary": "The summary model returned an empty summary.",
         "no-valid-splice": "The summary could not be placed in the conversation."
+      },
+      "cacheAffinity": {
+        "kept": "The conversation stays on {{model}}, the model that served the previous turn.",
+        "keptSkipped": "Not asked, to keep it: {{policies}}.",
+        "resultKept": "The conversation stays on {{model}}: no model was asked to decide.",
+        "released": {
+          "limit": "{{model}} has reached a limit, so the conversation is routed again.",
+          "privacy": "{{model}} does not meet the privacy requirements, so the conversation is routed again.",
+          "resilience": "{{model}} is cooling down or its connection is failing, so the conversation is routed again.",
+          "excluded_by_policy": "A policy excluded {{model}}, so the conversation is routed again.",
+          "model_unavailable": "{{model}} is no longer available to this router, so the conversation is routed again.",
+          "client_model": "The client asked for another model than {{model}}, so the conversation is routed again.",
+          "demoted": "{{policies}} moved {{model}} to the end, so the conversation is routed again."
+        },
+        "notApplied": {
+          "no_identity": "No conversation could be recognised: no model is kept.",
+          "no_state": "No previous turn is remembered (first turn, over 1 hour, or compacted history): no model is kept."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -3928,6 +3948,7 @@
         "exception": "an exception rule sent the call here",
         "client_model_required": "the client named this model and the router requires it",
         "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "cache_affinity": "the conversation stays on this model (cache affinity)",
         "single_candidate": "the only model that could answer",
         "experiment": "chosen by an experiment",
         "orchestrator": "chosen by an orchestrator",

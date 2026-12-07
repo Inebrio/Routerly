@@ -530,6 +530,73 @@ describe('get_router_cache_settings and set_router_cache_settings (ROUT-1070)', 
   })
 })
 
+describe('auxiliaryRequests: list_routers, get_router and set_auxiliary_requests (ROUT-1220)', () => {
+  const SET = 'set_auxiliary_requests'
+  const MODELS = { enabled: true, serveWith: 'models', modelIds: ['ds-chat'] }
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone(ROUTERS) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const stored = () => routers.find((r) => r.id === 'support')!
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it('is listed for router:write only, never for a viewer or a token without the write scope', async () => {
+    expect(await listed('admin-write')).toContain(SET)
+    expect(await listed('operator-write')).toContain(SET)
+    expect(await listed('viewer-write')).not.toContain(SET)
+    expect(await listed('admin')).not.toContain(SET)
+  })
+
+  it('viewer with a write scope is refused (403 in force), audited, nothing written', async () => {
+    const res = await call('viewer-write', SET, { routerId: 'support', auxiliaryRequests: MODELS })
+    expect(res.isError).toBe(true)
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'forbidden' })
+    untouched()
+  })
+
+  it.each(['admin-write', 'operator-write'])('%s sets and clears it; list_routers and get_router show the same value (null when off)', async (name) => {
+    expect(JSON.parse((await call('admin-write', 'get_router', { routerId: 'support' })).text).auxiliaryRequests).toBeNull()
+    const set = await call(name, SET, { routerId: 'support', auxiliaryRequests: MODELS })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', auxiliaryRequests: MODELS })
+    expect(stored().auxiliaryRequests).toEqual(MODELS)
+    expect(JSON.parse((await call('admin-write', 'get_router', { routerId: 'support' })).text).auxiliaryRequests).toEqual(MODELS)
+    const listedRouters = JSON.parse((await call('admin-write', 'list_routers', {})).text)
+    expect(listedRouters.find((r: { id: string }) => r.id === 'support').auxiliaryRequests).toEqual(MODELS)
+    expect(listedRouters.find((r: { id: string }) => r.id === 'research').auxiliaryRequests).toBeNull()
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+    const cleared = await call(name, SET, { routerId: 'support', auxiliaryRequests: null })
+    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', auxiliaryRequests: null })
+    expect(stored()).not.toHaveProperty('auxiliaryRequests')
+  })
+
+  it('a token without router:read does not see the field', async () => {
+    expect(await listed('blind')).not.toContain('get_router')
+    expect((await call('blind', 'get_router', { routerId: 'support' })).isError).toBe(true)
+  })
+
+  it.each([
+    [{ routerId: 'support' }, 'Nothing was changed'],
+    [{ routerId: 'support', auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['ds-emb'] } }, 'auxiliaryRequests.modelIds[0]'],
+    [{ routerId: 'support', auxiliaryRequests: { enabled: true, serveWith: 'models' } }, 'auxiliaryRequests.modelIds'],
+    [{ routerId: 'support', auxiliaryRequests: { enabled: true, serveWith: 'everyone' } }, 'auxiliaryRequests.serveWith'],
+    [{ routerId: 'ghost', auxiliaryRequests: MODELS }, 'not accessible'],
+  ])('refuses %j with the API error and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+})
+
 describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
   const READ = 'get_router_routing'
   const SET = 'set_routing_models'

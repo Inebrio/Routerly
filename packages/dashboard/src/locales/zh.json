@@ -717,7 +717,9 @@
         "priceFrom": "价格来源",
         "fromQuotaCost": "连接的等效成本",
         "fromModel": "模型价格",
-        "fromProvider": "{{provider}} 的公开价格"
+        "fromProvider": "{{provider}} 的公开价格",
+        "cache": "提示缓存",
+        "noCache": "没有有效缓存：策略放弃了"
       },
       "decisionCode": {
         "no_model": "未配置决策模型",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} 失败；由 {{served}} 应答并接手该任务。",
         "failedError": "{{model}} 返回了错误。",
         "failedBudget": "{{model}} 已超出预算。"
+      },
+      "cacheAffinity": {
+        "kept": "对话继续使用 {{model}}，该模型服务了上一轮。",
+        "keptSkipped": "为保留而未询问：{{policies}}。",
+        "resultKept": "对话继续使用 {{model}}：没有模型被询问来决定。",
+        "released": {
+          "limit": "{{model}} 已达到限制，因此对话将再次路由。",
+          "privacy": "{{model}} 不符合隐私要求，因此对话将再次路由。",
+          "resilience": "{{model}} 正在冷却或其连接失败，因此对话将再次路由。",
+          "excluded_by_policy": "某项策略排除了 {{model}}，因此对话将再次路由。",
+          "model_unavailable": "{{model}} 对此 router 不再可用，因此对话将再次路由。",
+          "client_model": "客户端请求了除 {{model}} 之外的其它模型，因此对话将再次路由。",
+          "demoted": "{{policies}} 将 {{model}} 移到末尾，因此对话将再次路由。"
+        },
+        "notApplied": {
+          "no_identity": "无法识别对话：未保留任何模型。",
+          "no_state": "没有记住上一次交互（首次、超过 1 小时或历史被压缩）：未保留任何模型。"
+        }
       },
       "compat": {
         "title": "已关闭推理",
@@ -3928,6 +3948,7 @@
         "exception": "例外规则把调用发到了这里",
         "client_model_required": "客户端指定了此模型,路由器要求使用",
         "tool_loop_model_kept": "保留了进行中的工具循环所用的模型",
+        "cache_affinity": "对话保持在此模型上（缓存亲和）",
         "single_candidate": "唯一能够应答的模型",
         "experiment": "由实验选择",
         "orchestrator": "由编排器选择",
