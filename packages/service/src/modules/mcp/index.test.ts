@@ -110,10 +110,13 @@ describe('mcp module', () => {
         'set_router_quota_consumption_alert',
         'get_router_cache_settings',
         'set_router_cache_settings',
+        'set_auxiliary_requests',
         'get_router_routing',
         'set_routing_models',
         'list_config_changes',
         'revert_config_change',
+        'list_experiments',
+        'get_experiment_metrics',
       ].sort(),
     )
   })

@@ -128,6 +128,20 @@ describe('buildMcpServer tools/list', () => {
     expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
   })
 
+  it('lists and runs the experiment tools only with experiments:read (ROUT-1224)', async () => {
+    const viewer = ['router:read', 'model:read', 'report:read', 'settings:read', 'token:read', 'audit:read', 'experiments:read'] as Permission[]
+    const listed = (await request(viewer, 'tools/list')).result.tools.map((t: any) => t.name)
+    expect(listed).toEqual(expect.arrayContaining(['list_experiments', 'get_experiment_metrics']))
+    const custom = ['router:read', 'report:read'] as Permission[]
+    const hidden = (await request(custom, 'tools/list')).result.tools.map((t: any) => t.name)
+    expect(hidden).not.toContain('list_experiments')
+    expect(hidden).not.toContain('get_experiment_metrics')
+    for (const name of ['list_experiments', 'get_experiment_metrics']) {
+      const refused = await request(custom, 'tools/call', { name, arguments: { id: 'e1' } })
+      expect(JSON.stringify(refused.result)).toContain(`Permission denied: experiments:read is required to call ${name}.`)
+    }
+  })
+
   it('lists nothing for a token owner with no matching permission', async () => {
     const res = await request(['user:read'], 'tools/list')
     expect(res.result.tools).toEqual([])

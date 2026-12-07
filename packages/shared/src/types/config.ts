@@ -1424,6 +1424,8 @@ export interface RouterMember {
    * 'assigned'.
    */
   origin?: 'creator' | 'assigned';
+  /** Response-only (never stored): hash of this member, to send back as `revision` on a write. */
+  revision?: string;
 }
 
 export interface TokenModelRef {
@@ -1445,6 +1447,8 @@ export interface RouterToken {
   createdAt: string; // ISO 8601
   /** ISO 8601 timestamp of last use (updated on each authenticated request) */
   lastUsedAt?: string;
+  /** Response-only (never stored): hash of this token without its secret and `lastUsedAt`. */
+  revision?: string;
   /** ISO 8601 expiry timestamp; absent or null means never expires */
   expiresAt?: string;
   /** Per-token model-specific budget overrides */
@@ -1514,6 +1518,17 @@ export interface LegacyRouterSwitches {
   allowCostlierModels?: boolean;
 }
 
+/** Who serves the auxiliary requests: the model the client asked for, or the dedicated `modelIds` (in order, the rest are fallbacks). */
+export const AUXILIARY_SERVE_WITH = ['client-model', 'models'] as const;
+export type AuxiliaryServeWith = typeof AUXILIARY_SERVE_WITH[number];
+
+export interface AuxiliaryRequestsConfig {
+  enabled: boolean;
+  serveWith?: AuxiliaryServeWith;
+  /** Chat models, in order; required and not empty with `serveWith: 'models'`, absent otherwise. */
+  modelIds?: string[];
+}
+
 export interface RouterConfig {
   id: string;
   name: string;
@@ -1538,6 +1553,8 @@ export interface RouterConfig {
   effectiveRouting?: RouterEffectiveRouting;
   /** Response-only (never stored, ignored in a body): advice about the routing set-up. `[]` = none; absent on an orchestrator. */
   routingWarnings?: RouterRoutingWarning[];
+  /** Response-only (never stored, ignored in a body): hash of the stored router, see `revision` in the API docs. */
+  revision?: string;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
@@ -1624,6 +1641,11 @@ export interface RouterConfig {
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Auxiliary requests of a client (title, summary, topic detection, ...): which model serves them.
+   * Absent = off, nothing is decided for them (ROUT-1220). Kind `router` only.
+   */
+  auxiliaryRequests?: AuxiliaryRequestsConfig;
   /**
    * Keeps optimizers and the compactor from rewriting the part of the conversation already sent to a
    * provider with prompt cache, which would drop the cached prefix. Absent or `false` = nothing is

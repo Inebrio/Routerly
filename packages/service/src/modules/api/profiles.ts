@@ -16,6 +16,7 @@ import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
+import { assertRevision, routerRevision, takeRevision } from './revision.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
@@ -358,6 +359,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.put<{ Params: { id: string }; Body: unknown }>('/api/routers/:id/profiles', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    const taken = takeRevision(req.body);
+    if ('error' in taken) return reply.status(400).send(taken.error);
     const parsed = assignSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     const body = parsed.data;
@@ -397,6 +400,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         // a router cannot end up bound through two different fields.
         // Applied to the copy read under the lock, so a token or edit saved meanwhile is kept.
         before = routers[idx]!;
+        assertRevision(taken.revision, routerRevision(before));
         const conflict = revertConflictBody(before, ROUTER_CHANGE_FIELDS);
         if (conflict) throw new ConfigUpdateAbort(409, conflict);
         const { profileId: _legacy, ...router } = routers[idx]!;

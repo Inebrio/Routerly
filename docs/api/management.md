@@ -1420,7 +1420,9 @@ no counters of its own.
 measures the whole history. An explicit window, not the period vocabulary
 `/api/usage` uses: the caller already knows the window it wants. A date-only
 bound (`2026-08-01`) covers the whole day, exactly as `/api/usage` reads it;
-a full instant is taken as given.
+a full instant is taken as given. A bound that is not a valid date is
+`400 invalid_window` (with a message naming the bound) rather than a window
+silently emptied.
 
 **Response `200`:**
 ```json
@@ -1428,6 +1430,7 @@ a full instant is taken as given.
   "experimentId": "8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31",
   "minSamplesPerVariant": 30,
   "totalCalls": 214,
+  "uncountedRecords": 9,
   "ready": false,
   "variants": [
     {
@@ -1454,6 +1457,8 @@ a full instant is taken as given.
 
 | Field | Description |
 |-------|-------------|
+| `totalCalls` | Calls that enter the comparison: completion calls with `requestType` `chat` or `completion` (records that predate `requestType` count); gateway `callType`s (routing, guardrail, judge, compaction, rewrite) never enter |
+| `uncountedRecords` | Records of the window that belong to the experiment — its id, or no id but one of its tokens — yet do not enter `totalCalls`: every other `requestType` (embedding, rerank, image, audio) and every gateway `callType` (routing, guardrail, judge, compaction, rewrite). Always present; the comparison can never hide records |
 | `ready` | Every variant reached `minSamplesPerVariant`. Until then the comparison is premature |
 | `enoughSamples` | The same test for one variant |
 | `errors` / `errorRate` | Calls whose outcome was neither `success` nor `blocked` |
@@ -1461,12 +1466,14 @@ a full instant is taken as given.
 | `avgTtftMs` | Over the streamed calls only. Absent when none streamed |
 | `judgedCalls` / `avgScore` | Judge verdicts, `0`-`10`. `avgScore` is absent until the first one. Both come from the running tally on the experiment, so they cover its whole life and ignore `from`/`to` |
 
-Only the client's own completion calls are counted. Router decision calls,
-guardrail passes and the judge's own verdicts are gateway overhead: counting
-them would make the cheap variant look expensive for a reason the operator
-cannot act on.
+Only the client's own chat and completion calls are counted. Router decision
+calls, guardrail passes and the judge's own verdicts are gateway overhead,
+and embeddings, reranks, images and audio are not conversation calls:
+counting them would make the cheap variant look expensive for a reason the
+operator cannot act on. None of them disappears: whatever belongs to the
+experiment is reported in `uncountedRecords`.
 
-**Errors**: `404` not found · `403` insufficient permissions
+**Errors**: `400 invalid_window` on a malformed `from`/`to` · `404` not found · `403` insufficient permissions
 
 ### Create experiment
 
@@ -1750,6 +1757,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `quotaLastResort` | boolean | Kind `router` only. Quota models (subscriptions, connections with `quotaBased: true`, declared non-rolling windows) go after the other candidates, as demoted models: never removed, and a model the request names explicitly is not moved. Absent on routers saved before ROUT-1059 = `false`; `POST /api/routers` writes `true` when the field is omitted. Accepted by `POST` and `PUT /api/routers` (`router:write`); a non-boolean is `400 validation_failed` (`fields: [{ path: "quotaLastResort" }]`), `true` on a passthrough or orchestrator router is `400` too. Trace: `router:quota-model` per model moved, `router:quota-selected` when the chosen model is a quota model. See [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). |
 | `quotaConsumptionAlert` | object | Kind `router` only. `{ "tokensPerHour": integer >= 1, "enabled": boolean }`: the hourly [token alert on quota models](../concepts/routing.md#quota-consumption). `enabled` absent = `false`; no router has an alert until one is saved. Accepted by `POST` and `PUT /api/routers` (`router:write`: admin and operator; a viewer gets `403`). On `PUT`, omit the field to keep the stored alert, send `null` to remove it, or an object to replace it. Anything else, an unknown key included, is `400 validation_failed` (`fields: [{ path: "quotaConsumptionAlert.tokensPerHour", ... }]`); `enabled: true` on a passthrough or orchestrator router is `400` too, and a `PUT` that moves a router away from kind `router` drops the stored alert. Returned by `GET /api/routers` only when saved. |
 | `keepModelInToolLoop` | boolean | Default `false`. Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Used by routers of kind `router`. Changing it needs `router:write` (admin and operator among the built-in roles; a viewer gets `403`). Accepted by `PUT` only. Non-boolean: `400 validation_failed`. Every response (`GET`, `POST`, `PUT`) states it as `true` or `false`; a router stored without the field reads `false`. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). |
+| `auxiliaryRequests` | object or `null` | Kind `router` only. Which model serves the auxiliary requests of a client (title, summary and the like). `{ "enabled": boolean, "serveWith": "client-model" \| "models", "modelIds": string[] }`. `serveWith` is required when `enabled` is `true`: `client-model` serves them with the model the client asked for (no `modelIds`), `models` with `modelIds`, chat models in order (the rest are reserves; at least one, no repeats; each must exist, be a chat model and be selectable; it need not be one of the router's models). Absent = off, nothing is decided for them; `null` on `PUT` removes it; an absent field on `PUT` leaves it as it is. Refused with `400` and the failing field in `fields` on a model of another type, an unknown or disabled model, or a router of kind `passthrough` or `orchestrator`. Read with `router:read` (admin, operator, viewer), written with `router:write` (admin, operator); a viewer gets `403` on `POST` and `PUT`. Deleting a model listed in `modelIds` follows the usual rule (`409 model_in_use`, or removed with `cascade=true`; when it was the last of `modelIds` the whole setting is removed, so it is off); disabling it changes nothing in the router. |
 | `inhibitCacheRewrites` | boolean | Default `false`: nothing is inhibited. When `true`, the optimizers send the part of the conversation already sent to a provider with prompt cache as before and skip the steps that would move it ([Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache)). When `false`, the optimizers and the compactor may rewrite that part; the rewrite drops the cache, so the next request pays full price for it. Accepted by `POST` and `PUT /api/routers`; on `PUT`, omit it to keep the stored value. Changing it needs `optimizers:manage` **in addition to** `router:write`: admin and operator among the built-in roles; a viewer or a role with `router:write` alone gets `403`. Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`. |
 | `inhibitCostlierModels` | boolean | Default `false`: nothing is inhibited. When `true`, the model the client asks for is a [price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model); when `false`, the router may serve a more expensive one. Only a router of kind `router` applies it; stored on another kind it has no effect. Accepted by `POST` and `PUT /api/routers`; on `PUT`, omit it to keep the stored value. Changing it needs `router:write` (admin and operator; a viewer gets `403`). Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`. |
 | `allowCacheRewrites` | boolean | **Deprecated** alias of `inhibitCacheRewrites` with the opposite value (`allowCacheRewrites: false` = inhibited). Accepted on `POST` and `PUT` with the same permissions, and returned on every response; it is not stored. Sending both names is accepted when they agree; when they say different things the answer is `400 validation_failed` with `fields: [{ path: "allowCacheRewrites", ... }]` and nothing is written. |
@@ -1758,6 +1766,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
+| `revision` | string | Optional. The `revision` you read: if the router changed since, the write is refused with `409 revision_conflict` and nothing is written. See [Revisions](#revisions). |
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
@@ -1769,6 +1778,23 @@ pass-through entry. See
 for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for
 the fallback's forwarded-credential caveat.
+
+### Revisions {#revisions}
+
+Every router answer carries `revision`, and so does every entry of `tokens[]` and `members[]` (and the answers of `POST`/`PUT` on tokens and members). It is a 16-character hash computed from what is stored, never stored itself: the router's covers its settings but not `tokens`, `members`, Playground presets or derived fields (`effectiveRouting`, `routingWarnings`), so using a token (`lastUsedAt`), adding or removing a token or member, and saving a Playground preset leave it unchanged; a token's covers the token without its secret value and `lastUsedAt`; a member's covers the whole member.
+
+Five writes accept an optional `revision` in the body, to be sent back as read: `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardrails` and `PUT /api/routers/:id/profiles` (router revision), `PUT /api/routers/:id/tokens/:tokenId` (token revision) and `PUT /api/routers/:id/members/:userId` (member revision). Without it the write works as before. With a revision that is no longer the current one nothing is written, no audit entry is recorded and the answer is:
+
+```json
+{
+  "error": "revision_conflict",
+  "message": "The resource was changed after it was read; read it again and retry.",
+  "fields": [{ "path": "revision" }],
+  "revision": "9f2c4a7e1b3d5806"
+}
+```
+
+`revision` is the current one: read the resource again, apply your change on it and retry. A `revision` that is not a string is `400 validation_failed` with `fields: [{ "path": "revision" }]`. `POST` writes (create router, token, member) ignore a `revision` in the body. The check runs after the permission checks: a caller without `router:write` (or outside its router scope, `router_not_assigned`) gets `403`, never `409`. `GET /api/routers` with `router:read` returns the revisions. No new permission: admin and operator write, read-only roles only read.
 
 ### Privacy requirements (router and profile field) {#privacy-requirements-router-and-profile-field}
 
@@ -4114,9 +4140,13 @@ The configuration writes `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardra
     "via": "api_token",
     "tokenId": "token-id",
     "changes": [{ "field": "timeoutMs", "before": 30000, "after": 60000 }]
-  }
+  },
+  "revert": { "fields": ["timeoutMs"], "skipped": [], "requires": ["router:write"] },
+  "revertedBy": []
 }
 ```
+
+`revert` tells, without trying, what [undoing the entry](#undo-a-configuration-change) does: `fields` are put back, `skipped` (`{ field, reason: "redacted" | "not_revertible" }`) are not, `requires` lists every permission the write route asks for those fields (`router:write`, `profiles:manage` or `settings:write`; plus `optimizers:manage` for `optimizers`, `optimizersEnabled`, `compactor`, `rewrite`, `inhibitCacheRewrites`; `notification:write` for a router's `notifications`; `trace:capture` for `traceContent` and `traceContentRetentionHours`). An entry that cannot be undone has empty lists, `reason: "config_change_not_revertible"` and `message`. `revertedBy` lists the ids of the entries the caller can see that undid this one (`details.revertOf`); it does not say the undo is still possible (that is the `409` of the revert).
 
 `via` is `session`, `api_token` or `mcp`; `tokenId` is the token's id, never its value. Secret settings (`notifications`, `integrations`, `prometheusAuthToken`, `sso`) appear as `{ "field": "notifications", "redacted": true }` with no values; router tokens and members are never recorded.
 

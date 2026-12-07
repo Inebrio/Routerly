@@ -29,6 +29,7 @@ vi.mock('../store.js', () => ({
 }));
 
 import { makeRouterCommand } from './router.js';
+import { ApiError } from '../api.js';
 import type { GuardrailRule } from '@routerly/shared';
 
 afterEach(() => vi.clearAllMocks());
@@ -714,6 +715,86 @@ describe('router list', () => {
   });
 });
 
+describe('router auxiliary requests (ROUT-1220)', () => {
+  const PUT = `/api/routers/${baseRouter.id}`;
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it.each([
+    [['--auxiliary-requests', 'client'], { enabled: true, serveWith: 'client-model' }],
+    [['--auxiliary-requests', 'models', '--auxiliary-model', 'a/1', '--auxiliary-model', 'b/2'], { enabled: true, serveWith: 'models', modelIds: ['a/1', 'b/2'] }],
+  ])('edit %j sends the setting, the model order is the reserve order', async (args, body) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', ...args]);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', PUT, expect.objectContaining({ auxiliaryRequests: body }));
+  });
+
+  it('edit off removes it, and an edit without the option leaves it alone', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--auxiliary-requests', 'off']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', PUT, expect.objectContaining({ auxiliaryRequests: null }));
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', PUT, expect.not.objectContaining({ auxiliaryRequests: expect.anything() }));
+  });
+
+  it('create sends the setting', async () => {
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'my-api', '--auxiliary-requests', 'models', '--auxiliary-model', 'a/1']);
+    expect(mockApi.mock.calls.find(c => c[0] === 'POST')![2]).toMatchObject({ auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['a/1'] } });
+  });
+
+  it.each([
+    [['edit', 'my-api', '--auxiliary-requests', 'models'], 'needs at least one --auxiliary-model'],
+    [['edit', 'my-api', '--auxiliary-model', 'a/1'], 'needs --auxiliary-requests models'],
+    [['edit', 'my-api', '--auxiliary-requests', 'client', '--auxiliary-model', 'a/1'], 'only used with'],
+    [['edit', 'my-api', '--auxiliary-requests', 'sometimes'], 'use off, client or models'],
+    [['create', '--name', 'x', '--kind', 'passthrough', '--auxiliary-requests', 'client'], 'kind router only'],
+  ])('%j is refused locally before any request', async (args, text) => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockApi.mockResolvedValue([baseRouter]);
+    mockApi.mockClear();
+    await expect(makeCmd().parseAsync(['node', 'router', ...args])).rejects.toThrow();
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errors.join('\n')).toContain(text);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT' || c[0] === 'POST')).toBe(false);
+  });
+
+  it('shows the server error with its field when the API refuses', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(400, 'auxiliaryRequests.modelIds[0]: not a chat model'));
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--auxiliary-requests', 'models', '--auxiliary-model', 'emb/1'])).rejects.toThrow();
+    expect(errors.join('\n')).toContain('auxiliaryRequests.modelIds[0]');
+  });
+
+  it.each([
+    [undefined, 'Auxiliary requests: off'],
+    [{ enabled: false }, 'Auxiliary requests: off'],
+    [{ enabled: true, serveWith: 'client-model' }, 'Auxiliary requests: served with the model the client asked for'],
+    [{ enabled: true, serveWith: 'models', modelIds: ['a/1', 'b/2'] }, 'Auxiliary requests: dedicated models: a/1 > b/2'],
+  ])('show prints %j', async (cfg, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...(cfg ? { auxiliaryRequests: cfg } : {}) }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
+  it('show does not print it for an orchestrator', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator', candidates: [] }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n')).not.toContain('Auxiliary requests');
+  });
+});
+
 // ─── router show ──────────────────────────────────────────────────────────────
 
 describe('router show', () => {
@@ -1236,7 +1317,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {

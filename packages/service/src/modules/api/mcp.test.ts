@@ -115,7 +115,7 @@ describe('GET /api/me/mcp-tools effective list of one token (ROUT-1093)', () => 
   })
 
   it('a scoped token gets only what its scope opens', async () => {
-    expect(names(await get('?tokenId=t1', [token({ permissions: ['router:write'] })]))).toEqual(['toggle_model', 'reorder_router_models', 'set_router_quota_last_resort', 'set_router_quota_consumption_alert', 'set_router_cache_settings', 'set_routing_models', 'revert_config_change'])
+    expect(names(await get('?tokenId=t1', [token({ permissions: ['router:write'] })]))).toEqual(['toggle_model', 'reorder_router_models', 'set_router_quota_last_resort', 'set_router_quota_consumption_alert', 'set_router_cache_settings', 'set_auxiliary_requests', 'set_routing_models', 'revert_config_change'])
   })
 
   it('404 for an unknown or non-MCP token, 422 for an expired one', async () => {

@@ -235,3 +235,65 @@ describe('undo a configuration change (ROUT-1205)', () => {
     expect(store['routers'][1].name).toBe('zwei')
   })
 })
+
+describe('GET /api/audit/:id says whether and how an entry can be undone (ROUT-1234)', () => {
+  const ALL = ['router:write', 'router:read', 'settings:write', 'settings:read', 'audit:read', 'profiles:manage', 'profiles:read', 'trace:capture', 'optimizers:manage', 'notification:write'] as const
+  const as = (perms: readonly string[]) => {
+    store['roles'] = [...store['roles'].filter((r: any) => r.id !== 'probe'), { id: 'probe', name: 'probe', permissions: [...perms] }]
+    if (!store['users'].some((u: any) => u.id === 'probe')) store['users'] = [...store['users'], { id: 'probe', email: 'p@x', roleId: 'probe', routerIds: [] }]
+    mockVerifyToken.mockReturnValue({ sub: 'probe' } as any)
+  }
+  const cases: [string, 'PUT' | 'PATCH', string, object][] = [
+    ['router name', 'PUT', '/api/routers/r1', { name: 'renamed' }],
+    ['router optimizersEnabled', 'PUT', '/api/routers/r1', { optimizersEnabled: true }],
+    ['router inhibitCacheRewrites', 'PUT', '/api/routers/r1', { inhibitCacheRewrites: true }],
+    ['router optimizers', 'PUT', '/api/routers/r1', { optimizers: { steps: [] } }],
+    ['router compactor', 'PUT', '/api/routers/r1', { compactor: { enabled: false, mode: 'never', policies: [] } }],
+    ['router rewrite', 'PUT', '/api/routers/r1', { rewrite: { enabled: false } }],
+    ['router notifications', 'PUT', '/api/routers/r1', { notifications: { channels: ['c'] } }],
+    ['router traceContent', 'PUT', '/api/routers/r1', { traceContent: true }],
+    ['router profile assignment', 'PUT', '/api/routers/r1/profiles', { security: null }],
+    ['profile label', 'PATCH', '/api/profiles/p1', { label: 'Other' }],
+    ['profile traceContent', 'PATCH', '/api/profiles/p1', { traceContent: true }],
+    ['settings logLevel', 'PUT', '/api/settings', { logLevel: 'debug' }],
+    ['settings traceContentRetentionHours', 'PUT', '/api/settings', { traceContentRetentionHours: 48 }],
+  ]
+  it.each(cases)('%s: requires matches the real route (only requires: not 403; one less: 403)', async (_n, method, url, payload) => {
+    const a = await app('lead')
+    as(ALL)
+    if (url.endsWith('/profiles')) store['routers'][0].securityProfileId = 'sec-old'
+    const w = await a.inject({ method, url, headers: h, payload })
+    expect(w.statusCode, w.payload).toBe(200)
+    const id = store['audit'].findLast((e: any) => Array.isArray(e.details?.changes)).id
+    const d = (await a.inject({ method: 'GET', url: `/api/audit/${id}`, headers: h })).json()
+    expect(d.revert.fields.length).toBeGreaterThan(0)
+    expect(d.revertedBy).toEqual([])
+    const requires: string[] = d.revert.requires
+    for (const drop of requires) {
+      as(requires.filter(p => p !== drop))
+      expect((await revert(a, id)).statusCode, `without ${drop}`).toBe(403)
+    }
+    as(requires)
+    const r = await revert(a, id)
+    expect(r.statusCode, r.payload).not.toBe(403)
+  })
+
+  it('revertedBy lists every undo; a non revertible entry gives the reason; another router stays 404', async () => {
+    const a = await app('lead')
+    const id = await put(a, { name: 'x' })
+    const r1 = (await revert(a, id)).json().changeId
+    await revert(a, r1)
+    store['routers'][0].name = 'x'
+    const r2 = (await revert(a, id)).json().changeId
+    const d = (await a.inject({ method: 'GET', url: `/api/audit/${id}`, headers: h })).json()
+    expect(d.revertedBy).toEqual([r1, r2])
+    expect(d.revert).toMatchObject({ fields: ['name'], skipped: [], requires: ['router:write'] })
+    store['audit'].push({ id: 'login1', action: 'auth:login', result: 'success', timestamp: new Date().toISOString(), details: {} })
+    const n = (await a.inject({ method: 'GET', url: '/api/audit/login1', headers: h })).json()
+    expect(n.revert).toMatchObject({ fields: [], requires: [], reason: 'config_change_not_revertible' })
+    const other = await a.inject({ method: 'PUT', url: '/api/routers/r2', headers: h, payload: { name: 'zz' } })
+    const oid = other.json().changeId
+    mockVerifyToken.mockReturnValue({ sub: 'scoped' } as any)
+    expect((await a.inject({ method: 'GET', url: `/api/audit/${oid}`, headers: h })).statusCode).toBe(404)
+  })
+})

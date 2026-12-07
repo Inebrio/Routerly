@@ -1,6 +1,6 @@
 import { cacheTotals, USAGE_GROUP_BY } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
-import type { ChatCompletionRequest } from '@routerly/shared'
+import type { ChatCompletionRequest, ExperimentConfig } from '@routerly/shared'
 import {
   CATALOG,
   ROUTER,
@@ -511,6 +511,8 @@ const publicRouter = (r: RouterConfig) => ({
   // Null = no alert configured (ROUT-1062).
   quotaConsumptionAlert: r.quotaConsumptionAlert ?? null,
   keepModelInToolLoop: r.keepModelInToolLoop === true,
+  // Null = off (ROUT-1220).
+  auxiliaryRequests: r.auxiliaryRequests ?? null,
   inhibitCacheRewrites: r.inhibitCacheRewrites === true,
   inhibitCostlierModels: r.inhibitCostlierModels === true,
 })
@@ -524,7 +526,7 @@ const publicRouter = (r: RouterConfig) => ({
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, auxiliaryRequests (which model serves the auxiliary requests: { enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator). Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -550,7 +552,7 @@ export const listRoutersTool: McpToolEntry = {
 export const getRouterTool: McpToolEntry = {
   name: 'get_router',
   description:
-    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
+    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, auxiliaryRequests ({ enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -566,5 +568,65 @@ export const getRouterTool: McpToolEntry = {
       // Same reading as toggle_model: a reference without the flag is enabled.
       models: router.models.map((m) => ({ modelId: m.modelId, enabled: m.enabled ?? true })),
     })
+  },
+}
+
+/**
+ * list_experiments (ROUT-1224): the experiments the caller may read, through GET /api/experiments
+ * so the route's permission check applies. Allow-list projection: never tokens (ids or values) nor judge.
+ */
+export const listExperimentsTool: McpToolEntry = {
+  name: 'list_experiments',
+  description:
+    'List the A/B experiments (id, name, rotation, variants: [{ variantId, routerId, name?, weight? }]). Read-only: no tokens or judge settings are returned. Use get_experiment_metrics for the per-variant numbers.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  scope: 'read',
+  permission: 'experiments:read',
+  requires: CONFIG_STORE,
+  async handler(_input, _authCtx, api) {
+    const res = await api.request('GET', '/api/experiments')
+    if (res.status >= 400) return apiResult(res)
+    const experiments = res.body as ExperimentConfig[]
+    return jsonResult(
+      experiments.map((e) => ({
+        id: e.id,
+        name: e.name,
+        rotation: e.rotation,
+        variants: e.variants.map((v) => ({
+          variantId: v.id,
+          routerId: v.routerId,
+          ...(v.name !== undefined ? { name: v.name } : {}),
+          ...(v.weight !== undefined ? { weight: v.weight } : {}),
+        })),
+      })),
+    )
+  },
+}
+
+/** get_experiment_metrics (ROUT-1224): the same JSON as GET /api/experiments/:id/metrics. */
+export const getExperimentMetricsTool: McpToolEntry = {
+  name: 'get_experiment_metrics',
+  description:
+    'Per-variant metrics of one experiment, the same JSON as GET /api/experiments/:id/metrics (totalCalls, uncountedRecords, variants, ready). Optional from/to (ISO 8601) bound the window.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Experiment id (see list_experiments).' },
+      from: { type: 'string', description: 'Window start, ISO 8601.' },
+      to: { type: 'string', description: 'Window end, ISO 8601.' },
+    },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'experiments:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, from, to } = (input ?? {}) as { id?: string; from?: string; to?: string }
+    if (typeof id !== 'string' || id === '') return errorResult('id is required.')
+    const bad = (from !== undefined && badInstant('from', from)) || (to !== undefined && badInstant('to', to))
+    if (bad) return errorResult(`400 invalid_window: ${bad}`)
+    const res = await api.request('GET', `/api/experiments/${encodeURIComponent(id)}/metrics`, { query: { from, to } })
+    return apiResult(res)
   },
 }

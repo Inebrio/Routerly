@@ -14,8 +14,10 @@ import {
   modelHealthTool,
   listRoutersTool,
   getRouterTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
+import { createRouterTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
 import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool } from './tools/config.js'
 
@@ -48,10 +50,13 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setRouterQuotaConsumptionAlertTool,
   getRouterCacheSettingsTool,
   setRouterCacheSettingsTool,
+  setAuxiliaryRequestsTool,
   getRouterRoutingTool,
   setRoutingModelsTool,
   listConfigChangesTool,
   revertConfigChangeTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
   setProfilePolicyTool,
 ]
 

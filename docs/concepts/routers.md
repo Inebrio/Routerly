@@ -61,6 +61,8 @@ Shows the Router name, the TTFT timeout, and the connection snippet (base URL an
 
 For a Router kind, **Advanced settings** also holds two limits, both off by default: **Inhibit rewriting the cached part** (the optimizers keep the part of the conversation already sent to a provider with prompt cache, and the compactor waits for the context limit before rewriting it; needs `optimizers:manage`, see [Prompt cache](./optimizers.md#prompt-cache)) and **Inhibit serving a costlier model** (the model the client asks for becomes a [price ceiling](./routing.md#no-promotion-beyond-the-requested-model)). They are stored as `inhibitCacheRewrites` and `inhibitCostlierModels`: nothing is inhibited until somebody sets one. Advanced settings opens by itself when one of them is on.
 
+For a Router kind, the setting `auxiliaryRequests` chooses the model that serves the auxiliary requests of a client (title, summary and the like): the model the client asked for, or dedicated chat models in order, the rest being reserves. It is off by default and is set with the API, the CLI (`router edit --auxiliary-requests`) or MCP (`set_auxiliary_requests`); the dashboard control comes later.
+
 ### Orchestrator
 
 Only shown on an `orchestrator`-kind Router: the priority-ordered list of candidate routers it forwards to (drag to reorder in the dashboard — the position determines tie-break priority, there is no separate weight). See [Concepts: Architecture](./architecture.md#router-orchestrator-passthrough). Each candidate applies its own guardrails, PII policies, optimizers and rewrite to the requests it serves and to the answers it gives, with its own switches (see [Security: orchestrator candidates](./security.md#orchestrator-candidates-rout-943)).

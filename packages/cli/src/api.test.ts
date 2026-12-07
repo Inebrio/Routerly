@@ -513,3 +513,40 @@ describe('permission guard (RTR-04)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('api() change id note (ROUT-1230)', () => {
+  const reply = (status: number, body: unknown) => vi.fn().mockResolvedValue({
+    status, ok: status < 400, statusText: 'x', headers: { get: () => null },
+    json: vi.fn().mockResolvedValue(body),
+  } as unknown as Response);
+
+  it('prints the change id on stderr after a write that records one, stdout untouched', async () => {
+    vi.stubGlobal('fetch', reply(200, { id: 'r1', changeId: 'c1' }));
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const out = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const res = await api<{ changeId: string }>('PATCH', '/api/routers/r1', {});
+    expect(res.changeId).toBe('c1');
+    expect(err).toHaveBeenCalledWith('Change recorded: c1 (undo: routerly audit revert c1)');
+    expect(out).not.toHaveBeenCalled();
+    err.mockRestore(); out.mockRestore();
+  });
+
+  it('prints nothing for reads or writes without a change id', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', reply(200, { changeId: 'c1' }));
+    await api('GET', '/api/audit/c1');
+    vi.stubGlobal('fetch', reply(200, { id: 'r1' }));
+    await api('PUT', '/api/routers/r1', {});
+    expect(err).not.toHaveBeenCalled();
+    err.mockRestore();
+  });
+
+  it('keeps the error body on ApiError (409 conflict fields)', async () => {
+    const body = { error: 'config_change_conflict', message: 'changed', fields: [{ field: 'name', expected: 'a', current: 'b' }] };
+    vi.stubGlobal('fetch', reply(409, body));
+    const e = await api('POST', '/api/audit/x/revert', {}).catch((x: unknown) => x) as { status: number; code: string; body: unknown };
+    expect(e.status).toBe(409);
+    expect(e.code).toBe('config_change_conflict');
+    expect(e.body).toEqual(body);
+  });
+});

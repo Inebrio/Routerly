@@ -210,6 +210,9 @@ export interface ExperimentMetrics {
   experimentId: string;
   minSamplesPerVariant: number;
   totalCalls: number;
+  /** Records of the window that belong to the experiment but do not enter `totalCalls`:
+   * non-chat request types and the gateway's own overhead calls. Any callType counts here. */
+  uncountedRecords: number;
   variants: ExperimentVariantMetrics[];
   /** Every variant reached `minSamplesPerVariant`. Until then the comparison is premature. */
   ready: boolean;
