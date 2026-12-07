@@ -13,6 +13,7 @@ import {
   type OptimizerClass,
 } from '@routerly/shared';
 import { updateRouter } from '../../api';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import { modelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
 import { ModelListNotice } from '../../components/BlockedModelNotice';
@@ -45,7 +46,9 @@ const hint = { fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, li
 
 export function RouterCompactorTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const { can } = useAuth();
   const canRead = can('optimizers:read');
   // A compactor write is a router update that carries `compactor`: it needs both permissions.
@@ -146,6 +149,8 @@ export function RouterCompactorTab() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
+      // The form stays as typed; the notice offers the reload (remounts this tab from the stored router).
+      if (isRevisionConflict(e)) { setConflict(true); return; }
       setErr(e instanceof Error ? e.message : t('routers.compactor.errors.saveFailed'));
     } finally {
       setSaving(false);
@@ -163,7 +168,9 @@ export function RouterCompactorTab() {
 
   return (
     <form onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
-      {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+      {conflict
+        ? <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />
+        : err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
       <FeatureSwitch
         testId="compactor-master"
