@@ -32,7 +32,7 @@ describe('toolAccess', () => {
     const legacy = { legacyWriteTools: ['create_router_token'] }
     expect(toolAccess(tool({}), ctx(['token:write'], legacy)).status).toBe('ok')
     expect(toolAccess(tool({}), ctx([], legacy)).status).toBe('no_permission')
-    expect(toolAccess(tool({ name: 'toggle_model', permission: 'router:write' }), ctx(['router:write'], legacy)).status).toBe('needs_scope')
+    expect(toolAccess(tool({ name: 'update_router_config', permission: 'router:write' }), ctx(['router:write'], legacy)).status).toBe('needs_scope')
   })
 
   it('tells a scoped token without the permission how to get it', () => {

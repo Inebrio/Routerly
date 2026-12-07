@@ -2323,6 +2323,30 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
 
+  it('multi-step save chains the revision: the profile step sends the one the PUT returned (ROUT-1254)', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, revision: 'r3' });
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r2', routing: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1' });
+  });
+
+  it('a conflict on the second step keeps the first step saved in the context: the retry sends its revision (ROUT-1254)', async () => {
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    expect(await screen.findByText('conflict')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
   it('switching to Custom keeps the stored policies instead of the profile copy', async () => {
     renderStatefulTab({ ...mockRouterWithPolicies, policies: [{ type: 'health' as const, enabled: true }], routingProfileId: 'auto' });
     await waitFor(getProfileSelect);

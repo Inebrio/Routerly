@@ -240,6 +240,66 @@ describe('POST /api/profiles', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(400)
+    // ROUT-1236: the sentence stays in error, the field is added.
+    expect(res.json()).toEqual({ error: expect.stringContaining('ghost'), fields: [{ path: 'policies', message: 'not in the model registry' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PATCH with only removals (null) is applied: the undo of a first-time value (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [{ ...userProfile, rankingAlgorithm: 'default' }] }), payload: { rankingAlgorithm: null } })
+    const other = await app.inject({ method: 'PATCH', url: '/api/profiles/o1', headers: authWith('profiles:manage', { profiles: [optimizerProfile] }), payload: { rankingAlgorithm: null } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).not.toHaveProperty('rankingAlgorithm')
+    expect(mockWriteConfig).toHaveBeenCalledWith('profiles', [expect.not.objectContaining({ rankingAlgorithm: expect.anything() })])
+    // A routing-only field on another kind is still refused.
+    expect(other.statusCode).toBe(400)
+  })
+
+  it('PATCH traceContent null on a capturing profile needs trace:capture like false (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const capturing = { ...userProfile, traceContent: true }
+    const no = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [capturing] }), payload: { traceContent: null } })
+    expect(no.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    const yes = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [capturing] }), payload: { traceContent: null } })
+    await app.close()
+    expect(yes.statusCode).toBe(200)
+    expect(yes.json()).not.toHaveProperty('traceContent')
+  })
+
+  it('PATCH errors that had no field now name it, and nothing is written (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const send = (id: string, payload: object, profiles: object[]) =>
+      app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith('profiles:manage', { profiles }), payload })
+    const ranking = await send('u1', { rankingAlgorithm: 'decision-model' }, [userProfile])
+    const privacy = await send('o1', { label: 'X', privacyRequirements: { minTier: 'standard' } }, [optimizerProfile])
+    const guardrails = await send('s1', { guardrails: { rules: [{ type: 'topic', enabled: true, target: 'request', config: { modelId: 'ghost/judge', allowedTopics: 'a' } }] } }, [securityProfile])
+    await app.close()
+    expect(ranking.statusCode).toBe(400)
+    expect(ranking.json()).toEqual({ error: 'rankingDecision.model is required with the decision-model ranking algorithm', fields: [{ path: 'rankingDecision', message: 'rankingDecision.model is required with the decision-model ranking algorithm' }] })
+    expect(privacy.statusCode).toBe(400)
+    expect(privacy.json()).toEqual({ error: 'privacy_requirements_routing_only', fields: [{ path: 'privacyRequirements', message: 'applies to routing profiles only' }] })
+    expect(guardrails.statusCode).toBe(400)
+    expect(guardrails.json()).toEqual({ error: expect.stringContaining('ghost/judge'), fields: [{ path: 'guardrails', message: 'not in the model registry' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['u1', { guardrails: { rules: [] } }, 'guardrails', 'field_not_in_kind'],
+    ['u1', { label: 'Kept', guardrails: { rules: [] } }, 'guardrails', 'field_not_in_kind'],
+    ['o1', { privacyRequirements: { minTier: 'standard' } }, 'privacyRequirements', 'privacy_requirements_routing_only'],
+    ['o1', { label: 'Kept', selector: 'argmax' }, 'selector', 'field_not_in_kind'],
+    ['s1', { optimizers: { steps: [] } }, 'optimizers', 'field_not_in_kind'],
+    ['s1', { traceContent: null }, 'traceContent', 'field_not_in_kind'],
+  ])('PATCH %s with %j: a field of another kind is a 400 naming it, nothing written (ROUT-1236)', async (id, payload, field, error) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [userProfile, optimizerProfile, securityProfile] }), payload })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({ error, fields: [{ path: field, message: expect.any(String) }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it.each([100, 120001, 1500.5, '2000'])('rejects an llm policy timeoutMs of %s with the error contract, on create and update (ROUT-1118)', async (timeoutMs) => {
@@ -802,6 +862,51 @@ describe('routing profile callConfig', () => {
     await app.close()
     expect(bad.statusCode).toBe(400)
     expect(forbidden.statusCode).toBe(403)
+  })
+})
+
+describe('routing profile callConfig.fixedEffortPerTask (ROUT-1132)', () => {
+  const CC = { enabled: true, fixedEffortPerTask: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' }, high: { effort: 'high' } } }
+  /** A user with a built-in role (no custom role stored). */
+  function authAs(roleId: string, data: Record<string, any[]> = {}) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      return data[type] ?? []
+    })
+    return { authorization: 'Bearer valid-jwt-token' }
+  }
+  const patch = async (headers: Record<string, string>, payload: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers, payload: payload as object })
+    await app.close()
+    return res
+  }
+
+  it('is saved and read back; an absent field stays absent', async () => {
+    const saved = await patch(authAs('operator', { profiles: [structuredClone(userProfile)] }), { callConfig: CC })
+    expect(saved.statusCode).toBe(200)
+    expect(JSON.parse(saved.body).callConfig.fixedEffortPerTask).toBe(true)
+    const app = await buildApp()
+    const got = await app.inject({ method: 'GET', url: '/api/profiles/u1', headers: authAs('viewer', { profiles: [{ ...userProfile, callConfig: CC }] }) })
+    await app.close()
+    expect(JSON.parse(got.body).callConfig.fixedEffortPerTask).toBe(true)
+    const { fixedEffortPerTask: _f, ...off } = CC
+    const absent = await patch(authAs('admin', { profiles: [structuredClone(userProfile)] }), { callConfig: off })
+    expect(absent.statusCode).toBe(200)
+    expect('fixedEffortPerTask' in JSON.parse(absent.body).callConfig).toBe(false)
+  })
+
+  it('a value that is not a boolean is a 400 invalid_call_config on its path', async () => {
+    const res = await patch(authAs('admin', { profiles: [structuredClone(userProfile)] }), { callConfig: { ...CC, fixedEffortPerTask: 'yes' } })
+    expect(res.statusCode).toBe(400)
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'invalid_call_config', fields: [{ path: 'fixedEffortPerTask' }] })
+  })
+
+  it('needs profiles:manage: viewer 403, operator and admin 200', async () => {
+    for (const [role, status] of [['viewer', 403], ['operator', 200], ['admin', 200]] as const) {
+      expect((await patch(authAs(role, { profiles: [structuredClone(userProfile)] }), { callConfig: CC })).statusCode).toBe(status)
+    }
   })
 })
 

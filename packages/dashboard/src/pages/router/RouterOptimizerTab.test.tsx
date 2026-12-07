@@ -456,6 +456,34 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: 'custom-opt' }));
   });
 
+  it('multi-step save chains the revision: switch, steps, then profile, each with the previous answer (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, optimizersEnabled: true, revision: 'r2' });
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, optimizersEnabled: true, revision: 'r3' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, optimizersEnabled: true, revision: 'r4' });
+    renderStatefulTab({ ...assignedRouter, optimizersEnabled: false, revision: 'r1' });
+    await user.click(await screen.findByRole('switch', { name: /optimizers/i }));
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r3', optimizer: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls.map(c => (c[1] as { revision: string }).revision)).toEqual(['r1', 'r2']);
+  });
+
+  it('a conflict on the profile step keeps the saved steps in the context: the retry sends their revision (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    expect(await screen.findByText('conflict')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
   it('switching to Custom keeps the stored custom steps and saves nothing until Save', async () => {
     const user = userEvent.setup();
     mockAssignProfile.mockResolvedValue({ ...mockRouter, optimizers: mockRouter.optimizers });

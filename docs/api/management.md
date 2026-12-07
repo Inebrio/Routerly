@@ -590,7 +590,7 @@ They also accept `quotaCost` (`{ "inputPerMillion": 15, "outputPerMillion": 75 }
 
 An invalid body of `POST` or `PATCH /api/connections` answers `400` `{ "error": "validation_failed", "message": "Invalid connection", "fields": [{ "path": "quotaCost.outputPerMillion", "message": "..." }] }` (until this release: `{ "error": { "formErrors", "fieldErrors" } }`).
 
-They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow? }`, `null` on `PATCH` clears it; same error contract, 400 on a bad window or a `units` window without `limit`). Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }] }`: the reading that answers for each window after the source chain.
+They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow?, weights? }`, `null` on `PATCH` clears it, weights included; `quota` is replaced as a whole, so a `PATCH` that changes only the weights sends the rest of the saved quota with them; same error contract, 400 on a bad window or a `units` window without `limit`). `weights` (`{ input?, output?, cacheRead?, cacheWrite? }`, numbers `>= 0`, 0 valid, no other key) are the [quota weights](../reference/quota-sources.md#quota-weights): a negative or non-numeric value answers `400 validation_failed` with `fields` such as `quota.weights.input`. They never make a connection quota-based. Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }], weights: [{ modelId, input, output, cacheRead, cacheWrite }] }`: the reading that answers for each window after the source chain, and for each model of the connection the four effective quota weights, each `{ value, origin, priceProvider? }` with `origin` `set` (on the connection), `price` (ratio of the model price to its input price; `priceProvider` names the pay-per-use twin whose list price was used) or `unknown` (`value: null`).
 
 ### OpenAI account login
 
@@ -951,14 +951,27 @@ kind, at least one required. `kind` itself cannot be changed.
 `rankingAlgorithm` (`default`, `decision-model`) and `rankingDecision` apply to
 `routing` profiles; any other value is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
 
-Only user-created profiles can be updated. Every successful update bumps the
-profile's `version` field by 1.
+`null` removes `fallbackStrategy`, `callConfig`, `privacyRequirements`,
+`rankingAlgorithm`, `rankingDecision` or `traceContent`; a body with only removals is
+accepted (it is how an undo puts back a value set for the first time).
 
-**Response `200`:** the updated profile.
+Only user-created profiles can be updated. Every successful update bumps the
+profile's `version` field by 1. The profile is read, checked and written under the
+file lock, so two concurrent updates of different fields are both saved, whichever
+surface sends them (dashboard, CLI, API, MCP). Changing `traceContent` also needs
+`trace:capture` (see [Get routing trace](#get-routing-trace)); without it the answer is `403`
+and nothing is written.
+
+**Response `200`:** the updated profile, with `changeId` when something changed
+(see [List audit entries](#list-audit-entries)).
 
 **Errors**: `400` invalid body (including a field that does not belong to this
-profile's kind) · `404` profile not found · `409` `immutable_builtin_profile`
-(target id matches a built-in) · `403` insufficient permissions
+profile's kind, or an unknown key: `field_not_in_kind`, nothing is written), with `fields: [{ path, message }]` naming the field: an unknown
+routing, guardrail or embedding model (`policies`, `guardrails`), an incomplete
+ranking decision (`rankingDecision`), `privacy_requirements_routing_only`
+(`privacyRequirements`); the `error` sentence is unchanged · `404` profile not found ·
+`409` `immutable_builtin_profile` (target id matches a built-in) · `403` insufficient
+permissions
 
 ### Delete profile
 
@@ -996,7 +1009,8 @@ PUT /api/routers/:id/profiles
   always applies.
 
 The router then exposes `optimizerProfileId` / `securityProfileId` as: absent (custom),
-an id, or `null` (no profile). [Preview Optimizers](#preview-optimizers) of such a
+an id, or `null` (no profile). The change entry records absent as `"custom"` and no
+profile as `null`, so a move between the two is listed and can be undone. [Preview Optimizers](#preview-optimizers) of such a
 router runs zero steps and reports `pipeline.kind: "none"`.
 
 Kinds omitted from the body keep their current assignment.
@@ -1768,6 +1782,8 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 | `revision` | string | Optional. The `revision` you read: if the router changed since, the write is refused with `409 revision_conflict` and nothing is written. See [Revisions](#revisions). |
 
+**Errors name the field.** Every `400` of `PUT /api/routers/:id` on `models`, `routingModelId`, `fallbackRoutingModelIds`, `policies` and `optimizers` carries `fields: [{ path, message }]`: a wrong type (`models` not an array, a `modelId` or `routingModelId` that is not a string, `policies` not an array of `{ type, enabled?, config? }`) is `400 validation_failed` with the path of the value (`models[0].modelId`); a model id not in the registry (`models`, `routingModelId`, `fallbackRoutingModelIds`, the models of `policies`), an unknown policy type, a policy an orchestrator does not support, a missing or repeated pass-through entry and an invalid `optimizers` block keep their `error` sentence (and `details` for `optimizers`) and add `fields`. Nothing is written. MCP `update_router_config` shows the same paths.
+
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
 `PUT` now issues a token (`tokens[]` gains an entry) the moment the submitted
@@ -1986,6 +2002,7 @@ Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:writ
 | `maxOutputTokens` | integer | 16 to 1000000 |
 | `clientValues` | object | Per setting (`effort`, `maxOutputTokens`, `verbosity`): `keep` (default) or `override` |
 | `thresholds` | object | `mediumFromTokens`, `highFromTokens`: positive integers, medium lower than high (defaults 2000 and 16000). Optional `mediumFromOutputTokens`, `highFromOutputTokens`: output tokens requested by the client, medium lower than high, absent = not used |
+| `fixedEffortPerTask` | boolean | Optional, off when absent. Keeps the effort of a task's first round for its tool steps ([fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task)) |
 | `policies` | array | Ordered, one per `type` (`tokens`, `llm`, `decision`), first = most relevant. Each `{ type, enabled, config? }`; `config`: `model` (required for enabled `llm` / `decision`), `timeoutMs` (500 to 60000, default 8000), `mode` (`tier` default or `values`, only on `llm` / `decision`). Absent = `[tokens]` |
 
 Unknown fields are rejected.
@@ -1998,7 +2015,7 @@ curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
 
 **Errors**: `400` `{ "error": "invalid_call_config", "message": "Invalid callConfig", "fields": [{ "path", "message" }] }` on router and profile routes alike; an enabled configuration without the `policies` key fails on path `policies`. Also `403` insufficient permissions.
 
-The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
+The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed, `effortReason`: `first_round`, `remembered`, `changed` or `not_remembered` when `fixedEffortPerTask` is on). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
 
 ### Content guardrails and PII (router fields)
 
@@ -2922,6 +2939,47 @@ Another value of `period`, or a `from` / `to` that is not a date, is `400 valida
 
 The same data is available with [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) and the MCP tool [`get_quota_consumption`](../concepts/mcp.md#read-tools).
 
+### Usage storage {#usage-storage}
+
+```
+GET /api/usage/storage
+```
+
+What the history files weigh, the retention in force and how the periodic retention sweep went. Needs `settings:read` (admin, operator and viewer have it); a role without it gets `403`. It is not part of `GET /api/settings` because counting records costs and the settings are read often.
+
+**Response `200`:**
+```json
+{
+  "usage": { "bytes": 13002342, "records": 18203, "oldestAt": "2026-11-07T10:00:00.000Z" },
+  "activity": { "bytes": 225382, "records": 1040, "oldestAt": "2026-11-07T10:02:00.000Z" },
+  "retention": {
+    "usageRetention": { "maxAgeDays": 30, "maxSizeMb": 500 },
+    "traceContentRetentionHours": 24
+  },
+  "sweep": {
+    "running": false,
+    "lastStartedAt": "2026-12-07T11:42:00.000Z",
+    "lastFinishedAt": "2026-12-07T11:42:05.000Z",
+    "lastSuccessAt": "2026-12-07T11:42:05.000Z",
+    "lastError": null,
+    "removed": { "usage": 120, "activity": 4, "traceContent": 30 }
+  }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `usage`, `activity` | `usage.ndjson` and `activity.ndjson`. `bytes` is the size on disk, `records` the complete records, `oldestAt` the oldest timestamp (the minimum: concurrent writes arrive slightly out of order). A missing file is `0`, `0`, `null`. An unreadable line of `activity.ndjson` is counted and has no date |
+| `retention.usageRetention` | The limits in force, `null` when none is set. `retention.traceContentRetentionHours` is the effective value: `24` when the setting is absent |
+| `sweep` | `null` until a round started since the service started (the state is in memory: it is `null` again after a restart). A round runs at start and every 60 seconds, and never starts while the previous one is still running |
+| `sweep.removed` | Records removed by the last finished round, not a total since the start: `usage`, `activity` and `traceContent` (records whose captured text was deleted) |
+| `sweep.lastSuccessAt` | End of the last round that succeeded for every file; `null` if none did since the start |
+| `sweep.lastError` | Error of the last finished round, `{ at, message }`, `null` after a clean round. The message names the file (`activity.ndjson: EACCES: permission denied, ...`) and never contains an absolute path. A round where one file fails and the other succeeds counts as failed: `removed` holds what the successful file removed and `lastSuccessAt` does not move |
+
+**Errors**: `403` without `settings:read`; `500` `usage_read_failed` when a file cannot be read (never a file of zeros).
+
+The same data is in `routerly service status [--json]`.
+
 ### Get a single usage record
 
 ```
@@ -2937,7 +2995,7 @@ The response adds `summary` (ROUT-1103), computed by the service on every read f
 | Section | Content |
 |---|---|
 | `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, a different measure from `inputTokens`, never to be subtracted from it); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
-| `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `cache_affinity`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped` |
+| `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `cache_affinity`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped`, `effortReason` (with [fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) on: `first_round`, `remembered`, `changed`, `not_remembered`; absent when the option is off) |
 | `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs`, `ttftMs`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId` |
 | `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`) |
 
@@ -3127,6 +3185,8 @@ GET /api/settings
 ```
 PUT /api/settings
 ```
+
+**A stricter retention needs confirmation.** A smaller retention deletes records within a minute and undoing the setting does not bring them back, so a request that makes `usageRetention` or `traceContentRetentionHours` stricter without `"confirmDataLoss": true` is refused with `422` `data_loss_unconfirmed`, `fields` lists each field that got stricter (`usageRetention.maxAgeDays`, `usageRetention.maxSizeMb`, `traceContentRetentionHours`) and nothing is written or audited. Stricter is decided on the effective values: no limit counts as infinite and an absent `traceContentRetentionHours` as `24`. So `no limit -> 30 days`, `30 -> 10 days`, adding `maxSizeMb`, `48 h -> absent` and `absent -> 12 h` are stricter; widening, removing a limit (`{}` or `null`) and sending the same values again (the dashboard always sends `usageRetention`) are not. `confirmDataLoss` must be a boolean (`400` otherwise) and is never stored. The permission checks come first: a caller without `settings:write` gets `403`, never `422`. Breaking change of this route: a client that makes the retention stricter must now send `confirmDataLoss: true`.
 
 `defaultLanguage` sets the instance default dashboard language and must be one of the supported language codes (otherwise `400` with `fields[]`); send `null` or `""` to clear it. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
 
@@ -4160,7 +4220,7 @@ The configuration writes `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardra
 POST /api/audit/:id/revert
 ```
 
-Puts back the `before` values of an entry that carries `changes`. The request is rebuilt and sent to the route that made the change (`PUT /api/routers/:id`, `PUT /api/routers/:id/profiles`, `PATCH /api/profiles/:id`, `PUT /api/settings`) as the caller, so validation, router scope and the extra permissions of that route (`optimizers:manage`, `trace:capture`, `notification:write`) are those of the original write. The undo is a new entry with `details.revertOf` set to the undone entry, and can itself be undone. An optional body `{ "confirmDisableSecurity": true }` is needed when the undo switches a router's security off.
+Puts back the `before` values of an entry that carries `changes`. The request is rebuilt and sent to the route that made the change (`PUT /api/routers/:id`, `PUT /api/routers/:id/profiles`, `PATCH /api/profiles/:id`, `PUT /api/settings`) as the caller, so validation, router scope and the extra permissions of that route (`optimizers:manage`, `trace:capture`, `notification:write`) are those of the original write. The undo is a new entry with `details.revertOf` set to the undone entry, and can itself be undone. An optional body `{ "confirmDisableSecurity": true }` is needed when the undo switches a router's security off, and `{ "confirmDataLoss": true }` when the undo of a settings change makes the usage retention stricter (the undo restores the setting, not the records the sweep deleted since).
 
 **Auth**: `router:write`, or `settings:write`, or `profiles:manage` to enter; the route then needs what the write needs (an operator undoes a router change but gets `403` on a settings entry, a read-only role gets `403`). A user assigned to some routers gets `403 router_not_assigned` for an entry of another router. An API token needs the scope and acts with the owner's role; MCP, session and token callers all go through the same check.
 
@@ -4170,7 +4230,7 @@ Puts back the `before` values of an entry that carries `changes`. The request is
 
 Fields recorded without values (`redacted`) and fields the write route cannot set are listed in `skipped`; the others are undone. A field that was absent goes back to absent: the write routes accept `null` to clear a field that was never set (`routingModelId`, `fallbackRoutingModelIds`, `policies`, `rankingAlgorithm`, `rankingDecision`, the switches, and on `PUT /api/settings` the optional ones: `metricsEnabled`, `publicUrl`, `requireMfa`, `providerRepos`, `usageRetention`, `traceContentRetentionHours`; `port`, `host`, `dashboardEnabled`, `logLevel` and `channel` still answer 400 to `null`, so a first-time `channel` is listed in `skipped`); leaving the field out still keeps it.
 
-**Errors**: `403` insufficient permissions or router not assigned; `404` unknown entry; `409 config_change_conflict` when a changed field no longer holds the value the entry left (`fields` lists `field`, `expected`, `current`), or the router or profile was removed since; `422 config_change_not_revertible` for an entry without `changes`, of another action, failed, or with only redacted fields; any other refusal of the write route (`400` unknown model, provider or channel that was removed since, `404 profile_not_found`, `422 security_disable_unconfirmed`) is returned as it is with `revertOf` added, and nothing is written. Of two simultaneous undos of one entry, one answers `200` and the other `409`.
+**Errors**: `403` insufficient permissions or router not assigned; `404` unknown entry; `409 config_change_conflict` when a changed field no longer holds the value the entry left (`fields` lists `field`, `expected`, `current`), or the router or profile was removed since; `422 config_change_not_revertible` for an entry without `changes`, of another action, failed, or with only redacted fields; any other refusal of the write route (`400` unknown model, provider or channel that was removed since, `404 profile_not_found`, `422 security_disable_unconfirmed`, `422 data_loss_unconfirmed`) is returned as it is with `revertOf` added, and nothing is written. Of two simultaneous undos of one entry, one answers `200` and the other `409`.
 
 ---
 
@@ -4319,9 +4379,9 @@ With `?tokenId=<id>` of one of the caller's MCP tokens, returns exactly what
     "access": "every-token"
   },
   {
-    "name": "toggle_model",
+    "name": "update_router_config",
     "scope": "write",
-    "description": "Enable or disable one of a router's model refs (flips its `enabled` flag). The flag is persisted but not yet honored by the routing engine. Requires the 'router:write' permission.",
+    "description": "Change the configuration of one router: models, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop, quotaPriority, optimizersEnabled, optimizers, compactor, callConfig. ...",
     "sourceModule": "config.store",
     "permission": "router:write",
     "access": "scoped-token"

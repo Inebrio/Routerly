@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check, ChevronDown, ChevronRight, GripVertical } from 'lucide-react';
 import { getRouters, updateRouter, type Router } from '../../api';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import { DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
@@ -36,7 +37,9 @@ function mkId() {
  */
 export function RouterOrchestratorTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const canWrite = useAuth().can('router:write');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -158,6 +161,7 @@ export function RouterOrchestratorTab() {
     setSaving(true);
     try {
       const payload: Parameters<typeof updateRouter>[1] = {
+        revision: router.revision,
         name: router.name,
         models: router.models.map(m => ({ modelId: m.modelId })),
         candidates: rows.map(r => {
@@ -176,6 +180,8 @@ export function RouterOrchestratorTab() {
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
+      // The form stays as typed; the notice offers the reload (remounts this tab from the stored router).
+      if (isRevisionConflict(e)) { setConflict(true); return; }
       setErr(e instanceof Error ? e.message : t('routers.orchestrator.errors.saveFailed'));
     } finally {
       setSaving(false);
@@ -201,7 +207,9 @@ export function RouterOrchestratorTab() {
   return (
     <>
       <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
-        {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+        {conflict
+        ? <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />
+        : err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
         <ReadOnlyFieldset readOnly={!canWrite}>
 

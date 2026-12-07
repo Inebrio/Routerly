@@ -799,7 +799,28 @@
         "title": "درخواست جانبی",
         "byHeader": "کلاینت آن را با سرآیند رده درخواست اعلام کرده است.",
         "bySignature": "از آغاز پیام سیستمی آن شناسایی شد.",
-        "semanticSkipped": "اجرا نشد: متن درخواست جانبی به هیچ مدلی فرستاده نمی‌شود."
+        "semanticSkipped": "اجرا نشد: متن درخواست جانبی به هیچ مدلی فرستاده نمی‌شود.",
+        "first": "ابتدا {{model}} امتحان می‌شود؛ هیچ مدلی ترتیب را تعیین نمی‌کند.",
+        "reason": {
+          "no_match": "مدلی که کلاینت خواسته در میان مدل‌های router نیست: سیاست‌های router که مدلی را فرا نمی‌خوانند آن‌ها را مرتب می‌کنند.",
+          "not_valid": "اکنون هیچ مدل ترجیحی نمی‌تواند پاسخ دهد: سیاست‌های router که مدلی را فرا نمی‌خوانند مدل‌هایش را مرتب می‌کنند."
+        },
+        "served": {
+          "dedicated": "مدل اختصاصی {{model}} به درخواست پاسخ می‌دهد، بدون مسیریابی هوش مصنوعی.",
+          "client": "مدلی که کلاینت خواسته، {{model}}، به درخواست پاسخ می‌دهد، بدون مسیریابی هوش مصنوعی.",
+          "router": "هیچ مدل ترجیحی نتوانست پاسخ دهد: سیاست‌های router که مدلی را فرا نمی‌خوانند {{model}} را انتخاب کردند، بدون مسیریابی هوش مصنوعی."
+        },
+        "servedBy": "پاسخ‌داده‌شده توسط",
+        "preferred": "مدل‌های ترجیحی",
+        "leftOut": "کنار گذاشته‌شده",
+        "notValid": {
+          "unavailable": "در دسترس نیست",
+          "not_chat": "مدل گفتگو نیست",
+          "costlier": "گران‌تر از مدل خواسته‌شده",
+          "privacy": "به دلیل حریم خصوصی کنار گذاشته شد",
+          "resilience": "مدار باز است",
+          "limit": "بیش از یک محدودیت"
+        }
       },
       "resolvedModel": "حل‌شده به",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "گام‌های ردشده در مدل‌های دارای کش پرامپت برای محافظت از کش: {{count}}.",
       "unavailable": "وضعیت محافظت از کش در دسترس نیست.",
       "settingsLink": "تنظیمات کش مسیریاب"
+    },
+    "revisionConflict": {
+      "title": "روتر پس از باز شدن این صفحه تغییر کرد: چیزی ذخیره نشد",
+      "partial": "روتر پس از باز شدن این صفحه تغییر کرد: بخشی از تغییرات ذخیره شد و بقیه نه",
+      "discard": "بارگیری دوباره تغییرات ذخیره‌نشده را کنار می‌گذارد.",
+      "reload": "بارگیری دوبارهٔ داده‌های فعلی",
+      "reloadFailed": "داده‌های فعلی خوانده نشد. دوباره تلاش کنید."
     }
   },
   "profile": {
@@ -1384,7 +1412,26 @@
         "enable": "فعال‌سازی",
         "disable": "غیرفعال‌سازی"
       },
-      "noPermission": "شما دسترسی مشاهده تنظیمات را ندارید."
+      "noPermission": "شما دسترسی مشاهده تنظیمات را ندارید.",
+      "storage": {
+        "heading": "فضای تاریخچه",
+        "readOnly": "فقط خواندنی. اندازه فایل‌های تاریخچه و نتیجه پاک‌سازی دوره‌ای که مدت نگهداری را اعمال می‌کند.",
+        "usage": "تاریخچه درخواست‌ها",
+        "activity": "فعالیت",
+        "records_one": "{{formatted}} رکورد",
+        "records_other": "{{formatted}} رکورد",
+        "since": "از {{date}}",
+        "empty": "خالی، بدون رکورد",
+        "lastSweep": "آخرین پاک‌سازی",
+        "never": "از زمان شروع سرویس اجرا نشده",
+        "running": "در حال اجرا",
+        "removed": "{{date}} · حذف‌شده: {{records}}",
+        "lastError": "آخرین خطا",
+        "loadFailed": "خواندن فضای تاریخچه ممکن نشد.",
+        "retry": "تلاش دوباره",
+        "dataLoss": "مدت نگهداری جدید سخت‌گیرانه‌تر از مدت فعلی است. رکوردهای فراتر از حد جدید در دور بعدی پاک‌سازی، ظرف یک دقیقه، حذف می‌شوند و لغو تغییر آن‌ها را برنمی‌گرداند.",
+        "dataLossConfirm": "ذخیره و حذف رکوردها"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2188,15 @@
         "keepModelInToolLoop": "همان مدل هنگام استفاده از ابزار",
         "keepModelInToolLoopHint": "گام‌های ابزار یک کار در همه پروتکل‌ها روی یک مدل می‌مانند و حافظه نهان پرامپت آن حفظ می‌شود. خاموش: هر گام دوباره مسیریابی می‌شود.",
         "keepModelInToolLoopToggle": "برای هر گام ابزار در یک کار از همان مدل استفاده شود",
+        "auxiliaryRequests": "درخواست‌های جانبی بدون مسیریابی هوش مصنوعی",
+        "auxiliaryRequestsHint": "عنوان‌ها، خلاصه‌ها و بررسی فرمان‌هایی که یک کلاینت برنامه‌نویسی کنار کار می‌فرستد، بدون تصمیم هیچ مدلی به مدلی که اینجا انتخاب می‌شود می‌روند. خاموش: مانند هر درخواستی مسیریابی می‌شوند.",
+        "auxiliaryRequestsToggle": "پاسخ بدون مسیریابی هوش مصنوعی",
+        "auxiliaryServeWith": "چه کسی پاسخ می‌دهد",
+        "auxiliaryServeWithClient": "مدلی که کلاینت خواسته",
+        "auxiliaryServeWithModels": "مدل اختصاصی",
+        "auxiliaryServeWithRequired": "برای ذخیره، انتخاب کنید چه کسی پاسخ می‌دهد.",
+        "auxiliaryModelRequired": "برای ذخیره، مدلی را که پاسخ می‌دهد انتخاب کنید.",
+        "auxiliaryClassifierHint": "مدلی که پاسخ می‌دهد ایمنی فرمان‌های Claude Code را در حالت خودکار هم داوری می‌کند: یک مدل Claude توصیه می‌شود.",
         "notificationChannels": "کانال‌های اطلاع‌رسانی",
         "notificationChannelsHint": "رویدادهای این روتور علاوه بر کانال‌های سراسری، به این کانال‌ها نیز ارسال می‌شوند.",
         "saveChanges": "ذخیره تغییرات",
@@ -3675,7 +3731,8 @@
         "forbidden": "ممنوع",
         "error": "خطا"
       },
-      "refresh": "بازخوانی"
+      "refresh": "بازخوانی",
+      "withChanges": "فقط تغییرات پیکربندی"
     },
     "columns": {
       "timestamp": "زمان",
@@ -3691,7 +3748,201 @@
       "page": "صفحه {{page}} از {{totalPages}}",
       "total": "({{count}} مورد)"
     },
-    "noPermission": "شما اجازه مشاهده گزارش ممیزی را ندارید."
+    "noPermission": "شما اجازه مشاهده گزارش ممیزی را ندارید.",
+    "summary": {
+      "changed": "تغییر یافته: {{fields}}",
+      "changedMore": "تغییر یافته: {{fields}} و {{count}} مورد دیگر",
+      "noChanges": "ذخیره شد، تغییری نکرد"
+    },
+    "actions": {
+      "router_update": "Router تغییر کرد",
+      "router_profiles_update": "پروفایل‌های router تغییر کردند",
+      "profile_update": "پروفایل تغییر کرد",
+      "settings_update": "تنظیمات تغییر کردند"
+    },
+    "via": {
+      "session": "داشبورد",
+      "api_token": "توکن API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "ورودی ممیزی",
+      "back": "بازگشت به گزارش ممیزی",
+      "notFoundTitle": "ورودی پیدا نشد",
+      "errorTitle": "بارگذاری مورد ممیزی ممکن نشد",
+      "notFoundBody": "هیچ ورودی ممیزی {{id}} وجود ندارد، یا خارج از روت‌هایی است که می‌توانید ببینید.",
+      "sections": {
+        "details": "جزئیات",
+        "changes": "چه چیزی تغییر کرد"
+      },
+      "fields": {
+        "when": "کی",
+        "via": "از طریق",
+        "object": "موضوع",
+        "revertOf": "برگرداننده",
+        "revertedBy": "برگشت داده شده توسط"
+      },
+      "openEntry": "باز کردن ورودی برگشت داده شده",
+      "settingsObject": "تنظیمات",
+      "noChanges": "این ذخیره هیچ تغییری ایجاد نکرد، بنابراین چیزی برای مقایسه وجود ندارد."
+    },
+    "changes": {
+      "field": "فیلد",
+      "before": "قبل",
+      "after": "بعد",
+      "none": "بدون تغییر"
+    },
+    "value": {
+      "notSet": "تنظیم نشده",
+      "notRecorded": "مقدار ثبت نشده",
+      "removed": "(حذف شد)",
+      "yes": "بله",
+      "no": "خیر",
+      "none": "هیچ",
+      "complex": "تغییر یافته"
+    },
+    "values": {
+      "mode": {
+        "redact": "حذف",
+        "reversible": "قابل برگشت"
+      },
+      "logLevel": {
+        "debug": "اشکال‌زدایی",
+        "info": "اطلاعات",
+        "warn": "هشدار",
+        "error": "خطا"
+      },
+      "serveWith": {
+        "client-model": "مدلی که مشتری درخواست کرده است",
+        "models": "لیستی از مدل‌ها"
+      },
+      "fallbackStrategy": {
+        "next-best": "بهترین مدل بعدی",
+        "retry-after-cooldown": "تلاش مجدد پس از زمان استراحت",
+        "abort": "متوقف کردن"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "نام",
+        "description": "توضیحات",
+        "kind": "نوع",
+        "candidates": "روترهای کاندید",
+        "models": "مدل‌ها",
+        "notifications": "کانال‌های اطلاع‌رسانی",
+        "routingProfileId": "پروفایل مسیریابی",
+        "optimizerProfileId": "پروفایل بهینه‌ساز",
+        "securityProfileId": "پروفایل امنیتی",
+        "profileId": "پروفایل",
+        "securityEnabled": "امنیت",
+        "optimizersEnabled": "بهینه‌سازها فعال"
+      },
+      "profile": {
+        "label": "نام"
+      },
+      "settings": {
+        "notifications": "اطلاع‌رسانی‌ها",
+        "integrations": "یکپارچه‌سازی‌ها",
+        "prometheusAuthToken": "توکن دسترسی به معیارها",
+        "sso": "ورود یکپارچه (SSO)",
+        "port": "پورت",
+        "host": "میزبان",
+        "dashboardEnabled": "داشبورد",
+        "logLevel": "سطح لاگ",
+        "publicUrl": "آدرس عمومی",
+        "channel": "کانال بروزرسانی",
+        "metricsEnabled": "معیارها فعال",
+        "telemetry": "ردیابی",
+        "requireMfa": "نیاز به احراز هویت دو مرحله‌ای",
+        "defaultLanguage": "زبان پیش‌فرض",
+        "providerRepos": "منابع فهرست ارائه‌دهنده",
+        "usageRetention": "نگهداری استفاده",
+        "traceContentRetentionHours": "نگهداری محتوای ردگیری (ساعت)",
+        "localLogin": "ورود محلی"
+      },
+      "sub": {
+        "routingModelId": "مدل مسیریابی",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "مدل‌های پشتیبان مسیریابی",
+        "policies": "سیاست‌ها",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "رتبه‌بندی مدل تصمیم‌گیری",
+        "timeoutMs": "زمان انتظار",
+        "guardrails": "محدودیت‌ها",
+        "pii": "حفاظت از اطلاعات شخصی",
+        "optimizers": "بهینه‌سازها",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "محتوای ردگیری",
+        "moderationFallback": "پشتیبانی تعدیل",
+        "quotaPriority": "مدل‌های سهمیه در اولویت",
+        "quotaLastResort": "مدل‌های سهمیه در آخرین مرحله",
+        "quotaConsumptionAlert": "هشدار مصرف سهمیه",
+        "keepModelInToolLoop": "نگه داشتن مدل در حلقه ابزار",
+        "auxiliaryRequests": "درخواست‌های کمکی",
+        "inhibitCacheRewrites": "جلوگیری از بازنویسی کش",
+        "inhibitCostlierModels": "جلوگیری از مدل‌های پرهزینه‌تر",
+        "callConfig": "تنظیمات فراخوانی",
+        "privacyRequirements": "نیازمندی‌های حریم خصوصی",
+        "exceptions": "استثناها",
+        "selector": "انتخابگر",
+        "fallbackStrategy": "استراتژی پشتیبان",
+        "label": "نام",
+        "enabled": "فعال",
+        "config": "تنظیمات",
+        "type": "نوع",
+        "model": "مدل",
+        "modelId": "مدل",
+        "modelIds": "مدل‌ها",
+        "fallbackModelIds": "مدل‌های پشتیبان",
+        "routerId": "Router",
+        "prompt": "درخواست",
+        "limits": "محدودیت‌ها",
+        "limitsMode": "حالت محدودیت‌ها",
+        "minConfidence": "حداقل اطمینان",
+        "serveWith": "سرو شده با",
+        "channels": "کانال‌ها",
+        "detectInjection": "شناسایی تزریق درخواست",
+        "rules": "قوانین",
+        "mode": "حالت",
+        "zeroRetention": "هیچ نگهداری",
+        "noTraining": "بدون آموزش",
+        "regions": "ناحیه‌ها",
+        "verifiedOnly": "فقط ادعاهای تأیید شده",
+        "id": "شناسه",
+        "name": "نام",
+        "action": "عملیات",
+        "pattern": "الگو",
+        "entities": "موجودیت‌ها",
+        "policiesEnabled": "فعال بودن سیاست‌ها"
+      }
+    },
+    "undo": {
+      "button": "لغو تغییر",
+      "confirm": "این تغییر لغو شود؟ فیلدهای زیر به مقدار قبلی خود برمی‌گردند و یک ورودی ممیزی جدید این لغو را ثبت می‌کند.",
+      "confirmButton": "لغو کن",
+      "confirmSecurityButton": "لغو کن و امنیت را خاموش کن",
+      "goBack": "به مقدار قبلی برمی‌گردند:",
+      "stay": "همان‌طور می‌مانند:",
+      "skipped": {
+        "redacted": "ثبت نشده",
+        "not_revertible": "قابل لغو نیست"
+      },
+      "securityOff": "این لغو امنیت این مسیریاب را خاموش می‌کند: حفاظ‌ها و حفاظت از داده‌های شخصی متوقف می‌شوند.",
+      "needsPermission": "برای لغو این تغییر به این نیاز دارید: {{permissions}}.",
+      "notRevertible": "این تغییر قابل لغو نیست.",
+      "done": "تغییر لغو شد.",
+      "openNew": "باز کردن ورودی جدید",
+      "conflict": "پیکربندی پس از این ورودی تغییر کرده است، پس چیزی لغو نشد. آن را از وضعیت فعلی‌اش تغییر دهید.",
+      "conflictRemoved": "موضوع این تغییر دیگر وجود ندارد، پس چیزی لغو نشد.",
+      "expected": "مورد انتظار",
+      "current": "فعلی",
+      "forbidden": "شما اجازه لغو این تغییر را ندارید.",
+      "invalid": "پیکربندی قبلی دیگر پذیرفته نمی‌شود: {{code}}",
+      "securityUnconfirmed": "این لغو امنیت مسیریاب را خاموش می‌کند و تأیید نشده است. چیزی تغییر نکرد.",
+      "failed": "لغو انجام نشد. دوباره تلاش کنید.",
+      "confirmDataLossButton": "لغو و حذف رکوردها"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4206,7 @@
         "exception": "یک قاعدهٔ استثنا فراخوانی را به اینجا فرستاد",
         "client_model_required": "کلاینت این مدل را نام برد و مسیریاب آن را الزامی می‌کند",
         "tool_loop_model_kept": "مدل حلقهٔ ابزار در جریان حفظ شد",
+        "auxiliary_request": "درخواست جانبی، پاسخ‌داده‌شده با قاعده router بدون مسیریابی هوش مصنوعی",
         "cache_affinity": "مکالمه روی همین مدل می‌ماند (وابستگی به کش)",
         "single_candidate": "تنها مدلی که می‌توانست پاسخ دهد",
         "experiment": "توسط یک آزمایش انتخاب شد",
@@ -4062,7 +4314,7 @@
       "title": "Requests",
       "empty": "هیچ درخواستی با این فیلترها تطابق ندارد.",
       "loadFailedPrefix": "بارگذاری جدول زمانی موفق نبود:",
-      "retry": "Retry",
+      "retry": "تلاش دوباره",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4667,7 +4919,8 @@
       "attempts": "مدل‌های امتحان‌شده",
       "inactive": {
         "no_policy": "پیکربندی تماس روشن است اما هیچ سیاستی فعال نیست: درخواست تغییر نکرد."
-      }
+      },
+      "fixedEffort": "تلاش ثابت"
     },
     "editProfile": "ویرایش پروفایل",
     "error": {
@@ -4752,6 +5005,19 @@
       "thresholds": "آستانه‌های توکن",
       "output": "محدودیت توکن خروجی",
       "client": "مقادیر ارسال‌شده توسط کلاینت"
+    },
+    "effortReason": {
+      "first_round": "نخستین گام کار",
+      "remembered": "از کار حفظ شد",
+      "changed": "دوباره تصمیم‌گیری شد: پیکربندی تغییر کرد",
+      "not_remembered": "به خاطر سپرده نشد، به‌طور عادی تصمیم‌گیری شد",
+      "unknown": "دلیل شناخته نشد"
+    },
+    "fixedEffort": {
+      "label": "تلاش ثابت برای هر کار",
+      "hint": "گام‌های ابزاری یک کار، تلاش دور اول را حفظ می‌کنند؛ سقف خروجی و جزئیات از هر دور پیروی می‌کنند.",
+      "unused": "هیچ ستونی تلاش را تعیین نمی‌کند: گزینه وقتی اعمال می‌شود که یکی تنظیم کنید.",
+      "pinned": "{{option}} روشن است: دورهای ثابت‌شده روی مدل از قبل تلاش خود را حفظ می‌کنند؛ این گزینه آن را حتی وقتی مدل عوض شود حفظ می‌کند."
     }
   },
   "privacy": {
@@ -5231,7 +5497,8 @@
     "model_not_selectable": "این مدل‌ها نمی‌توانند ترافیک دریافت کنند: {{models}}. آن‌ها را در بخش مدل‌ها فعال کنید یا مدل دیگری انتخاب کنید.",
     "api_key_required": "Ollama Cloud به کلید API نیاز دارد. یکی را در ollama.com/settings/keys بسازید",
     "authorization_expired": "مجوز GitHub منقضی یا لغو شده است. دوباره مجوز دهید.",
-    "github_unreachable": "دسترسی به GitHub ممکن نشد. دوباره تلاش کنید."
+    "github_unreachable": "دسترسی به GitHub ممکن نشد. دوباره تلاش کنید.",
+    "revision_conflict": "این داده‌ها پس از باز شدن صفحه تغییر کرده‌اند: چیزی ذخیره نشد. برای دیدن داده‌های فعلی صفحه را دوباره بارگیری کنید."
   },
   "access": {
     "title": "دسترسی",

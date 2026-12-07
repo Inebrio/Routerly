@@ -478,6 +478,7 @@ Nothing else about the choice of the model changes, and there is nothing to enab
 A router of kind `router` can serve accessory requests without any model deciding which one: the router setting
 `auxiliaryRequests` (off when absent; see the [routers API](../api/management.md)) says who serves, `client-model`
 (the model the client asked for) or `models` (dedicated chat models, in order, which need not be targets of the router).
+In the dashboard it is the switch **Accessory requests without AI routing** of the router's **General** tab.
 A request of work (with tools, or declared `main`, `subagent`, ...) is never touched. An orchestrator applies the rule of
 the candidate router that routes the request; a passthrough router does not offer it.
 
@@ -738,6 +739,8 @@ When a model uses a tool (for example a web search) the client runs the tool and
 | `router:tool-loop` | `note: pinned_failed`, `pinned`, `reason: error` or `budget`, `task` | The kept model failed and no other model answered |
 
 Traces recorded before the fingerprint existed have no `task`.
+
+The MCP tool `route_preview` reads this memory to show a kept model but never extends it or writes the file. The same memory also holds the effort of a task when the call settings have [fixed effort per task](./call-configuration.md#fixed-effort-per-task) on.
 
 **Where to set and read it.**
 

@@ -799,7 +799,28 @@
         "title": "Permintaan pendukung",
         "byHeader": "Dinyatakan klien melalui header kelas permintaan.",
         "bySignature": "Dikenali dari awal prompt sistemnya.",
-        "semanticSkipped": "Tidak dijalankan: teks permintaan pendukung tidak dikirim ke model."
+        "semanticSkipped": "Tidak dijalankan: teks permintaan pendukung tidak dikirim ke model.",
+        "first": "{{model}} dicoba lebih dulu; tidak ada model yang menentukan urutan.",
+        "reason": {
+          "no_match": "Model yang diminta klien tidak ada di antara model router: kebijakan router yang tidak memanggil model mengurutkannya.",
+          "not_valid": "Tidak ada model pilihan yang dapat melayani sekarang: kebijakan router yang tidak memanggil model mengurutkan modelnya."
+        },
+        "served": {
+          "dedicated": "Model khusus {{model}} melayani permintaan, tanpa routing AI.",
+          "client": "Model yang diminta klien, {{model}}, melayani permintaan, tanpa routing AI.",
+          "router": "Tidak ada model pilihan yang dapat melayani: kebijakan router yang tidak memanggil model memilih {{model}}, tanpa routing AI."
+        },
+        "servedBy": "Dilayani oleh",
+        "preferred": "Model pilihan",
+        "leftOut": "Dikecualikan",
+        "notValid": {
+          "unavailable": "tidak tersedia",
+          "not_chat": "bukan model chat",
+          "costlier": "lebih mahal dari model yang diminta",
+          "privacy": "dikecualikan oleh privasi",
+          "resilience": "sirkuit terbuka",
+          "limit": "melebihi batas"
+        }
       },
       "resolvedModel": "Diselesaikan ke",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "Langkah yang dilewati pada model dengan cache prompt, demi melindungi cache: {{count}}.",
       "unavailable": "Status perlindungan cache tidak tersedia.",
       "settingsLink": "Pengaturan cache router"
+    },
+    "revisionConflict": {
+      "title": "Router berubah setelah halaman ini dibuka: tidak ada yang disimpan",
+      "partial": "Router berubah setelah halaman ini dibuka: sebagian perubahan disimpan, sisanya tidak",
+      "discard": "Memuat ulang akan membuang perubahan yang belum disimpan.",
+      "reload": "Muat ulang data terkini",
+      "reloadFailed": "Data terkini tidak dapat dibaca. Coba lagi."
     }
   },
   "profile": {
@@ -1384,7 +1412,26 @@
         "enable": "Aktifkan",
         "disable": "Nonaktifkan"
       },
-      "noPermission": "Anda tidak memiliki izin untuk melihat pengaturan."
+      "noPermission": "Anda tidak memiliki izin untuk melihat pengaturan.",
+      "storage": {
+        "heading": "Penyimpanan riwayat",
+        "readOnly": "Hanya baca. Ukuran file riwayat dan hasil pembersihan berkala yang menerapkan retensi.",
+        "usage": "Riwayat permintaan",
+        "activity": "Aktivitas",
+        "records_one": "{{formatted}} catatan",
+        "records_other": "{{formatted}} catatan",
+        "since": "sejak {{date}}",
+        "empty": "Kosong, tidak ada catatan",
+        "lastSweep": "Pembersihan terakhir",
+        "never": "Belum berjalan sejak layanan dimulai",
+        "running": "Sedang berjalan",
+        "removed": "{{date}} · dihapus: {{records}}",
+        "lastError": "Galat terakhir",
+        "loadFailed": "Penyimpanan riwayat tidak dapat dibaca.",
+        "retry": "Coba lagi",
+        "dataLoss": "Retensi baru lebih ketat dari yang sekarang. Catatan di luar batas baru dihapus pada pembersihan berikutnya, dalam satu menit, dan membatalkan perubahan tidak mengembalikannya.",
+        "dataLossConfirm": "Simpan dan hapus catatan"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2188,15 @@
         "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas tetap pada satu model, di semua protokol, sehingga cache prompt-nya terjaga. Mati: setiap langkah dirutekan ulang.",
         "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap langkah alat dalam tugas",
+        "auxiliaryRequests": "Permintaan pendukung tanpa routing AI",
+        "auxiliaryRequestsHint": "Judul, ringkasan, dan pemeriksaan perintah yang dikirim klien pemrograman di samping pekerjaan masuk ke model yang dipilih di sini, tanpa model yang memutuskan. Mati: dirutekan seperti permintaan lain.",
+        "auxiliaryRequestsToggle": "Layani tanpa routing AI",
+        "auxiliaryServeWith": "Siapa yang melayani",
+        "auxiliaryServeWithClient": "Model yang diminta klien",
+        "auxiliaryServeWithModels": "Model khusus",
+        "auxiliaryServeWithRequired": "Pilih siapa yang melayani untuk menyimpan.",
+        "auxiliaryModelRequired": "Pilih model yang melayani untuk menyimpan.",
+        "auxiliaryClassifierHint": "Model yang melayaninya juga menilai keamanan perintah Claude Code dalam mode auto: model Claude disarankan.",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan perubahan",
@@ -3675,7 +3731,8 @@
         "forbidden": "Terlarang",
         "error": "Kesalahan"
       },
-      "refresh": "Segarkan"
+      "refresh": "Segarkan",
+      "withChanges": "Hanya perubahan konfigurasi"
     },
     "columns": {
       "timestamp": "Timestamp",
@@ -3691,7 +3748,201 @@
       "page": "Halaman {{page}} dari {{totalPages}}",
       "total": "({{count}} total)"
     },
-    "noPermission": "Anda tidak memiliki izin untuk melihat log audit."
+    "noPermission": "Anda tidak memiliki izin untuk melihat log audit.",
+    "summary": {
+      "changed": "Diubah: {{fields}}",
+      "changedMore": "Diubah: {{fields}} dan {{count}} lainnya",
+      "noChanges": "Tersimpan, tidak ada perubahan"
+    },
+    "actions": {
+      "router_update": "Router diubah",
+      "router_profiles_update": "Profil router diubah",
+      "profile_update": "Profil diubah",
+      "settings_update": "Pengaturan diubah"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "Token API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Entri audit",
+      "back": "Kembali ke log audit",
+      "notFoundTitle": "Entri tidak ditemukan",
+      "errorTitle": "Entri audit tidak dapat dimuat",
+      "notFoundBody": "Tidak ada entri audit {{id}}, atau entri tersebut berada di luar router yang dapat Anda lihat.",
+      "sections": {
+        "details": "Rincian",
+        "changes": "Yang diubah"
+      },
+      "fields": {
+        "when": "Kapan",
+        "via": "Dari",
+        "object": "Objek",
+        "revertOf": "Membatalkan",
+        "revertedBy": "Dibatalkan oleh"
+      },
+      "openEntry": "Buka entri yang dibatalkan",
+      "settingsObject": "Pengaturan",
+      "noChanges": "Simpan ini tidak mengubah apa pun, jadi tidak ada yang bisa dibandingkan."
+    },
+    "changes": {
+      "field": "Bidang",
+      "before": "Sebelum",
+      "after": "Sesudah",
+      "none": "Tidak ada perubahan"
+    },
+    "value": {
+      "notSet": "Belum diatur",
+      "notRecorded": "Nilai tidak dicatat",
+      "removed": "(dihapus)",
+      "yes": "Ya",
+      "no": "Tidak",
+      "none": "Tidak ada",
+      "complex": "Berubah"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redaksi",
+        "reversible": "Dapat dibalik"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Peringatan",
+        "error": "Kesalahan"
+      },
+      "serveWith": {
+        "client-model": "Model yang diminta klien",
+        "models": "Daftar model"
+      },
+      "fallbackStrategy": {
+        "next-best": "Model terbaik berikutnya",
+        "retry-after-cooldown": "Coba lagi setelah masa jeda",
+        "abort": "Berhenti"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nama",
+        "description": "Deskripsi",
+        "kind": "Jenis",
+        "candidates": "Router kandidat",
+        "models": "Model",
+        "notifications": "Saluran notifikasi",
+        "routingProfileId": "Profil pengalihan",
+        "optimizerProfileId": "Profil optimizer",
+        "securityProfileId": "Profil keamanan",
+        "profileId": "Profil",
+        "securityEnabled": "Keamanan",
+        "optimizersEnabled": "Optimizer"
+      },
+      "profile": {
+        "label": "Nama"
+      },
+      "settings": {
+        "notifications": "Notifikasi",
+        "integrations": "Integrasi",
+        "prometheusAuthToken": "Token akses metrik",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Tingkat log",
+        "publicUrl": "URL publik",
+        "channel": "Saluran pembaruan",
+        "metricsEnabled": "Metrik",
+        "telemetry": "Telemetri",
+        "requireMfa": "Memerlukan autentikasi dua faktor",
+        "defaultLanguage": "Bahasa default",
+        "providerRepos": "Sumber katalog penyedia",
+        "usageRetention": "Penyimpanan penggunaan",
+        "traceContentRetentionHours": "Penyimpanan konten jejak (jam)",
+        "localLogin": "Masuk lokal"
+      },
+      "sub": {
+        "routingModelId": "Model routing",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Model routing cadangan",
+        "policies": "Kebijakan",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Peringkat model keputusan",
+        "timeoutMs": "Batas waktu",
+        "guardrails": "Batasan",
+        "pii": "Perlindungan PII",
+        "optimizers": "Pengoptimal",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Konten jejak",
+        "moderationFallback": "Cadangan moderasi",
+        "quotaPriority": "Model kuota prioritas",
+        "quotaLastResort": "Model kuota terakhir",
+        "quotaConsumptionAlert": "Peringatan penggunaan kuota",
+        "keepModelInToolLoop": "Pertahankan model dalam loop alat",
+        "auxiliaryRequests": "Permintaan tambahan",
+        "inhibitCacheRewrites": "Hindari penulisan ulang cache",
+        "inhibitCostlierModels": "Hindari model yang lebih mahal",
+        "callConfig": "Pengaturan panggilan",
+        "privacyRequirements": "Persyaratan privasi",
+        "exceptions": "Pengecualian",
+        "selector": "Pemilih",
+        "fallbackStrategy": "Strategi cadangan",
+        "label": "Nama",
+        "enabled": "Aktif",
+        "config": "Pengaturan",
+        "type": "Tipe",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Model",
+        "fallbackModelIds": "Model cadangan",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Batas",
+        "limitsMode": "Mode batas",
+        "minConfidence": "Kepercayaan minimum",
+        "serveWith": "Dilayani dengan",
+        "channels": "Saluran",
+        "detectInjection": "Deteksi injeksi prompt",
+        "rules": "Aturan",
+        "mode": "Mode",
+        "zeroRetention": "Retensi nol",
+        "noTraining": "Tanpa pelatihan",
+        "regions": "Wilayah",
+        "verifiedOnly": "Hanya klaim terverifikasi",
+        "id": "ID",
+        "name": "Nama",
+        "action": "Aksi",
+        "pattern": "Polanya",
+        "entities": "Entitas",
+        "policiesEnabled": "Kebijakan diaktifkan"
+      }
+    },
+    "undo": {
+      "button": "Batalkan perubahan",
+      "confirm": "Batalkan perubahan ini? Kolom di bawah kembali ke nilai sebelumnya, dan entri audit baru mencatat pembatalan ini.",
+      "confirmButton": "Batalkan",
+      "confirmSecurityButton": "Batalkan dan matikan keamanan",
+      "goBack": "Kembali ke nilai sebelumnya:",
+      "stay": "Tetap seperti adanya:",
+      "skipped": {
+        "redacted": "tidak dicatat",
+        "not_revertible": "tidak dapat dibatalkan"
+      },
+      "securityOff": "Pembatalan ini mematikan keamanan router ini: guardrail dan perlindungan data pribadi berhenti.",
+      "needsPermission": "Untuk membatalkan perubahan ini Anda memerlukan: {{permissions}}.",
+      "notRevertible": "Perubahan ini tidak dapat dibatalkan.",
+      "done": "Perubahan dibatalkan.",
+      "openNew": "Buka entri baru",
+      "conflict": "Konfigurasi berubah setelah entri ini, jadi tidak ada yang dibatalkan. Ubah dari keadaannya saat ini.",
+      "conflictRemoved": "Objek perubahan ini sudah tidak ada, jadi tidak ada yang dibatalkan.",
+      "expected": "Diharapkan",
+      "current": "Saat ini",
+      "forbidden": "Anda tidak memiliki izin untuk membatalkan perubahan ini.",
+      "invalid": "Konfigurasi sebelumnya tidak lagi diterima: {{code}}",
+      "securityUnconfirmed": "Pembatalan ini mematikan keamanan router dan belum dikonfirmasi. Tidak ada yang diubah.",
+      "failed": "Pembatalan gagal. Coba lagi.",
+      "confirmDataLossButton": "Batalkan dan hapus catatan"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4206,7 @@
         "exception": "aturan pengecualian mengirim panggilan ke sini",
         "client_model_required": "klien menyebut model ini dan router mewajibkannya",
         "tool_loop_model_kept": "model dari loop alat yang sedang berjalan dipertahankan",
+        "auxiliary_request": "permintaan pendukung, dilayani aturan router tanpa routing AI",
         "cache_affinity": "percakapan tetap pada model ini (afinitas cache)",
         "single_candidate": "satu-satunya model yang bisa menjawab",
         "experiment": "dipilih oleh eksperimen",
@@ -4062,7 +4314,7 @@
       "title": "Requests",
       "empty": "Tidak ada permintaan yang cocok dengan filter ini.",
       "loadFailedPrefix": "Gagal memuat timeline:",
-      "retry": "Retry",
+      "retry": "Coba lagi",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4667,7 +4919,8 @@
       "attempts": "Model yang dicoba",
       "inactive": {
         "no_policy": "Konfigurasi panggilan aktif tetapi tidak ada kebijakan aktif: permintaan tidak diubah."
-      }
+      },
+      "fixedEffort": "Upaya tetap"
     },
     "editProfile": "Sunting profil",
     "error": {
@@ -4752,6 +5005,19 @@
       "thresholds": "Ambang batas token",
       "output": "Batas token keluaran",
       "client": "Nilai yang sudah dikirim klien"
+    },
+    "effortReason": {
+      "first_round": "langkah pertama tugas",
+      "remembered": "dipertahankan dari tugas",
+      "changed": "diputuskan ulang: konfigurasi berubah",
+      "not_remembered": "tidak diingat, diputuskan seperti biasa",
+      "unknown": "alasan tidak dikenali"
+    },
+    "fixedEffort": {
+      "label": "Upaya tetap per tugas",
+      "hint": "Langkah alat dalam suatu tugas mempertahankan upaya ronde pertamanya; batas output dan verbositas mengikuti setiap ronde.",
+      "unused": "Tidak ada kolom yang menentukan upaya: opsi berlaku saat Anda menetapkannya.",
+      "pinned": "{{option}} aktif: ronde yang disematkan ke model sudah mempertahankan upayanya; opsi ini mempertahankannya juga saat model berganti."
     }
   },
   "privacy": {
@@ -5231,7 +5497,8 @@
     "model_not_selectable": "Model berikut tidak dapat menerima trafik: {{models}}. Aktifkan di halaman Model atau pilih yang lain.",
     "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
     "authorization_expired": "Otorisasi GitHub kedaluwarsa atau dicabut. Otorisasi lagi.",
-    "github_unreachable": "GitHub tidak dapat dijangkau. Coba lagi."
+    "github_unreachable": "GitHub tidak dapat dijangkau. Coba lagi.",
+    "revision_conflict": "Data ini berubah setelah halaman dibuka: tidak ada yang disimpan. Muat ulang halaman untuk melihat data terkini."
   },
   "access": {
     "title": "Akses",

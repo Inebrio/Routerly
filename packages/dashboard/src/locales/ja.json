@@ -799,7 +799,28 @@
         "title": "付随リクエスト",
         "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
         "bySignature": "システムプロンプトの冒頭で認識しました。",
-        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。"
+        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。",
+        "first": "{{model}} を最初に試します。順序はどのモデルも決めません。",
+        "reason": {
+          "no_match": "クライアントが指定したモデルは router のモデルにありません。モデルを呼び出さない router のポリシーが順序を決めます。",
+          "not_valid": "現在処理できる優先モデルがありません。モデルを呼び出さない router のポリシーがモデルの順序を決めます。"
+        },
+        "served": {
+          "dedicated": "専用モデル {{model}} が AI ルーティングなしでリクエストを処理します。",
+          "client": "クライアントが指定したモデル {{model}} が AI ルーティングなしでリクエストを処理します。",
+          "router": "処理できる優先モデルがありませんでした。モデルを呼び出さない router のポリシーが AI ルーティングなしで {{model}} を選びました。"
+        },
+        "servedBy": "処理したモデル",
+        "preferred": "優先モデル",
+        "leftOut": "除外",
+        "notValid": {
+          "unavailable": "利用不可",
+          "not_chat": "チャットモデルではない",
+          "costlier": "指定モデルより高価",
+          "privacy": "プライバシーにより除外",
+          "resilience": "サーキットが開いている",
+          "limit": "上限超過"
+        }
       },
       "resolvedModel": "解決先",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
       "unavailable": "キャッシュ保護の状態を取得できません。",
       "settingsLink": "ルーターのキャッシュ設定"
+    },
+    "revisionConflict": {
+      "title": "このページを開いた後にルーターが変更されました。何も保存されていません",
+      "partial": "このページを開いた後にルーターが変更されました。変更の一部は保存されましたが、残りは保存されていません",
+      "discard": "再読み込みすると、保存されていない変更は破棄されます。",
+      "reload": "現在のデータを再読み込み",
+      "reloadFailed": "現在のデータを読み込めませんでした。もう一度お試しください。"
     }
   },
   "profile": {
@@ -1384,7 +1412,26 @@
         "enable": "有効化",
         "disable": "無効化"
       },
-      "noPermission": "設定を表示する権限がありません。"
+      "noPermission": "設定を表示する権限がありません。",
+      "storage": {
+        "heading": "履歴の保存容量",
+        "readOnly": "読み取り専用。履歴ファイルのサイズと、保持期間を適用する定期クリーンアップの結果です。",
+        "usage": "リクエスト履歴",
+        "activity": "アクティビティ",
+        "records_one": "{{formatted}}件",
+        "records_other": "{{formatted}}件",
+        "since": "{{date}} から",
+        "empty": "空、レコードなし",
+        "lastSweep": "前回のクリーンアップ",
+        "never": "サービス起動後まだ実行されていません",
+        "running": "実行中",
+        "removed": "{{date}} · 削除: {{records}}",
+        "lastError": "前回のエラー",
+        "loadFailed": "履歴の保存容量を読み取れませんでした。",
+        "retry": "再試行",
+        "dataLoss": "新しい保持期間は現在より厳しくなっています。新しい上限を超えるレコードは次回のクリーンアップで 1 分以内に削除され、変更を元に戻しても復元されません。",
+        "dataLossConfirm": "保存してレコードを削除"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2188,15 @@
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
         "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
+        "auxiliaryRequests": "AIルーティングなしの付随リクエスト",
+        "auxiliaryRequestsHint": "コーディングクライアントが作業と並行して送るタイトル、要約、コマンドのチェックは、モデルが判断することなく、ここで選んだモデルに送られます。オフ: 通常のリクエストと同様にルーティングされます。",
+        "auxiliaryRequestsToggle": "AIルーティングなしで処理する",
+        "auxiliaryServeWith": "処理するモデル",
+        "auxiliaryServeWithClient": "クライアントが指定したモデル",
+        "auxiliaryServeWithModels": "専用モデル",
+        "auxiliaryServeWithRequired": "保存するには、処理するモデルの種類を選んでください。",
+        "auxiliaryModelRequired": "保存するには、処理するモデルを選んでください。",
+        "auxiliaryClassifierHint": "処理するモデルは、auto モードでの Claude Code のコマンドの安全性も判断します。Claude モデルを推奨します。",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -3675,7 +3731,8 @@
         "forbidden": "禁止",
         "error": "エラー"
       },
-      "refresh": "更新"
+      "refresh": "更新",
+      "withChanges": "変更のみ表示"
     },
     "columns": {
       "timestamp": "タイムスタンプ",
@@ -3691,7 +3748,201 @@
       "page": "ページ{{page}}/{{totalPages}}",
       "total": "(合計{{count}})"
     },
-    "noPermission": "監査ログを見る権限がありません。"
+    "noPermission": "監査ログを見る権限がありません。",
+    "summary": {
+      "changed": "変更済み: {{fields}}",
+      "changedMore": "変更済み: {{fields}} と他{{count}}件",
+      "noChanges": "保存されました、変更なし"
+    },
+    "actions": {
+      "router_update": "Routerが変更されました",
+      "router_profiles_update": "Routerプロファイルが変更されました",
+      "profile_update": "プロファイルが変更されました",
+      "settings_update": "設定が変更されました"
+    },
+    "via": {
+      "session": "ダッシュボード",
+      "api_token": "APIトークン",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "監査エントリ",
+      "back": "監査ログに戻る",
+      "notFoundTitle": "エントリが見つかりません",
+      "errorTitle": "監査エントリを読み込めませんでした",
+      "notFoundBody": "監査エントリ{{id}}は存在しないか、表示可能なrouter範囲外です。",
+      "sections": {
+        "details": "詳細",
+        "changes": "変更内容"
+      },
+      "fields": {
+        "when": "日時",
+        "via": "発信元",
+        "object": "対象",
+        "revertOf": "元に戻す対象",
+        "revertedBy": "元に戻した人"
+      },
+      "openEntry": "元に戻されたエントリを開く",
+      "settingsObject": "設定",
+      "noChanges": "この保存では変更がないため、比較できるものはありません。"
+    },
+    "changes": {
+      "field": "フィールド",
+      "before": "変更前",
+      "after": "変更後",
+      "none": "変更なし"
+    },
+    "value": {
+      "notSet": "未設定",
+      "notRecorded": "値未記録",
+      "removed": "（削除済み）",
+      "yes": "はい",
+      "no": "いいえ",
+      "none": "なし",
+      "complex": "変更あり"
+    },
+    "values": {
+      "mode": {
+        "redact": "編集不可",
+        "reversible": "可逆"
+      },
+      "logLevel": {
+        "debug": "デバッグ",
+        "info": "情報",
+        "warn": "警告",
+        "error": "エラー"
+      },
+      "serveWith": {
+        "client-model": "クライアントが要求したモデル",
+        "models": "モデルのリスト"
+      },
+      "fallbackStrategy": {
+        "next-best": "次善のモデル",
+        "retry-after-cooldown": "クールダウン後に再試行",
+        "abort": "停止"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "名前",
+        "description": "説明",
+        "kind": "種別",
+        "candidates": "候補ルーター",
+        "models": "モデル",
+        "notifications": "通知チャネル",
+        "routingProfileId": "ルーティングプロファイル",
+        "optimizerProfileId": "オプティマイザープロファイル",
+        "securityProfileId": "セキュリティプロファイル",
+        "profileId": "プロファイル",
+        "securityEnabled": "セキュリティ",
+        "optimizersEnabled": "オプティマイザー"
+      },
+      "profile": {
+        "label": "名前"
+      },
+      "settings": {
+        "notifications": "通知",
+        "integrations": "統合",
+        "prometheusAuthToken": "メトリクスアクセス トークン",
+        "sso": "シングルサインオン",
+        "port": "ポート",
+        "host": "ホスト",
+        "dashboardEnabled": "ダッシュボード",
+        "logLevel": "ログレベル",
+        "publicUrl": "公開URL",
+        "channel": "更新チャネル",
+        "metricsEnabled": "メトリクス",
+        "telemetry": "テレメトリ",
+        "requireMfa": "二要素認証を必須にする",
+        "defaultLanguage": "既定言語",
+        "providerRepos": "プロバイダーカタログソース",
+        "usageRetention": "使用保持期間",
+        "traceContentRetentionHours": "トレースコンテンツ保持時間（時間）",
+        "localLogin": "ローカルサインイン"
+      },
+      "sub": {
+        "routingModelId": "ルーティングモデル",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "フォールバックルーティングモデル",
+        "policies": "ポリシー",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "決定モデルランキング",
+        "timeoutMs": "タイムアウト",
+        "guardrails": "ガードレール",
+        "pii": "PII保護",
+        "optimizers": "オプティマイザー",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "トレース内容",
+        "moderationFallback": "モデレーションフォールバック",
+        "quotaPriority": "クオータモデル優先",
+        "quotaLastResort": "クオータモデル最終手段",
+        "quotaConsumptionAlert": "クオータ消費警告",
+        "keepModelInToolLoop": "モデルをツールループに保持",
+        "auxiliaryRequests": "補助リクエスト",
+        "inhibitCacheRewrites": "キャッシュ書き換えを回避",
+        "inhibitCostlierModels": "コストの高いモデルを回避",
+        "callConfig": "呼び出し設定",
+        "privacyRequirements": "プライバシー要件",
+        "exceptions": "例外",
+        "selector": "セレクター",
+        "fallbackStrategy": "フォールバック戦略",
+        "label": "名前",
+        "enabled": "有効",
+        "config": "設定",
+        "type": "タイプ",
+        "model": "モデル",
+        "modelId": "モデル",
+        "modelIds": "モデル",
+        "fallbackModelIds": "フォールバックモデル",
+        "routerId": "Router",
+        "prompt": "プロンプト",
+        "limits": "制限",
+        "limitsMode": "制限モード",
+        "minConfidence": "最小信頼度",
+        "serveWith": "提供方法",
+        "channels": "チャネル",
+        "detectInjection": "プロンプトインジェクション検出",
+        "rules": "ルール",
+        "mode": "モード",
+        "zeroRetention": "ゼロ保持",
+        "noTraining": "トレーニングなし",
+        "regions": "リージョン",
+        "verifiedOnly": "確認済みクレームのみ",
+        "id": "ID",
+        "name": "名前",
+        "action": "アクション",
+        "pattern": "パターン",
+        "entities": "エンティティ",
+        "policiesEnabled": "ポリシー有効"
+      }
+    },
+    "undo": {
+      "button": "変更を元に戻す",
+      "confirm": "この変更を元に戻しますか？下のフィールドは変更前の値に戻り、新しい監査エントリに取り消しが記録されます。",
+      "confirmButton": "元に戻す",
+      "confirmSecurityButton": "元に戻してセキュリティをオフにする",
+      "goBack": "前の値に戻る項目:",
+      "stay": "そのまま残る項目:",
+      "skipped": {
+        "redacted": "記録なし",
+        "not_revertible": "元に戻せない"
+      },
+      "securityOff": "この取り消しにより、このルーターのセキュリティがオフになります。ガードレールと個人情報保護が停止します。",
+      "needsPermission": "この変更を元に戻すには次の権限が必要です: {{permissions}}。",
+      "notRevertible": "この変更は元に戻せません。",
+      "done": "変更を元に戻しました。",
+      "openNew": "新しいエントリを開く",
+      "conflict": "このエントリの後に設定が変更されたため、何も元に戻していません。現在の状態から変更してください。",
+      "conflictRemoved": "この変更の対象はもう存在しないため、何も元に戻していません。",
+      "expected": "想定値",
+      "current": "現在値",
+      "forbidden": "この変更を元に戻す権限がありません。",
+      "invalid": "以前の設定は受け付けられなくなりました: {{code}}",
+      "securityUnconfirmed": "この取り消しはルーターのセキュリティをオフにしますが、確認されていません。何も変更されていません。",
+      "failed": "元に戻せませんでした。もう一度お試しください。",
+      "confirmDataLossButton": "元に戻してレコードを削除"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4206,7 @@
         "exception": "例外ルールによりこの呼び出しが振り分けられました",
         "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
         "tool_loop_model_kept": "進行中のツールループのモデルを維持",
+        "auxiliary_request": "付随リクエスト、AI ルーティングなしで router のルールが処理",
         "cache_affinity": "会話はこのモデルに留まる（キャッシュアフィニティ）",
         "single_candidate": "応答できる唯一のモデル",
         "experiment": "実験が選択",
@@ -4062,7 +4314,7 @@
       "title": "Requests",
       "empty": "これらのフィルターに該当するリクエストはありません。",
       "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
-      "retry": "Retry",
+      "retry": "再試行",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4667,7 +4919,8 @@
       "attempts": "試行したモデル",
       "inactive": {
         "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
-      }
+      },
+      "fixedEffort": "固定の推論強度"
     },
     "editProfile": "プロファイルを編集",
     "error": {
@@ -4752,6 +5005,19 @@
       "thresholds": "トークンの閾値",
       "output": "出力トークンの上限",
       "client": "クライアントが送信済みの値"
+    },
+    "effortReason": {
+      "first_round": "タスクの最初のステップ",
+      "remembered": "タスクから引き継ぎ",
+      "changed": "再決定: 設定が変更された",
+      "not_remembered": "記憶なし、通常どおり決定",
+      "unknown": "不明な理由"
+    },
+    "fixedEffort": {
+      "label": "タスクごとに推論強度を固定",
+      "hint": "タスクのツールステップは最初のラウンドの推論強度を維持します。出力上限と詳細度は各ラウンドに従います。",
+      "unused": "推論強度を決める列がありません。設定すると、このオプションが適用されます。",
+      "pinned": "{{option}}がオンです。モデルに固定されたラウンドはすでに推論強度を維持します。このオプションはモデルが変わっても維持します。"
     }
   },
   "privacy": {
@@ -5231,7 +5497,8 @@
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
     "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
     "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
-    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。",
+    "revision_conflict": "ページを開いた後にこのデータが変更されました。何も保存されていません。現在のデータを表示するにはページを再読み込みしてください。"
   },
   "access": {
     "title": "アクセス",

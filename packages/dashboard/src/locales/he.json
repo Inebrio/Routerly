@@ -799,7 +799,28 @@
         "title": "בקשה נלווית",
         "byHeader": "הלקוח הצהיר על כך בכותרת סוג הבקשה.",
         "bySignature": "זוהתה לפי פתיחת הנחיית המערכת.",
-        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל."
+        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל.",
+        "first": "{{model}} נוסה ראשון; אף מודל לא קובע את הסדר.",
+        "reason": {
+          "no_match": "המודל שהלקוח ביקש אינו בין המודלים של ה-router: המדיניות של ה-router שאינה קוראת למודל מסדרת אותם.",
+          "not_valid": "אף מודל מועדף לא יכול לשרת כעת: המדיניות של ה-router שאינה קוראת למודל מסדרת את המודלים שלו."
+        },
+        "served": {
+          "dedicated": "המודל הייעודי {{model}} משרת את הבקשה, ללא ניתוב AI.",
+          "client": "המודל שהלקוח ביקש, {{model}}, משרת את הבקשה, ללא ניתוב AI.",
+          "router": "אף מודל מועדף לא יכול היה לשרת: המדיניות של ה-router שאינה קוראת למודל בחרה ב-{{model}}, ללא ניתוב AI."
+        },
+        "servedBy": "שורת על ידי",
+        "preferred": "מודלים מועדפים",
+        "leftOut": "הוחרגו",
+        "notValid": {
+          "unavailable": "לא זמין",
+          "not_chat": "אינו מודל צ'אט",
+          "costlier": "יקר מהמודל המבוקש",
+          "privacy": "הוחרג בגלל פרטיות",
+          "resilience": "המעגל פתוח",
+          "limit": "מעל מגבלה"
+        }
       },
       "resolvedModel": "נפתר ל",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "שלבים שדולגו במודלים עם מטמון הנחיות כדי להגן על המטמון: {{count}}.",
       "unavailable": "מצב ההגנה על המטמון אינו זמין.",
       "settingsLink": "הגדרות המטמון של הנתב"
+    },
+    "revisionConflict": {
+      "title": "הנתב השתנה לאחר פתיחת דף זה: דבר לא נשמר",
+      "partial": "הנתב השתנה לאחר פתיחת דף זה: חלק מהשינויים נשמר, השאר לא",
+      "discard": "טעינה מחדש מבטלת את השינויים שלא נשמרו.",
+      "reload": "טען מחדש את הנתונים הנוכחיים",
+      "reloadFailed": "לא ניתן היה לקרוא את הנתונים הנוכחיים. נסה שוב."
     }
   },
   "profile": {
@@ -1384,7 +1412,27 @@
         "enable": "הפעל",
         "disable": "כבה"
       },
-      "noPermission": "אין לך הרשאה לצפות בהגדרות."
+      "noPermission": "אין לך הרשאה לצפות בהגדרות.",
+      "storage": {
+        "heading": "נפח ההיסטוריה",
+        "readOnly": "קריאה בלבד. גודל קובצי ההיסטוריה ותוצאת הניקוי התקופתי שמחיל את משך השמירה.",
+        "usage": "היסטוריית בקשות",
+        "activity": "פעילות",
+        "records_one": "{{formatted}} רשומה",
+        "records_two": "{{formatted}} רשומות",
+        "records_other": "{{formatted}} רשומות",
+        "since": "מאז {{date}}",
+        "empty": "ריק, אין רשומות",
+        "lastSweep": "ניקוי אחרון",
+        "never": "לא רץ מאז הפעלת השירות",
+        "running": "פועל כעת",
+        "removed": "{{date}} · הוסרו: {{records}}",
+        "lastError": "שגיאה אחרונה",
+        "loadFailed": "לא ניתן לקרוא את נפח ההיסטוריה.",
+        "retry": "נסה שוב",
+        "dataLoss": "משך השמירה החדש מחמיר יותר מהנוכחי. רשומות מעבר למגבלה החדשה נמחקות בסבב הניקוי הבא, תוך דקה, וביטול השינוי לא יחזיר אותן.",
+        "dataLossConfirm": "שמור ומחק רשומות"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2189,15 @@
         "keepModelInToolLoop": "אותו מודל בעת השימוש בכלים",
         "keepModelInToolLoopHint": "צעדי הכלים של משימה נשארים על מודל אחד, בכל הפרוטוקולים, ושומרים על מטמון ההנחיה שלו. כבוי: כל צעד מנותב מחדש.",
         "keepModelInToolLoopToggle": "שמירה על אותו מודל בכל צעד כלים של משימה",
+        "auxiliaryRequests": "בקשות נלוות ללא ניתוב AI",
+        "auxiliaryRequestsHint": "כותרות, סיכומים ובדיקות פקודות שלקוח תכנות שולח לצד העבודה הולכים למודל שנבחר כאן, בלי שמודל מחליט. כבוי: הן מנותבות כמו כל בקשה.",
+        "auxiliaryRequestsToggle": "לשרת אותן ללא ניתוב AI",
+        "auxiliaryServeWith": "מי משרת אותן",
+        "auxiliaryServeWithClient": "המודל שהלקוח ביקש",
+        "auxiliaryServeWithModels": "מודל ייעודי",
+        "auxiliaryServeWithRequired": "בחרו מי משרת אותן כדי לשמור.",
+        "auxiliaryModelRequired": "בחרו את המודל שמשרת אותן כדי לשמור.",
+        "auxiliaryClassifierHint": "המודל שמשרת אותן שופט גם את בטיחות הפקודות של Claude Code במצב אוטומטי: מומלץ מודל Claude.",
         "notificationChannels": "ערוצי התראות",
         "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
@@ -3675,7 +3732,8 @@
         "forbidden": "אסור",
         "error": "שגיאה"
       },
-      "refresh": "רענן"
+      "refresh": "רענן",
+      "withChanges": "רק שינויים בקונפיגורציה"
     },
     "columns": {
       "timestamp": "חותמת זמן",
@@ -3691,7 +3749,201 @@
       "page": "עמוד {{page}} מתוך {{totalPages}}",
       "total": "(סה״כ {{count}})"
     },
-    "noPermission": "אין לך הרשאה לצפות ביומן הביקורת."
+    "noPermission": "אין לך הרשאה לצפות ביומן הביקורת.",
+    "summary": {
+      "changed": "שונה: {{fields}}",
+      "changedMore": "שונה: {{fields}} ועוד {{count}}",
+      "noChanges": "נשמר, לא בוצעו שינויים"
+    },
+    "actions": {
+      "router_update": "Router שונה",
+      "router_profiles_update": "פרופילים של router שונו",
+      "profile_update": "הפרופיל שונה",
+      "settings_update": "ההגדרות שונו"
+    },
+    "via": {
+      "session": "לוח בקרה",
+      "api_token": "אסימון API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "רשומת ביקורת",
+      "back": "חזרה ליומן הביקורת",
+      "notFoundTitle": "הרשומה לא נמצאה",
+      "errorTitle": "לא ניתן לטעון את רשומת הביקורת",
+      "notFoundBody": "אין רשומת ביקורת {{id}}, או שהיא מחוץ ל-routerים שאתה יכול לראות.",
+      "sections": {
+        "details": "פרטים",
+        "changes": "מה השתנה"
+      },
+      "fields": {
+        "when": "מתי",
+        "via": "מאת",
+        "object": "אובייקט",
+        "revertOf": "מבטל",
+        "revertedBy": "בוטל על ידי"
+      },
+      "openEntry": "פתח את הרשומה שבוטלה",
+      "settingsObject": "הגדרות",
+      "noChanges": "שמירה זו לא שינתה דבר, לכן אין מה להשוות."
+    },
+    "changes": {
+      "field": "שדה",
+      "before": "לפני",
+      "after": "אחרי",
+      "none": "אין שינויים"
+    },
+    "value": {
+      "notSet": "לא הוגדר",
+      "notRecorded": "הערך לא נרשם",
+      "removed": "(הוסר)",
+      "yes": "כן",
+      "no": "לא",
+      "none": "אין",
+      "complex": "שונה"
+    },
+    "values": {
+      "mode": {
+        "redact": "הסתר",
+        "reversible": "הפיך"
+      },
+      "logLevel": {
+        "debug": "ניפוי שגיאות",
+        "info": "מידע",
+        "warn": "אזהרה",
+        "error": "שגיאה"
+      },
+      "serveWith": {
+        "client-model": "המודל שהלקוח ביקש",
+        "models": "רשימת מודלים"
+      },
+      "fallbackStrategy": {
+        "next-best": "המודל הבא הטוב ביותר",
+        "retry-after-cooldown": "נסה שוב לאחר זמן המתנה",
+        "abort": "עצור"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "שם",
+        "description": "תיאור",
+        "kind": "סוג",
+        "candidates": "נתבים מועמדים",
+        "models": "מודלים",
+        "notifications": "ערוצי התראה",
+        "routingProfileId": "פרופיל ניתוב",
+        "optimizerProfileId": "פרופיל אופטימיזציה",
+        "securityProfileId": "פרופיל אבטחה",
+        "profileId": "פרופיל",
+        "securityEnabled": "אבטחה",
+        "optimizersEnabled": "אופטימיזרים"
+      },
+      "profile": {
+        "label": "שם"
+      },
+      "settings": {
+        "notifications": "התראות",
+        "integrations": "אינטגרציות",
+        "prometheusAuthToken": "אסימון גישה למטריקות",
+        "sso": "כניסה יחידה (SSO)",
+        "port": "פורט",
+        "host": "מארח",
+        "dashboardEnabled": "לוח בקרה",
+        "logLevel": "רמת רישום",
+        "publicUrl": "כתובת ציבורית",
+        "channel": "ערוץ עדכונים",
+        "metricsEnabled": "מטריקות",
+        "telemetry": "טלמטריה",
+        "requireMfa": "דרוש אימות דו-שלבי",
+        "defaultLanguage": "שפת ברירת מחדל",
+        "providerRepos": "מקורות קטלוג ספקים",
+        "usageRetention": "שימור שימוש",
+        "traceContentRetentionHours": "שימור תוכן מעקב בשעות",
+        "localLogin": "התחברות מקומית"
+      },
+      "sub": {
+        "routingModelId": "דגם ניתוב",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "דגמי ניתוב חלופיים",
+        "policies": "מדיניות",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "דירוג דגם החלטה",
+        "timeoutMs": "זמן תפוגה",
+        "guardrails": "מגבלות בטיחות",
+        "pii": "הגנה על PII",
+        "optimizers": "אופטימיזרים",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "תוכן מעקב",
+        "moderationFallback": "מנגנון גיבוי למודרציה",
+        "quotaPriority": "העדפת דגמי מכסה",
+        "quotaLastResort": "דגמי מכסה כאפשרות אחרונה",
+        "quotaConsumptionAlert": "התראת צריכת מכסה",
+        "keepModelInToolLoop": "השארת הדגם בלולאת כלים",
+        "auxiliaryRequests": "בקשות משניות",
+        "inhibitCacheRewrites": "מניעת כתיבה מחדש במטמון",
+        "inhibitCostlierModels": "הימנעות מדגמים יקרים יותר",
+        "callConfig": "הגדרות שיחה",
+        "privacyRequirements": "דרישות פרטיות",
+        "exceptions": "חריגות",
+        "selector": "בוררת",
+        "fallbackStrategy": "אסטרטגיית גיבוי",
+        "label": "שם",
+        "enabled": "מאופשר",
+        "config": "הגדרות",
+        "type": "סוג",
+        "model": "דגם",
+        "modelId": "דגם",
+        "modelIds": "דגמים",
+        "fallbackModelIds": "דגמים חלופיים",
+        "routerId": "Router",
+        "prompt": "נְהִיגָה",
+        "limits": "מגבלות",
+        "limitsMode": "מצב מגבלות",
+        "minConfidence": "מינימום ביטחון",
+        "serveWith": "מוגש עם",
+        "channels": "ערוצים",
+        "detectInjection": "איתור הזרקת נְהִיגָה",
+        "rules": "חוקים",
+        "mode": "מצב",
+        "zeroRetention": "שימור אפס",
+        "noTraining": "ללא אימון",
+        "regions": "אזורים",
+        "verifiedOnly": "רק תביעות מאומתות",
+        "id": "מזהה",
+        "name": "שם",
+        "action": "פעולה",
+        "pattern": "תבנית",
+        "entities": "ישות",
+        "policiesEnabled": "מדיניות מופעלת"
+      }
+    },
+    "undo": {
+      "button": "ביטול השינוי",
+      "confirm": "לבטל את השינוי הזה? השדות שלמטה יחזרו לערך שהיה להם קודם, ורשומת ביקורת חדשה תתעד את הביטול.",
+      "confirmButton": "ביטול השינוי",
+      "confirmSecurityButton": "ביטול וכיבוי האבטחה",
+      "goBack": "חוזרים לערך הקודם:",
+      "stay": "נשארים כפי שהם:",
+      "skipped": {
+        "redacted": "לא נרשם",
+        "not_revertible": "לא ניתן לביטול"
+      },
+      "securityOff": "הביטול הזה מכבה את האבטחה של הנתב: מעקות הבטיחות והגנת המידע האישי ייעצרו.",
+      "needsPermission": "כדי לבטל את השינוי הזה נדרש: {{permissions}}.",
+      "notRevertible": "לא ניתן לבטל את השינוי הזה.",
+      "done": "השינוי בוטל.",
+      "openNew": "פתיחת הרשומה החדשה",
+      "conflict": "התצורה השתנתה אחרי רשומה זו, ולכן שום דבר לא בוטל. שנו אותה מהמצב הנוכחי שלה.",
+      "conflictRemoved": "האובייקט של השינוי הזה כבר לא קיים, ולכן שום דבר לא בוטל.",
+      "expected": "צפוי",
+      "current": "נוכחי",
+      "forbidden": "אין לך הרשאה לבטל את השינוי הזה.",
+      "invalid": "התצורה הקודמת כבר לא מתקבלת: {{code}}",
+      "securityUnconfirmed": "הביטול הזה מכבה את האבטחה של הנתב ולא אושר. שום דבר לא השתנה.",
+      "failed": "הביטול נכשל. נסו שוב.",
+      "confirmDataLossButton": "בטל ומחק רשומות"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4207,7 @@
         "exception": "כלל חריג שלח את הקריאה לכאן",
         "client_model_required": "הלקוח ציין מודל זה והנתב דורש אותו",
         "tool_loop_model_kept": "נשמר המודל של לולאת הכלים הנוכחית",
+        "auxiliary_request": "בקשה נלווית, שורתה על ידי הכלל של ה-router ללא ניתוב AI",
         "cache_affinity": "השיחה נשארת על המודל הזה (זיקת מטמון)",
         "single_candidate": "המודל היחיד שיכול היה לענות",
         "experiment": "נבחר על ידי ניסוי",
@@ -4062,7 +4315,7 @@
       "title": "Requests",
       "empty": "אין בקשות שתואמות למסננים האלה.",
       "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
-      "retry": "Retry",
+      "retry": "נסה שוב",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4667,7 +4920,8 @@
       "attempts": "דגמים שנבדקו",
       "inactive": {
         "no_policy": "הגדרת השיחה פועלת אך אין מדיניות פעילה: הבקשה לא שונתה."
-      }
+      },
+      "fixedEffort": "מאמץ קבוע"
     },
     "editProfile": "ערוך פרופיל",
     "error": {
@@ -4753,7 +5007,20 @@
       "output": "מגבלת טוקני פלט",
       "client": "ערכים שכבר נשלחו על ידי הלקוח"
     },
-    "hint": "אפשר ל-router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה."
+    "hint": "אפשר ל-router להגדיר מאמץ, מספר מקסימלי של טוקנים לפלט וריבוי מילים לכל בקשה, בהתבסס על המורכבות המשוערת שלה. כבוי כברירת מחדל: כשהגדרה כבויה, הקריאה למקור לא משתנה.",
+    "effortReason": {
+      "first_round": "הצעד הראשון של המשימה",
+      "remembered": "נשמר מהמשימה",
+      "changed": "הוחלט מחדש: התצורה השתנתה",
+      "not_remembered": "לא נזכר, הוחלט כרגיל",
+      "unknown": "סיבה לא מזוהה"
+    },
+    "fixedEffort": {
+      "label": "מאמץ קבוע לכל משימה",
+      "hint": "שלבי הכלים של משימה שומרים על המאמץ של הסבב הראשון; מגבלת הפלט והפירוט עוקבים אחר כל סבב.",
+      "unused": "אף עמודה לא קובעת את המאמץ: האפשרות חלה כשתגדיר אחד.",
+      "pinned": "{{option}} מופעל: סבבים שננעצו למודל כבר שומרים על המאמץ שלהם; אפשרות זו שומרת עליו גם כשהמודל משתנה."
+    }
   },
   "privacy": {
     "title": "פרטיות",
@@ -5232,7 +5499,8 @@
     "model_not_selectable": "מודלים אלה אינם יכולים לקבל תעבורה: {{models}}. הפעל אותם בעמוד המודלים או בחר אחרים.",
     "api_key_required": "Ollama Cloud דורש מפתח API. צרו מפתח ב-ollama.com/settings/keys",
     "authorization_expired": "ההרשאה של GitHub פגה או בוטלה. אשרו מחדש.",
-    "github_unreachable": "לא ניתן להגיע אל GitHub. נסו שוב."
+    "github_unreachable": "לא ניתן להגיע אל GitHub. נסו שוב.",
+    "revision_conflict": "הנתונים השתנו לאחר פתיחת הדף: דבר לא נשמר. טען מחדש את הדף כדי לראות את הנתונים הנוכחיים."
   },
   "access": {
     "title": "גישה",

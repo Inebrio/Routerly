@@ -23,6 +23,7 @@ vi.mock('./activity.js', () => ({ applyActivityRetention: mockApplyActivityReten
 
 import { trackUsage } from './tracker.js'
 import { usageModule } from './index.js'
+import { getSweepStatus, resetSweepStatusForTests } from './sweep-status.js'
 
 function harness() {
   const container = new ServiceContainer()
@@ -34,6 +35,7 @@ function harness() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  resetSweepStatusForTests()
   mockReadConfig.mockResolvedValue({})
 })
 
@@ -60,6 +62,8 @@ describe('usage module', () => {
       const ago = (h: number) => ({ timestamp: new Date(Date.now() - h * 3_600_000).toISOString() })
       expect(select(ago(3))).toBe(true)
       expect(select(ago(1))).toBe(false)
+      // A round does not start while the previous one runs (ROUT-1243): wait for it to end.
+      await vi.waitFor(() => expect(getSweepStatus()!.running).toBe(false))
       mockStrip.mockClear()
       mockReadConfig.mockResolvedValue({})
       await usageModule.start!({} as never)

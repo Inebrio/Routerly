@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, Outlet, Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, FlaskConical, SlidersHorizontal, Plug } from 'lucide-react';
@@ -33,6 +33,22 @@ export function RouterLayout() {
       .catch(e => setErr(e.message))
       .finally(() => setLoading(false));
   }, [id, isNew]);
+
+  // After a revision conflict (ROUT-1254): read the stored router again and remount the tab (key), so its form
+  // starts from the current data. A failed read leaves the tab as it is and says so above it.
+  const [mountKey, setMountKey] = useState(0);
+  const [reloadErr, setReloadErr] = useState('');
+  const reloadRouter = useCallback(async () => {
+    setReloadErr('');
+    try {
+      const found = (await getRouters()).find(p => p.id === id);
+      if (!found) { setErr(t('routers.layout.notFound')); return; }
+      setRouter(found);
+      setMountKey(k => k + 1);
+    } catch {
+      setReloadErr(t('common.revisionConflict.reloadFailed'));
+    }
+  }, [id, t]);
 
   const tabs = [
     // Dashboard is the router landing page; a new router has no traffic yet,
@@ -113,7 +129,10 @@ export function RouterLayout() {
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : (
-          <Outlet context={{ router, setRouter }} />
+          <>
+            {reloadErr && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{reloadErr}</div>}
+            <Outlet key={mountKey} context={{ router, setRouter, reloadRouter }} />
+          </>
         )}
       </div>
     </>
@@ -126,5 +145,7 @@ export function useRouter() {
   return useOutletContext<{
     router: Router | null;
     setRouter: React.Dispatch<React.SetStateAction<Router | null>>;
+    /** Reads the router again and remounts the tab: the way out of a revision conflict. */
+    reloadRouter: () => Promise<void>;
   }>();
 }

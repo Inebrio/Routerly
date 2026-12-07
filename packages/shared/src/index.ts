@@ -63,6 +63,9 @@ export type {
   Permission,
   Settings,
   UsageRetentionConfig,
+  SweepStatus,
+  UsageFileStats,
+  UsageStorage,
   ProviderRepo,
   UpdateChannel,
   UpdateChannelSetting,
@@ -237,7 +240,7 @@ export {
 } from './types/config.js';
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
-export type { QuotaCost, ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
+export type { QuotaCost, ConnectionQuota, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { AUXILIARY_SERVE_WITH } from './types/config.js';
 export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';
@@ -254,7 +257,7 @@ export {
 } from './types/config.js';
 export type {
   CallPolicy, CallPolicyType, CallSettingId, CallTier, CallLevel, CallClientPolicy, CallSettings, CallConfig,
-  CallSkipReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallConfigInactiveReason, CallPolicyMode, CallValueRanges, CallValueAdjust,
+  CallSkipReason, CallEffortReason, CallSimple, CallSettingSkip, AppliedCallConfig, CallConfigIssue, CallConfigIssueCode, CallConfigWarning, CallConfigInactiveReason, CallPolicyMode, CallValueRanges, CallValueAdjust,
 } from './types/config.js';
 export type { NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, ConformanceResult, ConformanceCaseResult, RouterEffectiveRouting, RouterRoutingWarning, RouterProfileRef } from './types/config.js';
 export type { PermissionCheckStatus } from './types/config.js';

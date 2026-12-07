@@ -799,7 +799,28 @@
         "title": "Bijkomend verzoek",
         "byHeader": "Door de client aangegeven met de header voor de verzoekklasse.",
         "bySignature": "Herkend aan het begin van de systeemprompt.",
-        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd."
+        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd.",
+        "first": "{{model}} wordt eerst geprobeerd; geen model bepaalt de volgorde.",
+        "reason": {
+          "no_match": "Het model dat de client vraagt, hoort niet bij de modellen van de router: het beleid van de router dat geen model aanroept, ordent ze.",
+          "not_valid": "Geen voorkeursmodel kan nu bedienen: het beleid van de router dat geen model aanroept, ordent zijn modellen."
+        },
+        "served": {
+          "dedicated": "Het toegewezen model {{model}} bedient het verzoek, zonder AI-routering.",
+          "client": "Het model gevraagd door de client, {{model}}, bedient het verzoek, zonder AI-routering.",
+          "router": "Geen voorkeursmodel kon bedienen: het beleid van de router dat geen model aanroept, koos {{model}}, zonder AI-routering."
+        },
+        "servedBy": "Bediend door",
+        "preferred": "Voorkeursmodellen",
+        "leftOut": "Uitgesloten",
+        "notValid": {
+          "unavailable": "niet beschikbaar",
+          "not_chat": "geen chatmodel",
+          "costlier": "duurder dan het gevraagde model",
+          "privacy": "uitgesloten door privacy",
+          "resilience": "circuit geopend",
+          "limit": "boven een limiet"
+        }
       },
       "resolvedModel": "Opgelost naar",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "Overgeslagen stappen op modellen met promptcache om de cache te beschermen: {{count}}.",
       "unavailable": "Status van de cachebescherming niet beschikbaar.",
       "settingsLink": "Cache-instellingen van de router"
+    },
+    "revisionConflict": {
+      "title": "De router is gewijzigd nadat deze pagina werd geopend: er is niets opgeslagen",
+      "partial": "De router is gewijzigd nadat deze pagina werd geopend: een deel van de wijzigingen is opgeslagen, de rest niet",
+      "discard": "Opnieuw laden verwijdert de niet-opgeslagen wijzigingen.",
+      "reload": "Huidige gegevens opnieuw laden",
+      "reloadFailed": "De huidige gegevens konden niet worden gelezen. Probeer het opnieuw."
     }
   },
   "profile": {
@@ -1384,7 +1412,26 @@
         "enable": "Inschakelen",
         "disable": "Uitschakelen"
       },
-      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken."
+      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken.",
+      "storage": {
+        "heading": "Opslag van de geschiedenis",
+        "readOnly": "Alleen lezen. Grootte van de geschiedenisbestanden en resultaat van de periodieke opschoning die de bewaartermijn toepast.",
+        "usage": "Aanvraaggeschiedenis",
+        "activity": "Activiteit",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} records",
+        "since": "sinds {{date}}",
+        "empty": "Leeg, geen records",
+        "lastSweep": "Laatste opschoning",
+        "never": "Niet uitgevoerd sinds de start van de service",
+        "running": "Bezig",
+        "removed": "{{date}} · verwijderd: {{records}}",
+        "lastError": "Laatste fout",
+        "loadFailed": "De opslag van de geschiedenis kon niet worden gelezen.",
+        "retry": "Opnieuw proberen",
+        "dataLoss": "De nieuwe bewaartermijn is strenger dan de huidige. Records buiten de nieuwe limiet worden bij de volgende opschoning binnen een minuut verwijderd, en de wijziging ongedaan maken brengt ze niet terug.",
+        "dataLossConfirm": "Opslaan en records verwijderen"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2188,15 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
+        "auxiliaryRequests": "Bijkomende verzoeken zonder AI-routering",
+        "auxiliaryRequestsHint": "Titels, samenvattingen en commandocontroles die een programmeerclient naast het werk stuurt, gaan naar het hier gekozen model, zonder dat een model beslist. Uit: ze worden gerouteerd zoals elk verzoek.",
+        "auxiliaryRequestsToggle": "Ze bedienen zonder AI-routering",
+        "auxiliaryServeWith": "Wie ze bedient",
+        "auxiliaryServeWithClient": "Model gevraagd door de client",
+        "auxiliaryServeWithModels": "Toegewezen model",
+        "auxiliaryServeWithRequired": "Kies wie ze bedient om op te slaan.",
+        "auxiliaryModelRequired": "Kies het model dat ze bedient om op te slaan.",
+        "auxiliaryClassifierHint": "Het model dat ze bedient, beoordeelt ook de veiligheid van de opdrachten van Claude Code in automodus: een Claude-model wordt aanbevolen.",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -3675,7 +3731,8 @@
         "forbidden": "Verboden",
         "error": "Fout"
       },
-      "refresh": "Vernieuwen"
+      "refresh": "Vernieuwen",
+      "withChanges": "Alleen configuratiewijzigingen"
     },
     "columns": {
       "timestamp": "Tijdstempel",
@@ -3691,7 +3748,201 @@
       "page": "Pagina {{page}} van {{totalPages}}",
       "total": "({{count}} totaal)"
     },
-    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken."
+    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken.",
+    "summary": {
+      "changed": "Gewijzigd: {{fields}}",
+      "changedMore": "Gewijzigd: {{fields}} en nog {{count}}",
+      "noChanges": "Opgeslagen, niets gewijzigd"
+    },
+    "actions": {
+      "router_update": "Router gewijzigd",
+      "router_profiles_update": "Routerprofielen gewijzigd",
+      "profile_update": "Profiel gewijzigd",
+      "settings_update": "Instellingen gewijzigd"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API-token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Auditvermelding",
+      "back": "Terug naar auditlog",
+      "notFoundTitle": "Vermelding niet gevonden",
+      "errorTitle": "Auditvermelding kan niet worden geladen",
+      "notFoundBody": "Er is geen auditvermelding {{id}}, of deze valt buiten de routers die je kunt zien.",
+      "sections": {
+        "details": "Details",
+        "changes": "Wat is gewijzigd"
+      },
+      "fields": {
+        "when": "Wanneer",
+        "via": "Van",
+        "object": "Object",
+        "revertOf": "Herstelt",
+        "revertedBy": "Hersteld door"
+      },
+      "openEntry": "Open de herstelde vermelding",
+      "settingsObject": "Instellingen",
+      "noChanges": "Deze opslag wijzigde niets, er is dus niets om te vergelijken."
+    },
+    "changes": {
+      "field": "Veld",
+      "before": "Voor",
+      "after": "Na",
+      "none": "Geen wijzigingen"
+    },
+    "value": {
+      "notSet": "Niet ingesteld",
+      "notRecorded": "Waarde niet geregistreerd",
+      "removed": "(verwijderd)",
+      "yes": "Ja",
+      "no": "Nee",
+      "none": "Geen",
+      "complex": "Gewijzigd"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redigeren",
+        "reversible": "Omkeerbaar"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Waarschuwing",
+        "error": "Fout"
+      },
+      "serveWith": {
+        "client-model": "Het model waar de client om vroeg",
+        "models": "Een lijst met modellen"
+      },
+      "fallbackStrategy": {
+        "next-best": "Volgende beste model",
+        "retry-after-cooldown": "Opnieuw proberen na afkoeltijd",
+        "abort": "Stoppen"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Naam",
+        "description": "Beschrijving",
+        "kind": "Soort",
+        "candidates": "Kandidaat-routers",
+        "models": "Modellen",
+        "notifications": "Meldingskanalen",
+        "routingProfileId": "Routeringsprofiel",
+        "optimizerProfileId": "Optimizer-profiel",
+        "securityProfileId": "Beveiligingsprofiel",
+        "profileId": "Profiel",
+        "securityEnabled": "Beveiliging",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Naam"
+      },
+      "settings": {
+        "notifications": "Meldingen",
+        "integrations": "Integraties",
+        "prometheusAuthToken": "Toegangstoken voor statistieken",
+        "sso": "Single sign-on",
+        "port": "Poort",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Logniveau",
+        "publicUrl": "Publieke URL",
+        "channel": "Update-kanaal",
+        "metricsEnabled": "Statistieken",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Tweefactorauthenticatie verplichten",
+        "defaultLanguage": "Standaardtaal",
+        "providerRepos": "Bronnen van providercatalogus",
+        "usageRetention": "Bewaring van gebruik",
+        "traceContentRetentionHours": "Bewaring van trace-inhoud in uren",
+        "localLogin": "Lokale aanmelding"
+      },
+      "sub": {
+        "routingModelId": "Routeringsmodel",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback-routeringsmodellen",
+        "policies": "Beleidsregels",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Ranking van beslissingsmodel",
+        "timeoutMs": "Timeout",
+        "guardrails": "Beveiligingsregels",
+        "pii": "PII-bescherming",
+        "optimizers": "Optimizeringsmethoden",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Trace-inhoud",
+        "moderationFallback": "Fallback voor moderatie",
+        "quotaPriority": "Quota-modellen eerst",
+        "quotaLastResort": "Quota-modellen als laatste redmiddel",
+        "quotaConsumptionAlert": "Waarschuwing bij quotagebruik",
+        "keepModelInToolLoop": "Model in hulpprogrammalus houden",
+        "auxiliaryRequests": "Hulprequests",
+        "inhibitCacheRewrites": "Vermijd overschrijven van cache",
+        "inhibitCostlierModels": "Vermijd duurdere modellen",
+        "callConfig": "Oproepinstellingen",
+        "privacyRequirements": "Privacyvereisten",
+        "exceptions": "Uitzonderingen",
+        "selector": "Selector",
+        "fallbackStrategy": "Fallbackstrategie",
+        "label": "Naam",
+        "enabled": "Ingeschakeld",
+        "config": "Instellingen",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modellen",
+        "fallbackModelIds": "Fallback-modellen",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limieten",
+        "limitsMode": "Limietenmodus",
+        "minConfidence": "Minimale vertrouwen",
+        "serveWith": "Geserveerd met",
+        "channels": "Kanalen",
+        "detectInjection": "Detecteer promptinvoeging",
+        "rules": "Regels",
+        "mode": "Modus",
+        "zeroRetention": "Geen bewaaring",
+        "noTraining": "Geen training",
+        "regions": "Regio's",
+        "verifiedOnly": "Alleen geverifieerde claims",
+        "id": "ID",
+        "name": "Naam",
+        "action": "Actie",
+        "pattern": "Patroon",
+        "entities": "Entiteiten",
+        "policiesEnabled": "Beleid ingeschakeld"
+      }
+    },
+    "undo": {
+      "button": "Wijziging ongedaan maken",
+      "confirm": "Deze wijziging ongedaan maken? De velden hieronder krijgen weer de waarde van daarvoor, en een nieuwe auditregel legt het ongedaan maken vast.",
+      "confirmButton": "Ongedaan maken",
+      "confirmSecurityButton": "Ongedaan maken en beveiliging uitschakelen",
+      "goBack": "Terug naar de vorige waarde:",
+      "stay": "Blijven zoals ze zijn:",
+      "skipped": {
+        "redacted": "niet vastgelegd",
+        "not_revertible": "kan niet ongedaan worden gemaakt"
+      },
+      "securityOff": "Dit ongedaan maken schakelt de beveiliging van deze router uit: guardrails en PII-bescherming stoppen.",
+      "needsPermission": "Om deze wijziging ongedaan te maken heb je nodig: {{permissions}}.",
+      "notRevertible": "Deze wijziging kan niet ongedaan worden gemaakt.",
+      "done": "Wijziging ongedaan gemaakt.",
+      "openNew": "Nieuwe regel openen",
+      "conflict": "De configuratie is na deze regel gewijzigd, dus er is niets ongedaan gemaakt. Wijzig haar vanuit de huidige stand.",
+      "conflictRemoved": "Het object van deze wijziging bestaat niet meer, dus er is niets ongedaan gemaakt.",
+      "expected": "Verwacht",
+      "current": "Huidig",
+      "forbidden": "Je hebt geen toestemming om deze wijziging ongedaan te maken.",
+      "invalid": "De vorige configuratie wordt niet meer geaccepteerd: {{code}}",
+      "securityUnconfirmed": "Dit ongedaan maken schakelt de beveiliging van de router uit en is niet bevestigd. Er is niets gewijzigd.",
+      "failed": "Ongedaan maken mislukt. Probeer het opnieuw.",
+      "confirmDataLossButton": "Ongedaan maken en records verwijderen"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4206,7 @@
         "exception": "een uitzonderingsregel stuurde de aanroep hierheen",
         "client_model_required": "de client noemde dit model en de router eist het",
         "tool_loop_model_kept": "model van de lopende toollus behouden",
+        "auxiliary_request": "bijkomend verzoek, bediend door de regel van de router zonder AI-routering",
         "cache_affinity": "het gesprek blijft op dit model (cache-affiniteit)",
         "single_candidate": "het enige model dat kon antwoorden",
         "experiment": "gekozen door een experiment",
@@ -4062,7 +4314,7 @@
       "title": "Requests",
       "empty": "Geen aanvragen die aan deze filters voldoen.",
       "loadFailedPrefix": "Fout bij het laden van de tijdlijn:",
-      "retry": "Retry",
+      "retry": "Opnieuw proberen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4667,7 +4919,8 @@
       "attempts": "Geprobeerde modellen",
       "inactive": {
         "no_policy": "Oproepconfiguratie staat aan maar er is geen beleid ingeschakeld: verzoek niet gewijzigd."
-      }
+      },
+      "fixedEffort": "Vaste inspanning"
     },
     "editProfile": "Profiel bewerken",
     "error": {
@@ -4752,6 +5005,19 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
+    },
+    "effortReason": {
+      "first_round": "eerste stap van de taak",
+      "remembered": "behouden van de taak",
+      "changed": "opnieuw bepaald: configuratie gewijzigd",
+      "not_remembered": "niet onthouden, normaal bepaald",
+      "unknown": "reden niet herkend"
+    },
+    "fixedEffort": {
+      "label": "Vaste inspanning per taak",
+      "hint": "De toolstappen van een taak behouden de inspanning van de eerste ronde; uitvoerlimiet en uitgebreidheid volgen elke ronde.",
+      "unused": "Geen kolom bepaalt de inspanning: de optie geldt zodra je er een instelt.",
+      "pinned": "{{option}} staat aan: rondes die aan het model zijn vastgezet behouden hun inspanning al; deze optie behoudt die ook als het model wisselt."
     }
   },
   "privacy": {
@@ -5231,7 +5497,8 @@
     "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere.",
     "api_key_required": "Ollama Cloud heeft een API-sleutel nodig. Maak er een aan op ollama.com/settings/keys",
     "authorization_expired": "De GitHub-autorisatie is verlopen of ingetrokken. Autoriseer opnieuw.",
-    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
+    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw.",
+    "revision_conflict": "Dit is gewijzigd nadat de pagina werd geopend: er is niets opgeslagen. Laad de pagina opnieuw om de huidige gegevens te zien."
   },
   "access": {
     "title": "Toegang",

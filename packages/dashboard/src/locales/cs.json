@@ -799,7 +799,28 @@
         "title": "Pomocný požadavek",
         "byHeader": "Klient jej označil hlavičkou třídy požadavku.",
         "bySignature": "Rozpoznáno podle začátku systémového promptu.",
-        "semanticSkipped": "Nespuštěno: text pomocného požadavku se neposílá žádnému modelu."
+        "semanticSkipped": "Nespuštěno: text pomocného požadavku se neposílá žádnému modelu.",
+        "first": "{{model}} se zkouší jako první; pořadí neurčuje žádný model.",
+        "reason": {
+          "no_match": "Model požadovaný klientem není mezi modely routeru: řadí je politiky routeru, které nevolají model.",
+          "not_valid": "Žádný preferovaný model teď nemůže obsloužit: politiky routeru, které nevolají model, řadí jeho modely."
+        },
+        "served": {
+          "dedicated": "Vyhrazený model {{model}} obsluhuje požadavek, bez AI směrování.",
+          "client": "Model požadovaný klientem, {{model}}, obsluhuje požadavek, bez AI směrování.",
+          "router": "Žádný preferovaný model nemohl obsloužit: politiky routeru, které nevolají model, zvolily {{model}}, bez AI směrování."
+        },
+        "servedBy": "Obsloužil",
+        "preferred": "Preferované modely",
+        "leftOut": "Vynechané",
+        "notValid": {
+          "unavailable": "nedostupný",
+          "not_chat": "není chatovací model",
+          "costlier": "dražší než požadovaný model",
+          "privacy": "vyloučen ochranou soukromí",
+          "resilience": "obvod otevřen",
+          "limit": "nad limitem"
+        }
       },
       "resolvedModel": "Přiřazeno k",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "Kroky přeskočené u modelů s cache promptů kvůli ochraně cache: {{count}}.",
       "unavailable": "Stav ochrany cache není k dispozici.",
       "settingsLink": "Nastavení cache routeru"
+    },
+    "revisionConflict": {
+      "title": "Router se změnil po otevření této stránky: nic nebylo uloženo",
+      "partial": "Router se změnil po otevření této stránky: část změn byla uložena, zbytek ne",
+      "discard": "Opětovné načtení zahodí neuložené změny.",
+      "reload": "Znovu načíst aktuální data",
+      "reloadFailed": "Aktuální data se nepodařilo načíst. Zkuste to znovu."
     }
   },
   "profile": {
@@ -1384,7 +1412,28 @@
         "enable": "Povolit",
         "disable": "Zakázat"
       },
-      "noPermission": "Nemáte oprávnění zobrazit nastavení."
+      "noPermission": "Nemáte oprávnění zobrazit nastavení.",
+      "storage": {
+        "heading": "Místo zabrané historií",
+        "readOnly": "Pouze ke čtení. Velikost souborů historie a výsledek pravidelného čištění, které uplatňuje uchovávání.",
+        "usage": "Historie požadavků",
+        "activity": "Aktivita",
+        "records_one": "{{formatted}} záznam",
+        "records_few": "{{formatted}} záznamy",
+        "records_many": "{{formatted}} záznamu",
+        "records_other": "{{formatted}} záznamů",
+        "since": "od {{date}}",
+        "empty": "Prázdné, žádné záznamy",
+        "lastSweep": "Poslední čištění",
+        "never": "Od spuštění služby neproběhlo",
+        "running": "Probíhá",
+        "removed": "{{date}} · odstraněno: {{records}}",
+        "lastError": "Poslední chyba",
+        "loadFailed": "Místo zabrané historií se nepodařilo načíst.",
+        "retry": "Zkusit znovu",
+        "dataLoss": "Nové uchovávání je přísnější než současné. Záznamy nad nový limit se smažou při příštím čištění do minuty a vrácení změny je neobnoví.",
+        "dataLossConfirm": "Uložit a smazat záznamy"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2190,15 @@
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
         "keepModelInToolLoopHint": "Kroky s nástroji v rámci úkolu zůstávají na jednom modelu ve všech protokolech a zachovávají jeho mezipaměť promptu. Vypnuto: každý krok se směruje znovu.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každý krok s nástrojem v úkolu",
+        "auxiliaryRequests": "Pomocné požadavky bez AI směrování",
+        "auxiliaryRequestsHint": "Názvy, shrnutí a kontroly příkazů, které programátorský klient posílá vedle práce, jdou na zde zvolený model, aniž by rozhodoval model. Vypnuto: směrují se jako každý požadavek.",
+        "auxiliaryRequestsToggle": "Obsluhovat je bez AI směrování",
+        "auxiliaryServeWith": "Kdo je obsluhuje",
+        "auxiliaryServeWithClient": "Model požadovaný klientem",
+        "auxiliaryServeWithModels": "Vyhrazený model",
+        "auxiliaryServeWithRequired": "Pro uložení zvolte, kdo je obsluhuje.",
+        "auxiliaryModelRequired": "Pro uložení zvolte model, který je obsluhuje.",
+        "auxiliaryClassifierHint": "Model, který je obsluhuje, posuzuje také bezpečnost příkazů Claude Code v automatickém režimu: doporučuje se model Claude.",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -3675,7 +3733,8 @@
         "forbidden": "Zakázáno",
         "error": "Chyba"
       },
-      "refresh": "Obnovit"
+      "refresh": "Obnovit",
+      "withChanges": "Pouze změny konfigurace"
     },
     "columns": {
       "timestamp": "Časové razítko",
@@ -3691,7 +3750,201 @@
       "page": "Stránka {{page}} z {{totalPages}}",
       "total": "(celkem {{count}})"
     },
-    "noPermission": "Nemáte oprávnění zobrazit auditní záznamy."
+    "noPermission": "Nemáte oprávnění zobrazit auditní záznamy.",
+    "summary": {
+      "changed": "Změněno: {{fields}}",
+      "changedMore": "Změněno: {{fields}} a dalších {{count}}",
+      "noChanges": "Uloženo, nic se nezměnilo"
+    },
+    "actions": {
+      "router_update": "Router změněn",
+      "router_profiles_update": "Profily routeru byly změněny",
+      "profile_update": "Profil změněn",
+      "settings_update": "Nastavení změněno"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Záznam auditu",
+      "back": "Zpět do protokolu auditu",
+      "notFoundTitle": "Záznam nenalezen",
+      "errorTitle": "Záznam auditu se nepodařilo načíst",
+      "notFoundBody": "Záznam auditu {{id}} neexistuje nebo není v rámci routerů, které můžete vidět.",
+      "sections": {
+        "details": "Detaily",
+        "changes": "Co se změnilo"
+      },
+      "fields": {
+        "when": "Kdy",
+        "via": "Odkud",
+        "object": "Objekt",
+        "revertOf": "Vrací",
+        "revertedBy": "Vráceno záznamem"
+      },
+      "openEntry": "Otevřít vrácený záznam",
+      "settingsObject": "Nastavení",
+      "noChanges": "Toto uložení nic nezměnilo, proto není co porovnávat."
+    },
+    "changes": {
+      "field": "Pole",
+      "before": "Před",
+      "after": "Po",
+      "none": "Žádné změny"
+    },
+    "value": {
+      "notSet": "Není nastaveno",
+      "notRecorded": "Hodnota nezaznamenána",
+      "removed": "(odstraněno)",
+      "yes": "Ano",
+      "no": "Ne",
+      "none": "Žádné",
+      "complex": "Změněno"
+    },
+    "values": {
+      "mode": {
+        "redact": "Zamaskovat",
+        "reversible": "Obousměrný"
+      },
+      "logLevel": {
+        "debug": "Ladění",
+        "info": "Informace",
+        "warn": "Varování",
+        "error": "Chyba"
+      },
+      "serveWith": {
+        "client-model": "Model požadovaný klientem",
+        "models": "Seznam modelů"
+      },
+      "fallbackStrategy": {
+        "next-best": "Další nejlepší model",
+        "retry-after-cooldown": "Zkusit po odpočinku",
+        "abort": "Zastavit"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Název",
+        "description": "Popis",
+        "kind": "Typ",
+        "candidates": "Kandidátní routery",
+        "models": "Modely",
+        "notifications": "Notifikační kanály",
+        "routingProfileId": "Routingový profil",
+        "optimizerProfileId": "Optimalizační profil",
+        "securityProfileId": "Bezpečnostní profil",
+        "profileId": "Profil",
+        "securityEnabled": "Bezpečnost",
+        "optimizersEnabled": "Optimalizátory"
+      },
+      "profile": {
+        "label": "Název"
+      },
+      "settings": {
+        "notifications": "Notifikace",
+        "integrations": "Integrace",
+        "prometheusAuthToken": "Token přístupu k metrikám",
+        "sso": "Jednotné přihlášení",
+        "port": "Port",
+        "host": "Hostitel",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Úroveň logu",
+        "publicUrl": "Veřejná URL",
+        "channel": "Aktualizační kanál",
+        "metricsEnabled": "Metriky",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Vyžadovat dvoufaktorové ověření",
+        "defaultLanguage": "Výchozí jazyk",
+        "providerRepos": "Zdroje katalogu poskytovatelů",
+        "usageRetention": "Uchovávání použití",
+        "traceContentRetentionHours": "Doba uchování obsahu tras",
+        "localLogin": "Místní přihlášení"
+      },
+      "sub": {
+        "routingModelId": "Směrovací model",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Záložní směrovací modely",
+        "policies": "Zásady",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Řazení rozhodovacího modelu",
+        "timeoutMs": "Časový limit",
+        "guardrails": "Ochranné prvky",
+        "pii": "Ochrana PII",
+        "optimizers": "Optimalizátory",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Obsah sledování",
+        "moderationFallback": "Záložní moderace",
+        "quotaPriority": "Modely podle kvóty prioritně",
+        "quotaLastResort": "Modely podle kvóty nakonec",
+        "quotaConsumptionAlert": "Upozornění na spotřebu kvóty",
+        "keepModelInToolLoop": "Udržovat model v nástrojové smyčce",
+        "auxiliaryRequests": "Pomocné požadavky",
+        "inhibitCacheRewrites": "Zabránit přepisům cache",
+        "inhibitCostlierModels": "Zabránit dražším modelům",
+        "callConfig": "Nastavení volání",
+        "privacyRequirements": "Požadavky na soukromí",
+        "exceptions": "Výjimky",
+        "selector": "Volba",
+        "fallbackStrategy": "Záložní strategie",
+        "label": "Název",
+        "enabled": "Povoleno",
+        "config": "Nastavení",
+        "type": "Typ",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modely",
+        "fallbackModelIds": "Záložní modely",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limity",
+        "limitsMode": "Režim limitů",
+        "minConfidence": "Minimální důvěra",
+        "serveWith": "Poskytováno s",
+        "channels": "Kanály",
+        "detectInjection": "Detekovat injekci promptu",
+        "rules": "Pravidla",
+        "mode": "Režim",
+        "zeroRetention": "Žádné uchovávání",
+        "noTraining": "Žádný trénink",
+        "regions": "Regiony",
+        "verifiedOnly": "Pouze ověřená tvrzení",
+        "id": "ID",
+        "name": "Název",
+        "action": "Akce",
+        "pattern": "Vzorec",
+        "entities": "Entity",
+        "policiesEnabled": "Politiky povoleny"
+      }
+    },
+    "undo": {
+      "button": "Vrátit změnu",
+      "confirm": "Vrátit tuto změnu? Pole níže se vrátí na hodnotu, kterou měla předtím, a nový záznam auditu vrácení zaznamená.",
+      "confirmButton": "Vrátit",
+      "confirmSecurityButton": "Vrátit a vypnout zabezpečení",
+      "goBack": "Vrátí se na předchozí hodnotu:",
+      "stay": "Zůstanou beze změny:",
+      "skipped": {
+        "redacted": "nezaznamenáno",
+        "not_revertible": "nelze vrátit"
+      },
+      "securityOff": "Toto vrácení vypne zabezpečení tohoto routeru: ochranné mantinely a ochrana osobních údajů se zastaví.",
+      "needsPermission": "K vrácení této změny potřebujete: {{permissions}}.",
+      "notRevertible": "Tuto změnu nelze vrátit.",
+      "done": "Změna vrácena.",
+      "openNew": "Otevřít nový záznam",
+      "conflict": "Konfigurace se po tomto záznamu změnila, takže nic nebylo vráceno. Upravte ji raději z jejího aktuálního stavu.",
+      "conflictRemoved": "Objekt této změny už neexistuje, takže nic nebylo vráceno.",
+      "expected": "Očekáváno",
+      "current": "Aktuální",
+      "forbidden": "Nemáte oprávnění vrátit tuto změnu.",
+      "invalid": "Předchozí konfigurace už není přijímána: {{code}}",
+      "securityUnconfirmed": "Toto vrácení vypne zabezpečení routeru a nebylo potvrzeno. Nic se nezměnilo.",
+      "failed": "Vrácení se nezdařilo. Zkuste to znovu.",
+      "confirmDataLossButton": "Vrátit a smazat záznamy"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4208,7 @@
         "exception": "výjimečné pravidlo poslalo volání sem",
         "client_model_required": "klient uvedl tento model a router jej vyžaduje",
         "tool_loop_model_kept": "ponechán model probíhající smyčky nástrojů",
+        "auxiliary_request": "pomocný požadavek, obsloužený pravidlem routeru bez AI směrování",
         "cache_affinity": "konverzace zůstává u tohoto modelu (afinita mezipaměti)",
         "single_candidate": "jediný model, který mohl odpovědět",
         "experiment": "vybral experiment",
@@ -4062,7 +4316,7 @@
       "title": "Requests",
       "empty": "Žádné požadavky neodpovídají těmto filtrům.",
       "loadFailedPrefix": "Nepodařilo se načíst časovou osu:",
-      "retry": "Retry",
+      "retry": "Zkusit znovu",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -4667,7 +4921,8 @@
       "attempts": "Vyzkoušené modely",
       "inactive": {
         "no_policy": "Konfigurace volání je zapnutá, ale není povolena žádná politika: požadavek se neupravuje."
-      }
+      },
+      "fixedEffort": "Pevné úsilí"
     },
     "editProfile": "Upravit profil",
     "error": {
@@ -4753,7 +5008,20 @@
       "output": "Limit výstupních tokenů",
       "client": "Hodnoty již odeslané klientem"
     },
-    "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění."
+    "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
+    "effortReason": {
+      "first_round": "první krok úlohy",
+      "remembered": "převzato z úlohy",
+      "changed": "rozhodnuto znovu: konfigurace se změnila",
+      "not_remembered": "nezapamatováno, rozhodnuto běžně",
+      "unknown": "nerozpoznaný důvod"
+    },
+    "fixedEffort": {
+      "label": "Pevné úsilí pro úlohu",
+      "hint": "Kroky s nástroji v úloze si ponechají úsilí z prvního kola; limit výstupu a podrobnost se řídí každým kolem.",
+      "unused": "Žádný sloupec neurčuje úsilí: volba se uplatní, až nějaké nastavíte.",
+      "pinned": "{{option}} je zapnuto: kola připnutá k modelu si úsilí už ponechávají; tato volba ho ponechá i při změně modelu."
+    }
   },
   "privacy": {
     "title": "Ochrana soukromí",
@@ -5232,7 +5500,8 @@
     "model_not_selectable": "Tyto modely nemohou přijímat provoz: {{models}}. Povolte je v části Modely nebo vyberte jiné.",
     "api_key_required": "Ollama Cloud vyžaduje API klíč. Vytvořte si ho na ollama.com/settings/keys",
     "authorization_expired": "Autorizace GitHub vypršela nebo byla zrušena. Autorizujte znovu.",
-    "github_unreachable": "GitHub je nedostupný. Zkuste to znovu."
+    "github_unreachable": "GitHub je nedostupný. Zkuste to znovu.",
+    "revision_conflict": "Data se změnila po otevření stránky: nic nebylo uloženo. Načtěte stránku znovu, abyste viděli aktuální data."
   },
   "access": {
     "title": "Přístup",

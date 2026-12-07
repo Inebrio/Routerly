@@ -799,7 +799,28 @@
         "title": "Accessory request",
         "byHeader": "The client declared it with its request class header.",
         "bySignature": "Recognised by the opening of its system prompt.",
-        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model."
+        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model.",
+        "first": "{{model}} is tried first; no model decides the order.",
+        "reason": {
+          "no_match": "The model asked by the client is not among the router's models: the router's policies that do not call a model order them.",
+          "not_valid": "No preferred model can serve now: the router's policies that do not call a model order its models."
+        },
+        "served": {
+          "dedicated": "The dedicated model {{model}} serves the request, without AI routing.",
+          "client": "The model asked by the client, {{model}}, serves the request, without AI routing.",
+          "router": "No preferred model could serve: the router's policies that do not call a model chose {{model}}, without AI routing."
+        },
+        "servedBy": "Served by",
+        "preferred": "Preferred models",
+        "leftOut": "Left out",
+        "notValid": {
+          "unavailable": "not available",
+          "not_chat": "not a chat model",
+          "costlier": "costlier than the requested model",
+          "privacy": "excluded by privacy",
+          "resilience": "circuit open",
+          "limit": "over a limit"
+        }
       },
       "resolvedModel": "Resolved to",
       "toolLoop": {
@@ -1019,6 +1040,13 @@
       "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
       "unavailable": "Cache protection status unavailable.",
       "settingsLink": "Router cache settings"
+    },
+    "revisionConflict": {
+      "title": "The router changed after this page was opened: nothing was saved",
+      "partial": "The router changed after this page was opened: part of the changes was saved, the rest was not",
+      "discard": "Reloading discards the unsaved changes.",
+      "reload": "Reload current data",
+      "reloadFailed": "The current data could not be read. Try again."
     }
   },
   "profile": {
@@ -1384,7 +1412,26 @@
         "enable": "Enable",
         "disable": "Disable"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "You don't have permission to view settings.",
+      "storage": {
+        "heading": "History storage",
+        "readOnly": "Read only. Size of the history files and outcome of the periodic cleanup that applies the retention.",
+        "usage": "Request history",
+        "activity": "Activity",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} records",
+        "since": "since {{date}}",
+        "empty": "Empty, no records",
+        "lastSweep": "Last cleanup",
+        "never": "Not run since the service started",
+        "running": "Running now",
+        "removed": "{{date}} · {{records}} removed",
+        "lastError": "Last error",
+        "loadFailed": "Could not read the history storage.",
+        "retry": "Retry",
+        "dataLoss": "The new retention is stricter than the current one. Records beyond the new limit are deleted at the next cleanup round, within a minute, and undoing the change does not bring them back.",
+        "dataLossConfirm": "Save and delete records"
+      }
     },
     "notifications": {
       "providers": {
@@ -2141,6 +2188,15 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
+        "auxiliaryRequests": "Accessory requests without AI routing",
+        "auxiliaryRequestsHint": "Titles, summaries and command checks that a coding client sends next to the work go to the model chosen here, with no model deciding. Off: they are routed like any request.",
+        "auxiliaryRequestsToggle": "Serve them without AI routing",
+        "auxiliaryServeWith": "Who serves them",
+        "auxiliaryServeWithClient": "Model asked by the client",
+        "auxiliaryServeWithModels": "Dedicated model",
+        "auxiliaryServeWithRequired": "Choose who serves them to save.",
+        "auxiliaryModelRequired": "Choose the model that serves them to save.",
+        "auxiliaryClassifierHint": "The model that serves them also judges the safety of Claude Code commands in auto mode: a Claude model is recommended.",
         "inhibitCacheRewrites": "Cached part of the conversation",
         "inhibitCacheRewritesHint": "On: optimizers and the compactor leave what was already sent unchanged. Off: optimizers and the compactor may rewrite what a provider with prompt cache already received; a lost cache is paid again on the whole context at 1.25x the input price.",
         "inhibitCacheRewritesToggle": "Inhibit rewriting the cached part",
@@ -3675,7 +3731,8 @@
         "forbidden": "Forbidden",
         "error": "Error"
       },
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "withChanges": "Configuration changes only"
     },
     "columns": {
       "timestamp": "Timestamp",
@@ -3691,7 +3748,201 @@
       "page": "Page {{page}} of {{totalPages}}",
       "total": "({{count}} total)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "You don't have permission to view the audit log.",
+    "summary": {
+      "changed": "Changed: {{fields}}",
+      "changedMore": "Changed: {{fields}} and {{count}} more",
+      "noChanges": "Saved, nothing changed"
+    },
+    "actions": {
+      "router_update": "Router changed",
+      "router_profiles_update": "Router profiles changed",
+      "profile_update": "Profile changed",
+      "settings_update": "Settings changed"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Audit entry",
+      "back": "Back to audit log",
+      "notFoundTitle": "Entry not found",
+      "errorTitle": "Couldn't load the audit entry",
+      "notFoundBody": "There is no audit entry {{id}}, or it is outside the routers you can see.",
+      "sections": {
+        "details": "Details",
+        "changes": "What changed"
+      },
+      "fields": {
+        "when": "When",
+        "via": "From",
+        "object": "Object",
+        "revertOf": "Undoes",
+        "revertedBy": "Undone by"
+      },
+      "openEntry": "Open the undone entry",
+      "settingsObject": "Settings",
+      "noChanges": "This save changed nothing, so there is nothing to compare."
+    },
+    "changes": {
+      "field": "Field",
+      "before": "Before",
+      "after": "After",
+      "none": "No changes"
+    },
+    "value": {
+      "notSet": "Not set",
+      "notRecorded": "Value not recorded",
+      "removed": "(removed)",
+      "yes": "Yes",
+      "no": "No",
+      "none": "None",
+      "complex": "Changed"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redact",
+        "reversible": "Reversible"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Warning",
+        "error": "Error"
+      },
+      "serveWith": {
+        "client-model": "The model the client asked for",
+        "models": "A list of models"
+      },
+      "fallbackStrategy": {
+        "next-best": "Next best model",
+        "retry-after-cooldown": "Retry after cooldown",
+        "abort": "Stop"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Name",
+        "description": "Description",
+        "kind": "Kind",
+        "candidates": "Candidate routers",
+        "models": "Models",
+        "notifications": "Notification channels",
+        "routingProfileId": "Routing profile",
+        "optimizerProfileId": "Optimizer profile",
+        "securityProfileId": "Security profile",
+        "profileId": "Profile",
+        "securityEnabled": "Security",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Name"
+      },
+      "settings": {
+        "notifications": "Notifications",
+        "integrations": "Integrations",
+        "prometheusAuthToken": "Metrics access token",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Log level",
+        "publicUrl": "Public URL",
+        "channel": "Update channel",
+        "metricsEnabled": "Metrics",
+        "telemetry": "Telemetry",
+        "requireMfa": "Require two-factor authentication",
+        "defaultLanguage": "Default language",
+        "providerRepos": "Provider catalog sources",
+        "usageRetention": "Usage retention",
+        "traceContentRetentionHours": "Trace content retention",
+        "localLogin": "Local sign-in"
+      },
+      "sub": {
+        "routingModelId": "Routing model",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback routing models",
+        "policies": "Policies",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Decision model ranking",
+        "timeoutMs": "Timeout",
+        "guardrails": "Guardrails",
+        "pii": "PII protection",
+        "optimizers": "Optimizers",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Trace content",
+        "moderationFallback": "Moderation fallback",
+        "quotaPriority": "Quota models first",
+        "quotaLastResort": "Quota models last",
+        "quotaConsumptionAlert": "Quota consumption alert",
+        "keepModelInToolLoop": "Keep the model in a tool loop",
+        "auxiliaryRequests": "Auxiliary requests",
+        "inhibitCacheRewrites": "Avoid cache rewrites",
+        "inhibitCostlierModels": "Avoid costlier models",
+        "callConfig": "Call settings",
+        "privacyRequirements": "Privacy requirements",
+        "exceptions": "Exceptions",
+        "selector": "Selector",
+        "fallbackStrategy": "Fallback strategy",
+        "label": "Name",
+        "enabled": "Enabled",
+        "config": "Settings",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Models",
+        "fallbackModelIds": "Fallback models",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limits",
+        "limitsMode": "Limits mode",
+        "minConfidence": "Minimum confidence",
+        "serveWith": "Served with",
+        "channels": "Channels",
+        "detectInjection": "Detect prompt injection",
+        "rules": "Rules",
+        "mode": "Mode",
+        "zeroRetention": "Zero retention",
+        "noTraining": "No training",
+        "regions": "Regions",
+        "verifiedOnly": "Verified claims only",
+        "id": "ID",
+        "name": "Name",
+        "action": "Action",
+        "pattern": "Pattern",
+        "entities": "Entities",
+        "policiesEnabled": "Policies enabled"
+      }
+    },
+    "undo": {
+      "button": "Undo change",
+      "confirm": "Undo this change? The fields below go back to the value they had before it, and a new audit entry records the undo.",
+      "confirmButton": "Undo",
+      "confirmSecurityButton": "Undo and turn security off",
+      "goBack": "Go back to the previous value:",
+      "stay": "Stay as they are:",
+      "skipped": {
+        "redacted": "not recorded",
+        "not_revertible": "cannot be undone"
+      },
+      "securityOff": "This undo turns security off on this router: guardrails and PII protection stop.",
+      "needsPermission": "To undo this change you need: {{permissions}}.",
+      "notRevertible": "This change cannot be undone.",
+      "done": "Change undone.",
+      "openNew": "Open the new entry",
+      "conflict": "The configuration changed after this entry, so nothing was undone. Change it from its current state instead.",
+      "conflictRemoved": "The object of this change no longer exists, so nothing was undone.",
+      "expected": "Expected",
+      "current": "Current",
+      "forbidden": "You don't have the permission to undo this change.",
+      "invalid": "The previous configuration is no longer accepted: {{code}}",
+      "securityUnconfirmed": "This undo turns the router's security off and was not confirmed. Nothing was changed.",
+      "failed": "Undo failed. Try again.",
+      "confirmDataLossButton": "Undo and delete records"
+    }
   },
   "usage": {
     "page": {
@@ -3955,6 +4206,7 @@
         "exception": "an exception rule sent the call here",
         "client_model_required": "the client named this model and the router requires it",
         "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "auxiliary_request": "accessory request, served by the router rule without AI routing",
         "cache_affinity": "the conversation stays on this model (cache affinity)",
         "single_candidate": "the only model that could answer",
         "experiment": "chosen by an experiment",
@@ -4667,7 +4919,8 @@
       "attempts": "Models tried",
       "inactive": {
         "no_policy": "Call configuration is on but no policy is enabled: request not modified."
-      }
+      },
+      "fixedEffort": "Fixed effort"
     },
     "editProfile": "Edit profile",
     "error": {
@@ -4753,6 +5006,19 @@
       "thresholds": "Token thresholds",
       "output": "Output token limit",
       "client": "Values already sent by the client"
+    },
+    "effortReason": {
+      "first_round": "set by the first step of the task",
+      "remembered": "kept from the task",
+      "changed": "decided again: configuration changed",
+      "not_remembered": "not remembered, decided normally",
+      "unknown": "reason not recognized"
+    },
+    "fixedEffort": {
+      "label": "Fixed effort per task",
+      "hint": "A task's tool steps keep the effort of its first round; output cap and verbosity follow each round.",
+      "unused": "No column decides the effort: the option applies when you set one.",
+      "pinned": "{{option}} is on: rounds pinned to the model already keep their effort; this option keeps it also when the model changes."
     }
   },
   "privacy": {
@@ -5232,7 +5498,8 @@
     "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others.",
     "api_key_required": "Ollama Cloud needs an API key. Create one at ollama.com/settings/keys",
     "authorization_expired": "The GitHub authorization has expired or was revoked. Authorize again.",
-    "github_unreachable": "GitHub could not be reached. Try again."
+    "github_unreachable": "GitHub could not be reached. Try again.",
+    "revision_conflict": "This was changed after the page was opened: nothing was saved. Reload the page to see the current data."
   },
   "access": {
     "title": "Access",

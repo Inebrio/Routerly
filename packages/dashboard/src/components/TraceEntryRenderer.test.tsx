@@ -1296,6 +1296,18 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(container.querySelectorAll('details').length).toBe(0);
   });
 
+  it('says where the effort came from under fixed effort per task, and nothing when the option is off (ROUT-1251)', () => {
+    const entry = (extra: object) => ({ message: 'router:call-config', details: { tier: 'low', source: 'router', desired: { effort: 'low' }, ...extra } });
+    const { rerender } = render(<TraceEntryRenderer entry={entry({ effortReason: 'remembered' })} />);
+    expect(screen.getByText('Fixed effort')).toBeTruthy();
+    expect(screen.getByText('kept from the task')).toBeTruthy();
+    rerender(<TraceEntryRenderer entry={entry({ effortReason: 'from_the_future' })} />);
+    expect(screen.getByText('reason not recognized')).toBeTruthy();
+    expect(screen.queryByText(/from_the_future/)).toBeNull();
+    rerender(<TraceEntryRenderer entry={entry({})} />);
+    expect(screen.queryByText('Fixed effort')).toBeNull();
+  });
+
   it('tier mode keeps the "Configured" label and shows no proposal', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:call-config', details: { tier: 'low', source: 'router', policies: [{ type: 'llm', weight: 1, status: 'ok', tier: 'low' }], desired: { effort: 'low' } } }} />);
     expect(screen.queryByTestId('call-config-trace-proposal')).toBeNull();
@@ -2346,5 +2358,42 @@ describe('TraceEntryRenderer — llm-policy verdict (ROUT-1120)', () => {
     render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'a' } }} />);
     expect(screen.getByText('a')).toBeTruthy();
     expect(screen.queryByTestId('trace-llm-policy-attempts')).toBeNull();
+  });
+});
+
+describe('TraceEntryRenderer — accessory requests rule (ROUT-1222)', () => {
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('router:result served by the dedicated model reads as a sentence with type, mode and model', () => {
+    const { container } = show('router:result', { note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated', final: [{ model: 'anthropic/claude-haiku-4-5', weight: 1, hasPrompt: false }, { model: 'openai/b', weight: 0.5, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe('The dedicated model anthropic/claude-haiku-4-5 serves the request, without AI routing.');
+    expect(container.textContent).toContain('Accessory requests without AI routing');
+    expect(container.textContent).toContain('Accessory request Classifier');
+    expect(container.textContent).toContain('Who serves them Dedicated model');
+    expect(container.textContent).not.toContain('auxiliary_request');
+    expect(container.textContent).not.toContain('openai/b');
+    cleanup();
+  });
+
+  it('router:result ordered by the router itself says so', () => {
+    show('router:result', { note: 'auxiliary_request', auxiliary: 'title', mode: 'client-model', served: 'router', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe("No preferred model could serve: the router's policies that do not call a model chose openai/c, without AI routing.");
+    cleanup();
+  });
+
+  it('router:auxiliary with no valid model names the reason and each model left out', () => {
+    const { container } = show('router:auxiliary', { kind: 'classifier', mode: 'models', preferred: ['openai/a', 'openai/old'], reason: 'not_valid', notValid: [{ model: 'openai/a', reason: 'limit' }, { model: 'openai/old', reason: 'brand_new' }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe("No preferred model can serve now: the router's policies that do not call a model order its models.");
+    expect(container.textContent).toContain('Preferred models openai/a, openai/old');
+    expect(container.textContent).toContain('openai/a (over a limit)');
+    expect(container.textContent).toContain('openai/old (brand_new)');
+    cleanup();
+  });
+
+  it('router:auxiliary with a first model says it is tried first', () => {
+    show('router:auxiliary', { kind: 'summary', mode: 'client-model', preferred: ['openai/a'], first: 'openai/a' });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe('openai/a is tried first; no model decides the order.');
+    cleanup();
   });
 });

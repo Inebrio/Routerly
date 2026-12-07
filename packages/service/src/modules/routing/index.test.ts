@@ -254,6 +254,44 @@ describe('routing module', () => {
       expect(await recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
     })
 
+    it('fixedEffortPerTask with keepModelInToolLoop off: a served round remembers the decided effort, a failed one nothing (ROUT-1132)', async () => {
+      const { recallToolLoopRound, toolLoopState } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const router: any = { id: 'r1132', policies: [] }
+      const decision = (clientValues: Record<string, string>): any => ({
+        tier: 'low', source: 'router', desired: { effort: 'low', maxOutputTokens: 300 }, effortReason: 'first_round',
+        config: { enabled: true, fixedEffortPerTask: true, policies: [{ type: 'tokens', enabled: true }], clientValues, tiers: { low: { effort: 'low' } } },
+        signals: {}, thresholds: {},
+      })
+      const model: any = { id: 'm1', capabilities: { reasoningEffort: true } }
+      const round = async (text: string, result: any, original: any = {}, clientValues: Record<string, string> = { effort: 'override' }) => {
+        const body: any = { model: 'x', messages: [{ role: 'user', content: text }], ...original }
+        const ctx = baseCtx({ router, request: body, original: body, callDecision: decision(clientValues) })
+        await ingress.run(ctx)
+        ctx.attempt = { model, candidate: {} as any }
+        ctx.result = result
+        await post.run(ctx)
+        return toolLoopState(body, router.id, undefined).key
+      }
+      // Served: the decided effort is the task's; no model is pinned with keepModelInToolLoop off.
+      const served = await recallToolLoopRound(await round('q-1132-ok', { kind: 'json' }))
+      expect(served).toMatchObject({ effort: 'low' })
+      expect(served?.model).toBeUndefined()
+      // Every candidate failed: the round ends in a block and nothing is remembered.
+      expect(await recallToolLoopRound(await round('q-1132-fail', { kind: 'block', status: 503, body: {} }))).toBeUndefined()
+      // The client sent its own effort and the settings keep it: the client's passes, the task remembers the router's decision.
+      expect(await recallToolLoopRound(await round('q-1132-kept', { kind: 'json' }, { reasoning_effort: 'high' }, { effort: 'keep' }))).toMatchObject({ effort: 'low' })
+      // Served by a fallback model that takes no effort (skipped as unsupported): the task keeps the decided effort.
+      model.capabilities = { reasoningEffort: false }
+      expect(await recallToolLoopRound(await round('q-1132-fallback', { kind: 'json' }))).toMatchObject({ effort: 'low' })
+      model.capabilities = { reasoningEffort: true }
+      // With override, the decided effort is remembered even if the client sent another one.
+      expect(await recallToolLoopRound(await round('q-1132-over', { kind: 'json' }, { reasoning_effort: 'high' }))).toMatchObject({ effort: 'low' })
+    })
+
     it('a pinned round that fails on its budget is traced with the cause and keeps the remembered model (ROUT-1074)', async () => {
       const { recallToolLoopModel } = await import('./routingMemoryStore.js')
       const { container, events, pipeline } = harness()

@@ -54,6 +54,10 @@ Everything in this block is editable and saved with **Save settings**.
 
 If the service rejects a value (for example a Public URL that is not `http://` or `https://`, or a retention that is not a positive whole number), the message is shown at the bottom of the form and under the field concerned; editing the field clears its message. Users without `settings:read` see a "no permission" notice instead of the form.
 
+A stricter retention (a smaller number of days or MB, a limit added, or a shorter time for captured text) deletes records and cannot be undone, so the service refuses it without a confirmation (`422 data_loss_unconfirmed`, see [Update settings](../api/management.md#update-settings)). **Save settings** then opens a confirmation: records beyond the new limit are deleted at the next cleanup round, within a minute, and undoing the change does not bring them back. **Cancel** saves nothing; **Save and delete records** saves with `confirmDataLoss: true`, and the change appears in the audit log. Undoing an audit entry that makes the retention stricter asks the same question (**Undo and delete records**). Widening or removing a limit never asks.
+
+**History storage**, under the runtime settings, is read-only and comes from [`GET /api/usage/storage`](../api/management.md#usage-storage) (`settings:read`: admin, operator and viewer see it, also without `settings:write`). It shows, for the request history (`usage.ndjson`) and the activity (`activity.ndjson`), the size, the number of records and the date of the oldest one (*Empty, no records* for an empty or missing file), and the last cleanup round: date and records removed, *Running now*, or *Not run since the service started*. When the last round failed, **Last error** shows its date and message with a warning icon. The block reloads after every save; if it cannot be read, it says so with **Retry**, and the rest of the form keeps working.
+
 Per-request timeouts are configured per router (see [Routers](./routers.md#general-tab)), not globally.
 
 ---
@@ -407,7 +411,7 @@ System information about the running instance:
 | Field | Description |
 |-------|-------------|
 | **Version** | Routerly version string |
-| **Channel** | Active update channel: `latest`, `current`, `next`, `develop`, or a pinned version tag. Editable — see [Update Channel](#update-channel) below |
+| **Channel** | Active update channel: `latest`, `current`, `next`, `develop`, or a pinned version tag. Editable — see [Update channel](#update-channel) below |
 | **Uptime** | How long the service has been running since last start |
 | **Node.js** | Node.js runtime version |
 | **Platform** | OS and architecture |
@@ -501,8 +505,37 @@ The Audit log records every write operation performed on the Routerly instance: 
 - **User** — filter by email or user ID
 - **Action** — filter by action substring (e.g. `model:create`)
 - **Result** — toggle between All / Success / Forbidden / Error
+- **Configuration changes only** — keeps the entries that carry what changed (`withChanges`): router, profile and settings writes
+
+The **Details** column is a sentence, not data: for a configuration write it lists the fields that changed (*Changed: Timeout, Policies*) or says *Saved, nothing changed*; other entries list their plain facts. Click a row (or focus it and press Enter) to open the entry.
 
 Results are paginated (50 entries per page), server-side.
+
+### An entry on its own page
+
+`/dashboard/settings/audit/:id` shows one entry: the action in words, the date, **who**, **when**, **from where** (Dashboard, API token with its id, or MCP), the **object** (a link to the router, profile or settings page when it exists and you may read it, otherwise its id), the **result** and the request. If the entry is an undo it links to the entry it undid; if it was undone it links to the undoing entries.
+
+A configuration write shows **What changed** as a table with **Field / Before / After**, always visible, in the words of the product:
+
+- field names as in the forms; a nested field shows only the parts that changed (*Policies › Health policy › Enabled*); a list shows its elements in order (the order is the weight);
+- models, routers, profiles and notification channels by name; a model, profile or channel that no longer exists reads *id (removed)*;
+- *Yes* / *No*, numbers with their unit (30 sec, 24 h), a value that was absent reads *Not set*, a value the log does not keep (secret settings) reads *Value not recorded*; never raw JSON;
+- on a phone the table becomes one block per field.
+
+An entry without changes says that the save changed nothing. An id that does not exist, or a router outside the ones you can see, shows *Entry not found*; a load error offers **Retry**.
+
+Names are read only with the permission that allows it: models need `model:read`, routers `router:read`, profiles `profiles:read`, notification channels `notification:write`. Without it the page makes no request for that list and shows the ids; reading the entry itself needs only `audit:read`.
+
+### Undo a change
+
+A configuration change (router, router profiles, profile, settings) that nobody has undone yet shows **Undo change** under the title, a visible button, never in a menu. It goes back through the same route that made the change (`POST /api/audit/:id/revert`), with your own permissions, and records a new entry that links to this one.
+
+- **Who sees the button.** You need every permission the original write asks for: `router:write` for a router or its profiles, `profiles:manage` for a profile, `settings:write` for the settings, plus `trace:capture` when trace content or its retention goes back, `optimizers:manage` for optimizers, the Compactor, rewrites and *Avoid cache rewrites*, `notification:write` for notification channels. The page reads the list from the entry itself (`revert.requires`), so it never offers an action that would be refused. Without one of them there is no button and a line names the missing permissions; the page sends no request that fails.
+- **Confirmation.** The dialog lists the fields that go back to the previous value and those that stay as they are (values the log does not keep, or fields that cannot be undone). When the undo would turn a router's security off, the dialog says so and the button reads **Undo and turn security off**.
+- **Outcomes.** Success: *Change undone* with a link to the new entry, and the page reloads, now showing *Undone by*. Conflict (the configuration changed after this entry, or the object was removed): nothing is written; the page explains it, shows **Field / Expected / Current** with the same words as *What changed* and links the object, so you can change it from its current state. An entry that cannot be undone, a refused permission or a configuration the route no longer accepts is told in words, with the service message as detail. The button is busy while the request runs.
+- An entry already undone, or with nothing that can go back, shows no button; one whose fields cannot be undone at all says so.
+
+The same undo is available as `routerly audit revert <id>` in the CLI and as the `revert_config_change` MCP tool.
 
 ### Retention
 

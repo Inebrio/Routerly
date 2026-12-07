@@ -364,3 +364,28 @@ describe('ProfileFormPage — role without model:read (ROUT-899)', () => {
     expect(mockGetModels).not.toHaveBeenCalled();
   });
 });
+
+describe('ProfileFormPage — fixed effort per task (ROUT-1252)', () => {
+  const fixedSwitch = () => screen.getByRole('switch', { name: /^Fixed effort per task/ });
+  it('a new routing profile: enabling call settings preselects it and Create sends it', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/routers/profiles/new');
+    await waitFor(() => expect(screen.getByTestId('routing-editor')).toBeInTheDocument());
+    await user.type(screen.getByLabelText('Label'), 'Agent');
+    await user.click(screen.getByRole('switch', { name: /enable call configuration/i }));
+    expect(fixedSwitch()).toBeChecked();
+    await user.click(screen.getByRole('button', { name: /create profile/i }));
+    await waitFor(() => expect(mockCreateProfile).toHaveBeenCalled());
+    expect((mockCreateProfile.mock.calls[0]![0] as { callConfig: { fixedEffortPerTask?: boolean } }).callConfig.fixedEffortPerTask).toBe(true);
+  });
+  it('a profile with a saved configuration without the field shows it off; without profiles:manage it is disabled', async () => {
+    mockGetProfiles.mockResolvedValue([{ ...customRouting, callConfig: { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' } } } }]);
+    const { unmount } = renderPage('/dashboard/routers/profiles/mine');
+    await waitFor(() => expect(fixedSwitch()).not.toBeChecked());
+    expect(fixedSwitch()).toBeEnabled();
+    unmount();
+    setAuth(['profiles:read']);
+    renderPage('/dashboard/routers/profiles/mine');
+    await waitFor(() => expect(fixedSwitch()).toBeDisabled());
+  });
+});

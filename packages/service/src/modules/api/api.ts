@@ -34,7 +34,7 @@ import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, no
 import { z } from 'zod';
 import { firstPrometheus } from '../observability/metrics.js';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
-import { stripStoredTraceContent, withStoredTraceContent } from '../config/usageNdjson.js';
+import { stripStoredTraceContent, withStoredTraceContent, usageStats } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
@@ -83,13 +83,15 @@ import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries, seriesBucket } from '../usage/savings.js';
 import { cacheSwitchSummary, cacheSwitchSeries } from '../usage/cacheSwitch.js';
-import { readActivity } from '../usage/activity.js';
+import { readActivity, activityStats } from '../usage/activity.js';
+import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/sweep-status.js';
+import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
@@ -132,6 +134,15 @@ function unknownPolicyTypeError(policies: { type: string }[] | undefined): strin
   const bad = (policies ?? []).filter(p => !(ROUTING_POLICY_TYPES as readonly string[]).includes(p.type)).map(p => p.type);
   return bad.length ? `Unknown routing policy type: ${bad.join(', ')} (valid: ${ROUTING_POLICY_TYPES.join(', ')})` : undefined;
 }
+
+/** Types of the routing fields of PUT /api/routers/:id (null already taken out as "clear"); extra keys on rows and policies are left to the checks after. */
+const routerRoutingFieldsSchema = z.object({
+  routingModelId: z.string().optional(),
+  fallbackRoutingModelIds: z.array(z.string()).optional(),
+  models: z.array(z.object({ modelId: z.string(), prompt: z.string().nullish() })).optional(),
+  policies: z.array(z.object({ type: z.string(), enabled: z.boolean().optional() })).optional(),
+});
+
 
 /** ROUT-553: ids that are not in the registry (passthrough sentinel and ids already stored excluded) are rejected with 400. */
 async function unknownModelError(models: { modelId: string }[], alreadyStored: string[] = []): Promise<string | undefined> {
@@ -599,6 +610,9 @@ function showsTokens(req: FastifyRequest): boolean {
 
 /** 400 of an enabled quota consumption alert on a router that serves no model itself (ROUT-1062). */
 const quotaAlertKindBody = () => ({ error: 'validation_failed', message: 'quotaConsumptionAlert only applies to routers of kind router', fields: [{ path: 'quotaConsumptionAlert.enabled', message: 'only routers of kind router serve models' }] });
+
+/** Message of the 422 `data_loss_unconfirmed` (ROUT-1243). */
+const DATA_LOSS_MSG = 'This retention is stricter than the current one: records beyond the new limit are deleted within a minute and undoing the change does not bring them back. Send confirmDataLoss: true to confirm.';
 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
@@ -2226,14 +2240,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // `Limit[]` — same cast-after-parse pattern as guardrails/pii below.
     const candidates = parsedCandidates.data as OrchestratorCandidateRef[] | undefined;
     if (req.body.name !== undefined && typeof req.body.name !== 'string') return reply.status(400).send({ error: 'Router name must be a string' });
-    if (req.body.models !== undefined && !Array.isArray(req.body.models)) return reply.status(400).send({ error: 'models must be an array' });
+    // ROUT-1235: the shape of the routing fields, so a wrong type is a 400 with its field, never a 500 or a stored oddity.
+    const parsedRouting = routerRoutingFieldsSchema.safeParse(req.body);
+    if (!parsedRouting.success) return reply.status(400).send(validationFailedBody('Invalid router fields', parsedRouting.error));
     if (req.body.name !== undefined && !req.body.name.trim()) return reply.status(400).send({ error: 'Router name cannot be empty' });
 
     // Unknown routing model ids are checked outside the lock (async registry read): only ids
     // the stored router does not already hold count, so a concurrent write cannot change the verdict.
     const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
     const policyErr = unknownPolicyTypeError(req.body.policies);
-    if (policyErr) return reply.status(400).send({ error: policyErr });
+    if (policyErr) return reply.status(400).send(withFields(policyErr, ['policies'], 'unknown routing policy type'));
     let auxiliaryUpdate: AuxiliaryRequestsConfig | undefined;
     if (req.body.auxiliaryRequests !== undefined) {
       const parsed = await parseAuxiliaryRequests(req.body.auxiliaryRequests, parsedKind.data ?? stored?.kind ?? 'router');
@@ -2247,12 +2263,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
       );
-      if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+      // The sent fields that carry routing, guardrail or embedding model ids.
+      if (routingModelsError) return reply.status(400).send(withFields(routingModelsError, (['routingModelId', 'fallbackRoutingModelIds', 'policies', 'guardrails'] as const).filter(f => req.body[f] !== undefined), 'not in the model registry'));
       const decisionError = (parsedKind.data ?? stored.kind) === 'orchestrator' ? undefined : await decisionPolicyFields(req.body.policies, stored.policies, (req.body.models ?? stored.models).map(m => m.modelId));
       if (decisionError) return reply.status(400).send(decisionError);
       if (req.body.models !== undefined) {
         const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
-        if (err) return reply.status(400).send({ error: err });
+        if (err) return reply.status(400).send(withFields(err, ['models'], 'unknown model id'));
       }
       const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined }, stored);
       if (notSelectable) return reply.status(400).send(notSelectable);
@@ -2324,7 +2341,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
         const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-        if (policiesError) throw new ConfigUpdateAbort(400, { error: policiesError });
+        if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError, ['policies'], 'policy type not supported by orchestrators'));
         const policyConfigBody = policyConfigErrorBody(req.body.policies);
         if (policyConfigBody) throw new ConfigUpdateAbort(400, policyConfigBody);
       }
@@ -2339,7 +2356,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? bodyModels
         : bodyModels.filter(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
-      if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
+      if (modelsError) throw new ConfigUpdateAbort(modelsError.status, withFields(modelsError.message, ['models'], 'invalid pass-through entry'));
       // Exceptions: undefined keeps the stored rules, [] clears, an array replaces. The
       // stored list is re-validated against the new models, so a models edit that drops
       // a targeted model is a 400. A kind switch away from passthrough drops the rules.
@@ -2392,7 +2409,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         optimizersUpdate = {};
       } else if (req.body.optimizers !== undefined) {
         const parsed = optimizerConfigSchema.safeParse(req.body.optimizers);
-        if (!parsed.success) throw new ConfigUpdateAbort(400, { error: 'Invalid optimizers config', details: parsed.error.issues });
+        if (!parsed.success) throw new ConfigUpdateAbort(400, { error: 'Invalid optimizers config', details: parsed.error.issues, fields: validationFailedBody('', parsed.error, 'optimizers').fields });
         optimizersUpdate = { optimizers: parsed.data as OptimizerConfig };
       } else if (routers[index]!.optimizers) {
         optimizersUpdate = { optimizers: routers[index]!.optimizers };
@@ -3337,6 +3354,30 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  // ─── GET /api/usage/storage (ROUT-1243) ────────────────────────────────────
+  // What the history files weigh, the retention in force and how the last sweep went. Settings, not a
+  // report: whoever reads the retention reads this. Separate from GET /api/settings because counting
+  // records costs and that one is read often.
+  fastify.get('/api/usage/storage', async (req, reply) => {
+    if (!requirePerm(req, 'settings:read', reply)) return;
+    try {
+      const [usage, activity, settings] = await Promise.all([usageStats(), activityStats(), readConfig('settings')]);
+      return reply.send({
+        usage,
+        activity,
+        retention: {
+          usageRetention: settings.usageRetention ?? null,
+          traceContentRetentionHours: settings.traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS,
+        },
+        sweep: getSweepStatus(),
+      });
+    } catch (err) {
+      // A read failure is an error, never a file of zeros.
+      req.log.error({ err }, 'usage: storage could not be read');
+      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage storage could not be read' });
+    }
+  });
+
   // ─── GET /api/usage/aggregate (ROUT-1100) ──────────────────────────────────
   fastify.get('/api/usage/aggregate', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
@@ -3695,7 +3736,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'traceContentRetentionHours', message }] });
       }
       if (!requirePerm(req, 'trace:capture', reply)) return;
-      audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
+    }
+    // ROUT-1243: a stricter retention deletes records; the caller confirms it (checked below, once the result is known).
+    const confirmDataLoss = (req.body as { confirmDataLoss?: unknown }).confirmDataLoss;
+    if (confirmDataLoss !== undefined && typeof confirmDataLoss !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDataLoss', fields: [{ path: 'confirmDataLoss', message: 'expected a boolean' }] });
     }
     // ROUT-355: publicUrl is '' (clear) or an http(s) URL with a host; trailing slashes are stripped.
     const publicUrlPatch = (req.body as Partial<Settings>).publicUrl;
@@ -3781,6 +3826,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     for (const k of clearKeys) delete (updated as Record<string, unknown>)[k];
     // An empty usageRetention (both limits cleared) removes the key.
     if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
+    // ROUT-1243: nothing is written (or audited) for a retention that deletes records without confirmation.
+    const narrowed = narrowedRetentionFields(current, updated);
+    if (narrowed.length > 0 && confirmDataLoss !== true) {
+      return reply.status(422).send({ error: 'data_loss_unconfirmed', message: DATA_LOSS_MSG, fields: narrowed.map(path => ({ path, message: DATA_LOSS_MSG })) });
+    }
     // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
     if (notifPatch?.channels && updated.notifications) {
       updated.notifications = {
@@ -3829,6 +3879,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
     await writeConfig('settings', updated);
+    if (traceRetentionPatch !== undefined) audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
     if ((req.body as Partial<Settings>).logLevel !== undefined) {
       fastify.log.level = updated.logLevel; // pino applies it live, no restart
       setTraceLogLevel(updated.logLevel);
@@ -4696,13 +4747,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   // ROUT-1205: undo a configuration change. The request goes back through the route that made it, as the
   // caller (permissions, router scope and validation are that route's), and records a new entry (`revertOf`).
-  fastify.post<{ Params: { id: string }; Body: { confirmDisableSecurity?: boolean } | undefined }>('/api/audit/:id/revert', async (req, reply) => {
+  fastify.post<{ Params: { id: string }; Body: { confirmDisableSecurity?: boolean; confirmDataLoss?: boolean } | undefined }>('/api/audit/:id/revert', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['settings:write', 'profiles:manage'])) return;
     const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
     if (!entry) return reply.status(404).send({ error: 'Not found' });
     const plan = planRevert(entry);
     if ('status' in plan) return reply.status(plan.status).send(plan.body);
     if (req.body?.confirmDisableSecurity === true && plan.url.startsWith('/api/routers/')) plan.body['confirmDisableSecurity'] = true;
+    if (req.body?.confirmDataLoss === true && plan.url === '/api/settings') plan.body['confirmDataLoss'] = true;
     const conflict = (fields: unknown) => reply.status(409).send({ error: 'config_change_conflict', message: 'The configuration changed after this entry; undo it from the current state instead', fields, revertOf: entry.id });
     // Early answer; the write route repeats the check under its own lock, which is the one that counts.
     const stored = plan.target.kind === 'router' ? (await readConfig('routers')).find(r => r.id === plan.target.id)

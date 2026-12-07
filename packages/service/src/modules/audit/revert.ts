@@ -71,7 +71,8 @@ export function planRevert(entry: AuditEntry): RevertPlan | RevertRefusal {
     if (c.redacted) { skipped.push({ field: c.field, reason: 'redacted' }); continue; }
     if (!supported(c.field)) { skipped.push({ field: c.field, reason: 'not_revertible' }); continue; }
     const before = c.before ?? null;
-    if (entry.action === 'router:profiles:update') body[ASSIGN_FIELD[c.field]!] = before ?? { mode: 'custom' };
+    // 'custom' is the router's own settings; null is no profile, except for routing, which has no such state (entries before ROUT-1236).
+    if (entry.action === 'router:profiles:update') body[ASSIGN_FIELD[c.field]!] = before === 'custom' || (before === null && c.field === 'routingProfileId') ? { mode: 'custom' } : before;
     else if (before === null && entry.action === 'router:update') {
       if (ROUTER_NO_CLEAR.has(c.field)) { skipped.push({ field: c.field, reason: 'not_revertible' }); continue; }
       body[c.field] = c.field in ROUTER_ABSENT ? ROUTER_ABSENT[c.field] : null;
@@ -80,7 +81,7 @@ export function planRevert(entry: AuditEntry): RevertPlan | RevertRefusal {
       // The profile PATCH rejects null for traceContent; absent means off.
       body[c.field] = before === null && entry.action === 'profile:update' && c.field === 'traceContent' ? false : before;
     }
-    expect[c.field] = c.after ?? null;
+    expect[c.field] = c.after ?? (c.field === 'routingProfileId' ? 'custom' : null);
     reverted.push(c.field);
   }
   if (!reverted.length) return refuse('Every changed field is redacted or cannot be undone');

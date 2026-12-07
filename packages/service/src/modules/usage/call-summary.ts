@@ -177,6 +177,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.callConfig ? { tier: record.callConfig.tier } : {}),
       ...(applied && Object.keys(applied).length > 0 ? { applied } : {}),
       ...(record.callConfig?.skipped?.length ? { skipped: record.callConfig.skipped.map((s) => ({ setting: s.setting, reason: s.reason })) } : {}),
+      ...(record.callConfig?.effortReason ? { effortReason: record.callConfig.effortReason } : {}),
       ...(record.experimentId ? { experimentId: record.experimentId } : {}),
       ...(record.orchestratorId ? { orchestratorId: record.orchestratorId } : {}),
     },

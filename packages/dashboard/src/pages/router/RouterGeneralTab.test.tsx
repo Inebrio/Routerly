@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterGeneralTab } from './RouterGeneralTab';
@@ -9,6 +10,7 @@ vi.mock('../../api', () => ({
   updateRouter: vi.fn(),
   getSettings: vi.fn(),
   getNotificationChannels: vi.fn(),
+  getModels: vi.fn(),
 }));
 
 vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
@@ -24,7 +26,8 @@ vi.mock('../../hooks/useUnsavedChanges', () => ({
   ),
 }));
 
-import { createRouter, updateRouter, getSettings, getNotificationChannels } from '../../api';
+import { createRouter, updateRouter, getSettings, getNotificationChannels, getModels } from '../../api';
+const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetChannels = vi.mocked(getNotificationChannels as () => Promise<unknown>);
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { useAuth } from '../../AuthContext';
@@ -39,6 +42,7 @@ const mockUseUnsavedChanges = vi.mocked(useUnsavedChanges);
 
 const mockRouter = {
   id: 'proj-1',
+  revision: 'r1',
   name: 'Test Router',
   models: [{ modelId: 'openai/gpt-4o' }],
   tokens: [],
@@ -70,7 +74,8 @@ function renderTab(router: Record<string, unknown> | null = mockRouter, hash = '
 
 beforeEach(() => {
   mockGetSettings.mockResolvedValue({ publicUrl: 'https://api.example.com', port: 3000 });
-  mockUpdateRouter.mockResolvedValue({ ...mockRouter });
+  // The service answers with the stored router and a new revision: echo what was sent on top of the fixture.
+  mockUpdateRouter.mockImplementation(async (_id, body) => ({ ...mockRouter, ...(body as object), revision: 'r-next' }));
   mockGetChannels.mockRejectedValue(new Error('403'));
   allow('notification:write', 'settings:read', 'router:write', 'trace:capture');
   mockCreateRouter.mockResolvedValue({ id: 'proj-new', name: 'New', models: [], token: 'sk-rt-abc123' });
@@ -263,7 +268,9 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
   });
 
   it('saving the tab sends no quota token alert, so the saved one is kept (ROUT-1062)', async () => {
-    const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    const stored = { ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } };
+    mockUpdateRouter.mockImplementation(async (_id, body) => ({ ...stored, ...(body as object), revision: 'r-next' }));
+    const { setRouter } = renderTab(stored);
     await userEvent.click(await screen.findByRole('switch', { name: /Send quota-based models last/i }));
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
@@ -627,7 +634,8 @@ describe('router tool loop switch (ROUT-1075)', () => {
     renderTab();
     expect((await screen.findByRole('switch', { name }) as HTMLInputElement).checked).toBe(false);
     expect(screen.getByText(/Tool steps of a task stay on one model, on all protocols/)).toBeTruthy();
-    const link = screen.getByRole('link', { name: 'Open documentation' });
+    // First docs link of the tab: the tool loop one (the accessory requests rule has the next, ROUT-1222).
+    const link = screen.getAllByRole('link', { name: 'Open documentation' })[0]!;
     expect(link.getAttribute('href')).toBe('https://doc.routerly.ai/next/concepts/routing#same-model-during-tool-use-keepmodelintoolloop');
     expect(link.getAttribute('target')).toBe('_blank');
   });
@@ -643,7 +651,7 @@ describe('router tool loop switch (ROUT-1075)', () => {
     const others = screen.getAllByRole('switch') as HTMLInputElement[];
     expect(others.length).toBeGreaterThanOrEqual(2);
     expect(others.filter(s => !s.disabled)).toEqual([]);
-    expect(screen.getByRole('link', { name: 'Open documentation' }).closest('fieldset')).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Open documentation' }).map(l => l.closest('fieldset'))).toEqual([null, null]);
   });
 
   it.each(['orchestrator', 'passthrough'])('is not offered on a router of kind %s', async (kind) => {
@@ -651,5 +659,180 @@ describe('router tool loop switch (ROUT-1075)', () => {
     await screen.findByRole('button', { name: /Advanced settings/i });
     expect(screen.queryByRole('switch', { name })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Open documentation' })).toBeNull();
+  });
+});
+
+describe('RouterGeneralTab — accessory requests (ROUT-1222)', () => {
+  const chat = (id: string, extra: Record<string, unknown> = {}) => ({ id, name: id, provider: 'openai', kind: 'chat', enabled: true, ...extra });
+  const MODELS = [chat('anthropic/claude-haiku-4-5'), chat('openai/gpt-4o-mini'), chat('openai/gpt-4o'), { ...chat('openai/emb'), kind: 'embedding' }];
+  const SWITCH = /Serve them without AI routing/i;
+  const withModels = () => { allow('router:write', 'model:read'); mockGetModels.mockResolvedValue(MODELS); };
+
+  it('is off by default, in view next to the tool-loop switch, with a documentation link', async () => {
+    withModels();
+    renderTab();
+    const sw = await screen.findByRole('switch', { name: SWITCH });
+    expect((sw as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('radiogroup', { name: /Who serves them/i })).toBeNull();
+    const links = screen.getAllByRole('link', { name: 'Open documentation' });
+    expect(links.map(l => l.getAttribute('href'))).toContain('https://doc.routerly.ai/next/concepts/routing#accessory-requests-rule');
+  });
+
+  it('turned on, no mode is preselected and Save stays disabled with the reason', async () => {
+    withModels();
+    renderTab();
+    await userEvent.click(await screen.findByRole('switch', { name: SWITCH }));
+    const group = screen.getByRole('radiogroup', { name: /Who serves them/i });
+    expect(group.querySelectorAll('[aria-checked="true"]')).toHaveLength(0);
+    expect(screen.getByText(/Choose who serves them/i)).toBeTruthy();
+    expect((screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('saves the client-model mode', async () => {
+    withModels();
+    const { setRouter } = renderTab();
+    await userEvent.click(await screen.findByRole('switch', { name: SWITCH }));
+    await userEvent.click(screen.getByRole('radio', { name: /Model asked by the client/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ auxiliaryRequests: { enabled: true, serveWith: 'client-model' } })));
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ auxiliaryRequests: { enabled: true, serveWith: 'client-model' } })));
+  });
+
+  it('dedicated model: the main model is required, then saved with its reserves', async () => {
+    withModels();
+    renderTab();
+    await userEvent.click(await screen.findByRole('switch', { name: SWITCH }));
+    await userEvent.click(screen.getByRole('radio', { name: /Dedicated model/i }));
+    expect(screen.getByText(/Choose the model that serves them/i)).toBeTruthy();
+    expect((screen.getByRole('button', { name: /Save changes/i }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/a Claude model is recommended/i)).toBeTruthy();
+    const section = screen.getByTestId('auxiliary-requests');
+    await userEvent.click(within(section).getByRole('combobox', { name: 'Model' }));
+    // chat models only
+    expect(screen.getAllByRole('option').some(o => o.textContent?.includes('openai/emb'))).toBe(false);
+    expect(screen.getAllByRole('option').some(o => o.textContent?.includes('gpt-4o-mini'))).toBe(true);
+    await userEvent.click(await screen.findByRole('option', { name: /claude-haiku-4-5/ }));
+    await userEvent.click(within(section).getByRole('button', { name: /Advanced settings/i }));
+    await userEvent.click(within(section).getByRole('button', { name: /fallback model/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const sent = (mockUpdateRouter.mock.calls[0]![1] as { auxiliaryRequests: { modelIds: string[] } }).auxiliaryRequests;
+    expect(sent.modelIds[0]).toBe('anthropic/claude-haiku-4-5');
+    expect(sent.modelIds).toHaveLength(2);
+    expect(sent).toMatchObject({ enabled: true, serveWith: 'models' });
+  });
+
+  it('pre-fills a saved dedicated configuration and sends it back only when changed', async () => {
+    withModels();
+    const router = { ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['anthropic/claude-haiku-4-5', 'openai/gpt-4o-mini'] } };
+    renderTab(router);
+    expect(((await screen.findByRole('switch', { name: SWITCH })) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole('radio', { name: /Dedicated model/i }).getAttribute('aria-checked')).toBe('true');
+    // change only the name: the rule is not sent
+    const name = screen.getByDisplayValue('Test Router');
+    await userEvent.type(name, ' 2');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls[0]![1]).not.toHaveProperty('auxiliaryRequests');
+  });
+
+  it('switching a saved rule off keeps its choice, saved as off', async () => {
+    withModels();
+    const router = { ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['anthropic/claude-haiku-4-5'] } };
+    renderTab(router);
+    await userEvent.click(await screen.findByRole('switch', { name: SWITCH }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ auxiliaryRequests: { enabled: false, serveWith: 'models', modelIds: ['anthropic/claude-haiku-4-5'] } })));
+  });
+
+  it('a saved reserve that cannot be selected opens Advanced settings and names why', async () => {
+    allow('router:write', 'model:read');
+    mockGetModels.mockResolvedValue([...MODELS, chat('openai/old', { enabled: false })]);
+    renderTab({ ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['openai/gpt-4o-mini', 'openai/old'] } });
+    expect(await screen.findByTestId('auxiliary-reserves')).toBeTruthy();
+    expect(await screen.findByTestId('blocked-model-notice')).toBeTruthy();
+  });
+
+  it('shows the model list error and the empty list with their notices', async () => {
+    allow('router:write', 'model:read');
+    mockGetModels.mockRejectedValue(new Error('boom'));
+    const router = { ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['openai/gpt-4o-mini'] } };
+    const first = renderTab(router);
+    expect((await screen.findAllByTestId('model-list-notice'))[0]!.textContent).toMatch(/Could not load the models/i);
+    first.unmount();
+    mockGetModels.mockResolvedValue([{ ...chat('openai/emb'), kind: 'embedding' }]);
+    renderTab({ ...router, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: [] } });
+    expect((await screen.findAllByTestId('model-list-notice'))[0]).toBeTruthy();
+  });
+
+  it('puts the server refusal of a field under the section', async () => {
+    withModels();
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('Invalid auxiliaryRequests'), { status: 400, fields: [{ path: 'auxiliaryRequests.serveWith', message: 'not allowed here' }] }));
+    renderTab({ ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['openai/gpt-4o-mini'] } });
+    await userEvent.click(await screen.findByRole('radio', { name: /Model asked by the client/i }));
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByText('not allowed here')).toBeTruthy();
+  });
+
+  it('read-only without router:write, and no model read without model:read', async () => {
+    allow();
+    renderTab({ ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['openai/gpt-4o-mini'] } });
+    const sw = await screen.findByRole('switch', { name: SWITCH });
+    expect((sw as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByRole('radio', { name: /Dedicated model/i }).hasAttribute('disabled')).toBe(true);
+    expect(mockGetModels).not.toHaveBeenCalled();
+  });
+
+  it('is not offered on a passthrough or orchestrator router', async () => {
+    renderTab({ ...mockRouter, kind: 'passthrough' });
+    await screen.findByRole('button', { name: /Advanced settings/i });
+    expect(screen.queryByRole('switch', { name: SWITCH })).toBeNull();
+  });
+});
+
+describe('RouterGeneralTab — revision (ROUT-1254)', () => {
+  // Real context state, as RouterLayout holds it: what setRouter receives is what the next save reads.
+  function renderWithState() {
+    function LayoutWrapper() {
+      const [router, setRouter] = useState<Record<string, unknown> | null>(mockRouter);
+      return <Outlet context={{ router, setRouter }} />;
+    }
+    return render(
+      <MemoryRouter initialEntries={['/dashboard/routers/proj-1/general']}>
+        <Routes>
+          <Route path="/dashboard/routers/:id" element={<LayoutWrapper />}>
+            <Route path="general" element={<RouterGeneralTab />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('two saves in a row: the second sends the revision the first one returned, no false conflict', async () => {
+    let n = 0;
+    mockUpdateRouter.mockImplementation(async (_id, body) => ({ ...mockRouter, ...(body as object), revision: `r${++n + 1}` }));
+    renderWithState();
+    const name = await screen.findByPlaceholderText('My app');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'First');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1', name: 'First' });
+    // The form starts again from the response: the saved name, nothing left "modified".
+    await waitFor(() => expect((screen.getByPlaceholderText('My app') as HTMLInputElement).value).toBe('First'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Second');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2', name: 'Second' });
+  });
+
+  it('a 409 revision_conflict shows the conflict notice instead of the form error (ROUT-1255)', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('This was changed after the page was opened: nothing was saved. Reload the page to see the current data.'), { status: 409, code: 'revision_conflict' }));
+    renderWithState();
+    await userEvent.type(await screen.findByPlaceholderText('My app'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByTestId('revision-conflict')).toBeInTheDocument();
+    expect(document.querySelector('.form-error')).toBeNull();
   });
 });

@@ -223,7 +223,7 @@ missing data point, not a failure: the call is never affected.
 
 | Permission | Grants |
 |------------|--------|
-| `experiments:read` | List experiments, read one, read its metrics |
+| `experiments:read` | List experiments, read one, read its metrics (also through the MCP tools). Admin, operator and viewer hold it |
 | `experiments:manage` | Create, edit, delete, manage tokens |
 
 ---
@@ -240,3 +240,8 @@ Experiments are stored in `experiments.json` under the Routerly home. See
 - Dashboard: [Experiments](../dashboard/experiments.md)
 - CLI: [`routerly experiments`](../cli/commands.md#routerly-experiments)
 - API: [Experiments](../api/management.md#experiments)
+- MCP: read-only tools `list_experiments` and `get_experiment_metrics`, see [MCP](./mcp.md)
+
+The four surfaces read the same `GET /api/experiments/:id/metrics`, so on the
+same window they show the same `totalCalls`, `uncountedRecords` and per-variant
+numbers.

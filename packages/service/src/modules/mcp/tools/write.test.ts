@@ -9,7 +9,7 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, setRouterQuotaLastResortTool, toggleModelTool } from './write.js'
+import { createRouterTokenTool, setRouterQuotaLastResortTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
@@ -125,58 +125,6 @@ describe('createRouterTokenTool', () => {
     const res = await createRouterTokenTool.handler({}, authCtx(), noApi)
 
     expect(res.isError).toBe(true)
-    expect(mockWriteConfig).not.toHaveBeenCalled()
-  })
-})
-
-describe('toggleModelTool', () => {
-  it('is a write-scoped tool gated on router:write and the config-store DI token', () => {
-    expect(toggleModelTool.name).toBe('toggle_model')
-    expect(toggleModelTool.scope).toBe('write')
-    expect(toggleModelTool.permission).toBe('router:write')
-    expect(toggleModelTool.requires.key).toBe('config.store')
-  })
-
-  it('flips an absent enabled flag to false and persists it', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
-
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: false, revision: expect.any(String) })
-    const written = mockWriteConfig.mock.calls[0]!
-    expect(written[0]).toBe('routers')
-    expect((written[1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(false)
-  })
-
-  it('flips an explicit false back to true', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o', enabled: false }] })
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
-
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: true, revision: expect.any(String) })
-    expect((mockWriteConfig.mock.calls[0]![1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(true)
-  })
-
-  it('returns isError and performs no write when the model ref is absent', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await toggleModelTool.handler({ modelId: 'nope' }, authCtx(router), noApi)
-
-    expect(res.isError).toBe(true)
-    expect(res.content[0]!.text).toContain('nope')
-    expect(mockWriteConfig).not.toHaveBeenCalled()
-  })
-
-  it('returns isError and performs no write when no router is accessible', async () => {
-    const res = await toggleModelTool.handler(
-      { modelId: 'openai/gpt-4o' },
-      mcpAuthContext({ routers: [] }), noApi)
-
-    expect(res.isError).toBe(true)
-    expect(res.content[0]!.text).toContain('no router')
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })

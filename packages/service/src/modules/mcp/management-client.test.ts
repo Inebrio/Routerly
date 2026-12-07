@@ -9,6 +9,7 @@ vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undef
 vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
 
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
 import { logAudit } from '../audit/logger.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
 import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
@@ -117,7 +118,7 @@ const call = async (name: string, tool: string, args: object = {}) => {
   return { isError: r.isError === true, text: r.content[0].text as string }
 }
 const listed = async (name: string): Promise<string[]> => (await rpc(name, 'tools/list')).tools.map((t: { name: string }) => t.name)
-const WRITES = ['create_router_token', 'toggle_model']
+const WRITES = ['create_router_token', 'update_router_config']
 const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
 const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
 
@@ -216,7 +217,7 @@ describe('write tools', () => {
     expect((await call('operator-write', 'create_router_token', { routerId: 'support' })).isError).toBe(false)
   })
   it('refuses a viewer', async () => {
-    expect((await call('viewer-write', 'toggle_model', { routerId: 'support', modelId: 'openai/gpt-4o' })).isError).toBe(true)
+    expect((await call('viewer-write', 'update_router_config', { routerId: 'support', quotaPriority: true })).isError).toBe(true)
   })
 })
 
@@ -364,6 +365,73 @@ describe('list_connections and set_connection_quota_cost (ROUT-1061)', () => {
   })
 })
 
+
+describe('set_quota_weights (ROUT-1258)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], freeWindow: 'unified-7d' }
+  beforeEach(() => {
+    // The support router serves openai/gpt-4o: put it on the subscription connection, which has a quota declared.
+    instances.push({ id: 'openai/gpt-4o', connectionId: 'c-sub', upstreamModelId: 'gpt-4o', contextWindow: 0, cost: { inputPerMillion: 2, outputPerMillion: 8 } })
+    ;(connections[0] as Record<string, unknown>)['quota'] = structuredClone(stored)
+  })
+
+  it.each(['admin-conn', 'admin-conn-write-only'])('%s sets the weights by label keeping the rest of the quota, then clears them', async (name) => {
+    const set = await call(name, 'set_quota_weights', { routerId: 'support', connection: ' claude sub ', output: 5, cacheRead: 0 })
+    expect(set.isError).toBe(false)
+    const body = JSON.parse(set.text)
+    expect(body).toMatchObject({ id: 'c-sub', quotaWeights: { output: 5, cacheRead: 0 } })
+    expect(body.weights).toEqual([{
+      modelId: 'openai/gpt-4o', input: { value: 1, origin: 'price' }, output: { value: 5, origin: 'set' },
+      cacheRead: { value: 0, origin: 'set' }, cacheWrite: { value: null, origin: 'unknown' },
+    }])
+    expectNoSecrets(set.text, SECRETS)
+    expect(connections[0]).toMatchObject({ quota: { ...stored, weights: { output: 5, cacheRead: 0 } }, credentials: { oauthEnc: 'enc-secret-value' } })
+    expect(actions('connection:update')[0]).toMatchObject({ result: 'success' })
+    expect(actions('mcp:set_quota_weights')[0]).toMatchObject({ result: 'success' })
+
+    const cleared = await call(name, 'set_quota_weights', { routerId: 'support', connection: 'c-sub', clear: true })
+    expect(cleared.isError).toBe(false)
+    expect(JSON.parse(cleared.text)).not.toHaveProperty('quotaWeights')
+    expect(JSON.parse(cleared.text).weights[0].output).toEqual({ value: 4, origin: 'price' })
+    expect(connections[0]).toMatchObject({ quota: stored })
+    expect((connections[0] as Record<string, any>)['quota']).not.toHaveProperty('weights')
+  })
+
+  it('a quota left empty by clear is removed', async () => {
+    ;(connections[0] as Record<string, unknown>)['quota'] = { weights: { output: 5 } }
+    await call('admin-conn', 'set_quota_weights', { routerId: 'support', connection: 'c-sub', clear: true })
+    expect(connections[0]).not.toHaveProperty('quota')
+  })
+
+  it('refuses a connection the resolved router does not use, and writes nothing', async () => {
+    const res = await call('admin-conn', 'set_quota_weights', { routerId: 'support', connection: 'DeepSeek', output: 1 })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('not used by router support')
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-conn'])('%s cannot set them: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_quota_weights')
+    const res = await call(name, 'set_quota_weights', { routerId: 'support', connection: 'c-sub', output: 1 })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('connections:manage')
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+
+  it.each([
+    [{ routerId: 'support', connection: 'c-sub' }, 'or clear: true'],
+    [{ routerId: 'support', connection: 'c-sub', clear: true, output: 1 }, 'or clear: true'],
+    [{ routerId: 'support', connection: 'c-sub', input: -1 }, 'quota.weights.input'],
+    [{ routerId: 'support', connection: 'ghost', clear: true }, 'Connection not found'],
+    [{ routerId: 'support', clear: true }, 'connection must be'],
+    [{ connection: 'c-sub', output: 1 }, 'routerId is required'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-conn', 'set_quota_weights', args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+})
 
 describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-1062)', () => {
   const READ = 'get_quota_consumption'
@@ -706,6 +774,8 @@ describe('set_profile_policy (ROUT-1216)', () => {
       if (key === 'profiles') profiles = structuredClone(value) as never
       return baseWrite(key as never, value)
     }) as never)
+    // PATCH /api/profiles/:id writes under updateConfig (ROUT-1236): through the read and write above.
+    vi.mocked(updateConfig).mockImplementation(updateConfigVia(vi.mocked(readConfig) as never, vi.mocked(writeConfig) as never) as never)
   })
   const stored = () => profiles.find((p) => p.id === 'prof-1')!
   const untouched = () => expect(writeConfig).not.toHaveBeenCalledWith('profiles', expect.anything())
@@ -760,7 +830,8 @@ describe('router revision on MCP (ROUT-1228)', () => {
   beforeEach(() => {
     routers = structuredClone([
       ...ROUTERS,
-      { id: 'smart', name: 'smart', kind: 'router', members: [], tokens: [], models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'own/main' }], policies: [{ id: 'llm1', type: 'llm', enabled: true, config: { routingModelId: 'own/main' } }] },
+      { id: 'smart', name: 'smart', kind: 'router', members: [], tokens: [], models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'own/main' }], policies: [{ id: 'llm1', type: 'llm', enabled: true, config: { routingModelId: 'own/main' } }],
+        callConfig: { enabled: true, policies: [], tiers: {} } },
     ]) as never
     const base = vi.mocked(readConfig).getMockImplementation()!
     const instances = ['own/main', 'openai/gpt-4o'].map((id) => ({ id, connectionId: 'c-key', modelId: id }))
@@ -777,9 +848,10 @@ describe('router revision on MCP (ROUT-1228)', () => {
   const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
   // Every MCP tool that changes an existing router, with a valid change of its own.
   const WRITERS: Array<[string, object]> = [
-    ['toggle_model', { modelId: 'openai/gpt-4o' }],
+    ['update_router_config', { quotaPriority: true }],
     ['reorder_router_models', { modelIds: ['own/main', 'openai/gpt-4o'] }],
     ['set_router_quota_last_resort', { enabled: true }],
+    ['set_router_fixed_effort', { enabled: true }],
     ['set_router_quota_consumption_alert', { enabled: true, tokensPerHour: 1000 }],
     ['set_router_cache_settings', { inhibitCostlierModels: true }],
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
@@ -794,30 +866,25 @@ describe('router revision on MCP (ROUT-1228)', () => {
     expect(listedRouters.find((r: { id: string }) => r.id === 'smart').revision).toBe(fromApi)
   })
 
-  it('toggle_model with the current revision writes and answers the new one', async () => {
+  it('update_router_config with the current revision writes and answers the new one in the router', async () => {
     const before = current()
-    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    const res = await call('admin-write', 'update_router_config', { routerId: 'smart', quotaPriority: true, revision: before })
     expect(res.isError).toBe(false)
     const body = JSON.parse(res.text)
-    expect(body).toMatchObject({ modelId: 'openai/gpt-4o', enabled: false })
-    expect(body.revision).toBe(current())
-    expect(body.revision).not.toBe(before)
+    expect(body.router).toMatchObject({ id: 'smart', quotaPriority: true })
+    expect(body.router.revision).toBe(current())
+    expect(body.router.revision).not.toBe(before)
   })
 
-  it('toggle_model twice with the same revision flips once: the second is a revision_conflict with the current revision', async () => {
+  it('update_router_config twice with the same revision writes once: the second is a revision_conflict with the current revision', async () => {
     const before = current()
-    await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    await call('admin-write', 'update_router_config', { routerId: 'smart', quotaPriority: true, revision: before })
     const snapshot = structuredClone(stored())
-    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    const res = await call('admin-write', 'update_router_config', { routerId: 'smart', keepModelInToolLoop: true, revision: before })
     expect(res.isError).toBe(true)
     expect(res.text).toContain('409 revision_conflict')
     expect(res.text).toContain(current())
     expect(stored()).toEqual(snapshot)
-  })
-
-  it('toggle_model without a revision works as before', async () => {
-    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o' })
-    expect(JSON.parse(res.text)).toMatchObject({ modelId: 'openai/gpt-4o', enabled: false, revision: current() })
   })
 
   it.each(WRITERS)('%s refuses a stale revision with revision_conflict and writes nothing', async (tool, args) => {
@@ -831,10 +898,12 @@ describe('router revision on MCP (ROUT-1228)', () => {
   it.each(WRITERS)('%s writes with the current revision, or without one, and answers the new revision', async (tool, args) => {
     const withRevision = await call('admin-write', tool, { routerId: 'smart', ...args, revision: current() })
     expect(withRevision.isError).toBe(false)
-    expect(JSON.parse(withRevision.text).revision).toBe(current())
+    // update_router_config answers the whole router, the revision inside it.
+    const revisionOf = (text: string) => JSON.parse(text).revision ?? JSON.parse(text).router.revision
+    expect(revisionOf(withRevision.text)).toBe(current())
     const without = await call('admin-write', tool, { routerId: 'smart', ...args })
     expect(without.isError).toBe(false)
-    expect(JSON.parse(without.text).revision).toBe(current())
+    expect(revisionOf(without.text)).toBe(current())
   })
 
   it.each(WRITERS)('%s refuses a revision that is not a string, nothing written', async (tool, args) => {
