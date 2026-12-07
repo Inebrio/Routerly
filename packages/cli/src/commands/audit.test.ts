@@ -379,11 +379,13 @@ describe('routerly audit revert', () => {
 
   it('data loss without a terminal: says --confirm-data-loss and writes nothing (ROUT-1243)', async () => {
     setTty(false);
-    routes({ 'GET /api/audit/c1': entry, 'GET /api/routers/r1': { name: 'Main' }, 'POST /api/audit/c1/revert': new ApiError(422, 'stricter', 'data_loss_unconfirmed', undefined, {}) });
+    routes({ 'GET /api/audit/c1': entry, 'GET /api/routers/r1': { name: 'Main' }, 'POST /api/audit/c1/revert': new ApiError(422, 'Stricter retention. Send confirmDataLoss: true to confirm.', 'data_loss_unconfirmed', undefined, {}) });
     const { err, exit } = io();
     await expect(run('revert', 'c1', '--yes')).rejects.toThrow('exit');
     expect(exit).toHaveBeenCalledWith(1);
     expect(err.join('\n')).toContain('Pass --confirm-data-loss to confirm. Nothing was changed.');
+    expect(err.join('\n')).toContain('Stricter retention.');
+    expect(err.join('\n')).not.toContain('confirmDataLoss');
     expect(posts()).toHaveLength(1);
   });
 
