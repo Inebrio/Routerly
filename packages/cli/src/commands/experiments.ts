@@ -371,7 +371,11 @@ Examples:
           return;
         }
         if (metrics.variants.length === 0 || metrics.totalCalls === 0) {
-          console.log(chalk.yellow('No calls in this window yet. Point a client at the experiment token to start the comparison.'));
+          console.log(chalk.yellow('No completion calls measured in this window. Only completion calls made with the experiment token are counted; calls made with a router token, even one of its variants, are not.'));
+          const n = metrics.uncountedRecords ?? 0;
+          console.log(n > 0
+            ? `${n} record${n === 1 ? '' : 's'} of this experiment ${n === 1 ? 'was' : 'were'} not counted: they are not completion calls of the client (for example embeddings, audio, images, rerank, or internal routing and guardrail calls) or have no variant attributed.`
+            : 'Point a client at the experiment token to start the comparison.');
           return;
         }
         console.log(chalk.bold(`\n${metrics.totalCalls} call${metrics.totalCalls !== 1 ? 's' : ''} measured\n`));
@@ -380,16 +384,19 @@ Examples:
           colAligns: ['left', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right'],
         });
         for (const v of metrics.variants) {
+          // No call in the window: nothing was measured, so a dash, not a zero that reads as a result.
+          const none = chalk.gray('-');
+          const measured = v.calls > 0;
           table.push([
             (v.name ?? v.variantId) + (v.enoughSamples ? '' : chalk.yellow(' (low sample)')),
             String(v.calls),
             v.errors > 0 ? `${v.errors} (${(v.errorRate * 100).toFixed(1)}%)` : '0',
-            `${v.inputTokens.toLocaleString()} / ${v.outputTokens.toLocaleString()}`,
-            fmtCost(v.cost),
-            fmtCost(v.avgCostPerCall),
-            fmtMs(v.avgLatencyMs),
-            fmtMs(v.p95LatencyMs),
-            v.avgTtftMs !== undefined ? fmtMs(v.avgTtftMs) : chalk.gray('-'),
+            measured ? `${v.inputTokens.toLocaleString()} / ${v.outputTokens.toLocaleString()}` : none,
+            measured ? fmtCost(v.cost) : none,
+            measured ? fmtCost(v.avgCostPerCall) : none,
+            measured ? fmtMs(v.avgLatencyMs) : none,
+            measured ? fmtMs(v.p95LatencyMs) : none,
+            measured && v.avgTtftMs !== undefined ? fmtMs(v.avgTtftMs) : none,
             v.avgScore !== undefined ? `${v.avgScore.toFixed(1)} / 10 (${v.judgedCalls})` : chalk.gray('-'),
           ]);
         }

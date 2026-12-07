@@ -3027,6 +3027,32 @@ The judge score is the only column the window does not narrow: it is a running
 average kept on the experiment, so it always reads over the experiment's whole
 life, and its call count can exceed the calls measured in the window.
 
+A variant with no call in the window shows `-` in Tokens in / out, Cost,
+Cost / call, Avg latency, p95 and TTFT: nothing was measured, so there is no
+number to show. Calls and Errors stay `0`, a measured zero.
+
+Only the chat and completion calls made with the **experiment token** are
+counted. When none landed in the window, the command prints instead of the
+table:
+
+```
+No completion calls measured in this window. Only completion calls made with the experiment token are counted; calls made with a router token, even one of its variants, are not.
+```
+
+followed, when the experiment has records the comparison leaves out
+(`uncountedRecords` > 0), by:
+
+```
+3 records of this experiment were not counted: they are not completion calls of the client (for example embeddings, audio, images, rerank, or internal routing and guardrail calls) or have no variant attributed.
+```
+
+or, when the experiment was never used, by
+`Point a client at the experiment token to start the comparison.`
+
+`--json` prints the API object as is, `uncountedRecords` included, also with
+no call; the exit code is `0`. Requires `experiments:read`: without it the
+command exits `1` with the API's 403 error.
+
 ```bash
 routerly experiments metrics 8f2c1d64 --days 7
 ```
