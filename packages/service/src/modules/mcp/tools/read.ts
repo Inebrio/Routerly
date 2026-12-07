@@ -1,6 +1,6 @@
 import { cacheTotals, USAGE_GROUP_BY } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
-import type { ChatCompletionRequest, ExperimentConfig } from '@routerly/shared'
+import type { ChatCompletionRequest, ExperimentConfig, McpManagementApi } from '@routerly/shared'
 import {
   CATALOG,
   ROUTER,
@@ -247,10 +247,24 @@ export const routePreviewTool: McpToolEntry = {
  * GET /api/usage/aggregate (ROUT-1100) with the identity and permissions of the token. Never reads a router the
  * token owner cannot reach. A cost that is unknown is null, never summed as 0.
  */
+/**
+ * The cacheQuota block of GET /api/usage?cacheQuota=1 for these routers and window (ROUT-1260): computed once in
+ * modules/usage/cache-metrics.ts behind the route, so MCP, CLI and API give the same figures for the same records.
+ */
+async function readCacheQuota(api: McpManagementApi, routerIds: string[], from: string, to?: string, auxiliary?: string) {
+  const res = await api.request('GET', '/api/usage', {
+    query: {
+      cacheQuota: '1', period: 'custom', from, to, auxiliary, pageSize: '1',
+      routerId: routerIds.length === 1 ? routerIds[0] : undefined, routerIds: routerIds.length > 1 ? routerIds.join(',') : undefined,
+    },
+  })
+  return res.status < 400 ? { cacheQuota: (res.body as { cacheQuota?: unknown }).cacheQuota ?? null } : { error: apiResult(res) }
+}
+
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window. `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
+    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -305,6 +319,8 @@ export const usageSummaryTool: McpToolEntry = {
     const since = from !== undefined ? Date.parse(from) : Date.now() - windowHours * 3_600_000
     const until = to !== undefined ? Date.parse(to) : Infinity
     const mine = new Set(routerIds)
+    const cq = await readCacheQuota(api, routerIds, new Date(since).toISOString(), to, auxiliary)
+    if ('error' in cq) return cq.error
     const records = await readUsageRecords({ sinceMs: since })
     const inWindow = records.filter((r) => mine.has(r.routerId) && !(Date.parse(r.timestamp) > until))
     const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
@@ -323,6 +339,7 @@ export const usageSummaryTool: McpToolEntry = {
       byAuxiliary: countAuxiliary(inWindow),
       // Prompt-cache cost of model changes, the same figures as GET /api/usage summary.cacheSwitch (ROUT-1108).
       cacheSwitch: cacheSwitchSummary(scoped),
+      cacheQuota: cq.cacheQuota,
     })
   },
 }
@@ -458,7 +475,7 @@ export const modelHealthTool: McpToolEntry = {
 export const metricsSnapshotTool: McpToolEntry = {
   name: 'get_metrics_snapshot',
   description:
-    "Aggregate metrics for one router (requests by status, tokens, cost, latency percentiles). Other routers' data is never returned.",
+    "Aggregate metrics for one router (requests by status, tokens, cost, latency percentiles since the service started) and cacheQuota: the cache and quota measures of the last 24 hours, the same as GET /api/usage?cacheQuota=1 for that router (null when there is nothing to measure, never 0, with the calls each measure leaves out). Other routers' data is never returned. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { ...ROUTER_ID_PROPERTY },
@@ -467,10 +484,12 @@ export const metricsSnapshotTool: McpToolEntry = {
   scope: 'read',
   permission: 'report:read',
   requires: OBSERVABILITY,
-  async handler(input, authCtx) {
+  async handler(input, authCtx, api) {
     const { routerId } = (input ?? {}) as { routerId?: string }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
+    const cq = await readCacheQuota(api, [resolved.router.id], new Date(Date.now() - 24 * 3_600_000).toISOString())
+    if ('error' in cq) return cq.error
 
     const snap = await getMetricsSnapshot()
     const pname = resolved.router.name
@@ -504,6 +523,7 @@ export const metricsSnapshotTool: McpToolEntry = {
         .filter((e) => e.labels.router === pname)
         .map((e) => ({ model: e.labels.model, quota: e.labels.quota === 'true', value: e.value })),
       latency,
+      cacheQuota: cq.cacheQuota,
     })
   },
 }
