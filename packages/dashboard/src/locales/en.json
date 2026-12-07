@@ -3042,10 +3042,6 @@
         "legendYes": "the model can do it",
         "legendNo": "requests that need it skip this model",
         "items": {
-          "decision": {
-            "label": "Decision model",
-            "hint": "Answers routing decisions over chat, without serving chat requests"
-          },
           "tools": {
             "label": "Tool calling",
             "hint": "Function and tool calls"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON output",
             "hint": "Structured JSON responses"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vector embeddings instead of chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Save changes",
       "createClone": "Create clone",
-      "createModel": "Create model"
+      "createModel": "Create model",
+      "kind": {
+        "label": "Model type",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Decision"
+        },
+        "hints": {
+          "chat": "Answers chat requests. Declare below what it supports.",
+          "embedding": "Generates vector embeddings, not chat completions.",
+          "decision": "Answers questions with predefined options. It cannot serve chat requests."
+        },
+        "lockedProvider": "This provider only serves decision models, so the type cannot change.",
+        "errors": {
+          "kind_conflict": "The type conflicts with the capabilities declared for this model.",
+          "kind_not_supported": "This provider only serves decision models."
+        }
+      }
     },
     "page": {
       "title": "Models: bulk edit",
@@ -4893,7 +4903,8 @@
     "deleteAll": "Delete all captured text"
   },
   "decision": {
-    "egressNotice": "This provider is an external service: the text of requests and responses is sent to it, so it is shared with a third party. Use it only if your data policy allows."
+    "egressNotice": "This provider is an external service: the text of requests and responses is sent to it, so it is shared with a third party. Use it only if your data policy allows.",
+    "egressNoticeViaChat": "This model answers through a chat provider: the text of requests and responses is sent to it, and its confidence is declared by the model itself, not measured. Use it only if your data policy allows."
   },
   "mcpServers": {
     "title": "MCP servers",

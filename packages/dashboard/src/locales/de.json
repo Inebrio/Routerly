@@ -3042,10 +3042,6 @@
         "legendYes": "das Modell kann es",
         "legendNo": "Anfragen, die es brauchen, überspringen dieses Modell",
         "items": {
-          "decision": {
-            "label": "Entscheidungsmodell",
-            "hint": "Beantwortet Routing-Entscheidungen per Chat, bedient aber keine Chat-Anfragen"
-          },
           "tools": {
             "label": "Tool-Aufrufe",
             "hint": "Funktions- und Tool-Aufrufe"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON-Ausgabe",
             "hint": "Strukturierte JSON-Antworten"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-Embeddings statt Chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Änderungen speichern",
       "createClone": "Klon erstellen",
-      "createModel": "Modell erstellen"
+      "createModel": "Modell erstellen",
+      "kind": {
+        "label": "Modelltyp",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Entscheidung"
+        },
+        "hints": {
+          "chat": "Beantwortet Chat-Anfragen. Legen Sie unten fest, was es unterstützt.",
+          "embedding": "Erzeugt Vektor-Embeddings, keine Chat-Antworten.",
+          "decision": "Beantwortet Fragen mit vordefinierten Optionen. Es kann keine Chat-Anfragen bedienen."
+        },
+        "lockedProvider": "Dieser Anbieter bedient nur Entscheidungsmodelle, daher kann der Typ nicht geändert werden.",
+        "errors": {
+          "kind_conflict": "Der Typ steht im Widerspruch zu den für dieses Modell deklarierten Fähigkeiten.",
+          "kind_not_supported": "Dieser Anbieter bedient nur Entscheidungsmodelle."
+        }
+      }
     },
     "page": {
       "title": "Modelle",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Allen erfassten Text löschen"
   },
   "decision": {
-    "egressNotice": "Dieser Anbieter beantwortet Fragen zu Inhalten, daher werden die Texte von Anfragen und Antworten, die ein Feature an ihn sendet, mit diesem Drittanbieter geteilt. Verwenden Sie ihn nur, wenn Ihre Datenrichtlinie dies erlaubt."
+    "egressNotice": "Dieser Anbieter beantwortet Fragen zu Inhalten, daher werden die Texte von Anfragen und Antworten, die ein Feature an ihn sendet, mit diesem Drittanbieter geteilt. Verwenden Sie ihn nur, wenn Ihre Datenrichtlinie dies erlaubt.",
+    "egressNoticeViaChat": "Dieses Modell antwortet über einen Chat-Anbieter: Der Text von Anfragen und Antworten wird an ihn gesendet, und seine Konfidenz wird vom Modell selbst angegeben, nicht gemessen. Verwenden Sie es nur, wenn Ihre Datenrichtlinie es erlaubt."
   },
   "mcpServers": {
     "title": "MCP servers",

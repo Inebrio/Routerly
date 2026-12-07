@@ -3042,10 +3042,6 @@
         "legendYes": "a modell képes rá",
         "legendNo": "az ezt igénylő kérések kihagyják ezt a modellt",
         "items": {
-          "decision": {
-            "label": "Döntési modell",
-            "hint": "Chaten keresztül válaszol az útválasztási döntésekre, chat-kéréseket nem szolgál ki"
-          },
           "tools": {
             "label": "Eszközhívás",
             "hint": "Függvény- és eszközhívások"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON kimenet",
             "hint": "Strukturált JSON válaszok"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektoros embeddingek csevegés helyett"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Módosítások mentése",
       "createClone": "Klón létrehozása",
-      "createModel": "Modell létrehozása"
+      "createModel": "Modell létrehozása",
+      "kind": {
+        "label": "Modell típusa",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Döntés"
+        },
+        "hints": {
+          "chat": "Chat-kérésekre válaszol. Alább adja meg, mit támogat.",
+          "embedding": "Vektoros embeddingeket állít elő, nem chat-válaszokat.",
+          "decision": "Előre meghatározott lehetőségekkel válaszol a kérdésekre. Chat-kéréseket nem tud kiszolgálni."
+        },
+        "lockedProvider": "Ez a szolgáltató csak döntési modelleket szolgál ki, ezért a típus nem módosítható.",
+        "errors": {
+          "kind_conflict": "A típus ütközik a modellhez megadott képességekkel.",
+          "kind_not_supported": "Ez a szolgáltató csak döntési modelleket szolgál ki."
+        }
+      }
     },
     "page": {
       "title": "Modellek",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Az összes rögzített szöveg törlése"
   },
   "decision": {
-    "egressNotice": "Ez a szolgáltató a tartalommal kapcsolatos kérdésekre válaszol, így a hozzá küldött kérések és válaszok szövege megosztásra kerül ezzel a harmadik féllel. Csak akkor használd, ha az adatkezelési szabályzatod ezt engedélyezi."
+    "egressNotice": "Ez a szolgáltató a tartalommal kapcsolatos kérdésekre válaszol, így a hozzá küldött kérések és válaszok szövege megosztásra kerül ezzel a harmadik féllel. Csak akkor használd, ha az adatkezelési szabályzatod ezt engedélyezi.",
+    "egressNoticeViaChat": "Ez a modell chat-szolgáltatón keresztül válaszol: a kérések és válaszok szövege elküldésre kerül neki, a magabiztosságát pedig maga a modell adja meg, nem mérik. Csak akkor használja, ha az adatkezelési szabályzata megengedi."
   },
   "mcpServers": {
     "title": "MCP servers",

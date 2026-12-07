@@ -3042,10 +3042,6 @@
         "legendYes": "malli osaa tämän",
         "legendNo": "tätä vaativat pyynnöt ohittavat tämän mallin",
         "items": {
-          "decision": {
-            "label": "Päätösmalli",
-            "hint": "Vastaa reitityspäätöksiin chatin kautta, mutta ei palvele chat-pyyntöjä"
-          },
           "tools": {
             "label": "Työkalukutsut",
             "hint": "Funktio- ja työkalukutsut"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON-tuloste",
             "hint": "Jäsennellyt JSON-vastaukset"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektoriupotukset keskustelun sijaan"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Tallenna muutokset",
       "createClone": "Luo klooni",
-      "createModel": "Luo malli"
+      "createModel": "Luo malli",
+      "kind": {
+        "label": "Mallin tyyppi",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Päätös"
+        },
+        "hints": {
+          "chat": "Vastaa chat-pyyntöihin. Määritä alla, mitä se tukee.",
+          "embedding": "Luo vektori-embeddingejä, ei chat-vastauksia.",
+          "decision": "Vastaa kysymyksiin ennalta määritetyillä vaihtoehdoilla. Se ei voi palvella chat-pyyntöjä."
+        },
+        "lockedProvider": "Tämä palveluntarjoaja palvelee vain päätösmalleja, joten tyyppiä ei voi vaihtaa.",
+        "errors": {
+          "kind_conflict": "Tyyppi on ristiriidassa tälle mallille ilmoitettujen ominaisuuksien kanssa.",
+          "kind_not_supported": "Tämä palveluntarjoaja palvelee vain päätösmalleja."
+        }
+      }
     },
     "page": {
       "title": "Mallit",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Poista kaikki tallennettu teksti"
   },
   "decision": {
-    "egressNotice": "Tämä tarjoaja vastaa sisältöön liittyviin kysymyksiin, joten sille toimitettujen pyyntöjen ja vastausten tekstit jaetaan tämän kolmannen osapuolen kanssa. Käytä sitä vain, jos tietosuojakäytäntösi sallii sen."
+    "egressNotice": "Tämä tarjoaja vastaa sisältöön liittyviin kysymyksiin, joten sille toimitettujen pyyntöjen ja vastausten tekstit jaetaan tämän kolmannen osapuolen kanssa. Käytä sitä vain, jos tietosuojakäytäntösi sallii sen.",
+    "egressNoticeViaChat": "Tämä malli vastaa chat-palveluntarjoajan kautta: pyyntöjen ja vastausten teksti lähetetään sille, ja sen varmuuden ilmoittaa malli itse, sitä ei mitata. Käytä sitä vain, jos tietokäytäntösi sallii sen."
   },
   "mcpServers": {
     "title": "MCP servers",

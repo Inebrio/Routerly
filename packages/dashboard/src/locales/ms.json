@@ -3042,10 +3042,6 @@
         "legendYes": "model boleh melakukannya",
         "legendNo": "permintaan yang memerlukannya melangkau model ini",
         "items": {
-          "decision": {
-            "label": "Model keputusan",
-            "hint": "Menjawab keputusan penghalaan melalui sembang, tanpa melayani permintaan sembang"
-          },
           "tools": {
             "label": "Panggilan alat",
             "hint": "Panggilan fungsi dan alat"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "Output JSON",
             "hint": "Respons JSON berstruktur"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vektor selain sembang"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Simpan perubahan",
       "createClone": "Buat klon",
-      "createModel": "Buat model"
+      "createModel": "Buat model",
+      "kind": {
+        "label": "Jenis model",
+        "options": {
+          "chat": "Sembang",
+          "embedding": "Embedding",
+          "decision": "Keputusan"
+        },
+        "hints": {
+          "chat": "Menjawab permintaan sembang. Nyatakan di bawah perkara yang disokongnya.",
+          "embedding": "Menjana embedding vektor, bukan penyiapan sembang.",
+          "decision": "Menjawab soalan dengan pilihan yang telah ditetapkan. Ia tidak dapat melayani permintaan sembang."
+        },
+        "lockedProvider": "Penyedia ini hanya melayani model keputusan, jadi jenis tidak boleh diubah.",
+        "errors": {
+          "kind_conflict": "Jenis ini bercanggah dengan keupayaan yang dinyatakan untuk model ini.",
+          "kind_not_supported": "Penyedia ini hanya melayani model keputusan."
+        }
+      }
     },
     "page": {
       "title": "Model",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Padam semua teks yang ditangkap"
   },
   "decision": {
-    "egressNotice": "Pembekal ini menjawab soalan mengenai kandungan, jadi teks permintaan dan jawapan yang dihantar oleh ciri ini dikongsi dengan pihak ketiga tersebut. Gunakannya hanya jika dasar data anda membenarkan."
+    "egressNotice": "Pembekal ini menjawab soalan mengenai kandungan, jadi teks permintaan dan jawapan yang dihantar oleh ciri ini dikongsi dengan pihak ketiga tersebut. Gunakannya hanya jika dasar data anda membenarkan.",
+    "egressNoticeViaChat": "Model ini menjawab melalui penyedia sembang: teks permintaan dan respons dihantar kepadanya, dan tahap keyakinannya dinyatakan oleh model itu sendiri, bukan diukur. Gunakan hanya jika dasar data anda membenarkannya."
   },
   "mcpServers": {
     "title": "MCP servers",

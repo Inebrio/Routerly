@@ -3042,10 +3042,6 @@
         "legendYes": "o modelo consegue fazer",
         "legendNo": "requisições que precisam disso pulam este modelo",
         "items": {
-          "decision": {
-            "label": "Modelo de decisão",
-            "hint": "Responde às decisões de roteamento por chat, sem atender requisições de chat"
-          },
           "tools": {
             "label": "Chamada de ferramentas",
             "hint": "Chamadas de funções e ferramentas"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "Saída JSON",
             "hint": "Respostas JSON estruturadas"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddings vetoriais em vez de chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Salvar alterações",
       "createClone": "Criar clone",
-      "createModel": "Criar modelo"
+      "createModel": "Criar modelo",
+      "kind": {
+        "label": "Tipo de modelo",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Decisão"
+        },
+        "hints": {
+          "chat": "Responde a solicitações de chat. Declare abaixo o que ele oferece suporte.",
+          "embedding": "Gera embeddings vetoriais, não respostas de chat.",
+          "decision": "Responde a perguntas com opções predefinidas. Não atende a solicitações de chat."
+        },
+        "lockedProvider": "Este provedor atende apenas modelos de decisão, então o tipo não pode ser alterado.",
+        "errors": {
+          "kind_conflict": "O tipo entra em conflito com as capacidades declaradas para este modelo.",
+          "kind_not_supported": "Este provedor atende apenas modelos de decisão."
+        }
+      }
     },
     "page": {
       "title": "Modelos",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Excluir todos os textos capturados"
   },
   "decision": {
-    "egressNotice": "Este provedor responde a perguntas sobre conteúdo, portanto o texto das solicitações e respostas que um recurso envia para ele é compartilhado com essa terceira parte. Use-o somente se a sua política de dados permitir."
+    "egressNotice": "Este provedor responde a perguntas sobre conteúdo, portanto o texto das solicitações e respostas que um recurso envia para ele é compartilhado com essa terceira parte. Use-o somente se a sua política de dados permitir.",
+    "egressNoticeViaChat": "Este modelo responde por meio de um provedor de chat: o texto das solicitações e respostas é enviado a ele, e a confiança é declarada pelo próprio modelo, não medida. Use somente se a sua política de dados permitir."
   },
   "mcpServers": {
     "title": "MCP servers",

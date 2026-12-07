@@ -3042,10 +3042,6 @@
         "legendYes": "mô hình làm được",
         "legendNo": "các yêu cầu cần tính năng này sẽ bỏ qua mô hình này",
         "items": {
-          "decision": {
-            "label": "Mô hình quyết định",
-            "hint": "Trả lời các quyết định định tuyến qua chat, không phục vụ yêu cầu chat"
-          },
           "tools": {
             "label": "Gọi công cụ",
             "hint": "Lệnh gọi hàm và công cụ"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "Đầu ra JSON",
             "hint": "Phản hồi JSON có cấu trúc"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vector thay vì chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Lưu các thay đổi",
       "createClone": "Tạo bản sao",
-      "createModel": "Tạo mô hình"
+      "createModel": "Tạo mô hình",
+      "kind": {
+        "label": "Loại mô hình",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Quyết định"
+        },
+        "hints": {
+          "chat": "Trả lời các yêu cầu chat. Hãy khai báo bên dưới những gì nó hỗ trợ.",
+          "embedding": "Tạo embedding vector, không phải phản hồi chat.",
+          "decision": "Trả lời câu hỏi bằng các lựa chọn được định nghĩa trước. Không thể phục vụ yêu cầu chat."
+        },
+        "lockedProvider": "Nhà cung cấp này chỉ phục vụ mô hình quyết định nên không thể đổi loại.",
+        "errors": {
+          "kind_conflict": "Loại này xung đột với các khả năng đã khai báo cho mô hình này.",
+          "kind_not_supported": "Nhà cung cấp này chỉ phục vụ mô hình quyết định."
+        }
+      }
     },
     "page": {
       "title": "Mô hình",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Xóa tất cả văn bản ghi lại"
   },
   "decision": {
-    "egressNotice": "Nhà cung cấp này trả lời các câu hỏi về nội dung, do đó văn bản các yêu cầu và phản hồi mà một tính năng gửi đến nhà cung cấp này sẽ được chia sẻ với bên thứ ba đó. Chỉ sử dụng nếu chính sách dữ liệu của bạn cho phép."
+    "egressNotice": "Nhà cung cấp này trả lời các câu hỏi về nội dung, do đó văn bản các yêu cầu và phản hồi mà một tính năng gửi đến nhà cung cấp này sẽ được chia sẻ với bên thứ ba đó. Chỉ sử dụng nếu chính sách dữ liệu của bạn cho phép.",
+    "egressNoticeViaChat": "Mô hình này trả lời thông qua một nhà cung cấp chat: nội dung văn bản của yêu cầu và phản hồi được gửi đến đó, và độ tin cậy do chính mô hình tự khai báo, không được đo lường. Chỉ dùng nếu chính sách dữ liệu của bạn cho phép."
   },
   "mcpServers": {
     "title": "MCP servers",

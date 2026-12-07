@@ -1,4 +1,4 @@
-import React from 'react';
+import { SegmentedChoice, type SegmentedOption } from './SegmentedChoice';
 
 export type TriState = boolean | undefined;
 
@@ -13,44 +13,23 @@ interface TriStateToggleProps {
   binary?: boolean;
 }
 
-const TRI_OPTIONS: Array<{ key: 'unset' | 'yes' | 'no'; value: TriState }> = [
-  { key: 'unset', value: undefined },
-  { key: 'yes', value: true },
-  { key: 'no', value: false },
-];
-const BINARY_OPTIONS: Array<{ key: 'unset' | 'yes' | 'no'; value: TriState }> = [
-  { key: 'yes', value: true },
-  { key: 'no', value: undefined },
-];
+type Key = 'unset' | 'yes' | 'no';
+const VALUES: Record<Key, TriState> = { unset: undefined, yes: true, no: false };
+const keyOf = (v: TriState): Key => (v === undefined ? 'unset' : v ? 'yes' : 'no');
 
-/** Yes / No / Not declared in one segmented control: radio group with arrow-key navigation. */
+/** Yes / No / Not declared in one segmented control. */
 export function TriStateToggle({ value, onChange, label, labels, disabled, binary }: TriStateToggleProps) {
-  const OPTIONS = binary ? BINARY_OPTIONS : TRI_OPTIONS;
-  const activeIdx = OPTIONS.findIndex(o => o.value === value);
-  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!step || disabled) return;
-    e.preventDefault();
-    const next = OPTIONS[(activeIdx + step + OPTIONS.length) % OPTIONS.length]!;
-    onChange(next.value);
-    (e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[OPTIONS.indexOf(next)])?.focus();
-  }
+  const options: SegmentedOption<Key>[] = binary
+    ? [{ key: 'yes', label: labels.yes }, { key: 'unset', label: labels.no, tone: 'is-unset' }]
+    : [{ key: 'unset', label: labels.unset, tone: 'is-unset' }, { key: 'yes', label: labels.yes }, { key: 'no', label: labels.no, tone: 'is-no' }];
   return (
-    <div className={`segmented${binary ? ' segmented-binary' : ''}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
-      {OPTIONS.map(o => (
-        <button
-          key={o.key}
-          type="button"
-          role="radio"
-          aria-checked={o.value === value}
-          tabIndex={o.value === value ? 0 : -1}
-          className={`segmented-item${o.value === value ? ' is-active' : ''}${o.value === value && o.key !== 'yes' ? ` is-${o.value === undefined ? 'unset' : 'no'}` : ''}`}
-          disabled={disabled}
-          onClick={() => onChange(o.value)}
-        >
-          {labels[o.key]}
-        </button>
-      ))}
-    </div>
+    <SegmentedChoice
+      options={options}
+      value={keyOf(value)}
+      onChange={k => onChange(VALUES[k])}
+      label={label}
+      disabled={disabled}
+      className={binary ? 'segmented-binary' : undefined}
+    />
   );
 }

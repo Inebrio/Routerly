@@ -3042,10 +3042,6 @@
         "legendYes": "model bunu edə bilir",
         "legendNo": "bunu tələb edən sorğular bu modeli keçir",
         "items": {
-          "decision": {
-            "label": "Qərar modeli",
-            "hint": "Yönləndirmə qərarlarına söhbət üzrə cavab verir, söhbət sorğularına xidmət etmir"
-          },
           "tools": {
             "label": "Alət çağırışı",
             "hint": "Funksiya və alət çağırışları"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON çıxışı",
             "hint": "Strukturlaşdırılmış JSON cavabları"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Çat əvəzinə vektor embedding-ləri"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Dəyişiklikləri saxla",
       "createClone": "Klon yarat",
-      "createModel": "Model yarat"
+      "createModel": "Model yarat",
+      "kind": {
+        "label": "Model növü",
+        "options": {
+          "chat": "Çat",
+          "embedding": "Embedding",
+          "decision": "Qərar"
+        },
+        "hints": {
+          "chat": "Çat sorğularına cavab verir. Aşağıda nəyi dəstəklədiyini bildirin.",
+          "embedding": "Vektor embedding-ləri yaradır, çat cavabları yox.",
+          "decision": "Suallara əvvəlcədən müəyyən edilmiş variantlarla cavab verir. Çat sorğularına xidmət göstərə bilməz."
+        },
+        "lockedProvider": "Bu provayder yalnız qərar modellərinə xidmət göstərir, ona görə növü dəyişmək olmur.",
+        "errors": {
+          "kind_conflict": "Növ bu model üçün bildirilmiş imkanlarla ziddiyyət təşkil edir.",
+          "kind_not_supported": "Bu provayder yalnız qərar modellərinə xidmət göstərir."
+        }
+      }
     },
     "page": {
       "title": "Modellər",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Bütün qeyd edilmiş mətnləri sil"
   },
   "decision": {
-    "egressNotice": "Bu təminatçı məzmunla bağlı suallara cavab verir, ona görə də xüsusiyyətin ona göndərdiyi sorğu və cavabların mətnləri həmin üçüncü tərəflə paylaşılır. Yalnız məlumat siyasətiniz icazə verirsə istifadə edin."
+    "egressNotice": "Bu təminatçı məzmunla bağlı suallara cavab verir, ona görə də xüsusiyyətin ona göndərdiyi sorğu və cavabların mətnləri həmin üçüncü tərəflə paylaşılır. Yalnız məlumat siyasətiniz icazə verirsə istifadə edin.",
+    "egressNoticeViaChat": "Bu model çat provayderi vasitəsilə cavab verir: sorğuların və cavabların mətni ona göndərilir, əminliyini isə modelin özü bildirir, ölçülmür. Yalnız məlumat siyasətiniz icazə verirsə istifadə edin."
   },
   "mcpServers": {
     "title": "MCP servers",

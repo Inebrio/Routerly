@@ -3042,10 +3042,6 @@
         "legendYes": "model bunu yapabilir",
         "legendNo": "bunu gerektiren istekler bu modeli atlar",
         "items": {
-          "decision": {
-            "label": "Karar modeli",
-            "hint": "Yönlendirme kararlarını sohbet üzerinden yanıtlar, sohbet isteklerine hizmet etmez"
-          },
           "tools": {
             "label": "Araç çağırma",
             "hint": "Fonksiyon ve araç çağrıları"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON çıktısı",
             "hint": "Yapılandırılmış JSON yanıtları"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Sohbet yerine vektör embedding'leri"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Değişiklikleri kaydet",
       "createClone": "Klon oluştur",
-      "createModel": "Model oluştur"
+      "createModel": "Model oluştur",
+      "kind": {
+        "label": "Model türü",
+        "options": {
+          "chat": "Sohbet",
+          "embedding": "Embedding",
+          "decision": "Karar"
+        },
+        "hints": {
+          "chat": "Sohbet isteklerini yanıtlar. Neleri desteklediğini aşağıda belirtin.",
+          "embedding": "Vektör embedding'leri üretir, sohbet yanıtları değil.",
+          "decision": "Soruları önceden tanımlı seçeneklerle yanıtlar. Sohbet isteklerine hizmet veremez."
+        },
+        "lockedProvider": "Bu sağlayıcı yalnızca karar modellerine hizmet verir, bu nedenle tür değiştirilemez.",
+        "errors": {
+          "kind_conflict": "Tür, bu model için belirtilen yeteneklerle çelişiyor.",
+          "kind_not_supported": "Bu sağlayıcı yalnızca karar modellerine hizmet verir."
+        }
+      }
     },
     "page": {
       "title": "Modeller",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Tüm yakalanan metinleri sil"
   },
   "decision": {
-    "egressNotice": "Bu sağlayıcı içerikle ilgili soruları yanıtlar, bu nedenle bir özelliğin ona gönderdiği istek ve yanıt metni üçüncü tarafla paylaşılır. Yalnızca veri politikanız izin veriyorsa kullanın."
+    "egressNotice": "Bu sağlayıcı içerikle ilgili soruları yanıtlar, bu nedenle bir özelliğin ona gönderdiği istek ve yanıt metni üçüncü tarafla paylaşılır. Yalnızca veri politikanız izin veriyorsa kullanın.",
+    "egressNoticeViaChat": "Bu model bir sohbet sağlayıcısı üzerinden yanıt verir: isteklerin ve yanıtların metni ona gönderilir, güven düzeyini ise modelin kendisi bildirir, ölçülmez. Yalnızca veri politikanız izin veriyorsa kullanın."
   },
   "mcpServers": {
     "title": "MCP servers",

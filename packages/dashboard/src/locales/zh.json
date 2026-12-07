@@ -3042,10 +3042,6 @@
         "legendYes": "模型支持",
         "legendNo": "需要该能力的请求会跳过此模型",
         "items": {
-          "decision": {
-            "label": "决策模型",
-            "hint": "通过聊天回答路由决策，但不处理聊天请求"
-          },
           "tools": {
             "label": "工具调用",
             "hint": "函数和工具调用"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON 输出",
             "hint": "结构化 JSON 响应"
-          },
-          "embedding": {
-            "label": "嵌入",
-            "hint": "向量嵌入，而非聊天"
           },
           "streaming": {
             "label": "流式传输",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "保存更改",
       "createClone": "创建克隆",
-      "createModel": "创建模型"
+      "createModel": "创建模型",
+      "kind": {
+        "label": "模型类型",
+        "options": {
+          "chat": "聊天",
+          "embedding": "嵌入",
+          "decision": "决策"
+        },
+        "hints": {
+          "chat": "回答聊天请求。请在下方声明其支持的功能。",
+          "embedding": "生成向量嵌入，而不是聊天补全。",
+          "decision": "通过预定义选项回答问题，无法处理聊天请求。"
+        },
+        "lockedProvider": "此提供商仅提供决策模型，因此无法更改类型。",
+        "errors": {
+          "kind_conflict": "该类型与此模型已声明的能力冲突。",
+          "kind_not_supported": "此提供商仅提供决策模型。"
+        }
+      }
     },
     "page": {
       "title": "模型",
@@ -4892,7 +4902,8 @@
     "deleteAll": "删除所有捕获文本"
   },
   "decision": {
-    "egressNotice": "此提供商回答有关内容的问题，因此功能发送给它的请求和响应文本会与该第三方共享。仅在您的数据政策允许时使用。"
+    "egressNotice": "此提供商回答有关内容的问题，因此功能发送给它的请求和响应文本会与该第三方共享。仅在您的数据政策允许时使用。",
+    "egressNoticeViaChat": "此模型通过聊天提供商作答：请求和响应的文本会发送给该提供商，其置信度由模型自行声明，并非实际测量。仅在您的数据政策允许时使用。"
   },
   "mcpServers": {
     "title": "MCP servers",

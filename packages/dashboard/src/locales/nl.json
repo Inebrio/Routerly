@@ -3042,10 +3042,6 @@
         "legendYes": "het model kan het",
         "legendNo": "verzoeken die het nodig hebben slaan dit model over",
         "items": {
-          "decision": {
-            "label": "Beslismodel",
-            "hint": "Beantwoordt routeringsbeslissingen via chat, zonder chatverzoeken te bedienen"
-          },
           "tools": {
             "label": "Tool-aanroepen",
             "hint": "Functie- en tool-aanroepen"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "JSON-uitvoer",
             "hint": "Gestructureerde JSON-antwoorden"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vector-embeddings in plaats van chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Wijzigingen opslaan",
       "createClone": "Kloon aanmaken",
-      "createModel": "Model aanmaken"
+      "createModel": "Model aanmaken",
+      "kind": {
+        "label": "Modeltype",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Beslissing"
+        },
+        "hints": {
+          "chat": "Beantwoordt chatverzoeken. Geef hieronder aan wat het ondersteunt.",
+          "embedding": "Genereert vector-embeddings, geen chatresponses.",
+          "decision": "Beantwoordt vragen met vooraf gedefinieerde opties. Het kan geen chatverzoeken afhandelen."
+        },
+        "lockedProvider": "Deze provider bedient alleen beslissingsmodellen, dus het type kan niet worden gewijzigd.",
+        "errors": {
+          "kind_conflict": "Het type conflicteert met de mogelijkheden die voor dit model zijn opgegeven.",
+          "kind_not_supported": "Deze provider bedient alleen beslissingsmodellen."
+        }
+      }
     },
     "page": {
       "title": "Modellen",
@@ -4892,7 +4902,8 @@
     "deleteAll": "Verwijder alle gecapte tekst"
   },
   "decision": {
-    "egressNotice": "Deze provider beantwoordt vragen over content, dus de tekst van verzoeken en antwoorden die een functie naar deze provider stuurt, wordt gedeeld met die derde partij. Gebruik het alleen als je databeleid dit toestaat."
+    "egressNotice": "Deze provider beantwoordt vragen over content, dus de tekst van verzoeken en antwoorden die een functie naar deze provider stuurt, wordt gedeeld met die derde partij. Gebruik het alleen als je databeleid dit toestaat.",
+    "egressNoticeViaChat": "Dit model antwoordt via een chatprovider: de tekst van verzoeken en antwoorden wordt ernaartoe gestuurd, en de zekerheid wordt door het model zelf opgegeven, niet gemeten. Gebruik het alleen als uw databeleid dat toestaat."
   },
   "mcpServers": {
     "title": "MCP servers",

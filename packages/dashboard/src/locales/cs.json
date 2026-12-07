@@ -3042,10 +3042,6 @@
         "legendYes": "model to umí",
         "legendNo": "požadavky, které to vyžadují, tento model přeskočí",
         "items": {
-          "decision": {
-            "label": "Rozhodovací model",
-            "hint": "Odpovídá na rozhodovací otázky přes chat, nepřijímá chatové požadavky"
-          },
           "tools": {
             "label": "Volání nástrojů",
             "hint": "Volání funkcí a nástrojů"
@@ -3061,10 +3057,6 @@
           "json": {
             "label": "Výstup JSON",
             "hint": "Strukturované odpovědi JSON"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektorové embeddingy místo chatu"
           },
           "streaming": {
             "label": "Streaming",
@@ -3146,7 +3138,25 @@
       },
       "saveChanges": "Uložit změny",
       "createClone": "Vytvořit klon",
-      "createModel": "Vytvořit model"
+      "createModel": "Vytvořit model",
+      "kind": {
+        "label": "Typ modelu",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Rozhodnutí"
+        },
+        "hints": {
+          "chat": "Odpovídá na chatové požadavky. Níže uveďte, co podporuje.",
+          "embedding": "Generuje vektorové embeddingy, nikoli chatové odpovědi.",
+          "decision": "Odpovídá na otázky předem definovanými možnostmi. Nemůže obsluhovat chatové požadavky."
+        },
+        "lockedProvider": "Tento poskytovatel obsluhuje pouze rozhodovací modely, takže typ nelze změnit.",
+        "errors": {
+          "kind_conflict": "Typ je v rozporu se schopnostmi deklarovanými pro tento model.",
+          "kind_not_supported": "Tento poskytovatel obsluhuje pouze rozhodovací modely."
+        }
+      }
     },
     "page": {
       "title": "Modely",
@@ -4893,7 +4903,8 @@
     "deleteAll": "Smazat veškerý zachycený text"
   },
   "decision": {
-    "egressNotice": "Tento poskytovatel odpovídá na otázky týkající se obsahu, takže text požadavků a odpovědí, které funkce mu odesílá, je sdílen s touto třetí stranou. Používejte jej pouze, pokud to vaše zásady ochrany dat umožňují."
+    "egressNotice": "Tento poskytovatel odpovídá na otázky týkající se obsahu, takže text požadavků a odpovědí, které funkce mu odesílá, je sdílen s touto třetí stranou. Používejte jej pouze, pokud to vaše zásady ochrany dat umožňují.",
+    "egressNoticeViaChat": "Tento model odpovídá přes chatového poskytovatele: text požadavků a odpovědí se mu odesílá a jeho jistotu deklaruje model sám, není změřena. Použijte jej, jen pokud to vaše zásady pro data umožňují."
   },
   "mcpServers": {
     "title": "MCP servers",
