@@ -2888,7 +2888,6 @@
         },
         "show": "Visa",
         "configured": "Konfigurerad",
-        "embedding": "Inbäddning",
         "resetFilters": "Återställ filter"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Konfigurerad",
-        "embedding": "inbäddning",
-        "runsLocally": "Körs lokalt",
-        "decision": "Decision"
+        "runsLocally": "Körs lokalt"
       },
       "pagination": {
         "prev": "Föreg",
@@ -2938,7 +2935,9 @@
         "present": "Redan importerad",
         "enableNow": "Aktivera direkt",
         "goToModels": "Gå till modellerna för den här anslutningen",
-        "readOnly": "Skrivskyddad: import kräver behörighet att hantera anslutningar och att skriva modeller."
+        "readOnly": "Skrivskyddad: import kräver behörighet att hantera anslutningar och att skriva modeller.",
+        "importAs": "Importera som",
+        "asCatalog": "Som i katalogen"
       }
     },
     "form": {

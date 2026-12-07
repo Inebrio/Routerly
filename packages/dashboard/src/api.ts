@@ -389,9 +389,9 @@ export type ConnectionCatalogEntry = Omit<CatalogEntry, 'isConfigured'> & { pres
 export const getConnectionCatalog = (connectionId: string) =>
   request<ConnectionCatalogEntry[]>(`/connections/${encodeURIComponent(connectionId)}/catalog`);
 /** Imports catalog models (upstream ids) into a connection. Partial: what cannot be imported comes back in `skipped`. */
-export const importCatalogModels = (connectionId: string, models: string[], enabled = true) =>
+export const importCatalogModels = (connectionId: string, models: string[], enabled = true, kind?: 'chat' | 'embedding' | 'decision') =>
   request<{ added: string[]; skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] }>(
-    `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled }) });
+    `/connections/${encodeURIComponent(connectionId)}/models/import`, { method: 'POST', body: JSON.stringify({ models, enabled, ...(kind ? { kind } : {}) }) });
 
 export type ProviderCatalog = Record<string, {
   endpoint: string;

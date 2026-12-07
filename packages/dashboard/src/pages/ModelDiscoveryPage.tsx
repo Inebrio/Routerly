@@ -6,6 +6,7 @@ import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogMod
 import { EmptyState } from '../components/EmptyState';
 import { MultiSelect } from '../components/MultiSelect';
 import { Toggle } from '../components/Toggle';
+import { SegmentedChoice } from '../components/SegmentedChoice';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { useAuth } from '../AuthContext';
 
@@ -57,6 +58,11 @@ function matchPrice(e: CatalogEntry, f: PriceFilter): boolean {
   return true;
 }
 
+type ModelKind = 'chat' | 'embedding' | 'decision';
+const MODEL_KINDS: ModelKind[] = ['chat', 'embedding', 'decision'];
+/** Same source of the type as the Models table: the catalog `kind`, legacy flags for older services. */
+const entryKind = (e: CatalogEntry): ModelKind => e.kind ?? (e.decision ? 'decision' : e.embedding ? 'embedding' : 'chat');
+
 export function ModelDiscoveryPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -82,7 +88,9 @@ export function ModelDiscoveryPage() {
   const [ctxFilter, setCtxFilter] = useState<CtxFilter>('all');
   const [priceFilter, setPriceFilter] = useState<PriceFilter>('all');
   const [onlyConfigured, setOnlyConfigured] = useState(false);
-  const [onlyEmbedding, setOnlyEmbedding] = useState(false);
+  const [kindFilter, setKindFilter] = useState<ModelKind | ''>('');
+  // Import kind: '' = as in the catalog (no kind sent).
+  const [importKind, setImportKind] = useState<ModelKind | ''>('');
   const [page, setPage] = useState(1);
   const [sortCol, setSortCol] = useState<SortCol>('model');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
@@ -122,7 +130,7 @@ export function ModelDiscoveryPage() {
     if (!connectionId || selected.size === 0) return;
     setImporting(true); setNotice(null); setReauthorize(false);
     try {
-      const res = await importCatalogModels(connectionId, [...selected], enableNow);
+      const res = await importCatalogModels(connectionId, [...selected], enableNow, importKind || undefined);
       const label = connection?.label ?? connectionId;
       const skipped = res.skipped.map(s => `${s.upstreamModelId} (${t(`models.discovery.import.skipReason.${s.reason}`)})`).join(', ');
       setNotice({
@@ -133,7 +141,9 @@ export function ModelDiscoveryPage() {
       clearSelected();
       setEntries(await loadEntries());
     } catch (e) {
-      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error }) }));
+      const code = (e as ApiError).code;
+      const known = code === 'kind_conflict' || code === 'kind_not_supported';
+      fail(e, error => setNotice({ ok: false, text: t('models.discovery.import.importFailed', { error: known ? t(`models.form.kind.errors.${code}`) : error }) }));
     } finally { setImporting(false); }
   }
 
@@ -149,12 +159,12 @@ export function ModelDiscoveryPage() {
       matchCtx(e, ctxFilter) &&
       matchPrice(e, priceFilter) &&
       (!onlyConfigured || e.isConfigured) &&
-      (!onlyEmbedding || e.embedding) &&
+      (!kindFilter || entryKind(e) === kindFilter) &&
       (!q || e.id.toLowerCase().includes(q) || e.name?.toLowerCase().includes(q))
     );
-  }, [entries, search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, onlyEmbedding]);
+  }, [entries, search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, kindFilter]);
 
-  useEffect(() => { setPage(1); }, [search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, onlyEmbedding]);
+  useEffect(() => { setPage(1); }, [search, selectedProviders, ctxFilter, priceFilter, onlyConfigured, kindFilter]);
 
   function toggleSort(col: SortCol) {
     if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
@@ -183,10 +193,10 @@ export function ModelDiscoveryPage() {
   const pageIds = pageSelectable.map(e => e.id);
   const pageAllSelected = isPageSelected(pageIds);
 
-  const hasReset = selectedProviders.length > 0 || ctxFilter !== 'all' || priceFilter !== 'all' || onlyConfigured || onlyEmbedding || search.trim();
+  const hasReset = selectedProviders.length > 0 || ctxFilter !== 'all' || priceFilter !== 'all' || onlyConfigured || kindFilter || search.trim();
   function resetFilters() {
     setSelectedProviders([]); setCtxFilter('all'); setPriceFilter('all');
-    setOnlyConfigured(false); setOnlyEmbedding(false); setSearch('');
+    setOnlyConfigured(false); setKindFilter(''); setSearch('');
   }
 
   if (!canRead) {
@@ -313,10 +323,17 @@ export function ModelDiscoveryPage() {
                 <button className={`btn btn-sm ${onlyConfigured ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyConfigured(v => !v)}>
                   {connectionId ? t('models.discovery.import.present') : t('models.discovery.filters.configured')}
                 </button>
-                <button className={`btn btn-sm ${onlyEmbedding ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setOnlyEmbedding(v => !v)}>
-                  {t('models.discovery.filters.embedding')}
-                </button>
               </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <FilterLabel>{t('models.form.kind.label')}</FilterLabel>
+              <SegmentedChoice
+                label={t('models.form.kind.label')}
+                options={[{ key: '' as const, label: t('models.table.filters.allKinds') }, ...MODEL_KINDS.map(k => ({ key: k, label: t(`models.table.kind.${k}`) }))]}
+                value={kindFilter}
+                onChange={setKindFilter}
+              />
             </div>
 
             {hasReset && (
@@ -357,6 +374,14 @@ export function ModelDiscoveryPage() {
                 <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginRight: 'auto' }}>
                   {t('models.discovery.import.selected', { count: selected.size })}
                 </span>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t('models.discovery.import.importAs')}</span>
+                <SegmentedChoice
+                  label={t('models.discovery.import.importAs')}
+                  options={[{ key: '' as const, label: t('models.discovery.import.asCatalog') }, ...MODEL_KINDS.map(k => ({ key: k, label: t(`models.table.kind.${k}`) }))]}
+                  value={importKind}
+                  onChange={setImportKind}
+                  disabled={importing}
+                />
                 <Toggle checked={enableNow} onChange={setEnableNow} disabled={importing} label={t('models.discovery.import.enableNow')} />
                 <button className="btn btn-sm" disabled={importing} onClick={() => void doImport()}>
                   <Download size={14} /> {importing ? t('models.discovery.import.importing') : t('models.discovery.import.importSelected')}
@@ -417,11 +442,8 @@ export function ModelDiscoveryPage() {
                                 <Check size={9} strokeWidth={3} /> {connectionId ? t('models.discovery.import.present') : t('models.discovery.badges.configured')}
                               </span>
                             )}
-                            {e.decision && (
-                              <span className="badge badge-neutral">{t('models.discovery.badges.decision')}</span>
-                            )}
-                            {e.embedding && (
-                              <span style={{ fontSize: '0.68rem', padding: '1px 6px', borderRadius: 8, background: 'rgba(99,102,241,0.12)', color: '#818cf8', whiteSpace: 'nowrap' }}>{t('models.discovery.badges.embedding')}</span>
+                            {entryKind(e) !== 'chat' && (
+                              <span className="badge badge-neutral">{t(`models.table.kind.${entryKind(e)}`)}</span>
                             )}
                             {e.local && (
                               <span title={t('models.discovery.badges.runsLocally')} style={{ color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center' }}>

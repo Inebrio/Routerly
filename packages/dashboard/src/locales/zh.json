@@ -2888,7 +2888,6 @@
         },
         "show": "显示",
         "configured": "已配置",
-        "embedding": "嵌入",
         "resetFilters": "重置过滤器"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "已配置",
-        "embedding": "嵌入",
-        "runsLocally": "本地运行",
-        "decision": "Decision"
+        "runsLocally": "本地运行"
       },
       "pagination": {
         "prev": "前一个",
@@ -2938,7 +2935,9 @@
         "present": "已导入",
         "enableNow": "立即启用",
         "goToModels": "前往该连接的模型",
-        "readOnly": "只读：导入需要管理连接和写入模型的权限。"
+        "readOnly": "只读：导入需要管理连接和写入模型的权限。",
+        "importAs": "导入为",
+        "asCatalog": "按目录"
       }
     },
     "form": {

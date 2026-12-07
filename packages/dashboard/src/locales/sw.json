@@ -2888,7 +2888,6 @@
         },
         "show": "Onyesha",
         "configured": "Imesanidiwa",
-        "embedding": "Kuingiza",
         "resetFilters": "Sezesha vyombo"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Imesanidiwa",
-        "embedding": "kuingiza",
-        "runsLocally": "Inaendesha ndani",
-        "decision": "Decision"
+        "runsLocally": "Inaendesha ndani"
       },
       "pagination": {
         "prev": "Iliyotangulia",
@@ -2938,7 +2935,9 @@
         "present": "Tayari imeletwa",
         "enableNow": "Washa mara moja",
         "goToModels": "Nenda kwenye modeli za muunganisho huu",
-        "readOnly": "Soma pekee: kuleta kunahitaji ruhusa ya kusimamia miunganisho na kuandika modeli."
+        "readOnly": "Soma pekee: kuleta kunahitaji ruhusa ya kusimamia miunganisho na kuandika modeli.",
+        "importAs": "Ingiza kama",
+        "asCatalog": "Kama katalogi"
       }
     },
     "form": {

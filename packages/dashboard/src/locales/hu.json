@@ -2888,7 +2888,6 @@
         },
         "show": "Mutatás",
         "configured": "Konfigurálva",
-        "embedding": "Beágyazás",
         "resetFilters": "Szűrők visszaállítása"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Konfigurálva",
-        "embedding": "beágyazás",
-        "runsLocally": "Helyileg fut",
-        "decision": "Decision"
+        "runsLocally": "Helyileg fut"
       },
       "pagination": {
         "prev": "Előz",
@@ -2938,7 +2935,9 @@
         "present": "Már importálva",
         "enableNow": "Engedélyezés azonnal",
         "goToModels": "Ugrás a kapcsolat modelljeihez",
-        "readOnly": "Csak olvasható: az importáláshoz kapcsolatok kezelésére és modellek írására van szükség."
+        "readOnly": "Csak olvasható: az importáláshoz kapcsolatok kezelésére és modellek írására van szükség.",
+        "importAs": "Importálás mint",
+        "asCatalog": "A katalógus szerint"
       }
     },
     "form": {

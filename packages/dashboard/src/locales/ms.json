@@ -2888,7 +2888,6 @@
         },
         "show": "Tampilkan",
         "configured": "Dikonfigurasi",
-        "embedding": "Embedding",
         "resetFilters": "Setel ulang filter"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Dikonfigurasi",
-        "embedding": "embedding",
-        "runsLocally": "Berjalan lokal",
-        "decision": "Decision"
+        "runsLocally": "Berjalan lokal"
       },
       "pagination": {
         "prev": "Sebelumnya",
@@ -2938,7 +2935,9 @@
         "present": "Sudah diimport",
         "enableNow": "Dayakan serta-merta",
         "goToModels": "Pergi ke model sambungan ini",
-        "readOnly": "Baca sahaja: import memerlukan kebenaran untuk mengurus sambungan dan menulis model."
+        "readOnly": "Baca sahaja: import memerlukan kebenaran untuk mengurus sambungan dan menulis model.",
+        "importAs": "Import sebagai",
+        "asCatalog": "Mengikut katalog"
       }
     },
     "form": {

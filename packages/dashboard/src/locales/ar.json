@@ -2888,7 +2888,6 @@
         },
         "show": "عرض",
         "configured": "مُعدّ",
-        "embedding": "تضمين",
         "resetFilters": "إعادة تعيين المرشحات"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "مُعدّ",
-        "embedding": "تضمين",
-        "runsLocally": "يعمل محليًا",
-        "decision": "Decision"
+        "runsLocally": "يعمل محليًا"
       },
       "pagination": {
         "prev": "السابق",
@@ -2938,7 +2935,9 @@
         "present": "تم الاستيراد بالفعل",
         "enableNow": "فعّل الآن",
         "goToModels": "اذهب إلى نماذج هذا الاتصال",
-        "readOnly": "قراءة فقط: يلزم إذن لإدارة الاتصالات وكتابة النماذج."
+        "readOnly": "قراءة فقط: يلزم إذن لإدارة الاتصالات وكتابة النماذج.",
+        "importAs": "استيراد كـ",
+        "asCatalog": "حسب الكتالوج"
       }
     },
     "form": {

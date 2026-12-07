@@ -217,12 +217,15 @@ Click any column header to sort ascending; click again to reverse. All five colu
 - **Provider** -- multi-select dropdown; leave empty to show all providers
 - **Context** -- limit by context window size: All, &lt;32k, 32k–200k, 200k–1M, &gt;1M
 - **Price /1M** -- filter by input price tier: All, Free, &lt;$1, $1–$5, &gt;$5
-- **Show** -- All, Configured only (models already added to Routerly), Embedding only
+- **Show** -- All, Configured only (models already added to Routerly)
+- **Model type** -- a segmented control: All types, Chat, Embedding, Decision. Each row carries the same type badge as the Models table (shown for Embedding and Decision).
 
 Click **Reset filters** to clear all filters at once.
+
+In import mode, selecting models shows an **Import as** control next to the selection count: *As in catalog* (default, no type is sent, the service decides), *Chat*, *Embedding* or *Decision*. A chosen type is sent as `kind` to `POST /api/connections/:id/models/import` and applies to the whole batch; a refusal (`kind_conflict`, `kind_not_supported`) is explained in the notice. Import needs `connections:manage` and `model:write`; without them (viewer) there is no selection and no control.
 
 Opened from a connection (**Import from the catalog** on the Providers page) the page works in *import mode*: it shows only that connection's provider, with checkboxes for a multi-select import and **Already imported** for what the connection has. See [Connections › Import from the catalog](connections.md#import-from-the-catalog).
 
 Discovery does not show a cache price (`GET /api/providers` returns it, with the price bands) or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
 
-Click **Add** next to any model, or anywhere else on its row, to open the new-model form with that model's details pre-filled. Pricing and context window are populated automatically from the catalog. You only need to supply the API key to complete registration.
+Click **Add** next to any model, or anywhere else on its row, to open the new-model form with that model's details pre-filled. Pricing, context window and the model type are populated automatically from the catalog. You only need to supply the API key to complete registration.

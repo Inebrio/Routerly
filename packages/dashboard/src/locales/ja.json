@@ -2888,7 +2888,6 @@
         },
         "show": "表示",
         "configured": "構成済み",
-        "embedding": "埋め込み",
         "resetFilters": "フィルターをリセット"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "構成済み",
-        "embedding": "埋め込み",
-        "runsLocally": "ローカルで実行",
-        "decision": "Decision"
+        "runsLocally": "ローカルで実行"
       },
       "pagination": {
         "prev": "前へ",
@@ -2938,7 +2935,9 @@
         "present": "インポート済み",
         "enableNow": "すぐに有効化",
         "goToModels": "この接続のモデルへ移動",
-        "readOnly": "読み取り専用:インポートには接続の管理とモデルの書き込み権限が必要です。"
+        "readOnly": "読み取り専用:インポートには接続の管理とモデルの書き込み権限が必要です。",
+        "importAs": "インポート種別",
+        "asCatalog": "カタログどおり"
       }
     },
     "form": {
