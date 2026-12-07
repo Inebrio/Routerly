@@ -3022,10 +3022,6 @@
         "legendYes": "modellen kan göra det",
         "legendNo": "förfrågningar som kräver det hoppar över modellen",
         "items": {
-          "decision": {
-            "label": "Beslutsmodell",
-            "hint": "Svarar på routingbeslut via chatt, utan att betjäna chattförfrågningar"
-          },
           "tools": {
             "label": "Verktygsanrop",
             "hint": "Funktions- och verktygsanrop"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "JSON-utdata",
             "hint": "Strukturerade JSON-svar"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektorinbäddningar i stället för chatt"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "Spara ändringar",
       "createClone": "Skapa klon",
-      "createModel": "Skapa modell"
+      "createModel": "Skapa modell",
+      "kind": {
+        "label": "Modelltyp",
+        "options": {
+          "chat": "Chatt",
+          "embedding": "Embedding",
+          "decision": "Beslut"
+        },
+        "hints": {
+          "chat": "Svarar på chattförfrågningar. Ange nedan vad den stöder.",
+          "embedding": "Genererar vektor-embeddings, inte chattsvar.",
+          "decision": "Svarar på frågor med fördefinierade alternativ. Den kan inte hantera chattförfrågningar."
+        },
+        "lockedProvider": "Den här leverantören hanterar bara beslutsmodeller, så typen kan inte ändras.",
+        "errors": {
+          "kind_conflict": "Typen står i konflikt med de funktioner som angetts för den här modellen.",
+          "kind_not_supported": "Den här leverantören hanterar bara beslutsmodeller."
+        }
+      }
     },
     "page": {
       "title": "Modeller",
@@ -4872,7 +4882,8 @@
     "deleteAll": "Radera all inspelad text"
   },
   "decision": {
-    "egressNotice": "Den här leverantören svarar på frågor om innehåll, så texten i förfrågningar och svar som en funktion skickar till den delas med den tredje parten. Använd endast om din datapolicy tillåter det."
+    "egressNotice": "Den här leverantören svarar på frågor om innehåll, så texten i förfrågningar och svar som en funktion skickar till den delas med den tredje parten. Använd endast om din datapolicy tillåter det.",
+    "egressNoticeViaChat": "Den här modellen svarar via en chattleverantör: texten i förfrågningar och svar skickas till den, och dess säkerhet anges av modellen själv och är inte uppmätt. Använd den bara om din datapolicy tillåter det."
   },
   "mcpServers": {
     "title": "MCP servers",

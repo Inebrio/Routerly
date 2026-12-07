@@ -3022,10 +3022,6 @@
         "legendYes": "model to potrafi",
         "legendNo": "żądania wymagające tego pomijają ten model",
         "items": {
-          "decision": {
-            "label": "Model decyzyjny",
-            "hint": "Odpowiada na decyzje routingu przez czat, nie obsługuje żądań czatu"
-          },
           "tools": {
             "label": "Wywołania narzędzi",
             "hint": "Wywołania funkcji i narzędzi"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "Wyjście JSON",
             "hint": "Ustrukturyzowane odpowiedzi JSON"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Osadzenia wektorowe zamiast czatu"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "Zapisz zmiany",
       "createClone": "Utwórz klon",
-      "createModel": "Utwórz model"
+      "createModel": "Utwórz model",
+      "kind": {
+        "label": "Typ modelu",
+        "options": {
+          "chat": "Czat",
+          "embedding": "Embedding",
+          "decision": "Decyzja"
+        },
+        "hints": {
+          "chat": "Odpowiada na żądania czatu. Zadeklaruj poniżej, co obsługuje.",
+          "embedding": "Generuje wektorowe embeddingi, a nie odpowiedzi czatu.",
+          "decision": "Odpowiada na pytania wstępnie zdefiniowanymi opcjami. Nie obsługuje żądań czatu."
+        },
+        "lockedProvider": "Ten dostawca obsługuje tylko modele decyzyjne, więc typu nie można zmienić.",
+        "errors": {
+          "kind_conflict": "Typ jest sprzeczny z możliwościami zadeklarowanymi dla tego modelu.",
+          "kind_not_supported": "Ten dostawca obsługuje tylko modele decyzyjne."
+        }
+      }
     },
     "page": {
       "title": "Modele",
@@ -4873,7 +4883,8 @@
     "deleteAll": "Usuń cały przechwycony tekst"
   },
   "decision": {
-    "egressNotice": "Ten dostawca odpowiada na pytania dotyczące treści, więc tekst żądań i odpowiedzi, które funkcja do niego wysyła, jest udostępniany tej stronie trzeciej. Używaj go tylko, jeśli twoja polityka danych na to pozwala."
+    "egressNotice": "Ten dostawca odpowiada na pytania dotyczące treści, więc tekst żądań i odpowiedzi, które funkcja do niego wysyła, jest udostępniany tej stronie trzeciej. Używaj go tylko, jeśli twoja polityka danych na to pozwala.",
+    "egressNoticeViaChat": "Ten model odpowiada przez dostawcę czatu: tekst żądań i odpowiedzi jest do niego wysyłany, a jego pewność deklaruje sam model, nie jest ona mierzona. Używaj go tylko wtedy, gdy polityka danych na to pozwala."
   },
   "mcpServers": {
     "title": "MCP servers",

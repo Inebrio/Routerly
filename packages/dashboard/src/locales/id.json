@@ -3022,10 +3022,6 @@
         "legendYes": "model dapat melakukannya",
         "legendNo": "permintaan yang membutuhkannya melewati model ini",
         "items": {
-          "decision": {
-            "label": "Model keputusan",
-            "hint": "Menjawab keputusan routing lewat chat, tanpa melayani permintaan chat"
-          },
           "tools": {
             "label": "Pemanggilan tool",
             "hint": "Panggilan fungsi dan tool"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "Keluaran JSON",
             "hint": "Respons JSON terstruktur"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vektor, bukan chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "Simpan perubahan",
       "createClone": "Buat klon",
-      "createModel": "Buat model"
+      "createModel": "Buat model",
+      "kind": {
+        "label": "Jenis model",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Keputusan"
+        },
+        "hints": {
+          "chat": "Menjawab permintaan chat. Nyatakan di bawah apa yang didukungnya.",
+          "embedding": "Menghasilkan embedding vektor, bukan penyelesaian chat.",
+          "decision": "Menjawab pertanyaan dengan opsi yang telah ditentukan. Tidak dapat melayani permintaan chat."
+        },
+        "lockedProvider": "Penyedia ini hanya melayani model keputusan, sehingga jenisnya tidak dapat diubah.",
+        "errors": {
+          "kind_conflict": "Jenis ini bertentangan dengan kemampuan yang dinyatakan untuk model ini.",
+          "kind_not_supported": "Penyedia ini hanya melayani model keputusan."
+        }
+      }
     },
     "page": {
       "title": "Model",
@@ -4872,7 +4882,8 @@
     "deleteAll": "Hapus semua teks yang tertangkap"
   },
   "decision": {
-    "egressNotice": "Penyedia ini menjawab pertanyaan tentang konten, jadi teks permintaan dan respons yang dikirimkan fitur ke penyedia tersebut dibagikan dengan pihak ketiga itu. Gunakan hanya jika kebijakan data Anda mengizinkan."
+    "egressNotice": "Penyedia ini menjawab pertanyaan tentang konten, jadi teks permintaan dan respons yang dikirimkan fitur ke penyedia tersebut dibagikan dengan pihak ketiga itu. Gunakan hanya jika kebijakan data Anda mengizinkan.",
+    "egressNoticeViaChat": "Model ini menjawab melalui penyedia chat: teks permintaan dan respons dikirim kepadanya, dan tingkat keyakinannya dinyatakan oleh model itu sendiri, bukan diukur. Gunakan hanya jika kebijakan data Anda mengizinkan."
   },
   "mcpServers": {
     "title": "MCP servers",

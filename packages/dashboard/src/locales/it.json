@@ -3061,10 +3061,6 @@
         "legendYes": "il modello ne è capace",
         "legendNo": "le richieste che la richiedono saltano questo modello",
         "items": {
-          "decision": {
-            "label": "Modello decisionale",
-            "hint": "Risponde alle decisioni di routing via chat, senza servire richieste di chat"
-          },
           "tools": {
             "label": "Chiamata a strumenti",
             "hint": "Chiamate a funzioni e strumenti"
@@ -3080,10 +3076,6 @@
           "json": {
             "label": "Output JSON",
             "hint": "Risposte JSON strutturate"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding vettoriali invece della chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3165,7 +3157,25 @@
       },
       "saveChanges": "Salva modifiche",
       "createClone": "Crea clone",
-      "createModel": "Crea modello"
+      "createModel": "Crea modello",
+      "kind": {
+        "label": "Tipo di modello",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Decisione"
+        },
+        "hints": {
+          "chat": "Risponde alle richieste di chat. Dichiara sotto cosa supporta.",
+          "embedding": "Genera embedding vettoriali, non completamenti di chat.",
+          "decision": "Risponde alle domande con opzioni predefinite. Non può gestire richieste di chat."
+        },
+        "lockedProvider": "Questo provider serve solo modelli di decisione, quindi il tipo non può essere cambiato.",
+        "errors": {
+          "kind_conflict": "Il tipo è in conflitto con le capacità dichiarate per questo modello.",
+          "kind_not_supported": "Questo provider serve solo modelli di decisione."
+        }
+      }
     },
     "page": {
       "title": "Models: modifica multipla",
@@ -4911,7 +4921,8 @@
     "deleteAll": "Elimina tutto il testo catturato"
   },
   "decision": {
-    "egressNotice": "Questo provider è un servizio esterno: gli vengono inviati il testo delle richieste e delle risposte, quindi viene condiviso con una terza parte. Usalo solo se la tua policy sui dati lo consente."
+    "egressNotice": "Questo provider è un servizio esterno: gli vengono inviati il testo delle richieste e delle risposte, quindi viene condiviso con una terza parte. Usalo solo se la tua policy sui dati lo consente.",
+    "egressNoticeViaChat": "Questo modello risponde tramite un provider di chat: il testo di richieste e risposte gli viene inviato, e la sua confidenza è dichiarata dal modello stesso, non misurata. Usalo solo se la tua policy sui dati lo consente."
   },
   "mcpServers": {
     "title": "Server MCP",
