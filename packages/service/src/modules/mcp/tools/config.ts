@@ -159,3 +159,79 @@ export const getRouterRoutingTool: McpToolEntry = {
     })
   },
 }
+
+/**
+ * list_config_changes (ROUT-1206): the audit entries that carry a configuration change (who, what, before and after, via
+ * which surface), through GET /api/audit with `withChanges`. Same answer as `GET /api/audit`; one entry by id is GET /api/audit/:id.
+ */
+export const listConfigChangesTool: McpToolEntry = {
+  name: 'list_config_changes',
+  description:
+    "List the configuration changes recorded in the audit log, newest first: who (userId, email), what (action, details.changes with the before and after of each field, secrets masked), via (session, token or mcp, with tokenId) and result. Filters: routerId (the changes of that router), userId (id or part of the email), action, result, from, to (ISO 8601; a bare date `to` covers the whole day, UTC), page, pageSize (max 200). With id, returns that one entry instead. Changes to a router the caller is not assigned to are not listed. Use an entry's id with revert_config_change. Requires the 'audit:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Audit entry id: returns that entry only.' },
+      routerId: { type: 'string', description: 'Router id: only the changes made to that router.' },
+      userId: { type: 'string' },
+      action: { type: 'string' },
+      result: { type: 'string', description: 'success, failure, forbidden or all.' },
+      from: { type: 'string' },
+      to: { type: 'string' },
+      page: { type: 'integer', minimum: 1 },
+      pageSize: { type: 'integer', minimum: 1, maximum: 200 },
+    },
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'audit:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const q = (input ?? {}) as Record<string, unknown>
+    if (q.id !== undefined) {
+      if (typeof q.id !== 'string' || q.id === '') return errorResult('id must be an audit entry id')
+      return apiResult(await api.request('GET', `/api/audit/${encodeURIComponent(q.id)}`))
+    }
+    const text = (v: unknown) => (typeof v === 'string' && v !== '' ? v : undefined)
+    const num = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? String(v) : undefined)
+    return apiResult(await api.request('GET', '/api/audit', {
+      query: {
+        withChanges: 'true',
+        routerId: text(q.routerId), userId: text(q.userId), action: text(q.action), result: text(q.result),
+        from: text(q.from), to: text(q.to), page: num(q.page), pageSize: num(q.pageSize),
+      },
+    }))
+  },
+}
+
+/**
+ * revert_config_change (ROUT-1206): undoes one configuration change through POST /api/audit/:id/revert. The route goes back
+ * through the write route that made the change, as the caller, so permission, router scope, validation, conflict check (409) and the
+ * new audit entry (`revertOf`) are the API's.
+ */
+export const revertConfigChangeTool: McpToolEntry = {
+  name: 'revert_config_change',
+  description:
+    "Undo one configuration change listed by list_config_changes: id is the audit entry id. The fields go back to the values before the change, through the same write route, with the caller's own permissions, and a new audit entry (revertOf) records it. Refused with 409 config_change_conflict when the configuration changed after that entry (nothing is written; undo from the current state instead), and with 400 when the entry is not a change that can be undone. confirmDisableSecurity: true is needed only when the undo switches a router's security off. Requires the 'router:write' permission (or 'settings:write' or 'profiles:manage' for settings and profile changes).",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Audit entry id (see list_config_changes).' },
+      confirmDisableSecurity: { type: 'boolean' },
+    },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  alsoAllowed: ['settings:write', 'profiles:manage'],
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, confirmDisableSecurity } = (input ?? {}) as { id?: unknown; confirmDisableSecurity?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be an audit entry id')
+    if (confirmDisableSecurity !== undefined && typeof confirmDisableSecurity !== 'boolean') return errorResult('confirmDisableSecurity must be a boolean')
+    return apiResult(await api.request('POST', `/api/audit/${encodeURIComponent(id)}/revert`, {
+      body: confirmDisableSecurity === true ? { confirmDisableSecurity: true } : {},
+    }))
+  },
+}

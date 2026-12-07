@@ -17,7 +17,7 @@ import {
 } from './tools/read.js'
 import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setModelKindTool, setRoutingModelsTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
-import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool } from './tools/config.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -50,6 +50,8 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setRouterCacheSettingsTool,
   getRouterRoutingTool,
   setRoutingModelsTool,
+  listConfigChangesTool,
+  revertConfigChangeTool,
 ]
 
 /**
