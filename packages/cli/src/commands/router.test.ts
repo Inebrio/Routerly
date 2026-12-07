@@ -4923,7 +4923,7 @@ describe('router call-config', () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--enable', '--fixed-effort', 'off');
-    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: {} });
+    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: {}, fixedEffortPerTask: false });
     expect(out.join('\n')).toContain('Fixed effort per task: off');
   });
 
@@ -4946,7 +4946,22 @@ describe('router call-config', () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, fixedEffortPerTask: true } }]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('set', 'my-api', '--fixed-effort', 'off');
-    expect(putBody().callConfig).toEqual(cc);
+    expect(putBody().callConfig).toEqual({ ...cc, fixedEffortPerTask: false });
+  });
+
+  it('set --fixed-effort on a router without call configuration and without --enable/--from-file exits 1, nothing written', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    await expect(run('set', 'my-api', '--fixed-effort', 'on')).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain('This router has no call configuration: add --enable or --from-file.');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+  });
+
+  it('set --fixed-effort on a config that is off saves it and says it does not apply yet', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fixed-effort', 'on');
+    expect(putBody().callConfig).toMatchObject({ enabled: false, fixedEffortPerTask: true });
+    expect(out.join('\n')).toContain('Saved; the call configuration is off, so it does not apply yet.');
   });
 
   it('set --from-file on a router without config: a file that names the field is kept as is, one that does not gets the first-enable value', async () => {

@@ -25,21 +25,22 @@ export function parseFixedEffort(raw: string): boolean {
 }
 
 /**
- * Sets `fixedEffortPerTask` on `cc` (in place) and returns the lines to print. With `flag` the operator decides; without it,
- * a configuration created now (`hadSaved` false), enabled, whose JSON does not name the field, starts with it on, as in the
- * dashboard. Off removes the field: absent is off (L12), so an existing configuration never turns on by itself.
+ * Sets `fixedEffortPerTask` on `cc` (in place) and returns the lines to print. Priority: `flag` > the field in the given JSON
+ * (`fromJson`) > first enable: a configuration created now (`hadSaved` false) and enabled starts with it on, as in the
+ * dashboard. An existing configuration without the field stays off (absent is off, L12).
  */
 export function applyFixedEffort(cc: CallConfig, opts: { flag: boolean | undefined; hadSaved: boolean; fromJson: boolean }): string[] {
   let note = '';
-  if (opts.flag === undefined) {
-    if (opts.hadSaved || opts.fromJson || !cc.enabled) return [];
+  if (opts.flag !== undefined) cc.fixedEffortPerTask = opts.flag;
+  else if (opts.hadSaved || opts.fromJson || !cc.enabled) return [];
+  else {
     cc.fixedEffortPerTask = true;
     note = ' (set on first enable; turn off with --fixed-effort off)';
-  } else if (opts.flag) cc.fixedEffortPerTask = true;
-  else delete cc.fixedEffortPerTask;
-  const lines = [`Fixed effort per task: ${opts.flag === false ? 'off' : 'on'}${note}`];
+  }
+  const lines = [`Fixed effort per task: ${cc.fixedEffortPerTask ? 'on' : 'off'}${note}`];
   const effortManaged = CALL_TIERS.some(t => cc.tiers?.[t]?.effort !== undefined) || cc.clientValues?.effort === 'override';
-  if (opts.flag !== false && !effortManaged) lines.push('No tier sets an effort: the option applies once you set one.');
+  if (cc.fixedEffortPerTask && !effortManaged) lines.push('No tier sets an effort: the option applies once one does.');
+  if (!cc.enabled) lines.push('Saved; the call configuration is off, so it does not apply yet.');
   return lines;
 }
 

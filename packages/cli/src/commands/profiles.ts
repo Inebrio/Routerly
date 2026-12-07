@@ -266,7 +266,7 @@ Examples:
         if (opts.fallbackStrategy !== undefined && kind !== 'routing') fail('--fallback-strategy is only valid with --kind routing.');
         if (opts.callConfig !== undefined && kind !== 'routing') fail('Error: --call-config only applies to routing profiles.');
         if (opts.fixedEffort !== undefined && kind !== 'routing') fail('Error: --fixed-effort only applies to routing profiles.');
-        if (opts.fixedEffort !== undefined && opts.callConfig === undefined) fail('Error: --fixed-effort needs --call-config on create.');
+        if (opts.fixedEffort !== undefined && opts.callConfig === undefined) fail('Error: This profile has no call configuration: add --call-config.');
         if (opts.privacyRequirements !== undefined && kind !== 'routing') fail('Error: --privacy-requirements only applies to routing profiles.');
         const fixedEffort = opts.fixedEffort !== undefined ? parseFixedEffort(opts.fixedEffort) : undefined;
         const callConfig = opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
@@ -339,17 +339,17 @@ Examples:
         }
         let callConfig = opts.clearCallConfig ? null : opts.callConfig !== undefined ? readCallConfigArg(opts.callConfig) : undefined;
         let fixedEffortLines: string[] = [];
-        if ((callConfig !== undefined && callConfig !== null) || fixedEffort !== undefined) {
-          // The saved config tells a first enable from a replacement, and is what --fixed-effort alone edits.
-          const saved = (await api<Profile[]>('GET', '/api/profiles?kind=routing')).find(p => p.id === id);
+        const fromJson = isConfigObject(callConfig) && 'fixedEffortPerTask' in callConfig;
+        // The saved config is what --fixed-effort alone edits, and tells a first enable from a replacement: read only when needed.
+        const needsSaved = fixedEffort === undefined ? isConfigObject(callConfig) && callConfig.enabled === true && !fromJson : callConfig === undefined;
+        if (fixedEffort !== undefined || needsSaved) {
+          const saved = needsSaved ? (await api<Profile[]>('GET', '/api/profiles?kind=routing')).find(p => p.id === id) : undefined;
           const savedConfig = saved?.kind === 'routing' ? saved.callConfig : undefined;
           if (callConfig === undefined) {
-            if (!savedConfig) fail(`Error: profile "${id}" has no call configuration: pass it with --call-config.`);
+            if (!savedConfig) fail('Error: This profile has no call configuration: add --call-config.');
             callConfig = structuredClone(savedConfig);
           }
-          if (isConfigObject(callConfig)) {
-            fixedEffortLines = applyFixedEffort(callConfig, { flag: fixedEffort, hadSaved: savedConfig !== undefined, fromJson: opts.callConfig !== undefined && 'fixedEffortPerTask' in callConfig });
-          }
+          if (isConfigObject(callConfig)) fixedEffortLines = applyFixedEffort(callConfig, { flag: fixedEffort, hadSaved: !needsSaved || savedConfig !== undefined, fromJson });
         }
         const privacyRequirements = opts.clearPrivacyRequirements ? null : opts.privacyRequirements !== undefined ? readPrivacyArg(opts.privacyRequirements, 'privacy requirements') : undefined;
         const profile = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(id)}`, {

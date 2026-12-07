@@ -144,7 +144,7 @@ describe('reorder_router_models and set_router_quota_last_resort on PUT /api/rou
     expect(routerOf('pass').quotaLastResort).toBeUndefined()
   })
 
-  it('set_router_fixed_effort changes only fixedEffortPerTask through the route, audits it, and off removes the field', async () => {
+  it('set_router_fixed_effort changes only fixedEffortPerTask through the route, audits it, and off saves false', async () => {
     const cc = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' } } }
     routerOf('support').callConfig = structuredClone(cc)
     const res = await call('admin', 'set_router_fixed_effort', { routerId: 'support', enabled: true })
@@ -155,13 +155,16 @@ describe('reorder_router_models and set_router_quota_last_resort on PUT /api/rou
     expect(changeEntries()[0]).toMatchObject({ action: 'router:update', details: { via: 'mcp', tokenId: 'tok-admin' } })
     const off = await call('admin', 'set_router_fixed_effort', { routerId: 'support', enabled: false })
     expect(JSON.parse(off.text)).toMatchObject({ fixedEffortPerTask: false })
-    expect(routerOf('support').callConfig).toEqual(cc)
+    expect(routerOf('support').callConfig).toEqual({ ...cc, fixedEffortPerTask: false })
   })
 
   it('set_router_fixed_effort: refused without call settings, without router:write, with a stale revision; a routing profile gives a notice', async () => {
     const none = await call('admin', 'set_router_fixed_effort', { routerId: 'research', enabled: true })
     expect(none.isError).toBe(true)
-    expect(none.text).toContain('no call settings')
+    expect(none.text).toContain('callConfig is not set on this router')
+    expect(routerOf('research').callConfig).toBeUndefined()
+    const pass = await call('admin', 'set_router_fixed_effort', { routerId: 'pass', enabled: true })
+    expect(pass.text).toContain('only applies to routers of kind router')
     routerOf('research').callConfig = { enabled: true, policies: [], tiers: {} }
     const denied = await call('admin-readonly', 'set_router_fixed_effort', { routerId: 'research', enabled: true })
     expect(denied.isError).toBe(true)

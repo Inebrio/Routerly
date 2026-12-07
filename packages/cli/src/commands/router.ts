@@ -1550,6 +1550,7 @@ Examples:
           ? readCallConfigArg(`@${opts.fromFile}`) as CallConfig
           : structuredClone(router.callConfig ?? { enabled: false, tiers: {} });
         if (typeof cc !== 'object' || cc === null || Array.isArray(cc)) cliFail('Error: the call configuration file must contain a JSON object.');
+        if (fixedEffort !== undefined && !router.callConfig && !opts.fromFile && !opts.enable) cliFail('Error: This router has no call configuration: add --enable or --from-file.');
         cc.tiers ??= {};
         if (opts.enable) cc.enabled = true;
         if (opts.disable) cc.enabled = false;

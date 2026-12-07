@@ -177,7 +177,7 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
 
 /**
  * set_router_fixed_effort (ROUT-1253): turns `callConfig.fixedEffortPerTask` on or off on a router that has call settings,
- * through PUT /api/routers/:id (validation, revision 409, audit). Off removes the field, as the dashboard does: absent is off.
+ * through PUT /api/routers/:id (validation, revision 409, audit). It always writes the value given (no first-enable preselection).
  */
 export const setRouterFixedEffortTool: McpToolEntry = {
   name: 'set_router_fixed_effort',
@@ -202,9 +202,9 @@ export const setRouterFixedEffortTool: McpToolEntry = {
     if (!router) return errorResult('Router not found')
     const stale = revisionError(revision, router)
     if (stale) return stale
-    if (!router.callConfig) return errorResult('The router has no call settings: create them first (update_router_config with callConfig, the router page or the CLI). Nothing was changed.')
-    const { fixedEffortPerTask: _drop, ...rest } = router.callConfig
-    const callConfig = enabled ? { ...rest, fixedEffortPerTask: true } : rest
+    if ((router.kind ?? 'router') !== 'router') return errorResult('fixedEffortPerTask only applies to routers of kind router')
+    if (!router.callConfig) return errorResult('callConfig is not set on this router; set it with update_router_config. Nothing was changed.')
+    const callConfig = { ...router.callConfig, fixedEffortPerTask: enabled }
     const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { callConfig, revision } })
     if (res.status >= 400) return apiResult(res)
 

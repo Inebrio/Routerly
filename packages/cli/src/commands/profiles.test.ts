@@ -863,11 +863,11 @@ describe('profiles call configuration', () => {
   it('create --fixed-effort off applies to the --call-config JSON', async () => {
     mockApi.mockResolvedValueOnce(userProfile);
     await run('create', '--kind', 'routing', '--label', 'X', '--call-config', JSON.stringify(cc), '--fixed-effort', 'off');
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: cc });
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: { ...cc, fixedEffortPerTask: false } });
   });
 
   it.each([
-    [['--fixed-effort', 'on'], '--fixed-effort needs --call-config'],
+    [['--fixed-effort', 'on'], 'This profile has no call configuration: add --call-config.'],
     [['--call-config', '{}', '--fixed-effort', 'yes'], '--fixed-effort must be on or off'],
   ])('create %j exits 1 without calling the API', async (args, msg) => {
     await expect(run('create', '--kind', 'routing', '--label', 'X', ...args)).rejects.toThrow('exit');
@@ -891,7 +891,28 @@ describe('profiles call configuration', () => {
     mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: { ...cc, fixedEffortPerTask: true } }]);
     mockApi.mockResolvedValueOnce(userProfile);
     await run('update', 'user-1', '--fixed-effort', 'off');
-    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: cc });
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: false } });
+  });
+
+  it('update --fixed-effort on a saved config that is off saves it and says it does not apply yet', async () => {
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: { ...cc, enabled: false } }]);
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--fixed-effort', 'on');
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, enabled: false, fixedEffortPerTask: true } });
+    expect(out.join('\n')).toContain('Saved; the call configuration is off, so it does not apply yet.');
+  });
+
+  it('update --call-config on a profile without config follows the first-enable rule; a JSON naming the field is not read against the saved one', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--call-config', JSON.stringify(cc));
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: true } });
+    expect(out.join('\n')).toContain('set on first enable');
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--call-config', JSON.stringify({ ...cc, fixedEffortPerTask: false }));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: false } });
   });
 
   it('update --fixed-effort exits 1 when the profile has no call configuration, or with --clear-call-config', async () => {
