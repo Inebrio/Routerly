@@ -3706,6 +3706,7 @@
       "title": "ऑडिट नोंद",
       "back": "ऑडिट लॉग कडे परत जा",
       "notFoundTitle": "नोंद सापडली नाही",
+      "errorTitle": "ऑडिट नोंद लोड करता आली नाही",
       "notFoundBody": "ऑडिट नोंद {{id}} नाही, किंवा ती आपण पाहू शकत असलेल्या routers च्या बाहेर आहे.",
       "sections": {
         "details": "तपशील",
@@ -3738,11 +3739,6 @@
       "complex": "बदलले"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "रिडॅक्ट",
         "reversible": "परतव्यनीय"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "या गाळण्या कोणत्याही विनंत्यांना जुळत नाहीत.",
       "loadFailedPrefix": "टाइमलाइन लोड करण्यात अयशस्वी:",
-      "retry": "Retry",
+      "retry": "पुन्हा प्रयत्न करा",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

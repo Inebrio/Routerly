@@ -3706,6 +3706,7 @@
       "title": "Revision post",
       "back": "Tilbage til revisionslog",
       "notFoundTitle": "Post ikke fundet",
+      "errorTitle": "Revisionsposten kunne ikke indlæses",
       "notFoundBody": "Der findes ingen revisionspost {{id}}, eller den er uden for de routere, du kan se.",
       "sections": {
         "details": "Detaljer",
@@ -3738,11 +3739,6 @@
       "complex": "Ændret"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Rediger",
         "reversible": "Omvendelig"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Ingen anmodninger matcher disse filtre.",
       "loadFailedPrefix": "Indlæsning af tidslinjen mislykkedes:",
-      "retry": "Retry",
+      "retry": "Prøv igen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

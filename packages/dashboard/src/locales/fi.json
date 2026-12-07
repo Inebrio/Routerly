@@ -3706,6 +3706,7 @@
       "title": "Auditointimerkintä",
       "back": "Takaisin auditointilokiin",
       "notFoundTitle": "Merkintää ei löydy",
+      "errorTitle": "Tarkastusmerkintää ei voitu ladata",
       "notFoundBody": "Auditointimerkintää {{id}} ei ole tai se on reitittimien ulkopuolella, joita voit nähdä.",
       "sections": {
         "details": "Yksityiskohdat",
@@ -3738,11 +3739,6 @@
       "complex": "Muutettu"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redact",
         "reversible": "Käännettävä"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Ei pyynnöille sopivia suodattimia.",
       "loadFailedPrefix": "Aikajanan lataus epäonnistui:",
-      "retry": "Retry",
+      "retry": "Yritä uudelleen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

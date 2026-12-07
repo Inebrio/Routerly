@@ -3706,6 +3706,7 @@
       "title": "ఆడిట్ ఎంట్రీ",
       "back": "ఆడిట్ లాగ్‌కు తిరిగి వెళ్ళు",
       "notFoundTitle": "ఎంట్రీ కనబడలేదు",
+      "errorTitle": "ఆడిట్ ఎంట్రీని లోడ్ చేయడం సాధ్యం కాలేదు",
       "notFoundBody": "{{id}} అనే ఆడిట్ ఎంట్రీ లేదు, లేదా మీరు చూడగల routerల పరిధికి బయట ఉంది.",
       "sections": {
         "details": "వివరాలు",
@@ -3738,11 +3739,6 @@
       "complex": "మార్పు"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "రెడెక్ట్",
         "reversible": "ప్రత్యవర్తనీయమైన"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "ఈ ఫిల్టర్లకు సరిపడే అభ్యర్థనలేమీ లేవు.",
       "loadFailedPrefix": "టైమ్‌లైన్‌ని లోడ్ చేయడంలో విఫలం:",
-      "retry": "Retry",
+      "retry": "మళ్లీ ప్రయత్నించండి",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

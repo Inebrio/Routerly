@@ -3706,6 +3706,7 @@
       "title": "Záznam auditu",
       "back": "Zpět do protokolu auditu",
       "notFoundTitle": "Záznam nenalezen",
+      "errorTitle": "Záznam auditu se nepodařilo načíst",
       "notFoundBody": "Záznam auditu {{id}} neexistuje nebo není v rámci routerů, které můžete vidět.",
       "sections": {
         "details": "Detaily",
@@ -3738,11 +3739,6 @@
       "complex": "Změněno"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Zamaskovat",
         "reversible": "Obousměrný"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Žádné požadavky neodpovídají těmto filtrům.",
       "loadFailedPrefix": "Nepodařilo se načíst časovou osu:",
-      "retry": "Retry",
+      "retry": "Zkusit znovu",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

@@ -3706,6 +3706,7 @@
       "title": "Wpis audytu",
       "back": "Powrót do dziennika audytu",
       "notFoundTitle": "Wpis nie znaleziony",
+      "errorTitle": "Nie udało się wczytać wpisu audytu",
       "notFoundBody": "Nie ma wpisu audytu {{id}} lub znajduje się poza widocznymi routerami.",
       "sections": {
         "details": "Szczegóły",
@@ -3738,11 +3739,6 @@
       "complex": "Zmieniono"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redaguj",
         "reversible": "Odwracalne"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Brak żądań spełniających te filtry.",
       "loadFailedPrefix": "Nie udało się załadować osi czasu:",
-      "retry": "Retry",
+      "retry": "Ponów",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

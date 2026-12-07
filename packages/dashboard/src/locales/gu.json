@@ -3706,6 +3706,7 @@
       "title": "ઓડિટ એન્ટ્રી",
       "back": "ઓડિટ લોગ પર પાછા જાઓ",
       "notFoundTitle": "એન્ટ્રી મળી શકી نہیں",
+      "errorTitle": "ઓડિટ એન્ટ્રી લોડ કરી શકાઈ નહીં",
       "notFoundBody": "કોઈ ઓડિટ એન્ટ્રી {{id}} નથી, અથવા તે તમને દેખાતા routers ની બહાર છે.",
       "sections": {
         "details": "વિગતો",
@@ -3738,11 +3739,6 @@
       "complex": "ફેરફાર કર્યું"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "લુપ્તકારી",
         "reversible": "વાપરી શકાય તેવું"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "આ ફિલ્ટરો સાથે કોઈ વિનંતિ જોઈતી નથી.",
       "loadFailedPrefix": "ટાઇમલાઈન લોડ કરવામાં નિષ્ફળ:",
-      "retry": "Retry",
+      "retry": "પુનઃપ્રયાસ",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

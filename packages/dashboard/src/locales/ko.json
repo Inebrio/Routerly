@@ -3706,6 +3706,7 @@
       "title": "감사 항목",
       "back": "감사 로그로 돌아가기",
       "notFoundTitle": "항목을 찾을 수 없습니다",
+      "errorTitle": "감사 항목을 불러올 수 없습니다",
       "notFoundBody": "감사 항목 {{id}}가 없거나 볼 수 있는 router 범위를 벗어났습니다.",
       "sections": {
         "details": "세부 정보",
@@ -3738,11 +3739,6 @@
       "complex": "변경됨"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "숨김",
         "reversible": "복원 가능"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "이 필터에 맞는 요청이 없습니다.",
       "loadFailedPrefix": "타임라인 로드 실패:",
-      "retry": "Retry",
+      "retry": "다시 시도",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

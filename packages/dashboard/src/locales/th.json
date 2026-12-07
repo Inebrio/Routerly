@@ -3706,6 +3706,7 @@
       "title": "รายการตรวจสอบ",
       "back": "กลับไปยังบันทึกตรวจสอบ",
       "notFoundTitle": "ไม่พบรายการ",
+      "errorTitle": "ไม่สามารถโหลดรายการตรวจสอบได้",
       "notFoundBody": "ไม่มีรายการตรวจสอบ {{id}} หรืออยู่นอกเหนือ router ที่คุณสามารถดูได้",
       "sections": {
         "details": "รายละเอียด",
@@ -3738,11 +3739,6 @@
       "complex": "เปลี่ยนแปลง"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "ปกปิดข้อมูล",
         "reversible": "สามารถย้อนกลับได้"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
       "loadFailedPrefix": "ไม่สามารถโหลดไทม์ไลน์ได้:",
-      "retry": "Retry",
+      "retry": "ลองใหม่",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

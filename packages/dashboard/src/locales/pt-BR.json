@@ -3706,6 +3706,7 @@
       "title": "Entrada de auditoria",
       "back": "Voltar ao registro de auditoria",
       "notFoundTitle": "Entrada não encontrada",
+      "errorTitle": "Não foi possível carregar a entrada de auditoria",
       "notFoundBody": "Não há entrada de auditoria {{id}}, ou está fora dos routers que você pode ver.",
       "sections": {
         "details": "Detalhes",
@@ -3738,11 +3739,6 @@
       "complex": "Alterado"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redact",
         "reversible": "Reversível"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Nenhuma requisição corresponde a esses filtros.",
       "loadFailedPrefix": "Falha ao carregar a linha do tempo:",
-      "retry": "Retry",
+      "retry": "Tentar novamente",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

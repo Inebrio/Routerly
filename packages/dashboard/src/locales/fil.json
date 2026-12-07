@@ -3706,6 +3706,7 @@
       "title": "Audit entry",
       "back": "Bumalik sa tala ng audit",
       "notFoundTitle": "Hindi nahanap ang entry",
+      "errorTitle": "Hindi ma-load ang entry ng audit",
       "notFoundBody": "Walang audit entry na {{id}}, o ito ay nasa labas ng mga router na maaari mong makita.",
       "sections": {
         "details": "Detalye",
@@ -3738,11 +3739,6 @@
       "complex": "Binago"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Itago",
         "reversible": "Nababaligtad"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Walang kahilingang tumutugma sa mga filter na ito.",
       "loadFailedPrefix": "Nabigong i-load ang timeline:",
-      "retry": "Retry",
+      "retry": "Subukan ulit",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

@@ -3706,6 +3706,7 @@
       "title": "Denetim girdisi",
       "back": "Denetim kaydına dön",
       "notFoundTitle": "Girdi bulunamadı",
+      "errorTitle": "Denetim kaydı yüklenemedi",
       "notFoundBody": "{{id}} denetim girdisi yok veya görebileceğiniz routerların dışında.",
       "sections": {
         "details": "Detaylar",
@@ -3738,11 +3739,6 @@
       "complex": "Değiştirildi"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redakte et",
         "reversible": "Geri döndürülebilir"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Bu filtrelere uyan istek yok.",
       "loadFailedPrefix": "Zaman çizelgesi yüklenemedi:",
-      "retry": "Retry",
+      "retry": "Yeniden dene",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

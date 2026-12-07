@@ -3706,6 +3706,7 @@
       "title": "审计条目",
       "back": "返回审计日志",
       "notFoundTitle": "未找到条目",
+      "errorTitle": "无法加载审计条目",
       "notFoundBody": "没有审计条目 {{id}}，或其不在您可见的 router 范围内。",
       "sections": {
         "details": "详情",
@@ -3738,11 +3739,6 @@
       "complex": "已更改"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "脱敏",
         "reversible": "可逆"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "没有请求符合这些筛选条件。",
       "loadFailedPrefix": "加载时间线失败：",
-      "retry": "Retry",
+      "retry": "重试",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

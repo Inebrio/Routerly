@@ -3706,6 +3706,7 @@
       "title": "Запис аудиту",
       "back": "Повернутися до журналу аудиту",
       "notFoundTitle": "Запис не знайдено",
+      "errorTitle": "Не вдалося завантажити запис аудиту",
       "notFoundBody": "Запис аудиту {{id}} відсутній або він поза межами доступних для вас маршрутизаторів.",
       "sections": {
         "details": "Деталі",
@@ -3738,11 +3739,6 @@
       "complex": "Змінено"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Оркестратор",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Редагувати",
         "reversible": "Відновлюваний"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Запити, що відповідають цим фільтрам, відсутні.",
       "loadFailedPrefix": "Не вдалося завантажити хронологію:",
-      "retry": "Retry",
+      "retry": "Спробуйте ще раз",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

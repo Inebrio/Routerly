@@ -3706,6 +3706,7 @@
       "title": "監査エントリ",
       "back": "監査ログに戻る",
       "notFoundTitle": "エントリが見つかりません",
+      "errorTitle": "監査エントリを読み込めませんでした",
       "notFoundBody": "監査エントリ{{id}}は存在しないか、表示可能なrouter範囲外です。",
       "sections": {
         "details": "詳細",
@@ -3738,11 +3739,6 @@
       "complex": "変更あり"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "編集不可",
         "reversible": "可逆"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "これらのフィルターに該当するリクエストはありません。",
       "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
-      "retry": "Retry",
+      "retry": "再試行",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

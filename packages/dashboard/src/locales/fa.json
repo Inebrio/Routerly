@@ -3706,6 +3706,7 @@
       "title": "ورودی ممیزی",
       "back": "بازگشت به گزارش ممیزی",
       "notFoundTitle": "ورودی پیدا نشد",
+      "errorTitle": "بارگذاری مورد ممیزی ممکن نشد",
       "notFoundBody": "هیچ ورودی ممیزی {{id}} وجود ندارد، یا خارج از روت‌هایی است که می‌توانید ببینید.",
       "sections": {
         "details": "جزئیات",
@@ -3738,11 +3739,6 @@
       "complex": "تغییر یافته"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "حذف",
         "reversible": "قابل برگشت"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "هیچ درخواستی با این فیلترها تطابق ندارد.",
       "loadFailedPrefix": "بارگذاری جدول زمانی موفق نبود:",
-      "retry": "Retry",
+      "retry": "تلاش دوباره",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

@@ -122,6 +122,9 @@ describe('AuditEntryPage', () => {
     entryApi.mockRejectedValueOnce(new Error('server down'));
     renderPage();
     expect(await screen.findByTestId('audit-entry-error')).toHaveTextContent('server down');
+    // A service error is not a missing entry: its own title, never «Entry not found».
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Couldn't load the audit entry");
+    expect(screen.queryByText('Entry not found')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByTestId('config-change-list')).toBeInTheDocument();
   });

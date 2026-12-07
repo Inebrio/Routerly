@@ -3706,6 +3706,7 @@
       "title": "آڈٹ اندراج",
       "back": "آڈٹ لاگ پر واپس جائیں",
       "notFoundTitle": "اندراج نہیں ملا",
+      "errorTitle": "آڈٹ اندراج لوڈ نہیں ہو سکا",
       "notFoundBody": "کوئی آڈٹ اندراج {{id}} نہیں ہے، یا یہ آپ کے دیکھنے والے routers کے دائرے سے باہر ہے۔",
       "sections": {
         "details": "تفصیلات",
@@ -3738,11 +3739,6 @@
       "complex": "بدلا گیا"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redact",
         "reversible": "قابل واپسی"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "کوئی درخواستیں ان فلٹرز سے مطابقت نہیں رکھتیں۔",
       "loadFailedPrefix": "ٹائم لائن لوڈ کرنے میں ناکامی:",
-      "retry": "Retry",
+      "retry": "دوبارہ کوشش کریں",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

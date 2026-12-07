@@ -3706,6 +3706,7 @@
       "title": "ऑडिट प्रविष्टि",
       "back": "ऑडिट लॉग पर वापस जाएं",
       "notFoundTitle": "प्रविष्टि नहीं मिली",
+      "errorTitle": "ऑडिट प्रविष्टि लोड नहीं हो सकी",
       "notFoundBody": "कोई ऑडिट प्रविष्टि {{id}} नहीं है, या यह उन routers के बाहर है जिन्हें आप देख सकते हैं।",
       "sections": {
         "details": "विवरण",
@@ -3738,11 +3739,6 @@
       "complex": "बदला गया"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "रेडक्ट",
         "reversible": "उल्टने योग्य"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "कोई अनुरोध इन फिल्टरों से मेल नहीं खाता।",
       "loadFailedPrefix": "टाइमलाइन लोड करने में विफल:",
-      "retry": "Retry",
+      "retry": "पुनः प्रयास करें",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

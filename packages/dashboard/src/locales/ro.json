@@ -3706,6 +3706,7 @@
       "title": "Înregistrare audit",
       "back": "Înapoi la jurnalul de audit",
       "notFoundTitle": "Înregistrare negăsită",
+      "errorTitle": "Intrarea de audit nu a putut fi încărcată",
       "notFoundBody": "Nu există o înregistrare de audit {{id}}, sau este în afara routerelor pe care le puteți vedea.",
       "sections": {
         "details": "Detalii",
@@ -3738,11 +3739,6 @@
       "complex": "Modificat"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redactare",
         "reversible": "Reversibil"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Nici o cerere nu corespunde acestor filtre.",
       "loadFailedPrefix": "Încărcarea cronologiei a eșuat:",
-      "retry": "Retry",
+      "retry": "Reîncearcă",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

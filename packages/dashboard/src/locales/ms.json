@@ -3706,6 +3706,7 @@
       "title": "Entri audit",
       "back": "Kembali ke log audit",
       "notFoundTitle": "Entri tidak dijumpai",
+      "errorTitle": "Entri audit tidak dapat dimuatkan",
       "notFoundBody": "Tiada entri audit {{id}}, atau ia di luar router yang anda boleh lihat.",
       "sections": {
         "details": "Perincian",
@@ -3738,11 +3739,6 @@
       "complex": "Diubah"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Sembunyi",
         "reversible": "Boleh diterbalikkan"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Tiada permintaan sepadan dengan penapis ini.",
       "loadFailedPrefix": "Gagal memuatkan garis masa:",
-      "retry": "Retry",
+      "retry": "Coba lagi",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

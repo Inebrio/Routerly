@@ -3706,6 +3706,7 @@
       "title": "רשומת ביקורת",
       "back": "חזרה ליומן הביקורת",
       "notFoundTitle": "הרשומה לא נמצאה",
+      "errorTitle": "לא ניתן לטעון את רשומת הביקורת",
       "notFoundBody": "אין רשומת ביקורת {{id}}, או שהיא מחוץ ל-routerים שאתה יכול לראות.",
       "sections": {
         "details": "פרטים",
@@ -3738,11 +3739,6 @@
       "complex": "שונה"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "הסתר",
         "reversible": "הפיך"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "אין בקשות שתואמות למסננים האלה.",
       "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
-      "retry": "Retry",
+      "retry": "נסה שוב",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

@@ -3745,6 +3745,7 @@
       "title": "Voce di audit",
       "back": "Torna al registro audit",
       "notFoundTitle": "Voce non trovata",
+      "errorTitle": "Impossibile caricare la voce di audit",
       "notFoundBody": "Non esiste alcuna voce di audit {{id}}, oppure è fuori dai router che puoi vedere.",
       "sections": {
         "details": "Dettagli",
@@ -3777,11 +3778,6 @@
       "complex": "Modificato"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redigi",
         "reversible": "Rimovibile"
@@ -4267,7 +4263,7 @@
       "title": "Requests",
       "empty": "Nessuna richiesta corrisponde a questi filtri.",
       "loadFailedPrefix": "Caricamento timeline fallito:",
-      "retry": "Retry",
+      "retry": "Riprova",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

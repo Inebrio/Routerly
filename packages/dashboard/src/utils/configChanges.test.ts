@@ -74,6 +74,12 @@ describe('describeChanges', () => {
     expect(r.map(x => x.before + x.after).join('')).not.toMatch(/[{}[\]"]/);
   });
 
+  it('labels a router kind with the same words as the router form', () => {
+    const ja = i18n.getFixedT('ja') as ChangeContext['t'];
+    expect(rows([{ field: 'kind', before: 'router', after: 'orchestrator' }], { t: ja, lang: 'ja' })[0]).toMatchObject({ after: ja('routers.general.kind.orchestrator.label') });
+    expect(ja('routers.general.kind.orchestrator.label')).not.toBe('Orchestrator');
+  });
+
   it('does not read a free text as a translation key', () => {
     expect(rows([{ field: 'publicUrl', before: 'https://a.b:8080/x', after: null }], { scope: 'settings' })[0]).toMatchObject({ field: 'Public URL', before: 'https://a.b:8080/x', after: 'Not set' });
   });

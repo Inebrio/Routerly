@@ -3706,6 +3706,7 @@
       "title": "Entrée d'audit",
       "back": "Retour au journal d'audit",
       "notFoundTitle": "Entrée introuvable",
+      "errorTitle": "Impossible de charger l'entrée d'audit",
       "notFoundBody": "Il n’y a pas d’entrée d’audit {{id}}, ou elle est en dehors des routeurs que vous pouvez voir.",
       "sections": {
         "details": "Détails",
@@ -3738,11 +3739,6 @@
       "complex": "Modifié"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrateur",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Caviardage",
         "reversible": "Réversible"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Aucune requête ne correspond à ces filtres.",
       "loadFailedPrefix": "Échec de chargement de la timeline :",
-      "retry": "Retry",
+      "retry": "Réessayer",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

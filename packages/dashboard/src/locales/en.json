@@ -3706,6 +3706,7 @@
       "title": "Audit entry",
       "back": "Back to audit log",
       "notFoundTitle": "Entry not found",
+      "errorTitle": "Couldn't load the audit entry",
       "notFoundBody": "There is no audit entry {{id}}, or it is outside the routers you can see.",
       "sections": {
         "details": "Details",
@@ -3738,11 +3739,6 @@
       "complex": "Changed"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Redact",
         "reversible": "Reversible"

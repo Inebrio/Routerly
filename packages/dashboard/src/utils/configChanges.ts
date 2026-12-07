@@ -54,7 +54,7 @@ const PROFILE_KEYS = new Set(['routingProfileId', 'optimizerProfileId', 'securit
 const ITEM_KEYS = ['id', 'modelId', 'routerId', 'userId', 'type', 'name', 'label'] as const;
 
 /** Fields whose value is one of a fixed set of words (translated under `audit.values.<field>.<word>`). */
-const ENUM_KEYS = new Set(['kind', 'mode', 'serveWith', 'logLevel', 'channel', 'fallbackStrategy', 'selector', 'role']);
+const ENUM_KEYS = new Set(['mode', 'serveWith', 'logLevel', 'channel', 'fallbackStrategy', 'selector', 'role']);
 
 const removed = (t: TFunction, id: string) => `${id} ${t('audit.value.removed')}`;
 
@@ -107,6 +107,7 @@ function scalar(ctx: ChangeContext, key: string, v: unknown, inPolicy: boolean):
   if (key === 'routerId') return routerName(ctx, v);
   if (key === 'channels') return channelName(ctx, v);
   if (key === 'type' && inPolicy) return policyLabel(t, v);
+  if (key === 'kind' && /^[\w-]+$/.test(v)) return t(`routers.general.kind.${v}.label`, { defaultValue: v });
   if (key === 'rankingAlgorithm') return t(`common.rankingAlgorithm.options.${v}.label`, { defaultValue: v });
   // Only the known enum fields are looked up: a free text (URL, name) must never be read as a key path.
   return ENUM_KEYS.has(key) && /^[\w-]+$/.test(v) ? t(`audit.values.${key}.${v}`, { defaultValue: v }) : v;

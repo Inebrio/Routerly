@@ -3706,6 +3706,7 @@
       "title": "Запис в одита",
       "back": "Обратно към журнала на одита",
       "notFoundTitle": "Записът не е намерен",
+      "errorTitle": "Записът от одита не можа да се зареди",
       "notFoundBody": "Няма запис за одит {{id}} или е извън видимите маршрутизатори.",
       "sections": {
         "details": "Детайли",
@@ -3738,11 +3739,6 @@
       "complex": "Променено"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Оркестратор",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Редактиране",
         "reversible": "Обратим"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Няма заявки, отговарящи на тези филтри.",
       "loadFailedPrefix": "Зареждането на хронологията се провали:",
-      "retry": "Retry",
+      "retry": "Повторен опит",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

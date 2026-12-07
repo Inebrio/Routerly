@@ -78,7 +78,7 @@ export function AuditEntryPage() {
   if (view.kind === 'error' || view.kind === 'missing') {
     return (
       <>
-        {header(t('audit.entry.notFoundTitle'))}
+        {header(t(view.kind === 'error' ? 'audit.entry.errorTitle' : 'audit.entry.notFoundTitle'))}
         <div className="empty-state" data-testid={view.kind === 'error' ? 'audit-entry-error' : 'audit-entry-missing'}>
           <p>{view.kind === 'error' ? view.message : t('audit.entry.notFoundBody', { id })}</p>
           {view.kind === 'error' && <button className="btn btn-sm btn-secondary" style={{ marginTop: 8 }} onClick={() => void load()}>{t('timeline.list.retry')}</button>}

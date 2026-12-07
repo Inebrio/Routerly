@@ -3706,6 +3706,7 @@
       "title": "Audit bejegyzés",
       "back": "Vissza az audit naplóhoz",
       "notFoundTitle": "Bejegyzés nem található",
+      "errorTitle": "Az auditbejegyzés nem tölthető be",
       "notFoundBody": "Nincs ilyen audit bejegyzés: {{id}}, vagy az nem az Ön által látható routereken van.",
       "sections": {
         "details": "Részletek",
@@ -3738,11 +3739,6 @@
       "complex": "Megváltozott"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrátor",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Elrejtés",
         "reversible": "Visszafordítható"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Nincs olyan kérés, ami megfelel ezeknek a szűrőknek.",
       "loadFailedPrefix": "Nem sikerült betölteni a folyamatot:",
-      "retry": "Retry",
+      "retry": "Újrapróbálkozás",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

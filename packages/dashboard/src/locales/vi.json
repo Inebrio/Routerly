@@ -3706,6 +3706,7 @@
       "title": "Mục kiểm tra",
       "back": "Quay lại nhật ký kiểm tra",
       "notFoundTitle": "Không tìm thấy mục",
+      "errorTitle": "Không thể tải mục kiểm tra",
       "notFoundBody": "Không có mục kiểm tra {{id}}, hoặc nằm ngoài các router bạn có thể xem.",
       "sections": {
         "details": "Chi tiết",
@@ -3738,11 +3739,6 @@
       "complex": "Đã thay đổi"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Orchestrator",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Ẩn",
         "reversible": "Có thể đảo ngược"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Không có yêu cầu nào phù hợp với bộ lọc này.",
       "loadFailedPrefix": "Không tải được dòng thời gian:",
-      "retry": "Retry",
+      "retry": "Thử lại",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

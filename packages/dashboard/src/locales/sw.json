@@ -3706,6 +3706,7 @@
       "title": "Kuingia kwa ukaguzi",
       "back": "Rudi kwenye kumbukumbu za ukaguzi",
       "notFoundTitle": "Kuingia hakikupatikana",
+      "errorTitle": "Imeshindwa kupakia ingizo la ukaguzi",
       "notFoundBody": "Hakuna kuingia kwa ukaguzi {{id}}, au iko nje ya ma-router unayoweza kuona.",
       "sections": {
         "details": "Maelezo",
@@ -3738,11 +3739,6 @@
       "complex": "Imebadilika"
     },
     "values": {
-      "kind": {
-        "router": "Router",
-        "orchestrator": "Mratibu",
-        "passthrough": "Passthrough"
-      },
       "mode": {
         "redact": "Futa",
         "reversible": "Inayoweza kurudiwa"
@@ -4228,7 +4224,7 @@
       "title": "Requests",
       "empty": "Hakuna maombi yanayokubaliana na vigezo hivi.",
       "loadFailedPrefix": "Imeshindikana kupakia mfululizo wa matukio:",
-      "retry": "Retry",
+      "retry": "Jaribu tena",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
