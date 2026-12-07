@@ -129,6 +129,13 @@ describe('buildMcpServer tools/list', () => {
     expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
   })
 
+  it('get_usage_summary (cacheQuota included) is listed and callable only with report:read (ROUT-1260)', async () => {
+    expect((await request(['report:read'], 'tools/list')).result.tools.map((t: any) => t.name)).toContain('get_usage_summary')
+    expect((await request(['router:read'], 'tools/list')).result.tools.map((t: any) => t.name)).not.toContain('get_usage_summary')
+    const refused = await request(['router:read'], 'tools/call', { name: 'get_usage_summary', arguments: {} })
+    expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
+  })
+
   it('get_call (fixed-effort reason in the summary) is refused without report:read (ROUT-1251)', async () => {
     expect((await request(['router:read'], 'tools/list')).result.tools.map((t: any) => t.name)).not.toContain('get_call')
     const refused = await request(['router:read'], 'tools/call', { name: 'get_call', arguments: { id: 'c1' } })
