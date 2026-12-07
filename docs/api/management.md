@@ -966,7 +966,7 @@ and nothing is written.
 (see [List audit entries](#list-audit-entries)).
 
 **Errors**: `400` invalid body (including a field that does not belong to this
-profile's kind), with `fields: [{ path, message }]` naming the field: an unknown
+profile's kind, or an unknown key: `field_not_in_kind`, nothing is written), with `fields: [{ path, message }]` naming the field: an unknown
 routing, guardrail or embedding model (`policies`, `guardrails`), an incomplete
 ranking decision (`rankingDecision`), `privacy_requirements_routing_only`
 (`privacyRequirements`); the `error` sentence is unchanged · `404` profile not found ·

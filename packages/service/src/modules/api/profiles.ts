@@ -127,7 +127,7 @@ const labelField = { label: z.string().trim().min(1).optional() };
  * security profile has no selector, so validating them against a single union
  * of every field would accept nonsense.
  */
-const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
+const PATCH_FIELDS = {
   routing: z.object({
     ...labelField,
     policies: z.array(routingPolicySchema).optional(),
@@ -138,17 +138,28 @@ const PATCH_SCHEMAS: Record<ProfileKind, z.ZodTypeAny> = {
     rankingAlgorithm: z.enum(RANKING_ALGORITHMS).optional(),
     rankingDecision: rankingDecisionSchema,
     traceContent: z.boolean().optional(),
-  }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
+  }),
   optimizer: z.object({
     ...labelField,
     optimizers: optimizerConfigSchema.optional(),
-  }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
+  }),
   security: z.object({
     ...labelField,
     guardrails: guardrailConfigSchema.optional(),
     pii: piiConfigSchema.optional(),
-  }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' }),
+  }),
 };
+
+const PATCH_SCHEMAS = Object.fromEntries(Object.entries(PATCH_FIELDS).map(([kind, schema]) =>
+  [kind, schema.refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' })])) as Record<ProfileKind, z.ZodTypeAny>;
+
+/** A key the kind does not have is refused by name: zod would otherwise drop it and save the rest. */
+function foreignFieldsBody(kind: ProfileKind, keys: string[]) {
+  const foreign = keys.filter(k => !(k in PATCH_FIELDS[kind].shape));
+  if (foreign.length === 0) return undefined;
+  if (foreign.length === 1 && foreign[0] === 'privacyRequirements') return PRIVACY_ROUTING_ONLY;
+  return withFields('field_not_in_kind', foreign, `does not apply to ${kind} profiles`);
+}
 
 /** Router field each kind binds to. Also the set of fields a delete has to check for use. */
 const ROUTER_FIELD = {
@@ -284,11 +295,12 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         current = userProfiles[idx]!;
         const conflict = revertConflictBody(current, PROFILE_CHANGE_FIELDS);
         if (conflict) throw new ConfigUpdateAbort(409, conflict);
+        const foreign = foreignFieldsBody(current.kind, [...Object.keys(req.body ?? {}), ...clearFields]);
+        if (foreign) throw new ConfigUpdateAbort(400, foreign);
         // Only removals (an undo of a first-time value) leave nothing for the schema, whose rule wants one field.
         const onlyRemovals = current.kind === 'routing' && clearFields.length > 0 && Object.keys(req.body as object).length === 0;
         const parsed = onlyRemovals ? { success: true as const, data: {} } : PATCH_SCHEMAS[current.kind].safeParse(req.body);
         if (!parsed.success) throw new ConfigUpdateAbort(400, profileBodyError(parsed.error));
-        if (misplacedPrivacy(current.kind, req.body)) throw new ConfigUpdateAbort(400, PRIVACY_ROUTING_ONLY);
         const patch = parsed.data as Record<string, unknown>;
 
         if (current.kind === 'routing' && patch.policies) {
@@ -324,8 +336,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
           throw new ConfigUpdateAbort(403, { error: 'Forbidden', message: 'Required permission: trace:capture' });
         }
 
-        // The schema for this kind already rejected every field that does not belong
-        // to it, so the parsed body can be merged as-is.
+        // foreignFieldsBody already refused every field that does not belong to this kind,
+        // so the parsed body can be merged as-is.
         // `callConfig: null` clears the stored config (the key is removed, not set to null).
         // `privacyRequirements: null` clears likewise.
         const { callConfig: patchCallConfig, privacyRequirements: patchPrivacy, ...patchRest } = patch;

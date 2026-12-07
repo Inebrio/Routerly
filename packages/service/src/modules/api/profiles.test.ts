@@ -286,6 +286,22 @@ describe('POST /api/profiles', () => {
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['u1', { guardrails: { rules: [] } }, 'guardrails', 'field_not_in_kind'],
+    ['u1', { label: 'Kept', guardrails: { rules: [] } }, 'guardrails', 'field_not_in_kind'],
+    ['o1', { privacyRequirements: { minTier: 'standard' } }, 'privacyRequirements', 'privacy_requirements_routing_only'],
+    ['o1', { label: 'Kept', selector: 'argmax' }, 'selector', 'field_not_in_kind'],
+    ['s1', { optimizers: { steps: [] } }, 'optimizers', 'field_not_in_kind'],
+    ['s1', { traceContent: null }, 'traceContent', 'field_not_in_kind'],
+  ])('PATCH %s with %j: a field of another kind is a 400 naming it, nothing written (ROUT-1236)', async (id, payload, field, error) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [userProfile, optimizerProfile, securityProfile] }), payload })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({ error, fields: [{ path: field, message: expect.any(String) }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it.each([100, 120001, 1500.5, '2000'])('rejects an llm policy timeoutMs of %s with the error contract, on create and update (ROUT-1118)', async (timeoutMs) => {
     const app = await buildApp()
     const policies = [{ type: 'llm', enabled: true, config: { timeoutMs } }]

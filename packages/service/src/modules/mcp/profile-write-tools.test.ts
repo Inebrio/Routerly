@@ -260,6 +260,18 @@ describe('update_profile: refusals write nothing', () => {
     expect(text).toContain(field === 'rankingAlgorithm' ? 'rankingDecision' : field)
   })
 
+  it.each([
+    ['rp1', { guardrails: { detectInjection: true, rules: [] } }, 'guardrails'],
+    ['rp1', { label: 'must not change', guardrails: { detectInjection: true, rules: [] } }, 'guardrails'],
+    ['op1', { privacyRequirements: { minTier: 'standard' } }, 'privacyRequirements'],
+    ['sp1', { label: 'must not change', selector: 'argmax' }, 'selector'],
+  ])('%s with %j: a field of another kind is an error naming it, nothing written', async (id, args, field) => {
+    const text = await unchanged(() => call('admin', 'update_profile', { profileId: id, ...args }))
+    expect(text).toMatch(/^400 /)
+    expect(text).toContain(field)
+    expect(text).not.toContain('At least one field')
+  })
+
   it('an unknown key, no field or no profileId is refused before any call', async () => {
     expect(await unchanged(() => call('admin', 'update_profile', { profileId: 'rp1', label: 'x', version: 9 }))).toContain('Unknown field: version')
     expect(await unchanged(() => call('admin', 'update_profile', { profileId: 'rp1' }))).toContain('Give at least one of')
