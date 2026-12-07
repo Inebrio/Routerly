@@ -671,13 +671,14 @@ describe('set_summary_fallback_models (ROUT-1042)', () => {
     expect(compactorOf('sum')).toMatchObject({ summaryModelId: 'sum/main', summaryFallbackModelIds: [] })
   })
 
-  it('without optimizers:manage the route answers 403 naming the permission, nothing written', async () => {
+  it('without optimizers:manage it is refused naming both permissions and the token scope to create, nothing written', async () => {
     expect(await listed('admin-write')).toContain(SET)
     const res = await call('admin-write', SET, { routerId: 'sum', summaryFallbackModelIds: ['sum/r1'] })
     expect(res.isError).toBe(true)
-    expect(res.text).toContain('403')
-    expect(res.text).toContain('optimizers:manage')
+    expect(res.text).toContain(`Permission denied: optimizers:manage is also required to call ${SET}`)
+    expect(res.text).toContain('--scope router:write,optimizers:manage')
     untouched()
+    expect(actions('router:update')).toHaveLength(0)
   })
 
   it.each(['admin', 'admin-read', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {

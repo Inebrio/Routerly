@@ -435,7 +435,7 @@ export const setRoutingModelsTool: McpToolEntry = {
 export const setSummaryFallbackModelsTool: McpToolEntry = {
   name: 'set_summary_fallback_models',
   description:
-    "Set the ordered reserve models of the compactor's LLM summary on a router: when the summary model fails, times out or answers nothing usable, the reserves are tried in order. summaryFallbackModelIds is the full ordered list ([] clears the reserves); the summary model itself is not changed and a value not given is kept by definition (the tool writes one field). Works on the compactor the router already has; refused when the router has no compactor, and this tool does not add one. Requires the 'router:write' permission; the compactor also requires 'optimizers:manage', and without it nothing is written.",
+    "Set the ordered reserve models of the compactor's LLM summary on a router: when the summary model fails, times out or answers nothing usable, the reserves are tried in order. summaryFallbackModelIds is the full ordered list ([] clears the reserves); the summary model itself is not changed and a value not given is kept by definition (the tool writes one field). Works on the compactor the router already has; refused when the router has no compactor, and this tool does not add one. Requires both 'router:write' and 'optimizers:manage' (the compactor is an optimizer); without either nothing is written.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -454,6 +454,10 @@ export const setSummaryFallbackModelsTool: McpToolEntry = {
     }
     if (!Array.isArray(summaryFallbackModelIds) || summaryFallbackModelIds.some((id) => typeof id !== 'string' || id === '')) {
       return errorResult('summaryFallbackModelIds must be a list of model ids')
+    }
+    // The compactor is guarded by optimizers:manage on the route too: say so here, with the token scope that works, instead of a bare 403.
+    if (!authCtx.permissions.includes('optimizers:manage')) {
+      return errorResult(`Permission denied: optimizers:manage is also required to call ${setSummaryFallbackModelsTool.name} (the compactor is an optimizer). Nothing was changed. Create an MCP token that includes router:write and optimizers:manage (dashboard: Profile > Access tokens > New token; CLI: routerly token create <name> --for mcp --scope router:write,optimizers:manage)`)
     }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error

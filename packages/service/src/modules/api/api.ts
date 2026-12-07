@@ -2199,6 +2199,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined }, stored);
       if (notSelectable) return reply.status(400).send(notSelectable);
+      // A summary reserve is only kept when it already was one: naming the model elsewhere in the router does not make a disabled reserve valid (ROUT-1042).
+      if (compactorUpdate?.summaryFallbackModelIds?.length) {
+        const reserves = await modelNotSelectableBody({ compactor: { summaryFallbackModelIds: compactorUpdate.summaryFallbackModelIds } }, stored.compactor?.summaryFallbackModelIds);
+        if (reserves) return reply.status(400).send(reserves);
+      }
     }
 
     // Everything that reads or validates against the stored router list — the
