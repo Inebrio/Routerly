@@ -1,6 +1,6 @@
 import { cacheTotals, USAGE_GROUP_BY } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
-import type { ChatCompletionRequest } from '@routerly/shared'
+import type { ChatCompletionRequest, ExperimentConfig } from '@routerly/shared'
 import {
   CATALOG,
   ROUTER,
@@ -9,7 +9,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../../core/tokens.js'
-import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
+import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, AUXILIARY_KINDS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
 import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
@@ -17,9 +17,11 @@ import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effect
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
 import { routeRequest, type RouteResult } from '../../routing/router.js'
+import { auxiliaryRuleOf } from '../../routing/auxiliary-request.js'
 import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
 import { readConfig } from '../../config/loader.js'
+import { routerRevision } from '../../api/revision.js'
 import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
@@ -127,13 +129,14 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). callConfig.fixedEffortPerTask (true or false, false when unset) says whether the configuration in force (the linked routing profile\'s, else the router\'s) keeps the effort of the first step of a task on its later tool-loop steps; the preview neither reads nor writes that memory. For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). With auxiliary (classifier, title, summary or other) the preview simulates an accessory request: when the router (kind router) has auxiliaryRequests enabled the order is the one of that rule (dedicated or requested model first, no routing model called, no call configuration, compactor or optimizer), with the router:auxiliary trace entry (kind, mode, preferred, served or the reason it did not, and why each model was left out) and the auxiliary_request note on router:result; with the rule off it is routed as before. Ignored for an orchestrator. No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
       ...ROUTER_ID_PROPERTY,
       model: { type: 'string' },
       messages: { type: 'array', items: { type: 'object' } },
+      auxiliary: { type: 'string', enum: [...AUXILIARY_KINDS], description: 'Simulate an accessory request of this kind.' },
     },
     additionalProperties: false,
   },
@@ -145,11 +148,18 @@ export const routePreviewTool: McpToolEntry = {
       routerId?: string
       model?: string
       messages?: ChatCompletionRequest['messages']
+      auxiliary?: string
     }
+    if (inp.auxiliary !== undefined && !(AUXILIARY_KINDS as readonly string[]).includes(inp.auxiliary)) {
+      return errorResult(`Invalid auxiliary. Expected one of: ${AUXILIARY_KINDS.join(', ')}`)
+    }
+    const auxiliary = inp.auxiliary as (typeof AUXILIARY_KINDS)[number] | undefined
     const resolved = resolveRouter(authCtx, inp.routerId)
     if ('error' in resolved) return resolved.error
+    // An accessory request under the router's rule is sent as it is: no optimizer, no compactor, no call configuration (ROUT-1221).
+    const rule = auxiliaryRuleOf(resolved.router, auxiliary)
     // The steps a request would run: the router's switch and bound profile decide, as in the pipeline.
-    const optimizerCache = await previewOptimizerCache(await applyProfiles(resolved.router), inp.model)
+    const optimizerCache = rule ? undefined : await previewOptimizerCache(await applyProfiles(resolved.router), inp.model)
 
     if (resolved.router.kind === 'orchestrator') {
       // Same ranking as forwardToRouter (single source of truth for the order); pure, no upstream call.
@@ -184,7 +194,7 @@ export const routePreviewTool: McpToolEntry = {
     try {
       result = await routeRequest(request, resolved.router, undefined, (entry) => {
         if (entry.message === 'router:promotion-guard') promotionGuard = entry.details as unknown as PromotionGuardTrace
-      })
+      }, undefined, undefined, undefined, undefined, undefined, undefined, auxiliary)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       if (!promotionGuard || !message.includes(COSTLIER_EXCLUDED)) throw err
@@ -193,10 +203,12 @@ export const routePreviewTool: McpToolEntry = {
     const call = result.callDecision
     // Config present but doing nothing (off, or on with no policy): say why. No config at all: field absent.
     const profileCallConfig = (await resolveRoutingProfile(resolved.router)).callConfig
-    const inactiveReason = !call && profileCallConfig ? callConfigInactiveReason(profileCallConfig) : null
+    const inactiveReason = !call && !rule && profileCallConfig ? callConfigInactiveReason(profileCallConfig) : null
+    const fixedEffortPerTask = profileCallConfig?.fixedEffortPerTask === true
     // Dry compactor decision per candidate (routers only; orchestrators and passthrough never compact).
     let models: unknown[] = result.models
-    if ((resolved.router.kind ?? 'router') === 'router') {
+    // The compactor does not act on an accessory request under the router's rule: nothing to decide per candidate.
+    if ((resolved.router.kind ?? 'router') === 'router' && !rule) {
       const byId = new Map((await listEffectiveModelsIncludingDisabled()).map((m) => [m.id, m]))
       const estimated = estimateInputTokens(request)
       models = result.models.map((c, i) => {
@@ -217,10 +229,11 @@ export const routePreviewTool: McpToolEntry = {
       models,
       trace: result.trace,
       ...(promotionGuard ? { promotionGuard } : {}),
+      // fixedEffortPerTask: the configuration in force (the linked profile's, else the router's), as on a real request (ROUT-1251).
       ...(call
-        ? { callConfig: { tier: call.tier, source: call.source, signals: call.signals, desired: call.desired } }
+        ? { callConfig: { tier: call.tier, source: call.source, signals: call.signals, desired: call.desired, fixedEffortPerTask } }
         : inactiveReason
-          ? { callConfig: { tier: null, reason: inactiveReason } }
+          ? { callConfig: { tier: null, reason: inactiveReason, fixedEffortPerTask } }
           : {}),
       ...(optimizerCache ? { optimizerCache } : {}),
     })
@@ -322,7 +335,7 @@ export const usageSummaryTool: McpToolEntry = {
 export const getCallTool: McpToolEntry = {
   name: 'get_call',
   description:
-    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
+    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string', description: 'Usage record id or trace id.' } },
@@ -506,13 +519,19 @@ const TOOL_LOOP_SENTENCE =
 const publicRouter = (r: RouterConfig) => ({
   id: r.id,
   name: r.name,
+  // The same revision as GET /api/routers (ROUT-1228): send it back to a write tool to refuse a stale change.
+  revision: routerRevision(r),
   modelCount: r.models.length,
   quotaLastResort: r.quotaLastResort === true,
   // Null = no alert configured (ROUT-1062).
   quotaConsumptionAlert: r.quotaConsumptionAlert ?? null,
   keepModelInToolLoop: r.keepModelInToolLoop === true,
+  // Null = off (ROUT-1220).
+  auxiliaryRequests: r.auxiliaryRequests ?? null,
   inhibitCacheRewrites: r.inhibitCacheRewrites === true,
   inhibitCostlierModels: r.inhibitCostlierModels === true,
+  // The router's own setting, as the write tools change it; a linked routing profile's call configuration applies instead (ROUT-1251).
+  fixedEffortPerTask: r.callConfig?.fixedEffortPerTask === true,
 })
 
 /**
@@ -524,7 +543,7 @@ const publicRouter = (r: RouterConfig) => ({
 export const listRoutersTool: McpToolEntry = {
   name: 'list_routers',
   description:
-    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator). Routers outside the token owner\'s scope are never returned.',
+    'List the routers this token can reach (id, name, model count, the target models in routing order, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, auxiliaryRequests (which model serves the auxiliary requests: { enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites and inhibitCostlierModels: true or false, false when unset, meaning nothing is inhibited, fixedEffortPerTask: true or false, false when unset, the router\'s own call-configuration setting (while a routing profile is linked, its call configuration applies instead: read it with get_profile), routingWarnings: advice about the routing set-up, [] when there is none, the same as GET /api/routers; absent on an orchestrator), revision: the router revision of GET /api/routers, to send back to a write tool so a stale change is refused. Routers outside the token owner\'s scope are never returned.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -550,7 +569,7 @@ export const listRoutersTool: McpToolEntry = {
 export const getRouterTool: McpToolEntry = {
   name: 'get_router',
   description:
-    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
+    `Get one router this token can reach (id, name, kind, models with their enabled flag, quotaLastResort: quota models go last, quotaConsumptionAlert: the hourly token alert on quota models (tokensPerHour, enabled) or null, auxiliaryRequests ({ enabled, serveWith, modelIds } or null when off), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels: false when unset, meaning nothing is inhibited, fixedEffortPerTask: the router's own call-configuration setting, false when unset (while a routing profile is linked, its call configuration applies instead: read it with get_profile), revision: to send back to a write tool so a stale change is refused). keepModelInToolLoop: ${TOOL_LOOP_SENTENCE} Read-only: no tokens, prompts or policy settings are returned.`,
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',
@@ -563,8 +582,68 @@ export const getRouterTool: McpToolEntry = {
     return jsonResult({
       ...publicRouter(router),
       kind: router.kind ?? 'router',
-      // Same reading as toggle_model: a reference without the flag is enabled.
+      // A reference without the legacy flag is enabled (nothing writes it since ROUT-1235).
       models: router.models.map((m) => ({ modelId: m.modelId, enabled: m.enabled ?? true })),
     })
+  },
+}
+
+/**
+ * list_experiments (ROUT-1224): the experiments the caller may read, through GET /api/experiments
+ * so the route's permission check applies. Allow-list projection: never tokens (ids or values) nor judge.
+ */
+export const listExperimentsTool: McpToolEntry = {
+  name: 'list_experiments',
+  description:
+    'List the A/B experiments (id, name, rotation, variants: [{ variantId, routerId, name?, weight? }]). Read-only: no tokens or judge settings are returned. Use get_experiment_metrics for the per-variant numbers.',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  scope: 'read',
+  permission: 'experiments:read',
+  requires: CONFIG_STORE,
+  async handler(_input, _authCtx, api) {
+    const res = await api.request('GET', '/api/experiments')
+    if (res.status >= 400) return apiResult(res)
+    const experiments = res.body as ExperimentConfig[]
+    return jsonResult(
+      experiments.map((e) => ({
+        id: e.id,
+        name: e.name,
+        rotation: e.rotation,
+        variants: e.variants.map((v) => ({
+          variantId: v.id,
+          routerId: v.routerId,
+          ...(v.name !== undefined ? { name: v.name } : {}),
+          ...(v.weight !== undefined ? { weight: v.weight } : {}),
+        })),
+      })),
+    )
+  },
+}
+
+/** get_experiment_metrics (ROUT-1224): the same JSON as GET /api/experiments/:id/metrics. */
+export const getExperimentMetricsTool: McpToolEntry = {
+  name: 'get_experiment_metrics',
+  description:
+    'Per-variant metrics of one experiment, the same JSON as GET /api/experiments/:id/metrics (totalCalls, uncountedRecords, variants, ready). Optional from/to (ISO 8601) bound the window.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Experiment id (see list_experiments).' },
+      from: { type: 'string', description: 'Window start, ISO 8601.' },
+      to: { type: 'string', description: 'Window end, ISO 8601.' },
+    },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'experiments:read',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, from, to } = (input ?? {}) as { id?: string; from?: string; to?: string }
+    if (typeof id !== 'string' || id === '') return errorResult('id is required.')
+    const bad = (from !== undefined && badInstant('from', from)) || (to !== undefined && badInstant('to', to))
+    if (bad) return errorResult(`400 invalid_window: ${bad}`)
+    const res = await api.request('GET', `/api/experiments/${encodeURIComponent(id)}/metrics`, { query: { from, to } })
+    return apiResult(res)
   },
 }

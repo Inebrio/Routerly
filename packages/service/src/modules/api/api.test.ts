@@ -11637,7 +11637,8 @@ describe('PUT /api/settings — usageRetention', () => {
     const res = await app.inject({
       method: 'PUT', url: '/api/settings',
       headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
-      payload: JSON.stringify({ usageRetention: { maxAgeDays: 30 } }),
+      // No limit -> 30 days is stricter: it needs the confirmation (ROUT-1243).
+      payload: JSON.stringify({ usageRetention: { maxAgeDays: 30 }, confirmDataLoss: true }),
     })
     await app.close()
     expect(res.statusCode).toBe(200)
@@ -15655,6 +15656,32 @@ describe('Optimizers API', () => {
     mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
     const denied = await put({ ttlMinutes: 10 })
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PUT /api/routers validates the inertia mode (ROUT-1214): always and savings 200, an unknown one 400 on mode, read-only 403, orchestrator 400', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (config: unknown, extra: Record<string, unknown> = {}) => app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'inertia', enabled: true, config }], ...extra }),
+    })
+    expect((await put({ mode: 'always' })).statusCode).toBe(200)
+    expect((await put({ mode: 'savings', expectedCalls: 2 })).statusCode).toBe(200)
+    for (const mode of ['bogus', 3, '']) {
+      const bad = await put({ mode })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'policies[0].config.mode' })] })
+    }
+    const orchestrator = await put({ mode: 'always' }, { kind: 'orchestrator', candidates: [] })
+    expect(orchestrator.statusCode).toBe(400)
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put({ mode: 'always' })
     await app.close()
     expect(denied.statusCode).toBe(403)
     expect(mockWriteConfig).not.toHaveBeenCalled()

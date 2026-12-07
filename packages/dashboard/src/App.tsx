@@ -59,6 +59,7 @@ import { UserEditPage } from './pages/UserEditPage';
 import { HelpPage } from './pages/HelpPage';
 import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
 import { AuditPage } from './pages/AuditPage';
+import { AuditEntryPage } from './pages/AuditEntryPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { ConnectionFormPage } from './pages/ConnectionFormPage';
 import { ConnectionDetailPage } from './pages/ConnectionDetailPage';
@@ -773,6 +774,7 @@ const router = createBrowserRouter([
               { path: 'users/:userId', element: <UserEditPage /> },
               { path: 'roles', element: <RolesPage /> },
               { path: 'audit', element: <AuditPage /> },
+              { path: 'audit/:id', element: <AuditEntryPage /> },
               { path: 'about', element: <SettingsAboutTab /> },
             ],
           },

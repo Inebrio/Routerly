@@ -35,7 +35,7 @@ Everything lives under the installing user's home directory.
     ├── usage.ndjson     # Usage records (append-only NDJSON)
     ├── notifications.json # Notification inbox
     ├── audit.json        # Audit log
-    ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
+    ├── tool-loop.json    # Models and efforts remembered per tool-call turn (keepModelInToolLoop, fixedEffortPerTask; one hour sliding)
     ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
     ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
     └── update-announcement.json # Last update alert announced (RA-15)
@@ -309,13 +309,14 @@ The service reads the file line by line and never loads it whole, so a large his
 
 ## data/tool-loop.json
 
-The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with. Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
+The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)) and of the call settings' `fixedEffortPerTask` (see [Fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with (`model`, `call`, only with `keepModelInToolLoop`), and the effort of the task (`effort`: `low`, `medium`, `high`, or `null` for no effort; only with `fixedEffortPerTask`). Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
 
 ```json
 {
   "version": 1,
   "entries": {
-    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 }
+    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 },
+    "my-router:-:9a01c2...": { "effort": "low", "ts": 1796331112480 }
   }
 }
 ```

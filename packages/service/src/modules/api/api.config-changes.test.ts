@@ -163,3 +163,33 @@ describe('GET /api/audit permissions and scope', () => {
     expect((await a.inject({ method: 'GET', url: '/api/audit?routerId=r1', headers: h })).json().entries.map((e: any) => e.id)).toEqual(['e1'])
   })
 })
+
+describe('PUT /api/routers/:id errors name the field (ROUT-1235)', () => {
+  it.each([
+    [{ models: 'a/1' }, 'models'],
+    [{ models: [{ modelId: 7 }] }, 'models[0].modelId'],
+    [{ models: [{ modelId: 'ghost/x' }] }, 'models'],
+    [{ routingModelId: 5 }, 'routingModelId'],
+    [{ routingModelId: 'ghost/x' }, 'routingModelId'],
+    [{ fallbackRoutingModelIds: 'x' }, 'fallbackRoutingModelIds'],
+    [{ fallbackRoutingModelIds: ['ghost/x'] }, 'fallbackRoutingModelIds'],
+    [{ policies: 'cheapest' }, 'policies'],
+    [{ policies: [{ type: 'nonexistent', enabled: true }] }, 'policies'],
+    [{ optimizers: { steps: [{ id: 'nope', enabled: true }] } }, 'optimizers.steps[0].id'],
+  ])('%j: 400 with fields[].path %s, nothing written', async (payload, path) => {
+    const a = await app('full')
+    const before = structuredClone(store['routers'])
+    const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload })
+    expect(r.statusCode).toBe(400)
+    expect(r.json().fields.map((f: { path: string }) => f.path)).toContain(path)
+    expect(store['routers']).toEqual(before)
+  })
+
+  it('an orchestrator refuses a model policy with fields on policies; old clients still read error', async () => {
+    const a = await app('full')
+    store['routers'][0].kind = 'orchestrator'
+    const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload: { policies: [{ type: 'cheapest', enabled: true }] } })
+    expect(r.statusCode).toBe(400)
+    expect(r.json()).toMatchObject({ error: expect.stringContaining('Orchestrators only support'), fields: [{ path: 'policies' }] })
+  })
+})

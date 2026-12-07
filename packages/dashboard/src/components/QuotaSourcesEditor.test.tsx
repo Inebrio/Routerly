@@ -31,6 +31,10 @@ describe('quotaForSave / quotaSourcesInvalid', () => {
   it('keeps only what differs from the default', () => {
     expect(quotaForSave({ header: false, headerMaxAgeSec: 60, declared: [decl] })).toEqual({ header: false, headerMaxAgeSec: 60, declared: [decl] });
   });
+  it('keeps the quota weights set elsewhere (CLI, API, MCP), so saving the form never drops them (ROUT-1258)', () => {
+    expect(quotaForSave({ weights: { output: 5, cacheRead: 0 } })).toEqual({ weights: { output: 5, cacheRead: 0 } });
+    expect(quotaForSave({ declared: [decl], weights: { input: 1 } })).toEqual({ declared: [decl], weights: { input: 1 } });
+  });
   it('a units window without limit is invalid', () => {
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units' }] })).toBe(true);
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units', limit: 10 }] })).toBe(false);

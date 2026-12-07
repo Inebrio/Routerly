@@ -42,6 +42,12 @@ describe('diffConfig', () => {
     expect(changes).toContainEqual({ field: 'integrations', redacted: true });
     expect(JSON.stringify(changes)).not.toMatch(/secret|p-old|p-new|"k"/);
   });
+  it('tells a router profile field missing (custom) from null (no profile) (ROUT-1236)', () => {
+    expect(diffConfig({}, { optimizerProfileId: null }, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'optimizerProfileId', before: 'custom', after: null }]);
+    expect(diffConfig({ securityProfileId: null }, { securityProfileId: 's1' }, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'securityProfileId', before: null, after: 's1' }]);
+    expect(diffConfig({ routingProfileId: 'auto' }, {}, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'routingProfileId', before: 'auto', after: 'custom' }]);
+    expect(diffConfig({ name: 'a' }, { name: 'a' }, ROUTER_CHANGE_FIELDS)).toEqual([]);
+  });
   it('treats a field missing from the allowlist as a name-only change', () => {
     expect(diffConfig({}, { brandNew: 'secret' }, ROUTER_CHANGE_FIELDS)).toEqual([{ field: 'brandNew', redacted: true }]);
   });

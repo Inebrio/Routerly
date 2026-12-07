@@ -18,7 +18,7 @@ A source that has a value that is no longer valid is skipped and the answer is m
 A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid, with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The header and declared sources are built in; a provider source, once a channel is verified, goes in front of them without touching the rest.
 
 Read it:
-- API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...] }`, one entry per window with the fields above plus `stale`. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
+- API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...], weights: [...] }`: one `windows` entry per window with the fields above plus `stale`, and the [effective quota weights](#quota-weights) of each model of the connection. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
 - CLI `routerly connections quota <connection> [--json]`.
 - Dashboard: connection form, "Current readings" under the quota sources (saved connections only).
 - Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`. Consumer: the [`quota-reserve`](../concepts/routing.md#quota-reserve) policy, which counts only windows of kind session, daily, weekly and monthly as quota (not the `rolling` rate-limit ones).
@@ -40,7 +40,42 @@ Read it:
 
 `freeWindow` (optional) names the window that is this connection's free allowance, read by the `quota-first` routing policy (see [Routing](../concepts/routing.md#quota-first)). Example: `"freeWindow": "requests"`. Without it the policy treats the connection as having no free quota.
 
+`--clear-quota` (or `"quota": null`) removes the whole object, quota weights included.
+
 No source performs an extra call to the provider, so there is no read cache or read frequency to configure; `headerMaxAgeSec` and `ttlSec` bound how old a value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
+
+## Quota weights
+
+`quota.weights` says how much one token of each kind weighs on the quota of the connection, relative to one input token: `{ "input": 1, "output": 5, "cacheRead": 0.1, "cacheWrite": 1.25 }`. Each component is optional, a number >= 0 (0 is valid: the token kind does not count). A negative or non-numeric value, or an unknown key, is a `400 validation_failed` with `fields` (`quota.weights.input`, ...). Weights never make a connection quota-based: that stays the [`isQuotaModel`](../concepts/routing.md#quota-models-last-quotalastresort) rule (subscription provider, explicit flag, declared non-rolling window). On a pay-per-use connection they are saved and shown as not used.
+
+Effective weight of each model, per component, with its origin:
+
+1. `set`: the value in `quota.weights`.
+2. `price`: the ratio of the model base price to its input price (`input` = 1, `output` = output / input, `cacheRead` = cache read / input, `cacheWrite` = cache write / input; price tiers are not used). The price is the model's own when its input price is above 0, otherwise the list price of the pay-per-use twin of the same upstream id (`anthropic-oauth` → `anthropic`, `openai-oauth` → `openai`, from the catalog in memory or the bundled provider list), the same chain as the equivalent price of the `cheapest` policy; then `priceProvider` names the twin.
+3. `unknown` (`value: null`, shown as `n/d`): no input price anywhere, or no price for that component. A missing cache price is never replaced by the input price (1:1 is not assumed).
+
+Each component is resolved on its own: a `price` weight is always the ratio to the input price, even when `input` is set. Setting `input: 2` doubles the weight of input tokens only; set the other components too when they should scale with it.
+
+Set them:
+- API `PATCH /api/connections/{id}` with the whole `quota` object (`connections:manage`): `quota` is replaced as a whole, so send the declared windows and `freeWindow` with the weights.
+- CLI `routerly connections edit <connection> --quota-weights '{"output":5,"cacheRead":0.1}'` replaces only the weights and keeps the rest of the saved quota; `--clear-quota-weights` removes only the weights (a quota left empty is removed). `--quota` on `add|edit` accepts `weights` too.
+- MCP `set_quota_weights` (`connections:manage`): same as the CLI, for a connection that serves a model of the resolved router.
+- The dashboard connection form keeps the saved weights when it saves; it does not edit them yet.
+
+Read them: `GET /api/connections/{id}/quota` (`weights`, one entry per model: `{ modelId, input, output, cacheRead, cacheWrite }`, each `{ value, origin, priceProvider? }`), `routerly connections show <connection>` (`input 1 (price, anthropic)  output 5 (set)  cache write n/d`), `routerly connections quota <connection> --json`, MCP `list_connections` (`quotaWeights`, the saved values).
+
+### Quota tokens
+
+`GET /api/usage?cacheQuota=1` ([cache and quota block](../api/management.md#cache-and-quota-block)) turns the tokens of every call served by a quota model into quota tokens with the effective weights above: `uncached input × input + cache reads × cacheRead + cache writes × cacheWrite + output × output`, or `input × input + output × output` on a call whose provider reported no cache data. A component without tokens needs no weight. Left out, and counted:
+- `unweightedCalls`: a component with tokens has an `unknown` weight (no weight set and no price), never counted as 1:1 or 0;
+- `unknownTokenCalls`: a failed call with no token counts;
+- `unclassifiedCalls`: the model or its connection was deleted.
+
+Pay-per-use models never enter quota tokens. The figure is computed when read with the weights in force: changing or removing a weight changes past periods too, and nothing is migrated. Web connections without token counts have no quota tokens.
+
+Weights describe the provider's quota rules as the operator understands them; Routerly counts only the traffic that goes through it. Usage of the same account outside Routerly (the provider's own app, another client) is not counted.
+
+Without a `revision` on connections, two writes of the same connection's quota at the same moment keep the last one (see QUALITY-DEBT.md).
 
 ## Pause after a 429 (rate limit)
 

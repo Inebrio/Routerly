@@ -41,7 +41,7 @@ export { ACCESS_TOKEN_PREFIX, API_TOKEN_MAX_DAYS, ACCESS_TOKEN_WARN_DAYS, TOKEN_
 export type { TokenAudience, TokenErrorCode, ScopePreset } from './types/access-tokens.js';
 export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheQuotaMetrics, CacheQuotaSummary,
 } from './types/usage.js';
 
 // Unified call timeline (ROUT-563) — plain data plus types
@@ -236,8 +236,8 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
-export { INERTIA_DEFAULTS, INERTIA_RANGES, inertiaConfigIssues } from './types/inertia.js';
-export type { InertiaIssue, InertiaIssueCode } from './types/inertia.js';
+export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaStrength } from './types/inertia.js';
+export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';

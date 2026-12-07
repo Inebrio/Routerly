@@ -127,10 +127,14 @@ and Messages lanes, OAuth and API-key connections, failed calls (also before
 the first chunk), calls blocked by a limit or a guardrail, the embeddings
 calls, and the calls that went through a passthrough. The ids are not stored
 on the experiment or the router: they exist only while the request runs.
-The metrics below count the completion calls: a call blocked by a guardrail
-is recorded as a guardrail call (`callType: guardrail`) with the experiment
-ids, so it shows in Usage but not in the experiment metrics; the internal
-guardrail, routing and judge calls likewise.
+The metrics below count the chat and completion calls: a call blocked by a
+guardrail is recorded as a guardrail call (`callType: guardrail`) with the
+experiment ids, so it shows in Usage but not in the experiment metrics; the
+internal guardrail, routing and judge calls likewise. None of them vanishes
+from the comparison: they are reported in `uncountedRecords`, the number of
+records of the window that belong to the experiment but do not enter the
+calls — whatever their `callType`, and including the embeddings, rerank,
+image and audio calls the experiment's token may serve.
 
 A record written before this fix, with the experiment token but no variant,
 is attributed at the next start only when the variant is certain: the
@@ -156,10 +160,12 @@ Per variant, the metrics report:
 | TTFT | Average time to first token, over the streamed calls only |
 | Judge score | Mean judge verdict, `0`-`10`, when the judge is on |
 
-Only the client's own calls count. The router's own decision calls, the
-guardrail passes and the judge's verdicts are gateway overhead: counting them
-would make the cheap variant look expensive for a reason the operator cannot
-act on.
+Only the client's own chat and completion calls count. The router's own
+decision calls, the guardrail passes and the judge's verdicts are gateway
+overhead, and embeddings, reranks, images and audio are not conversation
+calls: counting them would make the cheap variant look expensive for a reason
+the operator cannot act on. What does not enter the calls is reported in
+`uncountedRecords`, so the comparison can never hide records of the window.
 
 ### Minimum samples
 
@@ -175,6 +181,9 @@ be worth reading at all.
 
 Metrics take an explicit ISO window (`from` / `to`), not a period name. Both
 are optional: with neither, the whole history of the experiment is measured.
+A bound that is not a valid date is refused (`400 invalid_window`), never read
+as an empty window: a typo in the window must not turn into an experiment
+that looks like it never ran.
 
 ---
 
@@ -214,7 +223,7 @@ missing data point, not a failure: the call is never affected.
 
 | Permission | Grants |
 |------------|--------|
-| `experiments:read` | List experiments, read one, read its metrics |
+| `experiments:read` | List experiments, read one, read its metrics (also through the MCP tools). Admin, operator and viewer hold it |
 | `experiments:manage` | Create, edit, delete, manage tokens |
 
 ---
@@ -231,3 +240,8 @@ Experiments are stored in `experiments.json` under the Routerly home. See
 - Dashboard: [Experiments](../dashboard/experiments.md)
 - CLI: [`routerly experiments`](../cli/commands.md#routerly-experiments)
 - API: [Experiments](../api/management.md#experiments)
+- MCP: read-only tools `list_experiments` and `get_experiment_metrics`, see [MCP](./mcp.md)
+
+The four surfaces read the same `GET /api/experiments/:id/metrics`, so on the
+same window they show the same `totalCalls`, `uncountedRecords` and per-variant
+numbers.

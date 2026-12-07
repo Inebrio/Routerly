@@ -4,7 +4,8 @@ import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string, public readonly code?: string, public readonly retryAfter?: number) {
+  /** `body` is the parsed error answer, for commands that read more than the message (conflict fields, --json). */
+  constructor(public readonly status: number, message: string, public readonly code?: string, public readonly retryAfter?: number, public readonly body?: unknown) {
     super(message);
     this.name = 'ApiError';
   }
@@ -149,7 +150,7 @@ async function rawRequest<T>(
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
     // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
     const retryAfter = res.status === 429 ? Number(res.headers?.get('retry-after') ?? '') || undefined : undefined;
-    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code, retryAfter);
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code, retryAfter, data);
   }
 
   return data as T;
@@ -225,7 +226,15 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     console.error(`Session for "${account.alias}" has expired. Run: routerly auth login`);
     process.exit(1);
   }
-  return request<T>(account, method, path, body);
+  const res = await request<T>(account, method, path, body);
+  if (method !== 'GET') noteChange(res);
+  return res;
+}
+
+/** After a write that recorded a configuration change, says on stderr how to undo it (ROUT-1230). Stdout stays the command's own. */
+export function noteChange(result: unknown): void {
+  const id = (result as { changeId?: unknown } | null | undefined)?.changeId;
+  if (typeof id === 'string' && id) console.error(`Change recorded: ${id} (undo: routerly audit revert ${id})`);
 }
 
 /** Performs a request using an explicit account (used during login). */

@@ -14,10 +14,12 @@ import {
   modelHealthTool,
   listRoutersTool,
   getRouterTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setModelKindTool, setRoutingModelsTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, setSummaryFallbackModelsTool, toggleModelTool } from './tools/write.js'
+import { createRouterTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setQuotaWeightsTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
-import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool } from './tools/config.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -40,17 +42,30 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   listErrorsTool,
   getRequestTool,
   createRouterTokenTool,
-  toggleModelTool,
   reorderRouterModelsTool,
   setRouterQuotaLastResortTool,
+  setRouterFixedEffortTool,
   setConnectionQuotaCostTool,
+  setQuotaWeightsTool,
   setModelKindTool,
   setRouterQuotaConsumptionAlertTool,
   getRouterCacheSettingsTool,
   setRouterCacheSettingsTool,
+  setAuxiliaryRequestsTool,
   getRouterRoutingTool,
   setRoutingModelsTool,
   setSummaryFallbackModelsTool,
+  setInertiaPolicyTool,
+  updateRouterConfigTool,
+  listConfigChangesTool,
+  revertConfigChangeTool,
+  getSettingsTool,
+  updateSettingsTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
+  setProfilePolicyTool,
+  setRouterProfilesTool,
+  updateProfileTool,
 ]
 
 /**

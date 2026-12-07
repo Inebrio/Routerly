@@ -92,6 +92,10 @@ describe('ROUT-864 texts translated in every locale', () => {
   const inScope = (k: string) =>
     /^routers\.general\.form\.(keepModelInToolLoop|inhibitCacheRewrites|inhibitCostlierModels)/.test(k) ||
     k.startsWith('common.trace.toolLoop.') ||
+    // ROUT-1222: accessory requests rule (General tab, trace, call summary).
+    k.startsWith('routers.general.form.auxiliary') ||
+    /^common\.trace\.auxiliary\.(first|reason|served|servedBy|preferred|leftOut|notValid)/.test(k) ||
+    k === 'usage.summary.reason.auxiliary_request' ||
     /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
     k === 'profiles.form.assignHint';
   const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
@@ -114,6 +118,32 @@ describe('ROUT-864 texts translated in every locale', () => {
   it('it: one term for policy', () => {
     expect(Object.values(read('it.json')).filter(v => /politic[ah]e?/i.test(v))).toEqual([]);
   });
+});
+
+// ROUT-1245: the history storage block and the data loss confirmation are translated in every locale.
+describe('History storage texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) => k.startsWith('settings.general.storage.') || k === 'audit.undo.confirmDataLossButton';
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** "record" is the native word in these languages. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = {
+    it: ['settings.general.storage.records_one'],
+    fil: ['settings.general.storage.records_one'],
+    nl: ['settings.general.storage.records_one', 'settings.general.storage.records_other'],
+  };
+  it('en has the texts', () => expect(en.length).toBeGreaterThan(15));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no history storage text left in English`, () => {
+      const loc = read(file);
+      const allowed = new Set(SAME_AS_ENGLISH[code] ?? []);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k]) => typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
+    });
+  }
 });
 
 // ROUT-866: the Compactor tab (routers.compactor.*) is translated in every locale, no removed keys left.
@@ -430,6 +460,27 @@ describe('ROUT-1051 router limit hints open with the on state in every locale', 
     it(file, () => {
       const form = JSON.parse(readFileSync(join(dir, file), 'utf-8')).routers.general.form;
       expect(opening(form.inhibitCacheRewritesHint)).toBe(opening(form.inhibitCostlierModelsHint));
+    });
+  }
+});
+
+// ROUT-1226: the explained empty window of the experiment Metrics tab is translated in every locale.
+describe('ROUT-1226 experiment metrics empty window translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) =>
+    k === 'experiments.metrics.countingRule' || k.startsWith('experiments.metrics.emptyWindow.'));
+  it('en: five texts, sentence case', () => {
+    expect(en).toHaveLength(5);
+    expect(en.flatMap(([, v]) => sentenceCaseViolations(v))).toEqual([]);
+  });
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file}: no text left in English, count kept`, () => {
+      const loc = read(file);
+      expect(en.filter(([k, v]) => loc[k] === v || typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k]) => k.includes('uncounted') && !loc[k]!.includes('{{count}}')).map(([k]) => k)).toEqual([]);
     });
   }
 });

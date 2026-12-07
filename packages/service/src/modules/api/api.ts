@@ -14,7 +14,7 @@ import { createSessionToken, verifyToken } from '../auth/jwt.js';
 import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
@@ -34,7 +34,7 @@ import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, no
 import { z } from 'zod';
 import { firstPrometheus } from '../observability/metrics.js';
 import { getTrace, getTraceRouterId, isTraceOpen } from '../trace/store.js';
-import { stripStoredTraceContent, withStoredTraceContent } from '../config/usageNdjson.js';
+import { stripStoredTraceContent, withStoredTraceContent, usageStats } from '../config/usageNdjson.js';
 import { setTraceLogLevel } from '../trace/console.js';
 import { resetTraceExportCache } from '../observability/traces-export.js';
 import { encodeRemoteWrite, remoteWriteHeaders } from '../observability/remote-write.js';
@@ -73,25 +73,30 @@ import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { localLoginDisabled } from '../sso/local-login.js';
-import { diffConfig, recordChange, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
-import { authenticateToken, authenticateTokenById, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
-import { consumeInternalKey, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
+import { planRevert, revertRequirements } from '../audit/revert.js';
+import { assertRevision, memberRevision, routerRevision, takeRevision, tokenRevision } from './revision.js';
+import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
+import { authenticateToken, authenticateTokenById, rolePermissions, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
+import { consumeInternalKey, injectAsCaller, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
 import { computeSavings, computeSeries, seriesBucket } from '../usage/savings.js';
 import { cacheSwitchSummary, cacheSwitchSeries } from '../usage/cacheSwitch.js';
-import { readActivity } from '../usage/activity.js';
+import { readActivity, activityStats } from '../usage/activity.js';
+import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/sweep-status.js';
+import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
-import { quotaConsumption } from '../usage/quota-consumption.js';
+import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
+import { cacheQuotaSummary } from '../usage/cache-metrics.js';
 import { periodWindow, csvSet, tagFilters, filterWindow, filterModelTokenOutcome, filterTypes, filterUsage, type UsageFilter } from '../usage/filter.js';
 import { aggregateUsage, median, p95 } from '../usage/aggregate.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
@@ -131,6 +136,15 @@ function unknownPolicyTypeError(policies: { type: string }[] | undefined): strin
   return bad.length ? `Unknown routing policy type: ${bad.join(', ')} (valid: ${ROUTING_POLICY_TYPES.join(', ')})` : undefined;
 }
 
+/** Types of the routing fields of PUT /api/routers/:id (null already taken out as "clear"); extra keys on rows and policies are left to the checks after. */
+const routerRoutingFieldsSchema = z.object({
+  routingModelId: z.string().optional(),
+  fallbackRoutingModelIds: z.array(z.string()).optional(),
+  models: z.array(z.object({ modelId: z.string(), prompt: z.string().nullish() })).optional(),
+  policies: z.array(z.object({ type: z.string(), enabled: z.boolean().optional() })).optional(),
+});
+
+
 /** ROUT-553: ids that are not in the registry (passthrough sentinel and ids already stored excluded) are rejected with 400. */
 async function unknownModelError(models: { modelId: string }[], alreadyStored: string[] = []): Promise<string | undefined> {
   const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
@@ -148,6 +162,25 @@ async function parseRewrite(raw: unknown): Promise<{ data: RewriteConfig } | { e
     if (!ids.has(cfg.modelId)) return { error: { error: 'validation_failed', message: `modelId "${cfg.modelId}" is not a known model`, fields: [{ path: 'modelId', message: 'unknown model' }] } };
     const bad = (cfg.fallbackModelIds ?? []).find(id => !ids.has(id));
     if (bad) return { error: { error: 'validation_failed', message: `fallback model "${bad}" is not a known model`, fields: [{ path: 'fallbackModelIds', message: 'unknown model' }] } };
+  }
+  return { data: cfg };
+}
+
+/** Validates a router's `auxiliaryRequests` body: the shape, the kind, then that every dedicated model is a known chat model. */
+async function parseAuxiliaryRequests(raw: unknown, kind: RouterKind): Promise<{ data: AuxiliaryRequestsConfig } | { error: Record<string, unknown> }> {
+  const parsed = auxiliaryRequestsSchema.safeParse(raw);
+  if (!parsed.success) return { error: validationFailedBody('Invalid auxiliaryRequests', parsed.error, 'auxiliaryRequests') };
+  const cfg = parsed.data as AuxiliaryRequestsConfig;
+  const fail = (message: string, path: string, fieldMessage: string) => ({ error: { error: 'validation_failed', message, fields: [{ path, message: fieldMessage }] } });
+  if (kind !== 'router') return fail('auxiliaryRequests only applies to routers of kind router', 'auxiliaryRequests', 'only routers of kind router route models');
+  if (cfg.enabled && cfg.serveWith === 'models') {
+    const models = new Map((await listEffectiveModelsIncludingDisabled()).map(m => [m.id, m]));
+    for (const [i, id] of (cfg.modelIds ?? []).entries()) {
+      const m = models.get(id);
+      const path = `auxiliaryRequests.modelIds[${i}]`;
+      if (!m) return fail(`Unknown model id: ${id}`, path, 'unknown model');
+      if (servingKind(m) !== 'chat') return fail(`Model "${id}" is not a chat model`, path, 'not a chat model');
+    }
   }
   return { data: cfg };
 }
@@ -515,6 +548,11 @@ async function verifyPassword(
 }
 
 
+/** Router fields the PUT clears when sent as null (ROUT-1205); the object ones (guardrails, callConfig...) already did. */
+const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop', 'auxiliaryRequests'] as const;
+/** Optional settings the PUT clears when sent as null (ROUT-1205). Required ones (port, host, dashboardEnabled, logLevel) and channel keep rejecting null with 400. */
+const CLEARABLE_SETTINGS: (keyof Settings)[] = ['metricsEnabled', 'publicUrl', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours'];
+
 // ── Module augmentation ───────────────────────────────────────────────────────
 declare module 'fastify' {
   interface FastifyRequest {
@@ -575,6 +613,9 @@ function showsTokens(req: FastifyRequest): boolean {
 
 /** 400 of an enabled quota consumption alert on a router that serves no model itself (ROUT-1062). */
 const quotaAlertKindBody = () => ({ error: 'validation_failed', message: 'quotaConsumptionAlert only applies to routers of kind router', fields: [{ path: 'quotaConsumptionAlert.enabled', message: 'only routers of kind router serve models' }] });
+
+/** Message of the 422 `data_loss_unconfirmed` (ROUT-1243). */
+const DATA_LOSS_MSG = 'This retention is stricter than the current one: records beyond the new limit are deleted within a minute and undoing the change does not bring them back. Send confirmDataLoss: true to confirm.';
 
 /** Message of the 422 `security_disable_unconfirmed` (ROUT-924). */
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
@@ -1004,9 +1045,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // MCP in-process call (ROUT-1093). The use of the token is already recorded at the MCP entry.
       const call = consumeInternalKey(jwtToken, req.method, req.url);
       if (!call) return unauth();
+      if (!call.tokenId) {
+        // An undo called by a dashboard session (ROUT-1205): acts as the user, with the role's permissions.
+        const user = (await readConfig('users')).find(u => u.id === call.userId);
+        if (!user) return unauth();
+        if (user.suspendedAt) return suspended();
+        const routers = await readConfig('routers');
+        req.dashUser = { id: user.id, email: user.email, roleId: user.roleId, permissions: await rolePermissions(user), routerIds: routerScope(user, routers) };
+        const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
+        if (tgt && !inRouterScope(req, tgt) && routers.some(p => p.id === tgt)) return notAssigned(reply);
+        return;
+      }
       const auth = await authenticateTokenById(call.userId, call.tokenId);
       if (!auth.ok) return refused(auth);
-      return (await actAsToken(auth, 'mcp')) ? undefined : reply;
+      return (await actAsToken(auth, call.via === 'session' ? 'mcp' : call.via)) ? undefined : reply;
     }
 
     if (audienceOf(jwtToken) === 'api') {
@@ -1809,6 +1861,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
+      auxiliaryRequests?: AuxiliaryRequestsConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
       quotaPriority?: boolean;
@@ -1926,6 +1979,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if ('error' in parsed) return reply.status(400).send(parsed.error);
       rewrite = parsed.data;
     }
+    let auxiliaryRequests: AuxiliaryRequestsConfig | undefined;
+    if (req.body.auxiliaryRequests != null) {
+      const parsed = await parseAuxiliaryRequests(req.body.auxiliaryRequests, kind);
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      auxiliaryRequests = parsed.data;
+    }
 
     const userId = req.dashUser!.id;
     {
@@ -1986,6 +2045,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
       ...(compactor ? { compactor } : {}),
       ...(rewrite ? { rewrite } : {}),
+      ...(auxiliaryRequests ? { auxiliaryRequests } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
       ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
@@ -2061,6 +2121,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       confirmDisableSecurity?: boolean;
       compactor?: CompactorConfig | null;
       rewrite?: RewriteConfig | null;
+      auxiliaryRequests?: AuxiliaryRequestsConfig | null;
       callConfig?: CallConfig | null;
       privacyRequirements?: PrivacyRequirements | null;
       notifications?: { channels: string[] } | null;
@@ -2081,9 +2142,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       rankingAlgorithm?: RankingAlgorithmId;
       rankingDecision?: RankingDecisionConfig;
       exceptions?: PassthroughException[];
+      revision?: string;
     };
   }>('/api/routers/:id', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    // null on a plain field removes it (ROUT-1205: an undo of a first-time setting); the validators below see it as omitted.
+    const taken = takeRevision(req.body);
+    if ('error' in taken) return reply.status(400).send(taken.error);
+    const sentRevision = taken.revision;
+    const clearFields = CLEARABLE_ROUTER_FIELDS.filter(f => (req.body as Record<string, unknown>)[f] === null);
+    for (const f of clearFields) delete (req.body as Record<string, unknown>)[f];
     // undefined keeps the stored config, null clears it, an object is validated and replaces it.
     let callConfigUpdate: CallConfig | null | undefined;
     if (req.body.callConfig === null) callConfigUpdate = null;
@@ -2175,14 +2243,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // `Limit[]` — same cast-after-parse pattern as guardrails/pii below.
     const candidates = parsedCandidates.data as OrchestratorCandidateRef[] | undefined;
     if (req.body.name !== undefined && typeof req.body.name !== 'string') return reply.status(400).send({ error: 'Router name must be a string' });
-    if (req.body.models !== undefined && !Array.isArray(req.body.models)) return reply.status(400).send({ error: 'models must be an array' });
+    // ROUT-1235: the shape of the routing fields, so a wrong type is a 400 with its field, never a 500 or a stored oddity.
+    const parsedRouting = routerRoutingFieldsSchema.safeParse(req.body);
+    if (!parsedRouting.success) return reply.status(400).send(validationFailedBody('Invalid router fields', parsedRouting.error));
     if (req.body.name !== undefined && !req.body.name.trim()) return reply.status(400).send({ error: 'Router name cannot be empty' });
 
     // Unknown routing model ids are checked outside the lock (async registry read): only ids
     // the stored router does not already hold count, so a concurrent write cannot change the verdict.
     const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
     const policyErr = unknownPolicyTypeError(req.body.policies);
-    if (policyErr) return reply.status(400).send({ error: policyErr });
+    if (policyErr) return reply.status(400).send(withFields(policyErr, ['policies'], 'unknown routing policy type'));
+    let auxiliaryUpdate: AuxiliaryRequestsConfig | undefined;
+    if (req.body.auxiliaryRequests !== undefined) {
+      const parsed = await parseAuxiliaryRequests(req.body.auxiliaryRequests, parsedKind.data ?? stored?.kind ?? 'router');
+      if ('error' in parsed) return reply.status(400).send(parsed.error);
+      auxiliaryUpdate = parsed.data;
+    }
     if (stored) {
       const rankingError = await rankingDecisionError(parsedRanking.data ?? stored.rankingAlgorithm, parsedRankingDecision.data ?? stored.rankingDecision);
       if (rankingError) return reply.status(400).send({ error: rankingError });
@@ -2190,12 +2266,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
       );
-      if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+      // The sent fields that carry routing, guardrail or embedding model ids.
+      if (routingModelsError) return reply.status(400).send(withFields(routingModelsError, (['routingModelId', 'fallbackRoutingModelIds', 'policies', 'guardrails'] as const).filter(f => req.body[f] !== undefined), 'not in the model registry'));
       const decisionError = (parsedKind.data ?? stored.kind) === 'orchestrator' ? undefined : await decisionPolicyFields(req.body.policies, stored.policies, (req.body.models ?? stored.models).map(m => m.modelId));
       if (decisionError) return reply.status(400).send(decisionError);
       if (req.body.models !== undefined) {
         const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
-        if (err) return reply.status(400).send({ error: err });
+        if (err) return reply.status(400).send(withFields(err, ['models'], 'unknown model id'));
       }
       const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined }, stored);
       if (notSelectable) return reply.status(400).send(notSelectable);
@@ -2218,6 +2295,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
       before = routers[index]!;
+      assertRevision(sentRevision, routerRevision(before));
+      const conflict = revertConflictBody(before, ROUTER_CHANGE_FIELDS);
+      if (conflict) throw new ConfigUpdateAbort(409, conflict);
       // Security switch (ROUT-924): turning it off from on needs confirmation; checked here, inside the
       // lock and before any write, so a refused request leaves the stored router untouched.
       const securityWasOn = routers[index]!.securityEnabled === true;
@@ -2269,7 +2349,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
         const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-        if (policiesError) throw new ConfigUpdateAbort(400, { error: policiesError });
+        if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError, ['policies'], 'policy type not supported by orchestrators'));
         const policyConfigBody = policyConfigErrorBody(req.body.policies);
         if (policyConfigBody) throw new ConfigUpdateAbort(400, policyConfigBody);
       }
@@ -2284,7 +2364,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? bodyModels
         : bodyModels.filter(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
-      if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
+      if (modelsError) throw new ConfigUpdateAbort(modelsError.status, withFields(modelsError.message, ['models'], 'invalid pass-through entry'));
       // Exceptions: undefined keeps the stored rules, [] clears, an array replaces. The
       // stored list is re-validated against the new models, so a models edit that drops
       // a targeted model is a 400. A kind switch away from passthrough drops the rules.
@@ -2337,7 +2417,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         optimizersUpdate = {};
       } else if (req.body.optimizers !== undefined) {
         const parsed = optimizerConfigSchema.safeParse(req.body.optimizers);
-        if (!parsed.success) throw new ConfigUpdateAbort(400, { error: 'Invalid optimizers config', details: parsed.error.issues });
+        if (!parsed.success) throw new ConfigUpdateAbort(400, { error: 'Invalid optimizers config', details: parsed.error.issues, fields: validationFailedBody('', parsed.error, 'optimizers').fields });
         optimizersUpdate = { optimizers: parsed.data as OptimizerConfig };
       } else if (routers[index]!.optimizers) {
         optimizersUpdate = { optimizers: routers[index]!.optimizers };
@@ -2350,12 +2430,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const notificationsUpdate: { notifications?: { channels: string[] } } = notifChannels.length ? { notifications: { channels: notifChannels } } : {};
 
       // Capture is a global permission on top of router:write, checked only when the value changes.
-      if (req.body.traceContent !== undefined && req.body.traceContent !== (routers[index]!.traceContent === true)) {
+      // null (in clearFields) switches capture off: the same change as false (ROUT-1234).
+      const traceReq = clearFields.includes('traceContent') ? false : req.body.traceContent;
+      if (traceReq !== undefined && traceReq !== (routers[index]!.traceContent === true)) {
         if (!req.dashUser?.permissions.includes('trace:capture')) {
           audit(req, 'trace:capture', 'forbidden', { id: req.params.id });
           throw new ConfigUpdateAbort(403, { error: 'Forbidden', message: 'Required permission: trace:capture' });
         }
-        traceCaptureChange = req.body.traceContent;
+        traceCaptureChange = traceReq;
       }
       const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, quotaPriority: storedQuotaPriority, quotaLastResort: storedQuotaLastResort, quotaConsumptionAlert: storedQuotaAlert, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextQuotaPriority = req.body.quotaPriority ?? storedQuotaPriority;
@@ -2393,6 +2475,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(req.body.securityEnabled !== undefined ? { securityEnabled: req.body.securityEnabled } : {}),
         ...(compactorNext ? { compactor: compactorNext } : {}),
         ...(rewriteNext ? { rewrite: rewriteNext } : {}),
+        ...(auxiliaryUpdate ? { auxiliaryRequests: auxiliaryUpdate } : {}),
         ...(nextCallConfig ? { callConfig: nextCallConfig } : {}),
         ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}),
         ...notificationsUpdate,
@@ -2401,6 +2484,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(kind === 'passthrough' && exceptionsNext?.length ? { exceptions: exceptionsNext } : {}),
         ...tokensUpdate,
       };
+      for (const f of clearFields) delete (updated as unknown as Record<string, unknown>)[f];
+      // A kind switch away from router drops the setting, like quotaPriority above.
+      if (kind !== 'router') delete updated.auxiliaryRequests;
       const next = [...routers];
       next[index] = updated;
       return next;
@@ -2414,9 +2500,12 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.patch<{
     Params: { id: string };
-    Body: { guardrails?: GuardrailConfig; pii?: PiiConfig };
+    Body: { guardrails?: GuardrailConfig; pii?: PiiConfig; revision?: string };
   }>('/api/routers/:id/guardrails', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    const taken = takeRevision(req.body);
+    if ('error' in taken) return reply.status(400).send(taken.error);
+    const sentRevision = taken.revision;
     let guardrailsParsed: GuardrailConfig | undefined;
     if (req.body.guardrails !== undefined) {
       const parsed = guardrailConfigSchema.safeParse(req.body.guardrails);
@@ -2439,10 +2528,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
     let updated!: RouterConfig;
     let before!: RouterConfig;
-    await updateConfig('routers', (routers) => {
+    const finalRouters = await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
       const router = routers[index]!;
+      assertRevision(sentRevision, routerRevision(router));
       before = router;
       const guardrailsUpdate: { guardrails?: GuardrailConfig } = guardrailsParsed !== undefined ? { guardrails: guardrailsParsed } : router.guardrails ? { guardrails: router.guardrails } : {};
       const piiUpdate: { pii?: PiiConfig } = piiParsed !== undefined ? { pii: piiParsed } : router.pii ? { pii: router.pii } : {};
@@ -2452,7 +2542,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     const changeId = await recordChange(req, 'router:update', { id: req.params.id }, diffConfig(before, updated, ROUTER_CHANGE_FIELDS));
-    return reply.send({ ...updated, securityEnabled: updated.securityEnabled === true, tokens: updated.tokens?.map(t => ({ ...t, token: undefined })) || [], ...(changeId ? { changeId } : {}) });
+    return reply.send({ ...(await toRouterResponse(updated, finalRouters, await routerResponseContext(req))), ...(changeId ? { changeId } : {}) });
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/routers/:id', async (req, reply) => {
@@ -2659,10 +2749,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
     audit(req, 'token:create', 'success', { routerId: req.params.id });
-    return reply.send({ token: rawToken, tokenInfo: { ...newToken, token: undefined } });
+    return reply.send({ token: rawToken, tokenInfo: { ...newToken, token: undefined, revision: tokenRevision(newToken) } });
   });
 
-  fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[] } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
+  fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[], revision?: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     const parsed = updateTokenBodySchema.safeParse(req.body);
@@ -2673,6 +2763,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (notSelectable) return reply.status(400).send(notSelectable);
     }
 
+    const taken = takeRevision(req.body);
+    if ('error' in taken) return reply.status(400).send(taken.error);
     let updatedToken!: RouterToken;
     await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
@@ -2681,6 +2773,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (!router.tokens) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
       const tokenIndex = router.tokens.findIndex(t => t.id === req.params.tokenId);
       if (tokenIndex === -1) throw new ConfigUpdateAbort(404, { error: 'Token not found' });
+      assertRevision(taken.revision, tokenRevision(router.tokens[tokenIndex]!));
       const token = { ...router.tokens[tokenIndex]! };
       // `replace` is the default: store it implicitly so every surface writes the same JSON.
       if (parsed.data.models !== undefined)
@@ -2698,7 +2791,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
 
-    return reply.send({ ...updatedToken, token: undefined });
+    return reply.send({ ...updatedToken, token: undefined, revision: tokenRevision(updatedToken) });
   });
 
   fastify.delete<{ Params: { id: string, tokenId: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
@@ -2724,6 +2817,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const users = await readConfig('users');
     if (!users.find(u => u.id === req.body.userId)) return reply.status(404).send({ error: 'User not found' });
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    const created: RouterMember = { userId: req.body.userId, role: req.body.role as any, origin: 'assigned' };
     await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Router not found' });
@@ -2734,14 +2829,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const next = [...routers];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-      next[index] = { ...router, members: [...members, { userId: req.body.userId, role: req.body.role as any, origin: 'assigned' }] };
+      next[index] = { ...router, members: [...members, created] };
       return next;
     });
-    return reply.status(201).send({ userId: req.body.userId, role: req.body.role });
+    return reply.status(201).send({ userId: req.body.userId, role: req.body.role, revision: memberRevision(created) });
   });
 
-  fastify.put<{ Params: { id: string, userId: string }; Body: { role: string } }>('/api/routers/:id/members/:userId', async (req, reply) => {
+  fastify.put<{ Params: { id: string, userId: string }; Body: { role: string; revision?: string } }>('/api/routers/:id/members/:userId', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    const taken = takeRevision(req.body);
+    if ('error' in taken) return reply.status(400).send(taken.error);
     let updatedMember!: { userId: string; role: string };
     await updateConfig('routers', (routers) => {
       const index = routers.findIndex(p => p.id === req.params.id);
@@ -2750,6 +2847,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (!router.members) throw new ConfigUpdateAbort(404, { error: 'Member not found' });
       const memberIndex = router.members.findIndex(m => m.userId === req.params.userId);
       if (memberIndex === -1) throw new ConfigUpdateAbort(404, { error: 'Member not found' });
+      assertRevision(taken.revision, memberRevision(router.members[memberIndex]!));
       const members = [...router.members];
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
       updatedMember = { ...members[memberIndex]!, role: req.body.role as any };
@@ -2759,7 +2857,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       next[index] = { ...router, members };
       return next;
     });
-    return reply.send(updatedMember);
+    return reply.send({ ...updatedMember, revision: memberRevision(updatedMember as RouterMember) });
   });
 
   fastify.delete<{ Params: { id: string, userId: string } }>('/api/routers/:id/members/:userId', async (req, reply) => {
@@ -3035,7 +3133,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // USAGE STATS
   // ══════════════════════════════════════════════════════════════════════════════
 
-  fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; auxiliary?: string; outcome?: string; status?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; cacheSwitch?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; auxiliary?: string; outcome?: string; status?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; cacheSwitch?: string; cacheQuota?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const records = await scopedUsage(req);
     const { period = 'monthly', routerId, routerIds, modelIds, tokenIds, callType, requestType, auxiliary, outcome, from, to, endUserId, sessionId } = req.query;
@@ -3052,6 +3150,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const tagCount = Object.keys(filter.tags).length;
 
     let filtered = filterWindow(records, filter);
+    const windowed = filtered;
     const routerIdSet = csvSet(routerIds);
     // Models the window still holds records for but the config no longer has (ROUT-292):
     // computed before the model filter so the dashboard filter keeps listing them.
@@ -3088,6 +3187,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     filtered = filterTypes(filtered, filter);
     const auxiliaryFiltered = !!auxiliary && auxiliary !== 'all';
+
+    // Cache and quota measures (ROUT-1259), opt-in like savings. Routing calls and task sequences are read on
+    // the window before the model and type filters; the last hour runs the same filters on its own window.
+    let cacheQuota: CacheQuotaSummary | undefined;
+    if (req.query.cacheQuota === '1') {
+      const narrow = (rs: StoredUsageRecord[]) => {
+        let out = filterModelTokenOutcome(rs, filter);
+        if (statusFilter.set) { const wanted = statusFilter.set; out = out.filter(r => matchesStatus(r, wanted)); }
+        return filterTypes(out, filter);
+      };
+      const until = new Date();
+      const lastHour = narrow(filterWindow(records, { ...filter, window: { since: new Date(until.getTime() - HOUR_MS), until } }));
+      // The share of a connection needs every router's traffic: a caller scoped to some routers gets none.
+      const allInWindow = req.dashUser?.routerIds ? null : filterWindow(records, { window: filter.window, tags: {} });
+      const [instances, connections, routers] = await Promise.all([readConfig('instances'), readConfig('connections'), readConfig('routers')]);
+      cacheQuota = cacheQuotaSummary({ instances, connections, routers, records: filtered, context: windowed, lastHour, allInWindow });
+    }
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
     const byModelAcc: Record<string, { tokens: TokenTotals; errors: number; errorsByStatus: Record<string, number>; success: number; latencies: number[]; records: typeof filtered }> = {};
@@ -3235,6 +3351,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(savings ? { savings } : {}),
       ...(series ? { series } : {}),
       ...(cacheSeries ? { cacheSwitchSeries: cacheSeries } : {}),
+      ...(cacheQuota ? { cacheQuota } : {}),
     });
   });
 
@@ -3264,6 +3381,30 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  // ─── GET /api/usage/storage (ROUT-1243) ────────────────────────────────────
+  // What the history files weigh, the retention in force and how the last sweep went. Settings, not a
+  // report: whoever reads the retention reads this. Separate from GET /api/settings because counting
+  // records costs and that one is read often.
+  fastify.get('/api/usage/storage', async (req, reply) => {
+    if (!requirePerm(req, 'settings:read', reply)) return;
+    try {
+      const [usage, activity, settings] = await Promise.all([usageStats(), activityStats(), readConfig('settings')]);
+      return reply.send({
+        usage,
+        activity,
+        retention: {
+          usageRetention: settings.usageRetention ?? null,
+          traceContentRetentionHours: settings.traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS,
+        },
+        sweep: getSweepStatus(),
+      });
+    } catch (err) {
+      // A read failure is an error, never a file of zeros.
+      req.log.error({ err }, 'usage: storage could not be read');
+      return reply.status(500).send({ error: 'usage_read_failed', message: 'Usage storage could not be read' });
+    }
+  });
+
   // ─── GET /api/usage/aggregate (ROUT-1100) ──────────────────────────────────
   fastify.get('/api/usage/aggregate', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
@@ -3275,14 +3416,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
     if ((q.compareFrom === undefined) !== (q.compareTo === undefined)) return bad('compareFrom', 'compareFrom and compareTo go together');
     if (q.compare && q.compareFrom) return bad('compare', 'Use compare=previous or compareFrom/compareTo, not both');
-    const window = periodWindow(q.period, q.from, q.to);
+    // The window ends now at the latest: no call comes after it, and the response declares the end it really read.
+    const opened = periodWindow(q.period, q.from, q.to);
+    const window = { since: opened.since, until: new Date(Math.min(opened.until.getTime(), Date.now())) };
     const filter: UsageFilter = { ...q, window, tags: tagFilters(req.query as Record<string, unknown>) };
     let compareWindow: { since: Date; until: Date } | undefined;
     if (q.compareFrom !== undefined) compareWindow = periodWindow('custom', q.compareFrom, q.compareTo);
     else if (q.compare) {
-      // The window just before, as long as the one asked (an open end counts up to now).
+      // The window just before, as long as the one asked.
       if (window.since.getTime() === 0) return bad('compare', 'compare=previous needs a window with a start: use period daily, weekly, monthly or from');
-      const length = Math.min(window.until.getTime(), Date.now()) - window.since.getTime();
+      const length = window.until.getTime() - window.since.getTime();
       compareWindow = { since: new Date(window.since.getTime() - length), until: new Date(window.since.getTime() - 1) };
     }
     try {
@@ -3575,6 +3718,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     Body: Partial<Settings>;
   }>('/api/settings', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
+    // null removes the setting (ROUT-1205: undo of a first-time value); validators below see it as omitted.
+    const clearKeys = CLEARABLE_SETTINGS.filter(k => (req.body as Record<string, unknown>)[k] === null);
+    for (const k of clearKeys) delete (req.body as Record<string, unknown>)[k];
+    if (clearKeys.includes('traceContentRetentionHours') && !requirePerm(req, 'trace:capture', reply)) return;
     // Validate notifications config when present (U5: channels/events/targets).
     const notifPatch = (req.body as Partial<Settings>).notifications;
     if (notifPatch !== undefined) {
@@ -3618,7 +3765,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         return reply.status(400).send({ error: 'validation_failed', message, fields: [{ path: 'traceContentRetentionHours', message }] });
       }
       if (!requirePerm(req, 'trace:capture', reply)) return;
-      audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
+    }
+    // ROUT-1243: a stricter retention deletes records; the caller confirms it (checked below, once the result is known).
+    const confirmDataLoss = (req.body as { confirmDataLoss?: unknown }).confirmDataLoss;
+    if (confirmDataLoss !== undefined && typeof confirmDataLoss !== 'boolean') {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid confirmDataLoss', fields: [{ path: 'confirmDataLoss', message: 'expected a boolean' }] });
     }
     // ROUT-355: publicUrl is '' (clear) or an http(s) URL with a host; trailing slashes are stripped.
     const publicUrlPatch = (req.body as Partial<Settings>).publicUrl;
@@ -3676,6 +3827,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // GET masks the /metrics token: a client echoing the marker back means "unchanged".
     if (netPatch.prometheusAuthToken === REDACT_MARKER) delete netPatch.prometheusAuthToken;
     const current = await readConfig('settings');
+    const conflict = revertConflictBody(current, SETTINGS_CHANGE_FIELDS);
+    if (conflict) return reply.status(409).send(conflict);
     const allowed: (keyof Settings)[] = [
       'port',
       'host',
@@ -3699,8 +3852,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
     if (clearDefaultLanguage) delete updated.defaultLanguage;
+    for (const k of clearKeys) delete (updated as Record<string, unknown>)[k];
     // An empty usageRetention (both limits cleared) removes the key.
     if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
+    // ROUT-1243: nothing is written (or audited) for a retention that deletes records without confirmation.
+    const narrowed = narrowedRetentionFields(current, updated);
+    if (narrowed.length > 0 && confirmDataLoss !== true) {
+      return reply.status(422).send({ error: 'data_loss_unconfirmed', message: DATA_LOSS_MSG, fields: narrowed.map(path => ({ path, message: DATA_LOSS_MSG })) });
+    }
     // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
     if (notifPatch?.channels && updated.notifications) {
       updated.notifications = {
@@ -3749,6 +3908,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
     await writeConfig('settings', updated);
+    if (traceRetentionPatch !== undefined) audit(req, 'trace:retention-update', 'success', { hours: traceRetentionPatch });
     if ((req.body as Partial<Settings>).logLevel !== undefined) {
       fastify.log.level = updated.logLevel; // pino applies it live, no restart
       setTraceLogLevel(updated.logLevel);
@@ -4602,9 +4762,50 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get<{ Params: { id: string } }>('/api/audit/:id', async (req, reply) => {
     if (!requirePerm(req, 'audit:read', reply)) return;
-    const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
+    const all = await readConfig('audit');
+    const entry = all.find(e => e.id === req.params.id);
     if (!entry || !auditChangesVisible(req, entry)) return reply.status(404).send({ error: 'Not found' });
-    return reply.send(entry);
+    // ROUT-1234: whether it was already undone and what undoing it needs, so clients need not try and get 409/403.
+    const revertedBy = all.filter(e => e.details?.['revertOf'] === entry.id && auditChangesVisible(req, e)).map(e => e.id);
+    const plan = planRevert(entry);
+    const revert = 'status' in plan
+      ? { fields: [], skipped: [], requires: [], reason: plan.body.error, message: plan.body.message }
+      : { fields: plan.reverted, skipped: plan.skipped, requires: revertRequirements(plan) };
+    return reply.send({ ...entry, revert, revertedBy });
+  });
+
+  // ROUT-1205: undo a configuration change. The request goes back through the route that made it, as the
+  // caller (permissions, router scope and validation are that route's), and records a new entry (`revertOf`).
+  fastify.post<{ Params: { id: string }; Body: { confirmDisableSecurity?: boolean; confirmDataLoss?: boolean } | undefined }>('/api/audit/:id/revert', async (req, reply) => {
+    if (!requirePerm(req, 'router:write', reply, ['settings:write', 'profiles:manage'])) return;
+    const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
+    if (!entry) return reply.status(404).send({ error: 'Not found' });
+    const plan = planRevert(entry);
+    if ('status' in plan) return reply.status(plan.status).send(plan.body);
+    if (req.body?.confirmDisableSecurity === true && plan.url.startsWith('/api/routers/')) plan.body['confirmDisableSecurity'] = true;
+    if (req.body?.confirmDataLoss === true && plan.url === '/api/settings') plan.body['confirmDataLoss'] = true;
+    const conflict = (fields: unknown) => reply.status(409).send({ error: 'config_change_conflict', message: 'The configuration changed after this entry; undo it from the current state instead', fields, revertOf: entry.id });
+    // Early answer; the write route repeats the check under its own lock, which is the one that counts.
+    const stored = plan.target.kind === 'router' ? (await readConfig('routers')).find(r => r.id === plan.target.id)
+      : plan.target.kind === 'profile' ? (await readConfig('profiles')).find(p => p.id === plan.target.id)
+      : await readConfig('settings');
+    if (!stored) return conflict([{ field: '*', expected: null, current: null }]);
+    const mismatch = expectedMismatch(stored, plan.expect, plan.fieldClasses);
+    if (mismatch.length) return conflict(mismatch);
+    const res = await injectAsCaller(
+      (o) => fastify.inject(o),
+      { userId: req.dashUser!.id, ...(req.authVia?.tokenId ? { tokenId: req.authVia.tokenId } : {}), via: req.authVia?.via ?? 'session' },
+      { method: plan.method, url: plan.url, body: plan.body, revertOf: entry.id, expect: plan.expect },
+    );
+    let inner: unknown = res.payload;
+    try { inner = JSON.parse(res.payload); } catch { /* not JSON */ }
+    const obj = inner && typeof inner === 'object' ? inner as Record<string, unknown> : { message: String(inner) };
+    if (res.statusCode >= 400) {
+      // A router or profile removed after the entry is a conflict; any other refusal is the route's own, as it is.
+      if (res.statusCode === 404 && obj['error'] === 'Not found') return conflict([{ field: '*', expected: null, current: null }]);
+      return reply.status(res.statusCode).send({ ...obj, revertOf: entry.id });
+    }
+    return reply.send({ revertOf: entry.id, ...(typeof obj['changeId'] === 'string' ? { changeId: obj['changeId'] } : {}), reverted: plan.reverted, skipped: plan.skipped });
   });
 
 };

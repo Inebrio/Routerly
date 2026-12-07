@@ -2,7 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus } from '@routerly/shared';
+import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus, type QuotaWeights, type EffectiveQuotaWeight, type EffectiveQuotaWeights } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 
@@ -56,6 +56,19 @@ function printQuota(q: ProviderConnection['quota']): void {
   if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
   for (const w of q.declared) {
     console.log(`  Declared ${w.window}: ${w.used}${w.unit === 'percent' ? '%' : `/${w.limit}`} at ${w.declaredAt}${w.resetsAt ? `, resets ${w.resetsAt}` : ''}`);
+  }
+}
+
+const weightLabel = (w: EffectiveQuotaWeight) =>
+  w.value === null ? 'n/d' : `${w.value} (${w.origin}${w.priceProvider ? `, ${w.priceProvider}` : ''})`;
+
+/** Effective quota weights of each model (ROUT-1258): set on the connection, from the model price, or n/d. */
+function printQuotaWeights(weights: EffectiveQuotaWeights[], quotaModel: boolean): void {
+  const notUsed = quotaModel ? '' : 'not used: pay-per-use connection';
+  if (weights.length === 0) { console.log(chalk.gray(`  Quota weights${notUsed ? ` (${notUsed})` : ''}: no models`)); return; }
+  console.log(`  Quota weights (per model, relative to input${notUsed ? `; ${notUsed}` : ''}):`);
+  for (const w of weights) {
+    console.log(`    ${w.modelId}  input ${weightLabel(w.input)}  output ${weightLabel(w.output)}  cache read ${weightLabel(w.cacheRead)}  cache write ${weightLabel(w.cacheWrite)}`);
   }
 }
 
@@ -172,7 +185,7 @@ Examples:
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
       .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
-      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path'),
+      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights): inline JSON or @path'),
   ))
     .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
     .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
@@ -286,8 +299,10 @@ Examples:
       .option('--endpoint <url>', 'Custom API endpoint')
       .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
       .option('--clear-privacy', 'Remove the privacy metadata')
-      .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows): inline JSON or @path')
-      .option('--clear-quota', 'Remove the real-quota sources (back to the default: headers on, nothing declared)'),
+      .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights): inline JSON or @path')
+      .option('--clear-quota', 'Remove the real-quota sources and the quota weights (back to the default: headers on, nothing declared)')
+      .option('--quota-weights <json|@file>', 'Replace only the quota weights, relative to input ({"input","output","cacheRead","cacheWrite"}, numbers >= 0; a component left out = from the model price); the rest of the quota is kept')
+      .option('--clear-quota-weights', 'Remove only the quota weights: every component comes from the model price again'),
   ))
     .option('--clear-quota-cost', 'Remove the equivalent price: the cheapest and decision policies use the public price of each model again')
     .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
@@ -308,14 +323,38 @@ Examples:
   routerly connections edit c1 --clear-privacy
   routerly connections edit c1 --quota '{"header":true,"declared":[{"window":"unified-7d","unit":"percent","used":40,"declaredAt":"2026-01-15T10:00:00Z"}]}'
   routerly connections edit c1 --clear-quota
+  routerly connections edit c1 --quota-weights '{"output":5,"cacheRead":0.1}'
+  routerly connections edit c1 --clear-quota-weights
   routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
   routerly connections edit c1 --clear-quota-cost
 `)
     .action(async (idOrLabel: string, opts: CredentialOpts & QuotaCostOpts & {
       clearQuotaCost?: boolean;
       label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean; quotaBased?: boolean; clearQuotaBased?: boolean;
+      quotaWeights?: string; clearQuotaWeights?: boolean;
     }) => {
       const body: Record<string, unknown> = {};
+      // Weights live inside `quota`, which PATCH replaces whole: they are merged onto the stored quota below.
+      let weights: QuotaWeights | null | undefined;
+      if ([opts.quota !== undefined || opts.clearQuota, opts.quotaWeights !== undefined, opts.clearQuotaWeights].filter(Boolean).length > 1) {
+        console.error(chalk.red('--quota/--clear-quota, --quota-weights and --clear-quota-weights are mutually exclusive.'));
+        process.exit(1);
+        return;
+      }
+      if (opts.clearQuotaWeights) weights = null;
+      else if (opts.quotaWeights !== undefined) {
+        try {
+          const parsed = readPrivacyArg(opts.quotaWeights, 'quota-weights');
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.keys(parsed).length === 0) {
+            throw new Error('give an object with at least one of input, output, cacheRead, cacheWrite (or use --clear-quota-weights)');
+          }
+          weights = parsed as QuotaWeights;
+        } catch (err) {
+          console.error(chalk.red(`--quota-weights: ${(err as Error).message}`));
+          process.exit(1);
+          return;
+        }
+      }
       if (opts.quotaBased !== undefined && opts.clearQuotaBased) {
         console.error(chalk.red('--quota-based and --clear-quota-based are mutually exclusive.'));
         process.exit(1);
@@ -384,7 +423,7 @@ Examples:
         }
       }
 
-      if (Object.keys(body).length === 0) {
+      if (Object.keys(body).length === 0 && weights === undefined) {
         console.error(chalk.red('nothing to update; pass at least one field'));
         process.exit(1);
         return;
@@ -392,6 +431,13 @@ Examples:
 
       try {
         const { id } = await resolveConnection(idOrLabel);
+        if (weights !== undefined) {
+          const stored = (await api<ProviderConnection[]>('GET', '/api/connections')).find(c => c.id === id);
+          if (!stored) throw new Error(connectionNotFound(idOrLabel));
+          const { weights: _old, ...rest } = stored.quota ?? {};
+          const quota = weights === null ? rest : { ...rest, weights };
+          body['quota'] = Object.keys(quota).length > 0 ? quota : null;
+        }
         const updated = await api<(ProviderConnection & { sync?: CatalogSyncSummary }) | undefined>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
         console.log(chalk.green(`✓ Connection "${idOrLabel}" updated.`));
         printLoadedHint(updated?.label ?? idOrLabel, updated?.sync);
@@ -450,6 +496,15 @@ Examples:
         printQuota((safe as ProviderConnection).quota);
         console.log(`  Quota-based: ${quotaBasedLabel(safe as ProviderConnection)}`);
         console.log(`  Equivalent price (cheapest, decision): ${quotaCostLabel(safe as ProviderConnection)}`);
+        // A failed read of the weights must not hide the rest of the connection.
+        let quota: { weights?: EffectiveQuotaWeights[] } | undefined;
+        try {
+          quota = await api<{ weights?: EffectiveQuotaWeights[] } | undefined>('GET', `/api/connections/${encodeURIComponent(safe.id)}/quota`);
+        } catch (err) {
+          console.log(chalk.gray(`  Quota weights: n/d (${(err as Error).message})`));
+          return;
+        }
+        printQuotaWeights(quota?.weights ?? [], isQuotaModel(safe as ProviderConnection));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

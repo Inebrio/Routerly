@@ -39,6 +39,13 @@ describe('CallSummaryCard (ROUT-1104)', () => {
     expect(screen.getByTestId('summary-decision').textContent).toContain('decided by the');
   });
 
+  it('a call kept on its model by cache affinity says so, not "model selector"', () => {
+    show(base({ decision: { servedModel: 'gpt-4o', changed: false, reason: 'cache_affinity', attempts: 1 } }));
+    const text = screen.getByTestId('summary-decision').textContent ?? '';
+    expect(text).toContain('the conversation stays on this model (cache affinity)');
+    expect(text).not.toContain('model selector');
+  });
+
   it('old record: "not recorded", never invented values', () => {
     const { request: _r, decision: _d, ...rest } = base();
     show(rest as CallSummary);
@@ -66,11 +73,28 @@ describe('CallSummaryCard (ROUT-1104)', () => {
   });
 
   it('comparison with the requested model is an estimate; a gap is explained', () => {
-    const { unmount } = show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, comparison: { modelId: 'gpt-4o', costUsd: 0.02, deltaUsd: -0.01, deltaPercent: -50 }, routing: { calls: [], costUsd: null } } }));
+    const { unmount } = show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, comparison: { modelId: 'gpt-4o', costUsd: 0.02, deltaUsd: 0.01, deltaPercent: 50 }, routing: { calls: [], costUsd: null } } }));
     expect(screen.getByTestId('summary-comparison').textContent).toMatch(/estimate/);
+    expect(screen.getByTestId('summary-comparison').textContent).toMatch(/less/);
     unmount();
+    const dearer = show(base({ cost: { billing: 'pay_per_use', costUsd: 0.02, comparison: { modelId: 'gpt-4o-mini', costUsd: 0.01, deltaUsd: -0.01, deltaPercent: -100 }, routing: { calls: [], costUsd: null } } }));
+    expect(screen.getByTestId('summary-comparison').textContent).toMatch(/more/);
+    dearer.unmount();
     show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, comparison: { gap: 'same_model' }, routing: { calls: [], costUsd: null } } }));
     expect(screen.getByTestId('summary-cost').textContent).toContain('requested model served the call');
+  });
+
+  it('the decision says where the effort came from under fixed effort per task, and nothing when off (ROUT-1251)', () => {
+    const d = (extra: object) => ({ decision: { servedModel: 'gpt-4o', changed: false as const, reason: 'single_candidate' as const, attempts: 1, tier: 'medium', ...extra } });
+    const { unmount } = show(base(d({ applied: { effort: 'medium' }, effortReason: 'first_round' })));
+    expect(screen.getByTestId('summary-decision').textContent).toContain('Effort medium · set by the first step of the task');
+    unmount();
+    const unknown = show(base(d({ effortReason: 'from_the_future' })));
+    expect(screen.getByTestId('summary-decision').textContent).toContain('— · reason not recognized');
+    expect(screen.getByTestId('summary-decision').textContent).not.toContain('from_the_future');
+    unknown.unmount();
+    show(base(d({ applied: { effort: 'medium' } })));
+    expect(screen.getByTestId('summary-decision').textContent).not.toMatch(/· (first step|kept from|reason not)/);
   });
 
   it('own calls link to their request instead of request and decision', () => {
