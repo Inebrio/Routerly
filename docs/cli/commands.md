@@ -699,6 +699,14 @@ routerly model discover --json
 
 Router commands are organised into sub-groups. The first argument is always a **router name or ID**.
 
+**Concurrent changes.** A command that changes a router reads it first and sends back the `revision` it read (the router's, or the token's / member's for `token edit` and `member set-role`). If someone else changed the router in between, the service answers `409 revision_conflict`, nothing is saved, and the command stops with exit code `1`:
+
+```
+Error: Router "my-api" changed after it was read: nothing was saved. Run the command again.
+```
+
+The CLI does not retry on its own: running the command again reads the current router and applies your change to it. Commands with `--json` print `{ "error": "<message>", "code": "revision_conflict" }` on stdout instead. The `revision` values are visible in `router list --json`, `router show --json`, `router token list --json` and `router member list --json`. This applies to `router edit`, `routing update`, `routing policy enable|disable|reorder`, `model add|remove|set-prompt|reorder`, `passthrough exception add|remove|move`, `token edit`, `member set-role`, `call-config set|clear`, `privacy set|clear`, `compactor set|enable|disable|clear`, `rewrite set|clear`, `guardrails`, `pii add|remove`, `profiles set` and `optimizers config`.
+
 ### `routerly router list`
 
 ```
@@ -1336,7 +1344,10 @@ List all API tokens for the router, including their names, IDs, creation date, a
 
 ```bash
 routerly router token list my-api
+routerly router token list my-api --json
 ```
+
+`--json` prints the tokens as the API returns them (never the secret), each with its `revision`.
 
 Output includes columns for:
 - **Name** - token name
@@ -1411,6 +1422,13 @@ Revoke and delete an API token.
 #### `routerly router member list <router>`
 
 List router members with their role.
+
+```bash
+routerly router member list my-api
+routerly router member list my-api --json
+```
+
+`--json` prints the members as the API returns them (`userId`, `role`, `origin`, `revision`).
 
 #### `routerly router member add <router>`
 

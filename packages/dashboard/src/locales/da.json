@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} opkald målt",
       "callsMeasured_other": "{{count}} opkald målt",
       "empty": "Ingen opkald i dette vindue endnu. Peg en klient mod eksperimenttokenet for at starte sammenligningen.",
+      "countingRule": "Kun completion-kald foretaget med eksperimentets token tælles; kald foretaget med en routers token, også en af dens varianter, tælles ikke.",
+      "emptyWindow": {
+        "title": "Ingen completion-kald målt i denne periode",
+        "uncounted": "{{count}} post i dette eksperiment blev ikke talt: den er ikke et completion-kald fra klienten (for eksempel embeddings, lyd, billeder, rerank eller interne routing- og guardrail-kald) eller har ingen tildelt variant.",
+        "uncounted_other": "{{count}} poster i dette eksperiment blev ikke talt: de er ikke completion-kald fra klienten (for eksempel embeddings, lyd, billeder, rerank eller interne routing- og guardrail-kald) eller har ingen tildelt variant.",
+        "openToken": "Åbn eksperimentets token"
+      },
       "notConclusive": "Ikke afgørende endnu: hver variant kræver mindst {{minSamples}} opkald i dette vindue. ",
       "explanation": "Den bedste værdi i hvert par fremhæves: billigere pr. opkald, hurtigere, højere bedømmerscore. Procentdelen under en værdi er dens afstand fra det bedste alternativ. Bedømmerscoren er et løbende gennemsnit over eksperimentets hele livstid, så det er den eneste værdi, vinduet ikke begrænser.",
       "lowSample": "Lavt antal prøver",
