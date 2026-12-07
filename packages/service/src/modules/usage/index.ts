@@ -3,11 +3,9 @@ import { USAGE_TRACKER, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js'
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js'
-import { readConfig } from '../config/loader.js'
-import { applyUsageRetention, stripStoredTraceContent } from '../config/usageNdjson.js'
-import { applyActivityRetention } from './activity.js'
 import { flushTrace } from './pending.js'
 import { runQuotaAlerts } from './quota-consumption-alert.js'
+import { runRetentionSweep } from './sweep-status.js'
 import { trackUsage } from './tracker.js'
 
 // Same shape as observability/index.ts's runner: a module-level unref'd
@@ -17,37 +15,8 @@ import { trackUsage } from './tracker.js'
 // invented (RTR-06/AC3).
 let sweepTimer: NodeJS.Timeout | null = null
 let quotaAlertTimer: NodeJS.Timeout | null = null
-let warnedUnbounded = false
 
-async function runRetentionSweep(): Promise<void> {
-  try {
-    const { usageRetention, traceContentRetentionHours } = await readConfig('settings')
-    // Captured text has its own, shorter life than the usage history (default 24h).
-    const keepMs = (traceContentRetentionHours ?? DEFAULT_TRACE_CONTENT_RETENTION_HOURS) * 3_600_000
-    try {
-      await stripStoredTraceContent((r) => Date.now() - new Date(r.timestamp).getTime() >= keepMs)
-    } catch (err) {
-      console.error('[usage] removing old captured text from usage.ndjson failed:', err)
-    }
-    if (!usageRetention) {
-      if (!warnedUnbounded) {
-        warnedUnbounded = true;
-        console.warn('[usage] usageRetention is not set: usage.ndjson has no size or age limit and grows without bound. Set usageRetention in settings.json (a fresh install writes a default).');
-      }
-      return
-    }
-    // Independent files: one failing sweep must not skip the other, and neither fails silently.
-    const [usage, activity] = await Promise.allSettled([applyUsageRetention(usageRetention), applyActivityRetention(usageRetention)])
-    if (usage.status === 'rejected') console.error('[usage] usage.ndjson retention sweep failed:', usage.reason)
-    if (activity.status === 'rejected') console.error('[usage] activity.ndjson retention sweep failed:', activity.reason)
-  } catch (err) {
-    // A sweep failure must never crash the server, but it is always logged.
-    console.error('[usage] retention sweep failed:', err)
-  }
-}
-
-/** Hours captured prompt/response text lives in a stored trace when settings say nothing. */
-export const DEFAULT_TRACE_CONTENT_RETENTION_HOURS = 24
+export { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from './sweep-status.js'
 
 export const usageModule: RouterlyModule = defineModule({
   manifest: { id: 'usage', version: '0.6.1', dependsOn: { 'reverse-proxy': '^0.6.1', config: '^0.6.1' } },

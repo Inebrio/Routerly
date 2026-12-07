@@ -2017,6 +2017,41 @@ export interface UsageRetentionConfig {
   maxSizeMb?: number;
 }
 
+/** State of the periodic retention sweep, kept in memory by the service (ROUT-1243). `null` until a round started since boot. */
+export interface SweepStatus {
+  running: boolean;
+  lastStartedAt: string;
+  /** End of the last round that finished; null while the first one runs. */
+  lastFinishedAt: string | null;
+  /** End of the last round that succeeded for every file; null if none did yet. */
+  lastSuccessAt: string | null;
+  /** Error of the last finished round (no absolute paths); null after a clean round. */
+  lastError: { at: string; message: string } | null;
+  /** Records removed by the last finished round (not a total since boot). */
+  removed: { usage: number; activity: number; traceContent: number };
+}
+
+/** Size and content of one history file. A missing file is 0, 0, null. */
+export interface UsageFileStats {
+  bytes: number;
+  records: number;
+  /** Oldest record timestamp; null when no record has a readable one. */
+  oldestAt: string | null;
+}
+
+/** `GET /api/usage/storage` (ROUT-1243). */
+export interface UsageStorage {
+  usage: UsageFileStats;
+  activity: UsageFileStats;
+  retention: {
+    /** null = no limit configured. */
+    usageRetention: UsageRetentionConfig | null;
+    /** Effective hours: an absent setting reads as 24. */
+    traceContentRetentionHours: number;
+  };
+  sweep: SweepStatus | null;
+}
+
 // ─── Update info ─────────────────────────────────────────────────────────────
 
 /** Available channels and version tags from GitHub Releases. */

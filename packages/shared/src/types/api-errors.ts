@@ -66,6 +66,7 @@ export const API_ERROR_CODES = [
   'integration_not_found',
   'integration_exists',
   'security_disable_unconfirmed',
+  'data_loss_unconfirmed',
   'oauth_token_whitespace',
   'api_key_required',
   'revision_conflict',
