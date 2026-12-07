@@ -799,7 +799,28 @@
         "title": "Hjelpeforespørsel",
         "byHeader": "Oppgitt av klienten i headeren for forespørselsklasse.",
         "bySignature": "Gjenkjent på starten av systemprompten.",
-        "semanticSkipped": "Ble ikke kjørt: teksten i en hjelpeforespørsel sendes ikke til noen modell."
+        "semanticSkipped": "Ble ikke kjørt: teksten i en hjelpeforespørsel sendes ikke til noen modell.",
+        "first": "{{model}} prøves først; ingen modell bestemmer rekkefølgen.",
+        "reason": {
+          "no_match": "Modellen klienten ber om, er ikke blant routerens modeller: routerens policyer som ikke kaller en modell, ordner dem.",
+          "not_valid": "Ingen foretrukket modell kan betjene nå: routerens policyer som ikke kaller en modell, ordner modellene."
+        },
+        "served": {
+          "dedicated": "Den dedikerte modellen {{model}} betjener forespørselen, uten AI-ruting.",
+          "client": "Modellen klienten ber om, {{model}}, betjener forespørselen, uten AI-ruting.",
+          "router": "Ingen foretrukket modell kunne betjene: routerens policyer som ikke kaller en modell, valgte {{model}}, uten AI-ruting."
+        },
+        "servedBy": "Betjent av",
+        "preferred": "Foretrukne modeller",
+        "leftOut": "Utelatt",
+        "notValid": {
+          "unavailable": "ikke tilgjengelig",
+          "not_chat": "ikke en chatmodell",
+          "costlier": "dyrere enn den forespurte modellen",
+          "privacy": "utelukket av personvern",
+          "resilience": "krets åpen",
+          "limit": "over en grense"
+        }
       },
       "resolvedModel": "Løst til",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
         "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
         "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
+        "auxiliaryRequests": "Hjelpeforespørsler uten AI-ruting",
+        "auxiliaryRequestsHint": "Titler, sammendrag og kommandosjekker som en kodeklient sender ved siden av arbeidet, går til modellen som velges her, uten at en modell bestemmer. Av: de rutes som alle forespørsler.",
+        "auxiliaryRequestsToggle": "Betjen dem uten AI-ruting",
+        "auxiliaryServeWith": "Hvem betjener dem",
+        "auxiliaryServeWithClient": "Modellen klienten ber om",
+        "auxiliaryServeWithModels": "Dedikert modell",
+        "auxiliaryServeWithRequired": "Velg hvem som betjener dem for å lagre.",
+        "auxiliaryModelRequired": "Velg modellen som betjener dem for å lagre.",
+        "auxiliaryClassifierHint": "Modellen som betjener dem, vurderer også sikkerheten til Claude Code-kommandoer i automatisk modus: en Claude-modell anbefales.",
         "notificationChannels": "Varslingskanaler",
         "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
@@ -4149,6 +4179,7 @@
         "exception": "en unntaksregel sendte kallet hit",
         "client_model_required": "klienten oppga denne modellen, og ruteren krever den",
         "tool_loop_model_kept": "beholdt modellen fra den pågående verktøysløyfen",
+        "auxiliary_request": "hjelpeforespørsel, betjent av routerens regel uten AI-ruting",
         "cache_affinity": "samtalen blir på denne modellen (cache-affinitet)",
         "single_candidate": "den eneste modellen som kunne svare",
         "experiment": "valgt av et eksperiment",

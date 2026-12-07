@@ -799,7 +799,28 @@
         "title": "Ombi la ziada",
         "byHeader": "Kiteja kimelitangaza kwa kichwa cha darasa la ombi.",
         "bySignature": "Limetambuliwa kwa mwanzo wa maelekezo ya mfumo.",
-        "semanticSkipped": "Haikuendeshwa: maandishi ya ombi la ziada hayatumwi kwa mfumo wowote wa AI."
+        "semanticSkipped": "Haikuendeshwa: maandishi ya ombi la ziada hayatumwi kwa mfumo wowote wa AI.",
+        "first": "{{model}} inajaribiwa kwanza; hakuna modeli inayoamua mpangilio.",
+        "reason": {
+          "no_match": "Modeli aliyoomba mteja haimo kwenye modeli za router: sera za router zisizoita modeli huzipanga.",
+          "not_valid": "Hakuna modeli inayopendelewa inayoweza kuhudumia sasa: sera za router zisizoita modeli hupanga modeli zake."
+        },
+        "served": {
+          "dedicated": "Modeli maalum {{model}} inahudumia ombi, bila njia ya AI.",
+          "client": "Modeli aliyoomba mteja, {{model}}, inahudumia ombi, bila njia ya AI.",
+          "router": "Hakuna modeli inayopendelewa iliyoweza kuhudumia: sera za router zisizoita modeli zilichagua {{model}}, bila njia ya AI."
+        },
+        "servedBy": "Imehudumiwa na",
+        "preferred": "Modeli zinazopendelewa",
+        "leftOut": "Zilizoachwa nje",
+        "notValid": {
+          "unavailable": "haipatikani",
+          "not_chat": "si modeli ya gumzo",
+          "costlier": "ghali kuliko modeli iliyoombwa",
+          "privacy": "imeondolewa kwa faragha",
+          "resilience": "saketi iko wazi",
+          "limit": "juu ya kikomo"
+        }
       },
       "resolvedModel": "Imetatuliwa kuwa",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
         "keepModelInToolLoopHint": "Hatua za zana za kazi moja hubaki kwenye modeli moja, katika itifaki zote, na hivyo kuhifadhi akiba yake ya kidokezo. Imezimwa: kila hatua inaelekezwa upya.",
         "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila hatua ya zana ya kazi",
+        "auxiliaryRequests": "Maombi ya ziada bila njia ya AI",
+        "auxiliaryRequestsHint": "Vichwa, muhtasari na ukaguzi wa amri ambao mteja wa uandishi wa msimbo hutuma kando ya kazi huenda kwa modeli iliyochaguliwa hapa, bila modeli kuamua. Imezimwa: hupitishwa kama ombi lolote.",
+        "auxiliaryRequestsToggle": "Yahudumie bila njia ya AI",
+        "auxiliaryServeWith": "Nani anayahudumia",
+        "auxiliaryServeWithClient": "Modeli aliyoomba mteja",
+        "auxiliaryServeWithModels": "Modeli maalum",
+        "auxiliaryServeWithRequired": "Chagua nani anayahudumia ili kuhifadhi.",
+        "auxiliaryModelRequired": "Chagua modeli inayoyahudumia ili kuhifadhi.",
+        "auxiliaryClassifierHint": "Modeli inayoyahudumia pia hupima usalama wa amri za Claude Code katika hali ya auto: modeli ya Claude inapendekezwa.",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza mabadiliko",
@@ -4149,6 +4179,7 @@
         "exception": "kanuni ya kipekee ilituma mwito hapa",
         "client_model_required": "mteja alitaja modeli hii na kipanga njia kinaihitaji",
         "tool_loop_model_kept": "modeli ya mzunguko wa zana unaoendelea ilidumishwa",
+        "auxiliary_request": "ombi la ziada, limehudumiwa na kanuni ya router bila njia ya AI",
         "cache_affinity": "mazungumzo yanabaki kwenye modeli hii (uhusiano wa akiba)",
         "single_candidate": "modeli pekee iliyoweza kujibu",
         "experiment": "iliyochaguliwa na jaribio",

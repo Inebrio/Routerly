@@ -799,7 +799,28 @@
         "title": "Bijkomend verzoek",
         "byHeader": "Door de client aangegeven met de header voor de verzoekklasse.",
         "bySignature": "Herkend aan het begin van de systeemprompt.",
-        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd."
+        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd.",
+        "first": "{{model}} wordt eerst geprobeerd; geen model bepaalt de volgorde.",
+        "reason": {
+          "no_match": "Het model dat de client vraagt, hoort niet bij de modellen van de router: het beleid van de router dat geen model aanroept, ordent ze.",
+          "not_valid": "Geen voorkeursmodel kan nu bedienen: het beleid van de router dat geen model aanroept, ordent zijn modellen."
+        },
+        "served": {
+          "dedicated": "Het toegewezen model {{model}} bedient het verzoek, zonder AI-routering.",
+          "client": "Het model gevraagd door de client, {{model}}, bedient het verzoek, zonder AI-routering.",
+          "router": "Geen voorkeursmodel kon bedienen: het beleid van de router dat geen model aanroept, koos {{model}}, zonder AI-routering."
+        },
+        "servedBy": "Bediend door",
+        "preferred": "Voorkeursmodellen",
+        "leftOut": "Uitgesloten",
+        "notValid": {
+          "unavailable": "niet beschikbaar",
+          "not_chat": "geen chatmodel",
+          "costlier": "duurder dan het gevraagde model",
+          "privacy": "uitgesloten door privacy",
+          "resilience": "circuit geopend",
+          "limit": "boven een limiet"
+        }
       },
       "resolvedModel": "Opgelost naar",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
+        "auxiliaryRequests": "Bijkomende verzoeken zonder AI-routering",
+        "auxiliaryRequestsHint": "Titels, samenvattingen en commandocontroles die een programmeerclient naast het werk stuurt, gaan naar het hier gekozen model, zonder dat een model beslist. Uit: ze worden gerouteerd zoals elk verzoek.",
+        "auxiliaryRequestsToggle": "Ze bedienen zonder AI-routering",
+        "auxiliaryServeWith": "Wie ze bedient",
+        "auxiliaryServeWithClient": "Model gevraagd door de client",
+        "auxiliaryServeWithModels": "Toegewezen model",
+        "auxiliaryServeWithRequired": "Kies wie ze bedient om op te slaan.",
+        "auxiliaryModelRequired": "Kies het model dat ze bedient om op te slaan.",
+        "auxiliaryClassifierHint": "Het model dat ze bedient, beoordeelt ook de veiligheid van de opdrachten van Claude Code in automodus: een Claude-model wordt aanbevolen.",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -4149,6 +4179,7 @@
         "exception": "een uitzonderingsregel stuurde de aanroep hierheen",
         "client_model_required": "de client noemde dit model en de router eist het",
         "tool_loop_model_kept": "model van de lopende toollus behouden",
+        "auxiliary_request": "bijkomend verzoek, bediend door de regel van de router zonder AI-routering",
         "cache_affinity": "het gesprek blijft op dit model (cache-affiniteit)",
         "single_candidate": "het enige model dat kon antwoorden",
         "experiment": "gekozen door een experiment",

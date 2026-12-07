@@ -799,7 +799,28 @@
         "title": "Hjälpförfrågan",
         "byHeader": "Angiven av klienten med headern för förfrågningsklass.",
         "bySignature": "Igenkänd på början av systemprompten.",
-        "semanticSkipped": "Kördes inte: texten i en hjälpförfrågan skickas inte till någon modell."
+        "semanticSkipped": "Kördes inte: texten i en hjälpförfrågan skickas inte till någon modell.",
+        "first": "{{model}} provas först; ingen modell bestämmer ordningen.",
+        "reason": {
+          "no_match": "Modellen som klienten ber om finns inte bland routerns modeller: routerns principer som inte anropar en modell ordnar dem.",
+          "not_valid": "Ingen föredragen modell kan betjäna nu: routerns principer som inte anropar en modell ordnar dess modeller."
+        },
+        "served": {
+          "dedicated": "Den dedikerade modellen {{model}} betjänar förfrågan, utan AI-routning.",
+          "client": "Modellen klienten ber om, {{model}}, betjänar förfrågan, utan AI-routning.",
+          "router": "Ingen föredragen modell kunde betjäna: routerns principer som inte anropar en modell valde {{model}}, utan AI-routning."
+        },
+        "servedBy": "Betjänad av",
+        "preferred": "Föredragna modeller",
+        "leftOut": "Uteslutna",
+        "notValid": {
+          "unavailable": "inte tillgänglig",
+          "not_chat": "inte en chattmodell",
+          "costlier": "dyrare än den begärda modellen",
+          "privacy": "utesluten av integritet",
+          "resilience": "krets öppen",
+          "limit": "över en gräns"
+        }
       },
       "resolvedModel": "Löst till",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
+        "auxiliaryRequests": "Hjälpförfrågningar utan AI-routning",
+        "auxiliaryRequestsHint": "Titlar, sammanfattningar och kommandokontroller som en kodklient skickar bredvid arbetet går till modellen som väljs här, utan att en modell bestämmer. Av: de routas som alla förfrågningar.",
+        "auxiliaryRequestsToggle": "Betjäna dem utan AI-routning",
+        "auxiliaryServeWith": "Vem som betjänar dem",
+        "auxiliaryServeWithClient": "Modellen klienten ber om",
+        "auxiliaryServeWithModels": "Dedikerad modell",
+        "auxiliaryServeWithRequired": "Välj vem som betjänar dem för att spara.",
+        "auxiliaryModelRequired": "Välj modellen som betjänar dem för att spara.",
+        "auxiliaryClassifierHint": "Modellen som betjänar dem bedömer också säkerheten i Claude Code-kommandon i automatiskt läge: en Claude-modell rekommenderas.",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -4149,6 +4179,7 @@
         "exception": "en undantagsregel skickade anropet hit",
         "client_model_required": "klienten angav den här modellen och routern kräver den",
         "tool_loop_model_kept": "behöll modellen för den pågående verktygsloopen",
+        "auxiliary_request": "hjälpförfrågan, betjänad av routerns regel utan AI-routning",
         "cache_affinity": "konversationen stannar på denna modell (cache-affinitet)",
         "single_candidate": "den enda modell som kunde svara",
         "experiment": "vald av ett experiment",

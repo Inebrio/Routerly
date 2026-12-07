@@ -799,7 +799,28 @@
         "title": "Permintaan sampingan",
         "byHeader": "Diisytiharkan oleh klien melalui pengepala kelas permintaan.",
         "bySignature": "Dikenali daripada permulaan gesaan sistemnya.",
-        "semanticSkipped": "Tidak dijalankan: teks permintaan sampingan tidak dihantar kepada model."
+        "semanticSkipped": "Tidak dijalankan: teks permintaan sampingan tidak dihantar kepada model.",
+        "first": "{{model}} dicuba dahulu; tiada model yang menentukan susunan.",
+        "reason": {
+          "no_match": "Model yang diminta oleh klien tiada dalam model router: dasar router yang tidak memanggil model menyusunnya.",
+          "not_valid": "Tiada model pilihan boleh melayan sekarang: dasar router yang tidak memanggil model menyusun modelnya."
+        },
+        "served": {
+          "dedicated": "Model khusus {{model}} melayan permintaan, tanpa penghalaan AI.",
+          "client": "Model yang diminta oleh klien, {{model}}, melayan permintaan, tanpa penghalaan AI.",
+          "router": "Tiada model pilihan boleh melayan: dasar router yang tidak memanggil model memilih {{model}}, tanpa penghalaan AI."
+        },
+        "servedBy": "Dilayan oleh",
+        "preferred": "Model pilihan",
+        "leftOut": "Dikecualikan",
+        "notValid": {
+          "unavailable": "tidak tersedia",
+          "not_chat": "bukan model sembang",
+          "costlier": "lebih mahal daripada model yang diminta",
+          "privacy": "dikecualikan oleh privasi",
+          "resilience": "litar terbuka",
+          "limit": "melebihi had"
+        }
       },
       "resolvedModel": "Diselesaikan kepada",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Model yang sama semasa penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas kekal pada satu model, merentas semua protokol, supaya cache gesaannya terpelihara. Mati: setiap langkah dihalakan semula.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap langkah alat dalam tugas",
+        "auxiliaryRequests": "Permintaan sampingan tanpa penghalaan AI",
+        "auxiliaryRequestsHint": "Tajuk, ringkasan dan semakan arahan yang dihantar oleh klien pengekodan di samping kerja pergi ke model yang dipilih di sini, tanpa model yang membuat keputusan. Mati: ia dihalakan seperti mana-mana permintaan.",
+        "auxiliaryRequestsToggle": "Layan tanpa penghalaan AI",
+        "auxiliaryServeWith": "Siapa yang melayan",
+        "auxiliaryServeWithClient": "Model yang diminta oleh klien",
+        "auxiliaryServeWithModels": "Model khusus",
+        "auxiliaryServeWithRequired": "Pilih siapa yang melayan untuk menyimpan.",
+        "auxiliaryModelRequired": "Pilih model yang melayan untuk menyimpan.",
+        "auxiliaryClassifierHint": "Model yang melayannya juga menilai keselamatan arahan Claude Code dalam mod auto: model Claude disyorkan.",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Hantar juga acara penghala ini ke saluran ini, selain saluran yang sepadan secara global.",
         "saveChanges": "Simpan perubahan",
@@ -4149,6 +4179,7 @@
         "exception": "peraturan pengecualian menghantar panggilan ke sini",
         "client_model_required": "klien menamakan model ini dan penghala mewajibkannya",
         "tool_loop_model_kept": "model gelung alat yang sedang berjalan dikekalkan",
+        "auxiliary_request": "permintaan sampingan, dilayan oleh peraturan router tanpa penghalaan AI",
         "cache_affinity": "perbualan kekal pada model ini (afiniti cache)",
         "single_candidate": "satu-satunya model yang boleh menjawab",
         "experiment": "dipilih oleh eksperimen",
