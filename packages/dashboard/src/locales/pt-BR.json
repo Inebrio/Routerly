@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "O tipo entra em conflito com as capacidades declaradas para este modelo.",
           "kind_not_supported": "Este provedor atende apenas modelos de decisão."
+        },
+        "inUse": {
+          "message": "Este modelo é usado nesses lugares. Mudar o tipo os afeta:",
+          "confirm": "Mudar tipo"
         }
       }
     },

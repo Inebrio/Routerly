@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Tyyppi on ristiriidassa tälle mallille ilmoitettujen ominaisuuksien kanssa.",
           "kind_not_supported": "Tämä palveluntarjoaja palvelee vain päätösmalleja."
+        },
+        "inUse": {
+          "message": "Tämä malli on käytössä näissä paikoissa. Sen tyypin muuttaminen vaikuttaa niihin:",
+          "confirm": "Vaihda tyyppi"
         }
       }
     },

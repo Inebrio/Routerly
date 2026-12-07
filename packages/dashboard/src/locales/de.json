@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Der Typ steht im Widerspruch zu den für dieses Modell deklarierten Fähigkeiten.",
           "kind_not_supported": "Dieser Anbieter bedient nur Entscheidungsmodelle."
+        },
+        "inUse": {
+          "message": "Dieses Modell wird an diesen Stellen verwendet. Die Typänderung betrifft sie:",
+          "confirm": "Typ ändern"
         }
       }
     },

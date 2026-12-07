@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Loại này xung đột với các khả năng đã khai báo cho mô hình này.",
           "kind_not_supported": "Nhà cung cấp này chỉ phục vụ mô hình quyết định."
+        },
+        "inUse": {
+          "message": "Mô hình này được sử dụng ở những nơi này. Thay đổi loại của nó sẽ ảnh hưởng đến chúng:",
+          "confirm": "Đổi loại"
         }
       }
     },

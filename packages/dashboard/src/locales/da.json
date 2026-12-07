@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Typen er i konflikt med de kapabiliteter, der er angivet for denne model.",
           "kind_not_supported": "Denne udbyder betjener kun beslutningsmodeller."
+        },
+        "inUse": {
+          "message": "Denne model bruges på disse steder. Ændring af typen påvirker dem:",
+          "confirm": "Skift type"
         }
       }
     },
