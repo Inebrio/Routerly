@@ -20,10 +20,17 @@ export type McpDispatch = (options: InjectOptions) => PromiseLike<{ statusCode: 
 interface InternalCall {
   key: string
   userId: string
-  tokenId: string
+  /** Absent when the caller is a dashboard session: it acts with its user's role, with no token scope. */
+  tokenId?: string
+  /** How the original caller authenticated, for the audit trail. */
+  via: 'session' | 'api_token' | 'mcp'
   method: string
   url: string
   used: boolean
+  /** Set when the call undoes an audit entry (ROUT-1205): the new entry records it, the route checks `expect`. */
+  revertOf?: string
+  /** Value each field must still hold for the undo to apply (the `after` of the entry), checked under the write. */
+  expect?: Record<string, unknown>
 }
 
 const current = new AsyncLocalStorage<InternalCall>()
@@ -32,7 +39,7 @@ const current = new AsyncLocalStorage<InternalCall>()
  * Who the presented internal key stands for, or null. Valid only inside the very request it was
  * minted for (same method and url), and only once.
  */
-export function consumeInternalKey(key: string, method: string, url: string): { userId: string; tokenId: string } | null {
+export function consumeInternalKey(key: string, method: string, url: string): { userId: string; tokenId?: string; via: InternalCall['via'] } | null {
   const call = current.getStore()
   if (!call || call.used) return null
   const given = Buffer.from(key)
@@ -40,7 +47,34 @@ export function consumeInternalKey(key: string, method: string, url: string): { 
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null
   if (call.method !== method || call.url !== url) return null
   call.used = true
-  return { userId: call.userId, tokenId: call.tokenId }
+  return { userId: call.userId, ...(call.tokenId ? { tokenId: call.tokenId } : {}), via: call.via }
+}
+
+/** The undo being applied by the current request, if any (read by the write routes and recordChange). */
+export function currentRevert(): { revertOf: string; expect: Record<string, unknown> } | null {
+  const call = current.getStore()
+  return call?.revertOf ? { revertOf: call.revertOf, expect: call.expect ?? {} } : null
+}
+
+/**
+ * Calls a management route in-process as the caller of the current request (ROUT-1205): same
+ * permissions, router scope and validation as the original write. Works for sessions and tokens alike.
+ */
+export async function injectAsCaller(
+  dispatch: McpDispatch,
+  caller: { userId: string; tokenId?: string; via: InternalCall['via'] },
+  request: { method: string; url: string; body?: Record<string, unknown>; revertOf: string; expect: Record<string, unknown> },
+): Promise<{ statusCode: number; payload: string }> {
+  const key = `${INTERNAL_KEY_PREFIX}${randomBytes(32).toString('hex')}`
+  const call: InternalCall = { key, ...caller, method: request.method, url: request.url, used: false, revertOf: request.revertOf, expect: request.expect }
+  return current.run(call, async () =>
+    dispatch({
+      method: request.method as 'PUT' | 'PATCH',
+      url: request.url,
+      headers: { authorization: `Bearer ${key}` },
+      ...(request.body ? { payload: request.body } : {}),
+    }),
+  )
 }
 
 /** Paths a tool may reach: the management API, minus sign-in, personal and first-run routes. */
@@ -69,7 +103,7 @@ export function createManagementClient(
       ).toString()
       const url = query ? `${path}?${query}` : path
       const key = `${INTERNAL_KEY_PREFIX}${randomBytes(32).toString('hex')}`
-      const call: InternalCall = { key, userId: authCtx.user.id, tokenId: authCtx.token.id, method, url, used: false }
+      const call: InternalCall = { key, userId: authCtx.user.id, tokenId: authCtx.token.id, via: 'mcp', method, url, used: false }
       const res = await current.run(call, async () =>
         dispatch({
           method,

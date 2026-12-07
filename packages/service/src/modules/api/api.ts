@@ -73,9 +73,10 @@ import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { localLoginDisabled } from '../sso/local-login.js';
-import { diffConfig, recordChange, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
-import { authenticateToken, authenticateTokenById, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
-import { consumeInternalKey, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
+import { planRevert } from '../audit/revert.js';
+import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
+import { authenticateToken, authenticateTokenById, rolePermissions, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
+import { consumeInternalKey, injectAsCaller, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -512,6 +513,11 @@ async function verifyPassword(
   return { ok: false };
 }
 
+
+/** Router fields the PUT clears when sent as null (ROUT-1205); the object ones (guardrails, callConfig...) already did. */
+const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop'] as const;
+/** Settings the PUT clears when sent as null (ROUT-1205). */
+const CLEARABLE_SETTINGS: (keyof Settings)[] = ['port', 'host', 'metricsEnabled', 'logLevel', 'dashboardEnabled', 'publicUrl', 'channel', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours'];
 
 // ── Module augmentation ───────────────────────────────────────────────────────
 declare module 'fastify' {
@@ -1002,9 +1008,20 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // MCP in-process call (ROUT-1093). The use of the token is already recorded at the MCP entry.
       const call = consumeInternalKey(jwtToken, req.method, req.url);
       if (!call) return unauth();
+      if (!call.tokenId) {
+        // An undo called by a dashboard session (ROUT-1205): acts as the user, with the role's permissions.
+        const user = (await readConfig('users')).find(u => u.id === call.userId);
+        if (!user) return unauth();
+        if (user.suspendedAt) return suspended();
+        const routers = await readConfig('routers');
+        req.dashUser = { id: user.id, email: user.email, roleId: user.roleId, permissions: await rolePermissions(user), routerIds: routerScope(user, routers) };
+        const tgt = /^\/api\/routers\/([^/?]+)/.exec(req.url)?.[1];
+        if (tgt && !inRouterScope(req, tgt) && routers.some(p => p.id === tgt)) return notAssigned(reply);
+        return;
+      }
       const auth = await authenticateTokenById(call.userId, call.tokenId);
       if (!auth.ok) return refused(auth);
-      return (await actAsToken(auth, 'mcp')) ? undefined : reply;
+      return (await actAsToken(auth, call.via === 'session' ? 'mcp' : call.via)) ? undefined : reply;
     }
 
     if (audienceOf(jwtToken) === 'api') {
@@ -2082,6 +2099,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     };
   }>('/api/routers/:id', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    // null on a plain field removes it (ROUT-1205: an undo of a first-time setting); the validators below see it as omitted.
+    const clearFields = CLEARABLE_ROUTER_FIELDS.filter(f => (req.body as Record<string, unknown>)[f] === null);
+    for (const f of clearFields) delete (req.body as Record<string, unknown>)[f];
     // undefined keeps the stored config, null clears it, an object is validated and replaces it.
     let callConfigUpdate: CallConfig | null | undefined;
     if (req.body.callConfig === null) callConfigUpdate = null;
@@ -2211,6 +2231,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const index = routers.findIndex(p => p.id === req.params.id);
       if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
       before = routers[index]!;
+      const conflict = revertConflictBody(before, ROUTER_CHANGE_FIELDS);
+      if (conflict) throw new ConfigUpdateAbort(409, conflict);
       // Security switch (ROUT-924): turning it off from on needs confirmation; checked here, inside the
       // lock and before any write, so a refused request leaves the stored router untouched.
       const securityWasOn = routers[index]!.securityEnabled === true;
@@ -2394,6 +2416,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(kind === 'passthrough' && exceptionsNext?.length ? { exceptions: exceptionsNext } : {}),
         ...tokensUpdate,
       };
+      for (const f of clearFields) delete (updated as unknown as Record<string, unknown>)[f];
       const next = [...routers];
       next[index] = updated;
       return next;
@@ -3568,6 +3591,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     Body: Partial<Settings>;
   }>('/api/settings', async (req, reply) => {
     if (!requirePerm(req, 'settings:write', reply)) return;
+    // null removes the setting (ROUT-1205: undo of a first-time value); validators below see it as omitted.
+    const clearKeys = CLEARABLE_SETTINGS.filter(k => (req.body as Record<string, unknown>)[k] === null);
+    for (const k of clearKeys) delete (req.body as Record<string, unknown>)[k];
+    if (clearKeys.includes('traceContentRetentionHours') && !requirePerm(req, 'trace:capture', reply)) return;
     // Validate notifications config when present (U5: channels/events/targets).
     const notifPatch = (req.body as Partial<Settings>).notifications;
     if (notifPatch !== undefined) {
@@ -3669,6 +3696,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // GET masks the /metrics token: a client echoing the marker back means "unchanged".
     if (netPatch.prometheusAuthToken === REDACT_MARKER) delete netPatch.prometheusAuthToken;
     const current = await readConfig('settings');
+    const conflict = revertConflictBody(current, SETTINGS_CHANGE_FIELDS);
+    if (conflict) return reply.status(409).send(conflict);
     const allowed: (keyof Settings)[] = [
       'port',
       'host',
@@ -3692,6 +3721,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
     if (clearDefaultLanguage) delete updated.defaultLanguage;
+    for (const k of clearKeys) delete (updated as Record<string, unknown>)[k];
     // An empty usageRetention (both limits cleared) removes the key.
     if (updated.usageRetention && Object.keys(updated.usageRetention).length === 0) delete updated.usageRetention;
     // GET /api/settings masks channel secrets: a client echoing the marker back means "unchanged".
@@ -4598,6 +4628,39 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
     if (!entry || !auditChangesVisible(req, entry)) return reply.status(404).send({ error: 'Not found' });
     return reply.send(entry);
+  });
+
+  // ROUT-1205: undo a configuration change. The request goes back through the route that made it, as the
+  // caller (permissions, router scope and validation are that route's), and records a new entry (`revertOf`).
+  fastify.post<{ Params: { id: string }; Body: { confirmDisableSecurity?: boolean } | undefined }>('/api/audit/:id/revert', async (req, reply) => {
+    if (!requirePerm(req, 'router:write', reply, ['settings:write', 'profiles:manage'])) return;
+    const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
+    if (!entry) return reply.status(404).send({ error: 'Not found' });
+    const plan = planRevert(entry);
+    if ('status' in plan) return reply.status(plan.status).send(plan.body);
+    if (req.body?.confirmDisableSecurity === true && plan.url.startsWith('/api/routers/')) plan.body['confirmDisableSecurity'] = true;
+    const conflict = (fields: unknown) => reply.status(409).send({ error: 'config_change_conflict', message: 'The configuration changed after this entry; undo it from the current state instead', fields, revertOf: entry.id });
+    // Early answer; the write route repeats the check under its own lock, which is the one that counts.
+    const stored = plan.target.kind === 'router' ? (await readConfig('routers')).find(r => r.id === plan.target.id)
+      : plan.target.kind === 'profile' ? (await readConfig('profiles')).find(p => p.id === plan.target.id)
+      : await readConfig('settings');
+    if (!stored) return conflict([{ field: '*', expected: null, current: null }]);
+    const mismatch = expectedMismatch(stored, plan.expect, plan.fieldClasses);
+    if (mismatch.length) return conflict(mismatch);
+    const res = await injectAsCaller(
+      (o) => fastify.inject(o),
+      { userId: req.dashUser!.id, ...(req.authVia?.tokenId ? { tokenId: req.authVia.tokenId } : {}), via: req.authVia?.via ?? 'session' },
+      { method: plan.method, url: plan.url, body: plan.body, revertOf: entry.id, expect: plan.expect },
+    );
+    let inner: unknown = res.payload;
+    try { inner = JSON.parse(res.payload); } catch { /* not JSON */ }
+    const obj = inner && typeof inner === 'object' ? inner as Record<string, unknown> : { message: String(inner) };
+    if (res.statusCode >= 400) {
+      // A router or profile removed after the entry is a conflict; any other refusal is the route's own, as it is.
+      if (res.statusCode === 404 && obj['error'] === 'Not found') return conflict([{ field: '*', expected: null, current: null }]);
+      return reply.status(res.statusCode).send({ ...obj, revertOf: entry.id });
+    }
+    return reply.send({ revertOf: entry.id, ...(typeof obj['changeId'] === 'string' ? { changeId: obj['changeId'] } : {}), reverted: plan.reverted, skipped: plan.skipped });
   });
 
 };
