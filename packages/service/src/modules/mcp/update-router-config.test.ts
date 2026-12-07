@@ -107,6 +107,8 @@ describe('update_router_config: each field written, read back, undone', () => {
     ['optimizers', OPTIMIZERS, OPTIMIZERS],
     ['compactor', COMPACTOR, COMPACTOR],
     ['callConfig', CALL_CONFIG, CALL_CONFIG],
+    // ROUT-1132: the fixed effort per task travels in the same object.
+    ['callConfig', { ...CALL_CONFIG, fixedEffortPerTask: true }, { ...CALL_CONFIG, fixedEffortPerTask: true }],
   ]
 
   it.each(CASES)('%s', async (field, value, shown) => {
@@ -175,6 +177,7 @@ describe('update_router_config: refusals write nothing', () => {
     ['optimizers', { steps: [{ id: 'nope', enabled: true }] }],
     ['compactor', { enabled: true }],
     ['callConfig', { enabled: 'x' }],
+    ['callConfig', { ...CALL_CONFIG, fixedEffortPerTask: 'yes' }],
   ])('an invalid %s (%j) is an error naming the field', async (field, value) => {
     const text = await unchanged(() => call('admin', TOOL, { routerId: 'support', [field]: value }))
     expect(text).toMatch(/^400 /)

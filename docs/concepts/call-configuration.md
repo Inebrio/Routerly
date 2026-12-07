@@ -62,6 +62,7 @@ An orchestrator has no call configuration of its own: the configuration of the c
 | `tiers` | Required, may be empty. Settings for `low`, `medium`, `high`. A tier with no settings changes nothing |
 | `clientValues` | Per setting, `keep` (default) or `override`. See [Client values](#client-values) |
 | `thresholds` | Estimated input tokens where `medium` and `high` start. Defaults `2000` and `16000`. `mediumFromTokens` must be lower than `highFromTokens`. Optional `mediumFromOutputTokens` / `highFromOutputTokens`: see [Output thresholds](#output-thresholds) |
+| `fixedEffortPerTask` | Optional boolean, off when absent. `true` keeps the effort of a task's first round for its tool steps. See [Fixed effort per task](#fixed-effort-per-task) |
 
 Unknown fields are rejected.
 
@@ -129,6 +130,28 @@ When the client already sent the setting, the policy for that setting decides:
 
 Anthropic Messages requires `max_tokens`, so every Anthropic-lane request has one. Under `keep`, `maxOutputTokens` therefore never applies on that lane; set `clientValues.maxOutputTokens` to `override` to have it take effect.
 
+## Fixed effort per task
+
+A coding agent works in rounds: it asks the model, runs a tool, sends the result back and asks again. Every tool result makes the request longer, so the tier, and with it the effort, can climb in the middle of one task. With `fixedEffortPerTask: true` the effort decided on the **first round** of a task is kept for every following tool step of that task, on Chat Completions, Anthropic Messages and the Responses API alike.
+
+- **Only the effort is fixed.** The output cap and verbosity still follow the tier of each round.
+- **A task** is recognised the same way as for [keeping the same model during tool use](routing.md#same-model-during-tool-use-keepmodelintoolloop): the conversation up to the user message that started it. The memory is shared with that option (`data/tool-loop.json`, one hour after its last use, survives a restart) but works without it: with `keepModelInToolLoop` off the model is chosen again on each round and only the effort is kept. With it on, a pinned round reuses the whole decision of the first round, as before.
+- **What is remembered** is the effort the call settings decided (none, when the tier has no effort), not what a single model accepted: a fallback model that does not take effort skips it (`unsupported`) and the task keeps its value. A round that no model served remembers nothing.
+- **Client values.** With `clientValues.effort: keep` an effort sent by the client passes through and is not remembered; with `override` the remembered effort wins even when the client sends another one.
+- **The configuration changes during the task.** When the remembered value is no longer one the tiers can produce (a column changed, or a `values` policy range moved), the round decides again and its value becomes the task's.
+- **Parallel rounds.** When a task has no remembered effort (expired), the first round that finishes writes it; a parallel one does not overwrite it.
+- **`route_preview`** (MCP) neither reads nor writes this memory.
+
+Each round says why it ran with its effort: `effortReason` in the `router:call-config` trace entry and in the usage record's `callConfig`:
+
+| `effortReason` | Meaning |
+|----------------|---------|
+| `first_round` | The round opened the task: its effort is remembered |
+| `remembered` | The task's remembered effort was used |
+| `changed` | The remembered effort is no longer admitted by the configuration: decided again and remembered |
+| `not_remembered` | Nothing remembered for the task (expired after an hour, lost, or never written): decided normally and remembered |
+| `no_task` | The request has no user message to recognise the task by: decided normally, nothing remembered |
+
 ## Which models get which setting
 
 A setting is sent only when the target model supports it. **A model that neither declares the capability nor is known to the built-in list does not get the setting**, and the call is recorded with the skip reason `unsupported`.
@@ -166,7 +189,7 @@ Things to know:
 ## Seeing what was applied
 
 - **Trace.** The `router:call-config` entry shows the tier, the signals (input tokens, tools, message count, output tokens requested), the thresholds, for each policy in `values` mode its proposal with what was clamped, rejected or ignored, the values combined (`valuesCombined: true`) and any `warnings`, what each policy answered (tier, weight, model, latency, cost, or `failed` / `timeout`), the combined scores, the configured values and, per candidate, what would be applied or skipped. The `model:request` entry shows what the attempt actually sent.
-- **Usage record.** A call that had a configuration applied carries `callConfig` with `tier`, `source`, `applied`, `valuesCombined: true` when a `values` policy contributed and, when something was not sent, `skipped` (`setting` and `reason`: `client_kept`, `unsupported`, `invalid` or `tools_unsupported`). Calls without a configuration have no `callConfig` field.
+- **Usage record.** A call that had a configuration applied carries `callConfig` with `tier`, `source`, `applied`, `valuesCombined: true` when a `values` policy contributed, `effortReason` with [fixed effort per task](#fixed-effort-per-task) on and, when something was not sent, `skipped` (`setting` and `reason`: `client_kept`, `unsupported`, `invalid` or `tools_unsupported`). Calls without a configuration have no `callConfig` field.
 - **Effort and tools.** A model that takes no reasoning effort in a request with tools (OpenAI `gpt-5.5` and later, see [provider compatibility](../reference/provider-compatibility.md#openai)) never gets the configured effort on such a call: the effort is skipped with reason `tools_unsupported` (in the usage record, in the per-model preview of the trace and in the Playground simulator) and the call carries `reasoning_effort: none` (or none at all for `gpt-5.5`), whatever the client sent. The other settings are applied. Without tools the effort is applied as usual. The adjustment is also traced as `compat:effort-adjusted`.
 - **Simulator and MCP.** The Playground and the MCP `route_preview` tool show the decision without calling a provider.
 

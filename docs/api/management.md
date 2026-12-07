@@ -1988,6 +1988,7 @@ Accepted by `POST /api/routers`, `PUT /api/routers/:id` (permission `router:writ
 | `maxOutputTokens` | integer | 16 to 1000000 |
 | `clientValues` | object | Per setting (`effort`, `maxOutputTokens`, `verbosity`): `keep` (default) or `override` |
 | `thresholds` | object | `mediumFromTokens`, `highFromTokens`: positive integers, medium lower than high (defaults 2000 and 16000). Optional `mediumFromOutputTokens`, `highFromOutputTokens`: output tokens requested by the client, medium lower than high, absent = not used |
+| `fixedEffortPerTask` | boolean | Optional, off when absent. Keeps the effort of a task's first round for its tool steps ([fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task)) |
 | `policies` | array | Ordered, one per `type` (`tokens`, `llm`, `decision`), first = most relevant. Each `{ type, enabled, config? }`; `config`: `model` (required for enabled `llm` / `decision`), `timeoutMs` (500 to 60000, default 8000), `mode` (`tier` default or `values`, only on `llm` / `decision`). Absent = `[tokens]` |
 
 Unknown fields are rejected.
@@ -2000,7 +2001,7 @@ curl -X PUT "$ROUTERLY_URL/api/routers/$ROUTER_ID" \
 
 **Errors**: `400` `{ "error": "invalid_call_config", "message": "Invalid callConfig", "fields": [{ "path", "message" }] }` on router and profile routes alike; an enabled configuration without the `policies` key fails on path `policies`. Also `403` insufficient permissions.
 
-The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
+The applied configuration is recorded on usage records as `callConfig` (`tier`, `source`, `applied`, `skipped`, `valuesCombined` when a policy in `values` mode contributed, `effortReason`: `first_round`, `remembered`, `changed`, `not_remembered` or `no_task` when `fixedEffortPerTask` is on). Validation errors carry `fields[]` with the path, e.g. `thresholds.highFromOutputTokens` or `policies.0.config.mode`.
 
 ### Content guardrails and PII (router fields)
 

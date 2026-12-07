@@ -56,6 +56,7 @@ import { foldTextContent } from '../../lib/message-identity.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { stripSystemReminders } from './request-content.js';
 import type { CallDecision } from './call-config.js';
+import type { CallEffortReason, CallLevel } from '@routerly/shared';
 
 /** What a turn keeps from its first round: the model that answered, and the call decision it ran with. */
 export interface RememberedCall {
@@ -65,11 +66,28 @@ export interface RememberedCall {
   valuesCombined?: true;
 }
 export interface RememberedRound {
-  model: string;
+  /** keepModelInToolLoop: the model that served the turn (absent when only the effort is remembered). */
+  model?: string;
   /** null when the round ran without a call configuration. */
-  call: RememberedCall | null;
+  call?: RememberedCall | null;
+  /** fixedEffortPerTask (ROUT-1132): the effort the task runs with; null = the task runs with no effort. */
+  effort?: CallLevel | null;
   ts: number;
 }
+/** How a round writes the task's effort: `replace` it, or write it only `if_absent` (no live value yet). */
+export type EffortWrite = 'replace' | 'if_absent';
+
+/**
+ * The write rule of each reason (ROUT-1132): a round that opens the task, or decides again because the remembered
+ * value is no longer admitted, replaces it; a round that found nothing writes only if no parallel round wrote
+ * first; a round that reused it, or has no task, writes nothing.
+ */
+export function effortWriteFor(reason: CallEffortReason | undefined): EffortWrite | undefined {
+  if (reason === 'first_round' || reason === 'changed') return 'replace';
+  return reason === 'not_remembered' ? 'if_absent' : undefined;
+}
+
+const EFFORT_VALUES = new Set<unknown>([null, 'low', 'medium', 'high']);
 export interface ToolLoopState {
   /** The last segment carries a tool result: the client is continuing a tool-call loop. */
   continuation: boolean;
@@ -188,7 +206,8 @@ async function readLoopFile(): Promise<Map<string, RememberedRound>> {
   try {
     const parsed = JSON.parse(raw) as Partial<ToolLoopFile>;
     for (const [key, e] of Object.entries(parsed.entries ?? {})) {
-      if (typeof e?.model === 'string' && typeof e.ts === 'number' && e.ts >= cutoff) map.set(key, e);
+      const valid = typeof e?.model === 'string' || (e?.effort !== undefined && EFFORT_VALUES.has(e.effort));
+      if (valid && typeof e.ts === 'number' && e.ts >= cutoff) map.set(key, e);
     }
   } catch {
     // A damaged file is not a reason to stop routing: the turns are routed again.
@@ -229,10 +248,22 @@ function persist(map: Map<string, RememberedRound>): Promise<void> {
 
 // ── Remember / recall ────────────────────────────────────────────────────────
 
-/** Records the model (and call decision) that served a round of the turn `key` identifies. */
-export async function rememberToolLoopRound(key: string, round: { model: string; call: RememberedCall | null }): Promise<void> {
+/**
+ * Records what a round of the turn `key` identifies leaves for the next ones: the model (and call decision) that
+ * served it, and/or the task's effort. What the round does not write is kept from a live entry.
+ */
+export async function rememberToolLoopRound(
+  key: string,
+  round: { model?: string; call?: RememberedCall | null; effort?: { value: CallLevel | null; write: EffortWrite } },
+): Promise<void> {
   const map = await loopMap();
-  map.set(key, { model: round.model, call: round.call, ts: Date.now() });
+  const now = Date.now();
+  const prev = map.get(key);
+  const live = prev && prev.ts >= now - TOOL_LOOP_TTL_MS ? prev : undefined;
+  const next: RememberedRound = { ...live, ts: now };
+  if (round.model !== undefined) { next.model = round.model; next.call = round.call ?? null; }
+  if (round.effort && (round.effort.write === 'replace' || live?.effort === undefined)) next.effort = round.effort.value;
+  map.set(key, next);
   await persist(map);
 }
 

@@ -8,10 +8,10 @@ import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
 import { COSTLIER_EXCLUDED } from './promotion-guard.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
-import type { CallDecision } from './call-config.js'
+import { resolveAttemptCallConfig, type CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
-import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
+import { addRoutingDecision, effortWriteFor, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
 import { beginConversationTurn, attachConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { auxiliaryIngress, auxiliaryRuleApplies } from './auxiliary-request.js'
@@ -286,23 +286,26 @@ const conversationCacheIngress: Processor<ProxyContext> = {
 }
 
 /**
- * keepModelInToolLoop, the turn's key: computed at ingress, on the request as the client sent it. The
- * optimizers, PII and guardrails rewrite the messages of the same object later in request.preprocess.
+ * keepModelInToolLoop and fixedEffortPerTask (ROUT-1132), the turn's key: computed at ingress, on the request as the
+ * client sent it. The optimizers, PII and guardrails rewrite the messages of the same object later in
+ * request.preprocess. Computed for every router: whether the call settings fix the effort is known only once the
+ * routing profile is resolved (routeRequest reads the key only when one of the two options is on).
  */
 const toolLoopIngress: Processor<ProxyContext> = {
   id: 'routing.tool-loop.ingress',
   phase: 'ingress',
   run(ctx) {
-    if (!ctx.router.keepModelInToolLoop || ctx.router.kind === 'passthrough') return
     if (auxiliaryRuleApplies(ctx)) return // an accessory request under the rule pins and remembers nothing (ROUT-1221)
     ctx.toolLoop = toolLoopState(ctx.request, ctx.router.id, ctx.token?.id)
   },
 }
 
 /**
- * keepModelInToolLoop, after the round: the model that answered is remembered for the turn, with the call
- * decision it ran with. A failed candidate is never remembered (ROUT-1074). A round that was pinned and
- * answered by another model is traced as a fallback.
+ * After the round. keepModelInToolLoop: the model that answered is remembered for the turn, with the call
+ * decision it ran with. fixedEffortPerTask (ROUT-1132): the effort the round decided (`desired`, not what a
+ * fallback model accepted), by the write rule of its reason; an effort the client kept is not the task's.
+ * A failed round is never remembered (ROUT-1074). A round that was pinned and answered by another model is
+ * traced as a fallback.
  */
 const toolLoopMemory: Processor<ProxyContext> = {
   id: 'routing.tool-loop.memory',
@@ -311,13 +314,17 @@ const toolLoopMemory: Processor<ProxyContext> = {
   after: ['pii.restore', 'guardrail.response'],
   async run(ctx) {
     const loop = ctx.toolLoop
-    if (!loop || !ctx.router.keepModelInToolLoop) return
+    const keep = ctx.router.keepModelInToolLoop === true && ctx.router.kind !== 'passthrough'
+    const d = ctx.callDecision
+    const effortWrite = effortWriteFor(d?.effortReason)
+    if (!loop || (!keep && !effortWrite)) return
     const served = ctx.result && ctx.result.kind !== 'block' ? ctx.attempt?.model.id : undefined
     if (!served) return
-    const d = ctx.callDecision
     const call: RememberedCall | null = d ? { tier: d.tier, source: d.source, desired: d.desired, ...(d.valuesCombined ? { valuesCombined: true as const } : {}) } : null
-    if (loop.key) await rememberToolLoopRound(loop.key, { model: served, call })
-    if (ctx.toolLoopPinned && ctx.toolLoopPinned !== served) {
+    const clientKept = effortWrite !== undefined && resolveAttemptCallConfig(ctx)?.skipped?.some((s) => s.setting === 'effort' && s.reason === 'client_kept')
+    const effort = d && effortWrite && !clientKept ? { value: d.desired.effort ?? null, write: effortWrite } : undefined
+    if (loop.key && (keep || effort)) await rememberToolLoopRound(loop.key, { ...(keep ? { model: served, call } : {}), ...(effort ? { effort } : {}) })
+    if (keep && ctx.toolLoopPinned && ctx.toolLoopPinned !== served) {
       ctx.emit?.({ panel: 'router-response', message: 'router:tool-loop', details: { note: 'fallback', pinned: ctx.toolLoopPinned, served, reason: 'error', ...taskDetail(loop) } })
     }
   },

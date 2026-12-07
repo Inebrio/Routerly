@@ -35,7 +35,7 @@ import { matchClientModel } from './client-model.js';
 import { auxiliaryRuleOf } from './auxiliary-request.js';
 import { RANKING_MAP, resolveRankingAlgorithm, weightedPolicyMean } from './ranking/index.js';
 import { recallToolLoopRound, toolLoopState, toolLoopTask, type RememberedRound, type ToolLoopState } from './routingMemoryStore.js';
-import { callConfigTraceDetails, decideCallTier, pickCallConfig, type CallDecision } from './call-config.js';
+import { callConfigTraceDetails, decideCallTier, pickCallConfig, withTaskEffort, type CallDecision } from './call-config.js';
 import { decideCallConfig } from './call-config-policies.js';
 
 /** Extra fields a policy puts on a routing entry that the trace shows as they are (decision: score, confidence; quota-reserve: source, stale, window, extra cost; quota-first: quota_state, remaining, limit, resetsAt). */
@@ -803,6 +803,8 @@ export async function routeRequest(
   privacyExtra?: PrivacyRequirements,
   toolLoop?: ToolLoopState,
   auxiliaryOverride?: AuxiliaryKind,
+  /** route_preview: the tool-loop memory is neither read nor written (no pin, no remembered effort). */
+  preview?: boolean,
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   // Marked at ingress on the request's trace (ROUT-1110); the preview names it itself.
@@ -812,30 +814,37 @@ export async function routeRequest(
   const picked = rule ? undefined : pickCallConfig(profile);
   // Tool loop (keepModelInToolLoop): a continuation whose turn is remembered reuses the call decision of its
   // first round and asks no model again; it is decided normally when the remembered model is released.
-  const loopState = router.keepModelInToolLoop && router.kind !== 'passthrough' && !rule
+  // Fixed effort per task (ROUT-1132) reads the same memory, with or without the model pin.
+  const keepLoop = router.keepModelInToolLoop === true && router.kind !== 'passthrough' && !rule;
+  const fixedEffort = picked?.config.fixedEffortPerTask === true;
+  const loopState = (keepLoop || fixedEffort) && !preview
     ? (toolLoop ?? toolLoopState(request, router.id, token?.id))
     : undefined;
   const remembered = loopState?.continuation ? await recallToolLoopRound(loopState.key) : undefined;
-  const loop: LoopPin | undefined = loopState
-    ? { continuation: loopState.continuation, ...(loopState.key ? { task: toolLoopTask(loopState.key) } : {}), ...(remembered ? { remembered } : {}) }
+  // Only a remembered model can pin: an entry holding only the effort is "no memory" for the pin.
+  const pinFrom = remembered?.model !== undefined ? remembered : undefined;
+  const loop: LoopPin | undefined = loopState && keepLoop
+    ? { continuation: loopState.continuation, ...(loopState.key ? { task: toolLoopTask(loopState.key) } : {}), ...(pinFrom ? { remembered: pinFrom } : {}) }
     : undefined;
   // Policies run in parallel with the routing policies: the (possibly slow) models are asked once, up front,
   // each with its own deadline; the decision never throws.
   const decideCall = (): Promise<CallDecision> | undefined => picked
     ? decideCallConfig(request, picked.config, picked.source, { router, log, emit, token, traceId, privacy: privacyExtra, auxiliary })
     : undefined;
-  const callDecisionPromise = remembered ? undefined : decideCall();
+  const callDecisionPromise = loop?.remembered ? undefined : decideCall();
   // Adds the call decision and its trace entry to a finished route (bypass and scored alike).
   const withCallConfig = async (result: RouteResult): Promise<RouteResult> => {
     result = { ...result, fallbackStrategy: profile.fallbackStrategy };
     let callDecision: CallDecision | undefined;
-    if (result.pinnedModel && remembered) {
+    const pinnedCall = result.pinnedModel ? loop?.remembered?.call : undefined;
+    if (result.pinnedModel && loop?.remembered) {
       // Pinned round: the decision of the turn's first round, rebuilt from its remembered settings (mechanical part only).
-      callDecision = remembered.call && picked
-        ? { ...decideCallTier(request, picked.config, picked.source), tier: remembered.call.tier, source: remembered.call.source, desired: remembered.call.desired, ...(remembered.call.valuesCombined ? { valuesCombined: true as const } : {}) }
+      callDecision = pinnedCall && picked
+        ? { ...decideCallTier(request, picked.config, picked.source), tier: pinnedCall.tier, source: pinnedCall.source, desired: pinnedCall.desired, ...(pinnedCall.valuesCombined ? { valuesCombined: true as const } : {}), ...(fixedEffort ? { effortReason: 'remembered' as const } : {}) }
         : undefined;
     } else {
       callDecision = await (callDecisionPromise ?? decideCall());
+      if (callDecision && fixedEffort && loopState) callDecision = withTaskEffort(callDecision, loopState, remembered);
     }
     if (!callDecision) {
       // Enabled but no policy on (ROUT-306): say so in the trace; the request is not touched. Disabled: no event.

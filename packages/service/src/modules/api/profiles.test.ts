@@ -805,6 +805,51 @@ describe('routing profile callConfig', () => {
   })
 })
 
+describe('routing profile callConfig.fixedEffortPerTask (ROUT-1132)', () => {
+  const CC = { enabled: true, fixedEffortPerTask: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' }, high: { effort: 'high' } } }
+  /** A user with a built-in role (no custom role stored). */
+  function authAs(roleId: string, data: Record<string, any[]> = {}) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      return data[type] ?? []
+    })
+    return { authorization: 'Bearer valid-jwt-token' }
+  }
+  const patch = async (headers: Record<string, string>, payload: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers, payload: payload as object })
+    await app.close()
+    return res
+  }
+
+  it('is saved and read back; an absent field stays absent', async () => {
+    const saved = await patch(authAs('operator', { profiles: [structuredClone(userProfile)] }), { callConfig: CC })
+    expect(saved.statusCode).toBe(200)
+    expect(JSON.parse(saved.body).callConfig.fixedEffortPerTask).toBe(true)
+    const app = await buildApp()
+    const got = await app.inject({ method: 'GET', url: '/api/profiles/u1', headers: authAs('viewer', { profiles: [{ ...userProfile, callConfig: CC }] }) })
+    await app.close()
+    expect(JSON.parse(got.body).callConfig.fixedEffortPerTask).toBe(true)
+    const { fixedEffortPerTask: _f, ...off } = CC
+    const absent = await patch(authAs('admin', { profiles: [structuredClone(userProfile)] }), { callConfig: off })
+    expect(absent.statusCode).toBe(200)
+    expect('fixedEffortPerTask' in JSON.parse(absent.body).callConfig).toBe(false)
+  })
+
+  it('a value that is not a boolean is a 400 invalid_call_config on its path', async () => {
+    const res = await patch(authAs('admin', { profiles: [structuredClone(userProfile)] }), { callConfig: { ...CC, fixedEffortPerTask: 'yes' } })
+    expect(res.statusCode).toBe(400)
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'invalid_call_config', fields: [{ path: 'fixedEffortPerTask' }] })
+  })
+
+  it('needs profiles:manage: viewer 403, operator and admin 200', async () => {
+    for (const [role, status] of [['viewer', 403], ['operator', 200], ['admin', 200]] as const) {
+      expect((await patch(authAs(role, { profiles: [structuredClone(userProfile)] }), { callConfig: CC })).statusCode).toBe(status)
+    }
+  })
+})
+
 describe('PATCH /api/profiles/:id traceContent (ROUT-439)', () => {
   it('needs trace:capture on top of profiles:manage; off by default; audited', async () => {
     const app = await buildApp()
