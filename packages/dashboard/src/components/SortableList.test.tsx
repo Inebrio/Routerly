@@ -47,3 +47,54 @@ describe('SortableList', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('SortableList drag and focus', () => {
+  it('a drag starts with a private data type (Firefox needs data; text is not inserted in fields)', () => {
+    render(<SortableList items={['a', 'b']} getKey={x => x} onChange={vi.fn()} ariaLabel="rules" renderItem={x => <span>{x}</span>} />);
+    const rows = screen.getAllByRole('listitem');
+    fireEvent.mouseDown(rows[0]!.querySelector('.sortable-handle')!);
+    expect(rows[0]!.getAttribute('draggable')).toBe('true');
+    const dataTransfer = { effectAllowed: '', setData: vi.fn() };
+    fireEvent.dragStart(rows[0]!, { dataTransfer });
+    expect(dataTransfer.setData).toHaveBeenCalledWith('application/x-routerly-sortable', '0');
+  });
+
+  it('a press on the handle released elsewhere stops the row being draggable', () => {
+    render(<SortableList items={['a', 'b']} getKey={x => x} onChange={vi.fn()} ariaLabel="rules" renderItem={x => <span>{x}</span>} />);
+    const rows = screen.getAllByRole('listitem');
+    fireEvent.mouseDown(rows[0]!.querySelector('.sortable-handle')!);
+    expect(rows[0]!.getAttribute('draggable')).toBe('true');
+    fireEvent.mouseUp(window);
+    expect(rows[0]!.getAttribute('draggable')).toBe('false');
+  });
+
+  it('a drag from a nested element does not set the data of the row', () => {
+    render(<SortableList items={['a', 'b']} getKey={x => x} onChange={vi.fn()} ariaLabel="rules" renderItem={x => <span>{x}</span>} />);
+    const rows = screen.getAllByRole('listitem');
+    fireEvent.mouseDown(rows[0]!.querySelector('.sortable-handle')!);
+    const dataTransfer = { effectAllowed: '', setData: vi.fn() };
+    fireEvent.dragStart(rows[0]!.querySelector('span:not(.sortable-handle)')!, { dataTransfer });
+    expect(dataTransfer.setData).not.toHaveBeenCalled();
+  });
+
+  it('after a move button the focus follows the moved row (opposite button when the first is disabled)', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<SortableList items={['a', 'b', 'c']} getKey={x => x} onChange={onChange} ariaLabel="rules" renderItem={x => <span>{x}</span>} />);
+    fireEvent.click(screen.getByLabelText('common.sortable.moveDown#1'));
+    expect(onChange).toHaveBeenCalledWith(['b', 'a', 'c']);
+    rerender(<SortableList items={['b', 'a', 'c']} getKey={x => x} onChange={onChange} ariaLabel="rules" renderItem={x => <span>{x}</span>} />);
+    // Row 'a' is now at position 2: its "down" button is enabled and keeps the focus.
+    expect(document.activeElement).toBe(screen.getByLabelText('common.sortable.moveDown#2'));
+    fireEvent.click(screen.getByLabelText('common.sortable.moveUp#2'));
+    rerender(<SortableList items={['a', 'b', 'c']} getKey={x => x} onChange={onChange} ariaLabel="rules" renderItem={x => <span>{x}</span>} />);
+    // Row 'a' is first now: "up" is disabled, the focus goes to "down" of the same row.
+    expect(document.activeElement).toBe(screen.getByLabelText('common.sortable.moveDown#1'));
+  });
+
+  it('rowClassName adds a class to the row that needs its own layout', () => {
+    render(<SortableList items={['a', 'b']} getKey={x => x} onChange={vi.fn()} ariaLabel="rules" renderItem={x => <span>{x}</span>} rowClassName={x => (x === 'b' ? 'centered' : undefined)} />);
+    const rows = screen.getAllByRole('listitem');
+    expect(rows[0]!.classList.contains('centered')).toBe(false);
+    expect(rows[1]!.classList.contains('centered')).toBe(true);
+  });
+});

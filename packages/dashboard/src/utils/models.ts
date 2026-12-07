@@ -1,14 +1,15 @@
-import { PASSTHROUGH_MODEL_ID, isDecisionModel, isEmbeddingModel, isModelRoutable, modelKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, modelKind, servingKind, isUsableKind, modelStatus, MODEL_STATUSES, type ModelKind as UpstreamKind, type ModelStatus } from '@routerly/shared';
 import type { Model } from '../api';
 import type { SelectOption } from '../components/SearchableSelect';
 
 /** What a selector offers: chat models serve requests, embedding models serve embeddings, decision models answer predefined questions. */
 export type ModelKind = 'chat' | 'embedding' | 'decision';
 
-const kindForSelectors = (m: Model): ModelKind => (isDecisionModel(m) ? 'decision' : isEmbeddingModel(m) ? 'embedding' : 'chat');
+/** The one classification: the server's `kind` (ROUT-1106) when present, else shared `servingKind` on the upstream id and capabilities (older servers). */
+export const selectorKind = (m: Model): ModelKind => m.kind ?? servingKind({ id: m.upstreamModelId || m.id, capabilities: m.capabilities });
 
 /** The models a selector of the given kind may offer. The one place that tells the kinds apart on the dashboard. */
-export const modelsOfKind = (models: Model[], kind: ModelKind): Model[] => models.filter(m => kindForSelectors(m) === kind);
+export const modelsOfKind = (models: Model[], kind: ModelKind): Model[] => models.filter(m => selectorKind(m) === kind);
 
 /** The model id (`<connection>/<model>`) is the one label every selector shows; the provider goes in the description. */
 export const modelLabel = (m: Pick<Model, 'id'>): string => m.id;
@@ -45,7 +46,7 @@ export const modelOptions = (models: Model[] | undefined, kind: ModelKind, keep:
 export function routerModelOptions(models: Model[] | undefined, ids: string[], kind: ModelKind | 'any', keep: string[] = []): SelectOption[] {
   const plain = (id: string): SelectOption => ({ value: id, label: id });
   if (!models) return [...new Set([...ids, ...keep])].filter(Boolean).map(plain);
-  const fits = (m: Model) => kind === 'any' || kindForSelectors(m) === kind;
+  const fits = (m: Model) => kind === 'any' || selectorKind(m) === kind;
   const offered = ids.flatMap(id => {
     if (id === PASSTHROUGH_MODEL_ID) return [plain(id)];
     return toModelOptions(models.filter(m => m.id === id && fits(m)));
@@ -62,8 +63,13 @@ export const MODEL_STATUS_BADGE: Record<ModelStatus, string> = {
   enabled: 'badge-success', disabled: 'badge-neutral', new: 'badge-completion', unavailable: 'badge-error', connection_disabled: 'badge-neutral', orphan: 'badge-error',
 };
 
-/** What a model is for (chat, embedding, realtime...): the shared `modelKind` on the model's upstream id and capabilities. */
-export const kindOf = (m: Model): UpstreamKind => modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
+/** What a model is for (chat, embedding, realtime...). The selector kind decides embedding/decision; `modelKind` only details what is chat. */
+export const kindOf = (m: Model): UpstreamKind => {
+  const sk = selectorKind(m);
+  if (sk !== 'chat') return sk;
+  const k = modelKind({ id: m.upstreamModelId ?? (m.id.includes('/') ? m.id.slice(m.id.indexOf('/') + 1) : m.id), capabilities: m.capabilities });
+  return k === 'embedding' || k === 'decision' ? 'chat' : k;
+};
 export { isUsableKind };
 
 export const HEALTH_COLOR: Record<ProviderHealthStatus, string> = {

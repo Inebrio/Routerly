@@ -79,6 +79,23 @@ describe('notification cause', () => {
     ).toBe('gpt-4o replaced by sonnet');
   });
 
+  it('says when the fallback is a subscription quota model (ROUT-1063)', () => {
+    expect(
+      notificationCause('routing.fallback_used', {
+        primaryModelId: 'gpt-4o',
+        fallbackModelId: 'anthropic-oauth/sonnet',
+        quotaFallback: true,
+      }),
+    ).toBe('gpt-4o replaced by anthropic-oauth/sonnet · quota model');
+    expect(
+      notificationCause('routing.fallback_used', {
+        primaryModelId: 'gpt-4o',
+        fallbackModelId: 'sonnet',
+        quotaFallback: false,
+      }),
+    ).toBe('gpt-4o replaced by sonnet');
+  });
+
   it('explains a budget threshold', () => {
     expect(
       notificationCause('budget.threshold_reached', { pct: 80, metric: 'cost', window: 'day' }),

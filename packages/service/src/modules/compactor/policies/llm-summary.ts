@@ -102,7 +102,7 @@ export const llmSummary: PolicyRun = async ({ ctx, messages, keep, budget, repor
   // Hash the pristine messages when an earlier policy only rewrote content in place (same positions): the same conversation then hits across turns.
   const pristine = ctx.compactorSnapshot?.messages
   const hashBase = pristine && pristine.length === messages.length ? pristine : messages
-  const key = summaryCacheKey(ctx.routerId, ctx.token?.id, ctx.conversationId, hashBase)
+  const key = summaryCacheKey(ctx.routerId, ctx.token?.id, ctx.conversationId, modelId, hashBase)
   const cached = getSummary(key)
   const reusable: SummaryEntry | undefined =
     cached && cached.end <= messages.length && hashMessages(hashBase.slice(cached.start, cached.end)) === cached.hash ? cached : undefined

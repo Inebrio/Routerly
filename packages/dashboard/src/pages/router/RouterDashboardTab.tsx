@@ -271,10 +271,10 @@ export function RouterDashboardTab() {
 
           {/* What the compactor did (ROUT-729). Older services omit the key: treated as zeros. */}
           {/* Only the plain router has a compactor; shown when it is on (enabled) or has data in the period. */}
-          {savings && kind === 'router' && (activeCompactor(router?.compactor) !== undefined || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0) && (
+          {savings && kind === 'router' && (activeCompactor(router?.compactor) !== undefined || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0 || (savings.compactor?.cacheRewrites ?? 0) > 0) && (
             <>
               <h3 className="section-title">{t('routers.dashboard.compactor.heading')}</h3>
-              {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 ? (
+              {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 && (savings.compactor?.cacheRewrites ?? 0) === 0 ? (
                 <p className="empty-state-note">{t('routers.dashboard.compactor.empty')}</p>
               ) : (
                 <>
@@ -285,6 +285,7 @@ export function RouterDashboardTab() {
                           <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.calls')}</th>
                           <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.tokensSaved')}</th>
                           <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.summaryCost')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.cacheRewrites')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -292,6 +293,7 @@ export function RouterDashboardTab() {
                           <td style={{ textAlign: 'right' }}>{(savings.compactor?.calls ?? 0).toLocaleString()}</td>
                           <td style={{ textAlign: 'right' }}>{(savings.compactor?.tokensSaved ?? 0).toLocaleString()}</td>
                           <td style={{ textAlign: 'right' }}>{usd(savings.compactor?.summaryCostUsd ?? 0)}</td>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.cacheRewrites ?? 0).toLocaleString()}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -358,7 +360,6 @@ export function RouterDashboardTab() {
 function NeverUsed({ router, base }: { router: RouterT; base: string }) {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const { id: routerId } = useParams<{ id: string }>();
   const kind = router?.kind ?? 'router';
   const canWrite = can('router:write');
   const canToken = can('token:write') || can('router:write');
@@ -385,8 +386,7 @@ function NeverUsed({ router, base }: { router: RouterT; base: string }) {
         )}
         {step === 'token' && canToken && <Link className="btn btn-primary" to={`${base}/token`}>{t('routers.dashboard.emptyState.createToken')}</Link>}
         {step === 'ready' && <>
-          <Link className="btn btn-primary" to={`/dashboard/test?router=${routerId}`}>{t('common.emptyDashboard.sendTest')}</Link>
-          <Link className="btn btn-secondary" to={`${base}/connect`}>{t('common.emptyDashboard.connectClient')}</Link>
+          <Link className="btn btn-primary" to={`${base}/connect`}>{t('common.emptyDashboard.connectClient')}</Link>
         </>}
       </>}
     />

@@ -11,20 +11,31 @@
  *
  * Shapes verified against api.openai.com/v1/responses (2026-08-02), not memory.
  *
+ * Client side (a client speaks Responses to Routerly):
  * responsesToChatRequest      — ResponsesRequest → ChatCompletionRequest
  * chatToResponsesObject       — OpenAI chat completion → response object
  * openAIChunksToResponsesSSE  — OpenAI stream chunks → Responses SSE event lines
  * emptyResponsesSSE           — a well-formed, empty Responses stream (block path)
+ *
+ * Upstream side (Routerly speaks Responses to a provider: openai fallback and openai-oauth):
+ *
+ * chatToResponsesPayload      — chat request → `/v1/responses` body, null when it cannot be expressed
+ * responsesEventsToChatChunks — Responses stream events → OpenAI stream chunks
+ * chunksToChatResponse        — OpenAI stream chunks → chat completion (non-streaming callers)
  */
 
 import type {
   ChatCompletionRequest,
   ChatCompletionResponse,
+  ChoiceDelta,
   Message,
+  StreamChoice,
   StreamChunk,
   ToolCall,
   ToolDefinition,
+  UsageInfo,
 } from '@routerly/shared';
+import { promptTokensDetails, readCacheUsage } from '../../lib/cache-usage.js';
 
 /** A single item of the Responses `input` list. Free-form: the API keeps adding item types. */
 export type ResponsesInputItem = Record<string, unknown>;
@@ -256,6 +267,7 @@ interface ResponsesUsageSource {
   prompt_tokens?: number;
   completion_tokens?: number;
   prompt_tokens_details?: { cached_tokens?: number };
+  completion_tokens_details?: { reasoning_tokens?: number };
 }
 
 function usageBlock(usage: ResponsesUsageSource | undefined): Record<string, unknown> {
@@ -265,7 +277,7 @@ function usageBlock(usage: ResponsesUsageSource | undefined): Record<string, unk
     input_tokens: input,
     input_tokens_details: { cached_tokens: usage?.prompt_tokens_details?.cached_tokens ?? 0 },
     output_tokens: output,
-    output_tokens_details: { reasoning_tokens: 0 },
+    output_tokens_details: { reasoning_tokens: usage?.completion_tokens_details?.reasoning_tokens ?? 0 },
     total_tokens: input + output,
   };
 }
@@ -508,4 +520,416 @@ export async function* openAIChunksToResponsesSSE(
 /** A complete, empty Responses stream. Used by the block paths, which have no chunks to convert. */
 export async function* emptyResponsesSSE(respId: string, model: string): AsyncGenerator<string> {
   yield* openAIChunksToResponsesSSE((async function* () {})(), respId, model);
+}
+
+// ─── Upstream side: Routerly calls a Responses API ──────────────────────────
+
+/** Renders chat message content (plain string or OpenAI part list) as text. */
+export function contentText(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content
+    .map((p) => (typeof (p as { text?: unknown })?.text === 'string' ? (p as { text: string }).text : ''))
+    .filter(Boolean)
+    .join('');
+}
+
+/** One chat content part as a Responses input part; null when the Responses API has no equivalent. */
+function inputPart(raw: unknown, role: string): Record<string, unknown> | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+  const part = raw as Record<string, any>;
+  if (part?.type === 'text' && typeof part.text === 'string') {
+    return { type: role === 'assistant' ? 'output_text' : 'input_text', text: part.text };
+  }
+  if (part?.type === 'refusal' && role === 'assistant') return { type: 'refusal', refusal: String(part.refusal ?? '') };
+  if (role === 'assistant') return null;
+  if (part?.type === 'image_url' && part.image_url?.url) {
+    return { type: 'input_image', image_url: part.image_url.url, detail: part.image_url.detail ?? 'auto' };
+  }
+  if (part?.type === 'file' && part.file) return { type: 'input_file', ...part.file };
+  return null;
+}
+
+/**
+ * Chat-completions messages → Responses `input` items.
+ *
+ * Verified against the live Codex endpoint:
+ *   assistant `tool_calls` message → 400 "Invalid type for 'input[1].content'"
+ *   assistant part `input_text`    → 400 "Supported values are: 'output_text'"
+ * So: user parts become `input_text`/`input_image`, assistant parts `output_text`,
+ * tool calls and their results become their own top-level items.
+ *
+ * `strict` (public API): system messages stay in `input`, and a message or part with no
+ * equivalent returns null instead of being degraded. Without it (Codex backend) system
+ * messages are skipped, the caller sends the first one as `instructions`.
+ */
+export function toResponsesInput(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+  messages: Array<Record<string, any>>,
+  opts: { strict: true },
+): ResponsesInputItem[] | null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+export function toResponsesInput(messages: Array<Record<string, any>>): ResponsesInputItem[];
+export function toResponsesInput(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+  messages: Array<Record<string, any>>,
+  opts?: { strict: true },
+): ResponsesInputItem[] | null {
+  const strict = opts?.strict === true;
+  const items: ResponsesInputItem[] = [];
+  for (const m of messages) {
+    const role = m.role as string;
+    if (role === 'system' && !strict) continue;
+    if (strict && (!['system', 'developer', 'user', 'assistant', 'tool'].includes(role) || m.function_call || m.audio)) return null;
+    if (role === 'tool') {
+      let output: unknown = contentText(m.content);
+      if (strict && Array.isArray(m.content) && m.content.some((p: { type?: string }) => p?.type !== 'text')) {
+        const parts = (m.content as unknown[]).map((p) => inputPart(p, 'user'));
+        if (parts.includes(null)) return null;
+        output = parts;
+      }
+      items.push({ type: 'function_call_output', call_id: String(m.tool_call_id ?? ''), output });
+      continue;
+    }
+    const content = m.content;
+    if (Array.isArray(content)) {
+      const parts = content.map((p) => {
+        if (strict) return inputPart(p, role);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+        const part = p as any;
+        if (part?.type === 'image_url') return { type: 'input_image', image_url: part.image_url?.url ?? '' };
+        return {
+          type: role === 'assistant' ? 'output_text' : 'input_text',
+          text: typeof part?.text === 'string' ? part.text : '',
+        };
+      });
+      if (parts.includes(null)) return null;
+      if (parts.length > 0) items.push({ type: 'message', role, content: parts });
+    } else if (typeof content === 'string' && content) {
+      items.push({ type: 'message', role, content });
+    }
+    if (strict && typeof m.refusal === 'string' && m.refusal) {
+      items.push({ type: 'message', role, content: [{ type: 'refusal', refusal: m.refusal }] });
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+    for (const call of (m.tool_calls as Array<Record<string, any>> | undefined) ?? []) {
+      if (strict && call?.type !== undefined && call.type !== 'function') return null;
+      items.push({
+        type: 'function_call',
+        call_id: String(call?.id ?? ''),
+        name: call?.function?.name ?? '',
+        arguments: call?.function?.arguments ?? '{}',
+      });
+    }
+  }
+  return items;
+}
+
+/**
+ * Chat tool definitions → Responses tools (flat `name`, not nested under `function`).
+ * `strict` is off unless `keepStrict` and the client asked for it: client schemas
+ * (Claude Code ships 25 of them) are not strict-mode compliant, and Responses defaults it on.
+ */
+export function toResponsesTools(tools: unknown, keepStrict = false): Array<Record<string, unknown>> | undefined {
+  if (!Array.isArray(tools) || tools.length === 0) return undefined;
+  return tools.map((t) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+    const raw = t as any;
+    const fn = raw?.function ?? raw ?? {};
+    return {
+      type: 'function',
+      name: fn.name ?? '',
+      description: fn.description ?? '',
+      parameters: fn.parameters ?? { type: 'object', properties: {} },
+      strict: keepStrict && fn.strict === true,
+    };
+  });
+}
+
+/** Chat tool_choice → Responses tool_choice (`{ type: 'function', name }`, no nesting). */
+export function toResponsesToolChoice(choice: unknown): unknown {
+  if (typeof choice === 'string') return choice;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+  const c = choice as any;
+  if (c?.type === 'function') return { type: 'function', name: c.function?.name ?? c.name ?? '' };
+  if (c?.type === 'allowed_tools' && Array.isArray(c.allowed_tools?.tools)) {
+    return {
+      type: 'allowed_tools',
+      mode: c.allowed_tools.mode ?? 'auto',
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+      tools: c.allowed_tools.tools.map((t: any) => ({ type: 'function', name: t?.function?.name ?? t?.name ?? '' })),
+    };
+  }
+  return undefined;
+}
+
+/** Chat parameters the Responses API takes under the same name. */
+const SAME_NAME = ['parallel_tool_calls', 'temperature', 'top_p', 'user', 'metadata', 'service_tier', 'prompt_cache_key', 'prompt_cache_retention', 'safety_identifier', 'store'];
+/** Translated one by one below; `stream*` is decided by the caller, `seed` has no equivalent and is only a best-effort hint. */
+const TRANSLATED = ['model', 'messages', 'tools', 'tool_choice', 'max_tokens', 'max_completion_tokens', 'verbosity', 'response_format', 'reasoning_effort', 'reasoning', 'reasoning_summary', 'stream', 'stream_options', 'seed'];
+/** Parameters with no Responses equivalent that change nothing at these values. */
+const NEUTRAL: Record<string, (v: unknown) => boolean> = {
+  n: (v) => v === 1,
+  presence_penalty: (v) => v === 0,
+  frequency_penalty: (v) => v === 0,
+  logprobs: (v) => v === false,
+  stop: (v) => Array.isArray(v) && v.length === 0,
+  logit_bias: (v) => typeof v === 'object' && Object.keys(v as object).length === 0,
+  modalities: (v) => Array.isArray(v) && v.every((m) => m === 'text'),
+};
+
+function toTextFormat(format: unknown): Record<string, unknown> | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+  const f = format as Record<string, any>;
+  if (f?.type === 'text' || f?.type === 'json_object') return { type: f.type };
+  if (f?.type === 'json_schema' && f.json_schema) return { type: 'json_schema', ...f.json_schema };
+  return null;
+}
+
+/**
+ * A chat-completions request as the body of a `/v1/responses` call.
+ * Returns null when something the client asked for cannot be expressed there:
+ * nothing is dropped silently, the caller keeps the chat path and its error.
+ */
+export function chatToResponsesPayload(body: Record<string, unknown>): Record<string, unknown> | null {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(body)) {
+    if (value === undefined || value === null || TRANSLATED.includes(key)) continue;
+    if (SAME_NAME.includes(key)) out[key] = value;
+    else if (!NEUTRAL[key]?.(value)) return null;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped client payload
+  const b = body as Record<string, any>;
+  const input = toResponsesInput(Array.isArray(b.messages) ? b.messages : [], { strict: true });
+  if (input === null) return null;
+
+  if (Array.isArray(b.tools) && b.tools.some((t: { type?: string }) => t?.type !== 'function')) return null;
+  const tools = toResponsesTools(b.tools, true);
+  let toolChoice: unknown;
+  if (tools && b.tool_choice != null) {
+    toolChoice = toResponsesToolChoice(b.tool_choice);
+    if (toolChoice === undefined) return null;
+  }
+
+  const text: Record<string, unknown> = {};
+  if (b.verbosity != null) text.verbosity = b.verbosity;
+  if (b.response_format != null) {
+    const format = toTextFormat(b.response_format);
+    if (!format) return null;
+    text.format = format;
+  }
+
+  const effort = b.reasoning_effort ?? b.reasoning?.effort;
+  const summary = b.reasoning_summary ?? b.reasoning?.summary;
+  const reasoning = { ...(effort != null ? { effort } : {}), ...(summary != null ? { summary } : {}) };
+  const cap = b.max_completion_tokens ?? b.max_tokens;
+
+  return {
+    store: false,
+    ...out,
+    model: b.model,
+    input,
+    ...(tools ? { tools } : {}),
+    ...(toolChoice !== undefined ? { tool_choice: toolChoice } : {}),
+    ...(cap != null ? { max_output_tokens: cap } : {}),
+    ...(Object.keys(text).length ? { text } : {}),
+    ...(Object.keys(reasoning).length ? { reasoning } : {}),
+  };
+}
+
+type ChunkFactory = (delta: ChoiceDelta, finish?: StreamChoice['finish_reason'], usage?: UsageInfo) => StreamChunk;
+
+/**
+ * Maps the text and function-call events of one Responses stream onto chat chunks.
+ * Throws on `response.failed` / `error`. How the stream ends (usage, finish reason)
+ * is up to the caller.
+ */
+export function createResponsesEventMapper(
+  chunk: ChunkFactory,
+  transformText: (text: string) => string,
+  failureMessage: string,
+): { handle: (type: string, data: unknown) => StreamChunk[]; sawTool: () => boolean; toolCalls: () => number } {
+  // Responses streams one item per output; `slotByItem` maps its id onto the
+  // tool_call index OpenAI chunks are keyed by.
+  const slotByItem = new Map<string, number>();
+  const streamedArgs = new Set<string>();
+  let nextSlot = 0;
+
+  const handle = (type: string, raw: unknown): StreamChunk[] => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    const data = raw as Record<string, any>;
+    switch (type) {
+      case 'response.output_text.delta': {
+        const text = typeof data.delta === 'string' ? data.delta : '';
+        if (!text) return [];
+        const content = transformText(text);
+        return content ? [chunk({ content })] : [];
+      }
+      case 'response.output_item.added': {
+        const item = data.item ?? {};
+        if (item.type !== 'function_call') return [];
+        const slot = nextSlot++;
+        slotByItem.set(String(item.id ?? ''), slot);
+        return [chunk({
+          tool_calls: [{
+            index: slot,
+            id: String(item.call_id ?? item.id ?? ''),
+            type: 'function',
+            function: { name: item.name ?? '', arguments: '' },
+          }],
+        })];
+      }
+      case 'response.function_call_arguments.delta': {
+        const itemId = String(data.item_id ?? '');
+        const args = typeof data.delta === 'string' ? data.delta : '';
+        if (!args) return [];
+        streamedArgs.add(itemId);
+        return [chunk({ tool_calls: [{ index: slotByItem.get(itemId) ?? 0, function: { arguments: args } }] })];
+      }
+      case 'response.output_item.done': {
+        // Fallback for a call whose arguments never arrived as deltas.
+        const item = data.item ?? {};
+        const itemId = String(item.id ?? '');
+        if (item.type !== 'function_call' || streamedArgs.has(itemId)) return [];
+        const args = typeof item.arguments === 'string' ? item.arguments : '';
+        if (!args) return [];
+        return [chunk({ tool_calls: [{ index: slotByItem.get(itemId) ?? 0, function: { arguments: args } }] })];
+      }
+      case 'response.failed':
+      case 'error': {
+        const error = data.response?.error ?? data.error ?? data;
+        const err = new Error(String(error.message ?? data.message ?? failureMessage)) as Error & { status?: number; code?: string };
+        if (typeof error.code === 'string') {
+          err.code = error.code;
+          if (error.code === 'rate_limit_exceeded') err.status = 429;
+          if (error.code === 'server_error') err.status = 500;
+        }
+        throw err;
+      }
+      default:
+        return [];
+    }
+  };
+
+  return { handle, sawTool: () => nextSlot > 0, toolCalls: () => nextSlot };
+}
+
+/**
+ * Events of a public `/v1/responses` stream → chat chunks; returns false when `signal` cut it short. The first chunk goes out with
+ * the first output item (reasoning included), so time-to-first-token is measured as on chat.
+ * Usage rides on the closing chunk, or on its own `choices: []` chunk when the client asked
+ * for `include_usage`, as chat completions does.
+ */
+export async function* responsesEventsToChatChunks(
+  events: AsyncIterable<unknown>,
+  model: string,
+  includeUsage: boolean,
+  signal?: AbortSignal,
+): AsyncGenerator<StreamChunk, boolean> {
+  let id = `chatcmpl-${Date.now()}`;
+  let upstreamModel = model;
+  const created = Math.floor(Date.now() / 1000);
+  const chunk: ChunkFactory = (delta, finish = null, usage) => ({
+    id,
+    object: 'chat.completion.chunk',
+    created,
+    model: upstreamModel,
+    choices: [{ index: 0, delta, finish_reason: finish }],
+    ...(usage ? { usage } : {}),
+  }) as StreamChunk;
+  const mapper = createResponsesEventMapper(chunk, (t) => t, 'responses stream failed');
+  let started = false;
+
+  for await (const raw of events) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
+    const event = raw as Record<string, any>;
+    if (event.type === 'response.created') {
+      if (event.response?.id) id = `chatcmpl-${event.response.id}`;
+      if (event.response?.model) upstreamModel = event.response.model;
+      continue;
+    }
+    if (!started && event.type === 'response.output_item.added') {
+      started = true;
+      yield chunk({ role: 'assistant', content: '' });
+    }
+    if (event.type === 'response.refusal.delta') {
+      if (event.delta) yield chunk({ refusal: String(event.delta) } as ChoiceDelta);
+      continue;
+    }
+    if (event.type === 'response.completed' || event.type === 'response.incomplete') {
+      const finish: StreamChoice['finish_reason'] = event.type === 'response.incomplete'
+        ? (event.response?.incomplete_details?.reason === 'content_filter' ? 'content_filter' : 'length')
+        : (mapper.sawTool() ? 'tool_calls' : 'stop');
+      const u = event.response?.usage;
+      const usage: UsageInfo | undefined = u ? {
+        prompt_tokens: u.input_tokens ?? 0,
+        completion_tokens: u.output_tokens ?? 0,
+        total_tokens: u.total_tokens ?? (u.input_tokens ?? 0) + (u.output_tokens ?? 0),
+        ...promptTokensDetails(readCacheUsage(u)),
+        completion_tokens_details: { reasoning_tokens: u.output_tokens_details?.reasoning_tokens ?? 0 },
+      } : undefined;
+      yield chunk({}, finish, includeUsage ? undefined : usage);
+      if (includeUsage && usage) yield { ...chunk({}, null, usage), choices: [] };
+      return true;
+    }
+    yield* mapper.handle(String(event.type), event);
+  }
+  // The SDK ends an aborted stream quietly, as on chat completions: the caller left, nothing failed upstream.
+  if (signal?.aborted) return false;
+  throw new Error('responses stream ended without a result');
+}
+
+/** Collapses a chunk stream into a single chat completion, for non-streaming callers. */
+export async function chunksToChatResponse(
+  chunks: AsyncIterable<StreamChunk>,
+  modelId: string,
+): Promise<ChatCompletionResponse> {
+  let id = '';
+  let upstreamModel = '';
+  let content = '';
+  let refusal = '';
+  let finish: string | null = null;
+  let usage: UsageInfo = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
+  const calls: Array<{ id: string; type: 'function'; function: { name: string; arguments: string } }> = [];
+
+  for await (const c of chunks) {
+    id ||= c.id;
+    upstreamModel ||= c.model;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- usage is not part of the chunk type
+    const u = (c as any).usage;
+    if (u) {
+      usage = {
+        prompt_tokens: u.prompt_tokens ?? 0,
+        completion_tokens: u.completion_tokens ?? 0,
+        total_tokens: (u.prompt_tokens ?? 0) + (u.completion_tokens ?? 0),
+        ...(u.prompt_tokens_details ? { prompt_tokens_details: u.prompt_tokens_details } : {}),
+        ...(u.completion_tokens_details ? { completion_tokens_details: u.completion_tokens_details } : {}),
+      };
+    }
+    const choice = c.choices?.[0];
+    if (choice?.delta?.content) content += choice.delta.content;
+    refusal += (choice?.delta as { refusal?: string } | undefined)?.refusal ?? '';
+    for (const call of choice?.delta?.tool_calls ?? []) {
+      const slot = (calls[call.index] ??= { id: '', type: 'function', function: { name: '', arguments: '' } });
+      if (call.id) slot.id = call.id;
+      if (call.function?.name) slot.function.name = call.function.name;
+      if (call.function?.arguments) slot.function.arguments += call.function.arguments;
+    }
+    if (choice?.finish_reason) finish = choice.finish_reason;
+  }
+
+  return {
+    id: id || `chatcmpl-${Date.now()}`,
+    object: 'chat.completion',
+    created: Math.floor(Date.now() / 1000),
+    // Same value the stream reports (upstream id), the given id only when no chunk carried one.
+    model: upstreamModel || modelId,
+    choices: [{
+      index: 0,
+      message: { role: 'assistant', content: content || null, ...(refusal ? { refusal } : {}), ...(calls.length ? { tool_calls: calls } : {}) },
+      finish_reason: (finish ?? 'stop'),
+    }],
+    usage,
+  } as ChatCompletionResponse;
 }

@@ -72,6 +72,13 @@ See [Concepts: Routing](./routing.md) for how policies pick among an
 `router`-kind Router's models, and for what an Orchestrator's candidate
 selection and a Passthrough router's exemptions mean for a live request.
 
+A call an `orchestrator` forwards is recorded on the candidate router that
+served it (`routerId`), with the orchestrator in `orchestratorId` and the token
+the client used in `tokenId`. This holds on every lane, forwards that reach the
+provider unchanged included. The candidate's limits, its spend group, the
+orchestrator's candidate limits and ranking all count it, and a user assigned to
+the candidate router sees it in the usage reports.
+
 ### Passthrough: which path a request takes
 
 A Passthrough router's `models` list holds exactly one pass-through entry,

@@ -400,10 +400,10 @@ describe('RouterRoutingTab — add / remove policies', () => {
   });
 
   it('once all policies added, add-policy select is disabled', async () => {
-    // Add every policy type (decision included, ROUT-896)
+    // Add every policy type (decision included, ROUT-896; inertia, ROUT-1263)
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
@@ -1434,7 +1434,7 @@ describe('RouterRoutingTab — addTargetModel picks first available', () => {
 
 // ── Prompt input hover ────────────────────────────────────────────────────────
 
-describe('RouterRoutingTab — prompt hover disables drag', () => {
+describe('RouterRoutingTab — prompt hover', () => {
   it('hovering prompt textarea area sets promptHoverIdx', async () => {
     renderTab({
       ...mockRouter,
@@ -1495,21 +1495,87 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     expect(screen.queryByText('Health policy')).not.toBeNull();
   });
 
-  it('target model drag handlers do not crash', async () => {
+  it('target model rows reorder with the move buttons and the prompt moves with its model', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
+      policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
+    });
+    await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
+    await userEvent.click(within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    // Focus stays on the moved row: its "down" button is now disabled, so "up" takes the focus.
+    expect(document.activeElement).toBe(within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 2 up' }));
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { models: { modelId: string; prompt?: string }[] };
+    expect(payload.models).toEqual([
+      { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+    ]);
+  });
+
+  it('dragging a target row onto another swaps them with their prompts and saves that order (mouse)', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
+      policies: [{ type: 'llm', enabled: true, config: { routingModelId: '', fallbackModelIds: [], autoRouting: false } }],
+    });
+    await waitFor(() => screen.getByRole('button', { name: /save routing configuration/i }));
+    const rows = within(screen.getByRole('list', { name: 'Target models' })).getAllByRole('listitem');
+    fireEvent.mouseDown(rows[0]!.querySelector('.sortable-handle')!);
+    fireEvent.dragOver(rows[1]!);
+    fireEvent.drop(rows[1]!);
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect((mockUpdateRouter.mock.calls[0]![1] as { models: unknown }).models).toEqual([
+      { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+    ]);
+  });
+
+  it('first row cannot move up and last row cannot move down', async () => {
     renderTab({
       ...mockRouter,
       models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
     });
-    await waitFor(() => {
-      const rows = document.querySelectorAll('[id^="target-row-"]');
-      expect(rows.length).toBe(2);
+    await waitFor(() => within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 2 down' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('embedding rows keep their place while the chat rows are reordered', async () => {
+    renderTab({
+      ...mockRouter,
+      models: [
+        { modelId: 'openai/gpt-4o', prompt: 'Code tasks' },
+        { modelId: 'openai/text-embedding-3-small' },
+        { modelId: 'openai/gpt-4o-mini', prompt: 'Chat tasks' },
+      ],
     });
-    const { fireEvent } = await import('@testing-library/react');
-    const targetRows = document.querySelectorAll('[id^="target-row-"]');
-    fireEvent.dragStart(targetRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    fireEvent.dragEnter(targetRows[1]!);
-    fireEvent.dragEnd(targetRows[0]!);
-    expect(screen.getAllByTestId('searchable-Select model').length).toBe(2);
+    await waitFor(() => within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    await userEvent.click(within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    const payload = mockUpdateRouter.mock.calls[0]![1] as { models: { modelId: string }[] };
+    expect(payload.models.map(m => m.modelId)).toEqual(['openai/gpt-4o-mini', 'openai/text-embedding-3-small', 'openai/gpt-4o']);
+  });
+
+  it('read-only user: handles and move buttons are disabled', async () => {
+    mockCanWrite = false;
+    renderTab({
+      ...mockRouter,
+      models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
+    });
+    await waitFor(() => within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }));
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 1 down' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(screen.getByRole('list', { name: 'Target models' })).getByRole('button', { name: 'Move item 2 up' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('list', { name: 'Target models' }).querySelectorAll('[draggable="true"]').length).toBe(0);
   });
 
   it('llm model list reorders from the shared fallback list (keyboard)', async () => {
@@ -1849,7 +1915,7 @@ describe('RouterRoutingTab — addTargetModel with pre-existing models', () => {
     await waitFor(() => screen.getByRole('button', { name: /add target model/i }));
     await userEvent.click(screen.getByRole('button', { name: /add target model/i }));
     await waitFor(() => {
-      const rows = document.querySelectorAll('[id^="target-row-"]');
+      const rows = screen.getByRole('list', { name: 'Target models' }).children;
       expect(rows.length).toBe(2);
     });
   });
@@ -2063,26 +2129,6 @@ describe('RouterRoutingTab — onDragEnterPolicy with no active drag', () => {
   });
 });
 
-// ── onDragEnterTarget with null draggedTargetIdx ─────────────────────────────
-
-describe('RouterRoutingTab — onDragEnterTarget with no active drag', () => {
-  it('dragEnter on target without prior dragStart is a no-op', async () => {
-    renderTab({
-      ...mockRouter,
-      models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'openai/gpt-4o-mini' }],
-    });
-    await waitFor(() => {
-      const rows = document.querySelectorAll('[id^="target-row-"]');
-      expect(rows.length).toBe(2);
-    });
-    const { fireEvent } = await import('@testing-library/react');
-    const targetRows = document.querySelectorAll('[id^="target-row-"]');
-    // dragEnter without prior dragStart → draggedTargetIdx=null → early return
-    fireEvent.dragEnter(targetRows[0]!);
-    expect(screen.getAllByTestId('searchable-Select model').length).toBe(2);
-  });
-});
-
 // ── remove example with intent that has undefined intents config ─────────────
 
 describe('RouterRoutingTab — remove example onClick intents ?? {} branches', () => {
@@ -2170,10 +2216,13 @@ function getProfileSelect() {
 const assignedRouter = { ...mockRouter, routingProfileId: 'builtin-balanced' };
 
 /** Like renderTab, but keeps the router in state so setRouter re-renders the tab. */
-function renderStatefulTab(initial: Record<string, unknown>) {
+// Mirrors RouterLayout: reloadRouter swaps in the stored router and remounts the tab.
+function renderStatefulTab(initial: Record<string, unknown>, fresh: Record<string, unknown> = initial) {
   function LayoutWrapper() {
     const [router, setRouter] = React.useState(initial);
-    return <Outlet context={{ router, setRouter }} />;
+    const [key, setKey] = React.useState(0);
+    const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+    return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/routing']}>
@@ -2275,6 +2324,48 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     await waitFor(() => screen.getByTestId('searchable-Add a policy...'));
     await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
     expect(mockAssignProfile).not.toHaveBeenCalled();
+  });
+
+  it('multi-step save chains the revision: the profile step sends the one the PUT returned (ROUT-1254)', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, revision: 'r3' });
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r2', routing: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1' });
+  });
+
+  it('a conflict on the second step keeps the first step saved in the context: the retry sends its revision (ROUT-1254)', async () => {
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    expect(await screen.findByText(/part of the changes was saved/)).toBeInTheDocument();
+    expect(screen.queryByText('conflict')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
+  it('a conflict on the first step shows the notice, saves nothing; Reload brings the stored router and the next save sends its revision (ROUT-1256)', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' }, { ...assignedRouter, revision: 'r9' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+    expect(document.querySelector('.form-error')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r10' });
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r9' });
   });
 
   it('switching to Custom keeps the stored policies instead of the profile copy', async () => {
@@ -2497,7 +2588,7 @@ describe('RouterRoutingTab — passthrough exceptions', () => {
   it('reordering and saving sends the rules in the new order, keeping their ids', async () => {
     renderTab(ptRouter);
     await waitFor(() => expect(screen.getByDisplayValue('claude-*')).toBeTruthy());
-    await userEvent.click(screen.getAllByLabelText(/Move item \d+ up/)[1]!);
+    await userEvent.click(within(screen.getByRole('list', { name: 'Exceptions' })).getByRole('button', { name: 'Move item 2 up' }));
     await save();
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const payload = mockUpdateRouter.mock.calls[0]![1] as { exceptions: unknown[] };
@@ -2595,5 +2686,43 @@ describe('embedding targets stay in their own section (ROUT-899 non regression)'
     expect(Array.from(section.querySelectorAll('option')).map(o => o.value)).not.toContain('openai/text-embedding-3-small');
     expect(section.textContent).not.toContain('No embedding models for clients');
     expect(screen.getByText(/No target models configured/)).toBeInTheDocument();
+  });
+});
+
+describe('RouterRoutingTab — routing warnings (ROUT-1114)', () => {
+  const shared = { code: 'routing_model_shares_subscription', source: 'llm-policy', modelId: 'openai/gpt-4o', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o-mini'], suggestedModelIds: ['anthropic/claude-x'] };
+  const noReserve = { code: 'routing_model_no_reserve', modelId: 'openai/gpt-4o', providerId: 'openai', connectionId: 'conn-secret-1', reserves: 'none', suggestedModelIds: [] };
+  const single = { code: 'targets_single_subscription', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o', 'openai/gpt-4o-mini'], suggestedModelIds: [] };
+
+  it('shows one notice per warning, without connection ids, and none on a healthy router', async () => {
+    const { unmount } = renderTab({ ...mockRouter, routingWarnings: [shared, noReserve, single] });
+    await waitFor(() => screen.getByTestId('routing-warnings'));
+    expect(screen.getAllByTestId('routing-warning')).toHaveLength(3);
+    expect(screen.getAllByText('About the saved configuration')).toHaveLength(3);
+    expect(screen.getByText(/anthropic\/claude-x/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('conn-secret-1');
+    unmount();
+    renderTab({ ...mockRouter, routingWarnings: [] });
+    await waitFor(() => screen.getByTestId('searchable-Add a policy...'));
+    expect(screen.queryByTestId('routing-warnings')).toBeNull();
+  });
+
+  it('is visible without write permission', async () => {
+    mockCanWrite = false;
+    renderTab({ ...mockRouter, routingWarnings: [single] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+  });
+
+  it('says the policy is changed in the profile when one is assigned', async () => {
+    renderTab({ ...mockRouter, routingProfileId: 'auto', routingWarnings: [noReserve] });
+    await waitFor(() => screen.getByText(/change it in the profile/));
+  });
+
+  it('updates from the save response without reloading', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...mockRouter, routingWarnings: [] });
+    renderStatefulTab({ ...mockRouter, routingWarnings: [noReserve] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(screen.queryByTestId('routing-warning')).toBeNull());
   });
 });

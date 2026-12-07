@@ -1,3 +1,4 @@
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, ChevronRight, ShieldOff } from 'lucide-react';
@@ -23,6 +24,8 @@ import { PendingProfileNotice, StartFromProfile } from '../../components/Profile
 import { useProfileDraft } from '../../hooks/useProfileDraft';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
+import { CacheProtectionNotice } from '../../components/CacheProtectionNotice';
+import { useRouterCacheSettings } from '../../hooks/useRouterCacheSettings';
 import { TextDiff, promptText } from '../../components/TextDiff';
 import {
   OptimizerStepsEditor,
@@ -34,7 +37,7 @@ import { profileLabel } from '../../utils/profiles';
 
 export function RouterOptimizerTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
   const { can } = useAuth();
   const canRead = can('optimizers:read');
   // Saving the pipeline or a profile assignment is a router update: it also needs router:write.
@@ -47,6 +50,8 @@ export function RouterOptimizerTab() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const [conflict, setConflict] = useState<{ partial: boolean } | null>(null);
+  const [reloading, setReloading] = useState(false);
 
   // Preview panel state
   const [sample, setSample] = useState('');
@@ -69,6 +74,9 @@ export function RouterOptimizerTab() {
   // Profile/custom choice, local until saved. The custom rows below always show
   // what is stored, whichever mode is selected.
   const draft = useProfileDraft(router?.optimizerProfileId);
+  // ROUT-1071: reflects the saved configuration, read again after a save.
+  const cache = useRouterCacheSettings(canRead ? router : null);
+  const skippedForCache = cache.data?.optimizers?.steps.filter(s => s.skipped).length ?? 0;
   // The optimizers switch (ROUT-923), local until saved with the rest of the tab.
   const savedOn = router?.optimizersEnabled === true;
   const [enabled, setEnabled] = useState(savedOn);
@@ -100,34 +108,40 @@ export function RouterOptimizerTab() {
     /* v8 ignore next */
     if (!router) return;
     setErr('');
+    setConflict(null);
     setSaving(true);
+    // Each step sends the revision the previous one returned (the page's own would be a false conflict).
+    let latest = router;
     try {
-      let updated;
       if (!enabled) {
         // Off: only the switch is sent; the stored configuration is not rewritten, a pending profile change is dropped.
-        updated = await updateRouter(router.id, { name: router.name, models: router.models, optimizersEnabled: false });
+        latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: router.models, optimizersEnabled: false });
         draft.discard();
       } else {
         // Switch first when it changed, so the configuration below is saved as the one the router runs.
-        if (flagChanged) updated = await updateRouter(router.id, { name: router.name, models: router.models, optimizersEnabled: true });
+        if (flagChanged) latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: router.models, optimizersEnabled: true });
         if (draft.isCustom) {
           const payload: Parameters<typeof updateRouter>[1] = {
+            revision: latest.revision,
             name: router.name,
             models: router.models,
             optimizers: { steps: buildOptimizerSteps(rows) },
           };
-          updated = await updateRouter(router.id, payload);
-          if (draft.isPending) updated = await assignRouterProfiles(router.id, { optimizer: { mode: 'custom' } });
+          latest = await updateRouter(router.id, payload);
+          if (draft.isPending) latest = await assignRouterProfiles(router.id, { revision: latest.revision, optimizer: { mode: 'custom' } });
         } else {
           // null = profile mode with no profile; the saved custom steps stay stored but unused.
-          updated = await assignRouterProfiles(router.id, { optimizer: draft.selected ?? null });
+          latest = await assignRouterProfiles(router.id, { revision: latest.revision, optimizer: draft.selected ?? null });
         }
       }
-      setRouter(updated);
+      setRouter(latest);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : t('routers.optimizer.errors.saveFailed'));
+      // Stop at the failed write: show the last saved state (and its revision) as Security does.
+      if (latest !== router) setRouter(latest);
+      if (isRevisionConflict(e)) setConflict({ partial: latest !== router });
+      else setErr(e instanceof Error ? e.message : t('routers.optimizer.errors.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -236,7 +250,8 @@ export function RouterOptimizerTab() {
   return (
     <>
     <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
-      {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+      {conflict && <RevisionConflictNotice partial={conflict.partial} reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
+        {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       <FeatureSwitch
         testId="optimizer-master"
         heading={<label className="form-label">{t('routers.optimizer.title')}</label>}
@@ -249,6 +264,11 @@ export function RouterOptimizerTab() {
       />
 
       {enabled && (<>
+      {router && (skippedForCache > 0 || cache.state === 'error') && (
+        <CacheProtectionNotice routerId={router.id} testId="optimizer-cache-notice">
+          {cache.state === 'error' ? t('common.cacheProtection.unavailable') : t('common.cacheProtection.skippedSteps', { count: skippedForCache })}
+        </CacheProtectionNotice>
+      )}
       {draft.isPending && (
         <PendingProfileNotice
           profileLabel={draft.isCustom || draft.isNone ? null : nameOfProfile(assignedProfileId)}
@@ -422,6 +442,9 @@ export function RouterOptimizerTab() {
                 {t('routers.optimizer.preview.pipeline', { name: previewProfileName ?? (preview.pipeline.kind === 'profile' ? preview.pipeline.label : preview.pipeline.kind === 'none' ? t('routers.optimizer.profileSelect.none') : t('routers.optimizer.mode.custom')) })}
               </div>
             )}
+            {preview.cacheMode === 'rewrite' && (
+              <div className="call-config-warning" role="note" style={{ margin: '12px 16px' }}>{t('common.trace.optimizerCache.mayBeLost')}</div>
+            )}
             <div style={{ display: 'flex', gap: 24, padding: '12px 16px', background: 'var(--surface-active)', flexWrap: 'wrap' }}>
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{t('routers.optimizer.preview.before')}</div>
@@ -452,6 +475,8 @@ export function RouterOptimizerTab() {
                   {preview.perStep.map((s, i) => {
                     const open = openStep === i;
                     const previous = i === 0 ? previewInput : preview.perStep[i - 1]!.messages;
+                    // The service sends a code for the cache skip, so it reads in the user's language.
+                    const skipReason = s.skipCode === 'prompt-cache' ? t('routers.optimizer.preview.skipPromptCache') : s.skipReason;
                     return (
                       <React.Fragment key={`${s.id}-${i}`}>
                         <tr style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }} onClick={() => setOpenStep(open ? null : i)}>
@@ -475,9 +500,9 @@ export function RouterOptimizerTab() {
                             )}
                             {/* Saved 0 reads the same whether a step found nothing or never
                                 ran. This line is the difference. */}
-                            {s.skipReason && (
+                            {skipReason && (
                               <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: 2, paddingLeft: 20 }}>
-                                {t('routers.optimizer.preview.skippedNote', { reason: s.skipReason })}
+                                {t('routers.optimizer.preview.skippedNote', { reason: skipReason })}
                               </div>
                             )}
                           </td>
@@ -493,8 +518,8 @@ export function RouterOptimizerTab() {
                                 after={promptText(s.messages)}
                                 emptyLabel={s.rolledBack
                                   ? t('routers.optimizer.preview.diffEmpty.rolledBack')
-                                  : s.skipReason
-                                    ? t('routers.optimizer.preview.diffEmpty.skipped', { reason: s.skipReason })
+                                  : skipReason
+                                    ? t('routers.optimizer.preview.diffEmpty.skipped', { reason: skipReason })
                                     : t('routers.optimizer.preview.diffEmpty.unchanged')}
                               />
                             </td>

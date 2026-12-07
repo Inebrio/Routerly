@@ -67,6 +67,14 @@ function englishRatio(messages: Message[]): number {
 }
 
 /**
+ * The messages the language is judged on: the whole conversation, even when only the new messages
+ * are being rewritten (ROUT-1068). A short new message alone would not tell its language.
+ */
+function conversation(ctx: ProxyContext): Message[] {
+  return [...(ctx.optimizerHistory ?? []), ...readMessages(ctx.request)]
+}
+
+/**
  * Verbatim-preservation spans, matched greedily in this priority order:
  *  1. fenced code block (``` ... ```) — whole block, inner filler untouched
  *  2. inline code span (` ... `)
@@ -202,14 +210,12 @@ export const cavemanOptimizer = {
   klass: 'lossy',
 
   supports(ctx) {
-    const messages = readMessages(ctx.request)
-    if (englishRatio(messages) < MIN_ENGLISH_RATIO) return false
-    return plan(messages).changed
+    if (englishRatio(conversation(ctx)) < MIN_ENGLISH_RATIO) return false
+    return plan(readMessages(ctx.request)).changed
   },
 
   explain(ctx) {
-    const messages = readMessages(ctx.request)
-    if (englishRatio(messages) < MIN_ENGLISH_RATIO) {
+    if (englishRatio(conversation(ctx)) < MIN_ENGLISH_RATIO) {
       return 'Text is not English: this step only knows English function words. Use LLMLingua-2 for other languages.'
     }
     return 'Nothing left to strip: no filler or function word outside code, URLs, paths and JSON.'

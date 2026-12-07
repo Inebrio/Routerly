@@ -29,7 +29,7 @@ const events = () => vi.mocked(emitEvent).mock.calls.map(c => c[0])
 
 async function call(traceId: string, m = model): Promise<void> {
   openTrace(traceId)
-  await trackUsage({ routerId: 'r1', model: m, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', traceId })
+  await trackUsage({ token: undefined, routerId: 'r1', model: m, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', traceId })
   // Same order as llmChat/llmStream: the alert runs before the trace closes.
   await checkModelQuotaAlerts(m)
   closeTrace(traceId)
@@ -78,7 +78,7 @@ describe('model quota alerts with an open trace (ROUT-683)', () => {
   it('counts a held record once, before and after the flush', async () => {
     const { readUsageRecords } = await import('../usage/usageStore.js')
     openTrace('t1')
-    await trackUsage({ routerId: 'r1', model, inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success', traceId: 't1' })
+    await trackUsage({ token: undefined, routerId: 'r1', model, inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success', traceId: 't1' })
     expect(await readUsageRecords()).toHaveLength(1)
     expect(await readUsageRecords({ sinceMs: Date.now() - 60_000 })).toHaveLength(1)
     closeTrace('t1')
@@ -97,7 +97,7 @@ describe('read concurrent with the trace flush (ROUT-683)', () => {
       stored.push(...rs)
     })
     openTrace('tc')
-    await trackUsage({ routerId: 'r1', model, inputTokens: 1, outputTokens: 1, latencyMs: 10, outcome: 'success', traceId: 'tc' })
+    await trackUsage({ token: undefined, routerId: 'r1', model, inputTokens: 1, outputTokens: 1, latencyMs: 10, outcome: 'success', traceId: 'tc' })
     closeTrace('tc')
     const flushing = flushTrace('tc')
     expect(await readUsageRecords()).toHaveLength(1)

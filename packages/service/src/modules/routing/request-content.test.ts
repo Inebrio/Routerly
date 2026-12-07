@@ -54,3 +54,13 @@ describe('requestDigest', () => {
     expect([hasImage(text), hasImage(images)]).toEqual([false, true]);
   });
 });
+
+describe('hasTools (ROUT-1128)', () => {
+  it('is true only for a non-empty tools array', async () => {
+    const { hasTools } = await import('./request-content.js')
+    expect(hasTools({ tools: [{ type: 'function' }] })).toBe(true)
+    expect(hasTools({ tools: [] })).toBe(false)
+    expect(hasTools({ tools: undefined })).toBe(false)
+    expect(hasTools({})).toBe(false)
+  })
+})

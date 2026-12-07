@@ -1,3 +1,4 @@
+import { readCacheUsage, promptTokensDetails } from '../../lib/cache-usage.js';
 import { createHmac, createHash } from 'node:crypto';
 import type {
   ChatCompletionRequest,
@@ -8,6 +9,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { developerAsSystem, upstreamError } from './passthrough.js';
 import { jsonInstruction, wantsJson, stripJsonFence, JsonFenceStripper } from './json-fence.js';
 import { openAIToAnthropicResponse } from './messages-compat.js';
@@ -76,6 +78,15 @@ export function signRequest(opts: {
 
 // ── Message format conversion ─────────────────────────────────────────────────
 
+/** Converse reports the cached input apart from `inputTokens`: the prompt count includes it, as in every other lane (ROUT-1135). */
+function bedrockUsage(raw: unknown): NonNullable<ChatCompletionResponse['usage']> {
+  const u = (raw ?? {}) as { inputTokens?: number; outputTokens?: number };
+  const cache = readCacheUsage(u);
+  const input = (u.inputTokens ?? 0) + (cache.cachedInputTokens ?? 0) + (cache.cacheCreationInputTokens ?? 0);
+  const output = u.outputTokens ?? 0;
+  return { prompt_tokens: input, completion_tokens: output, total_tokens: input + output, ...promptTokensDetails(cache) };
+}
+
 interface BedrockMessage { role: string; content: Array<{ type: string; text: string }> }
 
 function toBedrockMessages(input: ChatCompletionRequest['messages'], jsonText?: string): {
@@ -136,7 +147,7 @@ export class BedrockAdapter implements ProviderAdapter {
     return signRequest(sigOpts);
   }
 
-  async chatCompletion(request: ChatCompletionRequest, model: ModelConfig): Promise<ChatCompletionResponse> {
+  async chatCompletion(request: ChatCompletionRequest, model: ModelConfig, opts?: CallOptions): Promise<ChatCompletionResponse> {
     const { system, messages } = toBedrockMessages(request.messages, jsonText(request));
     const maxTokens = request.max_completion_tokens ?? request.max_tokens ?? 4096;
     const bedrockBody: Record<string, unknown> = { messages };
@@ -147,7 +158,8 @@ export class BedrockAdapter implements ProviderAdapter {
     const url     = this.buildUrl(model, false);
     const headers = this.auth(model, url, bodyStr);
 
-    const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: AbortSignal.timeout(model.timeout ?? 60000) });
+    const timeout = AbortSignal.timeout(model.timeout ?? 60000);
+    const resp = await fetch(url, { method: 'POST', headers, body: bodyStr, signal: opts?.signal ? AbortSignal.any([timeout, opts.signal]) : timeout });
     if (!resp.ok) {
       throw await upstreamError(resp, 'bedrock');
     }
@@ -162,7 +174,6 @@ export class BedrockAdapter implements ProviderAdapter {
       .map((b: any) => b.text ?? '')
       .join('');
 
-    const usage = data.usage ?? {};
     const modelId = getUpstreamModelId(model);
     return {
       id:      `chatcmpl-${Date.now()}`,
@@ -174,11 +185,7 @@ export class BedrockAdapter implements ProviderAdapter {
         message:       { role: 'assistant', content: wantsJson(rfOf(request)) ? stripJsonFence(text) : text },
         finish_reason: bedrockFinish(data.stopReason),
       }],
-      usage: {
-        prompt_tokens:     usage.inputTokens  ?? 0,
-        completion_tokens: usage.outputTokens ?? 0,
-        total_tokens:      (usage.inputTokens ?? 0) + (usage.outputTokens ?? 0),
-      },
+      usage: bedrockUsage(data.usage),
     };
   }
 
@@ -228,6 +235,9 @@ export class BedrockAdapter implements ProviderAdapter {
       choices: [{ index: 0, delta, finish_reason: finish }],
     } as unknown as StreamChunk);
 
+    // `messageStop` precedes `metadata`, which carries the usage: the closing chunk waits for it.
+    let finish: string | undefined;
+
     outer: while (true) {
       const { done, value } = await reader.read();
       if (value) buf = Buffer.concat([buf, Buffer.from(value)]);
@@ -255,12 +265,16 @@ export class BedrockAdapter implements ProviderAdapter {
         } else if (eventType === 'messageStop') {
           const tail = stripper?.end();
           if (tail) yield chunk({ content: tail }, null);
-          yield chunk({}, bedrockFinish(payload['stopReason']));
+          finish = bedrockFinish(payload['stopReason']);
+        } else if (eventType === 'metadata' && payload['usage']) {
+          yield { ...chunk({}, finish ?? null), usage: bedrockUsage(payload['usage']) } as StreamChunk;
+          finish = undefined;
         }
       }
 
       if (done) break outer;
     }
+    if (finish) yield chunk({}, finish);
   }
 
   async messages(request: MessagesRequest, model: ModelConfig): Promise<MessagesResponse> {

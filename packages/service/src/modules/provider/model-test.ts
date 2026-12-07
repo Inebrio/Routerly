@@ -3,6 +3,7 @@ import { getProviderAdapter } from './registry.js';
 import { oauthRejectedMessage } from '../../lib/protocol-errors.js';
 import { getEmbeddingProvider, embeddingTypeFor } from '../embeddings/dispatch.js';
 import { decide } from '../decision/dispatch.js';
+import { UNTRACKED } from '../reverse-proxy/attribution.js';
 
 // The one model test: the kind picks the probe, the upstream failure is classified into a code the surfaces translate (ROUT-862).
 
@@ -53,7 +54,7 @@ export async function testModelConfig(model: EffectiveModel, log?: { warn: (o: o
       const { streamOpenAIOAuthChunks, chunksToChatResponse } = await import('../reverse-proxy/lanes/openaiOAuthForward.js');
       const chunks = streamOpenAIOAuthChunks(
         { model: upstream, messages: [{ role: 'user', content: 'ping' }], max_tokens: PING_MAX_TOKENS },
-        model, log as never, { traceId: `test-${Date.now()}`, routerId: '' });
+        model, log as never, { traceId: `test-${Date.now()}`, attribution: UNTRACKED });
       await chunksToChatResponse(chunks, model.id);
     } else if (kind === 'embedding') {
       // An embedding model has no chat endpoint: probe /embeddings, as the routing policies do.

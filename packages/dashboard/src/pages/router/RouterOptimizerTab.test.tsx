@@ -14,6 +14,7 @@ vi.mock('../../api', () => ({
   getModels: vi.fn(),
   getLlmLinguaModel: vi.fn(),
   installLlmLinguaModel: vi.fn(),
+  getRouterCacheSettings: vi.fn(),
 }));
 
 vi.mock('../../AuthContext', () => ({
@@ -55,7 +56,7 @@ vi.mock('../../components/SearchableSelect', () => ({
   ),
 }));
 
-import { updateRouter, getInstalledOptimizers, previewOptimizers, getProfiles, assignRouterProfiles, getModels, getLlmLinguaModel } from '../../api';
+import { updateRouter, getInstalledOptimizers, previewOptimizers, getProfiles, assignRouterProfiles, getModels, getLlmLinguaModel, getRouterCacheSettings } from '../../api';
 import { optimizerFixture } from '@routerly/shared';
 import { useAuth } from '../../AuthContext';
 
@@ -66,6 +67,7 @@ const mockGetProfiles = vi.mocked(getProfiles as (...a: unknown[]) => Promise<un
 const mockAssignProfile = vi.mocked(assignRouterProfiles as (...a: unknown[]) => Promise<unknown>);
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetModel = vi.mocked(getLlmLinguaModel as (...a: unknown[]) => Promise<unknown>);
+const mockCacheSettings = vi.mocked(getRouterCacheSettings as (...a: unknown[]) => Promise<unknown>);
 
 const checkpoint = {
   key: 'bert-multilingual-q8',
@@ -302,10 +304,13 @@ describe('RouterOptimizerTab', () => {
 const assignedRouter = { ...mockRouter, optimizerProfileId: 'optimizer-safe' };
 
 /** Like renderTab, but keeps the router in state so setRouter re-renders the tab. */
-function renderStatefulTab(initial: Record<string, unknown>) {
+// Mirrors RouterLayout: reloadRouter swaps in the stored router and remounts the tab.
+function renderStatefulTab(initial: Record<string, unknown>, fresh: Record<string, unknown> = initial) {
   function LayoutWrapper() {
     const [router, setRouter] = React.useState(initial);
-    return <Outlet context={{ router, setRouter }} />;
+    const [key, setKey] = React.useState(0);
+    const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+    return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/optimizer']}>
@@ -452,6 +457,54 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: 'custom-opt' }));
+  });
+
+  it('multi-step save chains the revision: switch, steps, then profile, each with the previous answer (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, optimizersEnabled: true, revision: 'r2' });
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, optimizersEnabled: true, revision: 'r3' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, optimizersEnabled: true, revision: 'r4' });
+    renderStatefulTab({ ...assignedRouter, optimizersEnabled: false, revision: 'r1' });
+    await user.click(await screen.findByRole('switch', { name: /optimizers/i }));
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r3', optimizer: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls.map(c => (c[1] as { revision: string }).revision)).toEqual(['r1', 'r2']);
+  });
+
+  it('a conflict on the profile step keeps the saved steps in the context: the retry sends their revision (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    expect(await screen.findByText(/part of the changes was saved/)).toBeInTheDocument();
+    expect(screen.queryByText('conflict')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
+  it('a conflict on the first step shows the notice, saves nothing; Reload brings the stored router and the next save sends its revision (ROUT-1256)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' }, { ...assignedRouter, revision: 'r9' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    // The remounted tab shows the stored state (profile assigned): the draft is gone.
+    await user.click(await screen.findByRole('button', { name: 'Custom' }));
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r10' });
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r9' });
   });
 
   it('switching to Custom keeps the stored custom steps and saves nothing until Save', async () => {
@@ -609,6 +662,22 @@ describe('RouterOptimizerTab — fixtures and diff', () => {
     expect(screen.getByText(/this step did not run: the conversation is shorter/i)).toBeInTheDocument();
   });
 
+  it.each([
+    ['protected', { skipCode: 'prompt-cache', skipReason: 'Skipped to keep the prompt cache' }, /skipped: it would rewrite the start of the conversation/i],
+    ['rewrite', {}, /this router does not inhibit cache rewrites/i],
+  ])('tells what prompt cache does to the preview (%s)', async (cacheMode, step, text) => {
+    const user = userEvent.setup();
+    mockPreview.mockResolvedValue({
+      estimatedTokensBefore: 10, estimatedTokensAfter: 10, cacheMode,
+      perStep: [{ id: 'ccr', before: 10, after: 10, messages: [{ role: 'user', content: 'untouched' }], ...step }],
+      messages: [{ role: 'user', content: 'untouched' }],
+    });
+    renderTab();
+    await user.type(await screen.findByLabelText('Sample prompt'), 'untouched');
+    await user.click(screen.getByRole('button', { name: /run preview/i }));
+    await waitFor(() => expect(screen.getByText(text)).toBeInTheDocument());
+  });
+
   it('survives a failed model fetch', async () => {
     mockGetModel.mockRejectedValue(new Error('nope'));
     renderTab();
@@ -747,5 +816,54 @@ describe('RouterOptimizerTab — optimizers switch (ROUT-923)', () => {
     renderTab();
     await waitFor(() => expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeInTheDocument());
     expect(screen.getByRole('switch', { name: /enable optimizers/i })).toBeDisabled();
+  });
+});
+
+describe('RouterOptimizerTab cache protection notice (ROUT-1071)', () => {
+  const inhibited = { ...mockRouter, inhibitCacheRewrites: true };
+  const settings = (skipped: number) => ({
+    inhibitCacheRewrites: true,
+    inhibitCostlierModels: false,
+    models: [{ modelId: 'openai/gpt-4o', hasPromptCache: true }],
+    optimizers: { mode: 'protected', steps: [
+      { id: 'ccr', cacheSafety: 'tail-only', skipped: false },
+      ...Array.from({ length: skipped }, () => ({ id: 'condense', cacheSafety: 'moves-prefix', skipped: true })),
+    ] },
+  });
+
+  it.each([1, 2])('says how many steps are skipped (%i) and links the cache settings of the router', async (n) => {
+    mockCacheSettings.mockResolvedValue(settings(n));
+    renderTab(inhibited);
+    const notice = await screen.findByTestId('optimizer-cache-notice');
+    expect(notice).toHaveTextContent(`Steps skipped on models with prompt cache, to protect the cache: ${n}.`);
+    expect(screen.getByRole('link', { name: 'Router cache settings' })).toHaveAttribute('href', '/dashboard/routers/proj-1/general#cache-price');
+    expect(mockCacheSettings).toHaveBeenCalledWith('proj-1');
+  });
+
+  it('shows nothing when no step is skipped', async () => {
+    mockCacheSettings.mockResolvedValue(settings(0));
+    renderTab(inhibited);
+    await screen.findByText('Conversation context reduction');
+    expect(screen.queryByTestId('optimizer-cache-notice')).toBeNull();
+  });
+
+  it('shows nothing while the settings are being read', async () => {
+    mockCacheSettings.mockReturnValue(new Promise(() => {}));
+    renderTab(inhibited);
+    await screen.findByText('Conversation context reduction');
+    expect(screen.queryByTestId('optimizer-cache-notice')).toBeNull();
+  });
+
+  it('says the status is unavailable when the read fails', async () => {
+    mockCacheSettings.mockRejectedValue(new Error('boom'));
+    renderTab(inhibited);
+    expect(await screen.findByTestId('optimizer-cache-notice')).toHaveTextContent('Cache protection status unavailable.');
+  });
+
+  it.each([['not inhibited', mockRouter], ['an orchestrator', { ...inhibited, kind: 'orchestrator' }], ['a passthrough', { ...inhibited, kind: 'passthrough' }]])('asks nothing on %s', async (_name, router) => {
+    renderTab(router);
+    await screen.findByText('Conversation context reduction');
+    expect(mockCacheSettings).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('optimizer-cache-notice')).toBeNull();
   });
 });

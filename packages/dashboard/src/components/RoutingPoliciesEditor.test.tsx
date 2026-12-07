@@ -1,10 +1,20 @@
 import React, { useState } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
-import { contextPolicyError, decisionErrorText, decisionPolicyProblems, policiesConfigError } from './routingPolicyValidation';
+import { contextPolicyError, decisionErrorText, decisionPolicyProblems, inertiaProblems, policiesConfigError } from './routingPolicyValidation';
+import { ReadOnlyFieldset } from './ProfileDraftControls';
+import { ORCHESTRATOR_POLICY_TYPES } from '../pages/router/RouterOrchestratorTab';
 import i18n from '../i18n';
+
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
+vi.mock('../api', () => ({
+  getProviderDescriptors: vi.fn(async () => [
+    { id: 'typesafe', label: 'TypeSafe', nativeCapabilities: { decision: true } },
+    { id: 'ollama', label: 'Ollama', nativeCapabilities: {} },
+  ]),
+}));
 
 let latest: PolicyItem[] = [];
 
@@ -174,8 +184,8 @@ describe('a policy type the editor has no form for (ROUT-894)', () => {
   });
 });
 
-describe('AI routing policy defaults never start with a non routable model (ROUT-898)', () => {
-  const models = [{ id: 'off', provider: 'p', enabled: false }, { id: 'on', provider: 'p' }, { id: 'off2', provider: 'p', enabled: false }] as never;
+describe('a new AI routing policy names no model: it inherits the router\'s (ROUT-1120, L12)', () => {
+  const models = [{ id: 'on', provider: 'p' }] as never;
   function Add({ ids }: { ids: string[] }) {
     const [policies, setPolicies] = useState<PolicyItem[]>([]);
     latest = policies;
@@ -185,15 +195,17 @@ describe('AI routing policy defaults never start with a non routable model (ROUT
     fireEvent.click(screen.getByRole('combobox'));
     fireEvent.click(screen.getByRole('option', { name: /ai routing|llm/i }));
   };
-  it('keeps only the routable defaults', () => {
-    render(<Add ids={['off', 'on']} />);
+  it('copies nothing from the router and shows the router list as inherited', () => {
+    render(<Add ids={['on', 'x']} />);
     addLlm();
-    expect(latest[0]!.config).toMatchObject({ routingModelId: 'on', fallbackModelIds: [] });
+    expect(latest[0]!.config).toEqual({ autoRouting: true });
+    expect(screen.getByTestId('llm-inherited')).toBeTruthy();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(2);
   });
-  it('no routable default: one empty row', () => {
-    render(<Add ids={['off', 'off2']} />);
+  it('a router with no routing model: one empty row and nothing inherited', () => {
+    render(<Add ids={['']} />);
     addLlm();
-    expect(latest[0]!.config).toMatchObject({ routingModelId: '', fallbackModelIds: [] });
+    expect(screen.queryByTestId('llm-inherited')).toBeNull();
     expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
   });
 });
@@ -316,6 +328,12 @@ describe('decision policy form (ROUT-896)', () => {
     renderWith([dec({ model: 'typesafe/jev', mode: 'models' })]);
     expect(screen.getByText(/external service/i)).toBeTruthy();
   });
+
+  it('a local Ollama decision model gets the via-chat notice, not the third-party one (ROUT-1016)', async () => {
+    renderWith([dec({ model: 'ollama/qwen', mode: 'models' })], [{ id: 'ollama/qwen', provider: 'ollama', capabilities: { decision: true } }] as never);
+    expect(await screen.findByText(/answers through a chat provider/)).toBeTruthy();
+    expect(screen.queryByText(/external service/i)).toBeNull();
+  });
 });
 
 describe('decision policy: what is missing, said where it is (ROUT-896)', () => {
@@ -351,5 +369,133 @@ describe('decision policy: what is missing, said where it is (ROUT-896)', () => 
     fireEvent.click(screen.getByRole('button', { name: 'Candidate models: refunds' }));
     fireEvent.click(screen.getByRole('option', { name: /p\/chat/ }));
     expect((captured[0]!.config as typeof incomplete).intents.refunds.candidate_models).toEqual(['p/chat']);
+  });
+});
+
+describe('AI routing policy: inherited reserves and time budget (ROUT-1120)', () => {
+  const models = [{ id: 'a', provider: 'p' }, { id: 'b', provider: 'p' }, { id: 'c', provider: 'p' }] as never;
+  function Inherit({ initial }: { initial: PolicyItem[] }) {
+    const [policies, setPolicies] = useState(initial);
+    latest = policies;
+    return <RoutingPoliciesEditor policies={policies} setPolicies={setPolicies} models={models} modelsState="loaded" llmDefaults={{ routingModelId: 'a', fallbackModelIds: ['b', 'c'] }} />;
+  }
+  const llm = (config?: Record<string, unknown>): PolicyItem => ({ internalId: mkPolicyId(), type: 'llm', enabled: true, ...(config && { config }) });
+
+  it('a policy with no list of its own shows the router list as inherited and saves nothing until it is edited', () => {
+    render(<Inherit initial={[llm({ autoRouting: true })]} />);
+    expect(screen.getByTestId('llm-inherited')).toBeTruthy();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(3);
+    expect(latest[0]!.config).toEqual({ autoRouting: true });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove model' })[2]!);
+    expect(latest[0]!.config).toMatchObject({ routingModelId: 'a', fallbackModelIds: ['b'] });
+  });
+
+  it('a policy with its own list does not claim to inherit', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [] })]} />);
+    expect(screen.queryByTestId('llm-inherited')).toBeNull();
+    expect(screen.getByTestId('llm-fallback').querySelectorAll('[role="combobox"]')).toHaveLength(1);
+  });
+
+  it('the time budget lives in Advanced settings, is stored in ms and emptied back to the per-model timeouts', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [] })]} />);
+    expect(screen.queryByTestId('llm-timeout')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Advanced settings' }));
+    fireEvent.change(screen.getByTestId('llm-timeout'), { target: { value: '8000' } });
+    expect(latest[0]!.config).toMatchObject({ timeoutMs: 8000 });
+    fireEvent.change(screen.getByTestId('llm-timeout'), { target: { value: '' } });
+    expect(latest[0]!.config!.timeoutMs).toBeUndefined();
+  });
+
+  it('opens the advanced settings by itself when a time budget is set', () => {
+    render(<Inherit initial={[llm({ routingModelId: 'a', fallbackModelIds: [], timeoutMs: 5000 })]} />);
+    expect((screen.getByTestId('llm-timeout') as HTMLInputElement).value).toBe('5000');
+  });
+
+  it('a time budget out of range or not whole is flagged and blocks the save', () => {
+    const bad = [llm({ routingModelId: 'a', fallbackModelIds: [], timeoutMs: 499 })];
+    render(<Inherit initial={bad} />);
+    expect(screen.getByTestId('llm-timeout').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByText('Enter a whole number of milliseconds between 500 and 120000.')).toBeTruthy();
+    expect(policiesConfigError(bad as never)).toBe('common.routingPolicies.llmTimeoutRange');
+    expect(policiesConfigError([llm({ timeoutMs: 120000 })] as never)).toBeUndefined();
+    expect(policiesConfigError([{ ...llm({ timeoutMs: 1 }), enabled: false }] as never)).toBeUndefined();
+  });
+});
+
+describe('inertia card (ROUT-1263)', () => {
+  const inr = (config?: Record<string, unknown>, enabled = true): PolicyItem => ({ internalId: mkPolicyId(), type: 'inertia', enabled, ...(config && { config }) });
+  const addOptions = () => { fireEvent.click(screen.getByRole('combobox', { name: 'Add a policy...' })); return screen.getAllByRole('option').map(o => o.textContent ?? ''); };
+
+  it('can be added on routers and profiles (default types), never with the orchestrator types', () => {
+    const { unmount } = render(<Harness initial={[]} />);
+    expect(addOptions().some(o => o.startsWith('Inertia'))).toBe(true);
+    unmount();
+    render(<RoutingPoliciesEditor policies={[]} setPolicies={() => {}} models={[]} modelsState="loaded" allowedTypes={ORCHESTRATOR_POLICY_TYPES} kind="orchestrator" />);
+    expect(addOptions().some(o => o.startsWith('Inertia'))).toBe(false);
+  });
+
+  it('shows the mode in front: score only when absent, and score only removes the key (never savings, L12)', () => {
+    render(<Harness initial={[inr()]} />);
+    const mode = screen.getByRole('combobox', { name: 'Mode' });
+    expect(mode).toHaveTextContent('Score only');
+    fireEvent.click(mode);
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Score only', 'Always', 'Savings']);
+    fireEvent.click(screen.getByRole('option', { name: 'Savings' }));
+    expect(latest[0]!.config).toEqual({ mode: 'savings' });
+    expect(screen.getByText(/only when the expected saving pays/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('combobox', { name: 'Mode' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Score only' }));
+    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({});
+  });
+
+  it('keeps the parameters in the closed Advanced settings; placeholders are the defaults', () => {
+    render(<Harness initial={[inr({ mode: 'always' })]} />);
+    expect(screen.getByTestId('inertia-advanced-0')).toBeInTheDocument();
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /advanced/i }));
+    const [ttl, full, calls] = screen.getAllByRole('spinbutton') as HTMLInputElement[];
+    expect([ttl!.placeholder, full!.placeholder, calls!.placeholder]).toEqual(['5', '100000', '1']);
+    fireEvent.change(ttl!, { target: { value: '10' } });
+    fireEvent.change(calls!, { target: { value: '3' } });
+    expect(latest[0]!.config).toEqual({ mode: 'always', ttlMinutes: 10, expectedCalls: 3 });
+    fireEvent.change(ttl!, { target: { value: '' } });
+    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({ mode: 'always', expectedCalls: 3 });
+  });
+
+  it('opens by itself with a custom value; the curve follows the full-strength context', () => {
+    render(<Harness initial={[inr({ fullStrengthTokens: 50_000 })]} />);
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(3);
+    const curve = screen.getByTestId('inertia-curve-0');
+    expect(curve).toHaveTextContent('50,000');
+    fireEvent.change(screen.getByRole('spinbutton', { name: /full strength/i }), { target: { value: '200000' } });
+    expect(curve).toHaveTextContent('200,000');
+    expect(curve).toHaveAttribute('data-points', '0,0.25,0.5,0.75,1,1,1,1,1');
+  });
+
+  it('ttlMinutes 0: translated error under the field, Save blocked; disabled policy not checked', () => {
+    render(<Harness initial={[inr({ ttlMinutes: 0 })]} />);
+    const ttl = screen.getByRole('spinbutton', { name: /cache duration/i });
+    expect(ttl).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Cache duration (minutes) must be between 1 and 60.');
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.invalid');
+    fireEvent.change(ttl, { target: { value: '5' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(policiesConfigError(latest)).toBeUndefined();
+    expect(policiesConfigError([{ type: 'inertia', enabled: false, config: { ttlMinutes: 0 } }])).toBeUndefined();
+  });
+
+  it('read only: the card is shown with its parameters, and its controls are disabled', () => {
+    render(<ReadOnlyFieldset readOnly><Harness initial={[inr({ mode: 'savings' })]} /></ReadOnlyFieldset>);
+    expect(screen.getByRole('combobox', { name: 'Mode' })).toHaveTextContent('Savings');
+    const inputs = screen.getAllByRole('spinbutton');
+    expect(inputs).toHaveLength(3);
+    for (const i of inputs) expect(i).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove policy' })).toBeDisabled();
+  });
+
+  it('the shown problems come from the shared validator (same rule as API and CLI)', () => {
+    expect(inertiaProblems({ expectedCalls: 1.5, mode: 'x', tll: 1 }).map(p => p.key)).toEqual([
+      'common.routingPolicies.windowPacing.errors.unknownKey', 'common.routingPolicies.inertia.errors.invalidMode', 'common.routingPolicies.inertia.errors.notAnInteger',
+    ]);
   });
 });

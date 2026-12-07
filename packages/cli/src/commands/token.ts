@@ -17,6 +17,13 @@ function fail(err: unknown): never {
   process.exit(1);
 }
 
+/** An MCP token without a scope reads everything its owner can and changes nothing (ROUT-1093). */
+function scopeCell(t: TokenRow): string {
+  if (t.permissions) return t.permissions.join(', ');
+  if (t.audience !== 'mcp') return 'all yours';
+  return `all yours, read tools only${t.legacyWriteTools?.length ? ` (+ ${t.legacyWriteTools.join(', ')} kept)` : ''}`;
+}
+
 const fmt = (iso?: string) => (iso ? new Date(iso).toLocaleString() : chalk.gray('—'));
 
 /** Expiry cell: the date, plus a text marker (not only color) when expired or close. */
@@ -72,7 +79,7 @@ Examples:
           head: ['ID', 'Name', 'Use', 'Scope', 'Created', 'Last used', 'Expires'].map(h => chalk.cyan(h)),
         });
         for (const t of tokens) {
-          table.push([t.id, t.name, t.audience, t.permissions ? t.permissions.join(', ') : 'all yours', fmt(t.createdAt), fmt(t.lastUsedAt), expiry(t.expiresAt)]);
+          table.push([t.id, t.name, t.audience, scopeCell(t), fmt(t.createdAt), fmt(t.lastUsedAt), expiry(t.expiresAt)]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -88,12 +95,14 @@ Examples:
     .option('--json', 'Output raw JSON')
     .addHelpText('after', `
 The token acts as you, limited to --scope. An api token cannot create tokens or change credentials.
+An mcp token without --scope only reads: MCP tools that change configuration need a --scope that
+names their permission (e.g. token:write, router:write).
 Use it with: routerly auth login --url <url> --token <token>
 
 Examples:
   ${base} create ci --scope read-only --days 30
   ${base} create nightly --scope model:read,model:write --expires 2027-01-01 --json
-${legacyMcp ? '' : '  routerly token create laptop --for mcp\n'}`)
+${legacyMcp ? `  ${base} create agent --scope router:read,token:write\n` : '  routerly token create laptop --for mcp\n  routerly token create agent --for mcp --scope router:read,token:write\n'}`)
     .action(async (name: string, opts: { for?: string; scope?: string; days?: string; expires?: string; json?: boolean }) => {
       deprecated();
       try {

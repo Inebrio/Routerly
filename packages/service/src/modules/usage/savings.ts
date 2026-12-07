@@ -117,8 +117,10 @@ function computeCompactorSavings(
 ): NonNullable<SavingsSummary['compactor']> {
   let calls = 0;
   let tokensSaved = 0;
+  let cacheRewrites = 0;
   for (const r of compared) {
     const c = r.compactor;
+    if (c?.cacheRewrite) cacheRewrites += 1;
     if (c?.outcome !== 'compacted' && c?.outcome !== 'target-missed') continue;
     calls += 1;
     tokensSaved += Math.max(0, c.tokensBefore - c.tokensAfter);
@@ -126,7 +128,7 @@ function computeCompactorSavings(
   const summaryCostUsd = records
     .filter(r => r.callType === 'compaction' && r.outcome === 'success')
     .reduce((sum, r) => sum + (r.cost ?? 0), 0);
-  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd) };
+  return { calls, tokensSaved, summaryCostUsd: round(summaryCostUsd), cacheRewrites };
 }
 
 /**
@@ -236,8 +238,14 @@ export function computeSavings(
   };
 }
 
+/** Longest series drawn: the most recent buckets are kept. */
+export const SERIES_MAX_POINTS = 60;
+
+/** Bucket of a series over a range of `spanMs`: two days or less reads as hours, anything longer as days. */
+export const seriesBucket = (spanMs: number): 'hour' | 'day' => (spanMs <= 2 * 86_400_000 ? 'hour' : 'day');
+
 /** Bucket key of a record: `YYYY-MM-DDTHH` by hour, `YYYY-MM-DD` by day. */
-const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
+export const bucketKey = (timestamp: string, bucket: 'hour' | 'day'): string =>
   bucket === 'hour' ? timestamp.slice(0, 13) : timestamp.slice(0, 10);
 
 /**
@@ -310,7 +318,7 @@ export function computeSeries(
 
   const points = [...buckets.values()]
     .sort((a, b) => a.bucket.localeCompare(b.bucket))
-    .slice(-60)
+    .slice(-SERIES_MAX_POINTS)
     .map(p => ({
       ...p,
       cost: round(p.cost),

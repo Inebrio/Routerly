@@ -61,6 +61,7 @@ const EVENT_KEYS: Record<string, string> = {
   'budget.quota_threshold_reached': 'quotaThresholdReached',
   'budget.quota_exhausted':    'quotaExhausted',
   'budget.quota_reset':        'quotaReset',
+  'budget.quota_consumption_high': 'quotaConsumptionHigh',
   'system.startup':            'systemStartup',
   'system.shutdown':           'systemShutdown',
   'system.update_available':   'systemUpdateAvailable',

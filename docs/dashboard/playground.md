@@ -13,8 +13,8 @@ The Playground lets you send chat requests directly from the browser without wri
 
 ![Playground empty state showing the Token field, chat area, and Debug panel](../assets/screenshot-playground.png)
 
-1. Open **Playground** from the sidebar, or from a router's page (**Playground** button: the router's models and presets are loaded)
-2. Enter a **Router token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to. The Playground never picks a token for you: it sends only the token you paste
+1. Open **Playground** from the sidebar. Router pages have no Playground button: the Playground always starts without a router
+2. Enter a **Router token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to. The Playground never picks a token for you and never reads one from the URL: it sends only the token you paste. Without a token nothing is sent, and the page asks you to enter one. The router, its models and its presets are loaded from the token you paste. An **experiment token** works the same way: the Playground names the experiment, offers the models of its variant routers and sends the request to the experiment, which picks the variant and its model
 3. Type a message in the input box at the bottom and press **Send** (or `Enter`)
 
 ---
@@ -36,8 +36,11 @@ Use the **Single** / **Compare** toggle (top right) to switch between a single-m
 
 ### Model selector
 
-Offers the chat targets of the token's router that receive traffic. With no choice, the request names
-the first of them. When none receives traffic the page says so and **Send** is disabled.
+Offers the chat targets of the token's router that receive traffic. With no choice (**Auto**), the request
+asks for `routerly/ada` on a router, so the router chooses; on a passthrough router it names the first
+target. Choosing a model makes it the request's model, and so the
+[price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model) of a router that inhibits
+costlier models. When no target receives traffic the page says so and **Send** is disabled.
 
 ### Model display
 
@@ -134,8 +137,7 @@ the same one the Usage page will show. Prompts and answers appear on the trace
 only for routers with **Trace content** enabled (Router → General); otherwise
 the trace is metadata only.
 
-The same two levels are shown on a router's **Test** tab, which runs the same
-Playground against that router.
+The same two levels are shown in the Playground for the router whose token you paste.
 
 ---
 

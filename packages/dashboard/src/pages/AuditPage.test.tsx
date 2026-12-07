@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 let mockCanAudit = true;
 vi.mock('../AuthContext', () => ({
@@ -50,10 +50,15 @@ function makePagination(overrides: Record<string, unknown> = {}) {
   return { page: 1, totalRecords: 1, totalPages: 1, ...overrides };
 }
 
+const lastCall = () => mockGetAuditLog.mock.calls[mockGetAuditLog.mock.calls.length - 1]![0] as Record<string, unknown>;
+
+function Where() { return <div data-testid="location">{useLocation().pathname}</div>; }
+
 function renderPage() {
   return render(
     <MemoryRouter>
       <AuditPage />
+      <Where />
     </MemoryRouter>
   );
 }
@@ -128,13 +133,33 @@ describe('AuditPage — loaded entries', () => {
     await waitFor(() => expect(screen.queryByText('u-123')).not.toBeNull());
   });
 
-  it('renders JSON details when present', async () => {
+  it('writes the details as a sentence of the changed fields, never as JSON', async () => {
     mockGetAuditLog.mockResolvedValue({
-      entries: [makeEntry({ details: { key: 'val' } })],
+      entries: [makeEntry({ action: 'router:update', details: { id: 'r1', changes: [{ field: 'timeoutMs' }, { field: 'policies' }] } })],
       pagination: makePagination(),
     });
     renderPage();
-    await waitFor(() => expect(screen.queryByText('{"key":"val"}')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('Changed: Timeout, Policies')).not.toBeNull());
+    expect(document.body.textContent).not.toContain('{"');
+  });
+
+  it('opens the entry page on a click and on Enter', async () => {
+    mockGetAuditLog.mockResolvedValue({ entries: [makeEntry()], pagination: makePagination() });
+    renderPage();
+    const row = await screen.findByTestId('audit-row');
+    expect(row).toHaveAttribute('tabindex', '0');
+    await userEvent.click(row);
+    expect(screen.getByTestId('location')).toHaveTextContent('/dashboard/settings/audit/e1');
+  });
+
+  it('asks only for configuration changes with the filter and goes back to everything without it', async () => {
+    renderPage();
+    await waitFor(() => expect(mockGetAuditLog).toHaveBeenCalled());
+    expect(lastCall()).not.toHaveProperty('withChanges');
+    await userEvent.click(screen.getByLabelText('Configuration changes only'));
+    await waitFor(() => expect(lastCall()).toMatchObject({ withChanges: true }));
+    await userEvent.click(screen.getByLabelText('Configuration changes only'));
+    await waitFor(() => expect(lastCall()).not.toHaveProperty('withChanges'));
   });
 
   it('renders empty details cell when details is null', async () => {

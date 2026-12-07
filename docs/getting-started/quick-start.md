@@ -22,7 +22,7 @@ powershell -c "& ([scriptblock]::Create((irm https://www.routerly.ai/install.ps1
 The installer defaults to the **`current`** channel — the latest production-ready release. To install a different channel or a specific version:
 
 ```bash
-# Latest release (may include pre-releases)
+# Latest release (same as current, never a pre-release)
 curl -fsSL https://www.routerly.ai/install.sh | bash -s -- --channel latest
 
 # Pin to a specific version

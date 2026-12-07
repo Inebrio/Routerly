@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import Fastify from 'fastify'
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn() }))
+vi.mock('../config/loader.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../config/loader.js')>()), readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(), getOrCreateSecret: vi.fn() }))
 vi.mock('../auth/jwt.js', () => ({
   createSessionToken: vi.fn(() => 'test-jwt'),
   verifyToken: vi.fn(),
@@ -10,11 +10,13 @@ vi.mock('../auth/jwt.js', () => ({
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 
 import { apiRoutes } from './api.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
 import { verifyToken } from '../auth/jwt.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockWriteConfig = vi.mocked(writeConfig as (key: string, value: any) => Promise<void>)
+vi.mocked(updateConfig).mockImplementation(updateConfigVia(mockReadConfig, mockWriteConfig) as any)
 const mockVerifyToken = vi.mocked(verifyToken)
 
 afterEach(() => vi.clearAllMocks())
@@ -149,6 +151,37 @@ describe('GET /api/experiments/:id/metrics', () => {
     })
     await app.close()
     expect(JSON.parse(res.body).totalCalls).toBe(1)
+  })
+
+  it('exposes uncountedRecords for the calls the comparison leaves out', async () => {
+    const withOverhead = [
+      ...usage,
+      { id: 'u4', timestamp: '2026-08-01T10:00:03.000Z', routerId: 'proj-a', modelId: 'm1', inputTokens: 1, outputTokens: 0, cost: 0, latencyMs: 10, outcome: 'success', experimentId: 'exp-1', experimentVariantId: 'v-a', requestType: 'embedding' },
+      { id: 'u5', timestamp: '2026-08-01T10:00:04.000Z', routerId: 'proj-a', modelId: 'm1', inputTokens: 0, outputTokens: 0, cost: 0, latencyMs: 5, outcome: 'success', experimentId: 'exp-1', experimentVariantId: 'v-a', callType: 'routing' },
+    ]
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'GET', url: '/api/experiments/exp-1/metrics',
+      headers: authWith('experiments:read', { experiments: [experiment()], usage: withOverhead, routers }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    expect(body.totalCalls).toBe(2)
+    expect(body.uncountedRecords).toBe(2)
+  })
+
+  it('400s with invalid_window on a malformed from or to instead of emptying the window', async () => {
+    const app = await buildApp()
+    const headers = authWith('experiments:read', { experiments: [experiment()], usage, routers })
+    const badFrom = await app.inject({ method: 'GET', url: '/api/experiments/exp-1/metrics?from=nonsense', headers })
+    const badTo = await app.inject({ method: 'GET', url: '/api/experiments/exp-1/metrics?to=yesterday', headers })
+    await app.close()
+    expect(badFrom.statusCode).toBe(400)
+    expect(badFrom.json().error).toBe('invalid_window')
+    expect(badFrom.json().message).toBeTruthy()
+    expect(badTo.statusCode).toBe(400)
+    expect(badTo.json().error).toBe('invalid_window')
   })
 
   it('measures the whole history when no window is given', async () => {
