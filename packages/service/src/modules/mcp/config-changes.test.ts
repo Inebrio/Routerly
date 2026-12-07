@@ -202,6 +202,8 @@ describe('list_config_changes and revert_config_change', () => {
     const res = await call('admin', 'revert_config_change', { id })
     expect(res.isError).toBe(true)
     expect(res.text).toContain('409')
+    expect(res.text).not.toContain('undefined')
+    expect(res.text).toMatch(/quotaLastResort[^;]*: expected .*, current /)
   })
 
   it('revert of an unknown entry is an error', async () => {
