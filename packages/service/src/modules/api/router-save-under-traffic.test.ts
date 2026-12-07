@@ -77,6 +77,7 @@ describe('router saves under token traffic (ROUT-1039)', () => {
     // Token use never moves the revision: the dashboard's next save is not a false conflict.
     expect(final.revision).toBe(saved!.json().revision);
     const stored = (await readConfig('routers'))[0]!;
+    expect(stored.models.map((m) => m.modelId)).toEqual(['m-new', 'm-judge']);
     expect(stored.tokens.map((t) => t.token)).toEqual(TOKENS);
     expect(stored.tokens.every((t) => ISO.test(t.lastUsedAt ?? ''))).toBe(true);
   });
