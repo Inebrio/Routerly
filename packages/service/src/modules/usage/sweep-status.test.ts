@@ -97,6 +97,14 @@ describe('sweep status (ROUT-1243)', () => {
     expect(s.lastSuccessAt).toBeNull()
   })
 
+  it('the same failure of one file (text removal and retention) is reported once', async () => {
+    const e = fsError('EACCES', "EACCES: permission denied, mkdir '/data/usage.ndjson.lock'")
+    mockStrip.mockRejectedValue(e)
+    mockApplyUsage.mockRejectedValue(e)
+    await runRetentionSweep()
+    expect(getSweepStatus()!.lastError!.message).toBe("usage.ndjson: EACCES: permission denied, mkdir 'usage.ndjson.lock'")
+  })
+
   it('reading the settings failing is an error of settings.json, without a path', async () => {
     mockReadConfig.mockRejectedValue(new Error("ENOENT: no such file or directory, open '/home/u/.routerly/config/settings.json'"))
     await runRetentionSweep()

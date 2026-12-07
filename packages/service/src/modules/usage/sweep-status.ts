@@ -90,7 +90,7 @@ export async function runRetentionSweep(): Promise<void> {
       lastStartedAt: startedAt,
       lastFinishedAt: finishedAt,
       lastSuccessAt: errors.length === 0 ? finishedAt : status?.lastSuccessAt ?? null,
-      lastError: errors.length === 0 ? null : { at: finishedAt, message: errors.join('; ') },
+      lastError: errors.length === 0 ? null : { at: finishedAt, message: [...new Set(errors)].join('; ') },
       removed,
     }
     running = false
