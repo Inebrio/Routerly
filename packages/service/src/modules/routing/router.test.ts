@@ -1030,7 +1030,7 @@ describe('routeRequest', () => {
 
       expect(result.models.map(m => m.model)).toEqual(['m2'])
       expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'lockout' })])
-      expect(result.resilienceExcluded[0]).not.toHaveProperty('limit')
+      expect(result.resilienceExcluded?.[0]).not.toHaveProperty('limit')
     })
 
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {

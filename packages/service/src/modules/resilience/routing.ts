@@ -40,7 +40,11 @@ export function timedBlock(store: ResilienceStore | undefined, model: ModelConfi
     // entry from before ROUT-1199 (no reason): absent stays absent (L12).
     const limit: ResilienceLimitInfo | undefined =
       inCooldown && entry.reason
-        ? { reason: entry.reason, window: entry.window, origin: entry.origin }
+        ? {
+            reason: entry.reason,
+            ...(entry.window !== undefined ? { window: entry.window } : {}),
+            ...(entry.origin !== undefined ? { origin: entry.origin } : {}),
+          }
         : undefined;
     return { level, reason, until: Math.max(...active), ...(limit ? { limit } : {}) };
   }
