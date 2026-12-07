@@ -740,7 +740,7 @@ When a model uses a tool (for example a web search) the client runs the tool and
 
 Traces recorded before the fingerprint existed have no `task`.
 
-The MCP tool `route_preview` neither reads nor writes this memory: it shows how a new task would be routed. The same memory also holds the effort of a task when the call settings have [fixed effort per task](./call-configuration.md#fixed-effort-per-task) on.
+The MCP tool `route_preview` reads this memory to show a kept model but never extends it or writes the file. The same memory also holds the effort of a task when the call settings have [fixed effort per task](./call-configuration.md#fixed-effort-per-task) on.
 
 **Where to set and read it.**
 

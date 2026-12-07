@@ -803,8 +803,6 @@ export async function routeRequest(
   privacyExtra?: PrivacyRequirements,
   toolLoop?: ToolLoopState,
   auxiliaryOverride?: AuxiliaryKind,
-  /** route_preview: the tool-loop memory is neither read nor written (no pin, no remembered effort). */
-  preview?: boolean,
 ): Promise<RouteResult> {
   const profile = await resolveRoutingProfile(router);
   // Marked at ingress on the request's trace (ROUT-1110); the preview names it itself.
@@ -814,13 +812,12 @@ export async function routeRequest(
   const picked = rule ? undefined : pickCallConfig(profile);
   // Tool loop (keepModelInToolLoop): a continuation whose turn is remembered reuses the call decision of its
   // first round and asks no model again; it is decided normally when the remembered model is released.
-  // Fixed effort per task (ROUT-1132) reads the same memory, with or without the model pin.
+  // Fixed effort per task (ROUT-1132) reads the same memory, with or without the model pin, and only on a request of the
+  // proxy (its ingress computed `toolLoop`). Without it (route_preview) the memory is read for the pin, never slid.
   const keepLoop = router.keepModelInToolLoop === true && router.kind !== 'passthrough' && !rule;
-  const fixedEffort = picked?.config.fixedEffortPerTask === true;
-  const loopState = (keepLoop || fixedEffort) && !preview
-    ? (toolLoop ?? toolLoopState(request, router.id, token?.id))
-    : undefined;
-  const remembered = loopState?.continuation ? await recallToolLoopRound(loopState.key) : undefined;
+  const fixedEffort = picked?.config.fixedEffortPerTask === true && router.kind !== 'passthrough' && toolLoop !== undefined;
+  const loopState = keepLoop || fixedEffort ? (toolLoop ?? toolLoopState(request, router.id, token?.id)) : undefined;
+  const remembered = loopState?.continuation ? await recallToolLoopRound(loopState.key, { touch: toolLoop !== undefined }) : undefined;
   // Only a remembered model can pin: an entry holding only the effort is "no memory" for the pin.
   const pinFrom = remembered?.model !== undefined ? remembered : undefined;
   const loop: LoopPin | undefined = loopState && keepLoop
@@ -840,8 +837,17 @@ export async function routeRequest(
     if (result.pinnedModel && loop?.remembered) {
       // Pinned round: the decision of the turn's first round, rebuilt from its remembered settings (mechanical part only).
       callDecision = pinnedCall && picked
-        ? { ...decideCallTier(request, picked.config, picked.source), tier: pinnedCall.tier, source: pinnedCall.source, desired: pinnedCall.desired, ...(pinnedCall.valuesCombined ? { valuesCombined: true as const } : {}), ...(fixedEffort ? { effortReason: 'remembered' as const } : {}) }
+        ? { ...decideCallTier(request, picked.config, picked.source), tier: pinnedCall.tier, source: pinnedCall.source, desired: pinnedCall.desired, ...(pinnedCall.valuesCombined ? { valuesCombined: true as const } : {}) }
         : undefined;
+      if (callDecision && fixedEffort && loopState) {
+        callDecision = withTaskEffort(callDecision, loopState, remembered);
+        // The remembered effort is no longer admitted: the effort of the remembered tier's column as configured now.
+        if (callDecision.effortReason === 'changed') {
+          const { effort: _stale, ...rest } = callDecision.desired;
+          const column = picked!.config.tiers[callDecision.tier]?.effort;
+          callDecision = { ...callDecision, desired: column ? { ...rest, effort: column } : rest };
+        }
+      }
     } else {
       callDecision = await (callDecisionPromise ?? decideCall());
       if (callDecision && fixedEffort && loopState) callDecision = withTaskEffort(callDecision, loopState, remembered);

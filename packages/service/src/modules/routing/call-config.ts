@@ -146,9 +146,10 @@ export function callEffortAdmitted(config: CallConfig, value: CallLevel | null):
 }
 
 /**
- * fixedEffortPerTask (ROUT-1132): the round's decision with the task's effort. A task opened by this round, a request
- * with no anchor, no memory, or a remembered value the configuration no longer admits keep the round's own effort;
- * otherwise the remembered one replaces it. Only the effort: the cap and verbosity stay the round's.
+ * fixedEffortPerTask (ROUT-1132): the round's decision with the task's effort. A round that opens the task, a
+ * continuation with nothing remembered (expired, lost, or no turn anchor) or with a value the configuration no longer
+ * admits keep the round's own effort; otherwise the remembered one replaces it. Only the effort: the cap and
+ * verbosity stay the round's.
  */
 export function withTaskEffort(
   decision: CallDecision,
@@ -156,7 +157,6 @@ export function withTaskEffort(
   remembered: { effort?: CallLevel | null } | undefined,
 ): CallDecision {
   const reason = (r: CallEffortReason): CallDecision => ({ ...decision, effortReason: r });
-  if (!task.key) return reason('no_task');
   if (!task.continuation) return reason('first_round');
   const effort = remembered?.effort;
   if (effort === undefined) return reason('not_remembered');

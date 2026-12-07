@@ -194,7 +194,7 @@ export const routePreviewTool: McpToolEntry = {
     try {
       result = await routeRequest(request, resolved.router, undefined, (entry) => {
         if (entry.message === 'router:promotion-guard') promotionGuard = entry.details as unknown as PromotionGuardTrace
-      }, undefined, undefined, undefined, undefined, undefined, undefined, auxiliary, true)
+      }, undefined, undefined, undefined, undefined, undefined, undefined, auxiliary)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       if (!promotionGuard || !message.includes(COSTLIER_EXCLUDED)) throw err

@@ -159,7 +159,7 @@ describe('fixed effort per task: three tool rounds (ROUT-1132)', () => {
     expect(r2.callDecision!.desired.effort).toBeUndefined()
   })
 
-  it('no memory (expired, lost or never written): decided normally, reason not_remembered; a request with no anchor: no_task', async () => {
+  it('no memory (expired, lost, never written, or no anchor): decided normally, reason not_remembered', async () => {
     setup()
     const r = router('fe-none')
     const cont = await round(chatRound('never seen', 1), r)
@@ -168,7 +168,7 @@ describe('fixed effort per task: three tool rounds (ROUT-1132)', () => {
     const next = await round(chatRound('never seen', 2), r)
     expect(next.callDecision).toMatchObject({ effortReason: 'remembered', desired: { effort: 'high' } })
     const noAnchor: any = { model: 'x', messages: [{ role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', tool_call_id: 'z', content: LONG }] }
-    expect((await round(noAnchor, r)).callDecision!.effortReason).toBe('no_task')
+    expect((await round(noAnchor, r)).callDecision!.effortReason).toBe('not_remembered')
   })
 
   it('a new task with the same opening text replaces the remembered effort (first_round)', async () => {
@@ -181,19 +181,24 @@ describe('fixed effort per task: three tool rounds (ROUT-1132)', () => {
     expect((await recallToolLoopRound(key))?.effort).toBe('low')
   })
 
-  it('route_preview neither reads nor writes the memory', async () => {
+  it('route_preview (no ingress state) applies no fixed effort and does not slide the memory; the pin is still shown', async () => {
     setup()
-    const r = router('fe-preview')
-    await round(chatRound('preview task', 0), r)
-    const key = toolLoopState(chatRound('preview task', 0), r.id, undefined).key!
-    const before = (await recallToolLoopRound(key))!.ts
-    const preview = await routeRequest(chatRound('preview task', 1), r, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true)
-    expect(preview.callDecision!.effortReason).toBeUndefined()
-    expect(preview.callDecision!.desired.effort).toBe('high')
-    vi.spyOn(Date, 'now').mockReturnValue(before + 1)
+    const r = router('fe-preview', CC, { keepModelInToolLoop: true })
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-07T10:00:00Z') })
     try {
-      expect((await recallToolLoopRound(key))!.ts).toBe(before + 1)
-    } finally { vi.restoreAllMocks() }
+      const req1 = chatRound('preview task', 0)
+      const key = toolLoopState(req1, r.id, undefined).key!
+      await rememberToolLoopRound(key, { model: 'openai/b', call: { tier: 'low', source: 'router', desired: { effort: 'low' } }, effort: { value: 'low', write: 'replace' } })
+      vi.setSystemTime(new Date('2026-12-07T10:20:00Z'))
+      const preview = await routeRequest(chatRound('preview task', 1), r)
+      expect(preview.pinnedModel).toBe('openai/b')
+      expect(preview.callDecision!.effortReason).toBeUndefined()
+      expect((await recallToolLoopRound(key, { touch: false }))!.ts).toBe(new Date('2026-12-07T10:00:00Z').getTime())
+      // The same request through the proxy (ingress state) is a remembered round and slides the memory.
+      const real = await routeRequest(chatRound('preview task', 1), r, undefined, undefined, undefined, undefined, undefined, undefined, undefined, toolLoopState(chatRound('preview task', 1), r.id, undefined))
+      expect(real.callDecision!.effortReason).toBe('remembered')
+      expect((await recallToolLoopRound(key, { touch: false }))!.ts).toBe(new Date('2026-12-07T10:20:00Z').getTime())
+    } finally { vi.useRealTimers() }
   })
 
   it('keepModelInToolLoop on: the pinned round reuses the whole first decision, reason remembered', async () => {
@@ -208,6 +213,18 @@ describe('fixed effort per task: three tool rounds (ROUT-1132)', () => {
     const r2 = await routeRequest(req2, r, undefined, undefined, undefined, undefined, undefined, undefined, undefined, toolLoopState(req2, r.id, undefined))
     expect(r2.pinnedModel).toBe(r1.models[0]!.model)
     expect(r2.callDecision).toMatchObject({ tier: 'low', effortReason: 'remembered', desired: { effort: 'low', maxOutputTokens: 300 } })
+  })
+
+  it('keepModelInToolLoop on and the columns changed mid-task: the pinned round keeps tier and cap, takes the effort of the tier column as configured now, reason changed', async () => {
+    setup()
+    const r = router('fe-keep-changed', CC, { keepModelInToolLoop: true })
+    const req2 = chatRound('pinned changed', 1)
+    const state = toolLoopState(req2, r.id, undefined)
+    await rememberToolLoopRound(state.key!, { model: 'openai/a', call: { tier: 'low', source: 'router', desired: { effort: 'low', maxOutputTokens: 300 } }, effort: { value: 'low', write: 'replace' } })
+    const moved = router('fe-keep-changed', { ...CC, tiers: { low: { effort: 'medium', maxOutputTokens: 300 }, medium: { effort: 'medium' }, high: { effort: 'high' } } }, { keepModelInToolLoop: true })
+    const r2 = await routeRequest(req2, moved, undefined, undefined, undefined, undefined, undefined, undefined, undefined, state)
+    expect(r2.pinnedModel).toBe('openai/a')
+    expect(r2.callDecision).toMatchObject({ tier: 'low', effortReason: 'changed', desired: { effort: 'medium', maxOutputTokens: 300 } })
   })
 
   it('an effort-only memory (keepModelInToolLoop was off) does not pin a model when the option is turned on', async () => {
@@ -236,7 +253,7 @@ describe('fixed effort per attempt (ROUT-1132)', () => {
     expect(applied).toMatchObject({ applied: { effort: 'low' }, effortReason: 'remembered' })
   })
 
-  it('keep: the client effort passes, nothing is imposed', () => {
+  it('keep: the client effort passes, nothing is imposed (the router decision is still the remembered one)', () => {
     const applied = resolveAttemptCallConfig({ callDecision: decision('low', { effort: 'keep' }), attempt: { model: reasoning }, original: { reasoning_effort: 'high' }, protocol: 'openai' })
     expect(applied!.applied.effort).toBeUndefined()
     expect(applied!.skipped).toContainEqual({ setting: 'effort', reason: 'client_kept' })
@@ -275,8 +292,8 @@ describe('remembered effort store (ROUT-1132)', () => {
   })
 
   it('write rule per reason', () => {
-    expect(['first_round', 'changed', 'not_remembered', 'remembered', 'no_task', undefined].map(r => effortWriteFor(r as never)))
-      .toEqual(['replace', 'replace', 'if_absent', undefined, undefined, undefined])
+    expect(['first_round', 'changed', 'not_remembered', 'remembered', undefined].map(r => effortWriteFor(r as never)))
+      .toEqual(['replace', 'replace', 'if_absent', undefined, undefined])
   })
 })
 

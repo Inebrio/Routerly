@@ -826,12 +826,11 @@ export interface CallConfig {
   fixedEffortPerTask?: boolean
 }
 /**
- * Why a round ran with the effort it did under `fixedEffortPerTask` (ROUT-1132): `first_round` decided it and
- * remembers it; `remembered` reused the task's; `changed` decided again because the configuration no longer admits
- * the remembered value; `not_remembered` decided normally (no memory: expired, lost or never written); `no_task`
- * decided normally because the request has no turn anchor to remember it by.
+ * Why a round ran with the effort it did under `fixedEffortPerTask` (ROUT-1132): `first_round` opened the task and
+ * remembers its effort; `remembered` reused the task's; `changed` decided again because the configuration no longer
+ * admits the remembered value; `not_remembered` decided normally (no memory: expired, lost, or no turn anchor).
  */
-export type CallEffortReason = 'first_round' | 'remembered' | 'changed' | 'not_remembered' | 'no_task'
+export type CallEffortReason = 'first_round' | 'remembered' | 'changed' | 'not_remembered'
 /** `tools_unsupported`: the model takes no reasoning effort in a request with tools, so the effort is not sent (ROUT-1127). */
 export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid' | 'tools_unsupported'
 export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }

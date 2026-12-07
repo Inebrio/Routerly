@@ -80,7 +80,7 @@ export type EffortWrite = 'replace' | 'if_absent';
 /**
  * The write rule of each reason (ROUT-1132): a round that opens the task, or decides again because the remembered
  * value is no longer admitted, replaces it; a round that found nothing writes only if no parallel round wrote
- * first; a round that reused it, or has no task, writes nothing.
+ * first; a round that reused it writes nothing (its use already slid the TTL).
  */
 export function effortWriteFor(reason: CallEffortReason | undefined): EffortWrite | undefined {
   if (reason === 'first_round' || reason === 'changed') return 'replace';
@@ -267,12 +267,16 @@ export async function rememberToolLoopRound(
   await persist(map);
 }
 
-/** The round remembered for `key`, if still inside the TTL. A hit slides the TTL forward. */
-export async function recallToolLoopRound(key: string | undefined): Promise<RememberedRound | undefined> {
+/**
+ * The round remembered for `key`, if still inside the TTL. A hit slides the TTL forward, except with
+ * `touch: false` (route_preview: it reads, it never extends the memory nor writes the file).
+ */
+export async function recallToolLoopRound(key: string | undefined, opts: { touch?: boolean } = {}): Promise<RememberedRound | undefined> {
   if (!key) return undefined;
   const map = await loopMap();
   const e = map.get(key);
   if (!e || e.ts < Date.now() - TOOL_LOOP_TTL_MS) return undefined;
+  if (opts.touch === false) return { ...e };
   e.ts = Date.now();
   await persist(map);
   return e;

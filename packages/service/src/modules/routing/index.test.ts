@@ -254,7 +254,7 @@ describe('routing module', () => {
       expect(await recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
     })
 
-    it('fixedEffortPerTask with keepModelInToolLoop off: a served round remembers the decided effort, a failed or client-kept one nothing (ROUT-1132)', async () => {
+    it('fixedEffortPerTask with keepModelInToolLoop off: a served round remembers the decided effort, a failed one nothing (ROUT-1132)', async () => {
       const { recallToolLoopRound, toolLoopState } = await import('./routingMemoryStore.js')
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
@@ -282,8 +282,12 @@ describe('routing module', () => {
       expect(served?.model).toBeUndefined()
       // Every candidate failed: the round ends in a block and nothing is remembered.
       expect(await recallToolLoopRound(await round('q-1132-fail', { kind: 'block', status: 503, body: {} }))).toBeUndefined()
-      // The client sent its own effort and the settings keep it: it is not the task's effort.
-      expect(await recallToolLoopRound(await round('q-1132-kept', { kind: 'json' }, { reasoning_effort: 'high' }, { effort: 'keep' }))).toBeUndefined()
+      // The client sent its own effort and the settings keep it: the client's passes, the task remembers the router's decision.
+      expect(await recallToolLoopRound(await round('q-1132-kept', { kind: 'json' }, { reasoning_effort: 'high' }, { effort: 'keep' }))).toMatchObject({ effort: 'low' })
+      // Served by a fallback model that takes no effort (skipped as unsupported): the task keeps the decided effort.
+      model.capabilities = { reasoningEffort: false }
+      expect(await recallToolLoopRound(await round('q-1132-fallback', { kind: 'json' }))).toMatchObject({ effort: 'low' })
+      model.capabilities = { reasoningEffort: true }
       // With override, the decided effort is remembered even if the client sent another one.
       expect(await recallToolLoopRound(await round('q-1132-over', { kind: 'json' }, { reasoning_effort: 'high' }))).toMatchObject({ effort: 'low' })
     })

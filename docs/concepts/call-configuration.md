@@ -137,10 +137,10 @@ A coding agent works in rounds: it asks the model, runs a tool, sends the result
 - **Only the effort is fixed.** The output cap and verbosity still follow the tier of each round.
 - **A task** is recognised the same way as for [keeping the same model during tool use](routing.md#same-model-during-tool-use-keepmodelintoolloop): the conversation up to the user message that started it. The memory is shared with that option (`data/tool-loop.json`, one hour after its last use, survives a restart) but works without it: with `keepModelInToolLoop` off the model is chosen again on each round and only the effort is kept. With it on, a pinned round reuses the whole decision of the first round, as before.
 - **What is remembered** is the effort the call settings decided (none, when the tier has no effort), not what a single model accepted: a fallback model that does not take effort skips it (`unsupported`) and the task keeps its value. A round that no model served remembers nothing.
-- **Client values.** With `clientValues.effort: keep` an effort sent by the client passes through and is not remembered; with `override` the remembered effort wins even when the client sends another one.
-- **The configuration changes during the task.** When the remembered value is no longer one the tiers can produce (a column changed, or a `values` policy range moved), the round decides again and its value becomes the task's.
+- **Client values.** With `clientValues.effort: keep` an effort sent by the client passes through and nothing is imposed (the task still remembers the router's decision for the rounds where the client sends none); with `override` the remembered effort wins even when the client sends another one.
+- **The configuration changes during the task.** When the remembered value is no longer one the tiers can produce (no column holds it any more, or it is outside the range of the columns when a policy runs in `values` mode), the round decides again and its value becomes the task's. A round pinned by `keepModelInToolLoop` keeps its tier, cap and verbosity and takes the effort of that tier's column as configured now.
 - **Parallel rounds.** When a task has no remembered effort (expired), the first round that finishes writes it; a parallel one does not overwrite it.
-- **`route_preview`** (MCP) neither reads nor writes this memory.
+- **`route_preview`** (MCP) applies no fixed effort and never extends or writes this memory; it still shows a model pinned by `keepModelInToolLoop`.
 
 Each round says why it ran with its effort: `effortReason` in the `router:call-config` trace entry and in the usage record's `callConfig`:
 
@@ -149,8 +149,7 @@ Each round says why it ran with its effort: `effortReason` in the `router:call-c
 | `first_round` | The round opened the task: its effort is remembered |
 | `remembered` | The task's remembered effort was used |
 | `changed` | The remembered effort is no longer admitted by the configuration: decided again and remembered |
-| `not_remembered` | Nothing remembered for the task (expired after an hour, lost, or never written): decided normally and remembered |
-| `no_task` | The request has no user message to recognise the task by: decided normally, nothing remembered |
+| `not_remembered` | Nothing remembered for the task (expired after an hour, lost, never written, or no user message to recognise the task by): decided normally and remembered when the task can be recognised, unless a parallel round wrote first |
 
 ## Which models get which setting
 
