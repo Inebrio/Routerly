@@ -23,6 +23,7 @@ import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provide
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
+import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import {
   startCopilotDeviceFlow, pollCopilotDeviceFlow, exchangeCopilotToken,
   keepAuthorization, peekAuthorization, consumeAuthorization, CopilotAuthError,
@@ -322,6 +323,13 @@ export const connectionQuotaSchema = z.object({
     if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
   })).max(20).optional(),
   freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
+  // Quota weight per token kind, relative to input (ROUT-1258). A component left out = from the model price.
+  weights: z.object({
+    input: z.number().finite().min(0).optional(),
+    output: z.number().finite().min(0).optional(),
+    cacheRead: z.number().finite().min(0).optional(),
+    cacheWrite: z.number().finite().min(0).optional(),
+  }).strict().optional(),
 });
 
 const usdPerMillion = z.number().finite().min(0);
@@ -427,11 +435,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(connections.map(redactConnection));
   });
 
-  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured).
+  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured),
+  // and the effective quota weights of each of its models (ROUT-1258).
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    if (!(await readConfig('connections')).some(c => c.id === req.params.id)) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    const models = (await readConfig('instances')).filter(m => m.connectionId === connection.id);
+    return reply.send({
+      windows: await getConnectionQuotaWindows(req.params.id),
+      weights: models.map(m => effectiveQuotaWeights(m, connection)),
+    });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
