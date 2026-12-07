@@ -128,7 +128,7 @@ describe('a stale read stops the command (AC2)', () => {
     await expect(run(make, ...args)).rejects.toThrow('exit 1');
     expect(writes()).toHaveLength(1);
     const name = args.includes('my-pass') ? 'my-pass' : 'my-api';
-    expect(err.join('\n')).toContain(message.replace('my-api', name));
+    expect(err.join('\n')).toContain(`Error: ${message.replace('my-api', name)}`);
   });
 
   it.each([
