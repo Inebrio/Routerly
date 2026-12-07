@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, inertiaConfigIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaConfigIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -507,6 +507,77 @@ export const setRoutingModelsTool: McpToolEntry = {
     const saved = res.body as RouterConfig
     const llm = llmRoutingModels((saved.policies ?? []).find((p) => p.type === 'llm')?.config, saved)
     return jsonResult({ routerId: saved.id, enabled: policy.enabled, model: llm.model, fallbackModelIds: llm.fallbackModelIds, timeoutMs: llm.timeoutMs, source: llm.source, revision: saved.revision })
+  },
+}
+
+/** The inertia settings set_inertia_policy writes, each a whole number in INERTIA_RANGES. */
+const INERTIA_NUMBER_FIELDS = ['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const
+
+/**
+ * set_inertia_policy (ROUT-1262): the router's own `inertia` routing policy through PUT /api/routers/:id, so validation,
+ * permission, revision and audit are the route's. A value not given is kept; the merged config is checked with the
+ * shared inertiaConfigIssues before any write. Profiles have set_profile_policy.
+ */
+export const setInertiaPolicyTool: McpToolEntry = {
+  name: 'set_inertia_policy',
+  description:
+    "Set the inertia routing policy of a router (keeps the model that served the conversation, so its prompt cache is reused): enabled (true switches it on, false off keeping its settings), mode (always: keep the model; savings: switch only when the saving pays the cache rewrite; null removes the mode), ttlMinutes (1-60), fullStrengthTokens (1000-1000000), expectedCalls (1-100); null removes a number (the default applies). A value not given is kept. A router without the policy gets it added only with enabled true. Refused for a router linked to a routing profile (use set_profile_policy on the profile) and for an orchestrator. Answers the policy and the new revision. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      enabled: { type: 'boolean' },
+      mode: { type: ['string', 'null'], enum: [...INERTIA_MODES, null] },
+      ttlMinutes: { type: ['integer', 'null'] },
+      fullStrengthTokens: { type: ['integer', 'null'] },
+      expectedCalls: { type: ['integer', 'null'] },
+      ...REVISION_PROPERTY,
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const { routerId, enabled, revision } = args as { routerId?: string; enabled?: unknown; revision?: unknown }
+    const fields = ['mode', ...INERTIA_NUMBER_FIELDS] as const
+    if (enabled === undefined && fields.every((f) => args[f] === undefined)) {
+      return errorResult(`Give enabled, ${fields.join(', ')} or some of them. Nothing was changed.`)
+    }
+    if (enabled !== undefined && typeof enabled !== 'boolean') return errorResult('enabled must be true or false. Nothing was changed.')
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const router = resolved.router
+    // The policies below are built on this read: a stale revision is refused before them, and again by the route.
+    const stale = revisionError(revision, router)
+    if (stale) return stale
+    if (router.kind === 'orchestrator') return errorResult('The router is an orchestrator: it has no routing policies. Nothing was changed.')
+    const profileId = router.routingProfileId ?? router.profileId
+    if (profileId) return errorResult(`The router is linked to routing profile ${profileId}: its policies apply, not the router's. Use set_profile_policy on the profile. Nothing was changed.`)
+    const policies = [...(router.policies ?? [])]
+    let index = policies.findIndex((p) => p.type === 'inertia')
+    if (index === -1) {
+      if (enabled !== true) return errorResult('The router has no inertia policy: give enabled true to add it. Nothing was changed.')
+      index = policies.push({ type: 'inertia', enabled: true }) - 1
+    }
+    const policy = policies[index]!
+    const config: Record<string, unknown> = { ...(policy.config as Record<string, unknown> | undefined) }
+    for (const f of fields) {
+      if (args[f] === null) delete config[f]
+      else if (args[f] !== undefined) config[f] = args[f]
+    }
+    const issues = inertiaConfigIssues(config)
+    if (issues.length > 0) {
+      return errorResult(`Invalid inertia config: ${issues.map((i) => `${i.path || 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
+    }
+    const { config: _old, ...rest } = policy
+    policies[index] = { ...rest, enabled: enabled ?? policy.enabled, ...(Object.keys(config).length ? { config } : {}) } as typeof policy
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { policies, revision } })
+    if (res.status >= 400) return apiResult(res)
+    const saved = res.body as RouterConfig
+    const written = (saved.policies ?? []).find((p) => p.type === 'inertia')
+    return jsonResult({ routerId: saved.id, enabled: written?.enabled ?? false, config: written?.config ?? {}, revision: saved.revision })
   },
 }
 
