@@ -806,11 +806,8 @@
           "not_valid": "Niciun model preferat nu poate servi acum: politicile routerului care nu apelează un model îi ordonează modelele."
         },
         "served": {
-          "dedicated": "Modelul dedicat {{model}} servește cererea, fără rutare IA.",
-          "client": "Modelul cerut de client, {{model}}, servește cererea, fără rutare IA.",
           "router": "Niciun model preferat nu putea servi: politicile routerului care nu apelează un model au ales {{model}}, fără rutare IA."
         },
-        "servedBy": "Servită de",
         "preferred": "Modele preferate",
         "leftOut": "Excluse",
         "notValid": {

@@ -806,11 +806,8 @@
           "not_valid": "Hakuna modeli inayopendelewa inayoweza kuhudumia sasa: sera za router zisizoita modeli hupanga modeli zake."
         },
         "served": {
-          "dedicated": "Modeli maalum {{model}} inahudumia ombi, bila njia ya AI.",
-          "client": "Modeli aliyoomba mteja, {{model}}, inahudumia ombi, bila njia ya AI.",
           "router": "Hakuna modeli inayopendelewa iliyoweza kuhudumia: sera za router zisizoita modeli zilichagua {{model}}, bila njia ya AI."
         },
-        "servedBy": "Imehudumiwa na",
         "preferred": "Modeli zinazopendelewa",
         "leftOut": "Zilizoachwa nje",
         "notValid": {

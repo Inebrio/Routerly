@@ -806,11 +806,8 @@
           "not_valid": "Mikään suosittu malli ei voi palvella nyt: routerin käytännöt, jotka eivät kutsu mallia, järjestävät sen mallit."
         },
         "served": {
-          "dedicated": "Oma malli {{model}} palvelee pyynnön ilman AI-reititystä.",
-          "client": "Asiakkaan pyytämä malli {{model}} palvelee pyynnön ilman AI-reititystä.",
           "router": "Mikään suosittu malli ei voinut palvella: routerin käytännöt, jotka eivät kutsu mallia, valitsivat mallin {{model}} ilman AI-reititystä."
         },
-        "servedBy": "Palvelija",
         "preferred": "Suositut mallit",
         "leftOut": "Jätetty pois",
         "notValid": {

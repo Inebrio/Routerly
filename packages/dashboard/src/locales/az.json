@@ -806,11 +806,8 @@
           "not_valid": "Heç bir üstün tutulan model indi xidmət edə bilmir: router-in model çağırmayan siyasətləri onun modellərini sıralayır."
         },
         "served": {
-          "dedicated": "Ayrılmış model {{model}} sorğuya AI yönləndirməsi olmadan xidmət edir.",
-          "client": "Müştərinin istədiyi model {{model}} sorğuya AI yönləndirməsi olmadan xidmət edir.",
           "router": "Heç bir üstün tutulan model xidmət edə bilmədi: router-in model çağırmayan siyasətləri {{model}} modelini AI yönləndirməsi olmadan seçdi."
         },
-        "servedBy": "Xidmət edən",
         "preferred": "Üstün tutulan modellər",
         "leftOut": "Kənarda qalanlar",
         "notValid": {

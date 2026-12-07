@@ -806,11 +806,8 @@
           "not_valid": "Tidak ada model pilihan yang dapat melayani sekarang: kebijakan router yang tidak memanggil model mengurutkan modelnya."
         },
         "served": {
-          "dedicated": "Model khusus {{model}} melayani permintaan, tanpa routing AI.",
-          "client": "Model yang diminta klien, {{model}}, melayani permintaan, tanpa routing AI.",
           "router": "Tidak ada model pilihan yang dapat melayani: kebijakan router yang tidak memanggil model memilih {{model}}, tanpa routing AI."
         },
-        "servedBy": "Dilayani oleh",
         "preferred": "Model pilihan",
         "leftOut": "Dikecualikan",
         "notValid": {

@@ -806,11 +806,8 @@
           "not_valid": "No preferred model can serve now: the router's policies that do not call a model order its models."
         },
         "served": {
-          "dedicated": "The dedicated model {{model}} serves the request, without AI routing.",
-          "client": "The model asked by the client, {{model}}, serves the request, without AI routing.",
           "router": "No preferred model could serve: the router's policies that do not call a model chose {{model}}, without AI routing."
         },
-        "servedBy": "Served by",
         "preferred": "Preferred models",
         "leftOut": "Left out",
         "notValid": {

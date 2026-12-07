@@ -2365,14 +2365,16 @@ describe('TraceEntryRenderer — accessory requests rule (ROUT-1222)', () => {
   const show = (message: string, details: Record<string, unknown>) =>
     render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
 
-  it('router:result served by the dedicated model reads as a sentence with type, mode and model', () => {
+  // ROUT-1111: router:result is the order decided before the call; the first model may fail and a reserve answer.
+  it('router:result with a preferred model first lists the reserves and never claims who served', () => {
     const { container } = show('router:result', { note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated', final: [{ model: 'anthropic/claude-haiku-4-5', weight: 1, hasPrompt: false }, { model: 'openai/b', weight: 0.5, hasPrompt: false }] });
-    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe('The dedicated model anthropic/claude-haiku-4-5 serves the request, without AI routing.');
+    expect(screen.queryByTestId('trace-auxiliary-rule')).toBeNull();
     expect(container.textContent).toContain('Accessory requests without AI routing');
     expect(container.textContent).toContain('Accessory request Classifier');
     expect(container.textContent).toContain('Who serves them Dedicated model');
+    expect(container.textContent).toContain('Reserve models openai/b');
+    expect(container.textContent).not.toMatch(/serves the request|Served by/);
     expect(container.textContent).not.toContain('auxiliary_request');
-    expect(container.textContent).not.toContain('openai/b');
     cleanup();
   });
 

@@ -806,11 +806,8 @@
           "not_valid": "当前没有首选模型可以处理：由 router 中不调用模型的策略为其模型排序。"
         },
         "served": {
-          "dedicated": "专用模型 {{model}} 处理该请求，不经 AI 路由。",
-          "client": "客户端请求的模型 {{model}} 处理该请求，不经 AI 路由。",
           "router": "没有首选模型可以处理：router 中不调用模型的策略选择了 {{model}}，不经 AI 路由。"
         },
-        "servedBy": "处理者",
         "preferred": "首选模型",
         "leftOut": "已排除",
         "notValid": {

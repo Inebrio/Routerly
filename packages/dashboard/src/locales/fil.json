@@ -806,11 +806,8 @@
           "not_valid": "Walang ginustong modelo ang makapagsisilbi ngayon: inaayos ng mga patakaran ng router na hindi tumatawag ng modelo ang mga modelo nito."
         },
         "served": {
-          "dedicated": "Pinagsisilbihan ng nakalaang modelong {{model}} ang kahilingan, nang walang AI routing.",
-          "client": "Pinagsisilbihan ng modelong hiniling ng client, {{model}}, ang kahilingan, nang walang AI routing.",
           "router": "Walang ginustong modelo ang nakapagsilbi: pinili ng mga patakaran ng router na hindi tumatawag ng modelo ang {{model}}, nang walang AI routing."
         },
-        "servedBy": "Pinagsilbihan ng",
         "preferred": "Mga ginustong modelo",
         "leftOut": "Hindi isinama",
         "notValid": {
