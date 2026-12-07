@@ -3945,6 +3945,7 @@
         "exception": "en undtagelsesregel sendte kaldet hertil",
         "client_model_required": "klienten angav denne model, og routeren kræver den",
         "tool_loop_model_kept": "beholdt modellen fra den igangværende værktøjsløkke",
+        "cache_affinity": "samtalen bliver på denne model (cache-affinitet)",
         "single_candidate": "den eneste model, der kunne svare",
         "experiment": "valgt af et eksperiment",
         "orchestrator": "valgt af en orkestrator",

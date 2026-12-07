@@ -3945,6 +3945,7 @@
         "exception": "an exception rule sent the call here",
         "client_model_required": "the client named this model and the router requires it",
         "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "cache_affinity": "the conversation stays on this model (cache affinity)",
         "single_candidate": "the only model that could answer",
         "experiment": "chosen by an experiment",
         "orchestrator": "chosen by an orchestrator",

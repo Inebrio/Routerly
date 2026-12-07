@@ -3945,6 +3945,7 @@
         "exception": "en undantagsregel skickade anropet hit",
         "client_model_required": "klienten angav den här modellen och routern kräver den",
         "tool_loop_model_kept": "behöll modellen för den pågående verktygsloopen",
+        "cache_affinity": "konversationen stannar på denna modell (cache-affinitet)",
         "single_candidate": "den enda modell som kunde svara",
         "experiment": "vald av ett experiment",
         "orchestrator": "vald av en orkestrerare",

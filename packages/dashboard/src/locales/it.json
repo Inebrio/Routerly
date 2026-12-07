@@ -3984,6 +3984,7 @@
         "exception": "una regola di eccezione ha mandato qui la chiamata",
         "client_model_required": "il client ha indicato questo modello e il router lo impone",
         "tool_loop_model_kept": "mantenuto il modello del ciclo di tool in corso",
+        "cache_affinity": "la conversazione resta su questo modello (affinità di cache)",
         "single_candidate": "l'unico modello che poteva rispondere",
         "experiment": "scelto da un esperimento",
         "orchestrator": "scelto da un orchestratore",

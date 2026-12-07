@@ -3945,6 +3945,7 @@
         "exception": "uma regra de exceção enviou a chamada para cá",
         "client_model_required": "o cliente indicou este modelo e o roteador exige",
         "tool_loop_model_kept": "mantido o modelo do ciclo de ferramentas em andamento",
+        "cache_affinity": "a conversa permanece neste modelo (afinidade de cache)",
         "single_candidate": "o único modelo que podia responder",
         "experiment": "escolhido por um experimento",
         "orchestrator": "escolhido por um orquestrador",

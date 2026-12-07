@@ -3945,6 +3945,7 @@
         "exception": "una regla de excepción envió la llamada aquí",
         "client_model_required": "el cliente indicó este modelo y el router lo exige",
         "tool_loop_model_kept": "se mantuvo el modelo del bucle de herramientas en curso",
+        "cache_affinity": "la conversación se mantiene en este modelo (afinidad de caché)",
         "single_candidate": "el único modelo que podía responder",
         "experiment": "elegido por un experimento",
         "orchestrator": "elegido por un orquestador",

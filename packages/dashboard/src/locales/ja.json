@@ -3945,6 +3945,7 @@
         "exception": "例外ルールによりこの呼び出しが振り分けられました",
         "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
         "tool_loop_model_kept": "進行中のツールループのモデルを維持",
+        "cache_affinity": "会話はこのモデルに留まる（キャッシュアフィニティ）",
         "single_candidate": "応答できる唯一のモデル",
         "experiment": "実験が選択",
         "orchestrator": "オーケストレーターが選択",

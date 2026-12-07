@@ -3945,6 +3945,7 @@
         "exception": "peraturan pengecualian menghantar panggilan ke sini",
         "client_model_required": "klien menamakan model ini dan penghala mewajibkannya",
         "tool_loop_model_kept": "model gelung alat yang sedang berjalan dikekalkan",
+        "cache_affinity": "perbualan kekal pada model ini (afiniti cache)",
         "single_candidate": "satu-satunya model yang boleh menjawab",
         "experiment": "dipilih oleh eksperimen",
         "orchestrator": "dipilih oleh orkestrator",

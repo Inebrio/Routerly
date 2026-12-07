@@ -266,9 +266,26 @@ describe('inertia always: where it does not apply', () => {
     expect(entry(res, 'router:result')).toMatchObject({ note: 'client_model_required' })
   })
 
-  it('a single candidate is served as it always was', async () => {
-    const { res } = await turn([always, cheapest], { ids: ['a'] })
+  it('a single candidate that is the held model: the trace says it is kept', async () => {
+    const { res, turn: t } = await turn([...REMOTE, always, cheapest], { ids: ['a'] })
     expect(order(res)).toEqual(['a'])
+    expect(entry(res, 'router:cache-affinity')).toMatchObject({ note: 'kept', model: 'a', skippedPolicies: ['llm', 'decision', 'semantic-intent'] })
+    expect(entry(res, 'router:result')).toMatchObject({ note: 'cache_affinity_kept' })
+    expect(remoteCalls()).toBe(0)
+    expect(t!.pin).toEqual({ held: 'a' })
+  })
+
+  it('a single candidate with nothing held (first turn) is served as it always was', async () => {
+    const { res } = await turn([always, cheapest], { ids: ['a'], held: null })
+    expect(order(res)).toEqual(['a'])
+    expect(entry(res, 'router:result')).toMatchObject({ note: 'single_candidate_bypass' })
+    expect(res.trace.some(e => e.message === 'router:cache-affinity' && (e.details as { note?: string }).note === 'kept')).toBe(false)
+  })
+
+  it('a single candidate that is not the held model: the release is traced and the note stays single_candidate_bypass', async () => {
+    const { res } = await turn([always, cheapest], { ids: ['b'], held: 'a' })
+    expect(order(res)).toEqual(['b'])
+    expect(entry(res, 'router:cache-affinity')).toMatchObject({ note: 'released', model: 'a' })
     expect(entry(res, 'router:result')).toMatchObject({ note: 'single_candidate_bypass' })
   })
 

@@ -3945,6 +3945,7 @@
         "exception": "reguła wyjątku skierowała wywołanie tutaj",
         "client_model_required": "klient podał ten model, a router go wymaga",
         "tool_loop_model_kept": "zachowano model trwającej pętli narzędzi",
+        "cache_affinity": "rozmowa pozostaje przy tym modelu (powinowactwo pamięci podręcznej)",
         "single_candidate": "jedyny model, który mógł odpowiedzieć",
         "experiment": "wybrany przez eksperyment",
         "orchestrator": "wybrany przez orkiestrator",

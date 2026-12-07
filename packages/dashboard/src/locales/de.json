@@ -3945,6 +3945,7 @@
         "exception": "eine Ausnahmeregel hat den Aufruf hierher geleitet",
         "client_model_required": "der Client hat dieses Modell genannt und der Router verlangt es",
         "tool_loop_model_kept": "Modell der laufenden Tool-Schleife beibehalten",
+        "cache_affinity": "Die Konversation bleibt bei diesem Modell (Cache-Affinität)",
         "single_candidate": "das einzige Modell, das antworten konnte",
         "experiment": "von einem Experiment gewählt",
         "orchestrator": "von einem Orchestrator gewählt",

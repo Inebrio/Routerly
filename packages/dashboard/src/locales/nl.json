@@ -3945,6 +3945,7 @@
         "exception": "een uitzonderingsregel stuurde de aanroep hierheen",
         "client_model_required": "de client noemde dit model en de router eist het",
         "tool_loop_model_kept": "model van de lopende toollus behouden",
+        "cache_affinity": "het gesprek blijft op dit model (cache-affiniteit)",
         "single_candidate": "het enige model dat kon antwoorden",
         "experiment": "gekozen door een experiment",
         "orchestrator": "gekozen door een orchestrator",

@@ -3945,6 +3945,7 @@
         "exception": "o regulă de excepție a trimis apelul aici",
         "client_model_required": "clientul a indicat acest model, iar routerul îl impune",
         "tool_loop_model_kept": "s-a păstrat modelul buclei de instrumente în curs",
+        "cache_affinity": "conversația rămâne pe acest model (afinitate de cache)",
         "single_candidate": "singurul model care putea răspunde",
         "experiment": "ales de un experiment",
         "orchestrator": "ales de un orchestrator",

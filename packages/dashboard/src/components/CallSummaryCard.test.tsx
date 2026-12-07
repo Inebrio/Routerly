@@ -39,6 +39,13 @@ describe('CallSummaryCard (ROUT-1104)', () => {
     expect(screen.getByTestId('summary-decision').textContent).toContain('decided by the');
   });
 
+  it('a call kept on its model by cache affinity says so, not "model selector"', () => {
+    show(base({ decision: { servedModel: 'gpt-4o', changed: false, reason: 'cache_affinity', attempts: 1 } }));
+    const text = screen.getByTestId('summary-decision').textContent ?? '';
+    expect(text).toContain('the conversation stays on this model (cache affinity)');
+    expect(text).not.toContain('model selector');
+  });
+
   it('old record: "not recorded", never invented values', () => {
     const { request: _r, decision: _d, ...rest } = base();
     show(rest as CallSummary);

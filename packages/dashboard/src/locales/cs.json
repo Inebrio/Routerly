@@ -3945,6 +3945,7 @@
         "exception": "výjimečné pravidlo poslalo volání sem",
         "client_model_required": "klient uvedl tento model a router jej vyžaduje",
         "tool_loop_model_kept": "ponechán model probíhající smyčky nástrojů",
+        "cache_affinity": "konverzace zůstává u tohoto modelu (afinita mezipaměti)",
         "single_candidate": "jediný model, který mohl odpovědět",
         "experiment": "vybral experiment",
         "orchestrator": "vybral orchestrátor",

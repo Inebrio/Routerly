@@ -3945,6 +3945,7 @@
         "exception": "bir istisna kuralı çağrıyı buraya yönlendirdi",
         "client_model_required": "istemci bu modeli belirtti ve yönlendirici bunu zorunlu tutuyor",
         "tool_loop_model_kept": "devam eden araç döngüsünün modeli korundu",
+        "cache_affinity": "konuşma bu modelde kalıyor (önbellek yakınlığı)",
         "single_candidate": "yanıt verebilen tek model",
         "experiment": "bir deney seçti",
         "orchestrator": "bir orkestratör seçti",

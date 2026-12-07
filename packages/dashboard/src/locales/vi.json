@@ -3945,6 +3945,7 @@
         "exception": "một quy tắc ngoại lệ đã chuyển lệnh gọi đến đây",
         "client_model_required": "máy khách chỉ định mô hình này và bộ định tuyến bắt buộc",
         "tool_loop_model_kept": "giữ mô hình của vòng lặp công cụ đang chạy",
+        "cache_affinity": "cuộc trò chuyện giữ nguyên mô hình này (ưu tiên bộ nhớ đệm)",
         "single_candidate": "mô hình duy nhất có thể trả lời",
         "experiment": "do một thử nghiệm chọn",
         "orchestrator": "do một bộ điều phối chọn",

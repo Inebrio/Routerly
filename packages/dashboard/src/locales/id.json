@@ -3945,6 +3945,7 @@
         "exception": "aturan pengecualian mengirim panggilan ke sini",
         "client_model_required": "klien menyebut model ini dan router mewajibkannya",
         "tool_loop_model_kept": "model dari loop alat yang sedang berjalan dipertahankan",
+        "cache_affinity": "percakapan tetap pada model ini (afinitas cache)",
         "single_candidate": "satu-satunya model yang bisa menjawab",
         "experiment": "dipilih oleh eksperimen",
         "orchestrator": "dipilih oleh orkestrator",

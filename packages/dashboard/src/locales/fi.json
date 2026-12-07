@@ -3945,6 +3945,7 @@
         "exception": "poikkeussääntö ohjasi kutsun tänne",
         "client_model_required": "asiakas nimesi tämän mallin ja reititin vaatii sen",
         "tool_loop_model_kept": "säilytettiin käynnissä olevan työkaluluupin malli",
+        "cache_affinity": "keskustelu pysyy tässä mallissa (välimuistiaffiniteetti)",
         "single_candidate": "ainoa malli, joka pystyi vastaamaan",
         "experiment": "kokeilun valitsema",
         "orchestrator": "orkestraattorin valitsema",

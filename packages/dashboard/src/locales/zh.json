@@ -3945,6 +3945,7 @@
         "exception": "例外规则把调用发到了这里",
         "client_model_required": "客户端指定了此模型,路由器要求使用",
         "tool_loop_model_kept": "保留了进行中的工具循环所用的模型",
+        "cache_affinity": "对话保持在此模型上（缓存亲和）",
         "single_candidate": "唯一能够应答的模型",
         "experiment": "由实验选择",
         "orchestrator": "由编排器选择",

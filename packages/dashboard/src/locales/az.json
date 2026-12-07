@@ -3945,6 +3945,7 @@
         "exception": "istisna qaydası çağırışı bura göndərdi",
         "client_model_required": "müştəri bu modeli göstərdi və marşrutlaşdırıcı onu tələb edir",
         "tool_loop_model_kept": "davam edən alət dövrəsinin modeli saxlanıldı",
+        "cache_affinity": "söhbət bu modeldə qalır (keş yaxınlığı)",
         "single_candidate": "cavab verə bilən yeganə model",
         "experiment": "təcrübə seçdi",
         "orchestrator": "orkestrator seçdi",

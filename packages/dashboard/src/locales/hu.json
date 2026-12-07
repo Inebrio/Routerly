@@ -3945,6 +3945,7 @@
         "exception": "egy kivételszabály ide irányította a hívást",
         "client_model_required": "a kliens ezt a modellt nevezte meg, és a router megköveteli",
         "tool_loop_model_kept": "a folyamatban lévő eszközciklus modellje megmaradt",
+        "cache_affinity": "a beszélgetés ennél a modellnél marad (gyorsítótár-affinitás)",
         "single_candidate": "az egyetlen modell, amely válaszolhatott",
         "experiment": "kísérlet választotta",
         "orchestrator": "orkesztrátor választotta",

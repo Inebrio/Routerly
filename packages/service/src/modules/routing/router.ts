@@ -458,9 +458,16 @@ export async function scoreCandidates(
     const fallbacks: RoutingCandidate[] = pinned || clientModelRequired
       ? ordered.filter(c => c !== only).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
       : [];
+    // `always` holding the only valid model: the trace says it is kept, as it does when policies run (ROUT-1214).
+    const heldInBypass = affinity?.state === 'holding' && !clientModelRequired && !pinned && only.model.id === affinity.held;
+    if (heldInBypass) {
+      const entry = te('router-response', 'router:cache-affinity', { note: 'kept', model: only.model.id, skippedPolicies: enabledPolicies.filter(p => POLICY_KIND[p.type as keyof typeof POLICY_KIND] === 'remote').map(p => p.type) });
+      affinityEntries.push(entry);
+      emit?.(entry);
+    }
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : heldInBypass ? 'cache_affinity_kept' : 'single_candidate_bypass',
       ...(pinned && !clientModelRequired && loop?.task ? { task: loop.task } : {}),
     });
     emit?.(bypassEntry);

@@ -3945,6 +3945,7 @@
         "exception": "ipinadala rito ng isang exception rule ang tawag",
         "client_model_required": "pinangalanan ng client ang model na ito at kinakailangan ito ng router",
         "tool_loop_model_kept": "pinanatili ang model ng kasalukuyang tool loop",
+        "cache_affinity": "nananatili ang usapan sa modelong ito (cache affinity)",
         "single_candidate": "ang tanging model na makakasagot",
         "experiment": "pinili ng isang eksperimento",
         "orchestrator": "pinili ng isang orchestrator",
