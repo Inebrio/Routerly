@@ -4981,7 +4981,7 @@
       "client": "Values already sent by the client"
     },
     "effortReason": {
-      "first_round": "first step of the task",
+      "first_round": "set by the first step of the task",
       "remembered": "kept from the task",
       "changed": "decided again: configuration changed",
       "not_remembered": "not remembered, decided normally",

@@ -62,7 +62,7 @@ describe('call configuration CLI helpers', () => {
 describe('fixed effort reason (ROUT-1251)', () => {
   it('words every reason and never prints an unknown code', () => {
     expect(['first_round', 'remembered', 'changed', 'not_remembered', 'bogus'].map(effortReasonText)).toEqual([
-      'first step of the task', 'kept from the task', 'decided again: configuration changed', 'not remembered, decided normally', 'reason not recognized',
+      'set by the first step of the task', 'kept from the task', 'decided again: configuration changed', 'not remembered, decided normally', 'reason not recognized',
     ]);
   });
 
@@ -70,7 +70,7 @@ describe('fixed effort reason (ROUT-1251)', () => {
     const applied = { tier: 'low', source: 'router', applied: { effort: 'low' } } as const;
     expect(appliedCallConfigText({ ...applied, effortReason: 'remembered' })).toBe('low: effort=low; effort kept from the task');
     expect(appliedCallConfigText(applied)).toBe('low: effort=low');
-    expect(callConfigTraceLines({ tier: 'low', source: 'router', desired: { effort: 'low' }, effortReason: 'first_round' })).toContain('Fixed effort: first step of the task');
+    expect(callConfigTraceLines({ tier: 'low', source: 'router', desired: { effort: 'low' }, effortReason: 'first_round' })).toContain('Fixed effort: set by the first step of the task');
     expect(callConfigTraceLines({ tier: 'low', source: 'router', desired: { effort: 'low' } }).join('\n')).not.toContain('Fixed effort');
   });
 });

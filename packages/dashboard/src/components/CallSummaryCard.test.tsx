@@ -87,7 +87,7 @@ describe('CallSummaryCard (ROUT-1104)', () => {
   it('the decision says where the effort came from under fixed effort per task, and nothing when off (ROUT-1251)', () => {
     const d = (extra: object) => ({ decision: { servedModel: 'gpt-4o', changed: false as const, reason: 'single_candidate' as const, attempts: 1, tier: 'medium', ...extra } });
     const { unmount } = show(base(d({ applied: { effort: 'medium' }, effortReason: 'first_round' })));
-    expect(screen.getByTestId('summary-decision').textContent).toContain('Effort medium · first step of the task');
+    expect(screen.getByTestId('summary-decision').textContent).toContain('Effort medium · set by the first step of the task');
     unmount();
     const unknown = show(base(d({ effortReason: 'from_the_future' })));
     expect(screen.getByTestId('summary-decision').textContent).toContain('— · reason not recognized');

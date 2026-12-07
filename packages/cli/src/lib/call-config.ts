@@ -112,7 +112,7 @@ export function skipReasonText(reason: string): string {
 /** Where the round's effort came from under fixed effort per task (ROUT-1132); an unknown code is never printed raw. */
 export function effortReasonText(reason: string): string {
   return ({
-    first_round: 'first step of the task',
+    first_round: 'set by the first step of the task',
     remembered: 'kept from the task',
     changed: 'decided again: configuration changed',
     not_remembered: 'not remembered, decided normally',

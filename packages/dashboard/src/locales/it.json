@@ -5019,7 +5019,7 @@
       "client": "Valori già inviati dal client"
     },
     "effortReason": {
-      "first_round": "primo passo del compito",
+      "first_round": "deciso al primo passo del compito",
       "remembered": "mantenuto dal compito",
       "changed": "ricalcolato: configurazione cambiata",
       "not_remembered": "non ricordato, deciso normalmente",
