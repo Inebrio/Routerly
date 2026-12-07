@@ -428,7 +428,7 @@ export async function scoreCandidates(
       kind: auxiliary,
       mode,
       preferred: preferredIds,
-      ...(auxServed ? { served: auxServed.model.id } : { reason: preferredIds.length === 0 ? 'no_match' : 'not_valid' }),
+      ...(auxServed ? { first: auxServed.model.id } : { reason: preferredIds.length === 0 ? 'no_match' : 'not_valid' }),
       ...(notValid.length > 0 ? { notValid } : {}),
     });
     emit?.(auxEntry);

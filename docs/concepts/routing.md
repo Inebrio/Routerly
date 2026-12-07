@@ -493,7 +493,7 @@ that answer from local data order the targets (cost, context, capability, health
 decision model. With no such policy the targets stay in the order of the router. The rule wins over `model-preference`
 with `required`: there is no `model_not_available` for an accessory request.
 
-**Trace.** `router:auxiliary` (`kind`, `mode`, `preferred`, `served` or `reason` `no_match` / `not_valid`, `notValid`: why each model was
+**Trace.** `router:auxiliary` (`kind`, `mode`, `preferred`, `first` (the model tried first) or `reason` `no_match` / `not_valid`, `notValid`: why each model was
 left out: `unavailable`, `not_chat`, `costlier`, `privacy`, `resilience`, `limit`) and `router:result` with `note: auxiliary_request`, `auxiliary`, `mode`
 and `served`: `dedicated`, `client`, or `router` when the policies of the router ordered the targets.
 

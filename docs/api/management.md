@@ -2924,7 +2924,7 @@ The captured prompt and answer text of the trace leaves only for a holder of `tr
 
 On a router with [`keepModelInToolLoop`](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) on, the `trace` of a tool step carries `router:result` with `note: tool_loop_model_kept`, or `router:tool-loop`, with `details.task`: the 12-hex-digit fingerprint of the task.
 
-On an [accessory request](../concepts/routing.md#accessory-requests) of a router with the rule `auxiliaryRequests` on, the `trace` has `router:auxiliary` (`kind`, `mode`, `preferred`, `served` or `reason`: `no_match` or `not_valid`, and `notValid`: `{model, reason}` per model left out) and `router:result` carries `note: auxiliary_request`, `auxiliary`, `mode` and `served` (`dedicated`, `client` or `router`). The call summary (`decision.reason`) is `auxiliary_request`.
+On an [accessory request](../concepts/routing.md#accessory-requests) of a router with the rule `auxiliaryRequests` on, the `trace` has `router:auxiliary` (`kind`, `mode`, `preferred`, `first` (the model tried first) or `reason`: `no_match` or `not_valid`, and `notValid`: `{model, reason}` per model left out) and `router:result` carries `note: auxiliary_request`, `auxiliary`, `mode` and `served` (`dedicated`, `client` or `router`). The call summary (`decision.reason`) is `auxiliary_request`.
 
 Individual usage records for blocked requests carry `guardrailTriggered` (the rule identifier, e.g. `regex:pattern` or `injection:dan-mode`) and `blockedBy` (same value; present only when the outcome is `blocked`). Records where PII was redacted carry `piiRedacted` with an array of redacted entity types. Records where a guardrail triggered on the `flag` or `log` path carry `guardrailTriggered` but not `blockedBy`.
 

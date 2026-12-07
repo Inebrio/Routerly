@@ -78,7 +78,7 @@ describe('served by the rule, on both lanes, streaming and not', () => {
     expect(record.modelId).toBe(dedicated)
     expect(record.auxiliary).toBe('classifier')
     expect(traced(record, 'router:result')?.details).toMatchObject({ note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated' })
-    expect(traced(record, 'router:auxiliary')?.details).toMatchObject({ served: dedicated })
+    expect(traced(record, 'router:auxiliary')?.details).toMatchObject({ first: dedicated })
     const calls = (await readConfig('usage')).filter(u => u.routerId === router.id)
     expect(calls.every(c => c.callType === 'completion')).toBe(true)
   })

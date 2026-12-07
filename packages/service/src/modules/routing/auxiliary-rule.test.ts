@@ -92,7 +92,7 @@ describe('AC1: a dedicated model or the requested one serves, no model decides',
     expect(entry(res, 'router:policies')).toBeUndefined()
     expect(entry(res, 'router:call-config')).toBeUndefined()
     expect(res.callDecision).toBeUndefined()
-    expect(entry(res, 'router:auxiliary')?.details).toEqual({ kind: 'classifier', mode: 'models', preferred: ['ded/one', 'ded/two', `anthropic/${CLIENT}`], served: 'ded/one' })
+    expect(entry(res, 'router:auxiliary')?.details).toEqual({ kind: 'classifier', mode: 'models', preferred: ['ded/one', 'ded/two', `anthropic/${CLIENT}`], first: 'ded/one' })
     expect(entry(res, 'router:result')?.details).toMatchObject({ note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated' })
   })
 
@@ -175,7 +175,7 @@ describe('AC3: reserves, skipped models, never an AI routing', () => {
     const res = await route(router({ policies: askingPolicies }))
     expect(ids(res)[0]).toBe('ded/two')
     expect(ids(res)).not.toContain('ded/one')
-    expect(entry(res, 'router:auxiliary')?.details).toMatchObject({ served: 'ded/two', notValid: [{ model: 'ded/one', reason: 'limit' }] })
+    expect(entry(res, 'router:auxiliary')?.details).toMatchObject({ first: 'ded/two', notValid: [{ model: 'ded/one', reason: 'limit' }] })
     noRoutingCall()
   })
 
@@ -183,7 +183,7 @@ describe('AC3: reserves, skipped models, never an AI routing', () => {
     world(ALL, { 'ded/two': zero, [`anthropic/${CLIENT}`]: zero })
     const res = await route(router({ privacyRequirements: { zeroRetention: true } }))
     expect(ids(res)[0]).toBe('ded/two')
-    expect(entry(res, 'router:auxiliary')?.details).toMatchObject({ served: 'ded/two', notValid: [{ model: 'ded/one', reason: 'privacy' }] })
+    expect(entry(res, 'router:auxiliary')?.details).toMatchObject({ first: 'ded/two', notValid: [{ model: 'ded/one', reason: 'privacy' }] })
   })
 
   it('a dedicated model with an open circuit is not served first: it is the last reserve', async () => {
@@ -192,7 +192,7 @@ describe('AC3: reserves, skipped models, never an AI routing', () => {
     for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'conn-ded/one' }, { category: 'server' })
     const res = await route(router(), classifier(), store)
     expect(ids(res)).toEqual(['ded/two', `anthropic/${CLIENT}`, 'openai/t2', 'openai/t3', 'ded/one'])
-    expect(entry(res, 'router:auxiliary')?.details).toMatchObject({ served: 'ded/two', notValid: [{ model: 'ded/one', reason: 'resilience' }] })
+    expect(entry(res, 'router:auxiliary')?.details).toMatchObject({ first: 'ded/two', notValid: [{ model: 'ded/one', reason: 'resilience' }] })
   })
 
   it('every preferred model has an open circuit: the targets are ordered by the local policies, none is asked', async () => {
