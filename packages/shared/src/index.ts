@@ -239,6 +239,8 @@ export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
 export type { QuotaCost, ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
+export { AUXILIARY_SERVE_WITH } from './types/config.js';
+export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
 export { INERTIA_DEFAULTS, INERTIA_RANGES, inertiaConfigIssues } from './types/inertia.js';

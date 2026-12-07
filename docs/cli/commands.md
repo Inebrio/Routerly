@@ -721,6 +721,7 @@ routerly router create [options]
 | `--candidate-limit <spec>` | Usage limit for a candidate router (repeatable), format `<routerId>:<metric>:period\|rolling:...:<value>`. Requires a matching `--candidate`. |
 | `--quota-alert` / `--quota-alert-tokens <n>` | Create the router with the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) enabled, above `n` tokens an hour. Without them the router has no alert. Kind `router` only |
 | `--no-quota-alert` | With `--quota-alert-tokens`: save the threshold, disabled |
+| `--auxiliary-requests <mode>` / `--auxiliary-model <id>` | Create the router with the [auxiliary requests](#routerly-router-edit) setting (`client` or `models` with at least one repeated `--auxiliary-model`; `off` is the default and sends nothing). Kind `router` only; needs `router:write` |
 
 ```bash
 # An orchestrator, routing to two candidate routers in priority order (first = highest priority)
@@ -770,6 +771,8 @@ routerly router edit <router> [options]
 | `--yes` | With `--no-security`: confirm turning security off without asking |
 | `--keep-model-in-tool-loop` | Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Router kind only; needs `router:write`. `router show` prints the state. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop) |
 | `--no-keep-model-in-tool-loop` | Route every tool step of a task again; the model may change between steps (default) |
+| `--auxiliary-requests <mode>` | Who serves the auxiliary requests of a client (title, summary and the like): `off` (default, removes the setting), `client` (the model the client asked for) or `models` (dedicated models, see `--auxiliary-model`). Kind `router` only |
+| `--auxiliary-model <id>` | Dedicated chat model for the auxiliary requests; repeat it, the first is tried first and the others are reserves. Needs `--auxiliary-requests models`, which needs at least one |
 | `--inhibit-cache-rewrites` | Inhibit cache rewrites: optimizers and compactor keep the part of the conversation already sent to a provider with [prompt cache](../concepts/compactor.md#prompt-cache) as it was. Rewriting it makes the provider write the whole context again, at 1.25x the input price. Needs `router:write` and `optimizers:manage` |
 | `--no-inhibit-cache-rewrites` | A cached prefix may be rewritten (default). Same permissions. Both flags together are an error |
 | `--inhibit-costlier-models` | Inhibit costlier models: never serve a model more expensive than the one the client asked for (routers of kind `router`). Needs `router:write` |
@@ -3600,6 +3603,8 @@ routerly mcp tools
 │ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
 │ set_router_cache_settings          │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
+│ set_auxiliary_requests             │ write │ config.store           │ router:write       │ scoped only │
 └────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 
