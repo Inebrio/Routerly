@@ -2512,6 +2512,8 @@
       },
       "target": "Tavoite (% valitun mallin ikkunasta)",
       "summaryModel": "Yhteenvetomalli",
+      "summaryFallbacks": "Varomallit yhteenvetoon",
+      "summaryFallbacksHint": "Niitä kokeillaan järjestyksessä, kun yhteenvetomalli epäonnistuu, aikakatkaisee tai ei vastaa.",
       "noSummaryModel": "Ei yhteenvetomallia",
       "class": {
         "lossless": "Häviötön",

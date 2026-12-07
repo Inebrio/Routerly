@@ -2512,6 +2512,8 @@
       },
       "target": "Cél (% a választott modell ablakából)",
       "summaryModel": "Összefoglaló modell",
+      "summaryFallbacks": "Összegzési tartalék modellek",
+      "summaryFallbacksHint": "Sorrendben próbáljuk ki, ha az összegzési modell hibát jelez, túllépi az időt, vagy nem válaszol.",
       "noSummaryModel": "Nincs összefoglaló modell",
       "class": {
         "lossless": "Veszteségmentes",

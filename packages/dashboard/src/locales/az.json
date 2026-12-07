@@ -2512,6 +2512,8 @@
       },
       "target": "Hədəf (seçilmiş modelin pəncərəsinin faizi)",
       "summaryModel": "Xülasə modeli",
+      "summaryFallbacks": "Xülasə ehtiyat modelləri",
+      "summaryFallbacksHint": "Xülasə modeli səhv verərsə, vaxtı bitərsə və ya cavab verməsə, növbə ilə sınanır.",
       "noSummaryModel": "Xülasə modeli yoxdur",
       "class": {
         "lossless": "İtkisiz",

@@ -21,6 +21,7 @@ import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { SortableList } from '../../components/SortableList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { ModelFallbackList } from '../../components/ModelFallbackList';
 import { Toggle } from '../../components/Toggle';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
 import { CacheProtectionNotice } from '../../components/CacheProtectionNotice';
@@ -61,6 +62,7 @@ export function RouterCompactorTab() {
   const [mode, setMode] = useState<CompactorMode>('if-needed');
   const [target, setTarget] = useState(String(COMPACTOR_DEFAULT_TARGET_PERCENT));
   const [summaryModelId, setSummaryModelId] = useState('');
+  const [summaryFallbackIds, setSummaryFallbackIds] = useState<string[]>([]);
   const [policies, setPolicies] = useState<CompactorPolicyStep[]>([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -80,6 +82,7 @@ export function RouterCompactorTab() {
     setMode(c?.mode ?? 'if-needed');
     setTarget(String(c?.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT));
     setSummaryModelId(c?.summaryModelId ?? '');
+    setSummaryFallbackIds(c?.summaryFallbackModelIds ?? []);
     setPolicies(allPolicies(c?.policies ?? STARTER_POLICIES));
   }, [router?.compactor]);
 
@@ -110,7 +113,7 @@ export function RouterCompactorTab() {
   const waitsForLimit = cacheMayApply && (mode === 'always' || mode === 'over-threshold');
   const cacheTriggerPercent = Math.max(targetValid ? targetNum : COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
   // A custom value must be visible: the advanced section opens by itself (no hidden state).
-  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== COMPACTOR_DEFAULT_TARGET_PERCENT || policies.some(p => p.keep !== undefined);
+  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== COMPACTOR_DEFAULT_TARGET_PERCENT || policies.some(p => p.keep !== undefined) || summaryFallbackIds.length > 0;
   const disabled = !canManage;
 
   const patchPolicy = (idx: number, patch: Partial<CompactorPolicyStep>) =>
@@ -136,6 +139,7 @@ export function RouterCompactorTab() {
           mode,
           targetPercent: targetNum,
           ...(summaryModelId ? { summaryModelId } : {}),
+          ...(summaryFallbackIds.length ? { summaryFallbackModelIds: summaryFallbackIds } : {}),
           policies,
         }
       : stored && { ...stored, enabled: false };
@@ -295,6 +299,22 @@ export function RouterCompactorTab() {
                   />
                 </div>
               ))}
+            </div>
+            <div data-testid="compactor-summary-reserves" style={{ marginTop: 16, maxWidth: 420 }}>
+              <span style={fieldLabel}>{t('routers.compactor.summaryFallbacks')}</span>
+              <div style={hint}>{t('routers.compactor.summaryFallbacksHint')}</div>
+              <ModelFallbackList
+                ids={summaryFallbackIds}
+                onChange={setSummaryFallbackIds}
+                options={modelOptions(models, 'chat', summaryFallbackIds)}
+                taken={summaryModelId ? [summaryModelId] : []}
+                modelsState={modelsState}
+                ariaLabel={t('routers.compactor.summaryFallbacks')}
+                disabled={disabled || !summaryOn}
+                keepOne={false}
+                reservesOnly
+                testId="compactor-summary-fallback"
+              />
             </div>
           </AdvancedSettings>
         </>

@@ -2512,6 +2512,8 @@
       },
       "target": "目标（占所选模型窗口的百分比）",
       "summaryModel": "摘要模型",
+      "summaryFallbacks": "摘要备用模型",
+      "summaryFallbacksHint": "当摘要模型失败、超时或无响应时，按顺序依次尝试。",
       "noSummaryModel": "无摘要模型",
       "class": {
         "lossless": "无损",

@@ -2512,6 +2512,8 @@
       },
       "target": "Doel (% van het venster van het gekozen model)",
       "summaryModel": "Samenvattingsmodel",
+      "summaryFallbacks": "Reservemodellen voor de samenvatting",
+      "summaryFallbacksHint": "Worden op volgorde geprobeerd wanneer het samenvattingsmodel faalt, een time-out optreedt of niet antwoordt.",
       "noSummaryModel": "Geen samenvattingsmodel",
       "class": {
         "lossless": "Verliesvrij",

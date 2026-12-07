@@ -2551,6 +2551,8 @@
       },
       "target": "Target (% della finestra del modello scelto)",
       "summaryModel": "Modello per il riassunto",
+      "summaryFallbacks": "Riserve del riassunto",
+      "summaryFallbacksHint": "Provate in ordine quando il modello del riassunto fallisce, supera il tempo o non risponde.",
       "noSummaryModel": "Nessun modello",
       "class": {
         "lossless": "Senza perdita",

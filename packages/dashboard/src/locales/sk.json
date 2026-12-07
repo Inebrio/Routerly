@@ -2512,6 +2512,8 @@
       },
       "target": "Cieľ (% okna zvoleného modelu)",
       "summaryModel": "Sumárny model",
+      "summaryFallbacks": "Záložné modely súhrnu",
+      "summaryFallbacksHint": "Skúšajú sa postupne, keď model súhrnu zlyhá, vyprší čas alebo neodpovedá.",
       "noSummaryModel": "Žiadny sumárny model",
       "class": {
         "lossless": "Bez straty",

@@ -2512,6 +2512,8 @@
       },
       "target": "Cible (% de la fenêtre du modèle choisi)",
       "summaryModel": "Modèle de résumé",
+      "summaryFallbacks": "Modèles de réserve du résumé",
+      "summaryFallbacksHint": "Essayés dans l'ordre quand le modèle de résumé échoue, dépasse le délai ou ne répond pas.",
       "noSummaryModel": "Aucun modèle de résumé",
       "class": {
         "lossless": "Sans perte",

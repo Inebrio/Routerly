@@ -2512,6 +2512,8 @@
       },
       "target": "Hedef (seçilen modelin penceresinin %’si)",
       "summaryModel": "Özet modeli",
+      "summaryFallbacks": "Özet yedek modelleri",
+      "summaryFallbacksHint": "Özet modeli hata verdiğinde, zaman aşımına uğradığında veya yanıt vermediğinde sırayla denenir.",
       "noSummaryModel": "Özet modeli yok",
       "class": {
         "lossless": "Kayıpsız",

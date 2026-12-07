@@ -2512,6 +2512,8 @@
       },
       "target": "Sasaran (% tetingkap model terpilih)",
       "summaryModel": "Model ringkasan",
+      "summaryFallbacks": "Model simpanan ringkasan",
+      "summaryFallbacksHint": "Dicaba mengikut turutan apabila model ringkasan gagal, tamat masa atau tidak menjawab.",
       "noSummaryModel": "Tiada model ringkasan",
       "class": {
         "lossless": "Tanpa kehilangan",

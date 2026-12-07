@@ -2512,6 +2512,8 @@
       },
       "target": "目標（選択モデルのウィンドウの割合）",
       "summaryModel": "要約モデル",
+      "summaryFallbacks": "要約の予備モデル",
+      "summaryFallbacksHint": "要約モデルが失敗した場合、タイムアウトした場合、または応答がない場合に、順番に試行されます。",
       "noSummaryModel": "要約モデルなし",
       "class": {
         "lossless": "損失なし",

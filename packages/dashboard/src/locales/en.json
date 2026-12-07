@@ -2512,6 +2512,8 @@
       },
       "target": "Target (% of the chosen model's window)",
       "summaryModel": "Summary model",
+      "summaryFallbacks": "Summary reserves",
+      "summaryFallbacksHint": "Tried in order when the summary model fails, times out or answers nothing.",
       "noSummaryModel": "No summary model",
       "class": {
         "lossless": "Lossless",

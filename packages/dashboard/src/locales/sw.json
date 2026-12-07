@@ -2512,6 +2512,8 @@
       },
       "target": "Lengo (% ya dirisha la mfano uliyochaguliwa)",
       "summaryModel": "Mfano wa muhtasari",
+      "summaryFallbacks": "Modeli za akiba za muhtasari",
+      "summaryFallbacksHint": "Hujaribiwa kwa mpangilio wakati modeli ya muhtasari inashindwa, muda unaisha au haibijibu.",
       "noSummaryModel": "Hakuna mfano wa muhtasari",
       "class": {
         "lossless": "Bila hasara",

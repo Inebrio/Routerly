@@ -2512,6 +2512,8 @@
       },
       "target": "Țintă (% din fereastra modelului ales)",
       "summaryModel": "Model sumarizare",
+      "summaryFallbacks": "Modele de rezervă pentru rezumat",
+      "summaryFallbacksHint": "Încercate în ordine când modelul de rezumat eșuează, expiră timpul sau nu răspunde.",
       "noSummaryModel": "Niciun model sumarizare",
       "class": {
         "lossless": "Fără pierderi",

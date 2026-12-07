@@ -2512,6 +2512,8 @@
       },
       "target": "מטרה (% מחלון הדגם הנבחר)",
       "summaryModel": "דגם סיכום",
+      "summaryFallbacks": "מודלים חלופיים לסיום",
+      "summaryFallbacksHint": "נסה זה אחר זה כאשר מודל הסיום נכשל, פג זמנו או אינו עונה.",
       "noSummaryModel": "אין דגם סיכום",
       "class": {
         "lossless": "ללא אובדן",

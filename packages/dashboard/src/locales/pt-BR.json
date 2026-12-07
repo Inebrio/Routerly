@@ -2512,6 +2512,8 @@
       },
       "target": "Alvo (% da janela do modelo escolhido)",
       "summaryModel": "Modelo resumido",
+      "summaryFallbacks": "Reservas do resumo",
+      "summaryFallbacksHint": "Testadas em ordem quando o modelo de resumo falha, excede o tempo ou não responde.",
       "noSummaryModel": "Sem modelo resumido",
       "class": {
         "lossless": "Sem perda",

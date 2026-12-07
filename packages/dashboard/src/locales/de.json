@@ -2512,6 +2512,8 @@
       },
       "target": "Ziel (% des Fensterbereichs des gewählten Modells)",
       "summaryModel": "Zusammenfassungsmodell",
+      "summaryFallbacks": "Ersatzmodelle für die Zusammenfassung",
+      "summaryFallbacksHint": "Werden der Reihe nach versucht, wenn das Zusammenfassungsmodell fehlschlägt, die Zeit überschreitet oder nicht antwortet.",
       "noSummaryModel": "Kein Zusammenfassungsmodell",
       "class": {
         "lossless": "Verlustfrei",

@@ -2512,6 +2512,8 @@
       },
       "target": "Mục tiêu (% cửa sổ mô hình được chọn)",
       "summaryModel": "Mô hình tóm tắt",
+      "summaryFallbacks": "Mô hình dự phòng tóm tắt",
+      "summaryFallbacksHint": "Được thử theo thứ tự khi mô hình tóm tắt lỗi, hết thời gian hoặc không trả lời.",
       "noSummaryModel": "Không có mô hình tóm tắt",
       "class": {
         "lossless": "Không mất dữ liệu",

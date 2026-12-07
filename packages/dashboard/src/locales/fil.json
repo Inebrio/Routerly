@@ -2512,6 +2512,8 @@
       },
       "target": "Target (% ng window ng piniling modelo)",
       "summaryModel": "Modelo ng buod",
+      "summaryFallbacks": "Mga reserbang modelo ng buod",
+      "summaryFallbacksHint": "Sinusubukan pagkakasunod-sunod kapang nagkamali ang modelo ng buod, naubusan ito ng oras o walang sumagot.",
       "noSummaryModel": "Walang modelo ng buod",
       "class": {
         "lossless": "Walang nawawala",

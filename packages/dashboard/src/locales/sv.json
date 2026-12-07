@@ -2512,6 +2512,8 @@
       },
       "target": "Mål (% av vald modells fönster)",
       "summaryModel": "Sammanfattningsmodell",
+      "summaryFallbacks": "Reservmodeller för sammanfattning",
+      "summaryFallbacksHint": "Provas i ordning när sammanfattningsmodellen misslyckas, tar för lång tid eller inte svarar.",
       "noSummaryModel": "Ingen sammanfattningsmodell",
       "class": {
         "lossless": "Förlustfri",

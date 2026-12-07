@@ -2512,6 +2512,8 @@
       },
       "target": "Mål (% af det valgte models vindue)",
       "summaryModel": "Sammendragsmodel",
+      "summaryFallbacks": "Reservemodeller til opsummering",
+      "summaryFallbacksHint": "Afprøves i rækkefølge, når opsummeringsmodellen fejler, timed ud eller ikke svarer.",
       "noSummaryModel": "Ingen sammendragsmodel",
       "class": {
         "lossless": "Uden tab",
