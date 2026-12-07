@@ -3860,6 +3860,31 @@
         "entities": "Entiteiten",
         "policiesEnabled": "Beleid ingeschakeld"
       }
+    },
+    "undo": {
+      "button": "Wijziging ongedaan maken",
+      "confirm": "Deze wijziging ongedaan maken? De velden hieronder krijgen weer de waarde van daarvoor, en een nieuwe auditregel legt het ongedaan maken vast.",
+      "confirmButton": "Ongedaan maken",
+      "confirmSecurityButton": "Ongedaan maken en beveiliging uitschakelen",
+      "goBack": "Terug naar de vorige waarde:",
+      "stay": "Blijven zoals ze zijn:",
+      "skipped": {
+        "redacted": "niet vastgelegd",
+        "not_revertible": "kan niet ongedaan worden gemaakt"
+      },
+      "securityOff": "Dit ongedaan maken schakelt de beveiliging van deze router uit: guardrails en PII-bescherming stoppen.",
+      "needsPermission": "Om deze wijziging ongedaan te maken heb je nodig: {{permissions}}.",
+      "notRevertible": "Deze wijziging kan niet ongedaan worden gemaakt.",
+      "done": "Wijziging ongedaan gemaakt.",
+      "openNew": "Nieuwe regel openen",
+      "conflict": "De configuratie is na deze regel gewijzigd, dus er is niets ongedaan gemaakt. Wijzig haar vanuit de huidige stand.",
+      "conflictRemoved": "Het object van deze wijziging bestaat niet meer, dus er is niets ongedaan gemaakt.",
+      "expected": "Verwacht",
+      "current": "Huidig",
+      "forbidden": "Je hebt geen toestemming om deze wijziging ongedaan te maken.",
+      "invalid": "De vorige configuratie wordt niet meer geaccepteerd: {{code}}",
+      "securityUnconfirmed": "Dit ongedaan maken schakelt de beveiliging van de router uit en is niet bevestigd. Er is niets gewijzigd.",
+      "failed": "Ongedaan maken mislukt. Probeer het opnieuw."
     }
   },
   "usage": {

@@ -3860,6 +3860,31 @@
         "entities": "엔터티",
         "policiesEnabled": "정책 활성화됨"
       }
+    },
+    "undo": {
+      "button": "변경 실행 취소",
+      "confirm": "이 변경을 실행 취소할까요? 아래 필드는 이전 값으로 돌아가고, 새 감사 항목에 실행 취소가 기록됩니다.",
+      "confirmButton": "실행 취소",
+      "confirmSecurityButton": "실행 취소하고 보안 끄기",
+      "goBack": "이전 값으로 돌아가는 항목:",
+      "stay": "그대로 남는 항목:",
+      "skipped": {
+        "redacted": "기록되지 않음",
+        "not_revertible": "실행 취소할 수 없음"
+      },
+      "securityOff": "이 실행 취소는 이 라우터의 보안을 끕니다. 가드레일과 개인정보 보호가 중지됩니다.",
+      "needsPermission": "이 변경을 실행 취소하려면 다음이 필요합니다: {{permissions}}.",
+      "notRevertible": "이 변경은 실행 취소할 수 없습니다.",
+      "done": "변경을 실행 취소했습니다.",
+      "openNew": "새 항목 열기",
+      "conflict": "이 항목 이후 구성이 바뀌어 아무것도 실행 취소하지 않았습니다. 현재 상태에서 변경하세요.",
+      "conflictRemoved": "이 변경의 대상이 더 이상 없어 아무것도 실행 취소하지 않았습니다.",
+      "expected": "예상 값",
+      "current": "현재 값",
+      "forbidden": "이 변경을 실행 취소할 권한이 없습니다.",
+      "invalid": "이전 구성은 더 이상 허용되지 않습니다: {{code}}",
+      "securityUnconfirmed": "이 실행 취소는 라우터의 보안을 끄지만 확인되지 않았습니다. 아무것도 변경되지 않았습니다.",
+      "failed": "실행 취소하지 못했습니다. 다시 시도하세요."
     }
   },
   "usage": {

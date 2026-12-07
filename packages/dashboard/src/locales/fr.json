@@ -3860,6 +3860,31 @@
         "entities": "Entités",
         "policiesEnabled": "Politiques activées"
       }
+    },
+    "undo": {
+      "button": "Annuler la modification",
+      "confirm": "Annuler cette modification ? Les champs ci-dessous reprennent la valeur qu'ils avaient avant, et une nouvelle entrée d'audit enregistre l'annulation.",
+      "confirmButton": "Annuler la modification",
+      "confirmSecurityButton": "Annuler et désactiver la sécurité",
+      "goBack": "Reviennent à la valeur précédente :",
+      "stay": "Restent tels quels :",
+      "skipped": {
+        "redacted": "non enregistré",
+        "not_revertible": "non annulable"
+      },
+      "securityOff": "Cette annulation désactive la sécurité de ce routeur : les garde-fous et la protection des données personnelles s'arrêtent.",
+      "needsPermission": "Pour annuler cette modification, il vous faut : {{permissions}}.",
+      "notRevertible": "Cette modification ne peut pas être annulée.",
+      "done": "Modification annulée.",
+      "openNew": "Ouvrir la nouvelle entrée",
+      "conflict": "La configuration a changé après cette entrée, rien n'a donc été annulé. Modifiez-la plutôt à partir de son état actuel.",
+      "conflictRemoved": "L'objet de cette modification n'existe plus, rien n'a donc été annulé.",
+      "expected": "Attendu",
+      "current": "Actuel",
+      "forbidden": "Vous n'avez pas l'autorisation d'annuler cette modification.",
+      "invalid": "La configuration précédente n'est plus acceptée : {{code}}",
+      "securityUnconfirmed": "Cette annulation désactive la sécurité du routeur et n'a pas été confirmée. Rien n'a été modifié.",
+      "failed": "L'annulation a échoué. Réessayez."
     }
   },
   "usage": {

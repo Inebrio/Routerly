@@ -3860,6 +3860,31 @@
         "entities": "Entity",
         "policiesEnabled": "Politiky povoleny"
       }
+    },
+    "undo": {
+      "button": "Vrátit změnu",
+      "confirm": "Vrátit tuto změnu? Pole níže se vrátí na hodnotu, kterou měla předtím, a nový záznam auditu vrácení zaznamená.",
+      "confirmButton": "Vrátit",
+      "confirmSecurityButton": "Vrátit a vypnout zabezpečení",
+      "goBack": "Vrátí se na předchozí hodnotu:",
+      "stay": "Zůstanou beze změny:",
+      "skipped": {
+        "redacted": "nezaznamenáno",
+        "not_revertible": "nelze vrátit"
+      },
+      "securityOff": "Toto vrácení vypne zabezpečení tohoto routeru: ochranné mantinely a ochrana osobních údajů se zastaví.",
+      "needsPermission": "K vrácení této změny potřebujete: {{permissions}}.",
+      "notRevertible": "Tuto změnu nelze vrátit.",
+      "done": "Změna vrácena.",
+      "openNew": "Otevřít nový záznam",
+      "conflict": "Konfigurace se po tomto záznamu změnila, takže nic nebylo vráceno. Upravte ji raději z jejího aktuálního stavu.",
+      "conflictRemoved": "Objekt této změny už neexistuje, takže nic nebylo vráceno.",
+      "expected": "Očekáváno",
+      "current": "Aktuální",
+      "forbidden": "Nemáte oprávnění vrátit tuto změnu.",
+      "invalid": "Předchozí konfigurace už není přijímána: {{code}}",
+      "securityUnconfirmed": "Toto vrácení vypne zabezpečení routeru a nebylo potvrzeno. Nic se nezměnilo.",
+      "failed": "Vrácení se nezdařilo. Zkuste to znovu."
     }
   },
   "usage": {

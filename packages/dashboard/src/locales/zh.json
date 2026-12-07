@@ -3860,6 +3860,31 @@
         "entities": "实体",
         "policiesEnabled": "启用策略"
       }
+    },
+    "undo": {
+      "button": "撤销更改",
+      "confirm": "撤销此更改？下面的字段会恢复为更改前的值，并由一条新的审计记录记下此次撤销。",
+      "confirmButton": "撤销",
+      "confirmSecurityButton": "撤销并关闭安全防护",
+      "goBack": "恢复为之前的值：",
+      "stay": "保持不变：",
+      "skipped": {
+        "redacted": "未记录",
+        "not_revertible": "无法撤销"
+      },
+      "securityOff": "此次撤销会关闭该路由器的安全防护：护栏和个人信息保护将停止。",
+      "needsPermission": "要撤销此更改，你需要：{{permissions}}。",
+      "notRevertible": "此更改无法撤销。",
+      "done": "已撤销更改。",
+      "openNew": "打开新记录",
+      "conflict": "此记录之后配置已发生变化，因此未撤销任何内容。请基于当前状态进行修改。",
+      "conflictRemoved": "此更改的对象已不存在，因此未撤销任何内容。",
+      "expected": "预期",
+      "current": "当前",
+      "forbidden": "你没有撤销此更改的权限。",
+      "invalid": "之前的配置已不再被接受：{{code}}",
+      "securityUnconfirmed": "此次撤销会关闭路由器的安全防护，但未经确认。未做任何更改。",
+      "failed": "撤销失败，请重试。"
     }
   },
   "usage": {

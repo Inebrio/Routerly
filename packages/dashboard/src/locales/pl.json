@@ -3860,6 +3860,31 @@
         "entities": "Podmioty",
         "policiesEnabled": "Włączone polityki"
       }
+    },
+    "undo": {
+      "button": "Cofnij zmianę",
+      "confirm": "Cofnąć tę zmianę? Pola poniżej wrócą do wartości sprzed niej, a nowy wpis audytu zapisze cofnięcie.",
+      "confirmButton": "Cofnij",
+      "confirmSecurityButton": "Cofnij i wyłącz zabezpieczenia",
+      "goBack": "Wracają do poprzedniej wartości:",
+      "stay": "Pozostają bez zmian:",
+      "skipped": {
+        "redacted": "nie zarejestrowano",
+        "not_revertible": "nie można cofnąć"
+      },
+      "securityOff": "To cofnięcie wyłącza zabezpieczenia tego routera: zabezpieczenia guardrails i ochrona danych osobowych przestają działać.",
+      "needsPermission": "Aby cofnąć tę zmianę, potrzebujesz: {{permissions}}.",
+      "notRevertible": "Tej zmiany nie można cofnąć.",
+      "done": "Zmiana cofnięta.",
+      "openNew": "Otwórz nowy wpis",
+      "conflict": "Konfiguracja zmieniła się po tym wpisie, więc nic nie zostało cofnięte. Zmień ją, zaczynając od obecnego stanu.",
+      "conflictRemoved": "Obiekt tej zmiany już nie istnieje, więc nic nie zostało cofnięte.",
+      "expected": "Oczekiwane",
+      "current": "Obecne",
+      "forbidden": "Nie masz uprawnień do cofnięcia tej zmiany.",
+      "invalid": "Poprzednia konfiguracja nie jest już akceptowana: {{code}}",
+      "securityUnconfirmed": "To cofnięcie wyłącza zabezpieczenia routera i nie zostało potwierdzone. Nic nie zostało zmienione.",
+      "failed": "Cofnięcie nie powiodło się. Spróbuj ponownie."
     }
   },
   "usage": {

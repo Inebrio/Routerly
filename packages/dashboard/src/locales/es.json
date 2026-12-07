@@ -3860,6 +3860,31 @@
         "entities": "Entidades",
         "policiesEnabled": "Políticas habilitadas"
       }
+    },
+    "undo": {
+      "button": "Deshacer cambio",
+      "confirm": "¿Deshacer este cambio? Los campos de abajo vuelven al valor que tenían antes, y una nueva entrada de auditoría registra la acción.",
+      "confirmButton": "Deshacer",
+      "confirmSecurityButton": "Deshacer y desactivar la seguridad",
+      "goBack": "Vuelven al valor anterior:",
+      "stay": "Se quedan como están:",
+      "skipped": {
+        "redacted": "no registrado",
+        "not_revertible": "no se puede deshacer"
+      },
+      "securityOff": "Deshacer esto desactiva la seguridad de este router: se detienen las barreras de protección y la protección de datos personales.",
+      "needsPermission": "Para deshacer este cambio necesitas: {{permissions}}.",
+      "notRevertible": "Este cambio no se puede deshacer.",
+      "done": "Cambio deshecho.",
+      "openNew": "Abrir la nueva entrada",
+      "conflict": "La configuración cambió después de esta entrada, así que no se deshizo nada. Modifícala a partir de su estado actual.",
+      "conflictRemoved": "El objeto de este cambio ya no existe, así que no se deshizo nada.",
+      "expected": "Esperado",
+      "current": "Actual",
+      "forbidden": "No tienes permiso para deshacer este cambio.",
+      "invalid": "La configuración anterior ya no se acepta: {{code}}",
+      "securityUnconfirmed": "Deshacer esto desactiva la seguridad del router y no se confirmó. No se cambió nada.",
+      "failed": "No se pudo deshacer. Inténtalo de nuevo."
     }
   },
   "usage": {

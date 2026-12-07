@@ -3860,6 +3860,31 @@
         "entities": "Thực thể",
         "policiesEnabled": "Chính sách được bật"
       }
+    },
+    "undo": {
+      "button": "Hoàn tác thay đổi",
+      "confirm": "Hoàn tác thay đổi này? Các trường bên dưới trở về giá trị trước đó, và một mục kiểm tra mới ghi lại việc hoàn tác.",
+      "confirmButton": "Hoàn tác",
+      "confirmSecurityButton": "Hoàn tác và tắt bảo mật",
+      "goBack": "Trở về giá trị trước:",
+      "stay": "Giữ nguyên:",
+      "skipped": {
+        "redacted": "không được ghi lại",
+        "not_revertible": "không thể hoàn tác"
+      },
+      "securityOff": "Việc hoàn tác này tắt bảo mật của bộ định tuyến này: các rào chắn và bảo vệ dữ liệu cá nhân sẽ dừng.",
+      "needsPermission": "Để hoàn tác thay đổi này, bạn cần: {{permissions}}.",
+      "notRevertible": "Không thể hoàn tác thay đổi này.",
+      "done": "Đã hoàn tác thay đổi.",
+      "openNew": "Mở mục mới",
+      "conflict": "Cấu hình đã thay đổi sau mục này nên không có gì được hoàn tác. Hãy sửa từ trạng thái hiện tại.",
+      "conflictRemoved": "Đối tượng của thay đổi này không còn tồn tại nên không có gì được hoàn tác.",
+      "expected": "Mong đợi",
+      "current": "Hiện tại",
+      "forbidden": "Bạn không có quyền hoàn tác thay đổi này.",
+      "invalid": "Cấu hình trước đó không còn được chấp nhận: {{code}}",
+      "securityUnconfirmed": "Việc hoàn tác này tắt bảo mật của bộ định tuyến và chưa được xác nhận. Không có gì thay đổi.",
+      "failed": "Hoàn tác không thành công. Hãy thử lại."
     }
   },
   "usage": {

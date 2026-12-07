@@ -3860,6 +3860,31 @@
         "entities": "Entities",
         "policiesEnabled": "Policies enabled"
       }
+    },
+    "undo": {
+      "button": "Undo change",
+      "confirm": "Undo this change? The fields below go back to the value they had before it, and a new audit entry records the undo.",
+      "confirmButton": "Undo",
+      "confirmSecurityButton": "Undo and turn security off",
+      "goBack": "Go back to the previous value:",
+      "stay": "Stay as they are:",
+      "skipped": {
+        "redacted": "not recorded",
+        "not_revertible": "cannot be undone"
+      },
+      "securityOff": "This undo turns security off on this router: guardrails and PII protection stop.",
+      "needsPermission": "To undo this change you need: {{permissions}}.",
+      "notRevertible": "This change cannot be undone.",
+      "done": "Change undone.",
+      "openNew": "Open the new entry",
+      "conflict": "The configuration changed after this entry, so nothing was undone. Change it from its current state instead.",
+      "conflictRemoved": "The object of this change no longer exists, so nothing was undone.",
+      "expected": "Expected",
+      "current": "Current",
+      "forbidden": "You don't have the permission to undo this change.",
+      "invalid": "The previous configuration is no longer accepted: {{code}}",
+      "securityUnconfirmed": "This undo turns the router's security off and was not confirmed. Nothing was changed.",
+      "failed": "Undo failed. Try again."
     }
   },
   "usage": {

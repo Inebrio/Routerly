@@ -3860,6 +3860,31 @@
         "entities": "Entități",
         "policiesEnabled": "Politici activate"
       }
+    },
+    "undo": {
+      "button": "Anulează modificarea",
+      "confirm": "Anulezi această modificare? Câmpurile de mai jos revin la valoarea de dinainte, iar o nouă intrare de audit înregistrează anularea.",
+      "confirmButton": "Anulează modificarea",
+      "confirmSecurityButton": "Anulează și dezactivează securitatea",
+      "goBack": "Revin la valoarea anterioară:",
+      "stay": "Rămân neschimbate:",
+      "skipped": {
+        "redacted": "neînregistrat",
+        "not_revertible": "nu poate fi anulat"
+      },
+      "securityOff": "Această anulare dezactivează securitatea acestui router: barierele de protecție și protecția datelor personale se opresc.",
+      "needsPermission": "Pentru a anula această modificare ai nevoie de: {{permissions}}.",
+      "notRevertible": "Această modificare nu poate fi anulată.",
+      "done": "Modificare anulată.",
+      "openNew": "Deschide noua intrare",
+      "conflict": "Configurația s-a schimbat după această intrare, așa că nu s-a anulat nimic. Modific-o pornind de la starea ei actuală.",
+      "conflictRemoved": "Obiectul acestei modificări nu mai există, așa că nu s-a anulat nimic.",
+      "expected": "Așteptat",
+      "current": "Actual",
+      "forbidden": "Nu ai permisiunea de a anula această modificare.",
+      "invalid": "Configurația anterioară nu mai este acceptată: {{code}}",
+      "securityUnconfirmed": "Această anulare dezactivează securitatea routerului și nu a fost confirmată. Nu s-a schimbat nimic.",
+      "failed": "Anularea nu a reușit. Încearcă din nou."
     }
   },
   "usage": {

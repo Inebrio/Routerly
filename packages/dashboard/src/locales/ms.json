@@ -3860,6 +3860,31 @@
         "entities": "Entiti",
         "policiesEnabled": "Polisi diaktifkan"
       }
+    },
+    "undo": {
+      "button": "Buat asal perubahan",
+      "confirm": "Buat asal perubahan ini? Medan di bawah kembali kepada nilai sebelumnya, dan entri audit baharu merekodkan tindakan ini.",
+      "confirmButton": "Buat asal",
+      "confirmSecurityButton": "Buat asal dan matikan keselamatan",
+      "goBack": "Kembali kepada nilai sebelumnya:",
+      "stay": "Kekal seperti sedia ada:",
+      "skipped": {
+        "redacted": "tidak direkodkan",
+        "not_revertible": "tidak boleh dibuat asal"
+      },
+      "securityOff": "Tindakan ini mematikan keselamatan penghala ini: pagar keselamatan dan perlindungan data peribadi berhenti.",
+      "needsPermission": "Untuk membuat asal perubahan ini anda memerlukan: {{permissions}}.",
+      "notRevertible": "Perubahan ini tidak boleh dibuat asal.",
+      "done": "Perubahan dibuat asal.",
+      "openNew": "Buka entri baharu",
+      "conflict": "Konfigurasi berubah selepas entri ini, jadi tiada apa yang dibuat asal. Ubahnya daripada keadaan semasa.",
+      "conflictRemoved": "Objek perubahan ini tidak wujud lagi, jadi tiada apa yang dibuat asal.",
+      "expected": "Dijangka",
+      "current": "Semasa",
+      "forbidden": "Anda tiada kebenaran untuk membuat asal perubahan ini.",
+      "invalid": "Konfigurasi sebelumnya tidak lagi diterima: {{code}}",
+      "securityUnconfirmed": "Tindakan ini mematikan keselamatan penghala dan tidak disahkan. Tiada apa yang diubah.",
+      "failed": "Gagal membuat asal. Cuba lagi."
     }
   },
   "usage": {
