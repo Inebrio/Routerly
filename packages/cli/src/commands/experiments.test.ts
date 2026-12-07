@@ -75,6 +75,7 @@ const metrics: ExperimentMetrics = {
   experimentId: 'exp-1',
   minSamplesPerVariant: 30,
   totalCalls: 120,
+  uncountedRecords: 7,
   ready: true,
   variants: [
     { variantId: 'v-a', routerId: 'p-cheap', name: 'Cheap', calls: 60, errors: 0, errorRate: 0, cost: 0.6, avgCostPerCall: 0.01, inputTokens: 100, outputTokens: 200, avgLatencyMs: 900, p95LatencyMs: 1400, judgedCalls: 10, avgScore: 6.4, enoughSamples: true },

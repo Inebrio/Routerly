@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ExperimentConfig, RouterConfig, UsageRecord } from '@routerly/shared';
-import { computeExperimentMetrics } from './metrics.js';
+import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from './metrics.js';
 
 /** `undefined` is allowed per field so a test can drop one from the fixture. */
 function experiment(over: { [K in keyof ExperimentConfig]?: ExperimentConfig[K] | undefined } = {}): ExperimentConfig {
@@ -188,5 +188,137 @@ describe('computeExperimentMetrics', () => {
   it('echoes the experiment id', () => {
     const m = computeExperimentMetrics(experiment(), []);
     expect(m.experimentId).toBe('exp-1');
+  });
+});
+
+describe('computeExperimentMetrics — requestType and uncountedRecords', () => {
+  const expToken = { id: 'tok-1', token: 'sk-rt-x', tokenSnippet: 'sk-rt-x', createdAt: '2026-08-01T00:00:00.000Z' };
+
+  it('counts only chat/completion calls and reports the rest as uncounted', () => {
+    // 3 successful chats + 1 failed chat count; 2 embeddings + 5 routing do not,
+    // but they belong to the experiment, so they land in uncountedRecords.
+    const records = [
+      record({ requestType: 'chat' }),
+      record({ requestType: 'chat' }),
+      record({ requestType: 'chat' }),
+      record({ requestType: 'chat', outcome: 'error' }),
+      record({ requestType: 'embedding', callType: 'completion' }),
+      record({ requestType: 'embedding', callType: 'completion' }),
+      ...Array.from({ length: 5 }, () => record({ callType: 'routing' })),
+    ];
+    const m = computeExperimentMetrics(experiment(), records);
+    expect(m.totalCalls).toBe(4);
+    expect(m.variants[0]!.calls).toBe(4);
+    expect(m.variants[0]!.errors).toBe(1);
+    expect(m.uncountedRecords).toBe(7);
+  });
+
+  it('reports zero uncounted records for an experiment that never ran', () => {
+    const m = computeExperimentMetrics(experiment(), []);
+    expect(m.totalCalls).toBe(0);
+    expect(m.uncountedRecords).toBe(0);
+  });
+
+  it('counts an embeddings-only experiment as all uncounted', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ requestType: 'embedding', callType: 'completion' }),
+      record({ requestType: 'embedding', callType: 'completion' }),
+      record({ requestType: 'embedding', callType: 'completion' }),
+    ]);
+    expect(m.totalCalls).toBe(0);
+    expect(m.uncountedRecords).toBe(3);
+  });
+
+  it('counts a completion call made with the experiment token but no experimentId as uncounted only', () => {
+    const exp = experiment({ tokens: [expToken] });
+    const m = computeExperimentMetrics(exp, [
+      record({ experimentId: undefined, experimentVariantId: undefined, tokenId: 'tok-1', requestType: 'chat' }),
+    ]);
+    expect(m.totalCalls).toBe(0);
+    expect(m.uncountedRecords).toBe(1);
+    expect(m.variants.every(v => v.calls === 0)).toBe(true);
+  });
+
+  it('counts legacy records without requestType, and requestType completion', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ callType: 'completion', requestType: undefined }),
+      record({ callType: 'completion', requestType: 'completion' }),
+    ]);
+    expect(m.totalCalls).toBe(2);
+    expect(m.uncountedRecords).toBe(0);
+  });
+
+  it('leaves rerank, image and audio calls out of totalCalls but counts them as uncounted', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ requestType: 'rerank', callType: 'completion' }),
+      record({ requestType: 'image', callType: 'completion' }),
+      record({ requestType: 'audio', callType: 'completion' }),
+    ]);
+    expect(m.totalCalls).toBe(0);
+    expect(m.uncountedRecords).toBe(3);
+  });
+
+  it('keeps counting a record whose variant was removed, without a variant row', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ experimentVariantId: 'v-gone' }),
+    ]);
+    expect(m.totalCalls).toBe(1);
+    expect(m.variants.every(v => v.calls === 0)).toBe(true);
+    expect(m.uncountedRecords).toBe(0);
+  });
+
+  it('does not count records of another experiment or of a plain router token', () => {
+    const exp = experiment({ tokens: [expToken] });
+    const m = computeExperimentMetrics(exp, [
+      record({ experimentId: 'exp-other', experimentVariantId: 'v-a' }),
+      record({ experimentId: undefined, experimentVariantId: undefined, tokenId: 'tok-router' }),
+    ]);
+    expect(m.totalCalls).toBe(0);
+    expect(m.uncountedRecords).toBe(0);
+  });
+
+  it('counts attributed overhead callTypes as uncounted too', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ callType: 'guardrail', requestType: 'chat' }),
+      record({ callType: 'judge', requestType: 'chat' }),
+    ]);
+    expect(m.totalCalls).toBe(0);
+    expect(m.uncountedRecords).toBe(2);
+  });
+});
+
+describe('filterByWindow', () => {
+  const rec = (timestamp: string) => record({ timestamp });
+  /** Local-time timestamp, so a date-only bound covers it in any timezone. */
+  const local = (y: number, mo: number, d: number, h: number, mi: number, s = 0) =>
+    new Date(y, mo - 1, d, h, mi, s, 0).toISOString();
+
+  it('returns everything when no bound is given', () => {
+    const records = [rec('2026-08-01T10:00:00.000Z'), rec('2020-01-01T00:00:00.000Z')];
+    expect(filterByWindow(records, '', '')).toHaveLength(2);
+    expect(filterByWindow(records, undefined, undefined)).toHaveLength(2);
+  });
+
+  it('cuts at the ISO bounds, inclusive', () => {
+    const records = [rec('2026-08-01T09:59:59.999Z'), rec('2026-08-01T10:00:00.000Z'), rec('2026-08-01T10:00:01.000Z')];
+    const kept = filterByWindow(records, '2026-08-01T10:00:00.000Z', '2026-08-01T10:00:01.000Z');
+    expect(kept.map(r => r.timestamp)).toEqual(['2026-08-01T10:00:00.000Z', '2026-08-01T10:00:01.000Z']);
+  });
+
+  it('reads a date-only bound as the whole day', () => {
+    const records = [rec(local(2026, 8, 1, 0, 0)), rec(local(2026, 8, 1, 23, 59)), rec(local(2026, 8, 2, 0, 0))];
+    const kept = filterByWindow(records, '2026-08-01', '2026-08-01');
+    expect(kept).toHaveLength(2);
+  });
+
+  it('accepts one bound alone', () => {
+    const records = [rec(local(2026, 7, 31, 23, 59, 59)), rec(local(2026, 8, 1, 0, 0, 1))];
+    expect(filterByWindow(records, '2026-08-01', '')).toHaveLength(1);
+    expect(filterByWindow(records, '', '2026-07-31')).toHaveLength(1);
+  });
+
+  it('throws InvalidWindowError on a malformed bound instead of emptying the window', () => {
+    expect(() => filterByWindow([], 'nonsense')).toThrow(InvalidWindowError);
+    expect(() => filterByWindow([], '', 'yesterday')).toThrow(InvalidWindowError);
   });
 });
