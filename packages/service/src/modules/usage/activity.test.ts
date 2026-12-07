@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const pathState = vi.hoisted(() => ({ activity: '', usage: '' }));
 vi.mock('../../lib/paths.js', () => ({ CONFIG_PATHS: pathState }));
 
-const { appendActivity, readActivity, applyActivityRetention } = await import('./activity.js');
+const { appendActivity, readActivity, applyActivityRetention, activityStats } = await import('./activity.js');
 
 let dir: string;
 beforeEach(async () => {
@@ -100,5 +100,31 @@ describe('applyActivityRetention (AC9)', () => {
     const after = await readActivity();
     expect(after.at(-1)!.id).toBe('new349');
     expect((await readFile(pathState.activity)).length).toBeLessThanOrEqual(1024 * 1024);
+  });
+});
+
+describe('activityStats (ROUT-1243)', () => {
+  it('a missing file is 0 bytes, 0 records, no oldest', async () => {
+    expect(await activityStats()).toEqual({ bytes: 0, records: 0, oldestAt: null });
+  });
+
+  it('counts complete lines, takes the oldest readable timestamp and counts a corrupt line without a date', async () => {
+    const text = line('a', 3000) + line('b', 1000) + 'garbage\n' + line('c', 2000);
+    await writeFile(pathState.activity, text);
+    const stats = await activityStats();
+    expect(stats).toEqual({ bytes: Buffer.byteLength(text), records: 4, oldestAt: new Date(1000).toISOString() });
+  });
+
+  it('does not count an unterminated last line (an append in flight) but counts its bytes', async () => {
+    const text = line('a', 5000) + '{"id":"b"';
+    await writeFile(pathState.activity, text);
+    const stats = await activityStats();
+    expect(stats.records).toBe(1);
+    expect(stats.bytes).toBe(Buffer.byteLength(text));
+  });
+
+  it('a file of only corrupt lines does not fail and has no oldest', async () => {
+    await writeFile(pathState.activity, 'x\ny\n');
+    expect(await activityStats()).toMatchObject({ records: 2, oldestAt: null });
   });
 });
