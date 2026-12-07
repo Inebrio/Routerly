@@ -153,6 +153,16 @@ describe('cacheQuotaSummary: quota tokens (ROUT-1259)', () => {
     expect(scoped.byRouter['support']!.quotaShare).toBeNull()
   })
 
+  it('a period with only older records: period and peak hour from them, last hour null, never 0', () => {
+    const old = cached({ timestamp: '2026-12-07T06:40:00.000Z' })
+    const s = cacheQuotaSummary(input([old], { lastHour: [], allInWindow: [old] }))
+    expect(s.total.quotaTokens).toBe(585)
+    expect(s.total.quotaTokensPeakHour).toEqual({ hour: '2026-12-07T06:00:00.000Z', tokens: 585 })
+    expect(s.total.quotaTokensLastHour).toBeNull()
+    expect(s.byRouter['support']!.quotaTokensLastHour).toBeNull()
+    expect(s.byModel['sub/m1']!.quotaShare).toBe(1)
+  })
+
   it('unknown tokens, deleted model or connection, passthrough traffic: excluded and counted', () => {
     const s = cacheQuotaSummary(input([
       rec({ outcome: 'error', inputTokens: 0, outputTokens: 0 }),
