@@ -4977,6 +4977,12 @@
       "thresholds": "Prahy tokenov",
       "output": "Limit výstupných tokenov",
       "client": "Hodnoty už odoslané klientom"
+    },
+    "fixedEffort": {
+      "label": "Pevné úsilie na úlohu",
+      "hint": "Kroky s nástrojmi v úlohe si ponechajú úsilie z prvého kola; limit výstupu a podrobnosť sa riadia každým kolom.",
+      "unused": "Žiadny stĺpec neurčuje úsilie: voľba sa uplatní, keď nejaké nastavíte.",
+      "pinned": "{{option}} je zapnuté: kolá pripnuté k modelu si úsilie už ponechávajú; táto voľba ho ponechá aj pri zmene modelu."
     }
   },
   "privacy": {

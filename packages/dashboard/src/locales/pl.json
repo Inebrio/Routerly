@@ -4978,7 +4978,13 @@
       "output": "Limit tokenów wyjściowych",
       "client": "Wartości już wysłane przez klienta"
     },
-    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane."
+    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
+    "fixedEffort": {
+      "label": "Stały wysiłek na zadanie",
+      "hint": "Kroki narzędziowe zadania zachowują wysiłek z pierwszej rundy; limit wyjścia i szczegółowość podążają za każdą rundą.",
+      "unused": "Żadna kolumna nie określa wysiłku: opcja zadziała, gdy go ustawisz.",
+      "pinned": "{{option}} jest włączone: rundy przypięte do modelu już zachowują swój wysiłek; ta opcja zachowuje go także przy zmianie modelu."
+    }
   },
   "privacy": {
     "title": "Prywatność",

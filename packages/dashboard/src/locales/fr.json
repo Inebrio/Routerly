@@ -4977,6 +4977,12 @@
       "thresholds": "Seuils de jetons",
       "output": "Limite de jetons en sortie",
       "client": "Valeurs déjà envoyées par le client"
+    },
+    "fixedEffort": {
+      "label": "Effort fixe par tâche",
+      "hint": "Les étapes avec outils d'une tâche gardent l'effort de son premier tour ; la limite de sortie et la verbosité suivent chaque tour.",
+      "unused": "Aucune colonne ne décide l'effort : l'option s'applique dès que vous en définissez un.",
+      "pinned": "{{option}} est activé : les tours fixés sur le modèle gardent déjà leur effort ; cette option le garde aussi quand le modèle change."
     }
   },
   "privacy": {

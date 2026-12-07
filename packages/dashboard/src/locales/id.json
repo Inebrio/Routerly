@@ -4977,6 +4977,12 @@
       "thresholds": "Ambang batas token",
       "output": "Batas token keluaran",
       "client": "Nilai yang sudah dikirim klien"
+    },
+    "fixedEffort": {
+      "label": "Upaya tetap per tugas",
+      "hint": "Langkah alat dalam suatu tugas mempertahankan upaya ronde pertamanya; batas output dan verbositas mengikuti setiap ronde.",
+      "unused": "Tidak ada kolom yang menentukan upaya: opsi berlaku saat Anda menetapkannya.",
+      "pinned": "{{option}} aktif: ronde yang disematkan ke model sudah mempertahankan upayanya; opsi ini mempertahankannya juga saat model berganti."
     }
   },
   "privacy": {

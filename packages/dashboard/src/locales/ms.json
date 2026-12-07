@@ -4977,6 +4977,12 @@
       "thresholds": "Ambang token",
       "output": "Had token output",
       "client": "Nilai yang telah dihantar oleh klien"
+    },
+    "fixedEffort": {
+      "label": "Usaha tetap bagi setiap tugas",
+      "hint": "Langkah alat bagi sesuatu tugas mengekalkan usaha pusingan pertamanya; had output dan keterperincian mengikut setiap pusingan.",
+      "unused": "Tiada lajur yang menentukan usaha: pilihan ini terpakai apabila anda menetapkannya.",
+      "pinned": "{{option}} dihidupkan: pusingan yang disematkan pada model sudah mengekalkan usahanya; pilihan ini mengekalkannya juga apabila model bertukar."
     }
   },
   "privacy": {
