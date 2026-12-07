@@ -4892,7 +4892,8 @@
       "attempts": "Sınaqdan keçirilən modellər",
       "inactive": {
         "no_policy": "Çağrı konfiqurasiyası açıqdır, amma heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
-      }
+      },
+      "fixedEffort": "Sabit səy"
     },
     "editProfile": "Profili redaktə et",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Token hədləri",
       "output": "Çıxış token limiti",
       "client": "Client tərəfindən artıq göndərilən dəyərlər"
+    },
+    "effortReason": {
+      "first_round": "tapşırığın ilk addımı",
+      "remembered": "tapşırıqdan saxlanıldı",
+      "changed": "yenidən qərar verildi: konfiqurasiya dəyişdi",
+      "not_remembered": "yadda saxlanmayıb, adi qaydada qərar verildi",
+      "unknown": "səbəb tanınmadı"
     },
     "fixedEffort": {
       "label": "Hər tapşırıq üçün sabit səy",

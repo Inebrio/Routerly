@@ -4892,7 +4892,8 @@
       "attempts": "시도한 모델",
       "inactive": {
         "no_policy": "호출 구성이 켜져 있지만 활성화된 정책이 없습니다: 요청이 수정되지 않았습니다."
-      }
+      },
+      "fixedEffort": "고정 추론 노력"
     },
     "editProfile": "프로필 편집",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "토큰 임계값",
       "output": "출력 토큰 제한",
       "client": "클라이언트가 이미 보낸 값"
+    },
+    "effortReason": {
+      "first_round": "작업의 첫 단계",
+      "remembered": "작업에서 유지됨",
+      "changed": "다시 결정됨: 구성이 변경됨",
+      "not_remembered": "기억되지 않음, 평소대로 결정됨",
+      "unknown": "알 수 없는 이유"
     },
     "fixedEffort": {
       "label": "작업별 추론 노력 고정",

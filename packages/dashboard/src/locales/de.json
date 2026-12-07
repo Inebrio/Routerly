@@ -4892,7 +4892,8 @@
       "attempts": "Versuchte Modelle",
       "inactive": {
         "no_policy": "Aufrufkonfiguration ist aktiv, aber keine Richtlinie ist aktiviert: Anfrage nicht verändert."
-      }
+      },
+      "fixedEffort": "Fester Aufwand"
     },
     "editProfile": "Profil bearbeiten",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Token-Schwellen",
       "output": "Limit für Ausgabe-Tokens",
       "client": "Vom Client bereits gesendete Werte"
+    },
+    "effortReason": {
+      "first_round": "erster Schritt der Aufgabe",
+      "remembered": "von der Aufgabe übernommen",
+      "changed": "neu entschieden: Konfiguration geändert",
+      "not_remembered": "nicht gespeichert, normal entschieden",
+      "unknown": "Grund nicht erkannt"
     },
     "fixedEffort": {
       "label": "Fester Aufwand pro Aufgabe",

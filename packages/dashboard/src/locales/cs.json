@@ -4892,7 +4892,8 @@
       "attempts": "Vyzkoušené modely",
       "inactive": {
         "no_policy": "Konfigurace volání je zapnutá, ale není povolena žádná politika: požadavek se neupravuje."
-      }
+      },
+      "fixedEffort": "Pevné úsilí"
     },
     "editProfile": "Upravit profil",
     "error": {
@@ -4979,6 +4980,13 @@
       "client": "Hodnoty již odeslané klientem"
     },
     "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
+    "effortReason": {
+      "first_round": "první krok úlohy",
+      "remembered": "převzato z úlohy",
+      "changed": "rozhodnuto znovu: konfigurace se změnila",
+      "not_remembered": "nezapamatováno, rozhodnuto běžně",
+      "unknown": "nerozpoznaný důvod"
+    },
     "fixedEffort": {
       "label": "Pevné úsilí pro úlohu",
       "hint": "Kroky s nástroji v úloze si ponechají úsilí z prvního kola; limit výstupu a podrobnost se řídí každým kolem.",

@@ -4892,7 +4892,8 @@
       "attempts": "Próbowane modele",
       "inactive": {
         "no_policy": "Konfiguracja wywołania jest włączona, ale żadna zasada nie jest aktywna: żądanie niezmodyfikowane."
-      }
+      },
+      "fixedEffort": "Stały wysiłek"
     },
     "editProfile": "Edytuj profil",
     "error": {
@@ -4979,6 +4980,13 @@
       "client": "Wartości już wysłane przez klienta"
     },
     "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
+    "effortReason": {
+      "first_round": "pierwszy krok zadania",
+      "remembered": "zachowany z zadania",
+      "changed": "ustalony ponownie: konfiguracja się zmieniła",
+      "not_remembered": "niezapamiętany, ustalony normalnie",
+      "unknown": "nierozpoznany powód"
+    },
     "fixedEffort": {
       "label": "Stały wysiłek na zadanie",
       "hint": "Kroki narzędziowe zadania zachowują wysiłek z pierwszej rundy; limit wyjścia i szczegółowość podążają za każdą rundą.",

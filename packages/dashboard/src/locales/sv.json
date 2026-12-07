@@ -4892,7 +4892,8 @@
       "attempts": "Försökta modeller",
       "inactive": {
         "no_policy": "Anropskonfigurationen är på men ingen policy är aktiverad: förfrågan ändrades inte."
-      }
+      },
+      "fixedEffort": "Fast ansträngning"
     },
     "editProfile": "Redigera profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Tokentrösklar",
       "output": "Gräns för outputtokens",
       "client": "Värden som klienten redan skickat"
+    },
+    "effortReason": {
+      "first_round": "uppgiftens första steg",
+      "remembered": "behållen från uppgiften",
+      "changed": "avgjord igen: konfigurationen har ändrats",
+      "not_remembered": "inte ihågkommen, avgjord som vanligt",
+      "unknown": "okänd orsak"
     },
     "fixedEffort": {
       "label": "Fast ansträngning per uppgift",

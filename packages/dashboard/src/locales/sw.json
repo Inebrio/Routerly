@@ -4892,7 +4892,8 @@
       "attempts": "Modeli zilizojaribiwa",
       "inactive": {
         "no_policy": "Usanidi wa simu umewashwa lakini hakuna sera iliyowashwa: ombi halikubadilishwa."
-      }
+      },
+      "fixedEffort": "Jitihada isiyobadilika"
     },
     "editProfile": "Hariri wasifu",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Vizingiti vya tokeni",
       "output": "Kikomo cha tokeni za tokeo",
       "client": "Thamani ambazo mteja ameshatuma"
+    },
+    "effortReason": {
+      "first_round": "hatua ya kwanza ya kazi",
+      "remembered": "imehifadhiwa kutoka kwa kazi",
+      "changed": "imeamuliwa upya: usanidi umebadilika",
+      "not_remembered": "haikukumbukwa, imeamuliwa kawaida",
+      "unknown": "sababu haijatambuliwa"
     },
     "fixedEffort": {
       "label": "Jitihada isiyobadilika kwa kila kazi",

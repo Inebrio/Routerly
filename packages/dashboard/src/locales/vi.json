@@ -4892,7 +4892,8 @@
       "attempts": "Các mô hình đã thử",
       "inactive": {
         "no_policy": "Cấu hình cuộc gọi đang bật nhưng không có chính sách nào được bật: yêu cầu không bị sửa đổi."
-      }
+      },
+      "fixedEffort": "Nỗ lực cố định"
     },
     "editProfile": "Chỉnh sửa hồ sơ",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
+    },
+    "effortReason": {
+      "first_round": "bước đầu tiên của tác vụ",
+      "remembered": "giữ lại từ tác vụ",
+      "changed": "quyết định lại: cấu hình đã thay đổi",
+      "not_remembered": "không được ghi nhớ, quyết định như thường",
+      "unknown": "lý do không xác định"
     },
     "fixedEffort": {
       "label": "Nỗ lực cố định cho mỗi tác vụ",

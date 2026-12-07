@@ -108,6 +108,13 @@ describe('buildCallSummary', () => {
     expect(s.cost.routing).toEqual({ calls: [], costUsd: null });
   });
 
+  it('carries the fixed-effort reason only when the call config recorded one (ROUT-1251)', () => {
+    const cc = { tier: 'medium', source: 'router', applied: { effort: 'high' } } as const;
+    expect(buildCallSummary(rec({ callConfig: { ...cc, effortReason: 'remembered' } }), [], models).decision?.effortReason).toBe('remembered');
+    expect('effortReason' in buildCallSummary(rec({ callConfig: cc }), [], models).decision!).toBe(false);
+    expect('effortReason' in buildCallSummary(rec(), [], models).decision!).toBe(false);
+  });
+
   it('carries no prompt or response text', () => {
     const trace = [{ ...received, content: { prompt: 'SECRET-PROMPT' } }, intake()];
     expect(JSON.stringify(buildCallSummary(rec({ trace }), [], models))).not.toContain('SECRET-PROMPT');

@@ -4892,7 +4892,8 @@
       "attempts": "Denenen modeller",
       "inactive": {
         "no_policy": "Çağrı yapılandırması açık ama etkin ilke yok: istek değiştirilmedi."
-      }
+      },
+      "fixedEffort": "Sabit çaba"
     },
     "editProfile": "Profili düzenle",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Token eşikleri",
       "output": "Çıktı token sınırı",
       "client": "İstemcinin zaten gönderdiği değerler"
+    },
+    "effortReason": {
+      "first_round": "görevin ilk adımı",
+      "remembered": "görevden korundu",
+      "changed": "yeniden karar verildi: yapılandırma değişti",
+      "not_remembered": "hatırlanmadı, normal şekilde karar verildi",
+      "unknown": "tanınmayan neden"
     },
     "fixedEffort": {
       "label": "Görev başına sabit çaba",

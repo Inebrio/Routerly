@@ -4892,7 +4892,8 @@
       "attempts": "Model dicuba",
       "inactive": {
         "no_policy": "Konfigurasi panggilan dihidupkan tetapi tiada dasar diaktifkan: permintaan tidak diubah suai."
-      }
+      },
+      "fixedEffort": "Usaha tetap"
     },
     "editProfile": "Sunting profil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Ambang token",
       "output": "Had token output",
       "client": "Nilai yang telah dihantar oleh klien"
+    },
+    "effortReason": {
+      "first_round": "langkah pertama tugas",
+      "remembered": "dikekalkan daripada tugas",
+      "changed": "diputuskan semula: konfigurasi berubah",
+      "not_remembered": "tidak diingati, diputuskan seperti biasa",
+      "unknown": "sebab tidak dikenali"
     },
     "fixedEffort": {
       "label": "Usaha tetap bagi setiap tugas",

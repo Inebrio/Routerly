@@ -256,6 +256,42 @@ describe('routePreviewTool', () => {
     expect(call[1]).toBe(router)
   })
 
+  describe('fixed effort per task (ROUT-1251)', () => {
+    const cc = (over: object = {}) => ({ enabled: true, policies: [{ type: 'input-size', enabled: true }], tiers: { low: { effort: 'low' } }, ...over })
+    const decision = { tier: 'low', source: 'router', signals: [], desired: { effort: 'low' } }
+    const preview = async (r: object, callDecision?: object) => {
+      mockModels([model()])
+      mockRouteRequest.mockResolvedValue({ models: [{ model: 'openai/gpt-4o', weight: 1 }], trace: [], ...(callDecision ? { callDecision } : {}) } as never)
+      return JSON.parse((await routePreviewTool.handler({ model: 'auto', messages: [{ role: 'user', content: 'hi' }] }, mcpAuthContext({ routers: [{ ...router, ...r }] as never }), noApi)).content[0]!.text)
+    }
+
+    it('reports the setting in force next to the tier, true or false, in both branches', async () => {
+      expect((await preview({ callConfig: cc({ fixedEffortPerTask: true }) }, decision)).callConfig).toMatchObject({ tier: 'low', fixedEffortPerTask: true })
+      expect((await preview({ callConfig: cc() }, decision)).callConfig).toMatchObject({ tier: 'low', fixedEffortPerTask: false })
+      expect((await preview({ callConfig: cc({ enabled: false, fixedEffortPerTask: true }) })).callConfig).toEqual({ tier: null, reason: 'off', fixedEffortPerTask: true })
+    })
+
+    it('a router without a call configuration has no callConfig at all', async () => {
+      expect(await preview({})).not.toHaveProperty('callConfig')
+    })
+
+    it('reads the linked routing profile; a profile that no longer exists falls back to the router', async () => {
+      const profile = { id: 'p1', kind: 'routing', label: 'P', builtin: false, version: 1, policies: [], selector: 'weighted', fallbackStrategy: 'next', callConfig: cc({ fixedEffortPerTask: true }) }
+      const bound = { routingProfileId: 'p1', callConfig: cc() }
+      mockModels([model()])
+      const base = mockReadConfig.getMockImplementation()!
+      const withProfile = (async (key: string) => (key === 'profiles' ? [profile] : base(key as never))) as never
+      mockReadConfig.mockImplementation(withProfile)
+      mockRouteRequest.mockResolvedValue({ models: [{ model: 'openai/gpt-4o', weight: 1 }], trace: [], callDecision: decision } as never)
+      const ctx = mcpAuthContext({ routers: [{ ...router, ...bound }] as never })
+      const out = JSON.parse((await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx, noApi)).content[0]!.text)
+      expect(out.callConfig.fixedEffortPerTask).toBe(true)
+      // get_router reports the router's own setting (what the write tools change), not the profile's.
+      expect(JSON.parse((await getRouterTool.handler({}, ctx, noApi)).content[0]!.text).fixedEffortPerTask).toBe(false)
+      expect((await preview({ routingProfileId: 'gone', callConfig: cc({ fixedEffortPerTask: true }) }, decision)).callConfig.fixedEffortPerTask).toBe(true)
+    })
+  })
+
   describe('accessory request (ROUT-1221)', () => {
     const rule = { enabled: true, serveWith: 'models' as const, modelIds: ['openai/gpt-4o'] }
     const ruled = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
@@ -742,7 +778,7 @@ describe('listRoutersTool', () => {
     const res = await listRoutersTool.handler({}, authCtx, routersApi())
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -751,14 +787,14 @@ describe('listRoutersTool', () => {
   it('reports the two inhibit switches as booleans, true only when stored true (ROUT-1149)', async () => {
     const ctx = mcpAuthContext({
       routers: [
-        { ...router, inhibitCacheRewrites: true, inhibitCostlierModels: false },
-        { id: 'proj-2', name: 'Beta', models: [], inhibitCostlierModels: true },
+        { ...router, inhibitCacheRewrites: true, inhibitCostlierModels: false, fixedEffortPerTask: false },
+        { id: 'proj-2', name: 'Beta', models: [], inhibitCostlierModels: true, fixedEffortPerTask: false },
       ] as never,
     })
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: true, inhibitCostlierModels: false },
-      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: true },
+      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: true, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: true, fixedEffortPerTask: false },
     ])
   })
 
@@ -773,8 +809,8 @@ describe('listRoutersTool', () => {
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false },
-      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false },
+      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
     ])
   })
 
@@ -926,6 +962,7 @@ describe('getRouterTool (ROUT-1075)', () => {
       id: 'proj-1', name: 'Alpha', revision: expect.any(String), kind: 'router', modelCount: 2,
       models: [{ modelId: 'openai/gpt-4o', enabled: true }, { modelId: 'openai/gpt-5-nano', enabled: false }],
       quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false,
+      fixedEffortPerTask: false,
     })
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
   })
@@ -934,6 +971,13 @@ describe('getRouterTool (ROUT-1075)', () => {
     const ctx = mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', kind: 'orchestrator', models: [], keepModelInToolLoop: true }] as never })
     const res = await getRouterTool.handler({ routerId: 'Beta' }, ctx, noApi)
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'proj-2', kind: 'orchestrator', keepModelInToolLoop: true, models: [] })
+  })
+
+  it('reports fixedEffortPerTask as stored on the router, false when unset (ROUT-1251)', async () => {
+    const on = { ...secretRouter, callConfig: { enabled: true, tiers: {}, fixedEffortPerTask: true } }
+    expect(JSON.parse((await getRouterTool.handler({}, mcpAuthContext({ routers: [on] as never }), noApi)).content[0]!.text).fixedEffortPerTask).toBe(true)
+    const listed = JSON.parse((await listRoutersTool.handler({}, mcpAuthContext({ routers: [on, { id: 'proj-2', name: 'Beta', models: [] }] as never }), routersApi())).content[0]!.text)
+    expect(listed.map((r: { fixedEffortPerTask: boolean }) => r.fixedEffortPerTask)).toEqual([true, false])
   })
 
   it('refuses a router outside the owner scope, and asks which one when several are reachable', async () => {
@@ -964,6 +1008,13 @@ describe('getCallTool (ROUT-1103)', () => {
       expect(JSON.stringify(out)).not.toContain('SECRET-PROMPT')
       expect(out).not.toHaveProperty('trace')
     }
+  })
+
+  it('the summary carries the fixed-effort reason only when the call recorded one (ROUT-1251)', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' }, effortReason: 'remembered' } }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision.effortReason).toBe('remembered')
+    mockReadUsageRecords.mockResolvedValue([{ ...call, callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision).not.toHaveProperty('effortReason')
   })
 
   it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {

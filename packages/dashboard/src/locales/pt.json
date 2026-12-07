@@ -4892,7 +4892,8 @@
       "attempts": "Modelos tentados",
       "inactive": {
         "no_policy": "A configuração da chamada está ativa, mas nenhuma política está ativa: pedido não modificado."
-      }
+      },
+      "fixedEffort": "Esforço fixo"
     },
     "editProfile": "Editar perfil",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Limiares de tokens",
       "output": "Limite de tokens de saída",
       "client": "Valores já enviados pelo cliente"
+    },
+    "effortReason": {
+      "first_round": "primeiro passo da tarefa",
+      "remembered": "mantido da tarefa",
+      "changed": "decidido de novo: a configuração mudou",
+      "not_remembered": "não memorizado, decidido normalmente",
+      "unknown": "motivo não reconhecido"
     },
     "fixedEffort": {
       "label": "Esforço fixo por tarefa",

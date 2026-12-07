@@ -4892,7 +4892,8 @@
       "attempts": "已尝试的模型",
       "inactive": {
         "no_policy": "调用配置已开启，但没有启用的策略：请求未被修改。"
-      }
+      },
+      "fixedEffort": "固定推理努力"
     },
     "editProfile": "编辑配置文件",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "令牌阈值",
       "output": "输出令牌上限",
       "client": "客户端已发送的值"
+    },
+    "effortReason": {
+      "first_round": "任务的第一步",
+      "remembered": "沿用任务的设置",
+      "changed": "重新决定：配置已更改",
+      "not_remembered": "未记住，按常规决定",
+      "unknown": "无法识别的原因"
     },
     "fixedEffort": {
       "label": "每个任务固定推理努力",

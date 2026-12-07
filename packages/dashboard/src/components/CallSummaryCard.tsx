@@ -67,6 +67,8 @@ function decisionRow(t: TFunction, s: CallSummary, record: UsageRecord) {
   const policy = d.decisivePolicy ? policyLabel(t, d.decisivePolicy.type) : '';
   const items: Array<[string, ReactNode]> = [];
   if (d.tier) items.push([t('callConfig.trace.tier'), d.tier]);
+  // Fixed effort per task (ROUT-1251): the effort sent and where it came from; an unknown code reads as a generic text.
+  if (d.effortReason) items.push([t('callConfig.setting.effort'), `${d.applied?.effort ?? '—'} · ${t(`callConfig.effortReason.${d.effortReason}`, { defaultValue: t('callConfig.effortReason.unknown') })}`]);
   if (d.attempts > 1) items.push([t('usage.summary.attempts'), n(d.attempts)]);
   if (d.tie) items.push([t('usage.summary.tie'), d.tie.models.join(', ')]);
   return (

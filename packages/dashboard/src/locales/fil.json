@@ -4892,7 +4892,8 @@
       "attempts": "Mga modelong sinubukan",
       "inactive": {
         "no_policy": "Naka-on ang kahulugan ng tawag pero walang naka-enable na patakaran: hindi binago ang request."
-      }
+      },
+      "fixedEffort": "Nakapirming pagsisikap"
     },
     "editProfile": "I-edit ang profile",
     "error": {
@@ -4977,6 +4978,13 @@
       "thresholds": "Mga threshold ng token",
       "output": "Limitasyon ng output token",
       "client": "Mga value na naipadala na ng client"
+    },
+    "effortReason": {
+      "first_round": "unang hakbang ng gawain",
+      "remembered": "pinanatili mula sa gawain",
+      "changed": "muling pinagpasyahan: nagbago ang configuration",
+      "not_remembered": "hindi natandaan, pinagpasyahan nang karaniwan",
+      "unknown": "hindi kilalang dahilan"
     },
     "fixedEffort": {
       "label": "Nakapirming pagsisikap bawat gawain",
