@@ -2888,7 +2888,6 @@
         },
         "show": "Zobraziť",
         "configured": "Nakonfigurované",
-        "embedding": "Vkladanie",
         "resetFilters": "Resetovať filtre"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Nakonfigurované",
-        "embedding": "vkladanie",
-        "runsLocally": "Beží lokálne",
-        "decision": "Decision"
+        "runsLocally": "Beží lokálne"
       },
       "pagination": {
         "prev": "Predch",
@@ -2938,7 +2935,9 @@
         "present": "Už importované",
         "enableNow": "Povoliť hneď",
         "goToModels": "Prejsť na modely tohto pripojenia",
-        "readOnly": "Iba na čítanie: import vyžaduje oprávnenie spravovať pripojenia a zapisovať modely."
+        "readOnly": "Iba na čítanie: import vyžaduje oprávnenie spravovať pripojenia a zapisovať modely.",
+        "importAs": "Importovať ako",
+        "asCatalog": "Podľa katalógu"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Typ je v rozpore so schopnosťami deklarovanými pre tento model.",
           "kind_not_supported": "Tento poskytovateľ obsluhuje iba rozhodovacie modely."
+        },
+        "inUse": {
+          "message": "Tento model sa používa na týchto miestach. Zmena jeho typu ich ovplyvní:",
+          "confirm": "Zmeniť typ"
         }
       }
     },

@@ -2888,7 +2888,6 @@
         },
         "show": "Hiển thị",
         "configured": "Được cấu hình",
-        "embedding": "Nhúng",
         "resetFilters": "Đặt lại bộ lọc"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Được cấu hình",
-        "embedding": "nhúng",
-        "runsLocally": "Chạy cục bộ",
-        "decision": "Decision"
+        "runsLocally": "Chạy cục bộ"
       },
       "pagination": {
         "prev": "Trước",
@@ -2938,7 +2935,9 @@
         "present": "Đã nhập",
         "enableNow": "Bật ngay",
         "goToModels": "Đến các model của kết nối này",
-        "readOnly": "Chỉ đọc: việc nhập cần quyền quản lý kết nối và ghi model."
+        "readOnly": "Chỉ đọc: việc nhập cần quyền quản lý kết nối và ghi model.",
+        "importAs": "Nhập dưới dạng",
+        "asCatalog": "Theo danh mục"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Loại này xung đột với các khả năng đã khai báo cho mô hình này.",
           "kind_not_supported": "Nhà cung cấp này chỉ phục vụ mô hình quyết định."
+        },
+        "inUse": {
+          "message": "Mô hình này được sử dụng ở những nơi này. Thay đổi loại của nó sẽ ảnh hưởng đến chúng:",
+          "confirm": "Đổi loại"
         }
       }
     },

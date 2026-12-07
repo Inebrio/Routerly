@@ -2888,7 +2888,6 @@
         },
         "show": "Ipakita",
         "configured": "Nakakonfigure",
-        "embedding": "Embedding",
         "resetFilters": "I-reset ang mga filter"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Nakakonfigure",
-        "embedding": "embedding",
-        "runsLocally": "Tumatakbo nang lokal",
-        "decision": "Decision"
+        "runsLocally": "Tumatakbo nang lokal"
       },
       "pagination": {
         "prev": "Nauna",
@@ -2938,7 +2935,9 @@
         "present": "Na-import na",
         "enableNow": "I-enable agad",
         "goToModels": "Pumunta sa mga model ng koneksyong ito",
-        "readOnly": "Read-only: ang pag-import ay nangangailangan ng pahintulot na pamahalaan ang mga koneksyon at magsulat ng mga model."
+        "readOnly": "Read-only: ang pag-import ay nangangailangan ng pahintulot na pamahalaan ang mga koneksyon at magsulat ng mga model.",
+        "importAs": "I-import bilang",
+        "asCatalog": "Ayon sa katalogo"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Salungat ang uri sa mga kakayahang idineklara para sa modelong ito.",
           "kind_not_supported": "Mga decision model lang ang sineserbisyuhan ng provider na ito."
+        },
+        "inUse": {
+          "message": "Ginagamit ang modelong ito sa mga lugar na ito. Ang pagbabago ng uri ay makaapekto sa mga ito:",
+          "confirm": "Palitan ang uri"
         }
       }
     },

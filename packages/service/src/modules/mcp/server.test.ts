@@ -129,7 +129,7 @@ describe('buildMcpServer tools/list', () => {
   })
 
   it('lists nothing for a token owner with no matching permission', async () => {
-    const res = await request(['audit:read'], 'tools/list')
+    const res = await request(['user:read'], 'tools/list')
     expect(res.result.tools).toEqual([])
   })
 })
@@ -235,20 +235,28 @@ describe('buildMcpServer write-tool audit', () => {
     })
   })
 
-  it('reorder_router_models keeps the rows and audits the new order (ROUT-1116)', async () => {
+  it('reorder_router_models sends the new order to PUT /api/routers/:id and audits the call (ROUT-1116, ROUT-1206)', async () => {
     const rows = [{ modelId: 'openai/gpt-4o', enabled: false }, { modelId: 'anthropic/claude', prompt: 'p' }]
     mockReadConfig.mockResolvedValue([{ ...router, models: rows }] as never)
-    const res = await request(['router:write'], 'tools/call', {
-      name: 'reorder_router_models',
-      arguments: { routerId: 'proj-1', modelIds: ['anthropic/claude', 'openai/gpt-4o'] },
-    })
+    const calls: Array<{ method: string; url: string; body?: unknown }> = []
+    const dispatch = (async (o: { method: string; url: string; body?: unknown }) => { calls.push(o); return { statusCode: 200, payload: '{}' } }) as never
+    const { registry } = await fullRegistry()
+    const server = buildMcpServer(registry, dispatch)
+    const { transport, sent } = makeFakeTransport()
+    await server.connect(transport)
+    transport.onmessage(
+      { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'reorder_router_models', arguments: { routerId: 'proj-1', modelIds: ['anthropic/claude', 'openai/gpt-4o'] } } },
+      { authInfo: authInfo(mcpAuthContext({ permissions: ['router:write'] })) },
+    )
+    const res = await waitForSend(sent)
     expect(res.result.isError).toBeUndefined()
     expect(JSON.parse(res.result.content[0].text).models).toEqual([
       { modelId: 'anthropic/claude', prompt: 'p' },
       { modelId: 'openai/gpt-4o' },
     ])
-    const written = mockWriteConfig.mock.calls.at(-1)![1] as Array<{ models: unknown[] }>
-    expect(written[0]!.models).toEqual([rows[1], rows[0]])
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ method: 'PUT', url: '/api/routers/proj-1', payload: { models: [{ modelId: 'anthropic/claude', prompt: 'p' }, { modelId: 'openai/gpt-4o' }] } })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
     expect(mockLogAudit.mock.calls.at(-1)![0]).toMatchObject({ action: 'mcp:reorder_router_models', result: 'success' })
   })
 

@@ -112,6 +112,8 @@ describe('mcp module', () => {
         'set_auxiliary_requests',
         'get_router_routing',
         'set_routing_models',
+        'list_config_changes',
+        'revert_config_change',
       ].sort(),
     )
   })

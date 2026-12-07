@@ -2888,7 +2888,6 @@
         },
         "show": "Pokaż",
         "configured": "Skonfigurowany",
-        "embedding": "Osadzanie",
         "resetFilters": "Resetuj filtry"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Skonfigurowany",
-        "embedding": "osadzanie",
-        "runsLocally": "Uruchamia się lokalnie",
-        "decision": "Decision"
+        "runsLocally": "Uruchamia się lokalnie"
       },
       "pagination": {
         "prev": "Poprz",
@@ -2938,7 +2935,9 @@
         "present": "Już zaimportowano",
         "enableNow": "Włącz od razu",
         "goToModels": "Przejdź do modeli tego połączenia",
-        "readOnly": "Tylko do odczytu: import wymaga uprawnień do zarządzania połączeniami i zapisu modeli."
+        "readOnly": "Tylko do odczytu: import wymaga uprawnień do zarządzania połączeniami i zapisu modeli.",
+        "importAs": "Importuj jako",
+        "asCatalog": "Jak w katalogu"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Typ jest sprzeczny z możliwościami zadeklarowanymi dla tego modelu.",
           "kind_not_supported": "Ten dostawca obsługuje tylko modele decyzyjne."
+        },
+        "inUse": {
+          "message": "Ten model jest używany w tych miejscach. Zmiana jego typu wpłynie na nie:",
+          "confirm": "Zmień typ"
         }
       }
     },

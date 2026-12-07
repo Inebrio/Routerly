@@ -2888,7 +2888,6 @@
         },
         "show": "Zobrazit",
         "configured": "Nastaveno",
-        "embedding": "Embedding",
         "resetFilters": "Reset filtrů"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Nastaveno",
-        "embedding": "embedding",
-        "runsLocally": "Běží lokálně",
-        "decision": "Decision"
+        "runsLocally": "Běží lokálně"
       },
       "pagination": {
         "prev": "Předch.",
@@ -2938,7 +2935,9 @@
         "present": "Již importováno",
         "enableNow": "Povolit hned",
         "goToModels": "Přejít na modely tohoto připojení",
-        "readOnly": "Pouze pro čtení: import vyžaduje oprávnění spravovat připojení a zapisovat modely."
+        "readOnly": "Pouze pro čtení: import vyžaduje oprávnění spravovat připojení a zapisovat modely.",
+        "importAs": "Importovat jako",
+        "asCatalog": "Podle katalogu"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Typ je v rozporu se schopnostmi deklarovanými pro tento model.",
           "kind_not_supported": "Tento poskytovatel obsluhuje pouze rozhodovací modely."
+        },
+        "inUse": {
+          "message": "Tento model se v těchto místech používá. Změna jeho typu je ovlivní:",
+          "confirm": "Změnit typ"
         }
       }
     },

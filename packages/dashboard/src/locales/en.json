@@ -2888,7 +2888,6 @@
         },
         "show": "Show",
         "configured": "Configured",
-        "embedding": "Embedding",
         "resetFilters": "Reset filters"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Configured",
-        "embedding": "embedding",
-        "runsLocally": "Runs locally",
-        "decision": "Decision"
+        "runsLocally": "Runs locally"
       },
       "pagination": {
         "prev": "Prev",
@@ -2938,7 +2935,9 @@
         "present": "Already imported",
         "enableNow": "Enable right away",
         "goToModels": "Go to the models of this connection",
-        "readOnly": "Read-only: importing needs permission to manage connections and to write models."
+        "readOnly": "Read-only: importing needs permission to manage connections and to write models.",
+        "importAs": "Import as",
+        "asCatalog": "As in catalog"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "The type conflicts with the capabilities declared for this model.",
           "kind_not_supported": "This provider only serves decision models."
+        },
+        "inUse": {
+          "message": "This model is used in these places. Changing its type affects them:",
+          "confirm": "Change type"
         }
       }
     },

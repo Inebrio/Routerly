@@ -2888,7 +2888,6 @@
         },
         "show": "Göstər",
         "configured": "Konfiqurasiya edilib",
-        "embedding": "Embedding",
         "resetFilters": "Filtrləri sıfırla"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Konfiqurasiya edilib",
-        "embedding": "embedding",
-        "runsLocally": "Lokal işləyir",
-        "decision": "Decision"
+        "runsLocally": "Lokal işləyir"
       },
       "pagination": {
         "prev": "Əvvəlki",
@@ -2938,7 +2935,9 @@
         "present": "Artıq idxal edilib",
         "enableNow": "İndi dərhal aktivləşdirin",
         "goToModels": "Bu bağlantının modellərinə keçin",
-        "readOnly": "Yalnız oxuna bilən: idxal üçün bağlantıları idarə etmək və modelləri yazmaq icazəsi tələb olunur."
+        "readOnly": "Yalnız oxuna bilən: idxal üçün bağlantıları idarə etmək və modelləri yazmaq icazəsi tələb olunur.",
+        "importAs": "Bu kimi idxal et",
+        "asCatalog": "Kataloqa görə"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Növ bu model üçün bildirilmiş imkanlarla ziddiyyət təşkil edir.",
           "kind_not_supported": "Bu provayder yalnız qərar modellərinə xidmət göstərir."
+        },
+        "inUse": {
+          "message": "Bu model bu yerlərdə istifadə olunur. Növünü dəyişmək onlara təsir edir:",
+          "confirm": "Növü dəyiş"
         }
       }
     },

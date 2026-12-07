@@ -17,9 +17,11 @@ export function jsonResult(value: unknown): McpToolResult {
 export function apiResult({ status, body }: { status: number; body: unknown }): McpToolResult {
   if (status < 400) return jsonResult(body)
   const { error, message, fields } = (body && typeof body === 'object' ? body : { message: body }) as {
-    error?: string; message?: string; fields?: Array<{ path: string; message: string }>
+    error?: string; message?: string; fields?: Array<{ path?: string; message?: string; field?: string; expected?: unknown; current?: unknown }>
   }
-  const detail = fields?.map((f) => `${f.path}: ${f.message}`).join('; ')
+  const detail = Array.isArray(fields) ? fields.map((f) => f.path !== undefined
+    ? `${f.path}: ${f.message}`
+    : `${f.field}: expected ${JSON.stringify(f.expected)}, current ${JSON.stringify(f.current)}`).join('; ') : undefined
   return errorResult(`${status} ${[error, message].filter(Boolean).join(': ')}${detail ? ` (${detail})` : ''}`)
 }
 

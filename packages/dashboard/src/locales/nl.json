@@ -2888,7 +2888,6 @@
         },
         "show": "Tonen",
         "configured": "Geconfigureerd",
-        "embedding": "Insluiting",
         "resetFilters": "Filters opnieuw instellen"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Geconfigureerd",
-        "embedding": "insluiting",
-        "runsLocally": "Werkt lokaal",
-        "decision": "Decision"
+        "runsLocally": "Werkt lokaal"
       },
       "pagination": {
         "prev": "Vorige",
@@ -2938,7 +2935,9 @@
         "present": "Al geïmporteerd",
         "enableNow": "Direct inschakelen",
         "goToModels": "Ga naar de modellen van deze verbinding",
-        "readOnly": "Alleen-lezen: importeren vereist toestemming om verbindingen te beheren en modellen te schrijven."
+        "readOnly": "Alleen-lezen: importeren vereist toestemming om verbindingen te beheren en modellen te schrijven.",
+        "importAs": "Importeren als",
+        "asCatalog": "Zoals in de catalogus"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Het type conflicteert met de mogelijkheden die voor dit model zijn opgegeven.",
           "kind_not_supported": "Deze provider bedient alleen beslissingsmodellen."
+        },
+        "inUse": {
+          "message": "Dit model wordt op deze plekken gebruikt. Het wijzigen van het type heeft invloed erop:",
+          "confirm": "Type wijzigen"
         }
       }
     },

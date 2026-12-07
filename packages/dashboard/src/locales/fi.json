@@ -2888,7 +2888,6 @@
         },
         "show": "Näytä",
         "configured": "Määritetty",
-        "embedding": "Upotus",
         "resetFilters": "Nollaa suodattimet"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Määritetty",
-        "embedding": "upotus",
-        "runsLocally": "Toimii paikallisesti",
-        "decision": "Decision"
+        "runsLocally": "Toimii paikallisesti"
       },
       "pagination": {
         "prev": "Edell.",
@@ -2938,7 +2935,9 @@
         "present": "Jo tuotu",
         "enableNow": "Ota heti käyttöön",
         "goToModels": "Siirry tämän yhteyden malleihin",
-        "readOnly": "Vain luku: tuonti vaatii oikeuden hallita yhteyksiä ja kirjoittaa malleja."
+        "readOnly": "Vain luku: tuonti vaatii oikeuden hallita yhteyksiä ja kirjoittaa malleja.",
+        "importAs": "Tuo tyyppinä",
+        "asCatalog": "Katalogin mukaan"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Tyyppi on ristiriidassa tälle mallille ilmoitettujen ominaisuuksien kanssa.",
           "kind_not_supported": "Tämä palveluntarjoaja palvelee vain päätösmalleja."
+        },
+        "inUse": {
+          "message": "Tämä malli on käytössä näissä paikoissa. Sen tyypin muuttaminen vaikuttaa niihin:",
+          "confirm": "Vaihda tyyppi"
         }
       }
     },

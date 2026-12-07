@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -192,10 +192,12 @@ describe('ModelDiscoveryPage — loaded state', () => {
     await waitFor(() => expect(screen.queryByText('Configured')).not.toBeNull());
   });
 
-  it('shows "embedding" badge when embedding=true', async () => {
-    mockGetCatalog.mockResolvedValue([makeEntry({ embedding: true })]);
+  it('shows the same kind badge as the Models table (kind or legacy flag)', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'e1', embedding: true }), makeEntry({ id: 'd1', kind: 'decision' }), makeEntry({ id: 'c1' })]);
     renderPage();
-    await waitFor(() => expect(screen.queryByText('embedding')).not.toBeNull());
+    await waitFor(() => expect(screen.queryByText('e1')).not.toBeNull());
+    expect(screen.getAllByText('Embedding').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Decision').length).toBeGreaterThan(0);
   });
 
   it('shows HardDrive icon (local badge) when local=true', async () => {
@@ -521,14 +523,14 @@ describe('ModelDiscoveryPage — toggle filters', () => {
     });
   });
 
-  it('Embedding toggle shows only embedding models', async () => {
+  it('Type filter shows only models of that type', async () => {
     mockGetCatalog.mockResolvedValue([
       makeEntry({ id: 'embed-model', embedding: true }),
       makeEntry({ id: 'chat-model', embedding: false }),
     ]);
     renderPage();
-    await waitFor(() => screen.getByText('Embedding'));
-    await userEvent.click(screen.getByText('Embedding'));
+    await waitFor(() => screen.getByRole('radio', { name: 'Embedding' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Embedding' }));
     await waitFor(() => {
       expect(screen.queryByText('embed-model')).not.toBeNull();
       expect(screen.queryByText('chat-model')).toBeNull();
@@ -789,7 +791,7 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     await user.click(screen.getByLabelText('Select b'));
     expect(screen.getByText('2 selected')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: /import selected/i }));
-    expect(imp()).toHaveBeenCalledWith('c1', ['a', 'b'], true);
+    expect(imp()).toHaveBeenCalledWith('c1', ['a', 'b'], true, undefined);
     expect(await screen.findByText(/2 models imported into Main/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Go to the models of this connection' }).getAttribute('href')).toBe('/dashboard/connections/c1');
     expect(navigateFn).not.toHaveBeenCalled();
@@ -814,6 +816,38 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     expect(screen.queryByText('The catalog has no model to offer here. Add the model by hand.')).toBeNull();
   });
 
+  it('"Import as": default sends no kind, a chosen kind is sent', async () => {
+    imp().mockResolvedValue({ added: ['Main/a'], skipped: [] });
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select a'));
+    expect((screen.getByRole('radio', { name: 'As in catalog' }) as HTMLInputElement).getAttribute('aria-checked')).toBe('true');
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(imp()).toHaveBeenLastCalledWith('c1', ['a'], true, undefined);
+    await user.click(await screen.findByLabelText('Select a'));
+    await user.click(within(screen.getByRole('radiogroup', { name: 'Import as' })).getByRole('radio', { name: 'Embedding' }));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    expect(imp()).toHaveBeenLastCalledWith('c1', ['a'], true, 'embedding');
+  });
+
+  it('a kind refused by the service shows the translated message', async () => {
+    imp().mockRejectedValue(Object.assign(new Error('raw'), { status: 400, code: 'kind_conflict' }));
+    const user = userEvent.setup();
+    renderImport();
+    await user.click(await screen.findByLabelText('Select a'));
+    await user.click(screen.getByRole('button', { name: /import selected/i }));
+    await screen.findByText(/Import failed/);
+    expect(screen.queryByText(/raw/)).toBeNull();
+  });
+
+  it('a viewer sees no "Import as" and no import', async () => {
+    canMock.mockImplementation((p: string) => p === 'model:read');
+    renderImport();
+    await screen.findByText('Import into Main');
+    expect(screen.queryByText('Import as')).toBeNull();
+    expect(screen.queryByLabelText('Select a')).toBeNull();
+  });
+
   it('"Enable right away" off imports the models disabled', async () => {
     imp().mockResolvedValue({ added: ['Main/a'], skipped: [] });
     const user = userEvent.setup();
@@ -821,7 +855,7 @@ describe('ModelDiscoveryPage — import into a connection', () => {
     await user.click(await screen.findByLabelText('Select a'));
     await user.click(screen.getByRole('switch', { name: 'Enable right away' }));
     await user.click(screen.getByRole('button', { name: /import selected/i }));
-    expect(imp()).toHaveBeenCalledWith('c1', ['a'], false);
+    expect(imp()).toHaveBeenCalledWith('c1', ['a'], false, undefined);
   });
 
   it('select-page takes only the rows that are not on the connection yet', async () => {

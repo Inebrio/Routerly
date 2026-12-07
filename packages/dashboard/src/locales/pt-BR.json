@@ -2888,7 +2888,6 @@
         },
         "show": "Mostrar",
         "configured": "Configurado",
-        "embedding": "Embedding",
         "resetFilters": "Redefinir filtros"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Configurado",
-        "embedding": "embedding",
-        "runsLocally": "Executa localmente",
-        "decision": "Decision"
+        "runsLocally": "Executa localmente"
       },
       "pagination": {
         "prev": "Anterior",
@@ -2938,7 +2935,9 @@
         "present": "Já importado",
         "enableNow": "Ativar imediatamente",
         "goToModels": "Ir para os modelos desta conexão",
-        "readOnly": "Somente leitura: importar requer permissão para gerenciar conexões e gravar modelos."
+        "readOnly": "Somente leitura: importar requer permissão para gerenciar conexões e gravar modelos.",
+        "importAs": "Importar como",
+        "asCatalog": "Conforme o catálogo"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "O tipo entra em conflito com as capacidades declaradas para este modelo.",
           "kind_not_supported": "Este provedor atende apenas modelos de decisão."
+        },
+        "inUse": {
+          "message": "Este modelo é usado nesses lugares. Mudar o tipo os afeta:",
+          "confirm": "Mudar tipo"
         }
       }
     },

@@ -2888,7 +2888,6 @@
         },
         "show": "Arată",
         "configured": "Configurat",
-        "embedding": "Încorporare",
         "resetFilters": "Resetează filtre"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Configurat",
-        "embedding": "încorporare",
-        "runsLocally": "Rulează local",
-        "decision": "Decision"
+        "runsLocally": "Rulează local"
       },
       "pagination": {
         "prev": "Anterior",
@@ -2938,7 +2935,9 @@
         "present": "Deja importat",
         "enableNow": "Activează imediat",
         "goToModels": "Mergi la modelele acestei conexiuni",
-        "readOnly": "Doar citire: importul necesită permisiunea de a gestiona conexiunile și de a scrie modele."
+        "readOnly": "Doar citire: importul necesită permisiunea de a gestiona conexiunile și de a scrie modele.",
+        "importAs": "Importă ca",
+        "asCatalog": "Ca în catalog"
       }
     },
     "form": {
@@ -3135,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Tipul intră în conflict cu capabilitățile declarate pentru acest model.",
           "kind_not_supported": "Acest furnizor deservește doar modele de decizie."
+        },
+        "inUse": {
+          "message": "Acest model este folosit în aceste locuri. Schimbarea tipului le afectează:",
+          "confirm": "Schimbă tipul"
         }
       }
     },

@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
 import { CAPABILITY_KEYS, normalizeCapabilities, servingKind, capabilitiesForKind } from '@routerly/shared';
-import type { PrivacyMetadata, SelectableKind } from '@routerly/shared';
+import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -306,6 +308,8 @@ export function ModelFormPage() {
   const [initialKind, setInitialKind] = useState<SelectableKind | null>(null);
   const [kindTouched, setKindTouched] = useState(false);
   const [kindError, setKindError] = useState('');
+  // Where the model is used, when a type change must be confirmed before the write (ROUT-1211).
+  const [kindUsages, setKindUsages] = useState<ModelUsage[] | null>(null);
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
@@ -745,6 +749,11 @@ export function ModelFormPage() {
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    await saveModel({});
+  }
+
+  /** `confirmed`: the type-change confirmation already ran (ROUT-1211), so the usages check is skipped. */
+  async function saveModel(opts: { confirmed?: boolean }) {
     // A token with a space inside is not sent: the field says why (ROUT-935).
     if (oauthTokenBlocksSave(form.provider, form.apiKey)) return;
     fields.reset();
@@ -774,6 +783,14 @@ export function ModelFormPage() {
     const sendKind = !editingModelId || effKind !== initialKind;
     setKindError('');
     const sentCaps = capabilitiesForKind(effKind === 'chat' ? caps : {}, effKind, form.id.trim()) ?? {};
+
+    // Changing the type of a model in use: the places using it are shown and confirmed before the write (ROUT-1211).
+    if (editingModelId && sendKind && canWrite && !opts.confirmed) {
+      let usages: ModelUsage[];
+      try { usages = await getModelUsages([finalId]); }
+      catch (e) { setErr(e instanceof Error ? e.message : t('models.form.errors.saveFailed')); setSaving(false); return; }
+      if (usages.length) { setSaving(false); setKindUsages(usages); return; }
+    }
 
     try {
       const payload = {
@@ -1405,6 +1422,16 @@ export function ModelFormPage() {
           </div>
         </form>
       </div>
+      {kindUsages && (
+        <ConfirmDialog
+          message={t('models.form.kind.inUse.message')}
+          confirmLabel={t('models.form.kind.inUse.confirm')}
+          onConfirm={() => { setKindUsages(null); void saveModel({ confirmed: true }); }}
+          onCancel={() => setKindUsages(null)}
+        >
+          <UsageList usages={kindUsages} showModel={false} />
+        </ConfirmDialog>
+      )}
     </>
   );
 }
