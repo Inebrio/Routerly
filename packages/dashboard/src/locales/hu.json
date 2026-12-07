@@ -1405,7 +1405,26 @@
         "enable": "Engedélyezés",
         "disable": "Letiltás"
       },
-      "noPermission": "Nincs jogosultságod a beállítások megtekintéséhez."
+      "noPermission": "Nincs jogosultságod a beállítások megtekintéséhez.",
+      "storage": {
+        "heading": "Az előzmények tárhelye",
+        "readOnly": "Csak olvasható. Az előzményfájlok mérete és a megőrzést alkalmazó rendszeres tisztítás eredménye.",
+        "usage": "Kéréselőzmények",
+        "activity": "Tevékenység",
+        "records_one": "{{formatted}} rekord",
+        "records_other": "{{formatted}} rekord",
+        "since": "{{date}} óta",
+        "empty": "Üres, nincs rekord",
+        "lastSweep": "Utolsó tisztítás",
+        "never": "A szolgáltatás indulása óta nem futott",
+        "running": "Folyamatban",
+        "removed": "{{date}} · eltávolítva: {{records}}",
+        "lastError": "Utolsó hiba",
+        "loadFailed": "Az előzmények tárhelye nem olvasható.",
+        "retry": "Újra",
+        "dataLoss": "Az új megőrzés szigorúbb a jelenleginél. Az új korláton túli rekordok a következő tisztításkor, egy percen belül törlődnek, és a módosítás visszavonása nem hozza vissza őket.",
+        "dataLossConfirm": "Mentés és rekordok törlése"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Nincs jogosultságod a módosítás visszavonásához.",
       "invalid": "Az előző konfiguráció már nem elfogadott: {{code}}",
       "securityUnconfirmed": "Ez a visszavonás kikapcsolja a router biztonságát, és nem lett megerősítve. Semmi sem változott.",
-      "failed": "A visszavonás nem sikerült. Próbáld újra."
+      "failed": "A visszavonás nem sikerült. Próbáld újra.",
+      "confirmDataLossButton": "Visszavonás és rekordok törlése"
     }
   },
   "usage": {

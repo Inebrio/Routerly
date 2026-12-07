@@ -1087,6 +1087,22 @@ describe('updateSettings', () => {
     await updateSettings({ port: 4000 });
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
   });
+
+  it('ROUT-1245 sends confirmDataLoss only when confirmed; getUsageStorage and the undo carry their confirmations', async () => {
+    const { updateSettings, getUsageStorage, revertAuditEntry } = await api();
+    const f = fetch as ReturnType<typeof vi.fn>;
+    f.mockResolvedValue(mockRes(200, {}));
+    await updateSettings({ logLevel: 'info' });
+    await updateSettings({ logLevel: 'info' }, true);
+    await getUsageStorage();
+    await revertAuditEntry('e1', false, true);
+    await revertAuditEntry('e2', true);
+    expect(JSON.parse(f.mock.calls[0]![1].body)).toEqual({ logLevel: 'info' });
+    expect(JSON.parse(f.mock.calls[1]![1].body)).toEqual({ logLevel: 'info', confirmDataLoss: true });
+    expect(f.mock.calls[2]![0]).toContain('/usage/storage');
+    expect(JSON.parse(f.mock.calls[3]![1].body)).toEqual({ confirmDataLoss: true });
+    expect(JSON.parse(f.mock.calls[4]![1].body)).toEqual({ confirmDisableSecurity: true });
+  });
 });
 
 // ── System Info ───────────────────────────────────────────────────────────────

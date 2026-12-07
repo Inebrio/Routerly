@@ -1405,7 +1405,26 @@
         "enable": "启用",
         "disable": "禁用"
       },
-      "noPermission": "您无权查看设置。"
+      "noPermission": "您无权查看设置。",
+      "storage": {
+        "heading": "历史记录存储",
+        "readOnly": "只读。历史文件的大小，以及执行保留策略的定期清理结果。",
+        "usage": "请求历史",
+        "activity": "活动",
+        "records_one": "{{formatted}}条记录",
+        "records_other": "{{formatted}}条记录",
+        "since": "自 {{date}} 起",
+        "empty": "空，没有记录",
+        "lastSweep": "上次清理",
+        "never": "服务启动后尚未运行",
+        "running": "正在运行",
+        "removed": "{{date}} · 已删除：{{records}}",
+        "lastError": "上次错误",
+        "loadFailed": "无法读取历史记录存储。",
+        "retry": "重试",
+        "dataLoss": "新的保留期限比当前更严格。超出新限制的记录会在下一轮清理时（一分钟内）删除，撤销更改也无法恢复。",
+        "dataLossConfirm": "保存并删除记录"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "你没有撤销此更改的权限。",
       "invalid": "之前的配置已不再被接受：{{code}}",
       "securityUnconfirmed": "此次撤销会关闭路由器的安全防护，但未经确认。未做任何更改。",
-      "failed": "撤销失败，请重试。"
+      "failed": "撤销失败，请重试。",
+      "confirmDataLossButton": "撤销并删除记录"
     }
   },
   "usage": {

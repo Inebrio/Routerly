@@ -1,8 +1,8 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
-import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat } from '@routerly/shared';
+import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
 import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
-export type { PermissionCheckStatus } from '@routerly/shared';
+export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
@@ -1102,8 +1102,12 @@ export interface Settings {
 }
 
 export const getSettings = () => request<Settings>('/settings');
-export const updateSettings = (data: Partial<Settings>) =>
-  request<Settings>('/settings', { method: 'PUT', body: JSON.stringify(data) });
+/** `confirmDataLoss` answers the 422 `data_loss_unconfirmed` of a stricter retention (ROUT-1243). */
+export const updateSettings = (data: Partial<Settings>, confirmDataLoss = false) =>
+  request<Settings>('/settings', { method: 'PUT', body: JSON.stringify(confirmDataLoss ? { ...data, confirmDataLoss: true } : data) });
+
+/** What the history files weigh and how the last cleanup went (`settings:read`, ROUT-1243). */
+export const getUsageStorage = () => request<UsageStorage>('/usage/storage');
 
 // ── System info ──────────────────────────────────────────────────────────────
 export interface UpdateInfo {
@@ -1406,8 +1410,11 @@ export const getAuditLog = (params?: { userId?: string; action?: string; result?
 
 export const getAuditEntry = (id: string) => request<AuditEntryDetail>(`/audit/${encodeURIComponent(id)}`);
 
-export const revertAuditEntry = (id: string, confirmDisableSecurity: boolean) =>
-  request<AuditRevertResult>(`/audit/${encodeURIComponent(id)}/revert`, { method: 'POST', body: JSON.stringify(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) });
+export const revertAuditEntry = (id: string, confirmDisableSecurity: boolean, confirmDataLoss = false) =>
+  request<AuditRevertResult>(`/audit/${encodeURIComponent(id)}/revert`, {
+    method: 'POST',
+    body: JSON.stringify({ ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}), ...(confirmDataLoss ? { confirmDataLoss: true } : {}) }),
+  });
 
 // ── Provider connections & model instances ───────────────────────────────────
 

@@ -1405,7 +1405,27 @@
         "enable": "Activar",
         "disable": "Desactivar"
       },
-      "noPermission": "No tienes permiso para ver la configuración."
+      "noPermission": "No tienes permiso para ver la configuración.",
+      "storage": {
+        "heading": "Almacenamiento del historial",
+        "readOnly": "Solo lectura. Tamaño de los archivos del historial y resultado de la limpieza periódica que aplica la retención.",
+        "usage": "Historial de solicitudes",
+        "activity": "Actividad",
+        "records_one": "{{formatted}} registro",
+        "records_many": "{{formatted}} registros",
+        "records_other": "{{formatted}} registros",
+        "since": "desde el {{date}}",
+        "empty": "Vacío, sin registros",
+        "lastSweep": "Última limpieza",
+        "never": "No se ha ejecutado desde el inicio del servicio",
+        "running": "En curso",
+        "removed": "{{date}} · eliminados: {{records}}",
+        "lastError": "Último error",
+        "loadFailed": "No se pudo leer el almacenamiento del historial.",
+        "retry": "Reintentar",
+        "dataLoss": "La nueva retención es más estricta que la actual. Los registros que superen el nuevo límite se eliminan en la próxima limpieza, en menos de un minuto, y deshacer el cambio no los recupera.",
+        "dataLossConfirm": "Guardar y eliminar registros"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3934,8 @@
       "forbidden": "No tienes permiso para deshacer este cambio.",
       "invalid": "La configuración anterior ya no se acepta: {{code}}",
       "securityUnconfirmed": "Deshacer esto desactiva la seguridad del router y no se confirmó. No se cambió nada.",
-      "failed": "No se pudo deshacer. Inténtalo de nuevo."
+      "failed": "No se pudo deshacer. Inténtalo de nuevo.",
+      "confirmDataLossButton": "Deshacer y eliminar registros"
     }
   },
   "usage": {

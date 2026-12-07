@@ -55,6 +55,8 @@ export function AuditEntryPage() {
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [lookups, setLookups] = useState<Lookups>({});
   const [confirming, setConfirming] = useState(false);
+  // The undo would make the retention stricter: the service asked to confirm the data loss (ROUT-1243).
+  const [confirmingDataLoss, setConfirmingDataLoss] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   useEffect(() => { setOutcome(null); }, [id]);
@@ -86,10 +88,10 @@ export function AuditEntryPage() {
 
   // Goes back through the route that made the change; the page reloads after a success or a conflict, so it shows
   // the entry as it is now (undone by, or the button again when the conflict was elsewhere).
-  const undo = async (entryId: string, confirmDisableSecurity: boolean) => {
-    setConfirming(false); setBusy(true); setOutcome(null);
+  const undo = async (entryId: string, confirmDisableSecurity: boolean, confirmDataLoss = false) => {
+    setConfirming(false); setConfirmingDataLoss(false); setBusy(true); setOutcome(null);
     try {
-      const res = await revertAuditEntry(entryId, confirmDisableSecurity);
+      const res = await revertAuditEntry(entryId, confirmDisableSecurity, confirmDataLoss);
       setOutcome({ kind: 'done', changeId: res.changeId });
       await load();
     } catch (e) {
@@ -97,7 +99,8 @@ export function AuditEntryPage() {
       if (err.status === 409 && err.code === 'config_change_conflict') {
         setOutcome({ kind: 'conflict', fields: (err.fields ?? []) as unknown as ConfigConflict[] });
         await load();
-      } else setOutcome(undoError(t, err));
+      } else if (err.code === 'data_loss_unconfirmed' && !confirmDataLoss) setConfirmingDataLoss(true);
+      else setOutcome(undoError(t, err));
     } finally { setBusy(false); }
   };
 
@@ -219,6 +222,14 @@ export function AuditEntryPage() {
             {offSecurity && <div className="notice-warning" data-testid="audit-undo-security">{t('audit.undo.securityOff')}</div>}
           </div>
         </ConfirmDialog>
+      )}
+      {confirmingDataLoss && (
+        <ConfirmDialog
+          message={t('settings.general.storage.dataLoss')}
+          confirmLabel={t('audit.undo.confirmDataLossButton')}
+          onCancel={() => setConfirmingDataLoss(false)}
+          onConfirm={() => void undo(entry.id, offSecurity, true)}
+        />
       )}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, maxWidth: 900, overflowWrap: 'anywhere' }}>
         <div className="card" style={{ padding: 24 }} data-testid="audit-entry-facts">

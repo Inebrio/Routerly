@@ -1405,7 +1405,26 @@
         "enable": "Aktifkan",
         "disable": "Nonaktifkan"
       },
-      "noPermission": "Anda tidak memiliki izin untuk melihat pengaturan."
+      "noPermission": "Anda tidak memiliki izin untuk melihat pengaturan.",
+      "storage": {
+        "heading": "Penyimpanan riwayat",
+        "readOnly": "Hanya baca. Ukuran file riwayat dan hasil pembersihan berkala yang menerapkan retensi.",
+        "usage": "Riwayat permintaan",
+        "activity": "Aktivitas",
+        "records_one": "{{formatted}} catatan",
+        "records_other": "{{formatted}} catatan",
+        "since": "sejak {{date}}",
+        "empty": "Kosong, tidak ada catatan",
+        "lastSweep": "Pembersihan terakhir",
+        "never": "Belum berjalan sejak layanan dimulai",
+        "running": "Sedang berjalan",
+        "removed": "{{date}} · dihapus: {{records}}",
+        "lastError": "Galat terakhir",
+        "loadFailed": "Penyimpanan riwayat tidak dapat dibaca.",
+        "retry": "Coba lagi",
+        "dataLoss": "Retensi baru lebih ketat dari yang sekarang. Catatan di luar batas baru dihapus pada pembersihan berikutnya, dalam satu menit, dan membatalkan perubahan tidak mengembalikannya.",
+        "dataLossConfirm": "Simpan dan hapus catatan"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Anda tidak memiliki izin untuk membatalkan perubahan ini.",
       "invalid": "Konfigurasi sebelumnya tidak lagi diterima: {{code}}",
       "securityUnconfirmed": "Pembatalan ini mematikan keamanan router dan belum dikonfirmasi. Tidak ada yang diubah.",
-      "failed": "Pembatalan gagal. Coba lagi."
+      "failed": "Pembatalan gagal. Coba lagi.",
+      "confirmDataLossButton": "Batalkan dan hapus catatan"
     }
   },
   "usage": {

@@ -1405,7 +1405,26 @@
         "enable": "Attiva",
         "disable": "Disattiva"
       },
-      "noPermission": "Non hai il permesso di visualizzare le impostazioni."
+      "noPermission": "Non hai il permesso di visualizzare le impostazioni.",
+      "storage": {
+        "heading": "Spazio dello storico",
+        "readOnly": "Sola lettura. Dimensione dei file dello storico ed esito della pulizia periodica che applica la conservazione.",
+        "usage": "Storico richieste",
+        "activity": "Attività",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} record",
+        "since": "dal {{date}}",
+        "empty": "Vuoto, nessun record",
+        "lastSweep": "Ultima pulizia",
+        "never": "Mai eseguita da questo avvio",
+        "running": "In corso",
+        "removed": "{{date}} · rimossi: {{records}}",
+        "lastError": "Ultimo errore",
+        "loadFailed": "Impossibile leggere lo spazio dello storico.",
+        "retry": "Riprova",
+        "dataLoss": "La nuova conservazione è più stretta di quella attuale. I record oltre il nuovo limite vengono cancellati al prossimo giro di pulizia, entro un minuto, e annullare la modifica non li ripristina.",
+        "dataLossConfirm": "Salva e cancella i record"
+      }
     },
     "notifications": {
       "providers": {
@@ -3953,7 +3972,8 @@
       "forbidden": "Non hai il permesso di annullare questa modifica.",
       "invalid": "La configurazione precedente non è più accettata: {{code}}",
       "securityUnconfirmed": "Questo annullamento spegne la sicurezza del router e non è stato confermato. Non è cambiato nulla.",
-      "failed": "Annullamento non riuscito. Riprova."
+      "failed": "Annullamento non riuscito. Riprova.",
+      "confirmDataLossButton": "Annulla e cancella i record"
     }
   },
   "usage": {

@@ -1405,7 +1405,26 @@
         "enable": "Aktiver",
         "disable": "Deaktiver"
       },
-      "noPermission": "Du har ikke tillatelse til å se innstillinger."
+      "noPermission": "Du har ikke tillatelse til å se innstillinger.",
+      "storage": {
+        "heading": "Lagring av historikk",
+        "readOnly": "Skrivebeskyttet. Størrelsen på historikkfilene og resultatet av den periodiske oppryddingen som bruker oppbevaringen.",
+        "usage": "Forespørselshistorikk",
+        "activity": "Aktivitet",
+        "records_one": "{{formatted}} post",
+        "records_other": "{{formatted}} poster",
+        "since": "siden {{date}}",
+        "empty": "Tom, ingen poster",
+        "lastSweep": "Siste opprydding",
+        "never": "Ikke kjørt siden tjenesten startet",
+        "running": "Kjører nå",
+        "removed": "{{date}} · fjernet: {{records}}",
+        "lastError": "Siste feil",
+        "loadFailed": "Kunne ikke lese lagringen av historikken.",
+        "retry": "Prøv igjen",
+        "dataLoss": "Den nye oppbevaringen er strengere enn den nåværende. Poster utover den nye grensen slettes ved neste opprydding innen ett minutt, og å angre endringen henter dem ikke tilbake.",
+        "dataLossConfirm": "Lagre og slett poster"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Du har ikke tillatelse til å angre denne endringen.",
       "invalid": "Den forrige konfigurasjonen godtas ikke lenger: {{code}}",
       "securityUnconfirmed": "Denne angringen slår av ruterens sikkerhet og ble ikke bekreftet. Ingenting ble endret.",
-      "failed": "Angring mislyktes. Prøv igjen."
+      "failed": "Angring mislyktes. Prøv igjen.",
+      "confirmDataLossButton": "Angre og slett poster"
     }
   },
   "usage": {
