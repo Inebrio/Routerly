@@ -3,6 +3,7 @@ import type { Limit, OrchestratorCandidateRef, RouterConfig, RouterKind } from '
 import { describeEffectiveRouting } from '../routing/profiles/store.js';
 import { routerRoutingWarnings, routingWarningsContext, type RoutingWarningsContext } from '../routing/routing-warnings.js';
 import { routerSwitchView } from './router-switches.js';
+import { memberRevision, routerRevision, tokenRevision } from './revision.js';
 
 /**
  * The one wire shape of a router (ROUT-1112): `GET /api/routers`, `GET`, `POST` and `PUT /api/routers/:id` and
@@ -42,11 +43,13 @@ export function routerResponseContext(req: FastifyRequest): Promise<RoutingWarni
  * somehow stored. `routingWarnings` and `effectiveRouting` are derived here, never stored.
  */
 export async function toRouterResponse(router: RouterConfig, routers: RouterConfig[], warningsContext: RoutingWarningsContext, showTokens = true): Promise<Record<string, unknown>> {
+  const revision = routerRevision(router); // of the stored router, before the view below adds defaults
   // A stored copy of a derived field (hand-edited file, old write) is never echoed back.
   const { candidates, routingWarnings: _stored, effectiveRouting: _storedEffective, ...rest } = router;
   const kind: RouterKind = router.kind ?? 'router';
   return {
     ...rest,
+    revision,
     kind,
     // ROUT-923: always explicit, so clients never guess what an absent field means.
     optimizersEnabled: router.optimizersEnabled === true,
@@ -61,7 +64,8 @@ export async function toRouterResponse(router: RouterConfig, routers: RouterConf
     ...(kind === 'router' ? { effectiveRouting: await describeEffectiveRouting(router) } : {}),
     // ROUT-1112: [] = nothing to say; absent on an orchestrator, which serves no model itself.
     ...(kind !== 'orchestrator' ? { routingWarnings: await routerRoutingWarnings(router, warningsContext) } : {}),
-    tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined })) || [] : [],
+    tokens: showTokens ? router.tokens?.map(t => ({ ...t, token: undefined, revision: tokenRevision(t) })) || [] : [],
+    ...(router.members ? { members: router.members.map(m => ({ ...m, revision: memberRevision(m) })) } : {}),
     ...(kind === 'orchestrator' ? { candidates: resolveCandidatesForResponse(candidates, routers) } : {}),
   };
 }

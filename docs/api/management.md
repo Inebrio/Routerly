@@ -1758,6 +1758,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `rankingAlgorithm` | string | `default` or `decision-model`. Optional, also accepted on `POST /api/routers`; any other value is a `400` (`Invalid rankingAlgorithm`). `decision-model` needs `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`, decision models only, `minConfidence` 0..1 with default 0.5, `400` otherwise) and is also returned in `effectiveRouting`. Absent means `default`. Ignored when a routing profile is bound to the router, except on `kind: "orchestrator"`, which never uses a profile. |
 | `candidates` | array | Only on `kind: "orchestrator"`. Request body: `{ routerId, limits? }[]`. Response also resolves each candidate's `name`: `{ routerId, name, limits? }[]`. Array order **is** the priority order (index 0 = highest) — there is no `weight` field. |
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
+| `revision` | string | Optional. The `revision` you read: if the router changed since, the write is refused with `409 revision_conflict` and nothing is written. See [Revisions](#revisions). |
 
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
@@ -1769,6 +1770,23 @@ pass-through entry. See
 for the ordering rule that decides which of a passthrough router's real
 models get scored versus the pass-through entry's own raw-forward, and for
 the fallback's forwarded-credential caveat.
+
+### Revisions {#revisions}
+
+Every router answer carries `revision`, and so does every entry of `tokens[]` and `members[]` (and the answers of `POST`/`PUT` on tokens and members). It is a 16-character hash computed from what is stored, never stored itself: the router's covers its settings but not `tokens`, `members`, Playground presets or derived fields (`effectiveRouting`, `routingWarnings`), so using a token (`lastUsedAt`), adding or removing a token or member, and saving a Playground preset leave it unchanged; a token's covers the token without its secret value and `lastUsedAt`; a member's covers the whole member.
+
+Five writes accept an optional `revision` in the body, to be sent back as read: `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardrails` and `PUT /api/routers/:id/profiles` (router revision), `PUT /api/routers/:id/tokens/:tokenId` (token revision) and `PUT /api/routers/:id/members/:userId` (member revision). Without it the write works as before. With a revision that is no longer the current one nothing is written, no audit entry is recorded and the answer is:
+
+```json
+{
+  "error": "revision_conflict",
+  "message": "The resource was changed after it was read; read it again and retry.",
+  "fields": [{ "path": "revision" }],
+  "revision": "9f2c4a7e1b3d5806"
+}
+```
+
+`revision` is the current one: read the resource again, apply your change on it and retry. A `revision` that is not a string is `400 validation_failed` with `fields: [{ "path": "revision" }]`. `POST` writes (create router, token, member) ignore a `revision` in the body. The check runs after the permission checks: a caller without `router:write` (or outside its router scope, `router_not_assigned`) gets `403`, never `409`. `GET /api/routers` with `router:read` returns the revisions. No new permission: admin and operator write, read-only roles only read.
 
 ### Privacy requirements (router and profile field) {#privacy-requirements-router-and-profile-field}
 

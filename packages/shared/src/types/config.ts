@@ -1423,6 +1423,8 @@ export interface RouterMember {
    * 'assigned'.
    */
   origin?: 'creator' | 'assigned';
+  /** Response-only (never stored): hash of this member, to send back as `revision` on a write. */
+  revision?: string;
 }
 
 export interface TokenModelRef {
@@ -1444,6 +1446,8 @@ export interface RouterToken {
   createdAt: string; // ISO 8601
   /** ISO 8601 timestamp of last use (updated on each authenticated request) */
   lastUsedAt?: string;
+  /** Response-only (never stored): hash of this token without its secret and `lastUsedAt`. */
+  revision?: string;
   /** ISO 8601 expiry timestamp; absent or null means never expires */
   expiresAt?: string;
   /** Per-token model-specific budget overrides */
@@ -1537,6 +1541,8 @@ export interface RouterConfig {
   effectiveRouting?: RouterEffectiveRouting;
   /** Response-only (never stored, ignored in a body): advice about the routing set-up. `[]` = none; absent on an orchestrator. */
   routingWarnings?: RouterRoutingWarning[];
+  /** Response-only (never stored, ignored in a body): hash of the stored router, see `revision` in the API docs. */
+  revision?: string;
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */
