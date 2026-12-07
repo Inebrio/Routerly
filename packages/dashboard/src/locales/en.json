@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: choose at least one candidate model.",
           "other": "$t(common.routingPolicies.labels.decision): the value of {{field}} is not valid."
         }
+      },
+      "inertia": {
+        "mode": "Mode",
+        "modes": {
+          "score": "Score only",
+          "always": "Always",
+          "savings": "Savings"
+        },
+        "modeHint": {
+          "score": "Adds an advantage to the cached model; its weight is the policy's position in the list.",
+          "always": "Keeps the conversation on the model that served it while its cache is valid.",
+          "savings": "Switches model only when the expected saving pays for rewriting the context."
+        },
+        "ttlMinutes": "Cache duration (minutes)",
+        "fullStrengthTokens": "Context at full strength (tokens)",
+        "expectedCalls": "Expected calls",
+        "curve": "Advantage curve",
+        "curveCaption": "The advantage grows with the cached context and is full from {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "The inertia settings are not valid.",
+          "notAnInteger": "{{field}} must be a whole number.",
+          "invalidMode": "Choose one of the listed modes."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "model price",
         "fromProvider": "public price at {{provider}}",
         "cache": "Prompt cache",
-        "noCache": "No valid cache: the policy abstained"
+        "noCache": "No valid cache: the policy abstained",
+        "cachedModel": "Cached model",
+        "cacheAge": "Cache age",
+        "cacheTtl": "Cache duration",
+        "contextTokens": "Cached context (tokens)",
+        "strength": "Strength",
+        "rewriteCost": "Cost of rewriting the context",
+        "expectedSaving": "Expected saving",
+        "switchWorthwhile": "Switch worth it"
       },
       "decisionCode": {
         "no_model": "no decision model configured",

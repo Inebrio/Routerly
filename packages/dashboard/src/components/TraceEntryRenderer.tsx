@@ -8,7 +8,7 @@ import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
-import { formatCallCost } from '../utils/traceUtils';
+import { formatCallCost, formatDuration } from '../utils/traceUtils';
 import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
 import { classWord, policyWord, traceWord } from '../utils/traceWords';
 
@@ -258,13 +258,14 @@ function FallbackBox({ details: d }: { details: any }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
+const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider',
+  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
 /** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
 function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const d = (k: string) => t(`common.trace.policyDetail.${k}`);
   const items: Array<[string, React.ReactNode]> = [];
   if (detail.score != null) items.push([d('score'), String(detail.score)]);
@@ -278,6 +279,15 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
   // inertia without a valid cache abstains (ROUT-1214): said in words, not as the raw reason.
   if (detail.reason === 'no_cache') items.push([d('cache'), d('noCache')]);
+  // inertia with a valid cache (ROUT-1263): the cache it read and, for a model to switch to, the saving against the rewrite.
+  if (detail.cachedModel != null) items.push([d('cachedModel'), String(detail.cachedModel)]);
+  if (detail.cacheAgeSeconds != null) items.push([d('cacheAge'), formatDuration(Number(detail.cacheAgeSeconds) * 1000)]);
+  if (detail.ttlSeconds != null) items.push([d('cacheTtl'), formatDuration(Number(detail.ttlSeconds) * 1000)]);
+  if (detail.contextTokens != null) items.push([d('contextTokens'), Number(detail.contextTokens).toLocaleString(i18n.language)]);
+  if (detail.strength != null) items.push([d('strength'), PCT(detail.strength)]);
+  if (detail.rewriteCost != null) items.push([d('rewriteCost'), formatBudgetUsd(Number(detail.rewriteCost))]);
+  if (detail.expectedSaving != null) items.push([d('expectedSaving'), formatBudgetUsd(Number(detail.expectedSaving))]);
+  if (detail.switchWorthwhile != null) items.push([d('switchWorthwhile'), t(`common.routingPolicies.settings.${detail.switchWorthwhile === true ? 'yes' : 'no'}`)]);
   // Health with tools (ROUT-1128): the class series behind the point, shown only for a request with tools.
   if (detail.requestClass === 'tools') {
     items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
