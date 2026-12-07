@@ -4133,6 +4133,21 @@ describe('ModelFormPage — model type (ROUT-1210)', () => {
     expect(lastCreate().capabilities).toEqual({ decision: true });
   });
 
+  it('ROUT-1107: a preset picked after the operator chose the type keeps that type', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(kindState()).toBe('Chat'));
+    await kindSet(user, 'Decision');
+    const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
+    const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
+    await pick(user, modelSelect, 'gpt-5.2');
+    expect(kindState()).toBe('Decision');
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    expect(lastCreate().kind).toBe('decision');
+    expect(lastCreate().capabilities).toEqual({ decision: true });
+  });
+
   it('edit: the stored kind is shown and not rewritten when untouched; sent when changed', async () => {
     const user = userEvent.setup();
     mockGetModels.mockResolvedValue([makeModel({ id: 'openai/text-embedding-ada', kind: 'embedding', capabilities: { embedding: true } })]);
