@@ -4977,6 +4977,12 @@
       "thresholds": "Token-terskler",
       "output": "Grense for utdata-tokens",
       "client": "Verdier klienten allerede har sendt"
+    },
+    "fixedEffort": {
+      "label": "Fast innsats per oppgave",
+      "hint": "Verktøytrinnene i en oppgave beholder innsatsen fra første runde; utdatagrense og detaljnivå følger hver runde.",
+      "unused": "Ingen kolonne bestemmer innsatsen: alternativet gjelder når du angir en.",
+      "pinned": "{{option}} er på: runder låst til modellen beholder allerede innsatsen sin; dette alternativet beholder den også når modellen endres."
     }
   },
   "privacy": {
