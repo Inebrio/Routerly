@@ -68,7 +68,7 @@ describe('GET /api/me/mcp-tools', () => {
     expect(names).toContain('list_routers')
     // No token:write / router:write held, so the write tools stay hidden.
     expect(names).not.toContain('create_router_token')
-    expect(names).not.toContain('toggle_model')
+    expect(names).not.toContain('update_router_config')
 
     const entry = body.find((t: { name: string }) => t.name === 'list_models')
     expect(entry).toMatchObject({ name: 'list_models', scope: 'read', permission: 'model:read' })
@@ -111,11 +111,11 @@ describe('GET /api/me/mcp-tools effective list of one token (ROUT-1093)', () => 
     expect(names(await get('?tokenId=t1', [token()]))).not.toContain('create_router_token')
     const legacy = names(await get('?tokenId=t1', [token({ legacyWriteTools: ['create_router_token'] })]))
     expect(legacy).toContain('create_router_token')
-    expect(legacy).not.toContain('toggle_model')
+    expect(legacy).not.toContain('update_router_config')
   })
 
   it('a scoped token gets only what its scope opens', async () => {
-    expect(names(await get('?tokenId=t1', [token({ permissions: ['router:write'] })]))).toEqual(['toggle_model', 'reorder_router_models', 'set_router_quota_last_resort', 'set_router_quota_consumption_alert', 'set_router_cache_settings', 'set_auxiliary_requests', 'set_routing_models', 'revert_config_change'])
+    expect(names(await get('?tokenId=t1', [token({ permissions: ['router:write'] })]))).toEqual(['reorder_router_models', 'set_router_quota_last_resort', 'set_router_quota_consumption_alert', 'set_router_cache_settings', 'set_auxiliary_requests', 'set_routing_models', 'update_router_config', 'revert_config_change'])
   })
 
   it('404 for an unknown or non-MCP token, 422 for an expired one', async () => {

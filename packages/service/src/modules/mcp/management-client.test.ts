@@ -116,7 +116,7 @@ const call = async (name: string, tool: string, args: object = {}) => {
   return { isError: r.isError === true, text: r.content[0].text as string }
 }
 const listed = async (name: string): Promise<string[]> => (await rpc(name, 'tools/list')).tools.map((t: { name: string }) => t.name)
-const WRITES = ['create_router_token', 'toggle_model']
+const WRITES = ['create_router_token', 'update_router_config']
 const NEW_READS = ['get_router_config', 'list_profiles', 'get_profile']
 const actions = (action: string) => mockAudit.mock.calls.map((c) => c[0]).filter((e) => e.action === action)
 
@@ -215,7 +215,7 @@ describe('write tools', () => {
     expect((await call('operator-write', 'create_router_token', { routerId: 'support' })).isError).toBe(false)
   })
   it('refuses a viewer', async () => {
-    expect((await call('viewer-write', 'toggle_model', { routerId: 'support', modelId: 'openai/gpt-4o' })).isError).toBe(true)
+    expect((await call('viewer-write', 'update_router_config', { routerId: 'support', quotaPriority: true })).isError).toBe(true)
   })
 })
 
@@ -712,7 +712,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
   const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
   // Every MCP tool that changes an existing router, with a valid change of its own.
   const WRITERS: Array<[string, object]> = [
-    ['toggle_model', { modelId: 'openai/gpt-4o' }],
+    ['update_router_config', { quotaPriority: true }],
     ['reorder_router_models', { modelIds: ['own/main', 'openai/gpt-4o'] }],
     ['set_router_quota_last_resort', { enabled: true }],
     ['set_router_quota_consumption_alert', { enabled: true, tokensPerHour: 1000 }],
@@ -729,30 +729,25 @@ describe('router revision on MCP (ROUT-1228)', () => {
     expect(listedRouters.find((r: { id: string }) => r.id === 'smart').revision).toBe(fromApi)
   })
 
-  it('toggle_model with the current revision writes and answers the new one', async () => {
+  it('update_router_config with the current revision writes and answers the new one in the router', async () => {
     const before = current()
-    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    const res = await call('admin-write', 'update_router_config', { routerId: 'smart', quotaPriority: true, revision: before })
     expect(res.isError).toBe(false)
     const body = JSON.parse(res.text)
-    expect(body).toMatchObject({ modelId: 'openai/gpt-4o', enabled: false })
-    expect(body.revision).toBe(current())
-    expect(body.revision).not.toBe(before)
+    expect(body.router).toMatchObject({ id: 'smart', quotaPriority: true })
+    expect(body.router.revision).toBe(current())
+    expect(body.router.revision).not.toBe(before)
   })
 
-  it('toggle_model twice with the same revision flips once: the second is a revision_conflict with the current revision', async () => {
+  it('update_router_config twice with the same revision writes once: the second is a revision_conflict with the current revision', async () => {
     const before = current()
-    await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    await call('admin-write', 'update_router_config', { routerId: 'smart', quotaPriority: true, revision: before })
     const snapshot = structuredClone(stored())
-    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    const res = await call('admin-write', 'update_router_config', { routerId: 'smart', keepModelInToolLoop: true, revision: before })
     expect(res.isError).toBe(true)
     expect(res.text).toContain('409 revision_conflict')
     expect(res.text).toContain(current())
     expect(stored()).toEqual(snapshot)
-  })
-
-  it('toggle_model without a revision works as before', async () => {
-    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o' })
-    expect(JSON.parse(res.text)).toMatchObject({ modelId: 'openai/gpt-4o', enabled: false, revision: current() })
   })
 
   it.each(WRITERS)('%s refuses a stale revision with revision_conflict and writes nothing', async (tool, args) => {
@@ -766,10 +761,12 @@ describe('router revision on MCP (ROUT-1228)', () => {
   it.each(WRITERS)('%s writes with the current revision, or without one, and answers the new revision', async (tool, args) => {
     const withRevision = await call('admin-write', tool, { routerId: 'smart', ...args, revision: current() })
     expect(withRevision.isError).toBe(false)
-    expect(JSON.parse(withRevision.text).revision).toBe(current())
+    // update_router_config answers the whole router, the revision inside it.
+    const revisionOf = (text: string) => JSON.parse(text).revision ?? JSON.parse(text).router.revision
+    expect(revisionOf(withRevision.text)).toBe(current())
     const without = await call('admin-write', tool, { routerId: 'smart', ...args })
     expect(without.isError).toBe(false)
-    expect(JSON.parse(without.text).revision).toBe(current())
+    expect(revisionOf(without.text)).toBe(current())
   })
 
   it.each(WRITERS)('%s refuses a revision that is not a string, nothing written', async (tool, args) => {

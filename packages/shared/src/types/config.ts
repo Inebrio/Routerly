@@ -636,9 +636,9 @@ export interface RouterModelRef {
   modelId: string;
   prompt?: string;
   /**
-   * Whether this model ref is active for the router. Persisted, but not yet
-   * consumed by the routing engine (a later plan will wire routing to honor it);
-   * toggled today via the MCP `toggle_model` write tool.
+   * Legacy flag: persisted and kept by PUT /api/routers/:id, but not consumed by the
+   * routing engine, and nothing writes it any more (the MCP `toggle_model` tool that
+   * flipped it was removed in ROUT-1235; a model leaves the router through `models`).
    */
   enabled?: boolean;
   /** How these limits interact with the global model limits */
