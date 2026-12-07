@@ -303,3 +303,10 @@ describe('update_router_config: notices for fields that are saved but not applie
     expect(body.notices).toEqual([expect.stringContaining('compactor: saved with enabled false')])
   })
 })
+
+describe('update_router_config: switching optimizers off is not a notice', () => {
+  it('optimizersEnabled false alone, with saved optimizers, answers no notice', async () => {
+    await call('admin', TOOL, { routerId: 'support', optimizers: OPTIMIZERS, optimizersEnabled: true })
+    expect(JSON.parse((await call('admin', TOOL, { routerId: 'support', optimizersEnabled: false })).text).notices).toEqual([])
+  })
+})

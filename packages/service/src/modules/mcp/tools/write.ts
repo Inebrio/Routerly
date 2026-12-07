@@ -457,7 +457,7 @@ function routerConfigNotices(sent: Record<string, unknown>, router: RouterConfig
       ? 'optimizers: saved, but the router is set to no optimizer profile, so no optimizer step runs.'
       : `optimizers: saved, but the router uses optimizer profile ${router.optimizerProfileId}, whose steps apply.`)
   }
-  if (('optimizers' in sent || 'optimizersEnabled' in sent) && router.optimizers && router.optimizersEnabled !== true) {
+  if ('optimizers' in sent && router.optimizers && router.optimizersEnabled !== true) {
     notices.push('optimizers: saved, but optimizersEnabled is off, so no optimizer step runs.')
   }
   if ('compactor' in sent && router.compactor && router.compactor.enabled !== true) {
@@ -474,7 +474,7 @@ function routerConfigNotices(sent: Record<string, unknown>, router: RouterConfig
 export const updateRouterConfigTool: McpToolEntry = {
   name: 'update_router_config',
   description:
-    "Change the configuration of one router: models ([{ modelId, prompt? }] in routing order, the whole list), routingModelId, fallbackRoutingModelIds, policies (the whole list, each { type, enabled, config } with the policy parameters in config), keepModelInToolLoop, quotaPriority, optimizersEnabled, optimizers, compactor, callConfig. Only the fields given change; null removes optimizers, compactor, callConfig, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop or quotaPriority. Same validation and errors as PUT /api/routers/:id. Answers the router as get_router_config, warnings, changeId (the entry to pass to revert_config_change; null when nothing changed) and notices: fields saved but not applied because a routing or optimizer profile or a switch takes precedence. Requires the 'router:write' permission; optimizers, optimizersEnabled and compactor also require 'optimizers:manage', and without it nothing is written.",
+    "Change the configuration of one router: models ([{ modelId, prompt? }] in routing order, the whole list; a row without prompt removes its saved prompt), routingModelId, fallbackRoutingModelIds, policies (the whole list, each { type, enabled, config } with the policy parameters in config), keepModelInToolLoop, quotaPriority, optimizersEnabled, optimizers, compactor, callConfig. Only the fields given change; null removes optimizers, compactor, callConfig, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop or quotaPriority. Same validation and errors as PUT /api/routers/:id. Answers the router as get_router_config, warnings, changeId (the entry to pass to revert_config_change; null when nothing changed) and notices: fields saved but not applied because a routing or optimizer profile or a switch takes precedence. Requires the 'router:write' permission; optimizers, optimizersEnabled and compactor also require 'optimizers:manage', and without it nothing is written.",
   inputSchema: {
     type: 'object',
     properties: {
