@@ -101,6 +101,7 @@ describe('mcp module', () => {
         'set_router_fixed_effort',
         'list_connections',
         'set_connection_quota_cost',
+        'set_quota_weights',
         'set_model_kind',
         'set_profile_policy',
         'get_quota_consumption',
