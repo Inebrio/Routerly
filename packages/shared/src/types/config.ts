@@ -819,7 +819,18 @@ export interface CallConfig {
   tiers: Partial<Record<CallTier, CallSettings>>
   /** Input thresholds default to 2000 / 16000; output thresholds (tokens the client asks for) are unused when absent. */
   thresholds?: { mediumFromTokens?: number; highFromTokens?: number; mediumFromOutputTokens?: number; highFromOutputTokens?: number }
+  /**
+   * Fixed effort per task (ROUT-1132): the effort decided on a task's first round is reused on its tool-loop
+   * continuations; the output cap and verbosity still follow each round. Absent or false = off.
+   */
+  fixedEffortPerTask?: boolean
 }
+/**
+ * Why a round ran with the effort it did under `fixedEffortPerTask` (ROUT-1132): `first_round` opened the task and
+ * remembers its effort; `remembered` reused the task's; `changed` decided again because the configuration no longer
+ * admits the remembered value; `not_remembered` decided normally (no memory: expired, lost, or no turn anchor).
+ */
+export type CallEffortReason = 'first_round' | 'remembered' | 'changed' | 'not_remembered'
 /** `tools_unsupported`: the model takes no reasoning effort in a request with tools, so the effort is not sent (ROUT-1127). */
 export type CallSkipReason = 'client_kept' | 'unsupported' | 'invalid' | 'tools_unsupported'
 export interface CallSettingSkip { setting: CallSettingId; reason: CallSkipReason }
@@ -830,6 +841,8 @@ export interface AppliedCallConfig {
   skipped?: CallSettingSkip[]
   /** A policy in `values` mode contributed: the settings are the policies' combination, not the tier's column (ROUT-841). */
   valuesCombined?: true
+  /** Present only with `fixedEffortPerTask` on: where the round's effort came from (ROUT-1132). */
+  effortReason?: CallEffortReason
 }
 
 // ── Validation (one source for service, CLI and dashboard) ──
