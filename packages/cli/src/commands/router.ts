@@ -2,6 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { routerWrite, fail } from '../lib/router-write.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
 import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues, inertiaConfigIssues } from '@routerly/shared';
@@ -364,7 +365,7 @@ Examples:
             console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
           }
         }
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', body);
         printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Routing updated for "${router.name}".`));
       } catch (err) {
@@ -460,7 +461,7 @@ Examples:
           if (parsedConfig !== undefined) newPolicy.config = parsedConfig;
           policies.push(newPolicy);
         }
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
@@ -490,7 +491,7 @@ Examples:
           return;
         }
         existing.enabled = false;
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
@@ -524,7 +525,7 @@ Examples:
         for (const p of existing) {
           if (!reordered.includes(p)) reordered.push(p);
         }
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies: reordered,
@@ -571,21 +572,13 @@ function findRule(rules: PassthroughException[], idOrPrefix: string): number {
 }
 
 async function saveExceptions(router: RouterConfig, exceptions: PassthroughException[]): Promise<PassthroughException[]> {
-  const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, exceptionsBody(router, exceptions));
+  const saved = await routerWrite<RouterConfig>('PUT', router, '', exceptionsBody(router, exceptions));
   return saved.exceptions ?? [];
 }
 
 function makePassthroughCommand(): Command {
   const cmd = new Command('passthrough').description('Passthrough router settings');
   const exc = new Command('exception').description('Send requests for specific models to one of the passthrough router\'s own models (token-authenticated requests only). Rules are checked in order: the first match wins.');
-
-  // With --json the error is a parseable { error, code } object on stdout (like the success output); exit code 1 either way.
-  const fail = (err: unknown, json?: boolean): never => {
-    const { message, code } = err as Error & { code?: string };
-    if (json) console.log(JSON.stringify({ error: message, code: code ?? 'error' }, null, 2));
-    else console.error(chalk.red(`Error: ${message}`));
-    return process.exit(1);
-  };
 
   exc.command('list <router>')
     .description('List the exception rules of a passthrough router in matching order (first match wins)')
@@ -769,7 +762,7 @@ Examples:
           return;
         }
         const updatedModels = [...router.models, opts.prompt ? { modelId, prompt: opts.prompt } : { modelId }];
-        const res = await api<{ warnings?: string[] }>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const res = await routerWrite<{ warnings?: string[] }>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
           policies: router.policies, models: updatedModels,
@@ -803,7 +796,7 @@ Examples:
           process.exit(1);
         }
         const updatedModels = router.models.filter(m => m.modelId !== modelId);
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
           policies: router.policies, models: updatedModels,
@@ -842,7 +835,7 @@ Examples:
             ? opts.prompt ? { modelId, prompt: opts.prompt } : { modelId }
             : m
         );
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
           policies: router.policies, models: updatedModels,
@@ -886,7 +879,7 @@ Examples:
         for (const m of existing) {
           if (!reordered.includes(m)) reordered.push(m);
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
           policies: router.policies, models: reordered,
@@ -909,14 +902,20 @@ function makeTokenSubCommand(): Command {
 
   cmd.command('list <router>')
     .description('List all tokens for a router')
+    .option('--json', 'Output raw JSON (includes each token\'s revision)')
     .addHelpText('after', `
 Examples:
   routerly router token list my-api
+  routerly router token list my-api --json
 `)
-    .action(async (nameOrId: string) => {
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
         const tokens = router.tokens ?? [];
+        if (opts.json) {
+          console.log(JSON.stringify(tokens, null, 2));
+          return;
+        }
         if (tokens.length === 0) {
           console.log(chalk.yellow('No tokens found for this router.'));
           return;
@@ -1065,7 +1064,7 @@ Examples:
         const labels = opts.labels ? opts.labels.split(',').map(s => s.trim()).filter(Boolean) : token.labels;
         const scopes = opts.scopes ? opts.scopes.split(',').map(s => s.trim()).filter(Boolean) : token.scopes;
         const tags = opts.tag.length ? parseTags(opts.tag) : token.tags;
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}/tokens/${encodeURIComponent(tokenId)}`, {
+        await routerWrite<void>('PUT', { ...router, revision: token.revision }, `/tokens/${encodeURIComponent(tokenId)}`, {
           models,
           ...(labels !== undefined ? { labels } : {}),
           ...(scopes !== undefined ? { scopes } : {}),
@@ -1111,14 +1110,20 @@ function makeMemberCommand(): Command {
 
   cmd.command('list <router>')
     .description('List members of a router')
+    .option('--json', 'Output raw JSON (includes each member\'s revision)')
     .addHelpText('after', `
 Examples:
   routerly router member list my-api
+  routerly router member list my-api --json
 `)
-    .action(async (nameOrId: string) => {
+    .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
         const members = router.members ?? [];
+        if (opts.json) {
+          console.log(JSON.stringify(members, null, 2));
+          return;
+        }
         if (members.length === 0) {
           console.log(chalk.yellow('No members in this router.'));
           return;
@@ -1189,9 +1194,7 @@ Examples:
           resolveRouter(nameOrId),
           resolveUserId(opts.email),
         ]);
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}/members/${encodeURIComponent(userId)}`, {
-          role: opts.role,
-        });
+        await routerWrite<void>('PUT', { ...router, revision: router.members?.find(m => m.userId === userId)?.revision }, `/members/${encodeURIComponent(userId)}`, { role: opts.role });
         console.log(chalk.green(`✓ "${opts.email}" role updated to "${opts.role}" in "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -1614,7 +1617,7 @@ Examples:
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
         }
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, callConfigBody(router, cc));
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', callConfigBody(router, cc));
         if (opts.json) {
           console.log(JSON.stringify(saved, null, 2));
           return;
@@ -1622,7 +1625,7 @@ Examples:
         console.log(chalk.green(`✓ Call configuration saved for "${router.name}" (${cc.enabled ? 'enabled' : 'disabled'}).`));
         for (const w of callConfigWarningLines(cc)) console.log(chalk.yellow(`Warning: ${w}`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1636,14 +1639,14 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, callConfigBody(router, null));
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', callConfigBody(router, null));
         if (opts.json) {
           console.log(JSON.stringify(saved, null, 2));
           return;
         }
         console.log(chalk.green(`✓ Call configuration cleared for "${router.name}".`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1715,14 +1718,14 @@ Examples:
         if (opts.regions !== undefined) req['regions'] = opts.regions.split(',').map(r => r.trim()).filter(Boolean);
 
         const router = await resolveRouter(nameOrId);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, privacyBody(router, req as PrivacyRequirements));
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', privacyBody(router, req as PrivacyRequirements));
         if (opts.json) {
           console.log(JSON.stringify(saved, null, 2));
           return;
         }
         console.log(chalk.green(`✓ Privacy requirements saved for "${router.name}": ${formatRequirements(saved.privacyRequirements ?? req as PrivacyRequirements)}.`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1736,14 +1739,14 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, privacyBody(router, null));
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', privacyBody(router, null));
         if (opts.json) {
           console.log(JSON.stringify(saved, null, 2));
           return;
         }
         console.log(chalk.green(`✓ Privacy requirements cleared for "${router.name}".`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1854,7 +1857,7 @@ async function setCompactorEnabled(nameOrId: string, enabled: boolean, opts: { j
   const router = await resolveRouter(nameOrId);
   if (!router.compactor) cliFail(`Error: compactor for "${router.name}" is not configured, run "routerly router compactor set ${router.name}" first.`);
   const cfg: CompactorConfig = { ...router.compactor, enabled };
-  const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, cfg));
+  const saved = await routerWrite<RouterConfig>('PUT', router, '', compactorBody(router, cfg));
   if (opts.json) {
     console.log(JSON.stringify({ compactor: saved.compactor ?? null }, null, 2));
     return;
@@ -1914,7 +1917,7 @@ Examples:
         if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
         const router = await resolveRouter(nameOrId);
         const cfg = applyCompactorOptions(router.compactor, opts);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, cfg));
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', compactorBody(router, cfg));
         if (opts.json) {
           console.log(JSON.stringify({ compactor: saved.compactor ?? null }, null, 2));
           return;
@@ -1922,7 +1925,7 @@ Examples:
         console.log(chalk.green(`✓ Compactor saved for "${router.name}" (mode ${cfg.mode}).`));
         if (!router.compactor) console.log(chalk.yellow(`  Saved off. Turn it on with: routerly router compactor enable ${router.name}`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1937,7 +1940,7 @@ Examples:
       try {
         await setCompactorEnabled(nameOrId, true, opts);
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1952,7 +1955,7 @@ Examples:
       try {
         await setCompactorEnabled(nameOrId, false, opts);
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -1966,14 +1969,14 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
-        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, compactorBody(router, null));
+        await routerWrite<RouterConfig>('PUT', router, '', compactorBody(router, null));
         if (opts.json) {
           console.log(JSON.stringify({ compactor: null }, null, 2));
           return;
         }
         console.log(chalk.green(`✓ Compactor cleared for "${router.name}".`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -2096,14 +2099,14 @@ Examples:
         if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
         const router = await resolveRouter(nameOrId);
         const cfg = applyRewriteOptions(router.rewrite, opts);
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, cfg));
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', rewriteBody(router, cfg));
         if (opts.json) {
           console.log(JSON.stringify({ rewrite: saved.rewrite ?? null }, null, 2));
           return;
         }
         console.log(chalk.green(`✓ Rewrite saved for "${router.name}" (${cfg.enabled ? 'on' : 'off'}).`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -2117,14 +2120,14 @@ Examples:
     .action(async (nameOrId: string, opts: { json?: boolean }) => {
       try {
         const router = await resolveRouter(nameOrId);
-        await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, rewriteBody(router, null));
+        await routerWrite<RouterConfig>('PUT', router, '', rewriteBody(router, null));
         if (opts.json) {
           console.log(JSON.stringify({ rewrite: null }, null, 2));
           return;
         }
         console.log(chalk.green(`✓ Rewrite cleared for "${router.name}".`));
       } catch (err) {
-        cliFail(`Error: ${(err as Error).message}`);
+        fail(err, opts.json);
       }
     });
 
@@ -2692,7 +2695,7 @@ Units:    second | minute | hour | day | week | month
         } else if (clearChannels) {
           notifications = null;
         }
-        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await routerWrite<RouterConfig>('PUT', router, '', {
           name: opts.name ?? router.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs,
           autoRouting: router.autoRouting,
@@ -2719,7 +2722,7 @@ Units:    second | minute | hour | day | week | month
         const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
         if (editWarn) console.log(chalk.yellow(editWarn));
       } catch (err) {
-        if (err instanceof ApiError && err.status === 409) {
+        if (err instanceof ApiError && err.status === 409 && err.code !== 'revision_conflict') {
           console.error(chalk.red(err.message));
         } else if (!(err instanceof ApiError)) {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -2828,7 +2831,7 @@ Examples:
           updated.rules.push(newRule);
         }
 
-        await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { guardrails: updated });
+        await routerWrite<void>('PATCH', router, '/guardrails', { guardrails: updated });
         console.log(chalk.green(`Guardrails updated for "${router.name}".`));
         warnIfFeatureOff(router, 'security');
       } catch (err) {
@@ -2937,7 +2940,7 @@ pass-through routes (those answer 422 instead of sending the value).
         if (outputBufferSize !== undefined) policy.outputBufferSize = outputBufferSize;
 
         policies.push(policy);
-        await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
+        await routerWrite<void>('PATCH', router, '/guardrails', { pii: { policies } });
         console.log(chalk.green(`PII policy added to "${router.name}".`));
         warnIfFeatureOff(router, 'security');
       } catch (err) {
@@ -2963,7 +2966,7 @@ Examples:
           process.exit(1);
         }
         const policies = before.filter((_, i) => i !== index);
-        await api<void>('PATCH', `/api/routers/${encodeURIComponent(router.id)}/guardrails`, { pii: { policies } });
+        await routerWrite<void>('PATCH', router, '/guardrails', { pii: { policies } });
         console.log(chalk.green(`PII policy #${index} removed from "${router.name}".`));
         warnIfFeatureOff(router, 'security');
       } catch (err) {

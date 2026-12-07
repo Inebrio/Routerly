@@ -2,6 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { routerWrite, fail as failWithCode } from '../lib/router-write.js';
 import { policyLines } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
@@ -386,7 +387,7 @@ Examples:
           fail('Error: a routing profile always applies: use --custom or a profileId.');
         }
         const router = await resolveRouter(nameOrId);
-        const result = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}/profiles`, {
+        const result = await routerWrite<RouterConfig>('PUT', router, '/profiles', {
           [kind]: opts.none ? null : opts.custom ? { mode: 'custom' } : profileId,
         });
         // ROUT-923/924: a bound profile saved on a switched-off router acts only once the switch is on. --none applies nothing, so no warning.
@@ -399,7 +400,7 @@ Examples:
         const what = opts.none ? 'set to none' : opts.custom ? 'set to custom' : `set to "${profileId}"`;
         console.log(chalk.green(`✓ ${kind} profile ${what} on router "${router.name}"`));
       } catch (err) {
-        handleError(err);
+        failWithCode(err, opts.json);
       }
     });
 
