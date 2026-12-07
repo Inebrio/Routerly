@@ -7,6 +7,16 @@ sidebar_position: 5
 
 The Routers page gives you an overview of all routers and provides access to each router's configuration.
 
+## When the router changed after you opened the page
+
+Every save in a router tab (General, Orchestrator, Routing with its passthrough exceptions and privacy, Call settings, Optimizer, Compactor, Rewrite, Security including the confirmation to switch it off, editing a token, changing a member's role) sends the revision of the router the page read. If someone else (another tab, the CLI, MCP or the API) changed the router in the meantime, nothing is overwritten: in place of the save the tab shows *The router changed after this page was opened: nothing was saved*, a line saying that reloading discards the unsaved changes, and **Reload current data**.
+
+- Until you reload, the form keeps what you typed, so you can copy values before reloading. There is no "overwrite anyway": it would silently discard the other change.
+- **Reload current data** reads the router again and reopens the tab with the current values; the next save goes through.
+- Saves made of several steps (Routing, Optimizer and Security save the router and then its linked profiles) say so when a first step went through and a later one did not: *part of the changes was saved, the rest was not*. Reload to see what is stored.
+- Saving twice from the same page, or moving to another tab after a save, does not report a conflict: the page keeps the revision returned by each save. Traffic through the router's tokens does not change the revision either.
+- A read-only user sees no save button, so no conflict can arise. Permissions are unchanged: saving needs `router:write`.
+
 ---
 
 ## Routers list
