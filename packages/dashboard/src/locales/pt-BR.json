@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} chamada medida",
       "callsMeasured_other": "{{count}} chamadas medidas",
       "empty": "Nenhuma chamada nesta janela ainda. Aponte um cliente para o token do experimento para iniciar a comparação.",
+      "countingRule": "Só são contadas as chamadas de conclusão feitas com o token do experimento; as feitas com o token de um roteador, mesmo de uma de suas variantes, não são contadas.",
+      "emptyWindow": {
+        "title": "Nenhuma chamada de conclusão medida neste período",
+        "uncounted": "{{count}} registro deste experimento não foi contado: não é uma chamada de conclusão do cliente (por exemplo embeddings, áudio, imagens, rerank ou chamadas internas de roteamento e guardrails) ou não tem uma variante atribuída.",
+        "uncounted_other": "{{count}} registros deste experimento não foram contados: não são chamadas de conclusão do cliente (por exemplo embeddings, áudio, imagens, rerank ou chamadas internas de roteamento e guardrails) ou não têm uma variante atribuída.",
+        "openToken": "Abrir o token do experimento"
+      },
       "notConclusive": "Não conclusivo ainda: cada variante precisa de pelo menos {{minSamples}} chamadas nesta janela. ",
       "explanation": "A figura melhor de cada par é destacada: mais barato por chamada, mais rápido, pontuação de juiz maior. A porcentagem sob um valor é sua distância do melhor braço. A pontuação do juiz é uma média contínua durante toda a vida do experimento, portanto é a figura que a janela não reduz.",
       "lowSample": "Amostra baixa",

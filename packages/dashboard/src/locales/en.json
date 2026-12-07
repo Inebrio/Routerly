@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} call measured",
       "callsMeasured_other": "{{count}} calls measured",
       "empty": "No calls in this window yet. Point a client at the experiment token to start the comparison.",
+      "countingRule": "Only completion calls made with the experiment token are counted; calls made with a router token, even one of its variants, are not.",
+      "emptyWindow": {
+        "title": "No completion calls measured in this window",
+        "uncounted": "{{count}} record of this experiment was not counted: it is not a completion call of the client (for example embeddings, audio, images, rerank, or internal routing and guardrail calls) or has no variant attributed.",
+        "uncounted_other": "{{count}} records of this experiment were not counted: they are not completion calls of the client (for example embeddings, audio, images, rerank, or internal routing and guardrail calls) or have no variant attributed.",
+        "openToken": "Open the experiment token"
+      },
       "notConclusive": "Not conclusive yet: every variant needs at least {{minSamples}} calls in this window. ",
       "explanation": "The better figure of each pair is highlighted: cheaper per call, faster, higher judge score. The percentage under a value is its distance from the best arm. The judge score is a running average over the whole life of the experiment, so it is the one figure the window does not narrow.",
       "lowSample": "Low sample",

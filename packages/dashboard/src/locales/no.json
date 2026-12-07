@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} anrop målt",
       "callsMeasured_other": "{{count}} anrop målt",
       "empty": "Ingen anrop i dette vinduet ennå. Pek en klient mot eksperiment-tokenet for å starte sammenligningen.",
+      "countingRule": "Bare completion-kall gjort med eksperimentets token telles; kall gjort med en ruters token, også en av dens varianter, telles ikke.",
+      "emptyWindow": {
+        "title": "Ingen completion-kall målt i dette tidsvinduet",
+        "uncounted": "{{count}} post i dette eksperimentet ble ikke telt: den er ikke et completion-kall fra klienten (for eksempel embeddings, lyd, bilder, rerank eller interne ruting- og guardrail-kall) eller har ingen tildelt variant.",
+        "uncounted_other": "{{count}} poster i dette eksperimentet ble ikke telt: de er ikke completion-kall fra klienten (for eksempel embeddings, lyd, bilder, rerank eller interne ruting- og guardrail-kall) eller har ingen tildelt variant.",
+        "openToken": "Åpne eksperimentets token"
+      },
       "notConclusive": "Ikke konklusjonsutsatt ennå: hver variant trenger minst {{minSamples}} anrop i dette vinduet. ",
       "explanation": "Det bedre tallet for hvert par er fremhevet: billigere per anrop, raskere, høyere dommer-poengsum. Prosentandelen under en verdi er avstanden fra den beste armen. Dommer-poengsum er et løpende gjennomsnitt over hele eksperimentets levetid, så det er figuren som vinduet ikke snevrer.",
       "lowSample": "Lavt prøveuttak",

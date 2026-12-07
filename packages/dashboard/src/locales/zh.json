@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} 个调用已测量",
       "callsMeasured_other": "{{count}} 个调用已测量",
       "empty": "此窗口中还没有调用。将客户端指向实验令牌以开始比较。",
+      "countingRule": "只统计使用实验令牌发起的补全调用；使用路由器令牌（即使是其某个变体的令牌）发起的调用不计入。",
+      "emptyWindow": {
+        "title": "此时间段内没有测得补全调用",
+        "uncounted": "此实验有 {{count}} 条记录未计入：它们不是客户端的补全调用（例如 embeddings、音频、图像、rerank，或路由与护栏的内部调用），或没有分配的变体。",
+        "uncounted_other": "此实验有 {{count}} 条记录未计入：它们不是客户端的补全调用（例如 embeddings、音频、图像、rerank，或路由与护栏的内部调用），或没有分配的变体。",
+        "openToken": "打开实验令牌"
+      },
       "notConclusive": "尚未结论: 每个变体在此窗口中需要至少 {{minSamples}} 个调用。",
       "explanation": "每对的更好数字突出显示: 每调用更便宜、更快、判断得分更高。值下方的百分比是其与最佳arm的距离。判断得分是实验整个生命周期的运行平均值，所以它是窗口不缩小的唯一数字。",
       "lowSample": "低样本",

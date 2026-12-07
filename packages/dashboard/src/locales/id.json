@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} panggilan diukur",
       "callsMeasured_other": "{{count}} panggilan diukur",
       "empty": "Belum ada panggilan di jendela ini. Arahkan klien ke token eksperimen untuk memulai perbandingan.",
+      "countingRule": "Hanya panggilan completion yang dibuat dengan token eksperimen yang dihitung; panggilan dengan token router, bahkan milik salah satu variannya, tidak dihitung.",
+      "emptyWindow": {
+        "title": "Tidak ada panggilan completion yang terukur dalam periode ini",
+        "uncounted": "{{count}} catatan eksperimen ini tidak dihitung: bukan panggilan completion dari klien (misalnya embeddings, audio, gambar, rerank, atau panggilan internal routing dan guardrail) atau tidak memiliki varian yang ditetapkan.",
+        "uncounted_other": "{{count}} catatan eksperimen ini tidak dihitung: bukan panggilan completion dari klien (misalnya embeddings, audio, gambar, rerank, atau panggilan internal routing dan guardrail) atau tidak memiliki varian yang ditetapkan.",
+        "openToken": "Buka token eksperimen"
+      },
       "notConclusive": "Belum final: setiap varian memerlukan setidaknya {{minSamples}} panggilan di jendela ini.",
       "explanation": "Gambar yang lebih baik dari setiap pasangan disorot: lebih murah per panggilan, lebih cepat, skor hakim lebih tinggi. Persentase di bawah nilai adalah jaraknya dari lengan terbaik. Skor hakim adalah rata-rata berjalan di seluruh hidup eksperimen, jadi itu satu-satunya gambar yang tidak disempit jendela.",
       "lowSample": "Sampel rendah",
