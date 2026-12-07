@@ -398,7 +398,59 @@ describe('experiments metrics', () => {
     mockApi.mockResolvedValueOnce({ ...metrics, totalCalls: 0, variants: [] });
     const lines = capture();
     await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
-    expect(lines.join('\n')).toContain('No calls in this window yet');
+    const out = lines.join('\n');
+    expect(out).toContain('No completion calls measured in this window');
+    expect(out).toContain('7 records of this experiment were not counted');
+  });
+
+  it('explains an experiment never used, without the uncounted line', async () => {
+    mockApi.mockResolvedValueOnce({ ...metrics, totalCalls: 0, uncountedRecords: 0, ready: false,
+      variants: metrics.variants.map(v => ({ ...v, calls: 0, errors: 0, enoughSamples: false })) });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    const out = lines.join('\n');
+    expect(out).toContain('calls made with a router token, even one of its variants, are not');
+    expect(out).toContain('Point a client at the experiment token');
+    expect(out).not.toContain('not counted');
+  });
+
+  it('uses the singular for a single uncounted record (embeddings only)', async () => {
+    mockApi.mockResolvedValueOnce({ ...metrics, totalCalls: 0, uncountedRecords: 1, variants: [] });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    const out = lines.join('\n');
+    expect(out).toContain('1 record of this experiment was not counted');
+    expect(out).not.toContain('Point a client');
+  });
+
+  it('prints dashes, not zeros, for a variant with no call, and no uncounted line', async () => {
+    const idle = { ...metrics.variants[1]!, calls: 0, errors: 0, errorRate: 0, cost: 0, avgCostPerCall: 0, inputTokens: 0, outputTokens: 0, avgLatencyMs: 0, p95LatencyMs: 0, judgedCalls: 0, avgScore: undefined, enoughSamples: false };
+    mockApi.mockResolvedValueOnce({ ...metrics, totalCalls: 60, ready: false, variants: [metrics.variants[0]!, idle] });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    const out = lines.join('\n');
+    const row = out.split('\n').find(l => l.includes('Premium'))!;
+    // eslint-disable-next-line no-control-regex
+    const cells = row.replace(/\x1b\[[0-9;]*m/g, '').split('│').map(c => c.trim()).filter(Boolean);
+    expect(cells.slice(1, 3)).toEqual(['0', '0']);
+    expect(cells.slice(3, 9)).toEqual(['-', '-', '-', '-', '-', '-']);
+    expect(out).not.toContain('not counted');
+  });
+
+  it('prints the API object as is with --json, even with no call', async () => {
+    const empty = { ...metrics, totalCalls: 0, uncountedRecords: 3, variants: [] };
+    mockApi.mockResolvedValueOnce(empty);
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1', '--json']);
+    expect(JSON.parse(lines.join('\n'))).toEqual(empty);
+  });
+
+  it('exits non-zero on 403 without experiments:read', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    const exitSpy = expectExit();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it('outputs raw JSON with --json', async () => {
