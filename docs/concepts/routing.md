@@ -200,6 +200,10 @@ Uses a separate LLM call to decide which model to route to, based on request con
 
 **Which models ask, in order (ROUT-1118).** One precedence decides the models of this policy, the same one the privacy diagnostics and the effective routing use: the policy's `routingModelId` and `fallbackModelIds` when set, otherwise the router's `routingModelId` and `fallbackRoutingModelIds`. No migration: a router that has no routing model keeps routing as before, and no policy is switched on by it. The effective routing of a router reports the model, the reserves, the time budget and the source (`policy` or `router`) in `effectiveRouting.llmRouting`.
 
+**Warnings about the set-up (ROUT-1112).** A routing model on a subscription (an OAuth or web connection, or a quota-based one) that also serves the router's targets spends the same quota twice: when the quota runs out, routing and answering fail together. The router response says so in `routingWarnings` (`routing_model_shares_subscription`, `routing_model_no_reserve`, `targets_single_subscription`; the call configuration's `llm` policy gets the same check, with `source: call-config`), with up to three suggested models of another provider. It is advice only: nothing is added or switched on. A connection in cooldown is not asked for routing at all (resilience, ROUT-999), so a reserve on another connection takes over at once.
+
+**Conversation cache with `inertia` (ROUT-1202).** When the profile in force has the [`inertia`](#inertia) policy enabled and the conversation holds a valid prompt cache (same rules and duration as `inertia`), the routing model's system prompt gets a `conversation_cache` block: the model in use, the age of its cache, the context length in tokens, the cost of rewriting that context on each candidate (USD, the very figure `inertia` reports as `rewriteCost`: one shared function) and the rule *Stay on the current model; switch only when the gain is clear.* Only numbers and model ids are added, never any text of the conversation. The block is recorded in the trace as `llm-policy:conversation-cache`. Without `inertia` enabled, without a valid cache, or on an accessory request, the prompt is identical to before.
+
 **An unusable answer moves on.** The main model is asked first. Its answer is unusable when it is not JSON, when it names none of the candidates, or when the call fails, times out or is refused by the budget or the privacy requirements. The next reserve is then asked. A model skipped before the call (budget exhausted, privacy requirements not met, not found in the config, time budget used up) is recorded in the trace as `llm-policy:skip` with `modelId` and `reason`. Only the last model of the chain tries a repair call, so a model that answers badly does not cost a second call before its reserve is tried. Entries of a usable answer that name no candidate are dropped; the valid ones are kept.
 
 **Time budget.** With `timeoutMs`, the whole policy waits at most that long: the models left share the time left, each attempt gets an equal share (at least 500 ms) and is aborted when it runs out, then the next model is tried. A model that is skipped because the budget is already used is recorded as `timeout`.
@@ -233,6 +237,37 @@ Scores models by how much of their associated budget is still available. Models 
 **Config (optional):** `{"nearLimit": 0.8, "penalty": 0.5}` takes half of the score off a model that has used 80% or more of any limit (provider quotas included). Scores only: exclusion of an exhausted model is done by the limit check, not by the policy.
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
+
+### `inertia`
+
+Keeps a conversation on the model that still holds its context in the provider's prompt cache. Between two tasks of the same conversation, a model that has the context cached is favoured, more strongly the longer the context is; a model that would have to rewrite it is held back, until the saving it promises is larger than the cost of the rewrite. Off by default: it acts only when you enable it on a router or profile, and its weight is its position in the list, like every policy.
+
+**What it reads.** The conversation cache that also flags a [model change in Usage](../dashboard/usage.md): per conversation (the `x-routerly-conversation-id` header, else the sequence of the user inputs), which models hold the context, with the tokens each one cached (the real counters of the answered calls: cache read plus cache write; 0 means not in cache) and when. Every model with a valid cache counts, not only the last one used, so alternating between two models keeps both. A cache lasts 5 minutes (`ttlMinutes`), or 60 when the request asks for a one-hour `cache_control` (`ttl: "1h"`). The state is updated only by answered calls, and a history rewritten by the compactor clears it. For routers that use `inertia` it is kept in `data/conversation-cache.json` (written atomically, expired entries dropped when read, a damaged file means no cache known), so a restart does not forget it.
+
+**Formula.** With `context` the tokens in cache and `s = min(1, context / fullStrengthTokens)`:
+
+| Candidate | Point |
+|---|---|
+| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s` (own cached tokens) |
+| Does not hold it, switching is worthwhile (`S > R`) | `0.5` |
+| Does not hold it, switching is not worthwhile | `0.5 - 0.5 x s` |
+| No valid cache for the conversation | `0.5` for everyone (the policy abstains) |
+
+`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored: `unscored` with `price_unknown`.
+
+The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength`, and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `ttlMinutes` | 1 to 60 (whole) | 5 | How long a cache counts as valid. A request with a one-hour `cache_control` always uses 60. |
+| `fullStrengthTokens` | 1000 to 1000000 | 100000 | Context length at which the advantage reaches its maximum. |
+| `expectedCalls` | 1 to 100 | 1 | Calls expected on the new model: the saving of one call is multiplied by this before it is compared with the rewrite cost. |
+
+The same rule validates the API (`400 validation_failed` with `fields[].path`, for example `policies[0].config.ttlMinutes`) and the CLI. Writing it needs `router:write` (routers) or `profiles:manage` (profiles).
+
+**Use when:** long conversations run on providers with a prompt cache and a change of model would pay the whole context again.
 
 ### `window-pacing`
 

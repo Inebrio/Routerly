@@ -250,7 +250,8 @@
         "model-preference": "Modellpräferenz-Richtlinie",
         "quota-first": "Quota-first-Richtlinie",
         "decision": "Entscheidungsmodell",
-        "quota-reserve": "Kontingent-Reserve-Richtlinie"
+        "quota-reserve": "Kontingent-Reserve-Richtlinie",
+        "inertia": "Trägheitsrichtlinie"
       },
       "descriptions": {
         "context": "Bewertet Modelle anhand des verfügbaren Kontextfensters. Weist Modellen, deren Kontextfenster kleiner als die geschätzte Anfragelänge ist, 0 zu, um Trunkierungsfehler zu vermeiden.",
@@ -267,7 +268,8 @@
         "model-preference": "Wenn der Client ein bestimmtes Modell anfordert (nicht routerly/ada), vergibt sie diesem Modell einen konfigurierbaren Bonuswert. Wenn keine Präferenz geäußert wird, hält sich die Richtlinie zurück. Die Position in der Liste bestimmt, wie stark die Präferenz gegenüber anderen Richtlinien wiegt.",
         "quota-first": "Bevorzugt Modelle, deren Verbindung noch kostenloses Kontingent hat. Ist es aufgebraucht, erhält das Modell die Basispunktzahl oder wird nur als letzte Option versucht.",
         "decision": "Ein Entscheidungsmodell beurteilt die Anfrage. Im Modus $t(common.routingPolicies.settings.modeModels) bewertet es jeden Kandidaten; im Modus $t(common.routingPolicies.settings.modeIntents) erkennt es die Kategorie und schließt die Kandidaten außerhalb dieser aus. Wenn es unsicher ist oder nicht antwortet, greift die Policy nicht ein.",
-        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert."
+        "quota-reserve": "Reserviert den letzten Teil eines Anbieterkontingents für die Prioritätsrouter. Unterhalb der Reserve versuchen die übrigen Router zuerst die Pay-per-use-Modelle und erst danach das kontingentbasierte Modell; das Modell wird nie ausgeschlossen und keine Anfrage wird blockiert.",
+        "inertia": "Hält eine Unterhaltung bei dem Modell, das ihren Kontext noch im Prompt-Cache hat, umso stärker, je länger der Kontext ist, und widersetzt sich einem Wechsel nicht mehr, wenn die erwartete Ersparnis eines anderen Modells die Kosten für das erneute Schreiben des Kontexts übersteigt. Ohne gültigen Cache tut sie nichts."
       },
       "selectModel": "Modell auswählen",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Keine Embedding-Modelle für Clients.",
         "add": "Embedding-Modell hinzufügen",
         "remove": "Embedding-Modell entfernen"
+      },
+      "warnings": {
+        "title": "Zur gespeicherten Konfiguration",
+        "sharesLlm": "Das Modell, das die Route wählt, läuft im selben {{provider}}-Abonnement wie einige Modelle dieses Routers. Ist das Abonnement aufgebraucht, fallen Auswahl und Antworten gemeinsam aus.",
+        "sharesCall": "Das Modell der Aufrufkonfiguration läuft im selben {{provider}}-Abonnement wie einige Modelle dieses Routers. Ist das Abonnement aufgebraucht, fallen beide gemeinsam aus.",
+        "noReserveNone": "Das Modell, das die Route wählt, liegt in einem {{provider}}-Abonnement und hat kein Reservemodell. Ist das Abonnement aufgebraucht, stoppt das Routing.",
+        "noReserveSame": "Das Modell, das die Route wählt, liegt in einem {{provider}}-Abonnement und alle seine Reservemodelle nutzen dieselbe Verbindung. Ist das Abonnement aufgebraucht, stoppt das Routing.",
+        "single": "Alle Modelle dieses Routers liegen in einem einzigen {{provider}}-Abonnement. Ist es aufgebraucht, kann nichts mehr antworten.",
+        "models": "Modelle",
+        "suggested": "Reserve, die Sie bei einem anderen Anbieter hinzufügen könnten",
+        "profile": "Die Policy stammt aus dem zugewiesenen Profil: Ändern Sie sie im Profil."
       }
     },
     "optimizer": {

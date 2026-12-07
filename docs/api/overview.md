@@ -67,7 +67,7 @@ All errors return a JSON body:
 
 Common error codes:
 
-| HTTP Status | `error` value | Meaning |
+| HTTP status | `error` value | Meaning |
 |-------------|--------------|---------|
 | `400` | `validation_error` | Request body is invalid |
 | `401` | `unauthorized` | Missing or invalid token |

@@ -30,5 +30,9 @@ const LEVEL: Record<ResilienceFault['category'], 'connection' | 'model'> = {
  * // ponytail: LEVEL above is the single authority for category→level — change it there, nowhere else.
  */
 export function recordFault(store: ResilienceStore | undefined, model: ModelConfig, fault: ResilienceFault): void {
-  store?.record(resilienceKeys(model)[LEVEL[fault.category]], fault);
+  const keys = resilienceKeys(model);
+  const { scope, modelPause, ...own } = fault;
+  // A family-window pause (ROUT-1199) belongs to the called model; the level then comes from the provider's window name, not the category.
+  store?.record(keys[scope === 'model' ? 'model' : LEVEL[fault.category]], own);
+  if (modelPause) store?.record(keys.model, modelPause);
 }

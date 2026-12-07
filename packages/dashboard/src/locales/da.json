@@ -250,7 +250,8 @@
         "model-preference": "Modelpræferencepolitik",
         "quota-first": "Quota-first-politik",
         "decision": "Beslutningsmodel",
-        "quota-reserve": "Kvotareservepolitik"
+        "quota-reserve": "Kvotareservepolitik",
+        "inertia": "Inertipolitik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -267,7 +268,8 @@
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
         "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden $t(common.routingPolicies.settings.modeModels) scorer den hver kandidat; i tilstanden $t(common.routingPolicies.settings.modeIntents) genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
-        "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres."
+        "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres.",
+        "inertia": "Holder en samtale på den model, der stadig har dens kontekst i promptcachen, jo stærkere jo længere konteksten er, og holder op med at modarbejde et skift, når en anden models forventede besparelse overstiger prisen for at skrive konteksten igen. Uden en gyldig cache gør den ingenting."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Ingen embedding-modeller til klienter.",
         "add": "Tilføj embedding-model",
         "remove": "Fjern embedding-model"
+      },
+      "warnings": {
+        "title": "Om den gemte konfiguration",
+        "sharesLlm": "Modellen, der vælger ruten, bruger samme {{provider}}-abonnement som nogle af routerens modeller. Når abonnementet er brugt op, stopper valg og svar sammen.",
+        "sharesCall": "Modellen i opkaldskonfigurationen bruger samme {{provider}}-abonnement som nogle af routerens modeller. Når abonnementet er brugt op, stopper begge sammen.",
+        "noReserveNone": "Modellen, der vælger ruten, er på et {{provider}}-abonnement og har ingen reservemodel. Når abonnementet er brugt op, stopper routingen.",
+        "noReserveSame": "Modellen, der vælger ruten, er på et {{provider}}-abonnement, og alle dens reservemodeller bruger samme forbindelse. Når abonnementet er brugt op, stopper routingen.",
+        "single": "Alle routerens modeller er på ét {{provider}}-abonnement. Når det er brugt op, er der intet tilbage, der kan svare.",
+        "models": "Modeller",
+        "suggested": "Reserve, du kan tilføje hos en anden udbyder",
+        "profile": "Politikken kommer fra den tildelte profil: ændr den i profilen."
       }
     },
     "optimizer": {

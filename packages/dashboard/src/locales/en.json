@@ -250,7 +250,8 @@
         "model-preference": "Model preference policy",
         "quota-first": "Quota-first policy",
         "decision": "Decision policy",
-        "quota-reserve": "Quota reserve policy"
+        "quota-reserve": "Quota reserve policy",
+        "inertia": "Inertia policy"
       },
       "descriptions": {
         "context": "Scores models based on available context window. Assigns 0 to models whose context window is smaller than the estimated request length, preventing truncation errors.",
@@ -267,7 +268,8 @@
         "model-preference": "When the client requests a specific model (not routerly/ada), awards a configurable bonus score to that model. When no preference is expressed, the policy abstains. Position in the list controls how much the preference weighs against other policies.",
         "quota-first": "Prefers models whose connection still has free quota. When it runs out, the model gets the base score or is tried only as a last resort.",
         "decision": "A decision model judges the request. In $t(common.routingPolicies.settings.modeModels) mode it scores each candidate; in $t(common.routingPolicies.settings.modeIntents) mode it recognises the category and excludes the candidates outside it. If it is unsure or does not answer, the policy does not act.",
-        "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked."
+        "quota-reserve": "Keeps the last part of a provider quota for the priority routers. Below the reserve, the other routers try the pay-per-use models first and the quota-based model only after them; the model is never excluded and no request is blocked.",
+        "inertia": "Keeps a conversation on the model that still holds its context in prompt cache, more strongly the longer the context is, and stops opposing a change when the expected saving of another model beats the cost of rewriting the context. With no valid cache it does nothing."
       },
       "selectModel": "Select model",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "No embedding models for clients.",
         "add": "Add embedding model",
         "remove": "Remove embedding model"
+      },
+      "warnings": {
+        "title": "About the saved configuration",
+        "sharesLlm": "The model that chooses the route runs on the same {{provider}} subscription as some of this router's models. When the subscription runs out, choosing and answering fail together.",
+        "sharesCall": "The model of the call configuration runs on the same {{provider}} subscription as some of this router's models. When the subscription runs out, both fail together.",
+        "noReserveNone": "The model that chooses the route is on a {{provider}} subscription and has no reserve model. When the subscription runs out, routing stops.",
+        "noReserveSame": "The model that chooses the route is on a {{provider}} subscription and all its reserve models use the same connection. When the subscription runs out, routing stops.",
+        "single": "All the models of this router are on one {{provider}} subscription. When it runs out, nothing is left to answer.",
+        "models": "Models",
+        "suggested": "Reserve you could add on another provider",
+        "profile": "The policy comes from the assigned profile: change it in the profile."
       }
     },
     "optimizer": {

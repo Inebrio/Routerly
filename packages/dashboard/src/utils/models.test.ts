@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { modelsOfKind, modelOptions, toModelOptions, routerModelOptions } from './models';
+import { modelsOfKind, modelOptions, toModelOptions, routerModelOptions, selectorKind, kindOf } from './models';
 import type { Model } from '../api';
 
 const chat = { id: 'openai/gpt', provider: 'openai' } as Model;
@@ -77,5 +77,51 @@ describe('routerModelOptions: choices among the models of one router (ROUT-899)'
   });
   it('list not read: the router ids as they are', () => {
     expect(values(routerModelOptions(undefined, ids, 'chat', ['off', 'x']))).toEqual([...ids, 'x']);
+  });
+});
+
+describe('one classification: the server kind wins, shared servingKind is the fallback (ROUT-1213)', () => {
+  const m = (id: string, extra: object = {}) => ({ id, provider: 'p', ...extra }) as Model;
+  const chatM = m('c/gpt', { kind: 'chat' });
+  const embM = m('c/emb', { kind: 'embedding' });
+  const decM = m('c/dec', { kind: 'decision' });
+  const all = [chatM, embM, decM];
+
+  it('server kind decides without looking at id or flags', () => {
+    expect(selectorKind(m('c/text-embedding-3', { kind: 'chat' }))).toBe('chat');
+    expect(selectorKind(m('c/x', { kind: 'embedding' }))).toBe('embedding');
+    expect(kindOf(m('c/text-embedding-3', { kind: 'chat' }))).toBe('chat');
+    expect(kindOf(m('c/x', { kind: 'decision' }))).toBe('decision');
+  });
+  it('kind absent: derived from id and capabilities as the server does', () => {
+    expect(selectorKind(m('c/text-embedding-3'))).toBe('embedding');
+    expect(selectorKind(m('c/text-embedding-3', { capabilities: { embedding: false } }))).toBe('chat');
+    expect(selectorKind(m('c/x', { capabilities: { decision: true } }))).toBe('decision');
+    expect(kindOf(m('c/gpt-realtime'))).toBe('realtime');
+  });
+
+  // Every picker, with one model per kind: the kind it asks for (chat pickers never see embedding/decision).
+  const pickers: [string, 'chat' | 'embedding' | 'decision'][] = [
+    ['routing target (RouterRoutingTab)', 'chat'], ['routing embedding (RouterRoutingTab)', 'embedding'], ['policy intents (IntentsEditor)', 'chat'],
+    ['ranking decision (RankingAlgorithmField)', 'decision'], ['decision policy fields (DecisionPolicyFields)', 'decision'],
+    ['call config chat policy (CallConfigEditor)', 'chat'], ['call config decision policy (CallConfigEditor)', 'decision'],
+    ['security (SecurityRulesEditor)', 'chat'], ['optimizer (RouterOptimizerTab)', 'chat'], ['compactor (RouterCompactorTab)', 'chat'],
+    ['rewrite (RouterRewriteTab)', 'chat'], ['experiment judge (ExperimentConfigTab)', 'chat'],
+  ];
+  it.each(pickers)('%s offers only %s models', (_n, kind) => {
+    const want = { chat: 'c/gpt', embedding: 'c/emb', decision: 'c/dec' }[kind];
+    expect(modelOptions(all, kind).map(o => o.value)).toEqual([want]);
+  });
+  it.each(['playground (TestPage)', 'passthrough exceptions (PassthroughExceptionsCard)', 'optimizer preview'])('%s: router targets of kind chat only', () => {
+    expect(routerModelOptions(all, ['c/gpt', 'c/emb', 'c/dec'], 'chat').map(o => o.value)).toEqual(['c/gpt']);
+  });
+  it('token editor (RouterTokenEditPage) takes any kind of the router', () => {
+    expect(routerModelOptions(all, ['c/gpt', 'c/emb', 'c/dec'], 'any').map(o => o.value)).toEqual(['c/gpt', 'c/emb', 'c/dec']);
+  });
+  it('a saved value of the wrong kind comes back wrong_kind in every picker kind', () => {
+    expect(modelOptions(all, 'chat', ['c/emb', 'c/dec']).map(o => o.blocked)).toEqual([undefined, 'wrong_kind', 'wrong_kind']);
+    expect(modelOptions(all, 'embedding', ['c/gpt']).find(o => o.value === 'c/gpt')!.blocked).toBe('wrong_kind');
+    expect(modelOptions(all, 'decision', ['c/gpt', 'c/emb']).filter(o => o.blocked).map(o => o.blocked)).toEqual(['wrong_kind', 'wrong_kind']);
+    expect(routerModelOptions(all, ['c/gpt'], 'chat', ['c/emb']).find(o => o.value === 'c/emb')!.blocked).toBe('wrong_kind');
   });
 });

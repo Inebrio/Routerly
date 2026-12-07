@@ -250,7 +250,8 @@
         "model-preference": "Politică de preferință model",
         "quota-first": "Politica quota-first",
         "decision": "Model de decizie",
-        "quota-reserve": "Politică de rezervă a cotei"
+        "quota-reserve": "Politică de rezervă a cotei",
+        "inertia": "Politica de inerție"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -267,7 +268,8 @@
         "model-preference": "Când clientul solicită un model specific (nu routerly/ada), acordă o scor de bonus configurabil acelui model. Când nicio preferință nu este exprimată, politica se abține. Poziția din listă controlează cât de mult preferința cântărește împotriva altor politici.",
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
         "decision": "Un model de decizie judecă cererea. În modul $t(common.routingPolicies.settings.modeModels) punctează fiecare candidat; în modul $t(common.routingPolicies.settings.modeIntents) recunoaște categoria și exclude candidații din afara ei. Dacă nu este sigur sau nu răspunde, politica nu acționează.",
-        "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată."
+        "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată.",
+        "inertia": "Menține o conversație pe modelul care încă îi are contextul în cache-ul de prompturi, cu atât mai puternic cu cât contextul este mai lung, și încetează să se opună schimbării când economia estimată a altui model depășește costul rescrierii contextului. Fără un cache valid, nu face nimic."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Niciun model de embedding pentru clienți.",
         "add": "Adaugă model de embedding",
         "remove": "Elimină modelul de embedding"
+      },
+      "warnings": {
+        "title": "Despre configurația salvată",
+        "sharesLlm": "Modelul care alege ruta folosește același abonament {{provider}} ca unele modele ale acestui router. Când abonamentul se epuizează, alegerea și răspunsurile se opresc împreună.",
+        "sharesCall": "Modelul configurației apelului folosește același abonament {{provider}} ca unele modele ale acestui router. Când abonamentul se epuizează, ambele se opresc împreună.",
+        "noReserveNone": "Modelul care alege ruta este pe un abonament {{provider}} și nu are model de rezervă. Când abonamentul se epuizează, rutarea se oprește.",
+        "noReserveSame": "Modelul care alege ruta este pe un abonament {{provider}} și toate modelele sale de rezervă folosesc aceeași conexiune. Când abonamentul se epuizează, rutarea se oprește.",
+        "single": "Toate modelele acestui router sunt pe un singur abonament {{provider}}. Când se epuizează, nu mai rămâne nimic care să răspundă.",
+        "models": "Modele",
+        "suggested": "Rezerva pe care o poți adăuga la alt furnizor",
+        "profile": "Politica vine din profilul atribuit: se schimbă în profil."
       }
     },
     "optimizer": {

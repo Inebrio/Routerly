@@ -55,7 +55,7 @@ describe('logAudit', () => {
 
   it('never throws even when readConfig rejects', async () => {
     mockReadConfig.mockRejectedValue(new Error('disk full'));
-    await expect(logAudit(baseEntry)).resolves.toBeUndefined();
+    await expect(logAudit(baseEntry)).resolves.toEqual(expect.any(String));
     expect(mockWriteConfig).not.toHaveBeenCalled();
   });
 });

@@ -34,7 +34,7 @@ AuxiliaryKind,
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
-import { recordProviderQuota } from '../budget/provider-quota.js';
+import { recordProviderQuota, withQuotaPause, pauseContext } from '../budget/provider-quota.js';
 import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
 import type { RequestToken } from '../auth/request-token.js';
 import { readCacheUsage, type CacheUsage } from '../../lib/cache-usage.js';
@@ -175,12 +175,13 @@ function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | unde
   return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
 }
 
-function callOptions(ctx: LLMCallContext, connectionId: string | undefined, signal?: AbortSignal): CallOptions {
+function callOptions(ctx: LLMCallContext, model: ModelConfig, signal?: AbortSignal): CallOptions {
+  const connectionId = (model as { connectionId?: string }).connectionId;
   return {
     ...(signal ? { signal } : {}),
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
-    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
+    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h, model.id); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
     // Compat decisions of the provider profile (ROUT-1057, ROUT-1127) land in this call's trace, on the request panel.
     onCompat: ({ kind, ...details }) => ctx.emit?.({
@@ -285,8 +286,22 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
     try { body = wireErrorBody(JSON.parse(msg.slice(msg.indexOf('{', m.index)))); } catch { body = { error: { message: msg } }; }
     return { status: Number(m[1]), body };
   }
-  const headers = e.headers && typeof e.headers === 'object' ? (e.headers as Record<string, string>) : undefined;
+  // SDK versions differ: a plain record (Anthropic 0.39) or a Headers object (newer ones).
+  const rawHeaders = e.headers;
+  const headers = rawHeaders instanceof Headers ? Object.fromEntries(rawHeaders.entries()) : rawHeaders && typeof rawHeaders === 'object' ? (rawHeaders as Record<string, string>) : undefined;
   return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: wireErrorBody(e.error) } : {}) };
+}
+
+/**
+ * The fault of a failed adapter call. The quota headers of the error answer are read like those of a success
+ * (a 429 carries the account's windows), and a rate-limit also gets the end of its pause as the provider
+ * declared it (ROUT-1199). `/passthrough` and `count_tokens` do not come through here: no model or no upstream call.
+ */
+export function faultFromError(model: ModelConfig, err: unknown): ResilienceFault {
+  const response = upstreamResponseFromError(err);
+  const connectionId = (model as { connectionId?: string }).connectionId;
+  if (connectionId && response?.headers) recordProviderQuota(connectionId, response.headers, model.id);
+  return withQuotaPause(classifyUpstreamError(err, response), response?.headers, pauseContext(model));
 }
 
 /**
@@ -590,7 +605,7 @@ export async function llmChat(
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, ctx.signal));
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, model, ctx.signal));
     const bounded = chatTimeoutMs
       ? Promise.race([
           call,
@@ -684,7 +699,7 @@ export async function llmChat(
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
     // Every call records its outcome, routing included (ROUT-1086): a 429 on a routing call cools the connection down
     // like a completion does. Our own deadline (the caller aborted the signal) says nothing about the provider: not recorded.
-    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    const fault = faultFromError(model, err);
     if (ctx.signal?.aborted !== true) handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
@@ -771,7 +786,7 @@ export async function llmStream(
 
   // Aborted when the client drops mid-stream, so the upstream stops generating (ROUT-809).
   const upstream = new AbortController();
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, upstream.signal))[Symbol.asyncIterator]();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model, upstream.signal))[Symbol.asyncIterator]();
 
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
@@ -801,7 +816,7 @@ export async function llmStream(
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    const fault = faultFromError(model, err);
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
       ...toolUsageFlags(request, fault),
@@ -898,7 +913,7 @@ export async function llmStream(
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-      const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+      const fault = faultFromError(model, err);
       streamErrorStatus = errorStatusOf(err);
       if (fault.category === 'content-safety') moderationRefusal = true;
       handleProviderResult(model, false, fault, routerId, log);
@@ -1015,7 +1030,7 @@ export async function llmMessages(
   });
 
   try {
-    const response = await adapter.messages(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId));
+    const response = await adapter.messages(request, model, callOptions(ctx, model));
     const latencyMs = Date.now() - t0;
 
     const cache = readCacheUsage(response.usage);
@@ -1086,7 +1101,7 @@ export async function llmMessages(
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
     await trackUsage({
-      ...toolUsageFlags(request, classifyUpstreamError(err, upstreamResponseFromError(err))),
+      ...toolUsageFlags(request, faultFromError(model, err)),
       ...callerUsageFields(ctx),
       routerId,
       model,

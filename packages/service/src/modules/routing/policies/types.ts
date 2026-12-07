@@ -53,6 +53,8 @@ export interface PolicyInput {
   auxiliary?: AuxiliaryKind;
   /** ID della conversazione (da header x-routerly-conversation-id), usato per recuperare le decisioni di routing precedenti */
   conversationId?: string;
+  /** Present only when the effective profile has an enabled `inertia` policy: its config. The llm policy then tells its routing model what the conversation holds in cache (ROUT-1202). */
+  inertia?: { config: unknown };
   /** Effective privacy requirements of the call (router + profile + orchestrator); present only when active. Policies that send content to a model must honour them. */
   privacy?: PrivacyRequirements;
 }

@@ -250,7 +250,8 @@
         "model-preference": "Política de preferencia de modelo",
         "quota-first": "Política quota-first",
         "decision": "Modelo de decisión",
-        "quota-reserve": "Política de reserva de cuota"
+        "quota-reserve": "Política de reserva de cuota",
+        "inertia": "Política de inercia"
       },
       "descriptions": {
         "context": "Puntúa los modelos según la ventana de contexto disponible. Asigna 0 a los modelos cuya ventana de contexto es más pequeña que la longitud estimada de la solicitud, evitando errores de truncamiento.",
@@ -267,7 +268,8 @@
         "model-preference": "Cuando el cliente solicita un modelo específico (no routerly/ada), otorga una bonificación configurable a ese modelo. Cuando no se expresa preferencia, la política se abstiene. La posición en la lista controla cuánto pesa la preferencia frente a otras políticas.",
         "quota-first": "Prefiere los modelos cuya conexión aún tiene cuota gratuita. Al agotarse, el modelo recibe la puntuación base o se intenta solo como último recurso.",
         "decision": "Un modelo de decisión evalúa la solicitud. En el modo $t(common.routingPolicies.settings.modeModels) puntúa cada candidato; en el modo $t(common.routingPolicies.settings.modeIntents) reconoce la categoría y excluye los candidatos que quedan fuera de ella. Si no está seguro o no responde, la política no actúa.",
-        "quota-reserve": "Reserva la última parte de la cuota del proveedor para los routers prioritarios. Por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use y solo después el modelo con cuota; el modelo nunca se excluye y ninguna solicitud se bloquea."
+        "quota-reserve": "Reserva la última parte de la cuota del proveedor para los routers prioritarios. Por debajo de la reserva, los demás routers prueban primero los modelos pay-per-use y solo después el modelo con cuota; el modelo nunca se excluye y ninguna solicitud se bloquea.",
+        "inertia": "Mantiene una conversación en el modelo que aún tiene su contexto en la caché de prompts, con más fuerza cuanto más largo es el contexto, y deja de oponerse al cambio cuando el ahorro esperado de otro modelo supera el coste de reescribir el contexto. Sin una caché válida no hace nada."
       },
       "selectModel": "Seleccionar modelo",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "No hay modelos de embedding para clientes.",
         "add": "Añadir modelo de embedding",
         "remove": "Eliminar modelo de embedding"
+      },
+      "warnings": {
+        "title": "Sobre la configuración guardada",
+        "sharesLlm": "El modelo que elige la ruta usa la misma suscripción de {{provider}} que algunos modelos de este router. Cuando la suscripción se agota, la elección y las respuestas fallan a la vez.",
+        "sharesCall": "El modelo de la configuración de llamada usa la misma suscripción de {{provider}} que algunos modelos de este router. Cuando la suscripción se agota, ambos fallan a la vez.",
+        "noReserveNone": "El modelo que elige la ruta está en una suscripción de {{provider}} y no tiene modelo de reserva. Cuando la suscripción se agota, el enrutamiento se detiene.",
+        "noReserveSame": "El modelo que elige la ruta está en una suscripción de {{provider}} y todos sus modelos de reserva usan la misma conexión. Cuando la suscripción se agota, el enrutamiento se detiene.",
+        "single": "Todos los modelos de este router están en una sola suscripción de {{provider}}. Cuando se agota, no queda nada que responda.",
+        "models": "Modelos",
+        "suggested": "Reserva que podrías añadir en otro proveedor",
+        "profile": "La política viene del perfil asignado: se cambia en el perfil."
       }
     },
     "optimizer": {

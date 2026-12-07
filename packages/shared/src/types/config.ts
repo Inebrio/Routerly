@@ -592,6 +592,8 @@ export type EffectiveModel = ModelConfig & {
   connectionEnabled?: boolean;
   /** Label of the connection, set only for OAuth connections (read-only, derived): a 401 names it (ROUT-935). Never stored. */
   connectionLabel?: string;
+  /** Set to `false` only when the connection turned the quota header source off: unified headers then never set a pause (ROUT-1199). Read-only, derived, never stored. */
+  quotaHeader?: false;
 };
 
 /**
@@ -646,7 +648,7 @@ export interface RouterModelRef {
   thresholds?: BudgetThresholds;
 }
 
-export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
+export const ROUTING_POLICY_TYPES = ['context', 'cheapest', 'health', 'performance', 'llm', 'capability', 'rate-limit', 'fairness', 'budget-remaining', 'window-pacing', 'semantic-intent', 'model-preference', 'quota-first', 'quota-reserve', 'decision', 'inertia'] as const;
 export type RoutingPolicyType = typeof ROUTING_POLICY_TYPES[number];
 
 /** Share of a quota window, in percent, kept for priority routers by the `quota-reserve` policy when its config sets none. */
@@ -1185,6 +1187,41 @@ export interface RouterEffectiveRouting {
   llmRouting?: RouterEffectiveLlmRouting;
 }
 
+/**
+ * Advice about a router's routing set-up (ROUT-1112): derived at read time by the service, read-only, never stored.
+ * Clients show it and never recompute it. `suggestedModelIds` are chat models of another provider, outside the
+ * routing chain, at most three: a suggestion only, nothing is added or switched on.
+ */
+export type RouterRoutingWarning =
+  | {
+      /** The model that routes (the first usable one of the chain) draws on the same subscription as at least one target. */
+      code: 'routing_model_shares_subscription';
+      source: 'llm-policy' | 'call-config';
+      modelId: string;
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
+    }
+  | {
+      /** The routing model of the `llm` policy is on a subscription and no reserve of another connection can take over. */
+      code: 'routing_model_no_reserve';
+      modelId: string;
+      providerId: string;
+      connectionId: string;
+      /** `none`: no usable reserve at all; `same_connection`: the reserves are all on the same connection. */
+      reserves: 'none' | 'same_connection';
+      suggestedModelIds: string[];
+    }
+  | {
+      /** Every target of the router is on one subscription: when its quota runs out, nothing is left to serve. */
+      code: 'targets_single_subscription';
+      providerId: string;
+      connectionId: string;
+      targetModelIds: string[];
+      suggestedModelIds: string[];
+    };
+
 /** Maps a ProfileKind to its concrete profile type. */
 export type ProfileOfKind<K extends ProfileKind> = Extract<Profile, { kind: K }>;
 
@@ -1498,6 +1535,8 @@ export interface RouterConfig {
   policies?: RoutingPolicy[];
   /** Response-only (never stored): what the routing really applies, see {@link RouterEffectiveRouting}. */
   effectiveRouting?: RouterEffectiveRouting;
+  /** Response-only (never stored, ignored in a body): advice about the routing set-up. `[]` = none; absent on an orchestrator. */
+  routingWarnings?: RouterRoutingWarning[];
   /** How policy results become the candidate order. Absent means 'default'; ignored when a routing profile is bound. */
   rankingAlgorithm?: RankingAlgorithmId;
   /** Settings of the 'decision-model' algorithm; ignored when a routing profile is bound. */

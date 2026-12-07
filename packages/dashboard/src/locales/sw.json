@@ -250,7 +250,8 @@
         "model-preference": "Sera ya upendeleo wa modeli",
         "quota-first": "Sera ya quota-first",
         "decision": "Modeli ya maamuzi",
-        "quota-reserve": "Sera ya kuhifadhi kiwango"
+        "quota-reserve": "Sera ya kuhifadhi kiwango",
+        "inertia": "Sera ya hali ya kudumu"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -267,7 +268,8 @@
         "model-preference": "Wakati mteja anaomba modeli mahususi (sio routerly/ada), gawia alama ya ziada kwa modeli hiyo. Wakati hakuna upendeleo unayotaka, sera hayana. Msimamo katika orodha udhibiti kiasi cha upendeleo inayazani dhidi ya sera nyingine.",
         "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
         "decision": "Modeli ya maamuzi hutathmini ombi. Katika hali ya $t(common.routingPolicies.settings.modeModels) hukadiria kila mteule; katika hali ya $t(common.routingPolicies.settings.modeIntents) hutambua kategoria na kuondoa wateule walio nje yake. Ikiwa haina uhakika au haijibu, sera haifanyi kazi.",
-        "quota-reserve": "Huhifadhi sehemu ya mwisho ya quota ya mtoa huduma kwa ajili ya router za kipaumbele. Chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use na baada ya hapo tu modeli inayotegemea quota; modeli haiondolewi kamwe na hakuna ombi linalozuiwa."
+        "quota-reserve": "Huhifadhi sehemu ya mwisho ya quota ya mtoa huduma kwa ajili ya router za kipaumbele. Chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use na baada ya hapo tu modeli inayotegemea quota; modeli haiondolewi kamwe na hakuna ombi linalozuiwa.",
+        "inertia": "Huweka mazungumzo kwenye modeli ambayo bado ina muktadha wake kwenye akiba ya maelekezo, kwa nguvu zaidi kadiri muktadha unavyokuwa mrefu, na huacha kupinga mabadiliko pale akiba inayotarajiwa ya modeli nyingine inapozidi gharama ya kuandika upya muktadha. Bila akiba halali, haifanyi chochote."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Hakuna modeli za embedding kwa wateja.",
         "add": "Ongeza modeli ya embedding",
         "remove": "Ondoa modeli ya embedding"
+      },
+      "warnings": {
+        "title": "Kuhusu usanidi uliohifadhiwa",
+        "sharesLlm": "Modeli inayochagua njia hutumia usajili uleule wa {{provider}} kama baadhi ya modeli za kipanga njia hiki. Usajili ukiisha, uchaguzi na majibu husimama pamoja.",
+        "sharesCall": "Modeli ya usanidi wa simu hutumia usajili uleule wa {{provider}} kama baadhi ya modeli za kipanga njia hiki. Usajili ukiisha, zote mbili husimama pamoja.",
+        "noReserveNone": "Modeli inayochagua njia iko kwenye usajili wa {{provider}} na haina modeli ya akiba. Usajili ukiisha, uelekezaji husimama.",
+        "noReserveSame": "Modeli inayochagua njia iko kwenye usajili wa {{provider}} na modeli zake zote za akiba hutumia muunganisho uleule. Usajili ukiisha, uelekezaji husimama.",
+        "single": "Modeli zote za kipanga njia hiki ziko kwenye usajili mmoja wa {{provider}}. Ukiisha, hakuna kitakachobaki kujibu.",
+        "models": "Modeli",
+        "suggested": "Akiba unayoweza kuongeza kwa mtoa huduma mwingine",
+        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu."
       }
     },
     "optimizer": {

@@ -250,7 +250,8 @@
         "model-preference": "Politique de préférence de modèle",
         "quota-first": "Politique quota-first",
         "decision": "Modèle de décision",
-        "quota-reserve": "Politique de réserve de quota"
+        "quota-reserve": "Politique de réserve de quota",
+        "inertia": "Politique d'inertie"
       },
       "descriptions": {
         "context": "Note les modèles en fonction de la fenêtre de contexte disponible. Attribue 0 aux modèles dont la fenêtre de contexte est plus petite que la longueur estimée de la requête, prévenant les erreurs de troncature.",
@@ -267,7 +268,8 @@
         "model-preference": "Quand le client demande un modèle spécifique (pas routerly/ada), attribue un score bonus configurable à ce modèle. Quand aucune préférence n'est exprimée, la politique s'abstient. La position dans la liste contrôle le poids de la préférence contre d'autres politiques.",
         "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
         "decision": "Un modèle de décision évalue la requête. En mode $t(common.routingPolicies.settings.modeModels), il note chaque candidat ; en mode $t(common.routingPolicies.settings.modeIntents), il reconnaît la catégorie et exclut les candidats hors de celle-ci. S'il est incertain ou ne répond pas, la politique n'agit pas.",
-        "quota-reserve": "Réserve la dernière partie du quota du fournisseur aux routeurs prioritaires. Sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use et seulement ensuite le modèle à quota ; le modèle n'est jamais exclu et aucune requête n'est bloquée."
+        "quota-reserve": "Réserve la dernière partie du quota du fournisseur aux routeurs prioritaires. Sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use et seulement ensuite le modèle à quota ; le modèle n'est jamais exclu et aucune requête n'est bloquée.",
+        "inertia": "Garde une conversation sur le modèle qui a encore son contexte dans le cache de prompts, d'autant plus fortement que le contexte est long, et cesse de s'opposer à un changement quand l'économie attendue d'un autre modèle dépasse le coût de réécriture du contexte. Sans cache valide, elle ne fait rien."
       },
       "selectModel": "Sélectionner un modèle",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Aucun modèle d'embedding pour les clients.",
         "add": "Ajouter un modèle d'embedding",
         "remove": "Supprimer le modèle d'embedding"
+      },
+      "warnings": {
+        "title": "À propos de la configuration enregistrée",
+        "sharesLlm": "Le modèle qui choisit la route utilise le même abonnement {{provider}} que certains modèles de ce routeur. Quand l'abonnement est épuisé, le choix et les réponses s'arrêtent ensemble.",
+        "sharesCall": "Le modèle de la configuration d'appel utilise le même abonnement {{provider}} que certains modèles de ce routeur. Quand l'abonnement est épuisé, les deux s'arrêtent ensemble.",
+        "noReserveNone": "Le modèle qui choisit la route est sur un abonnement {{provider}} et n'a pas de modèle de secours. Quand l'abonnement est épuisé, le routage s'arrête.",
+        "noReserveSame": "Le modèle qui choisit la route est sur un abonnement {{provider}} et tous ses modèles de secours utilisent la même connexion. Quand l'abonnement est épuisé, le routage s'arrête.",
+        "single": "Tous les modèles de ce routeur sont sur un seul abonnement {{provider}}. Quand il est épuisé, plus rien ne peut répondre.",
+        "models": "Modèles",
+        "suggested": "Secours que vous pourriez ajouter chez un autre fournisseur",
+        "profile": "La politique vient du profil attribué : modifiez-la dans le profil."
       }
     },
     "optimizer": {

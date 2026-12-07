@@ -12,7 +12,7 @@ import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
 import { addRoutingDecision, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
-import { beginConversationTurn } from './conversationCache.js'
+import { beginConversationTurn, attachConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
 import { auxiliaryIngress } from './auxiliary-request.js'
 import { forwardPassthroughRaw } from '../api-reverse-proxy/router-passthrough.js'
@@ -276,7 +276,7 @@ const conversationCacheIngress: Processor<ProxyContext> = {
   run(ctx) {
     if (ctx.router.kind === 'passthrough') return
     const turn = beginConversationTurn(ctx.router.id, ctx.token?.id, ctx.conversationId, ctx.request)
-    if (turn) ctx.conversationTurn = turn
+    if (turn) { ctx.conversationTurn = turn; attachConversationTurn(ctx.request, turn) }
   },
 }
 

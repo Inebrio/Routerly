@@ -21,7 +21,20 @@ export interface ResilienceFault {
   retryAfterMs?: number;
   /** Epoch ms when a quota/rate-limit window resets, if the provider communicated one. */
   resetAt?: number;
+  /** Why the pause exists. Only set when the provider's own limit stops the account or model (ROUT-1199). */
+  reason?: ResiliencePauseReason;
+  /** Quota window that ends the pause (e.g. `unified-5h`), when the provider named one. */
+  window?: string;
+  /** Where the end of the pause comes from; `provider` = a quota window header (resetAt). */
+  origin?: ResiliencePauseOrigin;
+  /** `model`: the pause belongs to the called model, not to the connection (a family window such as `unified-7d_opus`). */
+  scope?: 'model';
+  /** Second pause on the called model's key, when a connection window and a family window are rejected together. */
+  modelPause?: ResilienceFault;
 }
+
+export type ResiliencePauseReason = 'provider-limit';
+export type ResiliencePauseOrigin = 'provider' | 'retry-after' | 'backoff';
 
 /** Identifies the breaker for a given connection or model. */
 export interface ResilienceKey {
@@ -38,6 +51,10 @@ export interface ResilienceEntry {
   openedAt?: number; // epoch ms when it left 'closed'
   cooldownUntil?: number; // epoch ms; connection cooldown / rate-limit
   lockoutUntil?: number; // epoch ms; model-instance lockout (longer)
+  /** Of the current cooldown (ROUT-1199): why, which quota window ends it, and where the end comes from. */
+  reason?: ResiliencePauseReason;
+  window?: string;
+  origin?: ResiliencePauseOrigin;
 }
 
 /** Point-in-time read of every tracked resilience entry. */

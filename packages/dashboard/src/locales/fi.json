@@ -250,7 +250,8 @@
         "model-preference": "Mallimieltymyskäytäntö",
         "quota-first": "Quota-first-käytäntö",
         "decision": "Päätösmalli",
-        "quota-reserve": "Kiintiövarauspolitiikka"
+        "quota-reserve": "Kiintiövarauspolitiikka",
+        "inertia": "Hitauskäytäntö"
       },
       "descriptions": {
         "context": "Pisteyttää mallit käytettävissä olevan kontekstiikkunan perusteella. Antaa pisteen 0 malleille, joiden kontekstiikkuna on pienempi kuin arvioitu pyynnön pituus, mikä estää katkeamisvirheet.",
@@ -267,7 +268,8 @@
         "model-preference": "Kun asiakas pyytää tiettyä mallia (ei routerly/ada), myöntää sille säädettävän lisäpisteen. Kun mieltymystä ei ilmaista, käytäntö pidättyy. Sijainti listassa määrittää, kuinka paljon mieltymys painaa muihin käytäntöihin verrattuna.",
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
         "decision": "Päätösmalli arvioi pyynnön. $t(common.routingPolicies.settings.modeModels)-tilassa se pisteyttää jokaisen ehdokkaan; $t(common.routingPolicies.settings.modeIntents)-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
-        "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä."
+        "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä.",
+        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa, sitä vahvemmin mitä pidempi konteksti on, ja lakkaa vastustamasta vaihtoa, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään."
       },
       "selectModel": "Valitse malli",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Ei asiakkaiden upotusmalleja.",
         "add": "Lisää upotusmalli",
         "remove": "Poista upotusmalli"
+      },
+      "warnings": {
+        "title": "Tallennetusta määrityksestä",
+        "sharesLlm": "Reitin valitseva malli käyttää samaa {{provider}}-tilausta kuin jotkin tämän reitittimen mallit. Kun tilaus loppuu, valinta ja vastaukset lakkaavat toimimasta yhdessä.",
+        "sharesCall": "Kutsun määrityksen malli käyttää samaa {{provider}}-tilausta kuin jotkin tämän reitittimen mallit. Kun tilaus loppuu, molemmat lakkaavat toimimasta yhdessä.",
+        "noReserveNone": "Reitin valitseva malli on {{provider}}-tilauksella eikä sillä ole varamallia. Kun tilaus loppuu, reititys pysähtyy.",
+        "noReserveSame": "Reitin valitseva malli on {{provider}}-tilauksella ja kaikki sen varamallit käyttävät samaa yhteyttä. Kun tilaus loppuu, reititys pysähtyy.",
+        "single": "Kaikki tämän reitittimen mallit ovat yhdellä {{provider}}-tilauksella. Kun se loppuu, mikään ei voi vastata.",
+        "models": "Mallit",
+        "suggested": "Varamalli, jonka voit lisätä toiselta palveluntarjoajalta",
+        "profile": "Käytäntö tulee määritetystä profiilista: muuta sitä profiilissa."
       }
     },
     "optimizer": {

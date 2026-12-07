@@ -4,12 +4,13 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
-import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues } from '@routerly/shared';
+import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues, inertiaConfigIssues } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import { applyLlmRoutingOptions, llmRoutingLines } from '../lib/llm-routing.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
+import { printRoutingWarnings } from '../lib/routing-warnings.js';
 import type { RewriteConfig, RewriteIntensity, RouterCacheSettings, PrivacyRequirements, RouterPrivacyDiagnostics, CompactorConfig, CompactorMode, CompactorPolicyId, PassthroughException, CallConfig, CallLevel, CallSettings, CallTier, Profile, RouterConfig, RouterEffectiveRouting, RouterProfileRef, RouterKind, RouterModelRef, RoutingPolicy, RoutingPolicyType, TokenModelRef, LimitsMode, Limit, LimitMetric, LimitPeriod, RollingUnit, UserConfig, GuardrailConfig, GuardrailRule, GuardrailRuleType, RegexGuardConfig, SemanticGuardConfig, TopicGuardConfig, ModerationGuardConfig, PiiConfig, PiiPolicy } from '@routerly/shared';
 import { ask } from '../prompt.js';
 import { modelsById, modelStatusText } from '../lib/model-status.js';
@@ -291,6 +292,7 @@ Examples:
             rankingSource: eff.policiesSource,
             policies: eff.policies,
             effectiveRouting: eff,
+            ...(router.routingWarnings !== undefined ? { routingWarnings: router.routingWarnings } : {}),
           }, null, 2));
           return;
         }
@@ -300,6 +302,7 @@ Examples:
         console.log(chalk.gray(`  Ranking algorithm: `) + eff.rankingAlgorithm + chalk.gray(eff.routingProfile ? ` (profile ${eff.routingProfile.label})` : ' (router)'));
         if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`  Decision model:  `) + rankingDecisionText(eff.rankingDecision));
         printProfileLines(eff, '  ');
+        printRoutingWarnings(router.routingWarnings, 'stdout', '  ');
         if (eff.policies.length === 0) {
           console.log(chalk.gray('\n  No routing policies configured.'));
         } else {
@@ -361,7 +364,8 @@ Examples:
             console.error(chalk.yellow(`warning: router uses profile "${profile.label}"; its ranking algorithm applies`));
           }
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, body);
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Routing updated for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -399,6 +403,7 @@ Examples:
     .addHelpText('after', `
 window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
   nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
+inertia config (all optional, defaults in brackets): ttlMinutes 1-60 [5], fullStrengthTokens 1000-1000000 [100000], expectedCalls 1-100 [1]. Unknown keys are rejected.
 
 Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
 Orchestrator routers only support: health, rate-limit, fairness, performance, budget-remaining — the others pick among a router's own models, which an orchestrator has none of.
@@ -437,8 +442,8 @@ Examples:
           }
         }
         // Same rule as the API (shared validator), checked before the PUT: same text, exit 1.
-        if (type === 'window-pacing' && parsedConfig !== undefined) {
-          const issues = windowPacingConfigIssues(parsedConfig);
+        if ((type === 'window-pacing' || type === 'inertia') && parsedConfig !== undefined) {
+          const issues = (type === 'inertia' ? inertiaConfigIssues : windowPacingConfigIssues)(parsedConfig);
           if (issues.length > 0) {
             console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
             process.exit(1);
@@ -452,11 +457,12 @@ Examples:
           if (parsedConfig !== undefined) newPolicy.config = parsedConfig;
           policies.push(newPolicy);
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
         });
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policy "${type}" enabled for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -481,11 +487,12 @@ Examples:
           return;
         }
         existing.enabled = false;
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies,
         });
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policy "${type}" disabled for "${router.name}".`));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
@@ -514,11 +521,12 @@ Examples:
         for (const p of existing) {
           if (!reordered.includes(p)) reordered.push(p);
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds, policies: reordered,
         });
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Policies reordered for "${router.name}".`));
         reordered.forEach((p, i) => console.log(chalk.gray(`  ${i + 1}. ${p.type} (${p.enabled ? 'enabled' : 'disabled'})`)));
       } catch (err) {
@@ -2308,6 +2316,7 @@ Examples:
         for (const l of policyLines(eff.policies)) console.log(`      - ${l}`);
         console.log(chalk.gray(`    Ranking:         `) + eff.rankingAlgorithm);
         if (eff.rankingAlgorithm === 'decision-model') console.log(chalk.gray(`    Decision model:  `) + rankingDecisionText(eff.rankingDecision));
+        printRoutingWarnings(router.routingWarnings, 'stdout', '    ');
 
         await printSecurityPipeline(router.id);
 
@@ -2465,6 +2474,7 @@ Units:    second | minute | hour | day | week | month
 
         const router = await api<RouterConfig & { token: string }>('POST', '/api/routers', body);
 
+        printRoutingWarnings(router?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${opts.name}" created.`));
         console.log(chalk.gray(`  ID: ${router.id}`));
         if ((router.kind ?? 'router') !== 'router') {
@@ -2645,7 +2655,7 @@ Units:    second | minute | hour | day | week | month
         } else if (clearChannels) {
           notifications = null;
         }
-        await api<void>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+        const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: opts.name ?? router.name,
           timeoutMs: opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs,
           autoRouting: router.autoRouting,
@@ -2666,6 +2676,7 @@ Units:    second | minute | hour | day | week | month
           ...(notifications !== undefined ? { notifications } : {}),
           ...(candidates !== undefined ? { candidates } : {}),
         });
+        printRoutingWarnings(saved?.routingWarnings, 'stderr');
         console.log(chalk.green(`✓ Router "${router.name}" updated.`));
         const editWarn = localTimeoutWarning(opts.timeout !== undefined ? parseTimeoutOption(opts.timeout) : router.timeoutMs, router.models);
         if (editWarn) console.log(chalk.yellow(editWarn));

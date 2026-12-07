@@ -250,7 +250,8 @@
         "model-preference": "Model voorkeurbeleid",
         "quota-first": "Quota-first-beleid",
         "decision": "Beslissingsmodel",
-        "quota-reserve": "Quotareservebeleid"
+        "quota-reserve": "Quotareservebeleid",
+        "inertia": "Traagheidsbeleid"
       },
       "descriptions": {
         "context": "Scores modellen op basis van beschikbare contextvenster. Wijst 0 toe aan modellen waarvan het contextvenster kleiner is dan de geschatte aanvraaglengte, waardoor truncatiefouten worden voorkomen.",
@@ -267,7 +268,8 @@
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
         "decision": "Een beslissingsmodel beoordeelt het verzoek. In de modus $t(common.routingPolicies.settings.modeModels) scoort het elke kandidaat; in de modus $t(common.routingPolicies.settings.modeIntents) herkent het de categorie en sluit het de kandidaten daarbuiten uit. Als het onzeker is of niet antwoordt, treedt het beleid niet op.",
-        "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
+        "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd.",
+        "inertia": "Houdt een gesprek bij het model dat de context nog in de promptcache heeft, sterker naarmate de context langer is, en verzet zich niet meer tegen een wissel wanneer de verwachte besparing van een ander model groter is dan de kosten om de context opnieuw te schrijven. Zonder geldige cache doet het niets."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -2232,6 +2234,17 @@
         "empty": "Geen embedding-modellen voor clients.",
         "add": "Embedding-model toevoegen",
         "remove": "Embedding-model verwijderen"
+      },
+      "warnings": {
+        "title": "Over de opgeslagen configuratie",
+        "sharesLlm": "Het model dat de route kiest, draait op hetzelfde {{provider}}-abonnement als enkele modellen van deze router. Is het abonnement op, dan vallen kiezen en antwoorden samen uit.",
+        "sharesCall": "Het model van de oproepconfiguratie draait op hetzelfde {{provider}}-abonnement als enkele modellen van deze router. Is het abonnement op, dan vallen beide samen uit.",
+        "noReserveNone": "Het model dat de route kiest, staat op een {{provider}}-abonnement en heeft geen reservemodel. Is het abonnement op, dan stopt de routering.",
+        "noReserveSame": "Het model dat de route kiest, staat op een {{provider}}-abonnement en al zijn reservemodellen gebruiken dezelfde verbinding. Is het abonnement op, dan stopt de routering.",
+        "single": "Alle modellen van deze router staan op één {{provider}}-abonnement. Is het op, dan blijft er niets over om te antwoorden.",
+        "models": "Modellen",
+        "suggested": "Reserve die je bij een andere provider kunt toevoegen",
+        "profile": "Het beleid komt uit het toegewezen profiel: wijzig het in het profiel."
       }
     },
     "optimizer": {

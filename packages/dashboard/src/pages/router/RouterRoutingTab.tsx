@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check } from 'lucide-react';
 import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type RoutingProfile } from '../../api';
-import { modelsOfKind, toModelOptions } from '../../utils/models';
+import { modelsOfKind, selectorKind, toModelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
 import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -22,6 +22,7 @@ import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../compon
 import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
+import { RoutingWarnings } from '../../components/RoutingWarnings';
 import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
@@ -247,7 +248,7 @@ export function RouterRoutingTab() {
   }
 
   // Embedding models live in router.models too (one source of truth) but are edited in their own section.
-  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && isEmbeddingModel(m));
+  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && selectorKind(m) === 'embedding');
   function addEmbeddingModel(modelId: string) {
     if (!modelId) return;
     setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
@@ -396,6 +397,8 @@ export function RouterRoutingTab() {
             onDiscard={draft.discard}
           />
         )}
+
+        <RoutingWarnings warnings={router?.routingWarnings} profileAssigned={profileAssigned} />
 
         <ReadOnlyFieldset readOnly={!canWrite}>
         <div className="form-group">
