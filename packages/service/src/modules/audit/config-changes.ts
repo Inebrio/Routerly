@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { FastifyRequest } from 'fastify';
 import { DEFAULT_ROUTER_TIMEOUT_MS, type OptimizerProfile, type RouterConfig, type RoutingProfile, type SecurityProfile, type Settings } from '@routerly/shared';
 import { logAudit } from './logger.js';
+import { currentRevert } from '../mcp/management-client.js';
 
 /** One changed top-level field. `redacted` entries name the field and carry no values. */
 export interface FieldChange { field: string; before?: unknown; after?: unknown; redacted?: true }
@@ -67,6 +68,25 @@ export function diffConfig(before: object, after: object, fields: Record<string,
   return out;
 }
 
+/** A field whose stored value is no longer the one an undo expects (ROUT-1205). */
+export interface ConfigConflict { field: string; expected: unknown; current: unknown }
+
+/** Fields of `current` that no longer hold the value in `expect`, with the same equivalences as the change diff. */
+export function expectedMismatch(current: object, expect: Record<string, unknown>, fields: Record<string, FieldClass>): ConfigConflict[] {
+  return diffConfig(current, { ...current, ...expect }, fields).map((d) => ({ field: d.field, expected: d.after ?? null, current: d.before ?? null }));
+}
+
+/**
+ * Inside the write of an undo: the 409 body when `current` no longer holds what the undone entry left,
+ * otherwise undefined. A normal request (no undo in progress) is never refused here.
+ */
+export function revertConflictBody(current: object | undefined, fields: Record<string, FieldClass>): { error: 'config_change_conflict'; message: string; fields: ConfigConflict[] } | undefined {
+  const rev = currentRevert();
+  if (!rev) return undefined;
+  const conflicts = current ? expectedMismatch(current, rev.expect, fields) : [{ field: '*', expected: null, current: null }];
+  return conflicts.length ? { error: 'config_change_conflict', message: 'The configuration changed after this entry; undo it from the current state instead', fields: conflicts } : undefined;
+}
+
 /** How the caller authenticated; never the token value. Set by the auth middleware. */
 export interface AuthVia { via: 'session' | 'api_token' | 'mcp'; tokenId?: string }
 
@@ -87,7 +107,7 @@ export async function recordChange(
     endpoint: `${req.method} ${req.url}`,
     action,
     result: 'success',
-    details: { ...details, via: via.via, ...(via.tokenId ? { tokenId: via.tokenId } : {}), ...(changes.length ? { changes } : {}) },
+    details: { ...details, ...(currentRevert() ? { revertOf: currentRevert()!.revertOf } : {}), via: via.via, ...(via.tokenId ? { tokenId: via.tokenId } : {}), ...(changes.length ? { changes } : {}) },
   });
   return changes.length ? id : undefined;
 }
