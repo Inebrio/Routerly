@@ -3860,6 +3860,31 @@
         "entities": "Varlılar",
         "policiesEnabled": "Siyasətlər aktivdir"
       }
+    },
+    "undo": {
+      "button": "Dəyişikliyi geri al",
+      "confirm": "Bu dəyişiklik geri alınsın? Aşağıdakı sahələr əvvəlki dəyərinə qayıdır və yeni audit qeydi geri almanı qeyd edir.",
+      "confirmButton": "Geri al",
+      "confirmSecurityButton": "Geri al və təhlükəsizliyi söndür",
+      "goBack": "Əvvəlki dəyərə qayıdanlar:",
+      "stay": "Olduğu kimi qalanlar:",
+      "skipped": {
+        "redacted": "qeyd olunmayıb",
+        "not_revertible": "geri alına bilməz"
+      },
+      "securityOff": "Bu geri alma bu marşrutlaşdırıcının təhlükəsizliyini söndürür: qoruyucu məhdudiyyətlər və şəxsi məlumatların qorunması dayanır.",
+      "needsPermission": "Bu dəyişikliyi geri almaq üçün lazımdır: {{permissions}}.",
+      "notRevertible": "Bu dəyişiklik geri alına bilməz.",
+      "done": "Dəyişiklik geri alındı.",
+      "openNew": "Yeni qeydi aç",
+      "conflict": "Konfiqurasiya bu qeyddən sonra dəyişib, ona görə heç nə geri alınmadı. Onu cari vəziyyətindən dəyişin.",
+      "conflictRemoved": "Bu dəyişikliyin obyekti artıq mövcud deyil, ona görə heç nə geri alınmadı.",
+      "expected": "Gözlənilən",
+      "current": "Cari",
+      "forbidden": "Bu dəyişikliyi geri almaq icazəniz yoxdur.",
+      "invalid": "Əvvəlki konfiqurasiya artıq qəbul edilmir: {{code}}",
+      "securityUnconfirmed": "Bu geri alma marşrutlaşdırıcının təhlükəsizliyini söndürür və təsdiqlənməyib. Heç nə dəyişmədi.",
+      "failed": "Geri alma alınmadı. Yenidən cəhd edin."
     }
   },
   "usage": {

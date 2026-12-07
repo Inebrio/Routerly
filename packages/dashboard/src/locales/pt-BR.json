@@ -3860,6 +3860,31 @@
         "entities": "Entidades",
         "policiesEnabled": "Políticas ativadas"
       }
+    },
+    "undo": {
+      "button": "Desfazer alteração",
+      "confirm": "Desfazer esta alteração? Os campos abaixo voltam ao valor que tinham antes, e uma nova entrada de auditoria registra a ação.",
+      "confirmButton": "Desfazer",
+      "confirmSecurityButton": "Desfazer e desligar a segurança",
+      "goBack": "Voltam ao valor anterior:",
+      "stay": "Ficam como estão:",
+      "skipped": {
+        "redacted": "não registrado",
+        "not_revertible": "não pode ser desfeito"
+      },
+      "securityOff": "Desfazer isto desliga a segurança deste roteador: as proteções e a proteção de dados pessoais param.",
+      "needsPermission": "Para desfazer esta alteração você precisa de: {{permissions}}.",
+      "notRevertible": "Esta alteração não pode ser desfeita.",
+      "done": "Alteração desfeita.",
+      "openNew": "Abrir a nova entrada",
+      "conflict": "A configuração mudou depois desta entrada, então nada foi desfeito. Altere-a a partir do estado atual.",
+      "conflictRemoved": "O objeto desta alteração não existe mais, então nada foi desfeito.",
+      "expected": "Esperado",
+      "current": "Atual",
+      "forbidden": "Você não tem permissão para desfazer esta alteração.",
+      "invalid": "A configuração anterior não é mais aceita: {{code}}",
+      "securityUnconfirmed": "Desfazer isto desliga a segurança do roteador e não foi confirmado. Nada foi alterado.",
+      "failed": "Não foi possível desfazer. Tente novamente."
     }
   },
   "usage": {

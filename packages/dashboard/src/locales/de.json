@@ -3860,6 +3860,31 @@
         "entities": "Entitäten",
         "policiesEnabled": "Richtlinien aktiviert"
       }
+    },
+    "undo": {
+      "button": "Änderung rückgängig machen",
+      "confirm": "Diese Änderung rückgängig machen? Die Felder unten erhalten wieder ihren vorherigen Wert, und ein neuer Audit-Eintrag hält das Rückgängigmachen fest.",
+      "confirmButton": "Rückgängig machen",
+      "confirmSecurityButton": "Rückgängig machen und Sicherheit ausschalten",
+      "goBack": "Zurück auf den vorherigen Wert:",
+      "stay": "Bleiben unverändert:",
+      "skipped": {
+        "redacted": "nicht aufgezeichnet",
+        "not_revertible": "nicht umkehrbar"
+      },
+      "securityOff": "Dieses Rückgängigmachen schaltet die Sicherheit dieses Routers aus: Guardrails und PII-Schutz werden beendet.",
+      "needsPermission": "Um diese Änderung rückgängig zu machen, benötigst du: {{permissions}}.",
+      "notRevertible": "Diese Änderung kann nicht rückgängig gemacht werden.",
+      "done": "Änderung rückgängig gemacht.",
+      "openNew": "Neuen Eintrag öffnen",
+      "conflict": "Die Konfiguration hat sich nach diesem Eintrag geändert, daher wurde nichts rückgängig gemacht. Ändere sie stattdessen ausgehend vom aktuellen Stand.",
+      "conflictRemoved": "Das Objekt dieser Änderung existiert nicht mehr, daher wurde nichts rückgängig gemacht.",
+      "expected": "Erwartet",
+      "current": "Aktuell",
+      "forbidden": "Du hast keine Berechtigung, diese Änderung rückgängig zu machen.",
+      "invalid": "Die vorherige Konfiguration wird nicht mehr akzeptiert: {{code}}",
+      "securityUnconfirmed": "Dieses Rückgängigmachen schaltet die Sicherheit des Routers aus und wurde nicht bestätigt. Es wurde nichts geändert.",
+      "failed": "Rückgängigmachen fehlgeschlagen. Versuche es erneut."
     }
   },
   "usage": {

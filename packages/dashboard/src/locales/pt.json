@@ -3860,6 +3860,31 @@
         "entities": "Entidades",
         "policiesEnabled": "Políticas ativadas"
       }
+    },
+    "undo": {
+      "button": "Anular alteração",
+      "confirm": "Anular esta alteração? Os campos abaixo voltam ao valor que tinham antes, e uma nova entrada de auditoria regista a anulação.",
+      "confirmButton": "Anular",
+      "confirmSecurityButton": "Anular e desligar a segurança",
+      "goBack": "Voltam ao valor anterior:",
+      "stay": "Ficam como estão:",
+      "skipped": {
+        "redacted": "não registado",
+        "not_revertible": "não pode ser anulado"
+      },
+      "securityOff": "Esta anulação desliga a segurança deste router: as salvaguardas e a proteção de dados pessoais param.",
+      "needsPermission": "Para anular esta alteração precisa de: {{permissions}}.",
+      "notRevertible": "Esta alteração não pode ser anulada.",
+      "done": "Alteração anulada.",
+      "openNew": "Abrir a nova entrada",
+      "conflict": "A configuração mudou depois desta entrada, por isso nada foi anulado. Altere-a a partir do estado atual.",
+      "conflictRemoved": "O objeto desta alteração já não existe, por isso nada foi anulado.",
+      "expected": "Esperado",
+      "current": "Atual",
+      "forbidden": "Não tem permissão para anular esta alteração.",
+      "invalid": "A configuração anterior já não é aceite: {{code}}",
+      "securityUnconfirmed": "Esta anulação desliga a segurança do router e não foi confirmada. Nada foi alterado.",
+      "failed": "Não foi possível anular. Tente novamente."
     }
   },
   "usage": {

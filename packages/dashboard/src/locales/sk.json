@@ -3860,6 +3860,31 @@
         "entities": "Entita",
         "policiesEnabled": "Politiky povolené"
       }
+    },
+    "undo": {
+      "button": "Vrátiť zmenu",
+      "confirm": "Vrátiť túto zmenu? Polia nižšie sa vrátia na hodnotu, ktorú mali predtým, a nový záznam auditu vrátenie zaznamená.",
+      "confirmButton": "Vrátiť",
+      "confirmSecurityButton": "Vrátiť a vypnúť zabezpečenie",
+      "goBack": "Vrátia sa na predchádzajúcu hodnotu:",
+      "stay": "Zostanú bez zmeny:",
+      "skipped": {
+        "redacted": "nezaznamenané",
+        "not_revertible": "nedá sa vrátiť"
+      },
+      "securityOff": "Toto vrátenie vypne zabezpečenie tohto smerovača: ochranné mantinely a ochrana osobných údajov sa zastavia.",
+      "needsPermission": "Na vrátenie tejto zmeny potrebujete: {{permissions}}.",
+      "notRevertible": "Túto zmenu nemožno vrátiť.",
+      "done": "Zmena vrátená.",
+      "openNew": "Otvoriť nový záznam",
+      "conflict": "Konfigurácia sa po tomto zázname zmenila, takže nič nebolo vrátené. Upravte ju radšej z jej aktuálneho stavu.",
+      "conflictRemoved": "Objekt tejto zmeny už neexistuje, takže nič nebolo vrátené.",
+      "expected": "Očakávané",
+      "current": "Aktuálne",
+      "forbidden": "Nemáte oprávnenie vrátiť túto zmenu.",
+      "invalid": "Predchádzajúca konfigurácia už nie je prijímaná: {{code}}",
+      "securityUnconfirmed": "Toto vrátenie vypne zabezpečenie smerovača a nebolo potvrdené. Nič sa nezmenilo.",
+      "failed": "Vrátenie zlyhalo. Skúste to znova."
     }
   },
   "usage": {

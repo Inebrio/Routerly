@@ -3899,6 +3899,31 @@
         "entities": "Entità",
         "policiesEnabled": "Policy attive"
       }
+    },
+    "undo": {
+      "button": "Annulla modifica",
+      "confirm": "Annullare questa modifica? I campi qui sotto tornano al valore che avevano prima, e una nuova voce di audit registra l'annullamento.",
+      "confirmButton": "Annulla modifica",
+      "confirmSecurityButton": "Annulla e spegni la sicurezza",
+      "goBack": "Tornano al valore precedente:",
+      "stay": "Restano come sono:",
+      "skipped": {
+        "redacted": "non registrato",
+        "not_revertible": "non annullabile"
+      },
+      "securityOff": "Questo annullamento spegne la sicurezza del router: guardrail e protezione PII si fermano.",
+      "needsPermission": "Per annullare questa modifica serve: {{permissions}}.",
+      "notRevertible": "Questa modifica non si può annullare.",
+      "done": "Modifica annullata.",
+      "openNew": "Apri la nuova voce",
+      "conflict": "La configurazione è cambiata dopo questa voce, quindi non è stato annullato nulla. Modificala partendo dal suo stato attuale.",
+      "conflictRemoved": "L'oggetto di questa modifica non esiste più, quindi non è stato annullato nulla.",
+      "expected": "Atteso",
+      "current": "Attuale",
+      "forbidden": "Non hai il permesso di annullare questa modifica.",
+      "invalid": "La configurazione precedente non è più accettata: {{code}}",
+      "securityUnconfirmed": "Questo annullamento spegne la sicurezza del router e non è stato confermato. Non è cambiato nulla.",
+      "failed": "Annullamento non riuscito. Riprova."
     }
   },
   "usage": {

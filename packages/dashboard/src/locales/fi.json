@@ -3860,6 +3860,31 @@
         "entities": "Entiteetit",
         "policiesEnabled": "Säännöt käytössä"
       }
+    },
+    "undo": {
+      "button": "Kumoa muutos",
+      "confirm": "Kumotaanko tämä muutos? Alla olevat kentät palaavat aiempaan arvoonsa, ja uusi lokimerkintä kirjaa kumoamisen.",
+      "confirmButton": "Kumoa",
+      "confirmSecurityButton": "Kumoa ja poista suojaus käytöstä",
+      "goBack": "Palaavat aiempaan arvoon:",
+      "stay": "Pysyvät ennallaan:",
+      "skipped": {
+        "redacted": "ei tallennettu",
+        "not_revertible": "ei kumottavissa"
+      },
+      "securityOff": "Tämä kumoaminen poistaa tämän reitittimen suojauksen käytöstä: suojakaiteet ja henkilötietojen suojaus pysähtyvät.",
+      "needsPermission": "Tämän muutoksen kumoamiseen tarvitset: {{permissions}}.",
+      "notRevertible": "Tätä muutosta ei voi kumota.",
+      "done": "Muutos kumottu.",
+      "openNew": "Avaa uusi merkintä",
+      "conflict": "Määritys muuttui tämän merkinnän jälkeen, joten mitään ei kumottu. Muuta sitä sen nykyisestä tilasta.",
+      "conflictRemoved": "Tämän muutoksen kohdetta ei enää ole, joten mitään ei kumottu.",
+      "expected": "Odotettu",
+      "current": "Nykyinen",
+      "forbidden": "Sinulla ei ole oikeutta kumota tätä muutosta.",
+      "invalid": "Aiempaa määritystä ei enää hyväksytä: {{code}}",
+      "securityUnconfirmed": "Tämä kumoaminen poistaa reitittimen suojauksen käytöstä, eikä sitä vahvistettu. Mitään ei muutettu.",
+      "failed": "Kumoaminen epäonnistui. Yritä uudelleen."
     }
   },
   "usage": {

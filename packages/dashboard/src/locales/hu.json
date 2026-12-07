@@ -3860,6 +3860,31 @@
         "entities": "Entitások",
         "policiesEnabled": "Szabályzatok engedélyezve"
       }
+    },
+    "undo": {
+      "button": "Módosítás visszavonása",
+      "confirm": "Visszavonod ezt a módosítást? Az alábbi mezők visszakapják korábbi értéküket, és egy új naplóbejegyzés rögzíti a visszavonást.",
+      "confirmButton": "Visszavonás",
+      "confirmSecurityButton": "Visszavonás és a biztonság kikapcsolása",
+      "goBack": "Visszaállnak az előző értékre:",
+      "stay": "Változatlanok maradnak:",
+      "skipped": {
+        "redacted": "nincs rögzítve",
+        "not_revertible": "nem vonható vissza"
+      },
+      "securityOff": "Ez a visszavonás kikapcsolja a router biztonságát: a védőkorlátok és a személyes adatok védelme leáll.",
+      "needsPermission": "A módosítás visszavonásához szükséges: {{permissions}}.",
+      "notRevertible": "Ez a módosítás nem vonható vissza.",
+      "done": "Módosítás visszavonva.",
+      "openNew": "Új bejegyzés megnyitása",
+      "conflict": "A konfiguráció e bejegyzés után megváltozott, ezért semmi sem lett visszavonva. Inkább a jelenlegi állapotából módosítsd.",
+      "conflictRemoved": "A módosítás tárgya már nem létezik, ezért semmi sem lett visszavonva.",
+      "expected": "Várt",
+      "current": "Jelenlegi",
+      "forbidden": "Nincs jogosultságod a módosítás visszavonásához.",
+      "invalid": "Az előző konfiguráció már nem elfogadott: {{code}}",
+      "securityUnconfirmed": "Ez a visszavonás kikapcsolja a router biztonságát, és nem lett megerősítve. Semmi sem változott.",
+      "failed": "A visszavonás nem sikerült. Próbáld újra."
     }
   },
   "usage": {

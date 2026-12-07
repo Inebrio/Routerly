@@ -3860,6 +3860,31 @@
         "entities": "Entiteter",
         "policiesEnabled": "Policyer aktiverade"
       }
+    },
+    "undo": {
+      "button": "Ångra ändring",
+      "confirm": "Ångra den här ändringen? Fälten nedan får tillbaka värdet de hade innan, och en ny granskningspost registrerar ångringen.",
+      "confirmButton": "Ångra",
+      "confirmSecurityButton": "Ångra och stäng av säkerheten",
+      "goBack": "Tillbaka till föregående värde:",
+      "stay": "Förblir som de är:",
+      "skipped": {
+        "redacted": "inte registrerat",
+        "not_revertible": "kan inte ångras"
+      },
+      "securityOff": "Den här ångringen stänger av säkerheten för den här routern: skyddsräcken och PII-skydd stoppas.",
+      "needsPermission": "För att ångra den här ändringen behöver du: {{permissions}}.",
+      "notRevertible": "Den här ändringen kan inte ångras.",
+      "done": "Ändringen ångrades.",
+      "openNew": "Öppna den nya posten",
+      "conflict": "Konfigurationen har ändrats efter den här posten, så inget ångrades. Ändra den i stället utifrån dess nuvarande läge.",
+      "conflictRemoved": "Objektet för den här ändringen finns inte längre, så inget ångrades.",
+      "expected": "Förväntat",
+      "current": "Nuvarande",
+      "forbidden": "Du har inte behörighet att ångra den här ändringen.",
+      "invalid": "Den tidigare konfigurationen accepteras inte längre: {{code}}",
+      "securityUnconfirmed": "Den här ångringen stänger av routerns säkerhet och bekräftades inte. Inget ändrades.",
+      "failed": "Ångringen misslyckades. Försök igen."
     }
   },
   "usage": {
