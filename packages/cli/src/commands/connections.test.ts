@@ -607,6 +607,93 @@ describe('connections --quota-cost (ROUT-1061)', () => {
   })
 })
 
+describe('connections quota weights (ROUT-1258)', () => {
+  let out: string[]
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], freeWindow: 'unified-7d' }
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(console, 'error').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+  })
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const writes = () => mockApi.mock.calls.filter(c => c[0] !== 'GET')
+  const sub = (over: Record<string, unknown> = {}) => [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, quota: stored, ...over }]
+
+  it('edit --quota-weights keeps the stored declared windows and freeWindow', async () => {
+    mockWithList(sub(), () => ({ id: 'c1', label: 'Sub' }))
+    await run('edit', 'Sub', '--quota-weights', '{"output":5,"cacheRead":0}')
+    expect(writes()).toEqual([['PATCH', '/api/connections/c1', { quota: { ...stored, weights: { output: 5, cacheRead: 0 } } }]])
+  })
+
+  it('edit --clear-quota-weights removes only the weights; a quota left empty is cleared', async () => {
+    mockWithList(sub({ quota: { ...stored, weights: { output: 5 } } }), () => ({}))
+    await run('edit', 'c1', '--clear-quota-weights')
+    expect(writes()).toEqual([['PATCH', '/api/connections/c1', { quota: stored }]])
+    mockApi.mockClear()
+    mockWithList(sub({ quota: { weights: { output: 5 } } }), () => ({}))
+    await run('edit', 'c1', '--clear-quota-weights')
+    expect(writes()).toEqual([['PATCH', '/api/connections/c1', { quota: null }]])
+  })
+
+  it.each([
+    [['--quota-weights', '{"output":1}', '--clear-quota-weights'], 'mutually exclusive'],
+    [['--quota-weights', '{"output":1}', '--quota', '{}'], 'mutually exclusive'],
+    [['--clear-quota-weights', '--clear-quota'], 'mutually exclusive'],
+    [['--quota-weights', '{nope'], 'Invalid quota-weights JSON'],
+    [['--quota-weights', '{}'], 'at least one of input, output, cacheRead, cacheWrite'],
+    [['--quota-weights', 'null'], 'at least one of input, output, cacheRead, cacheWrite'],
+    [['--quota-weights', '[1]'], 'at least one of input, output, cacheRead, cacheWrite'],
+  ])('edit refuses %j without writing', async (flags, message) => {
+    mockWithList(sub(), () => ({}))
+    await run('edit', 'c1', ...flags)
+    expect(out.join('\n')).toContain(message)
+    expect(writes()).toEqual([])
+  })
+
+  it('edit shows the API error of a viewer (403) and exits 1', async () => {
+    mockApi.mockImplementation((async (method: string) => {
+      if (method === 'GET') return sub()
+      throw new ApiError(403, 'Forbidden: connections:manage required')
+    }) as never)
+    await run('edit', 'c1', '--quota-weights', '{"output":1}')
+    expect(out.join('\n')).toContain('connections:manage')
+    expect(process.exit).toHaveBeenCalledWith(1)
+  })
+
+  it('show prints the effective weights per model with their origin, n/d when unknown', async () => {
+    const weights = [{
+      modelId: 'sub/claude-x',
+      input: { value: 1, origin: 'price', priceProvider: 'anthropic' },
+      output: { value: 5, origin: 'set' },
+      cacheRead: { value: 0.1, origin: 'price' },
+      cacheWrite: { value: null, origin: 'unknown' },
+    }]
+    mockWithList(sub(), (_m, path) => (path === '/api/connections/c1/quota' ? { windows: [], weights } : {}))
+    await run('show', 'c1')
+    const text = out.join('\n')
+    expect(text).toContain('Quota weights (per model, relative to input):')
+    expect(text).toContain('sub/claude-x  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price)  cache write n/d')
+  })
+
+  it('show still prints the connection when the weights cannot be read', async () => {
+    mockWithList(sub(), (_m, path) => { if (path === '/api/connections/c1/quota') throw new ApiError(500, 'store down'); return {} })
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Quota weights: n/d (store down)')
+    expect(process.exit).not.toHaveBeenCalled()
+  })
+
+  it('show says the weights are not used on a pay-per-use connection, and when there is no model', async () => {
+    mockWithList(sub({ providerId: 'openai', quota: undefined }), () => ({ windows: [], weights: [] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Quota weights (not used: pay-per-use connection): no models')
+    const one = { modelId: 'openai/x', input: { value: 1, origin: 'price' }, output: { value: 4, origin: 'price' }, cacheRead: { value: null, origin: 'unknown' }, cacheWrite: { value: null, origin: 'unknown' } }
+    mockWithList(sub({ providerId: 'openai', quota: undefined }), () => ({ windows: [], weights: [one] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Quota weights (per model, relative to input; not used: pay-per-use connection):')
+  })
+})
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -711,6 +798,15 @@ describe('connections catalog and import (ROUT-768)', () => {
     expect(importCall()).toEqual(['POST', '/api/connections/c1/models/import', { models: ['gpt-a', 'gpt-b'], enabled: true }]);
     expect(out()).toContain('openai/gpt-a');
     expect(out()).toContain('gpt-b (already_present)');
+  });
+
+  it('--kind sends the kind for every model; a value outside chat, embedding, decision is refused (ROUT-1106)', async () => {
+    mockWithList(list, () => ({ added: ['openai/gpt-a'], skipped: [] }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', '--kind', 'embedding']);
+    expect(importCall()![2]).toEqual({ models: ['gpt-a'], enabled: true, kind: 'embedding' });
+    const cmd = makeConnectionsCommand().exitOverride();
+    for (const c of cmd.commands) c.exitOverride().configureOutput({ writeErr: () => {} });
+    await expect(cmd.parseAsync(['node', 'routerly', 'import', 'openai', 'gpt-a', '--kind', 'image'])).rejects.toThrow(/chat, embedding, decision/);
   });
 
   it('--no-enable sends enabled:false', async () => {

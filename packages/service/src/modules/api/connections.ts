@@ -17,12 +17,13 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
-import { capabilitiesSchema, toStoredCapabilities } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
+import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import {
   startCopilotDeviceFlow, pollCopilotDeviceFlow, exchangeCopilotToken,
   keepAuthorization, peekAuthorization, consumeAuthorization, CopilotAuthError,
@@ -322,6 +323,13 @@ export const connectionQuotaSchema = z.object({
     if (w.unit === 'units' && w.limit === undefined) ctx.addIssue({ code: 'custom', path: ['limit'], message: 'limit is required when unit is units' });
   })).max(20).optional(),
   freeWindow: z.string().regex(/^[a-z0-9-]{1,40}$/, 'freeWindow must be a window key such as unified-5h').optional(),
+  // Quota weight per token kind, relative to input (ROUT-1258). A component left out = from the model price.
+  weights: z.object({
+    input: z.number().finite().min(0).optional(),
+    output: z.number().finite().min(0).optional(),
+    cacheRead: z.number().finite().min(0).optional(),
+    cacheWrite: z.number().finite().min(0).optional(),
+  }).strict().optional(),
 });
 
 const usdPerMillion = z.number().finite().min(0);
@@ -397,9 +405,15 @@ const instanceSchema = z.object({
   limits: z.array(limitSchema).optional(),
   privacy: privacyMetadataSchema.nullable().optional(),
   capabilities: capabilitiesSchema.nullable().optional(),
+  /** chat | embedding | decision (ROUT-1106): validated and written as the capability flags by resolveModelKind. */
+  kind: z.unknown().optional(),
 });
 
 const instancePatchSchema = instanceSchema.partial();
+
+/** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
+const withKindField = (i: ModelInstance, connections: ProviderConnection[]) =>
+  ({ ...i, kind: instanceKind(i, connections.find(c => c.id === i.connectionId)?.providerId) });
 
 export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // ══════════════════════════════════════════════════════════════════════════
@@ -421,11 +435,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(connections.map(redactConnection));
   });
 
-  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured).
+  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured),
+  // and the effective quota weights of each of its models (ROUT-1258).
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    if (!(await readConfig('connections')).some(c => c.id === req.params.id)) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    return reply.send({ windows: await getConnectionQuotaWindows(req.params.id) });
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    const models = (await readConfig('instances')).filter(m => m.connectionId === connection.id);
+    return reply.send({
+      windows: await getConnectionQuotaWindows(req.params.id),
+      weights: models.map(m => effectiveQuotaWeights(m, connection)),
+    });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
@@ -672,11 +692,21 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // catalogSync on or off; the instance is built by the same helper as the sync.
   fastify.post<{ Params: { id: string }; Body: unknown }>('/api/connections/:id/models/import', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply) || !requirePerm(req, 'model:write', reply)) return;
-    const parsed = z.object({ models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional() }).strict().safeParse(req.body ?? {});
+    const parsed = z.object({
+      models: z.array(z.string().min(1)).min(1).max(2000), enabled: z.boolean().optional(),
+      // One kind for every selected model (ROUT-1106); absent = what the catalog says.
+      kind: z.unknown().optional(),
+    }).strict().safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid import request', parsed.error));
     const res = await connectionCatalog(req.params.id);
     if ('status' in res) return reply.status(res.status).send(res.body);
     const { connection, models, fromCatalog } = res;
+    const kind = parsed.data.kind;
+    const withKind = (upstreamId: string, base: ModelInstance['capabilities']) =>
+      resolveModelKind({ kind, base, upstreamId, provider: connection.providerId, create: false });
+    // The kind is checked once: with no declared capabilities only the value and the provider can refuse it, the same for every model.
+    const kindCheck = withKind('', undefined);
+    if ('error' in kindCheck) return reply.status(400).send(kindCheck.error);
     const enabled = parsed.data.enabled ?? true;
     const added: string[] = [];
     const skipped: { upstreamModelId: string; reason: 'not_in_catalog' | 'already_present' | 'id_taken' }[] = [];
@@ -691,12 +721,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
         if (next.some(i => i.id === id)) { skipped.push({ upstreamModelId, reason: 'id_taken' }); continue; }
         const instance = instanceFromCatalogEntry(connection.id, id, entry, { enabled });
         if (!fromCatalog.has(upstreamModelId)) delete instance.source;
+        const kinded = withKind(upstreamModelId, instance.capabilities);
+        if (!('error' in kinded) && kinded.pin) {
+          if (kinded.capabilities) instance.capabilities = kinded.capabilities; else delete instance.capabilities;
+          instance.fieldOverrides = { ...instance.fieldOverrides, capabilities: true };
+        }
         next.push(instance);
         added.push(id);
       }
       return added.length ? next : instances;
     });
-    audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled });
+    audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
     return reply.send({ added, skipped });
   });
 
@@ -740,8 +775,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    const instances = await readConfig('instances');
-    return reply.send(instances);
+    const [instances, connections] = await Promise.all([readConfig('instances'), readConfig('connections')]);
+    return reply.send(instances.map(i => withKindField(i, connections)));
   });
 
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
@@ -749,15 +784,25 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = instanceSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
+    const { capabilities, kind, ...data } = parsed.data;
+    const connections = await readConfig('connections');
+    const connection = connections.find(c => c.id === data.connectionId);
+    const kindRes = resolveModelKind({
+      kind, declared: capabilities, base: capabilities ? toStoredCapabilities(capabilities) : undefined,
+      upstreamId: data.upstreamModelId, provider: connection?.providerId, create: true,
+    });
+    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
     const instances = await readConfig('instances');
-    const { capabilities, ...data } = parsed.data;
-    const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
-    const instance = { id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}) } as ModelInstance;
+    const stored = kindRes.capabilities;
+    const instance = {
+      id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}),
+      ...(kindRes.pin ? { fieldOverrides: { capabilities: true } } : {}),
+    } as ModelInstance;
     if (parsed.data.privacy === null) delete instance.privacy;
     instances.push(instance);
     await writeConfig('instances', instances);
-    audit(req, 'instance:create', 'success', { id: instance.id });
-    return reply.send(instance);
+    audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    return reply.send(withKindField(instance, connections));
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
@@ -769,18 +814,24 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const index = instances.findIndex(i => i.id === req.params.id);
     if (index === -1) return reply.status(404).send({ error: 'Not found' });
 
-    // `capabilities: null` or `{}` clears them.
-    const { capabilities, ...data } = parsed.data;
+    // `capabilities: null` or `{}` clears them; `kind` rewrites the embedding/decision flags.
+    const { capabilities, kind, ...data } = parsed.data;
     const updated = { ...instances[index]!, ...data } as ModelInstance;
     if (parsed.data.privacy === null) delete updated.privacy;
-    if (capabilities !== undefined) {
-      const stored = capabilities ? toStoredCapabilities(capabilities) : undefined;
-      if (stored) updated.capabilities = stored; else delete updated.capabilities;
-    }
+    const connections = await readConfig('connections');
+    const connection = connections.find(c => c.id === updated.connectionId);
+    const kindRes = resolveModelKind({
+      kind, declared: capabilities,
+      base: capabilities !== undefined ? (capabilities ? toStoredCapabilities(capabilities) : undefined) : updated.capabilities,
+      upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
+    });
+    if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
+    if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
     instances[index] = updated;
     await writeConfig('instances', instances);
-    audit(req, 'instance:update', 'success', { id: req.params.id });
-    return reply.send(updated);
+    audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    return reply.send(withKindField(updated, connections));
   });
 
   fastify.delete<{ Params: { id: string }; Querystring: { cascade?: string } }>('/api/instances/:id', async (req, reply) => {

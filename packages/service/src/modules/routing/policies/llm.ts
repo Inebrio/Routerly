@@ -12,15 +12,47 @@ import type { LimitSnapshot } from '../../budget/budget.js';
 import { deterministicSampling } from '../../provider/judge-sampling.js';
 import { stripSystemReminders, systemText, textOfContent, auxiliaryDigest } from '../request-content.js';
 import type { PolicyFn } from './types.js';
+import { inertiaSettings, validCacheEntries, rewriteCostOf } from './inertia.js';
+import { conversationTurnOf } from '../conversationCache.js';
 import { getResilienceStore } from '../../resilience/index.js';
 import { routingChain, timedBlock } from '../../resilience/routing.js';
 import { emitResilienceBlocked } from '../../resilience/trace.js';
 
+/** What the conversation holds in prompt cache, as told to the routing model (ROUT-1202). Numbers and model ids only. */
+export interface CacheBlock { model: string; ageSeconds: number; contextTokens: number; rewriteCostUsd: Record<string, number> }
+
+function cacheBlockText(c: CacheBlock): string {
+  const costs = Object.entries(c.rewriteCostUsd).map(([id, v]) => `    "${id}": ${v}`).join(',\n');
+  return `- conversation_cache:
+    model_in_use: "${c.model}"
+    cache_age_seconds: ${c.ageSeconds}
+    context_tokens: ${c.contextTokens}
+    rewrite_cost_usd (cost to rewrite this context on each candidate):
+${costs}
+  Stay on the current model; switch only when the gain is clear.`;
+}
+
+/** The cache block for this call, or undefined when inertia is off, the call is accessory or no cache is valid (the prompt is then unchanged). */
+export function cacheBlockOf(input: { inertia?: { config: unknown } | undefined; request: object; candidates: { model: ModelConfig }[]; routerId?: string | undefined; token?: { id: string } | undefined; conversationId?: string | undefined; auxiliary?: unknown }, now = Date.now()): CacheBlock | undefined {
+  if (!input.inertia || input.auxiliary || !input.routerId) return undefined;
+  const turn = conversationTurnOf(input.request as never, input.routerId, input.token?.id, input.conversationId);
+  const models = input.candidates.map(c => c.model);
+  const { valid, context } = validCacheEntries(models, turn, inertiaSettings(input.inertia.config), now);
+  if (valid.length === 0 || context === 0) return undefined;
+  const last = [...valid].sort((a, b) => b.ts - a.ts)[0]!;
+  const rewriteCostUsd: Record<string, number> = {};
+  for (const m of models) {
+    const cost = rewriteCostOf(m, context);
+    if (cost !== null) rewriteCostUsd[m.id] = +cost.toFixed(6);
+  }
+  return { model: last.model, ageSeconds: Math.round((now - last.ts) / 1000), contextTokens: context, rewriteCostUsd };
+}
+
 function buildSystemPrompt(
   candidates: { id: string; prompt?: string; limits?: LimitSnapshot[] }[],
-  options: { additionalPromptInfo?: string; includeReason?: boolean } = {},
+  options: { additionalPromptInfo?: string; includeReason?: boolean; cache?: CacheBlock } = {},
 ): string {
-  const { additionalPromptInfo, includeReason = false } = options;
+  const { additionalPromptInfo, includeReason = false, cache } = options;
   const hasAnyPrompt = candidates.some(c => c.prompt);
   const hasAnyLimits = candidates.some(c => c.limits && c.limits.length > 0);
 
@@ -46,7 +78,8 @@ function buildSystemPrompt(
     ? `- limits blocks show current consumption vs threshold — prefer models with more "remaining" headroom unless other factors strongly justify the opposite.`
     : '';
 
-  const extraRules = [guidanceRule, limitsRule].filter(Boolean).join('\n');
+  const cacheRule = cache ? cacheBlockText(cache) : '';
+  const extraRules = [guidanceRule, limitsRule, cacheRule].filter(Boolean).join('\n');
 
   const additionalBlock = additionalPromptInfo?.trim()
     ? `\n\nAdditional context:\n${additionalPromptInfo.trim()}`
@@ -223,7 +256,7 @@ function clip(text: string): string {
   return text.length > 200 ? `${text.slice(0, 200)}…` : text;
 }
 
-export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy, auxiliary }) => {
+export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, emit, routerId, token, traceId, conversationId, privacy, auxiliary, inertia }) => {
   log?.info(
     {
       messageCount: request.messages?.length ?? 0,
@@ -286,13 +319,15 @@ export const llmPolicy: PolicyFn = async ({ request, candidates, config, log, em
   }
 
   const userMessage = buildUserMessage(request, previousDecisions, maxUserMessageChars, auxiliary);
+  const cache = cacheBlockOf({ inertia, request, candidates, routerId, token, conversationId, auxiliary });
+  if (cache) emit?.({ panel: 'router-response', message: 'llm-policy:conversation-cache', details: { model: cache.model, ageSeconds: cache.ageSeconds, contextTokens: cache.contextTokens, rewriteCostUsd: cache.rewriteCostUsd } });
   const systemPrompt = buildSystemPrompt(
     candidates.map(c => ({
       id: c.model.id as string,
       ...(c.prompt !== undefined ? { prompt: c.prompt } : {}),
       ...(limitsMap[c.model.id as string]?.length ? { limits: limitsMap[c.model.id as string] } : {}),
     })),
-    { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason },
+    { ...(additionalPromptInfo !== undefined ? { additionalPromptInfo } : {}), includeReason, ...(cache ? { cache } : {}) },
   );
 
   log?.info(

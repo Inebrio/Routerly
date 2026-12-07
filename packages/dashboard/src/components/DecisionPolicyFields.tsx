@@ -8,7 +8,7 @@ import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
 import { ModelListNotice } from './BlockedModelNotice';
 import { AdvancedSettings } from './AdvancedSettings';
-import DecisionEgressNotice from './DecisionEgressNotice';
+import { DecisionEgressNoticeFor } from './DecisionEgressNotice';
 import { EmptyState } from './EmptyState';
 import { FormField } from './FormField';
 import { IntentsEditor, type IntentsMap } from './IntentsEditor';
@@ -72,7 +72,7 @@ export function DecisionPolicyFields({ config, onChange, models, modelsState, id
             />
             <ModelListNotice state={modelsState} empty={modelOpts.every(o => o.blocked)} />
             {errorOf('model')}
-            <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
+            <div style={{ marginTop: 8 }}><DecisionEgressNoticeFor models={models} ids={[config.model ?? '', ...reserves].filter(Boolean)} /></div>
           </>
         )}
       </div>

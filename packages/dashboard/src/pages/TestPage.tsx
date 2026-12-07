@@ -6,10 +6,10 @@ import remarkGfm from 'remark-gfm';
 import {
   Send, Square, Paperclip, AlertCircle, AlertTriangle, Eye, EyeOff, CheckCircle2,
   ChevronLeft, ChevronRight, Code, Trash2, Save, BookOpen,
-  SplitSquareHorizontal, MessageSquare,
+  SplitSquareHorizontal, MessageSquare, Split,
 } from 'lucide-react';
 import { AUTO_MODEL, blocksResponseStreaming } from '@routerly/shared';
-import { getRouters, getPlaygroundPresets, createPlaygroundPreset, deletePlaygroundPreset, getTrace, streamTraces, getPlaygroundDebugLayout, setPlaygroundDebugLayout, type Router, type PlaygroundPreset, type TraceEntry } from '../api.js';
+import { getRouters, getExperiments, getPlaygroundPresets, createPlaygroundPreset, deletePlaygroundPreset, getTrace, streamTraces, getPlaygroundDebugLayout, setPlaygroundDebugLayout, type Router, type MaskedExperiment, type PlaygroundPreset, type TraceEntry } from '../api.js';
 import { TraceLog } from '../components/TraceLog.js';
 import { TraceSummary } from '../components/TraceSummary.js';
 import { SearchableSelect } from '../components/SearchableSelect.js';
@@ -444,6 +444,7 @@ function ComparePanel({
 export function TestPage() {
   const { t } = useTranslation();
   const [routers, setRouters] = useState<Router[]>([]);
+  const [experiments, setExperiments] = useState<MaskedExperiment[]>([]);
   // ?router=<id> (link from the router page) preselects it; a pasted token of another router wins.
   const [searchParams] = useSearchParams();
   const preselectedId = searchParams.get('router');
@@ -526,19 +527,34 @@ export function TestPage() {
   const [savePresetName, setSavePresetName] = useState('');
   const [showSaveForm, setShowSaveForm] = useState(false);
 
-  const { matchedRouter, matchedToken } = useMemo(() => {
+  // A token is a router's or an experiment's (ROUT-1020): the experiment carries its own tokens, routed through its variants.
+  const { matchedRouter, matchedToken, matchedExperiment } = useMemo(() => {
     const preselected = routers.find(r => r.id === preselectedId) ?? null;
-    if (!apiKey || apiKey.length < 10) return { matchedRouter: preselected, matchedToken: null };
+    if (!apiKey || apiKey.length < 10) return { matchedRouter: preselected, matchedToken: null, matchedExperiment: null };
     const snippet = apiKey.trim().substring(0, 10);
     for (const p of routers) {
       const t = p.tokens?.find(tk => tk.tokenSnippet === snippet);
-      if (t) return { matchedRouter: p, matchedToken: t };
+      if (t) return { matchedRouter: p, matchedToken: t, matchedExperiment: null };
     }
-    return { matchedRouter: null, matchedToken: null };
-  }, [apiKey, routers, preselectedId]);
+    for (const e of experiments) {
+      const t = e.tokens?.find(tk => tk.tokenSnippet === snippet);
+      if (t) return { matchedRouter: null, matchedToken: t, matchedExperiment: e };
+    }
+    return { matchedRouter: null, matchedToken: null, matchedExperiment: null };
+  }, [apiKey, routers, experiments, preselectedId]);
+  const matched = matchedRouter ?? matchedExperiment;
+  const matchedIcon = matchedExperiment ? <Split size={12} /> : <CheckCircle2 size={12} />;
   const canSend = !!apiKey;
 
-  const targetIds = useMemo(() => matchedRouter?.models?.map(m => m.modelId) ?? [], [matchedRouter]);
+  // The routers an experiment routes to, in variant order; the targets are the models they offer.
+  const experimentRouters = useMemo(
+    () => (matchedExperiment?.variants ?? []).map(v => routers.find(r => r.id === v.routerId)).filter((r): r is Router => !!r),
+    [matchedExperiment, routers],
+  );
+  const targetIds = useMemo(() => matchedExperiment
+    ? [...new Set(experimentRouters.flatMap(r => r.models?.map(m => m.modelId) ?? []))]
+    : matchedRouter?.models?.map(m => m.modelId) ?? [],
+  [matchedRouter, matchedExperiment, experimentRouters]);
   const { models, state: modelsState } = useModelList();
   // The chat targets of the router, blocked ones included (visible with the reason, not selectable): without the list, its targets as they are.
   const modelChoices = (current: string) => routerModelOptions(models, targetIds, 'chat', [current]);
@@ -554,6 +570,8 @@ export function TestPage() {
   );
 
   useEffect(() => { getRouters().then(setRouters).catch(console.error); }, []);
+  // Without the experiments the page still works for routers: the experiment tokens are then unknown.
+  useEffect(() => { getExperiments().then(setExperiments).catch(() => setExperiments([])); }, []);
 
   useEffect(() => {
     if (!matchedRouter) { setPresets([]); return; }
@@ -610,7 +628,11 @@ export function TestPage() {
 
     const sysMsgs = systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : [];
     // «Auto» on a plain router asks for no model in particular: naming a target would cap the price at it (ROUT-1067).
-    const routerChooses = !!matchedRouter && (matchedRouter.kind ?? 'router') === 'router' && targetIds.length > 0;
+    // An experiment is the same: its variant routers choose, so AUTO goes out when all of them are plain routers.
+    const plainRouter = (r: Router) => (r.kind ?? 'router') === 'router';
+    const routerChooses = matchedExperiment
+      ? experimentRouters.length > 0 && experimentRouters.every(plainRouter) && targetIds.length > 0
+      : !!matchedRouter && plainRouter(matchedRouter) && targetIds.length > 0;
     const modelToUse = selectedModelId || (routerChooses ? AUTO_MODEL : models ? defaultTarget : matchedRouter?.routingModelId || targetIds[0]) || '';
 
     const payload = {
@@ -895,10 +917,10 @@ export function TestPage() {
                     </div>
                   </div>
                 ))}
-                {(apiKey.length >= 10 || matchedRouter) && (
-                  matchedRouter ? (
+                {(apiKey.length >= 10 || matched) && (
+                  matched ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--success)' }}>
-                      <CheckCircle2 size={12} /> {matchedRouter.name}
+                      {matchedIcon} {matched.name}
                     </span>
                   ) : (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--warning)' }}>
@@ -926,11 +948,11 @@ export function TestPage() {
                     {showKey ? <EyeOff size={13} /> : <Eye size={13} />}
                   </button>
                 </div>
-                {(apiKey.length >= 10 || matchedRouter) && (
-                  matchedRouter ? (
+                {(apiKey.length >= 10 || matched) && (
+                  matched ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: 'var(--success)' }}>
-                      <CheckCircle2 size={12} />
-                      {matchedRouter.name}
+                      {matchedIcon}
+                      {matched.name}
                       {matchedToken?.labels?.length ? <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>({matchedToken.labels.join(', ')})</span> : null}
                     </span>
                   ) : (

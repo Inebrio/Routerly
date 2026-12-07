@@ -916,3 +916,51 @@ describe('passthrough: client disconnect mid-stream', () => {
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
   })
 })
+
+// ─── ROUT-1199: quota headers on errors and the pause until the provider restores ─────────────
+describe('429 on the verbatim lanes (ROUT-1199)', async () => {
+  const { getProviderQuota, clearProviderQuota } = await import('../../budget/provider-quota.js')
+  const A = 'anthropic-ratelimit-'
+  const resetSec = Math.floor(Date.now() / 1000) + 600
+  const headers = {
+    'content-type': 'application/json',
+    [`${A}unified-status`]: 'rejected', [`${A}unified-reset`]: String(resetSec),
+    [`${A}unified-5h-utilization`]: '1', [`${A}unified-5h-reset`]: String(resetSec),
+    [`${A}unified-7d_opus-utilization`]: '0.2', [`${A}unified-7d_opus-reset`]: String(resetSec + 1000),
+  }
+  const answer429 = () => new Response('{"type":"error","error":{"type":"rate_limit_error","message":"slow"}}', { status: 429, headers })
+  const model = (extra: object = {}) => ({ ...oauthModel, connectionId: 'c-oauth', ...extra }) as ModelConfig
+
+  async function post(m: ModelConfig, via: 'oauth' | 'key') {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => answer429()))
+    clearProviderQuota()
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+    app.post('/v1/messages', async (req, reply) => {
+      await (via === 'oauth' ? forwardAnthropicOAuth : forwardAnthropicApiKey)(req, reply, m, { attribution })
+      return reply.code(299).send('x')
+    })
+    await app.ready()
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","max_tokens":10}' })
+    await app.close()
+    vi.unstubAllGlobals()
+  }
+
+  for (const via of ['oauth', 'key'] as const) {
+    it(`${via}: records the readings of the 429 and reports the pause until the declared reset`, async () => {
+      await post(model(), via)
+      expect([...getProviderQuota('c-oauth').keys()].sort()).toEqual(['unified-5h', 'unified-7d_opus'])
+      expect(getProviderQuota('c-oauth').get('unified-7d_opus')?.modelId).toBe('claude-max')
+      expect(mockHealth).toHaveBeenCalledWith(expect.anything(), false,
+        expect.objectContaining({ category: 'rate-limit', resetAt: resetSec * 1000, reason: 'provider-limit', origin: 'provider' }), 'proj-1', expect.anything())
+    })
+
+    it(`${via}: quota.header=false keeps the readings but the pause ignores the unified headers`, async () => {
+      await post(model({ quotaHeader: false }), via)
+      expect(getProviderQuota('c-oauth').size).toBe(2)
+      const fault = mockHealth.mock.calls.at(-1)![2]!
+      expect(fault).toEqual({ category: 'rate-limit' })
+    })
+  }
+})

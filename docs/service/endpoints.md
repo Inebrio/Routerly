@@ -202,6 +202,7 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `POST` | `/api/routers` | Create a router |
 | `GET` | `/api/profiles[/:id]` | List profiles, or read one |
 | `GET` | `/api/usage` | Query usage records |
+| `GET` | `/api/usage/storage` | Size of `usage.ndjson` and `activity.ndjson`, the retention in force and the state of the retention sweep (`settings:read`) |
 | `GET` | `/api/usage/:id` | Read one usage record by record id or trace id |
 | `GET` | `/api/settings` | Read service settings |
 | `PUT` | `/api/settings` | Update service settings |

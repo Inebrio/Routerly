@@ -59,3 +59,20 @@ describe('recordFault — category→level mapping (single authority)', () => {
     expect(() => recordFault(undefined, model, { category: 'server' })).not.toThrow();
   });
 });
+
+describe('recordFault: provider pauses (ROUT-1199)', () => {
+  const conn = { ...model, connectionId: 'c1' } as ModelConfig;
+  it('scope model records the pause on the model key only', () => {
+    const store = capture();
+    recordFault(store, conn, { category: 'rate-limit', resetAt: 5, scope: 'model', window: 'unified-7d_opus', origin: 'provider', reason: 'provider-limit' });
+    expect(store.records).toHaveLength(1);
+    expect(store.records[0]!.key).toEqual({ level: 'model', id: 'gpt-4o' });
+    expect(store.records[0]!.fault).not.toHaveProperty('scope');
+  });
+  it('a model pause next to the connection one is recorded on each key', () => {
+    const store = capture();
+    recordFault(store, conn, { category: 'rate-limit', resetAt: 5, modelPause: { category: 'rate-limit', resetAt: 9 } });
+    expect(store.records.map((r) => [r.key.level, r.fault.resetAt])).toEqual([['connection', 5], ['model', 9]]);
+    expect(store.records[0]!.fault).not.toHaveProperty('modelPause');
+  });
+});

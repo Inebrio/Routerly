@@ -218,6 +218,13 @@ describe('routeRequest', () => {
     }
   })
 
+  it('an embedding id without flag is not a chat candidate; with embedding:false it is (ROUT-1106)', async () => {
+    mockModels([makeModel('m1'), makeModel('text-embedding-3-small'), { ...makeModel('text-embedding-3-large'), capabilities: { embedding: false } }])
+    mockIsAllowed.mockResolvedValue(true)
+    const result = await routeRequest(request, makeRouter(['text-embedding-3-small', 'text-embedding-3-large', 'm1']))
+    expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'text-embedding-3-large'])
+  })
+
   it('gives a clear error when the router holds only embedding models (ROUT-834)', async () => {
     mockModels([{ ...makeModel('emb'), capabilities: { embedding: true } }])
     await expect(routeRequest(request, makeRouter(['emb']))).rejects.toThrow(/no_models_available: router has only embedding models \(emb\)/)
@@ -853,6 +860,27 @@ describe('routeRequest', () => {
     const emit = vi.fn()
     // Should not throw even with null config
     await expect(routeRequest(request, router, undefined, emit)).resolves.toBeDefined()
+  })
+
+  it('trace router:policies masks secrets but keeps numeric token settings (fullStrengthTokens)', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCheapestPolicy.mockResolvedValue({
+      routing: [{ model: 'm1', point: 0.8 }, { model: 'm2', point: 0.4 }],
+    })
+
+    const router = makeRouter(['m1', 'm2'], [
+      { type: 'cheapest', enabled: true, config: { fullStrengthTokens: 100000, ttlMinutes: 30, apiToken: 'abc', apiKey: 'k', nested: { secret: 's' } } },
+    ])
+    const emit = vi.fn()
+    await routeRequest(request, router, undefined, emit)
+    const entry = emit.mock.calls.find((c: any) => c[0].message === 'router:policies')![0]
+    const cfg = entry.details.policies[0].config
+    expect(cfg.fullStrengthTokens).toBe(100000)
+    expect(cfg.ttlMinutes).toBe(30)
+    expect(cfg.apiToken).toBe('***')
+    expect(cfg.apiKey).toBe('***')
+    expect(cfg.nested.secret).toBe('***')
   })
 
   it('same model excluded by two policies → excludeReasons has(id) already (line 237 if branch=1)', async () => {

@@ -20,17 +20,18 @@ export function RowGrid({ columns, rows, emptyTitle, removeLabel }: {
   columns: RowGridColumn[];
   rows: RowGridRow[];
   emptyTitle: string;
-  removeLabel: string;
+  /** Omit for a read-only grid (the audit change table): no remove column. */
+  removeLabel?: string;
 }) {
   const { t } = useTranslation();
-  const template = [...columns.map(c => c.width), '32px'].join(' ');
+  const template = [...columns.map(c => c.width), ...(removeLabel ? ['32px'] : [])].join(' ');
   const style = { '--row-grid-cols': template } as React.CSSProperties;
   if (rows.length === 0) return <EmptyState compact title={emptyTitle} />;
   return (
     <div role="table" aria-label={emptyTitle}>
       <div className="row-grid row-grid-head" role="row" style={style}>
         {columns.map(c => <div key={c.label} role="columnheader">{c.label}</div>)}
-        <div role="columnheader"><span className="sr-only">{removeLabel}</span></div>
+        {removeLabel && <div role="columnheader"><span className="sr-only">{removeLabel}</span></div>}
       </div>
       {rows.map(row => (
         <div className="row-grid" role="row" key={row.key} style={style}>
@@ -40,13 +41,15 @@ export function RowGrid({ columns, rows, emptyTitle, removeLabel }: {
               {row.cells[i] ?? <span className="row-grid-na" aria-label={t('common.notApplicable')}>—</span>}
             </div>
           ))}
-          <div role="cell">
-            {row.onRemove && (
-              <button type="button" className="btn-icon" title={removeLabel} aria-label={removeLabel} onClick={row.onRemove}>
-                <X size={16} />
-              </button>
-            )}
-          </div>
+          {removeLabel && (
+            <div role="cell">
+              {row.onRemove && (
+                <button type="button" className="btn-icon" title={removeLabel} aria-label={removeLabel} onClick={row.onRemove}>
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+          )}
         </div>
       ))}
     </div>

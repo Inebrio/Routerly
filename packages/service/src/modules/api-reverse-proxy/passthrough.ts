@@ -170,6 +170,7 @@ function trackPassthroughCall(
     outcome,
     requestType,
     ...(errorMessage !== undefined ? { errorMessage } : {}),
+    ...(outcome === 'error' ? { errorStatus: status } : {}),
     token,
     ...(taskId ? { taskId } : {}),
   }).catch(() => {}); // ponytail: usage tracking never blocks the proxied response

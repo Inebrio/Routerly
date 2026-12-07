@@ -232,6 +232,14 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `inertia`
+
+**Type:** scoring, never excludes. Implementation: `routing/policies/inertia.ts` (`inertiaScores` is the pure formula, `inertiaPolicy` reads the state). Config contract in shared (`inertiaConfigIssues`, `INERTIA_DEFAULTS`, `INERTIA_RANGES`).
+
+State: `routing/conversationCache.ts` (ROUT-1108), extended, no second store. `ConversationTurn.cached` lists every model that holds the conversation's context (tokens, timestamp); the turn read at ingress is attached to the request object (`attachConversationTurn`) and the policy gets it with `conversationTurnOf` (computed again when the request did not go through ingress, as in simulation). A conversation without an id moves to a new slot at every turn and carries its models with it. The policy marks the turn `persist` and sets its duration; the tracker settles it after the answered call and writes `data/conversation-cache.json` (`CONFIG_PATHS.conversationCache`, `writeFileAtomic`, writes coalesced: one at a time, a later change schedules one more). The file is read once on first use; entries past their duration are dropped, a damaged file is ignored. Only conversations seen by an `inertia` policy are written.
+
+Scoring and the trace `detail` are described in [routing concepts](../concepts/routing.md#inertia).
+
 ### `window-pacing`
 
 **Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570, one read per connection per request). Config contract in shared (`windowPacingConfigIssues`, `WINDOW_PACING_DEFAULTS`).

@@ -22,6 +22,7 @@ vi.mock('../api.js', () => ({
   getModels: vi.fn(() => Promise.resolve([{ id: 'openai/gpt-4o', provider: 'openai' }])),
   getRouters: vi.fn(),
   getPlaygroundPresets: vi.fn(),
+  getExperiments: vi.fn(),
   createPlaygroundPreset: vi.fn(),
   deletePlaygroundPreset: vi.fn(),
   getTrace: vi.fn(),
@@ -58,7 +59,7 @@ vi.mock('../components/TraceEntryRenderer.js', () => ({
 // ── Imports after mocks ────────────────────────────────────────────────────
 
 import { TestPage } from './TestPage';
-import { getRouters, getPlaygroundPresets, getTrace, createPlaygroundPreset, deletePlaygroundPreset, streamTraces, getModels } from '../api.js';
+import { getRouters, getPlaygroundPresets, getExperiments, getTrace, createPlaygroundPreset, deletePlaygroundPreset, streamTraces, getModels } from '../api.js';
 
 const FAKE_ROUTER = {
   id: 'proj-1', name: 'Test',
@@ -125,6 +126,7 @@ beforeEach(() => {
   layoutStore = { width: null, collapsed: false };
   vi.mocked(getRouters).mockResolvedValue([FAKE_ROUTER] as never);
   vi.mocked(getPlaygroundPresets).mockResolvedValue([]);
+  vi.mocked(getExperiments).mockResolvedValue([]);
   vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
   mockTraceStream();
 });
@@ -596,6 +598,71 @@ describe('TestPage — unknown token indicator', () => {
     await waitFor(() =>
       expect(screen.queryByText('Unknown token')).not.toBeNull()
     );
+  });
+});
+
+// ── Experiment tokens (ROUT-1020) ────────────────────────────────────────────
+
+const FAKE_EXPERIMENT = {
+  id: 'exp-1', name: 'Canary test', rotation: 'weighted', createdAt: '',
+  variants: [{ id: 'v1', routerId: 'proj-1', weight: 1 }],
+  tokens: [{ id: 'etok-1', tokenSnippet: 'sk-rt-expA', createdAt: '', labels: ['ci'] }],
+};
+
+describe('TestPage — experiment tokens (ROUT-1020)', () => {
+  it('recognises an experiment token and names the experiment', async () => {
+    vi.mocked(getExperiments).mockResolvedValue([FAKE_EXPERIMENT] as never);
+    renderPage();
+    await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-expABCDE');
+    await waitFor(() => expect(screen.queryByText('Canary test')).not.toBeNull());
+    expect(screen.queryByText('Unknown token')).toBeNull();
+  });
+
+  it('offers the models of every variant router as targets', async () => {
+    vi.mocked(getRouters).mockResolvedValue([
+      FAKE_ROUTER,
+      { id: 'proj-2', name: 'Other', models: [{ modelId: 'anthropic/claude-x' }], tokens: [] },
+    ] as never);
+    vi.mocked(getModels).mockResolvedValue([
+      { id: 'openai/gpt-4o', provider: 'openai' },
+      { id: 'anthropic/claude-x', provider: 'anthropic' },
+    ] as never);
+    vi.mocked(getExperiments).mockResolvedValue([
+      { ...FAKE_EXPERIMENT, variants: [{ id: 'v1', routerId: 'proj-1' }, { id: 'v2', routerId: 'proj-2' }] },
+    ] as never);
+    renderPage();
+    await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-expABCDE');
+    await waitFor(() => expect(screen.queryByRole('option', { name: 'anthropic/claude-x' })).not.toBeNull());
+    expect(screen.queryByRole('option', { name: 'openai/gpt-4o' })).not.toBeNull();
+  });
+
+  it('sends AUTO when no model is chosen, so the variant router picks the model', async () => {
+    vi.mocked(getExperiments).mockResolvedValue([FAKE_EXPERIMENT] as never);
+    global.fetch = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'ok'));
+    renderPage();
+    await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-expABCDE');
+    await waitFor(() => expect(screen.queryByText('Canary test')).not.toBeNull());
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hi{Enter}');
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    const init = vi.mocked(global.fetch).mock.calls[0]?.[1];
+    expect(JSON.parse(String(init?.body)).model).toBe('routerly/ada');
+  });
+
+  it('keeps router tokens working when the experiments cannot be read', async () => {
+    vi.mocked(getExperiments).mockRejectedValue(new Error('403'));
+    renderPage();
+    await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-testABCDE');
+    await waitFor(() => expect(screen.queryByText('Test')).not.toBeNull());
+    expect(screen.queryByText('Unknown token')).toBeNull();
+  });
+
+  it('an experiment token wins over a preselected router', async () => {
+    vi.mocked(getExperiments).mockResolvedValue([FAKE_EXPERIMENT] as never);
+    render(<MemoryRouter initialEntries={['/?router=proj-1']}><TestPage /></MemoryRouter>);
+    await userEvent.type(screen.getByPlaceholderText('sk-rt-...'), 'sk-rt-expABCDE');
+    await waitFor(() => expect(screen.queryByText('Canary test')).not.toBeNull());
+    // The router's presets belong to the router, not to the experiment: the presets button is gone.
+    expect(screen.queryByRole('button', { name: /Presets/i })).toBeNull();
   });
 });
 

@@ -47,6 +47,8 @@ describe('buildCallSummary', () => {
     expect(reason({ routedBy: 'exception' }, [intake()])).toBe('exception');
     expect(reason({}, [te('router:result', { note: 'tool_loop_model_kept' })])).toBe('tool_loop_model_kept');
     expect(reason({}, [te('router:result', { note: 'single_candidate_bypass' })])).toBe('single_candidate');
+    expect(reason({}, [te('router:result', { note: 'auxiliary_request', served: 'dedicated' })])).toBe('auxiliary_request');
+    expect(reason({}, [te('router:result', { note: 'cache_affinity_kept' })])).toBe('cache_affinity');
     expect(reason({ experimentId: 'e1' }, [])).toBe('experiment');
     expect(reason({}, [attempt('big'), attempt('cheap')])).toBe('fallback_after_error');
     expect(reason({}, [recap([], { tie: { count: 2, models: ['cheap', 'big'] } })])).toBe('tie');
@@ -104,6 +106,13 @@ describe('buildCallSummary', () => {
     expect(s.decision).toMatchObject({ changed: 'unknown', reason: 'not_recorded' });
     expect(s.response.stopReason).toBeUndefined();
     expect(s.cost.routing).toEqual({ calls: [], costUsd: null });
+  });
+
+  it('carries the fixed-effort reason only when the call config recorded one (ROUT-1251)', () => {
+    const cc = { tier: 'medium', source: 'router', applied: { effort: 'high' } } as const;
+    expect(buildCallSummary(rec({ callConfig: { ...cc, effortReason: 'remembered' } }), [], models).decision?.effortReason).toBe('remembered');
+    expect('effortReason' in buildCallSummary(rec({ callConfig: cc }), [], models).decision!).toBe(false);
+    expect('effortReason' in buildCallSummary(rec(), [], models).decision!).toBe(false);
   });
 
   it('carries no prompt or response text', () => {
