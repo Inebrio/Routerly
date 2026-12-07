@@ -499,7 +499,7 @@ function StorageSection({ reload }: { reload: number }) {
         {sweep?.lastError && (
           <InfoRow
             label={t('settings.general.storage.lastError')}
-            value={<span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, color: 'var(--danger)' }}><AlertTriangle size={13} style={{ flexShrink: 0, alignSelf: 'center' }} aria-hidden="true" />{`${date(sweep.lastError.at)}: ${sweep.lastError.message}`}</span>}
+            value={<span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, color: 'var(--danger)', wordBreak: 'normal', overflowWrap: 'anywhere' }}><AlertTriangle size={13} style={{ flexShrink: 0, alignSelf: 'center' }} aria-hidden="true" />{`${date(sweep.lastError.at)}: ${sweep.lastError.message}`}</span>}
           />
         )}
       </div>
