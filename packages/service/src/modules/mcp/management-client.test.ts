@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
 import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(), ConfigUpdateAbort: class extends Error {} }))
+vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(),
+  ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
+}))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
 
@@ -17,6 +19,7 @@ import { mcpHttpRoutes } from './http.js'
 import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type McpDispatch } from './management-client.js'
 import { mcpAuthContext } from '../../test-support/mcp-auth.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
+import { routerRevision } from '../api/revision.js'
 
 /** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
 
@@ -409,7 +412,7 @@ describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-106
 
   it.each(['admin-write', 'operator-write'])('%s sets, switches and clears the alert through PUT /api/routers/:id', async (name) => {
     const set = await call(name, SET, { routerId: 'support', tokensPerHour: 500 })
-    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: { tokensPerHour: 500, enabled: false } })
+    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: { tokensPerHour: 500, enabled: false }, revision: expect.any(String) })
     // The saved threshold is kept when only the switch is given, and the other way round.
     await call(name, SET, { routerId: 'support', enabled: true })
     expect(alertOf('support')).toEqual({ tokensPerHour: 500, enabled: true })
@@ -420,7 +423,7 @@ describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-106
     const shown = JSON.parse((await call('admin', 'get_router', { routerId: 'support' })).text)
     expect(shown.quotaConsumptionAlert).toEqual({ tokensPerHour: 900, enabled: true })
     const cleared = await call(name, SET, { routerId: 'support', clear: true })
-    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: null })
+    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', quotaConsumptionAlert: null, revision: expect.any(String) })
     expect(alertOf('support')).toBeUndefined()
   })
 
@@ -494,7 +497,7 @@ describe('get_router_cache_settings and set_router_cache_settings (ROUT-1070)', 
 
   it('sets both, shows them on GET /api/routers/:id and on the read, and audits', async () => {
     const res = await call('admin-cache', SET, { routerId: 'support', inhibitCacheRewrites: true, inhibitCostlierModels: true })
-    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', inhibitCacheRewrites: true, inhibitCostlierModels: true })
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', inhibitCacheRewrites: true, inhibitCostlierModels: true, revision: expect.any(String) })
     expect(stored()).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true, models: FULL_ROUTER.models, policies: FULL_ROUTER.policies })
     expect(JSON.parse((await call('admin-cache', 'get_router_config', { routerId: 'support' })).text)).toMatchObject({ inhibitCacheRewrites: true })
     expect(JSON.parse((await call('admin-cache', READ, { routerId: 'support' })).text)).toMatchObject({ inhibitCacheRewrites: true, inhibitCostlierModels: true })
@@ -566,7 +569,7 @@ describe('auxiliaryRequests: list_routers, get_router and set_auxiliary_requests
     expect(JSON.parse((await call('admin-write', 'get_router', { routerId: 'support' })).text).auxiliaryRequests).toBeNull()
     const set = await call(name, SET, { routerId: 'support', auxiliaryRequests: MODELS })
     expect(set.isError).toBe(false)
-    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', auxiliaryRequests: MODELS })
+    expect(JSON.parse(set.text)).toEqual({ routerId: 'support', auxiliaryRequests: MODELS, revision: expect.any(String) })
     expect(stored().auxiliaryRequests).toEqual(MODELS)
     expect(JSON.parse((await call('admin-write', 'get_router', { routerId: 'support' })).text).auxiliaryRequests).toEqual(MODELS)
     const listedRouters = JSON.parse((await call('admin-write', 'list_routers', {})).text)
@@ -574,7 +577,7 @@ describe('auxiliaryRequests: list_routers, get_router and set_auxiliary_requests
     expect(listedRouters.find((r: { id: string }) => r.id === 'research').auxiliaryRequests).toBeNull()
     expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
     const cleared = await call(name, SET, { routerId: 'support', auxiliaryRequests: null })
-    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', auxiliaryRequests: null })
+    expect(JSON.parse(cleared.text)).toEqual({ routerId: 'support', auxiliaryRequests: null, revision: expect.any(String) })
     expect(stored()).not.toHaveProperty('auxiliaryRequests')
   })
 
@@ -653,7 +656,7 @@ describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
     expect(await listed(name)).toContain(SET)
     const res = await call(name, SET, { routerId: 'smart', model: 'new/main', fallbackModelIds: ['a/1', 'b/2', 'a/1'], timeoutMs: 4000 })
     expect(res.isError).toBe(false)
-    expect(JSON.parse(res.text)).toEqual({ routerId: 'smart', enabled: true, model: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000, source: 'policy' })
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'smart', enabled: true, model: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000, source: 'policy', revision: expect.any(String) })
     expect(llmOf('smart')).toEqual({ routingModelId: 'new/main', fallbackModelIds: ['a/1', 'b/2'], timeoutMs: 4000 })
     // The router default and the other policies stay as they were.
     expect(stored('smart')).toMatchObject({ routingModelId: 'openai/gpt-4o-mini', fallbackRoutingModelIds: ['old/reserve'], policies: [{ type: 'cheapest' }, { type: 'llm' }] })
@@ -683,6 +686,113 @@ describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
     const res = await call('admin-write', SET, args)
     expect(res.isError).toBe(true)
     expect(res.text).toContain(text)
+    untouched()
+  })
+})
+
+describe('router revision on MCP (ROUT-1228)', () => {
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'smart', name: 'smart', kind: 'router', members: [], tokens: [], models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'own/main' }], policies: [{ id: 'llm1', type: 'llm', enabled: true, config: { routingModelId: 'own/main' } }] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const instances = ['own/main', 'openai/gpt-4o'].map((id) => ({ id, connectionId: 'c-key', modelId: id }))
+    const read = (async (key: string) => key === 'routers' ? routers : key === 'instances' ? instances : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const stored = () => routers.find((r) => r.id === 'smart')!
+  const current = () => routerRevision(stored() as never)
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+  // Every MCP tool that changes an existing router, with a valid change of its own.
+  const WRITERS: Array<[string, object]> = [
+    ['toggle_model', { modelId: 'openai/gpt-4o' }],
+    ['reorder_router_models', { modelIds: ['own/main', 'openai/gpt-4o'] }],
+    ['set_router_quota_last_resort', { enabled: true }],
+    ['set_router_quota_consumption_alert', { enabled: true, tokensPerHour: 1000 }],
+    ['set_router_cache_settings', { inhibitCostlierModels: true }],
+    ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
+    ['set_routing_models', { timeoutMs: 4000 }],
+  ]
+
+  it('list_routers and get_router carry the revision GET /api/routers answers', async () => {
+    const fromApi = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'smart' })).text).revision
+    expect(fromApi).toBe(current())
+    expect(JSON.parse((await call('admin-write', 'get_router', { routerId: 'smart' })).text).revision).toBe(fromApi)
+    const listedRouters = JSON.parse((await call('admin-write', 'list_routers', {})).text)
+    expect(listedRouters.find((r: { id: string }) => r.id === 'smart').revision).toBe(fromApi)
+  })
+
+  it('toggle_model with the current revision writes and answers the new one', async () => {
+    const before = current()
+    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    expect(res.isError).toBe(false)
+    const body = JSON.parse(res.text)
+    expect(body).toMatchObject({ modelId: 'openai/gpt-4o', enabled: false })
+    expect(body.revision).toBe(current())
+    expect(body.revision).not.toBe(before)
+  })
+
+  it('toggle_model twice with the same revision flips once: the second is a revision_conflict with the current revision', async () => {
+    const before = current()
+    await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    const snapshot = structuredClone(stored())
+    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o', revision: before })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('409 revision_conflict')
+    expect(res.text).toContain(current())
+    expect(stored()).toEqual(snapshot)
+  })
+
+  it('toggle_model without a revision works as before', async () => {
+    const res = await call('admin-write', 'toggle_model', { routerId: 'smart', modelId: 'openai/gpt-4o' })
+    expect(JSON.parse(res.text)).toMatchObject({ modelId: 'openai/gpt-4o', enabled: false, revision: current() })
+  })
+
+  it.each(WRITERS)('%s refuses a stale revision with revision_conflict and writes nothing', async (tool, args) => {
+    const res = await call('admin-write', tool, { routerId: 'smart', ...args, revision: 'stale0000000000' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('revision_conflict')
+    expect(res.text).toContain(current())
+    untouched()
+  })
+
+  it.each(WRITERS)('%s writes with the current revision, or without one, and answers the new revision', async (tool, args) => {
+    const withRevision = await call('admin-write', tool, { routerId: 'smart', ...args, revision: current() })
+    expect(withRevision.isError).toBe(false)
+    expect(JSON.parse(withRevision.text).revision).toBe(current())
+    const without = await call('admin-write', tool, { routerId: 'smart', ...args })
+    expect(without.isError).toBe(false)
+    expect(JSON.parse(without.text).revision).toBe(current())
+  })
+
+  it.each(WRITERS)('%s refuses a revision that is not a string, nothing written', async (tool, args) => {
+    const res = await call('admin-write', tool, { routerId: 'smart', ...args, revision: 7 })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('revision')
+    untouched()
+  })
+
+  it.each(WRITERS)('%s without router:write is a permission error even with the right revision, never a conflict', async (tool, args) => {
+    for (const name of ['viewer-write', 'admin-read']) {
+      const res = await call(name, tool, { routerId: 'smart', ...args, revision: current() })
+      expect(res.isError).toBe(true)
+      expect(res.text).not.toContain('revision_conflict')
+      expect(res.text).toMatch(/router:write|[Ff]orbidden|not allowed|permission/)
+    }
+    untouched()
+  })
+
+  it.each(WRITERS)('%s cannot reach a router outside the owner assignment', async (tool, args) => {
+    const res = await call('assigned', tool, { routerId: 'smart', ...args, revision: current() })
+    expect(res.isError).toBe(true)
+    expect(res.text).not.toContain('revision_conflict')
     untouched()
   })
 })

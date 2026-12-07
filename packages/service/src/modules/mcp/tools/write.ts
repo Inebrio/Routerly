@@ -2,11 +2,12 @@ import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
 import { SELECTABLE_KINDS, type ProviderConnection, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
-import { readConfig, updateConfig } from '../../config/loader.js'
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../../config/loader.js'
+import { assertRevision, routerRevision } from '../../api/revision.js'
 import type { McpToolEntry } from '../registry.js'
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
 import { connectionView } from './connection-view.js'
-import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
+import { apiResult, errorResult, jsonResult, resolveRouter, revisionError, REVISION_PROPERTY, ROUTER_ID_PROPERTY } from './context.js'
 
 /**
  * create_router_token: mint a new router token on an accessible router and
@@ -91,7 +92,7 @@ export const toggleModelTool: McpToolEntry = {
     "Enable or disable one of a router's model refs (flips its `enabled` flag). The flag is persisted but not yet honored by the routing engine. Requires the 'router:write' permission.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, modelId: { type: 'string' } },
+    properties: { ...ROUTER_ID_PROPERTY, modelId: { type: 'string' }, ...REVISION_PROPERTY },
     required: ['modelId'],
     additionalProperties: false,
   },
@@ -99,35 +100,46 @@ export const toggleModelTool: McpToolEntry = {
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx) {
-    const { routerId, modelId } = (input ?? {}) as { routerId?: string; modelId?: string }
+    const { routerId, modelId, revision } = (input ?? {}) as { routerId?: string; modelId?: string; revision?: unknown }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
+    const stale = revisionError(revision, resolved.router)
+    if (stale) return stale
 
     let error: string | undefined
     let enabled = false
-    await updateConfig('routers', (routers) => {
-      const index = routers.findIndex((p) => p.id === resolved.router.id)
-      if (index === -1) {
-        error = 'Router not found'
-        return routers
-      }
-      const router = routers[index]!
-      const ref = router.models.find((m) => m.modelId === modelId)
-      if (!ref) {
-        error = `Model not found in router: ${String(modelId)}`
-        return routers
-      }
-      enabled = !(ref.enabled ?? true)
-      const next = [...routers]
-      next[index] = {
-        ...router,
-        models: router.models.map((m) => (m === ref ? { ...m, enabled } : m)),
-      }
-      return next
-    })
+    let saved: RouterConfig | undefined
+    try {
+      await updateConfig('routers', (routers) => {
+        const index = routers.findIndex((p) => p.id === resolved.router.id)
+        if (index === -1) {
+          error = 'Router not found'
+          return routers
+        }
+        const router = routers[index]!
+        // Checked on the fresh read, inside the lock: two flips sent with the same revision flip once.
+        assertRevision(revision as string | undefined, routerRevision(router))
+        const ref = router.models.find((m) => m.modelId === modelId)
+        if (!ref) {
+          error = `Model not found in router: ${String(modelId)}`
+          return routers
+        }
+        enabled = !(ref.enabled ?? true)
+        const next = [...routers]
+        next[index] = {
+          ...router,
+          models: router.models.map((m) => (m === ref ? { ...m, enabled } : m)),
+        }
+        saved = next[index]
+        return next
+      })
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return apiResult(e)
+      throw e
+    }
     if (error) return errorResult(error)
 
-    return jsonResult({ modelId, enabled })
+    return jsonResult({ modelId, enabled, revision: routerRevision(saved!) })
   },
 }
 
@@ -147,6 +159,7 @@ export const reorderRouterModelsTool: McpToolEntry = {
     properties: {
       ...ROUTER_ID_PROPERTY,
       modelIds: { type: 'array', items: { type: 'string' } },
+      ...REVISION_PROPERTY,
     },
     required: ['modelIds'],
     additionalProperties: false,
@@ -155,7 +168,7 @@ export const reorderRouterModelsTool: McpToolEntry = {
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, modelIds } = (input ?? {}) as { routerId?: string; modelIds?: unknown }
+    const { routerId, modelIds, revision } = (input ?? {}) as { routerId?: string; modelIds?: unknown; revision?: unknown }
     if (!Array.isArray(modelIds) || !modelIds.every((id) => typeof id === 'string')) {
       return errorResult('modelIds must be an array of model ids')
     }
@@ -166,6 +179,8 @@ export const reorderRouterModelsTool: McpToolEntry = {
     // validation, permission, scope and audit (with before/after) are the route's.
     const router = (await readConfig('routers')).find((p) => p.id === resolved.router.id)
     if (!router) return errorResult('Router not found')
+    const stale = revisionError(revision, router)
+    if (stale) return stale
     const current = router.models ?? []
     const wanted = modelIds as string[]
     const unknown = wanted.filter((id) => !current.some((m) => m.modelId === id))
@@ -183,10 +198,10 @@ export const reorderRouterModelsTool: McpToolEntry = {
       const row = current.find((m) => m.modelId === id)!
       return { modelId: id, ...(row.prompt ? { prompt: row.prompt } : {}) }
     })
-    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { models: body } })
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { models: body, revision } })
     if (res.status >= 400) return apiResult(res)
 
-    return jsonResult({ routerId: router.id, models: body })
+    return jsonResult({ routerId: router.id, models: body, revision: (res.body as RouterConfig).revision })
   },
 }
 
@@ -201,7 +216,7 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
     "Set whether a router sends quota-based models (subscriptions, declared quota windows) last. Only routers of kind router. Requires the 'router:write' permission.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' } },
+    properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' }, ...REVISION_PROPERTY },
     required: ['enabled'],
     additionalProperties: false,
   },
@@ -209,18 +224,20 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, enabled } = (input ?? {}) as { routerId?: string; enabled?: unknown }
+    const { routerId, enabled, revision } = (input ?? {}) as { routerId?: string; enabled?: unknown; revision?: unknown }
     if (typeof enabled !== 'boolean') return errorResult('enabled must be a boolean')
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
 
     const router = (await readConfig('routers')).find((p) => p.id === resolved.router.id)
     if (!router) return errorResult('Router not found')
+    const stale = revisionError(revision, router)
+    if (stale) return stale
     if ((router.kind ?? 'router') !== 'router') return errorResult('quotaLastResort only applies to routers of kind router')
-    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { quotaLastResort: enabled } })
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { quotaLastResort: enabled, revision } })
     if (res.status >= 400) return apiResult(res)
 
-    return jsonResult({ routerId: router.id, quotaLastResort: enabled })
+    return jsonResult({ routerId: router.id, quotaLastResort: enabled, revision: (res.body as RouterConfig).revision })
   },
 }
 
@@ -284,6 +301,7 @@ export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
       enabled: { type: 'boolean' },
       tokensPerHour: { type: 'integer', minimum: 1 },
       clear: { type: 'boolean' },
+      ...REVISION_PROPERTY,
     },
     additionalProperties: false,
   },
@@ -291,8 +309,8 @@ export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, enabled, tokensPerHour, clear } = (input ?? {}) as {
-      routerId?: string; enabled?: unknown; tokensPerHour?: unknown; clear?: unknown
+    const { routerId, enabled, tokensPerHour, clear, revision } = (input ?? {}) as {
+      routerId?: string; enabled?: unknown; tokensPerHour?: unknown; clear?: unknown; revision?: unknown
     }
     const given = enabled !== undefined || tokensPerHour !== undefined
     if (clear === true ? given : !given) {
@@ -303,6 +321,8 @@ export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
     // Read from the store, not through GET: a token scoped to router:write alone can still write.
     const router = (await readConfig('routers')).find((r) => r.id === resolved.router.id)
     if (!router) return errorResult('Router not found')
+    const stale = revisionError(revision, router)
+    if (stale) return stale
     if ((router.kind ?? 'router') !== 'router') return errorResult('quotaConsumptionAlert only applies to routers of kind router. Nothing was changed.')
     const saved = router.quotaConsumptionAlert
     const threshold = tokensPerHour ?? saved?.tokensPerHour
@@ -310,10 +330,10 @@ export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
       return errorResult('tokensPerHour is required: this router has no saved threshold. Nothing was changed.')
     }
     const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
-      body: { quotaConsumptionAlert: clear === true ? null : { tokensPerHour: threshold, enabled: enabled ?? saved?.enabled === true } },
+      body: { quotaConsumptionAlert: clear === true ? null : { tokensPerHour: threshold, enabled: enabled ?? saved?.enabled === true }, revision },
     })
     if (res.status >= 400) return apiResult(res)
-    return jsonResult({ routerId: router.id, quotaConsumptionAlert: (res.body as RouterConfig).quotaConsumptionAlert ?? null })
+    return jsonResult({ routerId: router.id, quotaConsumptionAlert: (res.body as RouterConfig).quotaConsumptionAlert ?? null, revision: (res.body as RouterConfig).revision })
   },
 }
 
@@ -324,28 +344,30 @@ export const setRouterCacheSettingsTool: McpToolEntry = {
     "Inhibit or allow again two things on a router: inhibitCacheRewrites (optimizers and compactor keep the cached prefix as sent; rewriting a cached prefix makes the provider write the whole context again, at 1.25x the input price) and inhibitCostlierModels (the requested model is a price ceiling; it acts only on routers of kind router). A value not given is kept. Requires the 'router:write' permission; inhibitCacheRewrites also requires 'optimizers:manage', and without it nothing is written.",
   inputSchema: {
     type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, inhibitCacheRewrites: { type: 'boolean' }, inhibitCostlierModels: { type: 'boolean' } },
+    properties: { ...ROUTER_ID_PROPERTY, inhibitCacheRewrites: { type: 'boolean' }, inhibitCostlierModels: { type: 'boolean' }, ...REVISION_PROPERTY },
     additionalProperties: false,
   },
   scope: 'write',
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, inhibitCacheRewrites, inhibitCostlierModels } = (input ?? {}) as {
-      routerId?: string; inhibitCacheRewrites?: unknown; inhibitCostlierModels?: unknown
+    const { routerId, inhibitCacheRewrites, inhibitCostlierModels, revision } = (input ?? {}) as {
+      routerId?: string; inhibitCacheRewrites?: unknown; inhibitCostlierModels?: unknown; revision?: unknown
     }
     if (inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined) {
       return errorResult('Give inhibitCacheRewrites and/or inhibitCostlierModels. Nothing was changed.')
     }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
-    // No GET first: a token scoped to router:write alone can still write. Type and permission are the route's.
+    const stale = revisionError(revision, resolved.router)
+    if (stale) return stale
+    // No GET first: a token scoped to router:write alone can still write. Type and permission are the route's; the revision is checked again there, inside the lock.
     const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, {
-      body: { inhibitCacheRewrites, inhibitCostlierModels },
+      body: { inhibitCacheRewrites, inhibitCostlierModels, revision },
     })
     if (res.status >= 400) return apiResult(res)
     const saved = res.body as RouterConfig
-    return jsonResult({ routerId: saved.id, inhibitCacheRewrites: saved.inhibitCacheRewrites, inhibitCostlierModels: saved.inhibitCostlierModels })
+    return jsonResult({ routerId: saved.id, inhibitCacheRewrites: saved.inhibitCacheRewrites, inhibitCostlierModels: saved.inhibitCostlierModels, revision: saved.revision })
   },
 }
 
@@ -368,6 +390,7 @@ export const setAuxiliaryRequestsTool: McpToolEntry = {
         required: ['enabled'],
         additionalProperties: false,
       },
+      ...REVISION_PROPERTY,
     },
     required: ['auxiliaryRequests'],
     additionalProperties: false,
@@ -376,13 +399,15 @@ export const setAuxiliaryRequestsTool: McpToolEntry = {
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, auxiliaryRequests } = (input ?? {}) as { routerId?: string; auxiliaryRequests?: unknown }
+    const { routerId, auxiliaryRequests, revision } = (input ?? {}) as { routerId?: string; auxiliaryRequests?: unknown; revision?: unknown }
     if (auxiliaryRequests === undefined) return errorResult('Give auxiliaryRequests (an object, or null to remove it). Nothing was changed.')
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
-    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, { body: { auxiliaryRequests } })
+    const stale = revisionError(revision, resolved.router)
+    if (stale) return stale
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, { body: { auxiliaryRequests, revision } })
     if (res.status >= 400) return apiResult(res)
-    return jsonResult({ routerId: resolved.router.id, auxiliaryRequests: (res.body as RouterConfig).auxiliaryRequests ?? null })
+    return jsonResult({ routerId: resolved.router.id, auxiliaryRequests: (res.body as RouterConfig).auxiliaryRequests ?? null, revision: (res.body as RouterConfig).revision })
   },
 }
 
@@ -401,6 +426,7 @@ export const setRoutingModelsTool: McpToolEntry = {
       model: { type: 'string' },
       fallbackModelIds: { type: 'array', items: { type: 'string' } },
       timeoutMs: { type: ['integer', 'null'] },
+      ...REVISION_PROPERTY,
     },
     additionalProperties: false,
   },
@@ -408,8 +434,8 @@ export const setRoutingModelsTool: McpToolEntry = {
   permission: 'router:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, model, fallbackModelIds, timeoutMs } = (input ?? {}) as {
-      routerId?: string; model?: unknown; fallbackModelIds?: unknown; timeoutMs?: unknown
+    const { routerId, model, fallbackModelIds, timeoutMs, revision } = (input ?? {}) as {
+      routerId?: string; model?: unknown; fallbackModelIds?: unknown; timeoutMs?: unknown; revision?: unknown
     }
     if (model === undefined && fallbackModelIds === undefined && timeoutMs === undefined) {
       return errorResult('Give model, fallbackModelIds and/or timeoutMs. Nothing was changed.')
@@ -425,6 +451,9 @@ export const setRoutingModelsTool: McpToolEntry = {
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
     const router = resolved.router
+    // The policies below are built on this read: a stale revision is refused before them, and again by the route.
+    const stale = revisionError(revision, router)
+    if (stale) return stale
     const profileId = router.routingProfileId ?? router.profileId
     if (profileId) return errorResult(`The router is linked to routing profile ${profileId}: its policies apply, not the router's. Edit the profile. Nothing was changed.`)
     const policies = [...(router.policies ?? [])]
@@ -437,11 +466,11 @@ export const setRoutingModelsTool: McpToolEntry = {
     if (timeoutMs === null) delete config.timeoutMs
     else if (timeoutMs !== undefined) config.timeoutMs = timeoutMs
     policies[index] = { ...policy, config } as typeof policy
-    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { policies } })
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { policies, revision } })
     if (res.status >= 400) return apiResult(res)
     const saved = res.body as RouterConfig
     const llm = llmRoutingModels((saved.policies ?? []).find((p) => p.type === 'llm')?.config, saved)
-    return jsonResult({ routerId: saved.id, enabled: policy.enabled, model: llm.model, fallbackModelIds: llm.fallbackModelIds, timeoutMs: llm.timeoutMs, source: llm.source })
+    return jsonResult({ routerId: saved.id, enabled: policy.enabled, model: llm.model, fallbackModelIds: llm.fallbackModelIds, timeoutMs: llm.timeoutMs, source: llm.source, revision: saved.revision })
   },
 }
 
