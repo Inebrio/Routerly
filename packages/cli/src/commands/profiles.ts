@@ -2,14 +2,14 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { policyLines } from '../lib/policies.js';
+import { policyLines, updatePolicyList } from '../lib/policies.js';
 import { readCallConfigArg, printCallConfig } from '../lib/call-config.js';
 import { readPrivacyArg, printPrivacyRequirements } from '../lib/privacy.js';
 import { printRoutingWarnings } from '../lib/routing-warnings.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
-import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, SELECTOR_TYPES, type RankingDecisionConfig } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, ROUTING_POLICY_TYPES, SELECTOR_TYPES, type RankingDecisionConfig } from '@routerly/shared';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
-import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig } from '@routerly/shared';
+import type { FallbackStrategyType, Profile, ProfileKind, RouterConfig, RoutingProfile } from '@routerly/shared';
 
 // ponytail: no interactive editor for profile bodies in CLI v1; edit via dashboard or clone+PATCH. Add when a headless-edit need is proven.
 
@@ -73,6 +73,27 @@ async function resolveRouter(nameOrId: string): Promise<RouterConfig> {
 async function fetchProfiles(kind?: ProfileKind): Promise<Profile[]> {
   const query = kind ? `?kind=${encodeURIComponent(kind)}` : '';
   return api<Profile[]>('GET', `/api/profiles${query}`);
+}
+
+/**
+ * Resolves the profile a policy change applies to (ROUT-1216): it must exist,
+ * be of kind routing and be a user profile. Built-ins are refused before any
+ * write, with the clone command as the way out; the API route answers the same
+ * with `409 immutable_builtin_profile` for direct API calls.
+ */
+async function resolvePolicyProfile(id: string): Promise<RoutingProfile> {
+  const profiles = await fetchProfiles();
+  const profile = profiles.find(p => p.id === id);
+  if (!profile) {
+    fail(`Profile "${id}" not found. Run \`routerly profiles list\` to see available profiles.`);
+  }
+  if (profile.kind !== 'routing') {
+    fail(`Error: policies apply to routing profiles only; "${id}" has kind ${profile.kind}.`);
+  }
+  if (profile.builtin) {
+    fail(`Profile "${id}" is a built-in profile and cannot be changed. Clone it first with \`routerly profiles clone ${id} --label "<name>"\`.`);
+  }
+  return profile;
 }
 
 /** One-line, kind-specific summary for the list table. */
@@ -316,6 +337,58 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Updated ${profile.kind} profile "${profile.label}" (version ${profile.version})`));
+      } catch (err) {
+        handleError(err);
+      }
+    });
+
+  // ── profiles policy (ROUT-1216) ─────────────────────────────────────────────
+  const policyCmd = cmd.command('policy')
+    .description('Enable or disable a policy on a user routing profile');
+
+  policyCmd.command('enable <profile> <type>')
+    .description('Enable a policy on a user routing profile (adds it if not present)')
+    .option('--config <json>', 'Policy-specific configuration as JSON; inertia and window-pacing are checked field by field')
+    .addHelpText('after', `
+inertia config (all optional): mode always|savings, ttlMinutes 1-60, fullStrengthTokens 1000-1000000, expectedCalls 1-100. Unknown keys are rejected.
+window-pacing config (all optional): kinds, gain 0.1-10, nearReset 0-1, nearResetBoost 1-5, minElapsed 0-0.5. Unknown keys are rejected.
+The same validators as the API run before the write: an invalid config exits 1 with a per-field message.
+
+Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
+
+Examples:
+  routerly profiles policy enable 8f2c1d64 inertia --config '{"mode":"always"}'
+  routerly profiles policy enable 8f2c1d64 llm --config '{"model":"team/judge"}'
+  routerly profiles policy enable 8f2c1d64 health
+  routerly profiles policy disable 8f2c1d64 llm
+`)
+    .action(async (profileId: string, type: string, opts: { config?: string }) => {
+      try {
+        if (!(ROUTING_POLICY_TYPES as readonly string[]).includes(type)) {
+          console.error(chalk.red(`Unknown policy type "${type}". Valid: ${ROUTING_POLICY_TYPES.join(', ')}`));
+          process.exit(1);
+        }
+        const profile = await resolvePolicyProfile(profileId);
+        const policies = updatePolicyList(profile.policies, type, true, opts.config);
+        const saved = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(profileId)}`, { policies });
+        console.log(chalk.green(`✓ Policy "${type}" enabled for profile "${saved.label}" (version ${saved.version}).`));
+      } catch (err) {
+        handleError(err);
+      }
+    });
+
+  policyCmd.command('disable <profile> <type>')
+    .description('Disable a policy on a user routing profile (keeps its settings)')
+    .action(async (profileId: string, type: string) => {
+      try {
+        const profile = await resolvePolicyProfile(profileId);
+        const policies = updatePolicyList(profile.policies, type, false);
+        if (!policies) {
+          console.log(chalk.yellow(`Policy "${type}" is not configured for profile "${profileId}".`));
+          return;
+        }
+        const saved = await api<Profile>('PATCH', `/api/profiles/${encodeURIComponent(profileId)}`, { policies });
+        console.log(chalk.green(`✓ Policy "${type}" disabled for profile "${saved.label}" (version ${saved.version}).`));
       } catch (err) {
         handleError(err);
       }

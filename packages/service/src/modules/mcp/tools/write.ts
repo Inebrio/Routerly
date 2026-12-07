@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import { SELECTABLE_KINDS, type ProviderConnection, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, inertiaConfigIssues, windowPacingConfigIssues, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -435,5 +435,75 @@ export const setModelKindTool: McpToolEntry = {
     if (res.status >= 400) return apiResult(res)
     const body = res.body as { id: string; kind: string; warnings?: unknown[] }
     return jsonResult({ id: body.id, kind: body.kind, ...(body.warnings ? { warnings: body.warnings } : {}) })
+  },
+}
+
+/**
+ * set_profile_policy: the MCP twin of `routerly profiles policy enable|disable` (ROUT-1216).
+ * Reads the profile through GET /api/profiles/:id, refuses built-ins and non-routing profiles
+ * BEFORE writing (the API's 409 immutable_builtin_profile stays the authority for direct API
+ * calls), then saves through PATCH /api/profiles/:id with the whole policies list, so the
+ * route's own validation, version bump, audit and undo are the ones in force. The optional
+ * config is checked with the same shared validators as the API and the CLI, per field, before
+ * any write. Requires the 'profiles:manage' permission.
+ */
+export const setProfilePolicyTool: McpToolEntry = {
+  name: 'set_profile_policy',
+  description:
+    "Enable or disable one routing policy of a routing profile: type (the policy), enabled (true switches it on, false off), config (optional settings, checked with the same validators as the API for inertia and window-pacing; replaces the stored config when given). Enabling adds the policy when missing or turns it on keeping its config when no config is given; disabling keeps the stored config. Built-in profiles cannot be changed: clone one first (CLI: routerly profiles clone). Refused without changes for an unknown policy type, a profile that is not a routing profile, or a policy that is not configured (when disabling). Requires the 'profiles:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      profileId: { type: 'string', description: 'Profile id (see list_profiles).' },
+      type: { type: 'string', enum: [...ROUTING_POLICY_TYPES], description: 'Policy type.' },
+      enabled: { type: 'boolean', description: 'true to enable the policy, false to disable it.' },
+      config: { type: 'object', description: 'Optional policy settings (inertia: mode; window-pacing: gain, nearReset, nearResetBoost, minElapsed, kinds). Replaces the stored config when given.' },
+    },
+    required: ['profileId', 'type', 'enabled'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'profiles:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { profileId, type, enabled, config } = (input ?? {}) as { profileId?: unknown; type?: unknown; enabled?: unknown; config?: unknown }
+    if (typeof profileId !== 'string' || profileId.trim() === '') return errorResult('profileId must be a profile id')
+    if (typeof type !== 'string' || !(ROUTING_POLICY_TYPES as readonly string[]).includes(type)) {
+      return errorResult(`Unknown policy type "${String(type)}". Valid: ${ROUTING_POLICY_TYPES.join(', ')}. Nothing was changed.`)
+    }
+    if (typeof enabled !== 'boolean') return errorResult('enabled must be true or false. Nothing was changed.')
+    if (config !== undefined && (config === null || typeof config !== 'object' || Array.isArray(config))) {
+      return errorResult('config must be an object. Nothing was changed.')
+    }
+    if (config !== undefined && (type === 'inertia' || type === 'window-pacing')) {
+      const issues = (type === 'inertia' ? inertiaConfigIssues : windowPacingConfigIssues)(config)
+      if (issues.length > 0) {
+        return errorResult(`Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
+      }
+    }
+    const got = await api.request('GET', `/api/profiles/${encodeURIComponent(profileId)}`)
+    if (got.status === 404) return errorResult(`Profile "${profileId}" not found. Nothing was changed.`)
+    if (got.status >= 400) return apiResult(got)
+    const profile = got.body as RoutingProfile
+    if (profile.kind !== 'routing') {
+      return errorResult(`Policies apply to routing profiles only; "${profileId}" has kind ${profile.kind}. Nothing was changed.`)
+    }
+    if (profile.builtin) {
+      return errorResult(`Profile "${profileId}" is a built-in profile and cannot be changed. Clone it first (CLI: routerly profiles clone ${profileId} --label "<name>"). Nothing was changed.`)
+    }
+    const policies = [...(profile.policies ?? [])]
+    const index = policies.findIndex(p => p.type === type)
+    if (!enabled) {
+      if (index === -1) return errorResult(`Policy "${type}" is not configured for profile "${profileId}". Nothing was changed.`)
+      policies[index] = { ...policies[index]!, enabled: false }
+    } else if (index === -1) {
+      policies.push({ type: type as RoutingPolicy['type'], enabled: true, ...(config !== undefined ? { config } : {}) })
+    } else {
+      policies[index] = { ...policies[index]!, enabled: true, ...(config !== undefined ? { config } : {}) }
+    }
+    const res = await api.request('PATCH', `/api/profiles/${encodeURIComponent(profileId)}`, { body: { policies } })
+    if (res.status >= 400) return apiResult(res)
+    const saved = res.body as RoutingProfile
+    return jsonResult({ profileId: saved.id, version: saved.version, policies: saved.policies })
   },
 }

@@ -4,8 +4,8 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig } from '@routerly/shared';
-import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS, windowPacingConfigIssues, inertiaConfigIssues } from '@routerly/shared';
-import { formatPolicyConfig, formatProfileRef, policyLines } from '../lib/policies.js';
+import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
+import { formatPolicyConfig, formatProfileRef, policyLines, updatePolicyList } from '../lib/policies.js';
 import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import { applyLlmRoutingOptions, llmRoutingLines } from '../lib/llm-routing.js';
@@ -435,31 +435,9 @@ Examples:
         }
         const router = await resolveRouter(nameOrId);
         warnInlinePolicies(router);
-        const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
-        const existing = policies.find(p => p.type === type as RoutingPolicyType);
-        let parsedConfig: unknown;
-        if (opts.config) {
-          try { parsedConfig = JSON.parse(opts.config); } catch {
-            console.error(chalk.red('Invalid JSON in --config'));
-            process.exit(1);
-          }
-        }
-        // Same rule as the API (shared validator), checked before the PUT: same text, exit 1.
-        if ((type === 'window-pacing' || type === 'inertia') && parsedConfig !== undefined) {
-          const issues = (type === 'inertia' ? inertiaConfigIssues : windowPacingConfigIssues)(parsedConfig);
-          if (issues.length > 0) {
-            console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
-            process.exit(1);
-          }
-        }
-        if (existing) {
-          existing.enabled = true;
-          if (parsedConfig !== undefined) existing.config = parsedConfig;
-        } else {
-          const newPolicy: RoutingPolicy = { type: type as RoutingPolicyType, enabled: true };
-          if (parsedConfig !== undefined) newPolicy.config = parsedConfig;
-          policies.push(newPolicy);
-        }
+        // Shared body with `profiles policy enable` (ROUT-1216): same JSON parsing,
+        // same validators as the API, same messages, exit 1 on an invalid config.
+        const policies = updatePolicyList(router.policies ?? [], type, true, opts.config);
         const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
@@ -483,13 +461,13 @@ Examples:
       try {
         const router = await resolveRouter(nameOrId);
         warnInlinePolicies(router);
-        const policies: RoutingPolicy[] = router.policies ? [...router.policies] : [];
-        const existing = policies.find(p => p.type === type as RoutingPolicyType);
-        if (!existing) {
+        // Shared body with `profiles policy disable` (ROUT-1216): keeps the config,
+        // returns undefined when the policy is not in the list.
+        const policies = updatePolicyList(router.policies ?? [], type, false);
+        if (!policies) {
           console.log(chalk.yellow(`Policy "${type}" is not configured for "${router.name}".`));
           return;
         }
-        existing.enabled = false;
         const saved = await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
           name: router.name, models: router.models, timeoutMs: router.timeoutMs,
           autoRouting: router.autoRouting, routingModelId: router.routingModelId,
