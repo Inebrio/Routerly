@@ -220,7 +220,7 @@ Uses a separate LLM call to decide which model to route to, based on request con
 
 ### `rate-limit`
 
-Filters out models that are currently rate-limited (i.e. received a 429 response recently). The cooldown period is configurable per model.
+Filters out models that are currently rate-limited (i.e. received a 429 response recently). The cooldown period is configurable per model. When the provider declares the rejected limit (Anthropic's unified headers) the pause follows the provider's own reset, and the cooldown carries the reason, the window and the term source (`GET /api/resilience`, `routerly resilience status`, the trace; ROUT-1200).
 
 **Use when:** your usage volume can hit provider rate limits.
 

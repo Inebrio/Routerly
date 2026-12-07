@@ -4236,6 +4236,35 @@ Fields recorded without values (`redacted`) and fields the write route cannot se
 
 ## System
 
+### Resilience state
+
+```
+GET /api/resilience
+```
+
+Requires `resilience:read` (admin only among the built-in roles; operator and viewer get `403`; a custom role needs the permission explicitly). The live breaker and cooldown state, one entry per connection or model:
+
+```json
+{
+  "entries": [
+    {
+      "key": { "level": "connection", "id": "anthropic" },
+      "state": "open",
+      "lastFault": "rate-limit",
+      "failureCount": 1,
+      "openedAt": 1700000000000,
+      "cooldownUntil": 1700000600000,
+      "reason": "provider-limit",
+      "window": "unified-5h",
+      "origin": "provider"
+    }
+  ],
+  "generatedAt": 1700000100000
+}
+```
+
+`reason`, `window` and `origin` are present only on a pause started by a provider limit (ROUT-1200): `reason` is `provider-limit`, `window` names the rejected quota window (`unified-5h`, a family window such as `unified-7d_opus`, ...), and `origin` says what set the end — `provider` (the provider's own reset), `retry-after` (the `Retry-After` header won) or `backoff` (no provider data: 30 s doubled on every consecutive fault up to 15 min). The MCP tool `get_model_health` returns the same list under `resilience` when its token holds `resilience:read`.
+
 ### Get provider health
 
 ```

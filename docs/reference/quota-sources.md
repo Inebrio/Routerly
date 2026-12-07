@@ -76,6 +76,8 @@ After a 429 the connection, or the called model, is not called again until the p
 
 The level follows the window name: `unified-5h`, `unified-7d` and the overall status stop the connection; a family window such as `unified-7d_opus` stops only the model that was called (the other models of the connection keep answering). With several rejected windows at one level, the farthest reset wins. `GET /api/resilience` reports `reason` (`provider-limit`), `window` and `origin` (`provider | retry-after | backoff`) with `cooldownUntil`. With `quota.header: false` the unified headers and the saved readings do not count for the pause (the readings are still recorded); `Retry-After` and the doubling stay. Family windows are read from the headers only: they are not accepted as `providerWindow` of a limit.
 
+The header names above are the ones the parser reads (`modules/budget/provider-quota.ts`). Verification against real Anthropic responses on the test box: **non provato** at the time of writing (07/12/2026) — no box was assigned to the development phase; the testing phase verifies with a minimal `/v1/messages` call and records date and version here.
+
 ## Catalog of sources by provider
 
 Verification status: **documented** = the provider's public API reference describes it; **observed** = seen on real responses but not in an official reference; **none** = no channel found.

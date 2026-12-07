@@ -174,7 +174,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 
 ## Added by ROUT-570 (real provider quota foundation, 20/11/2026)
 - Quota sources — the `provider` origin (a read endpoint with cache and minimum interval) is not implemented: no documented endpoint works with the credentials already on a connection (docs/reference/quota-sources.md). Open until a provider offers one.
-- Quota header store — now keeps unit, limit and used (not only a percentage); in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Status: open.
+- Quota header store — now keeps unit, limit and used (not only a percentage); in memory, lost on restart; the declared value or the measure answers until the next response. Persisting it is a follow-up if restarts matter. Since ROUT-1200 the pause fields (`reason`, `window`, `origin`) live on the same in-memory entries and are lost on restart too (the backoff starts again at 30 s). Status: open.
 - i18n — the `connections.form.quota.*` keys carried English text in every locale but `en`. Fixed in ROUT-570 (rework): the whole block, including the new `live.*` keys, is translated in all locales. Status: fixed.
 - Quota display — limit snapshots expose `quotaSource` and `stale`, but the dashboard model limits view and `model limits` table do not show `stale` yet. Status: open.
 
@@ -721,3 +721,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1258 (quota weights per connection, 07/12/2026)
 - `PATCH /api/connections/:id` takes no revision and replaces `quota` whole, so the read-modify-write of CLI `connections edit --quota-weights|--clear-quota-weights` and MCP `set_quota_weights` (and, with a much wider window, the dashboard connection form, which sends the quota it read when the page opened) can lose a concurrent write to the same connection's quota; routers have `revision` and a 409, connections do not. Where: `packages/service/src/modules/api/connections.ts` (PATCH), `packages/cli/src/commands/connections.ts` (edit), `packages/service/src/modules/mcp/tools/write.ts` (`set_quota_weights`), `packages/dashboard/src/pages/ConnectionFormPage.tsx`. Status: open (needs a connection revision on the route, the CLI, the MCP tools and the form together, like ROUT-1227/1229 for routers).
+
+## Added by ROUT-1200 (pause reason and term on every surface, 07/12/2026)
+- Provider-limit headers of other backends are not read for the pause: the `window` and `origin: provider` of a pause come only from the Anthropic `anthropic-ratelimit-unified-*` headers (`withQuotaPause` in `modules/budget/provider-quota.ts`); for openai-oauth (Codex) and any other provider the pause falls back to `Retry-After` or to the backoff. Good looks like: a per-provider header adapter feeding the same pause context, one parser per provider in `provider-quota.ts`. Status: open (pause state itself is lost on restart, see the Quota header store entry above; restarting the pauses is ROUT-1092).
