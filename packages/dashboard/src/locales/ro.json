@@ -717,7 +717,9 @@
         "priceFrom": "Sursa prețului",
         "fromQuotaCost": "costul echivalent al conexiunii",
         "fromModel": "prețul modelului",
-        "fromProvider": "preț public la {{provider}}"
+        "fromProvider": "preț public la {{provider}}",
+        "cache": "Cache de prompturi",
+        "noCache": "Niciun cache valid: politica s-a abținut"
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} a eșuat; {{served}} a răspuns și păstrează sarcina.",
         "failedError": "{{model}} a returnat o eroare.",
         "failedBudget": "{{model}} și-a depășit bugetul."
+      },
+      "cacheAffinity": {
+        "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",
+        "keptSkipped": "Nu a fost întrebat, pentru a-l păstra: {{policies}}.",
+        "resultKept": "Conversația rămâne pe {{model}}: niciun model nu a fost solicitat să decidă.",
+        "released": {
+          "limit": "{{model}} a atins o limită, astfel că conversația este redirecționată din nou.",
+          "privacy": "{{model}} nu îndeplinește cerințele de confidențialitate, astfel că conversația este redirecționată din nou.",
+          "resilience": "{{model}} se află în perioada de răcire sau conexiunea sa are probleme, astfel că conversația este redirecționată din nou.",
+          "excluded_by_policy": "O politică a exclus {{model}}, astfel că conversația este redirecționată din nou.",
+          "model_unavailable": "{{model}} nu mai este disponibil pentru acest router, astfel că conversația este redirecționată din nou.",
+          "client_model": "Clientul a cerut un alt model decât {{model}}, astfel că conversația este redirecționată din nou.",
+          "demoted": "{{policies}} au mutat {{model}} la sfârșit, astfel că conversația este redirecționată din nou."
+        },
+        "notApplied": {
+          "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
+          "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
+        }
       },
       "compat": {
         "title": "Raționamentul este dezactivat",
@@ -3928,6 +3948,7 @@
         "exception": "o regulă de excepție a trimis apelul aici",
         "client_model_required": "clientul a indicat acest model, iar routerul îl impune",
         "tool_loop_model_kept": "s-a păstrat modelul buclei de instrumente în curs",
+        "cache_affinity": "conversația rămâne pe acest model (afinitate de cache)",
         "single_candidate": "singurul model care putea răspunde",
         "experiment": "ales de un experiment",
         "orchestrator": "ales de un orchestrator",

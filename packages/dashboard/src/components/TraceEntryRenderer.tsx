@@ -9,7 +9,7 @@ import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
 import { formatCallCost } from '../utils/traceUtils';
-import { formatBudgetUsd, optimizerLabel, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
+import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
 import { classWord, policyWord, traceWord } from '../utils/traceWords';
 
 /** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
@@ -85,6 +85,27 @@ function toolLoopText(t: TFunction, message: string, d: any): string | null {
     case 'pinned_failed:budget': return t('common.trace.toolLoop.failedBudget', { model: String(d.pinned) });
     default: return null;
   }
+}
+
+/**
+ * inertia in `always` mode (ROUT-1214): the conversation keeps its model, or why it does not. Null for any other event, and for a note or
+ * reason with no words yet (shown with the generic facts).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function cacheAffinityText(t: TFunction, message: string, d: any): string | null {
+  if (message === 'router:result') {
+    return d?.note === 'cache_affinity_kept' ? t('common.trace.cacheAffinity.resultKept', { model: String(d.final?.[0]?.model ?? '') }) : null;
+  }
+  if (message !== 'router:cache-affinity') return null;
+  const model = String(d?.model ?? '');
+  const policies = (Array.isArray(d?.policies) ? d.policies : []).map((p: string) => policyLabel(t, p)).join(', ');
+  if (d?.note === 'kept') {
+    const skipped = (Array.isArray(d.skippedPolicies) ? d.skippedPolicies : []).map((p: string) => policyLabel(t, p)).join(', ');
+    return t('common.trace.cacheAffinity.kept', { model }) + (skipped ? ` ${t('common.trace.cacheAffinity.keptSkipped', { policies: skipped })}` : '');
+  }
+  const key = d?.note === 'released' && (PIN_RELEASE_REASONS as readonly string[]).includes(d.reason) ? `released.${d.reason}`
+    : d?.note === 'not_applied' && (d.reason === 'no_identity' || d.reason === 'no_state') ? `notApplied.${d.reason}` : '';
+  return key ? t(`common.trace.cacheAffinity.${key}`, { model, policies }) : null;
 }
 
 /**
@@ -203,7 +224,7 @@ function FallbackBox({ details: d }: { details: any }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
+const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -221,6 +242,8 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.quota_source != null) items.push([t('connections.form.quota.live.source'), t(`connections.form.quota.live.origin_${String(detail.quota_source)}`, { defaultValue: String(detail.quota_source) })]);
   if (detail.stale === true) items.push([t('connections.form.quota.live.stale'), t('common.routingPolicies.settings.yes')]);
   if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
+  // inertia without a valid cache abstains (ROUT-1214): said in words, not as the raw reason.
+  if (detail.reason === 'no_cache') items.push([d('cache'), d('noCache')]);
   // Health with tools (ROUT-1128): the class series behind the point, shown only for a request with tools.
   if (detail.requestClass === 'tools') {
     items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
@@ -413,12 +436,13 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isAuxiliary = e.message === 'request:auxiliary';
   const isAuxiliaryAbstention = e.message === 'policy:semantic-intent:abstained' && e.details?.reason === 'accessory_request';
   const toolLoop = toolLoopText(t, e.message, e.details);
+  const cacheAffinity = cacheAffinityText(t, e.message, e.details);
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || isPromotionGuard
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
     || isAuxiliary || isAuxiliaryAbstention;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
@@ -1101,6 +1125,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
+      ) : cacheAffinity !== null ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'inertia')}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-cache-affinity">{cacheAffinity}</div>
+        </Box>
       ) : toolLoop !== null ? (
         <Box color="#8b5cf6" title={t('routers.general.form.keepModelInToolLoop')}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-tool-loop">{toolLoop}</div>

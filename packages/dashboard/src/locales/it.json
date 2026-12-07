@@ -717,7 +717,9 @@
         "priceFrom": "Origine del prezzo",
         "fromQuotaCost": "costo equivalente della connessione",
         "fromModel": "prezzo del modello",
-        "fromProvider": "prezzo pubblico di {{provider}}"
+        "fromProvider": "prezzo pubblico di {{provider}}",
+        "cache": "Cache dei prompt",
+        "noCache": "Nessuna cache valida: la policy si è astenuta"
       },
       "decisionCode": {
         "no_model": "nessun modello decisionale configurato",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} ha fallito; ha risposto {{served}}, che tiene il compito.",
         "failedError": "{{model}} ha restituito un errore.",
         "failedBudget": "{{model}} ha superato il suo budget."
+      },
+      "cacheAffinity": {
+        "kept": "La conversazione resta su {{model}}, il modello che ha servito il turno precedente.",
+        "keptSkipped": "Non interrogato, per mantenerlo: {{policies}}.",
+        "resultKept": "La conversazione resta su {{model}}: nessun modello è stato interrogato per decidere.",
+        "released": {
+          "limit": "{{model}} ha raggiunto un limite, quindi la conversazione viene instradata di nuovo.",
+          "privacy": "{{model}} non soddisfa i requisiti di privacy, quindi la conversazione viene instradata di nuovo.",
+          "resilience": "{{model}} è in fase di raffreddamento o la sua connessione sta fallendo, quindi la conversazione viene instradata di nuovo.",
+          "excluded_by_policy": "Una policy ha escluso {{model}}, quindi la conversazione viene instradata di nuovo.",
+          "model_unavailable": "{{model}} non è più disponibile per questo router, quindi la conversazione viene instradata di nuovo.",
+          "client_model": "Il client ha richiesto un modello diverso da {{model}}, quindi la conversazione viene instradata di nuovo.",
+          "demoted": "{{policies}} hanno spostato {{model}} alla fine, quindi la conversazione viene instradata di nuovo."
+        },
+        "notApplied": {
+          "no_identity": "Nessuna conversazione riconosciuta: nessun modello è mantenuto.",
+          "no_state": "Nessun turno precedente memorizzato (primo turno, oltre 1 ora, o cronologia compattata): nessun modello viene mantenuto."
+        }
       },
       "compat": {
         "title": "Ragionamento disattivato",
@@ -3967,6 +3987,7 @@
         "exception": "una regola di eccezione ha mandato qui la chiamata",
         "client_model_required": "il client ha indicato questo modello e il router lo impone",
         "tool_loop_model_kept": "mantenuto il modello del ciclo di tool in corso",
+        "cache_affinity": "la conversazione resta su questo modello (affinità di cache)",
         "single_candidate": "l'unico modello che poteva rispondere",
         "experiment": "scelto da un esperimento",
         "orchestrator": "scelto da un orchestratore",

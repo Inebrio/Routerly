@@ -717,7 +717,9 @@
         "priceFrom": "Priskilde",
         "fromQuotaCost": "forbindelsens ækvivalente pris",
         "fromModel": "modellens pris",
-        "fromProvider": "offentlig pris hos {{provider}}"
+        "fromProvider": "offentlig pris hos {{provider}}",
+        "cache": "Prompt-cache",
+        "noCache": "Ingen gyldig cache: politikken afstod"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodel konfigureret",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} fejlede; {{served}} svarede og beholder opgaven.",
         "failedError": "{{model}} returnerede en fejl.",
         "failedBudget": "{{model}} har overskredet sit budget."
+      },
+      "cacheAffinity": {
+        "kept": "Samtalen forbliver på {{model}}, modellen der betjente den forrige tur.",
+        "keptSkipped": "Ikke spurgt, for at bevare den: {{policies}}.",
+        "resultKept": "Samtalen forbliver på {{model}}: ingen model blev bedt om at beslutte.",
+        "released": {
+          "limit": "{{model}} har nået en grænse, så samtalen dirigeres igen.",
+          "privacy": "{{model}} opfylder ikke privatlivskravene, så samtalen dirigeres igen.",
+          "resilience": "{{model}} er i nedkøling eller forbindelsen svigter, så samtalen dirigeres igen.",
+          "excluded_by_policy": "En politik udelukkede {{model}}, så samtalen dirigeres igen.",
+          "model_unavailable": "{{model}} er ikke længere tilgængelig for denne router, så samtalen dirigeres igen.",
+          "client_model": "Klienten bad om en anden model end {{model}}, så samtalen dirigeres igen.",
+          "demoted": "{{policies}} flyttede {{model}} til slutningen, så samtalen dirigeres igen."
+        },
+        "notApplied": {
+          "no_identity": "Ingen samtale kunne genkendes: ingen model beholdes.",
+          "no_state": "Ingen tidligere tur huskes (første tur, over 1 time, eller komprimeret historik): ingen model beholdes."
+        }
       },
       "compat": {
         "title": "Ræsonnement slået fra",
@@ -3928,6 +3948,7 @@
         "exception": "en undtagelsesregel sendte kaldet hertil",
         "client_model_required": "klienten angav denne model, og routeren kræver den",
         "tool_loop_model_kept": "beholdt modellen fra den igangværende værktøjsløkke",
+        "cache_affinity": "samtalen bliver på denne model (cache-affinitet)",
         "single_candidate": "den eneste model, der kunne svare",
         "experiment": "valgt af et eksperiment",
         "orchestrator": "valgt af en orkestrator",

@@ -717,7 +717,9 @@
         "priceFrom": "Az ár forrása",
         "fromQuotaCost": "a kapcsolat egyenértékű költsége",
         "fromModel": "a modell ára",
-        "fromProvider": "{{provider}} nyilvános ára"
+        "fromProvider": "{{provider}} nyilvános ára",
+        "cache": "Prompt gyorsítótár",
+        "noCache": "Nincs érvényes gyorsítótár: az irányelv tartózkodott."
       },
       "decisionCode": {
         "no_model": "nincs beállított döntési modell",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} sikertelen volt; {{served}} válaszolt, és nála marad a feladat.",
         "failedError": "{{model}} hibát adott vissza.",
         "failedBudget": "{{model}} túllépte a költségkeretét."
+      },
+      "cacheAffinity": {
+        "kept": "A beszélgetés a {{model}}-nél marad, amely az előző fordulót kiszolgálta.",
+        "keptSkipped": "Nem kérték megőrzésre: {{policies}}.",
+        "resultKept": "A beszélgetés a {{model}}-nél marad: egyik modellt sem kérték döntésre.",
+        "released": {
+          "limit": "{{model}} elérte a korlátot, ezért a beszélgetés újra irányításra kerül.",
+          "privacy": "{{model}} nem felel meg az adatvédelmi követelményeknek, ezért a beszélgetés újra irányításra kerül.",
+          "resilience": "{{model}} hűl le, vagy a kapcsolata hibás, ezért a beszélgetés újra irányításra kerül.",
+          "excluded_by_policy": "Egy irányelv kizárta {{model}}-t, ezért a beszélgetés újra irányításra kerül.",
+          "model_unavailable": "{{model}} már nem elérhető ennél a routernél, ezért a beszélgetés újra irányításra kerül.",
+          "client_model": "A kliens másik modellt kért, nem {{model}}, ezért a beszélgetés újra irányításra kerül.",
+          "demoted": "{{policies}} a végére sorolta {{model}}-t, ezért a beszélgetés újra irányításra kerül."
+        },
+        "notApplied": {
+          "no_identity": "Nem sikerült beszélgetést felismerni: nincs megtartott modell.",
+          "no_state": "Nincs megjegyzett előző fordulat (első fordulat, több mint 1 óra, vagy tömörített előzmények): nincs megtartott modell."
+        }
       },
       "compat": {
         "title": "Gondolkodás kikapcsolva",
@@ -3928,6 +3948,7 @@
         "exception": "egy kivételszabály ide irányította a hívást",
         "client_model_required": "a kliens ezt a modellt nevezte meg, és a router megköveteli",
         "tool_loop_model_kept": "a folyamatban lévő eszközciklus modellje megmaradt",
+        "cache_affinity": "a beszélgetés ennél a modellnél marad (gyorsítótár-affinitás)",
         "single_candidate": "az egyetlen modell, amely válaszolhatott",
         "experiment": "kísérlet választotta",
         "orchestrator": "orkesztrátor választotta",

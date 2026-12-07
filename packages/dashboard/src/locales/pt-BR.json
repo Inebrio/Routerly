@@ -717,7 +717,9 @@
         "priceFrom": "Origem do preço",
         "fromQuotaCost": "custo equivalente da conexão",
         "fromModel": "preço do modelo",
-        "fromProvider": "preço público em {{provider}}"
+        "fromProvider": "preço público em {{provider}}",
+        "cache": "Cache de prompt",
+        "noCache": "Sem cache válido: a política absteve-se"
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
         "failedError": "{{model}} retornou um erro.",
         "failedBudget": "{{model}} ultrapassou o orçamento."
+      },
+      "cacheAffinity": {
+        "kept": "A conversa permanece em {{model}}, o modelo que atendeu o turno anterior.",
+        "keptSkipped": "Não foi consultado, para mantê-lo: {{policies}}.",
+        "resultKept": "A conversa permanece em {{model}}: nenhum modelo foi solicitado a decidir.",
+        "released": {
+          "limit": "{{model}} atingiu um limite, portanto a conversa é roteada novamente.",
+          "privacy": "{{model}} não atende aos requisitos de privacidade, portanto a conversa é roteada novamente.",
+          "resilience": "{{model}} está em período de espera ou sua conexão está falhando, portanto a conversa é roteada novamente.",
+          "excluded_by_policy": "Uma política excluiu {{model}}, portanto a conversa é roteada novamente.",
+          "model_unavailable": "{{model}} não está mais disponível para este router, portanto a conversa é roteada novamente.",
+          "client_model": "O cliente solicitou um modelo diferente de {{model}}, portanto a conversa é roteada novamente.",
+          "demoted": "{{policies}} moveu {{model}} para o final, portanto a conversa é roteada novamente."
+        },
+        "notApplied": {
+          "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo foi mantido.",
+          "no_state": "Nenhum turno anterior é lembrado (primeiro turno, mais de 1 hora, ou histórico compactado): nenhum modelo é mantido."
+        }
       },
       "compat": {
         "title": "Raciocínio desativado",
@@ -3928,6 +3948,7 @@
         "exception": "uma regra de exceção enviou a chamada para cá",
         "client_model_required": "o cliente indicou este modelo e o roteador exige",
         "tool_loop_model_kept": "mantido o modelo do ciclo de ferramentas em andamento",
+        "cache_affinity": "a conversa permanece neste modelo (afinidade de cache)",
         "single_candidate": "o único modelo que podia responder",
         "experiment": "escolhido por um experimento",
         "orchestrator": "escolhido por um orquestrador",

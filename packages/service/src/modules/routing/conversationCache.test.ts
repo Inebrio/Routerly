@@ -180,9 +180,61 @@ describe('conversation cache state for the inertia policy (ROUT-1201)', () => {
     const back = beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + MIN)
     expect(back?.cached).toEqual([{ model: 'a', contextTokens: 4000, ts: T0 }])
     resetConversationCache()
-    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 6 * MIN)?.cached).toEqual([]) // expired entry dropped on read
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 61 * MIN)?.cached).toEqual([]) // older than 1 hour: dropped on read
     resetConversationCache()
     await writeFile(file, '{ not json')
     expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + MIN)!.cached).toEqual([])
+  })
+})
+
+describe('held model and pin release (ROUT-1214)', () => {
+  let dir: string
+  beforeEach(async () => {
+    resetConversationCache()
+    dir = await mkdtemp(join(tmpdir(), 'cc-'))
+    vi.spyOn(CONFIG_PATHS, 'conversationCache', 'get').mockReturnValue(join(dir, 'conversation-cache.json'))
+  })
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('last is the model that served the previous turn, valid for one hour whatever the cache TTL', () => {
+    answer('r1', chat('hello'), model('a'), { input: 5000, created: 4000 }, { now: T0 })
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 30 * MIN)!.last).toEqual({ model: 'a', ts: T0 })
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 59 * MIN)!.last?.model).toBe('a')
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 61 * MIN)!.last).toBeUndefined()
+  })
+
+  it('last is absent for a first turn, a different conversation, a compacted history and a failed call (state untouched)', () => {
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello'), T0)!.last).toBeUndefined()
+    answer('r1', chat('hello'), model('a'), { input: 5000, created: 4000 }, { now: T0 })
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('other', 'next'), T0 + MIN)!.last).toBeUndefined()
+    // a failed call is never settled: the next turn still sees the previous model
+    beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + MIN)
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 2 * MIN)!.last?.model).toBe('a')
+    answer('r1', chat('hello', 'next'), model('a'), { input: 5000, cached: 4000 }, { now: T0 + 2 * MIN, compacted: true })
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next', 'third'), T0 + 3 * MIN)!.last).toBeUndefined()
+  })
+
+  it('a persisted conversation keeps its held model after a restart for one hour', async () => {
+    const t1 = beginConversationTurn('r1', 'tok', undefined, chat('hello'), T0)!
+    t1.persist = true
+    settleConversationTurn(t1, { model: 'a', cacheTokens: 4000, compacted: false }, T0)
+    await conversationCacheWritten()
+    resetConversationCache() // restart
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 30 * MIN)!.last?.model).toBe('a')
+    resetConversationCache()
+    expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 61 * MIN)!.last).toBeUndefined()
+  })
+
+  const call = (m: ModelConfig) => ({ model: m, inputTokens: 5000, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: false })
+
+  it('cacheSwitch carries pinReleased: the release reason, or upstream_failed when the engine kept the hold', () => {
+    answer('r1', chat('hello'), model('a'), { input: 5000, created: 4000 }, { now: T0 })
+    const turn = beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + MIN)!
+    expect(cacheSwitchOf(turn, call(model('b')))?.pinReleased).toBeUndefined() // no pin set: unchanged
+    turn.pin = { held: 'a' }
+    expect(cacheSwitchOf(turn, call(model('b')))?.pinReleased).toBe('upstream_failed')
+    expect(cacheSwitchOf(turn, call(model('a')))).toBeUndefined() // the held model answered: nothing to report
+    turn.pin = { held: 'a', released: 'limit' }
+    expect(cacheSwitchOf(turn, call(model('b')))?.pinReleased).toBe('limit')
   })
 })

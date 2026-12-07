@@ -1,4 +1,4 @@
-import { DEFAULT_RANKING_ALGORITHM, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
+import { DEFAULT_RANKING_ALGORITHM, inertiaModeOf, quotaModelReason, activeCompactor, callConfigInactiveReason, isDecisionModel, isEmbeddingModel, PASSTHROUGH_MODEL_ID, type ChatCompletionRequest, type FallbackStrategyType, type ModelConfig, type RouterConfig, type RouterToken, type ResilienceStore, type RankingAlgorithmId, type RoutingCandidate, type RoutingProfile, type PrivacyRequirements, type PrivacyReason } from '@routerly/shared';
 import { getTraceAuxiliary } from '../trace/store.js';
 import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { readConfig } from '../config/loader.js';
@@ -17,14 +17,16 @@ import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { windowPacingPolicy } from './policies/window-pacing.js';
-import { inertiaPolicy } from './policies/inertia.js';
+import { inertiaPolicy, inertiaSettings, markTurnForInertia } from './policies/inertia.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
 import { quotaFirstPolicy } from './policies/quota-first.js';
 import { quotaReservePolicy } from './policies/quota-reserve.js';
 import { quotaChoiceEntry } from './quota-choice.js';
 import { decisionPolicy } from './policies/decision.js';
-import type { PolicyFn, PolicyRoutingEntry } from './policies/types.js';
+import { POLICY_KIND, type PolicyFn, type PolicyRoutingEntry } from './policies/types.js';
+import { conversationTurnOf } from './conversationCache.js';
+import { startAffinity, type AffinityStart } from './cache-affinity.js';
 import type { TraceEntry } from '@routerly/shared';
 import type { TracePanel } from '../trace/store.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
@@ -114,6 +116,41 @@ export interface ScoringResult {
   resilienceExcluded: ResilienceExclusion[];
   /** Candidates valid for this request and the ids the client named: what `router:quota-selected` is told from (ROUT-1049). */
   choice: { candidates: CandidateModel[]; namedIds: string[] };
+  /** `inertia` in `always` mode held this model: it goes first and no model decided the order (ROUT-1214). */
+  heldModel?: string;
+}
+
+/**
+ * Hard excludes of the policies' results (phase 1). Yielding excludes (ROUT-895) apply only while some candidate survives them;
+ * otherwise they are ignored, said in the trace (and streamed when `emit` is given).
+ */
+function collectExcludes(
+  results: { type: string; excludes: string[]; yielding: boolean }[],
+  valid: CandidateModel[],
+  emit?: (entry: TraceEntry) => void,
+): { policyExcludes: Set<string>; excludeReasons: Map<string, string[]>; yieldEntries: TraceEntry[] } {
+  const policyExcludes = new Set<string>();
+  const excludeReasons = new Map<string, string[]>();
+  const addExcludes = (type: string, ids: string[]): void => {
+    for (const id of ids) {
+      policyExcludes.add(id);
+      if (!excludeReasons.has(id)) excludeReasons.set(id, []);
+      excludeReasons.get(id)!.push(type);
+    }
+  };
+  for (const r of results) if (!r.yielding) addExcludes(r.type, r.excludes);
+  const yieldEntries: TraceEntry[] = [];
+  for (const r of results) {
+    if (!r.yielding || r.excludes.length === 0) continue;
+    if (valid.some(c => !policyExcludes.has(c.model.id) && !r.excludes.includes(c.model.id))) {
+      addExcludes(r.type, r.excludes);
+      continue;
+    }
+    const entry = te('router-response', 'router:excludes-ignored', { policy: r.type, models: r.excludes, reason: 'would_exclude_all' });
+    yieldEntries.push(entry);
+    emit?.(entry);
+  }
+  return { policyExcludes, excludeReasons, yieldEntries };
 }
 
 export async function scoreCandidates(
@@ -237,13 +274,14 @@ export async function scoreCandidates(
   // Esclude i candidati la cui privacy dichiarata non soddisfa i requisiti effettivi
   // (router + profilo routing + orchestrator). Nessun requisito attivo: nessun effetto, nessuna trace.
   let privacyTraceEntry: TraceEntry | undefined;
+  const privacyExcludedIds = new Set<string>();
   const privacyRequirements = mergeRequirements(router.privacyRequirements, profile.privacyRequirements, privacyExtra);
   if (isActive(privacyRequirements)) {
     const now = Date.now();
     const excluded: Array<{ model: string; reasons: PrivacyReason[] }> = [];
     candidates = candidates.filter((c) => {
       const { eligible, reasons } = evaluatePrivacy(c.model.effectivePrivacy, privacyRequirements, now);
-      if (!eligible) excluded.push({ model: c.model.id, reasons });
+      if (!eligible) { excluded.push({ model: c.model.id, reasons }); privacyExcludedIds.add(c.model.id); }
       return eligible;
     });
     privacyTraceEntry = te('router-request', 'router:privacy', {
@@ -365,6 +403,36 @@ export async function scoreCandidates(
     }
   }
 
+  // ── inertia, modalita' always (ROUT-1214) ────────────────────────────────
+  // Il modello che ha servito la conversazione resta tale finche' puo' servirla: i filtri qui sopra (privacy, resilienza, limiti) hanno
+  // gia' deciso se e' ancora candidato. Tool loop pinned e `required` hanno la precedenza (nessuna traccia di affinita').
+  const inertiaConfig = inertiaPolicyEntry?.config;
+  const affinityEntries: TraceEntry[] = [];
+  let affinity: AffinityStart | undefined;
+  let affinityTurn: ReturnType<typeof conversationTurnOf>;
+  if (inertiaModeOf(inertiaConfig) === 'always' && router.kind !== 'passthrough' && !clientModelRequired && !pinned) {
+    affinityTurn = conversationTurnOf(request, router.id, token?.id, conversationId);
+    if (affinityTurn) markTurnForInertia(affinityTurn, inertiaSettings(inertiaConfig));
+    affinity = startAffinity({
+      turn: affinityTurn,
+      valid: validCandidates,
+      limited: new Set(excludedByLimits.map(e => e.modelId)),
+      privacy: privacyExcludedIds,
+      resilience: new Set(resilienceExcluded.map(e => e.modelId)),
+      ...(enabledPolicies.some(p => p.type === 'model-preference') && clientModelIds ? { clientChoice: clientModelIds } : {}),
+    });
+    if (affinity.state === 'holding') {
+      if (affinityTurn) affinityTurn.pin = { held: affinity.held };
+    } else {
+      const entry = te('router-response', 'router:cache-affinity', affinity.state === 'released'
+        ? { note: 'released', reason: affinity.reason, model: affinity.held }
+        : { note: 'not_applied', reason: affinity.reason });
+      if (affinity.state === 'released' && affinityTurn) affinityTurn.pin = { held: affinity.held, released: affinity.reason };
+      affinityEntries.push(entry);
+      emit?.(entry);
+    }
+  }
+
   // ── Bypass diretto se rimane un solo candidato valido ────────────────────
   // Modello imposto dalla policy: nessuna policy gira, la trace dice perche'.
   if (clientModelRequired || pinned || validCandidates.length === 1) {
@@ -390,15 +458,22 @@ export async function scoreCandidates(
     const fallbacks: RoutingCandidate[] = pinned || clientModelRequired
       ? ordered.filter(c => c !== only).map(c => ({ model: c.model.id, weight: 0.5, ...(c.prompt ? { prompt: c.prompt } : {}) }))
       : [];
+    // `always` holding the only valid model: the trace says it is kept, as it does when policies run (ROUT-1214).
+    const heldInBypass = affinity?.state === 'holding' && !clientModelRequired && !pinned && only.model.id === affinity.held;
+    if (heldInBypass) {
+      const entry = te('router-response', 'router:cache-affinity', { note: 'kept', model: only.model.id, skippedPolicies: enabledPolicies.filter(p => POLICY_KIND[p.type as keyof typeof POLICY_KIND] === 'remote').map(p => p.type) });
+      affinityEntries.push(entry);
+      emit?.(entry);
+    }
     const bypassEntry = te('router-response', 'router:result', {
       final: [singleResult, ...fallbacks].map(r => ({ model: r.model, weight: r.weight, hasPrompt: !!r.prompt })),
-      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : 'single_candidate_bypass',
+      note: clientModelRequired ? 'client_model_required' : pinned ? 'tool_loop_model_kept' : heldInBypass ? 'cache_affinity_kept' : 'single_candidate_bypass',
       ...(pinned && !clientModelRequired && loop?.task ? { task: loop.task } : {}),
     });
     emit?.(bypassEntry);
     const bypass: RouteResult = {
       models: [singleResult, ...fallbacks],
-      trace: [...(guardTraceEntry ? [guardTraceEntry] : []), ...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, ...(demotesEntry ? [demotesEntry] : []), bypassEntry],
+      trace: [...(guardTraceEntry ? [guardTraceEntry] : []), ...(privacyTraceEntry ? [privacyTraceEntry] : []), ...(resilienceTraceEntry ? [resilienceTraceEntry] : []), intakeEntry, ...affinityEntries, ...(demotesEntry ? [demotesEntry] : []), bypassEntry],
       ...(pinned ? { pinnedModel: pinned.model.id } : {}),
     };
     return {
@@ -463,8 +538,8 @@ export async function scoreCandidates(
   };
 
   // ── Esegue le policy in parallelo ─────────────────────────────────────────
-  const policyResults = await Promise.all(
-    policiesWithWeight.map(async ({ type, weight, config }) => {
+  type PolicyRun = Awaited<ReturnType<typeof runPolicy>>;
+  const runPolicy = async ({ type, weight, config }: (typeof policiesWithWeight)[number]) => {
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
@@ -479,8 +554,31 @@ export async function scoreCandidates(
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
         return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
       }
-    }),
-  );
+  };
+
+  // `always` holding a model: only the policies that answer from local data run first. The ones that ask a model run later, and only if the
+  // model is released (ROUT-1214); the positional weights are those of the whole list either way.
+  const holding = affinity?.state === 'holding' ? affinity : undefined;
+  const isRemote = (type: string): boolean => POLICY_KIND[type as keyof typeof POLICY_KIND] === 'remote';
+  let policyResults: PolicyRun[] = await Promise.all(policiesWithWeight.filter(p => !holding || !isRemote(p.type)).map(runPolicy));
+  let heldRelease: { reason: 'excluded_by_policy' } | { reason: 'demoted'; policies: string[] } | undefined;
+  if (holding) {
+    const demoters = policyResults.filter(r => r.demotes.includes(holding.held)).map(r => r.type);
+    const excluded = collectExcludes(policyResults, validCandidates).policyExcludes.has(holding.held);
+    heldRelease = excluded ? { reason: 'excluded_by_policy' } : demoters.length > 0 ? { reason: 'demoted', policies: demoters } : undefined;
+    if (heldRelease) {
+      const entry = te('router-response', 'router:cache-affinity', { note: 'released', model: holding.held, ...heldRelease });
+      affinityEntries.push(entry);
+      emit?.(entry);
+      if (affinityTurn) affinityTurn.pin = { held: holding.held, released: heldRelease.reason };
+      const later = await Promise.all(policiesWithWeight.filter(p => isRemote(p.type)).map(runPolicy));
+      policyResults = [...policyResults, ...later].sort((x, y) => y.weight - x.weight);
+    } else {
+      const entry = te('router-response', 'router:cache-affinity', { note: 'kept', model: holding.held, skippedPolicies: policiesWithWeight.filter(p => isRemote(p.type)).map(p => p.type) });
+      affinityEntries.push(entry);
+      emit?.(entry);
+    }
+  }
 
   // A failed policy is dropped from the scoring (fail-open: the request is still served), but
   // never silently: say it in the trace and the log.
@@ -515,28 +613,7 @@ export async function scoreCandidates(
   }
 
   // ── Fase 1: raccolta esclusioni hard ──────────────────────────────────────
-  const policyExcludes = new Set<string>();
-  const excludeReasons = new Map<string, string[]>();
-  const addExcludes = (type: string, ids: string[]): void => {
-    for (const id of ids) {
-      policyExcludes.add(id);
-      if (!excludeReasons.has(id)) excludeReasons.set(id, []);
-      excludeReasons.get(id)!.push(type);
-    }
-  };
-  for (const r of policyResults) if (!r.yielding) addExcludes(r.type, r.excludes);
-  // Yielding excludes (ROUT-895) apply only while some candidate survives them; otherwise they are ignored, said in the trace.
-  const yieldEntries: TraceEntry[] = [];
-  for (const r of policyResults) {
-    if (!r.yielding || r.excludes.length === 0) continue;
-    if (validCandidates.some(c => !policyExcludes.has(c.model.id) && !r.excludes.includes(c.model.id))) {
-      addExcludes(r.type, r.excludes);
-      continue;
-    }
-    const entry = te('router-response', 'router:excludes-ignored', { policy: r.type, models: r.excludes, reason: 'would_exclude_all' });
-    yieldEntries.push(entry);
-    emit?.(entry);
-  }
+  const { policyExcludes, excludeReasons, yieldEntries } = collectExcludes(policyResults, validCandidates, emit);
 
   if (policyExcludes.size > 0) {
     log?.info(
@@ -604,6 +681,7 @@ export async function scoreCandidates(
     profileEntry,
     ...decisionEntries,
     ...yieldEntries,
+    ...affinityEntries,
     ...successfulResults.map(r =>
       te('router-response', `policy:result:${r.type}`, {
         type: r.type,
@@ -635,6 +713,7 @@ export async function scoreCandidates(
     trace,
     resilienceExcluded,
     choice: { candidates: validCandidates, namedIds: clientModelIds ?? [] },
+    ...(holding && !heldRelease ? { heldModel: holding.held } : {}),
   };
 }
 
@@ -727,7 +806,9 @@ export async function routeRequest(
   // non-demoted ones, the demoted stay as the last fallbacks (all demoted = normal ranking).
   const kept = scoringCandidates.filter(c => !demoteReasons.has(c.model.id));
   const demotedCands = scoringCandidates.filter(c => demoteReasons.has(c.model.id));
-  const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, true);
+  // A held model (inertia `always`) goes first: no model is asked to decide, the others stay as reserves in the order of the local policies.
+  const heldModel = sc.heldModel;
+  const first = await rank(kept.length > 0 ? kept : scoringCandidates, rankingAlgorithm, !heldModel);
   const last = kept.length > 0 && demotedCands.length > 0 ? await rank(demotedCands, DEFAULT_RANKING_ALGORITHM, false) : undefined;
   const isUnhealthy = (id: string) => demoteReasons.get(id)?.some(r => r === 'health' || r === 'resilience');
   // Each group is weighted on its own (n..1) and the candidate loop tries the heaviest first, so after
@@ -735,7 +816,10 @@ export async function routeRequest(
   const merged = last
     ? [...first.models, ...last.models].map((c, idx, all) => ({ ...c, weight: all.length - idx }))
     : first.models;
-  const finalCandidates = merged.map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
+  const heldFirst = heldModel
+    ? [...merged.filter(c => c.model === heldModel), ...merged.filter(c => c.model !== heldModel)].map((c, idx, list) => ({ ...c, weight: list.length - idx }))
+    : merged;
+  const finalCandidates = heldFirst.map(c => (isUnhealthy(c.model) ? { ...c, unhealthy: true as const } : c));
   // Shown scores after a split: ranked alone, a group of one model makes every policy abstain (0.5 each),
   // so the recap uses the weighted mean over all candidates; a decision-model answer keeps its own scores.
   const all = last ? weightedPolicyMean(scoringCandidates.map(c => c.model.id), successfulResults) : undefined;
@@ -755,7 +839,7 @@ export async function routeRequest(
   // A tie is among the winner's group only: a demoted model is never tied with the winner.
   const topScore = Math.max(0, ...first.scored.map(c => c.score));
   const tiedWinners = first.scored.filter(c => Math.abs(c.score - topScore) < TIED_TOLERANCE);
-  const hasTie = tiedWinners.length > 1;
+  const hasTie = !heldModel && tiedWinners.length > 1;
 
   log?.info(
     {
@@ -816,6 +900,7 @@ export async function routeRequest(
         : {}),
     })),
     ...(hasTie ? { tiedWinners: tiedWinners.map(c => c.model) } : {}),
+    ...(heldModel ? { note: 'cache_affinity_kept' } : {}),
   });
   emit?.(resultEntry);
 

@@ -717,7 +717,9 @@
         "priceFrom": "Nguồn giá",
         "fromQuotaCost": "chi phí quy đổi của kết nối",
         "fromModel": "giá của mô hình",
-        "fromProvider": "giá công khai tại {{provider}}"
+        "fromProvider": "giá công khai tại {{provider}}",
+        "cache": "Bộ nhớ đệm prompt",
+        "noCache": "Không có bộ nhớ đệm hợp lệ: chính sách đã rút lui"
       },
       "decisionCode": {
         "no_model": "chưa cấu hình mô hình quyết định nào",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} thất bại; {{served}} đã trả lời và giữ tác vụ.",
         "failedError": "{{model}} trả về lỗi.",
         "failedBudget": "{{model}} đã vượt ngân sách."
+      },
+      "cacheAffinity": {
+        "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
+        "keptSkipped": "Không được hỏi, để giữ lại: {{policies}}.",
+        "resultKept": "Cuộc hội thoại vẫn trên {{model}}: không có model nào được hỏi để quyết định.",
+        "released": {
+          "limit": "{{model}} đã đạt giới hạn, nên cuộc hội thoại được định tuyến lại.",
+          "privacy": "{{model}} không đáp ứng các yêu cầu về quyền riêng tư, nên cuộc hội thoại được định tuyến lại.",
+          "resilience": "{{model}} đang hạ nhiệt hoặc kết nối gặp sự cố, nên cuộc hội thoại được định tuyến lại.",
+          "excluded_by_policy": "Một chính sách đã loại trừ {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "model_unavailable": "{{model}} không còn khả dụng với router này, nên cuộc hội thoại được định tuyến lại.",
+          "client_model": "Client đã yêu cầu một model khác với {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "demoted": "{{policies}} đã đưa {{model}} xuống cuối, nên cuộc hội thoại được định tuyến lại."
+        },
+        "notApplied": {
+          "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
+          "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
+        }
       },
       "compat": {
         "title": "Đã tắt suy luận",
@@ -3928,6 +3948,7 @@
         "exception": "một quy tắc ngoại lệ đã chuyển lệnh gọi đến đây",
         "client_model_required": "máy khách chỉ định mô hình này và bộ định tuyến bắt buộc",
         "tool_loop_model_kept": "giữ mô hình của vòng lặp công cụ đang chạy",
+        "cache_affinity": "cuộc trò chuyện giữ nguyên mô hình này (ưu tiên bộ nhớ đệm)",
         "single_candidate": "mô hình duy nhất có thể trả lời",
         "experiment": "do một thử nghiệm chọn",
         "orchestrator": "do một bộ điều phối chọn",

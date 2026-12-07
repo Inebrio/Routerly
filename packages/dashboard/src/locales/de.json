@@ -717,7 +717,9 @@
         "priceFrom": "Herkunft des Preises",
         "fromQuotaCost": "äquivalente Kosten der Verbindung",
         "fromModel": "Preis des Modells",
-        "fromProvider": "öffentlicher Preis bei {{provider}}"
+        "fromProvider": "öffentlicher Preis bei {{provider}}",
+        "cache": "Prompt-Cache",
+        "noCache": "Kein gültiger Cache: die Richtlinie hat sich enthalten."
       },
       "decisionCode": {
         "no_model": "kein Entscheidungsmodell konfiguriert",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} ist fehlgeschlagen; {{served}} hat geantwortet und behält die Aufgabe.",
         "failedError": "{{model}} hat einen Fehler zurückgegeben.",
         "failedBudget": "{{model}} hat sein Budget überschritten."
+      },
+      "cacheAffinity": {
+        "kept": "Die Konversation bleibt bei {{model}}, dem Modell, das die vorherige Runde bedient hat.",
+        "keptSkipped": "Nicht angefragt, um es beizubehalten: {{policies}}.",
+        "resultKept": "Die Konversation bleibt bei {{model}}: Kein Modell wurde zur Entscheidung gefragt.",
+        "released": {
+          "limit": "{{model}} hat ein Limit erreicht, daher wird die Konversation erneut weitergeleitet.",
+          "privacy": "{{model}} erfüllt die Datenschutzanforderungen nicht, daher wird die Konversation erneut weitergeleitet.",
+          "resilience": "{{model}} befindet sich in einer Abkühlphase oder seine Verbindung ist instabil, daher wird die Konversation erneut weitergeleitet.",
+          "excluded_by_policy": "Eine Richtlinie hat {{model}} ausgeschlossen, daher wird die Konversation erneut weitergeleitet.",
+          "model_unavailable": "{{model}} ist für diesen Router nicht mehr verfügbar, daher wird die Konversation erneut weitergeleitet.",
+          "client_model": "Der Client hat ein anderes Modell als {{model}} angefragt, daher wird die Konversation erneut weitergeleitet.",
+          "demoted": "{{policies}} haben {{model}} ans Ende verschoben, daher wird die Konversation erneut weitergeleitet."
+        },
+        "notApplied": {
+          "no_identity": "Es konnte keine Konversation erkannt werden: Es wird kein Modell beibehalten.",
+          "no_state": "Kein vorheriger Zug ist gespeichert (erste Runde, länger als 1 Stunde oder komprimierte Historie): Es wird kein Modell beibehalten."
+        }
       },
       "compat": {
         "title": "Schlussfolgerung deaktiviert",
@@ -3928,6 +3948,7 @@
         "exception": "eine Ausnahmeregel hat den Aufruf hierher geleitet",
         "client_model_required": "der Client hat dieses Modell genannt und der Router verlangt es",
         "tool_loop_model_kept": "Modell der laufenden Tool-Schleife beibehalten",
+        "cache_affinity": "Die Konversation bleibt bei diesem Modell (Cache-Affinität)",
         "single_candidate": "das einzige Modell, das antworten konnte",
         "experiment": "von einem Experiment gewählt",
         "orchestrator": "von einem Orchestrator gewählt",

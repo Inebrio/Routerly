@@ -717,7 +717,9 @@
         "priceFrom": "Sumber harga",
         "fromQuotaCost": "kos setara sambungan",
         "fromModel": "harga model",
-        "fromProvider": "harga awam di {{provider}}"
+        "fromProvider": "harga awam di {{provider}}",
+        "cache": "Cache arahan",
+        "noCache": "Tiada cache sah: polisi menahan diri"
       },
       "decisionCode": {
         "no_model": "tiada model keputusan dikonfigurasikan",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} gagal; {{served}} menjawab dan memegang tugas ini.",
         "failedError": "{{model}} memulangkan ralat.",
         "failedBudget": "{{model}} melebihi belanjawannya."
+      },
+      "cacheAffinity": {
+        "kept": "Perbualan kekal pada {{model}}, model yang melayani giliran sebelumnya.",
+        "keptSkipped": "Tidak ditanya, untuk mengekalkannya: {{policies}}.",
+        "resultKept": "Perbualan kekal pada {{model}}: tiada model diminta membuat keputusan.",
+        "released": {
+          "limit": "{{model}} telah mencapai had, jadi perbualan disalurkan semula.",
+          "privacy": "{{model}} tidak memenuhi keperluan privasi, jadi perbualan disalurkan semula.",
+          "resilience": "{{model}} sedang dalam tempoh pendinginan atau sambungannya gagal, jadi perbualan disalurkan semula.",
+          "excluded_by_policy": "Polisi mengecualikan {{model}}, jadi perbualan disalurkan semula.",
+          "model_unavailable": "{{model}} tidak lagi tersedia untuk router ini, jadi perbualan disalurkan semula.",
+          "client_model": "Klien meminta model lain daripada {{model}}, jadi perbualan disalurkan semula.",
+          "demoted": "{{policies}} memindahkan {{model}} ke hujung, jadi perbualan disalurkan semula."
+        },
+        "notApplied": {
+          "no_identity": "Tiada perbualan dapat dikenal pasti: tiada model dikekalkan.",
+          "no_state": "Tiada giliran sebelumnya diingati (giliran pertama, melebihi 1 jam, atau sejarah dipadatkan): tiada model dikekalkan."
+        }
       },
       "compat": {
         "title": "Penaakulan dimatikan",
@@ -3928,6 +3948,7 @@
         "exception": "peraturan pengecualian menghantar panggilan ke sini",
         "client_model_required": "klien menamakan model ini dan penghala mewajibkannya",
         "tool_loop_model_kept": "model gelung alat yang sedang berjalan dikekalkan",
+        "cache_affinity": "perbualan kekal pada model ini (afiniti cache)",
         "single_candidate": "satu-satunya model yang boleh menjawab",
         "experiment": "dipilih oleh eksperimen",
         "orchestrator": "dipilih oleh orkestrator",

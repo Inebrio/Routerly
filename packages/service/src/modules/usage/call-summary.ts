@@ -47,6 +47,7 @@ function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefine
   if (r.experimentId) return 'experiment';
   const note = str(result?.note);
   if (note === 'client_model_required' || note === 'tool_loop_model_kept') return note;
+  if (note === 'cache_affinity_kept') return 'cache_affinity';
   if (note === 'single_candidate_bypass') return 'single_candidate';
   if (recap) {
     if (recap.decision !== undefined) return 'ranking_decision_model';

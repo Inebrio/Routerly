@@ -47,6 +47,7 @@ describe('buildCallSummary', () => {
     expect(reason({ routedBy: 'exception' }, [intake()])).toBe('exception');
     expect(reason({}, [te('router:result', { note: 'tool_loop_model_kept' })])).toBe('tool_loop_model_kept');
     expect(reason({}, [te('router:result', { note: 'single_candidate_bypass' })])).toBe('single_candidate');
+    expect(reason({}, [te('router:result', { note: 'cache_affinity_kept' })])).toBe('cache_affinity');
     expect(reason({ experimentId: 'e1' }, [])).toBe('experiment');
     expect(reason({}, [attempt('big'), attempt('cheap')])).toBe('fallback_after_error');
     expect(reason({}, [recap([], { tie: { count: 2, models: ['cheap', 'big'] } })])).toBe('tie');
