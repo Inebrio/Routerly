@@ -240,7 +240,7 @@ export {
 } from './types/config.js';
 export type { CatalogSyncSummary, ModelUsage } from './types/config.js';
 export type { QuotaReserveConfig } from './types/config.js';
-export type { QuotaCost, ConnectionQuota, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
+export type { QuotaCost, ConnectionQuota, QuotaWeights, QuotaWeightOrigin, EffectiveQuotaWeight, EffectiveQuotaWeights, DeclaredQuotaWindow, QuotaOrigin, QuotaWindowKind, QuotaUnit, QuotaReading, QuotaWindowStatus } from './types/config.js';
 export { quotaWindowKind } from './types/config.js';
 export { AUXILIARY_SERVE_WITH } from './types/config.js';
 export type { AuxiliaryRequestsConfig, AuxiliaryServeWith } from './types/config.js';

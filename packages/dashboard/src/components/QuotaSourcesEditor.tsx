@@ -27,6 +27,8 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.headerMaxAgeSec ? { headerMaxAgeSec: v.headerMaxAgeSec } : {}),
     ...(v.declared?.length ? { declared: v.declared } : {}),
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
+    // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
+    ...(v.weights ? { weights: v.weights } : {}),
   };
   return Object.keys(out).length ? out : null;
 }
