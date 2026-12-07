@@ -106,32 +106,36 @@ export function RouterOptimizerTab() {
     if (!router) return;
     setErr('');
     setSaving(true);
+    // Each step sends the revision the previous one returned (the page's own would be a false conflict).
+    let latest = router;
     try {
-      let updated;
       if (!enabled) {
         // Off: only the switch is sent; the stored configuration is not rewritten, a pending profile change is dropped.
-        updated = await updateRouter(router.id, { name: router.name, models: router.models, optimizersEnabled: false });
+        latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: router.models, optimizersEnabled: false });
         draft.discard();
       } else {
         // Switch first when it changed, so the configuration below is saved as the one the router runs.
-        if (flagChanged) updated = await updateRouter(router.id, { name: router.name, models: router.models, optimizersEnabled: true });
+        if (flagChanged) latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: router.models, optimizersEnabled: true });
         if (draft.isCustom) {
           const payload: Parameters<typeof updateRouter>[1] = {
+            revision: latest.revision,
             name: router.name,
             models: router.models,
             optimizers: { steps: buildOptimizerSteps(rows) },
           };
-          updated = await updateRouter(router.id, payload);
-          if (draft.isPending) updated = await assignRouterProfiles(router.id, { optimizer: { mode: 'custom' } });
+          latest = await updateRouter(router.id, payload);
+          if (draft.isPending) latest = await assignRouterProfiles(router.id, { revision: latest.revision, optimizer: { mode: 'custom' } });
         } else {
           // null = profile mode with no profile; the saved custom steps stay stored but unused.
-          updated = await assignRouterProfiles(router.id, { optimizer: draft.selected ?? null });
+          latest = await assignRouterProfiles(router.id, { revision: latest.revision, optimizer: draft.selected ?? null });
         }
       }
-      setRouter(updated);
+      setRouter(latest);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
+      // Stop at the failed write: show the last saved state (and its revision) as Security does.
+      if (latest !== router) setRouter(latest);
       setErr(e instanceof Error ? e.message : t('routers.optimizer.errors.saveFailed'));
     } finally {
       setSaving(false);

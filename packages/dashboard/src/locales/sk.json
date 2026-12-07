@@ -1040,6 +1040,13 @@
       "skippedSteps": "Kroky preskočené pri modeloch s cache promptov kvôli ochrane cache: {{count}}.",
       "unavailable": "Stav ochrany cache nie je k dispozícii.",
       "settingsLink": "Nastavenia cache routera"
+    },
+    "revisionConflict": {
+      "title": "Router sa zmenil po otvorení tejto stránky: nič sa neuložilo",
+      "partial": "Router sa zmenil po otvorení tejto stránky: časť zmien sa uložila, zvyšok nie",
+      "discard": "Opätovné načítanie zahodí neuložené zmeny.",
+      "reload": "Znova načítať aktuálne údaje",
+      "reloadFailed": "Aktuálne údaje sa nepodarilo načítať. Skúste to znova."
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "Tieto modely nemôžu prijímať prevádzku: {{models}}. Povoľte ich v časti Modely alebo vyberte iné.",
     "api_key_required": "Ollama Cloud vyžaduje API kľúč. Vytvorte si ho na ollama.com/settings/keys",
     "authorization_expired": "Autorizácia GitHub vypršala alebo bola zrušená. Autorizujte znova.",
-    "github_unreachable": "GitHub je nedostupný. Skúste to znova."
+    "github_unreachable": "GitHub je nedostupný. Skúste to znova.",
+    "revision_conflict": "Údaje sa zmenili po otvorení stránky: nič sa neuložilo. Načítajte stránku znova, aby ste videli aktuálne údaje."
   },
   "access": {
     "title": "Prístup",

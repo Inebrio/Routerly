@@ -70,7 +70,7 @@ export function RouterUsersTab() {
     setErr('');
     setLoading(true);
     try {
-      const updated = await updateRouterMember(router!.id, userId, editRole);
+      const updated = await updateRouterMember(router!.id, userId, editRole, router!.members?.find(m => m.userId === userId)?.revision ?? '');
       setRouter(p => {
         /* v8 ignore next */
         if (!p) return p;

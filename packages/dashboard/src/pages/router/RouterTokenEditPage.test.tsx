@@ -41,6 +41,7 @@ const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 
 const mockToken = {
   id: 'tok-1',
+  revision: 'tr1',
   tokenSnippet: 'sk-rt-abcd',
   createdAt: '2024-01-01T00:00:00Z',
   labels: ['production'],
@@ -260,6 +261,7 @@ describe('RouterTokenEditPage — save', () => {
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
+      'tr1',
       expect.any(Array),
       expect.any(Array),
       expect.any(Object),
@@ -276,7 +278,7 @@ describe('RouterTokenEditPage — save', () => {
     await userEvent.selectOptions(modeSelect, 'disable');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
-      'proj-1', 'tok-1',
+      'proj-1', 'tok-1', 'tr1',
       [{ modelId: 'gpt-4', limitsMode: 'disable', limits: [] }],
       expect.any(Array), expect.any(Object), expect.any(Array),
     ));
@@ -292,6 +294,7 @@ describe('RouterTokenEditPage — save', () => {
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
+      'tr1',
       expect.any(Array),
       expect.any(Array),
       expect.any(Object),
@@ -651,7 +654,7 @@ describe('RouterTokenEditPage — rolling limit in token models (lines 67, 79)',
     await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
-    const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
+    const [, , , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, string | undefined, Array<{modelId: string; limits: unknown[]}>];
     // rowToLimit rolling was called → the saved limit should have rollingAmount
     expect(cleanedModels[0]!.limits[0]).toMatchObject({ windowType: 'rolling', rollingAmount: 6 });
   });
@@ -918,7 +921,7 @@ describe('RouterTokenEditPage — limitRowsToLimits filters empty values', () =>
     await userEvent.clear(valueInput);
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
-    const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
+    const [, , , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, string | undefined, Array<{modelId: string; limits: unknown[]}>];
     // Empty value → filtered out → no limits passed
     expect(cleanedModels[0]!.limits).toHaveLength(0);
   });
@@ -1008,7 +1011,7 @@ describe('RouterTokenEditPage — rowToLimit rollingAmount NaN fallback (line 67
     await userEvent.clear(rollingInput);
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
-    const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: Array<{rollingAmount: number}>}>];
+    const [, , , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, string | undefined, Array<{modelId: string; limits: Array<{rollingAmount: number}>}>];
     expect(cleanedModels[0]!.limits[0]!.rollingAmount).toBe(1);
   });
 });

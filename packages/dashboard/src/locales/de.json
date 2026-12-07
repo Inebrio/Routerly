@@ -1040,6 +1040,13 @@
       "skippedSteps": "Zum Schutz des Caches übersprungene Schritte bei Modellen mit Prompt-Cache: {{count}}.",
       "unavailable": "Status des Cache-Schutzes nicht verfügbar.",
       "settingsLink": "Cache-Einstellungen des Routers"
+    },
+    "revisionConflict": {
+      "title": "Der Router wurde nach dem Öffnen dieser Seite geändert: Es wurde nichts gespeichert",
+      "partial": "Der Router wurde nach dem Öffnen dieser Seite geändert: Ein Teil der Änderungen wurde gespeichert, der Rest nicht",
+      "discard": "Beim Neuladen werden die nicht gespeicherten Änderungen verworfen.",
+      "reload": "Aktuelle Daten neu laden",
+      "reloadFailed": "Die aktuellen Daten konnten nicht gelesen werden. Versuche es erneut."
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere.",
     "api_key_required": "Ollama Cloud benötigt einen API-Schlüssel. Erstelle einen unter ollama.com/settings/keys",
     "authorization_expired": "Die GitHub-Autorisierung ist abgelaufen oder wurde widerrufen. Autorisieren Sie erneut.",
-    "github_unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
+    "github_unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut.",
+    "revision_conflict": "Dies wurde nach dem Öffnen der Seite geändert: Es wurde nichts gespeichert. Lade die Seite neu, um die aktuellen Daten zu sehen."
   },
   "access": {
     "title": "Zugriff",

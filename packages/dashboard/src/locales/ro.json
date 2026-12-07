@@ -1040,6 +1040,13 @@
       "skippedSteps": "Pași omiși la modelele cu cache de prompturi, pentru a proteja cache-ul: {{count}}.",
       "unavailable": "Starea protecției cache-ului nu este disponibilă.",
       "settingsLink": "Setările de cache ale routerului"
+    },
+    "revisionConflict": {
+      "title": "Routerul s-a schimbat după deschiderea acestei pagini: nu s-a salvat nimic",
+      "partial": "Routerul s-a schimbat după deschiderea acestei pagini: o parte din modificări a fost salvată, restul nu",
+      "discard": "Reîncărcarea renunță la modificările nesalvate.",
+      "reload": "Reîncarcă datele actuale",
+      "reloadFailed": "Datele actuale nu au putut fi citite. Încearcă din nou."
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "Aceste modele nu pot primi trafic: {{models}}. Activați-le în Modele sau alegeți altele.",
     "api_key_required": "Ollama Cloud necesită o cheie API. Creați una la ollama.com/settings/keys",
     "authorization_expired": "Autorizarea GitHub a expirat sau a fost revocată. Autorizați din nou.",
-    "github_unreachable": "GitHub nu poate fi contactat. Încercați din nou."
+    "github_unreachable": "GitHub nu poate fi contactat. Încercați din nou.",
+    "revision_conflict": "Datele s-au schimbat după deschiderea paginii: nu s-a salvat nimic. Reîncarcă pagina pentru a vedea datele actuale."
   },
   "access": {
     "title": "Acces",

@@ -1040,6 +1040,13 @@
       "skippedSteps": "A gyorsítótár védelmében kihagyott lépések a promptgyorsítótáras modelleknél: {{count}}.",
       "unavailable": "A gyorsítótár-védelem állapota nem érhető el.",
       "settingsLink": "Az útválasztó gyorsítótár-beállításai"
+    },
+    "revisionConflict": {
+      "title": "A router megváltozott az oldal megnyitása után: semmi nem lett mentve",
+      "partial": "A router megváltozott az oldal megnyitása után: a módosítások egy része mentve lett, a többi nem",
+      "discard": "Az újratöltés elveti a nem mentett módosításokat.",
+      "reload": "Aktuális adatok újratöltése",
+      "reloadFailed": "Az aktuális adatokat nem sikerült beolvasni. Próbáld újra."
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "Ezek a modellek nem fogadhatnak forgalmat: {{models}}. Engedélyezze őket a Modellek oldalon, vagy válasszon másikat.",
     "api_key_required": "Az Ollama Cloud API-kulcsot igényel. Hozzon létre egyet itt: ollama.com/settings/keys",
     "authorization_expired": "A GitHub-engedélyezés lejárt vagy visszavonták. Engedélyezze újra.",
-    "github_unreachable": "A GitHub nem érhető el. Próbálja újra."
+    "github_unreachable": "A GitHub nem érhető el. Próbálja újra.",
+    "revision_conflict": "Az adatok az oldal megnyitása után megváltoztak: semmi nem lett mentve. Töltsd be újra az oldalt az aktuális adatokért."
   },
   "access": {
     "title": "Hozzáférés",

@@ -110,10 +110,11 @@ export function RouterSecurityTab() {
     if (!router) return;
     setErr('');
     setSaving(true);
+    // Each step sends the revision the previous one returned (the page's own would be a false conflict).
     let latest = router;
     try {
       if (!enabled) {
-        latest = await updateRouter(router.id, { name: router.name, models: modelsPayload(), securityEnabled: false, confirmDisableSecurity: true });
+        latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: modelsPayload(), securityEnabled: false, confirmDisableSecurity: true });
         draft.discard();
       } else {
         const strippedRules: GuardrailRule[] = rules.map(({ _id: _dropped, ...rest }) => rest);
@@ -129,16 +130,17 @@ export function RouterSecurityTab() {
         };
         if (draft.isCustom) {
           latest = await updateRouter(router.id, {
+            revision: latest.revision,
             name: router.name,
             models: modelsPayload(),
             guardrails: guardrailsPayload,
             pii: piiPayload,
           });
-          if (draft.isPending) latest = await assignRouterProfiles(router.id, { security: { mode: 'custom' } });
+          if (draft.isPending) latest = await assignRouterProfiles(router.id, { revision: latest.revision, security: { mode: 'custom' } });
         } else {
-          latest = await assignRouterProfiles(router.id, { security: draft.selected ?? null });
+          latest = await assignRouterProfiles(router.id, { revision: latest.revision, security: draft.selected ?? null });
         }
-        if (flagChanged) latest = await updateRouter(router.id, { name: router.name, models: modelsPayload(), securityEnabled: true });
+        if (flagChanged) latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: modelsPayload(), securityEnabled: true });
       }
       setRouter(latest);
       setSaved(true);

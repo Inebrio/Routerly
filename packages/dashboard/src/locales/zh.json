@@ -1040,6 +1040,13 @@
       "skippedSteps": "为保护缓存，在支持提示缓存的模型上跳过的步骤数：{{count}}。",
       "unavailable": "无法获取缓存保护状态。",
       "settingsLink": "路由器缓存设置"
+    },
+    "revisionConflict": {
+      "title": "打开此页面后路由器已被更改：未保存任何内容",
+      "partial": "打开此页面后路由器已被更改：部分更改已保存，其余未保存",
+      "discard": "重新加载会丢弃未保存的更改。",
+      "reload": "重新加载当前数据",
+      "reloadFailed": "无法读取当前数据。请重试。"
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
     "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
     "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
-    "github_unreachable": "无法连接到 GitHub。请重试。"
+    "github_unreachable": "无法连接到 GitHub。请重试。",
+    "revision_conflict": "页面打开后此数据已被更改：未保存任何内容。请重新加载页面以查看当前数据。"
   },
   "access": {
     "title": "访问",

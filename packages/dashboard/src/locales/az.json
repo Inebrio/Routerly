@@ -1040,6 +1040,13 @@
       "skippedSteps": "Keşi qorumaq üçün prompt keşli modellərdə buraxılan addımlar: {{count}}.",
       "unavailable": "Keş qorumasının vəziyyəti əlçatan deyil.",
       "settingsLink": "Routerin keş parametrləri"
+    },
+    "revisionConflict": {
+      "title": "Router bu səhifə açıldıqdan sonra dəyişdi: heç nə yadda saxlanmadı",
+      "partial": "Router bu səhifə açıldıqdan sonra dəyişdi: dəyişikliklərin bir hissəsi yadda saxlanıldı, qalanı yox",
+      "discard": "Yenidən yükləmə yadda saxlanmamış dəyişiklikləri ləğv edir.",
+      "reload": "Cari məlumatları yenidən yüklə",
+      "reloadFailed": "Cari məlumatları oxumaq mümkün olmadı. Yenidən cəhd edin."
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin.",
     "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın",
     "authorization_expired": "GitHub avtorizasiyasının vaxtı bitib və ya ləğv edilib. Yenidən avtorizasiya edin.",
-    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin."
+    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin.",
+    "revision_conflict": "Səhifə açıldıqdan sonra bu dəyişdi: heç nə yadda saxlanmadı. Cari məlumatları görmək üçün səhifəni yenidən yükləyin."
   },
   "access": {
     "title": "Giriş",

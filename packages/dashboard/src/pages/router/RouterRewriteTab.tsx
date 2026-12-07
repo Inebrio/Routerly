@@ -109,7 +109,7 @@ export function RouterRewriteTab() {
     if (maxCost !== '') cfg.maxExtraCostUsd = Number(maxCost);
     setSaving(true);
     try {
-      const updated = await updateRouter(router.id, { name: router.name, models: router.models, rewrite: cfg });
+      const updated = await updateRouter(router.id, { revision: router.revision, name: router.name, models: router.models, rewrite: cfg });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);

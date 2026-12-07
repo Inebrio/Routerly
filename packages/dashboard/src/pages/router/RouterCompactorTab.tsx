@@ -141,7 +141,7 @@ export function RouterCompactorTab() {
       : stored && { ...stored, enabled: false };
     setSaving(true);
     try {
-      const updated = await updateRouter(router.id, { name: router.name, models: router.models, compactor });
+      const updated = await updateRouter(router.id, { revision: router.revision, name: router.name, models: router.models, compactor });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);

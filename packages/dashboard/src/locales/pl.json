@@ -1040,6 +1040,13 @@
       "skippedSteps": "Kroki pominięte dla modeli z pamięcią podręczną promptów, aby ją chronić: {{count}}.",
       "unavailable": "Stan ochrony pamięci podręcznej jest niedostępny.",
       "settingsLink": "Ustawienia pamięci podręcznej routera"
+    },
+    "revisionConflict": {
+      "title": "Router zmienił się po otwarciu tej strony: nic nie zostało zapisane",
+      "partial": "Router zmienił się po otwarciu tej strony: część zmian została zapisana, reszta nie",
+      "discard": "Ponowne wczytanie odrzuca niezapisane zmiany.",
+      "reload": "Wczytaj aktualne dane",
+      "reloadFailed": "Nie udało się odczytać aktualnych danych. Spróbuj ponownie."
     }
   },
   "profile": {
@@ -5471,7 +5478,8 @@
     "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne.",
     "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys",
     "authorization_expired": "Autoryzacja GitHub wygasła lub została cofnięta. Autoryzuj ponownie.",
-    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
+    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie.",
+    "revision_conflict": "Dane zmieniły się po otwarciu strony: nic nie zostało zapisane. Wczytaj stronę ponownie, aby zobaczyć aktualne dane."
   },
   "access": {
     "title": "Dostęp",

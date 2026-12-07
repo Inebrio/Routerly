@@ -1040,6 +1040,13 @@
       "skippedSteps": "Étapes ignorées sur les modèles avec cache de prompt, pour protéger le cache : {{count}}.",
       "unavailable": "État de la protection du cache indisponible.",
       "settingsLink": "Réglages du cache du routeur"
+    },
+    "revisionConflict": {
+      "title": "Le routeur a changé après l'ouverture de cette page : rien n'a été enregistré",
+      "partial": "Le routeur a changé après l'ouverture de cette page : une partie des modifications a été enregistrée, le reste non",
+      "discard": "Le rechargement supprime les modifications non enregistrées.",
+      "reload": "Recharger les données actuelles",
+      "reloadFailed": "Impossible de lire les données actuelles. Réessayez."
     }
   },
   "profile": {
@@ -5470,7 +5477,8 @@
     "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres.",
     "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys",
     "authorization_expired": "L’autorisation GitHub a expiré ou a été révoquée. Autorisez à nouveau.",
-    "github_unreachable": "GitHub est injoignable. Réessayez."
+    "github_unreachable": "GitHub est injoignable. Réessayez.",
+    "revision_conflict": "Ces données ont changé après l'ouverture de la page : rien n'a été enregistré. Rechargez la page pour voir les données actuelles."
   },
   "access": {
     "title": "Accès",
