@@ -838,7 +838,8 @@
       "noText": "Odpowiedź nie zawiera tekstu.",
       "interruptedBadge": "Przerwana",
       "connectionCut": "Połączenie zostało zamknięte, zanim odpowiedź była kompletna.",
-      "chunksNotStored": "Złożona ze strumienia. Oryginalne fragmenty nie są przechowywane w śladzie."
+      "chunksNotStored": "Złożona ze strumienia. Oryginalne fragmenty nie zostały zachowane dla tego wywołania.",
+      "chunksTruncated": "Ślad przechowuje pierwsze {{kept}} z {{n}} fragmentów."
     }
   },
   "profile": {

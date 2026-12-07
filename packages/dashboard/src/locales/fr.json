@@ -838,7 +838,8 @@
       "noText": "La réponse ne contient pas de texte.",
       "interruptedBadge": "Interrompue",
       "connectionCut": "La connexion s’est fermée avant que la réponse soit complète.",
-      "chunksNotStored": "Reconstituée à partir du flux. Les fragments d’origine ne sont pas conservés dans la trace."
+      "chunksNotStored": "Recomposée à partir du flux. Les fragments d'origine n'ont pas été conservés pour cet appel.",
+      "chunksTruncated": "La trace conserve les {{kept}} premiers fragments sur {{n}}."
     }
   },
   "profile": {

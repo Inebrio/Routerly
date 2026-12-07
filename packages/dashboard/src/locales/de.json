@@ -838,7 +838,8 @@
       "noText": "Die Antwort enthält keinen Text.",
       "interruptedBadge": "Unterbrochen",
       "connectionCut": "Die Verbindung wurde geschlossen, bevor die Antwort vollständig war.",
-      "chunksNotStored": "Aus dem Stream zusammengesetzt. Die ursprünglichen Fragmente werden nicht in der Ablaufverfolgung gespeichert."
+      "chunksNotStored": "Aus dem Stream zusammengesetzt. Die ursprünglichen Chunks wurden für diesen Aufruf nicht gespeichert.",
+      "chunksTruncated": "Der Trace speichert die ersten {{kept}} von {{n}} Chunks."
     }
   },
   "profile": {

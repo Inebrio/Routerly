@@ -838,7 +838,8 @@
       "noText": "Cavabda mətn yoxdur.",
       "interruptedBadge": "Kəsildi",
       "connectionCut": "Cavab tamamlanmamış bağlantı bağlandı.",
-      "chunksNotStored": "Axından yığılıb. İlkin hissələr izləmədə saxlanmır."
+      "chunksNotStored": "Axından yenidən yığılıb. Bu çağırış üçün orijinal hissələr saxlanılmayıb.",
+      "chunksTruncated": "İz {{n}} hissədən ilk {{kept}} hissəni saxlayır."
     }
   },
   "profile": {

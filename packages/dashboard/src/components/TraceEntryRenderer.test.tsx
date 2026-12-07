@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import i18n from '../i18n';
 import { TraceEntryRenderer } from './TraceEntryRenderer';
 
@@ -1875,11 +1875,11 @@ describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)'
 describe('TraceEntryRenderer — recomposed answer of a snapshot (ROUT-892)', () => {
   const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'line one\nline two' }, finish_reason: 'stop' }] };
 
-  it('a streamed snapshot shows the text, one object and says the chunks are not kept', () => {
+  it('a streamed snapshot stored without its chunks shows the text, one object and says the chunks were not kept', () => {
     render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { body } }} />);
     const object = screen.getByRole('region', { name: 'Recomposed response' });
     expect(object.textContent).toContain('"finish_reason": "stop"');
-    expect(screen.getByText('Recomposed from the stream. The original chunks are not kept in the trace.')).toBeTruthy();
+    expect(screen.getByText('Recomposed from the stream. The original chunks were not kept for this call.')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Response view' })).toBeNull();
     cleanup();
@@ -1890,7 +1890,7 @@ describe('TraceEntryRenderer — recomposed answer of a snapshot (ROUT-892)', ()
     expect(screen.getByRole('status').textContent).toContain('stopped before the end');
     cleanup();
     render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { status: 200 }, content: { body } }} />);
-    expect(screen.queryByText(/not kept in the trace/)).toBeNull();
+    expect(screen.queryByText(/were not kept/)).toBeNull();
     cleanup();
   });
 
@@ -1908,6 +1908,35 @@ describe('TraceEntryRenderer — answer made of tool calls only (ROUT-892)', () 
     render(<TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: '', responseJSON: { type: 'message', content: [{ type: 'tool_use', name: 'weather' }] } } }} />);
     expect(screen.queryByText('response text')).toBeNull();
     expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"tool_use"');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — stream chunks kept in the trace (ROUT-892 AC2)', () => {
+  const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'Ciao' }, finish_reason: 'stop' }] };
+  const chunks = [{ at: 120, data: '{"choices":[{"delta":{"content":"Ci"}}]}' }, { at: 135, data: '{"choices":[{"delta":{"content":"ao"}}]}' }];
+
+  it('a streamed snapshot opens on the object; the chunks are one explicit click away, numbered and timed', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:from-provider', panel: 'response', details: { streamed: true }, content: { body, chunks } }} />);
+    expect(screen.getByRole('region', { name: 'Recomposed response' })).toBeTruthy();
+    expect(screen.queryByText(/were not kept/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Chunks (2)' }));
+    const table = screen.getByLabelText('Stream chunks as received');
+    expect(table.textContent).toContain('+135 ms');
+    expect(table.textContent).toContain('{"choices":[{"delta":{"content":"ao"}}]}');
+    cleanup();
+  });
+
+  it('a capped stream says how many chunks there were', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { body, chunks, chunksTotal: 1500 } }} />);
+    expect(screen.getByText('The trace keeps the first 2 of 1500 chunks.')).toBeTruthy();
+    cleanup();
+  });
+
+  it('a verbatim forward shows its chunks next to the object, not as detail fields', () => {
+    render(<TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: 'Ciao', responseJSON: { type: 'message', content: [{ type: 'text', text: 'Ciao' }] }, chunks } }} />);
+    expect(screen.getByRole('button', { name: 'Chunks (2)' })).toBeTruthy();
+    expect(screen.queryByText(/"at": 120/)).toBeNull();
     cleanup();
   });
 });

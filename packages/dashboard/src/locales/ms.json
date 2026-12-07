@@ -838,7 +838,8 @@
       "noText": "Respons tiada teks.",
       "interruptedBadge": "Terganggu",
       "connectionCut": "Sambungan ditutup sebelum respons lengkap.",
-      "chunksNotStored": "Disusun semula daripada strim. Cebisan asal tidak disimpan dalam jejak."
+      "chunksNotStored": "Disusun semula daripada strim. Cebisan asal tidak disimpan untuk panggilan ini.",
+      "chunksTruncated": "Jejak menyimpan {{kept}} cebisan pertama daripada {{n}}."
     }
   },
   "profile": {

@@ -838,7 +838,8 @@
       "noText": "Svaret har ingen tekst.",
       "interruptedBadge": "Avbrutt",
       "connectionCut": "Tilkoblingen ble lukket før svaret var komplett.",
-      "chunksNotStored": "Satt sammen fra strømmen. De opprinnelige fragmentene lagres ikke i sporingen."
+      "chunksNotStored": "Satt sammen fra strømmen. De opprinnelige bitene ble ikke lagret for dette kallet.",
+      "chunksTruncated": "Sporingen lagrer de første {{kept}} av {{n}} biter."
     }
   },
   "profile": {

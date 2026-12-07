@@ -838,7 +838,8 @@
       "noText": "Het antwoord bevat geen tekst.",
       "interruptedBadge": "Onderbroken",
       "connectionCut": "De verbinding werd gesloten voordat het antwoord compleet was.",
-      "chunksNotStored": "Samengesteld uit de stream. De oorspronkelijke fragmenten worden niet in de trace bewaard."
+      "chunksNotStored": "Opnieuw samengesteld uit de stream. De oorspronkelijke chunks zijn voor deze aanroep niet bewaard.",
+      "chunksTruncated": "De trace bewaart de eerste {{kept}} van {{n}} chunks."
     }
   },
   "profile": {

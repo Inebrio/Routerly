@@ -838,7 +838,8 @@
       "noText": "Odpoveď neobsahuje text.",
       "interruptedBadge": "Prerušené",
       "connectionCut": "Spojenie sa uzavrelo skôr, ako bola odpoveď úplná.",
-      "chunksNotStored": "Zložené z prúdu. Pôvodné fragmenty sa v stope neuchovávajú."
+      "chunksNotStored": "Zložené zo streamu. Pôvodné časti sa pre toto volanie neuložili.",
+      "chunksTruncated": "Trasovanie uchováva prvých {{kept}} z {{n}} častí."
     }
   },
   "profile": {

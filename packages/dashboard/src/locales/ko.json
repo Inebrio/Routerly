@@ -838,7 +838,8 @@
       "noText": "응답에 텍스트가 없습니다.",
       "interruptedBadge": "중단됨",
       "connectionCut": "응답이 완료되기 전에 연결이 닫혔습니다.",
-      "chunksNotStored": "스트림에서 재구성했습니다. 원본 청크는 추적에 보관되지 않습니다."
+      "chunksNotStored": "스트림에서 다시 구성했습니다. 이 호출의 원본 청크는 보관되지 않았습니다.",
+      "chunksTruncated": "트레이스는 청크 {{n}}개 중 처음 {{kept}}개를 보관합니다."
     }
   },
   "profile": {

@@ -838,7 +838,8 @@
       "noText": "Răspunsul nu conține text.",
       "interruptedBadge": "Întrerupt",
       "connectionCut": "Conexiunea s-a închis înainte ca răspunsul să fie complet.",
-      "chunksNotStored": "Recompus din flux. Fragmentele originale nu sunt păstrate în urmărire."
+      "chunksNotStored": "Recompusă din flux. Fragmentele originale nu au fost păstrate pentru acest apel.",
+      "chunksTruncated": "Urmărirea păstrează primele {{kept}} din {{n}} fragmente."
     }
   },
   "profile": {

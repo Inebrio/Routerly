@@ -838,7 +838,8 @@
       "noText": "A válasz nem tartalmaz szöveget.",
       "interruptedBadge": "Megszakadt",
       "connectionCut": "A kapcsolat lezárult, mielőtt a válasz teljes lett volna.",
-      "chunksNotStored": "Az adatfolyamból összeállítva. Az eredeti töredékeket a nyomkövetés nem őrzi meg."
+      "chunksNotStored": "A streamből összerakva. Az eredeti darabokat ennél a hívásnál nem őriztük meg.",
+      "chunksTruncated": "A nyomkövetés {{n}} darabból az első {{kept}} darabot őrzi meg."
     }
   },
   "profile": {

@@ -838,7 +838,8 @@
       "noText": "La respuesta no contiene texto.",
       "interruptedBadge": "Interrumpida",
       "connectionCut": "La conexión se cerró antes de que la respuesta estuviera completa.",
-      "chunksNotStored": "Recompuesta a partir del flujo. Los fragmentos originales no se conservan en la traza."
+      "chunksNotStored": "Recompuesta a partir del stream. Los fragmentos originales no se conservaron para esta llamada.",
+      "chunksTruncated": "La traza conserva los primeros {{kept}} de {{n}} fragmentos."
     }
   },
   "profile": {

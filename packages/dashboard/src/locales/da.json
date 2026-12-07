@@ -838,7 +838,8 @@
       "noText": "Svaret indeholder ingen tekst.",
       "interruptedBadge": "Afbrudt",
       "connectionCut": "Forbindelsen blev lukket, før svaret var færdigt.",
-      "chunksNotStored": "Sammensat ud fra streamen. De oprindelige fragmenter gemmes ikke i sporingen."
+      "chunksNotStored": "Samlet igen fra streamen. De oprindelige bidder blev ikke gemt for dette kald.",
+      "chunksTruncated": "Sporingen gemmer de første {{kept}} af {{n}} bidder."
     }
   },
   "profile": {

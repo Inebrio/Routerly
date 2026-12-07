@@ -838,7 +838,8 @@
       "noText": "Vastauksessa ei ole tekstiä.",
       "interruptedBadge": "Keskeytynyt",
       "connectionCut": "Yhteys sulkeutui ennen kuin vastaus oli valmis.",
-      "chunksNotStored": "Koottu virrasta. Alkuperäisiä osia ei säilytetä jäljityksessä."
+      "chunksNotStored": "Koottu striimistä. Alkuperäisiä paloja ei säilytetty tälle kutsulle.",
+      "chunksTruncated": "Jäljitys säilyttää ensimmäiset {{kept}}/{{n}} palaa."
     }
   },
   "profile": {

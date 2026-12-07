@@ -838,7 +838,8 @@
       "noText": "响应中没有文本。",
       "interruptedBadge": "已中断",
       "connectionCut": "连接在响应完成之前关闭。",
-      "chunksNotStored": "由流重组而成。追踪中不保留原始数据块。"
+      "chunksNotStored": "由流重新组合而成。此调用未保留原始分块。",
+      "chunksTruncated": "跟踪保留 {{n}} 个分块中的前 {{kept}} 个。"
     }
   },
   "profile": {

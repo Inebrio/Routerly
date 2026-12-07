@@ -1,6 +1,7 @@
 import React from 'react';
 import { Facts } from './Facts';
 import { ResponseObjectView } from './ResponseObjectView';
+import type { ReceivedChunk } from '../utils/chatReply';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
@@ -222,6 +223,12 @@ function bodyText(body: unknown): string | undefined {
   return undefined;
 }
 
+/** The stream chunks a trace entry kept (ROUT-892), and the line saying what is missing: older records kept none, long streams are capped. */
+function chunkProps(chunks: ReceivedChunk[] | undefined, total: unknown, streamed: boolean, t: TFunction): { chunks?: ReceivedChunk[]; note?: string } {
+  if (!chunks?.length) return streamed ? { note: t('common.responseView.chunksNotStored') } : {};
+  return { chunks, ...(typeof total === 'number' && total > chunks.length ? { note: t('common.responseView.chunksTruncated', { kept: chunks.length, n: total }) } : {}) };
+}
+
 /**
  * Captured prompt/answer text of an entry (ROUT-439): the messages as role + text,
  * the answer body as text with its full JSON below, anything else as JSON.
@@ -230,7 +237,8 @@ function bodyText(body: unknown): string | undefined {
 export function CapturedContent({ content, details }: { content: Record<string, unknown>; details?: Record<string, unknown> }) {
   const { t } = useTranslation();
   // `responseText` is how streamed answers were snapshotted before the recomposed object (ROUT-892).
-  const { messages, body, responseText, ...rest } = content;
+  const { messages, body, responseText, chunks, chunksTotal, ...rest } = content;
+  const kept = Array.isArray(chunks) ? chunks as ReceivedChunk[] : undefined;
   const box: React.CSSProperties = {
     margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
     background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
@@ -250,11 +258,11 @@ export function CapturedContent({ content, details }: { content: Record<string, 
         );
       })}
       {text && <div style={box}>{text}</div>}
-      {body !== undefined && (
+      {(body !== undefined || kept) && (
         <ResponseObjectView
           response={body}
           interrupted={details?.interrupted === true}
-          {...(details?.streamed === true ? { note: t('common.responseView.chunksNotStored') } : {})}
+          {...chunkProps(kept, chunksTotal, details?.streamed === true, t)}
         />
       )}
       {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
@@ -309,7 +317,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
   // Prompts and answers live in `content` (only present when the router opted in);
   // traces recorded before 0.4.0 still carry them inside `details`.
-  const { systemPrompt, responseText, responseJSON, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const { systemPrompt, responseText, responseJSON, chunks, chunksTotal, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
   const isContentSnapshot = e.message.startsWith('content:');
   const hasContent = e.content != null && Object.keys(e.content).length > 0;
   const thinkingText = String(e.content?.text ?? e.details?.text ?? '');
@@ -387,7 +395,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           )}
 
           {/* The whole answer object (routing calls and verbatim forwards) */}
-          {responseJSON != null && <ResponseObjectView response={responseJSON} />}
+          {responseJSON != null && <ResponseObjectView response={responseJSON} {...chunkProps(Array.isArray(chunks) ? chunks as ReceivedChunk[] : undefined, chunksTotal, false, t)} />}
         </div>
 
       ) : isCacheEmbedding ? (

@@ -838,7 +838,8 @@
       "noText": "Jibu halina maandishi.",
       "interruptedBadge": "Limekatizwa",
       "connectionCut": "Muunganisho ulifungwa kabla jibu halijakamilika.",
-      "chunksNotStored": "Limeunganishwa upya kutoka kwenye mtiririko. Vipande asili havihifadhiwi kwenye ufuatiliaji."
+      "chunksNotStored": "Imeunganishwa upya kutoka kwenye mtiririko. Vipande asili havikuhifadhiwa kwa mwito huu.",
+      "chunksTruncated": "Ufuatiliaji huhifadhi vipande {{kept}} vya kwanza kati ya {{n}}."
     }
   },
   "profile": {

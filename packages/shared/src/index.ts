@@ -325,5 +325,5 @@ export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, sso
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
 
 // Recomposition of a streamed answer into one object (ROUT-892)
-export { createResponseAssembler } from './response-assembly.js';
-export type { AssembledResponse, ResponseAssembler } from './response-assembly.js';
+export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT } from './response-assembly.js';
+export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from './response-assembly.js';

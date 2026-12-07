@@ -739,6 +739,7 @@ describe('forwardAnthropicOAuth trace reporting', () => {
     expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({
       responseText: 'hi',
       responseJSON: { type: 'message', role: 'assistant', content: [{ type: 'text', text: 'hi' }], stop_reason: null, usage: { input_tokens: 5, output_tokens: 16 } },
+      chunks: expect.any(Array),
     })
   })
 
@@ -761,6 +762,9 @@ describe('forwardAnthropicOAuth trace reporting', () => {
     expect(content.responseText).toBe('Meteo 🌦️')
     expect(content.responseJSON.stop_reason).toBe('tool_use')
     expect(content.responseJSON.content[1]).toEqual({ type: 'tool_use', id: 'tu', name: 'weather', input: { city: 'Roma' } })
+    // The events as received, in order, each with its arrival time (ROUT-892 AC2).
+    expect(content.chunks.map((c: { data: string }) => c.data)).toEqual(stream.split('\n\n').filter(Boolean).map((l) => l.slice(6)))
+    expect(content.chunks.every((c: { at: number }) => typeof c.at === 'number' && c.at >= 0)).toBe(true)
   })
 
   it('a non-streaming body is captured as received (ROUT-892)', async () => {

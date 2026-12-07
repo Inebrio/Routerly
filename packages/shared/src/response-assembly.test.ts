@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { createResponseAssembler } from './response-assembly.js'
+import { createChunkRecorder, createResponseAssembler } from './response-assembly.js'
 
 function assemble(events: unknown[]) {
   const a = createResponseAssembler()
@@ -150,5 +150,27 @@ describe('createResponseAssembler — Anthropic events', () => {
   it('a non-streaming message body is returned as it is', () => {
     const body = { type: 'message', role: 'assistant', content: [{ type: 'text', text: 'hi' }], stop_reason: 'end_turn' }
     expect(assemble([body])).toEqual({ response: body, complete: true })
+  })
+})
+
+describe('createChunkRecorder (ROUT-892: the stream as received, for the trace)', () => {
+  it('keeps every chunk in order with its arrival time from the start', () => {
+    const r = createChunkRecorder(Date.now() - 50)
+    r.push('{"a":1}')
+    r.push('{"a":2}')
+    const { chunks, chunksTotal } = r.content()
+    expect(chunks.map((c) => c.data)).toEqual(['{"a":1}', '{"a":2}'])
+    expect(chunks[0]!.at).toBeGreaterThanOrEqual(50)
+    expect(chunksTotal).toBeUndefined()
+  })
+
+  it('past the limit keeps the first chunks and counts all of them', () => {
+    const r = createChunkRecorder(Date.now(), 2)
+    for (const d of ['1', '2', '3']) r.push(d)
+    expect(r.content()).toEqual({ chunks: [expect.objectContaining({ data: '1' }), expect.objectContaining({ data: '2' })], chunksTotal: 3 })
+  })
+
+  it('nothing received: no chunks', () => {
+    expect(createChunkRecorder(Date.now()).content()).toEqual({ chunks: [] })
   })
 })

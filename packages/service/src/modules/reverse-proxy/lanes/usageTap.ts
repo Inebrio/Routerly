@@ -1,6 +1,6 @@
 import { Transform } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
-import { createResponseAssembler } from '@routerly/shared';
+import { createChunkRecorder, createResponseAssembler, type ReceivedStreamChunk } from '@routerly/shared';
 
 export interface TappedUsage {
   /** Total input tokens, cache reads and writes included (same convention as the SDK adapters). */
@@ -12,6 +12,10 @@ export interface TappedUsage {
   text?: string;
   /** The whole answer recomposed as one `message` object (ROUT-892); same condition as `text`. */
   response?: Record<string, unknown>;
+  /** The SSE `data:` payloads as received, capped; same condition as `text`. */
+  chunks?: ReceivedStreamChunk[];
+  /** How many there were, when more than `chunks` kept. */
+  chunksTotal?: number;
 }
 
 type RawUsage = Record<string, unknown> | undefined;
@@ -60,10 +64,11 @@ function answerText(response: Record<string, unknown>): string {
  * is torn down, with whatever usage was seen. Parse errors are swallowed: the
  * client's bytes are never affected.
  */
-export function createUsageTap(contentType: string | null, onDone: (u: TappedUsage) => void, captureContent = false): Transform {
+export function createUsageTap(contentType: string | null, onDone: (u: TappedUsage) => void, captureContent = false, startedAt = Date.now()): Transform {
   const sse = (contentType ?? '').toLowerCase().includes('text/event-stream');
   const acc: Record<string, number> = {};
   const assembly = captureContent ? createResponseAssembler() : undefined;
+  const received = captureContent && sse ? createChunkRecorder(startedAt) : undefined;
   let pending = ''; // SSE: incomplete trailing line; JSON: whole body. ponytail: JSON body buffered whole, fine for non-stream responses.
   const decoder = new StringDecoder('utf8'); // a chunk may end inside a multi-byte character
   let done = false;
@@ -80,12 +85,15 @@ export function createUsageTap(contentType: string | null, onDone: (u: TappedUsa
     }
     const response = assembly?.result().response;
     const text = response ? answerText(response) : '';
-    onDone({ ...toUsage(acc), ...(text ? { text } : {}), ...(response ? { response } : {}) });
+    const kept = received?.content();
+    onDone({ ...toUsage(acc), ...(text ? { text } : {}), ...(response ? { response } : {}), ...(kept?.chunks.length ? kept : {}) });
   };
   // Without capture only the lines that carry usage are parsed.
   const eat = (line: string): void => {
     if (!line.startsWith('data:') || !(assembly || line.includes('"usage"'))) return;
-    try { read(line.slice(5)); } catch { /* ignore */ }
+    const payload = line.slice(5).trim();
+    if (payload && payload !== '[DONE]') received?.push(payload);
+    try { read(payload); } catch { /* ignore */ }
   };
   const t = new Transform({
     transform(chunk: Buffer, _enc, cb) {

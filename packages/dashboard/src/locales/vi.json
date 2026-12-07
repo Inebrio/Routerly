@@ -838,7 +838,8 @@
       "noText": "Phản hồi không có văn bản.",
       "interruptedBadge": "Bị gián đoạn",
       "connectionCut": "Kết nối đã đóng trước khi phản hồi hoàn tất.",
-      "chunksNotStored": "Được ghép lại từ luồng. Các mảnh gốc không được lưu trong dấu vết."
+      "chunksNotStored": "Được ghép lại từ luồng. Các mảnh gốc không được lưu cho lần gọi này.",
+      "chunksTruncated": "Dấu vết lưu {{kept}} mảnh đầu tiên trong số {{n}} mảnh."
     }
   },
   "profile": {

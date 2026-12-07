@@ -838,7 +838,8 @@
       "noText": "応答にテキストがありません。",
       "interruptedBadge": "中断",
       "connectionCut": "応答が完了する前に接続が閉じられました。",
-      "chunksNotStored": "ストリームから再構成しました。元のチャンクはトレースに保存されません。"
+      "chunksNotStored": "ストリームから再構成しました。この呼び出しでは元のチャンクは保存されていません。",
+      "chunksTruncated": "トレースには {{n}} 個中、最初の {{kept}} 個のチャンクが保存されます。"
     }
   },
   "profile": {

@@ -838,7 +838,8 @@
       "noText": "The response has no text.",
       "interruptedBadge": "Interrupted",
       "connectionCut": "The connection closed before the response was complete.",
-      "chunksNotStored": "Recomposed from the stream. The original chunks are not kept in the trace."
+      "chunksNotStored": "Recomposed from the stream. The original chunks were not kept for this call.",
+      "chunksTruncated": "The trace keeps the first {{kept}} of {{n}} chunks."
     }
   },
   "profile": {

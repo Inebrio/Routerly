@@ -838,7 +838,8 @@
       "noText": "Walang teksto ang tugon.",
       "interruptedBadge": "Naputol",
       "connectionCut": "Nagsara ang koneksyon bago nakumpleto ang tugon.",
-      "chunksNotStored": "Muling binuo mula sa stream. Hindi itinatago sa trace ang mga orihinal na piraso."
+      "chunksNotStored": "Binuo muli mula sa stream. Hindi itinago ang mga orihinal na chunk para sa tawag na ito.",
+      "chunksTruncated": "Itinatago ng trace ang unang {{kept}} sa {{n}} chunk."
     }
   },
   "profile": {

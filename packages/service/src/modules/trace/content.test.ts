@@ -7,6 +7,7 @@ import { traceModule } from './index.js'
 import { publishTrace } from './publish.js'
 import { makeTraceStreamHandler } from './routes.js'
 import { contentSnapshots } from './snapshots.js'
+import { TRACE_CHUNK_LIMIT } from '@routerly/shared'
 
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(async (k: string) => (k === 'profiles' ? [{ id: 'p-on', kind: 'routing', traceContent: true }, { id: 'p-off', kind: 'routing' }] : k === 'settings' ? settings : {})),
@@ -191,7 +192,11 @@ describe('content capture (ROUT-439)', () => {
     await ingressOf(pipe).run(ctx)
     await contentSnapshots.find((p) => p.id === 'trace.content.from-provider')!.run(ctx)
     for await (const _ of ctx.result!.body as AsyncIterable<unknown>) { /* the lane writes the chunks */ }
-    expect(getTrace('t')![0]!.content).toEqual({
+    const { chunks, ...content } = getTrace('t')![0]!.content as any
+    // The chunks as received, in order, with their arrival time (ROUT-892 AC2).
+    expect(chunks.map((c: { data: string }) => { const ch = JSON.parse(c.data).choices[0]; return ch ? ch.finish_reason : 'usage' })).toEqual([null, 'tool_calls', 'usage'])
+    expect(chunks.every((c: { at: number }) => typeof c.at === 'number' && c.at >= 0)).toBe(true)
+    expect(content).toEqual({
       body: {
         id: 'c', object: 'chat.completion', created: 1, model: 'm',
         choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'tc', type: 'function', function: { name: 'weather', arguments: '{"city":"Roma"}' } }] }, finish_reason: 'tool_calls' }],
@@ -212,8 +217,22 @@ describe('content capture (ROUT-439)', () => {
     }
     expect(getTrace('cut')![0]!.details).toEqual({ streamed: true, interrupted: true })
     expect((getTrace('cut')![0]!.content as any).body.choices[0].message.content).toBe('half')
+    expect((getTrace('cut')![0]!.content as any).chunks).toHaveLength(1)
     expect(getTrace('dead')![0]!.details).toEqual({ streamed: true, interrupted: true })
     expect(getTrace('dead')![0]!.content).toBeUndefined()
+  })
+
+  it('a long stream keeps the first chunks and says how many there were (ROUT-892)', async () => {
+    const { pipe } = await pipeline()
+    async function* src() { for (let i = 0; i < TRACE_CHUNK_LIMIT + 5; i++) yield { choices: [{ delta: { content: 'x' } }] } }
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true }, result: { kind: 'stream', body: src() } })
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots.find((p) => p.id === 'trace.content.from-provider')!.run(ctx)
+    for await (const _ of ctx.result!.body as AsyncIterable<unknown>) { /* drain */ }
+    const content = getTrace('t')![0]!.content as any
+    expect(content.chunks).toHaveLength(TRACE_CHUNK_LIMIT)
+    expect(content.chunksTotal).toBe(TRACE_CHUNK_LIMIT + 5)
+    expect(content.body.choices[0].message.content).toHaveLength(TRACE_CHUNK_LIMIT + 5) // the answer stays whole
   })
 
   it('streamed answer with capture off: no tap, no text (AC1)', async () => {

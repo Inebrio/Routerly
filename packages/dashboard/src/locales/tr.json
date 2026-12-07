@@ -838,7 +838,8 @@
       "noText": "Yanıtta metin yok.",
       "interruptedBadge": "Kesildi",
       "connectionCut": "Yanıt tamamlanmadan bağlantı kapandı.",
-      "chunksNotStored": "Akıştan birleştirildi. Özgün parçalar izlemede saklanmaz."
+      "chunksNotStored": "Akıştan yeniden oluşturuldu. Bu çağrı için özgün parçalar saklanmadı.",
+      "chunksTruncated": "İz, {{n}} parçanın ilk {{kept}} tanesini saklar."
     }
   },
   "profile": {

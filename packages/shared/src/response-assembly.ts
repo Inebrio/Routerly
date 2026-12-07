@@ -285,3 +285,25 @@ export function createResponseAssembler(): ResponseAssembler {
     },
   };
 }
+
+/** One stream event as received, with its arrival time in ms from the start of the request. */
+export interface ReceivedStreamChunk { at: number; data: string }
+
+/** Chunks a trace snapshot keeps; past it they are only counted (a long answer has one per token). */
+export const TRACE_CHUNK_LIMIT = 1000;
+
+/** Records the events of a stream as they pass, for the trace's view of the chunks (ROUT-892). */
+export function createChunkRecorder(startedAt: number, limit = TRACE_CHUNK_LIMIT) {
+  const chunks: ReceivedStreamChunk[] = [];
+  let total = 0;
+  return {
+    push(data: string): void {
+      total++;
+      if (chunks.length < limit) chunks.push({ at: Date.now() - startedAt, data });
+    },
+    /** `chunksTotal` only when some were not kept. */
+    content(): { chunks: ReceivedStreamChunk[]; chunksTotal?: number } {
+      return { chunks, ...(total > chunks.length ? { chunksTotal: total } : {}) };
+    },
+  };
+}
