@@ -288,7 +288,7 @@ export type { NotificationCategory, NotificationEventMeta } from './types/notifi
 // Usage request types: what a call asked for, derived from its path (T60)
 export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheSwitchSummary,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheQuotaMetrics, CacheQuotaSummary, CacheSwitchSummary,
 } from './types/usage.js';
 
 // Prompt-cache accounting of usage records (ROUT-1135)
