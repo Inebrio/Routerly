@@ -5,6 +5,7 @@ import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
+import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import { modelKind } from './model-kind.js';
@@ -2369,6 +2370,11 @@ export interface CacheSwitchStat {
   /** USD of the rewritten tokens at this model's input price (cache write price when the provider reports writes). Null when the model has no price or the tokens are unknown. */
   cost: number | null;
   reason: 'model_change';
+  /**
+   * Set when the `inertia` policy in `always` mode held a model and this call was answered by another one (ROUT-1214): why the hold
+   * ended (the engine released it) or `upstream_failed` (the held model was tried and failed). Absent when the hold was kept or not set.
+   */
+  pinReleased?: PinReleaseReason | 'upstream_failed';
 }
 
 /** What a routing call (`callType: 'routing'`) decided for: the kind of policy that made it (ROUT-1102). */
