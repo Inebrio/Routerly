@@ -1,7 +1,7 @@
 import { appendFile, rename, unlink, mkdir, chmod, open, stat, writeFile, type FileHandle } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import lockfile from 'proper-lockfile';
-import type { UsageRecord, UsageRetentionConfig } from '@routerly/shared';
+import type { UsageFileStats, UsageRecord, UsageRetentionConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 
 // Same retry budget as writeConfig()'s lock in loader.ts — this file shares
@@ -247,6 +247,30 @@ export async function readUsageNdjson(): Promise<UsageRecord[]> {
   const snapshot = c.records.slice();
   tsIndex.set(snapshot, c.ts); // append-only; usageSince reads only snapshot.length entries
   return snapshot;
+}
+
+/**
+ * Size and content of usage.ndjson for `GET /api/usage/storage` (ROUT-1243). `bytes` is the
+ * size on disk, `records` and `oldestAt` come from the mirror (no second read of the file);
+ * `oldestAt` is the minimum, not the first record: concurrent appends land slightly out of order.
+ * A missing file is 0, 0, null.
+ */
+export async function usageStats(): Promise<UsageFileStats> {
+  let bytes: number;
+  try {
+    bytes = (await stat(CONFIG_PATHS.usage)).size;
+  } catch (err: unknown) {
+    if (isNodeError(err) && err.code === 'ENOENT') return { bytes: 0, records: 0, oldestAt: null };
+    throw err;
+  }
+  const records = await readUsageNdjson();
+  let oldest = Number.POSITIVE_INFINITY;
+  let oldestAt: string | null = null;
+  for (const r of records) {
+    const ms = toMs(r);
+    if (ms < oldest) { oldest = ms; oldestAt = r.timestamp; }
+  }
+  return { bytes, records: records.length, oldestAt };
 }
 
 /**

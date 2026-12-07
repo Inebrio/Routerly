@@ -361,6 +361,43 @@ describe('routerly audit revert', () => {
     expect(posts()).toEqual([['POST', '/api/audit/c1/revert', { confirmDisableSecurity: true }]]);
   });
 
+  it('data loss: in a terminal explains, asks and retries with the confirmation (ROUT-1243)', async () => {
+    setTty(true);
+    let n = 0;
+    mockApi.mockImplementation(async (m: string, p: string) => {
+      if (m === 'GET') return p === '/api/audit/c1' ? entry : { name: 'Main' };
+      if (n++ === 0) throw new ApiError(422, 'This retention is stricter than the current one', 'data_loss_unconfirmed', undefined, {});
+      return ok;
+    });
+    mockAsk.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: true });
+    const { out, err } = io();
+    await run('revert', 'c1');
+    expect(err.join('\n')).toContain('stricter');
+    expect(posts()).toEqual([['POST', '/api/audit/c1/revert', {}], ['POST', '/api/audit/c1/revert', { confirmDataLoss: true }]]);
+    expect(out.join('\n')).toContain('Undone c1.');
+  });
+
+  it('data loss without a terminal: says --confirm-data-loss and writes nothing (ROUT-1243)', async () => {
+    setTty(false);
+    routes({ 'GET /api/audit/c1': entry, 'GET /api/routers/r1': { name: 'Main' }, 'POST /api/audit/c1/revert': new ApiError(422, 'stricter', 'data_loss_unconfirmed', undefined, {}) });
+    const { err, exit } = io();
+    await expect(run('revert', 'c1', '--yes')).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Pass --confirm-data-loss to confirm. Nothing was changed.');
+    expect(posts()).toHaveLength(1);
+  });
+
+  it('--confirm-data-loss sends the confirmation, alone or with the security one (ROUT-1243)', async () => {
+    routes({ 'GET /api/audit/c1': entry, 'GET /api/routers/r1': { name: 'Main' }, 'POST /api/audit/c1/revert': ok });
+    io();
+    await run('revert', 'c1', '--yes', '--confirm-data-loss');
+    await run('revert', 'c1', '--yes', '--confirm-data-loss', '--confirm-disable-security');
+    expect(posts()).toEqual([
+      ['POST', '/api/audit/c1/revert', { confirmDataLoss: true }],
+      ['POST', '/api/audit/c1/revert', { confirmDisableSecurity: true, confirmDataLoss: true }],
+    ]);
+  });
+
   it('409 lists the fields that changed, with expected and current values', async () => {
     const body = { error: 'config_change_conflict', message: 'changed', fields: [{ field: 'name', expected: 'new', current: 'other' }, { field: '*', expected: null, current: null }] };
     routes({ 'GET /api/audit/c1': entry, 'GET /api/routers/r1': { name: 'Main' }, 'POST /api/audit/c1/revert': new ApiError(409, 'changed', 'config_change_conflict', undefined, body) });
