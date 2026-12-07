@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "The type conflicts with the capabilities declared for this model.",
           "kind_not_supported": "This provider only serves decision models."
+        },
+        "inUse": {
+          "message": "This model is used in these places. Changing its type affects them:",
+          "confirm": "Change type"
         }
       }
     },

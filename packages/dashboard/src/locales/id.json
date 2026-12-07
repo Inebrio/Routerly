@@ -3134,6 +3134,10 @@
         "errors": {
           "kind_conflict": "Jenis ini bertentangan dengan kemampuan yang dinyatakan untuk model ini.",
           "kind_not_supported": "Penyedia ini hanya melayani model keputusan."
+        },
+        "inUse": {
+          "message": "Model ini digunakan di tempat-tempat ini. Mengubah jenisnya akan memengaruhi mereka:",
+          "confirm": "Ubah jenis"
         }
       }
     },
