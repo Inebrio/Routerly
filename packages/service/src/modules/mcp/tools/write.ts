@@ -154,7 +154,7 @@ export const reorderRouterModelsTool: McpToolEntry = {
   scope: 'write',
   permission: 'router:write',
   requires: CONFIG_STORE,
-  async handler(input, authCtx) {
+  async handler(input, authCtx, api) {
     const { routerId, modelIds } = (input ?? {}) as { routerId?: string; modelIds?: unknown }
     if (!Array.isArray(modelIds) || !modelIds.every((id) => typeof id === 'string')) {
       return errorResult('modelIds must be an array of model ids')
@@ -162,44 +162,37 @@ export const reorderRouterModelsTool: McpToolEntry = {
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
 
-    let error: string | undefined
-    let ordered: { modelId: string; prompt?: string }[] = []
-    await updateConfig('routers', (routers) => {
-      const index = routers.findIndex((p) => p.id === resolved.router.id)
-      if (index === -1) {
-        error = 'Router not found'
-        return routers
-      }
-      const router = routers[index]!
-      const current = router.models ?? []
-      const wanted = modelIds as string[]
-      const unknown = wanted.filter((id) => !current.some((m) => m.modelId === id))
-      const repeated = [...new Set(wanted.filter((id, i) => wanted.indexOf(id) !== i))]
-      const missing = current.map((m) => m.modelId).filter((id) => !wanted.includes(id))
-      if (unknown.length || repeated.length || missing.length) {
-        const parts: string[] = []
-        if (unknown.length) parts.push(`not in the router: ${unknown.join(', ')}`)
-        if (repeated.length) parts.push(`repeated: ${repeated.join(', ')}`)
-        if (missing.length) parts.push(`missing: ${missing.join(', ')}`)
-        error = `modelIds must list every model of the router exactly once (${parts.join('; ')}). Nothing was changed.`
-        return routers
-      }
-      // Whole rows move; only their order changes.
-      const rows = wanted.map((id) => current.find((m) => m.modelId === id)!)
-      ordered = rows.map((m) => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) }))
-      const next = [...routers]
-      next[index] = { ...router, models: rows }
-      return next
+    // Fresh read (authCtx.routers is a copy taken when the call started), then the route's own write:
+    // validation, permission, scope and audit (with before/after) are the route's.
+    const router = (await readConfig('routers')).find((p) => p.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    const current = router.models ?? []
+    const wanted = modelIds as string[]
+    const unknown = wanted.filter((id) => !current.some((m) => m.modelId === id))
+    const repeated = [...new Set(wanted.filter((id, i) => wanted.indexOf(id) !== i))]
+    const missing = current.map((m) => m.modelId).filter((id) => !wanted.includes(id))
+    if (unknown.length || repeated.length || missing.length) {
+      const parts: string[] = []
+      if (unknown.length) parts.push(`not in the router: ${unknown.join(', ')}`)
+      if (repeated.length) parts.push(`repeated: ${repeated.join(', ')}`)
+      if (missing.length) parts.push(`missing: ${missing.join(', ')}`)
+      return errorResult(`modelIds must list every model of the router exactly once (${parts.join('; ')}). Nothing was changed.`)
+    }
+    // The route keeps enabled, limits and thresholds of each stored row; only order (and prompt) travel.
+    const body = wanted.map((id) => {
+      const row = current.find((m) => m.modelId === id)!
+      return { modelId: id, ...(row.prompt ? { prompt: row.prompt } : {}) }
     })
-    if (error) return errorResult(error)
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { models: body } })
+    if (res.status >= 400) return apiResult(res)
 
-    return jsonResult({ routerId: resolved.router.id, models: ordered })
+    return jsonResult({ routerId: router.id, models: body })
   },
 }
 
 /**
- * set_router_quota_last_resort: sets the router's `quotaLastResort` flag (ROUT-1059), the same write as
- * PUT /api/routers/:id. Only kind `router` routes models, so other kinds are refused. Absent stays absent
+ * set_router_quota_last_resort: sets the router's `quotaLastResort` flag (ROUT-1059), the write goes through
+ * PUT /api/routers/:id (audit with before/after). Only kind `router` routes models, so other kinds are refused. Absent stays absent
  * until somebody writes it; this tool always writes a boolean.
  */
 export const setRouterQuotaLastResortTool: McpToolEntry = {
@@ -215,31 +208,19 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
   scope: 'write',
   permission: 'router:write',
   requires: CONFIG_STORE,
-  async handler(input, authCtx) {
+  async handler(input, authCtx, api) {
     const { routerId, enabled } = (input ?? {}) as { routerId?: string; enabled?: unknown }
     if (typeof enabled !== 'boolean') return errorResult('enabled must be a boolean')
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
 
-    let error: string | undefined
-    await updateConfig('routers', (routers) => {
-      const index = routers.findIndex((p) => p.id === resolved.router.id)
-      if (index === -1) {
-        error = 'Router not found'
-        return routers
-      }
-      const router = routers[index]!
-      if ((router.kind ?? 'router') !== 'router') {
-        error = 'quotaLastResort only applies to routers of kind router'
-        return routers
-      }
-      const next = [...routers]
-      next[index] = { ...router, quotaLastResort: enabled }
-      return next
-    })
-    if (error) return errorResult(error)
+    const router = (await readConfig('routers')).find((p) => p.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    if ((router.kind ?? 'router') !== 'router') return errorResult('quotaLastResort only applies to routers of kind router')
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { quotaLastResort: enabled } })
+    if (res.status >= 400) return apiResult(res)
 
-    return jsonResult({ routerId: resolved.router.id, quotaLastResort: enabled })
+    return jsonResult({ routerId: router.id, quotaLastResort: enabled })
   },
 }
 

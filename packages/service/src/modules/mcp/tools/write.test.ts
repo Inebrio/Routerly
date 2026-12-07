@@ -188,18 +188,25 @@ describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
     expect(setRouterQuotaLastResortTool.requires.key).toBe('config.store')
   })
 
-  it('writes the boolean on the router and returns it', async () => {
+  it('sends the boolean through PUT /api/routers/:id and returns it', async () => {
     const router = makeRouter({ kind: 'router' })
-    let stored: RouterConfig[] = []
-    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => {
-      stored = fn([router])
-      return stored
-    }) as never)
+    mockReadConfig.mockResolvedValue([router] as never)
+    const request = vi.fn(async () => ({ status: 200, body: {} }))
+    vi.mocked(updateConfig).mockClear()
 
-    const res = await setRouterQuotaLastResortTool.handler({ enabled: false }, authCtx(router), noApi)
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: false }, authCtx(router), { request } as never)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({ routerId: 'proj-1', quotaLastResort: false })
-    expect(stored[0]!.quotaLastResort).toBe(false)
+    expect(request).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', { body: { quotaLastResort: false } })
+    expect(updateConfig).not.toHaveBeenCalled()
+  })
+
+  it('returns the route refusal as an error', async () => {
+    mockReadConfig.mockResolvedValue([makeRouter()] as never)
+    const request = vi.fn(async () => ({ status: 403, body: { error: 'Forbidden' } }))
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(), { request } as never)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('403')
   })
 
   it('refuses a non-boolean and performs no write', async () => {
@@ -212,7 +219,7 @@ describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
 
   it('refuses a router that is not of kind router, with no write', async () => {
     const router = makeRouter({ kind: 'passthrough' })
-    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => fn([router])) as never)
+    mockReadConfig.mockResolvedValue([router] as never)
 
     const res = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(router), noApi)
 
