@@ -3675,7 +3675,8 @@
         "forbidden": "Zabronione",
         "error": "Błąd"
       },
-      "refresh": "Odśwież"
+      "refresh": "Odśwież",
+      "withChanges": "Tylko zmiany w konfiguracji"
     },
     "columns": {
       "timestamp": "Sygnatura czasowa",
@@ -3691,7 +3692,175 @@
       "page": "Strona {{page}} z {{totalPages}}",
       "total": "({{count}} razem)"
     },
-    "noPermission": "Nie masz uprawnień do przeglądania dziennika audytu."
+    "noPermission": "Nie masz uprawnień do przeglądania dziennika audytu.",
+    "summary": {
+      "changed": "Zmieniono: {{fields}}",
+      "changedMore": "Zmieniono: {{fields}} i jeszcze {{count}}",
+      "noChanges": "Zapisano, bez zmian"
+    },
+    "actions": {
+      "router_update": "Router zmieniony",
+      "router_profiles_update": "Profile routera zmienione",
+      "profile_update": "Profil zmieniony",
+      "settings_update": "Ustawienia zmienione"
+    },
+    "via": {
+      "session": "Panel sterowania",
+      "api_token": "Token API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Wpis audytu",
+      "back": "Powrót do dziennika audytu",
+      "notFoundTitle": "Wpis nie znaleziony",
+      "errorTitle": "Nie udało się wczytać wpisu audytu",
+      "notFoundBody": "Nie ma wpisu audytu {{id}} lub znajduje się poza widocznymi routerami.",
+      "sections": {
+        "details": "Szczegóły",
+        "changes": "Co się zmieniło"
+      },
+      "fields": {
+        "when": "Kiedy",
+        "via": "Źródło",
+        "object": "Obiekt",
+        "revertOf": "Cofa zmianę",
+        "revertedBy": "Cofnięte przez"
+      },
+      "openEntry": "Otwórz cofnięty wpis",
+      "settingsObject": "Ustawienia",
+      "noChanges": "Ten zapis nie wprowadził zmian, więc nie ma czego porównać."
+    },
+    "changes": {
+      "field": "Pole",
+      "before": "Przed",
+      "after": "Po",
+      "none": "Brak zmian"
+    },
+    "value": {
+      "notSet": "Nie ustawiono",
+      "notRecorded": "Wartość nie została zapisana",
+      "removed": "(usunięte)",
+      "yes": "Tak",
+      "no": "Nie",
+      "none": "Brak",
+      "complex": "Zmieniono"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redaguj",
+        "reversible": "Odwracalne"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Informacja",
+        "warn": "Ostrzeżenie",
+        "error": "Błąd"
+      },
+      "serveWith": {
+        "client-model": "Model wybrany przez klienta",
+        "models": "Lista modeli"
+      },
+      "fallbackStrategy": {
+        "next-best": "Następny najlepszy model",
+        "retry-after-cooldown": "Ponów po okresie oczekiwania",
+        "abort": "Zatrzymaj"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nazwa",
+        "description": "Opis",
+        "kind": "Rodzaj",
+        "candidates": "Routery kandydatów",
+        "models": "Modele",
+        "notifications": "Kanały powiadomień",
+        "routingProfileId": "Profil trasowania",
+        "optimizerProfileId": "Profil optymalizatora",
+        "securityProfileId": "Profil bezpieczeństwa",
+        "profileId": "Profil",
+        "securityEnabled": "Bezpieczeństwo",
+        "optimizersEnabled": "Optymalizatory"
+      },
+      "profile": {
+        "label": "Nazwa"
+      },
+      "settings": {
+        "notifications": "Powiadomienia",
+        "integrations": "Integracje",
+        "prometheusAuthToken": "Token dostępu do metryk",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Poziom logu",
+        "publicUrl": "Publiczny URL",
+        "channel": "Kanał aktualizacji",
+        "metricsEnabled": "Metryki",
+        "telemetry": "Telemetria",
+        "requireMfa": "Wymagaj uwierzytelniania dwuskładnikowego",
+        "defaultLanguage": "Domyślny język",
+        "providerRepos": "Źródła katalogów providerów",
+        "usageRetention": "Przechowywanie danych o użyciu",
+        "traceContentRetentionHours": "Czas przechowywania zawartości trace",
+        "localLogin": "Logowanie lokalne"
+      },
+      "sub": {
+        "routingModelId": "Model routingu",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Modele routingu zapasowego",
+        "policies": "Polityki",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Ranking modelu decyzji",
+        "timeoutMs": "Limit czasu",
+        "guardrails": "Zabezpieczenia",
+        "pii": "Ochrona danych osobowych (PII)",
+        "optimizers": "Optymalizatory",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Treść śledzenia",
+        "moderationFallback": "Zapasowa moderacja",
+        "quotaPriority": "Modele kwoty priorytetowej",
+        "quotaLastResort": "Modele kwoty ostatniej szansy",
+        "quotaConsumptionAlert": "Alert zużycia kwoty",
+        "keepModelInToolLoop": "Utrzymaj model w pętli narzędzi",
+        "auxiliaryRequests": "Żądania pomocnicze",
+        "inhibitCacheRewrites": "Unikaj nadpisywania pamięci podręcznej",
+        "inhibitCostlierModels": "Unikaj droższych modeli",
+        "callConfig": "Ustawienia wywołania",
+        "privacyRequirements": "Wymagania dotyczące prywatności",
+        "exceptions": "Wyjątki",
+        "selector": "Selektor",
+        "fallbackStrategy": "Strategia zapasowa",
+        "label": "Nazwa",
+        "enabled": "Włączone",
+        "config": "Ustawienia",
+        "type": "Typ",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modele",
+        "fallbackModelIds": "Modele zapasowe",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limity",
+        "limitsMode": "Tryb limitów",
+        "minConfidence": "Minimalna pewność",
+        "serveWith": "Obsługiwany przez",
+        "channels": "Kanały",
+        "detectInjection": "Wykryj wstrzyknięcie promptu",
+        "rules": "Zasady",
+        "mode": "Tryb",
+        "zeroRetention": "Brak retencji",
+        "noTraining": "Brak treningu",
+        "regions": "Regiony",
+        "verifiedOnly": "Tylko zweryfikowane zgłoszenia",
+        "id": "ID",
+        "name": "Nazwa",
+        "action": "Akcja",
+        "pattern": "Wzór",
+        "entities": "Podmioty",
+        "policiesEnabled": "Włączone polityki"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Brak żądań spełniających te filtry.",
       "loadFailedPrefix": "Nie udało się załadować osi czasu:",
-      "retry": "Retry",
+      "retry": "Ponów",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

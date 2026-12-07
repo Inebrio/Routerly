@@ -3675,7 +3675,8 @@
         "forbidden": "Proibido",
         "error": "Erro"
       },
-      "refresh": "Atualizar"
+      "refresh": "Atualizar",
+      "withChanges": "Apenas alterações na configuração"
     },
     "columns": {
       "timestamp": "Carimbo de data/Hora",
@@ -3691,7 +3692,175 @@
       "page": "Página {{page}} de {{totalPages}}",
       "total": "({{count}} no total)"
     },
-    "noPermission": "Não tem permissão para ver o registo de auditoria."
+    "noPermission": "Não tem permissão para ver o registo de auditoria.",
+    "summary": {
+      "changed": "Alterado: {{fields}}",
+      "changedMore": "Alterado: {{fields}} e mais {{count}}",
+      "noChanges": "Guardado, sem alterações"
+    },
+    "actions": {
+      "router_update": "Router alterado",
+      "router_profiles_update": "Perfis do router alterados",
+      "profile_update": "Perfil alterado",
+      "settings_update": "Configurações alteradas"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "Token API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Entrada de auditoria",
+      "back": "Voltar ao registo de auditoria",
+      "notFoundTitle": "Entrada não encontrada",
+      "errorTitle": "Não foi possível carregar a entrada de auditoria",
+      "notFoundBody": "Não existe nenhuma entrada de auditoria {{id}} ou está fora dos routers que pode ver.",
+      "sections": {
+        "details": "Detalhes",
+        "changes": "O que mudou"
+      },
+      "fields": {
+        "when": "Quando",
+        "via": "De",
+        "object": "Objeto",
+        "revertOf": "Reverte",
+        "revertedBy": "Revertido por"
+      },
+      "openEntry": "Abrir a entrada revertida",
+      "settingsObject": "Configurações",
+      "noChanges": "Esta gravação não alterou nada, por isso não há nada para comparar."
+    },
+    "changes": {
+      "field": "Campo",
+      "before": "Antes",
+      "after": "Depois",
+      "none": "Sem alterações"
+    },
+    "value": {
+      "notSet": "Não definido",
+      "notRecorded": "Valor não registado",
+      "removed": "(removido)",
+      "yes": "Sim",
+      "no": "Não",
+      "none": "Nenhum",
+      "complex": "Alterado"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redact",
+        "reversible": "Reversível"
+      },
+      "logLevel": {
+        "debug": "Depurar",
+        "info": "Informação",
+        "warn": "Aviso",
+        "error": "Erro"
+      },
+      "serveWith": {
+        "client-model": "O modelo pedido pelo cliente",
+        "models": "Uma lista de modelos"
+      },
+      "fallbackStrategy": {
+        "next-best": "Próximo melhor modelo",
+        "retry-after-cooldown": "Tentar novamente após período de descanso",
+        "abort": "Parar"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nome",
+        "description": "Descrição",
+        "kind": "Tipo",
+        "candidates": "Routers candidatos",
+        "models": "Modelos",
+        "notifications": "Canais de notificação",
+        "routingProfileId": "Perfil de encaminhamento",
+        "optimizerProfileId": "Perfil do otimizador",
+        "securityProfileId": "Perfil de segurança",
+        "profileId": "Perfil",
+        "securityEnabled": "Segurança",
+        "optimizersEnabled": "Otimizadores"
+      },
+      "profile": {
+        "label": "Nome"
+      },
+      "settings": {
+        "notifications": "Notificações",
+        "integrations": "Integrações",
+        "prometheusAuthToken": "Token de acesso às métricas",
+        "sso": "Single sign-on",
+        "port": "Porta",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Nível de registo",
+        "publicUrl": "URL pública",
+        "channel": "Canal de atualizações",
+        "metricsEnabled": "Métricas",
+        "telemetry": "Telemetria",
+        "requireMfa": "Exigir autenticação de dois fatores",
+        "defaultLanguage": "Idioma predefinido",
+        "providerRepos": "Fontes do catálogo de provedores",
+        "usageRetention": "Retenção de uso",
+        "traceContentRetentionHours": "Retenção do conteúdo do rastreio (horas)",
+        "localLogin": "Início de sessão local"
+      },
+      "sub": {
+        "routingModelId": "Modelo de encaminhamento",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Modelos alternativos de encaminhamento",
+        "policies": "Políticas",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Classificação do modelo de decisão",
+        "timeoutMs": "Tempo limite",
+        "guardrails": "Guardrails",
+        "pii": "Proteção de PII",
+        "optimizers": "Otimizadores",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Conteúdo do rastreio",
+        "moderationFallback": "Alternativa de moderação",
+        "quotaPriority": "Modelos de quota prioritários",
+        "quotaLastResort": "Modelos de quota como último recurso",
+        "quotaConsumptionAlert": "Alerta de consumo de quota",
+        "keepModelInToolLoop": "Manter modelo em ciclo de ferramenta",
+        "auxiliaryRequests": "Pedidos auxiliares",
+        "inhibitCacheRewrites": "Evitar reescritas de cache",
+        "inhibitCostlierModels": "Evitar modelos mais caros",
+        "callConfig": "Configurações de chamada",
+        "privacyRequirements": "Requisitos de privacidade",
+        "exceptions": "Exceções",
+        "selector": "Seletor",
+        "fallbackStrategy": "Estratégia alternativa",
+        "label": "Nome",
+        "enabled": "Ativado",
+        "config": "Configurações",
+        "type": "Tipo",
+        "model": "Modelo",
+        "modelId": "Modelo",
+        "modelIds": "Modelos",
+        "fallbackModelIds": "Modelos alternativos",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limites",
+        "limitsMode": "Modo de limites",
+        "minConfidence": "Confiança mínima",
+        "serveWith": "Servido com",
+        "channels": "Canais",
+        "detectInjection": "Detetar injeção no prompt",
+        "rules": "Regras",
+        "mode": "Modo",
+        "zeroRetention": "Retenção zero",
+        "noTraining": "Sem treino",
+        "regions": "Regiões",
+        "verifiedOnly": "Apenas declarações verificadas",
+        "id": "ID",
+        "name": "Nome",
+        "action": "Ação",
+        "pattern": "Padrão",
+        "entities": "Entidades",
+        "policiesEnabled": "Políticas ativadas"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Nenhum pedido corresponde a esses filtros.",
       "loadFailedPrefix": "Falha ao carregar a linha temporal:",
-      "retry": "Retry",
+      "retry": "Tentar novamente",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

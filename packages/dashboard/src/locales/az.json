@@ -3675,7 +3675,8 @@
         "forbidden": "Qadağan",
         "error": "Xəta"
       },
-      "refresh": "Yenilə"
+      "refresh": "Yenilə",
+      "withChanges": "Yalnız konfiqurasiya dəyişikləri"
     },
     "columns": {
       "timestamp": "Vaxt möhürü",
@@ -3691,7 +3692,175 @@
       "page": "Səhifə {{page}} / {{totalPages}}",
       "total": "(cəmi {{count}})"
     },
-    "noPermission": "Audit jurnalını görmək üçün icazəniz yoxdur."
+    "noPermission": "Audit jurnalını görmək üçün icazəniz yoxdur.",
+    "summary": {
+      "changed": "Dəyişdirildi: {{fields}}",
+      "changedMore": "Dəyişdirildi: {{fields}} və {{count}} daha",
+      "noChanges": "Yadda saxlanıldı, heç nə dəyişmədi"
+    },
+    "actions": {
+      "router_update": "Router dəyişdirildi",
+      "router_profiles_update": "Router profilləri dəyişdirildi",
+      "profile_update": "Profil dəyişdirildi",
+      "settings_update": "Parametrlər dəyişdirildi"
+    },
+    "via": {
+      "session": "Panel",
+      "api_token": "API tokeni",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Audit yazısı",
+      "back": "Audit qeydlərinə qayıt",
+      "notFoundTitle": "Yazı tapılmadı",
+      "errorTitle": "Audit qeydini yükləmək alınmadı",
+      "notFoundBody": "Audit yazısı {{id}} yoxdur və ya görə biləcəyiniz routerlardan kənardadır.",
+      "sections": {
+        "details": "Ətraflı",
+        "changes": "Nə dəyişdi"
+      },
+      "fields": {
+        "when": "Nə vaxt",
+        "via": "Kimdən",
+        "object": "Obyekt",
+        "revertOf": "Geri alır",
+        "revertedBy": "Geri alan"
+      },
+      "openEntry": "Geri alınan yazını aç",
+      "settingsObject": "Parametrlər",
+      "noChanges": "Bu yadda saxlanma heç nəyi dəyişməyib, müqayisə ediləcək şey yoxdur."
+    },
+    "changes": {
+      "field": "Sahə",
+      "before": "Əvvəl",
+      "after": "Sonra",
+      "none": "Dəyişiklik yoxdur"
+    },
+    "value": {
+      "notSet": "Təyin edilməyib",
+      "notRecorded": "Dəyər qeydə alınmayıb",
+      "removed": "(silindi)",
+      "yes": "Bəli",
+      "no": "Xeyr",
+      "none": "Heç biri",
+      "complex": "Dəyişdirildi"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redaktə et",
+        "reversible": "Tərsinə çevrilən"
+      },
+      "logLevel": {
+        "debug": "Giderme",
+        "info": "Məlumat",
+        "warn": "Xəbərdarlıq",
+        "error": "Səhv"
+      },
+      "serveWith": {
+        "client-model": "Müştərinin istədiyi model",
+        "models": "Model siyahısı"
+      },
+      "fallbackStrategy": {
+        "next-best": "Növbəti ən yaxşı model",
+        "retry-after-cooldown": "Soyuma müddətindən sonra yenidən cəhd et",
+        "abort": "Dayandır"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Ad",
+        "description": "Təsvir",
+        "kind": "Növ",
+        "candidates": "Namizəd routerlər",
+        "models": "Modellər",
+        "notifications": "Bildiriş kanalları",
+        "routingProfileId": "Routing profili",
+        "optimizerProfileId": "Optimizer profili",
+        "securityProfileId": "Təhlükəsizlik profili",
+        "profileId": "Profil",
+        "securityEnabled": "Təhlükəsizlik",
+        "optimizersEnabled": "Optimizatorlar"
+      },
+      "profile": {
+        "label": "Ad"
+      },
+      "settings": {
+        "notifications": "Bildirişlər",
+        "integrations": "İnteqrasiyalar",
+        "prometheusAuthToken": "Metriklərə giriş tokeni",
+        "sso": "Tək giriş",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "İdarə paneli",
+        "logLevel": "Giriş səviyyəsi",
+        "publicUrl": "İctimai URL",
+        "channel": "Yeniləmə kanalı",
+        "metricsEnabled": "Metriklər",
+        "telemetry": "Telemetriya",
+        "requireMfa": "İki faktorlu autentifikasiyanı tələb et",
+        "defaultLanguage": "Defolt dil",
+        "providerRepos": "Təchizatçı kataloq mənbələri",
+        "usageRetention": "İstifadə saxlanması",
+        "traceContentRetentionHours": "İzləmə məzmununun saxlanma müddəti (saat)",
+        "localLogin": "Yerində giriş"
+      },
+      "sub": {
+        "routingModelId": "Routinq modeli",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Ehtiyat routinq modelləri",
+        "policies": "Siyasətlər",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Qərar modelinin sıralanması",
+        "timeoutMs": "Vaxt limiti",
+        "guardrails": "Qoruyucu tədbirlər",
+        "pii": "PII qorunması",
+        "optimizers": "Optimallaşdırıcılar",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "İzləmə məzmunu",
+        "moderationFallback": "Moderasiya ehtiyatı",
+        "quotaPriority": "Kvotaya sahib modellər ilkdir",
+        "quotaLastResort": "Kvotaya sahib modellər sonuncudur",
+        "quotaConsumptionAlert": "Kvota istehlakı xəbərdarlığı",
+        "keepModelInToolLoop": "Modeli alət dövründə saxla",
+        "auxiliaryRequests": "Əlavə tələblər",
+        "inhibitCacheRewrites": "Kesh yazılarını qarşısını al",
+        "inhibitCostlierModels": "Daha baha modelləri qarşısını al",
+        "callConfig": "Çağırış parametrləri",
+        "privacyRequirements": "Gizlilik tələbləri",
+        "exceptions": "İstisnalar",
+        "selector": "Seçici",
+        "fallbackStrategy": "Ehtiyat strategiyası",
+        "label": "Ad",
+        "enabled": "Aktivdir",
+        "config": "Parametrlər",
+        "type": "Növ",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modellər",
+        "fallbackModelIds": "Ehtiyat modelləri",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limitlər",
+        "limitsMode": "Limit rejimi",
+        "minConfidence": "Minimum etimad",
+        "serveWith": "Xidmət göstərilir",
+        "channels": "Kanallar",
+        "detectInjection": "Prompt inyeksiyasını aşkar et",
+        "rules": "Qaydalar",
+        "mode": "Rejim",
+        "zeroRetention": "Sıfır saxlanma",
+        "noTraining": "Təlim yoxdur",
+        "regions": "Regionlar",
+        "verifiedOnly": "Yalnız təsdiqlənmiş iddialar",
+        "id": "ID",
+        "name": "Ad",
+        "action": "Əməliyyat",
+        "pattern": "Nümunə",
+        "entities": "Varlılar",
+        "policiesEnabled": "Siyasətlər aktivdir"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Bu filtrlərə uyğun heç bir sorğu yoxdu.",
       "loadFailedPrefix": "Zaman cədvəlinin yüklənməsi uğursuz oldu:",
-      "retry": "Retry",
+      "retry": "Yenidən cəhd et",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

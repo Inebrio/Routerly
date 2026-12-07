@@ -3675,7 +3675,8 @@
         "forbidden": "ممنوع",
         "error": "خطا"
       },
-      "refresh": "بازخوانی"
+      "refresh": "بازخوانی",
+      "withChanges": "فقط تغییرات پیکربندی"
     },
     "columns": {
       "timestamp": "زمان",
@@ -3691,7 +3692,175 @@
       "page": "صفحه {{page}} از {{totalPages}}",
       "total": "({{count}} مورد)"
     },
-    "noPermission": "شما اجازه مشاهده گزارش ممیزی را ندارید."
+    "noPermission": "شما اجازه مشاهده گزارش ممیزی را ندارید.",
+    "summary": {
+      "changed": "تغییر یافته: {{fields}}",
+      "changedMore": "تغییر یافته: {{fields}} و {{count}} مورد دیگر",
+      "noChanges": "ذخیره شد، تغییری نکرد"
+    },
+    "actions": {
+      "router_update": "Router تغییر کرد",
+      "router_profiles_update": "پروفایل‌های router تغییر کردند",
+      "profile_update": "پروفایل تغییر کرد",
+      "settings_update": "تنظیمات تغییر کردند"
+    },
+    "via": {
+      "session": "داشبورد",
+      "api_token": "توکن API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "ورودی ممیزی",
+      "back": "بازگشت به گزارش ممیزی",
+      "notFoundTitle": "ورودی پیدا نشد",
+      "errorTitle": "بارگذاری مورد ممیزی ممکن نشد",
+      "notFoundBody": "هیچ ورودی ممیزی {{id}} وجود ندارد، یا خارج از روت‌هایی است که می‌توانید ببینید.",
+      "sections": {
+        "details": "جزئیات",
+        "changes": "چه چیزی تغییر کرد"
+      },
+      "fields": {
+        "when": "کی",
+        "via": "از طریق",
+        "object": "موضوع",
+        "revertOf": "برگرداننده",
+        "revertedBy": "برگشت داده شده توسط"
+      },
+      "openEntry": "باز کردن ورودی برگشت داده شده",
+      "settingsObject": "تنظیمات",
+      "noChanges": "این ذخیره هیچ تغییری ایجاد نکرد، بنابراین چیزی برای مقایسه وجود ندارد."
+    },
+    "changes": {
+      "field": "فیلد",
+      "before": "قبل",
+      "after": "بعد",
+      "none": "بدون تغییر"
+    },
+    "value": {
+      "notSet": "تنظیم نشده",
+      "notRecorded": "مقدار ثبت نشده",
+      "removed": "(حذف شد)",
+      "yes": "بله",
+      "no": "خیر",
+      "none": "هیچ",
+      "complex": "تغییر یافته"
+    },
+    "values": {
+      "mode": {
+        "redact": "حذف",
+        "reversible": "قابل برگشت"
+      },
+      "logLevel": {
+        "debug": "اشکال‌زدایی",
+        "info": "اطلاعات",
+        "warn": "هشدار",
+        "error": "خطا"
+      },
+      "serveWith": {
+        "client-model": "مدلی که مشتری درخواست کرده است",
+        "models": "لیستی از مدل‌ها"
+      },
+      "fallbackStrategy": {
+        "next-best": "بهترین مدل بعدی",
+        "retry-after-cooldown": "تلاش مجدد پس از زمان استراحت",
+        "abort": "متوقف کردن"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "نام",
+        "description": "توضیحات",
+        "kind": "نوع",
+        "candidates": "روترهای کاندید",
+        "models": "مدل‌ها",
+        "notifications": "کانال‌های اطلاع‌رسانی",
+        "routingProfileId": "پروفایل مسیریابی",
+        "optimizerProfileId": "پروفایل بهینه‌ساز",
+        "securityProfileId": "پروفایل امنیتی",
+        "profileId": "پروفایل",
+        "securityEnabled": "امنیت",
+        "optimizersEnabled": "بهینه‌سازها فعال"
+      },
+      "profile": {
+        "label": "نام"
+      },
+      "settings": {
+        "notifications": "اطلاع‌رسانی‌ها",
+        "integrations": "یکپارچه‌سازی‌ها",
+        "prometheusAuthToken": "توکن دسترسی به معیارها",
+        "sso": "ورود یکپارچه (SSO)",
+        "port": "پورت",
+        "host": "میزبان",
+        "dashboardEnabled": "داشبورد",
+        "logLevel": "سطح لاگ",
+        "publicUrl": "آدرس عمومی",
+        "channel": "کانال بروزرسانی",
+        "metricsEnabled": "معیارها فعال",
+        "telemetry": "ردیابی",
+        "requireMfa": "نیاز به احراز هویت دو مرحله‌ای",
+        "defaultLanguage": "زبان پیش‌فرض",
+        "providerRepos": "منابع فهرست ارائه‌دهنده",
+        "usageRetention": "نگهداری استفاده",
+        "traceContentRetentionHours": "نگهداری محتوای ردگیری (ساعت)",
+        "localLogin": "ورود محلی"
+      },
+      "sub": {
+        "routingModelId": "مدل مسیریابی",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "مدل‌های پشتیبان مسیریابی",
+        "policies": "سیاست‌ها",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "رتبه‌بندی مدل تصمیم‌گیری",
+        "timeoutMs": "زمان انتظار",
+        "guardrails": "محدودیت‌ها",
+        "pii": "حفاظت از اطلاعات شخصی",
+        "optimizers": "بهینه‌سازها",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "محتوای ردگیری",
+        "moderationFallback": "پشتیبانی تعدیل",
+        "quotaPriority": "مدل‌های سهمیه در اولویت",
+        "quotaLastResort": "مدل‌های سهمیه در آخرین مرحله",
+        "quotaConsumptionAlert": "هشدار مصرف سهمیه",
+        "keepModelInToolLoop": "نگه داشتن مدل در حلقه ابزار",
+        "auxiliaryRequests": "درخواست‌های کمکی",
+        "inhibitCacheRewrites": "جلوگیری از بازنویسی کش",
+        "inhibitCostlierModels": "جلوگیری از مدل‌های پرهزینه‌تر",
+        "callConfig": "تنظیمات فراخوانی",
+        "privacyRequirements": "نیازمندی‌های حریم خصوصی",
+        "exceptions": "استثناها",
+        "selector": "انتخابگر",
+        "fallbackStrategy": "استراتژی پشتیبان",
+        "label": "نام",
+        "enabled": "فعال",
+        "config": "تنظیمات",
+        "type": "نوع",
+        "model": "مدل",
+        "modelId": "مدل",
+        "modelIds": "مدل‌ها",
+        "fallbackModelIds": "مدل‌های پشتیبان",
+        "routerId": "Router",
+        "prompt": "درخواست",
+        "limits": "محدودیت‌ها",
+        "limitsMode": "حالت محدودیت‌ها",
+        "minConfidence": "حداقل اطمینان",
+        "serveWith": "سرو شده با",
+        "channels": "کانال‌ها",
+        "detectInjection": "شناسایی تزریق درخواست",
+        "rules": "قوانین",
+        "mode": "حالت",
+        "zeroRetention": "هیچ نگهداری",
+        "noTraining": "بدون آموزش",
+        "regions": "ناحیه‌ها",
+        "verifiedOnly": "فقط ادعاهای تأیید شده",
+        "id": "شناسه",
+        "name": "نام",
+        "action": "عملیات",
+        "pattern": "الگو",
+        "entities": "موجودیت‌ها",
+        "policiesEnabled": "فعال بودن سیاست‌ها"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "هیچ درخواستی با این فیلترها تطابق ندارد.",
       "loadFailedPrefix": "بارگذاری جدول زمانی موفق نبود:",
-      "retry": "Retry",
+      "retry": "تلاش دوباره",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

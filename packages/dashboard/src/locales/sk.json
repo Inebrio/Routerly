@@ -3675,7 +3675,8 @@
         "forbidden": "Zakázané",
         "error": "Chyba"
       },
-      "refresh": "Osviežiť"
+      "refresh": "Osviežiť",
+      "withChanges": "Len zmeny konfigurácie"
     },
     "columns": {
       "timestamp": "Časová pečiatka",
@@ -3691,7 +3692,175 @@
       "page": "Strana {{page}} z {{totalPages}}",
       "total": "({{count}} celkovo)"
     },
-    "noPermission": "Nemáte oprávnenie zobraziť auditný záznam."
+    "noPermission": "Nemáte oprávnenie zobraziť auditný záznam.",
+    "summary": {
+      "changed": "Zmenené: {{fields}}",
+      "changedMore": "Zmenené: {{fields}} a ďalších {{count}}",
+      "noChanges": "Uložené, nič sa nezmenilo"
+    },
+    "actions": {
+      "router_update": "Router zmenený",
+      "router_profiles_update": "Profily routera zmenené",
+      "profile_update": "Profil zmenený",
+      "settings_update": "Nastavenia zmenené"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Auditný záznam",
+      "back": "Späť na auditný záznam",
+      "notFoundTitle": "Záznam nenájdený",
+      "errorTitle": "Záznam auditu sa nepodarilo načítať",
+      "notFoundBody": "Neexistuje auditný záznam {{id}} alebo je mimo routerov, ktoré môžete vidieť.",
+      "sections": {
+        "details": "Detaily",
+        "changes": "Čo sa zmenilo"
+      },
+      "fields": {
+        "when": "Kedy",
+        "via": "Od",
+        "object": "Objekt",
+        "revertOf": "Vracia späť",
+        "revertedBy": "Vrácené späť od"
+      },
+      "openEntry": "Otvoriť vrátený záznam",
+      "settingsObject": "Nastavenia",
+      "noChanges": "Táto uložená zmena nič nezmenila, takže nie je čo porovnať."
+    },
+    "changes": {
+      "field": "Pole",
+      "before": "Predtým",
+      "after": "Potom",
+      "none": "Žiadne zmeny"
+    },
+    "value": {
+      "notSet": "Nastavené nie je",
+      "notRecorded": "Hodnota nezaznamenaná",
+      "removed": "(odstránené)",
+      "yes": "Áno",
+      "no": "Nie",
+      "none": "Žiadne",
+      "complex": "Zmenené"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redagovať",
+        "reversible": "Obojsmerné"
+      },
+      "logLevel": {
+        "debug": "Ladenie",
+        "info": "Informácie",
+        "warn": "Upozornenie",
+        "error": "Chyba"
+      },
+      "serveWith": {
+        "client-model": "Model, o ktorý klient požiadal",
+        "models": "Zoznam modelov"
+      },
+      "fallbackStrategy": {
+        "next-best": "Ďalší najlepší model",
+        "retry-after-cooldown": "Skúsiť znova po uplynutí času",
+        "abort": "Zastaviť"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Názov",
+        "description": "Popis",
+        "kind": "Druh",
+        "candidates": "Kandidáti routerov",
+        "models": "Modely",
+        "notifications": "Kanály notifikácií",
+        "routingProfileId": "Profil trasovania",
+        "optimizerProfileId": "Profil optimalizátora",
+        "securityProfileId": "Bezpečnostný profil",
+        "profileId": "Profil",
+        "securityEnabled": "Zabezpečenie",
+        "optimizersEnabled": "Optimalizátory"
+      },
+      "profile": {
+        "label": "Názov"
+      },
+      "settings": {
+        "notifications": "Notifikácie",
+        "integrations": "Integrácie",
+        "prometheusAuthToken": "Token prístupu k metrikám",
+        "sso": "Jednotné prihlásenie",
+        "port": "Port",
+        "host": "Hostiteľ",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Úroveň logovania",
+        "publicUrl": "Verejná URL",
+        "channel": "Kanál aktualizácií",
+        "metricsEnabled": "Metriky",
+        "telemetry": "Telemetria",
+        "requireMfa": "Vyžadovať dvojfaktorové overenie",
+        "defaultLanguage": "Predvolený jazyk",
+        "providerRepos": "Zdroje katalógu poskytovateľov",
+        "usageRetention": "Uchovávanie používania",
+        "traceContentRetentionHours": "Uchovávanie obsahu trasovania (hodiny)",
+        "localLogin": "Lokálne prihlásenie"
+      },
+      "sub": {
+        "routingModelId": "Model smerovania",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Náhradné modely smerovania",
+        "policies": "Politiky",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Radenie rozhodovacieho modelu",
+        "timeoutMs": "Časový limit",
+        "guardrails": "Ochranné opatrenia",
+        "pii": "Ochrana PII",
+        "optimizers": "Optimalizátory",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Obsah trasovania",
+        "moderationFallback": "Náhradné riešenie pre moderovanie",
+        "quotaPriority": "Modely kvóty ako prvé",
+        "quotaLastResort": "Modely kvóty ako posledná možnosť",
+        "quotaConsumptionAlert": "Upozornenie na spotrebu kvóty",
+        "keepModelInToolLoop": "Udržať model v slučke nástroja",
+        "auxiliaryRequests": "Pomocné požiadavky",
+        "inhibitCacheRewrites": "Zabrániť prepísaniu cache",
+        "inhibitCostlierModels": "Zabrániť drahším modelom",
+        "callConfig": "Nastavenia volania",
+        "privacyRequirements": "Požiadavky na súkromie",
+        "exceptions": "Výnimky",
+        "selector": "Výber",
+        "fallbackStrategy": "Náhradná stratégia",
+        "label": "Názov",
+        "enabled": "Povolené",
+        "config": "Nastavenia",
+        "type": "Typ",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modely",
+        "fallbackModelIds": "Náhradné modely",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limity",
+        "limitsMode": "Režim limitov",
+        "minConfidence": "Minimálna miera dôvery",
+        "serveWith": "Podávané s",
+        "channels": "Kanály",
+        "detectInjection": "Detekovať vloženie promptu",
+        "rules": "Pravidlá",
+        "mode": "Režim",
+        "zeroRetention": "Žiadne uchovávanie",
+        "noTraining": "Žiadny tréning",
+        "regions": "Regióny",
+        "verifiedOnly": "Len overené tvrdenia",
+        "id": "ID",
+        "name": "Názov",
+        "action": "Akcia",
+        "pattern": "Vzor",
+        "entities": "Entita",
+        "policiesEnabled": "Politiky povolené"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Žiadne požiadavky nezodpovedajú týmto filtrom.",
       "loadFailedPrefix": "Nepodarilo sa načítať časovú os:",
-      "retry": "Retry",
+      "retry": "Skúsiť znova",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

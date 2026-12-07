@@ -3675,7 +3675,8 @@
         "forbidden": "தடை",
         "error": "பிழை"
       },
-      "refresh": "புதிப்பிக்கவும்"
+      "refresh": "புதிப்பிக்கவும்",
+      "withChanges": "கட்டமைப்பு மாற்றங்கள் மட்டுமே"
     },
     "columns": {
       "timestamp": "Timestamp",
@@ -3691,7 +3692,175 @@
       "page": "பக்கம் {{page}} {{totalPages}} இல்",
       "total": "({{count}} மொத्त)"
     },
-    "noPermission": "நீங்கள் ஆடிட் பதிவு பார்ப்பதற்கான அனுமதி இல்லை."
+    "noPermission": "நீங்கள் ஆடிட் பதிவு பார்ப்பதற்கான அனுமதி இல்லை.",
+    "summary": {
+      "changed": "மாற்றப்பட்டது: {{fields}}",
+      "changedMore": "மாற்றப்பட்டது: {{fields}} மற்றும் {{count}} மற்றவை",
+      "noChanges": "சேமிப்பு, மாற்றங்கள் எதுவும் இல்லை"
+    },
+    "actions": {
+      "router_update": "Router மாற்றப்பட்டது",
+      "router_profiles_update": "Router پروஃபைல்கள் மாற்றபட்டன",
+      "profile_update": "Profile மாற்றப்பட்டது",
+      "settings_update": "அமைப்புகள் மாற்றப்பட்டன"
+    },
+    "via": {
+      "session": "டாஷ்போர்டு",
+      "api_token": "API டோக்கன்",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "ஆடிட் பதிவு",
+      "back": "ஆடிட் பதிவிற்கு மீண்டும் செல்",
+      "notFoundTitle": "பதிவு காணவில்லை",
+      "errorTitle": "தணிக்கை பதிவை ஏற்ற முடியவில்லை",
+      "notFoundBody": "{{id}} என்ற ஆடிட் பதிவு இல்லை அல்லது நீங்கள் பார்க்கக்கூடிய ரاؤட்டர்களுக்குள் இல்லை.",
+      "sections": {
+        "details": "விவரங்கள்",
+        "changes": "மாற்றம் என்ன"
+      },
+      "fields": {
+        "when": "எப்போது",
+        "via": "இருந்து",
+        "object": "பொருள்",
+        "revertOf": "பின்வாங்கி மறுப்பது",
+        "revertedBy": "மறுபடி மாற்றியது"
+      },
+      "openEntry": "மறுபடியாமல் மாற்றப்பட்ட பதிவை திறக்கவும்",
+      "settingsObject": "அமைப்புகள்",
+      "noChanges": "இந்த சேமிப்பு எந்த மாற்றத்தையும் உருவாக்கவில்லை, எனவே ஒப்பிட ஏதும் இல்லை."
+    },
+    "changes": {
+      "field": "புலம்",
+      "before": "முன்னர்",
+      "after": "பிறகு",
+      "none": "மாற்றங்கள் இல்லை"
+    },
+    "value": {
+      "notSet": "அமைக்கப்படவில்லை",
+      "notRecorded": "மதிப்பு பதிவு செய்யப்படவில்லை",
+      "removed": "(அகற்றப்பட்டது)",
+      "yes": "ஆம்",
+      "no": "இல்லை",
+      "none": "இல்லை",
+      "complex": "மாற்றப்பட்டது"
+    },
+    "values": {
+      "mode": {
+        "redact": "மறைக்கும்",
+        "reversible": "திரும்ப முடியும்"
+      },
+      "logLevel": {
+        "debug": "பிழைதிருத்தம்",
+        "info": "தகவல்",
+        "warn": "எச்சரிக்கை",
+        "error": "பிழை"
+      },
+      "serveWith": {
+        "client-model": "வாடிக்கையாளர் கேட்ட மாதிரி",
+        "models": "மாதிரிகளின் பட்டியல்"
+      },
+      "fallbackStrategy": {
+        "next-best": "அடுத்த சிறந்த மாதிரி",
+        "retry-after-cooldown": "சூடுபடுத்து நேரத்துக்குப் பின் மீண்டும் முயற்சி செய்க",
+        "abort": "நிறுத்து"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "பெயர்",
+        "description": "விளக்கம்",
+        "kind": "வகை",
+        "candidates": "மாத்திரை வலைவழிச் சாதனங்கள்",
+        "models": "மாதிரிகள்",
+        "notifications": "அறிவிப்புத் தாள்கள்",
+        "routingProfileId": "வழிச்செலுத்தல் சுயவிவரம்",
+        "optimizerProfileId": "செயல்திறன் சுயவிவரம்",
+        "securityProfileId": "பாதுகாப்பு சுயவிவரம்",
+        "profileId": "சுயவிவரம்",
+        "securityEnabled": "பாதுகாப்பு இயக்கப்பட்டது",
+        "optimizersEnabled": "செயல்திறன் மேம்படுத்திகள் இயக்கப்பட்டுள்ளது"
+      },
+      "profile": {
+        "label": "பெயர்"
+      },
+      "settings": {
+        "notifications": "அறிவிப்புகள்",
+        "integrations": "இணைப்புகள்",
+        "prometheusAuthToken": "மெட்ரிக்ஸ் அணுகல் குறி",
+        "sso": "ஒற்றை உள்நுழைவு",
+        "port": "போர்ட்",
+        "host": "ஹோஸ்ட்",
+        "dashboardEnabled": "டாஷ்போர்டு",
+        "logLevel": "பதிவு நிலை",
+        "publicUrl": "பொது URL",
+        "channel": "புதுப்பிப்பு சேனல்",
+        "metricsEnabled": "மெட்ரிக்கள்",
+        "telemetry": "தொலைக்காட்சி தகவல் சேகரிப்பு",
+        "requireMfa": "இரட்டை அங்கீகாரத்தை கோருக",
+        "defaultLanguage": "பொதுவான மொழி",
+        "providerRepos": "வழங்குநர் பட்டியல் மூலங்கள்",
+        "usageRetention": "பயன்பாடு பாதுகாப்பு",
+        "traceContentRetentionHours": "பாதுகாப்புக் கட்டுப்பாட்டு உள்ளடக்க சிறப்பூட்டை மணிநேரம்",
+        "localLogin": "உள்ளூரில் உள்நுழைவு"
+      },
+      "sub": {
+        "routingModelId": "வழிசெலுத்தல் மாதிரி",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback வழிசெலுத்தல் மாதிரிகள்",
+        "policies": "கொலுமைகள்",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "முடிவு மாதிரி தரவரிசை",
+        "timeoutMs": "நேரம் முடியும்",
+        "guardrails": "பாதுகாப்பு வரம்புகள்",
+        "pii": "PII பாதுகாப்பு",
+        "optimizers": "அனுகூலிகள்",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "பின்தொடர் உள்ளடக்கம்",
+        "moderationFallback": "மதிப்பாய்வு fallback",
+        "quotaPriority": "Quota மாதிரிகள் முதலில்",
+        "quotaLastResort": "Quota மாதிரிகள் கடைசி மாற்று",
+        "quotaConsumptionAlert": "Quota பயன்பாட்டு எச்சரிக்கை",
+        "keepModelInToolLoop": "மாதிரியை கருவி சுழற்சியில் வைத்திருக்கவும்",
+        "auxiliaryRequests": "துணை கோரிக்கைகள்",
+        "inhibitCacheRewrites": "தேடல் மறுசீரமைப்புகளைத் தவிர்க்கவும்",
+        "inhibitCostlierModels": "தவிர்க்கக்கூடியவைகள் அதிக செலவான மாதிரிகள்",
+        "callConfig": "கால் அமைப்புகள்",
+        "privacyRequirements": "தனியுரிமை தேவைகள்",
+        "exceptions": "வில்வல்கள்",
+        "selector": "தேர்வாளர்",
+        "fallbackStrategy": "Fallback உத்தி",
+        "label": "பெயர்",
+        "enabled": "செயல்படுத்தப்பட்டது",
+        "config": "அமைப்புகள்",
+        "type": "வகை",
+        "model": "மாதிரி",
+        "modelId": "மாதிரி",
+        "modelIds": "மாதிரிகள்",
+        "fallbackModelIds": "Fallback மாதிரிகள்",
+        "routerId": "Router",
+        "prompt": "பிரிதானம்",
+        "limits": "அளவுகள்",
+        "limitsMode": "அளவுகள் முறை",
+        "minConfidence": "குறைந்த பட்ச நம்பிக்கை",
+        "serveWith": "சர்வீசானது",
+        "channels": "சாலைகள்",
+        "detectInjection": "பிரிதான ஊட்டத்தை கண்டறிதல்",
+        "rules": "நியமங்கள்",
+        "mode": "முறையை",
+        "zeroRetention": "பூஜ்யக் கூக்குக்காப்பு",
+        "noTraining": "பயிற்சி இல்லை",
+        "regions": "பிராந்தியங்கள்",
+        "verifiedOnly": "உறுதிப்படுத்தப்பட்ட கோரிக்கைகள் மட்டும்",
+        "id": "அடையாளம்",
+        "name": "பெயர்",
+        "action": "செயல்",
+        "pattern": "மாதிரி",
+        "entities": "ஒற்றுமைகள்",
+        "policiesEnabled": "திட்டங்கள் இயக்கப்பட்டுள்ளன"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "இந்த வடிகடிகளுடன் பொருந்தும் கோரிக்கைகள் எதுவும் இல்லை.",
       "loadFailedPrefix": "காலவரிசை ஏற்றல் தோல்வி:",
-      "retry": "Retry",
+      "retry": "மீண்டும் முயற்சி",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

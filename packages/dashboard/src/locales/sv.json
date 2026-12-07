@@ -3675,7 +3675,8 @@
         "forbidden": "Förbjudet",
         "error": "Fel"
       },
-      "refresh": "Uppdatera"
+      "refresh": "Uppdatera",
+      "withChanges": "Endast konfigurationsändringar"
     },
     "columns": {
       "timestamp": "Tidsstämpel",
@@ -3691,7 +3692,175 @@
       "page": "Sida {{page}} av {{totalPages}}",
       "total": "({{count}} totalt)"
     },
-    "noPermission": "Du har inte behörighet att se revisionsloggen."
+    "noPermission": "Du har inte behörighet att se revisionsloggen.",
+    "summary": {
+      "changed": "Ändrad: {{fields}}",
+      "changedMore": "Ändrad: {{fields}} och {{count}} till",
+      "noChanges": "Sparad, inga ändringar"
+    },
+    "actions": {
+      "router_update": "Router ändrad",
+      "router_profiles_update": "Routerprofiler ändrade",
+      "profile_update": "Profil ändrad",
+      "settings_update": "Inställningar ändrade"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API-token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Revisionspost",
+      "back": "Tillbaka till revisionslogg",
+      "notFoundTitle": "Post ej hittad",
+      "errorTitle": "Granskningsposten kunde inte läsas in",
+      "notFoundBody": "Det finns ingen revisionspost {{id}}, eller den är utanför de routrar du kan se.",
+      "sections": {
+        "details": "Detaljer",
+        "changes": "Vad som ändrats"
+      },
+      "fields": {
+        "when": "När",
+        "via": "Från",
+        "object": "Objekt",
+        "revertOf": "Ångrar",
+        "revertedBy": "Ångrat av"
+      },
+      "openEntry": "Öppna den ångrade posten",
+      "settingsObject": "Inställningar",
+      "noChanges": "Denna sparning ändrade ingenting, så det finns inget att jämföra."
+    },
+    "changes": {
+      "field": "Fält",
+      "before": "Före",
+      "after": "Efter",
+      "none": "Inga ändringar"
+    },
+    "value": {
+      "notSet": "Ej satt",
+      "notRecorded": "Värde ej registrerat",
+      "removed": "(borttagen)",
+      "yes": "Ja",
+      "no": "Nej",
+      "none": "Ingen",
+      "complex": "Ändrad"
+    },
+    "values": {
+      "mode": {
+        "redact": "Dölj",
+        "reversible": "Återställbar"
+      },
+      "logLevel": {
+        "debug": "Felsökning",
+        "info": "Information",
+        "warn": "Varning",
+        "error": "Fel"
+      },
+      "serveWith": {
+        "client-model": "Modellen som klienten efterfrågade",
+        "models": "En lista över modeller"
+      },
+      "fallbackStrategy": {
+        "next-best": "Nästa bästa modell",
+        "retry-after-cooldown": "Försök igen efter cooldown",
+        "abort": "Avbryt"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Namn",
+        "description": "Beskrivning",
+        "kind": "Typ",
+        "candidates": "Kandidatroutar",
+        "models": "Modeller",
+        "notifications": "Notifieringskanaler",
+        "routingProfileId": "Routningsprofil",
+        "optimizerProfileId": "Optimizerprofil",
+        "securityProfileId": "Säkerhetsprofil",
+        "profileId": "Profil",
+        "securityEnabled": "Säkerhet",
+        "optimizersEnabled": "Optimerare"
+      },
+      "profile": {
+        "label": "Namn"
+      },
+      "settings": {
+        "notifications": "Notifieringar",
+        "integrations": "Integrationer",
+        "prometheusAuthToken": "Åtkomsttoken för mätvärden",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Värd",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Loggnivå",
+        "publicUrl": "Publik URL",
+        "channel": "Uppdateringskanal",
+        "metricsEnabled": "Mätvärden",
+        "telemetry": "Telemetri",
+        "requireMfa": "Kräv tvåfaktorsautentisering",
+        "defaultLanguage": "Standard språk",
+        "providerRepos": "Katalogkällor för leverantörer",
+        "usageRetention": "Behållning av användning",
+        "traceContentRetentionHours": "Behållning av spårningsinnehåll (timmar)",
+        "localLogin": "Lokal inloggning"
+      },
+      "sub": {
+        "routingModelId": "Routningsmodell",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Reserv-routningsmodeller",
+        "policies": "Policys",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Rankningsbeslut för modell",
+        "timeoutMs": "Timeout",
+        "guardrails": "Skyddsåtgärder",
+        "pii": "Skydd av personuppgifter",
+        "optimizers": "Optimerare",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Spårningsinnehåll",
+        "moderationFallback": "Reservmoderering",
+        "quotaPriority": "Kvotmodeller först",
+        "quotaLastResort": "Kvotmodeller sist",
+        "quotaConsumptionAlert": "Kvotförbrukningsvarning",
+        "keepModelInToolLoop": "Behåll modellen i verktygsslinga",
+        "auxiliaryRequests": "Hjälpförfrågningar",
+        "inhibitCacheRewrites": "Undvik cache-överskrivningar",
+        "inhibitCostlierModels": "Undvik dyrare modeller",
+        "callConfig": "Anropsinställningar",
+        "privacyRequirements": "Integritetskrav",
+        "exceptions": "Undantag",
+        "selector": "Väljare",
+        "fallbackStrategy": "Reservstrategi",
+        "label": "Namn",
+        "enabled": "Aktiverad",
+        "config": "Inställningar",
+        "type": "Typ",
+        "model": "Modell",
+        "modelId": "Modell",
+        "modelIds": "Modeller",
+        "fallbackModelIds": "Reservmodeller",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Gränser",
+        "limitsMode": "Gränsläge",
+        "minConfidence": "Minsta förtroende",
+        "serveWith": "Serveras med",
+        "channels": "Kanaler",
+        "detectInjection": "Upptäck promptinjektion",
+        "rules": "Regler",
+        "mode": "Läge",
+        "zeroRetention": "Ingen kvarhållning",
+        "noTraining": "Ingen träning",
+        "regions": "Regioner",
+        "verifiedOnly": "Endast verifierade påståenden",
+        "id": "ID",
+        "name": "Namn",
+        "action": "Åtgärd",
+        "pattern": "Mönster",
+        "entities": "Entiteter",
+        "policiesEnabled": "Policyer aktiverade"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Inga förfrågningar matchar dessa filter.",
       "loadFailedPrefix": "Misslyckades med att läsa in tidslinjen:",
-      "retry": "Retry",
+      "retry": "Försök igen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

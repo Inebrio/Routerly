@@ -3675,7 +3675,8 @@
         "forbidden": "ห้ามไม่ให้",
         "error": "ข้อผิดพลาด"
       },
-      "refresh": "รีเฟรช"
+      "refresh": "รีเฟรช",
+      "withChanges": "เฉพาะการเปลี่ยนแปลงการตั้งค่า"
     },
     "columns": {
       "timestamp": "ประทับเวลา",
@@ -3691,7 +3692,175 @@
       "page": "หน้า {{page}} ของ {{totalPages}}",
       "total": "({{count}} รวม)"
     },
-    "noPermission": "คุณไม่มีสิทธิ์ดูบันทึกการตรวจสอบ"
+    "noPermission": "คุณไม่มีสิทธิ์ดูบันทึกการตรวจสอบ",
+    "summary": {
+      "changed": "เปลี่ยนแปลง: {{fields}}",
+      "changedMore": "เปลี่ยนแปลง: {{fields}} และอีก {{count}} รายการ",
+      "noChanges": "บันทึกแล้ว ไม่มีการเปลี่ยนแปลง"
+    },
+    "actions": {
+      "router_update": "Router เปลี่ยนแปลงแล้ว",
+      "router_profiles_update": "โปรไฟล์ router เปลี่ยนแปลงแล้ว",
+      "profile_update": "โปรไฟล์เปลี่ยนแปลงแล้ว",
+      "settings_update": "การตั้งค่าเปลี่ยนแปลงแล้ว"
+    },
+    "via": {
+      "session": "แดชบอร์ด",
+      "api_token": "โทเค็น API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "รายการตรวจสอบ",
+      "back": "กลับไปยังบันทึกตรวจสอบ",
+      "notFoundTitle": "ไม่พบรายการ",
+      "errorTitle": "ไม่สามารถโหลดรายการตรวจสอบได้",
+      "notFoundBody": "ไม่มีรายการตรวจสอบ {{id}} หรืออยู่นอกเหนือ router ที่คุณสามารถดูได้",
+      "sections": {
+        "details": "รายละเอียด",
+        "changes": "สิ่งที่เปลี่ยนแปลง"
+      },
+      "fields": {
+        "when": "เมื่อ",
+        "via": "จาก",
+        "object": "วัตถุ",
+        "revertOf": "เลิกทำ",
+        "revertedBy": "เลิกทำโดย"
+      },
+      "openEntry": "เปิดรายการที่ถูกเลิกทำ",
+      "settingsObject": "การตั้งค่า",
+      "noChanges": "การบันทึกนี้ไม่มีการเปลี่ยนแปลง ดังนั้นจึงไม่มีอะไรให้เปรียบเทียบ"
+    },
+    "changes": {
+      "field": "ฟิลด์",
+      "before": "ก่อนหน้า",
+      "after": "หลังจาก",
+      "none": "ไม่มีการเปลี่ยนแปลง"
+    },
+    "value": {
+      "notSet": "ไม่ได้ตั้งค่า",
+      "notRecorded": "ไม่ได้บันทึกค่า",
+      "removed": "(ลบออกแล้ว)",
+      "yes": "ใช่",
+      "no": "ไม่",
+      "none": "ไม่มี",
+      "complex": "เปลี่ยนแปลง"
+    },
+    "values": {
+      "mode": {
+        "redact": "ปกปิดข้อมูล",
+        "reversible": "สามารถย้อนกลับได้"
+      },
+      "logLevel": {
+        "debug": "ดีบัก",
+        "info": "ข้อมูล",
+        "warn": "คำเตือน",
+        "error": "ข้อผิดพลาด"
+      },
+      "serveWith": {
+        "client-model": "โมเดลที่ลูกค้าขอมา",
+        "models": "รายการโมเดล"
+      },
+      "fallbackStrategy": {
+        "next-best": "โมเดลถัดไปที่ดีที่สุด",
+        "retry-after-cooldown": "ลองใหม่หลังจากพัก",
+        "abort": "หยุด"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "ชื่อ",
+        "description": "คำอธิบาย",
+        "kind": "ประเภท",
+        "candidates": "เราเตอร์ตัวเลือก",
+        "models": "โมเดล",
+        "notifications": "ช่องทางแจ้งเตือน",
+        "routingProfileId": "โปรไฟล์การกำหนดเส้นทาง",
+        "optimizerProfileId": "โปรไฟล์ตัวเร่งประสิทธิภาพ",
+        "securityProfileId": "โปรไฟล์ความปลอดภัย",
+        "profileId": "โปรไฟล์",
+        "securityEnabled": "ความปลอดภัย",
+        "optimizersEnabled": "ตัวเร่งประสิทธิภาพ"
+      },
+      "profile": {
+        "label": "ชื่อ"
+      },
+      "settings": {
+        "notifications": "การแจ้งเตือน",
+        "integrations": "การรวมระบบ",
+        "prometheusAuthToken": "โทเค็นเข้าถึงเมตริก",
+        "sso": "การเข้าสู่ระบบครั้งเดียว",
+        "port": "พอร์ต",
+        "host": "โฮสต์",
+        "dashboardEnabled": "แดชบอร์ด",
+        "logLevel": "ระดับบันทึก",
+        "publicUrl": "URL สาธารณะ",
+        "channel": "ช่องทางอัปเดต",
+        "metricsEnabled": "เมตริก",
+        "telemetry": "เทเลเมทรี",
+        "requireMfa": "ต้องใช้การยืนยันสองขั้นตอน",
+        "defaultLanguage": "ภาษาตั้งต้น",
+        "providerRepos": "แหล่งข้อมูลผู้ให้บริการ",
+        "usageRetention": "การเก็บรักษาการใช้งาน",
+        "traceContentRetentionHours": "ระยะเวลาการเก็บรักษาข้อมูลการติดตาม (ชั่วโมง)",
+        "localLogin": "ล็อกอินภายในเครื่อง"
+      },
+      "sub": {
+        "routingModelId": "โมเดลการกำหนดเส้นทาง",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "โมเดลการกำหนดเส้นทางสำรอง",
+        "policies": "นโยบาย",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "การจัดอันดับโมเดลตัดสินใจ",
+        "timeoutMs": "เวลาหมดเวลา",
+        "guardrails": "การควบคุมความปลอดภัย",
+        "pii": "การปกป้อง PII",
+        "optimizers": "ตัวเพิ่มประสิทธิภาพ",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "เนื้อหา trace",
+        "moderationFallback": "การสำรองการควบคุม",
+        "quotaPriority": "โมเดลโควต้าอันดับแรก",
+        "quotaLastResort": "โมเดลโควต้าอันดับสุดท้าย",
+        "quotaConsumptionAlert": "แจ้งเตือนการใช้โควต้า",
+        "keepModelInToolLoop": "เก็บโมเดลในลูปเครื่องมือ",
+        "auxiliaryRequests": "คำขอเสริม",
+        "inhibitCacheRewrites": "หลีกเลี่ยงการเขียนแคชซ้ำ",
+        "inhibitCostlierModels": "หลีกเลี่ยงโมเดลที่มีค่าใช้จ่ายสูงกว่า",
+        "callConfig": "การตั้งค่าการเรียก",
+        "privacyRequirements": "ข้อกำหนดความเป็นส่วนตัว",
+        "exceptions": "ข้อยกเว้น",
+        "selector": "ตัวเลือก",
+        "fallbackStrategy": "กลยุทธ์สำรอง",
+        "label": "ชื่อ",
+        "enabled": "เปิดใช้งาน",
+        "config": "การตั้งค่า",
+        "type": "ประเภท",
+        "model": "โมเดล",
+        "modelId": "โมเดล",
+        "modelIds": "โมเดล",
+        "fallbackModelIds": "โมเดลสำรอง",
+        "routerId": "Router",
+        "prompt": "พรอมต์",
+        "limits": "ข้อจำกัด",
+        "limitsMode": "โหมดข้อจำกัด",
+        "minConfidence": "ความมั่นใจขั้นต่ำ",
+        "serveWith": "ให้บริการด้วย",
+        "channels": "ช่องทาง",
+        "detectInjection": "ตรวจจับการฉีดพรอมต์",
+        "rules": "กฎ",
+        "mode": "โหมด",
+        "zeroRetention": "ไม่เก็บรักษา",
+        "noTraining": "ไม่ฝึกอบรม",
+        "regions": "ภูมิภาค",
+        "verifiedOnly": "เฉพาะคำร้องที่ยืนยันแล้ว",
+        "id": "รหัส",
+        "name": "ชื่อ",
+        "action": "การกระทำ",
+        "pattern": "รูปแบบ",
+        "entities": "เอนทิตี",
+        "policiesEnabled": "นโยบายเปิดใช้งาน"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "ไม่มีคำขอที่ตรงกับตัวกรองเหล่านี้",
       "loadFailedPrefix": "ไม่สามารถโหลดไทม์ไลน์ได้:",
-      "retry": "Retry",
+      "retry": "ลองใหม่",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

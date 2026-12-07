@@ -3675,7 +3675,8 @@
         "forbidden": "אסור",
         "error": "שגיאה"
       },
-      "refresh": "רענן"
+      "refresh": "רענן",
+      "withChanges": "רק שינויים בקונפיגורציה"
     },
     "columns": {
       "timestamp": "חותמת זמן",
@@ -3691,7 +3692,175 @@
       "page": "עמוד {{page}} מתוך {{totalPages}}",
       "total": "(סה״כ {{count}})"
     },
-    "noPermission": "אין לך הרשאה לצפות ביומן הביקורת."
+    "noPermission": "אין לך הרשאה לצפות ביומן הביקורת.",
+    "summary": {
+      "changed": "שונה: {{fields}}",
+      "changedMore": "שונה: {{fields}} ועוד {{count}}",
+      "noChanges": "נשמר, לא בוצעו שינויים"
+    },
+    "actions": {
+      "router_update": "Router שונה",
+      "router_profiles_update": "פרופילים של router שונו",
+      "profile_update": "הפרופיל שונה",
+      "settings_update": "ההגדרות שונו"
+    },
+    "via": {
+      "session": "לוח בקרה",
+      "api_token": "אסימון API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "רשומת ביקורת",
+      "back": "חזרה ליומן הביקורת",
+      "notFoundTitle": "הרשומה לא נמצאה",
+      "errorTitle": "לא ניתן לטעון את רשומת הביקורת",
+      "notFoundBody": "אין רשומת ביקורת {{id}}, או שהיא מחוץ ל-routerים שאתה יכול לראות.",
+      "sections": {
+        "details": "פרטים",
+        "changes": "מה השתנה"
+      },
+      "fields": {
+        "when": "מתי",
+        "via": "מאת",
+        "object": "אובייקט",
+        "revertOf": "מבטל",
+        "revertedBy": "בוטל על ידי"
+      },
+      "openEntry": "פתח את הרשומה שבוטלה",
+      "settingsObject": "הגדרות",
+      "noChanges": "שמירה זו לא שינתה דבר, לכן אין מה להשוות."
+    },
+    "changes": {
+      "field": "שדה",
+      "before": "לפני",
+      "after": "אחרי",
+      "none": "אין שינויים"
+    },
+    "value": {
+      "notSet": "לא הוגדר",
+      "notRecorded": "הערך לא נרשם",
+      "removed": "(הוסר)",
+      "yes": "כן",
+      "no": "לא",
+      "none": "אין",
+      "complex": "שונה"
+    },
+    "values": {
+      "mode": {
+        "redact": "הסתר",
+        "reversible": "הפיך"
+      },
+      "logLevel": {
+        "debug": "ניפוי שגיאות",
+        "info": "מידע",
+        "warn": "אזהרה",
+        "error": "שגיאה"
+      },
+      "serveWith": {
+        "client-model": "המודל שהלקוח ביקש",
+        "models": "רשימת מודלים"
+      },
+      "fallbackStrategy": {
+        "next-best": "המודל הבא הטוב ביותר",
+        "retry-after-cooldown": "נסה שוב לאחר זמן המתנה",
+        "abort": "עצור"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "שם",
+        "description": "תיאור",
+        "kind": "סוג",
+        "candidates": "נתבים מועמדים",
+        "models": "מודלים",
+        "notifications": "ערוצי התראה",
+        "routingProfileId": "פרופיל ניתוב",
+        "optimizerProfileId": "פרופיל אופטימיזציה",
+        "securityProfileId": "פרופיל אבטחה",
+        "profileId": "פרופיל",
+        "securityEnabled": "אבטחה",
+        "optimizersEnabled": "אופטימיזרים"
+      },
+      "profile": {
+        "label": "שם"
+      },
+      "settings": {
+        "notifications": "התראות",
+        "integrations": "אינטגרציות",
+        "prometheusAuthToken": "אסימון גישה למטריקות",
+        "sso": "כניסה יחידה (SSO)",
+        "port": "פורט",
+        "host": "מארח",
+        "dashboardEnabled": "לוח בקרה",
+        "logLevel": "רמת רישום",
+        "publicUrl": "כתובת ציבורית",
+        "channel": "ערוץ עדכונים",
+        "metricsEnabled": "מטריקות",
+        "telemetry": "טלמטריה",
+        "requireMfa": "דרוש אימות דו-שלבי",
+        "defaultLanguage": "שפת ברירת מחדל",
+        "providerRepos": "מקורות קטלוג ספקים",
+        "usageRetention": "שימור שימוש",
+        "traceContentRetentionHours": "שימור תוכן מעקב בשעות",
+        "localLogin": "התחברות מקומית"
+      },
+      "sub": {
+        "routingModelId": "דגם ניתוב",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "דגמי ניתוב חלופיים",
+        "policies": "מדיניות",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "דירוג דגם החלטה",
+        "timeoutMs": "זמן תפוגה",
+        "guardrails": "מגבלות בטיחות",
+        "pii": "הגנה על PII",
+        "optimizers": "אופטימיזרים",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "תוכן מעקב",
+        "moderationFallback": "מנגנון גיבוי למודרציה",
+        "quotaPriority": "העדפת דגמי מכסה",
+        "quotaLastResort": "דגמי מכסה כאפשרות אחרונה",
+        "quotaConsumptionAlert": "התראת צריכת מכסה",
+        "keepModelInToolLoop": "השארת הדגם בלולאת כלים",
+        "auxiliaryRequests": "בקשות משניות",
+        "inhibitCacheRewrites": "מניעת כתיבה מחדש במטמון",
+        "inhibitCostlierModels": "הימנעות מדגמים יקרים יותר",
+        "callConfig": "הגדרות שיחה",
+        "privacyRequirements": "דרישות פרטיות",
+        "exceptions": "חריגות",
+        "selector": "בוררת",
+        "fallbackStrategy": "אסטרטגיית גיבוי",
+        "label": "שם",
+        "enabled": "מאופשר",
+        "config": "הגדרות",
+        "type": "סוג",
+        "model": "דגם",
+        "modelId": "דגם",
+        "modelIds": "דגמים",
+        "fallbackModelIds": "דגמים חלופיים",
+        "routerId": "Router",
+        "prompt": "נְהִיגָה",
+        "limits": "מגבלות",
+        "limitsMode": "מצב מגבלות",
+        "minConfidence": "מינימום ביטחון",
+        "serveWith": "מוגש עם",
+        "channels": "ערוצים",
+        "detectInjection": "איתור הזרקת נְהִיגָה",
+        "rules": "חוקים",
+        "mode": "מצב",
+        "zeroRetention": "שימור אפס",
+        "noTraining": "ללא אימון",
+        "regions": "אזורים",
+        "verifiedOnly": "רק תביעות מאומתות",
+        "id": "מזהה",
+        "name": "שם",
+        "action": "פעולה",
+        "pattern": "תבנית",
+        "entities": "ישות",
+        "policiesEnabled": "מדיניות מופעלת"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "אין בקשות שתואמות למסננים האלה.",
       "loadFailedPrefix": "הטעינת הלוח זמנים נכשלה:",
-      "retry": "Retry",
+      "retry": "נסה שוב",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

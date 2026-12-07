@@ -3675,7 +3675,8 @@
         "forbidden": "నిషేధించారు",
         "error": "లోపం"
       },
-      "refresh": "రిఫ్రెష్ చేయండి"
+      "refresh": "రిఫ్రెష్ చేయండి",
+      "withChanges": "రూపాంతరాలు ఉన్నవి మాత్రమే"
     },
     "columns": {
       "timestamp": "టైమ్‌స్టాంప్",
@@ -3691,7 +3692,175 @@
       "page": "పేజీ {{page}} / {{totalPages}}",
       "total": "({{count}} మొత్తం)"
     },
-    "noPermission": "మీకు ఆడిట్ లాగ్ చూడటానికి అనుమతి లేదు."
+    "noPermission": "మీకు ఆడిట్ లాగ్ చూడటానికి అనుమతి లేదు.",
+    "summary": {
+      "changed": "మార్పు: {{fields}}",
+      "changedMore": "మార్పు: {{fields}} మరియు ఇంక {{count}}",
+      "noChanges": "సేవ్ అయింది, ఏమి మారలేదు"
+    },
+    "actions": {
+      "router_update": "Router మార్చబడింది",
+      "router_profiles_update": "Router ప్రొఫైల్స్ మార్చబడ్డాయి",
+      "profile_update": "ప్రొఫైల్ మార్చబడింది",
+      "settings_update": "సెట్టింగ్స్ మార్చబడ్డాయి"
+    },
+    "via": {
+      "session": "డాష్‌బోర్డు",
+      "api_token": "API టోకెన్",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "ఆడిట్ ఎంట్రీ",
+      "back": "ఆడిట్ లాగ్‌కు తిరిగి వెళ్ళు",
+      "notFoundTitle": "ఎంట్రీ కనబడలేదు",
+      "errorTitle": "ఆడిట్ ఎంట్రీని లోడ్ చేయడం సాధ్యం కాలేదు",
+      "notFoundBody": "{{id}} అనే ఆడిట్ ఎంట్రీ లేదు, లేదా మీరు చూడగల routerల పరిధికి బయట ఉంది.",
+      "sections": {
+        "details": "వివరాలు",
+        "changes": "ఏం మార్చబడింది"
+      },
+      "fields": {
+        "when": "ఎప్పుడు",
+        "via": "నుండి",
+        "object": "వస్తువు",
+        "revertOf": "వెనుకపెట్టింది",
+        "revertedBy": "వెనక్కి మార్చినవారు"
+      },
+      "openEntry": "వెనక్కి మార్చిన ఎంట్రీని తెరవండి",
+      "settingsObject": "సెట్టింగ్స్",
+      "noChanges": "ఈ సేవ్‌లో ఏ మార్పు లేదు, కనుక పోల్చడానికి ఏమి లేదు."
+    },
+    "changes": {
+      "field": "ఫీల్డ్",
+      "before": "ముందు",
+      "after": "తర్వాత",
+      "none": "ఎలాంటి మార్పులు లేవు"
+    },
+    "value": {
+      "notSet": "సెట్టింగ్ లేదు",
+      "notRecorded": "విలువ నమోదు కాలేదు",
+      "removed": "(లేయబడింది)",
+      "yes": "అవును",
+      "no": "కాదు",
+      "none": "ఏమీ లేదు",
+      "complex": "మార్పు"
+    },
+    "values": {
+      "mode": {
+        "redact": "రెడెక్ట్",
+        "reversible": "ప్రత్యవర్తనీయమైన"
+      },
+      "logLevel": {
+        "debug": "డీబగ్గింగ్",
+        "info": "సమాచారం",
+        "warn": "హెచ్చరిక",
+        "error": "లోపం"
+      },
+      "serveWith": {
+        "client-model": "క్లయింట్ కోరిన మోడల్",
+        "models": "మోడల్‌ల జాబితా"
+      },
+      "fallbackStrategy": {
+        "next-best": "తదుపరి ఉత్తమ మోడల్",
+        "retry-after-cooldown": "తాయారైన తర్వాత మళ్ళీ ప్రయత్నించండి",
+        "abort": "స్థగితం చేయండి"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "పేరు",
+        "description": "వివరణ",
+        "kind": "రకం",
+        "candidates": "ప_TXT_ర్చిదారులు",
+        "models": "మోడల్స్",
+        "notifications": "నోటిఫికేషన్ చానల్స్",
+        "routingProfileId": "రౌటింగ్ ప్రొఫైల్",
+        "optimizerProfileId": "ఆప్టిమైజర్ ప్రొఫైల్",
+        "securityProfileId": "భద్రతా ప్రొఫైల్",
+        "profileId": "ప్రొఫైల్",
+        "securityEnabled": "భద్రత",
+        "optimizersEnabled": "ఆప్టిమైజర్‌లు"
+      },
+      "profile": {
+        "label": "పేరు"
+      },
+      "settings": {
+        "notifications": "నోటిఫికేషన్లు",
+        "integrations": "ఇంటిగ్రేషన్లు",
+        "prometheusAuthToken": "మెట్రిక్స్ యాక్సెస్ టోకెన్",
+        "sso": "సింగిల్ సైన్-ఆన్",
+        "port": "పోర్ట్",
+        "host": "హోస్ట్",
+        "dashboardEnabled": "డ్యాష్‌బోర్డ్",
+        "logLevel": "లాగ్ స్థాయి",
+        "publicUrl": "పబ్లిక్ URL",
+        "channel": "అప్డేట్ చానెల్",
+        "metricsEnabled": "మెట్రిక్స్",
+        "telemetry": "టెలిమేట్రీ",
+        "requireMfa": "రెండు-సూక్ష్మత ధృవీకరణ అవసరమా",
+        "defaultLanguage": "డిఫాల్ట్ భాష",
+        "providerRepos": "ప్రొగీడర్ కాటలాగ్ మూలాలు",
+        "usageRetention": "ఉపయోగ నివారణ",
+        "traceContentRetentionHours": "ట్రేస్ కంటెంట్ నిలువు గంటలు",
+        "localLogin": "స్థానిక సైన్-ఇన్"
+      },
+      "sub": {
+        "routingModelId": "రౌటింగ్ మోడల్",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "ఫాల్‌బ్యాక్ రౌటింగ్ మోడల్స్",
+        "policies": "నీతులు",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "నిర్ధారణ మోడల్ ర్యాంకింగ్",
+        "timeoutMs": "టైమ్‌ఆవుట్",
+        "guardrails": "గార్డరైల్స్",
+        "pii": "PII రక్షణ",
+        "optimizers": "ఆప్టిమైజర్స్",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "ట్రేస్ కంటెంట్",
+        "moderationFallback": "మోడరేషన్ ఫాల్‌బ్యాక్",
+        "quotaPriority": "క్వోటా మోడల్స్ ముందు",
+        "quotaLastResort": "క్వోటా మోడల్స్ చివరికి",
+        "quotaConsumptionAlert": "క్వోటా వినియోగ అలర్ట్",
+        "keepModelInToolLoop": "మోడల్‌ను టూల్ లూప్‌లో ఉంచండి",
+        "auxiliaryRequests": "అతిథి అభ్యర్థనలు",
+        "inhibitCacheRewrites": "క్యాచ్ రీరైట్స్ నివారించండి",
+        "inhibitCostlierModels": "అధిక ఖరీదైన మోడల్స్ నివారించండి",
+        "callConfig": "కాల్ సెట్టింగ్స్",
+        "privacyRequirements": "గోప్యత అవసరాలు",
+        "exceptions": "అపవాదాలు",
+        "selector": "ఎంపికదారు",
+        "fallbackStrategy": "ఫాల్‌బ్యాక్ వ్యూహం",
+        "label": "పేరు",
+        "enabled": "సక్రియం",
+        "config": "సెట్టింగ్స్",
+        "type": "రకం",
+        "model": "మోడల్",
+        "modelId": "మోడల్",
+        "modelIds": "మోడల్స్",
+        "fallbackModelIds": "ఫాల్‌బ్యాక్ మోడల్స్",
+        "routerId": "Router",
+        "prompt": "ప్రాంప్ట్",
+        "limits": "పరిమితులు",
+        "limitsMode": "పరిమితుల మోడ్",
+        "minConfidence": "కనిష్ఠ నమ్మకం",
+        "serveWith": "తో సేవ",
+        "channels": "చానల్స్",
+        "detectInjection": "ప్రాంప్ట్ ఇంజెక్షన్ గుర్తించండి",
+        "rules": "నియమాలు",
+        "mode": "మోడ్",
+        "zeroRetention": "జీరో రిటెన్షన్",
+        "noTraining": "సాధన లేదు",
+        "regions": "ప్రాంతాలు",
+        "verifiedOnly": "ధృవీకరించిన హక్కులు మాత్రమే",
+        "id": "ఐడి",
+        "name": "పేరు",
+        "action": "చర్య",
+        "pattern": "నమూనా",
+        "entities": "యూనిట్లు",
+        "policiesEnabled": "నీతులు ప్రారంభించబడినవి"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "ఈ ఫిల్టర్లకు సరిపడే అభ్యర్థనలేమీ లేవు.",
       "loadFailedPrefix": "టైమ్‌లైన్‌ని లోడ్ చేయడంలో విఫలం:",
-      "retry": "Retry",
+      "retry": "మళ్లీ ప్రయత్నించండి",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

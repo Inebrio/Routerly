@@ -3675,7 +3675,8 @@
         "forbidden": "પ્રતિબંધિત",
         "error": "ભૂલ"
       },
-      "refresh": "તાજું કરો"
+      "refresh": "તાજું કરો",
+      "withChanges": "માત્ર રૂપરેખાંકન ફેરફારો"
     },
     "columns": {
       "timestamp": "સમય તથ્ય",
@@ -3691,7 +3692,175 @@
       "page": "પૃષ્ઠ {{page}} નું {{totalPages}}",
       "total": "({{count}} કુલ)"
     },
-    "noPermission": "તમારે ઓડિટ લોગ જોવા માટે અનુમતિ નથી."
+    "noPermission": "તમારે ઓડિટ લોગ જોવા માટે અનુમતિ નથી.",
+    "summary": {
+      "changed": "ફેરફાર: {{fields}}",
+      "changedMore": "ફેરફાર: {{fields}} અને વધુ {{count}}",
+      "noChanges": "સેવ કરવામાં આવ્યું, કશું બદલાયું નથી"
+    },
+    "actions": {
+      "router_update": "Router બદલાયો",
+      "router_profiles_update": "Router પ્રોફાઇલ બદલાયા",
+      "profile_update": "પ્રોફાઇલ બદલાયો",
+      "settings_update": "સેટિંગ્સ બદલાયા"
+    },
+    "via": {
+      "session": "ડેશબોર્ડ",
+      "api_token": "API ટોકન",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "ઓડિટ એન્ટ્રી",
+      "back": "ઓડિટ લોગ પર પાછા જાઓ",
+      "notFoundTitle": "એન્ટ્રી મળી શકી نہیں",
+      "errorTitle": "ઓડિટ એન્ટ્રી લોડ કરી શકાઈ નહીં",
+      "notFoundBody": "કોઈ ઓડિટ એન્ટ્રી {{id}} નથી, અથવા તે તમને દેખાતા routers ની બહાર છે.",
+      "sections": {
+        "details": "વિગતો",
+        "changes": "શું बदलાયું"
+      },
+      "fields": {
+        "when": "ક્યારે",
+        "via": "થી",
+        "object": "વસ્તુ",
+        "revertOf": "વાપસી કરે છે",
+        "revertedBy": "વાપસ કરી છે"
+      },
+      "openEntry": "અનડન એન્ટ્રી ખોલો",
+      "settingsObject": "સેટિંગ્સ",
+      "noChanges": "આ સંગ્રહણ દ્વારા કંઈ બદલાયું નથી, તેથી તુલના માટે કશું નથી."
+    },
+    "changes": {
+      "field": "ફિલ્ડ",
+      "before": "પહેલાં",
+      "after": "પછી",
+      "none": "કોઈ ફેરફાર નથી"
+    },
+    "value": {
+      "notSet": "સેટ કરેલ નથી",
+      "notRecorded": "મૂલ્ય નોંધાયું નથી",
+      "removed": "(હટાવવામાં આવ્યું)",
+      "yes": "હા",
+      "no": "ના",
+      "none": "કોઇ નથી",
+      "complex": "ફેરફાર કર્યું"
+    },
+    "values": {
+      "mode": {
+        "redact": "લુપ્તકારી",
+        "reversible": "વાપરી શકાય તેવું"
+      },
+      "logLevel": {
+        "debug": "ડિબગ",
+        "info": "માહિતી",
+        "warn": "ચેતવણી",
+        "error": "ત્રુટિ"
+      },
+      "serveWith": {
+        "client-model": "ગ્રાહકે માંગેલું મોડલ",
+        "models": "મોડલોની યાદી"
+      },
+      "fallbackStrategy": {
+        "next-best": "આગામી શ્રેષ્ઠ મોડલ",
+        "retry-after-cooldown": "કુલડાઉન પછી ફરી પ્રયાસ કરવો",
+        "abort": "બંધ કરો"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "નામ",
+        "description": "વર્ણન",
+        "kind": "પ્રકાર",
+        "candidates": "અભ્યાસી રાઉટર",
+        "models": "મોડલ્સ",
+        "notifications": "સૂચના ચેનલો",
+        "routingProfileId": "રૂટિંગ પ્રોફાઇલ",
+        "optimizerProfileId": "ઓપ્ટિમાઈઝર પ્રોફાઇલ",
+        "securityProfileId": "સુરક્ષા પ્રોફાઇલ",
+        "profileId": "પ્રોફાઇલ",
+        "securityEnabled": "સુરક્ષા",
+        "optimizersEnabled": "ઓપ્ટિમાઈઝર્સ"
+      },
+      "profile": {
+        "label": "નામ"
+      },
+      "settings": {
+        "notifications": "સૂચનાઓ",
+        "integrations": "એકીકરણો",
+        "prometheusAuthToken": "મેટ્રિક્સ એક્સેસ ટોકન",
+        "sso": "સિંગલ સાઇન-ઑન",
+        "port": "પોર્ટ",
+        "host": "હોસ્ટ",
+        "dashboardEnabled": "ડેશબોર્ડ",
+        "logLevel": "લોગ લેવલ",
+        "publicUrl": "જાહેર URL",
+        "channel": "અપડેટ ચેનલ",
+        "metricsEnabled": "મેટ્રિક્સ",
+        "telemetry": "ટેલીમેટ્રી",
+        "requireMfa": "બજળ્યાંક двух-કારક પ્રમાણપત્ર આવશ્યક",
+        "defaultLanguage": "ડિફોલ્ટ ભાષા",
+        "providerRepos": "પ્રદાતા સૂચિ સ્રોતો",
+        "usageRetention": "ઉપયોગ સંરક્ષણ",
+        "traceContentRetentionHours": "ટ્રેસ સામગ્રી સંરક્ષણ કલાક",
+        "localLogin": "લોકલ સાઇન-ઇન"
+      },
+      "sub": {
+        "routingModelId": "રૂટિંગ મોડેલ",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "ફૉલબૅક રૂટિંગ મોડેલ્સ",
+        "policies": "নীতિગત નિયમો",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "ફૈસલો મોડેલ રેન્કિંગ",
+        "timeoutMs": "સમયની મર્યાદા",
+        "guardrails": "ગાર્ડરેઇલ્સ",
+        "pii": "PII રક્ષણ",
+        "optimizers": "ઓપ્ટિમાઇઝર્સ",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "ટ્રેસ સામગ્રી",
+        "moderationFallback": "મોડરેશન ફૉલબૅક",
+        "quotaPriority": "પ્રાથમિક ક્વોટા મોડેલ્સ",
+        "quotaLastResort": "અંતિમ ક્વોટા મોડેલ્સ",
+        "quotaConsumptionAlert": "ક્વોટા ખર્ચ ચેતવણી",
+        "keepModelInToolLoop": "મોડેલને ટૂલ લૂપમાં રાખો",
+        "auxiliaryRequests": "સહાયક વિનંતીઓ",
+        "inhibitCacheRewrites": "કેનું પુનર્લેખન અટકાવો",
+        "inhibitCostlierModels": "મહંગા મોડેલ્સ ટાળો",
+        "callConfig": "કૉલ સેટિંગ્સ",
+        "privacyRequirements": "ગુપ્તતા આવશ્યકતાઓ",
+        "exceptions": "ન્મજન",
+        "selector": "પસંદગીકાર",
+        "fallbackStrategy": "ફૉલબૅક વ્યૂહરચના",
+        "label": "નામ",
+        "enabled": "સક્રિય",
+        "config": "સેટિંગ્સ",
+        "type": "પ્રકાર",
+        "model": "મોડેલ",
+        "modelId": "મોડેલ",
+        "modelIds": "મોડેલ્સ",
+        "fallbackModelIds": "ફૉલબૅક મોડેલ્સ",
+        "routerId": "Router",
+        "prompt": "પ્રોમ્પ્ટ",
+        "limits": "મર્યાદાઓ",
+        "limitsMode": "મર્યાદા સ્થિતિ",
+        "minConfidence": "કમિત લો વિશ્વાસ",
+        "serveWith": "સેવાતરફથી",
+        "channels": "ચેનલ્સ",
+        "detectInjection": "પ્રોમ્પ્ટ ઇન્જેક્શન શોધો",
+        "rules": "નિયમો",
+        "mode": "મોડ",
+        "zeroRetention": "શૂન્ય રિટેન્શન",
+        "noTraining": "પ્રશિક્ષણ નથી",
+        "regions": "ક્ષેત્રો",
+        "verifiedOnly": "માત્ર માન્ય કબૂલાતો",
+        "id": "આઇડી",
+        "name": "નામ",
+        "action": "ક્રિયા",
+        "pattern": "પેટર્ન",
+        "entities": "સંસ્થાઓ",
+        "policiesEnabled": "પોલીસીઓ સક્રિય છે"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "આ ફિલ્ટરો સાથે કોઈ વિનંતિ જોઈતી નથી.",
       "loadFailedPrefix": "ટાઇમલાઈન લોડ કરવામાં નિષ્ફળ:",
-      "retry": "Retry",
+      "retry": "પુનઃપ્રયાસ",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

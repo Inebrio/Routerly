@@ -1354,6 +1354,12 @@ export interface AuditEntry {
   details?: Record<string, unknown>;
 }
 
+/** One entry as GET /api/audit/:id answers it: what an undo would restore and the entries that already undid it (ROUT-1234). */
+export interface AuditEntryDetail extends AuditEntry {
+  revert?: { fields: unknown[]; skipped: unknown[]; requires: string[]; reason?: string; message?: string };
+  revertedBy?: string[];
+}
+
 export interface AuditPage {
   entries: AuditEntry[];
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
@@ -1379,17 +1385,20 @@ export const deleteIntegration = (id: string) =>
 export const testIntegration = (id: string) =>
   request<IntegrationTestResult>(`/integrations/${id}/test`, { method: 'POST' });
 
-export const getAuditLog = (params?: { userId?: string; action?: string; result?: string; from?: string; to?: string; page?: number; pageSize?: number }) => {
+export const getAuditLog = (params?: { userId?: string; action?: string; result?: string; from?: string; to?: string; withChanges?: boolean; page?: number; pageSize?: number }) => {
   const q = new URLSearchParams();
   if (params?.userId)                       q.set('userId', params.userId);
   if (params?.action)                       q.set('action', params.action);
   if (params?.result && params.result !== 'all') q.set('result', params.result);
+  if (params?.withChanges)                  q.set('withChanges', 'true');
   if (params?.from)                         q.set('from', params.from);
   if (params?.to)                           q.set('to', params.to);
   if (params?.page)                         q.set('page', String(params.page));
   if (params?.pageSize)                     q.set('pageSize', String(params.pageSize));
   return request<AuditPage>(`/audit${q.size ? '?' + q : ''}`);
 };
+
+export const getAuditEntry = (id: string) => request<AuditEntryDetail>(`/audit/${encodeURIComponent(id)}`);
 
 // ── Provider connections & model instances ───────────────────────────────────
 

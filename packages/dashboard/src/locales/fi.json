@@ -3675,7 +3675,8 @@
         "forbidden": "Kielletty",
         "error": "Virhe"
       },
-      "refresh": "Päivitä"
+      "refresh": "Päivitä",
+      "withChanges": "Vain konfiguraatiomuutokset"
     },
     "columns": {
       "timestamp": "Aikaleima",
@@ -3691,7 +3692,175 @@
       "page": "Sivu {{page}} / {{totalPages}}",
       "total": "(yhteensä {{count}})"
     },
-    "noPermission": "Sinulla ei ole oikeuksia tarkastella auditointilokia."
+    "noPermission": "Sinulla ei ole oikeuksia tarkastella auditointilokia.",
+    "summary": {
+      "changed": "Muutettu: {{fields}}",
+      "changedMore": "Muutettu: {{fields}} ja {{count}} lisää",
+      "noChanges": "Tallennettu, ei muutoksia"
+    },
+    "actions": {
+      "router_update": "Router muutettu",
+      "router_profiles_update": "Router-profiilit muutettu",
+      "profile_update": "Profiili muutettu",
+      "settings_update": "Asetukset muutettu"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Auditointimerkintä",
+      "back": "Takaisin auditointilokiin",
+      "notFoundTitle": "Merkintää ei löydy",
+      "errorTitle": "Tarkastusmerkintää ei voitu ladata",
+      "notFoundBody": "Auditointimerkintää {{id}} ei ole tai se on reitittimien ulkopuolella, joita voit nähdä.",
+      "sections": {
+        "details": "Yksityiskohdat",
+        "changes": "Mitä muuttui"
+      },
+      "fields": {
+        "when": "Milloin",
+        "via": "Mistä",
+        "object": "Kohde",
+        "revertOf": "Kumottaa",
+        "revertedBy": "Kumottu"
+      },
+      "openEntry": "Avaa kumottu merkintä",
+      "settingsObject": "Asetukset",
+      "noChanges": "Tämä tallennus ei muuttanut mitään, joten ei ole mitään vertailtavaa."
+    },
+    "changes": {
+      "field": "Kenttä",
+      "before": "Ennen",
+      "after": "Jälkeen",
+      "none": "Ei muutoksia"
+    },
+    "value": {
+      "notSet": "Ei asetettu",
+      "notRecorded": "Arvoa ei tallennettu",
+      "removed": "(poistettu)",
+      "yes": "Kyllä",
+      "no": "Ei",
+      "none": "Ei mitään",
+      "complex": "Muutettu"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redact",
+        "reversible": "Käännettävä"
+      },
+      "logLevel": {
+        "debug": "Virheenkorjaus",
+        "info": "Tiedot",
+        "warn": "Varoitus",
+        "error": "Virhe"
+      },
+      "serveWith": {
+        "client-model": "Malli, jota asiakas pyysi",
+        "models": "Mallien luettelo"
+      },
+      "fallbackStrategy": {
+        "next-best": "Seuraavaksi paras malli",
+        "retry-after-cooldown": "Yritä uudelleen jäähdytyksen jälkeen",
+        "abort": "Lopeta"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nimi",
+        "description": "Kuvaus",
+        "kind": "Tyyppi",
+        "candidates": "Ehdokas-routerit",
+        "models": "Mallit",
+        "notifications": "Ilmoituskanavat",
+        "routingProfileId": "Reititysprofiili",
+        "optimizerProfileId": "Optimointiprofiili",
+        "securityProfileId": "Turvaprofiili",
+        "profileId": "Profiili",
+        "securityEnabled": "Turvallisuus",
+        "optimizersEnabled": "Optimointiohjelmat"
+      },
+      "profile": {
+        "label": "Nimi"
+      },
+      "settings": {
+        "notifications": "Ilmoitukset",
+        "integrations": "Integraatiot",
+        "prometheusAuthToken": "Mittarien käyttöoikeustunnus",
+        "sso": "Yhden kirjautumisen järjestelmä",
+        "port": "Portti",
+        "host": "Isäntä",
+        "dashboardEnabled": "Hallintapaneeli",
+        "logLevel": "Lokin taso",
+        "publicUrl": "Julkinen URL",
+        "channel": "Päivityskanava",
+        "metricsEnabled": "Mittaustiedot",
+        "telemetry": "Telemetria",
+        "requireMfa": "Vahvista kaksivaiheisella todennuksella",
+        "defaultLanguage": "Oletuskieli",
+        "providerRepos": "Tarjoajakatalogin lähteet",
+        "usageRetention": "Käytön säilytysaika",
+        "traceContentRetentionHours": "Jäljityssisällön säilytysaika tunneissa",
+        "localLogin": "Paikallinen sisäänkirjautuminen"
+      },
+      "sub": {
+        "routingModelId": "Reititysmalli",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Varareititysmallit",
+        "policies": "Säännöt",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Päätösmallin sijoitus",
+        "timeoutMs": "Aikaraja",
+        "guardrails": "Suojaukset",
+        "pii": "Henkilötietosuoja",
+        "optimizers": "Optimointityökalut",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Jäljityssisältö",
+        "moderationFallback": "Moderoinnin varavaihtoehto",
+        "quotaPriority": "Kiintiömallit ensin",
+        "quotaLastResort": "Kiintiömallit viimeisenä keinona",
+        "quotaConsumptionAlert": "Kiintiön kulutusvaroitus",
+        "keepModelInToolLoop": "Pidä malli työkalusilmukassa",
+        "auxiliaryRequests": "Apupyynnöt",
+        "inhibitCacheRewrites": "Vältä välimuistin uudelleenkirjoituksia",
+        "inhibitCostlierModels": "Vältä kalliimpia malleja",
+        "callConfig": "Kutsuasetukset",
+        "privacyRequirements": "Tietosuojavaatimukset",
+        "exceptions": "Poikkeukset",
+        "selector": "Valitsin",
+        "fallbackStrategy": "Varastrategia",
+        "label": "Nimi",
+        "enabled": "Käytössä",
+        "config": "Asetukset",
+        "type": "Tyyppi",
+        "model": "Malli",
+        "modelId": "Malli",
+        "modelIds": "Mallit",
+        "fallbackModelIds": "Varamallit",
+        "routerId": "Router",
+        "prompt": "Kehote",
+        "limits": "Rajat",
+        "limitsMode": "Rajatilanne",
+        "minConfidence": "Minimivarmuus",
+        "serveWith": "Tarjoillaan mallilla",
+        "channels": "Kanavat",
+        "detectInjection": "Tunnista kehotteen injektointi",
+        "rules": "Säännöt",
+        "mode": "Tila",
+        "zeroRetention": "Ei tallennusta",
+        "noTraining": "Ei koulutusta",
+        "regions": "Alueet",
+        "verifiedOnly": "Vain vahvistetut vaateet",
+        "id": "Tunnus",
+        "name": "Nimi",
+        "action": "Toiminto",
+        "pattern": "Kuvio",
+        "entities": "Entiteetit",
+        "policiesEnabled": "Säännöt käytössä"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Ei pyynnöille sopivia suodattimia.",
       "loadFailedPrefix": "Aikajanan lataus epäonnistui:",
-      "retry": "Retry",
+      "retry": "Yritä uudelleen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

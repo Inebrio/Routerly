@@ -3675,7 +3675,8 @@
         "forbidden": "禁止",
         "error": "エラー"
       },
-      "refresh": "更新"
+      "refresh": "更新",
+      "withChanges": "変更のみ表示"
     },
     "columns": {
       "timestamp": "タイムスタンプ",
@@ -3691,7 +3692,175 @@
       "page": "ページ{{page}}/{{totalPages}}",
       "total": "(合計{{count}})"
     },
-    "noPermission": "監査ログを見る権限がありません。"
+    "noPermission": "監査ログを見る権限がありません。",
+    "summary": {
+      "changed": "変更済み: {{fields}}",
+      "changedMore": "変更済み: {{fields}} と他{{count}}件",
+      "noChanges": "保存されました、変更なし"
+    },
+    "actions": {
+      "router_update": "Routerが変更されました",
+      "router_profiles_update": "Routerプロファイルが変更されました",
+      "profile_update": "プロファイルが変更されました",
+      "settings_update": "設定が変更されました"
+    },
+    "via": {
+      "session": "ダッシュボード",
+      "api_token": "APIトークン",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "監査エントリ",
+      "back": "監査ログに戻る",
+      "notFoundTitle": "エントリが見つかりません",
+      "errorTitle": "監査エントリを読み込めませんでした",
+      "notFoundBody": "監査エントリ{{id}}は存在しないか、表示可能なrouter範囲外です。",
+      "sections": {
+        "details": "詳細",
+        "changes": "変更内容"
+      },
+      "fields": {
+        "when": "日時",
+        "via": "発信元",
+        "object": "対象",
+        "revertOf": "元に戻す対象",
+        "revertedBy": "元に戻した人"
+      },
+      "openEntry": "元に戻されたエントリを開く",
+      "settingsObject": "設定",
+      "noChanges": "この保存では変更がないため、比較できるものはありません。"
+    },
+    "changes": {
+      "field": "フィールド",
+      "before": "変更前",
+      "after": "変更後",
+      "none": "変更なし"
+    },
+    "value": {
+      "notSet": "未設定",
+      "notRecorded": "値未記録",
+      "removed": "（削除済み）",
+      "yes": "はい",
+      "no": "いいえ",
+      "none": "なし",
+      "complex": "変更あり"
+    },
+    "values": {
+      "mode": {
+        "redact": "編集不可",
+        "reversible": "可逆"
+      },
+      "logLevel": {
+        "debug": "デバッグ",
+        "info": "情報",
+        "warn": "警告",
+        "error": "エラー"
+      },
+      "serveWith": {
+        "client-model": "クライアントが要求したモデル",
+        "models": "モデルのリスト"
+      },
+      "fallbackStrategy": {
+        "next-best": "次善のモデル",
+        "retry-after-cooldown": "クールダウン後に再試行",
+        "abort": "停止"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "名前",
+        "description": "説明",
+        "kind": "種別",
+        "candidates": "候補ルーター",
+        "models": "モデル",
+        "notifications": "通知チャネル",
+        "routingProfileId": "ルーティングプロファイル",
+        "optimizerProfileId": "オプティマイザープロファイル",
+        "securityProfileId": "セキュリティプロファイル",
+        "profileId": "プロファイル",
+        "securityEnabled": "セキュリティ",
+        "optimizersEnabled": "オプティマイザー"
+      },
+      "profile": {
+        "label": "名前"
+      },
+      "settings": {
+        "notifications": "通知",
+        "integrations": "統合",
+        "prometheusAuthToken": "メトリクスアクセス トークン",
+        "sso": "シングルサインオン",
+        "port": "ポート",
+        "host": "ホスト",
+        "dashboardEnabled": "ダッシュボード",
+        "logLevel": "ログレベル",
+        "publicUrl": "公開URL",
+        "channel": "更新チャネル",
+        "metricsEnabled": "メトリクス",
+        "telemetry": "テレメトリ",
+        "requireMfa": "二要素認証を必須にする",
+        "defaultLanguage": "既定言語",
+        "providerRepos": "プロバイダーカタログソース",
+        "usageRetention": "使用保持期間",
+        "traceContentRetentionHours": "トレースコンテンツ保持時間（時間）",
+        "localLogin": "ローカルサインイン"
+      },
+      "sub": {
+        "routingModelId": "ルーティングモデル",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "フォールバックルーティングモデル",
+        "policies": "ポリシー",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "決定モデルランキング",
+        "timeoutMs": "タイムアウト",
+        "guardrails": "ガードレール",
+        "pii": "PII保護",
+        "optimizers": "オプティマイザー",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "トレース内容",
+        "moderationFallback": "モデレーションフォールバック",
+        "quotaPriority": "クオータモデル優先",
+        "quotaLastResort": "クオータモデル最終手段",
+        "quotaConsumptionAlert": "クオータ消費警告",
+        "keepModelInToolLoop": "モデルをツールループに保持",
+        "auxiliaryRequests": "補助リクエスト",
+        "inhibitCacheRewrites": "キャッシュ書き換えを回避",
+        "inhibitCostlierModels": "コストの高いモデルを回避",
+        "callConfig": "呼び出し設定",
+        "privacyRequirements": "プライバシー要件",
+        "exceptions": "例外",
+        "selector": "セレクター",
+        "fallbackStrategy": "フォールバック戦略",
+        "label": "名前",
+        "enabled": "有効",
+        "config": "設定",
+        "type": "タイプ",
+        "model": "モデル",
+        "modelId": "モデル",
+        "modelIds": "モデル",
+        "fallbackModelIds": "フォールバックモデル",
+        "routerId": "Router",
+        "prompt": "プロンプト",
+        "limits": "制限",
+        "limitsMode": "制限モード",
+        "minConfidence": "最小信頼度",
+        "serveWith": "提供方法",
+        "channels": "チャネル",
+        "detectInjection": "プロンプトインジェクション検出",
+        "rules": "ルール",
+        "mode": "モード",
+        "zeroRetention": "ゼロ保持",
+        "noTraining": "トレーニングなし",
+        "regions": "リージョン",
+        "verifiedOnly": "確認済みクレームのみ",
+        "id": "ID",
+        "name": "名前",
+        "action": "アクション",
+        "pattern": "パターン",
+        "entities": "エンティティ",
+        "policiesEnabled": "ポリシー有効"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "これらのフィルターに該当するリクエストはありません。",
       "loadFailedPrefix": "タイムラインの読み込みに失敗しました：",
-      "retry": "Retry",
+      "retry": "再試行",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

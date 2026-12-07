@@ -501,8 +501,26 @@ The Audit log records every write operation performed on the Routerly instance: 
 - **User** — filter by email or user ID
 - **Action** — filter by action substring (e.g. `model:create`)
 - **Result** — toggle between All / Success / Forbidden / Error
+- **Configuration changes only** — keeps the entries that carry what changed (`withChanges`): router, profile and settings writes
+
+The **Details** column is a sentence, not data: for a configuration write it lists the fields that changed (*Changed: Timeout, Policies*) or says *Saved, nothing changed*; other entries list their plain facts. Click a row (or focus it and press Enter) to open the entry.
 
 Results are paginated (50 entries per page), server-side.
+
+### An entry on its own page
+
+`/dashboard/settings/audit/:id` shows one entry: the action in words, the date, **who**, **when**, **from where** (Dashboard, API token with its id, or MCP), the **object** (a link to the router, profile or settings page when it exists and you may read it, otherwise its id), the **result** and the request. If the entry is an undo it links to the entry it undid; if it was undone it links to the undoing entries.
+
+A configuration write shows **What changed** as a table with **Field / Before / After**, always visible, in the words of the product:
+
+- field names as in the forms; a nested field shows only the parts that changed (*Policies › Health policy › Enabled*); a list shows its elements in order (the order is the weight);
+- models, routers, profiles and notification channels by name; a model, profile or channel that no longer exists reads *id (removed)*;
+- *Yes* / *No*, numbers with their unit (30 sec, 24 h), a value that was absent reads *Not set*, a value the log does not keep (secret settings) reads *Value not recorded*; never raw JSON;
+- on a phone the table becomes one block per field.
+
+An entry without changes says that the save changed nothing. An id that does not exist, or a router outside the ones you can see, shows *Entry not found*; a load error offers **Retry**.
+
+Names are read only with the permission that allows it: models need `model:read`, routers `router:read`, profiles `profiles:read`, notification channels `notification:write`. Without it the page makes no request for that list and shows the ids; reading the entry itself needs only `audit:read`.
 
 ### Retention
 

@@ -3675,7 +3675,8 @@
         "forbidden": "Забранено",
         "error": "Грешка"
       },
-      "refresh": "Обновяване"
+      "refresh": "Обновяване",
+      "withChanges": "Само промени в конфигурацията"
     },
     "columns": {
       "timestamp": "Времева отметка",
@@ -3691,7 +3692,175 @@
       "page": "Страница {{page}} от {{totalPages}}",
       "total": "({{count}} общо)"
     },
-    "noPermission": "Нямате разрешение да преглеждате одитния дневник."
+    "noPermission": "Нямате разрешение да преглеждате одитния дневник.",
+    "summary": {
+      "changed": "Променено: {{fields}}",
+      "changedMore": "Променено: {{fields}} и още {{count}}",
+      "noChanges": "Запазено, без промени"
+    },
+    "actions": {
+      "router_update": "Router е променен",
+      "router_profiles_update": "Профилите на router са променени",
+      "profile_update": "Профилът е променен",
+      "settings_update": "Настройките са променени"
+    },
+    "via": {
+      "session": "Табло",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Запис в одита",
+      "back": "Обратно към журнала на одита",
+      "notFoundTitle": "Записът не е намерен",
+      "errorTitle": "Записът от одита не можа да се зареди",
+      "notFoundBody": "Няма запис за одит {{id}} или е извън видимите маршрутизатори.",
+      "sections": {
+        "details": "Детайли",
+        "changes": "Какво е променено"
+      },
+      "fields": {
+        "when": "Кога",
+        "via": "От",
+        "object": "Обект",
+        "revertOf": "Отмени",
+        "revertedBy": "Отменено от"
+      },
+      "openEntry": "Отвори отменения запис",
+      "settingsObject": "Настройки",
+      "noChanges": "Това запазване не е направило промени, няма какво да се сравнява."
+    },
+    "changes": {
+      "field": "Поле",
+      "before": "Преди",
+      "after": "След",
+      "none": "Без промени"
+    },
+    "value": {
+      "notSet": "Не е зададено",
+      "notRecorded": "Стойността не е записана",
+      "removed": "(премахнато)",
+      "yes": "Да",
+      "no": "Не",
+      "none": "Няма",
+      "complex": "Променено"
+    },
+    "values": {
+      "mode": {
+        "redact": "Редактиране",
+        "reversible": "Обратим"
+      },
+      "logLevel": {
+        "debug": "Отстраняване на грешки",
+        "info": "Информация",
+        "warn": "Предупреждение",
+        "error": "Грешка"
+      },
+      "serveWith": {
+        "client-model": "Моделът, който клиентът поиска",
+        "models": "Списък с модели"
+      },
+      "fallbackStrategy": {
+        "next-best": "Следващият най-добър модел",
+        "retry-after-cooldown": "Опитай отново след изчакване",
+        "abort": "Спри"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Име",
+        "description": "Описание",
+        "kind": "Вид",
+        "candidates": "Кандидат-рутери",
+        "models": "Модели",
+        "notifications": "Канал за уведомяване",
+        "routingProfileId": "Профил за маршрутизиране",
+        "optimizerProfileId": "Профил на оптимизатора",
+        "securityProfileId": "Профил за сигурност",
+        "profileId": "Профил",
+        "securityEnabled": "Сигурност",
+        "optimizersEnabled": "Оптимизатори"
+      },
+      "profile": {
+        "label": "Име"
+      },
+      "settings": {
+        "notifications": "Уведомления",
+        "integrations": "Интеграции",
+        "prometheusAuthToken": "Токен за достъп до метрики",
+        "sso": "Еднократен вход",
+        "port": "Порт",
+        "host": "Хост",
+        "dashboardEnabled": "Табло",
+        "logLevel": "Ниво на логване",
+        "publicUrl": "Публичен URL",
+        "channel": "Канал за ъпдейти",
+        "metricsEnabled": "Метрики",
+        "telemetry": "Телеметрия",
+        "requireMfa": "Изисквай двуфакторна автентикация",
+        "defaultLanguage": "Език по подразбиране",
+        "providerRepos": "Източници на каталог с доставчици",
+        "usageRetention": "Запазване на данни за употреба",
+        "traceContentRetentionHours": "Запазване на съдържание на следи (часове)",
+        "localLogin": "Локално влизане"
+      },
+      "sub": {
+        "routingModelId": "Маршрутизиращ модел",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Резервни маршрутизиращи модели",
+        "policies": "Политики",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Подреждане на модел за решения",
+        "timeoutMs": "Изчакване",
+        "guardrails": "Защитни мерки",
+        "pii": "Защита на PII",
+        "optimizers": "Оптимизатори",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Съдържание на трасето",
+        "moderationFallback": "Резерв при модерация",
+        "quotaPriority": "Приоритет модели с квоти",
+        "quotaLastResort": "Модели с квоти като последна опция",
+        "quotaConsumptionAlert": "Предупреждение за използване на квота",
+        "keepModelInToolLoop": "Запази модела в цикъл за инструменти",
+        "auxiliaryRequests": "Допълнителни заявки",
+        "inhibitCacheRewrites": "Избягвай презаписване на кеша",
+        "inhibitCostlierModels": "Избягвай по-скъпи модели",
+        "callConfig": "Настройки на повикване",
+        "privacyRequirements": "Изисквания за поверителност",
+        "exceptions": "Изключения",
+        "selector": "Селектор",
+        "fallbackStrategy": "Резервна стратегия",
+        "label": "Име",
+        "enabled": "Активирано",
+        "config": "Настройки",
+        "type": "Тип",
+        "model": "Модел",
+        "modelId": "Модел",
+        "modelIds": "Модели",
+        "fallbackModelIds": "Резервни модели",
+        "routerId": "Router",
+        "prompt": "Подканване",
+        "limits": "Ограничения",
+        "limitsMode": "Режим на ограничения",
+        "minConfidence": "Минимална увереност",
+        "serveWith": "Сървира се с",
+        "channels": "Канали",
+        "detectInjection": "Откриване на инжектиране в подканване",
+        "rules": "Правила",
+        "mode": "Режим",
+        "zeroRetention": "Нулево задържане",
+        "noTraining": "Без обучение",
+        "regions": "Региони",
+        "verifiedOnly": "Само проверени заявления",
+        "id": "ID",
+        "name": "Име",
+        "action": "Действие",
+        "pattern": "Шаблон",
+        "entities": "Субекти",
+        "policiesEnabled": "Активирани политики"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Няма заявки, отговарящи на тези филтри.",
       "loadFailedPrefix": "Зареждането на хронологията се провали:",
-      "retry": "Retry",
+      "retry": "Повторен опит",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

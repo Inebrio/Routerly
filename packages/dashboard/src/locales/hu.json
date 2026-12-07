@@ -3675,7 +3675,8 @@
         "forbidden": "Tiltott",
         "error": "Hiba"
       },
-      "refresh": "Frissítés"
+      "refresh": "Frissítés",
+      "withChanges": "Csak konfigurációváltozások"
     },
     "columns": {
       "timestamp": "Időbélyeg",
@@ -3691,7 +3692,175 @@
       "page": "{{page}}. oldal / {{totalPages}}",
       "total": "({{count}} összes)"
     },
-    "noPermission": "Nincs jogosultságod az audit napló megtekintéséhez."
+    "noPermission": "Nincs jogosultságod az audit napló megtekintéséhez.",
+    "summary": {
+      "changed": "Megváltozott: {{fields}}",
+      "changedMore": "Megváltozott: {{fields}} és még {{count}}",
+      "noChanges": "Mentve, nem történt változás"
+    },
+    "actions": {
+      "router_update": "Router megváltozott",
+      "router_profiles_update": "Router profilok megváltoztak",
+      "profile_update": "Profil megváltozott",
+      "settings_update": "Beállítások megváltoztak"
+    },
+    "via": {
+      "session": "Irányítópult",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Audit bejegyzés",
+      "back": "Vissza az audit naplóhoz",
+      "notFoundTitle": "Bejegyzés nem található",
+      "errorTitle": "Az auditbejegyzés nem tölthető be",
+      "notFoundBody": "Nincs ilyen audit bejegyzés: {{id}}, vagy az nem az Ön által látható routereken van.",
+      "sections": {
+        "details": "Részletek",
+        "changes": "Mi változott"
+      },
+      "fields": {
+        "when": "Mikor",
+        "via": "Innen",
+        "object": "Objektum",
+        "revertOf": "Visszavonja",
+        "revertedBy": "Visszavonta"
+      },
+      "openEntry": "Nyissa meg a visszavont bejegyzést",
+      "settingsObject": "Beállítások",
+      "noChanges": "Ez a mentés nem változtatott semmin, ezért nincs összehasonlítandó."
+    },
+    "changes": {
+      "field": "Mező",
+      "before": "Előtte",
+      "after": "Utána",
+      "none": "Nincs változás"
+    },
+    "value": {
+      "notSet": "Nincs beállítva",
+      "notRecorded": "Érték nem rögzített",
+      "removed": "(eltávolítva)",
+      "yes": "Igen",
+      "no": "Nem",
+      "none": "Nincs",
+      "complex": "Megváltozott"
+    },
+    "values": {
+      "mode": {
+        "redact": "Elrejtés",
+        "reversible": "Visszafordítható"
+      },
+      "logLevel": {
+        "debug": "Hibaelhárítás",
+        "info": "Információ",
+        "warn": "Figyelmeztetés",
+        "error": "Hiba"
+      },
+      "serveWith": {
+        "client-model": "A kliens által kért modell",
+        "models": "Modellek listája"
+      },
+      "fallbackStrategy": {
+        "next-best": "Következő legjobb modell",
+        "retry-after-cooldown": "Újrapróbálkozás lehűlés után",
+        "abort": "Leállítás"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Név",
+        "description": "Leírás",
+        "kind": "Típus",
+        "candidates": "Jelölt routerek",
+        "models": "Modellek",
+        "notifications": "Értesítési csatornák",
+        "routingProfileId": "Routing profil",
+        "optimizerProfileId": "Optimalizáló profil",
+        "securityProfileId": "Biztonsági profil",
+        "profileId": "Profil",
+        "securityEnabled": "Biztonság",
+        "optimizersEnabled": "Optimalizálók"
+      },
+      "profile": {
+        "label": "Név"
+      },
+      "settings": {
+        "notifications": "Értesítések",
+        "integrations": "Integrációk",
+        "prometheusAuthToken": "Metrikákhoz hozzáférési token",
+        "sso": "Egyszeri bejelentkezés",
+        "port": "Port",
+        "host": "Hoszt",
+        "dashboardEnabled": "Irányítópult",
+        "logLevel": "Naplózási szint",
+        "publicUrl": "Publikus URL",
+        "channel": "Frissítési csatorna",
+        "metricsEnabled": "Metrikák",
+        "telemetry": "Telemetria",
+        "requireMfa": "Kétfaktoros hitelesítés kötelező",
+        "defaultLanguage": "Alapértelmezett nyelv",
+        "providerRepos": "Szolgáltató katalógus források",
+        "usageRetention": "Használati megőrzés",
+        "traceContentRetentionHours": "Trace tartalom megőrzési ideje órában",
+        "localLogin": "Helyi bejelentkezés"
+      },
+      "sub": {
+        "routingModelId": "Útválasztó modell",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Vészhelyzeti útválasztó modellek",
+        "policies": "Szabályzatok",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Döntési modell rangsorolás",
+        "timeoutMs": "Időtúllépés",
+        "guardrails": "Biztonsági korlátok",
+        "pii": "Személyes adatok védelme",
+        "optimizers": "Optimalizálók",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Nyomkövetési tartalom",
+        "moderationFallback": "Moderációs vészhelyzet",
+        "quotaPriority": "Kvóta modellek előbb",
+        "quotaLastResort": "Kvóta modellek utoljára",
+        "quotaConsumptionAlert": "Kvóta fogyasztási riasztás",
+        "keepModelInToolLoop": "Modell megtartása eszköz ciklusban",
+        "auxiliaryRequests": "Segédkérések",
+        "inhibitCacheRewrites": "Gyorsítótár-átírások elkerülése",
+        "inhibitCostlierModels": "Drágább modellek elkerülése",
+        "callConfig": "Hívás beállítások",
+        "privacyRequirements": "Adatvédelmi követelmények",
+        "exceptions": "Kivételt kezelések",
+        "selector": "Kiválasztó",
+        "fallbackStrategy": "Vészhelyzeti stratégia",
+        "label": "Név",
+        "enabled": "Engedélyezve",
+        "config": "Beállítások",
+        "type": "Típus",
+        "model": "Modell",
+        "modelId": "Modell",
+        "modelIds": "Modellek",
+        "fallbackModelIds": "Vészhelyzeti modellek",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Korlátok",
+        "limitsMode": "Korlátmód",
+        "minConfidence": "Minimális bizalom",
+        "serveWith": "Szolgáltatva ezzel",
+        "channels": "Csatornák",
+        "detectInjection": "Prompt injekció érzékelése",
+        "rules": "Szabályok",
+        "mode": "Mód",
+        "zeroRetention": "Nulla tárolás",
+        "noTraining": "Nincs tanítás",
+        "regions": "Régiók",
+        "verifiedOnly": "Csak ellenőrzött igények",
+        "id": "Azonosító",
+        "name": "Név",
+        "action": "Művelet",
+        "pattern": "Minta",
+        "entities": "Entitások",
+        "policiesEnabled": "Szabályzatok engedélyezve"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Nincs olyan kérés, ami megfelel ezeknek a szűrőknek.",
       "loadFailedPrefix": "Nem sikerült betölteni a folyamatot:",
-      "retry": "Retry",
+      "retry": "Újrapróbálkozás",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

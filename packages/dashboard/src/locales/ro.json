@@ -3675,7 +3675,8 @@
         "forbidden": "Interzis",
         "error": "Eroare"
       },
-      "refresh": "Reîmprospătează"
+      "refresh": "Reîmprospătează",
+      "withChanges": "Doar modificări de configurare"
     },
     "columns": {
       "timestamp": "Marcă de timp",
@@ -3691,7 +3692,175 @@
       "page": "Pagina {{page}} din {{totalPages}}",
       "total": "({{count}} în total)"
     },
-    "noPermission": "Nu aveți permisiunea de a vizualiza jurnalul de audit."
+    "noPermission": "Nu aveți permisiunea de a vizualiza jurnalul de audit.",
+    "summary": {
+      "changed": "Modificat: {{fields}}",
+      "changedMore": "Modificat: {{fields}} și încă {{count}}",
+      "noChanges": "Salvat, nimic modificat"
+    },
+    "actions": {
+      "router_update": "Router modificat",
+      "router_profiles_update": "Profilurile router au fost modificate",
+      "profile_update": "Profil modificat",
+      "settings_update": "Setări modificate"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "Token API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Înregistrare audit",
+      "back": "Înapoi la jurnalul de audit",
+      "notFoundTitle": "Înregistrare negăsită",
+      "errorTitle": "Intrarea de audit nu a putut fi încărcată",
+      "notFoundBody": "Nu există o înregistrare de audit {{id}}, sau este în afara routerelor pe care le puteți vedea.",
+      "sections": {
+        "details": "Detalii",
+        "changes": "Ce s-a schimbat"
+      },
+      "fields": {
+        "when": "Când",
+        "via": "De la",
+        "object": "Obiect",
+        "revertOf": "Anulează",
+        "revertedBy": "Anulat de"
+      },
+      "openEntry": "Deschide înregistrarea anulată",
+      "settingsObject": "Setări",
+      "noChanges": "Această salvare nu a modificat nimic, deci nu există ce compara."
+    },
+    "changes": {
+      "field": "Câmp",
+      "before": "Înainte",
+      "after": "După",
+      "none": "Nicio schimbare"
+    },
+    "value": {
+      "notSet": "Nesetat",
+      "notRecorded": "Valoare neraportată",
+      "removed": "(eliminat)",
+      "yes": "Da",
+      "no": "Nu",
+      "none": "Niciunul",
+      "complex": "Modificat"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redactare",
+        "reversible": "Reversibil"
+      },
+      "logLevel": {
+        "debug": "Depanare",
+        "info": "Info",
+        "warn": "Avertisment",
+        "error": "Eroare"
+      },
+      "serveWith": {
+        "client-model": "Modelul cerut de client",
+        "models": "O listă de modele"
+      },
+      "fallbackStrategy": {
+        "next-best": "Următorul cel mai bun model",
+        "retry-after-cooldown": "Reîncearcă după perioada de răcire",
+        "abort": "Oprește"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nume",
+        "description": "Descriere",
+        "kind": "Tip",
+        "candidates": "Routere candidate",
+        "models": "Modele",
+        "notifications": "Canale de notificare",
+        "routingProfileId": "Profil de rutare",
+        "optimizerProfileId": "Profil optimizator",
+        "securityProfileId": "Profil de securitate",
+        "profileId": "Profil",
+        "securityEnabled": "Securitate",
+        "optimizersEnabled": "Optimizatori"
+      },
+      "profile": {
+        "label": "Nume"
+      },
+      "settings": {
+        "notifications": "Notificări",
+        "integrations": "Integrări",
+        "prometheusAuthToken": "Token acces măsurători",
+        "sso": "Autentificare unică",
+        "port": "Port",
+        "host": "Gazdă",
+        "dashboardEnabled": "Tablou de bord",
+        "logLevel": "Nivel jurnal",
+        "publicUrl": "URL public",
+        "channel": "Canal actualizare",
+        "metricsEnabled": "Măsurători",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Solicită autentificare cu doi factori",
+        "defaultLanguage": "Limba implicită",
+        "providerRepos": "Surse catalog provideri",
+        "usageRetention": "Retenție utilizare",
+        "traceContentRetentionHours": "Retenție conținut traseu (ore)",
+        "localLogin": "Autentificare locală"
+      },
+      "sub": {
+        "routingModelId": "Model de rutare",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Modele de rutare de rezervă",
+        "policies": "Politici",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Clasarea modelului de decizie",
+        "timeoutMs": "Timp limită",
+        "guardrails": "Ghidaje",
+        "pii": "Protecția PII",
+        "optimizers": "Optimizatori",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Conținutul traseului",
+        "moderationFallback": "Reziliență moderare",
+        "quotaPriority": "Modele cu cotă prioritare",
+        "quotaLastResort": "Modele cu cotă de ultimă instanță",
+        "quotaConsumptionAlert": "Alertă consum cotă",
+        "keepModelInToolLoop": "Menține modelul într-un ciclu de unelte",
+        "auxiliaryRequests": "Cereri auxiliare",
+        "inhibitCacheRewrites": "Evită rescrierea cache-ului",
+        "inhibitCostlierModels": "Evită modelele mai scumpe",
+        "callConfig": "Setări apel",
+        "privacyRequirements": "Cerințe de confidențialitate",
+        "exceptions": "Excepții",
+        "selector": "Selector",
+        "fallbackStrategy": "Strategie de rezervă",
+        "label": "Nume",
+        "enabled": "Activat",
+        "config": "Setări",
+        "type": "Tip",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modele",
+        "fallbackModelIds": "Modele de rezervă",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limite",
+        "limitsMode": "Mod limite",
+        "minConfidence": "Încredere minimă",
+        "serveWith": "Servit cu",
+        "channels": "Canale",
+        "detectInjection": "Detectează injecție de prompt",
+        "rules": "Reguli",
+        "mode": "Mod",
+        "zeroRetention": "Retenție zero",
+        "noTraining": "Fără antrenament",
+        "regions": "Regiuni",
+        "verifiedOnly": "Doar revendicări verificate",
+        "id": "ID",
+        "name": "Nume",
+        "action": "Acțiune",
+        "pattern": "Model",
+        "entities": "Entități",
+        "policiesEnabled": "Politici activate"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "Nici o cerere nu corespunde acestor filtre.",
       "loadFailedPrefix": "Încărcarea cronologiei a eșuat:",
-      "retry": "Retry",
+      "retry": "Reîncearcă",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

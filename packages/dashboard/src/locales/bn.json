@@ -3675,7 +3675,8 @@
         "forbidden": "নিষিদ্ধ",
         "error": "ত্রুটি"
       },
-      "refresh": "রিফ্রেশ করুন"
+      "refresh": "রিফ্রেশ করুন",
+      "withChanges": "শুধুমাত্র কনফিগারেশন পরিবর্তনসমূহ"
     },
     "columns": {
       "timestamp": "সময়মান",
@@ -3691,7 +3692,175 @@
       "page": "পৃষ্ঠা {{page}} এর {{totalPages}}",
       "total": "({{count}} মোট)"
     },
-    "noPermission": "অডিট লগ দেখতে আপনার অনুমতি নেই।"
+    "noPermission": "অডিট লগ দেখতে আপনার অনুমতি নেই।",
+    "summary": {
+      "changed": "পরিবর্তিত: {{fields}}",
+      "changedMore": "পরিবর্তিত: {{fields}} এবং আরও {{count}}",
+      "noChanges": "সংরক্ষণ হয়েছে, কোনো পরিবর্তন নেই"
+    },
+    "actions": {
+      "router_update": "Router পরিবর্তিত হয়েছে",
+      "router_profiles_update": "Router প্রোফাইল পরিবর্তিত হয়েছে",
+      "profile_update": "প্রোফাইল পরিবর্তিত হয়েছে",
+      "settings_update": "সেটিংস পরিবর্তিত হয়েছে"
+    },
+    "via": {
+      "session": "ড্যাশবোর্ড",
+      "api_token": "API টোকেন",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "অডিট এন্ট্রি",
+      "back": "অডিট লগে ফিরে যান",
+      "notFoundTitle": "এন্ট্রি পাওয়া যায়নি",
+      "errorTitle": "অডিট এন্ট্রি লোড করা যায়নি",
+      "notFoundBody": "কোনো অডিট এন্ট্রি {{id}} নেই, অথবা এটি আপনি দেখতে পাওয়া router এর বাইরে।",
+      "sections": {
+        "details": "বিশদ",
+        "changes": "কি পরিবর্তিত হয়েছে"
+      },
+      "fields": {
+        "when": "কখন",
+        "via": "থেকে",
+        "object": "অবজেক্ট",
+        "revertOf": "পূর্বাবস্থায় ফেরায়",
+        "revertedBy": "ফেরায় হয়েছে দ্বারা"
+      },
+      "openEntry": "ফেরানো এন্ট্রি খুলুন",
+      "settingsObject": "সেটিংস",
+      "noChanges": "এই সংরক্ষণে কোনো পরিবর্তন হয়নি, তাই তুলনা করার কিছু নেই।"
+    },
+    "changes": {
+      "field": "ক্ষেত্র",
+      "before": "পূর্বে",
+      "after": "পরবর্তীতে",
+      "none": "কোনো পরিবর্তন নেই"
+    },
+    "value": {
+      "notSet": "সেট করা হয়নি",
+      "notRecorded": "মান রেকর্ড করা হয়নি",
+      "removed": "(অপসৃত)",
+      "yes": "হ্যাঁ",
+      "no": "না",
+      "none": "কোনোটিই নয়",
+      "complex": "পরিবর্তিত"
+    },
+    "values": {
+      "mode": {
+        "redact": "রিডাক্ট",
+        "reversible": "পুনরুদ্ধারযোগ্য"
+      },
+      "logLevel": {
+        "debug": "ডিবাগ",
+        "info": "তথ্য",
+        "warn": "সতর্কতা",
+        "error": "ত্রুটি"
+      },
+      "serveWith": {
+        "client-model": "যে মডেল ক্লায়েন্ট চেয়েছিল",
+        "models": "মডেলগুলির একটি তালিকা"
+      },
+      "fallbackStrategy": {
+        "next-best": "পরবর্তী সেরা মডেল",
+        "retry-after-cooldown": "কুলডাউন পর পুনরায় চেষ্টা করুন",
+        "abort": "বিরতি"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "নাম",
+        "description": "বর্ণনা",
+        "kind": "ধরণ",
+        "candidates": "প্রার্থি রাউটারসমূহ",
+        "models": "মডেলসমূহ",
+        "notifications": "বিজ্ঞপ্তি চ্যানেলসমূহ",
+        "routingProfileId": "রাউটিং প্রোফাইল",
+        "optimizerProfileId": "অপ্টিমাইজার প্রোফাইল",
+        "securityProfileId": "সুরক্ষা প্রোফাইল",
+        "profileId": "প্রোফাইল",
+        "securityEnabled": "সুরক্ষা সক্রিয়",
+        "optimizersEnabled": "অপ্টিমাইজারসমূহ সক্রিয়"
+      },
+      "profile": {
+        "label": "নাম"
+      },
+      "settings": {
+        "notifications": "বিজ্ঞপ্তি",
+        "integrations": "একত্রীকরণ",
+        "prometheusAuthToken": "মেট্রিক্স অ্যাক্সেস টোকেন",
+        "sso": "একক সাইন-অন",
+        "port": "পোর্ট",
+        "host": "হোস্ট",
+        "dashboardEnabled": "ড্যাশবোর্ড",
+        "logLevel": "লগ স্তর",
+        "publicUrl": "পাবলিক URL",
+        "channel": "আপডেট চ্যানেল",
+        "metricsEnabled": "মেট্রিক্স",
+        "telemetry": "টেলিমেট্রি",
+        "requireMfa": "দুটি-ফ্যাক্টর প্রমাণীকরণ প্রয়োজন",
+        "defaultLanguage": "ডিফল্ট ভাষা",
+        "providerRepos": "প্রোভাইডার ক্যাটালগ উত্সসমূহ",
+        "usageRetention": "ব্যবহারের সংরক্ষণ",
+        "traceContentRetentionHours": "ট্রেস কনটেন্ট সংরক্ষণ ঘন্টা",
+        "localLogin": "স্থানীয় সাইন-ইন"
+      },
+      "sub": {
+        "routingModelId": "রাউটিং মডেল",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "ফ্যালব্যাক রাউটিং মডেলসমূহ",
+        "policies": "নীতিমালা",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "সিদ্ধান্ত মডেল র‍্যাংকিং",
+        "timeoutMs": "টাইমআউট",
+        "guardrails": "গার্ডরেইলস",
+        "pii": "PII সুরক্ষা",
+        "optimizers": "অপ্টিমাইজারস",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "ট্রেস বিষয়বস্তু",
+        "moderationFallback": "মডারেশন ফ্যালব্যাক",
+        "quotaPriority": "কোটা মডেল প্রথম",
+        "quotaLastResort": "কোটা মডেল শেষ",
+        "quotaConsumptionAlert": "কোটা ব্যবহারের সতর্কতা",
+        "keepModelInToolLoop": "মডেল টুল লুপে রাখুন",
+        "auxiliaryRequests": "সহায়ক অনুরোধসমূহ",
+        "inhibitCacheRewrites": "ক্যাশ পুনঃরচনা বিরত রাখুন",
+        "inhibitCostlierModels": "মূল্যবাজার মডেল এড়িয়ে চলুন",
+        "callConfig": "কল সেটিংস",
+        "privacyRequirements": "গোপনীয়তার প্রয়োজনীয়তা",
+        "exceptions": "বিমুখতা",
+        "selector": "বাছাইকারী",
+        "fallbackStrategy": "ফ্যালব্যাক কৌশল",
+        "label": "নাম",
+        "enabled": "সক্রিয়",
+        "config": "সেটিংস",
+        "type": "ধরন",
+        "model": "মডেল",
+        "modelId": "মডেল",
+        "modelIds": "মডেলসমূহ",
+        "fallbackModelIds": "ফ্যালব্যাক মডেলসমূহ",
+        "routerId": "Router",
+        "prompt": "প্রম্পট",
+        "limits": "সীমাবদ্ধতা",
+        "limitsMode": "সীমাবদ্ধতা মোড",
+        "minConfidence": "ন্যূনতম বিশ্বাস",
+        "serveWith": "পরিবেশন করা হয়েছে",
+        "channels": "চ্যানেলসমূহ",
+        "detectInjection": "প্রম্পট ইনজেকশন সনাক্তকরণ",
+        "rules": "নিয়মসমূহ",
+        "mode": "মোড",
+        "zeroRetention": "জিরো রিটেনশন",
+        "noTraining": "কোন প্রশিক্ষণ নেই",
+        "regions": "অঞ্চলসমূহ",
+        "verifiedOnly": "শুধুমাত্র যাচাই করা দাবী",
+        "id": "আইডি",
+        "name": "নাম",
+        "action": "করণ",
+        "pattern": "প্যাটার্ন",
+        "entities": "সত্তা",
+        "policiesEnabled": "নীতি সক্রিয়"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না।",
       "loadFailedPrefix": "টাইমলাইন লোড করতে ব্যর্থ হয়েছে:",
-      "retry": "Retry",
+      "retry": "পুনরায় চেষ্টা করুন",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",

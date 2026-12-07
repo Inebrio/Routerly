@@ -3675,7 +3675,8 @@
         "forbidden": "禁止",
         "error": "错误"
       },
-      "refresh": "刷新"
+      "refresh": "刷新",
+      "withChanges": "仅显示配置更改"
     },
     "columns": {
       "timestamp": "时间戳",
@@ -3691,7 +3692,175 @@
       "page": "第 {{page}} / {{totalPages}} 页",
       "total": "({{count}} 总计)"
     },
-    "noPermission": "您没有查看审计日志的权限。"
+    "noPermission": "您没有查看审计日志的权限。",
+    "summary": {
+      "changed": "已更改：{{fields}}",
+      "changedMore": "已更改：{{fields}} 及其他 {{count}} 项",
+      "noChanges": "已保存，未更改任何内容"
+    },
+    "actions": {
+      "router_update": "Router 已更改",
+      "router_profiles_update": "Router 配置文件已更改",
+      "profile_update": "配置文件已更改",
+      "settings_update": "设置已更改"
+    },
+    "via": {
+      "session": "仪表板",
+      "api_token": "API 令牌",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "审计条目",
+      "back": "返回审计日志",
+      "notFoundTitle": "未找到条目",
+      "errorTitle": "无法加载审计条目",
+      "notFoundBody": "没有审计条目 {{id}}，或其不在您可见的 router 范围内。",
+      "sections": {
+        "details": "详情",
+        "changes": "更改内容"
+      },
+      "fields": {
+        "when": "时间",
+        "via": "来源",
+        "object": "对象",
+        "revertOf": "撤销了",
+        "revertedBy": "已被撤销"
+      },
+      "openEntry": "打开被撤销的条目",
+      "settingsObject": "设置",
+      "noChanges": "此保存未更改任何内容，无可比较内容。"
+    },
+    "changes": {
+      "field": "字段",
+      "before": "之前",
+      "after": "之后",
+      "none": "无更改"
+    },
+    "value": {
+      "notSet": "未设置",
+      "notRecorded": "值未记录",
+      "removed": "（已移除）",
+      "yes": "是",
+      "no": "否",
+      "none": "无",
+      "complex": "已更改"
+    },
+    "values": {
+      "mode": {
+        "redact": "脱敏",
+        "reversible": "可逆"
+      },
+      "logLevel": {
+        "debug": "调试",
+        "info": "信息",
+        "warn": "警告",
+        "error": "错误"
+      },
+      "serveWith": {
+        "client-model": "客户端请求的模型",
+        "models": "模型列表"
+      },
+      "fallbackStrategy": {
+        "next-best": "次优模型",
+        "retry-after-cooldown": "冷却后重试",
+        "abort": "停止"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "名称",
+        "description": "描述",
+        "kind": "类型",
+        "candidates": "候选 router",
+        "models": "模型",
+        "notifications": "通知渠道",
+        "routingProfileId": "路由配置",
+        "optimizerProfileId": "优化配置",
+        "securityProfileId": "安全配置",
+        "profileId": "配置文件",
+        "securityEnabled": "安全性",
+        "optimizersEnabled": "启用优化器"
+      },
+      "profile": {
+        "label": "名称"
+      },
+      "settings": {
+        "notifications": "通知",
+        "integrations": "集成",
+        "prometheusAuthToken": "指标访问令牌",
+        "sso": "单点登录",
+        "port": "端口",
+        "host": "主机",
+        "dashboardEnabled": "仪表盘",
+        "logLevel": "日志级别",
+        "publicUrl": "公开 URL",
+        "channel": "更新通道",
+        "metricsEnabled": "指标",
+        "telemetry": "遥测",
+        "requireMfa": "需要双因素认证",
+        "defaultLanguage": "默认语言",
+        "providerRepos": "提供者目录源",
+        "usageRetention": "使用保留",
+        "traceContentRetentionHours": "跟踪内容保留时长",
+        "localLogin": "本地登录"
+      },
+      "sub": {
+        "routingModelId": "路由模型",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "备用路由模型",
+        "policies": "策略",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "决策模型排名",
+        "timeoutMs": "超时",
+        "guardrails": "安全防护",
+        "pii": "PII 保护",
+        "optimizers": "优化器",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "跟踪内容",
+        "moderationFallback": "审查备用",
+        "quotaPriority": "配额模型优先",
+        "quotaLastResort": "配额模型备用",
+        "quotaConsumptionAlert": "配额消耗警告",
+        "keepModelInToolLoop": "保持模型在工具循环中",
+        "auxiliaryRequests": "辅助请求",
+        "inhibitCacheRewrites": "避免缓存重写",
+        "inhibitCostlierModels": "避免更贵的模型",
+        "callConfig": "调用设置",
+        "privacyRequirements": "隐私需求",
+        "exceptions": "例外",
+        "selector": "选择器",
+        "fallbackStrategy": "备用策略",
+        "label": "名称",
+        "enabled": "已启用",
+        "config": "设置",
+        "type": "类型",
+        "model": "模型",
+        "modelId": "模型",
+        "modelIds": "模型",
+        "fallbackModelIds": "备用模型",
+        "routerId": "Router",
+        "prompt": "提示词",
+        "limits": "限制",
+        "limitsMode": "限制模式",
+        "minConfidence": "最低置信度",
+        "serveWith": "服务于",
+        "channels": "通道",
+        "detectInjection": "检测提示注入",
+        "rules": "规则",
+        "mode": "模式",
+        "zeroRetention": "零保留",
+        "noTraining": "无训练",
+        "regions": "地区",
+        "verifiedOnly": "仅验证声明",
+        "id": "ID",
+        "name": "名称",
+        "action": "操作",
+        "pattern": "模式",
+        "entities": "实体",
+        "policiesEnabled": "启用策略"
+      }
+    }
   },
   "usage": {
     "page": {
@@ -4062,7 +4231,7 @@
       "title": "Requests",
       "empty": "没有请求符合这些筛选条件。",
       "loadFailedPrefix": "加载时间线失败：",
-      "retry": "Retry",
+      "retry": "重试",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
