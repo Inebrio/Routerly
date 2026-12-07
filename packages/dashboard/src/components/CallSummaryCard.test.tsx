@@ -73,9 +73,13 @@ describe('CallSummaryCard (ROUT-1104)', () => {
   });
 
   it('comparison with the requested model is an estimate; a gap is explained', () => {
-    const { unmount } = show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, comparison: { modelId: 'gpt-4o', costUsd: 0.02, deltaUsd: -0.01, deltaPercent: -50 }, routing: { calls: [], costUsd: null } } }));
+    const { unmount } = show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, comparison: { modelId: 'gpt-4o', costUsd: 0.02, deltaUsd: 0.01, deltaPercent: 50 }, routing: { calls: [], costUsd: null } } }));
     expect(screen.getByTestId('summary-comparison').textContent).toMatch(/estimate/);
+    expect(screen.getByTestId('summary-comparison').textContent).toMatch(/less/);
     unmount();
+    const dearer = show(base({ cost: { billing: 'pay_per_use', costUsd: 0.02, comparison: { modelId: 'gpt-4o-mini', costUsd: 0.01, deltaUsd: -0.01, deltaPercent: -100 }, routing: { calls: [], costUsd: null } } }));
+    expect(screen.getByTestId('summary-comparison').textContent).toMatch(/more/);
+    dearer.unmount();
     show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, comparison: { gap: 'same_model' }, routing: { calls: [], costUsd: null } } }));
     expect(screen.getByTestId('summary-cost').textContent).toContain('requested model served the call');
   });

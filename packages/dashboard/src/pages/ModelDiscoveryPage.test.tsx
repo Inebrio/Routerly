@@ -47,6 +47,7 @@ vi.mock('react-router-dom', async (importActual) => {
 });
 
 import { ModelDiscoveryPage } from './ModelDiscoveryPage';
+import i18n from '../i18n';
 import { getModelCatalog, getConnectionCatalog, getConnections, importCatalogModels } from '../api';
 
 const mockGetCatalog = vi.mocked(getModelCatalog as () => Promise<unknown>);
@@ -263,6 +264,16 @@ describe('ModelDiscoveryPage — loaded state', () => {
       const freeCells = screen.getAllByText('free');
       expect(freeCells.length).toBeGreaterThan(0);
     });
+  });
+
+  it('ROUT-1107: a zero price is translated like the local one (no English "free" in Italian)', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'text-embedding-3-small', local: false, pricing: { inputPer1kTokens: 0.00002, outputPer1kTokens: 0 } })]);
+    await i18n.changeLanguage('it');
+    try {
+      renderPage();
+      await waitFor(() => expect(screen.getAllByText('gratuito')).toHaveLength(1));
+      expect(screen.queryByText('free')).toBeNull();
+    } finally { await i18n.changeLanguage('en'); }
   });
 
   it('Add button navigates to model form with provider and modelId params', async () => {

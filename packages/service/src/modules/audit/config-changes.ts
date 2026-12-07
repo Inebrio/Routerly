@@ -16,7 +16,7 @@ export type FieldClass = 'safe' | 'name' | 'excluded';
 
 export const ROUTER_CHANGE_FIELDS: Record<keyof RouterConfig, FieldClass> = {
   id: 'excluded', slug: 'excluded', tokens: 'excluded', members: 'excluded', playgroundPresets: 'excluded',
-  effectiveRouting: 'excluded', routingWarnings: 'excluded',
+  effectiveRouting: 'excluded', routingWarnings: 'excluded', revision: 'excluded',
   name: 'safe', description: 'safe', kind: 'safe', candidates: 'safe', routingModelId: 'safe', autoRouting: 'safe',
   fallbackRoutingModelIds: 'safe', policies: 'safe', rankingAlgorithm: 'safe', rankingDecision: 'safe', models: 'safe',
   timeoutMs: 'safe', guardrails: 'safe', pii: 'safe', notifications: 'safe', routingProfileId: 'safe',

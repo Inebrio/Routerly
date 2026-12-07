@@ -4028,6 +4028,16 @@ describe('ModelFormPage — models of a custom connection (nothing read from the
     expect(screen.queryByTestId('searchable-Choose a model of the connection')).toBeNull();
   });
 
+  it('ROUT-1107: opened from a custom connection, the upstream provider name comes from the connection (as T205)', async () => {
+    mockGetConnections.mockResolvedValue([conn]);
+    renderPage('/dashboard/models/new?from=connection&connection=c1&provider=custom');
+    const upstream = await screen.findByPlaceholderText('e.g. deepseek, mistral, groq') as HTMLInputElement;
+    await waitFor(() => expect(upstream.value).toBe('omniroute'));
+    fireEvent.change(screen.getByPlaceholderText('e.g. deepseek-r1, mistral-large-latest'), { target: { value: 'judge-mini' } });
+    fireEvent.submit(document.querySelector('form')!);
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalledWith(expect.objectContaining({ id: 'omniroute/judge-mini', connectionId: 'c1' })));
+  });
+
   it('an omniroute model is created from the typed upstream id', async () => {
     mockGetConnections.mockResolvedValue([omni]);
     renderPage('/dashboard/models/new?connection=o1');
@@ -4117,6 +4127,21 @@ describe('ModelFormPage — model type (ROUT-1210)', () => {
     await kindSet(user, 'Decision');
     expect(screen.getByText(/answers through a chat provider/i)).toBeTruthy();
     expect(screen.queryByRole('radiogroup', { name: 'Vision' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Create model/ }));
+    await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
+    expect(lastCreate().kind).toBe('decision');
+    expect(lastCreate().capabilities).toEqual({ decision: true });
+  });
+
+  it('ROUT-1107: a preset picked after the operator chose the type keeps that type', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/models/new');
+    await waitFor(() => expect(kindState()).toBe('Chat'));
+    await kindSet(user, 'Decision');
+    const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
+    const modelSelect = selects.find(s => s.value === 'gpt-4o') ?? selects[1]!;
+    await pick(user, modelSelect, 'gpt-5.2');
+    expect(kindState()).toBe('Decision');
     await user.click(screen.getByRole('button', { name: /Create model/ }));
     await waitFor(() => expect(mockCreateModel).toHaveBeenCalled());
     expect(lastCreate().kind).toBe('decision');
