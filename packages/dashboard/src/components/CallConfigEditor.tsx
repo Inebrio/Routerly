@@ -19,6 +19,8 @@ import { modelOptions } from '../utils/models';
 import { DOCS_BASE } from '../pages/connectShared';
 
 const FIXED_EFFORT_DOCS = `${DOCS_BASE}concepts/call-configuration#fixed-effort-per-task`;
+/** Lines under the fixed-effort switch start where its label starts: track (34px) plus the toggle gap (10px). */
+const FIXED_EFFORT_NOTE: React.CSSProperties = { marginInlineStart: 44, marginBottom: 0 };
 
 /** The stored list, completed with the types not listed yet (switched off, after the others) so all three are always visible and orderable. */
 function allPolicies(cfg: CallConfig): CallPolicy[] {
@@ -270,11 +272,11 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                 checked={cfg.fixedEffortPerTask === true}
                 disabled={readOnly}
                 label={t('callConfig.fixedEffort.label')}
-                hint={<>{t('callConfig.fixedEffort.hint')}{' '}<a href={FIXED_EFFORT_DOCS} target="_blank" rel="noopener noreferrer">{t('help.docs.openLink')}</a></>}
+                hint={<>{t('callConfig.fixedEffort.hint')}{' '}<a href={FIXED_EFFORT_DOCS} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>{t('help.docs.openLink')}</a></>}
                 onChange={setFixedEffort}
               />
-              {!effortManaged && <p className="call-config-note" data-testid="call-config-fixed-effort-unused">{t('callConfig.fixedEffort.unused')}</p>}
-              {keepModelInToolLoop && <p className="call-config-note" data-testid="call-config-fixed-effort-pinned">{t('callConfig.fixedEffort.pinned', { option: t('routers.general.form.keepModelInToolLoop') })}</p>}
+              {!effortManaged && <p className="call-config-note" style={FIXED_EFFORT_NOTE} data-testid="call-config-fixed-effort-unused">{t('callConfig.fixedEffort.unused')}</p>}
+              {keepModelInToolLoop && <p className="call-config-note" style={FIXED_EFFORT_NOTE} data-testid="call-config-fixed-effort-pinned">{t('callConfig.fixedEffort.pinned', { option: t('routers.general.form.keepModelInToolLoop') })}</p>}
             </div>
             {applyToggle('maxOutputTokens', capOn, on => simple !== 'custom' && setSimple({ ...simple, maxOutputTokens: on ? DEFAULT_CAP : null }))}
             {capOn && <div className="call-config-warning" style={{ margin: '4px 0 12px' }} role="note" data-testid="call-config-hardcap">{t('callConfig.hardCapWarning')}</div>}
