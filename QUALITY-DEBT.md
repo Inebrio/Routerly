@@ -715,3 +715,6 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 
 ## Added by ROUT-1253 (fixed effort per task from CLI and MCP, 07/12/2026)
 - `PATCH /api/profiles/:id` takes no revision, so the CLI read-modify-write of `profiles update --fixed-effort` (and the older `--ranking-*` edits) can lose a concurrent write to the same profile; routers have `revision` and a 409, profiles do not. Where: `packages/service/src/modules/api` (profiles PATCH), `packages/cli/src/commands/profiles.ts` (update). Status: open (needs a profile revision on the route, the MCP `update_profile` and the dashboard form together).
+
+## Added by ROUT-1245 (history storage block, 07/12/2026)
+- Error text contrast in the light theme — `--danger` (#ef4444) is used as text colour for `.form-error`, field errors and the **Last error** row of Settings → General; on white it is about 3.8:1, below the 4.5:1 that WCAG AA asks for small text. Where: `packages/dashboard/src/index.css` (`--danger`, `.form-error`), every `color: var(--danger)` text. Evidence: `/home/carlo/rtr/evidence/ROUT-1245/04-admin-errore-pulizia-it-light.png`. Good looks like: a separate text token (e.g. `--danger-text`, about #b91c1c in light, unchanged in dark) used for error text everywhere, the fill colour kept for icons and borders. Status: open.

@@ -1405,7 +1405,28 @@
         "enable": "Povoliť",
         "disable": "Zakázať"
       },
-      "noPermission": "Nemáte oprávnenie prezerať nastavenia."
+      "noPermission": "Nemáte oprávnenie prezerať nastavenia.",
+      "storage": {
+        "heading": "Miesto zabrané históriou",
+        "readOnly": "Iba na čítanie. Veľkosť súborov histórie a výsledok pravidelného čistenia, ktoré uplatňuje uchovávanie.",
+        "usage": "História požiadaviek",
+        "activity": "Aktivita",
+        "records_one": "{{formatted}} záznam",
+        "records_few": "{{formatted}} záznamy",
+        "records_many": "{{formatted}} záznamu",
+        "records_other": "{{formatted}} záznamov",
+        "since": "od {{date}}",
+        "empty": "Prázdne, žiadne záznamy",
+        "lastSweep": "Posledné čistenie",
+        "never": "Od spustenia služby neprebehlo",
+        "running": "Prebieha",
+        "removed": "{{date}} · odstránené: {{records}}",
+        "lastError": "Posledná chyba",
+        "loadFailed": "Miesto zabrané históriou sa nepodarilo načítať.",
+        "retry": "Skúsiť znova",
+        "dataLoss": "Nové uchovávanie je prísnejšie ako súčasné. Záznamy nad nový limit sa vymažú pri ďalšom čistení do minúty a vrátenie zmeny ich neobnoví.",
+        "dataLossConfirm": "Uložiť a vymazať záznamy"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3935,8 @@
       "forbidden": "Nemáte oprávnenie vrátiť túto zmenu.",
       "invalid": "Predchádzajúca konfigurácia už nie je prijímaná: {{code}}",
       "securityUnconfirmed": "Toto vrátenie vypne zabezpečenie smerovača a nebolo potvrdené. Nič sa nezmenilo.",
-      "failed": "Vrátenie zlyhalo. Skúste to znova."
+      "failed": "Vrátenie zlyhalo. Skúste to znova.",
+      "confirmDataLossButton": "Vrátiť a vymazať záznamy"
     }
   },
   "usage": {
@@ -4892,7 +4914,8 @@
       "attempts": "Vyskúšané modely",
       "inactive": {
         "no_policy": "Konfigurácia volania je zapnutá, ale nie je povolená žiadna politika: požiadavka sa nemení."
-      }
+      },
+      "fixedEffort": "Pevné úsilie"
     },
     "editProfile": "Upraviť profil",
     "error": {
@@ -4977,6 +5000,13 @@
       "thresholds": "Prahy tokenov",
       "output": "Limit výstupných tokenov",
       "client": "Hodnoty už odoslané klientom"
+    },
+    "effortReason": {
+      "first_round": "prvý krok úlohy",
+      "remembered": "prevzaté z úlohy",
+      "changed": "rozhodnuté znova: konfigurácia sa zmenila",
+      "not_remembered": "nezapamätané, rozhodnuté bežne",
+      "unknown": "nerozpoznaný dôvod"
     },
     "fixedEffort": {
       "label": "Pevné úsilie na úlohu",

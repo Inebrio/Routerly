@@ -1405,7 +1405,26 @@
         "enable": "Etkinleştir",
         "disable": "Devre dışı bırak"
       },
-      "noPermission": "Ayarları görüntüleme izniniz yok."
+      "noPermission": "Ayarları görüntüleme izniniz yok.",
+      "storage": {
+        "heading": "Geçmiş depolama alanı",
+        "readOnly": "Salt okunur. Geçmiş dosyalarının boyutu ve saklama süresini uygulayan dönemsel temizliğin sonucu.",
+        "usage": "İstek geçmişi",
+        "activity": "Etkinlik",
+        "records_one": "{{formatted}} kayıt",
+        "records_other": "{{formatted}} kayıt",
+        "since": "{{date}} tarihinden beri",
+        "empty": "Boş, kayıt yok",
+        "lastSweep": "Son temizlik",
+        "never": "Hizmet başladığından beri çalışmadı",
+        "running": "Çalışıyor",
+        "removed": "{{date}} · kaldırılan: {{records}}",
+        "lastError": "Son hata",
+        "loadFailed": "Geçmiş depolama alanı okunamadı.",
+        "retry": "Yeniden dene",
+        "dataLoss": "Yeni saklama süresi mevcut olandan daha sıkı. Yeni sınırın dışındaki kayıtlar bir dakika içinde, bir sonraki temizlikte silinir ve değişikliği geri almak onları geri getirmez.",
+        "dataLossConfirm": "Kaydet ve kayıtları sil"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Bu değişikliği geri alma izniniz yok.",
       "invalid": "Önceki yapılandırma artık kabul edilmiyor: {{code}}",
       "securityUnconfirmed": "Bu geri alma yönlendiricinin güvenliğini kapatır ve onaylanmadı. Hiçbir şey değişmedi.",
-      "failed": "Geri alma başarısız oldu. Tekrar deneyin."
+      "failed": "Geri alma başarısız oldu. Tekrar deneyin.",
+      "confirmDataLossButton": "Geri al ve kayıtları sil"
     }
   },
   "usage": {
@@ -4892,7 +4912,8 @@
       "attempts": "Denenen modeller",
       "inactive": {
         "no_policy": "Çağrı yapılandırması açık ama etkin ilke yok: istek değiştirilmedi."
-      }
+      },
+      "fixedEffort": "Sabit çaba"
     },
     "editProfile": "Profili düzenle",
     "error": {
@@ -4977,6 +4998,13 @@
       "thresholds": "Token eşikleri",
       "output": "Çıktı token sınırı",
       "client": "İstemcinin zaten gönderdiği değerler"
+    },
+    "effortReason": {
+      "first_round": "görevin ilk adımı",
+      "remembered": "görevden korundu",
+      "changed": "yeniden karar verildi: yapılandırma değişti",
+      "not_remembered": "hatırlanmadı, normal şekilde karar verildi",
+      "unknown": "tanınmayan neden"
     },
     "fixedEffort": {
       "label": "Görev başına sabit çaba",

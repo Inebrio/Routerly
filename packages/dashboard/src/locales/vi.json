@@ -1405,7 +1405,26 @@
         "enable": "Bật",
         "disable": "Tắt"
       },
-      "noPermission": "Bạn không có quyền xem cài đặt."
+      "noPermission": "Bạn không có quyền xem cài đặt.",
+      "storage": {
+        "heading": "Dung lượng lịch sử",
+        "readOnly": "Chỉ đọc. Kích thước các tệp lịch sử và kết quả của lần dọn dẹp định kỳ áp dụng thời hạn lưu giữ.",
+        "usage": "Lịch sử yêu cầu",
+        "activity": "Hoạt động",
+        "records_one": "{{formatted}} bản ghi",
+        "records_other": "{{formatted}} bản ghi",
+        "since": "từ {{date}}",
+        "empty": "Trống, không có bản ghi",
+        "lastSweep": "Lần dọn dẹp gần nhất",
+        "never": "Chưa chạy kể từ khi dịch vụ khởi động",
+        "running": "Đang chạy",
+        "removed": "{{date}} · đã xóa: {{records}}",
+        "lastError": "Lỗi gần nhất",
+        "loadFailed": "Không thể đọc dung lượng lịch sử.",
+        "retry": "Thử lại",
+        "dataLoss": "Thời hạn lưu giữ mới chặt hơn hiện tại. Các bản ghi vượt giới hạn mới sẽ bị xóa ở lần dọn dẹp tiếp theo, trong vòng một phút, và hoàn tác thay đổi không khôi phục chúng.",
+        "dataLossConfirm": "Lưu và xóa bản ghi"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Bạn không có quyền hoàn tác thay đổi này.",
       "invalid": "Cấu hình trước đó không còn được chấp nhận: {{code}}",
       "securityUnconfirmed": "Việc hoàn tác này tắt bảo mật của bộ định tuyến và chưa được xác nhận. Không có gì thay đổi.",
-      "failed": "Hoàn tác không thành công. Hãy thử lại."
+      "failed": "Hoàn tác không thành công. Hãy thử lại.",
+      "confirmDataLossButton": "Hoàn tác và xóa bản ghi"
     }
   },
   "usage": {
@@ -4892,7 +4912,8 @@
       "attempts": "Các mô hình đã thử",
       "inactive": {
         "no_policy": "Cấu hình cuộc gọi đang bật nhưng không có chính sách nào được bật: yêu cầu không bị sửa đổi."
-      }
+      },
+      "fixedEffort": "Nỗ lực cố định"
     },
     "editProfile": "Chỉnh sửa hồ sơ",
     "error": {
@@ -4977,6 +4998,13 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
+    },
+    "effortReason": {
+      "first_round": "bước đầu tiên của tác vụ",
+      "remembered": "giữ lại từ tác vụ",
+      "changed": "quyết định lại: cấu hình đã thay đổi",
+      "not_remembered": "không được ghi nhớ, quyết định như thường",
+      "unknown": "lý do không xác định"
     },
     "fixedEffort": {
       "label": "Nỗ lực cố định cho mỗi tác vụ",

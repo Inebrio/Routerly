@@ -1405,7 +1405,26 @@
         "enable": "Inschakelen",
         "disable": "Uitschakelen"
       },
-      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken."
+      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken.",
+      "storage": {
+        "heading": "Opslag van de geschiedenis",
+        "readOnly": "Alleen lezen. Grootte van de geschiedenisbestanden en resultaat van de periodieke opschoning die de bewaartermijn toepast.",
+        "usage": "Aanvraaggeschiedenis",
+        "activity": "Activiteit",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} records",
+        "since": "sinds {{date}}",
+        "empty": "Leeg, geen records",
+        "lastSweep": "Laatste opschoning",
+        "never": "Niet uitgevoerd sinds de start van de service",
+        "running": "Bezig",
+        "removed": "{{date}} · verwijderd: {{records}}",
+        "lastError": "Laatste fout",
+        "loadFailed": "De opslag van de geschiedenis kon niet worden gelezen.",
+        "retry": "Opnieuw proberen",
+        "dataLoss": "De nieuwe bewaartermijn is strenger dan de huidige. Records buiten de nieuwe limiet worden bij de volgende opschoning binnen een minuut verwijderd, en de wijziging ongedaan maken brengt ze niet terug.",
+        "dataLossConfirm": "Opslaan en records verwijderen"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Je hebt geen toestemming om deze wijziging ongedaan te maken.",
       "invalid": "De vorige configuratie wordt niet meer geaccepteerd: {{code}}",
       "securityUnconfirmed": "Dit ongedaan maken schakelt de beveiliging van de router uit en is niet bevestigd. Er is niets gewijzigd.",
-      "failed": "Ongedaan maken mislukt. Probeer het opnieuw."
+      "failed": "Ongedaan maken mislukt. Probeer het opnieuw.",
+      "confirmDataLossButton": "Ongedaan maken en records verwijderen"
     }
   },
   "usage": {
@@ -4892,7 +4912,8 @@
       "attempts": "Geprobeerde modellen",
       "inactive": {
         "no_policy": "Oproepconfiguratie staat aan maar er is geen beleid ingeschakeld: verzoek niet gewijzigd."
-      }
+      },
+      "fixedEffort": "Vaste inspanning"
     },
     "editProfile": "Profiel bewerken",
     "error": {
@@ -4977,6 +4998,13 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
+    },
+    "effortReason": {
+      "first_round": "eerste stap van de taak",
+      "remembered": "behouden van de taak",
+      "changed": "opnieuw bepaald: configuratie gewijzigd",
+      "not_remembered": "niet onthouden, normaal bepaald",
+      "unknown": "reden niet herkend"
     },
     "fixedEffort": {
       "label": "Vaste inspanning per taak",

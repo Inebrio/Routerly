@@ -1405,7 +1405,26 @@
         "enable": "有効化",
         "disable": "無効化"
       },
-      "noPermission": "設定を表示する権限がありません。"
+      "noPermission": "設定を表示する権限がありません。",
+      "storage": {
+        "heading": "履歴の保存容量",
+        "readOnly": "読み取り専用。履歴ファイルのサイズと、保持期間を適用する定期クリーンアップの結果です。",
+        "usage": "リクエスト履歴",
+        "activity": "アクティビティ",
+        "records_one": "{{formatted}}件",
+        "records_other": "{{formatted}}件",
+        "since": "{{date}} から",
+        "empty": "空、レコードなし",
+        "lastSweep": "前回のクリーンアップ",
+        "never": "サービス起動後まだ実行されていません",
+        "running": "実行中",
+        "removed": "{{date}} · 削除: {{records}}",
+        "lastError": "前回のエラー",
+        "loadFailed": "履歴の保存容量を読み取れませんでした。",
+        "retry": "再試行",
+        "dataLoss": "新しい保持期間は現在より厳しくなっています。新しい上限を超えるレコードは次回のクリーンアップで 1 分以内に削除され、変更を元に戻しても復元されません。",
+        "dataLossConfirm": "保存してレコードを削除"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "この変更を元に戻す権限がありません。",
       "invalid": "以前の設定は受け付けられなくなりました: {{code}}",
       "securityUnconfirmed": "この取り消しはルーターのセキュリティをオフにしますが、確認されていません。何も変更されていません。",
-      "failed": "元に戻せませんでした。もう一度お試しください。"
+      "failed": "元に戻せませんでした。もう一度お試しください。",
+      "confirmDataLossButton": "元に戻してレコードを削除"
     }
   },
   "usage": {
@@ -4892,7 +4912,8 @@
       "attempts": "試行したモデル",
       "inactive": {
         "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
-      }
+      },
+      "fixedEffort": "固定の推論強度"
     },
     "editProfile": "プロファイルを編集",
     "error": {
@@ -4977,6 +4998,13 @@
       "thresholds": "トークンの閾値",
       "output": "出力トークンの上限",
       "client": "クライアントが送信済みの値"
+    },
+    "effortReason": {
+      "first_round": "タスクの最初のステップ",
+      "remembered": "タスクから引き継ぎ",
+      "changed": "再決定: 設定が変更された",
+      "not_remembered": "記憶なし、通常どおり決定",
+      "unknown": "不明な理由"
     },
     "fixedEffort": {
       "label": "タスクごとに推論強度を固定",

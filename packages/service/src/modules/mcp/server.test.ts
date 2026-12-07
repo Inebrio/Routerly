@@ -129,6 +129,12 @@ describe('buildMcpServer tools/list', () => {
     expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
   })
 
+  it('get_call (fixed-effort reason in the summary) is refused without report:read (ROUT-1251)', async () => {
+    expect((await request(['router:read'], 'tools/list')).result.tools.map((t: any) => t.name)).not.toContain('get_call')
+    const refused = await request(['router:read'], 'tools/call', { name: 'get_call', arguments: { id: 'c1' } })
+    expect(JSON.stringify(refused.result)).toContain('Permission denied: report:read')
+  })
+
   it('lists and runs the experiment tools only with experiments:read (ROUT-1224)', async () => {
     const viewer = ['router:read', 'model:read', 'report:read', 'settings:read', 'token:read', 'audit:read', 'experiments:read'] as Permission[]
     const listed = (await request(viewer, 'tools/list')).result.tools.map((t: any) => t.name)

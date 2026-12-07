@@ -1405,7 +1405,26 @@
         "enable": "Aktivera",
         "disable": "Inaktivera"
       },
-      "noPermission": "Du har inte behörighet att visa inställningar."
+      "noPermission": "Du har inte behörighet att visa inställningar.",
+      "storage": {
+        "heading": "Lagring av historik",
+        "readOnly": "Skrivskyddat. Storleken på historikfilerna och resultatet av den periodiska rensningen som tillämpar lagringstiden.",
+        "usage": "Begäranshistorik",
+        "activity": "Aktivitet",
+        "records_one": "{{formatted}} post",
+        "records_other": "{{formatted}} poster",
+        "since": "sedan {{date}}",
+        "empty": "Tom, inga poster",
+        "lastSweep": "Senaste rensning",
+        "never": "Inte körd sedan tjänsten startade",
+        "running": "Pågår",
+        "removed": "{{date}} · borttagna: {{records}}",
+        "lastError": "Senaste fel",
+        "loadFailed": "Det gick inte att läsa historikens lagring.",
+        "retry": "Försök igen",
+        "dataLoss": "Den nya lagringstiden är strängare än den nuvarande. Poster utöver den nya gränsen raderas vid nästa rensning inom en minut, och att ångra ändringen återställer dem inte.",
+        "dataLossConfirm": "Spara och radera poster"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Du har inte behörighet att ångra den här ändringen.",
       "invalid": "Den tidigare konfigurationen accepteras inte längre: {{code}}",
       "securityUnconfirmed": "Den här ångringen stänger av routerns säkerhet och bekräftades inte. Inget ändrades.",
-      "failed": "Ångringen misslyckades. Försök igen."
+      "failed": "Ångringen misslyckades. Försök igen.",
+      "confirmDataLossButton": "Ångra och radera poster"
     }
   },
   "usage": {
@@ -4892,7 +4912,8 @@
       "attempts": "Försökta modeller",
       "inactive": {
         "no_policy": "Anropskonfigurationen är på men ingen policy är aktiverad: förfrågan ändrades inte."
-      }
+      },
+      "fixedEffort": "Fast ansträngning"
     },
     "editProfile": "Redigera profil",
     "error": {
@@ -4977,6 +4998,13 @@
       "thresholds": "Tokentrösklar",
       "output": "Gräns för outputtokens",
       "client": "Värden som klienten redan skickat"
+    },
+    "effortReason": {
+      "first_round": "uppgiftens första steg",
+      "remembered": "behållen från uppgiften",
+      "changed": "avgjord igen: konfigurationen har ändrats",
+      "not_remembered": "inte ihågkommen, avgjord som vanligt",
+      "unknown": "okänd orsak"
     },
     "fixedEffort": {
       "label": "Fast ansträngning per uppgift",

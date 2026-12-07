@@ -1405,7 +1405,26 @@
         "enable": "Aktivieren",
         "disable": "Deaktivieren"
       },
-      "noPermission": "Sie haben keine Berechtigung, Einstellungen anzuzeigen."
+      "noPermission": "Sie haben keine Berechtigung, Einstellungen anzuzeigen.",
+      "storage": {
+        "heading": "Speicher des Verlaufs",
+        "readOnly": "Nur lesen. Größe der Verlaufsdateien und Ergebnis der regelmäßigen Bereinigung, die die Aufbewahrung anwendet.",
+        "usage": "Anfrageverlauf",
+        "activity": "Aktivität",
+        "records_one": "{{formatted}} Eintrag",
+        "records_other": "{{formatted}} Einträge",
+        "since": "seit {{date}}",
+        "empty": "Leer, keine Einträge",
+        "lastSweep": "Letzte Bereinigung",
+        "never": "Seit dem Start nicht ausgeführt",
+        "running": "Läuft gerade",
+        "removed": "{{date}} · entfernt: {{records}}",
+        "lastError": "Letzter Fehler",
+        "loadFailed": "Der Speicher des Verlaufs konnte nicht gelesen werden.",
+        "retry": "Erneut versuchen",
+        "dataLoss": "Die neue Aufbewahrung ist strenger als die aktuelle. Einträge jenseits des neuen Limits werden bei der nächsten Bereinigung innerhalb einer Minute gelöscht, und das Rückgängigmachen der Änderung stellt sie nicht wieder her.",
+        "dataLossConfirm": "Speichern und Einträge löschen"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Du hast keine Berechtigung, diese Änderung rückgängig zu machen.",
       "invalid": "Die vorherige Konfiguration wird nicht mehr akzeptiert: {{code}}",
       "securityUnconfirmed": "Dieses Rückgängigmachen schaltet die Sicherheit des Routers aus und wurde nicht bestätigt. Es wurde nichts geändert.",
-      "failed": "Rückgängigmachen fehlgeschlagen. Versuche es erneut."
+      "failed": "Rückgängigmachen fehlgeschlagen. Versuche es erneut.",
+      "confirmDataLossButton": "Rückgängig machen und Einträge löschen"
     }
   },
   "usage": {
@@ -4892,7 +4912,8 @@
       "attempts": "Versuchte Modelle",
       "inactive": {
         "no_policy": "Aufrufkonfiguration ist aktiv, aber keine Richtlinie ist aktiviert: Anfrage nicht verändert."
-      }
+      },
+      "fixedEffort": "Fester Aufwand"
     },
     "editProfile": "Profil bearbeiten",
     "error": {
@@ -4977,6 +4998,13 @@
       "thresholds": "Token-Schwellen",
       "output": "Limit für Ausgabe-Tokens",
       "client": "Vom Client bereits gesendete Werte"
+    },
+    "effortReason": {
+      "first_round": "erster Schritt der Aufgabe",
+      "remembered": "von der Aufgabe übernommen",
+      "changed": "neu entschieden: Konfiguration geändert",
+      "not_remembered": "nicht gespeichert, normal entschieden",
+      "unknown": "Grund nicht erkannt"
     },
     "fixedEffort": {
       "label": "Fester Aufwand pro Aufgabe",

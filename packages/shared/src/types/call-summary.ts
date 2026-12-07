@@ -3,7 +3,7 @@
  * and the records that share its traceId. Never stored. It carries codes and numbers, never sentences: each surface
  * (API, MCP, CLI, dashboard) words them in its own language. An unknown value is absent or `null`, never 0.
  */
-import type { CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
+import type { CallEffortReason, CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
 
 /** Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2). */
 export const CALL_DECISION_REASONS = [
@@ -69,6 +69,8 @@ export interface CallSummary {
     tier?: string;
     applied?: { effort?: string; verbosity?: string; maxOutputTokens?: number };
     skipped?: { setting: string; reason: string }[];
+    /** With `fixedEffortPerTask` on: where the round's effort came from (ROUT-1132); absent when the option is off. */
+    effortReason?: CallEffortReason;
     experimentId?: string;
     orchestratorId?: string;
   };

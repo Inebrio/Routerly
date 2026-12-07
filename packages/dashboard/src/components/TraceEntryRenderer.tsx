@@ -1085,6 +1085,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ? [[t('callConfig.trace.outputTokens'), String(e.details.signals.requestedOutputTokens)] as [string, string]] : []),
             ...(e.details?.thresholds?.mediumFromOutputTokens !== undefined || e.details?.thresholds?.highFromOutputTokens !== undefined
               ? [[t('callConfig.trace.outputThresholds'), `${String(e.details.thresholds.mediumFromOutputTokens ?? '—')} / ${String(e.details.thresholds.highFromOutputTokens ?? '—')}`] as [string, string]] : []),
+            ...(e.details?.effortReason
+              ? [[t('callConfig.trace.fixedEffort'), t(`callConfig.effortReason.${String(e.details.effortReason)}`, { defaultValue: t('callConfig.effortReason.unknown') })] as [string, string]] : []),
           ]} />
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (

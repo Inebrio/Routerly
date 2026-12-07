@@ -1405,7 +1405,27 @@
         "enable": "Activer",
         "disable": "Désactiver"
       },
-      "noPermission": "Vous n'avez pas la permission de voir les paramètres."
+      "noPermission": "Vous n'avez pas la permission de voir les paramètres.",
+      "storage": {
+        "heading": "Stockage de l'historique",
+        "readOnly": "Lecture seule. Taille des fichiers d'historique et résultat du nettoyage périodique qui applique la conservation.",
+        "usage": "Historique des requêtes",
+        "activity": "Activité",
+        "records_one": "{{formatted}} enregistrement",
+        "records_many": "{{formatted}} enregistrements",
+        "records_other": "{{formatted}} enregistrements",
+        "since": "depuis le {{date}}",
+        "empty": "Vide, aucun enregistrement",
+        "lastSweep": "Dernier nettoyage",
+        "never": "Pas exécuté depuis le démarrage du service",
+        "running": "En cours",
+        "removed": "{{date}} · supprimés : {{records}}",
+        "lastError": "Dernière erreur",
+        "loadFailed": "Impossible de lire le stockage de l'historique.",
+        "retry": "Réessayer",
+        "dataLoss": "La nouvelle conservation est plus stricte que l'actuelle. Les enregistrements au-delà de la nouvelle limite sont supprimés au prochain nettoyage, dans la minute, et annuler la modification ne les restaure pas.",
+        "dataLossConfirm": "Enregistrer et supprimer"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3934,8 @@
       "forbidden": "Vous n'avez pas l'autorisation d'annuler cette modification.",
       "invalid": "La configuration précédente n'est plus acceptée : {{code}}",
       "securityUnconfirmed": "Cette annulation désactive la sécurité du routeur et n'a pas été confirmée. Rien n'a été modifié.",
-      "failed": "L'annulation a échoué. Réessayez."
+      "failed": "L'annulation a échoué. Réessayez.",
+      "confirmDataLossButton": "Annuler et supprimer les enregistrements"
     }
   },
   "usage": {
@@ -4892,7 +4913,8 @@
       "attempts": "Modèles essayés",
       "inactive": {
         "no_policy": "La configuration de l'appel est activée mais aucune politique ne l'est : requête non modifiée."
-      }
+      },
+      "fixedEffort": "Effort fixe"
     },
     "editProfile": "Modifier le profil",
     "error": {
@@ -4977,6 +4999,13 @@
       "thresholds": "Seuils de jetons",
       "output": "Limite de jetons en sortie",
       "client": "Valeurs déjà envoyées par le client"
+    },
+    "effortReason": {
+      "first_round": "première étape de la tâche",
+      "remembered": "conservé depuis la tâche",
+      "changed": "décidé à nouveau : configuration modifiée",
+      "not_remembered": "non mémorisé, décidé normalement",
+      "unknown": "motif non reconnu"
     },
     "fixedEffort": {
       "label": "Effort fixe par tâche",

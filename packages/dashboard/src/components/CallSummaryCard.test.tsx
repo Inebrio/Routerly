@@ -84,6 +84,19 @@ describe('CallSummaryCard (ROUT-1104)', () => {
     expect(screen.getByTestId('summary-cost').textContent).toContain('requested model served the call');
   });
 
+  it('the decision says where the effort came from under fixed effort per task, and nothing when off (ROUT-1251)', () => {
+    const d = (extra: object) => ({ decision: { servedModel: 'gpt-4o', changed: false as const, reason: 'single_candidate' as const, attempts: 1, tier: 'medium', ...extra } });
+    const { unmount } = show(base(d({ applied: { effort: 'medium' }, effortReason: 'first_round' })));
+    expect(screen.getByTestId('summary-decision').textContent).toContain('Effort medium · set by the first step of the task');
+    unmount();
+    const unknown = show(base(d({ effortReason: 'from_the_future' })));
+    expect(screen.getByTestId('summary-decision').textContent).toContain('— · reason not recognized');
+    expect(screen.getByTestId('summary-decision').textContent).not.toContain('from_the_future');
+    unknown.unmount();
+    show(base(d({ applied: { effort: 'medium' } })));
+    expect(screen.getByTestId('summary-decision').textContent).not.toMatch(/· (first step|kept from|reason not)/);
+  });
+
   it('own calls link to their request instead of request and decision', () => {
     show(base({ callType: 'routing', parent: { traceId: 't1', recordId: 'p1' } }));
     expect(screen.getByTestId('summary-parent')).toBeTruthy();

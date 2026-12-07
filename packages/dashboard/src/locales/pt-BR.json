@@ -1405,7 +1405,27 @@
         "enable": "Habilitar",
         "disable": "Desabilitar"
       },
-      "noPermission": "Você não tem permissão para ver as configurações."
+      "noPermission": "Você não tem permissão para ver as configurações.",
+      "storage": {
+        "heading": "Armazenamento do histórico",
+        "readOnly": "Somente leitura. Tamanho dos arquivos do histórico e resultado da limpeza periódica que aplica a retenção.",
+        "usage": "Histórico de solicitações",
+        "activity": "Atividade",
+        "records_one": "{{formatted}} registro",
+        "records_many": "{{formatted}} registros",
+        "records_other": "{{formatted}} registros",
+        "since": "desde {{date}}",
+        "empty": "Vazio, sem registros",
+        "lastSweep": "Última limpeza",
+        "never": "Não executada desde o início do serviço",
+        "running": "Em andamento",
+        "removed": "{{date}} · removidos: {{records}}",
+        "lastError": "Último erro",
+        "loadFailed": "Não foi possível ler o armazenamento do histórico.",
+        "retry": "Tentar novamente",
+        "dataLoss": "A nova retenção é mais restrita que a atual. Os registros além do novo limite são excluídos na próxima limpeza, em até um minuto, e desfazer a alteração não os recupera.",
+        "dataLossConfirm": "Salvar e excluir registros"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3934,8 @@
       "forbidden": "Você não tem permissão para desfazer esta alteração.",
       "invalid": "A configuração anterior não é mais aceita: {{code}}",
       "securityUnconfirmed": "Desfazer isto desliga a segurança do roteador e não foi confirmado. Nada foi alterado.",
-      "failed": "Não foi possível desfazer. Tente novamente."
+      "failed": "Não foi possível desfazer. Tente novamente.",
+      "confirmDataLossButton": "Desfazer e excluir registros"
     }
   },
   "usage": {
@@ -4892,7 +4913,8 @@
       "attempts": "Modelos testados",
       "inactive": {
         "no_policy": "A configuração da chamada está ativada, mas nenhuma política está ativa: requisição não modificada."
-      }
+      },
+      "fixedEffort": "Esforço fixo"
     },
     "editProfile": "Editar perfil",
     "error": {
@@ -4977,6 +4999,13 @@
       "thresholds": "Limites de tokens",
       "output": "Limite de tokens de saída",
       "client": "Valores já enviados pelo cliente"
+    },
+    "effortReason": {
+      "first_round": "primeiro passo da tarefa",
+      "remembered": "mantido da tarefa",
+      "changed": "decidido de novo: a configuração mudou",
+      "not_remembered": "não lembrado, decidido normalmente",
+      "unknown": "motivo não reconhecido"
     },
     "fixedEffort": {
       "label": "Esforço fixo por tarefa",
