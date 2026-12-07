@@ -1,5 +1,5 @@
 import type { PolicyFn, PolicyRoutingEntry } from './types.js';
-import { INERTIA_DEFAULTS, inertiaConfigIssues, inertiaModeOf, modelHasPromptCache, type InertiaMode, type ModelConfig } from '@routerly/shared';
+import { INERTIA_DEFAULTS, inertiaConfigIssues, inertiaModeOf, inertiaStrength, modelHasPromptCache, type InertiaMode, type ModelConfig } from '@routerly/shared';
 import { ratesFor } from '../../../lib/cost.js';
 import { CACHE_TTL_ONE_HOUR_MS, conversationTurnOf, type ConversationTurn } from '../conversationCache.js';
 
@@ -87,7 +87,7 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
   const { valid, context, ttlMs, byId } = validCacheEntries(models, turn, settings, now);
   if (valid.length === 0 || context === 0) return { routing: models.map(m => ({ model: m.id, point: NEUTRAL, detail: { reason: 'no_cache' } })), unscored: [] };
 
-  const strengthOf = (tokens: number) => Math.min(1, tokens / settings.fullStrengthTokens);
+  const strengthOf = (tokens: number) => inertiaStrength(tokens, settings.fullStrengthTokens);
   const out = estimatedOutput(input.request);
   const steady = (m: ModelConfig): number | null => {
     const p = pricesOf(m, context);

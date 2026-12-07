@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: pilih sekurang-kurangnya satu model calon.",
           "other": "$t(common.routingPolicies.labels.decision): nilai {{field}} tidak sah."
         }
+      },
+      "inertia": {
+        "mode": "Mod",
+        "modes": {
+          "score": "Skor sahaja",
+          "always": "Sentiasa",
+          "savings": "Penjimatan"
+        },
+        "modeHint": {
+          "score": "Memberi kelebihan kepada model dalam cache; beratnya ialah kedudukan polisi dalam senarai.",
+          "always": "Mengekalkan perbualan pada model yang melayaninya selagi cache masih sah.",
+          "savings": "Menukar model hanya apabila penjimatan dijangka menampung kos menulis semula konteks."
+        },
+        "ttlMinutes": "Tempoh cache (minit)",
+        "fullStrengthTokens": "Konteks pada kekuatan penuh (token)",
+        "expectedCalls": "Panggilan dijangka",
+        "curve": "Lengkung kelebihan",
+        "curveCaption": "Kelebihan bertambah dengan konteks dalam cache dan penuh mulai {{tokens}} token.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "Tetapan inersia tidak sah.",
+          "notAnInteger": "{{field}} mesti nombor bulat.",
+          "invalidMode": "Pilih salah satu mod yang disenaraikan."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "harga model",
         "fromProvider": "harga awam di {{provider}}",
         "cache": "Cache arahan",
-        "noCache": "Tiada cache sah: polisi menahan diri"
+        "noCache": "Tiada cache sah: polisi menahan diri",
+        "cachedModel": "Model dalam cache",
+        "cacheAge": "Usia cache",
+        "cacheTtl": "Tempoh cache",
+        "contextTokens": "Konteks dalam cache (token)",
+        "strength": "Kekuatan",
+        "rewriteCost": "Kos menulis semula konteks",
+        "expectedSaving": "Penjimatan dijangka",
+        "switchWorthwhile": "Berbaloi ditukar"
       },
       "decisionCode": {
         "no_model": "tiada model keputusan dikonfigurasikan",

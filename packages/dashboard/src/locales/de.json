@@ -379,6 +379,30 @@
           "models": "Absicht {{intent}}: Wähle mindestens ein Kandidatenmodell.",
           "other": "$t(common.routingPolicies.labels.decision): Der Wert von {{field}} ist ungültig."
         }
+      },
+      "inertia": {
+        "mode": "Modus",
+        "modes": {
+          "score": "Nur Bewertung",
+          "always": "Immer",
+          "savings": "Einsparung"
+        },
+        "modeHint": {
+          "score": "Gibt dem Modell im Cache einen Vorteil; sein Gewicht ist die Position der Richtlinie in der Liste.",
+          "always": "Hält die Unterhaltung beim Modell, das sie bedient hat, solange dessen Cache gültig ist.",
+          "savings": "Wechselt das Modell nur, wenn die erwartete Einsparung das Neuschreiben des Kontexts bezahlt."
+        },
+        "ttlMinutes": "Cache-Dauer (Minuten)",
+        "fullStrengthTokens": "Kontext bei voller Stärke (Token)",
+        "expectedCalls": "Erwartete Aufrufe",
+        "curve": "Vorteilskurve",
+        "curveCaption": "Der Vorteil wächst mit dem Kontext im Cache und ist ab {{tokens}} Token voll.",
+        "curveTokens": "{{tokens}} Token",
+        "errors": {
+          "invalid": "Die Trägheitseinstellungen sind ungültig.",
+          "notAnInteger": "{{field}} muss eine ganze Zahl sein.",
+          "invalidMode": "Wähle einen der aufgeführten Modi."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "Preis des Modells",
         "fromProvider": "öffentlicher Preis bei {{provider}}",
         "cache": "Prompt-Cache",
-        "noCache": "Kein gültiger Cache: die Richtlinie hat sich enthalten."
+        "noCache": "Kein gültiger Cache: die Richtlinie hat sich enthalten.",
+        "cachedModel": "Modell im Cache",
+        "cacheAge": "Alter des Caches",
+        "cacheTtl": "Cache-Dauer",
+        "contextTokens": "Kontext im Cache (Token)",
+        "strength": "Stärke",
+        "rewriteCost": "Kosten für das Neuschreiben des Kontexts",
+        "expectedSaving": "Erwartete Einsparung",
+        "switchWorthwhile": "Wechsel lohnt sich"
       },
       "decisionCode": {
         "no_model": "kein Entscheidungsmodell konfiguriert",

@@ -1,4 +1,4 @@
-import { windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
+import { inertiaConfigIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import type { ApiError, RoutingPolicy } from '../api';
 
@@ -21,6 +21,7 @@ export function llmTimeoutError(config: { timeoutMs?: unknown } | undefined): st
 export function policiesConfigError(policies: readonly RoutingPolicy[]): string | undefined {
   for (const p of policies) {
     if (p.type === 'window-pacing' && p.enabled && windowPacingConfigIssues(p.config).length > 0) return `${WP}.errors.invalid`;
+    if (p.type === 'inertia' && p.enabled && inertiaConfigIssues(p.config).length > 0) return `${IN}.errors.invalid`;
     if (p.type === 'llm' && p.enabled) {
       const e = llmTimeoutError(p.config);
       if (e) return e;
@@ -48,6 +49,22 @@ export function windowPacingProblems(config: unknown): WindowPacingProblem[] {
     const field = i.path.replace(/\[\d+\]$/, '');
     const range = (WINDOW_PACING_RANGES as Record<string, { min: number; max: number }>)[field];
     return { path: field, key: `${WP}.errors.${CODE_KEY[i.code]}`, params: { field, key: field, ...(range ?? {}) } };
+  });
+}
+
+const IN = 'common.routingPolicies.inertia';
+
+// The generic messages (range, number, unknown key, object) are the window-pacing ones: same words, one translation.
+const INERTIA_CODE_KEY: Record<InertiaIssue['code'], string> = {
+  out_of_range: `${WP}.errors.outOfRange`, not_a_number: `${WP}.errors.notANumber`, unknown_key: `${WP}.errors.unknownKey`, not_an_object: `${WP}.errors.notAnObject`,
+  not_an_integer: `${IN}.errors.notAnInteger`, invalid_value: `${IN}.errors.invalidMode`,
+};
+
+/** An inertia problem ready to show, from the shared validator (same rules as the API and the CLI). */
+export function inertiaProblems(config: unknown): WindowPacingProblem[] {
+  return inertiaConfigIssues(config).map(i => {
+    const range = (INERTIA_RANGES as Record<string, { min: number; max: number }>)[i.path];
+    return { path: i.path, key: INERTIA_CODE_KEY[i.code], params: { field: i.path, key: i.path, ...(range ?? {}) } };
   });
 }
 
