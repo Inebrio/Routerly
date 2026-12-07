@@ -4217,7 +4217,7 @@ Valid values:
 | `vX.Y.Z` | Pin to a specific version tag (e.g. `v0.2.0`) |
 
 :::warning Breaking change
-`develop` is not an alias for `next`: it is its own channel, the bleeding-edge line. An instance that had `develop` persisted under the old meaning now tracks the bleeding-edge line instead of `next`. See [Update Channel](../dashboard/settings.md#update-channel).
+`develop` is not an alias for `next`: it is its own channel, the bleeding-edge line. An instance that had `develop` persisted under the old meaning now tracks the bleeding-edge line instead of `next`. See [Update channel](../dashboard/settings.md#update-channel).
 :::
 
 ```bash
