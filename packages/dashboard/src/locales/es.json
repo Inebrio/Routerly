@@ -2888,7 +2888,6 @@
         },
         "show": "Mostrar",
         "configured": "Configurado",
-        "embedding": "Embedding",
         "resetFilters": "Restablecer filtros"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Configurado",
-        "embedding": "embedding",
-        "runsLocally": "Se ejecuta localmente",
-        "decision": "Decision"
+        "runsLocally": "Se ejecuta localmente"
       },
       "pagination": {
         "prev": "Ant.",
@@ -2938,7 +2935,9 @@
         "present": "Ya importado",
         "enableNow": "Activar de inmediato",
         "goToModels": "Ir a los modelos de esta conexión",
-        "readOnly": "Solo lectura: importar requiere permiso para gestionar conexiones y escribir modelos."
+        "readOnly": "Solo lectura: importar requiere permiso para gestionar conexiones y escribir modelos.",
+        "importAs": "Importar como",
+        "asCatalog": "Según el catálogo"
       }
     },
     "form": {

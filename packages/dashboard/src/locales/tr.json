@@ -2888,7 +2888,6 @@
         },
         "show": "Göster",
         "configured": "Yapılandırılmış",
-        "embedding": "Gömme",
         "resetFilters": "Filtreleri sıfırla"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Yapılandırılmış",
-        "embedding": "gömme",
-        "runsLocally": "Yerel olarak çalışır",
-        "decision": "Decision"
+        "runsLocally": "Yerel olarak çalışır"
       },
       "pagination": {
         "prev": "Önceki",
@@ -2938,7 +2935,9 @@
         "present": "Zaten içe aktarıldı",
         "enableNow": "Hemen etkinleştir",
         "goToModels": "Bu bağlantının modellerine git",
-        "readOnly": "Salt okunur: içe aktarma, bağlantıları yönetme ve model yazma izni gerektirir."
+        "readOnly": "Salt okunur: içe aktarma, bağlantıları yönetme ve model yazma izni gerektirir.",
+        "importAs": "Şu olarak içe aktar",
+        "asCatalog": "Katalogdaki gibi"
       }
     },
     "form": {

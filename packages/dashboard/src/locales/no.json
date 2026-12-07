@@ -2888,7 +2888,6 @@
         },
         "show": "Vis",
         "configured": "Konfigurert",
-        "embedding": "Innbygging",
         "resetFilters": "Tilbakestill filtrer"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Konfigurert",
-        "embedding": "innbygging",
-        "runsLocally": "Kjører lokalt",
-        "decision": "Decision"
+        "runsLocally": "Kjører lokalt"
       },
       "pagination": {
         "prev": "Forrige",
@@ -2938,7 +2935,9 @@
         "present": "Allerede importert",
         "enableNow": "Aktiver med en gang",
         "goToModels": "Gå til modellene for denne tilkoblingen",
-        "readOnly": "Skrivebeskyttet: import krever tillatelse til å administrere tilkoblinger og skrive modeller."
+        "readOnly": "Skrivebeskyttet: import krever tillatelse til å administrere tilkoblinger og skrive modeller.",
+        "importAs": "Importer som",
+        "asCatalog": "Som i katalogen"
       }
     },
     "form": {

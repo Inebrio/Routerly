@@ -2888,7 +2888,6 @@
         },
         "show": "Ipakita",
         "configured": "Nakakonfigure",
-        "embedding": "Embedding",
         "resetFilters": "I-reset ang mga filter"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "Nakakonfigure",
-        "embedding": "embedding",
-        "runsLocally": "Tumatakbo nang lokal",
-        "decision": "Decision"
+        "runsLocally": "Tumatakbo nang lokal"
       },
       "pagination": {
         "prev": "Nauna",
@@ -2938,7 +2935,9 @@
         "present": "Na-import na",
         "enableNow": "I-enable agad",
         "goToModels": "Pumunta sa mga model ng koneksyong ito",
-        "readOnly": "Read-only: ang pag-import ay nangangailangan ng pahintulot na pamahalaan ang mga koneksyon at magsulat ng mga model."
+        "readOnly": "Read-only: ang pag-import ay nangangailangan ng pahintulot na pamahalaan ang mga koneksyon at magsulat ng mga model.",
+        "importAs": "I-import bilang",
+        "asCatalog": "Ayon sa katalogo"
       }
     },
     "form": {

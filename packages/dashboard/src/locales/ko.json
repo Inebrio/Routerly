@@ -2888,7 +2888,6 @@
         },
         "show": "표시",
         "configured": "구성됨",
-        "embedding": "임베딩",
         "resetFilters": "필터 재설정"
       },
       "empty": {
@@ -2906,9 +2905,7 @@
       },
       "badges": {
         "configured": "구성됨",
-        "embedding": "embedding",
-        "runsLocally": "로컬에서 실행",
-        "decision": "Decision"
+        "runsLocally": "로컬에서 실행"
       },
       "pagination": {
         "prev": "이전",
@@ -2938,7 +2935,9 @@
         "present": "이미 가져옴",
         "enableNow": "즉시 활성화",
         "goToModels": "이 연결의 모델로 이동",
-        "readOnly": "읽기 전용: 가져오기에는 연결 관리 및 모델 쓰기 권한이 필요합니다."
+        "readOnly": "읽기 전용: 가져오기에는 연결 관리 및 모델 쓰기 권한이 필요합니다.",
+        "importAs": "가져오기 유형",
+        "asCatalog": "카탈로그 기준"
       }
     },
     "form": {
