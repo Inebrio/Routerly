@@ -11,6 +11,21 @@ export function jsonResult(value: unknown): McpToolResult {
 }
 
 /**
+ * A management API answer as a tool result: the body as it is on success, otherwise
+ * `<status> <code>: <message>` (plus the offending fields) as an isError result.
+ */
+export function apiResult({ status, body }: { status: number; body: unknown }): McpToolResult {
+  if (status < 400) return jsonResult(body)
+  const { error, message, fields } = (body && typeof body === 'object' ? body : { message: body }) as {
+    error?: string; message?: string; fields?: Array<{ path?: string; message?: string; field?: string; expected?: unknown; current?: unknown }>
+  }
+  const detail = Array.isArray(fields) ? fields.map((f) => f.path !== undefined
+    ? `${f.path}: ${f.message}`
+    : `${f.field}: expected ${JSON.stringify(f.expected)}, current ${JSON.stringify(f.current)}`).join('; ') : undefined
+  return errorResult(`${status} ${[error, message].filter(Boolean).join(': ')}${detail ? ` (${detail})` : ''}`)
+}
+
+/**
  * Resolve the router a tool call targets.
  *
  * An MCP token belongs to a user, not to a router, so router-scoped tools take

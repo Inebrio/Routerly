@@ -42,6 +42,14 @@ Read it:
 
 No source performs an extra call to the provider, so there is no read cache or read frequency to configure; `headerMaxAgeSec` and `ttlSec` bound how old a value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
 
+## Pause after a 429 (rate limit)
+
+The quota headers of an **error** answer are read like those of a success, on every path that uses a connection's credential (adapter and verbatim OAuth/API-key lanes). `/passthrough` (the client's own credential) and `count_tokens` (local estimate) are excluded.
+
+After a 429 the connection, or the called model, is not called again until the provider restores the limit. The end of the pause is the longest of: the window the provider declared rejected (`anthropic-ratelimit-unified-<w>-status: rejected` with its `-reset`, or the overall `unified-status`/`unified-reset`; `representative-claim` only names the window), `Retry-After`, and the last reading of the connection at 100% with a reset still ahead. A reset in the past or unreadable is ignored; a reset beyond 8 days is cut to 8 days. Without any of these data, the pause is 30 s, doubled on every consecutive 429 up to 15 minutes; a success resets the step, and a 429 without data during a running pause neither extends nor shortens it. A successful answer never starts a pause.
+
+The level follows the window name: `unified-5h`, `unified-7d` and the overall status stop the connection; a family window such as `unified-7d_opus` stops only the model that was called (the other models of the connection keep answering). With several rejected windows at one level, the farthest reset wins. `GET /api/resilience` reports `reason` (`provider-limit`), `window` and `origin` (`provider | retry-after | backoff`) with `cooldownUntil`. With `quota.header: false` the unified headers and the saved readings do not count for the pause (the readings are still recorded); `Retry-After` and the doubling stay. Family windows are read from the headers only: they are not accepted as `providerWindow` of a limit.
+
 ## Catalog of sources by provider
 
 Verification status: **documented** = the provider's public API reference describes it; **observed** = seen on real responses but not in an official reference; **none** = no channel found.

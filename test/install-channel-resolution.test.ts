@@ -91,8 +91,8 @@ describe('install.sh — rolling-channel tag resolution (RMT-1 tag/branch collis
 
     expect(result.status).toBe(1)
     const log = fs.readFileSync(logFile, 'utf-8')
-    expect(log).toContain('/releases?per_page=100')
     expect(log).toContain('/releases/latest')
+    expect(log).not.toContain('per_page')
   })
 
   it('--channel=latest resolves to /releases/latest (unaffected by the rename)', () => {
@@ -101,7 +101,7 @@ describe('install.sh — rolling-channel tag resolution (RMT-1 tag/branch collis
 
     expect(result.status).toBe(1)
     const log = fs.readFileSync(logFile, 'utf-8')
-    expect(log).toContain('/releases?per_page=100')
+    expect(log).toContain('/releases/latest')
   })
 })
 
@@ -120,12 +120,15 @@ function makeFakeGithubBin(routes: Record<string, string>): { binDir: string; lo
 }
 
 describe('install.sh — GitHub release resolution (ROUT-382)', () => {
-  const list = '[{"tag_name":"v0.5.3"},{"tag_name":"v0.10.0"},{"tag_name":"v0.2.0"},{"tag_name":"next"}]'
-
-  it('current picks the highest plain vX.Y.Z even when every release is a pre-release', () => {
-    const { binDir, logFile } = makeFakeGithubBin({ '/releases?per_page=100': list })
+  it('current follows GitHub Latest (never a pre-release) and downloads that tag', () => {
+    const { binDir, logFile } = makeFakeGithubBin({
+      '/releases/latest': '{"tag_name":"v0.10.0"}',
+      '/releases/download/v0.10.0/routerly-0.10.0.tar.gz': '',
+    })
     runInstallSh('current', binDir)
-    expect(fs.readFileSync(logFile, 'utf-8')).toContain('/releases/tags/v0.10.0')
+    const log = fs.readFileSync(logFile, 'utf-8')
+    expect(log).toContain('/releases/latest')
+    expect(log).toContain('/releases/download/v0.10.0/routerly-0.10.0.tar.gz')
   })
 
   it('next falls back to the legacy "next" release and downloads the stamped asset of the version in its title', () => {

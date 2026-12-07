@@ -18,11 +18,19 @@ config file each one expects.
 
 ## 1. Create your MCP token
 
-An MCP token is personal: it acts as you and grants exactly your role's
-permissions. Create one from the CLI:
+An MCP token is personal: it acts as you, within your role's permissions.
+Create one from the CLI:
 
 ```bash
 routerly token create laptop --for mcp
+```
+
+Such a token only reads. To let the client change configuration, give it an
+explicit scope that names the permissions
+([write scope](../concepts/mcp.md#write-scope)):
+
+```bash
+routerly token create agent --for mcp --scope router:read,token:write
 ```
 
 ```
@@ -32,8 +40,8 @@ Token (save it now, it is shown only once):
 sk-rt-mcp-8f3c1d...
 ```
 
-Or from the dashboard: **Profile → MCP → New token**, which opens
-`/dashboard/profile/mcp/new`. That page shows the value once and, right below
+Or from the dashboard: **Profile → Access tokens → New token**, use *MCP*, which
+opens `/dashboard/profile/tokens/new`. That page shows the value once and, right below
 it, the configuration for the client you pick, with the token already in it
 (see [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab)).
 

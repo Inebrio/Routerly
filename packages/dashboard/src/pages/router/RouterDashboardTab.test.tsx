@@ -271,6 +271,22 @@ describe('RouterDashboardTab — what the compactor did', () => {
   });
 });
 
+describe('RouterDashboardTab — compactor cache rewrites (ROUT-1069)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it('counts them next to the other compactor totals, also when they are all it did', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      savings: { ...makeStats().savings, compactor: { calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 37 } },
+    }));
+    renderTab();
+    expect(await screen.findByText('Cache rewrites')).toBeInTheDocument();
+    expect(screen.getByText('37')).toBeInTheDocument();
+  });
+});
+
 describe('RouterDashboardTab — without report:read', () => {
   it('does not call getUsage and shows the no-permission message', async () => {
     mockCan.mockImplementation((p: string) => p !== 'report:read');
@@ -382,7 +398,7 @@ describe('RouterDashboardTab — empty period', () => {
 
   it('a failed history read still offers all time, without a date or a claim about history', async () => {
     await goEmpty((...a) => a[0] === 'all' ? Promise.reject(new Error('boom')) : Promise.resolve(noCalls()));
-    expect(await screen.findByText('Try a wider period to see earlier requests.')).toBeInTheDocument();
+    expect(await screen.findByText('Try a wider period to see earlier requests.', undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
   });
 });

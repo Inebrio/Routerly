@@ -8,6 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
 
 /**
@@ -49,12 +50,13 @@ export class OllamaAdapter implements ProviderAdapter {
   async chatCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<ChatCompletionResponse> {
     const client = this.getClient(model);
     const normalized = this.normalizeRequest(request, model);
     const upstreamModel = this.getUpstreamModelId(model);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: false } as any) as any;
+    const response = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: false } as any, opts?.signal ? { signal: opts.signal } : undefined) as any;
     // Some Qwen3 variants on Ollama (thinking models) put all content in `message.thinking`
     // even when think:false is requested, leaving `message.content` empty.
     // Fall back to thinking content so callers always receive a non-empty response.

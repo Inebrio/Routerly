@@ -60,8 +60,8 @@ function makeCmd() {
 }
 
 const toolRows = [
-  { name: 'list_models', description: 'List models', scope: 'read', sourceModule: 'catalog.service', permission: 'model:read' },
-  { name: 'toggle_model', description: 'Toggle a model', scope: 'write', sourceModule: 'config.store', permission: 'router:write' },
+  { name: 'list_models', description: 'List models', scope: 'read', sourceModule: 'catalog.service', permission: 'model:read', access: 'every-token' },
+  { name: 'toggle_model', description: 'Toggle a model', scope: 'write', sourceModule: 'config.store', permission: 'router:write', access: 'scoped-token' },
 ];
 
 const tokenRow = {
@@ -116,6 +116,36 @@ describe('mcp tools', () => {
     const lines = captureLog();
     await makeCmd().parseAsync(['node', 'mcp', 'tools', '--json']);
     expect(JSON.parse(lines.join('\n'))).toEqual(toolRows);
+  });
+
+  it('says which tokens can use each tool', async () => {
+    mockApi.mockResolvedValue(toolRows);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await makeCmd().parseAsync(['tools'], { from: 'user' });
+    const out = log.mock.calls.flat().join('\n');
+    expect(out).toContain('scoped only');
+    expect(out).toContain('any');
+    log.mockRestore();
+  });
+
+  it('lists what one token can use, resolving it by name', async () => {
+    mockApi.mockImplementation(async (_m: string, path: string) =>
+      path === '/api/me/access-tokens' ? [{ ...tokenRow, audience: 'mcp' }] : []);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await makeCmd().parseAsync(['tools', '--token-id', 'laptop'], { from: 'user' });
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/me/mcp-tools?tokenId=tok-1');
+    expect(log.mock.calls.flat().join('\n')).toContain('this token');
+    log.mockRestore();
+  });
+
+  it('exits 1 on an unknown token name', async () => {
+    mockApi.mockResolvedValue([]);
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(makeCmd().parseAsync(['tools', '--token-id', 'nope'], { from: 'user' })).rejects.toThrow('exit');
+    expect(error.mock.calls.flat().join('\n')).toContain('"nope" not found');
+    exit.mockRestore();
+    error.mockRestore();
   });
 
   it('shows an empty state when the role grants no tool', async () => {

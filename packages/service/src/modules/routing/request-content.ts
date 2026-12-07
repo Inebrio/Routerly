@@ -7,6 +7,8 @@
  * vale lo stesso su ogni lane.
  */
 
+import type { AuxiliaryKind } from '@routerly/shared';
+
 type Block = { type?: string; text?: unknown; content?: unknown; input?: unknown };
 
 /** Caratteri di un valore content: stringa, blocchi text, tool_use.input, tool_result. */
@@ -81,9 +83,44 @@ export function attachmentCount(request: { messages?: { content?: unknown }[] })
 
 const DIGEST_MAX_CHARS = 3000;
 
+type DigestRequest = {
+  messages?: { role?: string; content?: unknown }[];
+  system?: unknown;
+  tools?: unknown;
+  max_tokens?: unknown;
+  max_completion_tokens?: unknown;
+};
+
+/**
+ * What a deciding model reads of an accessory request (ROUT-1110): its kind and size, never its text, which is
+ * housekeeping and can be a whole transcript.
+ */
+export function auxiliaryDigest(request: DigestRequest, kind: AuxiliaryKind): string {
+  const max = request.max_completion_tokens ?? request.max_tokens;
+  return `Accessory request of a coding client (kind: ${kind}): about ${estimateInputTokens(request)} input tokens, ` +
+    `max_tokens ${typeof max === 'number' ? max : 'not set'}. Its text is not shown.`;
+}
+
 /** La richiesta come la leggono i modelli che decidono (ranking e call configuration): conteggi e ultimo testo utente. */
-export function requestDigest(request: { messages?: { role?: string; content?: unknown }[]; tools?: unknown }): string {
+export function requestDigest(request: DigestRequest, auxiliary?: AuxiliaryKind): string {
+  if (auxiliary) return auxiliaryDigest(request, auxiliary);
   const text = stripSystemReminders(lastUserText(request)).slice(0, DIGEST_MAX_CHARS);
   const tools = Array.isArray(request.tools) ? request.tools.length : 0;
   return `Request (${request.messages?.length ?? 0} messages, ${tools} tools):\n${text}`;
+}
+
+/** True when the request carries tool definitions (OpenAI `tools` or the Anthropic body's `tools`). ROUT-1128. */
+export function hasTools(request: object | undefined): boolean {
+  const tools = (request as { tools?: unknown } | undefined)?.tools;
+  return Array.isArray(tools) && tools.length > 0;
+}
+
+/**
+ * Tool flags of a usage record, the one rule for every lane that writes one (ROUT-1128): a request with
+ * tools is scored as its own class by health. `fault` is the classification of a failed attempt:
+ * `requestRejected` marks the provider's own refusal of such a request (`invalid-request`), not a model outage.
+ */
+export function toolUsageFlags(request: unknown, fault?: { category: string }): { withTools?: true; requestRejected?: true } {
+  if (typeof request !== 'object' || request === null || !hasTools(request)) return {};
+  return fault?.category === 'invalid-request' ? { withTools: true, requestRejected: true } : { withTools: true };
 }

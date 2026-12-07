@@ -190,6 +190,19 @@ jobs:
           grep -q 'linux/amd64' manifest.txt || { echo "::error::linux/amd64 missing from inebrio/routerly:${{ needs.release.outputs.docker_channel_tag }} manifest"; exit 1; }
           grep -q 'linux/arm64' manifest.txt || { echo "::error::linux/arm64 missing from inebrio/routerly:${{ needs.release.outputs.docker_channel_tag }} manifest"; exit 1; }
 
+  # The description is the page text, not the image: it follows the image
+  # job but a failure here leaves the image fully published. Only the
+  # current (main) channel updates it, so a next/develop release never
+  # overwrites the stable page with unreleased text.
+  dockerhub-description:
+    name: Docker Hub description
+    needs: [release, docker]
+    if: needs.release.outputs.released == 'true' && needs.release.outputs.channel == 'current'
+    uses: ./.github/workflows/dockerhub-description.yml
+    with:
+      ref: ${{ needs.release.outputs.git_tag }}
+    secrets: inherit
+
   docs:
     name: Docs
     needs: release

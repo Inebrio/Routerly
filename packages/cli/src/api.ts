@@ -4,7 +4,8 @@ import type { PermissionCheckStatus } from '@routerly/shared';
 import { ask } from './prompt.js';
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string, public readonly code?: string, public readonly retryAfter?: number) {
+  /** `body` is the parsed error answer, for commands that read more than the message (conflict fields, --json). */
+  constructor(public readonly status: number, message: string, public readonly code?: string, public readonly retryAfter?: number, public readonly body?: unknown) {
     super(message);
     this.name = 'ApiError';
   }
@@ -132,7 +133,7 @@ async function rawRequest<T>(
     // "Label ... is already used"); the sentence is the one worth printing.
     // Validation answers add the failing field messages in `details`.
     // A zod `flatten()` payload ({ formErrors, fieldErrors }) is read the same way,
-    // whether it sits in `details` or is the `error` itself (profiles answer that way).
+    // whether it sits in `details` or is the `error` itself (connections answer that way).
     type Flat = { formErrors?: string[]; fieldErrors?: Record<string, string[] | undefined> };
     const flat = (v: unknown): string => {
       const f = v as Flat | null;
@@ -141,15 +142,15 @@ async function rawRequest<T>(
       return [...(f.formErrors ?? []), ...fields].join('; ');
     };
     const body = data as { error?: string | Flat; message?: string; details?: { message?: string }[] | Flat; fields?: { path?: string; message?: string }[] };
-    // The error contract lists the failing fields in `fields`. A field whose message is the whole message (conflicts) adds nothing.
-    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
+    // The error contract lists the failing fields in `fields`. A field the message already carries (conflicts, policy configs) adds nothing.
+    const fieldsText = Array.isArray(body.fields) ? body.fields.filter(f => f.message && f.message !== body.message && !body.message?.includes(f.path ? `${f.path}: ${f.message}` : f.message)).map(f => (f.path ? `${f.path}: ${f.message}` : f.message)).join('; ') : '';
     const why = fieldsText || (Array.isArray(body.details) ? body.details.map(d => d.message).filter(Boolean).join('; ') : flat(body.details));
     const text = body.message ?? (typeof body.error === 'string' ? body.error : flat(body.error) || res.statusText);
     // Machine code of the service error contract ({ error: code, message }), when present.
     const code = body.message && typeof body.error === 'string' ? body.error : undefined;
     // The `model_not_selectable` sentence already names every model and the fix: the field paths would only repeat it.
     const retryAfter = res.status === 429 ? Number(res.headers?.get('retry-after') ?? '') || undefined : undefined;
-    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code, retryAfter);
+    throw new ApiError(res.status, why && code !== 'model_not_selectable' ? `${text}: ${why}` : text, code, retryAfter, data);
   }
 
   return data as T;
@@ -225,7 +226,15 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
     console.error(`Session for "${account.alias}" has expired. Run: routerly auth login`);
     process.exit(1);
   }
-  return request<T>(account, method, path, body);
+  const res = await request<T>(account, method, path, body);
+  if (method !== 'GET') noteChange(res);
+  return res;
+}
+
+/** After a write that recorded a configuration change, says on stderr how to undo it (ROUT-1230). Stdout stays the command's own. */
+export function noteChange(result: unknown): void {
+  const id = (result as { changeId?: unknown } | null | undefined)?.changeId;
+  if (typeof id === 'string' && id) console.error(`Change recorded: ${id} (undo: routerly audit revert ${id})`);
 }
 
 /** Performs a request using an explicit account (used during login). */

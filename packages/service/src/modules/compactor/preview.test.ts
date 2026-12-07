@@ -56,3 +56,19 @@ describe('previewCompactorDecision', () => {
     expect(preview({ ...never, contextCheck: false }, 20_000, 10_000, false).decision).toBe('disabled')
   })
 })
+
+describe('previewCompactorDecision with cache protection (ROUT-1069)', () => {
+  it('always and over-threshold wait for the cache trigger', () => {
+    for (const mode of ['always', 'over-threshold'] as const) {
+      expect(preview(cfg({ mode }), 8500, 10_000, false, true)).toEqual({
+        decision: 'fits', fits: true, wouldCompact: false, estimatedTokens: 8500, window: 10_000, target: 8000, cacheProtected: true, triggerTokens: 9000,
+      })
+      expect(preview(cfg({ mode }), 9500, 10_000, false, true)).toMatchObject({ decision: 'would-compact', wouldCompact: true })
+    }
+  })
+
+  it('adds nothing when the compactor cannot run, or without protection', () => {
+    expect(preview(cfg({ mode: 'never' }), 9500, 10_000, false, true)).not.toHaveProperty('cacheProtected')
+    expect(preview(cfg({ mode: 'always' }), 100, 10_000, false)).not.toHaveProperty('triggerTokens')
+  })
+})

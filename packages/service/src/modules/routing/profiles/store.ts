@@ -11,6 +11,7 @@ import type {
 } from '@routerly/shared';
 import { readConfig } from '../../config/loader.js';
 import { BUILTIN_PROFILES, DEFAULT_PROFILE_ID, getBuiltin, listBuiltins } from './presets.js';
+import { llmRoutingModels } from '../llm-routing-models.js';
 
 /**
  * Profile resolution for the three profile kinds.
@@ -106,6 +107,12 @@ export async function describeEffectiveRouting(router: RouterConfig): Promise<Ro
   const optimizersOn = router.optimizersEnabled === true;
   const [routing, optimizer] = await Promise.all([resolveRoutingProfile(router), optimizersOn ? resolveOptimizerProfile(router) : undefined]);
   const bound = routing.id !== CUSTOM_PROFILE_ID;
+  // The llm policy really asks the models of the precedence in llm-routing-models (ROUT-1118).
+  const llmPolicy = routing.policies.find(p => p.type === 'llm' && p.enabled);
+  const llm = llmPolicy ? llmRoutingModels(llmPolicy.config, router) : undefined;
+  const llmRouting = llm?.model !== undefined
+    ? { model: llm.model, fallbackModelIds: llm.fallbackModelIds, ...(llm.timeoutMs !== undefined ? { timeoutMs: llm.timeoutMs } : {}), source: llm.source }
+    : undefined;
   return {
     routingProfile: bound ? toRef(routing) : null,
     optimizerProfile: optimizersOn && optimizer && optimizer.id !== CUSTOM_PROFILE_ID ? toRef(optimizer) : null,
@@ -113,6 +120,7 @@ export async function describeEffectiveRouting(router: RouterConfig): Promise<Ro
     policiesSource: bound ? 'profile' : 'router',
     rankingAlgorithm: routing.rankingAlgorithm ?? 'default',
     ...(routing.rankingDecision ? { rankingDecision: routing.rankingDecision } : {}),
+    ...(llmRouting ? { llmRouting } : {}),
     ...(routingId && !bound ? { unresolvedProfileId: routingId } : {}),
     ...(optimizersOn && router.optimizerProfileId && optimizer?.id !== router.optimizerProfileId ? { unresolvedOptimizerProfileId: router.optimizerProfileId } : {}),
   };

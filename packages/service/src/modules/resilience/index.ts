@@ -32,7 +32,8 @@ export const resilienceModule: RouterlyModule = defineModule({
 // resilience tracking as a no-op.
 let current: ResilienceStore | undefined
 
-export function setResilienceStore(store: ResilienceStore): void {
+/** `undefined` unsets the store (tests reset it; with no store, resilience tracking is a no-op). */
+export function setResilienceStore(store: ResilienceStore | undefined): void {
   current = store
 }
 

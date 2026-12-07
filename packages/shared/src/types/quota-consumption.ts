@@ -1,0 +1,98 @@
+/**
+ * Token consumption on quota models (ROUT-1062): `GET /api/usage/quota-consumption` and the router
+ * alert `quotaConsumptionAlert`. A quota model is `isQuotaModel` applied to the connection (quota-model.ts).
+ */
+
+/** Hourly token alert of one router (kind `router`). Absent = no alert. */
+export interface QuotaConsumptionAlert {
+  /** Integer >= 1: the alert is over the threshold when input + output tokens of one UTC hour are greater than this. */
+  tokensPerHour: number;
+  /** Absent = false. */
+  enabled?: boolean;
+}
+
+/**
+ * `off`: the alert is disabled. `high`: the measured tokens are over the threshold (even with missing data,
+ * the measured sum is already a minimum). `unknown`: under the threshold but some calls have no token count
+ * or cannot be classified, or the data could not be read. `ok`: under the threshold, an hour with no calls included.
+ */
+export type QuotaAlertState = 'off' | 'high' | 'unknown' | 'ok';
+
+/** Token sums over usage records, the same sums `GET /api/usage` puts in `byModel`. */
+export interface TokenTotals {
+  calls: number;
+  /** All input tokens, prompt cache reads and writes included. */
+  inputTokens: number;
+  /** Input tokens read from the prompt cache (part of `inputTokens`). */
+  cachedInputTokens: number;
+  /** Input tokens written to the prompt cache (part of `inputTokens`). */
+  cacheCreationInputTokens: number;
+  outputTokens: number;
+  /** Calls whose provider reported no token count: the sums leave them out, they are not zero. */
+  unknownTokenCalls: number;
+}
+
+/** One UTC hour of one router and one router token. */
+export interface QuotaConsumptionRow extends TokenTotals {
+  /** Start of the UTC hour, ISO 8601. */
+  hour: string;
+  routerId: string;
+  /** Null for calls made without a router token. */
+  tokenId: string | null;
+  /** Present when no router with `routerId` is configured any more. Decided over all routers, not only the caller's. */
+  routerDeleted?: true;
+  /** Present when no router and no experiment holds the token `tokenId` any more. */
+  tokenDeleted?: true;
+}
+
+/** State of the alert of one router in the current UTC hour. */
+export interface QuotaAlertStatus {
+  routerId: string;
+  enabled: boolean;
+  tokensPerHour: number;
+  hour: string;
+  /** Calls of the hour on quota models. */
+  calls: number;
+  /** Input + output tokens of the hour on quota models. Null when there are calls and none of them was measured. */
+  tokens: number | null;
+  unknownTokenCalls: number;
+  /** Calls of the hour whose model or connection no longer exists: they may or may not have drawn on a quota. */
+  unclassifiedCalls: number;
+  state: QuotaAlertState;
+}
+
+/** One UTC bucket of the consumption over time. */
+export interface QuotaConsumptionPoint {
+  /** `YYYY-MM-DDTHH` by hour, `YYYY-MM-DD` by day, UTC: the keys of the savings series. */
+  bucket: string;
+  /** Calls of the bucket on quota models. A bucket with no call at all is a true zero. */
+  calls: number;
+  /** Null when the bucket has calls and none of them was measured: a gap, never zero. */
+  inputTokens: number | null;
+  outputTokens: number | null;
+  /** Calls of the bucket whose provider reported no token count. */
+  unknownTokenCalls: number;
+  /** Calls of the bucket whose model or connection no longer exists. */
+  unclassifiedCalls: number;
+}
+
+/** The consumption of the window over time, oldest bucket first, at most the last 60. */
+export interface QuotaConsumptionSeries {
+  /** `hour` when the range drawn is two days or less, `day` otherwise. */
+  bucket: 'hour' | 'day';
+  /** Empty when the window has neither a quota call nor an unclassified one. */
+  points: QuotaConsumptionPoint[];
+}
+
+/** Body of `GET /api/usage/quota-consumption`. */
+export interface QuotaConsumptionResponse {
+  /** Most recent hour first. Every call type, routing calls included. */
+  rows: QuotaConsumptionRow[];
+  totals: TokenTotals;
+  /** The same calls over time, empty buckets filled. */
+  series: QuotaConsumptionSeries;
+  /** Calls of the window whose model or connection no longer exists: not in the sums. */
+  unclassifiedCalls: number;
+  /** The routers the caller can see that have an alert configured. */
+  alerts: QuotaAlertStatus[];
+}

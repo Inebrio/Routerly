@@ -36,6 +36,40 @@ export interface CompactorConfig {
   policies: CompactorPolicyStep[];
 }
 
+/** `targetPercent` when the config carries none. */
+export const COMPACTOR_DEFAULT_TARGET_PERCENT = 80;
+
+/**
+ * Percent of the context window a request must exceed before the compactor rewrites the prefix
+ * of a provider with prompt cache, on a router that inhibits cache rewrites (ROUT-1069).
+ */
+export const COMPACTOR_CACHE_TRIGGER_PERCENT = 90;
+
+/** Share of the context window a compactor held back for the cache waits for. */
+export function compactorCacheTriggerPercent(cfg: Pick<CompactorConfig, 'targetPercent'>): number {
+  return Math.max(cfg.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
+}
+
+/**
+ * Estimated tokens a request must exceed for the compactor to run on a model with this context
+ * window. `-1`: every call. `undefined`: never (mode `never`, or a threshold that needs a window
+ * the model does not declare). `cacheProtected`: the attempt reaches a provider with prompt cache
+ * and the router inhibits cache rewrites, so `always` and `over-threshold` wait until the request
+ * is close to the limit. `if-needed` is the limit itself either way.
+ */
+export function compactorTriggerTokens(
+  cfg: Pick<CompactorConfig, 'mode' | 'targetPercent'>,
+  contextWindow: number | undefined,
+  cacheProtected: boolean,
+): number | undefined {
+  if (cfg.mode === 'never') return undefined;
+  if (cfg.mode === 'always' && !cacheProtected) return -1;
+  if (!contextWindow) return undefined;
+  if (cfg.mode === 'if-needed') return contextWindow;
+  const target = Math.floor((contextWindow * (cfg.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT)) / 100);
+  return cacheProtected ? Math.max(target, Math.floor((contextWindow * COMPACTOR_CACHE_TRIGGER_PERCENT) / 100)) : target;
+}
+
 export interface CompactorPolicyMeta {
   label: string;
   klass: OptimizerClass;
@@ -87,6 +121,13 @@ export interface CompactorCallStat {
     cached?: boolean;
   }[];
   summary?: { modelId: string; costUsd: number; cached: boolean; inputTokens: number; outputTokens: number };
+  /**
+   * How the attempt related to prompt cache (ROUT-1069): `protected` the router inhibits cache
+   * rewrites, `rewrite` it does not. Absent: the model has no prompt cache.
+   */
+  promptCache?: 'protected' | 'rewrite';
+  /** Present when a policy rewrote the conversation sent to a provider with prompt cache: the cached prefix is lost. */
+  cacheRewrite?: true;
 }
 
 /** Config of the `context` routing policy (RoutingPolicy.config when type === 'context'). */

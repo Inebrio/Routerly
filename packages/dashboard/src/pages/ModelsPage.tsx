@@ -12,7 +12,7 @@ import { ModelTable, STATUS_FILTERS, type StatusFilter } from '../components/Mod
 import { Pagination } from '../components/Pagination';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 
-type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
+type HealthSortKey = 'id' | 'provider' | 'status' | 'circuit' | 'errorRate' | 'toolErrors' | 'p95Latency' | 'requests' | 'lastSuccess' | 'cooldown';
 type SortDir = 'asc' | 'desc';
 
 const PAGE_SIZE = 20;
@@ -313,6 +313,7 @@ export function ModelsPage() {
       case 'status':      cmp = STATUS_SEVERITY[sb] - STATUS_SEVERITY[sa]; break;
       case 'circuit':     cmp = CIRCUIT_SEVERITY[hb.circuitState] - CIRCUIT_SEVERITY[ha.circuitState]; break;
       case 'errorRate':   cmp = ha.errorRate - hb.errorRate; break;
+      case 'toolErrors':  cmp = (ha.toolRequests?.errorRate ?? -1) - (hb.toolRequests?.errorRate ?? -1); break;
       case 'p95Latency':  cmp = (ha.p95LatencyMs ?? Infinity) - (hb.p95LatencyMs ?? Infinity); break;
       case 'requests':    cmp = ha.requestsLastHour - hb.requestsLastHour; break;
       case 'lastSuccess': cmp = (ha.lastSuccessAt ? new Date(ha.lastSuccessAt).getTime() : -Infinity)
@@ -450,6 +451,7 @@ export function ModelsPage() {
                           {hTh(t('models.page.health.columns.status'), 'status')}
                           {hTh(t('models.page.health.columns.circuit'), 'circuit')}
                           {hTh(t('models.page.health.columns.errorRate'), 'errorRate', 'right')}
+                          {hTh(t('models.page.health.columns.toolErrorRate'), 'toolErrors', 'right')}
                           {hTh(t('models.page.health.columns.p95Latency'), 'p95Latency', 'right')}
                           {hTh(t('models.page.health.columns.requests'), 'requests', 'right')}
                           {hTh(t('models.page.health.columns.lastSuccess'), 'lastSuccess', 'right')}
@@ -474,6 +476,11 @@ export function ModelsPage() {
                               </td>
                               <td style={{ textAlign: 'right' }}>
                                 {h ? `${(h.errorRate * 100).toFixed(1)}%` : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+                              </td>
+                              <td style={{ textAlign: 'right' }}>
+                                {h?.toolRequests
+                                  ? <StatusBadge status={h.toolRequests.status} label={`${(h.toolRequests.errorRate * 100).toFixed(1)}%`} />
+                                  : <span style={{ color: 'var(--text-muted)' }}>—</span>}
                               </td>
                               <td style={{ textAlign: 'right' }}>
                                 {h ? (h.p95LatencyMs == null ? '—' : `${Math.round(h.p95LatencyMs)} ms`) : <span style={{ color: 'var(--text-muted)' }}>—</span>}

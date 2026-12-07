@@ -223,6 +223,7 @@ Examples:
           provider: string;
           status: 'healthy' | 'degraded' | 'unavailable' | 'nodata';
           errorRate?: number;
+          toolRequests?: { total: number; errors: number; errorRate: number; status: string } | null;
           p95LatencyMs?: number | null;
           requestsLastHour?: number;
           lastSuccessAt?: string | null;
@@ -236,7 +237,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Model', 'Provider', 'Status', 'Error rate', 'P95 latency', 'Req/hr', 'Last success'].map(h => chalk.cyan(h)),
+          head: ['Model', 'Provider', 'Status', 'Error rate', 'Tool error rate', 'P95 latency', 'Req/hr', 'Last success'].map(h => chalk.cyan(h)),
         });
 
         for (const p of data) {
@@ -252,6 +253,8 @@ Examples:
             p.provider,
             status,
             p.errorRate != null ? `${(p.errorRate * 100).toFixed(1)}%` : chalk.gray('—'),
+            // Requests with tools in the window; null = no such request (no data), not a 0% rate (ROUT-1128).
+            p.toolRequests ? `${(p.toolRequests.errorRate * 100).toFixed(1)}%` : chalk.gray('no data'),
             p.p95LatencyMs != null ? `${p.p95LatencyMs}ms` : chalk.gray('—'),
             p.requestsLastHour ?? chalk.gray('—'),
             p.lastSuccessAt ? new Date(p.lastSuccessAt).toLocaleString() : chalk.gray('—'),

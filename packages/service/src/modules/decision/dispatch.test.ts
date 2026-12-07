@@ -69,6 +69,14 @@ describe('decisionTraceEntry', () => {
     const ok = decisionTraceEntry(model, { ok: true, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } });
     expect(ok).toMatchObject({ message: 'decision:ok', details: { latencyMs: 90, inputTokens: 5 } });
   });
+
+  it('carries the purpose of the caller, decision when not given (ROUT-1102)', () => {
+    const ok = { ok: true as const, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } };
+    const bad = { ok: false as const, error: 'x', latencyMs: 1, timedOut: false };
+    expect(decisionTraceEntry(model, ok).details['purpose']).toBe('decision');
+    expect(decisionTraceEntry(model, ok, 'ranking').details['purpose']).toBe('ranking');
+    expect(decisionTraceEntry(model, bad, 'call-config').details['purpose']).toBe('call-config');
+  });
 });
 
 describe('decisionTraceEntry cost (ROUT-893)', () => {
@@ -82,5 +90,27 @@ describe('decisionTraceEntry cost (ROUT-893)', () => {
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'The operation was aborted due to timeout', latencyMs: 1, timedOut: true }).details.code).toBe('timeout');
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'fetch failed', latencyMs: 1, timedOut: false }).details.code).toBe('unreachable');
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: '401 invalid key', latencyMs: 1, timedOut: false }).details.code).toBe('upstream_error');
+  });
+});
+
+describe('decision dispatch: faults for the resilience store (ROUT-1086)', () => {
+  it('a 429 of the decision service keeps its status and retry-after and is classified as a rate limit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: 'slow down' }), { status: 429, headers: { 'content-type': 'application/json', 'retry-after': '45' } })));
+    const out = await decideSafe(model, 'hello', q);
+    expect(out).toMatchObject({ ok: false, timedOut: false, fault: { category: 'rate-limit', retryAfterMs: 45_000 } });
+  });
+
+  it('a 401 is an auth fault; a network failure is a server fault', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(401, { detail: 'bad key' })));
+    expect(await decideSafe(model, 'hello', q)).toMatchObject({ ok: false, fault: { category: 'auth' } });
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')));
+    expect(await decideSafe(model, 'hello', q)).toMatchObject({ ok: false, fault: { category: 'server' } });
+  });
+
+  it('our own deadline (a timeout) carries no fault: the provider did not fail', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })));
+    const out = await decideSafe(model, 'hello', q);
+    expect(out).toMatchObject({ ok: false, timedOut: true });
+    expect(out).not.toHaveProperty('fault');
   });
 });

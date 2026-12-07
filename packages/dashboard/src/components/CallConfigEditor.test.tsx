@@ -2,7 +2,7 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { CallConfigEditor, callConfigError } from './CallConfigEditor';
+import { CallConfigEditor, CallSkippedText, callConfigError } from './CallConfigEditor';
 import { getModels } from '../api';
 
 let canReadModels = true;
@@ -352,5 +352,12 @@ describe('CallConfigEditor model selectors (ROUT-899)', () => {
     expect(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox')).toHaveTextContent('off');
     expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
     canReadModels = true;
+  });
+});
+
+describe('CallSkippedText (ROUT-1127)', () => {
+  it('words the reason of an effort skipped because of the tools', () => {
+    render(<CallSkippedText skipped={[{ setting: 'effort', reason: 'tools_unsupported' }, { setting: 'maxOutputTokens', reason: 'client_kept' }]} />);
+    expect(screen.getByText(/Effort \(the model takes no effort with tools\), Max output tokens \(client value kept\)/)).toBeInTheDocument();
   });
 });

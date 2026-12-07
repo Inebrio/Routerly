@@ -60,7 +60,7 @@ describe('filterAvailable', () => {
     const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m2']);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', until: expect.any(Number) }]);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', reason: 'cooldown', until: expect.any(Number) }]);
   });
 
   it('excludes a candidate blocked by a model lockout (404)', () => {
@@ -69,7 +69,7 @@ describe('filterAvailable', () => {
     const result = filterAvailable([candidate('m1'), candidate('m2')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m2']);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'model', until: expect.any(Number) }]);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'model', reason: 'lockout', until: expect.any(Number) }]);
   });
 
   it('does not demote a candidate whose connection has both an open breaker and a cooldown: cooldown wins and no probe is spent', () => {
@@ -82,7 +82,7 @@ describe('filterAvailable', () => {
     const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m2']);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', until: expect.any(Number) }]);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', reason: 'cooldown', until: expect.any(Number) }]);
     expect(probeSpy).not.toHaveBeenCalled();
   });
 
