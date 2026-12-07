@@ -1,4 +1,4 @@
-import { DEFAULT_ROUTER_TIMEOUT_MS } from '@routerly/shared';
+import { DEFAULT_ROUTER_TIMEOUT_MS, type Permission } from '@routerly/shared';
 import type { AuditEntry } from './logger.js';
 import { PROFILE_CHANGE_FIELDS, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type FieldChange, type FieldClass } from './config-changes.js';
 
@@ -77,11 +77,32 @@ export function planRevert(entry: AuditEntry): RevertPlan | RevertRefusal {
       body[c.field] = c.field in ROUTER_ABSENT ? ROUTER_ABSENT[c.field] : null;
     } else {
       if (before === null && entry.action === 'settings:update' && SETTINGS_NO_CLEAR.has(c.field)) { skipped.push({ field: c.field, reason: 'not_revertible' }); continue; }
-      body[c.field] = before;
+      // The profile PATCH rejects null for traceContent; absent means off.
+      body[c.field] = before === null && entry.action === 'profile:update' && c.field === 'traceContent' ? false : before;
     }
     expect[c.field] = c.after ?? null;
     reverted.push(c.field);
   }
   if (!reverted.length) return refuse('Every changed field is redacted or cannot be undone');
   return { method, url, body, expect, fieldClasses: classes, target: { kind, ...(typeof id === 'string' ? { id } : {}) }, reverted, skipped };
+}
+
+const OPTIMIZER_FIELDS = new Set(['optimizers', 'optimizersEnabled', 'compactor', 'rewrite', 'inhibitCacheRewrites']);
+
+/**
+ * The permissions the write route of `plan` asks for the reverted fields (ROUT-1234). The routes stay the authority;
+ * this mirrors them so a client knows before trying, and api.revert.test.ts checks each field against the real route.
+ * trace:capture is listed whenever traceContent / traceContentRetentionHours is reverted (the route asks only when the
+ * value differs, which a revert always does for a recorded change).
+ */
+export function revertRequirements(plan: RevertPlan): Permission[] {
+  const need = new Set<Permission>([plan.target.kind === 'router' ? 'router:write' : plan.target.kind === 'profile' ? 'profiles:manage' : 'settings:write']);
+  for (const f of plan.reverted) {
+    if (plan.target.kind === 'router' && !plan.url.endsWith('/profiles')) {
+      if (OPTIMIZER_FIELDS.has(f)) need.add('optimizers:manage');
+      if (f === 'notifications') need.add('notification:write');
+    }
+    if (f === 'traceContent' || f === 'traceContentRetentionHours') need.add('trace:capture');
+  }
+  return [...need];
 }

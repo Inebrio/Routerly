@@ -4122,9 +4122,13 @@ The configuration writes `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardra
     "via": "api_token",
     "tokenId": "token-id",
     "changes": [{ "field": "timeoutMs", "before": 30000, "after": 60000 }]
-  }
+  },
+  "revert": { "fields": ["timeoutMs"], "skipped": [], "requires": ["router:write"] },
+  "revertedBy": []
 }
 ```
+
+`revert` tells, without trying, what [undoing the entry](#undo-a-configuration-change) does: `fields` are put back, `skipped` (`{ field, reason: "redacted" | "not_revertible" }`) are not, `requires` lists every permission the write route asks for those fields (`router:write`, `profiles:manage` or `settings:write`; plus `optimizers:manage` for `optimizers`, `optimizersEnabled`, `compactor`, `rewrite`, `inhibitCacheRewrites`; `notification:write` for a router's `notifications`; `trace:capture` for `traceContent` and `traceContentRetentionHours`). An entry that cannot be undone has empty lists, `reason: "config_change_not_revertible"` and `message`. `revertedBy` lists the ids of the entries the caller can see that undid this one (`details.revertOf`); it does not say the undo is still possible (that is the `409` of the revert).
 
 `via` is `session`, `api_token` or `mcp`; `tokenId` is the token's id, never its value. Secret settings (`notifications`, `integrations`, `prometheusAuthToken`, `sso`) appear as `{ "field": "notifications", "redacted": true }` with no values; router tokens and members are never recorded.
 
