@@ -4905,7 +4905,91 @@ describe('router call-config', () => {
       tiers: { medium: { maxOutputTokens: 1024 } },
       clientValues: { effort: 'override', verbosity: 'keep' },
       thresholds: { mediumFromTokens: 3000, highFromTokens: 20000 },
+      fixedEffortPerTask: true,
     });
+  });
+
+  it('set --enable on a router without call settings saves fixed effort on and says so (first enable, ROUT-1253)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable');
+    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: {}, fixedEffortPerTask: true });
+    const text = out.join('\n');
+    expect(text).toContain('Fixed effort per task: on (set on first enable; turn off with --fixed-effort off)');
+    expect(text).toContain('No tier sets an effort');
+  });
+
+  it('set --enable with --fixed-effort off on a new config saves it off', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable', '--fixed-effort', 'off');
+    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: {} });
+    expect(out.join('\n')).toContain('Fixed effort per task: off');
+  });
+
+  it('set --enable on an existing config without the field keeps it off (absence is off)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, enabled: false } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--enable');
+    expect(putBody().callConfig).not.toHaveProperty('fixedEffortPerTask');
+    expect(out.join('\n')).not.toContain('Fixed effort per task');
+  });
+
+  it('set --fixed-effort on|off changes only the field of the saved config', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fixed-effort', 'on');
+    expect(putBody().callConfig).toEqual({ ...cc, fixedEffortPerTask: true });
+    expect(out.join('\n')).toContain('Fixed effort per task: on');
+    expect(out.join('\n')).not.toContain('No tier sets an effort');
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, fixedEffortPerTask: true } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--fixed-effort', 'off');
+    expect(putBody().callConfig).toEqual(cc);
+  });
+
+  it('set --from-file on a router without config: a file that names the field is kept as is, one that does not gets the first-enable value', async () => {
+    const { mkdtempSync, writeFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const dir = mkdtempSync(join(tmpdir(), 'cc-'));
+    writeFileSync(join(dir, 'off.json'), JSON.stringify({ enabled: true, tiers: {}, fixedEffortPerTask: false }));
+    writeFileSync(join(dir, 'plain.json'), JSON.stringify({ enabled: true, tiers: {} }));
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--from-file', join(dir, 'off.json'));
+    expect(putBody().callConfig).toEqual({ enabled: true, policies: [], tiers: {}, fixedEffortPerTask: false });
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--from-file', join(dir, 'plain.json'));
+    expect(putBody().callConfig).toMatchObject({ fixedEffortPerTask: true });
+  });
+
+  it('set --enable --json on a new config prints only the saved router', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter, callConfig: { enabled: true, policies: [], tiers: {}, fixedEffortPerTask: true } });
+    await run('set', 'my-api', '--enable', '--json');
+    expect(JSON.parse(out.join('\n')).callConfig.fixedEffortPerTask).toBe(true);
+  });
+
+  it('show prints the fixed effort state, off when absent', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/Fixed effort:\s+off/);
+    out = [];
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: { ...cc, fixedEffortPerTask: true } }]);
+    await run('show', 'my-api');
+    expect(out.join('\n')).toMatch(/Fixed effort:\s+on/);
+  });
+
+  it('set --fixed-effort exits 1 on 403 (viewer)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, callConfig: cc }]);
+    mockApi.mockRejectedValueOnce(new (await import('../api.js')).ApiError(403, 'Forbidden'));
+    await expect(run('set', 'my-api', '--fixed-effort', 'on')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Forbidden');
   });
 
   it('set unset removes a setting and drops an empty tier', async () => {
@@ -4954,6 +5038,7 @@ describe('router call-config', () => {
     [['--thresholds', '5000,1000'], '--thresholds must be'],
     [['--thresholds', '5000'], '--thresholds must be'],
     [['--enable', '--disable'], 'mutually exclusive'],
+    [['--fixed-effort', 'maybe'], '--fixed-effort must be on or off'],
     [[], 'nothing to set'],
   ])('set %j exits 1 with a message on stderr, without calling the API write', async (args, msg) => {
     mockApi.mockResolvedValue([baseRouter]);

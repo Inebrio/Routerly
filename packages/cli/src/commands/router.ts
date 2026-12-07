@@ -7,7 +7,7 @@ import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpt
 import type { RankingDecisionConfig } from '@routerly/shared';
 import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
 import { formatPolicyConfig, formatProfileRef, policyLines, updatePolicyList } from '../lib/policies.js';
-import { readCallConfigArg, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
+import { readCallConfigArg, parseFixedEffort, applyFixedEffort, parseCallPolicies, applyPolicyModes, printCallConfig, callConfigWarningLines, previewCallConfigText, previewCallConfig, CALL_CONFIG_EXPLANATION } from '../lib/call-config.js';
 import { readPrivacyArg, formatRequirements, printPrivacyDiagnostics } from '../lib/privacy.js';
 import { applyLlmRoutingOptions, llmRoutingLines } from '../lib/llm-routing.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
@@ -1413,7 +1413,7 @@ function parseThresholds(raw: string): { mediumFromTokens: number; highFromToken
 interface CallConfigSetOpts {
   enable?: boolean; disable?: boolean; tier?: string; effort?: string; maxOutputTokens?: string;
   verbosity?: string; clientValues?: string; thresholds?: string; policies?: string; policyMode?: string;
-  mediumFromOutputTokens?: string; highFromOutputTokens?: string; fromFile?: string; json?: boolean;
+  mediumFromOutputTokens?: string; highFromOutputTokens?: string; fromFile?: string; fixedEffort?: string; json?: boolean;
 }
 
 /** `--medium-from-output-tokens` / `--high-from-output-tokens`: a positive integer, or none/unset to stop using it. */
@@ -1519,6 +1519,7 @@ Examples:
     .option('--medium-from-output-tokens <n|none>', 'Output tokens requested by the client (max_tokens) from which the tier is at least medium; none = not used')
     .option('--high-from-output-tokens <n|none>', 'Output tokens requested by the client from which the tier is high; none = not used')
     .option('--from-file <path>', 'Replace the whole config from a JSON file (applied before the other options)')
+    .option('--fixed-effort <on|off>', "Fixed effort per task: a task's tool steps keep the effort of its first round (off when absent; a config enabled for the first time starts on)")
     .option('--json', 'Output the saved router as JSON')
     .addHelpText('after', `
 Examples:
@@ -1532,6 +1533,7 @@ Examples:
   routerly router call-config set my-api --tier high --effort high --max-output-tokens unset
   routerly router call-config set my-api --client-values effort=override --thresholds 3000,20000
   routerly router call-config set my-api --from-file call-config.json
+  routerly router call-config set my-api --fixed-effort off
 `)
     .action(async (nameOrId: string, opts: CallConfigSetOpts) => {
       try {
@@ -1541,6 +1543,7 @@ Examples:
         if (opts.tier && !(CALL_TIERS as readonly string[]).includes(opts.tier)) cliFail(`Error: --tier must be one of: ${CALL_TIERS.join(', ')}.`);
         if (opts.tier && !tierSettings) cliFail('Error: --tier needs at least one of --effort, --max-output-tokens, --verbosity.');
         if (Object.entries(opts).every(([k, v]) => k === 'json' || v === undefined)) cliFail('Error: nothing to set. Pass at least one option (see --help).');
+        const fixedEffort = opts.fixedEffort === undefined ? undefined : parseFixedEffort(opts.fixedEffort);
 
         const router = await resolveRouter(nameOrId);
         const cc: CallConfig = opts.fromFile
@@ -1591,6 +1594,7 @@ Examples:
         if (opts.policyMode) cc.policies = applyPolicyModes(cc, opts.policyMode);
         // An enabled config must list its policies (no default any more, the API answers 400 otherwise): keep the meaning, none on.
         if (cc.enabled && cc.policies === undefined) cc.policies = [];
+        const fixedEffortLines = applyFixedEffort(cc, { flag: fixedEffort, hadSaved: router.callConfig !== undefined, fromJson: opts.fromFile !== undefined && 'fixedEffortPerTask' in cc });
 
         if (router.routingProfileId) {
           console.error(chalk.yellow(`Warning: router "${router.name}" is bound to routing profile "${router.routingProfileId}"; the profile's call configuration is in force, this router's own is ignored until the profile is unbound.`));
@@ -1601,6 +1605,7 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Call configuration saved for "${router.name}" (${cc.enabled ? 'enabled' : 'disabled'}).`));
+        for (const l of fixedEffortLines) console.log(l);
         for (const w of callConfigWarningLines(cc)) console.log(chalk.yellow(`Warning: ${w}`));
       } catch (err) {
         fail(err, opts.json);

@@ -176,6 +176,44 @@ export const setRouterQuotaLastResortTool: McpToolEntry = {
 }
 
 /**
+ * set_router_fixed_effort (ROUT-1253): turns `callConfig.fixedEffortPerTask` on or off on a router that has call settings,
+ * through PUT /api/routers/:id (validation, revision 409, audit). Off removes the field, as the dashboard does: absent is off.
+ */
+export const setRouterFixedEffortTool: McpToolEntry = {
+  name: 'set_router_fixed_effort',
+  description:
+    "Turn 'fixed effort per task' on or off in a router's call settings: a task's tool steps keep the effort of its first round. Only the field changes; the router must already have call settings. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { ...ROUTER_ID_PROPERTY, enabled: { type: 'boolean' }, ...REVISION_PROPERTY },
+    required: ['enabled'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, enabled, revision } = (input ?? {}) as { routerId?: string; enabled?: unknown; revision?: unknown }
+    if (typeof enabled !== 'boolean') return errorResult('enabled must be a boolean')
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+
+    const router = (await readConfig('routers')).find((p) => p.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    const stale = revisionError(revision, router)
+    if (stale) return stale
+    if (!router.callConfig) return errorResult('The router has no call settings: create them first (update_router_config with callConfig, the router page or the CLI). Nothing was changed.')
+    const { fixedEffortPerTask: _drop, ...rest } = router.callConfig
+    const callConfig = enabled ? { ...rest, fixedEffortPerTask: true } : rest
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { callConfig, revision } })
+    if (res.status >= 400) return apiResult(res)
+
+    const saved = res.body as RouterConfig
+    return jsonResult({ routerId: router.id, fixedEffortPerTask: enabled, revision: saved.revision, notices: routerConfigNotices({ callConfig }, saved) })
+  },
+}
+
+/**
  * set_connection_quota_cost: sets or clears a connection's `quotaCost` (ROUT-1061) through
  * PATCH /api/connections/:id, so validation, permission and audit are the route's own.
  */

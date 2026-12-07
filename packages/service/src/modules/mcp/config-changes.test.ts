@@ -144,6 +144,35 @@ describe('reorder_router_models and set_router_quota_last_resort on PUT /api/rou
     expect(routerOf('pass').quotaLastResort).toBeUndefined()
   })
 
+  it('set_router_fixed_effort changes only fixedEffortPerTask through the route, audits it, and off removes the field', async () => {
+    const cc = { enabled: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' } } }
+    routerOf('support').callConfig = structuredClone(cc)
+    const res = await call('admin', 'set_router_fixed_effort', { routerId: 'support', enabled: true })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', fixedEffortPerTask: true, revision: expect.any(String), notices: [] })
+    expect(routerOf('support').callConfig).toEqual({ ...cc, fixedEffortPerTask: true })
+    await settle()
+    expect(changeEntries()[0]).toMatchObject({ action: 'router:update', details: { via: 'mcp', tokenId: 'tok-admin' } })
+    const off = await call('admin', 'set_router_fixed_effort', { routerId: 'support', enabled: false })
+    expect(JSON.parse(off.text)).toMatchObject({ fixedEffortPerTask: false })
+    expect(routerOf('support').callConfig).toEqual(cc)
+  })
+
+  it('set_router_fixed_effort: refused without call settings, without router:write, with a stale revision; a routing profile gives a notice', async () => {
+    const none = await call('admin', 'set_router_fixed_effort', { routerId: 'research', enabled: true })
+    expect(none.isError).toBe(true)
+    expect(none.text).toContain('no call settings')
+    routerOf('research').callConfig = { enabled: true, policies: [], tiers: {} }
+    const denied = await call('admin-readonly', 'set_router_fixed_effort', { routerId: 'research', enabled: true })
+    expect(denied.isError).toBe(true)
+    const stale = await call('admin', 'set_router_fixed_effort', { routerId: 'research', enabled: true, revision: 'stale' })
+    expect(stale.isError).toBe(true) // the 409 text is covered with the real abort in management-client.test.ts (WRITERS)
+    expect(routerOf('research').callConfig.fixedEffortPerTask).toBeUndefined()
+    routerOf('research').routingProfileId = 'prof-1'
+    const bound = JSON.parse((await call('admin', 'set_router_fixed_effort', { routerId: 'research', enabled: true })).text)
+    expect(bound.notices[0]).toContain('routing profile prof-1')
+  })
+
   it.each(['viewer'])('%s: not listed and refused (403 path), nothing written', async (name) => {
     expect(await listed(name)).not.toContain('reorder_router_models')
     const res = await call(name, 'reorder_router_models', { routerId: 'support', modelIds: ['c/3', 'b/2', 'a/1'] })
