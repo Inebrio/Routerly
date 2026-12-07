@@ -174,18 +174,22 @@ Examples:
     .description('Undo the configuration change recorded by an audit entry')
     .option('-y, --yes', 'Do not ask for confirmation')
     .option('--confirm-disable-security', 'Confirm the undo when it turns a router\'s security off')
+    .option('--confirm-data-loss', 'Confirm the undo when it makes the retention stricter and deletes records')
     .option('--json', 'Output the API answer (needs --yes)')
     .addHelpText('after', `
 The fields go back to the value before the change, through the same route that
 made it, with your own permissions (router:write, profiles:manage or
 settings:write, as the original change). A new audit entry records the undo.
-Refused when the configuration changed after the entry.
+Refused when the configuration changed after the entry. Undoing a change that
+makes the usage retention stricter deletes records that the undo does not
+bring back: it asks first, or needs --confirm-data-loss.
 
 Examples:
   routerly audit revert 3f2a9c1e-...
   routerly audit revert 3f2a9c1e-... --yes
+  routerly audit revert 3f2a9c1e-... --yes --confirm-data-loss
 `)
-    .action(async (id: string, opts: { yes?: boolean; confirmDisableSecurity?: boolean; json?: boolean }) => {
+    .action(async (id: string, opts: { yes?: boolean; confirmDisableSecurity?: boolean; confirmDataLoss?: boolean; json?: boolean }) => {
       // With --json stdout holds only the JSON: everything else goes to stderr.
       const say = opts.json ? console.error : console.log;
       if (opts.json && !opts.yes) fail('--json needs --yes: the confirmation prompt would mix with the JSON output. Nothing was changed.');
@@ -214,10 +218,14 @@ Examples:
       }
 
       let confirmDisableSecurity = opts.confirmDisableSecurity === true;
+      let confirmDataLoss = opts.confirmDataLoss === true;
       let res: RevertResult;
       for (;;) {
         try {
-          res = await api<RevertResult>('POST', `${entryPath(id)}/revert`, confirmDisableSecurity ? { confirmDisableSecurity: true } : {});
+          res = await api<RevertResult>('POST', `${entryPath(id)}/revert`, {
+            ...(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}),
+            ...(confirmDataLoss ? { confirmDataLoss: true } : {}),
+          });
           break;
         } catch (err) {
           const ae = err as ApiError;
@@ -232,6 +240,14 @@ Examples:
               if (ok) { confirmDisableSecurity = true; continue; }
             }
             fail('Pass --confirm-disable-security to confirm. Nothing was changed.');
+          }
+          if (ae.code === 'data_loss_unconfirmed' && !confirmDataLoss) {
+            console.error(chalk.yellow(ae.message));
+            if (process.stdin.isTTY && !opts.json) {
+              const { ok } = await ask([{ type: 'confirm', name: 'ok', message: 'Undo anyway and delete the records beyond the restored limit?', default: false }]) as { ok: boolean };
+              if (ok) { confirmDataLoss = true; continue; }
+            }
+            fail('Pass --confirm-data-loss to confirm. Nothing was changed.');
           }
           if (ae.status === 409 && ae.code === 'config_change_conflict') {
             const fields = ((ae.body as { fields?: { field: string; expected: unknown; current: unknown }[] } | undefined)?.fields) ?? [];
