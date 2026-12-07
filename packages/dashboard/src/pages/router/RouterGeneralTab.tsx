@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { Route, Shuffle, Plug } from 'lucide-react';
 import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
@@ -35,7 +36,9 @@ function parseAlertTokens(value: string): number | null {
 // RouterFormOrchestrator / RouterFormPassthrough, one dedicated form per kind.
 export function RouterGeneralTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
@@ -155,6 +158,8 @@ export function RouterGeneralTab() {
       // The response is the stored router with its new revision: the form resets from it (effect on `router`).
       setRouter(await updateRouter(router.id, payload));
     } catch (err) {
+      // The form stays as typed; the notice offers the reload (remounts this tab from the stored router).
+      if (isRevisionConflict(err)) { setConflict(true); return; }
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
       fieldErrors.fromError(err);
     } finally {
@@ -168,7 +173,9 @@ export function RouterGeneralTab() {
   return (
     <>
       <form onSubmit={handleSubmit} style={{ maxWidth: 480 }}>
-        {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+        {conflict
+        ? <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />
+        : err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
         <div className="form-group">
           <label className="form-label">{t('routers.general.form.kind')}</label>
