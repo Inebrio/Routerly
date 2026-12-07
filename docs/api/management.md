@@ -2924,6 +2924,47 @@ Another value of `period`, or a `from` / `to` that is not a date, is `400 valida
 
 The same data is available with [`routerly report quota-consumption`](../cli/commands.md#routerly-report-quota-consumption) and the MCP tool [`get_quota_consumption`](../concepts/mcp.md#read-tools).
 
+### Usage storage {#usage-storage}
+
+```
+GET /api/usage/storage
+```
+
+What the history files weigh, the retention in force and how the periodic retention sweep went. Needs `settings:read` (admin, operator and viewer have it); a role without it gets `403`. It is not part of `GET /api/settings` because counting records costs and the settings are read often.
+
+**Response `200`:**
+```json
+{
+  "usage": { "bytes": 13002342, "records": 18203, "oldestAt": "2026-11-07T10:00:00.000Z" },
+  "activity": { "bytes": 225382, "records": 1040, "oldestAt": "2026-11-07T10:02:00.000Z" },
+  "retention": {
+    "usageRetention": { "maxAgeDays": 30, "maxSizeMb": 500 },
+    "traceContentRetentionHours": 24
+  },
+  "sweep": {
+    "running": false,
+    "lastStartedAt": "2026-12-07T11:42:00.000Z",
+    "lastFinishedAt": "2026-12-07T11:42:05.000Z",
+    "lastSuccessAt": "2026-12-07T11:42:05.000Z",
+    "lastError": null,
+    "removed": { "usage": 120, "activity": 4, "traceContent": 30 }
+  }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `usage`, `activity` | `usage.ndjson` and `activity.ndjson`. `bytes` is the size on disk, `records` the complete records, `oldestAt` the oldest timestamp (the minimum: concurrent writes arrive slightly out of order). A missing file is `0`, `0`, `null`. An unreadable line of `activity.ndjson` is counted and has no date |
+| `retention.usageRetention` | The limits in force, `null` when none is set. `retention.traceContentRetentionHours` is the effective value: `24` when the setting is absent |
+| `sweep` | `null` until a round started since the service started (the state is in memory: it is `null` again after a restart). A round runs at start and every 60 seconds, and never starts while the previous one is still running |
+| `sweep.removed` | Records removed by the last finished round, not a total since the start: `usage`, `activity` and `traceContent` (records whose captured text was deleted) |
+| `sweep.lastSuccessAt` | End of the last round that succeeded for every file; `null` if none did since the start |
+| `sweep.lastError` | Error of the last finished round, `{ at, message }`, `null` after a clean round. The message names the file (`activity.ndjson: EACCES: permission denied, ...`) and never contains an absolute path. A round where one file fails and the other succeeds counts as failed: `removed` holds what the successful file removed and `lastSuccessAt` does not move |
+
+**Errors**: `403` without `settings:read`; `500` `usage_read_failed` when a file cannot be read (never a file of zeros).
+
+The same data is in `routerly service status [--json]`.
+
 ### Get a single usage record
 
 ```
@@ -3129,6 +3170,8 @@ GET /api/settings
 ```
 PUT /api/settings
 ```
+
+**A stricter retention needs confirmation.** A smaller retention deletes records within a minute and undoing the setting does not bring them back, so a request that makes `usageRetention` or `traceContentRetentionHours` stricter without `"confirmDataLoss": true` is refused with `422` `data_loss_unconfirmed`, `fields` lists each field that got stricter (`usageRetention.maxAgeDays`, `usageRetention.maxSizeMb`, `traceContentRetentionHours`) and nothing is written or audited. Stricter is decided on the effective values: no limit counts as infinite and an absent `traceContentRetentionHours` as `24`. So `no limit -> 30 days`, `30 -> 10 days`, adding `maxSizeMb`, `48 h -> absent` and `absent -> 12 h` are stricter; widening, removing a limit (`{}` or `null`) and sending the same values again (the dashboard always sends `usageRetention`) are not. `confirmDataLoss` must be a boolean (`400` otherwise) and is never stored. The permission checks come first: a caller without `settings:write` gets `403`, never `422`. Breaking change of this route: a client that makes the retention stricter must now send `confirmDataLoss: true`.
 
 `defaultLanguage` sets the instance default dashboard language and must be one of the supported language codes (otherwise `400` with `fields[]`); send `null` or `""` to clear it. `channel` sets the update channel the service checks against (`PUT` takes effect immediately, no restart — the running update checker is updated in place); an unrecognized value returns `400`.
 
@@ -4162,7 +4205,7 @@ The configuration writes `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardra
 POST /api/audit/:id/revert
 ```
 
-Puts back the `before` values of an entry that carries `changes`. The request is rebuilt and sent to the route that made the change (`PUT /api/routers/:id`, `PUT /api/routers/:id/profiles`, `PATCH /api/profiles/:id`, `PUT /api/settings`) as the caller, so validation, router scope and the extra permissions of that route (`optimizers:manage`, `trace:capture`, `notification:write`) are those of the original write. The undo is a new entry with `details.revertOf` set to the undone entry, and can itself be undone. An optional body `{ "confirmDisableSecurity": true }` is needed when the undo switches a router's security off.
+Puts back the `before` values of an entry that carries `changes`. The request is rebuilt and sent to the route that made the change (`PUT /api/routers/:id`, `PUT /api/routers/:id/profiles`, `PATCH /api/profiles/:id`, `PUT /api/settings`) as the caller, so validation, router scope and the extra permissions of that route (`optimizers:manage`, `trace:capture`, `notification:write`) are those of the original write. The undo is a new entry with `details.revertOf` set to the undone entry, and can itself be undone. An optional body `{ "confirmDisableSecurity": true }` is needed when the undo switches a router's security off, and `{ "confirmDataLoss": true }` when the undo of a settings change makes the usage retention stricter (the undo restores the setting, not the records the sweep deleted since).
 
 **Auth**: `router:write`, or `settings:write`, or `profiles:manage` to enter; the route then needs what the write needs (an operator undoes a router change but gets `403` on a settings entry, a read-only role gets `403`). A user assigned to some routers gets `403 router_not_assigned` for an entry of another router. An API token needs the scope and acts with the owner's role; MCP, session and token callers all go through the same check.
 
@@ -4172,7 +4215,7 @@ Puts back the `before` values of an entry that carries `changes`. The request is
 
 Fields recorded without values (`redacted`) and fields the write route cannot set are listed in `skipped`; the others are undone. A field that was absent goes back to absent: the write routes accept `null` to clear a field that was never set (`routingModelId`, `fallbackRoutingModelIds`, `policies`, `rankingAlgorithm`, `rankingDecision`, the switches, and on `PUT /api/settings` the optional ones: `metricsEnabled`, `publicUrl`, `requireMfa`, `providerRepos`, `usageRetention`, `traceContentRetentionHours`; `port`, `host`, `dashboardEnabled`, `logLevel` and `channel` still answer 400 to `null`, so a first-time `channel` is listed in `skipped`); leaving the field out still keeps it.
 
-**Errors**: `403` insufficient permissions or router not assigned; `404` unknown entry; `409 config_change_conflict` when a changed field no longer holds the value the entry left (`fields` lists `field`, `expected`, `current`), or the router or profile was removed since; `422 config_change_not_revertible` for an entry without `changes`, of another action, failed, or with only redacted fields; any other refusal of the write route (`400` unknown model, provider or channel that was removed since, `404 profile_not_found`, `422 security_disable_unconfirmed`) is returned as it is with `revertOf` added, and nothing is written. Of two simultaneous undos of one entry, one answers `200` and the other `409`.
+**Errors**: `403` insufficient permissions or router not assigned; `404` unknown entry; `409 config_change_conflict` when a changed field no longer holds the value the entry left (`fields` lists `field`, `expected`, `current`), or the router or profile was removed since; `422 config_change_not_revertible` for an entry without `changes`, of another action, failed, or with only redacted fields; any other refusal of the write route (`400` unknown model, provider or channel that was removed since, `404 profile_not_found`, `422 security_disable_unconfirmed`, `422 data_loss_unconfirmed`) is returned as it is with `revertOf` added, and nothing is written. Of two simultaneous undos of one entry, one answers `200` and the other `409`.
 
 ---
 

@@ -54,6 +54,8 @@ Everything in this block is editable and saved with **Save settings**.
 
 If the service rejects a value (for example a Public URL that is not `http://` or `https://`, or a retention that is not a positive whole number), the message is shown at the bottom of the form and under the field concerned; editing the field clears its message. Users without `settings:read` see a "no permission" notice instead of the form.
 
+A stricter retention (a smaller number of days or MB, a limit added, or a shorter time for captured text) deletes records and cannot be undone, so the service refuses it without a confirmation (`422 data_loss_unconfirmed`, see [Update settings](../api/management.md#update-settings)). Until the form asks for that confirmation, the message of the service is shown at the bottom of the form and nothing is saved; use `routerly service configure --yes` or the API with `confirmDataLoss: true`.
+
 Per-request timeouts are configured per router (see [Routers](./routers.md#general-tab)), not globally.
 
 ---
