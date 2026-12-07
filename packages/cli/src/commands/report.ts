@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { callSummaryLines } from '../lib/call-summary.js';
@@ -135,6 +135,47 @@ interface UsageResponse {
   savings?: SavingsSummary;
   /** Present only when the request asked for it with `series=1` (T81). */
   series?: UsageSeries;
+  /** Present when the request asked for it with `cacheQuota=1` (ROUT-1259). */
+  cacheQuota?: CacheQuotaSummary;
+}
+
+/** A measure of the API's cacheQuota block: n/d when absent (never 0), with the calls it left out. */
+function cqCell(v: string | null, excluded: number): string {
+  return `${v ?? 'n/d'}${excluded > 0 ? ` (${excluded} excl.)` : ''}`;
+}
+const cqNum = (n: number | null, digits = 0) => (n === null ? null : n.toLocaleString('en-US', { maximumFractionDigits: digits }));
+const cqPct = (n: number | null) => (n === null ? null : `${(n * 100).toFixed(1)}%`);
+
+function cqRow(m: CacheQuotaMetrics): string[] {
+  const quotaExcl = m.unweightedCalls + m.unknownTokenCalls + m.unclassifiedCalls;
+  const peak = m.quotaTokensPeakHour;
+  return [
+    cqCell(cqPct(m.hitRate), m.callsWithoutCacheData),
+    cqCell(cqNum(m.cacheWriteTokensPerMessage), m.requestsWithoutTrace),
+    cqCell(cqNum(m.modelSwitchesPerTask, 2), m.callsWithoutTask),
+    cqCell(cqNum(m.routingCallsPerRequest, 2), m.routingCallsWithoutTrace),
+    cqCell(cqNum(m.quotaTokensLastHour), quotaExcl),
+    peak ? `${peak.hour.slice(0, 13).replace('T', ' ')}:00 UTC: ${peak.tokens.toLocaleString('en-US')}` : 'n/d',
+    cqCell(cqNum(m.quotaTokens), quotaExcl),
+    cqPct(m.quotaShare) ?? 'n/d',
+  ];
+}
+
+const CQ_HEAD = ['Hit rate', 'Cache writes/msg', 'Model changes/task', 'Routing calls/req', 'Quota last hour', 'Peak hour', 'Quota period', 'Share of connection'];
+
+/** Prints the cacheQuota block as the API computed it: no arithmetic here (ROUT-1260). */
+function printCacheQuota(cq: CacheQuotaSummary | undefined): void {
+  if (!cq) return;
+  const t = cqRow(cq.total);
+  console.log(chalk.gray(`\nCache and quota — total: ${CQ_HEAD.slice(0, 7).map((h, i) => `${h.toLowerCase()} ${t[i]}`).join('  |  ')}`));
+  for (const [label, rows] of [['Router', cq.byRouter], ['Model', cq.byModel]] as const) {
+    const entries = Object.entries(rows);
+    if (entries.length === 0) continue;
+    const table = new Table({ head: [label, ...CQ_HEAD].map(h => chalk.cyan(h)) });
+    for (const [id, m] of entries) table.push([id, ...cqRow(m)]);
+    console.log(table.toString());
+  }
+  console.log(chalk.gray('n/d = nothing to measure; (N excl.) = calls left out of that measure.'));
 }
 
 /**
@@ -439,6 +480,7 @@ Examples:
           return;
         }
 
+        params.set('cacheQuota', '1');
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
@@ -446,6 +488,7 @@ Examples:
         if (data.summary.totalCalls === 0) {
           console.log(chalk.yellow(`No usage records for period: ${opts.period}`));
           printEmptyHints(opts.period, opts.router);
+          printCacheQuota(data.cacheQuota);
           return;
         }
 
@@ -503,6 +546,7 @@ Examples:
         if (accessory.length > 0) {
           console.log(chalk.gray(`Accessory — ${accessory.map(k => `${auxiliaryKindLabel(k)}: ${data.byAuxiliary![k]}`).join('  |  ')}`));
         }
+        printCacheQuota(data.cacheQuota);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

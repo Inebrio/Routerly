@@ -2897,8 +2897,8 @@ Usage grouped into rows, with the same filters and windows as [`GET /api/usage`]
 | Parameter | Description |
 |-----------|-------------|
 | `groupBy` | Required: `hour` and `day` (UTC), `model`, `token` (router token id; calls without a token are the row with `key: null`) or `router` (the row has `label`, the router name, while the router exists) |
-| `period`, `from`, `to` | The window, as in `GET /api/usage` (`period` default `monthly`; `from`/`to` imply `custom`) |
-| `compare` | `previous`: the window just before, as long as this one (an open end counts up to now). Not with `period=all` or no start (`400`) |
+| `period`, `from`, `to` | The window, as in `GET /api/usage` (`period` default `monthly`; `from`/`to` imply `custom`). It ends now at the latest: an open end (or one in the future) is now, and `window.to` says so |
+| `compare` | `previous`: the window just before, as long as this one. Not with `period=all` or no start (`400`) |
 | `compareFrom`, `compareTo` | An explicit comparison window; both or neither (`400`), not together with `compare` |
 | `routerId`, `routerIds`, `modelIds`, `tokenIds`, `callType`, `requestType`, `auxiliary`, `outcome`, `endUserId`, `sessionId`, `cacheSwitch`, `tag[key]` | The filters of `GET /api/usage`, one shared implementation |
 

@@ -93,6 +93,18 @@ describe('GET /api/usage/aggregate (ROUT-1100)', () => {
     expect(wide.rows.find((r: { key: string }) => r.key === 'claude')).toMatchObject({ calls: 1, previous: { calls: 0 }, delta: { cost: 5 } })
   })
 
+  it('an open window ends now, as long as the one it is compared with', async () => {
+    for (const q of ['period=daily', 'period=weekly', `period=custom&from=${new Date(Date.now() - 6 * H).toISOString()}`]) {
+      const before = Date.now()
+      const body = (await get('lead', `/api/usage/aggregate?groupBy=token&compare=previous&${q}`)).json()
+      const end = Date.parse(body.window.to)
+      expect(end).toBeGreaterThanOrEqual(before)
+      expect(end).toBeLessThanOrEqual(Date.now())
+      const length = (w: { from: string; to: string }) => Date.parse(w.to) - Date.parse(w.from)
+      expect(Math.abs(length(body.window) - length(body.compareWindow))).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('lines hours of the two windows up by position', async () => {
     const from = new Date(Date.now() - 3 * H).toISOString()
     const body = (await get('lead', `/api/usage/aggregate?groupBy=hour&period=custom&from=${from}&to=${new Date().toISOString()}&compare=previous`)).json()

@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: välj minst en kandidatmodell.",
           "other": "$t(common.routingPolicies.labels.decision): värdet för {{field}} är inte giltigt."
         }
+      },
+      "inertia": {
+        "mode": "Läge",
+        "modes": {
+          "score": "Endast poäng",
+          "always": "Alltid",
+          "savings": "Besparing"
+        },
+        "modeHint": {
+          "score": "Ger modellen i cachen en fördel; vikten är policyns position i listan.",
+          "always": "Håller kvar konversationen på modellen som betjänade den så länge dess cache är giltig.",
+          "savings": "Byter modell bara när den förväntade besparingen betalar för att skriva om kontexten."
+        },
+        "ttlMinutes": "Cachens varaktighet (minuter)",
+        "fullStrengthTokens": "Kontext vid full styrka (tokens)",
+        "expectedCalls": "Förväntade anrop",
+        "curve": "Fördelskurva",
+        "curveCaption": "Fördelen växer med kontexten i cachen och är full från {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "Tröghetsinställningarna är ogiltiga.",
+          "notAnInteger": "{{field}} måste vara ett heltal.",
+          "invalidMode": "Välj ett av de listade lägena."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "modellens pris",
         "fromProvider": "offentligt pris hos {{provider}}",
         "cache": "Promptcache",
-        "noCache": "Ingen giltig cache: policyn avstod"
+        "noCache": "Ingen giltig cache: policyn avstod",
+        "cachedModel": "Modell i cachen",
+        "cacheAge": "Cachens ålder",
+        "cacheTtl": "Cachens varaktighet",
+        "contextTokens": "Kontext i cachen (tokens)",
+        "strength": "Styrka",
+        "rewriteCost": "Kostnad för att skriva om kontexten",
+        "expectedSaving": "Förväntad besparing",
+        "switchWorthwhile": "Byte lönar sig"
       },
       "decisionCode": {
         "no_model": "ingen beslutsmodell konfigurerad",

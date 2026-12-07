@@ -379,6 +379,30 @@
           "models": "Záměr {{intent}}: zvolte alespoň jeden kandidátní model.",
           "other": "$t(common.routingPolicies.labels.decision): hodnota {{field}} není platná."
         }
+      },
+      "inertia": {
+        "mode": "Režim",
+        "modes": {
+          "score": "Jen skóre",
+          "always": "Vždy",
+          "savings": "Úspora"
+        },
+        "modeHint": {
+          "score": "Dává výhodu modelu v mezipaměti; její váha je pozice zásady v seznamu.",
+          "always": "Drží konverzaci u modelu, který ji obsloužil, dokud je jeho mezipaměť platná.",
+          "savings": "Mění model jen tehdy, když očekávaná úspora zaplatí přepsání kontextu."
+        },
+        "ttlMinutes": "Doba mezipaměti (minuty)",
+        "fullStrengthTokens": "Kontext při plné síle (tokeny)",
+        "expectedCalls": "Očekávaná volání",
+        "curve": "Křivka výhody",
+        "curveCaption": "Výhoda roste s kontextem v mezipaměti a je plná od {{tokens}} tokenů.",
+        "curveTokens": "{{tokens}} tokenů",
+        "errors": {
+          "invalid": "Nastavení setrvačnosti nejsou platná.",
+          "notAnInteger": "{{field}} musí být celé číslo.",
+          "invalidMode": "Vyberte jeden z uvedených režimů."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "cena modelu",
         "fromProvider": "veřejná cena u {{provider}}",
         "cache": "Mezipaměť promptu",
-        "noCache": "Žádná platná mezipaměť: politika se zdržela."
+        "noCache": "Žádná platná mezipaměť: politika se zdržela.",
+        "cachedModel": "Model v mezipaměti",
+        "cacheAge": "Stáří mezipaměti",
+        "cacheTtl": "Doba mezipaměti",
+        "contextTokens": "Kontext v mezipaměti (tokeny)",
+        "strength": "Síla",
+        "rewriteCost": "Náklady na přepsání kontextu",
+        "expectedSaving": "Očekávaná úspora",
+        "switchWorthwhile": "Změna se vyplatí"
       },
       "decisionCode": {
         "no_model": "není nastaven žádný rozhodovací model",
