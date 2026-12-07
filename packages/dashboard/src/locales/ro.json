@@ -3864,7 +3864,7 @@
     "undo": {
       "button": "Anulează modificarea",
       "confirm": "Anulezi această modificare? Câmpurile de mai jos revin la valoarea de dinainte, iar o nouă intrare de audit înregistrează anularea.",
-      "confirmButton": "Anulează",
+      "confirmButton": "Anulează modificarea",
       "confirmSecurityButton": "Anulează și dezactivează securitatea",
       "goBack": "Revin la valoarea anterioară:",
       "stay": "Rămân neschimbate:",

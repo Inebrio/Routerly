@@ -3903,7 +3903,7 @@
     "undo": {
       "button": "Annulla modifica",
       "confirm": "Annullare questa modifica? I campi qui sotto tornano al valore che avevano prima, e una nuova voce di audit registra l'annullamento.",
-      "confirmButton": "Annulla",
+      "confirmButton": "Annulla modifica",
       "confirmSecurityButton": "Annulla e spegni la sicurezza",
       "goBack": "Tornano al valore precedente:",
       "stay": "Restano come sono:",

@@ -3864,7 +3864,7 @@
     "undo": {
       "button": "Annuler la modification",
       "confirm": "Annuler cette modification ? Les champs ci-dessous reprennent la valeur qu'ils avaient avant, et une nouvelle entrée d'audit enregistre l'annulation.",
-      "confirmButton": "Annuler",
+      "confirmButton": "Annuler la modification",
       "confirmSecurityButton": "Annuler et désactiver la sécurité",
       "goBack": "Reviennent à la valeur précédente :",
       "stay": "Restent tels quels :",

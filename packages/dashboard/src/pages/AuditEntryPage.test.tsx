@@ -298,3 +298,14 @@ describe('AuditEntryPage: undo the change (ROUT-1232)', () => {
     expect(screen.queryByRole('link', { name: 'Open the new entry' })).toBeNull();
   });
 });
+
+// The dialog's confirm must never read like its Cancel (in Italian both would be «Annulla»).
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+it('in every language the undo confirm differs from Cancel', () => {
+  const dir = join(__dirname, '../locales');
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.json'))) {
+    const d = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    expect(d.audit.undo.confirmButton.trim().toLowerCase(), f).not.toBe(d.common.cancel.trim().toLowerCase());
+  }
+});
