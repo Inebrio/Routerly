@@ -799,7 +799,28 @@
         "title": "Pantulong na kahilingan",
         "byHeader": "Idineklara ng client gamit ang header ng klase ng kahilingan.",
         "bySignature": "Nakilala sa simula ng system prompt nito.",
-        "semanticSkipped": "Hindi tumakbo: hindi ipinapadala sa modelo ang teksto ng pantulong na kahilingan."
+        "semanticSkipped": "Hindi tumakbo: hindi ipinapadala sa modelo ang teksto ng pantulong na kahilingan.",
+        "first": "Unang sinusubukan ang {{model}}; walang modelong nagpapasya ng pagkakasunod.",
+        "reason": {
+          "no_match": "Wala sa mga modelo ng router ang modelong hiniling ng client: inaayos ang mga ito ng mga patakaran ng router na hindi tumatawag ng modelo.",
+          "not_valid": "Walang ginustong modelo ang makapagsisilbi ngayon: inaayos ng mga patakaran ng router na hindi tumatawag ng modelo ang mga modelo nito."
+        },
+        "served": {
+          "dedicated": "Pinagsisilbihan ng nakalaang modelong {{model}} ang kahilingan, nang walang AI routing.",
+          "client": "Pinagsisilbihan ng modelong hiniling ng client, {{model}}, ang kahilingan, nang walang AI routing.",
+          "router": "Walang ginustong modelo ang nakapagsilbi: pinili ng mga patakaran ng router na hindi tumatawag ng modelo ang {{model}}, nang walang AI routing."
+        },
+        "servedBy": "Pinagsilbihan ng",
+        "preferred": "Mga ginustong modelo",
+        "leftOut": "Hindi isinama",
+        "notValid": {
+          "unavailable": "hindi available",
+          "not_chat": "hindi chat na modelo",
+          "costlier": "mas mahal kaysa sa hiniling na modelo",
+          "privacy": "hindi isinama dahil sa privacy",
+          "resilience": "bukas ang circuit",
+          "limit": "lampas sa limitasyon"
+        }
       },
       "resolvedModel": "Naresolba sa",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
+        "auxiliaryRequests": "Pantulong na kahilingan nang walang AI routing",
+        "auxiliaryRequestsHint": "Ang mga pamagat, buod at pagsusuri ng utos na ipinapadala ng isang coding client kasabay ng trabaho ay napupunta sa modelong pinili rito, nang walang modelong nagpapasya. Naka-off: niruruta ang mga ito tulad ng anumang kahilingan.",
+        "auxiliaryRequestsToggle": "Pagsilbihan nang walang AI routing",
+        "auxiliaryServeWith": "Sino ang nagsisilbi",
+        "auxiliaryServeWithClient": "Modelong hiniling ng client",
+        "auxiliaryServeWithModels": "Nakalaang modelo",
+        "auxiliaryServeWithRequired": "Piliin kung sino ang nagsisilbi para makapag-save.",
+        "auxiliaryModelRequired": "Piliin ang modelong nagsisilbi para makapag-save.",
+        "auxiliaryClassifierHint": "Hinuhusgahan din ng modelong nagsisilbi ang kaligtasan ng mga utos ng Claude Code sa auto mode: inirerekomenda ang isang Claude na modelo.",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga pagbabago",
@@ -3955,6 +3985,7 @@
         "exception": "ipinadala rito ng isang exception rule ang tawag",
         "client_model_required": "pinangalanan ng client ang model na ito at kinakailangan ito ng router",
         "tool_loop_model_kept": "pinanatili ang model ng kasalukuyang tool loop",
+        "auxiliary_request": "pantulong na kahilingan, pinagsilbihan ng panuntunan ng router nang walang AI routing",
         "cache_affinity": "nananatili ang usapan sa modelong ito (cache affinity)",
         "single_candidate": "ang tanging model na makakasagot",
         "experiment": "pinili ng isang eksperimento",

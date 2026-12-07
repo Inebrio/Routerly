@@ -799,7 +799,28 @@
         "title": "Yêu cầu phụ",
         "byHeader": "Ứng dụng khách đã khai báo bằng tiêu đề lớp yêu cầu.",
         "bySignature": "Được nhận diện qua phần mở đầu lời nhắc hệ thống.",
-        "semanticSkipped": "Không chạy: văn bản của yêu cầu phụ không được gửi đến mô hình."
+        "semanticSkipped": "Không chạy: văn bản của yêu cầu phụ không được gửi đến mô hình.",
+        "first": "{{model}} được thử trước; không mô hình nào quyết định thứ tự.",
+        "reason": {
+          "no_match": "Mô hình client yêu cầu không có trong các mô hình của router: các chính sách của router không gọi mô hình sẽ sắp xếp chúng.",
+          "not_valid": "Hiện không mô hình ưu tiên nào phục vụ được: các chính sách của router không gọi mô hình sắp xếp các mô hình của nó."
+        },
+        "served": {
+          "dedicated": "Mô hình riêng {{model}} phục vụ yêu cầu, không qua định tuyến AI.",
+          "client": "Mô hình client yêu cầu, {{model}}, phục vụ yêu cầu, không qua định tuyến AI.",
+          "router": "Không mô hình ưu tiên nào phục vụ được: các chính sách của router không gọi mô hình đã chọn {{model}}, không qua định tuyến AI."
+        },
+        "servedBy": "Phục vụ bởi",
+        "preferred": "Mô hình ưu tiên",
+        "leftOut": "Bị loại",
+        "notValid": {
+          "unavailable": "không khả dụng",
+          "not_chat": "không phải mô hình chat",
+          "costlier": "đắt hơn mô hình được yêu cầu",
+          "privacy": "bị loại do quyền riêng tư",
+          "resilience": "mạch đang mở",
+          "limit": "vượt giới hạn"
+        }
       },
       "resolvedModel": "Phân giải thành",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
         "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
+        "auxiliaryRequests": "Yêu cầu phụ không qua định tuyến AI",
+        "auxiliaryRequestsHint": "Tiêu đề, tóm tắt và kiểm tra lệnh mà một client lập trình gửi kèm công việc sẽ đến mô hình chọn ở đây, không có mô hình nào quyết định. Tắt: chúng được định tuyến như mọi yêu cầu.",
+        "auxiliaryRequestsToggle": "Phục vụ chúng không qua định tuyến AI",
+        "auxiliaryServeWith": "Ai phục vụ chúng",
+        "auxiliaryServeWithClient": "Mô hình client yêu cầu",
+        "auxiliaryServeWithModels": "Mô hình riêng",
+        "auxiliaryServeWithRequired": "Hãy chọn ai phục vụ chúng để lưu.",
+        "auxiliaryModelRequired": "Hãy chọn mô hình phục vụ chúng để lưu.",
+        "auxiliaryClassifierHint": "Mô hình phục vụ chúng cũng đánh giá độ an toàn của các lệnh Claude Code ở chế độ auto: nên dùng một mô hình Claude.",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -3955,6 +3985,7 @@
         "exception": "một quy tắc ngoại lệ đã chuyển lệnh gọi đến đây",
         "client_model_required": "máy khách chỉ định mô hình này và bộ định tuyến bắt buộc",
         "tool_loop_model_kept": "giữ mô hình của vòng lặp công cụ đang chạy",
+        "auxiliary_request": "yêu cầu phụ, được quy tắc của router phục vụ không qua định tuyến AI",
         "cache_affinity": "cuộc trò chuyện giữ nguyên mô hình này (ưu tiên bộ nhớ đệm)",
         "single_candidate": "mô hình duy nhất có thể trả lời",
         "experiment": "do một thử nghiệm chọn",

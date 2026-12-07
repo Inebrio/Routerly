@@ -799,7 +799,28 @@
         "title": "Yardımcı istek",
         "byHeader": "İstemci bunu istek sınıfı başlığıyla bildirdi.",
         "bySignature": "Sistem isteminin başlangıcından tanındı.",
-        "semanticSkipped": "Çalıştırılmadı: yardımcı bir isteğin metni hiçbir modele gönderilmez."
+        "semanticSkipped": "Çalıştırılmadı: yardımcı bir isteğin metni hiçbir modele gönderilmez.",
+        "first": "Önce {{model}} denenir; sırayı hiçbir model belirlemez.",
+        "reason": {
+          "no_match": "İstemcinin istediği model router'ın modelleri arasında değil: onları router'ın model çağırmayan ilkeleri sıralar.",
+          "not_valid": "Hiçbir tercih edilen model şu an sunamıyor: router'ın model çağırmayan ilkeleri modellerini sıralar."
+        },
+        "served": {
+          "dedicated": "Ayrılmış model {{model}} isteği AI yönlendirmesi olmadan sunar.",
+          "client": "İstemcinin istediği model {{model}} isteği AI yönlendirmesi olmadan sunar.",
+          "router": "Hiçbir tercih edilen model sunamadı: router'ın model çağırmayan ilkeleri {{model}} modelini AI yönlendirmesi olmadan seçti."
+        },
+        "servedBy": "Sunan",
+        "preferred": "Tercih edilen modeller",
+        "leftOut": "Dışarıda bırakılanlar",
+        "notValid": {
+          "unavailable": "kullanılamıyor",
+          "not_chat": "sohbet modeli değil",
+          "costlier": "istenen modelden pahalı",
+          "privacy": "gizlilik nedeniyle hariç",
+          "resilience": "devre açık",
+          "limit": "sınırın üstünde"
+        }
       },
       "resolvedModel": "Çözümlendi",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
         "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
+        "auxiliaryRequests": "AI yönlendirmesi olmadan yardımcı istekler",
+        "auxiliaryRequestsHint": "Bir kodlama istemcisinin işin yanında gönderdiği başlıklar, özetler ve komut denetimleri, bir model karar vermeden burada seçilen modele gider. Kapalı: her istek gibi yönlendirilirler.",
+        "auxiliaryRequestsToggle": "Bunları AI yönlendirmesi olmadan sun",
+        "auxiliaryServeWith": "Bunları kim sunar",
+        "auxiliaryServeWithClient": "İstemcinin istediği model",
+        "auxiliaryServeWithModels": "Ayrılmış model",
+        "auxiliaryServeWithRequired": "Kaydetmek için bunları kimin sunacağını seçin.",
+        "auxiliaryModelRequired": "Kaydetmek için bunları sunan modeli seçin.",
+        "auxiliaryClassifierHint": "Bunları sunan model, otomatik modda Claude Code komutlarının güvenliğini de değerlendirir: bir Claude modeli önerilir.",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri kaydet",
@@ -3955,6 +3985,7 @@
         "exception": "bir istisna kuralı çağrıyı buraya yönlendirdi",
         "client_model_required": "istemci bu modeli belirtti ve yönlendirici bunu zorunlu tutuyor",
         "tool_loop_model_kept": "devam eden araç döngüsünün modeli korundu",
+        "auxiliary_request": "yardımcı istek, router kuralıyla AI yönlendirmesi olmadan sunuldu",
         "cache_affinity": "konuşma bu modelde kalıyor (önbellek yakınlığı)",
         "single_candidate": "yanıt verebilen tek model",
         "experiment": "bir deney seçti",

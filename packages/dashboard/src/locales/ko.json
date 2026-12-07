@@ -799,7 +799,28 @@
         "title": "보조 요청",
         "byHeader": "클라이언트가 요청 클래스 헤더로 선언했습니다.",
         "bySignature": "시스템 프롬프트의 첫 부분으로 인식했습니다.",
-        "semanticSkipped": "실행되지 않음: 보조 요청의 텍스트는 모델에 전송되지 않습니다."
+        "semanticSkipped": "실행되지 않음: 보조 요청의 텍스트는 모델에 전송되지 않습니다.",
+        "first": "{{model}}을(를) 먼저 시도합니다. 순서는 어떤 모델도 정하지 않습니다.",
+        "reason": {
+          "no_match": "클라이언트가 요청한 모델이 router의 모델에 없습니다. 모델을 호출하지 않는 router의 정책이 순서를 정합니다.",
+          "not_valid": "지금 처리할 수 있는 선호 모델이 없습니다. 모델을 호출하지 않는 router의 정책이 모델 순서를 정합니다."
+        },
+        "served": {
+          "dedicated": "전용 모델 {{model}}이(가) AI 라우팅 없이 요청을 처리합니다.",
+          "client": "클라이언트가 요청한 모델 {{model}}이(가) AI 라우팅 없이 요청을 처리합니다.",
+          "router": "처리할 수 있는 선호 모델이 없었습니다. 모델을 호출하지 않는 router의 정책이 AI 라우팅 없이 {{model}}을(를) 선택했습니다."
+        },
+        "servedBy": "처리 모델",
+        "preferred": "선호 모델",
+        "leftOut": "제외됨",
+        "notValid": {
+          "unavailable": "사용할 수 없음",
+          "not_chat": "채팅 모델 아님",
+          "costlier": "요청한 모델보다 비쌈",
+          "privacy": "개인정보 보호로 제외",
+          "resilience": "회로 열림",
+          "limit": "한도 초과"
+        }
       },
       "resolvedModel": "해석된 모델",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
         "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
+        "auxiliaryRequests": "AI 라우팅 없는 보조 요청",
+        "auxiliaryRequestsHint": "코딩 클라이언트가 작업과 함께 보내는 제목, 요약, 명령 검사는 모델의 판단 없이 여기서 선택한 모델로 갑니다. 끄면: 다른 요청처럼 라우팅됩니다.",
+        "auxiliaryRequestsToggle": "AI 라우팅 없이 처리",
+        "auxiliaryServeWith": "처리하는 모델",
+        "auxiliaryServeWithClient": "클라이언트가 요청한 모델",
+        "auxiliaryServeWithModels": "전용 모델",
+        "auxiliaryServeWithRequired": "저장하려면 처리할 대상을 선택하세요.",
+        "auxiliaryModelRequired": "저장하려면 처리할 모델을 선택하세요.",
+        "auxiliaryClassifierHint": "처리하는 모델은 auto 모드에서 Claude Code 명령의 안전성도 판단합니다. Claude 모델을 권장합니다.",
         "notificationChannels": "알림 채널",
         "notificationChannelsHint": "전역적으로 일치하는 채널 외에도 이 router의 이벤트를 이 채널들에 보냅니다.",
         "saveChanges": "변경 사항 저장",
@@ -3955,6 +3985,7 @@
         "exception": "예외 규칙이 이 호출을 여기로 보냄",
         "client_model_required": "클라이언트가 이 모델을 지정했고 라우터가 이를 요구함",
         "tool_loop_model_kept": "진행 중인 도구 루프의 모델 유지",
+        "auxiliary_request": "보조 요청, AI 라우팅 없이 router 규칙으로 처리",
         "cache_affinity": "대화가 이 모델에 유지됨(캐시 어피니티)",
         "single_candidate": "응답할 수 있는 유일한 모델",
         "experiment": "실험이 선택함",

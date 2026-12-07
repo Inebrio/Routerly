@@ -799,7 +799,28 @@
         "title": "Nebenanfrage",
         "byHeader": "Vom Client über den Header für die Anfrageklasse angegeben.",
         "bySignature": "Am Anfang des System-Prompts erkannt.",
-        "semanticSkipped": "Nicht ausgeführt: Der Text einer Nebenanfrage wird an kein Modell gesendet."
+        "semanticSkipped": "Nicht ausgeführt: Der Text einer Nebenanfrage wird an kein Modell gesendet.",
+        "first": "{{model}} wird zuerst versucht; kein Modell entscheidet die Reihenfolge.",
+        "reason": {
+          "no_match": "Das vom Client angefragte Modell gehört nicht zu den Modellen des Routers: Die Richtlinien des Routers, die kein Modell aufrufen, ordnen sie.",
+          "not_valid": "Kein bevorzugtes Modell kann gerade bedienen: Die Richtlinien des Routers, die kein Modell aufrufen, ordnen seine Modelle."
+        },
+        "served": {
+          "dedicated": "Das eigene Modell {{model}} bedient die Anfrage, ohne KI-Routing.",
+          "client": "Das vom Client angefragte Modell {{model}} bedient die Anfrage, ohne KI-Routing.",
+          "router": "Kein bevorzugtes Modell konnte bedienen: Die Richtlinien des Routers, die kein Modell aufrufen, haben {{model}} gewählt, ohne KI-Routing."
+        },
+        "servedBy": "Bedient von",
+        "preferred": "Bevorzugte Modelle",
+        "leftOut": "Ausgeschlossen",
+        "notValid": {
+          "unavailable": "nicht verfügbar",
+          "not_chat": "kein Chat-Modell",
+          "costlier": "teurer als das angefragte Modell",
+          "privacy": "durch Datenschutz ausgeschlossen",
+          "resilience": "Schaltkreis offen",
+          "limit": "über einem Limit"
+        }
       },
       "resolvedModel": "Aufgelöst zu",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Die Tool-Schritte einer Aufgabe bleiben in allen Protokollen bei einem Modell und behalten dessen Prompt-Cache. Aus: Jeder Schritt wird neu geroutet.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jeden Tool-Schritt einer Aufgabe beibehalten",
+        "auxiliaryRequests": "Nebenanfragen ohne KI-Routing",
+        "auxiliaryRequestsHint": "Titel, Zusammenfassungen und Befehlsprüfungen, die ein Coding-Client neben der Arbeit sendet, gehen an das hier gewählte Modell, ohne dass ein Modell entscheidet. Aus: Sie werden wie jede Anfrage geroutet.",
+        "auxiliaryRequestsToggle": "Ohne KI-Routing bedienen",
+        "auxiliaryServeWith": "Wer sie bedient",
+        "auxiliaryServeWithClient": "Vom Client angefragtes Modell",
+        "auxiliaryServeWithModels": "Eigenes Modell",
+        "auxiliaryServeWithRequired": "Wählen Sie zum Speichern, wer sie bedient.",
+        "auxiliaryModelRequired": "Wählen Sie zum Speichern das Modell, das sie bedient.",
+        "auxiliaryClassifierHint": "Das Modell, das sie bedient, beurteilt auch die Sicherheit der Befehle von Claude Code im Auto-Modus: Ein Claude-Modell wird empfohlen.",
         "notificationChannels": "Benachrichtigungskanäle",
         "notificationChannelsHint": "Sende außerdem die Ereignisse dieses Routers an diese Kanäle, zusätzlich zu den Kanälen, die global übereinstimmen.",
         "saveChanges": "Änderungen speichern",
@@ -3955,6 +3985,7 @@
         "exception": "eine Ausnahmeregel hat den Aufruf hierher geleitet",
         "client_model_required": "der Client hat dieses Modell genannt und der Router verlangt es",
         "tool_loop_model_kept": "Modell der laufenden Tool-Schleife beibehalten",
+        "auxiliary_request": "Nebenanfrage, von der Router-Regel ohne KI-Routing bedient",
         "cache_affinity": "Die Konversation bleibt bei diesem Modell (Cache-Affinität)",
         "single_candidate": "das einzige Modell, das antworten konnte",
         "experiment": "von einem Experiment gewählt",

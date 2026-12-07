@@ -23,4 +23,16 @@ describe('SegmentedChoice', () => {
     await userEvent.setup().click(screen.getByRole('radio', { name: 'Beta' }));
     expect(onChange).not.toHaveBeenCalled();
   });
+  it('with nothing chosen keeps the first choice reachable by Tab and starts the arrows from the ends', async () => {
+    const onChange = vi.fn();
+    render(<SegmentedChoice<string> options={[...options]} value="" onChange={onChange} label="letters" />);
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'false']);
+    expect(radios.map(r => r.tabIndex)).toEqual([0, -1, -1]);
+    radios[0]!.focus();
+    await userEvent.setup().keyboard('{ArrowLeft}');
+    expect(onChange).toHaveBeenLastCalledWith('c');
+    await userEvent.setup().keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith('a');
+  });
 });

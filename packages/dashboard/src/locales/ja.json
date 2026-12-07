@@ -799,7 +799,28 @@
         "title": "付随リクエスト",
         "byHeader": "クライアントがリクエストクラスのヘッダーで宣言しました。",
         "bySignature": "システムプロンプトの冒頭で認識しました。",
-        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。"
+        "semanticSkipped": "実行されませんでした: 付随リクエストの本文はモデルに送信されません。",
+        "first": "{{model}} を最初に試します。順序はどのモデルも決めません。",
+        "reason": {
+          "no_match": "クライアントが指定したモデルは router のモデルにありません。モデルを呼び出さない router のポリシーが順序を決めます。",
+          "not_valid": "現在処理できる優先モデルがありません。モデルを呼び出さない router のポリシーがモデルの順序を決めます。"
+        },
+        "served": {
+          "dedicated": "専用モデル {{model}} が AI ルーティングなしでリクエストを処理します。",
+          "client": "クライアントが指定したモデル {{model}} が AI ルーティングなしでリクエストを処理します。",
+          "router": "処理できる優先モデルがありませんでした。モデルを呼び出さない router のポリシーが AI ルーティングなしで {{model}} を選びました。"
+        },
+        "servedBy": "処理したモデル",
+        "preferred": "優先モデル",
+        "leftOut": "除外",
+        "notValid": {
+          "unavailable": "利用不可",
+          "not_chat": "チャットモデルではない",
+          "costlier": "指定モデルより高価",
+          "privacy": "プライバシーにより除外",
+          "resilience": "サーキットが開いている",
+          "limit": "上限超過"
+        }
       },
       "resolvedModel": "解決先",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
         "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
+        "auxiliaryRequests": "AIルーティングなしの付随リクエスト",
+        "auxiliaryRequestsHint": "コーディングクライアントが作業と並行して送るタイトル、要約、コマンドのチェックは、モデルが判断することなく、ここで選んだモデルに送られます。オフ: 通常のリクエストと同様にルーティングされます。",
+        "auxiliaryRequestsToggle": "AIルーティングなしで処理する",
+        "auxiliaryServeWith": "処理するモデル",
+        "auxiliaryServeWithClient": "クライアントが指定したモデル",
+        "auxiliaryServeWithModels": "専用モデル",
+        "auxiliaryServeWithRequired": "保存するには、処理するモデルの種類を選んでください。",
+        "auxiliaryModelRequired": "保存するには、処理するモデルを選んでください。",
+        "auxiliaryClassifierHint": "処理するモデルは、auto モードでの Claude Code のコマンドの安全性も判断します。Claude モデルを推奨します。",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -3955,6 +3985,7 @@
         "exception": "例外ルールによりこの呼び出しが振り分けられました",
         "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
         "tool_loop_model_kept": "進行中のツールループのモデルを維持",
+        "auxiliary_request": "付随リクエスト、AI ルーティングなしで router のルールが処理",
         "cache_affinity": "会話はこのモデルに留まる（キャッシュアフィニティ）",
         "single_candidate": "応答できる唯一のモデル",
         "experiment": "実験が選択",

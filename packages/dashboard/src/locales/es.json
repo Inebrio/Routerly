@@ -799,7 +799,28 @@
         "title": "Solicitud accesoria",
         "byHeader": "Declarada por el cliente con su cabecera de clase de solicitud.",
         "bySignature": "Reconocida por el inicio de su prompt de sistema.",
-        "semanticSkipped": "No se ejecutó: el texto de una solicitud accesoria no se envía a ningún modelo."
+        "semanticSkipped": "No se ejecutó: el texto de una solicitud accesoria no se envía a ningún modelo.",
+        "first": "{{model}} se prueba primero; ningún modelo decide el orden.",
+        "reason": {
+          "no_match": "El modelo pedido por el cliente no está entre los modelos del router: los ordenan las políticas del router que no llaman a un modelo.",
+          "not_valid": "Ningún modelo preferido puede servir ahora: las políticas del router que no llaman a un modelo ordenan sus modelos."
+        },
+        "served": {
+          "dedicated": "El modelo dedicado {{model}} sirve la solicitud, sin enrutamiento por IA.",
+          "client": "El modelo pedido por el cliente, {{model}}, sirve la solicitud, sin enrutamiento por IA.",
+          "router": "Ningún modelo preferido podía servir: las políticas del router que no llaman a un modelo eligieron {{model}}, sin enrutamiento por IA."
+        },
+        "servedBy": "Servida por",
+        "preferred": "Modelos preferidos",
+        "leftOut": "Excluidos",
+        "notValid": {
+          "unavailable": "no disponible",
+          "not_chat": "no es un modelo de chat",
+          "costlier": "más caro que el modelo pedido",
+          "privacy": "excluido por privacidad",
+          "resilience": "circuito abierto",
+          "limit": "por encima de un límite"
+        }
       },
       "resolvedModel": "Resuelto a",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
         "keepModelInToolLoopHint": "Los pasos con herramientas de una tarea permanecen en un solo modelo, en todos los protocolos, conservando su caché de prompt. Desactivado: cada paso se enruta de nuevo.",
         "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada paso con herramientas de una tarea",
+        "auxiliaryRequests": "Solicitudes accesorias sin enrutamiento por IA",
+        "auxiliaryRequestsHint": "Los títulos, resúmenes y comprobaciones de comandos que un cliente de código envía junto al trabajo van al modelo elegido aquí, sin que un modelo decida. Desactivado: se enrutan como cualquier solicitud.",
+        "auxiliaryRequestsToggle": "Servirlas sin enrutamiento por IA",
+        "auxiliaryServeWith": "Quién las sirve",
+        "auxiliaryServeWithClient": "Modelo pedido por el cliente",
+        "auxiliaryServeWithModels": "Modelo dedicado",
+        "auxiliaryServeWithRequired": "Elige quién las sirve para guardar.",
+        "auxiliaryModelRequired": "Elige el modelo que las sirve para guardar.",
+        "auxiliaryClassifierHint": "El modelo que las sirve también juzga la seguridad de los comandos de Claude Code en modo auto: se recomienda un modelo Claude.",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
@@ -3955,6 +3985,7 @@
         "exception": "una regla de excepción envió la llamada aquí",
         "client_model_required": "el cliente indicó este modelo y el router lo exige",
         "tool_loop_model_kept": "se mantuvo el modelo del bucle de herramientas en curso",
+        "auxiliary_request": "solicitud accesoria, servida por la regla del router sin enrutamiento por IA",
         "cache_affinity": "la conversación se mantiene en este modelo (afinidad de caché)",
         "single_candidate": "el único modelo que podía responder",
         "experiment": "elegido por un experimento",

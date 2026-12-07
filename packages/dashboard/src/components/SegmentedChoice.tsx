@@ -24,21 +24,24 @@ export function SegmentedChoice<K extends string>({ options, value, onChange, la
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!step || disabled) return;
     e.preventDefault();
-    const idx = (activeIdx + step + options.length) % options.length;
+    // Nothing chosen yet: the arrows start from the first or the last choice.
+    const idx = activeIdx < 0 ? (step > 0 ? 0 : options.length - 1) : (activeIdx + step + options.length) % options.length;
     onChange(options[idx]!.key);
     e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[idx]?.focus();
   }
   return (
     <div className={`segmented${className ? ` ${className}` : ''}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
-      {options.map(o => {
+      {options.map((o, i) => {
         const active = o.key === value;
+        // With no choice yet the first one takes the Tab stop, so the group stays reachable by keyboard.
+        const tabStop = active || (activeIdx < 0 && i === 0);
         return (
           <button
             key={o.key}
             type="button"
             role="radio"
             aria-checked={active}
-            tabIndex={active ? 0 : -1}
+            tabIndex={tabStop ? 0 : -1}
             className={`segmented-item${active ? ' is-active' : ''}${active && o.tone ? ` ${o.tone}` : ''}`}
             disabled={disabled}
             onClick={() => onChange(o.key)}

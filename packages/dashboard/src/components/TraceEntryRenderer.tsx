@@ -88,6 +88,39 @@ function toolLoopText(t: TFunction, message: string, d: any): string | null {
 }
 
 /**
+ * Accessory requests rule of the router (ROUT-1222): who serves, and why the router ordered them itself. Same box as the
+ * tool loop (title = the router switch, one sentence, Facts). Values with no words are shown as they are.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function AuxiliaryRuleBox({ message, d }: { message: string; d: any }) {
+  const { t } = useTranslation();
+  const words = (key: string, v: unknown) => t(`${key}.${String(v)}`, { defaultValue: String(v ?? '') });
+  const mode = (v: unknown) => (v === 'models' ? t('routers.general.form.auxiliaryServeWithModels') : v === 'client-model' ? t('routers.general.form.auxiliaryServeWithClient') : String(v ?? ''));
+  const facts: Array<[string, React.ReactNode]> = [
+    [t('usage.record.fields.auxiliary'), words('usage.auxiliary.kinds', d?.kind ?? d?.auxiliary)],
+    [t('routers.general.form.auxiliaryServeWith'), mode(d?.mode)],
+  ];
+  let text: string;
+  if (message === 'router:result') {
+    const model = String(d?.final?.[0]?.model ?? '');
+    text = t(`common.trace.auxiliary.served.${d?.served === 'dedicated' || d?.served === 'client' ? d.served : 'router'}`, { model });
+    if (model) facts.push([t('common.trace.auxiliary.servedBy'), model]);
+  } else {
+    text = d?.first ? t('common.trace.auxiliary.first', { model: String(d.first) }) : words('common.trace.auxiliary.reason', d?.reason);
+    if (Array.isArray(d?.preferred) && d.preferred.length > 0) facts.push([t('common.trace.auxiliary.preferred'), d.preferred.join(', ')]);
+    if (Array.isArray(d?.notValid) && d.notValid.length > 0) {
+      facts.push([t('common.trace.auxiliary.leftOut'), d.notValid.map((n: { model: unknown; reason: unknown }) => `${String(n.model)} (${words('common.trace.auxiliary.notValid', n.reason)})`).join(', ')]);
+    }
+  }
+  return (
+    <Box color="#8b5cf6" title={t('routers.general.form.auxiliaryRequests')}>
+      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-rule">{text}</div>
+      <Facts items={facts} />
+    </Box>
+  );
+}
+
+/**
  * inertia in `always` mode (ROUT-1214): the conversation keeps its model, or why it does not. Null for any other event, and for a note or
  * reason with no words yet (shown with the generic facts).
  */
@@ -436,6 +469,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isAuxiliary = e.message === 'request:auxiliary';
   const isAuxiliaryAbstention = e.message === 'policy:semantic-intent:abstained' && e.details?.reason === 'accessory_request';
   const toolLoop = toolLoopText(t, e.message, e.details);
+  const isAuxiliaryRule = e.message === 'router:auxiliary' || (e.message === 'router:result' && e.details?.note === 'auxiliary_request');
   const cacheAffinity = cacheAffinityText(t, e.message, e.details);
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
@@ -443,7 +477,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
-    || isAuxiliary || isAuxiliaryAbstention;
+    || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
@@ -1125,6 +1159,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
+      ) : isAuxiliaryRule ? (
+        <AuxiliaryRuleBox message={e.message} d={e.details} />
       ) : cacheAffinity !== null ? (
         <Box color="#8b5cf6" title={policyLabel(t, 'inertia')}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-cache-affinity">{cacheAffinity}</div>
