@@ -1033,6 +1033,8 @@ Compactor — my-api
 
 `Prompt cache` says what a compaction does to a provider's [prompt cache](../concepts/compactor.md#prompt-cache) on this router: with rewrites inhibited (`router edit --inhibit-cache-rewrites`), the percent of the window that `always` and `over-threshold` wait for (90, or the target when higher); otherwise that a compaction drops the cached prefix. It is not printed while the mode is `never`.
 
+`Summary reserves:` lists the ordered reserve models of the `llm-summary` policy, printed only when they are set.
+
 Without a compactor: `Compactor not configured (mode never, context check on)`.
 
 #### `routerly router compactor set <router>`
@@ -1044,6 +1046,7 @@ Create or modify the compactor. Only the options you pass change; a router witho
 | `--mode <mode>` | `never`, `if-needed`, `over-threshold` or `always` |
 | `--target <percent>` | Percent of the model's context window to aim for, integer 10 to 100 (default 80) |
 | `--summary-model <id>` | Model used by the `llm-summary` policy |
+| `--summary-fallback <ids>` | Reserve models for `llm-summary`, tried in order when the summary model fails, times out or answers nothing. Comma-separated; an empty string clears the list. A model listed twice, or repeating the summary model, is rejected on stderr with exit code 1 |
 | `--context-check <on\|off>` | Skip an attempt whose model cannot hold the request (default `on`) |
 | `--enable <policy>` | Enable a policy, appended to the list if absent. Repeatable. Policies: `clear-tool-results`, `condense`, `llm-summary`, `truncate-oldest` |
 | `--disable <policy>` | Disable a policy, kept in the list. Repeatable |
@@ -1055,9 +1058,10 @@ Create or modify the compactor. Only the options you pass change; a router witho
 routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
 routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
 routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
+routerly router compactor set my-api --summary-fallback openai/gpt-4o,anthropic/claude-3-5-haiku
 ```
 
-Output: `✓ Compactor saved for "my-api" (mode if-needed).` On a router without a compactor it adds `Saved off. Turn it on with: routerly router compactor enable my-api`. Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` An enabled `llm-summary` needs `--summary-model` with a known model id.
+Output: `✓ Compactor saved for "my-api" (mode if-needed).` On a router without a compactor it adds `Saved off. Turn it on with: routerly router compactor enable my-api`. Invalid values are rejected on stderr with exit code 1, for example `Error: --mode must be one of: never, if-needed, over-threshold, always.` or `Error: --enable must name a compactor policy, one of: clear-tool-results, condense, llm-summary, truncate-oldest. Got "foo".` or `Error: --summary-fallback lists a model twice.` An enabled `llm-summary` needs `--summary-model` with a known model id, and every reserve must be a known model too (the service rejects the update while the block is enabled).
 
 #### `routerly router compactor enable <router>`
 
