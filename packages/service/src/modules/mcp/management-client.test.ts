@@ -70,6 +70,7 @@ const freshUsers = () => [
     token('admin-write', { permissions: ['router:read', 'token:write', 'router:write'] }),
     token('admin-cache', { permissions: ['router:read', 'router:write', 'optimizers:manage'] }),
     token('admin-model', { permissions: ['model:read', 'model:write'] }),
+    token('admin-profiles', { permissions: ['profiles:read', 'profiles:manage'] }),
   ]),
   user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
   user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
@@ -686,6 +687,70 @@ describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
     const res = await call('admin-write', SET, args)
     expect(res.isError).toBe(true)
     expect(res.text).toContain(text)
+    untouched()
+  })
+})
+
+describe('set_profile_policy (ROUT-1216)', () => {
+  const SET = 'set_profile_policy'
+  const USER_PROFILE = { id: 'prof-1', kind: 'routing', version: 1, label: 'My Custom', builtin: false, baseId: 'auto', policies: [{ type: 'health', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best' }
+  const OPT_PROFILE = { id: 'opt-1', kind: 'optimizer', version: 1, label: 'Opt', builtin: false, optimizers: { steps: [] } }
+  let profiles: Array<Record<string, unknown>>
+  beforeEach(() => {
+    profiles = structuredClone([USER_PROFILE, OPT_PROFILE])
+    const baseRead = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'profiles' ? profiles : baseRead(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    const baseWrite = vi.mocked(writeConfig).getMockImplementation()!
+    vi.mocked(writeConfig).mockImplementation((async (key: string, value: never) => {
+      if (key === 'profiles') profiles = structuredClone(value) as never
+      return baseWrite(key as never, value)
+    }) as never)
+  })
+  const stored = () => profiles.find((p) => p.id === 'prof-1')!
+  const untouched = () => expect(writeConfig).not.toHaveBeenCalledWith('profiles', expect.anything())
+
+  it('enables inertia mode always on a user profile, reads it back and audits', async () => {
+    const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'always' } })
+    expect(res.isError).toBe(false)
+    const body = JSON.parse(res.text)
+    expect(body).toMatchObject({ profileId: 'prof-1', version: 2 })
+    expect(body.policies).toContainEqual({ type: 'inertia', enabled: true, config: { mode: 'always' } })
+    expect(stored().version).toBe(2)
+    const back = JSON.parse((await call('admin-profiles', 'get_profile', { id: 'prof-1' })).text)
+    expect(back.policies).toContainEqual({ type: 'inertia', enabled: true, config: { mode: 'always' } })
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('disables a policy and keeps its config', async () => {
+    await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'always' } })
+    const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: false })
+    expect(res.isError).toBe(false)
+    const body = JSON.parse(res.text)
+    expect(body.version).toBe(3)
+    expect(body.policies).toContainEqual({ type: 'inertia', enabled: false, config: { mode: 'always' } })
+  })
+
+  it.each([
+    [{ profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'bogus' } }, 'config.mode: mode must be one of always, savings'],
+    [{ profileId: 'prof-1', type: 'window-pacing', enabled: true, config: { gain: -1, gian: 1 } }, 'config.gain: gain must be between 0.1 and 10'],
+    [{ profileId: 'prof-1', type: 'bogus', enabled: true }, 'Unknown policy type "bogus"'],
+    [{ profileId: 'ghost', type: 'health', enabled: true }, 'not found'],
+    [{ profileId: 'opt-1', type: 'health', enabled: true }, 'routing profiles only'],
+    [{ profileId: 'auto', type: 'inertia', enabled: true, config: { mode: 'always' } }, 'built-in'],
+  ])('refuses %j with a clear message and changes nothing', async (args, text) => {
+    const res = await call('admin-profiles', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(res.text).toContain('Nothing was changed')
+    untouched()
+  })
+
+  it('is neither listed nor callable without the profiles:manage scope', async () => {
+    expect(await listed('admin')).not.toContain(SET)
+    expect((await call('admin', SET, { profileId: 'prof-1', type: 'health', enabled: true })).text).toContain('no explicit permission scope')
+    expect(await listed('viewer-write')).not.toContain(SET)
+    expect((await call('viewer-write', SET, { profileId: 'prof-1', type: 'health', enabled: true })).isError).toBe(true)
     untouched()
   })
 })

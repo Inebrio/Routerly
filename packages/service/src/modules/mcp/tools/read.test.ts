@@ -256,6 +256,64 @@ describe('routePreviewTool', () => {
     expect(call[1]).toBe(router)
   })
 
+  describe('accessory request (ROUT-1221)', () => {
+    const rule = { enabled: true, serveWith: 'models' as const, modelIds: ['openai/gpt-4o'] }
+    const ruled = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
+      routers: [{
+        ...router, models: [{ modelId: 'anthropic/claude' }], auxiliaryRequests: rule, optimizersEnabled: true,
+        optimizers: { steps: [{ id: 'ccr', enabled: true }] },
+        compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }] },
+        ...over,
+      } as unknown as RouterConfig],
+    })
+    const preview = async (input: Record<string, unknown>, ctx = ruled()) => {
+      mockModels([model({ id: 'anthropic/claude', provider: 'anthropic' }), model()])
+      mockRouteRequest.mockResolvedValue({
+        models: [{ model: 'openai/gpt-4o', weight: 1 }, { model: 'anthropic/claude', weight: 0.5 }],
+        trace: [
+          { panel: 'router-request', message: 'router:auxiliary', details: { kind: 'classifier', mode: 'models', preferred: ['openai/gpt-4o'], served: 'openai/gpt-4o' } },
+          { panel: 'router-response', message: 'router:result', details: { note: 'auxiliary_request', served: 'dedicated' } },
+        ],
+      } as never)
+      const res = await routePreviewTool.handler({ model: 'claude-sonnet-5-5', messages: [], ...input }, ctx, noApi)
+      return { res, parsed: res.isError ? undefined : JSON.parse(res.content[0]!.text), call: mockRouteRequest.mock.calls[0]! }
+    }
+
+    it('names the kind to the routing, and shows the note and the entry; no call configuration, optimizer or compactor decision', async () => {
+      const { parsed, call } = await preview({ auxiliary: 'classifier' })
+      expect(call[10]).toBe('classifier')
+      expect(parsed.trace.map((t: { message: string }) => t.message)).toEqual(['router:auxiliary', 'router:result'])
+      expect(parsed).not.toHaveProperty('callConfig')
+      expect(parsed).not.toHaveProperty('optimizerCache')
+      expect(parsed.models.every((m: object) => !('compactor' in m))).toBe(true)
+    })
+
+    it('without auxiliary the preview is what it was (compactor decisions, optimizer cache)', async () => {
+      const { parsed, call } = await preview({})
+      expect(call[10]).toBeUndefined()
+      expect(parsed.optimizerCache).toBeDefined()
+      expect(parsed.models[0].compactor).toBeDefined()
+    })
+
+    it('with the rule off the kind is passed on and the decisions stay (the routing says what it did)', async () => {
+      const { parsed } = await preview({ auxiliary: 'title' }, ruled({ auxiliaryRequests: { ...rule, enabled: false } }))
+      expect(parsed.optimizerCache).toBeDefined()
+      expect(parsed.models[0].compactor).toBeDefined()
+    })
+
+    it('refuses a kind that does not exist', async () => {
+      const { res } = await preview({ auxiliary: 'chat' })
+      expect(res.isError).toBe(true)
+      expect(res.content[0]!.text).toContain('classifier')
+      expect(mockRouteRequest).not.toHaveBeenCalled()
+    })
+
+    it('lists the kinds in the input schema and keeps the permission router:read', () => {
+      expect((routePreviewTool.inputSchema as any).properties.auxiliary.enum).toEqual(['classifier', 'title', 'summary', 'other'])
+      expect(routePreviewTool.permission).toBe('router:read')
+    })
+  })
+
   describe('optimizer prompt cache (ROUT-1068)', () => {
     const withSteps = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
       routers: [{
