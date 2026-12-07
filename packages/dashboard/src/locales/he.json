@@ -799,7 +799,28 @@
         "title": "בקשה נלווית",
         "byHeader": "הלקוח הצהיר על כך בכותרת סוג הבקשה.",
         "bySignature": "זוהתה לפי פתיחת הנחיית המערכת.",
-        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל."
+        "semanticSkipped": "לא הופעלה: הטקסט של בקשה נלווית אינו נשלח למודל.",
+        "first": "{{model}} נוסה ראשון; אף מודל לא קובע את הסדר.",
+        "reason": {
+          "no_match": "המודל שהלקוח ביקש אינו בין המודלים של ה-router: המדיניות של ה-router שאינה קוראת למודל מסדרת אותם.",
+          "not_valid": "אף מודל מועדף לא יכול לשרת כעת: המדיניות של ה-router שאינה קוראת למודל מסדרת את המודלים שלו."
+        },
+        "served": {
+          "dedicated": "המודל הייעודי {{model}} משרת את הבקשה, ללא ניתוב AI.",
+          "client": "המודל שהלקוח ביקש, {{model}}, משרת את הבקשה, ללא ניתוב AI.",
+          "router": "אף מודל מועדף לא יכול היה לשרת: המדיניות של ה-router שאינה קוראת למודל בחרה ב-{{model}}, ללא ניתוב AI."
+        },
+        "servedBy": "שורת על ידי",
+        "preferred": "מודלים מועדפים",
+        "leftOut": "הוחרגו",
+        "notValid": {
+          "unavailable": "לא זמין",
+          "not_chat": "אינו מודל צ'אט",
+          "costlier": "יקר מהמודל המבוקש",
+          "privacy": "הוחרג בגלל פרטיות",
+          "resilience": "המעגל פתוח",
+          "limit": "מעל מגבלה"
+        }
       },
       "resolvedModel": "נפתר ל",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "אותו מודל בעת השימוש בכלים",
         "keepModelInToolLoopHint": "צעדי הכלים של משימה נשארים על מודל אחד, בכל הפרוטוקולים, ושומרים על מטמון ההנחיה שלו. כבוי: כל צעד מנותב מחדש.",
         "keepModelInToolLoopToggle": "שמירה על אותו מודל בכל צעד כלים של משימה",
+        "auxiliaryRequests": "בקשות נלוות ללא ניתוב AI",
+        "auxiliaryRequestsHint": "כותרות, סיכומים ובדיקות פקודות שלקוח תכנות שולח לצד העבודה הולכים למודל שנבחר כאן, בלי שמודל מחליט. כבוי: הן מנותבות כמו כל בקשה.",
+        "auxiliaryRequestsToggle": "לשרת אותן ללא ניתוב AI",
+        "auxiliaryServeWith": "מי משרת אותן",
+        "auxiliaryServeWithClient": "המודל שהלקוח ביקש",
+        "auxiliaryServeWithModels": "מודל ייעודי",
+        "auxiliaryServeWithRequired": "בחרו מי משרת אותן כדי לשמור.",
+        "auxiliaryModelRequired": "בחרו את המודל שמשרת אותן כדי לשמור.",
+        "auxiliaryClassifierHint": "המודל שמשרת אותן שופט גם את בטיחות הפקודות של Claude Code במצב אוטומטי: מומלץ מודל Claude.",
         "notificationChannels": "ערוצי התראות",
         "notificationChannelsHint": "שלח את אירועי הנתב הזה גם לערוצים אלה, בנוסף לערוצים שמתאימים גלובלית.",
         "saveChanges": "שמור שינויים",
@@ -4149,6 +4179,7 @@
         "exception": "כלל חריג שלח את הקריאה לכאן",
         "client_model_required": "הלקוח ציין מודל זה והנתב דורש אותו",
         "tool_loop_model_kept": "נשמר המודל של לולאת הכלים הנוכחית",
+        "auxiliary_request": "בקשה נלווית, שורתה על ידי הכלל של ה-router ללא ניתוב AI",
         "cache_affinity": "השיחה נשארת על המודל הזה (זיקת מטמון)",
         "single_candidate": "המודל היחיד שיכול היה לענות",
         "experiment": "נבחר על ידי ניסוי",

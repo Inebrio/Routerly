@@ -799,7 +799,28 @@
         "title": "Accessory request",
         "byHeader": "The client declared it with its request class header.",
         "bySignature": "Recognised by the opening of its system prompt.",
-        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model."
+        "semanticSkipped": "Did not run: the text of an accessory request is not sent to a model.",
+        "first": "{{model}} is tried first; no model decides the order.",
+        "reason": {
+          "no_match": "The model asked by the client is not among the router's models: the router's policies that do not call a model order them.",
+          "not_valid": "No preferred model can serve now: the router's policies that do not call a model order its models."
+        },
+        "served": {
+          "dedicated": "The dedicated model {{model}} serves the request, without AI routing.",
+          "client": "The model asked by the client, {{model}}, serves the request, without AI routing.",
+          "router": "No preferred model could serve: the router's policies that do not call a model chose {{model}}, without AI routing."
+        },
+        "servedBy": "Served by",
+        "preferred": "Preferred models",
+        "leftOut": "Left out",
+        "notValid": {
+          "unavailable": "not available",
+          "not_chat": "not a chat model",
+          "costlier": "costlier than the requested model",
+          "privacy": "excluded by privacy",
+          "resilience": "circuit open",
+          "limit": "over a limit"
+        }
       },
       "resolvedModel": "Resolved to",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
+        "auxiliaryRequests": "Accessory requests without AI routing",
+        "auxiliaryRequestsHint": "Titles, summaries and command checks that a coding client sends next to the work go to the model chosen here, with no model deciding. Off: they are routed like any request.",
+        "auxiliaryRequestsToggle": "Serve them without AI routing",
+        "auxiliaryServeWith": "Who serves them",
+        "auxiliaryServeWithClient": "Model asked by the client",
+        "auxiliaryServeWithModels": "Dedicated model",
+        "auxiliaryServeWithRequired": "Choose who serves them to save.",
+        "auxiliaryModelRequired": "Choose the model that serves them to save.",
+        "auxiliaryClassifierHint": "The model that serves them also judges the safety of Claude Code commands in auto mode: a Claude model is recommended.",
         "inhibitCacheRewrites": "Cached part of the conversation",
         "inhibitCacheRewritesHint": "On: optimizers and the compactor leave what was already sent unchanged. Off: optimizers and the compactor may rewrite what a provider with prompt cache already received; a lost cache is paid again on the whole context at 1.25x the input price.",
         "inhibitCacheRewritesToggle": "Inhibit rewriting the cached part",
@@ -4149,6 +4179,7 @@
         "exception": "an exception rule sent the call here",
         "client_model_required": "the client named this model and the router requires it",
         "tool_loop_model_kept": "kept the model of the tool loop in progress",
+        "auxiliary_request": "accessory request, served by the router rule without AI routing",
         "cache_affinity": "the conversation stays on this model (cache affinity)",
         "single_candidate": "the only model that could answer",
         "experiment": "chosen by an experiment",

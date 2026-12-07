@@ -799,7 +799,28 @@
         "title": "辅助请求",
         "byHeader": "由客户端通过请求类别标头声明。",
         "bySignature": "根据其系统提示词的开头识别。",
-        "semanticSkipped": "未运行：辅助请求的文本不会发送给任何模型。"
+        "semanticSkipped": "未运行：辅助请求的文本不会发送给任何模型。",
+        "first": "先尝试 {{model}}；顺序不由任何模型决定。",
+        "reason": {
+          "no_match": "客户端请求的模型不在该 router 的模型中：由 router 中不调用模型的策略排序。",
+          "not_valid": "当前没有首选模型可以处理：由 router 中不调用模型的策略为其模型排序。"
+        },
+        "served": {
+          "dedicated": "专用模型 {{model}} 处理该请求，不经 AI 路由。",
+          "client": "客户端请求的模型 {{model}} 处理该请求，不经 AI 路由。",
+          "router": "没有首选模型可以处理：router 中不调用模型的策略选择了 {{model}}，不经 AI 路由。"
+        },
+        "servedBy": "处理者",
+        "preferred": "首选模型",
+        "leftOut": "已排除",
+        "notValid": {
+          "unavailable": "不可用",
+          "not_chat": "不是聊天模型",
+          "costlier": "比请求的模型更贵",
+          "privacy": "因隐私被排除",
+          "resilience": "熔断已打开",
+          "limit": "超出限制"
+        }
       },
       "resolvedModel": "解析为",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "同一任务的工具步骤在所有协议上都固定使用一个模型，从而保留其提示缓存。关闭：每个步骤都重新路由。",
         "keepModelInToolLoopToggle": "任务的每个工具步骤都使用同一模型",
+        "auxiliaryRequests": "不经 AI 路由的辅助请求",
+        "auxiliaryRequestsHint": "编程客户端在工作之外发送的标题、摘要和命令检查会交给这里选择的模型，不由任何模型决定。关闭：它们像任何请求一样被路由。",
+        "auxiliaryRequestsToggle": "不经 AI 路由处理它们",
+        "auxiliaryServeWith": "由谁处理",
+        "auxiliaryServeWithClient": "客户端请求的模型",
+        "auxiliaryServeWithModels": "专用模型",
+        "auxiliaryServeWithRequired": "请选择由谁处理后再保存。",
+        "auxiliaryModelRequired": "请选择处理它们的模型后再保存。",
+        "auxiliaryClassifierHint": "处理它们的模型也会在 auto 模式下判断 Claude Code 命令的安全性：建议使用 Claude 模型。",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -4149,6 +4179,7 @@
         "exception": "例外规则把调用发到了这里",
         "client_model_required": "客户端指定了此模型,路由器要求使用",
         "tool_loop_model_kept": "保留了进行中的工具循环所用的模型",
+        "auxiliary_request": "辅助请求，由 router 规则处理，不经 AI 路由",
         "cache_affinity": "对话保持在此模型上（缓存亲和）",
         "single_candidate": "唯一能够应答的模型",
         "experiment": "由实验选择",

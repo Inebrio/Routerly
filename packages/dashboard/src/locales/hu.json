@@ -799,7 +799,28 @@
         "title": "Kiegészítő kérés",
         "byHeader": "A kliens a kérésosztály fejlécében jelezte.",
         "bySignature": "A rendszerprompt eleje alapján felismerve.",
-        "semanticSkipped": "Nem futott: a kiegészítő kérés szövege nem kerül modellhez."
+        "semanticSkipped": "Nem futott: a kiegészítő kérés szövege nem kerül modellhez.",
+        "first": "Először a(z) {{model}} próbálkozik; a sorrendről nem modell dönt.",
+        "reason": {
+          "no_match": "A kliens által kért modell nincs a router modelljei között: a router modellt nem hívó szabályzatai rendezik őket.",
+          "not_valid": "Most egyik előnyben részesített modell sem tud kiszolgálni: a router modellt nem hívó szabályzatai rendezik a modelljeit."
+        },
+        "served": {
+          "dedicated": "A(z) {{model}} dedikált modell szolgálja ki a kérést, AI útválasztás nélkül.",
+          "client": "A kliens által kért {{model}} modell szolgálja ki a kérést, AI útválasztás nélkül.",
+          "router": "Egyik előnyben részesített modell sem tudott kiszolgálni: a router modellt nem hívó szabályzatai a(z) {{model}} modellt választották, AI útválasztás nélkül."
+        },
+        "servedBy": "Kiszolgálta",
+        "preferred": "Előnyben részesített modellek",
+        "leftOut": "Kihagyva",
+        "notValid": {
+          "unavailable": "nem érhető el",
+          "not_chat": "nem csevegőmodell",
+          "costlier": "drágább a kért modellnél",
+          "privacy": "adatvédelem kizárta",
+          "resilience": "áramkör nyitva",
+          "limit": "korlát felett"
+        }
       },
       "resolvedModel": "Feloldva erre",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Egy feladat eszközlépései minden protokollon egyetlen modellnél maradnak, így megmarad a promptgyorsítótára. Kikapcsolva: minden lépés újra útválasztásra kerül.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell a feladat minden eszközlépésénél",
+        "auxiliaryRequests": "Kiegészítő kérések AI útválasztás nélkül",
+        "auxiliaryRequestsHint": "A címek, összefoglalók és parancsellenőrzések, amelyeket egy kódoló kliens a munka mellett küld, az itt választott modellhez kerülnek, anélkül hogy egy modell döntene. Ki: úgy irányítódnak, mint bármely kérés.",
+        "auxiliaryRequestsToggle": "Kiszolgálás AI útválasztás nélkül",
+        "auxiliaryServeWith": "Ki szolgálja ki őket",
+        "auxiliaryServeWithClient": "A kliens által kért modell",
+        "auxiliaryServeWithModels": "Dedikált modell",
+        "auxiliaryServeWithRequired": "A mentéshez válassza ki, ki szolgálja ki őket.",
+        "auxiliaryModelRequired": "A mentéshez válassza ki a modellt, amely kiszolgálja őket.",
+        "auxiliaryClassifierHint": "Az őket kiszolgáló modell a Claude Code parancsainak biztonságát is megítéli automatikus módban: Claude modell ajánlott.",
         "notificationChannels": "Értesítési csatornák",
         "notificationChannelsHint": "A router eseményeit ezen csatornákra is küldje el, a globálisan megfelelők mellett.",
         "saveChanges": "Módosítások mentése",
@@ -4149,6 +4179,7 @@
         "exception": "egy kivételszabály ide irányította a hívást",
         "client_model_required": "a kliens ezt a modellt nevezte meg, és a router megköveteli",
         "tool_loop_model_kept": "a folyamatban lévő eszközciklus modellje megmaradt",
+        "auxiliary_request": "kiegészítő kérés, a router szabálya szolgálta ki AI útválasztás nélkül",
         "cache_affinity": "a beszélgetés ennél a modellnél marad (gyorsítótár-affinitás)",
         "single_candidate": "az egyetlen modell, amely válaszolhatott",
         "experiment": "kísérlet választotta",

@@ -478,6 +478,7 @@ Nothing else about the choice of the model changes, and there is nothing to enab
 A router of kind `router` can serve accessory requests without any model deciding which one: the router setting
 `auxiliaryRequests` (off when absent; see the [routers API](../api/management.md)) says who serves, `client-model`
 (the model the client asked for) or `models` (dedicated chat models, in order, which need not be targets of the router).
+In the dashboard it is the switch **Accessory requests without AI routing** of the router's **General** tab.
 A request of work (with tools, or declared `main`, `subagent`, ...) is never touched. An orchestrator applies the rule of
 the candidate router that routes the request; a passthrough router does not offer it.
 

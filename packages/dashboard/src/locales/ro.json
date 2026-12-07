@@ -799,7 +799,28 @@
         "title": "Cerere accesorie",
         "byHeader": "Declarată de client prin antetul clasei de cerere.",
         "bySignature": "Recunoscută după începutul promptului de sistem.",
-        "semanticSkipped": "Nu a rulat: textul unei cereri accesorii nu este trimis niciunui model."
+        "semanticSkipped": "Nu a rulat: textul unei cereri accesorii nu este trimis niciunui model.",
+        "first": "{{model}} este încercat primul; niciun model nu decide ordinea.",
+        "reason": {
+          "no_match": "Modelul cerut de client nu este printre modelele routerului: le ordonează politicile routerului care nu apelează un model.",
+          "not_valid": "Niciun model preferat nu poate servi acum: politicile routerului care nu apelează un model îi ordonează modelele."
+        },
+        "served": {
+          "dedicated": "Modelul dedicat {{model}} servește cererea, fără rutare IA.",
+          "client": "Modelul cerut de client, {{model}}, servește cererea, fără rutare IA.",
+          "router": "Niciun model preferat nu putea servi: politicile routerului care nu apelează un model au ales {{model}}, fără rutare IA."
+        },
+        "servedBy": "Servită de",
+        "preferred": "Modele preferate",
+        "leftOut": "Excluse",
+        "notValid": {
+          "unavailable": "indisponibil",
+          "not_chat": "nu este un model de chat",
+          "costlier": "mai scump decât modelul cerut",
+          "privacy": "exclus de confidențialitate",
+          "resilience": "circuit deschis",
+          "limit": "peste o limită"
+        }
       },
       "resolvedModel": "Rezolvat la",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
         "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
+        "auxiliaryRequests": "Cereri accesorii fără rutare IA",
+        "auxiliaryRequestsHint": "Titlurile, rezumatele și verificările de comenzi pe care un client de programare le trimite lângă lucru merg la modelul ales aici, fără ca un model să decidă. Dezactivat: sunt rutate ca orice cerere.",
+        "auxiliaryRequestsToggle": "Servește-le fără rutare IA",
+        "auxiliaryServeWith": "Cine le servește",
+        "auxiliaryServeWithClient": "Modelul cerut de client",
+        "auxiliaryServeWithModels": "Model dedicat",
+        "auxiliaryServeWithRequired": "Alege cine le servește pentru a salva.",
+        "auxiliaryModelRequired": "Alege modelul care le servește pentru a salva.",
+        "auxiliaryClassifierHint": "Modelul care le servește judecă și siguranța comenzilor Claude Code în modul auto: se recomandă un model Claude.",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
@@ -4149,6 +4179,7 @@
         "exception": "o regulă de excepție a trimis apelul aici",
         "client_model_required": "clientul a indicat acest model, iar routerul îl impune",
         "tool_loop_model_kept": "s-a păstrat modelul buclei de instrumente în curs",
+        "auxiliary_request": "cerere accesorie, servită de regula routerului fără rutare IA",
         "cache_affinity": "conversația rămâne pe acest model (afinitate de cache)",
         "single_candidate": "singurul model care putea răspunde",
         "experiment": "ales de un experiment",

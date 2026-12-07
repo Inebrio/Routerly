@@ -13,6 +13,8 @@ import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTi
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { DOCS_BASE } from '../connectShared';
 import { CACHE_PRICE_ANCHOR, RouterCacheLimits } from '../../components/RouterCacheLimits';
+import { useFieldErrors } from '../../hooks/useFieldErrors';
+import { RouterAuxiliaryRequests, auxiliaryFormOf, auxiliaryPayload, auxiliaryFormError, type AuxiliaryForm } from './RouterAuxiliaryRequests';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -57,7 +59,9 @@ export function RouterGeneralTab() {
     notifyChannels: [] as string[],
     quotaAlertEnabled: false,
     quotaAlertTokens: '',
+    auxiliary: auxiliaryFormOf(undefined) as AuxiliaryForm,
   });
+  const fieldErrors = useFieldErrors();
 
   // External channels the override can target; the list needs notification:write,
   // so without it the fetch is skipped and the section stays hidden.
@@ -83,11 +87,17 @@ export function RouterGeneralTab() {
         notifyChannels: router.notifications?.channels ?? [],
         quotaAlertEnabled: router.quotaConsumptionAlert?.enabled === true,
         quotaAlertTokens: router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '',
+        auxiliary: auxiliaryFormOf(router.auxiliaryRequests),
       });
     }
   }, [router]);  
 
-  const isDirty =
+  // ROUT-1222: compared as the API would store it; off is off whatever choice it keeps.
+  const auxStored = auxiliaryPayload(auxiliaryFormOf(router?.auxiliaryRequests));
+  const auxNext = auxiliaryPayload(form.auxiliary);
+  const auxChanged = (router?.kind ?? 'router') === 'router' && (auxNext.enabled || auxStored.enabled) && JSON.stringify(auxNext) !== JSON.stringify(auxStored);
+  const auxError = (router?.kind ?? 'router') === 'router' ? auxiliaryFormError(form.auxiliary) : null;
+  const isDirty = auxChanged ||
     form.name !== (/* v8 ignore next */ router?.name ?? '') ||
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
@@ -107,6 +117,7 @@ export function RouterGeneralTab() {
     e.preventDefault();
     if (!router) return;
     setErr('');
+    fieldErrors.reset();
     // ROUT-1062: absent = keep the saved alert, null = remove it, an object replaces it.
     const alertTokens = parseAlertTokens(form.quotaAlertTokens);
     // An empty field with the alert off removes it; anything else that is not a threshold is refused, never dropped.
@@ -137,16 +148,19 @@ export function RouterGeneralTab() {
         } : {}),
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
         ...((router.kind ?? 'router') === 'router' && alertChanged ? { quotaConsumptionAlert: nextAlert } : {}),
+        // Sent only when changed: a stored rule naming a model removed since would otherwise refuse every other save.
+        ...(auxChanged ? { auxiliaryRequests: auxNext } : {}),
       };
       await updateRouter(router.id, payload);
       // Update context and reset form so isDirty becomes false — no navigation needed
       const { notifications: _n, quotaConsumptionAlert: storedAlert, ...rest } = router;
       const savedAlert = alertChanged ? nextAlert : storedAlert;
-      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, inhibitCacheRewrites: canManageOptimizers ? form.inhibitCacheRewrites : router.inhibitCacheRewrites === true, inhibitCostlierModels: form.inhibitCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
+      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), ...(auxChanged ? { auxiliaryRequests: auxNext } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, inhibitCacheRewrites: canManageOptimizers ? form.inhibitCacheRewrites : router.inhibitCacheRewrites === true, inhibitCostlierModels: form.inhibitCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
       setRouter(updated);
       setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, inhibitCacheRewrites: updated.inhibitCacheRewrites, inhibitCostlierModels: updated.inhibitCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
+      fieldErrors.fromError(err);
     } finally {
       setSaving(false);
     }
@@ -205,6 +219,12 @@ export function RouterGeneralTab() {
               />
             </ReadOnlyFieldset>
           </div>
+          <RouterAuxiliaryRequests
+            value={form.auxiliary}
+            onChange={auxiliary => setForm(f => ({ ...f, auxiliary }))}
+            canWrite={canWrite}
+            serverErrors={fieldErrors.errors}
+          />
           <ReadOnlyFieldset readOnly={!canWrite}>
           <div className="form-group">
             <label className="form-label">{t('routers.general.form.quotaLastResort')}</label>
@@ -385,7 +405,7 @@ export function RouterGeneralTab() {
 
         {canWrite && (
           <div style={{ marginTop: 24 }}>
-            <button type="submit" className="btn btn-primary" disabled={saving || !isDirty}>
+            <button type="submit" className="btn btn-primary" disabled={saving || !isDirty || auxError !== null}>
               {saving ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
             </button>
           </div>

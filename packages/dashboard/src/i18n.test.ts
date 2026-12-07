@@ -92,6 +92,10 @@ describe('ROUT-864 texts translated in every locale', () => {
   const inScope = (k: string) =>
     /^routers\.general\.form\.(keepModelInToolLoop|inhibitCacheRewrites|inhibitCostlierModels)/.test(k) ||
     k.startsWith('common.trace.toolLoop.') ||
+    // ROUT-1222: accessory requests rule (General tab, trace, call summary).
+    k.startsWith('routers.general.form.auxiliary') ||
+    /^common\.trace\.auxiliary\.(first|reason|served|servedBy|preferred|leftOut|notValid)/.test(k) ||
+    k === 'usage.summary.reason.auxiliary_request' ||
     /^profiles\.(builtinLabels|builtinDescriptions|list\.newProfile|list\.empty|list\.summary|form\.newProfileTitle)\./.test(k) ||
     k === 'profiles.form.assignHint';
   const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));

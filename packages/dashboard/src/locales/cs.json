@@ -799,7 +799,28 @@
         "title": "Pomocný požadavek",
         "byHeader": "Klient jej označil hlavičkou třídy požadavku.",
         "bySignature": "Rozpoznáno podle začátku systémového promptu.",
-        "semanticSkipped": "Nespuštěno: text pomocného požadavku se neposílá žádnému modelu."
+        "semanticSkipped": "Nespuštěno: text pomocného požadavku se neposílá žádnému modelu.",
+        "first": "{{model}} se zkouší jako první; pořadí neurčuje žádný model.",
+        "reason": {
+          "no_match": "Model požadovaný klientem není mezi modely routeru: řadí je politiky routeru, které nevolají model.",
+          "not_valid": "Žádný preferovaný model teď nemůže obsloužit: politiky routeru, které nevolají model, řadí jeho modely."
+        },
+        "served": {
+          "dedicated": "Vyhrazený model {{model}} obsluhuje požadavek, bez AI směrování.",
+          "client": "Model požadovaný klientem, {{model}}, obsluhuje požadavek, bez AI směrování.",
+          "router": "Žádný preferovaný model nemohl obsloužit: politiky routeru, které nevolají model, zvolily {{model}}, bez AI směrování."
+        },
+        "servedBy": "Obsloužil",
+        "preferred": "Preferované modely",
+        "leftOut": "Vynechané",
+        "notValid": {
+          "unavailable": "nedostupný",
+          "not_chat": "není chatovací model",
+          "costlier": "dražší než požadovaný model",
+          "privacy": "vyloučen ochranou soukromí",
+          "resilience": "obvod otevřen",
+          "limit": "nad limitem"
+        }
       },
       "resolvedModel": "Přiřazeno k",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
         "keepModelInToolLoopHint": "Kroky s nástroji v rámci úkolu zůstávají na jednom modelu ve všech protokolech a zachovávají jeho mezipaměť promptu. Vypnuto: každý krok se směruje znovu.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každý krok s nástrojem v úkolu",
+        "auxiliaryRequests": "Pomocné požadavky bez AI směrování",
+        "auxiliaryRequestsHint": "Názvy, shrnutí a kontroly příkazů, které programátorský klient posílá vedle práce, jdou na zde zvolený model, aniž by rozhodoval model. Vypnuto: směrují se jako každý požadavek.",
+        "auxiliaryRequestsToggle": "Obsluhovat je bez AI směrování",
+        "auxiliaryServeWith": "Kdo je obsluhuje",
+        "auxiliaryServeWithClient": "Model požadovaný klientem",
+        "auxiliaryServeWithModels": "Vyhrazený model",
+        "auxiliaryServeWithRequired": "Pro uložení zvolte, kdo je obsluhuje.",
+        "auxiliaryModelRequired": "Pro uložení zvolte model, který je obsluhuje.",
+        "auxiliaryClassifierHint": "Model, který je obsluhuje, posuzuje také bezpečnost příkazů Claude Code v automatickém režimu: doporučuje se model Claude.",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -4149,6 +4179,7 @@
         "exception": "výjimečné pravidlo poslalo volání sem",
         "client_model_required": "klient uvedl tento model a router jej vyžaduje",
         "tool_loop_model_kept": "ponechán model probíhající smyčky nástrojů",
+        "auxiliary_request": "pomocný požadavek, obsloužený pravidlem routeru bez AI směrování",
         "cache_affinity": "konverzace zůstává u tohoto modelu (afinita mezipaměti)",
         "single_candidate": "jediný model, který mohl odpovědět",
         "experiment": "vybral experiment",

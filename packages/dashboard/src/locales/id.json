@@ -799,7 +799,28 @@
         "title": "Permintaan pendukung",
         "byHeader": "Dinyatakan klien melalui header kelas permintaan.",
         "bySignature": "Dikenali dari awal prompt sistemnya.",
-        "semanticSkipped": "Tidak dijalankan: teks permintaan pendukung tidak dikirim ke model."
+        "semanticSkipped": "Tidak dijalankan: teks permintaan pendukung tidak dikirim ke model.",
+        "first": "{{model}} dicoba lebih dulu; tidak ada model yang menentukan urutan.",
+        "reason": {
+          "no_match": "Model yang diminta klien tidak ada di antara model router: kebijakan router yang tidak memanggil model mengurutkannya.",
+          "not_valid": "Tidak ada model pilihan yang dapat melayani sekarang: kebijakan router yang tidak memanggil model mengurutkan modelnya."
+        },
+        "served": {
+          "dedicated": "Model khusus {{model}} melayani permintaan, tanpa routing AI.",
+          "client": "Model yang diminta klien, {{model}}, melayani permintaan, tanpa routing AI.",
+          "router": "Tidak ada model pilihan yang dapat melayani: kebijakan router yang tidak memanggil model memilih {{model}}, tanpa routing AI."
+        },
+        "servedBy": "Dilayani oleh",
+        "preferred": "Model pilihan",
+        "leftOut": "Dikecualikan",
+        "notValid": {
+          "unavailable": "tidak tersedia",
+          "not_chat": "bukan model chat",
+          "costlier": "lebih mahal dari model yang diminta",
+          "privacy": "dikecualikan oleh privasi",
+          "resilience": "sirkuit terbuka",
+          "limit": "melebihi batas"
+        }
       },
       "resolvedModel": "Diselesaikan ke",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas tetap pada satu model, di semua protokol, sehingga cache prompt-nya terjaga. Mati: setiap langkah dirutekan ulang.",
         "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap langkah alat dalam tugas",
+        "auxiliaryRequests": "Permintaan pendukung tanpa routing AI",
+        "auxiliaryRequestsHint": "Judul, ringkasan, dan pemeriksaan perintah yang dikirim klien pemrograman di samping pekerjaan masuk ke model yang dipilih di sini, tanpa model yang memutuskan. Mati: dirutekan seperti permintaan lain.",
+        "auxiliaryRequestsToggle": "Layani tanpa routing AI",
+        "auxiliaryServeWith": "Siapa yang melayani",
+        "auxiliaryServeWithClient": "Model yang diminta klien",
+        "auxiliaryServeWithModels": "Model khusus",
+        "auxiliaryServeWithRequired": "Pilih siapa yang melayani untuk menyimpan.",
+        "auxiliaryModelRequired": "Pilih model yang melayani untuk menyimpan.",
+        "auxiliaryClassifierHint": "Model yang melayaninya juga menilai keamanan perintah Claude Code dalam mode auto: model Claude disarankan.",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan perubahan",
@@ -4149,6 +4179,7 @@
         "exception": "aturan pengecualian mengirim panggilan ke sini",
         "client_model_required": "klien menyebut model ini dan router mewajibkannya",
         "tool_loop_model_kept": "model dari loop alat yang sedang berjalan dipertahankan",
+        "auxiliary_request": "permintaan pendukung, dilayani aturan router tanpa routing AI",
         "cache_affinity": "percakapan tetap pada model ini (afinitas cache)",
         "single_candidate": "satu-satunya model yang bisa menjawab",
         "experiment": "dipilih oleh eksperimen",

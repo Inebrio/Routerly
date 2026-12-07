@@ -799,7 +799,28 @@
         "title": "Apupyyntö",
         "byHeader": "Asiakas ilmoitti sen pyyntöluokan otsakkeella.",
         "bySignature": "Tunnistettu järjestelmäkehotteen alusta.",
-        "semanticSkipped": "Ei suoritettu: apupyynnön tekstiä ei lähetetä millekään mallille."
+        "semanticSkipped": "Ei suoritettu: apupyynnön tekstiä ei lähetetä millekään mallille.",
+        "first": "{{model}} kokeillaan ensin; mikään malli ei päätä järjestystä.",
+        "reason": {
+          "no_match": "Asiakkaan pyytämä malli ei ole routerin malleissa: routerin käytännöt, jotka eivät kutsu mallia, järjestävät ne.",
+          "not_valid": "Mikään suosittu malli ei voi palvella nyt: routerin käytännöt, jotka eivät kutsu mallia, järjestävät sen mallit."
+        },
+        "served": {
+          "dedicated": "Oma malli {{model}} palvelee pyynnön ilman AI-reititystä.",
+          "client": "Asiakkaan pyytämä malli {{model}} palvelee pyynnön ilman AI-reititystä.",
+          "router": "Mikään suosittu malli ei voinut palvella: routerin käytännöt, jotka eivät kutsu mallia, valitsivat mallin {{model}} ilman AI-reititystä."
+        },
+        "servedBy": "Palvelija",
+        "preferred": "Suositut mallit",
+        "leftOut": "Jätetty pois",
+        "notValid": {
+          "unavailable": "ei saatavilla",
+          "not_chat": "ei keskustelumalli",
+          "costlier": "kalliimpi kuin pyydetty malli",
+          "privacy": "yksityisyys sulki pois",
+          "resilience": "virtapiiri auki",
+          "limit": "yli rajan"
+        }
       },
       "resolvedModel": "Ratkaistu malliin",
       "toolLoop": {
@@ -2141,6 +2162,15 @@
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
         "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
+        "auxiliaryRequests": "Apupyynnöt ilman AI-reititystä",
+        "auxiliaryRequestsHint": "Otsikot, tiivistelmät ja komentojen tarkistukset, jotka koodausasiakas lähettää työn ohessa, menevät tässä valitulle mallille ilman, että malli päättää. Pois: ne reititetään kuten mikä tahansa pyyntö.",
+        "auxiliaryRequestsToggle": "Palvele ne ilman AI-reititystä",
+        "auxiliaryServeWith": "Kuka ne palvelee",
+        "auxiliaryServeWithClient": "Asiakkaan pyytämä malli",
+        "auxiliaryServeWithModels": "Oma malli",
+        "auxiliaryServeWithRequired": "Valitse, kuka ne palvelee, jotta voit tallentaa.",
+        "auxiliaryModelRequired": "Valitse malli, joka ne palvelee, jotta voit tallentaa.",
+        "auxiliaryClassifierHint": "Niitä palveleva malli arvioi myös Claude Code -komentojen turvallisuuden automaattitilassa: Claude-mallia suositellaan.",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
@@ -4149,6 +4179,7 @@
         "exception": "poikkeussääntö ohjasi kutsun tänne",
         "client_model_required": "asiakas nimesi tämän mallin ja reititin vaatii sen",
         "tool_loop_model_kept": "säilytettiin käynnissä olevan työkaluluupin malli",
+        "auxiliary_request": "apupyyntö, jonka routerin sääntö palveli ilman AI-reititystä",
         "cache_affinity": "keskustelu pysyy tässä mallissa (välimuistiaffiniteetti)",
         "single_candidate": "ainoa malli, joka pystyi vastaamaan",
         "experiment": "kokeilun valitsema",
