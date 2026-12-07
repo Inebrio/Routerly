@@ -5152,6 +5152,14 @@ describe('router compactor', () => {
     expect(text).toContain('keep=5');
   });
 
+  it('show prints the summary reserves in order', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, summaryModelId: 'm1', summaryFallbackModelIds: ['m2', 'm3'] } }]);
+    await run('show', 'my-api');
+    const text = out.join('\n');
+    expect(text).toContain('Summary reserves:');
+    expect(text).toContain('m2, m3');
+  });
+
   it('set starts from mode never and no policies, then applies the options', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockApi.mockResolvedValueOnce({ ...baseRouter });
@@ -5205,6 +5213,29 @@ describe('router compactor', () => {
     expect((putBody().compactor as { summaryModelId: string }).summaryModelId).toBe('m1');
   });
 
+  it('set --summary-fallback stores the ordered reserve list', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--summary-model', 'm1', '--summary-fallback', 'm2,m3');
+    expect((putBody().compactor as { summaryFallbackModelIds: string[] }).summaryFallbackModelIds).toEqual(['m2', 'm3']);
+  });
+
+  it('set --summary-fallback with an empty string clears the reserves', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, summaryFallbackModelIds: ['m2'] } }]);
+    mockApi.mockResolvedValueOnce({ ...baseRouter });
+    await run('set', 'my-api', '--summary-fallback', '');
+    expect((putBody().compactor as { summaryFallbackModelIds: string[] }).summaryFallbackModelIds).toEqual([]);
+  });
+
+  it('set --summary-fallback repeating the summary model exits 1 without writing', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, compactor: { ...comp, summaryModelId: 'm1' } }]);
+    await expect(run('set', 'my-api', '--summary-fallback', 'm2,m1')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('repeats the summary model');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(out).toEqual([]);
+  });
+
   it.each([
     [['--mode', 'sometimes'], '--mode must be one of: never, if-needed, over-threshold, always'],
     [['--target', '5'], '--target must be an integer from 10 to 100'],
@@ -5215,6 +5246,7 @@ describe('router compactor', () => {
     [['--disable', 'shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
     [['--order', 'condense,shrink'], 'clear-tool-results, condense, llm-summary, truncate-oldest'],
     [['--order', 'condense,condense'], 'twice'],
+    [['--summary-fallback', 'm1,m1'], 'lists a model twice'],
     [['--order', 'llm-summary'], 'not in the list'],
     [['--keep', 'condense'], '--keep entries must look like'],
     [['--keep', 'condense=-1'], '--keep entries must look like'],

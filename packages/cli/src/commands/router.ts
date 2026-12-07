@@ -1753,7 +1753,7 @@ function pickPolicyId(flag: string, raw: string): CompactorPolicyId {
 }
 
 interface CompactorSetOpts {
-  mode?: string; target?: string; summaryModel?: string; contextCheck?: string;
+  mode?: string; target?: string; summaryModel?: string; summaryFallback?: string; contextCheck?: string;
   enable?: string[]; disable?: string[]; order?: string; keep?: string[]; json?: boolean;
 }
 
@@ -1771,6 +1771,13 @@ function applyCompactorOptions(stored: CompactorConfig | undefined, opts: Compac
     cfg.targetPercent = n;
   }
   if (opts.summaryModel !== undefined) cfg.summaryModelId = opts.summaryModel;
+  if (opts.summaryFallback !== undefined) {
+    // Comma-separated like `router routing update --fallback-models`; an empty string clears the reserves (ROUT-1042).
+    const ids = opts.summaryFallback.split(',').map(s => s.trim()).filter(Boolean);
+    if (new Set(ids).size !== ids.length) cliFail('Error: --summary-fallback lists a model twice.');
+    if (cfg.summaryModelId && ids.includes(cfg.summaryModelId)) cliFail(`Error: --summary-fallback repeats the summary model "${cfg.summaryModelId}".`);
+    cfg.summaryFallbackModelIds = ids;
+  }
   if (opts.contextCheck !== undefined) {
     if (opts.contextCheck !== 'on' && opts.contextCheck !== 'off') cliFail('Error: --context-check must be on or off.');
     cfg.contextCheck = opts.contextCheck === 'on';
@@ -1825,6 +1832,7 @@ function printCompactor(cfg: CompactorConfig | undefined, inhibitCacheRewrites?:
   const cache = compactorCacheLine(cfg, inhibitCacheRewrites === true);
   if (cache) console.log(`  ${label('Prompt cache:')}${cache}`);
   if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
+  if (cfg.summaryFallbackModelIds?.length) console.log(`  ${label('Summary reserves:')}${cfg.summaryFallbackModelIds.join(', ')}`);
   console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
   cfg.policies.forEach((p, i) => {
     const state = p.enabled ? chalk.green('on ') : chalk.yellow('off');
@@ -1885,6 +1893,7 @@ Examples:
     .option('--mode <mode>', `When to compact: ${COMPACTOR_MODES.join(', ')}`)
     .option('--target <percent>', 'Percent of the model context window to aim for (10-100, default 80)')
     .option('--summary-model <id>', 'Model used by the llm-summary policy')
+    .option('--summary-fallback <ids>', 'Reserve models tried in order when the summary model fails, times out or answers nothing (comma-separated; empty string clears)')
     .option('--context-check <on|off>', 'Skip an attempt whose model cannot hold the request (default on)')
     .option('--enable <policy>', `Enable a policy, appended if absent (repeatable): ${COMPACTOR_POLICY_IDS.join(', ')}`, collect)
     .option('--disable <policy>', 'Disable a policy, kept in the list (repeatable)', collect)
@@ -1896,6 +1905,7 @@ Examples:
   routerly router compactor set my-api --mode if-needed --enable clear-tool-results --enable condense
   routerly router compactor set my-api --mode over-threshold --target 70 --keep clear-tool-results=5
   routerly router compactor set my-api --enable truncate-oldest --enable llm-summary --summary-model openai/gpt-4o-mini
+  routerly router compactor set my-api --summary-fallback openai/gpt-4o-mini,anthropic/claude-3-5-haiku
   routerly router compactor set my-api --order condense,clear-tool-results --disable truncate-oldest
 `)
     .action(async (nameOrId: string, opts: CompactorSetOpts) => {
