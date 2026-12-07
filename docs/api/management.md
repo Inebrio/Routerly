@@ -2357,6 +2357,8 @@ DELETE /api/routers/:id
 GET /api/routers/:id/tokens
 ```
 
+`lastUsedAt` is refreshed at most once a minute per token. Recording it changes only that token, under the same file lock as every save, so a request that uses the token never undoes a router save made at the same time; it does not change the router or token [revision](#revisions).
+
 ### Create token
 
 ```

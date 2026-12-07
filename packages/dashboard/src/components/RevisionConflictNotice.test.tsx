@@ -18,6 +18,19 @@ describe('RevisionConflictNotice (ROUT-1254)', () => {
     expect(onReload).toHaveBeenCalledTimes(1);
   });
 
+  it('scrolls itself into view when it appears, so a long tab does not hide it', () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      render(<RevisionConflictNotice onReload={vi.fn()} />);
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('partial: says a part was saved instead', () => {
     render(<RevisionConflictNotice partial onReload={vi.fn()} />);
     const note = screen.getByRole('status');

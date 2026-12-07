@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 
@@ -18,8 +19,14 @@ export function RevisionConflictNotice({ partial, reloading, onReload }: {
   onReload: () => void;
 }) {
   const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  // The notice sits at the top of the form and the save button at the bottom of long tabs: bring it into view
+  // when it appears, so a refused save is never silent (DESIGN principle 7).
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }, [partial]);
   return (
-    <div className="notice-warning" role="status" data-testid="revision-conflict" style={{ flexDirection: 'column', marginBottom: 16 }}>
+    <div ref={ref} className="notice-warning" role="status" data-testid="revision-conflict" style={{ flexDirection: 'column', marginBottom: 16 }}>
       <strong>{t(partial ? 'common.revisionConflict.partial' : 'common.revisionConflict.title')}</strong>
       <span>{t('common.revisionConflict.discard')}</span>
       <div>
