@@ -7,7 +7,7 @@ import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RouterConfig, RoutingPolicy } from '@routerly/shared';
 import { ConfigUpdateAbort, readConfig, updateConfig, writeConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
-import { diffConfig, recordChange, PROFILE_CHANGE_FIELDS, ROUTER_CHANGE_FIELDS } from '../audit/config-changes.js';
+import { diffConfig, recordChange, revertConflictBody, PROFILE_CHANGE_FIELDS, ROUTER_CHANGE_FIELDS } from '../audit/config-changes.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
 import { getBuiltin } from '../routing/profiles/presets.js';
@@ -272,6 +272,12 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(404).send({ error: 'Not found' });
     }
     const current = userProfiles[idx]!;
+    // The write is not under a lock (QUALITY-DEBT): an undo checks right before reading the body, the shortest window available.
+    const conflict = revertConflictBody(current, PROFILE_CHANGE_FIELDS);
+    if (conflict) return reply.status(409).send(conflict);
+    // null on a plain field removes it (ROUT-1205: undo of a first-time value); validators see it as omitted.
+    const clearFields = ['rankingAlgorithm', 'rankingDecision', 'traceContent', 'fallbackStrategy'].filter(f => (req.body as Record<string, unknown> | null)?.[f] === null);
+    for (const f of clearFields) delete (req.body as Record<string, unknown>)[f];
     const parsed = PATCH_SCHEMAS[current.kind].safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     if (misplacedPrivacy(current.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
@@ -316,6 +322,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
     const nextPrivacy = patchPrivacy === undefined ? currentPrivacy : patchPrivacy;
     const updated = bumpVersion({ ...currentRest, ...patchRest, ...(nextCallConfig ? { callConfig: nextCallConfig } : {}), ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}) } as Profile);
+    for (const f of clearFields) delete (updated as unknown as Record<string, unknown>)[f];
     assertWritableProfile(updated); // defensive - userProfiles entries are always builtin:false already
     userProfiles[idx] = updated;
     await writeConfig('profiles', userProfiles);
@@ -390,6 +397,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         // a router cannot end up bound through two different fields.
         // Applied to the copy read under the lock, so a token or edit saved meanwhile is kept.
         before = routers[idx]!;
+        const conflict = revertConflictBody(before, ROUTER_CHANGE_FIELDS);
+        if (conflict) throw new ConfigUpdateAbort(409, conflict);
         const { profileId: _legacy, ...router } = routers[idx]!;
         const next: Record<string, unknown> = { ...router };
         for (const { field, value } of changes) {
