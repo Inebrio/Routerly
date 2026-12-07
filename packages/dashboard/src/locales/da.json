@@ -4997,6 +4997,12 @@
       "thresholds": "Token-tærskler",
       "output": "Grænse for output-token",
       "client": "Værdier, klienten allerede har sendt"
+    },
+    "fixedEffort": {
+      "label": "Fast indsats pr. opgave",
+      "hint": "En opgaves værktøjstrin beholder indsatsen fra første runde; outputgrænse og detaljeringsgrad følger hver runde.",
+      "unused": "Ingen kolonne bestemmer indsatsen: indstillingen gælder, når du angiver en.",
+      "pinned": "{{option}} er slået til: runder fastlåst til modellen beholder allerede deres indsats; denne indstilling beholder den også, når modellen skifter."
     }
   },
   "privacy": {

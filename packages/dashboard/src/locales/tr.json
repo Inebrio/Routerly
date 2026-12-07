@@ -4997,6 +4997,12 @@
       "thresholds": "Token eşikleri",
       "output": "Çıktı token sınırı",
       "client": "İstemcinin zaten gönderdiği değerler"
+    },
+    "fixedEffort": {
+      "label": "Görev başına sabit çaba",
+      "hint": "Bir görevin araç adımları ilk turun çabasını korur; çıktı sınırı ve ayrıntı düzeyi her turu izler.",
+      "unused": "Hiçbir sütun çabayı belirlemiyor: seçenek, bir tane ayarladığınızda uygulanır.",
+      "pinned": "{{option}} açık: modele sabitlenen turlar çabalarını zaten korur; bu seçenek model değiştiğinde de korur."
     }
   },
   "privacy": {

@@ -4997,6 +4997,12 @@
       "thresholds": "Ngưỡng token",
       "output": "Giới hạn token đầu ra",
       "client": "Giá trị client đã gửi sẵn"
+    },
+    "fixedEffort": {
+      "label": "Nỗ lực cố định cho mỗi tác vụ",
+      "hint": "Các bước dùng công cụ của một tác vụ giữ nỗ lực của vòng đầu tiên; giới hạn đầu ra và độ chi tiết theo từng vòng.",
+      "unused": "Không có cột nào quyết định nỗ lực: tùy chọn được áp dụng khi bạn đặt một giá trị.",
+      "pinned": "{{option}} đang bật: các vòng được ghim vào mô hình đã giữ nỗ lực của chúng; tùy chọn này giữ nó cả khi mô hình thay đổi."
     }
   },
   "privacy": {

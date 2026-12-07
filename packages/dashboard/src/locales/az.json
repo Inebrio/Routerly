@@ -4997,6 +4997,12 @@
       "thresholds": "Token hədləri",
       "output": "Çıxış token limiti",
       "client": "Client tərəfindən artıq göndərilən dəyərlər"
+    },
+    "fixedEffort": {
+      "label": "Hər tapşırıq üçün sabit səy",
+      "hint": "Tapşırığın alət addımları ilk raundun səyini saxlayır; çıxış limiti və təfərrüat hər raunda uyğun olur.",
+      "unused": "Heç bir sütun səyi müəyyən etmir: seçim birini təyin etdikdə tətbiq olunur.",
+      "pinned": "{{option}} aktivdir: modelə bağlanmış raundlar səyi artıq saxlayır; bu seçim model dəyişəndə də onu saxlayır."
     }
   },
   "privacy": {

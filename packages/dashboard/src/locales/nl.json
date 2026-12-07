@@ -4997,6 +4997,12 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
+    },
+    "fixedEffort": {
+      "label": "Vaste inspanning per taak",
+      "hint": "De toolstappen van een taak behouden de inspanning van de eerste ronde; uitvoerlimiet en uitgebreidheid volgen elke ronde.",
+      "unused": "Geen kolom bepaalt de inspanning: de optie geldt zodra je er een instelt.",
+      "pinned": "{{option}} staat aan: rondes die aan het model zijn vastgezet behouden hun inspanning al; deze optie behoudt die ook als het model wisselt."
     }
   },
   "privacy": {

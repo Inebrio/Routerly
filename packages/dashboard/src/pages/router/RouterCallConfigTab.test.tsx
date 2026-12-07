@@ -112,3 +112,33 @@ describe('RouterCallConfigTab (ROUT-841)', () => {
     expect(screen.queryByRole('button', { name: /save call settings/i })).not.toBeInTheDocument();
   });
 });
+
+describe('RouterCallConfigTab — fixed effort per task (ROUT-1252)', () => {
+  it('a new router: enabling preselects the switch and Save sends fixedEffortPerTask true', async () => {
+    renderTab(base);
+    fireEvent.click(screen.getByRole('switch', { name: /enable call configuration/i }));
+    expect(screen.getByRole('switch', { name: /^Fixed effort per task/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: /save call settings/i }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect((mockUpdate.mock.calls[0]![1] as { callConfig: { fixedEffortPerTask?: boolean } }).callConfig.fixedEffortPerTask).toBe(true);
+  });
+  it('a router with a saved configuration without the field shows it off', () => {
+    renderTab(withCfg);
+    expect(screen.getByRole('switch', { name: /^Fixed effort per task/ })).not.toBeChecked();
+  });
+  it('with keepModelInToolLoop on the note says pinned rounds already keep the effort; also on an inherited profile', async () => {
+    renderTab({ ...withCfg, keepModelInToolLoop: true });
+    expect(screen.getByTestId('call-config-fixed-effort-pinned')).toBeInTheDocument();
+    mockProfiles.mockResolvedValue([{ id: 'p1', kind: 'routing', label: 'P', callConfig: withCfg.callConfig }]);
+    renderTab({ ...base, keepModelInToolLoop: true, routingProfileId: 'p1' });
+    await waitFor(() => expect(screen.getAllByTestId('call-config-fixed-effort-pinned')).toHaveLength(2));
+  });
+  it('without router:write the switch is visible and disabled, and no save button', () => {
+    mockUseAuth.mockReturnValue({ can: (p: string) => p !== 'router:write' } as unknown as ReturnType<typeof useAuth>);
+    renderTab({ ...withCfg, callConfig: { ...withCfg.callConfig, fixedEffortPerTask: true } });
+    const sw = screen.getByRole('switch', { name: /^Fixed effort per task/ });
+    expect(sw).toBeChecked();
+    expect(sw).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /save call settings/i })).toBeNull();
+  });
+});

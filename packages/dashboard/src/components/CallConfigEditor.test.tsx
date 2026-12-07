@@ -77,7 +77,7 @@ describe('CallConfigEditor', () => {
     render(<CallConfigEditor value={undefined} onChange={onChange} />);
     expect(screen.getByTestId('call-config-editor')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('switch', { name: /enable call configuration/i }));
-    expect(onChange).toHaveBeenCalledWith({ enabled: true, tiers: {}, policies: [{ type: 'tokens', enabled: false }, { type: 'llm', enabled: false }, { type: 'decision', enabled: false }] });
+    expect(onChange).toHaveBeenCalledWith({ enabled: true, tiers: {}, fixedEffortPerTask: true, policies: [{ type: 'tokens', enabled: false }, { type: 'llm', enabled: false }, { type: 'decision', enabled: false }] });
   });
 
   it('no policy is on at first opening (ROUT-306): three switches off, the warning and the preview say the request is not modified', () => {
@@ -385,5 +385,56 @@ describe('CallConfigEditor — decision policy data notice (ROUT-1016)', () => {
   it('read-only shows no data notice', () => {
     render(<CallConfigEditor value={decisionCfg('local/decider')} onChange={vi.fn()} readOnly />);
     expect(within(screen.getByTestId('call-config-model-decision')).queryByRole('note')).toBeNull();
+  });
+});
+
+describe('CallConfigEditor — fixed effort per task (ROUT-1252)', () => {
+  const sw = () => screen.getByRole('switch', { name: /^Fixed effort per task/ });
+  it('a configuration that did not exist is preselected on when the operator enables it', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<CallConfigEditor value={undefined} onChange={onChange} />);
+    expect(screen.queryByTestId('call-config-fixed-effort')).toBeNull();
+    fireEvent.click(screen.getByRole('switch', { name: /enable call configuration/i }));
+    const next = onChange.mock.calls[0]![0];
+    expect(next.fixedEffortPerTask).toBe(true);
+    rerender(<CallConfigEditor value={next} onChange={onChange} />);
+    expect(sw()).toBeChecked();
+    // No column decides the effort yet: the switch stays visible and says so.
+    expect(screen.getByTestId('call-config-fixed-effort-unused')).toHaveTextContent('No column decides the effort');
+  });
+  it('an existing configuration without the field stays off, also when re-enabled (no migration, L12)', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<CallConfigEditor value={simpleOn} onChange={onChange} />);
+    expect(sw()).not.toBeChecked();
+    expect(screen.queryByTestId('call-config-fixed-effort-unused')).toBeNull();
+    rerender(<CallConfigEditor value={{ ...simpleOn, enabled: false }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('switch', { name: /enable call configuration/i }));
+    expect(onChange.mock.calls[0]![0].fixedEffortPerTask).toBeUndefined();
+  });
+  it('turning it on saves true, turning it off stores absence', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<CallConfigEditor value={simpleOn} onChange={onChange} />);
+    fireEvent.click(sw());
+    expect(onChange.mock.calls[0]![0].fixedEffortPerTask).toBe(true);
+    rerender(<CallConfigEditor value={{ ...simpleOn, fixedEffortPerTask: true }} onChange={onChange} />);
+    fireEvent.click(sw());
+    expect('fixedEffortPerTask' in onChange.mock.calls[1]![0]).toBe(false);
+  });
+  it('effort imposed only through the client-values override counts as managed', () => {
+    render(<CallConfigEditor value={{ enabled: true, tiers: {}, clientValues: { effort: 'override' }, fixedEffortPerTask: true }} onChange={vi.fn()} />);
+    expect(screen.queryByTestId('call-config-fixed-effort-unused')).toBeNull();
+  });
+  it('says the effort is already kept on pinned rounds when keepModelInToolLoop is on', () => {
+    const { unmount } = render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} />);
+    expect(screen.queryByTestId('call-config-fixed-effort-pinned')).toBeNull();
+    unmount();
+    render(<CallConfigEditor value={simpleOn} onChange={vi.fn()} keepModelInToolLoop />);
+    expect(screen.getByTestId('call-config-fixed-effort-pinned')).toHaveTextContent('Same model during tool use is on');
+  });
+  it('read-only: visible, disabled, docs link still reachable', () => {
+    render(<CallConfigEditor value={{ ...simpleOn, fixedEffortPerTask: true }} onChange={vi.fn()} readOnly />);
+    expect(sw()).toBeChecked();
+    expect(sw()).toBeDisabled();
+    expect(within(screen.getByTestId('call-config-fixed-effort')).getByRole('link')).toHaveAttribute('href', expect.stringContaining('call-configuration#fixed-effort-per-task'));
   });
 });

@@ -4997,6 +4997,12 @@
       "thresholds": "Tokenkynnykset",
       "output": "Ulostulotokenien raja",
       "client": "Asiakkaan jo lähettämät arvot"
+    },
+    "fixedEffort": {
+      "label": "Kiinteä panostus tehtävää kohden",
+      "hint": "Tehtävän työkaluvaiheet säilyttävät ensimmäisen kierroksen panostuksen; tulosteen raja ja monisanaisuus seuraavat jokaista kierrosta.",
+      "unused": "Mikään sarake ei määritä panostusta: asetus pätee, kun asetat sellaisen.",
+      "pinned": "{{option}} on käytössä: malliin kiinnitetyt kierrokset säilyttävät jo panostuksensa; tämä asetus säilyttää sen myös mallin vaihtuessa."
     }
   },
   "privacy": {

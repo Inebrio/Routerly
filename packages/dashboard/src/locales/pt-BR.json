@@ -4998,6 +4998,12 @@
       "thresholds": "Limites de tokens",
       "output": "Limite de tokens de saída",
       "client": "Valores já enviados pelo cliente"
+    },
+    "fixedEffort": {
+      "label": "Esforço fixo por tarefa",
+      "hint": "As etapas com ferramentas de uma tarefa mantêm o esforço da primeira rodada; o limite de saída e a verbosidade seguem cada rodada.",
+      "unused": "Nenhuma coluna decide o esforço: a opção se aplica quando você definir um.",
+      "pinned": "{{option}} está ativado: as rodadas fixadas no modelo já mantêm o esforço; esta opção o mantém também quando o modelo muda."
     }
   },
   "privacy": {

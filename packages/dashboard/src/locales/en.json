@@ -4998,6 +4998,12 @@
       "thresholds": "Token thresholds",
       "output": "Output token limit",
       "client": "Values already sent by the client"
+    },
+    "fixedEffort": {
+      "label": "Fixed effort per task",
+      "hint": "A task's tool steps keep the effort of its first round; output cap and verbosity follow each round.",
+      "unused": "No column decides the effort: the option applies when you set one.",
+      "pinned": "{{option}} is on: rounds pinned to the model already keep their effort; this option keeps it also when the model changes."
     }
   },
   "privacy": {

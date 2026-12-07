@@ -4997,6 +4997,12 @@
       "thresholds": "Mga threshold ng token",
       "output": "Limitasyon ng output token",
       "client": "Mga value na naipadala na ng client"
+    },
+    "fixedEffort": {
+      "label": "Nakapirming pagsisikap bawat gawain",
+      "hint": "Pinapanatili ng mga hakbang na may tool ng isang gawain ang pagsisikap ng unang round nito; sinusunod ng output cap at verbosity ang bawat round.",
+      "unused": "Walang column na nagpapasya ng pagsisikap: ilalapat ang opsyon kapag nagtakda ka ng isa.",
+      "pinned": "Naka-on ang {{option}}: pinapanatili na ng mga round na naka-pin sa model ang kanilang pagsisikap; pinapanatili ito ng opsyong ito kahit magbago ang model."
     }
   },
   "privacy": {
