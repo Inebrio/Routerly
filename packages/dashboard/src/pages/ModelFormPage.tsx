@@ -419,6 +419,9 @@ export function ModelFormPage() {
             setForm({ ...EMPTY_FORM, provider, endpoint: catEndpoints[provider] ?? '', id: seedId });
             if (seedId) applyPreset(provider, seedId, catModels);
           }
+          // Same as picking the connection by hand (T205): a custom connection already names its upstream provider.
+          const upstream = matchedConnection?.providerId === provider ? matchedConnection.providerName : undefined;
+          if (upstream) setForm(f => ({ ...f, customProviderName: upstream }));
         }
       } catch (e) {
         setErr(e instanceof Error ? e.message : t('models.form.errors.loadFailed'));
@@ -516,14 +519,16 @@ export function ModelFormPage() {
 
   function applyPreset(provider: Provider, modelId: string, pm: Record<string, ProviderModel[]> = PROVIDER_MODELS) {
     const preset = pm[provider]?.find(m => m.id === modelId);
+    // A type the operator picked is a choice, not a default: a preset fills prices, never the type.
+    const presetKind = (derived: SelectableKind): SelectableKind => (kindTouched ? kind : derived);
     if (!preset) {
       setForm(f => ({ ...f, id: modelId, inputPerMillion: '', outputPerMillion: '', cachePerMillion: '', cacheWritePerMillion: '', contextWindow: '' }));
       setTierRows([]); setShowAdvanced(false);
-      applyKind(servingKind({ id: modelId }), modelId, false); setPriceUntracked(false);
+      applyKind(presetKind(servingKind({ id: modelId })), modelId, false); setPriceUntracked(false);
       return;
     }
     const presetCaps = editableCapabilities(preset.capabilities);
-    applyKind(servingKind({ id: modelId, capabilities: presetCaps }), modelId, false, presetCaps);
+    applyKind(presetKind(servingKind({ id: modelId, capabilities: presetCaps })), modelId, false, presetCaps);
     setPriceUntracked(preset.input === undefined || preset.output === undefined);
     setForm(f => ({
       ...f,

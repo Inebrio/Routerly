@@ -1608,7 +1608,8 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 @media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
 /* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
-.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+/* Never wider than its container: on a phone the choices wrap, all visible, instead of spilling out of the card. */
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
 .segmented-item:last-child { border-inline-end: 0; }
 .segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
