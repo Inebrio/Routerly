@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} tawag na nasukat",
       "callsMeasured_other": "{{count}} na tawag na nasukat",
       "empty": "Walang tawag sa window na ito pa. Ituro ang isang client sa experiment token upang magsimula ang paghambing.",
+      "countingRule": "Ang binibilang lang ay ang mga completion call na ginawa gamit ang token ng eksperimento; hindi binibilang ang mga tawag na gamit ang token ng router, kahit ng isa sa mga variant nito.",
+      "emptyWindow": {
+        "title": "Walang nasukat na completion call sa panahong ito",
+        "uncounted": "{{count}} record ng eksperimentong ito ang hindi nabilang: hindi ito completion call ng client (halimbawa embeddings, audio, larawan, rerank, o mga panloob na tawag para sa routing at guardrail) o wala itong nakatalagang variant.",
+        "uncounted_other": "{{count}} record ng eksperimentong ito ang hindi nabilang: hindi sila mga completion call ng client (halimbawa embeddings, audio, larawan, rerank, o mga panloob na tawag para sa routing at guardrail) o wala silang nakatalagang variant.",
+        "openToken": "Buksan ang token ng eksperimento"
+      },
       "notConclusive": "Hindi pa konklusibo: kailangan ng bawat variant ng hindi bababa sa {{minSamples}} tawag sa window na ito. ",
       "explanation": "Ang mas magandang halaga sa bawat pares ay naka-highlight: mas mura kada tawag, mas mabilis, mas mataas na judge score. Ang porsyento sa ilalim ng halaga ay ang distansya nito mula sa pinakamahusay na arm. Ang judge score ay isang running average sa buong buhay ng eksperimento, kaya ito ang isang figure na hindi napapaikli ng window.",
       "lowSample": "Mababang sample",

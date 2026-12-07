@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { routerWrite, fail as failWithCode } from '../lib/router-write.js';
 import { warnIfFeatureOff } from '../lib/feature-switch.js';
 import { OPTIMIZER_CATALOG, OPTIMIZER_FIXTURES, optimizerFixture, optimizerLabel, optimizerThreshold } from '@routerly/shared';
 import type { RouterConfig, OptimizerStep, OptimizerId, OptimizerCacheMode, OptimizerCacheSafety, Message } from '@routerly/shared';
@@ -303,7 +304,7 @@ Examples:
           || opts.threshold.length > 0 || opts.checkpoint !== undefined || opts.order !== undefined;
 
         const updated = mutating
-          ? await api<RouterConfig>('PUT', `/api/routers/${encodeURIComponent(router.id)}`, {
+          ? await routerWrite<RouterConfig>('PUT', router, '', {
             name: router.name,
             models: router.models,
             ...(router.routingModelId !== undefined ? { routingModelId: router.routingModelId } : {}),
@@ -337,7 +338,7 @@ Examples:
           console.log(table.toString());
         }
       } catch (err) {
-        reportError(err);
+        failWithCode(err, opts.json);
       }
     });
 

@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} çağırış ölçülüb",
       "callsMeasured_other": "{{count}} çağırış ölçülüb",
       "empty": "Bu pəncərədə hələ çağırış yoxdur. Müqayisəyə başlamaq üçün eksperiment tokenini müştəriyə yönləndirin.",
+      "countingRule": "Yalnız eksperiment tokeni ilə edilən completion çağırışları sayılır; routerin tokeni ilə, hətta onun variantlarından birininki olsa belə, edilən çağırışlar sayılmır.",
+      "emptyWindow": {
+        "title": "Bu dövrdə ölçülmüş completion çağırışı yoxdur",
+        "uncounted": "Bu eksperimentin {{count}} qeydi sayılmadı: müştərinin completion çağırışı deyil (məsələn embeddings, audio, şəkillər, rerank və ya daxili marşrutlaşdırma və guardrail çağırışları) və ya ona variant təyin edilməyib.",
+        "uncounted_other": "Bu eksperimentin {{count}} qeydi sayılmadı: müştərinin completion çağırışları deyil (məsələn embeddings, audio, şəkillər, rerank və ya daxili marşrutlaşdırma və guardrail çağırışları) və ya onlara variant təyin edilməyib.",
+        "openToken": "Eksperiment tokenini aç"
+      },
       "notConclusive": "Hələ qəti deyil: hər variant bu pəncərədə ən azı {{minSamples}} çağırışa ehtiyac duyur. ",
       "explanation": "Hər cütün daha yaxşı göstəricisi vurğulanıb: çağırış üzrə daha ucuz, daha sürətli, daha yüksək qiymətləndirici balı. Bir dəyərin altındaki faiz onun ən yaxşı qoldan olan fərqidir. Qiymətləndirici balı eksperimentin bütün ömrü üzrə davamlı ortadır, buna görə də pəncərənin azaltmadığı yeganə göstəricidir.",
       "lowSample": "Az nümunə",

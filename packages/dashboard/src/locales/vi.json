@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} cuộc gọi được đo",
       "callsMeasured_other": "{{count}} cuộc gọi được đo",
       "empty": "Chưa có cuộc gọi nào trong cửa sổ này. Hướng khách hàng đến token thí nghiệm để bắt đầu so sánh.",
+      "countingRule": "Chỉ tính các lệnh gọi hoàn thành dùng token của thử nghiệm; các lệnh gọi dùng token của router, kể cả của một biến thể của nó, không được tính.",
+      "emptyWindow": {
+        "title": "Không có lệnh gọi hoàn thành nào được đo trong khoảng thời gian này",
+        "uncounted": "{{count}} bản ghi của thử nghiệm này không được tính: đó không phải lệnh gọi hoàn thành của client (ví dụ embeddings, âm thanh, hình ảnh, rerank hoặc lệnh gọi nội bộ cho định tuyến và guardrail) hoặc không có biến thể được gán.",
+        "uncounted_other": "{{count}} bản ghi của thử nghiệm này không được tính: đó không phải lệnh gọi hoàn thành của client (ví dụ embeddings, âm thanh, hình ảnh, rerank hoặc lệnh gọi nội bộ cho định tuyến và guardrail) hoặc không có biến thể được gán.",
+        "openToken": "Mở token của thử nghiệm"
+      },
       "notConclusive": "Chưa đủ thuyết phục: mỗi biến thể cần ít nhất {{minSamples}} cuộc gọi trong cửa sổ này. ",
       "explanation": "Số liệu tốt hơn của mỗi cặp được tôi: rẻ hơn trên mỗi cuộc gọi, nhanh hơn, điểm thẩm phán cao hơn. Phần trăm dưới một giá trị là khoảng cách của nó từ tay cánh tốt nhất. Điểm xét xử là trung bình chạy trên toàn bộ cuộc sống của thí nghiệm, vì vậy nó là con số duy nhất mà cửa sổ không thu hẹp.",
       "lowSample": "Mẫu thấp",

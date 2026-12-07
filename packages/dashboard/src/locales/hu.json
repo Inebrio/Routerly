@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} hívás mérve",
       "callsMeasured_other": "{{count}} hívás mérve",
       "empty": "Ebben az ablakban még nincsenek hívások. Mutasson az kliensét az kísérlet tokenját az összehasonlítás megkezdéséhez.",
+      "countingRule": "Csak a kísérlet tokenjével indított completion-hívások számítanak; egy router tokenjével indított hívások – még ha az egyik változatáé is – nem számítanak.",
+      "emptyWindow": {
+        "title": "Ebben az időszakban nem mértünk completion-hívást",
+        "uncounted": "A kísérlet {{count}} rekordja nem lett beszámítva: nem a kliens completion-hívása (például embeddings, hang, képek, rerank vagy belső útválasztási és guardrail-hívások), vagy nincs hozzárendelt változata.",
+        "uncounted_other": "A kísérlet {{count}} rekordja nem lett beszámítva: nem a kliens completion-hívásai (például embeddings, hang, képek, rerank vagy belső útválasztási és guardrail-hívások), vagy nincs hozzárendelt változatuk.",
+        "openToken": "A kísérlet tokenjének megnyitása"
+      },
       "notConclusive": "Még nem meggyőző: minden változatnak szükséges legalább {{minSamples}} hívások az ablakban. ",
       "explanation": "Az minden pár jobb száma kiemelve: olcsóbb soronként, gyorsabban, magasabb bíró pontszám. Az szám alatt lévő százalék az távolsága az legjobb kar. Az bíró pontszám az kísérlet egész életéből futó átlag, így az az egy adat az ablak nem szűk.",
       "lowSample": "Alacsony minta",

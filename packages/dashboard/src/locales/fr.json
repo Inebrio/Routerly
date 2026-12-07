@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} appel mesuré",
       "callsMeasured_other": "{{count}} appels mesurés",
       "empty": "Aucun appel dans cette fenêtre pour l'instant. Pointez un client vers le jeton d'expérience pour commencer la comparaison.",
+      "countingRule": "Seuls les appels de complétion effectués avec le jeton de l'expérience sont comptés ; ceux effectués avec le jeton d'un routeur, même d'une de ses variantes, ne le sont pas.",
+      "emptyWindow": {
+        "title": "Aucun appel de complétion mesuré dans cette période",
+        "uncounted": "{{count}} enregistrement de cette expérience n'a pas été compté : ce n'est pas un appel de complétion du client (par exemple embeddings, audio, images, rerank ou appels internes de routage et de garde-fous) ou il n'a pas de variante attribuée.",
+        "uncounted_other": "{{count}} enregistrements de cette expérience n'ont pas été comptés : ce ne sont pas des appels de complétion du client (par exemple embeddings, audio, images, rerank ou appels internes de routage et de garde-fous) ou ils n'ont pas de variante attribuée.",
+        "openToken": "Ouvrir le jeton de l'expérience"
+      },
       "notConclusive": "Pas encore concluant : chaque variante a besoin d'au moins {{minSamples}} appels dans cette fenêtre.",
       "explanation": "Le meilleur chiffre de chaque paire est mis en évidence : moins cher par appel, plus rapide, score de juge plus élevé. Le pourcentage sous une valeur est sa distance par rapport au meilleur bras. Le score du juge est une moyenne mobile sur toute la vie de l'expérience, donc c'est le chiffre unique que la fenêtre ne réduit pas.",
       "lowSample": "Faible échantillon",

@@ -86,7 +86,7 @@ describe('reorder_router_models and set_router_quota_last_resort on PUT /api/rou
   it('reorder keeps the rows and records a router:update entry with changes, via mcp and the token id', async () => {
     const res = await call('admin', 'reorder_router_models', { routerId: 'support', modelIds: ['c/3', 'a/1', 'b/2'] })
     expect(res.isError).toBe(false)
-    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', models: [{ modelId: 'c/3' }, { modelId: 'a/1', prompt: 'p' }, { modelId: 'b/2' }] })
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', models: [{ modelId: 'c/3' }, { modelId: 'a/1', prompt: 'p' }, { modelId: 'b/2' }], revision: expect.any(String) })
     expect(order('support')).toEqual(['c/3', 'a/1', 'b/2'])
     expect(routerOf('support').models[1]).toMatchObject({ modelId: 'a/1', enabled: false, prompt: 'p' })
     await settle()
@@ -135,7 +135,7 @@ describe('reorder_router_models and set_router_quota_last_resort on PUT /api/rou
 
   it('set_router_quota_last_resort writes through the route and audits it; a passthrough router is refused', async () => {
     const res = await call('admin', 'set_router_quota_last_resort', { routerId: 'support', enabled: true })
-    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', quotaLastResort: true })
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'support', quotaLastResort: true, revision: expect.any(String) })
     expect(routerOf('support').quotaLastResort).toBe(true)
     await settle()
     expect(changeEntries()[0]).toMatchObject({ action: 'router:update', details: { via: 'mcp', tokenId: 'tok-admin' } })

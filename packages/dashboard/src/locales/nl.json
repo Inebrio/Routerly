@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} oproep gemeten",
       "callsMeasured_other": "{{count}} oproepen gemeten",
       "empty": "Nog geen oproepen in dit venster. Wijs een client naar het experimenttoken om de vergelijking te starten.",
+      "countingRule": "Alleen completion-aanroepen met het token van het experiment worden geteld; aanroepen met het token van een router, ook van een van zijn varianten, tellen niet mee.",
+      "emptyWindow": {
+        "title": "Geen completion-aanroepen gemeten in deze periode",
+        "uncounted": "{{count}} record van dit experiment is niet geteld: het is geen completion-aanroep van de client (bijvoorbeeld embeddings, audio, afbeeldingen, rerank of interne routing- en guardrail-aanroepen) of heeft geen toegewezen variant.",
+        "uncounted_other": "{{count}} records van dit experiment zijn niet geteld: het zijn geen completion-aanroepen van de client (bijvoorbeeld embeddings, audio, afbeeldingen, rerank of interne routing- en guardrail-aanroepen) of ze hebben geen toegewezen variant.",
+        "openToken": "Token van het experiment openen"
+      },
       "notConclusive": "Nog niet overtuigend: elke variant heeft minstens {{minSamples}} oproepen in dit venster nodig. ",
       "explanation": "De betere figuur van elk paar wordt gemarkeerd: goedkoper per oproep, sneller, hogere beoordelingsscore. Het percentage onder een waarde is de afstand tot de beste arm. De beoordelingsscore is een lopend gemiddelde over het hele leven van het experiment, dus het is de ene figuur die het venster niet versmalt.",
       "lowSample": "Lage steekproef",

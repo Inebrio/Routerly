@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} wymierzone wywołanie",
       "callsMeasured_other": "{{count}} wymierzone wywołania",
       "empty": "Brak jeszcze połączeń w tym oknie. Wskaż klienta na token eksperymentu, aby rozpocząć porównanie.",
+      "countingRule": "Liczone są tylko wywołania completion wykonane tokenem eksperymentu; wywołania wykonane tokenem routera, nawet jednego z jego wariantów, nie są liczone.",
+      "emptyWindow": {
+        "title": "Brak zmierzonych wywołań completion w tym okresie",
+        "uncounted": "{{count}} rekord tego eksperymentu nie został policzony: nie jest wywołaniem completion klienta (na przykład embeddings, audio, obrazy, rerank lub wewnętrzne wywołania routingu i guardrail) albo nie ma przypisanego wariantu.",
+        "uncounted_other": "Rekordy tego eksperymentu nie zostały policzone ({{count}}): nie są wywołaniami completion klienta (na przykład embeddings, audio, obrazy, rerank lub wewnętrzne wywołania routingu i guardrail) albo nie mają przypisanego wariantu.",
+        "openToken": "Otwórz token eksperymentu"
+      },
       "notConclusive": "Jeszcze nie ostateczne: każdy wariant potrzebuje co najmniej {{minSamples}} wywołań w tym oknie. ",
       "explanation": "Lepsza liczba każdej pary jest wyróżniana: tańsza na wywołanie, szybciej, wyższy wynik sędziego. Procent pod wartością to jego odległość od najlepszej ramienia. Wynik sędziego jest średnią bieżącą na całą życie eksperymentu, więc jest to jedyna liczba, którą okno nie zawęża.",
       "lowSample": "Niska próba",

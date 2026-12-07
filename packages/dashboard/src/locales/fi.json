@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} kutsu mitattu",
       "callsMeasured_other": "{{count}} kutsua mitattu",
       "empty": "Ei kutsuja tässä ikkunassa vielä. Osoita asiakas kokeilun tokeniin aloittaaksesi vertailun.",
+      "countingRule": "Vain kokeen tunnuksella tehdyt completion-kutsut lasketaan; reitittimen tunnuksella tehtyjä kutsuja ei lasketa, vaikka tunnus kuuluisi jollekin sen varianteista.",
+      "emptyWindow": {
+        "title": "Tällä aikavälillä ei mitattu completion-kutsuja",
+        "uncounted": "{{count}} tämän kokeen tietue jätettiin laskematta: se ei ole asiakkaan completion-kutsu (esimerkiksi embeddings, ääni, kuvat, rerank tai sisäiset reititys- ja guardrail-kutsut) tai sillä ei ole määritettyä varianttia.",
+        "uncounted_other": "{{count}} tämän kokeen tietuetta jätettiin laskematta: ne eivät ole asiakkaan completion-kutsuja (esimerkiksi embeddings, ääni, kuvat, rerank tai sisäiset reititys- ja guardrail-kutsut) tai niillä ei ole määritettyä varianttia.",
+        "openToken": "Avaa kokeen tunnus"
+      },
       "notConclusive": "Ei vielä lopullinen: joka variantti tarvitsee vähintään {{minSamples}} kutsua tässä ikkunassa. ",
       "explanation": "Kunkin parin paremmasta luvusta korostetaan: halvempi per kutsu, nopeampi, korkeampi arviointipiste. Prosentti arvon alla on sen etäisyys parhaasta vaihtoehdosta. Arviointipiste on liukuva keskiarvo kokeilun koko elinkaaren ajalta, se on se yksi luku, jota ikkuna ei rajaa.",
       "lowSample": "Vähäinen näyte",

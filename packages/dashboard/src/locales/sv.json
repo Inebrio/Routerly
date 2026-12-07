@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} samtal mätt",
       "callsMeasured_other": "{{count}} samtal mätt",
       "empty": "Inga samtal i detta fönster ännu. Peka en klient på experimenttokenen för att börja jämförelsen.",
+      "countingRule": "Endast completion-anrop gjorda med experimentets token räknas; anrop gjorda med en routers token, även en av dess varianter, räknas inte.",
+      "emptyWindow": {
+        "title": "Inga completion-anrop uppmätta i det här tidsfönstret",
+        "uncounted": "{{count}} post i det här experimentet räknades inte: den är inte ett completion-anrop från klienten (till exempel embeddings, ljud, bilder, rerank eller interna routing- och guardrail-anrop) eller saknar tilldelad variant.",
+        "uncounted_other": "{{count}} poster i det här experimentet räknades inte: de är inte completion-anrop från klienten (till exempel embeddings, ljud, bilder, rerank eller interna routing- och guardrail-anrop) eller saknar tilldelad variant.",
+        "openToken": "Öppna experimentets token"
+      },
       "notConclusive": "Inte slutgiltig ännu: varje variant behöver minst {{minSamples}} samtal i detta fönster. ",
       "explanation": "Den bättre figuren för varje par är markerad: billigare per samtal, snabbare, högre domarepoäng. Procentsatsen under ett värde är dess avstånd från den bästa armen. Domarepoänget är ett löpande medelvärde över hela experimentets liv, så det är den enda figur som fönstret inte begränsar.",
       "lowSample": "Låg sampel",

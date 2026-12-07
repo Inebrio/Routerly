@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} llamada medida",
       "callsMeasured_other": "{{count}} llamadas medidas",
       "empty": "Aún no hay llamadas en esta ventana. Apunta un cliente al token del experimento para iniciar la comparación.",
+      "countingRule": "Solo se cuentan las llamadas de completado hechas con el token del experimento; las hechas con el token de un router, aunque sea de una de sus variantes, no se cuentan.",
+      "emptyWindow": {
+        "title": "No se midieron llamadas de completado en este periodo",
+        "uncounted": "{{count}} registro de este experimento no se contó: no es una llamada de completado del cliente (por ejemplo embeddings, audio, imágenes, rerank o llamadas internas de enrutamiento y guardrails) o no tiene una variante asignada.",
+        "uncounted_other": "{{count}} registros de este experimento no se contaron: no son llamadas de completado del cliente (por ejemplo embeddings, audio, imágenes, rerank o llamadas internas de enrutamiento y guardrails) o no tienen una variante asignada.",
+        "openToken": "Abrir el token del experimento"
+      },
       "notConclusive": "Aún no concluyente: cada variante necesita al menos {{minSamples}} llamadas en esta ventana. ",
       "explanation": "El mejor valor de cada par se resalta: más barato por llamada, más rápido, mayor puntuación del juez. El porcentaje bajo un valor es su distancia respecto al mejor. La puntuación del juez es un promedio continuo desde el inicio del experimento, así que es el único valor que la ventana no acota.",
       "lowSample": "Muestra baja",

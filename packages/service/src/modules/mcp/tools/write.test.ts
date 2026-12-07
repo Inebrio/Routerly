@@ -5,6 +5,7 @@ vi.mock('../../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn(),
   updateConfig: vi.fn(),
+  ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
@@ -142,7 +143,7 @@ describe('toggleModelTool', () => {
 
     const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
 
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: false })
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: false, revision: expect.any(String) })
     const written = mockWriteConfig.mock.calls[0]!
     expect(written[0]).toBe('routers')
     expect((written[1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(false)
@@ -154,7 +155,7 @@ describe('toggleModelTool', () => {
 
     const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
 
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: true })
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: true, revision: expect.any(String) })
     expect((mockWriteConfig.mock.calls[0]![1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(true)
   })
 

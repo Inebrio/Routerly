@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} měřené volání",
       "callsMeasured_other": "{{count}} měřených volání",
       "empty": "V tomto okně zatím žádná volání. Namiřte klienta na token experimentu pro zahájení srovnání.",
+      "countingRule": "Počítají se jen volání completion provedená tokenem experimentu; volání provedená tokenem routeru, ani jedné z jeho variant, se nepočítají.",
+      "emptyWindow": {
+        "title": "V tomto období nebyla změřena žádná volání completion",
+        "uncounted": "{{count}} záznam tohoto experimentu nebyl započítán: není to volání completion klienta (například embeddings, audio, obrázky, rerank nebo interní volání směrování a guardrailů) nebo nemá přiřazenou variantu.",
+        "uncounted_other": "Záznamy tohoto experimentu nebyly započítány ({{count}}): nejsou to volání completion klienta (například embeddings, audio, obrázky, rerank nebo interní volání směrování a guardrailů) nebo nemají přiřazenou variantu.",
+        "openToken": "Otevřít token experimentu"
+      },
       "notConclusive": "Zatím neprůkazné: každá varianta potřebuje v tomto okně alespoň {{minSamples}} volání. ",
       "explanation": "Lepší hodnota z každé dvojice je zvýrazněna: levnější na volání, rychlejší, vyšší skóre hodnotitele. Procento pod hodnotou je její odstup od nejlepší varianty. Skóre hodnotitele je běžný průměr za celou dobu existence experimentu, proto je to jediná hodnota, kterou okno neomezuje.",
       "lowSample": "Malý vzorek",

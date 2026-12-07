@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} çağrı ölçüldü",
       "callsMeasured_other": "{{count}} çağrılar ölçüldü",
       "empty": "Bu pencerenin hiç çağrısı yok. Karşılaştırmaya başlamak için istemciyi deney jetonuyla işaret edin.",
+      "countingRule": "Yalnızca deney tokenıyla yapılan completion çağrıları sayılır; bir router tokenıyla, varyantlarından birininki olsa bile, yapılan çağrılar sayılmaz.",
+      "emptyWindow": {
+        "title": "Bu dönemde ölçülmüş completion çağrısı yok",
+        "uncounted": "Bu deneyin {{count}} kaydı sayılmadı: istemcinin completion çağrısı değil (örneğin embeddings, ses, görüntü, rerank veya dahili yönlendirme ve guardrail çağrıları) ya da atanmış bir varyantı yok.",
+        "uncounted_other": "Bu deneyin {{count}} kaydı sayılmadı: istemcinin completion çağrıları değiller (örneğin embeddings, ses, görüntü, rerank veya dahili yönlendirme ve guardrail çağrıları) ya da atanmış bir varyantları yok.",
+        "openToken": "Deney tokenını aç"
+      },
       "notConclusive": "Henüz sonuç verilmemiş: her varyantın bu pencerede en az {{minSamples}} çağrısı olması gerekir.",
       "explanation": "Her çiftin daha iyi rakamı vurgulanan: çağrı başına daha ucuz, daha hızlı, daha yüksek hakim puan. Değerin altında yüzde en iyi koldan uzaklık. Hakim puanı deneyimin tamamı üzerinde çalışan bir ortalamadır, bu nedenle pencere daraltmayan tek rakam.",
       "lowSample": "Düşük örnek",

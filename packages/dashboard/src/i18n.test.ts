@@ -433,3 +433,24 @@ describe('ROUT-1051 router limit hints open with the on state in every locale', 
     });
   }
 });
+
+// ROUT-1226: the explained empty window of the experiment Metrics tab is translated in every locale.
+describe('ROUT-1226 experiment metrics empty window translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) =>
+    k === 'experiments.metrics.countingRule' || k.startsWith('experiments.metrics.emptyWindow.'));
+  it('en: five texts, sentence case', () => {
+    expect(en).toHaveLength(5);
+    expect(en.flatMap(([, v]) => sentenceCaseViolations(v))).toEqual([]);
+  });
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file}: no text left in English, count kept`, () => {
+      const loc = read(file);
+      expect(en.filter(([k, v]) => loc[k] === v || typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k]) => k.includes('uncounted') && !loc[k]!.includes('{{count}}')).map(([k]) => k)).toEqual([]);
+    });
+  }
+});
