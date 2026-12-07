@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} simu iliyopimwa",
       "callsMeasured_other": "{{count}} simu ziliyopimwa",
       "empty": "Hakuna simu katika dirisha hili bado. Mahali mteja kwenye ishara ya jaribio kuanzisha kulinganisha.",
+      "countingRule": "Zinahesabiwa tu simu za ukamilishaji zilizofanywa kwa tokeni ya jaribio; simu zilizofanywa kwa tokeni ya router, hata ya mojawapo ya vibadala vyake, hazihesabiwi.",
+      "emptyWindow": {
+        "title": "Hakuna simu za ukamilishaji zilizopimwa katika kipindi hiki",
+        "uncounted": "Rekodi {{count}} ya jaribio hili haikuhesabiwa: si simu ya ukamilishaji ya mteja (kwa mfano embeddings, sauti, picha, rerank au simu za ndani za uelekezaji na guardrail) au haina kibadala kilichokabidhiwa.",
+        "uncounted_other": "Rekodi {{count}} za jaribio hili hazikuhesabiwa: si simu za ukamilishaji za mteja (kwa mfano embeddings, sauti, picha, rerank au simu za ndani za uelekezaji na guardrail) au hazina kibadala kilichokabidhiwa.",
+        "openToken": "Fungua tokeni ya jaribio"
+      },
       "notConclusive": "Hakujakamatia bado: kila aina inahitaji simu angalau {{minSamples}} katika dirisha hili. ",
       "explanation": "Takwimu nzuri ya kila jozi inakamatia: ngumu kwa simu, haraka, alama ya wadhamini juu. Asilimia hapa chini thamani ni matangazo yake kutoka mkono wa nzuri. Alama ya wadhamini ni uenezaji inayoendelea juu ya maisha yote ya jaribio, kwa sababu ni takwimu moja ambayo dirisha hauzui.",
       "lowSample": "Sampuli ya chini",

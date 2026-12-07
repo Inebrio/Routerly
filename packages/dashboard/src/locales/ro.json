@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} apel măsurat",
       "callsMeasured_other": "{{count}} apeluri măsurate",
       "empty": "Nicio apel în această fereastră încă. Indică un client la tokenul experimentului pentru a începe comparația.",
+      "countingRule": "Se numără doar apelurile de completare făcute cu tokenul experimentului; cele făcute cu tokenul unui router, chiar și al uneia dintre variantele sale, nu se numără.",
+      "emptyWindow": {
+        "title": "Niciun apel de completare măsurat în această perioadă",
+        "uncounted": "{{count}} înregistrare a acestui experiment nu a fost numărată: nu este un apel de completare al clientului (de exemplu embeddings, audio, imagini, rerank sau apeluri interne de rutare și guardrail) sau nu are o variantă atribuită.",
+        "uncounted_other": "{{count}} înregistrări ale acestui experiment nu au fost numărate: nu sunt apeluri de completare ale clientului (de exemplu embeddings, audio, imagini, rerank sau apeluri interne de rutare și guardrail) sau nu au o variantă atribuită.",
+        "openToken": "Deschide tokenul experimentului"
+      },
       "notConclusive": "Nu încă concludent: fiecare variantă are nevoie de cel puțin {{minSamples}} apeluri în această fereastră. ",
       "explanation": "Figura mai bună a fiecărei perechi este evidențiată: mai ieftin pe apel, mai rapid, scor judecător mai înalt. Procentul sub o valoare este distanța din brațul cel mai bun. Scorul judecătorului este o medie continuă pe toată viața experimentului, deci este figura pe care fereastra nu o restrânge.",
       "lowSample": "Eșantion scăzut",

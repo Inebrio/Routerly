@@ -3521,6 +3521,13 @@
       "callsMeasured": "{{count}} chiamata misurata",
       "callsMeasured_other": "{{count}} chiamate misurate",
       "empty": "Nessuna chiamata in questa finestra temporale ancora. Punta un client al token dell'esperimento per iniziare il confronto.",
+      "countingRule": "Si contano solo le chiamate di completamento fatte con il token dell'esperimento; quelle fatte con il token di un router, anche di una sua variante, non si contano.",
+      "emptyWindow": {
+        "title": "Nessuna chiamata di completamento misurata in questa finestra temporale",
+        "uncounted": "{{count}} record dell'esperimento non conteggiato: non è una chiamata di completamento del client (per esempio embeddings, audio, immagini, rerank o chiamate interne di routing e guardrail) o non ha una variante attribuita.",
+        "uncounted_other": "{{count}} record dell'esperimento non conteggiati: non sono chiamate di completamento del client (per esempio embeddings, audio, immagini, rerank o chiamate interne di routing e guardrail) o non hanno una variante attribuita.",
+        "openToken": "Apri il token dell'esperimento"
+      },
       "notConclusive": "Non ancora conclusivo: ogni variante richiede almeno {{minSamples}} chiamate in questa finestra temporale. ",
       "explanation": "Il valore migliore di ogni coppia è evidenziato: più economico per chiamata, più veloce, punteggio più alto. La percentuale sotto un valore è la distanza dal migliore candidato. Il punteggio è una media continua sull'intera durata dell'esperimento, quindi è l'unico valore che la finestra temporale non limita.",
       "lowSample": "Campione basso",
