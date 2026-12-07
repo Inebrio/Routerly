@@ -83,7 +83,10 @@ export async function deleteInstances(ids: string[], cascade = false): Promise<I
     // An experiment judge cannot work without its model: it goes, the verdicts already given stay.
     const judge = (x as { judge?: { modelId?: string } }).judge;
     const y = judge?.modelId && want.has(judge.modelId) ? (({ judge: _j, ...rest }) => rest)(x as { judge?: unknown }) : x;
-    return stripModelRefs(y, want) as Row;
+    const z = stripModelRefs(y, want) as Row & { auxiliaryRequests?: { serveWith?: string; modelIds?: string[] } };
+    // Dedicated auxiliary models all gone: the setting goes too (absent = off), an empty list is invalid.
+    if (z.auxiliaryRequests?.serveWith === 'models' && !z.auxiliaryRequests.modelIds?.length) delete z.auxiliaryRequests;
+    return z;
   })));
   if (usages.some(u => u.type !== 'profile' && u.type !== 'experiment')) stage('routers');
   if (usages.some(u => u.type === 'profile')) stage('profiles');

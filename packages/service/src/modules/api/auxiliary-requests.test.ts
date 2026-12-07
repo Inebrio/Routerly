@@ -192,6 +192,16 @@ describe('auxiliaryRequests and model references (ROUT-1220)', () => {
     expect(stored().auxiliaryRequests).toMatchObject({ enabled: true, serveWith: 'models' })
   })
 
+  it('with cascade, deleting the last dedicated model removes the setting (off), never an empty list the API refuses', async () => {
+    routers = [router({ auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['on/chat2'] } })]
+    const res = await call('DELETE', '/api/models/on%2Fchat2?cascade=true')
+    expect(res.status).toBe(204)
+    expect(stored()).not.toHaveProperty('auxiliaryRequests')
+    routers = written()
+    mockWriteConfig.mockClear()
+    expect((await call('PUT', '/api/routers/r1', { name: 'R' })).status).toBe(200)
+  })
+
   it('disabling the model changes nothing in the router, which can be saved again unchanged', async () => {
     expect((await call('POST', '/api/models/state', { ids: ['on/chat2'], enabled: false })).status).toBeLessThan(300)
     expect(written('routers')).toBeUndefined()
