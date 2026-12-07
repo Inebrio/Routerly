@@ -821,7 +821,7 @@
           "privacy": "{{model}} 不符合隐私要求，因此对话将再次路由。",
           "resilience": "{{model}} 正在冷却或其连接失败，因此对话将再次路由。",
           "excluded_by_policy": "某项策略排除了 {{model}}，因此对话将再次路由。",
-          "model_unavailable": "{{model}} 对此 Router 不再可用，因此对话将再次路由。",
+          "model_unavailable": "{{model}} 对此 router 不再可用，因此对话将再次路由。",
           "client_model": "客户端请求了除 {{model}} 之外的其它模型，因此对话将再次路由。",
           "demoted": "{{policies}} 将 {{model}} 移到末尾，因此对话将再次路由。"
         },

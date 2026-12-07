@@ -821,7 +821,7 @@
           "privacy": "{{model}} uppfyller inte sekretesskraven, så samtalet dirigeras om.",
           "resilience": "{{model}} är i nedkylning eller dess anslutning fungerar inte, så samtalet dirigeras om.",
           "excluded_by_policy": "En policy uteslöt {{model}}, så samtalet dirigeras om.",
-          "model_unavailable": "{{model}} är inte längre tillgänglig för denna Router, så samtalet dirigeras om.",
+          "model_unavailable": "{{model}} är inte längre tillgänglig för denna router, så samtalet dirigeras om.",
           "client_model": "Klienten bad om en annan modell än {{model}}, så samtalet dirigeras om.",
           "demoted": "{{policies}} flyttade {{model}} till slutet, så samtalet dirigeras om."
         },

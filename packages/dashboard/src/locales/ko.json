@@ -821,7 +821,7 @@
           "privacy": "{{model}}이 개인정보 요구사항을 충족하지 않아 대화가 다시 라우팅됩니다.",
           "resilience": "{{model}}이 쿨다운 중이거나 연결에 문제가 있어 대화가 다시 라우팅됩니다.",
           "excluded_by_policy": "정책이 {{model}}을 제외하여 대화가 다시 라우팅됩니다.",
-          "model_unavailable": "{{model}}은 더 이상 이 Router에서 사용 가능하지 않아 대화가 다시 라우팅됩니다.",
+          "model_unavailable": "{{model}}은 더 이상 이 router에서 사용 가능하지 않아 대화가 다시 라우팅됩니다.",
           "client_model": "클라이언트가 {{model}}이 아닌 다른 모델을 요청하여 대화가 다시 라우팅됩니다.",
           "demoted": "{{policies}}가 {{model}}을 끝으로 이동시켜 대화가 다시 라우팅됩니다."
         },

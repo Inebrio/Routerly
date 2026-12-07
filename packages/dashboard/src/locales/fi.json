@@ -821,7 +821,7 @@
           "privacy": "{{model}} ei täytä yksityisyysvaatimuksia, joten keskustelu reititetään uudelleen.",
           "resilience": "{{model}} on jäähtymisvaiheessa tai sen yhteys on epävakaa, joten keskustelu reititetään uudelleen.",
           "excluded_by_policy": "Politiikka sulki pois {{model}}, joten keskustelu reititetään uudelleen.",
-          "model_unavailable": "{{model}} ei ole enää saatavilla tälle Routerille, joten keskustelu reititetään uudelleen.",
+          "model_unavailable": "{{model}} ei ole enää saatavilla tälle routerille, joten keskustelu reititetään uudelleen.",
           "client_model": "Asiakas pyysi eri mallia kuin {{model}}, joten keskustelu reititetään uudelleen.",
           "demoted": "{{policies}} siirsi {{model}} viimeiseksi, joten keskustelu reititetään uudelleen."
         },

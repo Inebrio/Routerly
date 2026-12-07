@@ -821,7 +821,7 @@
           "privacy": "{{model}} nie spełnia wymogów prywatności, więc rozmowa jest ponownie przekierowywana.",
           "resilience": "{{model}} jest w trakcie schładzania lub jego połączenie zawodzi, więc rozmowa jest ponownie przekierowywana.",
           "excluded_by_policy": "Polityka wykluczyła {{model}}, więc rozmowa jest ponownie przekierowywana.",
-          "model_unavailable": "{{model}} nie jest już dostępny dla tego Routera, więc rozmowa jest ponownie przekierowywana.",
+          "model_unavailable": "{{model}} nie jest już dostępny dla tego routera, więc rozmowa jest ponownie przekierowywana.",
           "client_model": "Klient poprosił o inny model niż {{model}}, więc rozmowa jest ponownie przekierowywana.",
           "demoted": "{{policies}} przeniosły {{model}} na koniec, więc rozmowa jest ponownie przekierowywana."
         },

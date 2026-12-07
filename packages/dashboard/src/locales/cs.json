@@ -821,7 +821,7 @@
           "privacy": "{{model}} nesplňuje požadavky na soukromí, takže je konverzace znovu přesměrována.",
           "resilience": "{{model}} se ochlazuje nebo má problémy s připojením, takže je konverzace znovu přesměrována.",
           "excluded_by_policy": "Politika vyloučila {{model}}, takže je konverzace znovu přesměrována.",
-          "model_unavailable": "{{model}} už pro tento Router není dostupný, takže je konverzace znovu přesměrována.",
+          "model_unavailable": "{{model}} už pro tento router není dostupný, takže je konverzace znovu přesměrována.",
           "client_model": "Klient požadoval jiný model než {{model}}, takže je konverzace znovu přesměrována.",
           "demoted": "{{policies}} přesunuly {{model}} na konec, takže je konverzace znovu přesměrována."
         },

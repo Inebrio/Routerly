@@ -821,7 +821,7 @@
           "privacy": "{{model}} tidak memenuhi keperluan privasi, jadi perbualan disalurkan semula.",
           "resilience": "{{model}} sedang dalam tempoh pendinginan atau sambungannya gagal, jadi perbualan disalurkan semula.",
           "excluded_by_policy": "Polisi mengecualikan {{model}}, jadi perbualan disalurkan semula.",
-          "model_unavailable": "{{model}} tidak lagi tersedia untuk Router ini, jadi perbualan disalurkan semula.",
+          "model_unavailable": "{{model}} tidak lagi tersedia untuk router ini, jadi perbualan disalurkan semula.",
           "client_model": "Klien meminta model lain daripada {{model}}, jadi perbualan disalurkan semula.",
           "demoted": "{{policies}} memindahkan {{model}} ke hujung, jadi perbualan disalurkan semula."
         },

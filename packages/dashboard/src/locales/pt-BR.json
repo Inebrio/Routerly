@@ -821,7 +821,7 @@
           "privacy": "{{model}} não atende aos requisitos de privacidade, portanto a conversa é roteada novamente.",
           "resilience": "{{model}} está em período de espera ou sua conexão está falhando, portanto a conversa é roteada novamente.",
           "excluded_by_policy": "Uma política excluiu {{model}}, portanto a conversa é roteada novamente.",
-          "model_unavailable": "{{model}} não está mais disponível para este Router, portanto a conversa é roteada novamente.",
+          "model_unavailable": "{{model}} não está mais disponível para este router, portanto a conversa é roteada novamente.",
           "client_model": "O cliente solicitou um modelo diferente de {{model}}, portanto a conversa é roteada novamente.",
           "demoted": "{{policies}} moveu {{model}} para o final, portanto a conversa é roteada novamente."
         },

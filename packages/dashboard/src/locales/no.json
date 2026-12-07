@@ -821,7 +821,7 @@
           "privacy": "{{model}} tilfredsstiller ikke personvernkravene, så samtalen rutes på nytt.",
           "resilience": "{{model}} er i nedkjøling eller tilkoblingen svikter, så samtalen rutes på nytt.",
           "excluded_by_policy": "En policy ekskluderte {{model}}, så samtalen rutes på nytt.",
-          "model_unavailable": "{{model}} er ikke lenger tilgjengelig for denne Routeren, så samtalen rutes på nytt.",
+          "model_unavailable": "{{model}} er ikke lenger tilgjengelig for denne routeren, så samtalen rutes på nytt.",
           "client_model": "Klienten ba om en annen modell enn {{model}}, så samtalen rutes på nytt.",
           "demoted": "{{policies}} flyttet {{model}} til slutten, så samtalen rutes på nytt."
         },
