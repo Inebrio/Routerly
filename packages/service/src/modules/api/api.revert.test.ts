@@ -159,6 +159,17 @@ describe('undo a configuration change (ROUT-1205)', () => {
     expect(before).toContain(PROM)
   })
 
+  it('settings: PUT rejects null for logLevel/channel, and a first-time channel is skipped as not revertible', async () => {
+    const a = await app('lead')
+    for (const payload of [{ logLevel: null }, { channel: null }]) {
+      expect((await a.inject({ method: 'PUT', url: '/api/settings', headers: h, payload })).statusCode).toBe(400)
+    }
+    store['audit'].push({ id: 'ch1', timestamp: 't', userId: 'x', email: 'x', endpoint: 'x', action: 'settings:update', result: 'success', details: { changes: [{ field: 'channel', before: null, after: 'beta' }] } })
+    const r = await revert(a, 'ch1')
+    expect(r.statusCode).toBe(422)
+    expect(r.json().error).toBe('config_change_not_revertible')
+  })
+
   it('settings: a first-time value goes back to absent', async () => {
     const a = await app('lead')
     const w = await a.inject({ method: 'PUT', url: '/api/settings', headers: h, payload: { publicUrl: 'https://x.example' } })

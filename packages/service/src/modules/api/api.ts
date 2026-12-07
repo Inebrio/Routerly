@@ -516,8 +516,8 @@ async function verifyPassword(
 
 /** Router fields the PUT clears when sent as null (ROUT-1205); the object ones (guardrails, callConfig...) already did. */
 const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop'] as const;
-/** Settings the PUT clears when sent as null (ROUT-1205). */
-const CLEARABLE_SETTINGS: (keyof Settings)[] = ['port', 'host', 'metricsEnabled', 'logLevel', 'dashboardEnabled', 'publicUrl', 'channel', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours'];
+/** Optional settings the PUT clears when sent as null (ROUT-1205). Required ones (port, host, dashboardEnabled, logLevel) and channel keep rejecting null with 400. */
+const CLEARABLE_SETTINGS: (keyof Settings)[] = ['metricsEnabled', 'publicUrl', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours'];
 
 // ── Module augmentation ───────────────────────────────────────────────────────
 declare module 'fastify' {

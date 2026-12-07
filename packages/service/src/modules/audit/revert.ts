@@ -32,6 +32,9 @@ const ASSIGN_FIELD: Record<string, 'routing' | 'optimizer' | 'security'> = { rou
 const PROFILE_PATCH_FIELDS = new Set(['label', 'policies', 'selector', 'fallbackStrategy', 'callConfig', 'privacyRequirements', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'optimizers', 'guardrails', 'pii']);
 const SETTINGS_PUT_FIELDS = new Set(['port', 'host', 'metricsEnabled', 'logLevel', 'dashboardEnabled', 'publicUrl', 'channel', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours', 'defaultLanguage', 'telemetry']);
 
+/** Settings whose PUT rejects null (required or validated): a first-time value cannot be put back to absent. */
+const SETTINGS_NO_CLEAR = new Set(['port', 'host', 'dashboardEnabled', 'logLevel', 'channel']);
+
 export function planRevert(entry: AuditEntry): RevertPlan | RevertRefusal {
   const changes = entry.details?.['changes'];
   if (entry.result !== 'success' || !Array.isArray(changes) || changes.length === 0) return refuse('This entry did not record a configuration change');
@@ -72,7 +75,10 @@ export function planRevert(entry: AuditEntry): RevertPlan | RevertRefusal {
     else if (before === null && entry.action === 'router:update') {
       if (ROUTER_NO_CLEAR.has(c.field)) { skipped.push({ field: c.field, reason: 'not_revertible' }); continue; }
       body[c.field] = c.field in ROUTER_ABSENT ? ROUTER_ABSENT[c.field] : null;
-    } else body[c.field] = before;
+    } else {
+      if (before === null && entry.action === 'settings:update' && SETTINGS_NO_CLEAR.has(c.field)) { skipped.push({ field: c.field, reason: 'not_revertible' }); continue; }
+      body[c.field] = before;
+    }
     expect[c.field] = c.after ?? null;
     reverted.push(c.field);
   }
