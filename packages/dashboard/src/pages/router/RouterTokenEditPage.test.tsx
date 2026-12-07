@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { MemoryRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 import { RouterTokenEditPage } from './RouterTokenEditPage';
 
 let mockCan = true;
@@ -1534,5 +1535,67 @@ describe('RouterTokenEditPage model rows (ROUT-899)', () => {
     renderPage({ ...mockRouter, models: [{ modelId: 'off' }], tokens: [{ ...mockToken, models: [] }] });
     expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
     expect(screen.queryByText('off')).toBeNull();
+  });
+});
+
+// ── revision conflict (ROUT-1257) ────────────────────────────────────────────
+
+describe('RouterTokenEditPage — revision conflict', () => {
+  const conflict = Object.assign(new Error('revision_conflict'), { status: 409, code: 'revision_conflict' });
+  const fresh = { ...mockRouter, tokens: [{ ...mockToken, revision: 'tr2', labels: ['fresh'] }] };
+
+  // Mirrors RouterLayout: real state, reloadRouter swaps the router and remounts the outlet.
+  function renderStateful(next: Record<string, unknown> = fresh) {
+    const reloadRouter = vi.fn();
+    function Layout() {
+      const [router, setRouter] = useState<Record<string, unknown>>(mockRouter);
+      const [key, setKey] = useState(0);
+      reloadRouter.mockImplementation(async () => { setRouter(next); setKey(k => k + 1); });
+      return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
+    }
+    render(
+      <MemoryRouter initialEntries={['/dashboard/routers/proj-1/token/tok-1']}>
+        <Routes>
+          <Route path="/dashboard/routers/:id" element={<Layout />}>
+            <Route path="token/:tokenId" element={<RouterTokenEditPage />} />
+            <Route path="token" element={<NavBack />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+    return reloadRouter;
+  }
+  function NavBack() {
+    const nav = useNavigate();
+    return <button type="button" onClick={() => nav('/dashboard/routers/proj-1/token/tok-1')}>reopen</button>;
+  }
+  const save = async () => {
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+  };
+
+  it('409 shows the notice and keeps the form; reload brings fresh values; next save uses the new revision', async () => {
+    mockUpdateRouterToken.mockRejectedValueOnce(conflict);
+    renderStateful();
+    await save();
+    await waitFor(() => screen.getByTestId('revision-conflict'));
+    expect(screen.getByText('production')).toBeTruthy();
+    expect(screen.queryByText('revision_conflict')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => screen.getByText('fresh'));
+    expect(screen.queryByTestId('revision-conflict')).toBeNull();
+    await save();
+    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenLastCalledWith('proj-1', 'tok-1', 'tr2', expect.anything(), ['fresh'], expect.anything(), expect.anything()));
+  });
+
+  it('two consecutive saves use the revision from the previous response', async () => {
+    mockUpdateRouterToken.mockResolvedValueOnce({ ...mockToken, revision: 'tr9' });
+    renderStateful();
+    await save();
+    await userEvent.click(await screen.findByRole('button', { name: 'reopen' }));
+    await save();
+    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouterToken.mock.calls[0]![2]).toBe('tr1');
+    expect(mockUpdateRouterToken.mock.calls[1]![2]).toBe('tr9');
   });
 });
