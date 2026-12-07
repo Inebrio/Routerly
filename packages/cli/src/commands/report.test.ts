@@ -106,6 +106,18 @@ describe('report usage', () => {
     expect(text).toContain('without a price');
   });
 
+  it('prints the window the API read, ending now (ROUT-1007)', async () => {
+    const f = { calls: 1, errors: 0, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0, cacheCreationInputTokens: 0, unknownCacheCalls: 0, unknownTokenCalls: 0, latencyMedianMs: 1, latencyP95Ms: 1, cost: 0, unpricedCalls: 0 };
+    mockApi.mockResolvedValue({
+      groupBy: 'token', window: { from: '2026-12-07T00:00:00.000Z', to: '2026-12-07T21:35:18.000Z' },
+      compareWindow: { from: '2026-12-06T02:24:42.000Z', to: '2026-12-06T23:59:59.999Z' },
+      totals: { ...f, previous: f, delta: f }, rows: [],
+    });
+    const text = stripAnsi((await run('usage', '--period', 'daily', '--group-by', 'token', '--compare')).out.join('\n'));
+    expect(text).toContain('Usage by token — 2026-12-07T00:00:00.000Z → 2026-12-07T21:35:18.000Z (UTC)');
+    expect(text).toContain('Compared with 2026-12-06T02:24:42.000Z → 2026-12-06T23:59:59.999Z');
+  });
+
   it('refuses --compare without --group-by and an unknown group', async () => {
     const { err } = await run('usage', '--compare');
     expect(stripAnsi(err.join('\n'))).toContain('--compare needs --group-by');

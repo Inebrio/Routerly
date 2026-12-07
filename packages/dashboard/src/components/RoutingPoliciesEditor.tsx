@@ -2,14 +2,15 @@ import React, { useState } from 'react';
 import { Trash2, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, INERTIA_DEFAULTS, INERTIA_RANGES, inertiaModeOf, WINDOW_PACING_DEFAULTS, llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
 import type { ModelsState } from '../hooks/useModelList';
 import { modelOptions } from '../utils/models';
-import { contextPolicyError, llmTimeoutError, windowPacingProblems } from './routingPolicyValidation';
+import { contextPolicyError, inertiaProblems, llmTimeoutError, windowPacingProblems } from './routingPolicyValidation';
+import { InertiaCurve } from './InertiaCurve';
 import { MultiSelect } from './MultiSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
@@ -21,7 +22,7 @@ export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
@@ -559,6 +560,62 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                             {numField('nearResetBoost', 0.1)}
                             {numField('minElapsed', 0.01)}
                             {problems.filter(pr => !['kinds', 'gain', 'nearReset', 'nearResetBoost', 'minElapsed'].includes(pr.path)).map((pr, k) => (
+                              <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</p>
+                            ))}
+                          </div>
+                        </AdvancedSettings>
+                      </div>
+                    );
+                  })()}
+                  {policy.type === 'inertia' && policy.enabled && (() => {
+                    // Mode in front (L13); the parameters and the curve in the closed Advanced settings, open by themselves with a custom value or an error.
+                    const cfg = (policy.config ?? {}) as Record<string, unknown>;
+                    const problems = inertiaProblems(cfg);
+                    const mode = inertiaModeOf(cfg) ?? 'score';
+                    const fieldLabel = (f: string) => t(`common.routingPolicies.inertia.${f}`);
+                    const errorOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f) })).join(' ') || undefined;
+                    const numKeys = ['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const;
+                    const full = cfg.fullStrengthTokens;
+                    const { min: fMin, max: fMax } = INERTIA_RANGES.fullStrengthTokens;
+                    const curveFull = Number.isInteger(full) && (full as number) >= fMin && (full as number) <= fMax ? (full as number) : INERTIA_DEFAULTS.fullStrengthTokens;
+                    return (
+                      <div style={{ paddingLeft: 30 }}>
+                        <div className="field-max">
+                          <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode}`)} error={errorOf('mode')}>
+                            <SearchableSelect
+                              value={mode}
+                              // Score only is the absent key, never written as a mode (L12).
+                              onChange={v => updatePolicyConfig(idx, { mode: v === 'score' ? undefined : v })}
+                              options={(['score', 'always', 'savings'] as const).map(m => ({ value: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                            />
+                          </FormField>
+                        </div>
+                        <AdvancedSettings
+                          testId={`inertia-advanced-${idx}`}
+                          forceOpen={problems.length > 0 || numKeys.some(k => cfg[k] !== undefined)}
+                        >
+                          <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
+                            {numKeys.map(key => {
+                              const { min, max } = INERTIA_RANGES[key];
+                              return (
+                                <div className="field-max" key={key}>
+                                  <FormField label={fieldLabel(key)} error={errorOf(key)}>
+                                    <input
+                                      type="number" min={min} max={max} step={1}
+                                      className="form-input"
+                                      placeholder={String(INERTIA_DEFAULTS[key])}
+                                      value={cfg[key] === undefined ? '' : String(cfg[key])}
+                                      onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                                      onMouseDown={e => e.stopPropagation()}
+                                    />
+                                  </FormField>
+                                </div>
+                              );
+                            })}
+                            <div className="field-max">
+                              <InertiaCurve fullStrengthTokens={curveFull} testId={`inertia-curve-${idx}`} />
+                            </div>
+                            {problems.filter(pr => pr.path !== 'mode' && !(numKeys as readonly string[]).includes(pr.path)).map((pr, k) => (
                               <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</p>
                             ))}
                           </div>
