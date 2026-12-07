@@ -1840,7 +1840,8 @@ function printCompactor(cfg: CompactorConfig | undefined, inhibitCacheRewrites?:
   const cache = compactorCacheLine(cfg, inhibitCacheRewrites === true);
   if (cache) console.log(`  ${label('Prompt cache:')}${cache}`);
   if (cfg.summaryModelId) console.log(`  ${label('Summary model:')}${cfg.summaryModelId}`);
-  if (cfg.summaryFallbackModelIds?.length) console.log(`  ${label('Summary reserves:')}${cfg.summaryFallbackModelIds.join(', ')}`);
+  // 'Summary reserves:' is longer than the 15-column label slot, so the value gets two spaces to stay readable.
+  if (cfg.summaryFallbackModelIds?.length) console.log(`  ${chalk.gray('Summary reserves:')}  ${cfg.summaryFallbackModelIds.join(', ')}`);
   console.log(`  ${label('Policies:')}${cfg.policies.length ? '' : chalk.gray('(none)')}`);
   cfg.policies.forEach((p, i) => {
     const state = p.enabled ? chalk.green('on ') : chalk.yellow('off');
