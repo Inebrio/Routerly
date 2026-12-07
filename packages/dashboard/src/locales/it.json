@@ -5016,6 +5016,12 @@
       "thresholds": "Soglie dei token",
       "output": "Limite dei token in uscita",
       "client": "Valori già inviati dal client"
+    },
+    "fixedEffort": {
+      "label": "Sforzo fisso per compito",
+      "hint": "I passaggi con strumenti di un compito mantengono lo sforzo del primo passaggio; limite di output e verbosità seguono ogni passaggio.",
+      "unused": "Nessuna colonna decide lo sforzo: l'opzione si applica quando ne imposti uno.",
+      "pinned": "{{option}} è attivo: i passaggi fissati sul modello mantengono già lo sforzo; questa opzione lo mantiene anche quando il modello cambia."
     }
   },
   "privacy": {

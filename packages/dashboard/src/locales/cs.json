@@ -4978,7 +4978,13 @@
       "output": "Limit výstupních tokenů",
       "client": "Hodnoty již odeslané klientem"
     },
-    "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění."
+    "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
+    "fixedEffort": {
+      "label": "Pevné úsilí pro úlohu",
+      "hint": "Kroky s nástroji v úloze si ponechají úsilí z prvního kola; limit výstupu a podrobnost se řídí každým kolem.",
+      "unused": "Žádný sloupec neurčuje úsilí: volba se uplatní, až nějaké nastavíte.",
+      "pinned": "{{option}} je zapnuto: kola připnutá k modelu si úsilí už ponechávají; tato volba ho ponechá i při změně modelu."
+    }
   },
   "privacy": {
     "title": "Ochrana soukromí",
