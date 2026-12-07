@@ -379,6 +379,30 @@
           "models": "{{intent}} szándék: válassz legalább egy jelöltmodellt.",
           "other": "$t(common.routingPolicies.labels.decision): a(z) {{field}} értéke érvénytelen."
         }
+      },
+      "inertia": {
+        "mode": "Mód",
+        "modes": {
+          "score": "Csak pontszám",
+          "always": "Mindig",
+          "savings": "Megtakarítás"
+        },
+        "modeHint": {
+          "score": "Előnyt ad a gyorsítótárban lévő modellnek; súlya a szabály helye a listában.",
+          "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
+          "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
+        },
+        "ttlMinutes": "Gyorsítótár időtartama (perc)",
+        "fullStrengthTokens": "Kontextus teljes erőnél (token)",
+        "expectedCalls": "Várt hívások",
+        "curve": "Előnygörbe",
+        "curveCaption": "Az előny a gyorsítótárban lévő kontextussal nő, és {{tokens}} tokentől teljes.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "A tehetetlenségi beállítások érvénytelenek.",
+          "notAnInteger": "{{field}} csak egész szám lehet.",
+          "invalidMode": "Válasszon a felsorolt módok közül."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "a modell ára",
         "fromProvider": "{{provider}} nyilvános ára",
         "cache": "Prompt gyorsítótár",
-        "noCache": "Nincs érvényes gyorsítótár: az irányelv tartózkodott."
+        "noCache": "Nincs érvényes gyorsítótár: az irányelv tartózkodott.",
+        "cachedModel": "Gyorsítótárban lévő modell",
+        "cacheAge": "Gyorsítótár kora",
+        "cacheTtl": "Gyorsítótár időtartama",
+        "contextTokens": "Gyorsítótárban lévő kontextus (token)",
+        "strength": "Erő",
+        "rewriteCost": "A kontextus újraírásának költsége",
+        "expectedSaving": "Várt megtakarítás",
+        "switchWorthwhile": "Megéri váltani"
       },
       "decisionCode": {
         "no_model": "nincs beállított döntési modell",
@@ -806,11 +838,8 @@
           "not_valid": "Most egyik előnyben részesített modell sem tud kiszolgálni: a router modellt nem hívó szabályzatai rendezik a modelljeit."
         },
         "served": {
-          "dedicated": "A(z) {{model}} dedikált modell szolgálja ki a kérést, AI útválasztás nélkül.",
-          "client": "A kliens által kért {{model}} modell szolgálja ki a kérést, AI útválasztás nélkül.",
           "router": "Egyik előnyben részesített modell sem tudott kiszolgálni: a router modellt nem hívó szabályzatai a(z) {{model}} modellt választották, AI útválasztás nélkül."
         },
-        "servedBy": "Kiszolgálta",
         "preferred": "Előnyben részesített modellek",
         "leftOut": "Kihagyva",
         "notValid": {

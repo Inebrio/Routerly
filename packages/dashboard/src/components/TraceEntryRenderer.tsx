@@ -8,7 +8,7 @@ import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
-import { formatCallCost } from '../utils/traceUtils';
+import { formatCallCost, formatDuration } from '../utils/traceUtils';
 import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
 import { classWord, policyWord, traceWord } from '../utils/traceWords';
 
@@ -100,11 +100,12 @@ function AuxiliaryRuleBox({ message, d }: { message: string; d: any }) {
     [t('usage.record.fields.auxiliary'), words('usage.auxiliary.kinds', d?.kind ?? d?.auxiliary)],
     [t('routers.general.form.auxiliaryServeWith'), mode(d?.mode)],
   ];
-  let text: string;
+  let text = '';
   if (message === 'router:result') {
-    const model = String(d?.final?.[0]?.model ?? '');
-    text = t(`common.trace.auxiliary.served.${d?.served === 'dedicated' || d?.served === 'client' ? d.served : 'router'}`, { model });
-    if (model) facts.push([t('common.trace.auxiliary.servedBy'), model]);
+    // The order decided before the call: the first model may fail and a reserve answer, so it never says who served.
+    const models: string[] = Array.isArray(d?.final) ? d.final.map((f: { model: unknown }) => String(f?.model ?? '')) : [];
+    if (d?.served === 'router') text = t('common.trace.auxiliary.served.router', { model: models[0] ?? '' });
+    if (models.length > 1) facts.push([t('callConfig.policies.reserves'), models.slice(1).join(', ')]);
   } else {
     text = d?.first ? t('common.trace.auxiliary.first', { model: String(d.first) }) : words('common.trace.auxiliary.reason', d?.reason);
     if (Array.isArray(d?.preferred) && d.preferred.length > 0) facts.push([t('common.trace.auxiliary.preferred'), d.preferred.join(', ')]);
@@ -114,7 +115,7 @@ function AuxiliaryRuleBox({ message, d }: { message: string; d: any }) {
   }
   return (
     <Box color="#8b5cf6" title={t('routers.general.form.auxiliaryRequests')}>
-      <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-rule">{text}</div>
+      {text && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-rule">{text}</div>}
       <Facts items={facts} />
     </Box>
   );
@@ -257,13 +258,14 @@ function FallbackBox({ details: d }: { details: any }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
+const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider',
+  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
 /** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
 function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const d = (k: string) => t(`common.trace.policyDetail.${k}`);
   const items: Array<[string, React.ReactNode]> = [];
   if (detail.score != null) items.push([d('score'), String(detail.score)]);
@@ -277,6 +279,15 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
   // inertia without a valid cache abstains (ROUT-1214): said in words, not as the raw reason.
   if (detail.reason === 'no_cache') items.push([d('cache'), d('noCache')]);
+  // inertia with a valid cache (ROUT-1263): the cache it read and, for a model to switch to, the saving against the rewrite.
+  if (detail.cachedModel != null) items.push([d('cachedModel'), String(detail.cachedModel)]);
+  if (detail.cacheAgeSeconds != null) items.push([d('cacheAge'), formatDuration(Number(detail.cacheAgeSeconds) * 1000)]);
+  if (detail.ttlSeconds != null) items.push([d('cacheTtl'), formatDuration(Number(detail.ttlSeconds) * 1000)]);
+  if (detail.contextTokens != null) items.push([d('contextTokens'), Number(detail.contextTokens).toLocaleString(i18n.language)]);
+  if (detail.strength != null) items.push([d('strength'), PCT(detail.strength)]);
+  if (detail.rewriteCost != null) items.push([d('rewriteCost'), formatBudgetUsd(Number(detail.rewriteCost))]);
+  if (detail.expectedSaving != null) items.push([d('expectedSaving'), formatBudgetUsd(Number(detail.expectedSaving))]);
+  if (detail.switchWorthwhile != null) items.push([d('switchWorthwhile'), t(`common.routingPolicies.settings.${detail.switchWorthwhile === true ? 'yes' : 'no'}`)]);
   // Health with tools (ROUT-1128): the class series behind the point, shown only for a request with tools.
   if (detail.requestClass === 'tools') {
     items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
@@ -310,6 +321,8 @@ function TextBlock({ title, text, style }: { title: string; text: string; style?
 const FACT_LABEL_KEYS: Record<string, string> = {
   modelId: 'common.trace.model', model: 'common.trace.model', provider: 'common.trace.provider',
   resolved: 'common.trace.resolvedModel',
+  // What a policy result removed or moved last (inertia, quota policies), in the words the rest of the trace uses.
+  excludes: 'common.trace.auxiliary.leftOut', demotes: 'common.trace.quota.demotesTitle',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'usage.record.fields.cacheRead', cacheCreationInputTokens: 'usage.record.fields.cacheWrite',

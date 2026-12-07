@@ -379,6 +379,30 @@
           "models": "Intention {{intent}} : choisissez au moins un modèle candidat.",
           "other": "$t(common.routingPolicies.labels.decision) : la valeur de {{field}} n'est pas valide."
         }
+      },
+      "inertia": {
+        "mode": "Mode",
+        "modes": {
+          "score": "Score uniquement",
+          "always": "Toujours",
+          "savings": "Économies"
+        },
+        "modeHint": {
+          "score": "Donne un avantage au modèle en cache ; son poids est la position de la politique dans la liste.",
+          "always": "Garde la conversation sur le modèle qui l'a servie tant que son cache est valide.",
+          "savings": "Change de modèle seulement quand l'économie attendue paie la réécriture du contexte."
+        },
+        "ttlMinutes": "Durée du cache (minutes)",
+        "fullStrengthTokens": "Contexte à pleine force (tokens)",
+        "expectedCalls": "Appels prévus",
+        "curve": "Courbe de l'avantage",
+        "curveCaption": "L'avantage croît avec le contexte en cache et devient plein à partir de {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "Les paramètres d'inertie ne sont pas valides.",
+          "notAnInteger": "{{field}} doit être un nombre entier.",
+          "invalidMode": "Choisissez l'un des modes proposés."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "prix du modèle",
         "fromProvider": "prix public chez {{provider}}",
         "cache": "Cache de prompts",
-        "noCache": "Pas de cache valide : la politique s'est abstenue"
+        "noCache": "Pas de cache valide : la politique s'est abstenue",
+        "cachedModel": "Modèle en cache",
+        "cacheAge": "Âge du cache",
+        "cacheTtl": "Durée du cache",
+        "contextTokens": "Contexte en cache (tokens)",
+        "strength": "Force",
+        "rewriteCost": "Coût de réécriture du contexte",
+        "expectedSaving": "Économie attendue",
+        "switchWorthwhile": "Changement rentable"
       },
       "decisionCode": {
         "no_model": "aucun modèle de décision configuré",
@@ -806,11 +838,8 @@
           "not_valid": "Aucun modèle préféré ne peut servir pour l'instant : les politiques du router qui n'appellent pas de modèle ordonnent ses modèles."
         },
         "served": {
-          "dedicated": "Le modèle dédié {{model}} sert la requête, sans routage IA.",
-          "client": "Le modèle demandé par le client, {{model}}, sert la requête, sans routage IA.",
           "router": "Aucun modèle préféré ne pouvait servir : les politiques du router qui n'appellent pas de modèle ont choisi {{model}}, sans routage IA."
         },
-        "servedBy": "Servie par",
         "preferred": "Modèles préférés",
         "leftOut": "Écartés",
         "notValid": {

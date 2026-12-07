@@ -379,6 +379,30 @@
           "models": "Intento {{intent}}: scegli almeno un modello candidato.",
           "other": "$t(common.routingPolicies.labels.decision): il valore di {{field}} non è valido."
         }
+      },
+      "inertia": {
+        "mode": "Modalità",
+        "modes": {
+          "score": "Solo punteggio",
+          "always": "Sempre",
+          "savings": "Risparmio"
+        },
+        "modeHint": {
+          "score": "Dà un vantaggio al modello in cache; il suo peso è la posizione della policy nella lista.",
+          "always": "Tiene la conversazione sul modello che l'ha servita finché la sua cache è valida.",
+          "savings": "Cambia modello solo quando il risparmio atteso ripaga la riscrittura del contesto."
+        },
+        "ttlMinutes": "Durata della cache (minuti)",
+        "fullStrengthTokens": "Contesto a forza piena (token)",
+        "expectedCalls": "Chiamate stimate",
+        "curve": "Curva del vantaggio",
+        "curveCaption": "Il vantaggio cresce con il contesto in cache ed è pieno da {{tokens}} token.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "Le impostazioni dell'inerzia non sono valide.",
+          "notAnInteger": "{{field}} deve essere un numero intero.",
+          "invalidMode": "Scegli una delle modalità elencate."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "prezzo del modello",
         "fromProvider": "prezzo pubblico di {{provider}}",
         "cache": "Cache dei prompt",
-        "noCache": "Nessuna cache valida: la policy si è astenuta"
+        "noCache": "Nessuna cache valida: la policy si è astenuta",
+        "cachedModel": "Modello in cache",
+        "cacheAge": "Età della cache",
+        "cacheTtl": "Durata della cache",
+        "contextTokens": "Contesto in cache (token)",
+        "strength": "Forza",
+        "rewriteCost": "Costo di riscrittura del contesto",
+        "expectedSaving": "Risparmio atteso",
+        "switchWorthwhile": "Cambio conveniente"
       },
       "decisionCode": {
         "no_model": "nessun modello decisionale configurato",
@@ -806,11 +838,8 @@
           "not_valid": "Nessun modello preferito può servire ora: le policy del router che non chiamano un modello ordinano i suoi modelli."
         },
         "served": {
-          "dedicated": "Il modello dedicato {{model}} serve la richiesta, senza routing AI.",
-          "client": "Il modello chiesto dal client, {{model}}, serve la richiesta, senza routing AI.",
           "router": "Nessun modello preferito poteva servire: le policy del router che non chiamano un modello hanno scelto {{model}}, senza routing AI."
         },
-        "servedBy": "Servita da",
         "preferred": "Modelli preferiti",
         "leftOut": "Esclusi",
         "notValid": {
@@ -1044,7 +1073,7 @@
     "revisionConflict": {
       "title": "Il router è cambiato dopo l'apertura di questa pagina: salvataggio non eseguito",
       "partial": "Il router è cambiato dopo l'apertura di questa pagina: una parte delle modifiche è stata salvata, il resto no",
-      "discard": "Le modifiche non salvate vengono scartate.",
+      "discard": "Ricaricando, le modifiche non salvate vengono scartate.",
       "reload": "Ricarica i dati attuali",
       "reloadFailed": "Impossibile leggere i dati attuali. Riprova."
     }

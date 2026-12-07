@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: vælg mindst én kandidatmodel.",
           "other": "$t(common.routingPolicies.labels.decision): værdien af {{field}} er ikke gyldig."
         }
+      },
+      "inertia": {
+        "mode": "Tilstand",
+        "modes": {
+          "score": "Kun score",
+          "always": "Altid",
+          "savings": "Besparelse"
+        },
+        "modeHint": {
+          "score": "Giver modellen i cachen en fordel; vægten er politikkens placering på listen.",
+          "always": "Holder samtalen på den model, der betjente den, så længe dens cache er gyldig.",
+          "savings": "Skifter kun model, når den forventede besparelse betaler for at genskrive konteksten."
+        },
+        "ttlMinutes": "Cachens varighed (minutter)",
+        "fullStrengthTokens": "Kontekst ved fuld styrke (tokens)",
+        "expectedCalls": "Forventede kald",
+        "curve": "Fordelskurve",
+        "curveCaption": "Fordelen vokser med konteksten i cachen og er fuld fra {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "Inertiindstillingerne er ugyldige.",
+          "notAnInteger": "{{field}} skal være et heltal.",
+          "invalidMode": "Vælg en af de viste tilstande."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "modellens pris",
         "fromProvider": "offentlig pris hos {{provider}}",
         "cache": "Prompt-cache",
-        "noCache": "Ingen gyldig cache: politikken afstod"
+        "noCache": "Ingen gyldig cache: politikken afstod",
+        "cachedModel": "Model i cachen",
+        "cacheAge": "Cachens alder",
+        "cacheTtl": "Cachens varighed",
+        "contextTokens": "Kontekst i cachen (tokens)",
+        "strength": "Styrke",
+        "rewriteCost": "Omkostning ved at genskrive konteksten",
+        "expectedSaving": "Forventet besparelse",
+        "switchWorthwhile": "Skift kan betale sig"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodel konfigureret",
@@ -806,11 +838,8 @@
           "not_valid": "Ingen foretrukken model kan betjene nu: routerens politikker, der ikke kalder en model, ordner dens modeller."
         },
         "served": {
-          "dedicated": "Den dedikerede model {{model}} betjener forespørgslen uden AI-routing.",
-          "client": "Modellen, klienten beder om, {{model}}, betjener forespørgslen uden AI-routing.",
           "router": "Ingen foretrukken model kunne betjene: routerens politikker, der ikke kalder en model, valgte {{model}} uden AI-routing."
         },
-        "servedBy": "Betjent af",
         "preferred": "Foretrukne modeller",
         "leftOut": "Udeladt",
         "notValid": {

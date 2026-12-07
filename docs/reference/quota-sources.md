@@ -64,6 +64,15 @@ Set them:
 
 Read them: `GET /api/connections/{id}/quota` (`weights`, one entry per model: `{ modelId, input, output, cacheRead, cacheWrite }`, each `{ value, origin, priceProvider? }`), `routerly connections show <connection>` (`input 1 (price, anthropic)  output 5 (set)  cache write n/d`), `routerly connections quota <connection> --json`, MCP `list_connections` (`quotaWeights`, the saved values).
 
+### Quota tokens
+
+`GET /api/usage?cacheQuota=1` ([cache and quota block](../api/management.md#cache-and-quota-block)) turns the tokens of every call served by a quota model into quota tokens with the effective weights above: `uncached input × input + cache reads × cacheRead + cache writes × cacheWrite + output × output`, or `input × input + output × output` on a call whose provider reported no cache data. A component without tokens needs no weight. Left out, and counted:
+- `unweightedCalls`: a component with tokens has an `unknown` weight (no weight set and no price), never counted as 1:1 or 0;
+- `unknownTokenCalls`: a failed call with no token counts;
+- `unclassifiedCalls`: the model or its connection was deleted.
+
+Pay-per-use models never enter quota tokens. The figure is computed when read with the weights in force: changing or removing a weight changes past periods too, and nothing is migrated. Web connections without token counts have no quota tokens.
+
 Weights describe the provider's quota rules as the operator understands them; Routerly counts only the traffic that goes through it. Usage of the same account outside Routerly (the provider's own app, another client) is not counted.
 
 Without a `revision` on connections, two writes of the same connection's quota at the same moment keep the last one (see QUALITY-DEBT.md).

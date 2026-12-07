@@ -379,6 +379,30 @@
           "models": "Intentie {{intent}}: kies minstens één kandidaatmodel.",
           "other": "$t(common.routingPolicies.labels.decision): de waarde van {{field}} is niet geldig."
         }
+      },
+      "inertia": {
+        "mode": "Modus",
+        "modes": {
+          "score": "Alleen score",
+          "always": "Altijd",
+          "savings": "Besparing"
+        },
+        "modeHint": {
+          "score": "Geeft het model in de cache een voordeel; het gewicht is de positie van het beleid in de lijst.",
+          "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
+          "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
+        },
+        "ttlMinutes": "Cacheduur (minuten)",
+        "fullStrengthTokens": "Context bij volle sterkte (tokens)",
+        "expectedCalls": "Verwachte aanroepen",
+        "curve": "Voordeelcurve",
+        "curveCaption": "Het voordeel groeit met de context in de cache en is vol vanaf {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "De traagheidsinstellingen zijn ongeldig.",
+          "notAnInteger": "{{field}} moet een geheel getal zijn.",
+          "invalidMode": "Kies een van de vermelde modi."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "prijs van het model",
         "fromProvider": "openbare prijs bij {{provider}}",
         "cache": "Promptcache",
-        "noCache": "Geen geldige cache: het beleid heeft zich onthouden."
+        "noCache": "Geen geldige cache: het beleid heeft zich onthouden.",
+        "cachedModel": "Model in cache",
+        "cacheAge": "Leeftijd van de cache",
+        "cacheTtl": "Cacheduur",
+        "contextTokens": "Context in cache (tokens)",
+        "strength": "Sterkte",
+        "rewriteCost": "Kosten van het herschrijven van de context",
+        "expectedSaving": "Verwachte besparing",
+        "switchWorthwhile": "Wisselen loont"
       },
       "decisionCode": {
         "no_model": "geen beslissingsmodel geconfigureerd",
@@ -806,11 +838,8 @@
           "not_valid": "Geen voorkeursmodel kan nu bedienen: het beleid van de router dat geen model aanroept, ordent zijn modellen."
         },
         "served": {
-          "dedicated": "Het toegewezen model {{model}} bedient het verzoek, zonder AI-routering.",
-          "client": "Het model gevraagd door de client, {{model}}, bedient het verzoek, zonder AI-routering.",
           "router": "Geen voorkeursmodel kon bedienen: het beleid van de router dat geen model aanroept, koos {{model}}, zonder AI-routering."
         },
-        "servedBy": "Bediend door",
         "preferred": "Voorkeursmodellen",
         "leftOut": "Uitgesloten",
         "notValid": {

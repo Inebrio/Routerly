@@ -14,7 +14,7 @@ import { createSessionToken, verifyToken } from '../auth/jwt.js';
 import { findByRefreshToken, issueRefreshToken, revokeAllRefreshTokens, rotateRefreshToken } from '../auth/refresh-tokens.js';
 import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } from '../auth/totp.js';
 import type { ModelTestResult } from '@routerly/shared';
-import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
+import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
@@ -95,7 +95,8 @@ import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
 import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
-import { quotaConsumption } from '../usage/quota-consumption.js';
+import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
+import { cacheQuotaSummary } from '../usage/cache-metrics.js';
 import { periodWindow, csvSet, tagFilters, filterWindow, filterModelTokenOutcome, filterTypes, filterUsage, type UsageFilter } from '../usage/filter.js';
 import { aggregateUsage, median, p95 } from '../usage/aggregate.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
@@ -3125,7 +3126,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   // USAGE STATS
   // ══════════════════════════════════════════════════════════════════════════════
 
-  fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; auxiliary?: string; outcome?: string; status?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; cacheSwitch?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
+  fastify.get<{ Querystring: { period?: string; routerId?: string; routerIds?: string; modelIds?: string; tokenIds?: string; callType?: string; requestType?: string; auxiliary?: string; outcome?: string; status?: string; from?: string; to?: string; page?: string; pageSize?: string; endUserId?: string; sessionId?: string; savings?: string; series?: string; cacheSwitch?: string; cacheQuota?: string; [key: string]: string | undefined } }>('/api/usage', async (req, reply) => {
     if (!requirePerm(req, 'report:read', reply)) return;
     const records = await scopedUsage(req);
     const { period = 'monthly', routerId, routerIds, modelIds, tokenIds, callType, requestType, auxiliary, outcome, from, to, endUserId, sessionId } = req.query;
@@ -3142,6 +3143,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const tagCount = Object.keys(filter.tags).length;
 
     let filtered = filterWindow(records, filter);
+    const windowed = filtered;
     const routerIdSet = csvSet(routerIds);
     // Models the window still holds records for but the config no longer has (ROUT-292):
     // computed before the model filter so the dashboard filter keeps listing them.
@@ -3178,6 +3180,23 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     filtered = filterTypes(filtered, filter);
     const auxiliaryFiltered = !!auxiliary && auxiliary !== 'all';
+
+    // Cache and quota measures (ROUT-1259), opt-in like savings. Routing calls and task sequences are read on
+    // the window before the model and type filters; the last hour runs the same filters on its own window.
+    let cacheQuota: CacheQuotaSummary | undefined;
+    if (req.query.cacheQuota === '1') {
+      const narrow = (rs: StoredUsageRecord[]) => {
+        let out = filterModelTokenOutcome(rs, filter);
+        if (statusFilter.set) { const wanted = statusFilter.set; out = out.filter(r => matchesStatus(r, wanted)); }
+        return filterTypes(out, filter);
+      };
+      const until = new Date();
+      const lastHour = narrow(filterWindow(records, { ...filter, window: { since: new Date(until.getTime() - HOUR_MS), until } }));
+      // The share of a connection needs every router's traffic: a caller scoped to some routers gets none.
+      const allInWindow = req.dashUser?.routerIds ? null : filterWindow(records, { window: filter.window, tags: {} });
+      const [instances, connections, routers] = await Promise.all([readConfig('instances'), readConfig('connections'), readConfig('routers')]);
+      cacheQuota = cacheQuotaSummary({ instances, connections, routers, records: filtered, context: windowed, lastHour, allInWindow });
+    }
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
     const byModelAcc: Record<string, { tokens: TokenTotals; errors: number; errorsByStatus: Record<string, number>; success: number; latencies: number[]; records: typeof filtered }> = {};
@@ -3325,6 +3344,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(savings ? { savings } : {}),
       ...(series ? { series } : {}),
       ...(cacheSeries ? { cacheSwitchSeries: cacheSeries } : {}),
+      ...(cacheQuota ? { cacheQuota } : {}),
     });
   });
 
@@ -3389,14 +3409,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
     if ((q.compareFrom === undefined) !== (q.compareTo === undefined)) return bad('compareFrom', 'compareFrom and compareTo go together');
     if (q.compare && q.compareFrom) return bad('compare', 'Use compare=previous or compareFrom/compareTo, not both');
-    const window = periodWindow(q.period, q.from, q.to);
+    // The window ends now at the latest: no call comes after it, and the response declares the end it really read.
+    const opened = periodWindow(q.period, q.from, q.to);
+    const window = { since: opened.since, until: new Date(Math.min(opened.until.getTime(), Date.now())) };
     const filter: UsageFilter = { ...q, window, tags: tagFilters(req.query as Record<string, unknown>) };
     let compareWindow: { since: Date; until: Date } | undefined;
     if (q.compareFrom !== undefined) compareWindow = periodWindow('custom', q.compareFrom, q.compareTo);
     else if (q.compare) {
-      // The window just before, as long as the one asked (an open end counts up to now).
+      // The window just before, as long as the one asked.
       if (window.since.getTime() === 0) return bad('compare', 'compare=previous needs a window with a start: use period daily, weekly, monthly or from');
-      const length = Math.min(window.until.getTime(), Date.now()) - window.since.getTime();
+      const length = window.until.getTime() - window.since.getTime();
       compareWindow = { since: new Date(window.since.getTime() - length), until: new Date(window.since.getTime() - 1) };
     }
     try {

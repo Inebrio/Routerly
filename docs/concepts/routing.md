@@ -268,7 +268,7 @@ The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedMod
 | `fullStrengthTokens` | 1000 to 1000000 | 100000 | Context length at which the advantage reaches its maximum. |
 | `expectedCalls` | 1 to 100 | 1 | Calls expected on the new model: the saving of one call is multiplied by this before it is compared with the rewrite cost. |
 
-The same rule validates the API (`400 validation_failed` with `fields[].path`, for example `policies[0].config.ttlMinutes`) and the CLI. Writing it needs `router:write` (routers) or `profiles:manage` (profiles).
+The same rule validates the API (`400 validation_failed` with `fields[].path`, for example `policies[0].config.ttlMinutes`), the CLI and the MCP tools `set_inertia_policy` (routers: one field at a time, the others kept) and `set_profile_policy` (profiles). Writing it needs `router:write` (routers) or `profiles:manage` (profiles).
 
 #### Mode `always` {#inertia-mode-always}
 

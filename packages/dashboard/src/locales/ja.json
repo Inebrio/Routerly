@@ -379,6 +379,30 @@
           "models": "インテント{{intent}}: 候補モデルを少なくとも1つ選択してください。",
           "other": "$t(common.routingPolicies.labels.decision): {{field}}の値が有効ではありません。"
         }
+      },
+      "inertia": {
+        "mode": "モード",
+        "modes": {
+          "score": "スコアのみ",
+          "always": "常に",
+          "savings": "節約"
+        },
+        "modeHint": {
+          "score": "キャッシュ内のモデルに優位を与えます。重みはリスト内のポリシーの位置です。",
+          "always": "キャッシュが有効な間、会話を応答したモデルに留めます。",
+          "savings": "期待される節約がコンテキストの再書き込みを上回るときだけモデルを切り替えます。"
+        },
+        "ttlMinutes": "キャッシュの期間（分）",
+        "fullStrengthTokens": "最大強度のコンテキスト（トークン）",
+        "expectedCalls": "想定呼び出し回数",
+        "curve": "優位の曲線",
+        "curveCaption": "優位はキャッシュ内のコンテキストとともに増え、{{tokens}} トークンから最大になります。",
+        "curveTokens": "{{tokens}} トークン",
+        "errors": {
+          "invalid": "慣性の設定が無効です。",
+          "notAnInteger": "{{field}} は整数でなければなりません。",
+          "invalidMode": "一覧のモードから選んでください。"
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "モデルの価格",
         "fromProvider": "{{provider}} の公開価格",
         "cache": "プロンプトキャッシュ",
-        "noCache": "有効なキャッシュがありません：ポリシーが棄権しました"
+        "noCache": "有効なキャッシュがありません：ポリシーが棄権しました",
+        "cachedModel": "キャッシュ内のモデル",
+        "cacheAge": "キャッシュの経過時間",
+        "cacheTtl": "キャッシュの期間",
+        "contextTokens": "キャッシュ内のコンテキスト（トークン）",
+        "strength": "強度",
+        "rewriteCost": "コンテキスト再書き込みのコスト",
+        "expectedSaving": "期待される節約",
+        "switchWorthwhile": "切り替える価値あり"
       },
       "decisionCode": {
         "no_model": "意思決定モデルが設定されていません",
@@ -806,11 +838,8 @@
           "not_valid": "現在処理できる優先モデルがありません。モデルを呼び出さない router のポリシーがモデルの順序を決めます。"
         },
         "served": {
-          "dedicated": "専用モデル {{model}} が AI ルーティングなしでリクエストを処理します。",
-          "client": "クライアントが指定したモデル {{model}} が AI ルーティングなしでリクエストを処理します。",
           "router": "処理できる優先モデルがありませんでした。モデルを呼び出さない router のポリシーが AI ルーティングなしで {{model}} を選びました。"
         },
-        "servedBy": "処理したモデル",
         "preferred": "優先モデル",
         "leftOut": "除外",
         "notValid": {

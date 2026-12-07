@@ -379,6 +379,30 @@
           "models": "Intentti {{intent}}: valitse vähintään yksi ehdokasmalli.",
           "other": "$t(common.routingPolicies.labels.decision): kentän {{field}} arvo ei ole kelvollinen."
         }
+      },
+      "inertia": {
+        "mode": "Tila",
+        "modes": {
+          "score": "Vain pisteet",
+          "always": "Aina",
+          "savings": "Säästö"
+        },
+        "modeHint": {
+          "score": "Antaa välimuistissa olevalle mallille edun; sen paino on käytännön sijainti luettelossa.",
+          "always": "Pitää keskustelun mallissa, joka palveli sitä, niin kauan kuin sen välimuisti on voimassa.",
+          "savings": "Vaihtaa mallia vain, kun odotettu säästö kattaa kontekstin uudelleenkirjoittamisen."
+        },
+        "ttlMinutes": "Välimuistin kesto (minuuttia)",
+        "fullStrengthTokens": "Konteksti täydellä voimalla (tokenia)",
+        "expectedCalls": "Odotetut kutsut",
+        "curve": "Etukäyrä",
+        "curveCaption": "Etu kasvaa välimuistissa olevan kontekstin mukana ja on täysi {{tokens}} tokenista alkaen.",
+        "curveTokens": "{{tokens}} tokenia",
+        "errors": {
+          "invalid": "Inertia-asetukset eivät ole kelvollisia.",
+          "notAnInteger": "Kentän {{field}} on oltava kokonaisluku.",
+          "invalidMode": "Valitse jokin luetelluista tiloista."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "mallin hinta",
         "fromProvider": "julkinen hinta: {{provider}}",
         "cache": "Kehotevälimuisti",
-        "noCache": "Ei kelvollista välimuistia: politiikka pidättäytyi."
+        "noCache": "Ei kelvollista välimuistia: politiikka pidättäytyi.",
+        "cachedModel": "Välimuistissa oleva malli",
+        "cacheAge": "Välimuistin ikä",
+        "cacheTtl": "Välimuistin kesto",
+        "contextTokens": "Konteksti välimuistissa (tokenia)",
+        "strength": "Voima",
+        "rewriteCost": "Kontekstin uudelleenkirjoittamisen kustannus",
+        "expectedSaving": "Odotettu säästö",
+        "switchWorthwhile": "Vaihto kannattaa"
       },
       "decisionCode": {
         "no_model": "päätösmallia ei ole määritetty",
@@ -806,11 +838,8 @@
           "not_valid": "Mikään suosittu malli ei voi palvella nyt: routerin käytännöt, jotka eivät kutsu mallia, järjestävät sen mallit."
         },
         "served": {
-          "dedicated": "Oma malli {{model}} palvelee pyynnön ilman AI-reititystä.",
-          "client": "Asiakkaan pyytämä malli {{model}} palvelee pyynnön ilman AI-reititystä.",
           "router": "Mikään suosittu malli ei voinut palvella: routerin käytännöt, jotka eivät kutsu mallia, valitsivat mallin {{model}} ilman AI-reititystä."
         },
-        "servedBy": "Palvelija",
         "preferred": "Suositut mallit",
         "leftOut": "Jätetty pois",
         "notValid": {

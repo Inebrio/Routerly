@@ -3918,6 +3918,12 @@ Types - Chat: 138  |  Embedding: 24
 
 `routing decisions` counts the model calls Routerly makes to decide routing (routing policies, ranking and call configuration), not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`.
 
+The command always asks [`GET /api/usage?cacheQuota=1`](../api/management.md) and ends with the **Cache and quota** block, the measures of `modules/usage/cache-metrics.ts` as the API returns them (no arithmetic in the CLI): a total line, then one table per router and one per model with hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, peak UTC hour, quota tokens of the period and share of the connection. A value with nothing to measure reads `n/d`, never 0; `(N excl.)` counts the calls the measure leaves out (no cache data, no trace or task id, no weight or token count). With no call in the period the total line still prints, all `n/d`. `--json` carries the `cacheQuota` object unchanged. Needs `report:read` (admin, operator, viewer, tokens that hold it); without it the API answers `403` and the command exits with code 1.
+
+```
+Cache and quota — total: hit rate 42.5% (2 excl.)  |  cache writes/msg 1,200  |  model changes/task 0.5  |  routing calls/req 1  |  quota last hour 300  |  peak hour 2026-12-07 10:00 UTC: 4,000  |  quota period 5,000 (1 excl.)
+```
+
 The summary suffix `, N blocked` appears when at least one request was blocked by a guardrail rule. Blocked requests contribute zero cost. The breakdown line includes a `blocked: N calls` entry for the same count.
 
 The **Types** line lists the request types the window actually holds, busiest first: it says which values of `--type` are worth passing. It counts the window before `--type` and `--caller` narrow it, so it stays the same when either flag is set.

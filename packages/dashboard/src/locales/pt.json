@@ -379,6 +379,30 @@
           "models": "Intenção {{intent}}: escolha pelo menos um modelo candidato.",
           "other": "$t(common.routingPolicies.labels.decision): o valor de {{field}} não é válido."
         }
+      },
+      "inertia": {
+        "mode": "Modo",
+        "modes": {
+          "score": "Só pontuação",
+          "always": "Sempre",
+          "savings": "Poupança"
+        },
+        "modeHint": {
+          "score": "Dá uma vantagem ao modelo em cache; o seu peso é a posição da política na lista.",
+          "always": "Mantém a conversa no modelo que a serviu enquanto a sua cache for válida.",
+          "savings": "Muda de modelo só quando a poupança esperada compensa reescrever o contexto."
+        },
+        "ttlMinutes": "Duração da cache (minutos)",
+        "fullStrengthTokens": "Contexto com força total (tokens)",
+        "expectedCalls": "Chamadas previstas",
+        "curve": "Curva da vantagem",
+        "curveCaption": "A vantagem cresce com o contexto em cache e é total a partir de {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "As definições de inércia não são válidas.",
+          "notAnInteger": "{{field}} tem de ser um número inteiro.",
+          "invalidMode": "Escolha um dos modos da lista."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "preço do modelo",
         "fromProvider": "preço público em {{provider}}",
         "cache": "Cache de prompts",
-        "noCache": "Sem cache válido: a política absteve-se."
+        "noCache": "Sem cache válido: a política absteve-se.",
+        "cachedModel": "Modelo em cache",
+        "cacheAge": "Idade da cache",
+        "cacheTtl": "Duração da cache",
+        "contextTokens": "Contexto em cache (tokens)",
+        "strength": "Força",
+        "rewriteCost": "Custo de reescrever o contexto",
+        "expectedSaving": "Poupança esperada",
+        "switchWorthwhile": "Mudança compensa"
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",
@@ -806,11 +838,8 @@
           "not_valid": "Nenhum modelo preferido pode servir agora: as políticas do router que não chamam um modelo ordenam os seus modelos."
         },
         "served": {
-          "dedicated": "O modelo dedicado {{model}} serve o pedido, sem encaminhamento por IA.",
-          "client": "O modelo pedido pelo cliente, {{model}}, serve o pedido, sem encaminhamento por IA.",
           "router": "Nenhum modelo preferido podia servir: as políticas do router que não chamam um modelo escolheram {{model}}, sem encaminhamento por IA."
         },
-        "servedBy": "Servido por",
         "preferred": "Modelos preferidos",
         "leftOut": "Excluídos",
         "notValid": {

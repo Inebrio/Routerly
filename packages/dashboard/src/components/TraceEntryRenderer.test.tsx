@@ -1768,7 +1768,8 @@ describe('TraceEntryRenderer — policy:result (ROUT-572)', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('exhausted');
     expect(text).toContain('Response header');
-    expect(text).toContain('demotes');
+    expect(text).toContain('Models moved last');
+    expect(text).not.toContain('demotes');
     expect(text).not.toContain('contribution');
   });
 });
@@ -2186,6 +2187,18 @@ describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
     expect(container.textContent).not.toContain('no_cache');
     cleanup();
   });
+
+  it('labels every fact of the inertia detail (ROUT-1263): no raw key left', () => {
+    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
+    const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'openai/b', point: 0.2, contribution: 0.2, detail }], demotes: ['openai/b'] });
+    const text = container.textContent ?? '';
+    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
+      expect(text).toContain(label);
+    }
+    for (const raw of [...Object.keys(detail), 'demotes']) expect(text).not.toContain(raw);
+    expect(text).toContain('Models moved last');
+    cleanup();
+  });
 });
 
 describe('TraceEntryRenderer — accessory requests (ROUT-1110)', () => {
@@ -2365,14 +2378,16 @@ describe('TraceEntryRenderer — accessory requests rule (ROUT-1222)', () => {
   const show = (message: string, details: Record<string, unknown>) =>
     render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
 
-  it('router:result served by the dedicated model reads as a sentence with type, mode and model', () => {
+  // ROUT-1111: router:result is the order decided before the call; the first model may fail and a reserve answer.
+  it('router:result with a preferred model first lists the reserves and never claims who served', () => {
     const { container } = show('router:result', { note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated', final: [{ model: 'anthropic/claude-haiku-4-5', weight: 1, hasPrompt: false }, { model: 'openai/b', weight: 0.5, hasPrompt: false }] });
-    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe('The dedicated model anthropic/claude-haiku-4-5 serves the request, without AI routing.');
+    expect(screen.queryByTestId('trace-auxiliary-rule')).toBeNull();
     expect(container.textContent).toContain('Accessory requests without AI routing');
     expect(container.textContent).toContain('Accessory request Classifier');
     expect(container.textContent).toContain('Who serves them Dedicated model');
+    expect(container.textContent).toContain('Reserve models openai/b');
+    expect(container.textContent).not.toMatch(/serves the request|Served by/);
     expect(container.textContent).not.toContain('auxiliary_request');
-    expect(container.textContent).not.toContain('openai/b');
     cleanup();
   });
 

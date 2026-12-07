@@ -466,6 +466,17 @@ describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-106
     expect(JSON.parse((await call(name, READ)).text).totals.calls).toBe(2)
   })
 
+  it('get_usage_summary declares an open window ending now, whether from or windowHours opens it (ROUT-1007)', async () => {
+    for (const args of [{ groupBy: 'token', compare: 'previous', from: new Date(Date.now() - 6 * 3_600_000).toISOString() }, { groupBy: 'hour', windowHours: 6 }]) {
+      const before = Date.now()
+      const res = await call('viewer', 'get_usage_summary', args)
+      expect(res.isError).toBe(false)
+      const end = Date.parse(JSON.parse(res.text).window.to)
+      expect(end).toBeGreaterThanOrEqual(before)
+      expect(end).toBeLessThanOrEqual(Date.now())
+    }
+  })
+
   it('a user limited to a router sees only that router', async () => {
     expect(JSON.parse((await call('assigned', READ)).text).rows).toEqual([expect.objectContaining({ routerId: 'research' })])
     expect((await call('assigned', READ, { routerId: 'support' })).text).toContain('not accessible')
@@ -759,6 +770,88 @@ describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
   })
 })
 
+describe('set_inertia_policy (ROUT-1262)', () => {
+  const SET = 'set_inertia_policy'
+  let routers: Array<Record<string, unknown> & { id: string }>
+  beforeEach(() => {
+    routers = structuredClone([
+      ...ROUTERS,
+      { id: 'sticky', name: 'sticky', members: [], models: [], tokens: [], policies: [{ type: 'cheapest', enabled: true }, { type: 'inertia', enabled: true, config: { mode: 'savings', ttlMinutes: 10 } }] },
+      { id: 'bound', name: 'bound', members: [], models: [], tokens: [], routingProfileId: 'balanced', policies: [] },
+      { id: 'orch', name: 'orch', kind: 'orchestrator', members: [], models: [], tokens: [] },
+    ]) as never
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = (async (key: string) => key === 'routers' ? routers : base(key as never)) as never
+    vi.mocked(readConfig).mockImplementation(read)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const next = await mutate(await (read as unknown as (k: string) => Promise<unknown>)(key))
+      if (key === 'routers') routers = next as never
+      return next
+    }) as never)
+  })
+  const inertiaOf = (id: string) => (routers.find((r) => r.id === id)!.policies as Array<{ type: string }>).find((p) => p.type === 'inertia')
+  const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+
+  it.each(['admin-write', 'operator-write'])('%s sets the numbers, keeps the rest, reads it back and audits', async (name) => {
+    expect(await listed(name)).toContain(SET)
+    const res = await call(name, SET, { routerId: 'sticky', fullStrengthTokens: 50000, expectedCalls: 3 })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ routerId: 'sticky', enabled: true, config: { mode: 'savings', ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 3 }, revision: expect.any(String) })
+    const back = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text)
+    expect(back.policies).toEqual([{ type: 'cheapest', enabled: true }, { type: 'inertia', enabled: true, config: { mode: 'savings', ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 3 } }])
+    expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
+    expect(actions('router:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('enabled false keeps the config, mode null removes the mode, null removes a number', async () => {
+    await call('admin-write', SET, { routerId: 'sticky', enabled: false })
+    expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false, config: { mode: 'savings', ttlMinutes: 10 } })
+    await call('admin-write', SET, { routerId: 'sticky', mode: null })
+    expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false, config: { ttlMinutes: 10 } })
+    await call('admin-write', SET, { routerId: 'sticky', ttlMinutes: null })
+    expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false })
+  })
+
+  it('adds the policy at the end only when enabled is true', async () => {
+    const res = await call('admin-write', SET, { routerId: 'research', enabled: true, mode: 'always' })
+    expect(res.isError).toBe(false)
+    expect(routers.find((r) => r.id === 'research')!.policies).toEqual([{ type: 'inertia', enabled: true, config: { mode: 'always' } }])
+  })
+
+  it('refuses a stale revision and writes nothing', async () => {
+    const res = await call('admin-write', SET, { routerId: 'sticky', ttlMinutes: 20, revision: 'stale' })
+    expect(res.isError).toBe(true)
+    expect(inertiaOf('sticky')).toMatchObject({ config: { ttlMinutes: 10 } })
+    untouched()
+  })
+
+  it.each([
+    [{ routerId: 'sticky' }, 'Nothing was changed'],
+    [{ routerId: 'sticky', ttlMinutes: 0 }, 'config.ttlMinutes: ttlMinutes must be between 1 and 60'],
+    [{ routerId: 'sticky', fullStrengthTokens: 10 }, 'config.fullStrengthTokens: fullStrengthTokens must be between 1000 and 1000000'],
+    [{ routerId: 'sticky', expectedCalls: 1.5 }, 'config.expectedCalls: expectedCalls must be a whole number'],
+    [{ routerId: 'sticky', mode: 'bogus' }, 'config.mode: mode must be one of always, savings'],
+    [{ routerId: 'sticky', enabled: 'yes' }, 'enabled must be true or false'],
+    [{ routerId: 'research', mode: 'always' }, 'no inertia policy'],
+    [{ routerId: 'research', enabled: false }, 'no inertia policy'],
+    [{ routerId: 'bound', enabled: true }, 'routing profile balanced'],
+    [{ routerId: 'orch', enabled: true }, 'orchestrator'],
+    [{ routerId: 'ghost', enabled: true }, 'not accessible'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-write', SET, args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    untouched()
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'viewer-write'])('%s cannot write: not listed, refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain(SET)
+    const res = await call(name, SET, { routerId: 'sticky', enabled: false })
+    expect(res.isError).toBe(true)
+    untouched()
+  })
+})
+
 describe('set_profile_policy (ROUT-1216)', () => {
   const SET = 'set_profile_policy'
   const USER_PROFILE = { id: 'prof-1', kind: 'routing', version: 1, label: 'My Custom', builtin: false, baseId: 'auto', policies: [{ type: 'health', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best' }
@@ -856,6 +949,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['set_router_cache_settings', { inhibitCostlierModels: true }],
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
     ['set_routing_models', { timeoutMs: 4000 }],
+    ['set_inertia_policy', { enabled: true }],
   ]
 
   it('list_routers and get_router carry the revision GET /api/routers answers', async () => {

@@ -379,6 +379,30 @@
           "models": "Zámer {{intent}}: vyberte aspoň jeden kandidátsky model.",
           "other": "$t(common.routingPolicies.labels.decision): hodnota {{field}} nie je platná."
         }
+      },
+      "inertia": {
+        "mode": "Režim",
+        "modes": {
+          "score": "Iba skóre",
+          "always": "Vždy",
+          "savings": "Úspora"
+        },
+        "modeHint": {
+          "score": "Dáva výhodu modelu vo vyrovnávacej pamäti; jej váha je pozícia pravidla v zozname.",
+          "always": "Drží konverzáciu pri modeli, ktorý ju obslúžil, kým je jeho vyrovnávacia pamäť platná.",
+          "savings": "Mení model len vtedy, keď očakávaná úspora zaplatí prepísanie kontextu."
+        },
+        "ttlMinutes": "Trvanie vyrovnávacej pamäte (minúty)",
+        "fullStrengthTokens": "Kontext pri plnej sile (tokeny)",
+        "expectedCalls": "Očakávané volania",
+        "curve": "Krivka výhody",
+        "curveCaption": "Výhoda rastie s kontextom vo vyrovnávacej pamäti a je plná od {{tokens}} tokenov.",
+        "curveTokens": "{{tokens}} tokenov",
+        "errors": {
+          "invalid": "Nastavenia zotrvačnosti nie sú platné.",
+          "notAnInteger": "{{field}} musí byť celé číslo.",
+          "invalidMode": "Vyberte jeden z uvedených režimov."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "cena modelu",
         "fromProvider": "verejná cena u {{provider}}",
         "cache": "Cache promptov",
-        "noCache": "Žiadna platná cache: politika sa zdržala"
+        "noCache": "Žiadna platná cache: politika sa zdržala",
+        "cachedModel": "Model vo vyrovnávacej pamäti",
+        "cacheAge": "Vek vyrovnávacej pamäte",
+        "cacheTtl": "Trvanie vyrovnávacej pamäte",
+        "contextTokens": "Kontext vo vyrovnávacej pamäti (tokeny)",
+        "strength": "Sila",
+        "rewriteCost": "Náklady na prepísanie kontextu",
+        "expectedSaving": "Očakávaná úspora",
+        "switchWorthwhile": "Zmena sa oplatí"
       },
       "decisionCode": {
         "no_model": "nie je nastavený žiadny rozhodovací model",
@@ -806,11 +838,8 @@
           "not_valid": "Žiadny preferovaný model teraz nemôže obslúžiť: politiky routera, ktoré nevolajú model, zoraďujú jeho modely."
         },
         "served": {
-          "dedicated": "Vyhradený model {{model}} obsluhuje požiadavku, bez smerovania AI.",
-          "client": "Model požadovaný klientom, {{model}}, obsluhuje požiadavku, bez smerovania AI.",
           "router": "Žiadny preferovaný model nemohol obslúžiť: politiky routera, ktoré nevolajú model, zvolili {{model}}, bez smerovania AI."
         },
-        "servedBy": "Obslúžil",
         "preferred": "Preferované modely",
         "leftOut": "Vynechané",
         "notValid": {

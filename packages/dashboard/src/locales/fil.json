@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: pumili ng kahit isang kandidatong model.",
           "other": "$t(common.routingPolicies.labels.decision): hindi wasto ang halaga ng {{field}}."
         }
+      },
+      "inertia": {
+        "mode": "Mode",
+        "modes": {
+          "score": "Puntos lang",
+          "always": "Palagi",
+          "savings": "Pagtitipid"
+        },
+        "modeHint": {
+          "score": "Nagbibigay ng kalamangan sa modelong nasa cache; ang bigat nito ay ang posisyon ng patakaran sa listahan.",
+          "always": "Pinananatili ang usapan sa modelong sumagot dito habang balido pa ang cache nito.",
+          "savings": "Nagpapalit lang ng modelo kapag ang inaasahang matitipid ay sapat sa muling pagsulat ng konteksto."
+        },
+        "ttlMinutes": "Tagal ng cache (minuto)",
+        "fullStrengthTokens": "Konteksto sa buong lakas (token)",
+        "expectedCalls": "Inaasahang tawag",
+        "curve": "Kurba ng kalamangan",
+        "curveCaption": "Lumalaki ang kalamangan kasabay ng kontekstong nasa cache at buo na mula {{tokens}} token.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "Hindi balido ang mga setting ng inertia.",
+          "notAnInteger": "Dapat buong numero ang {{field}}.",
+          "invalidMode": "Pumili ng isa sa mga nakalistang mode."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "presyo ng modelo",
         "fromProvider": "pampublikong presyo sa {{provider}}",
         "cache": "Cache ng prompt",
-        "noCache": "Walang balidong cache: umatras ang patakaran"
+        "noCache": "Walang balidong cache: umatras ang patakaran",
+        "cachedModel": "Modelong nasa cache",
+        "cacheAge": "Edad ng cache",
+        "cacheTtl": "Tagal ng cache",
+        "contextTokens": "Kontekstong nasa cache (token)",
+        "strength": "Lakas",
+        "rewriteCost": "Gastos sa muling pagsulat ng konteksto",
+        "expectedSaving": "Inaasahang matitipid",
+        "switchWorthwhile": "Sulit magpalit"
       },
       "decisionCode": {
         "no_model": "walang naka-configure na decision model",
@@ -806,11 +838,8 @@
           "not_valid": "Walang ginustong modelo ang makapagsisilbi ngayon: inaayos ng mga patakaran ng router na hindi tumatawag ng modelo ang mga modelo nito."
         },
         "served": {
-          "dedicated": "Pinagsisilbihan ng nakalaang modelong {{model}} ang kahilingan, nang walang AI routing.",
-          "client": "Pinagsisilbihan ng modelong hiniling ng client, {{model}}, ang kahilingan, nang walang AI routing.",
           "router": "Walang ginustong modelo ang nakapagsilbi: pinili ng mga patakaran ng router na hindi tumatawag ng modelo ang {{model}}, nang walang AI routing."
         },
-        "servedBy": "Pinagsilbihan ng",
         "preferred": "Mga ginustong modelo",
         "leftOut": "Hindi isinama",
         "notValid": {

@@ -379,6 +379,30 @@
           "models": "의도 {{intent}}: 후보 모델을 하나 이상 선택하세요.",
           "other": "$t(common.routingPolicies.labels.decision): {{field}}의 값이 유효하지 않습니다."
         }
+      },
+      "inertia": {
+        "mode": "모드",
+        "modes": {
+          "score": "점수만",
+          "always": "항상",
+          "savings": "절약"
+        },
+        "modeHint": {
+          "score": "캐시에 있는 모델에 이점을 줍니다. 가중치는 목록에서 정책의 위치입니다.",
+          "always": "캐시가 유효한 동안 대화를 응답한 모델에 유지합니다.",
+          "savings": "예상 절약이 컨텍스트 재작성 비용을 넘을 때만 모델을 바꿉니다."
+        },
+        "ttlMinutes": "캐시 기간(분)",
+        "fullStrengthTokens": "최대 강도 컨텍스트(토큰)",
+        "expectedCalls": "예상 호출 수",
+        "curve": "이점 곡선",
+        "curveCaption": "이점은 캐시된 컨텍스트와 함께 커지며 {{tokens}} 토큰부터 최대가 됩니다.",
+        "curveTokens": "{{tokens}} 토큰",
+        "errors": {
+          "invalid": "관성 설정이 올바르지 않습니다.",
+          "notAnInteger": "{{field}}은(는) 정수여야 합니다.",
+          "invalidMode": "목록의 모드 중 하나를 선택하세요."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "모델 가격",
         "fromProvider": "{{provider}}의 공개 가격",
         "cache": "프롬프트 캐시",
-        "noCache": "유효한 캐시 없음: 정책이 기권했습니다"
+        "noCache": "유효한 캐시 없음: 정책이 기권했습니다",
+        "cachedModel": "캐시된 모델",
+        "cacheAge": "캐시 경과 시간",
+        "cacheTtl": "캐시 기간",
+        "contextTokens": "캐시된 컨텍스트(토큰)",
+        "strength": "강도",
+        "rewriteCost": "컨텍스트 재작성 비용",
+        "expectedSaving": "예상 절약",
+        "switchWorthwhile": "전환할 가치 있음"
       },
       "decisionCode": {
         "no_model": "구성된 의사결정 모델이 없습니다",
@@ -806,11 +838,8 @@
           "not_valid": "지금 처리할 수 있는 선호 모델이 없습니다. 모델을 호출하지 않는 router의 정책이 모델 순서를 정합니다."
         },
         "served": {
-          "dedicated": "전용 모델 {{model}}이(가) AI 라우팅 없이 요청을 처리합니다.",
-          "client": "클라이언트가 요청한 모델 {{model}}이(가) AI 라우팅 없이 요청을 처리합니다.",
           "router": "처리할 수 있는 선호 모델이 없었습니다. 모델을 호출하지 않는 router의 정책이 AI 라우팅 없이 {{model}}을(를) 선택했습니다."
         },
-        "servedBy": "처리 모델",
         "preferred": "선호 모델",
         "leftOut": "제외됨",
         "notValid": {

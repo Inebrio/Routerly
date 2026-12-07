@@ -106,6 +106,18 @@ describe('report usage', () => {
     expect(text).toContain('without a price');
   });
 
+  it('prints the window the API read, ending now (ROUT-1007)', async () => {
+    const f = { calls: 1, errors: 0, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0, cacheCreationInputTokens: 0, unknownCacheCalls: 0, unknownTokenCalls: 0, latencyMedianMs: 1, latencyP95Ms: 1, cost: 0, unpricedCalls: 0 };
+    mockApi.mockResolvedValue({
+      groupBy: 'token', window: { from: '2026-12-07T00:00:00.000Z', to: '2026-12-07T21:35:18.000Z' },
+      compareWindow: { from: '2026-12-06T02:24:42.000Z', to: '2026-12-06T23:59:59.999Z' },
+      totals: { ...f, previous: f, delta: f }, rows: [],
+    });
+    const text = stripAnsi((await run('usage', '--period', 'daily', '--group-by', 'token', '--compare')).out.join('\n'));
+    expect(text).toContain('Usage by token — 2026-12-07T00:00:00.000Z → 2026-12-07T21:35:18.000Z (UTC)');
+    expect(text).toContain('Compared with 2026-12-06T02:24:42.000Z → 2026-12-06T23:59:59.999Z');
+  });
+
   it('refuses --compare without --group-by and an unknown group', async () => {
     const { err } = await run('usage', '--compare');
     expect(stripAnsi(err.join('\n'))).toContain('--compare needs --group-by');
@@ -239,6 +251,55 @@ describe('report usage', () => {
     mockApi.mockResolvedValue(usageFixture);
     await run('usage', '--token', 'tok-1,tok-2');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('tokenIds=tok-1%2Ctok-2'));
+  });
+
+  describe('cache and quota block (ROUT-1260)', () => {
+    const m = (over: Record<string, unknown> = {}) => ({
+      hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+      tasks: 0, callsWithoutTask: 0, modelSwitchesPerTask: null, routingCallsPerRequest: null, routingCallsWithoutTrace: 0,
+      quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
+      unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0, ...over,
+    });
+    const full = m({ hitRate: 0.425, cacheWriteTokensPerMessage: 1200, modelSwitchesPerTask: 0.5, routingCallsPerRequest: 1, quotaTokens: 5000, quotaTokensLastHour: 300, quotaTokensPeakHour: { hour: '2026-12-07T10:00:00.000Z', tokens: 4000 }, quotaShare: 0.25, callsWithoutCacheData: 2, unweightedCalls: 1 });
+    const cacheQuota = { total: full, byRouter: { 'r-id-1': full }, byModel: { 'anthropic/claude': m({ callsWithoutCacheData: 3 }) } };
+
+    it('asks the API for cacheQuota and prints it per router and model, n/d for missing values', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
+      const text = stripAnsi((await run('usage')).out.join('\n'));
+      expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('cacheQuota=1'));
+      expect(text).toContain('Cache and quota');
+      expect(text).toContain('42.5% (2 excl.)');
+      expect(text).toContain('1,200');
+      expect(text).toContain('5,000 (1 excl.)');
+      expect(text).toContain('25.0%');
+      expect(text).toContain('2026-12-07 10:00 UTC: 4,000');
+      expect(text).toContain('r-id-1');
+      expect(text).toContain('anthropic/claude');
+      expect(text).toContain('n/d (3 excl.)');
+      expect(text).not.toMatch(/anthropic\/claude.*│ 0 /);
+    });
+
+    it('--json returns the cacheQuota object as the API gave it', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
+      const { out } = await run('usage', '--json');
+      expect(JSON.parse(out.join('\n')).cacheQuota).toEqual(cacheQuota);
+    });
+
+    it('empty period prints the total with n/d, no error', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 }, cacheQuota: { total: m(), byRouter: {}, byModel: {} } });
+      const { out, err } = await run('usage');
+      const text = stripAnsi(out.join('\n'));
+      expect(text).toContain('No usage records');
+      expect(text).toMatch(/Cache and quota — total: hit rate n\/d/);
+      expect(err).toEqual([]);
+    });
+
+    it('403 without report:read prints the error and exits 1', async () => {
+      mockApi.mockRejectedValue(new Error('Forbidden: missing permission report:read'));
+      const { err } = await run('usage');
+      expect(err.join('\n')).toContain('report:read');
+      expect(process.exit).toHaveBeenCalledWith(1);
+    });
   });
 
   it('prints "no records" when totalCalls is 0', async () => {

@@ -379,6 +379,30 @@
           "models": "Niyyət {{intent}}: ən azı bir namizəd model seçin.",
           "other": "$t(common.routingPolicies.labels.decision): {{field}} dəyəri etibarlı deyil."
         }
+      },
+      "inertia": {
+        "mode": "Rejim",
+        "modes": {
+          "score": "Yalnız bal",
+          "always": "Həmişə",
+          "savings": "Qənaət"
+        },
+        "modeHint": {
+          "score": "Keşdəki modelə üstünlük verir; çəkisi siyasətin siyahıdakı yeridir.",
+          "always": "Keşi etibarlı olduğu müddətcə söhbəti ona xidmət edən modeldə saxlayır.",
+          "savings": "Modeli yalnız gözlənilən qənaət kontekstin yenidən yazılmasını ödədikdə dəyişir."
+        },
+        "ttlMinutes": "Keşin müddəti (dəqiqə)",
+        "fullStrengthTokens": "Tam gücdə kontekst (token)",
+        "expectedCalls": "Gözlənilən çağırışlar",
+        "curve": "Üstünlük əyrisi",
+        "curveCaption": "Üstünlük keşdəki kontekstlə artır və {{tokens}} tokendən başlayaraq tamdır.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "Ətalət ayarları etibarlı deyil.",
+          "notAnInteger": "{{field}} tam ədəd olmalıdır.",
+          "invalidMode": "Siyahıdakı rejimlərdən birini seçin."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "modelin qiyməti",
         "fromProvider": "{{provider}} üzrə açıq qiymət",
         "cache": "Prompt keş",
-        "noCache": "Etibarlı keş yoxdur: siyasət çəkinib."
+        "noCache": "Etibarlı keş yoxdur: siyasət çəkinib.",
+        "cachedModel": "Keşdəki model",
+        "cacheAge": "Keşin yaşı",
+        "cacheTtl": "Keşin müddəti",
+        "contextTokens": "Keşdəki kontekst (token)",
+        "strength": "Güc",
+        "rewriteCost": "Kontekstin yenidən yazılması xərci",
+        "expectedSaving": "Gözlənilən qənaət",
+        "switchWorthwhile": "Dəyişməyə dəyər"
       },
       "decisionCode": {
         "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",
@@ -806,11 +838,8 @@
           "not_valid": "Heç bir üstün tutulan model indi xidmət edə bilmir: router-in model çağırmayan siyasətləri onun modellərini sıralayır."
         },
         "served": {
-          "dedicated": "Ayrılmış model {{model}} sorğuya AI yönləndirməsi olmadan xidmət edir.",
-          "client": "Müştərinin istədiyi model {{model}} sorğuya AI yönləndirməsi olmadan xidmət edir.",
           "router": "Heç bir üstün tutulan model xidmət edə bilmədi: router-in model çağırmayan siyasətləri {{model}} modelini AI yönləndirməsi olmadan seçdi."
         },
-        "servedBy": "Xidmət edən",
         "preferred": "Üstün tutulan modellər",
         "leftOut": "Kənarda qalanlar",
         "notValid": {

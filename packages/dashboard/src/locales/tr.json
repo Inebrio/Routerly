@@ -379,6 +379,30 @@
           "models": "Niyet {{intent}}: en az bir aday model seçin.",
           "other": "$t(common.routingPolicies.labels.decision): {{field}} değeri geçerli değil."
         }
+      },
+      "inertia": {
+        "mode": "Mod",
+        "modes": {
+          "score": "Yalnızca puan",
+          "always": "Her zaman",
+          "savings": "Tasarruf"
+        },
+        "modeHint": {
+          "score": "Önbellekteki modele avantaj verir; ağırlığı politikanın listedeki sırasıdır.",
+          "always": "Önbelleği geçerli olduğu sürece konuşmayı ona hizmet eden modelde tutar.",
+          "savings": "Yalnızca beklenen tasarruf bağlamı yeniden yazmanın maliyetini karşıladığında model değiştirir."
+        },
+        "ttlMinutes": "Önbellek süresi (dakika)",
+        "fullStrengthTokens": "Tam güçte bağlam (token)",
+        "expectedCalls": "Beklenen çağrılar",
+        "curve": "Avantaj eğrisi",
+        "curveCaption": "Avantaj, önbellekteki bağlamla birlikte artar ve {{tokens}} tokendan itibaren tamdır.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "Atalet ayarları geçerli değil.",
+          "notAnInteger": "{{field}} bir tam sayı olmalıdır.",
+          "invalidMode": "Listelenen modlardan birini seçin."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "model fiyatı",
         "fromProvider": "{{provider}} herkese açık fiyatı",
         "cache": "İstem önbelleği",
-        "noCache": "Geçerli önbellek yok: politika çekimser kaldı"
+        "noCache": "Geçerli önbellek yok: politika çekimser kaldı",
+        "cachedModel": "Önbellekteki model",
+        "cacheAge": "Önbellek yaşı",
+        "cacheTtl": "Önbellek süresi",
+        "contextTokens": "Önbellekteki bağlam (token)",
+        "strength": "Güç",
+        "rewriteCost": "Bağlamı yeniden yazma maliyeti",
+        "expectedSaving": "Beklenen tasarruf",
+        "switchWorthwhile": "Değiştirmeye değer"
       },
       "decisionCode": {
         "no_model": "yapılandırılmış karar modeli yok",
@@ -806,11 +838,8 @@
           "not_valid": "Hiçbir tercih edilen model şu an sunamıyor: router'ın model çağırmayan ilkeleri modellerini sıralar."
         },
         "served": {
-          "dedicated": "Ayrılmış model {{model}} isteği AI yönlendirmesi olmadan sunar.",
-          "client": "İstemcinin istediği model {{model}} isteği AI yönlendirmesi olmadan sunar.",
           "router": "Hiçbir tercih edilen model sunamadı: router'ın model çağırmayan ilkeleri {{model}} modelini AI yönlendirmesi olmadan seçti."
         },
-        "servedBy": "Sunan",
         "preferred": "Tercih edilen modeller",
         "leftOut": "Dışarıda bırakılanlar",
         "notValid": {

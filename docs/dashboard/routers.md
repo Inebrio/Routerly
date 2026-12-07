@@ -7,6 +7,16 @@ sidebar_position: 5
 
 The Routers page gives you an overview of all routers and provides access to each router's configuration.
 
+## When the router changed after you opened the page
+
+Every save in a router tab (General, Orchestrator, Routing with its passthrough exceptions and privacy, Call settings, Optimizer, Compactor, Rewrite, Security including the confirmation to switch it off, editing a token, changing a member's role) sends the revision of the router the page read. If someone else (another tab, the CLI, MCP or the API) changed the router in the meantime, nothing is overwritten: in place of the save the tab shows *The router changed after this page was opened: nothing was saved*, a line saying that reloading discards the unsaved changes, and **Reload current data**.
+
+- Until you reload, the form keeps what you typed, so you can copy values before reloading. There is no "overwrite anyway": it would silently discard the other change.
+- **Reload current data** reads the router again and reopens the tab with the current values; the next save goes through.
+- Saves made of several steps (Routing, Optimizer and Security save the router and then its linked profiles) say so when a first step went through and a later one did not: *part of the changes was saved, the rest was not*. Reload to see what is stored.
+- Saving twice from the same page, or moving to another tab after a save, does not report a conflict: the page keeps the revision returned by each save. Traffic through the router's tokens does not change the revision either.
+- A read-only user sees no save button, so no conflict can arise. Permissions are unchanged: saving needs `router:write`.
+
 ---
 
 ## Routers list
@@ -216,7 +226,7 @@ See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions)
 
 Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
 
-Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `decision` (shown as **Decision policy**).
+Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `quota-first`, `quota-reserve`, `inertia` (shown as **Inertia policy**), `decision` (shown as **Decision policy**). Orchestrators cannot add `inertia`.
 
 Each policy keeps its switches and models in view. Numbers and secondary options (windows, thresholds, penalties,
 bonus, memory, thinking) are under that policy's **Advanced settings**, which opens by itself on a saved custom value
@@ -225,6 +235,8 @@ or an error. Yes/no options are switches.
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 
 `window-pacing` shows only its switch and a one-line description; **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Windows considered**, **Steepness**, **Reset near below**, **Boost when reset is near** and **Ignore the start of a window**. Empty fields keep the defaults (shown as placeholders). A value out of range or an unknown key shows an inline error and blocks Save. In Usage, the call's routing trace shows, per candidate, the window, expected and used share, the quota source and whether it was stale, and the candidates the policy could not score with the reason.
+
+`inertia` shows **Mode** in front, with one line of help for the chosen mode: **Score only** (the default: no mode is saved, the policy only scores), **Always** (keep the model that served the conversation while its cache is valid) or **Savings** (switch only when the expected saving pays for rewriting the context). Its weight is its position in the list, like every policy. **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Cache duration (minutes)** (1-60, default 5), **Context at full strength (tokens)** (1,000-1,000,000, default 100,000), **Expected calls** (1-100, default 1) and the **Advantage curve**: the strength of the advantage (0-100%) against the cached context, from 0 to twice the full-strength context, drawn with the formula the router uses and redrawn when the field changes. Errors come from the same validator as the API and the CLI, show under the field and block Save. Without `router:write` (router) or `profiles:manage` (profile) the card is shown read-only. In Usage, the call's routing trace shows, per candidate, the cached model, the cache age and duration, the cached context, the strength and, for a model to switch to, the cost of rewriting the context, the expected saving and whether the switch is worth it.
 
 The **AI routing policy** (`llm`) lists its models as one ordered list: the first is the main model, the others are reserves, tried in order if the main one fails, answers something unusable or is too slow. When the policy has no model or list of its own, the list shows the router's routing model and reserves with a note that they are inherited; the router's values are not copied into the policy unless you edit the list, so nothing is lost on save. **Advanced settings** (closed by default, open when set) also holds **Wait at most (ms)**: the time shared by the main model and the reserves together; empty means each model keeps its own timeout. The Details page of a call shows an **AI routing policy** box with the model that decided (main or reserve N) and every model tried with its outcome and cause in words (see the [usage page](usage.md)).
 
