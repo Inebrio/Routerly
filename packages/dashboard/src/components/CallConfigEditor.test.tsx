@@ -12,6 +12,11 @@ vi.mock('../api', () => ({
   getModels: vi.fn(() => Promise.resolve([
     { id: 'openai/gpt-5-nano', provider: 'openai', enabled: true },
     { id: 'local/decider', provider: 'local', enabled: true, capabilities: { decision: true } },
+    { id: 'typesafe/jev', provider: 'typesafe', enabled: true, capabilities: { decision: true } },
+  ])),
+  getProviderDescriptors: vi.fn(() => Promise.resolve([
+    { id: 'local', label: 'Local', nativeCapabilities: {} },
+    { id: 'typesafe', label: 'TypeSafe', nativeCapabilities: { decision: true } },
   ])),
 }));
 
@@ -359,5 +364,26 @@ describe('CallSkippedText (ROUT-1127)', () => {
   it('words the reason of an effort skipped because of the tools', () => {
     render(<CallSkippedText skipped={[{ setting: 'effort', reason: 'tools_unsupported' }, { setting: 'maxOutputTokens', reason: 'client_kept' }]} />);
     expect(screen.getByText(/Effort \(the model takes no effort with tools\), Max output tokens \(client value kept\)/)).toBeInTheDocument();
+  });
+});
+
+describe('CallConfigEditor — decision policy data notice (ROUT-1016)', () => {
+  const decisionCfg = (model: string) => ({ ...simpleOn, policies: [{ type: 'decision' as const, enabled: true, config: { model } }, { type: 'tokens' as const, enabled: true }] });
+  it('a local chat model declared decision gets the via-chat notice only', async () => {
+    render(<CallConfigEditor value={decisionCfg('local/decider')} onChange={vi.fn()} />);
+    const box = screen.getByTestId('call-config-model-decision');
+    await within(box).findByText(/answers through a chat provider/);
+    expect(within(box).queryByText(/shared with a third party/)).toBeNull();
+  });
+  it('a TypeSafe model gets the third-party notice', async () => {
+    render(<CallConfigEditor value={decisionCfg('typesafe/jev')} onChange={vi.fn()} />);
+    const box = screen.getByTestId('call-config-model-decision');
+    await within(box).findByText(/shared with a third party/);
+    await new Promise(r => setTimeout(r, 20));
+    expect(within(box).queryByText(/answers through a chat provider/)).toBeNull();
+  });
+  it('read-only shows no data notice', () => {
+    render(<CallConfigEditor value={decisionCfg('local/decider')} onChange={vi.fn()} readOnly />);
+    expect(within(screen.getByTestId('call-config-model-decision')).queryByRole('note')).toBeNull();
   });
 });

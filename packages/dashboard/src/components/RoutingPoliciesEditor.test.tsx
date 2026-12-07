@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
 import { contextPolicyError, decisionErrorText, decisionPolicyProblems, policiesConfigError } from './routingPolicyValidation';
 import i18n from '../i18n';
+
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
+vi.mock('../api', () => ({
+  getProviderDescriptors: vi.fn(async () => [
+    { id: 'typesafe', label: 'TypeSafe', nativeCapabilities: { decision: true } },
+    { id: 'ollama', label: 'Ollama', nativeCapabilities: {} },
+  ]),
+}));
 
 let latest: PolicyItem[] = [];
 
@@ -317,6 +325,12 @@ describe('decision policy form (ROUT-896)', () => {
   it('shows the egress notice of the decision model', () => {
     renderWith([dec({ model: 'typesafe/jev', mode: 'models' })]);
     expect(screen.getByText(/external service/i)).toBeTruthy();
+  });
+
+  it('a local Ollama decision model gets the via-chat notice, not the third-party one (ROUT-1016)', async () => {
+    renderWith([dec({ model: 'ollama/qwen', mode: 'models' })], [{ id: 'ollama/qwen', provider: 'ollama', capabilities: { decision: true } }] as never);
+    expect(await screen.findByText(/answers through a chat provider/)).toBeTruthy();
+    expect(screen.queryByText(/external service/i)).toBeNull();
   });
 });
 
