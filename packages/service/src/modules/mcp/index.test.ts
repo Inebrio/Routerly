@@ -114,6 +114,7 @@ describe('mcp module', () => {
         'set_auxiliary_requests',
         'get_router_routing',
         'set_routing_models',
+        'set_inertia_policy',
         'update_router_config',
         'set_router_profiles',
         'update_profile',
