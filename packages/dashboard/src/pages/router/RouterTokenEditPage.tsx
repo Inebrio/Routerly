@@ -188,8 +188,8 @@ export function RouterTokenEditPage() {
   // Targets that receive traffic (any kind: limits apply to embeddings too); one with a saved
   // override stays, flagged, so it can still be read and removed.
   const rowOptions = routerModelOptions(models, (router.models ?? []).map(m => m.modelId), 'any', (editingToken.models ?? []).map(m => m.modelId));
-  const blockedOf = new Map(rowOptions.map(o => [o.value, o.blocked]));
-  const rows = (router.models ?? []).filter(m => blockedOf.has(m.modelId));
+  const optionOf = new Map(rowOptions.map(o => [o.value, o]));
+  const rows = (router.models ?? []).filter(m => optionOf.has(m.modelId));
 
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setLoading(true);
@@ -344,7 +344,7 @@ export function RouterTokenEditPage() {
                   const override = editModels.find(m => m.modelId === pm.modelId);
                   const isEnabled = !!override;
                   const fullModel = models?.find(m => m.id === pm.modelId);
-                  const blocked = blockedOf.get(pm.modelId);
+                  const blocked = optionOf.get(pm.modelId)?.blocked;
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
                   const inheritedLabel = inheritedLimitLabel(t, pm as any, fullModel);
                   const activeCount = override?.limitRows.filter(r => r.value !== '').length ?? 0;
@@ -374,7 +374,7 @@ export function RouterTokenEditPage() {
                           </span>
                         )}
                       </label>
-                      {blocked && <div style={{ padding: '0 14px 10px' }}><BlockedModelNotice reason={blocked} /></div>}
+                      {blocked && <div style={{ padding: '0 14px 10px' }}><BlockedModelNotice reason={blocked} modelId={pm.modelId} connectionId={optionOf.get(pm.modelId)?.connectionId} /></div>}
 
                       {isEnabled && (
                         <div style={{ padding: '0 14px 14px' }}>

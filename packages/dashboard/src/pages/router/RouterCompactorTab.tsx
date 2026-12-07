@@ -244,7 +244,7 @@ export function RouterCompactorTab() {
                           disabled={disabled || !p.enabled}
                           options={summaryOptions}
                         />
-                        <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').length === 0} />
+                        <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').every(o => o.blocked)} />
                         {summaryMissing && <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.summaryModelRequired')}</div>}
                       </div>
                     )}

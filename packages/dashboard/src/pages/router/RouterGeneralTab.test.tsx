@@ -753,6 +753,22 @@ describe('RouterGeneralTab — accessory requests (ROUT-1222)', () => {
     expect(await screen.findByTestId('blocked-model-notice')).toBeTruthy();
   });
 
+  it('a blocked model nobody chose is listed, but does not open Advanced settings (ROUT-1035)', async () => {
+    allow('router:write', 'model:read');
+    mockGetModels.mockResolvedValue([...MODELS, chat('openai/old', { enabled: false })]);
+    renderTab({ ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: ['openai/gpt-4o-mini'] } });
+    await waitFor(() => expect(mockGetModels).toHaveBeenCalled());
+    expect(screen.queryByTestId('auxiliary-reserves')).toBeNull();
+    expect(screen.queryByTestId('blocked-model-notice')).toBeNull();
+  });
+
+  it('a pool where every chat model is blocked says nothing is selectable (ROUT-1035)', async () => {
+    allow('router:write', 'model:read');
+    mockGetModels.mockResolvedValue([chat('openai/old', { enabled: false })]);
+    renderTab({ ...mockRouter, auxiliaryRequests: { enabled: true, serveWith: 'models', modelIds: [] } });
+    expect((await screen.findAllByTestId('model-list-notice'))[0]).toBeTruthy();
+  });
+
   it('shows the model list error and the empty list with their notices', async () => {
     allow('router:write', 'model:read');
     mockGetModels.mockRejectedValue(new Error('boom'));
