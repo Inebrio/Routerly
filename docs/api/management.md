@@ -4122,6 +4122,24 @@ The configuration writes `PUT /api/routers/:id`, `PATCH /api/routers/:id/guardra
 
 **Errors**: `403` insufficient permissions, `404` unknown entry or not in the caller's router scope
 
+### Undo a configuration change
+
+```
+POST /api/audit/:id/revert
+```
+
+Puts back the `before` values of an entry that carries `changes`. The request is rebuilt and sent to the route that made the change (`PUT /api/routers/:id`, `PUT /api/routers/:id/profiles`, `PATCH /api/profiles/:id`, `PUT /api/settings`) as the caller, so validation, router scope and the extra permissions of that route (`optimizers:manage`, `trace:capture`, `notification:write`) are those of the original write. The undo is a new entry with `details.revertOf` set to the undone entry, and can itself be undone. An optional body `{ "confirmDisableSecurity": true }` is needed when the undo switches a router's security off.
+
+**Auth**: `router:write`, or `settings:write`, or `profiles:manage` to enter; the route then needs what the write needs (an operator undoes a router change but gets `403` on a settings entry, a read-only role gets `403`). A user assigned to some routers gets `403 router_not_assigned` for an entry of another router. An API token needs the scope and acts with the owner's role; MCP, session and token callers all go through the same check.
+
+```json
+{ "revertOf": "entry-id", "changeId": "new-entry-id", "reverted": ["name", "timeoutMs"], "skipped": [{ "field": "notifications", "reason": "redacted" }] }
+```
+
+Fields recorded without values (`redacted`) and fields the write route cannot set are listed in `skipped`; the others are undone. A field that was absent goes back to absent: the write routes accept `null` to clear a field that was never set (`routingModelId`, `fallbackRoutingModelIds`, `policies`, `rankingAlgorithm`, `rankingDecision`, the switches, and on `PUT /api/settings` the optional ones: `metricsEnabled`, `publicUrl`, `requireMfa`, `providerRepos`, `usageRetention`, `traceContentRetentionHours`; `port`, `host`, `dashboardEnabled`, `logLevel` and `channel` still answer 400 to `null`, so a first-time `channel` is listed in `skipped`); leaving the field out still keeps it.
+
+**Errors**: `403` insufficient permissions or router not assigned; `404` unknown entry; `409 config_change_conflict` when a changed field no longer holds the value the entry left (`fields` lists `field`, `expected`, `current`), or the router or profile was removed since; `422 config_change_not_revertible` for an entry without `changes`, of another action, failed, or with only redacted fields; any other refusal of the write route (`400` unknown model, provider or channel that was removed since, `404 profile_not_found`, `422 security_disable_unconfirmed`) is returned as it is with `revertOf` added, and nothing is written. Of two simultaneous undos of one entry, one answers `200` and the other `409`.
+
 ---
 
 ## System
