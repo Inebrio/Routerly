@@ -35,7 +35,7 @@ export function inertiaSettings(config: unknown): InertiaSettings {
   const bad = new Set(inertiaConfigIssues(config).map(i => i.path));
   const c = (config && typeof config === 'object' && !Array.isArray(config) ? config : {}) as Record<string, unknown>;
   const pick = (k: keyof typeof INERTIA_DEFAULTS): number => (c[k] !== undefined && !bad.has(k) ? (c[k] as number) : INERTIA_DEFAULTS[k]);
-  return { ttlMinutes: pick('ttlMinutes'), fullStrengthTokens: pick('fullStrengthTokens'), expectedCalls: pick('expectedCalls'), mode: inertiaModeOf(c), invalid: bad.size > 0 };
+  return { ttlMinutes: pick('ttlMinutes'), fullStrengthTokens: pick('fullStrengthTokens'), expectedCalls: pick('expectedCalls'), ...(inertiaModeOf(c) ? { mode: inertiaModeOf(c)! } : {}), invalid: bad.size > 0 };
 }
 
 const round = (n: number, d = 4) => +n.toFixed(d);
@@ -124,15 +124,20 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
   return { routing, unscored, ...(settings.mode === 'savings' && demotes.length > 0 ? { demotes } : {}) };
 }
 
+/**
+ * The policy is on for this router: the conversation's cache state is kept on disk. The duration is the policy's, so the state is read
+ * back with it. Also called by the router in `always` mode for a turn that never reaches the policy (a single candidate).
+ */
+export function markTurnForInertia(turn: ConversationTurn, settings: InertiaSettings): void {
+  turn.persist = true;
+  if (turn.ttlMs !== CACHE_TTL_ONE_HOUR_MS) turn.ttlMs = settings.ttlMinutes * 60_000;
+}
+
 export const inertiaPolicy: PolicyFn = async ({ request, candidates, config, log, routerId, token, conversationId }) => {
   const settings = inertiaSettings(config);
   if (settings.invalid) log?.warn({ config }, 'inertia: saved config is not valid, defaults used for the invalid fields');
   const turn = routerId ? conversationTurnOf(request, routerId, token?.id, conversationId) : undefined;
-  // The policy is on for this router: the conversation's cache state is kept on disk. The duration is the policy's, so the state is read back with it.
-  if (turn) {
-    turn.persist = true;
-    if (turn.ttlMs !== CACHE_TTL_ONE_HOUR_MS) turn.ttlMs = settings.ttlMinutes * 60_000;
-  }
+  if (turn) markTurnForInertia(turn, settings);
   const { routing, unscored, demotes } = inertiaScores({ models: candidates.map(c => c.model), turn, request, settings });
   return { routing, ...(unscored.length > 0 ? { unscored } : {}), ...(demotes ? { demotes } : {}) };
 };
