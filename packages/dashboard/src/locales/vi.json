@@ -1040,6 +1040,13 @@
       "skippedSteps": "Số bước bị bỏ qua trên mô hình có bộ nhớ đệm prompt để bảo vệ bộ nhớ đệm: {{count}}.",
       "unavailable": "Không lấy được trạng thái bảo vệ bộ nhớ đệm.",
       "settingsLink": "Cài đặt bộ nhớ đệm của router"
+    },
+    "revisionConflict": {
+      "title": "Router đã thay đổi sau khi mở trang này: không có gì được lưu",
+      "partial": "Router đã thay đổi sau khi mở trang này: một phần thay đổi đã được lưu, phần còn lại thì không",
+      "discard": "Tải lại sẽ hủy các thay đổi chưa lưu.",
+      "reload": "Tải lại dữ liệu hiện tại",
+      "reloadFailed": "Không thể đọc dữ liệu hiện tại. Hãy thử lại."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Các mô hình này không thể nhận lưu lượng: {{models}}. Hãy bật chúng trong trang Mô hình hoặc chọn mô hình khác.",
     "api_key_required": "Ollama Cloud cần khóa API. Tạo một khóa tại ollama.com/settings/keys",
     "authorization_expired": "Ủy quyền GitHub đã hết hạn hoặc bị thu hồi. Hãy ủy quyền lại.",
-    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại."
+    "github_unreachable": "Không thể kết nối tới GitHub. Hãy thử lại.",
+    "revision_conflict": "Dữ liệu này đã thay đổi sau khi mở trang: không có gì được lưu. Tải lại trang để xem dữ liệu hiện tại."
   },
   "access": {
     "title": "Truy cập",

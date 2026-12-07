@@ -158,6 +158,7 @@ export function RouterOrchestratorTab() {
     setSaving(true);
     try {
       const payload: Parameters<typeof updateRouter>[1] = {
+        revision: router.revision,
         name: router.name,
         models: router.models.map(m => ({ modelId: m.modelId })),
         candidates: rows.map(r => {

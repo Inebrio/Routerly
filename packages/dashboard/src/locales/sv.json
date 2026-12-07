@@ -1040,6 +1040,13 @@
       "skippedSteps": "Överhoppade steg på modeller med promptcache för att skydda cachen: {{count}}.",
       "unavailable": "Status för cacheskyddet är inte tillgänglig.",
       "settingsLink": "Routerns cacheinställningar"
+    },
+    "revisionConflict": {
+      "title": "Routern ändrades efter att den här sidan öppnades: inget sparades",
+      "partial": "Routern ändrades efter att den här sidan öppnades: en del av ändringarna sparades, resten inte",
+      "discard": "Att läsa in igen kastar de osparade ändringarna.",
+      "reload": "Läs in aktuella data igen",
+      "reloadFailed": "Det gick inte att läsa aktuella data. Försök igen."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra.",
     "api_key_required": "Ollama Cloud kräver en API-nyckel. Skapa en på ollama.com/settings/keys",
     "authorization_expired": "GitHub-auktoriseringen har gått ut eller återkallats. Auktorisera igen.",
-    "github_unreachable": "Det gick inte att nå GitHub. Försök igen."
+    "github_unreachable": "Det gick inte att nå GitHub. Försök igen.",
+    "revision_conflict": "Detta ändrades efter att sidan öppnades: inget sparades. Läs in sidan igen för att se aktuella data."
   },
   "access": {
     "title": "Åtkomst",

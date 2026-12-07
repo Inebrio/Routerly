@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { useState } from 'react';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
@@ -41,6 +42,7 @@ const mockUseUnsavedChanges = vi.mocked(useUnsavedChanges);
 
 const mockRouter = {
   id: 'proj-1',
+  revision: 'r1',
   name: 'Test Router',
   models: [{ modelId: 'openai/gpt-4o' }],
   tokens: [],
@@ -72,7 +74,8 @@ function renderTab(router: Record<string, unknown> | null = mockRouter, hash = '
 
 beforeEach(() => {
   mockGetSettings.mockResolvedValue({ publicUrl: 'https://api.example.com', port: 3000 });
-  mockUpdateRouter.mockResolvedValue({ ...mockRouter });
+  // The service answers with the stored router and a new revision: echo what was sent on top of the fixture.
+  mockUpdateRouter.mockImplementation(async (_id, body) => ({ ...mockRouter, ...(body as object), revision: 'r-next' }));
   mockGetChannels.mockRejectedValue(new Error('403'));
   allow('notification:write', 'settings:read', 'router:write', 'trace:capture');
   mockCreateRouter.mockResolvedValue({ id: 'proj-new', name: 'New', models: [], token: 'sk-rt-abc123' });
@@ -265,7 +268,9 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
   });
 
   it('saving the tab sends no quota token alert, so the saved one is kept (ROUT-1062)', async () => {
-    const { setRouter } = renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
+    const stored = { ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } };
+    mockUpdateRouter.mockImplementation(async (_id, body) => ({ ...stored, ...(body as object), revision: 'r-next' }));
+    const { setRouter } = renderTab(stored);
     await userEvent.click(await screen.findByRole('switch', { name: /Send quota-based models last/i }));
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
@@ -782,5 +787,51 @@ describe('RouterGeneralTab — accessory requests (ROUT-1222)', () => {
     renderTab({ ...mockRouter, kind: 'passthrough' });
     await screen.findByRole('button', { name: /Advanced settings/i });
     expect(screen.queryByRole('switch', { name: SWITCH })).toBeNull();
+  });
+});
+
+describe('RouterGeneralTab — revision (ROUT-1254)', () => {
+  // Real context state, as RouterLayout holds it: what setRouter receives is what the next save reads.
+  function renderWithState() {
+    function LayoutWrapper() {
+      const [router, setRouter] = useState<Record<string, unknown> | null>(mockRouter);
+      return <Outlet context={{ router, setRouter }} />;
+    }
+    return render(
+      <MemoryRouter initialEntries={['/dashboard/routers/proj-1/general']}>
+        <Routes>
+          <Route path="/dashboard/routers/:id" element={<LayoutWrapper />}>
+            <Route path="general" element={<RouterGeneralTab />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('two saves in a row: the second sends the revision the first one returned, no false conflict', async () => {
+    let n = 0;
+    mockUpdateRouter.mockImplementation(async (_id, body) => ({ ...mockRouter, ...(body as object), revision: `r${++n + 1}` }));
+    renderWithState();
+    const name = await screen.findByPlaceholderText('My app');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'First');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1', name: 'First' });
+    // The form starts again from the response: the saved name, nothing left "modified".
+    await waitFor(() => expect((screen.getByPlaceholderText('My app') as HTMLInputElement).value).toBe('First'));
+    await userEvent.clear(screen.getByPlaceholderText('My app'));
+    await userEvent.type(screen.getByPlaceholderText('My app'), 'Second');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2', name: 'Second' });
+  });
+
+  it('a 409 revision_conflict shows the translated message in the form error', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('This was changed after the page was opened: nothing was saved. Reload the page to see the current data.'), { status: 409, code: 'revision_conflict' }));
+    renderWithState();
+    await userEvent.type(await screen.findByPlaceholderText('My app'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+    expect(await screen.findByText(/nothing was saved/)).toHaveClass('form-error');
   });
 });

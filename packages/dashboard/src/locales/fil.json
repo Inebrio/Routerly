@@ -1040,6 +1040,13 @@
       "skippedSteps": "Mga nilaktawang hakbang sa mga modelong may prompt cache para protektahan ang cache: {{count}}.",
       "unavailable": "Hindi makuha ang katayuan ng proteksyon ng cache.",
       "settingsLink": "Mga setting ng cache ng router"
+    },
+    "revisionConflict": {
+      "title": "Nagbago ang router matapos buksan ang pahinang ito: walang na-save",
+      "partial": "Nagbago ang router matapos buksan ang pahinang ito: na-save ang bahagi ng mga pagbabago, ang iba ay hindi",
+      "discard": "Ang pag-reload ay nag-aalis ng mga hindi na-save na pagbabago.",
+      "reload": "I-reload ang kasalukuyang data",
+      "reloadFailed": "Hindi mabasa ang kasalukuyang data. Subukan ulit."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Hindi makakatanggap ng traffic ang mga modelong ito: {{models}}. I-enable ang mga ito sa Mga Modelo o pumili ng iba.",
     "api_key_required": "Kailangan ng Ollama Cloud ng API key. Gumawa ng isa sa ollama.com/settings/keys",
     "authorization_expired": "Nag-expire o binawi ang awtorisasyon ng GitHub. Mag-awtorisa muli.",
-    "github_unreachable": "Hindi maabot ang GitHub. Subukang muli."
+    "github_unreachable": "Hindi maabot ang GitHub. Subukang muli.",
+    "revision_conflict": "Nagbago ang data na ito matapos buksan ang pahina: walang na-save. I-reload ang pahina para makita ang kasalukuyang data."
   },
   "access": {
     "title": "Pag-access",

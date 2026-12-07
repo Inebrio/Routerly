@@ -1040,6 +1040,13 @@
       "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
       "unavailable": "キャッシュ保護の状態を取得できません。",
       "settingsLink": "ルーターのキャッシュ設定"
+    },
+    "revisionConflict": {
+      "title": "このページを開いた後にルーターが変更されました。何も保存されていません",
+      "partial": "このページを開いた後にルーターが変更されました。変更の一部は保存されましたが、残りは保存されていません",
+      "discard": "再読み込みすると、保存されていない変更は破棄されます。",
+      "reload": "現在のデータを再読み込み",
+      "reloadFailed": "現在のデータを読み込めませんでした。もう一度お試しください。"
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
     "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
     "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
-    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。",
+    "revision_conflict": "ページを開いた後にこのデータが変更されました。何も保存されていません。現在のデータを表示するにはページを再読み込みしてください。"
   },
   "access": {
     "title": "アクセス",

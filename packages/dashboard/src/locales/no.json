@@ -1040,6 +1040,13 @@
       "skippedSteps": "Trinn hoppet over på modeller med promptbuffer for å beskytte bufferen: {{count}}.",
       "unavailable": "Status for bufferbeskyttelsen er ikke tilgjengelig.",
       "settingsLink": "Ruterens bufferinnstillinger"
+    },
+    "revisionConflict": {
+      "title": "Ruteren ble endret etter at denne siden ble åpnet: ingenting ble lagret",
+      "partial": "Ruteren ble endret etter at denne siden ble åpnet: en del av endringene ble lagret, resten ikke",
+      "discard": "Ny innlasting forkaster endringene som ikke er lagret.",
+      "reload": "Last inn gjeldende data på nytt",
+      "reloadFailed": "Kunne ikke lese gjeldende data. Prøv igjen."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Disse modellene kan ikke motta trafikk: {{models}}. Aktiver dem under Modeller, eller velg andre.",
     "api_key_required": "Ollama Cloud krever en API-nøkkel. Lag en på ollama.com/settings/keys",
     "authorization_expired": "GitHub-autorisasjonen er utløpt eller trukket tilbake. Autoriser på nytt.",
-    "github_unreachable": "Kunne ikke nå GitHub. Prøv igjen."
+    "github_unreachable": "Kunne ikke nå GitHub. Prøv igjen.",
+    "revision_conflict": "Dette ble endret etter at siden ble åpnet: ingenting ble lagret. Last inn siden på nytt for å se gjeldende data."
   },
   "access": {
     "title": "Tilgang",
