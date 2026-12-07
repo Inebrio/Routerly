@@ -169,6 +169,7 @@ describe('list_config_changes and revert_config_change', () => {
     expectNoSecrets(list.text, [SECRET])
     const one = JSON.parse((await call('admin', 'list_config_changes', { id })).text)
     expect(one.id).toBe(id)
+    expect(one).toMatchObject({ revert: { requires: expect.arrayContaining(['router:write']) }, revertedBy: [] })
     expect((await call('admin', 'list_config_changes', { id: 'nope' })).isError).toBe(true)
     expect(JSON.parse((await call('admin', 'list_config_changes', { routerId: 'research' })).text).entries).toEqual([])
   })

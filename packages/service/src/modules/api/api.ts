@@ -73,7 +73,7 @@ import { accessTokenRoutes } from '../tokens/routes.js';
 import { ssoRoutes } from '../sso/routes.js';
 import { ssoSessionExpired } from '../sso/mapping.js';
 import { localLoginDisabled } from '../sso/local-login.js';
-import { planRevert } from '../audit/revert.js';
+import { planRevert, revertRequirements } from '../audit/revert.js';
 import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
 import { authenticateToken, authenticateTokenById, rolePermissions, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
 import { consumeInternalKey, injectAsCaller, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
@@ -2399,12 +2399,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const notificationsUpdate: { notifications?: { channels: string[] } } = notifChannels.length ? { notifications: { channels: notifChannels } } : {};
 
       // Capture is a global permission on top of router:write, checked only when the value changes.
-      if (req.body.traceContent !== undefined && req.body.traceContent !== (routers[index]!.traceContent === true)) {
+      // null (in clearFields) switches capture off: the same change as false (ROUT-1234).
+      const traceReq = clearFields.includes('traceContent') ? false : req.body.traceContent;
+      if (traceReq !== undefined && traceReq !== (routers[index]!.traceContent === true)) {
         if (!req.dashUser?.permissions.includes('trace:capture')) {
           audit(req, 'trace:capture', 'forbidden', { id: req.params.id });
           throw new ConfigUpdateAbort(403, { error: 'Forbidden', message: 'Required permission: trace:capture' });
         }
-        traceCaptureChange = req.body.traceContent;
+        traceCaptureChange = traceReq;
       }
       const { guardrails: _g, pii: _p, optimizers: _o, compactor: _co, rewrite: _rw, notifications: _n, kind: _k, candidates: _c, exceptions: _e, quotaPriority: storedQuotaPriority, quotaLastResort: storedQuotaLastResort, quotaConsumptionAlert: storedQuotaAlert, callConfig: existingCallConfig, privacyRequirements: existingPrivacy, ...existing } = routers[index]!;
       const nextQuotaPriority = req.body.quotaPriority ?? storedQuotaPriority;
@@ -4662,9 +4664,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.get<{ Params: { id: string } }>('/api/audit/:id', async (req, reply) => {
     if (!requirePerm(req, 'audit:read', reply)) return;
-    const entry = (await readConfig('audit')).find(e => e.id === req.params.id);
+    const all = await readConfig('audit');
+    const entry = all.find(e => e.id === req.params.id);
     if (!entry || !auditChangesVisible(req, entry)) return reply.status(404).send({ error: 'Not found' });
-    return reply.send(entry);
+    // ROUT-1234: whether it was already undone and what undoing it needs, so clients need not try and get 409/403.
+    const revertedBy = all.filter(e => e.details?.['revertOf'] === entry.id && auditChangesVisible(req, e)).map(e => e.id);
+    const plan = planRevert(entry);
+    const revert = 'status' in plan
+      ? { fields: [], skipped: [], requires: [], reason: plan.body.error, message: plan.body.message }
+      : { fields: plan.reverted, skipped: plan.skipped, requires: revertRequirements(plan) };
+    return reply.send({ ...entry, revert, revertedBy });
   });
 
   // ROUT-1205: undo a configuration change. The request goes back through the route that made it, as the
