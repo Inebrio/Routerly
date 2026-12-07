@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { appliedCallConfigText, callConfigTraceLines, effortReasonText, printCallConfig, readCallConfigArg } from './call-config.js';
+import { applyFixedEffort, appliedCallConfigText, callConfigTraceLines, effortReasonText, parseFixedEffort, printCallConfig, readCallConfigArg } from './call-config.js';
+import type { CallConfig } from '@routerly/shared';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -56,6 +57,47 @@ describe('call configuration CLI helpers', () => {
     expect(output).toContain('effort=high');
     expect(output).toContain('max-output-tokens=42');
     expect(output).toContain('verbosity=high');
+  });
+});
+
+describe('fixed effort per task (ROUT-1253)', () => {
+  const cfg = (extra: Partial<CallConfig> = {}): CallConfig => ({ enabled: true, tiers: {}, ...extra });
+  const NOTE = 'No tier sets an effort: the option applies once one does.';
+
+  it('parseFixedEffort accepts only on and off', () => {
+    expect(parseFixedEffort('on')).toBe(true);
+    expect(parseFixedEffort('off')).toBe(false);
+    expect(() => parseFixedEffort('yes')).toThrow('--fixed-effort must be on or off');
+  });
+
+  it('first enable without a managed effort: true, the value and the note', () => {
+    const cc = cfg();
+    expect(applyFixedEffort(cc, { flag: undefined, hadSaved: false, fromJson: false })).toEqual(['Fixed effort per task: on (set on first enable; turn off with --fixed-effort off)', NOTE]);
+    expect(cc.fixedEffortPerTask).toBe(true);
+  });
+
+  it('first enable with an effort in a column, or clientValues.effort override: no note', () => {
+    expect(applyFixedEffort(cfg({ tiers: { high: { effort: 'high' } } }), { flag: undefined, hadSaved: false, fromJson: false })).toHaveLength(1);
+    expect(applyFixedEffort(cfg({ clientValues: { effort: 'override' } }), { flag: undefined, hadSaved: false, fromJson: false })).toHaveLength(1);
+  });
+
+  it('the flag wins over the JSON and the first enable; off is saved as false', () => {
+    const cc = cfg({ fixedEffortPerTask: true });
+    expect(applyFixedEffort(cc, { flag: false, hadSaved: false, fromJson: true })).toEqual(['Fixed effort per task: off']);
+    expect(cc.fixedEffortPerTask).toBe(false);
+  });
+
+  it('nothing changes for a saved config without the field, a JSON naming it, or a config left off', () => {
+    for (const [cc, o] of [[cfg(), { hadSaved: true, fromJson: false }], [cfg({ fixedEffortPerTask: false }), { hadSaved: false, fromJson: true }], [cfg({ enabled: false }), { hadSaved: false, fromJson: false }]] as const) {
+      const before = structuredClone(cc);
+      expect(applyFixedEffort(cc, { flag: undefined, ...o })).toEqual([]);
+      expect(cc).toEqual(before);
+    }
+  });
+
+  it('a flag on a config that is off says it does not apply yet', () => {
+    expect(applyFixedEffort(cfg({ enabled: false, tiers: { low: { effort: 'low' } } }), { flag: true, hadSaved: true, fromJson: false }))
+      .toEqual(['Fixed effort per task: on', 'Saved; the call configuration is off, so it does not apply yet.']);
   });
 });
 

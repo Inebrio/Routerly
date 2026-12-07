@@ -98,6 +98,7 @@ describe('mcp module', () => {
         'create_router_token',
         'reorder_router_models',
         'set_router_quota_last_resort',
+        'set_router_fixed_effort',
         'list_connections',
         'set_connection_quota_cost',
         'set_model_kind',

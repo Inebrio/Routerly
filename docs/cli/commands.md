@@ -1136,6 +1136,7 @@ Only the options you pass change. At least one option is required.
 | `--policies <list>` | Ordered policies that decide the tier, first = most relevant: `tokens`, `llm=<model>[@ms]`, `decision=<model>[@ms]`; `-` before a name switches it off; `none` = no policy (`default` is refused: no policy is on by default) |
 | `--policy-mode <list>` | Mode of the model policies, e.g. `llm=values,decision=tier`. `values` = the model also proposes effort, max output tokens and verbosity inside the range of the tier columns; `tier` = default. Only `llm` and `decision`, and only when listed in the policies |
 | `--from-file <path>` | Replace the whole configuration from a JSON file, before the other options apply |
+| `--fixed-effort <on\|off>` | [Fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task): a task's tool steps keep the effort of its first round. `off` saves `false`; absent is off. Any other value exits 1 before any request. On a router without a call configuration it needs `--enable` or `--from-file`, otherwise `Error: This router has no call configuration: add --enable or --from-file.` |
 | `--json` | Print the saved router as JSON |
 
 ```bash
@@ -1145,12 +1146,21 @@ routerly router call-config set my-api --policies tokens
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano@5000,tokens --policy-mode llm=values
 routerly router call-config set my-api --policies llm=openai/gpt-5-nano>openai/gpt-5-mini@8000,tokens   # reserves after ">", tried in order
 routerly router call-config set my-api --high-from-output-tokens 16000
+routerly router call-config set my-api --fixed-effort off
 ```
 
 **Output on success:**
 ```
 ✓ Call configuration saved for "my-api" (enabled).
 ```
+
+**First enable.** `--enable` on a router that has no call configuration yet saves `fixedEffortPerTask: true` with it, as the dashboard does, and says so (the same happens with `--from-file` when the file does not name the field; a file that names it is kept as written):
+```
+✓ Call configuration saved for "my-api" (enabled).
+Fixed effort per task: on (set on first enable; turn off with --fixed-effort off)
+No tier sets an effort: the option applies once one does.
+```
+The second line appears only when no tier sets an effort and `clientValues.effort` is not `override`. `--fixed-effort off` in the same command wins (saved `false`). A configuration that already exists without the field stays off; `--fixed-effort on|off` prints the new value, and on a configuration that is off adds `Saved; the call configuration is off, so it does not apply yet.` With `--json` only the saved router is printed (the value is in `callConfig.fixedEffortPerTask`). `show` prints `Fixed effort: on` or `off` (off when the field is absent).
 
 If the router is bound to a routing profile, a warning goes to stderr: the profile's configuration is in force and the router's own is ignored until the profile is unbound. Invalid options print the error to stderr and exit 1. Requires `router:write`. Profiles take the same fields as JSON (`routerly profiles update <id> --call-config @file`, with `policies[].config.mode` and the output thresholds).
 
@@ -2149,7 +2159,8 @@ Create an empty profile of the given kind. The CLI has no editor for profile bod
 | `--ranking-model`, `--ranking-fallback-models`, `--ranking-timeout-ms`, `--ranking-min-confidence` | Decision model, reserves, time budget and minimum confidence of `decision-model` (same as `router routing update`) |
 | `--selector <type>` | `routing` profiles only: `argmax` (default) or `weighted-random`, see [Selectors](../concepts/routing.md#selectors). With another kind the command exits 1 |
 | `--fallback-strategy <strategy>` | `next-best` (default), `retry-after-cooldown` or `abort`, `routing` profiles only; with another kind the command exits 1. `abort` prints a warning on stderr: the request fails at the first provider error. See [Fallback Strategies](../concepts/routing.md#fallback-strategies) |
-| `--call-config <json\|@file>` | Routing kind only: a [call configuration](../concepts/call-configuration.md) as inline JSON or `@path` |
+| `--call-config <json\|@file>` | Routing kind only: a [call configuration](../concepts/call-configuration.md) as inline JSON or `@path`. An enabled configuration whose JSON does not name `fixedEffortPerTask` is created with it on (first enable, printed after the success line) |
+| `--fixed-effort <on\|off>` | Routing kind only, needs `--call-config`: sets [fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) in that JSON, winning over the field in the JSON (`off` saves `false`). Without `--call-config`: `Error: This profile has no call configuration: add --call-config.` |
 | `--privacy-requirements <json\|@file>` | Routing kind only: [privacy requirements](../concepts/privacy.md#requirements) as inline JSON or `@path` |
 | `--json` | Output the created profile as raw JSON |
 
@@ -2178,10 +2189,10 @@ Requires `profiles:manage` permission.
 ### `routerly profiles update`
 
 ```
-routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--json]
+routerly profiles update <id> [--label <label>] [--ranking-algorithm <id>] [--selector <type>] [--fallback-strategy <strategy>] [--call-config <json|@file> | --clear-call-config] [--fixed-effort <on|off>] [--privacy-requirements <json|@file> | --clear-privacy-requirements] [--json]
 ```
 
-Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--fallback-strategy`, `--call-config` or `--clear-call-config` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config and/or --clear-call-config.` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
+Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--selector`, `--fallback-strategy`, `--call-config`, `--clear-call-config` or `--fixed-effort` is required, otherwise the command exits 1 with `Error: provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --fixed-effort, --privacy-requirements and/or --clear-privacy-requirements (or --trace-content).` Built-in profiles cannot be changed. `--call-config` and `--clear-call-config` are mutually exclusive; the service validates the call configuration JSON and answers `400` when it is invalid.
 
 | Option | Description |
 |--------|-------------|
@@ -2192,6 +2203,7 @@ Update a user profile. At least one of `--label`, `--ranking-algorithm`, `--sele
 | `--fallback-strategy <strategy>` | `next-best`, `retry-after-cooldown` or `abort`, `routing` profiles only; `abort` prints a warning on stderr |
 | `--call-config <json\|@file>` | Replace the [call configuration](../concepts/call-configuration.md), `routing` profiles only |
 | `--clear-call-config` | Remove the call configuration |
+| `--fixed-effort <on\|off>` | [Fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) in the saved call configuration (only the field changes; `off` saves `false`), or in the `--call-config` JSON. A profile without a call configuration exits 1 (`This profile has no call configuration: add --call-config.`); mutually exclusive with `--clear-call-config`. Profile updates carry no revision: two concurrent writers can overwrite each other, as with `--ranking-*`. Prints `Fixed effort per task: on\|off`. `--call-config` on a profile that had no configuration follows the first-enable rule of `create` |
 | `--privacy-requirements <json\|@file>` | Replace the [privacy requirements](../concepts/privacy.md#requirements), `routing` profiles only |
 | `--clear-privacy-requirements` | Remove them. Mutually exclusive with `--privacy-requirements` |
 | `--json` | Output the updated profile as raw JSON |
@@ -2202,6 +2214,7 @@ routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --selector weighte
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --fallback-strategy retry-after-cooldown
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --call-config @call-config.json
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --clear-call-config
+routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --fixed-effort on
 routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirements '{"regions":["us"],"noTraining":true}'
 ```
 
@@ -3736,6 +3749,8 @@ routerly mcp tools
 │ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_quota_last_resort       │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_fixed_effort            │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤

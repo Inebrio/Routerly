@@ -763,7 +763,8 @@ describe('router revision on MCP (ROUT-1228)', () => {
   beforeEach(() => {
     routers = structuredClone([
       ...ROUTERS,
-      { id: 'smart', name: 'smart', kind: 'router', members: [], tokens: [], models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'own/main' }], policies: [{ id: 'llm1', type: 'llm', enabled: true, config: { routingModelId: 'own/main' } }] },
+      { id: 'smart', name: 'smart', kind: 'router', members: [], tokens: [], models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'own/main' }], policies: [{ id: 'llm1', type: 'llm', enabled: true, config: { routingModelId: 'own/main' } }],
+        callConfig: { enabled: true, policies: [], tiers: {} } },
     ]) as never
     const base = vi.mocked(readConfig).getMockImplementation()!
     const instances = ['own/main', 'openai/gpt-4o'].map((id) => ({ id, connectionId: 'c-key', modelId: id }))
@@ -783,6 +784,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['update_router_config', { quotaPriority: true }],
     ['reorder_router_models', { modelIds: ['own/main', 'openai/gpt-4o'] }],
     ['set_router_quota_last_resort', { enabled: true }],
+    ['set_router_fixed_effort', { enabled: true }],
     ['set_router_quota_consumption_alert', { enabled: true, tokensPerHour: 1000 }],
     ['set_router_cache_settings', { inhibitCostlierModels: true }],
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],

@@ -17,6 +17,33 @@ export function readCallConfigArg(raw: string): unknown {
   }
 }
 
+/** `--fixed-effort on|off` (ROUT-1253). Checked before any API call. */
+export function parseFixedEffort(raw: string): boolean {
+  if (raw === 'on') return true;
+  if (raw === 'off') return false;
+  throw new Error(`--fixed-effort must be on or off, not "${raw}".`);
+}
+
+/**
+ * Sets `fixedEffortPerTask` on `cc` (in place) and returns the lines to print. Priority: `flag` > the field in the given JSON
+ * (`fromJson`) > first enable: a configuration created now (`hadSaved` false) and enabled starts with it on, as in the
+ * dashboard. An existing configuration without the field stays off (absent is off, L12).
+ */
+export function applyFixedEffort(cc: CallConfig, opts: { flag: boolean | undefined; hadSaved: boolean; fromJson: boolean }): string[] {
+  let note = '';
+  if (opts.flag !== undefined) cc.fixedEffortPerTask = opts.flag;
+  else if (opts.hadSaved || opts.fromJson || !cc.enabled) return [];
+  else {
+    cc.fixedEffortPerTask = true;
+    note = ' (set on first enable; turn off with --fixed-effort off)';
+  }
+  const lines = [`Fixed effort per task: ${cc.fixedEffortPerTask ? 'on' : 'off'}${note}`];
+  const effortManaged = CALL_TIERS.some(t => cc.tiers?.[t]?.effort !== undefined) || cc.clientValues?.effort === 'override';
+  if (cc.fixedEffortPerTask && !effortManaged) lines.push('No tier sets an effort: the option applies once one does.');
+  if (!cc.enabled) lines.push('Saved; the call configuration is off, so it does not apply yet.');
+  return lines;
+}
+
 function settingsSummary(s: CallSettings | undefined): string {
   const parts: string[] = [];
   if (s?.effort) parts.push(`effort=${s.effort}`);
@@ -88,6 +115,7 @@ export function printCallConfig(cc: CallConfig | undefined, indent = '  '): void
   console.log(`${indent}${chalk.gray('Output:       ')}${outputThresholdsText(cc)}`);
   const cv = Object.entries(cc.clientValues ?? {}).map(([k, v]) => `${k}=${v}`);
   console.log(`${indent}${chalk.gray('Client values:')} ${cv.length ? cv.join(', ') : chalk.gray('(keep all)')}`);
+  console.log(`${indent}${chalk.gray('Fixed effort: ')} ${cc.fixedEffortPerTask === true ? chalk.green('on') : 'off'}${chalk.gray(' (per task: tool steps keep the effort of the first round)')}`);
   for (const tier of CALL_TIERS) {
     console.log(`${indent}${chalk.gray(`Tier ${tier}:`.padEnd(13))} ${settingsSummary(cc.tiers[tier])}`);
   }
