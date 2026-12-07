@@ -349,6 +349,43 @@ export const setRouterCacheSettingsTool: McpToolEntry = {
   },
 }
 
+/** set_auxiliary_requests (ROUT-1220): which model serves the auxiliary requests of a router, through PUT /api/routers/:id (its validation, permission and audit). */
+export const setAuxiliaryRequestsTool: McpToolEntry = {
+  name: 'set_auxiliary_requests',
+  description:
+    "Set how a router serves the auxiliary requests of a client (title, summary, topic detection and the like). auxiliaryRequests: { enabled, serveWith, modelIds }: serveWith 'client-model' serves them with the model the client asked for; 'models' serves them with modelIds, chat models in order (the rest are reserves) and at least one is required. Without enabled: true nothing is decided for them. null removes the setting (off, the default). Routers of kind router only. Same validation and errors as PUT /api/routers/:id. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      auxiliaryRequests: {
+        type: ['object', 'null'],
+        properties: {
+          enabled: { type: 'boolean' },
+          serveWith: { type: 'string', enum: ['client-model', 'models'] },
+          modelIds: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['enabled'],
+        additionalProperties: false,
+      },
+    },
+    required: ['auxiliaryRequests'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, auxiliaryRequests } = (input ?? {}) as { routerId?: string; auxiliaryRequests?: unknown }
+    if (auxiliaryRequests === undefined) return errorResult('Give auxiliaryRequests (an object, or null to remove it). Nothing was changed.')
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, { body: { auxiliaryRequests } })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult({ routerId: resolved.router.id, auxiliaryRequests: (res.body as RouterConfig).auxiliaryRequests ?? null })
+  },
+}
+
 /**
  * set_routing_models (ROUT-1119): model, reserves and time budget of the router's own `llm` routing policy through
  * PUT /api/routers/:id, so validation, permission and audit are the route's. It never creates or switches on a policy.

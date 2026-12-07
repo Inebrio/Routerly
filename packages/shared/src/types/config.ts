@@ -1514,6 +1514,17 @@ export interface LegacyRouterSwitches {
   allowCostlierModels?: boolean;
 }
 
+/** Who serves the auxiliary requests: the model the client asked for, or the dedicated `modelIds` (in order, the rest are fallbacks). */
+export const AUXILIARY_SERVE_WITH = ['client-model', 'models'] as const;
+export type AuxiliaryServeWith = typeof AUXILIARY_SERVE_WITH[number];
+
+export interface AuxiliaryRequestsConfig {
+  enabled: boolean;
+  serveWith?: AuxiliaryServeWith;
+  /** Chat models, in order; required and not empty with `serveWith: 'models'`, absent otherwise. */
+  modelIds?: string[];
+}
+
 export interface RouterConfig {
   id: string;
   name: string;
@@ -1624,6 +1635,11 @@ export interface RouterConfig {
    * chosen at the first round of the turn without scoring again. Off by default.
    */
   keepModelInToolLoop?: boolean;
+  /**
+   * Auxiliary requests of a client (title, summary, topic detection, ...): which model serves them.
+   * Absent = off, nothing is decided for them (ROUT-1220). Kind `router` only.
+   */
+  auxiliaryRequests?: AuxiliaryRequestsConfig;
   /**
    * Keeps optimizers and the compactor from rewriting the part of the conversation already sent to a
    * provider with prompt cache, which would drop the cached prefix. Absent or `false` = nothing is

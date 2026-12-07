@@ -2140,6 +2140,30 @@ function quotaAlertText(alert: RouterConfig['quotaConsumptionAlert']): string {
   return alert.enabled === true ? `on, notifies over ${threshold}` : `off (threshold ${threshold})`;
 }
 
+/** ROUT-1220: `--auxiliary-requests off|client|models` plus repeatable `--auxiliary-model`; `null` = off (removes the setting on the server). */
+function auxiliaryRequestsBody(opts: { auxiliaryRequests?: string; auxiliaryModel?: string[] }): Record<string, unknown> | null | undefined {
+  const models = opts.auxiliaryModel ?? [];
+  const mode = opts.auxiliaryRequests;
+  if (mode === undefined) {
+    if (models.length) throw new Error('--auxiliary-model needs --auxiliary-requests models.');
+    return undefined;
+  }
+  if (mode !== 'off' && mode !== 'client' && mode !== 'models') throw new Error(`Invalid --auxiliary-requests "${mode}": use off, client or models.`);
+  if (mode !== 'models' && models.length) throw new Error('--auxiliary-model is only used with --auxiliary-requests models.');
+  if (mode === 'off') return null;
+  if (mode === 'client') return { enabled: true, serveWith: 'client-model' };
+  if (!models.length) throw new Error('--auxiliary-requests models needs at least one --auxiliary-model <id> (the first is tried first, the others are reserves).');
+  return { enabled: true, serveWith: 'models', modelIds: models };
+}
+
+/** The `router show` line for the auxiliary requests setting. */
+function auxiliaryRequestsText(cfg: RouterConfig['auxiliaryRequests']): string {
+  if (!cfg?.enabled) return 'off (nothing is decided for them; change with router edit --auxiliary-requests)';
+  if (cfg.serveWith === 'models') return `dedicated models: ${(cfg.modelIds ?? []).join(' > ')}`;
+  return 'served with the model the client asked for';
+}
+
+
 /**
  * `quotaConsumptionAlert` to send for the alert flags, merged with the saved one; undefined = no flag given,
  * null = nothing to keep. Enabling without a threshold, given or saved, is an error.
@@ -2293,6 +2317,9 @@ Examples:
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
         }
+        if ((router.kind ?? 'router') === 'router') {
+          console.log(chalk.gray(`  Auxiliary requests: `) + auxiliaryRequestsText(router.auxiliaryRequests));
+        }
         printCacheInhibitions(router, await readCacheSettings(router.id));
         console.log(chalk.gray(`  Notify:  `) + (router.notifications?.channels.length ? router.notifications.channels.join(', ') : chalk.gray('(global channels only)')));
 
@@ -2392,6 +2419,9 @@ Examples:
   # Keep the prompt cache and never serve a model costlier than the requested one
   routerly router create --name "Coding" --inhibit-cache-rewrites --inhibit-costlier-models
 
+  # Serve the auxiliary requests (titles, summaries) with a cheap dedicated model and one reserve
+  routerly router create --name "Coding" --auxiliary-requests models --auxiliary-model openai/gpt-5-mini --auxiliary-model ollama/qwen3:8b
+
   # A passthrough router: forwards the client's own credential unchanged
   routerly router create --name "My OpenAI" --kind passthrough
   # Note: budgets/limits do not apply to a passthrough router (cost is unknown for that traffic)
@@ -2430,9 +2460,11 @@ Units:    second | minute | hour | day | week | month
     .option('--no-inhibit-cache-rewrites', 'Let the optimizers and the compactor rewrite a cached prefix (default; needs the optimizers permission)')
     .option('--inhibit-costlier-models', 'Inhibit costlier models: never serve a model more expensive than the one the client asked for (kind router only)')
     .option('--no-inhibit-costlier-models', 'Let this router serve a model more expensive than the one the client asked for (default)')
+    .option('--auxiliary-requests <mode>', 'Who serves the auxiliary requests of a client (title, summary...): off (default) | client (the model the client asked for) | models (dedicated models, see --auxiliary-model; kind router only)')
+    .option('--auxiliary-model <id>', 'Dedicated model for the auxiliary requests (repeatable, with --auxiliary-requests models; the first is tried first, the others are reserves)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate <routerId>', 'Candidate router for an orchestrator (repeatable); order of repetition sets priority', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; kind?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (opts: { name: string; timeout?: string; routingModel?: string; autoRouting?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; kind?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       try {
         rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
         rejectBothFlags(command, '--quota-last-resort', '--no-quota-last-resort');
@@ -2451,6 +2483,11 @@ Units:    second | minute | hour | day | week | month
         if (opts.inhibitCacheRewrites !== undefined) body.inhibitCacheRewrites = opts.inhibitCacheRewrites;
         if (opts.inhibitCostlierModels !== undefined) body.inhibitCostlierModels = opts.inhibitCostlierModels;
         if (opts.kind !== undefined) body.kind = parseKindOption(opts.kind);
+        const auxiliaryRequests = auxiliaryRequestsBody(opts);
+        if (auxiliaryRequests) {
+          if ((body.kind ?? 'router') !== 'router') throw new Error('Auxiliary requests apply to routers of kind router only.');
+          body.auxiliaryRequests = auxiliaryRequests;
+        }
         const quotaAlert = quotaAlertBody(opts);
         if (quotaAlert) {
           if ((body.kind ?? 'router') !== 'router') throw new Error('The quota token alert applies to routers of kind router only.');
@@ -2520,6 +2557,9 @@ Examples:
   routerly router edit my-api --no-quota-alert
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
+  routerly router edit my-api --auxiliary-requests client
+  routerly router edit my-api --auxiliary-requests models --auxiliary-model ollama/qwen3:8b
+  routerly router edit my-api --auxiliary-requests off
   routerly router edit my-api --optimizers
   routerly router edit my-api --no-optimizers
   routerly router edit my-api --security
@@ -2569,6 +2609,8 @@ Units:    second | minute | hour | day | week | month
     .option('--security', 'Run guardrails and PII on this router (off by default; the saved configuration is kept either way)')
     .option('--no-security', 'Run no guardrail or PII on this router after confirmation; the saved configuration is kept')
     .option('--yes', 'Confirm turning security off without asking')
+    .option('--auxiliary-requests <mode>', 'Who serves the auxiliary requests of a client (title, summary...): off (default) | client (the model the client asked for) | models (dedicated models, see --auxiliary-model; kind router only)')
+    .option('--auxiliary-model <id>', 'Dedicated model for the auxiliary requests (repeatable, with --auxiliary-requests models; the first is tried first, the others are reserves)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
     .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
     // ROUT-1070: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
@@ -2582,7 +2624,7 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; keepModelInToolLoop?: boolean; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; keepModelInToolLoop?: boolean; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
@@ -2595,14 +2637,16 @@ Units:    second | minute | hour | day | week | month
       const quotaPriority = opts.quotaPriority;
       const quotaLastResort = opts.quotaLastResort;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
+      let auxiliaryRequests: ReturnType<typeof auxiliaryRequestsBody>;
+      try { auxiliaryRequests = auxiliaryRequestsBody(opts); } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
       const optimizersEnabled = opts.optimizers;
       const securityEnabled = opts.security;
       const inhibitCacheRewrites = opts.inhibitCacheRewrites;
       const inhibitCostlierModels = opts.inhibitCostlierModels;
       const clearChannels = opts.notificationChannels === false;
       const alertFlags = opts.quotaAlert !== undefined || opts.quotaAlertTokens !== undefined;
-      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2662,6 +2706,7 @@ Units:    second | minute | hour | day | week | month
           ...(quotaLastResort !== undefined ? { quotaLastResort } : {}),
           ...(quotaAlert !== undefined ? { quotaConsumptionAlert: quotaAlert } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(auxiliaryRequests !== undefined ? { auxiliaryRequests } : {}),
           ...(inhibitCacheRewrites !== undefined ? { inhibitCacheRewrites } : {}),
           ...(inhibitCostlierModels !== undefined ? { inhibitCostlierModels } : {}),
           ...(optimizersEnabled !== undefined ? { optimizersEnabled } : {}),

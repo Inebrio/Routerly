@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaConfigIssues, USAGE_GROUP_BY } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaConfigIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -164,6 +164,20 @@ export const rewriteConfigSchema = z.object({
   if (cfg.enabled && !cfg.modelId) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelId is required when the rewrite is enabled', path: ['modelId'] });
   const fb = cfg.fallbackModelIds ?? [];
   if (new Set(fb).size !== fb.length || (cfg.modelId && fb.includes(cfg.modelId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fallbackModelIds must not repeat a model or the main model', path: ['fallbackModelIds'] });
+});
+
+// Auxiliary requests of a router (ROUT-1220). That every id is a known chat model is checked by the route (async registry read).
+export const auxiliaryRequestsSchema = z.object({
+  enabled: z.boolean(),
+  serveWith: z.enum(AUXILIARY_SERVE_WITH).optional(),
+  modelIds: z.array(z.string().min(1)).optional(),
+}).strict().superRefine((cfg, ctx) => {
+  const ids = cfg.modelIds ?? [];
+  if (cfg.modelIds !== undefined && new Set(ids).size !== ids.length) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelIds must not repeat a model', path: ['modelIds'] });
+  if (cfg.serveWith === 'client-model' && cfg.modelIds !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelIds is only used with serveWith "models"', path: ['modelIds'] });
+  if (!cfg.enabled) return;
+  if (!cfg.serveWith) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'serveWith is required when auxiliary requests are enabled', path: ['serveWith'] });
+  if (cfg.serveWith === 'models' && ids.length === 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelIds needs at least one model with serveWith "models"', path: ['modelIds'] });
 });
 
 /** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */
