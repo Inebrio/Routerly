@@ -321,6 +321,8 @@ function TextBlock({ title, text, style }: { title: string; text: string; style?
 const FACT_LABEL_KEYS: Record<string, string> = {
   modelId: 'common.trace.model', model: 'common.trace.model', provider: 'common.trace.provider',
   resolved: 'common.trace.resolvedModel',
+  // What a policy result removed or moved last (inertia, quota policies), in the words the rest of the trace uses.
+  excludes: 'common.trace.auxiliary.leftOut', demotes: 'common.trace.quota.demotesTitle',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'usage.record.fields.cacheRead', cacheCreationInputTokens: 'usage.record.fields.cacheWrite',
