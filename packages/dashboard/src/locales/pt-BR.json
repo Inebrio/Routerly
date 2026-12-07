@@ -1442,7 +1442,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Serviço de Email Simples"
+          "description": "AWS Simple Email Service"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -1470,7 +1470,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Eventos API v2"
+          "description": "PagerDuty Events API v2"
         },
         "discord": {
           "label": "Discord",
@@ -5229,7 +5229,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Letras minúsculas, números e traços. Fixo após criado; prefixa os nomes das ferramentas.",
-      "url": "URL (HTTP Streamável)",
+      "url": "URL (Streamable HTTP)",
       "headers": "Headers enviados ao servidor",
       "headersHint": "Para autenticação dele. Os valores são armazenados criptografados e não serão exibidos novamente; deixe vazio para manter o valor.",
       "timeout": "Timeout (segundos)",
@@ -5305,9 +5305,9 @@
       "notRevoked": "Desconectado aqui, mas o provedor não confirmou a revogação: remova o Routerly da sua conta lá também.",
       "connected": "O servidor está autorizado. Agora você pode descobrir as ferramentas dele.",
       "publicUrlWarning": "A URL pública do Routerly aponta para localhost: após fazer login, seu navegador não retornará aqui. Defina a URL pública nas Configurações.",
-      "clientId": "ID do Cliente",
+      "clientId": "Client ID",
       "clientIdHint": "Deixe vazio: o Routerly se registra sozinho.",
-      "clientSecret": "Segredo do Cliente",
+      "clientSecret": "Client secret",
       "secretKept": "Salvo: deixe vazio para mantê-lo",
       "removeSecret": "Remover o secret salvo",
       "scope": "Escopos",
@@ -5621,15 +5621,15 @@
       "serverUrl": "URL do servidor",
       "realm": "Realm",
       "domain": "Domínio Okta",
-      "authServer": "Servidor de Autorização",
+      "authServer": "Authorization server",
       "allowedDomains": "Domínios permitidos",
-      "tenantId": "ID do Inquilino",
+      "tenantId": "Tenant ID",
       "tenant": "Nome do tenant B2C",
       "policy": "Fluxo de usuário (policy)",
       "region": "Região AWS",
       "userPoolId": "ID do pool de usuários",
       "authorizationUrl": "URL de autorização",
-      "tokenUrl": "URL de Token",
+      "tokenUrl": "Token URL",
       "userinfoUrl": "URL de userinfo",
       "idField": "Campo ID",
       "emailField": "Campo de e-mail",
@@ -5664,7 +5664,7 @@
       "id": "Identificador",
       "idHint": "Letras minúsculas, dígitos e traços. Não pode ser alterado depois.",
       "lockedHint": "Bloqueado enquanto contas estão vinculadas. Para conectar um provedor diferente, crie um novo sistema de login.",
-      "clientId": "ID do Cliente",
+      "clientId": "Client ID",
       "clientSecret": "Segredo do cliente",
       "secretKept": "Armazenado: deixe em branco para mantê-lo",
       "secretNone": "Nenhum (public client, PKCE)",

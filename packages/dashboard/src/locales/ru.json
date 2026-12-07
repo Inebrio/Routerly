@@ -1442,7 +1442,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Сервис простой электронной почты"
+          "description": "AWS Simple Email Service"
         },
         "sendgrid": {
           "label": "SendGrid",

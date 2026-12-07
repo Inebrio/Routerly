@@ -1442,7 +1442,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Servicio de Correo Simple"
+          "description": "AWS Simple Email Service"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -1450,7 +1450,7 @@
         },
         "azure": {
           "label": "Azure Communication",
-          "description": "Servicios de Comunicación de Azure"
+          "description": "Azure Communication Services"
         },
         "google": {
           "label": "Google / Gmail",
@@ -1470,7 +1470,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty API de Eventos v2"
+          "description": "PagerDuty Events API v2"
         },
         "discord": {
           "label": "Discord",

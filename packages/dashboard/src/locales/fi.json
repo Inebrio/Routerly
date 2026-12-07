@@ -1470,7 +1470,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Tapahtumat API v2"
+          "description": "PagerDuty Events API v2"
         },
         "discord": {
           "label": "Discord",
