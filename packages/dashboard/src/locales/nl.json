@@ -717,7 +717,9 @@
         "priceFrom": "Herkomst van de prijs",
         "fromQuotaCost": "equivalente kosten van de verbinding",
         "fromModel": "prijs van het model",
-        "fromProvider": "openbare prijs bij {{provider}}"
+        "fromProvider": "openbare prijs bij {{provider}}",
+        "cache": "Promptcache",
+        "noCache": "Geen geldige cache: het beleid heeft zich onthouden."
       },
       "decisionCode": {
         "no_model": "geen beslissingsmodel geconfigureerd",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} is mislukt; {{served}} antwoordde en houdt de taak.",
         "failedError": "{{model}} gaf een fout terug.",
         "failedBudget": "{{model}} heeft zijn budget overschreden."
+      },
+      "cacheAffinity": {
+        "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
+        "keptSkipped": "Niet gevraagd, om het te behouden: {{policies}}.",
+        "resultKept": "Het gesprek blijft bij {{model}}: er is geen model gevraagd om te beslissen.",
+        "released": {
+          "limit": "{{model}} heeft een limiet bereikt, dus het gesprek wordt opnieuw gerouteerd.",
+          "privacy": "{{model}} voldoet niet aan de privacy-eisen, dus het gesprek wordt opnieuw gerouteerd.",
+          "resilience": "{{model}} koelt af of de verbinding faalt, dus het gesprek wordt opnieuw gerouteerd.",
+          "excluded_by_policy": "Een beleid sloot {{model}} uit, dus het gesprek wordt opnieuw gerouteerd.",
+          "model_unavailable": "{{model}} is niet langer beschikbaar voor deze Router, dus het gesprek wordt opnieuw gerouteerd.",
+          "client_model": "De client vroeg om een ander model dan {{model}}, dus het gesprek wordt opnieuw gerouteerd.",
+          "demoted": "{{policies}} verplaatsten {{model}} naar het einde, dus het gesprek wordt opnieuw gerouteerd."
+        },
+        "notApplied": {
+          "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
+          "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
+        }
       },
       "compat": {
         "title": "Redenering uitgeschakeld",

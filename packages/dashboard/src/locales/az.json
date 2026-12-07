@@ -717,7 +717,9 @@
         "priceFrom": "Qiymətin mənbəyi",
         "fromQuotaCost": "bağlantının ekvivalent dəyəri",
         "fromModel": "modelin qiyməti",
-        "fromProvider": "{{provider}} üzrə açıq qiymət"
+        "fromProvider": "{{provider}} üzrə açıq qiymət",
+        "cache": "Prompt keş",
+        "noCache": "Etibarlı keş yoxdur: siyasət çəkinib."
       },
       "decisionCode": {
         "no_model": "konfiqurasiya edilmiş qərar modeli yoxdur",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} uğursuz oldu; {{served}} cavab verdi və tapşırığı saxlayır.",
         "failedError": "{{model}} xəta qaytardı.",
         "failedBudget": "{{model}} büdcəsini aşıb."
+      },
+      "cacheAffinity": {
+        "kept": "Söhbət əvvəlki növbəni təmin edən {{model}} modelində qalır.",
+        "keptSkipped": "Saxlanılması üçün soruşulmayıb: {{policies}}.",
+        "resultKept": "Söhbət {{model}} modelində qalır: qərar vermək üçün heç bir modelə soruşulmayıb.",
+        "released": {
+          "limit": "{{model}} limitə çatıb, buna görə söhbət yenidən yönləndirilir.",
+          "privacy": "{{model}} məxfilik tələblərinə cavab vermir, buna görə söhbət yenidən yönləndirilir.",
+          "resilience": "{{model}} soyuyur və ya bağlantısı uğursuz olur, buna görə söhbət yenidən yönləndirilir.",
+          "excluded_by_policy": "Bir siyasət {{model}}-i istisna etdi, buna görə söhbət yenidən yönləndirilir.",
+          "model_unavailable": "{{model}} artıq bu router üçün əlçatan deyil, buna görə söhbət yenidən yönləndirilir.",
+          "client_model": "Müştəri {{model}}-dən başqa bir model istədi, buna görə söhbət yenidən yönləndirilir.",
+          "demoted": "{{policies}} {{model}}-i sona keçirdi, buna görə söhbət yenidən yönləndirilir."
+        },
+        "notApplied": {
+          "no_identity": "Heç bir söhbət tanınmadı: heç bir model saxlanılmır.",
+          "no_state": "Əvvəlki növbə yadda saxlanılmayıb (ilk növbə, 1 saatdan çox, və ya sıxılmış tarixçə): heç bir model saxlanılmır."
+        }
       },
       "compat": {
         "title": "Əsaslandırma söndürülüb",

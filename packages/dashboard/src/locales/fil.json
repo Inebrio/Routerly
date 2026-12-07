@@ -717,7 +717,9 @@
         "priceFrom": "Pinagmulan ng presyo",
         "fromQuotaCost": "katumbas na gastos ng koneksyon",
         "fromModel": "presyo ng modelo",
-        "fromProvider": "pampublikong presyo sa {{provider}}"
+        "fromProvider": "pampublikong presyo sa {{provider}}",
+        "cache": "Cache ng prompt",
+        "noCache": "Walang balidong cache: umatras ang patakaran"
       },
       "decisionCode": {
         "no_model": "walang naka-configure na decision model",
@@ -809,6 +811,24 @@
         "fallback": "Nabigo ang {{pinned}}; sumagot ang {{served}} at hawak na nito ang gawain.",
         "failedError": "Nagbalik ng error ang {{model}}.",
         "failedBudget": "Lampas na sa badyet ang {{model}}."
+      },
+      "cacheAffinity": {
+        "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",
+        "keptSkipped": "Hindi tinanong, para panatilihin: {{policies}}.",
+        "resultKept": "Nananatili ang pag-uusap sa {{model}}: walang modelong hinilingang magpasya.",
+        "released": {
+          "limit": "{{model}} ay naabot na ang limitasyon, kaya muling niruruta ang pag-uusap.",
+          "privacy": "{{model}} ay hindi tumutugon sa mga kinakailangan sa privacy, kaya muling niruruta ang pag-uusap.",
+          "resilience": "{{model}} ay kasalukuyang nasa cooldown o may problema sa koneksyon, kaya muling niruruta ang pag-uusap.",
+          "excluded_by_policy": "Isang patakaran ang nag-alis sa {{model}}, kaya muling niruruta ang pag-uusap.",
+          "model_unavailable": "{{model}} ay hindi na magagamit sa router na ito, kaya muling niruruta ang pag-uusap.",
+          "client_model": "Hiniling ng kliyente ang ibang modelo kaysa sa {{model}}, kaya muling niruruta ang pag-uusap.",
+          "demoted": "{{policies}} inilipat ang {{model}} sa dulo, kaya muling niruruta ang pag-uusap."
+        },
+        "notApplied": {
+          "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
+          "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
+        }
       },
       "compat": {
         "title": "Naka-off ang reasoning",

@@ -717,7 +717,9 @@
         "priceFrom": "Fiyatın kaynağı",
         "fromQuotaCost": "bağlantının eşdeğer maliyeti",
         "fromModel": "model fiyatı",
-        "fromProvider": "{{provider}} herkese açık fiyatı"
+        "fromProvider": "{{provider}} herkese açık fiyatı",
+        "cache": "İstem önbelleği",
+        "noCache": "Geçerli önbellek yok: politika çekimser kaldı"
       },
       "decisionCode": {
         "no_model": "yapılandırılmış karar modeli yok",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} başarısız oldu; {{served}} yanıtladı ve görevi sürdürüyor.",
         "failedError": "{{model}} bir hata döndürdü.",
         "failedBudget": "{{model}} bütçesini aştı."
+      },
+      "cacheAffinity": {
+        "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",
+        "keptSkipped": "Korumak için sorulmadı: {{policies}}.",
+        "resultKept": "Konuşma {{model}} üzerinde kalır: karar vermesi için hiçbir modele sorulmadı.",
+        "released": {
+          "limit": "{{model}} bir limite ulaştı, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "privacy": "{{model}} gizlilik gereksinimlerini karşılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "resilience": "{{model}} soğuma sürecinde veya bağlantısı kopuyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "excluded_by_policy": "Bir politika nedeniyle {{model}} hariç tutuldu, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "model_unavailable": "{{model}} artık bu Router için kullanılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "client_model": "İstemci {{model}} dışındaki başka bir modeli istedi, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "demoted": "{{policies}} nedeniyle {{model}} sona alındı, bu yüzden konuşma yeniden yönlendiriliyor."
+        },
+        "notApplied": {
+          "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
+          "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
+        }
       },
       "compat": {
         "title": "Akıl yürütme kapatıldı",

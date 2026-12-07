@@ -717,7 +717,9 @@
         "priceFrom": "Asal harga",
         "fromQuotaCost": "biaya setara koneksi",
         "fromModel": "harga model",
-        "fromProvider": "harga publik di {{provider}}"
+        "fromProvider": "harga publik di {{provider}}",
+        "cache": "Cache prompt",
+        "noCache": "Tidak ada cache yang valid: kebijakan menahan diri"
       },
       "decisionCode": {
         "no_model": "tidak ada model keputusan yang dikonfigurasi",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} gagal; {{served}} menjawab dan memegang tugas ini.",
         "failedError": "{{model}} mengembalikan galat.",
         "failedBudget": "{{model}} melebihi anggarannya."
+      },
+      "cacheAffinity": {
+        "kept": "Percakapan tetap menggunakan {{model}}, model yang melayani putaran sebelumnya.",
+        "keptSkipped": "Tidak diminta, untuk mempertahankannya: {{policies}}.",
+        "resultKept": "Percakapan tetap pada {{model}}: tidak ada model yang diminta untuk memutuskan.",
+        "released": {
+          "limit": "{{model}} telah mencapai batas, jadi percakapan dirutekan ulang.",
+          "privacy": "{{model}} tidak memenuhi persyaratan privasi, jadi percakapan dirutekan ulang.",
+          "resilience": "{{model}} sedang pendinginan atau koneksinya bermasalah, jadi percakapan dirutekan ulang.",
+          "excluded_by_policy": "Sebuah kebijakan mengecualikan {{model}}, jadi percakapan dirutekan ulang.",
+          "model_unavailable": "{{model}} tidak lagi tersedia untuk router ini, jadi percakapan dirutekan ulang.",
+          "client_model": "Klien meminta model lain selain {{model}}, jadi percakapan dirutekan ulang.",
+          "demoted": "{{policies}} memindahkan {{model}} ke akhir, jadi percakapan dirutekan ulang."
+        },
+        "notApplied": {
+          "no_identity": "Tidak ada percakapan yang dikenali: tidak ada model yang dipertahankan.",
+          "no_state": "Tidak ada putaran sebelumnya yang diingat (putaran pertama, lebih dari 1 jam, atau riwayat yang dikompaksi): tidak ada model yang dipertahankan."
+        }
       },
       "compat": {
         "title": "Penalaran dimatikan",

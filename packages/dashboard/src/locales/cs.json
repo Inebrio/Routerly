@@ -717,7 +717,9 @@
         "priceFrom": "Zdroj ceny",
         "fromQuotaCost": "ekvivalentní cena připojení",
         "fromModel": "cena modelu",
-        "fromProvider": "veřejná cena u {{provider}}"
+        "fromProvider": "veřejná cena u {{provider}}",
+        "cache": "Mezipaměť promptu",
+        "noCache": "Žádná platná mezipaměť: politika se zdržela."
       },
       "decisionCode": {
         "no_model": "není nastaven žádný rozhodovací model",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} selhal; odpověděl {{served}} a úkol mu zůstává.",
         "failedError": "{{model}} vrátil chybu.",
         "failedBudget": "{{model}} překročil svůj rozpočet."
+      },
+      "cacheAffinity": {
+        "kept": "Konverzace zůstává u {{model}}, modelu, který obsloužil předchozí kolo.",
+        "keptSkipped": "Nebyl dotázán, aby zůstal: {{policies}}.",
+        "resultKept": "Konverzace zůstává u {{model}}: žádný model nebyl požádán o rozhodnutí.",
+        "released": {
+          "limit": "{{model}} dosáhl limitu, takže je konverzace znovu přesměrována.",
+          "privacy": "{{model}} nesplňuje požadavky na soukromí, takže je konverzace znovu přesměrována.",
+          "resilience": "{{model}} se ochlazuje nebo má problémy s připojením, takže je konverzace znovu přesměrována.",
+          "excluded_by_policy": "Politika vyloučila {{model}}, takže je konverzace znovu přesměrována.",
+          "model_unavailable": "{{model}} už pro tento Router není dostupný, takže je konverzace znovu přesměrována.",
+          "client_model": "Klient požadoval jiný model než {{model}}, takže je konverzace znovu přesměrována.",
+          "demoted": "{{policies}} přesunuly {{model}} na konec, takže je konverzace znovu přesměrována."
+        },
+        "notApplied": {
+          "no_identity": "Nebyla rozpoznána žádná konverzace: žádný model není zachován.",
+          "no_state": "Předchozí kolo není zachováno (první kolo, více než 1 hodina nebo zkomprimovaná historie): žádný model není zachován."
+        }
       },
       "compat": {
         "title": "Uvažování vypnuto",

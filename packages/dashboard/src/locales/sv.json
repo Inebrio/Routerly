@@ -717,7 +717,9 @@
         "priceFrom": "Priskälla",
         "fromQuotaCost": "anslutningens motsvarande kostnad",
         "fromModel": "modellens pris",
-        "fromProvider": "offentligt pris hos {{provider}}"
+        "fromProvider": "offentligt pris hos {{provider}}",
+        "cache": "Promptcache",
+        "noCache": "Ingen giltig cache: policyn avstod"
       },
       "decisionCode": {
         "no_model": "ingen beslutsmodell konfigurerad",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} misslyckades; {{served}} svarade och behåller uppgiften.",
         "failedError": "{{model}} returnerade ett fel.",
         "failedBudget": "{{model}} har överskridit sin budget."
+      },
+      "cacheAffinity": {
+        "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",
+        "keptSkipped": "Inte tillfrågad, för att behålla den: {{policies}}.",
+        "resultKept": "Samtalet stannar kvar på {{model}}: ingen modell tillfrågades för att avgöra.",
+        "released": {
+          "limit": "{{model}} har nått en gräns, så samtalet dirigeras om.",
+          "privacy": "{{model}} uppfyller inte sekretesskraven, så samtalet dirigeras om.",
+          "resilience": "{{model}} är i nedkylning eller dess anslutning fungerar inte, så samtalet dirigeras om.",
+          "excluded_by_policy": "En policy uteslöt {{model}}, så samtalet dirigeras om.",
+          "model_unavailable": "{{model}} är inte längre tillgänglig för denna Router, så samtalet dirigeras om.",
+          "client_model": "Klienten bad om en annan modell än {{model}}, så samtalet dirigeras om.",
+          "demoted": "{{policies}} flyttade {{model}} till slutet, så samtalet dirigeras om."
+        },
+        "notApplied": {
+          "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
+          "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
+        }
       },
       "compat": {
         "title": "Resonemang avstängt",

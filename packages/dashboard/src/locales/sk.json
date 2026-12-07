@@ -717,7 +717,9 @@
         "priceFrom": "Zdroj ceny",
         "fromQuotaCost": "ekvivalentná cena pripojenia",
         "fromModel": "cena modelu",
-        "fromProvider": "verejná cena u {{provider}}"
+        "fromProvider": "verejná cena u {{provider}}",
+        "cache": "Cache promptov",
+        "noCache": "Žiadna platná cache: politika sa zdržala"
       },
       "decisionCode": {
         "no_model": "nie je nastavený žiadny rozhodovací model",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} zlyhal; odpovedal {{served}} a úloha mu zostáva.",
         "failedError": "{{model}} vrátil chybu.",
         "failedBudget": "{{model}} prekročil svoj rozpočet."
+      },
+      "cacheAffinity": {
+        "kept": "Konverzácia zostáva na {{model}}, modeli, ktorý obslúžil predchádzajúci ťah.",
+        "keptSkipped": "Nebolo to vyžiadané, zachované kvôli: {{policies}}.",
+        "resultKept": "Konverzácia zostáva na {{model}}: žiadny model nebol požiadaný o rozhodnutie.",
+        "released": {
+          "limit": "{{model}} dosiahol limit, takže konverzácia je znova presmerovaná.",
+          "privacy": "{{model}} nespĺňa požiadavky na súkromie, takže konverzácia je znova presmerovaná.",
+          "resilience": "{{model}} sa ochladzuje alebo jeho pripojenie zlyháva, takže konverzácia je znova presmerovaná.",
+          "excluded_by_policy": "Politika vylúčila {{model}}, takže konverzácia je znova presmerovaná.",
+          "model_unavailable": "{{model}} už nie je dostupný pre tento router, takže konverzácia je znova presmerovaná.",
+          "client_model": "Klient požadoval iný model ako {{model}}, takže konverzácia je znova presmerovaná.",
+          "demoted": "{{policies}} presunuli {{model}} na koniec, takže konverzácia je znova presmerovaná."
+        },
+        "notApplied": {
+          "no_identity": "Nebola rozpoznaná žiadna konverzácia: žiadny model nebol zachovaný.",
+          "no_state": "Žiadny predchádzajúci ťah sa nezachoval (prvý ťah, viac ako 1 hodina alebo skomprimovaná história): žiadny model nebol zachovaný."
+        }
       },
       "compat": {
         "title": "Uvažovanie vypnuté",

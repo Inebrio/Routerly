@@ -103,7 +103,8 @@ describe('inertia mode (ROUT-1214)', () => {
     expect(inertiaSettings({ mode: 'savings' }).mode).toBe('savings')
     expect(inertiaSettings({}).mode).toBeUndefined()
     expect(inertiaSettings(undefined).mode).toBeUndefined()
-    expect(inertiaSettings({ mode: 'bogus' })).toMatchObject({ mode: undefined, invalid: true })
+    expect(inertiaSettings({ mode: 'bogus' }).mode).toBeUndefined()
+    expect(inertiaSettings({ mode: 'bogus' }).invalid).toBe(true)
   })
 
   it('savings, warm cache: candidates whose switch does not pay go to demotes, never excluded, never the cached model', () => {

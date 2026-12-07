@@ -717,7 +717,9 @@
         "priceFrom": "가격 출처",
         "fromQuotaCost": "연결의 환산 비용",
         "fromModel": "모델 가격",
-        "fromProvider": "{{provider}}의 공개 가격"
+        "fromProvider": "{{provider}}의 공개 가격",
+        "cache": "프롬프트 캐시",
+        "noCache": "유효한 캐시 없음: 정책이 기권했습니다"
       },
       "decisionCode": {
         "no_model": "구성된 의사결정 모델이 없습니다",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} 실패, {{served}} 모델이 응답했고 작업을 이어 갑니다.",
         "failedError": "{{model}} 모델이 오류를 반환했습니다.",
         "failedBudget": "{{model}} 모델이 예산을 초과했습니다."
+      },
+      "cacheAffinity": {
+        "kept": "대화는 이전 턴을 응답한 모델인 {{model}}에 유지됩니다.",
+        "keptSkipped": "유지하기 위해 묻지 않음: {{policies}}.",
+        "resultKept": "대화는 {{model}}에 유지됩니다: 어떤 모델도 결정하도록 요청되지 않았습니다.",
+        "released": {
+          "limit": "{{model}}이 한도에 도달하여 대화가 다시 라우팅됩니다.",
+          "privacy": "{{model}}이 개인정보 요구사항을 충족하지 않아 대화가 다시 라우팅됩니다.",
+          "resilience": "{{model}}이 쿨다운 중이거나 연결에 문제가 있어 대화가 다시 라우팅됩니다.",
+          "excluded_by_policy": "정책이 {{model}}을 제외하여 대화가 다시 라우팅됩니다.",
+          "model_unavailable": "{{model}}은 더 이상 이 Router에서 사용 가능하지 않아 대화가 다시 라우팅됩니다.",
+          "client_model": "클라이언트가 {{model}}이 아닌 다른 모델을 요청하여 대화가 다시 라우팅됩니다.",
+          "demoted": "{{policies}}가 {{model}}을 끝으로 이동시켜 대화가 다시 라우팅됩니다."
+        },
+        "notApplied": {
+          "no_identity": "대화를 인식할 수 없음: 유지되는 모델이 없습니다.",
+          "no_state": "이전 턴이 기억되어 있지 않음(첫 턴, 1시간 초과, 또는 히스토리 압축): 유지되는 모델이 없습니다."
+        }
       },
       "compat": {
         "title": "추론 끔",

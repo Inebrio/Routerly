@@ -717,7 +717,9 @@
         "priceFrom": "価格の出どころ",
         "fromQuotaCost": "接続の換算コスト",
         "fromModel": "モデルの価格",
-        "fromProvider": "{{provider}} の公開価格"
+        "fromProvider": "{{provider}} の公開価格",
+        "cache": "プロンプトキャッシュ",
+        "noCache": "有効なキャッシュがありません：ポリシーが棄権しました"
       },
       "decisionCode": {
         "no_model": "意思決定モデルが設定されていません",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} が失敗し、{{served}} が応答してタスクを引き継ぎます。",
         "failedError": "{{model}} がエラーを返しました。",
         "failedBudget": "{{model}} は予算を超えています。"
+      },
+      "cacheAffinity": {
+        "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
+        "keptSkipped": "維持するために問い合わせは行われませんでした：{{policies}}。",
+        "resultKept": "会話は{{model}}に留まります：決定を求められたモデルはありませんでした。",
+        "released": {
+          "limit": "{{model}}は制限に達したため、会話は再ルーティングされます。",
+          "privacy": "{{model}}はプライバシー要件を満たさないため、会話は再ルーティングされます。",
+          "resilience": "{{model}}はクールダウン中か接続に障害が発生しているため、会話は再ルーティングされます。",
+          "excluded_by_policy": "ポリシーが{{model}}を除外したため、会話は再ルーティングされます。",
+          "model_unavailable": "{{model}}はこのRouterで利用できなくなったため、会話は再ルーティングされます。",
+          "client_model": "クライアントが{{model}}とは別のモデルを要求したため、会話は再ルーティングされます。",
+          "demoted": "{{policies}}が{{model}}を末尾に移動したため、会話は再ルーティングされます。"
+        },
+        "notApplied": {
+          "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
+          "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
+        }
       },
       "compat": {
         "title": "推論をオフにしました",

@@ -717,7 +717,9 @@
         "priceFrom": "Origine du prix",
         "fromQuotaCost": "coût équivalent de la connexion",
         "fromModel": "prix du modèle",
-        "fromProvider": "prix public chez {{provider}}"
+        "fromProvider": "prix public chez {{provider}}",
+        "cache": "Cache de prompts",
+        "noCache": "Pas de cache valide : la politique s'est abstenue"
       },
       "decisionCode": {
         "no_model": "aucun modèle de décision configuré",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} a échoué ; {{served}} a répondu et conserve la tâche.",
         "failedError": "{{model}} a renvoyé une erreur.",
         "failedBudget": "{{model}} a dépassé son budget."
+      },
+      "cacheAffinity": {
+        "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",
+        "keptSkipped": "Non demandé, pour le conserver : {{policies}}.",
+        "resultKept": "La conversation reste sur {{model}} : aucun modèle n'a été sollicité pour décider.",
+        "released": {
+          "limit": "{{model}} a atteint une limite, donc la conversation est routée à nouveau.",
+          "privacy": "{{model}} ne répond pas aux exigences de confidentialité, donc la conversation est routée à nouveau.",
+          "resilience": "{{model}} est en période de refroidissement ou sa connexion échoue, donc la conversation est routée à nouveau.",
+          "excluded_by_policy": "Une politique a exclu {{model}}, donc la conversation est routée à nouveau.",
+          "model_unavailable": "{{model}} n'est plus disponible pour ce router, donc la conversation est routée à nouveau.",
+          "client_model": "Le client a demandé un modèle autre que {{model}}, donc la conversation est routée à nouveau.",
+          "demoted": "{{policies}} ont déplacé {{model}} en fin de liste, donc la conversation est routée à nouveau."
+        },
+        "notApplied": {
+          "no_identity": "Aucune conversation n'a pu être reconnue : aucun modèle n'est conservé.",
+          "no_state": "Aucun tour précédent n'est mémorisé (premier tour, plus d'une heure, ou historique compacté) : aucun modèle n'est conservé."
+        }
       },
       "compat": {
         "title": "Raisonnement désactivé",

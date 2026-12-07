@@ -717,7 +717,9 @@
         "priceFrom": "Źródło ceny",
         "fromQuotaCost": "koszt zastępczy połączenia",
         "fromModel": "cena modelu",
-        "fromProvider": "publiczna cena u {{provider}}"
+        "fromProvider": "publiczna cena u {{provider}}",
+        "cache": "Pamięć podręczna promptów",
+        "noCache": "Brak ważnej pamięci podręcznej: polityka się wstrzymała."
       },
       "decisionCode": {
         "no_model": "nie skonfigurowano modelu decyzyjnego",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} zawiódł; odpowiedział {{served}} i zachowuje zadanie.",
         "failedError": "{{model}} zwrócił błąd.",
         "failedBudget": "{{model}} przekroczył swój budżet."
+      },
+      "cacheAffinity": {
+        "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",
+        "keptSkipped": "Nie pytano, aby go utrzymać: {{policies}}.",
+        "resultKept": "Rozmowa pozostaje na {{model}}: żaden model nie został poproszony o decyzję.",
+        "released": {
+          "limit": "{{model}} osiągnął limit, więc rozmowa jest ponownie przekierowywana.",
+          "privacy": "{{model}} nie spełnia wymogów prywatności, więc rozmowa jest ponownie przekierowywana.",
+          "resilience": "{{model}} jest w trakcie schładzania lub jego połączenie zawodzi, więc rozmowa jest ponownie przekierowywana.",
+          "excluded_by_policy": "Polityka wykluczyła {{model}}, więc rozmowa jest ponownie przekierowywana.",
+          "model_unavailable": "{{model}} nie jest już dostępny dla tego Routera, więc rozmowa jest ponownie przekierowywana.",
+          "client_model": "Klient poprosił o inny model niż {{model}}, więc rozmowa jest ponownie przekierowywana.",
+          "demoted": "{{policies}} przeniosły {{model}} na koniec, więc rozmowa jest ponownie przekierowywana."
+        },
+        "notApplied": {
+          "no_identity": "Nie rozpoznano żadnej rozmowy: żaden model nie został zachowany.",
+          "no_state": "Nie zapamiętano poprzedniej tury (pierwsza tura, ponad 1 godzina lub skompaktowana historia): żaden model nie został zachowany."
+        }
       },
       "compat": {
         "title": "Rozumowanie wyłączone",

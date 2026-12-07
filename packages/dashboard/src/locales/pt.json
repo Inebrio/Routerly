@@ -717,7 +717,9 @@
         "priceFrom": "Origem do preço",
         "fromQuotaCost": "custo equivalente da ligação",
         "fromModel": "preço do modelo",
-        "fromProvider": "preço público em {{provider}}"
+        "fromProvider": "preço público em {{provider}}",
+        "cache": "Cache de prompts",
+        "noCache": "Sem cache válido: a política absteve-se."
       },
       "decisionCode": {
         "no_model": "nenhum modelo de decisão configurado",
@@ -809,6 +811,24 @@
         "fallback": "{{pinned}} falhou; {{served}} respondeu e fica com a tarefa.",
         "failedError": "{{model}} devolveu um erro.",
         "failedBudget": "{{model}} excedeu o orçamento."
+      },
+      "cacheAffinity": {
+        "kept": "A conversa permanece em {{model}}, o modelo que serviu o turno anterior.",
+        "keptSkipped": "Não foi consultado, para o manter: {{policies}}.",
+        "resultKept": "A conversa permanece em {{model}}: nenhum modelo foi solicitado a decidir.",
+        "released": {
+          "limit": "{{model}} atingiu um limite, pelo que a conversa é encaminhada novamente.",
+          "privacy": "{{model}} não cumpre os requisitos de privacidade, pelo que a conversa é encaminhada novamente.",
+          "resilience": "{{model}} está a arrefecer ou a sua ligação está a falhar, pelo que a conversa é encaminhada novamente.",
+          "excluded_by_policy": "Uma política excluiu {{model}}, pelo que a conversa é encaminhada novamente.",
+          "model_unavailable": "{{model}} já não está disponível para este router, pelo que a conversa é encaminhada novamente.",
+          "client_model": "O cliente pediu um modelo diferente de {{model}}, pelo que a conversa é encaminhada novamente.",
+          "demoted": "{{policies}} colocou {{model}} no fim, pelo que a conversa é encaminhada novamente."
+        },
+        "notApplied": {
+          "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo é mantido.",
+          "no_state": "Nenhum turno anterior é lembrado (primeiro turno, há mais de 1 hora ou histórico compactado): nenhum modelo é mantido."
+        }
       },
       "compat": {
         "title": "Raciocínio desativado",
