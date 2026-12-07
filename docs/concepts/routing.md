@@ -255,17 +255,46 @@ Keeps a conversation on the model that still holds its context in the provider's
 
 `R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored: `unscored` with `price_unknown`.
 
-The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength`, and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile`.
+The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength`, and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile`; without a valid cache every candidate has `reason: "no_cache"`.
 
 **Config (optional, every field has a default; unknown keys are rejected):**
 
 | Field | Range | Default | Meaning |
 |---|---|---|---|
+| `mode` | `always`, `savings` | none | Optional. `always`: the conversation keeps the model that served it (see [Mode `always`](#inertia-mode-always)). `savings`: a candidate whose switch does not pay goes last (see [Mode `savings`](#inertia-mode-savings)). Absent: the policy only scores, as described above; an absent mode is never read as `savings`. |
 | `ttlMinutes` | 1 to 60 (whole) | 5 | How long a cache counts as valid. A request with a one-hour `cache_control` always uses 60. |
 | `fullStrengthTokens` | 1000 to 1000000 | 100000 | Context length at which the advantage reaches its maximum. |
 | `expectedCalls` | 1 to 100 | 1 | Calls expected on the new model: the saving of one call is multiplied by this before it is compared with the rewrite cost. |
 
 The same rule validates the API (`400 validation_failed` with `fields[].path`, for example `policies[0].config.ttlMinutes`) and the CLI. Writing it needs `router:write` (routers) or `profiles:manage` (profiles).
+
+#### Mode `always` {#inertia-mode-always}
+
+With `mode: "always"` the model that answered the previous turn of the conversation is held as a constraint, not as a score: it goes first, and the other candidates stay behind it as reserves. The memory is the conversation cache above, with one difference: the held model is remembered for **1 hour** after its last answer, whatever the cache duration (`ttlMinutes`), and it survives a restart because the router that uses `inertia` keeps its state in `data/conversation-cache.json`. After an hour, a compacted history, or for a first turn or a request that cannot be tied to a conversation, there is nothing to hold and the turn is scored as usual (trace `router:cache-affinity` with `note: "not_applied"` and `reason` `no_state` or `no_identity`).
+
+While a model is held, the policies that ask a model to decide (`llm`, `decision`, `semantic-intent`) are **not called**, and neither is the decision model of the ranking: no cost, no delay and no part of the conversation is sent anywhere to choose again. The policies that answer from local data run as usual, and they decide the order of the reserves: the ranking of their results first, then the models they demote, then the connections whose breaker is open. The position of each policy in the list keeps its weight, called or not. `inertia` itself also runs, so the trace has its detail per candidate. The trace says `router:cache-affinity` with `note: "kept"` (and the policies not asked), and `router:result` carries `note: "cache_affinity_kept"`. The call configuration (effort, output tokens) is decided as for any other turn.
+
+The hold is **released**, and the turn is scored normally with every policy, when the held model:
+
+| `reason` | When |
+|---|---|
+| `limit` | has reached a limit of the router, token or model |
+| `privacy` | no longer meets the privacy requirements |
+| `resilience` | is excluded by the resilience filter (cooldown, lockout) or its connection's breaker is open |
+| `excluded_by_policy` | is excluded by a local policy (for example `capability`) |
+| `demoted` | is demoted by a local policy (for example `health`); the trace lists them in `policies` |
+| `model_unavailable` | was removed from the router, switched off, or left out by the price ceiling |
+| `client_model` | is not the model the client named, when `model-preference` is enabled |
+
+`keepModelInToolLoop` and a `model-preference` with `required` decide before it: a pinned tool-loop step or a required model is served as they say, with no `router:cache-affinity` entry. A router with a single usable candidate serves it as always, and when the held model was the one left out (for example by a limit) the release is traced all the same.
+
+When the held model fails upstream, the router tries the reserves in order; the one that answers becomes the model of the conversation, so the next turns stay on it. A call that failed leaves the memory as it was. If another model answers instead of the held one, the call's `cacheSwitch` carries `pinReleased`: the reason above when the router released the hold, or `upstream_failed` when the held model was tried and failed (`GET /api/usage`, the call's detail and the timeline). It is set only when the previous model's cache was still valid, because it belongs to `cacheSwitch`. Two parallel requests of one conversation do not lock each other: the last one to finish decides what the next turn holds.
+
+`route_preview` and the simulation read the memory and never write it. Since they have no router token, they find only the conversations of a request without a token; for a real conversation they show the `not_applied` entry. Writing the policy needs `router:write` (routers) or `profiles:manage` (profiles); `inertia` is not allowed on an orchestrator.
+
+#### Mode `savings` {#inertia-mode-savings}
+
+With `mode: "savings"` and a warm cache, the candidates that do not hold the context and whose switch does not pay (`S <= R`, or a price that is unknown) are **demoted**: they go after the others, never excluded, so they stay a last resort. The models that hold the context are never demoted, and the ones that pay stay in the race with the points above. The reason shown for a demoted model is the policy, `inertia`. With a cold cache the policy abstains (every point `0.5`, `detail.reason: "no_cache"`) and demotes nobody. Without `mode` nothing is demoted.
 
 **Use when:** long conversations run on providers with a prompt cache and a change of model would pay the whole context again.
 

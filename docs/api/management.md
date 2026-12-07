@@ -2752,7 +2752,7 @@ Every response carries `summary.cacheSwitch` (ROUT-1108): the prompt-cache cost 
 - `rewrittenTokens`: tokens those calls wrote again into cache, over the switches whose counts are known; `unknownTokenSwitches` counts the others.
 - `cost`: USD of the switches whose cost is known, `null` when none is. `unpricedSwitches` counts those with tokens known but no price.
 
-A record's `cacheSwitch` has `fromModel`, `contextTokens` (the context the previous model had cached), `rewrittenTokens` and `cost` (both `null` when unknown), and `reason: "model_change"`. `GET /api/usage?series=1` adds `cacheSwitchSeries`: the same summary per bucket. The permission is `report:read`, as for the rest of the usage endpoint.
+A record's `cacheSwitch` has `fromModel`, `contextTokens` (the context the previous model had cached), `rewrittenTokens` and `cost` (both `null` when unknown), and `reason: "model_change"`. With the `inertia` policy in [mode `always`](../concepts/routing.md#inertia-mode-always) it also carries `pinReleased` when another model answered instead of the one held for the conversation: `limit`, `privacy`, `resilience`, `excluded_by_policy`, `model_unavailable`, `client_model` or `demoted` (the router released the hold), or `upstream_failed` (the held model was tried and failed). It is in the list, the detail of a call (`GET /api/usage/:id`) and the timeline. `GET /api/usage?series=1` adds `cacheSwitchSeries`: the same summary per bucket. The permission is `report:read`, as for the rest of the usage endpoint.
 
 ### Savings series
 
