@@ -5,17 +5,18 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AuditEntryPage } from './AuditEntryPage';
 
 vi.mock('../api', () => ({
-  getAuditEntry: vi.fn(), getModels: vi.fn(), getRouters: vi.fn(), getProfiles: vi.fn(), getNotificationChannels: vi.fn(),
+  getAuditEntry: vi.fn(), getModels: vi.fn(), getRouters: vi.fn(), getProfiles: vi.fn(), getNotificationChannels: vi.fn(), revertAuditEntry: vi.fn(),
 }));
 let denied: string[] = [];
 vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: (p: string) => !denied.includes(p) }) }));
 
-import { getAuditEntry, getModels, getRouters, getProfiles, getNotificationChannels } from '../api';
+import { getAuditEntry, getModels, getRouters, getProfiles, getNotificationChannels, revertAuditEntry } from '../api';
 const entryApi = vi.mocked(getAuditEntry as (id: string) => Promise<unknown>);
 const modelsApi = vi.mocked(getModels as () => Promise<unknown>);
 const routersApi = vi.mocked(getRouters as () => Promise<unknown>);
 const profilesApi = vi.mocked(getProfiles as () => Promise<unknown>);
 const channelsApi = vi.mocked(getNotificationChannels as () => Promise<unknown>);
+const revertApi = vi.mocked(revertAuditEntry as (id: string, confirmDisableSecurity: boolean) => Promise<unknown>);
 const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
 
 const routerChange = {
@@ -155,5 +156,145 @@ describe('AuditEntryPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getAllByTestId('audit-entry-facts').length).toBe(2));
     expect(screen.getAllByTestId('audit-entry-changes').length).toBe(1);
+  });
+});
+
+describe('AuditEntryPage: undo the change (ROUT-1232)', () => {
+  const undoable = {
+    ...routerChange,
+    details: { ...routerChange.details, changes: [...routerChange.details.changes, { field: 'guardrails', redacted: true }] },
+    revert: { fields: ['timeoutMs', 'models', 'policies', 'notifications'], skipped: [{ field: 'guardrails', reason: 'redacted' }], requires: ['router:write', 'notification:write'] },
+    revertedBy: [],
+  };
+  const conflict = (fields: unknown[]) => Object.assign(new Error('The configuration changed after this entry'), { status: 409, code: 'config_change_conflict', fields });
+  const undoButton = () => screen.findByRole('button', { name: 'Undo change' });
+
+  beforeEach(() => { entryApi.mockResolvedValue(undoable); });
+
+  it('admin: confirms the fields that go back and those that stay, then undoes, links the new entry and reloads', async () => {
+    revertApi.mockResolvedValue({ revertOf: 'e1', changeId: 'e9', reverted: undoable.revert.fields, skipped: undoable.revert.skipped });
+    renderPage();
+    await userEvent.click(await undoButton());
+    const dialog = screen.getByTestId('audit-undo-confirm');
+    expect(dialog).toHaveTextContent('Timeout');
+    expect(dialog).toHaveTextContent('Notification channels');
+    expect(dialog).toHaveTextContent(/Stay as they are.*Guardrails/);
+    expect(dialog).not.toHaveTextContent('Security');
+    entryApi.mockResolvedValue({ ...undoable, revertedBy: ['e9'] });
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(revertApi).toHaveBeenCalledWith('e1', false);
+    const notice = await screen.findByTestId('audit-undo-done');
+    expect(notice).toHaveTextContent('Change undone');
+    expect(screen.getByRole('link', { name: 'Open the new entry' })).toHaveAttribute('href', '/dashboard/settings/audit/e9');
+    // Reloaded: the entry now says who undid it and offers no second undo.
+    await waitFor(() => expect(screen.getByRole('link', { name: 'e9' })).toBeInTheDocument());
+    expect(entryApi).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: 'Undo change' })).toBeNull();
+  });
+
+  it('cancel in the dialog sends nothing', async () => {
+    renderPage();
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByTestId('audit-undo-confirm')).toBeNull();
+    expect(revertApi).not.toHaveBeenCalled();
+  });
+
+  it('viewer (no router:write): read only, no button, the missing permission is named and nothing is sent', async () => {
+    denied = ['router:write', 'notification:write'];
+    renderPage();
+    const line = await screen.findByTestId('audit-undo-missing');
+    expect(line).toHaveTextContent('Routers – Write');
+    expect(screen.queryByRole('button', { name: 'Undo change' })).toBeNull();
+    expect(revertApi).not.toHaveBeenCalled();
+  });
+
+  it('operator with a partial permission: has router:write but not optimizers:manage, so no button and the missing one is named', async () => {
+    denied = ['optimizers:manage'];
+    entryApi.mockResolvedValue({ ...undoable, revert: { ...undoable.revert, requires: ['router:write', 'optimizers:manage'] } });
+    renderPage();
+    const line = await screen.findByTestId('audit-undo-missing');
+    expect(line).toHaveTextContent('Optimizers – Manage');
+    expect(line).not.toHaveTextContent('Routers – Write');
+    expect(screen.queryByRole('button', { name: 'Undo change' })).toBeNull();
+  });
+
+  it('an entry already undone, not revertible or without revertible fields offers no button', async () => {
+    entryApi.mockResolvedValue({ ...undoable, revertedBy: ['e9'] });
+    renderPage();
+    expect(await screen.findByRole('link', { name: 'e9' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Undo change' })).toBeNull();
+    expect(screen.queryByTestId('audit-undo-missing')).toBeNull();
+    entryApi.mockResolvedValue({ ...undoable, revert: { fields: [], skipped: [], requires: [], reason: 'config_change_not_revertible', message: 'Every changed field is redacted or cannot be undone' } });
+    renderPage();
+    expect(await screen.findByTestId('audit-undo-unavailable')).toHaveTextContent('cannot be undone');
+    expect(screen.queryByRole('button', { name: 'Undo change' })).toBeNull();
+  });
+
+  it('a page not refreshed: POST answers 409, the conflict is explained with Expected / Current, the object is linked and the page reloads', async () => {
+    revertApi.mockRejectedValue(conflict([{ field: 'timeoutMs', expected: 60000, current: 90000 }]));
+    renderPage();
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    const notice = await screen.findByTestId('audit-undo-conflict');
+    expect(notice).toHaveTextContent('changed after this entry');
+    expect(notice).toHaveTextContent('Expected');
+    expect(notice).toHaveTextContent('Current');
+    expect(notice).toHaveTextContent('1 min');
+    expect(notice).toHaveTextContent('1.5 min');
+    expect(notice).not.toHaveTextContent(/[{}[\]"]/);
+    expect(notice.querySelector('a[href="/dashboard/routers/r1"]')).not.toBeNull();
+    await waitFor(() => expect(entryApi).toHaveBeenCalledTimes(2));
+    expect(await screen.findByTestId('audit-undo-conflict')).toBeInTheDocument();
+  });
+
+  it('409 on an object removed since says so instead of a table', async () => {
+    revertApi.mockRejectedValue(conflict([{ field: '*', expected: null, current: null }]));
+    renderPage();
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    const notice = await screen.findByTestId('audit-undo-conflict');
+    expect(notice).toHaveTextContent('no longer exists');
+    expect(notice.querySelector('[data-testid="config-change-list"]')).toBeNull();
+  });
+
+  it('422 and 403 are told in words, with the service text as detail; the button is busy while sending', async () => {
+    let fail!: (e: unknown) => void;
+    revertApi.mockImplementation(() => new Promise((_, rej) => { fail = rej; }));
+    renderPage();
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await undoButton()).toBeDisabled();
+    fail(Object.assign(new Error('Every changed field is redacted or cannot be undone'), { status: 422, code: 'config_change_not_revertible' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('This change cannot be undone');
+    expect(screen.getByRole('alert')).toHaveTextContent('Every changed field is redacted');
+    expect(await undoButton()).toBeEnabled();
+
+    revertApi.mockRejectedValue(Object.assign(new Error('Forbidden'), { status: 403 }));
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("You don't have the permission to undo this change"));
+
+    revertApi.mockRejectedValue(Object.assign(new Error('Invalid models'), { status: 400, code: 'validation_failed' }));
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('no longer accepted: validation_failed'));
+  });
+
+  it('an undo that turns security off says so in the confirmation and sends confirmDisableSecurity', async () => {
+    revertApi.mockResolvedValue({ revertOf: 'e1', reverted: ['securityEnabled'], skipped: [] });
+    entryApi.mockResolvedValue({
+      ...undoable,
+      details: { id: 'r1', via: 'session', changes: [{ field: 'securityEnabled', before: false, after: true }] },
+      revert: { fields: ['securityEnabled'], skipped: [], requires: ['router:write'] },
+    });
+    renderPage();
+    await userEvent.click(await undoButton());
+    expect(screen.getByTestId('audit-undo-security')).toHaveTextContent('turns security off');
+    await userEvent.click(screen.getByRole('button', { name: 'Undo and turn security off' }));
+    expect(revertApi).toHaveBeenCalledWith('e1', true);
+    // A save that changed nothing new (no changeId): success without a link.
+    expect(await screen.findByTestId('audit-undo-done')).toHaveTextContent('Change undone');
+    expect(screen.queryByRole('link', { name: 'Open the new entry' })).toBeNull();
   });
 });

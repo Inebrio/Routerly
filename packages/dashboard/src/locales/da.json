@@ -3860,6 +3860,31 @@
         "entities": "Enheder",
         "policiesEnabled": "Politikker aktiveret"
       }
+    },
+    "undo": {
+      "button": "Fortryd ændring",
+      "confirm": "Fortryd denne ændring? Felterne nedenfor får den værdi tilbage, de havde før, og en ny revisionspost registrerer fortrydelsen.",
+      "confirmButton": "Fortryd",
+      "confirmSecurityButton": "Fortryd og slå sikkerhed fra",
+      "goBack": "Tilbage til den tidligere værdi:",
+      "stay": "Forbliver som de er:",
+      "skipped": {
+        "redacted": "ikke registreret",
+        "not_revertible": "kan ikke fortrydes"
+      },
+      "securityOff": "Denne fortrydelse slår sikkerheden fra på denne router: guardrails og PII-beskyttelse stopper.",
+      "needsPermission": "For at fortryde denne ændring skal du have: {{permissions}}.",
+      "notRevertible": "Denne ændring kan ikke fortrydes.",
+      "done": "Ændring fortrudt.",
+      "openNew": "Åbn den nye post",
+      "conflict": "Konfigurationen er ændret efter denne post, så intet blev fortrudt. Ændr den i stedet ud fra dens nuværende tilstand.",
+      "conflictRemoved": "Objektet for denne ændring findes ikke længere, så intet blev fortrudt.",
+      "expected": "Forventet",
+      "current": "Nuværende",
+      "forbidden": "Du har ikke tilladelse til at fortryde denne ændring.",
+      "invalid": "Den tidligere konfiguration accepteres ikke længere: {{code}}",
+      "securityUnconfirmed": "Denne fortrydelse slår routerens sikkerhed fra og blev ikke bekræftet. Intet blev ændret.",
+      "failed": "Fortrydelse mislykkedes. Prøv igen."
     }
   },
   "usage": {

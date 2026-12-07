@@ -3860,6 +3860,31 @@
         "entities": "Enheter",
         "policiesEnabled": "Regler aktivert"
       }
+    },
+    "undo": {
+      "button": "Angre endring",
+      "confirm": "Angre denne endringen? Feltene nedenfor får tilbake verdien de hadde før, og en ny revisjonsoppføring registrerer angringen.",
+      "confirmButton": "Angre",
+      "confirmSecurityButton": "Angre og slå av sikkerheten",
+      "goBack": "Tilbake til forrige verdi:",
+      "stay": "Forblir som de er:",
+      "skipped": {
+        "redacted": "ikke registrert",
+        "not_revertible": "kan ikke angres"
+      },
+      "securityOff": "Denne angringen slår av sikkerheten på denne ruteren: rekkverk og PII-beskyttelse stopper.",
+      "needsPermission": "For å angre denne endringen trenger du: {{permissions}}.",
+      "notRevertible": "Denne endringen kan ikke angres.",
+      "done": "Endringen er angret.",
+      "openNew": "Åpne den nye oppføringen",
+      "conflict": "Konfigurasjonen er endret etter denne oppføringen, så ingenting ble angret. Endre den heller ut fra nåværende tilstand.",
+      "conflictRemoved": "Objektet for denne endringen finnes ikke lenger, så ingenting ble angret.",
+      "expected": "Forventet",
+      "current": "Nåværende",
+      "forbidden": "Du har ikke tillatelse til å angre denne endringen.",
+      "invalid": "Den forrige konfigurasjonen godtas ikke lenger: {{code}}",
+      "securityUnconfirmed": "Denne angringen slår av ruterens sikkerhet og ble ikke bekreftet. Ingenting ble endret.",
+      "failed": "Angring mislyktes. Prøv igjen."
     }
   },
   "usage": {

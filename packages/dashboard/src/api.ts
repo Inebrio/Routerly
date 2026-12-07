@@ -1356,9 +1356,15 @@ export interface AuditEntry {
 
 /** One entry as GET /api/audit/:id answers it: what an undo would restore and the entries that already undid it (ROUT-1234). */
 export interface AuditEntryDetail extends AuditEntry {
-  revert?: { fields: unknown[]; skipped: unknown[]; requires: string[]; reason?: string; message?: string };
+  revert?: { fields: string[]; skipped: { field: string; reason: 'redacted' | 'not_revertible' }[]; requires: Permission[]; reason?: string; message?: string };
   revertedBy?: string[];
 }
+
+/** POST /api/audit/:id/revert (ROUT-1205): `changeId` is the new entry, absent when the save changed nothing. */
+export interface AuditRevertResult { revertOf: string; changeId?: string; reverted: string[]; skipped: { field: string; reason: string }[] }
+
+/** A field of a 409 `config_change_conflict`: what the undo expected and what is stored now (`*` = object removed). */
+export interface ConfigConflict { field: string; expected: unknown; current: unknown }
 
 export interface AuditPage {
   entries: AuditEntry[];
@@ -1399,6 +1405,9 @@ export const getAuditLog = (params?: { userId?: string; action?: string; result?
 };
 
 export const getAuditEntry = (id: string) => request<AuditEntryDetail>(`/audit/${encodeURIComponent(id)}`);
+
+export const revertAuditEntry = (id: string, confirmDisableSecurity: boolean) =>
+  request<AuditRevertResult>(`/audit/${encodeURIComponent(id)}/revert`, { method: 'POST', body: JSON.stringify(confirmDisableSecurity ? { confirmDisableSecurity: true } : {}) });
 
 // ── Provider connections & model instances ───────────────────────────────────
 

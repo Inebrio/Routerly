@@ -522,6 +522,17 @@ An entry without changes says that the save changed nothing. An id that does not
 
 Names are read only with the permission that allows it: models need `model:read`, routers `router:read`, profiles `profiles:read`, notification channels `notification:write`. Without it the page makes no request for that list and shows the ids; reading the entry itself needs only `audit:read`.
 
+### Undo a change
+
+A configuration change (router, router profiles, profile, settings) that nobody has undone yet shows **Undo change** under the title, a visible button, never in a menu. It goes back through the same route that made the change (`POST /api/audit/:id/revert`), with your own permissions, and records a new entry that links to this one.
+
+- **Who sees the button.** You need every permission the original write asks for: `router:write` for a router or its profiles, `profiles:manage` for a profile, `settings:write` for the settings, plus `trace:capture` when trace content or its retention goes back, `optimizers:manage` for optimizers, the Compactor, rewrites and *Avoid cache rewrites*, `notification:write` for notification channels. The page reads the list from the entry itself (`revert.requires`), so it never offers an action that would be refused. Without one of them there is no button and a line names the missing permissions; the page sends no request that fails.
+- **Confirmation.** The dialog lists the fields that go back to the previous value and those that stay as they are (values the log does not keep, or fields that cannot be undone). When the undo would turn a router's security off, the dialog says so and the button reads **Undo and turn security off**.
+- **Outcomes.** Success: *Change undone* with a link to the new entry, and the page reloads, now showing *Undone by*. Conflict (the configuration changed after this entry, or the object was removed): nothing is written; the page explains it, shows **Field / Expected / Current** with the same words as *What changed* and links the object, so you can change it from its current state. An entry that cannot be undone, a refused permission or a configuration the route no longer accepts is told in words, with the service message as detail. The button is busy while the request runs.
+- An entry already undone, or with nothing that can go back, shows no button; one whose fields cannot be undone at all says so.
+
+The same undo is available as `routerly audit revert <id>` in the CLI and as the `revert_config_change` MCP tool.
+
 ### Retention
 
 Entries older than 90 days are automatically pruned. Maximum 10,000 entries are kept at any time.

@@ -3860,6 +3860,31 @@
         "entities": "Vitu",
         "policiesEnabled": "Sera zimewashwa"
       }
+    },
+    "undo": {
+      "button": "Tendua mabadiliko",
+      "confirm": "Utendue mabadiliko haya? Sehemu zilizo hapa chini zinarudi kwenye thamani ya awali, na kumbukumbu mpya ya ukaguzi inaandika utenduaji huu.",
+      "confirmButton": "Tendua",
+      "confirmSecurityButton": "Tendua na uzime usalama",
+      "goBack": "Zinarudi kwenye thamani ya awali:",
+      "stay": "Zinabaki zilivyo:",
+      "skipped": {
+        "redacted": "haikurekodiwa",
+        "not_revertible": "haiwezi kutenduliwa"
+      },
+      "securityOff": "Utenduaji huu unazima usalama wa kipanga njia hiki: vizuizi vya usalama na ulinzi wa data binafsi vinasimama.",
+      "needsPermission": "Ili kutendua mabadiliko haya unahitaji: {{permissions}}.",
+      "notRevertible": "Mabadiliko haya hayawezi kutenduliwa.",
+      "done": "Mabadiliko yametenduliwa.",
+      "openNew": "Fungua kumbukumbu mpya",
+      "conflict": "Usanidi ulibadilika baada ya kumbukumbu hii, kwa hiyo hakuna kilichotenduliwa. Ubadilishe kuanzia hali yake ya sasa.",
+      "conflictRemoved": "Kitu cha mabadiliko haya hakipo tena, kwa hiyo hakuna kilichotenduliwa.",
+      "expected": "Kinachotarajiwa",
+      "current": "Cha sasa",
+      "forbidden": "Huna ruhusa ya kutendua mabadiliko haya.",
+      "invalid": "Usanidi wa awali haukubaliwi tena: {{code}}",
+      "securityUnconfirmed": "Utenduaji huu unazima usalama wa kipanga njia na haukuthibitishwa. Hakuna kilichobadilika.",
+      "failed": "Imeshindwa kutendua. Jaribu tena."
     }
   },
   "usage": {

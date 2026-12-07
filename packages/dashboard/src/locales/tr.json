@@ -3860,6 +3860,31 @@
         "entities": "Varlıklar",
         "policiesEnabled": "Politikalar etkin"
       }
+    },
+    "undo": {
+      "button": "Değişikliği geri al",
+      "confirm": "Bu değişiklik geri alınsın mı? Aşağıdaki alanlar önceki değerlerine döner ve yeni bir denetim kaydı geri almayı kaydeder.",
+      "confirmButton": "Geri al",
+      "confirmSecurityButton": "Geri al ve güvenliği kapat",
+      "goBack": "Önceki değere dönenler:",
+      "stay": "Olduğu gibi kalanlar:",
+      "skipped": {
+        "redacted": "kaydedilmedi",
+        "not_revertible": "geri alınamaz"
+      },
+      "securityOff": "Bu geri alma, bu yönlendiricinin güvenliğini kapatır: korkuluklar ve kişisel veri koruması durur.",
+      "needsPermission": "Bu değişikliği geri almak için gereken: {{permissions}}.",
+      "notRevertible": "Bu değişiklik geri alınamaz.",
+      "done": "Değişiklik geri alındı.",
+      "openNew": "Yeni kaydı aç",
+      "conflict": "Yapılandırma bu kayıttan sonra değişti, bu yüzden hiçbir şey geri alınmadı. Bunun yerine mevcut durumundan değiştirin.",
+      "conflictRemoved": "Bu değişikliğin nesnesi artık yok, bu yüzden hiçbir şey geri alınmadı.",
+      "expected": "Beklenen",
+      "current": "Mevcut",
+      "forbidden": "Bu değişikliği geri alma izniniz yok.",
+      "invalid": "Önceki yapılandırma artık kabul edilmiyor: {{code}}",
+      "securityUnconfirmed": "Bu geri alma yönlendiricinin güvenliğini kapatır ve onaylanmadı. Hiçbir şey değişmedi.",
+      "failed": "Geri alma başarısız oldu. Tekrar deneyin."
     }
   },
   "usage": {

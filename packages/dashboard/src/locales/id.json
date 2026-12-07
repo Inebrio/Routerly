@@ -3860,6 +3860,31 @@
         "entities": "Entitas",
         "policiesEnabled": "Kebijakan diaktifkan"
       }
+    },
+    "undo": {
+      "button": "Batalkan perubahan",
+      "confirm": "Batalkan perubahan ini? Kolom di bawah kembali ke nilai sebelumnya, dan entri audit baru mencatat pembatalan ini.",
+      "confirmButton": "Batalkan",
+      "confirmSecurityButton": "Batalkan dan matikan keamanan",
+      "goBack": "Kembali ke nilai sebelumnya:",
+      "stay": "Tetap seperti adanya:",
+      "skipped": {
+        "redacted": "tidak dicatat",
+        "not_revertible": "tidak dapat dibatalkan"
+      },
+      "securityOff": "Pembatalan ini mematikan keamanan router ini: guardrail dan perlindungan data pribadi berhenti.",
+      "needsPermission": "Untuk membatalkan perubahan ini Anda memerlukan: {{permissions}}.",
+      "notRevertible": "Perubahan ini tidak dapat dibatalkan.",
+      "done": "Perubahan dibatalkan.",
+      "openNew": "Buka entri baru",
+      "conflict": "Konfigurasi berubah setelah entri ini, jadi tidak ada yang dibatalkan. Ubah dari keadaannya saat ini.",
+      "conflictRemoved": "Objek perubahan ini sudah tidak ada, jadi tidak ada yang dibatalkan.",
+      "expected": "Diharapkan",
+      "current": "Saat ini",
+      "forbidden": "Anda tidak memiliki izin untuk membatalkan perubahan ini.",
+      "invalid": "Konfigurasi sebelumnya tidak lagi diterima: {{code}}",
+      "securityUnconfirmed": "Pembatalan ini mematikan keamanan router dan belum dikonfirmasi. Tidak ada yang diubah.",
+      "failed": "Pembatalan gagal. Coba lagi."
     }
   },
   "usage": {
