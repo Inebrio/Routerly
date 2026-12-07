@@ -54,6 +54,8 @@ Effective weight of each model, per component, with its origin:
 2. `price`: the ratio of the model base price to its input price (`input` = 1, `output` = output / input, `cacheRead` = cache read / input, `cacheWrite` = cache write / input; price tiers are not used). The price is the model's own when its input price is above 0, otherwise the list price of the pay-per-use twin of the same upstream id (`anthropic-oauth` → `anthropic`, `openai-oauth` → `openai`, from the catalog in memory or the bundled provider list), the same chain as the equivalent price of the `cheapest` policy; then `priceProvider` names the twin.
 3. `unknown` (`value: null`, shown as `n/d`): no input price anywhere, or no price for that component. A missing cache price is never replaced by the input price (1:1 is not assumed).
 
+Each component is resolved on its own: a `price` weight is always the ratio to the input price, even when `input` is set. Setting `input: 2` doubles the weight of input tokens only; set the other components too when they should scale with it.
+
 Set them:
 - API `PATCH /api/connections/{id}` with the whole `quota` object (`connections:manage`): `quota` is replaced as a whole, so send the declared windows and `freeWindow` with the weights.
 - CLI `routerly connections edit <connection> --quota-weights '{"output":5,"cacheRead":0.1}'` replaces only the weights and keeps the rest of the saved quota; `--clear-quota-weights` removes only the weights (a quota left empty is removed). `--quota` on `add|edit` accepts `weights` too.

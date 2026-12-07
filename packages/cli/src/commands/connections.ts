@@ -344,7 +344,11 @@ Examples:
       if (opts.clearQuotaWeights) weights = null;
       else if (opts.quotaWeights !== undefined) {
         try {
-          weights = readPrivacyArg(opts.quotaWeights, 'quota-weights') as QuotaWeights;
+          const parsed = readPrivacyArg(opts.quotaWeights, 'quota-weights');
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.keys(parsed).length === 0) {
+            throw new Error('give an object with at least one of input, output, cacheRead, cacheWrite (or use --clear-quota-weights)');
+          }
+          weights = parsed as QuotaWeights;
         } catch (err) {
           console.error(chalk.red(`--quota-weights: ${(err as Error).message}`));
           process.exit(1);
@@ -492,7 +496,14 @@ Examples:
         printQuota((safe as ProviderConnection).quota);
         console.log(`  Quota-based: ${quotaBasedLabel(safe as ProviderConnection)}`);
         console.log(`  Equivalent price (cheapest, decision): ${quotaCostLabel(safe as ProviderConnection)}`);
-        const quota = await api<{ weights?: EffectiveQuotaWeights[] } | undefined>('GET', `/api/connections/${encodeURIComponent(safe.id)}/quota`);
+        // A failed read of the weights must not hide the rest of the connection.
+        let quota: { weights?: EffectiveQuotaWeights[] } | undefined;
+        try {
+          quota = await api<{ weights?: EffectiveQuotaWeights[] } | undefined>('GET', `/api/connections/${encodeURIComponent(safe.id)}/quota`);
+        } catch (err) {
+          console.log(chalk.gray(`  Quota weights: n/d (${(err as Error).message})`));
+          return;
+        }
         printQuotaWeights(quota?.weights ?? [], isQuotaModel(safe as ProviderConnection));
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

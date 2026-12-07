@@ -641,6 +641,9 @@ describe('connections quota weights (ROUT-1258)', () => {
     [['--quota-weights', '{"output":1}', '--quota', '{}'], 'mutually exclusive'],
     [['--clear-quota-weights', '--clear-quota'], 'mutually exclusive'],
     [['--quota-weights', '{nope'], 'Invalid quota-weights JSON'],
+    [['--quota-weights', '{}'], 'at least one of input, output, cacheRead, cacheWrite'],
+    [['--quota-weights', 'null'], 'at least one of input, output, cacheRead, cacheWrite'],
+    [['--quota-weights', '[1]'], 'at least one of input, output, cacheRead, cacheWrite'],
   ])('edit refuses %j without writing', async (flags, message) => {
     mockWithList(sub(), () => ({}))
     await run('edit', 'c1', ...flags)
@@ -671,6 +674,13 @@ describe('connections quota weights (ROUT-1258)', () => {
     const text = out.join('\n')
     expect(text).toContain('Quota weights (per model, relative to input):')
     expect(text).toContain('sub/claude-x  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price)  cache write n/d')
+  })
+
+  it('show still prints the connection when the weights cannot be read', async () => {
+    mockWithList(sub(), (_m, path) => { if (path === '/api/connections/c1/quota') throw new ApiError(500, 'store down'); return {} })
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Quota weights: n/d (store down)')
+    expect(process.exit).not.toHaveBeenCalled()
   })
 
   it('show says the weights are not used on a pay-per-use connection, and when there is no model', async () => {
