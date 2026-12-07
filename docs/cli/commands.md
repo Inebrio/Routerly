@@ -2210,6 +2210,56 @@ routerly profiles update 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --privacy-requirem
 
 Requires `profiles:manage` permission.
 
+### `routerly profiles policy enable <profile> <type>`
+
+```
+routerly profiles policy enable <profile> <type> [--config <json>]
+```
+
+Enable one routing policy of a user routing profile: the policy is added to the profile's policies when not configured, otherwise it is turned on. `--config <json>` replaces the stored settings of the policy; without it the stored settings (if any) are kept. The policy types and configs are the same as [`routerly router routing policy`](#routerly-router-routing-policy-enable-router-type): `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-first`, `quota-reserve`, `inertia` (fields and defaults: [routing concepts](../concepts/routing.md)).
+
+The `inertia` and `window-pacing` configs are checked field by field before the write with the same validators as the API: an unknown key or a value out of range prints `Error: Invalid policy config: config.mode: mode must be one of always, savings` (or `config.gain: gain must be between 0.1 and 10`) and exits 1 without saving. The other types are validated by the profile route on save.
+
+Built-in profiles cannot be changed: the command refuses before any write and points to `routerly profiles clone`. A profile that is not of kind `routing` is refused too.
+
+```bash
+routerly profiles policy enable 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 inertia --config '{"mode":"always"}'
+routerly profiles policy enable 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 llm --config '{"model":"team/judge"}'
+routerly profiles policy enable 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 health
+```
+
+**Output on success:**
+```
+✓ Policy "inertia" enabled for profile "My Routing" (version 2).
+```
+
+**Error cases:**
+- Unknown policy type: `Unknown policy type "<type>". Valid: health, context, ...` (exit 1)
+- Profile not found: `Profile "<id>" not found. Run \`routerly profiles list\` to see available profiles.`
+- Not a routing profile: `Error: policies apply to routing profiles only; "<id>" has kind optimizer.`
+- Built-in profile: `Profile "<id>" is a built-in profile and cannot be changed. Clone it first with \`routerly profiles clone <id> --label "<name>"\`.`
+
+Requires `profiles:manage` permission.
+
+### `routerly profiles policy disable <profile> <type>`
+
+```
+routerly profiles policy disable <profile> <type>
+```
+
+Disable one routing policy of a user routing profile without removing it from the list; the stored settings are kept, so `enable` without `--config` turns it back on with the same settings. Disabling a policy that is not configured prints `Policy "<type>" is not configured for profile "<id>".` and changes nothing (exit 0). Same profile errors as `enable` (not found, not a routing profile, built-in).
+
+```bash
+routerly profiles policy disable 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 inertia
+```
+
+**Output on success:**
+```
+✓ Policy "inertia" disabled for profile "My Routing" (version 3).
+```
+
+Requires `profiles:manage` permission.
+
 ### `routerly profiles clone`
 
 ```
