@@ -321,7 +321,7 @@ export interface Model {
   /** False when the model's connection is disabled: it receives no traffic. */
   connectionEnabled?: boolean;
   upstreamModelId?: string;
-  /** What the model is served as, answered by the server (ROUT-1106). Absent on older servers: the dashboard derives it. */
+  /** What the model is for, as the service serves it (ROUT-1106). Absent on an older service: the dashboard and the form derive it. */
   kind?: 'chat' | 'embedding' | 'decision';
   /** Absent = price not tracked (ROUT-547): not 0 (free). */
   cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
@@ -331,8 +331,6 @@ export interface Model {
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
   /** `null` = not declared (what a PUT with `null` leaves). */
   capabilities?: ModelCapabilities | null;
-  /** What the model is for, as the service serves it (ROUT-1106). Absent on an older service: the form derives it. */
-  kind?: 'chat' | 'embedding' | 'decision';
   conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
