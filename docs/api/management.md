@@ -1420,7 +1420,9 @@ no counters of its own.
 measures the whole history. An explicit window, not the period vocabulary
 `/api/usage` uses: the caller already knows the window it wants. A date-only
 bound (`2026-08-01`) covers the whole day, exactly as `/api/usage` reads it;
-a full instant is taken as given.
+a full instant is taken as given. A bound that is not a valid date is
+`400 invalid_window` (with a message naming the bound) rather than a window
+silently emptied.
 
 **Response `200`:**
 ```json
@@ -1428,6 +1430,7 @@ a full instant is taken as given.
   "experimentId": "8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31",
   "minSamplesPerVariant": 30,
   "totalCalls": 214,
+  "uncountedRecords": 9,
   "ready": false,
   "variants": [
     {
@@ -1454,6 +1457,8 @@ a full instant is taken as given.
 
 | Field | Description |
 |-------|-------------|
+| `totalCalls` | Calls that enter the comparison: completion calls with `requestType` `chat` or `completion` (records that predate `requestType` count); gateway `callType`s (routing, guardrail, judge, compaction, rewrite) never enter |
+| `uncountedRecords` | Records of the window that belong to the experiment — its id, or no id but one of its tokens — yet do not enter `totalCalls`: every other `requestType` (embedding, rerank, image, audio) and every gateway `callType` (routing, guardrail, judge, compaction, rewrite). Always present; the comparison can never hide records |
 | `ready` | Every variant reached `minSamplesPerVariant`. Until then the comparison is premature |
 | `enoughSamples` | The same test for one variant |
 | `errors` / `errorRate` | Calls whose outcome was neither `success` nor `blocked` |
@@ -1461,12 +1466,14 @@ a full instant is taken as given.
 | `avgTtftMs` | Over the streamed calls only. Absent when none streamed |
 | `judgedCalls` / `avgScore` | Judge verdicts, `0`-`10`. `avgScore` is absent until the first one. Both come from the running tally on the experiment, so they cover its whole life and ignore `from`/`to` |
 
-Only the client's own completion calls are counted. Router decision calls,
-guardrail passes and the judge's own verdicts are gateway overhead: counting
-them would make the cheap variant look expensive for a reason the operator
-cannot act on.
+Only the client's own chat and completion calls are counted. Router decision
+calls, guardrail passes and the judge's own verdicts are gateway overhead,
+and embeddings, reranks, images and audio are not conversation calls:
+counting them would make the cheap variant look expensive for a reason the
+operator cannot act on. None of them disappears: whatever belongs to the
+experiment is reported in `uncountedRecords`.
 
-**Errors**: `404` not found · `403` insufficient permissions
+**Errors**: `400 invalid_window` on a malformed `from`/`to` · `404` not found · `403` insufficient permissions
 
 ### Create experiment
 
