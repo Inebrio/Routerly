@@ -66,8 +66,9 @@ describe('routerModelOptions: choices among the models of one router (ROUT-899)'
   const ids = ['__passthrough__', 'off', 'ok', 'noconn', 'emb'];
   const values = (o: { value: string; blocked?: string }[]) => o.map(x => x.blocked ? `${x.value}:${x.blocked}` : x.value);
 
-  it('offers every model of the router in router order, the blocked ones with the reason', () => {
-    expect(values(routerModelOptions(all, ids, 'chat'))).toEqual(['__passthrough__', 'off:disabled', 'ok', 'noconn:connection_disabled', 'emb:wrong_kind']);
+  it('offers every model of the router of the kind in router order, the blocked ones with the reason', () => {
+    // Another kind is not a choice (ROUT-1213): only a kept value of that kind is shown, flagged.
+    expect(values(routerModelOptions(all, ids, 'chat'))).toEqual(['__passthrough__', 'off:disabled', 'ok', 'noconn:connection_disabled']);
     expect(values(routerModelOptions(all, ids, 'any'))).toEqual(['__passthrough__', 'off:disabled', 'ok', 'noconn:connection_disabled', 'emb']);
   });
   it('a router id missing from the list comes back blocked', () => {

@@ -44,10 +44,10 @@ export const modelOptions = (models: Model[] | undefined, kind: ModelKind, keep:
   toModelOptions(models && modelsOfKind(models, kind), keep, models);
 
 /**
- * Options among the models of one router (`ids`, in the router's order): every id is offered in order — the
- * routable ones of `kind` plain, the others `blocked` with the reason (ROUT-1035) — plus the passthrough
- * sentinel, which is not a model and stays. `keep` are current values that are not offered, `blocked` with
- * the reason. With the list not read, the ids come back without judgment.
+ * Options among the models of one router (`ids`, in the router's order): every id of `kind` is offered in
+ * order — the routable ones plain, the others `blocked` with the reason (ROUT-1035), a missing one
+ * `missing` — plus the passthrough sentinel, which is not a model and stays. `keep` are current values that
+ * are not offered, `blocked` with the reason. With the list not read, the ids come back without judgment.
  */
 export function routerModelOptions(models: Model[] | undefined, ids: string[], kind: ModelKind | 'any', keep: string[] = []): SelectOption[] {
   const plain = (id: string): SelectOption => ({ value: id, label: id });
@@ -57,12 +57,11 @@ export function routerModelOptions(models: Model[] | undefined, ids: string[], k
     if (id === PASSTHROUGH_MODEL_ID) return [plain(id)];
     const m = models.find(x => x.id === id);
     if (!m) return [{ value: id, label: id, blocked: 'missing' as const }];
-    if (!fits(m)) return [{ value: id, label: id, description: m.provider, blocked: 'wrong_kind' as const }];
-    return toModelOptions([m]);
+    // Another kind is not a choice here at all (ROUT-1213): only a kept value of that kind is shown, below.
+    return fits(m) ? toModelOptions([m]) : [];
   });
-  // A good model that is just not one of `ids` has no reason to show: it is left out. Every id of the router
-  // is offered now (blocked ones with the reason), so a kept value needs judgment only outside the router.
-  const judged = keep.filter(id => id !== PASSTHROUGH_MODEL_ID && !ids.includes(id) && !models.some(m => m.id === id && fits(m) && isModelRoutable(m)));
+  // A good model that is just not one of `ids` has no reason to show: it is left out.
+  const judged = keep.filter(id => id !== PASSTHROUGH_MODEL_ID && !models.some(m => m.id === id && fits(m) && isModelRoutable(m)));
   return [...offered, ...toModelOptions([], judged.filter(id => !offered.some(o => o.value === id)), models)];
 }
 

@@ -108,12 +108,17 @@ describe('ModelFallbackList with blocked models and load states (ROUT-898)', () 
     expect(screen.queryByTestId('model-list-notice')).toBeNull();
     expect(screen.getByRole('button', { name: /add fallback model/i })).toBeDisabled();
   });
-  it('a blocked model stays out of the other rows options (ROUT-1035)', () => {
+  it('a blocked model is listed in a row disabled with the reason, never chosen nor added (ROUT-1035)', () => {
+    const onChange = vi.fn();
     const opts = [{ value: 'a', label: 'a' }, { value: 'off', label: 'off', blocked: 'disabled' as const }];
-    render(<ModelFallbackList ids={['a']} onChange={vi.fn()} options={opts} ariaLabel="Models" />);
+    render(<ModelFallbackList ids={['a']} onChange={onChange} options={opts} ariaLabel="Models" />);
+    expect(screen.getByRole('button', { name: /add fallback model/i })).toBeDisabled();
     fireEvent.click(screen.getByRole('combobox'));
-    expect(screen.getAllByRole('option')).toHaveLength(1);
-    expect(screen.getByRole('option')).toHaveTextContent('a');
+    const off = screen.getAllByRole('option').find(o => o.textContent?.startsWith('off'))!;
+    expect(off).toHaveAttribute('aria-disabled', 'true');
+    expect(within(off).getByTestId('blocked-model-notice')).toBeInTheDocument();
+    fireEvent.click(off);
+    expect(onChange).not.toHaveBeenCalled();
   });
   it('ids chosen elsewhere (taken) are not offered and do not count as an empty list', () => {
     render(<ModelFallbackList ids={[]} onChange={vi.fn()} options={[{ value: 'a', label: 'a' }]} taken={['a']} ariaLabel="Models" />);

@@ -769,7 +769,7 @@ describe('RouterOptimizerTab preview models (ROUT-899)', () => {
     mockGetModels.mockResolvedValue(models);
     renderTab({ ...mockRouter, models: [{ modelId: 'off' }, { modelId: 'ok' }, { modelId: 'emb' }] });
     const values = await offered();
-    await waitFor(() => expect(values()).toEqual([['off', 'disabled'], ['ok', ''], ['emb', 'wrong_kind']]));
+    await waitFor(() => expect(values()).toEqual([['off', 'disabled'], ['ok', '']]));
   });
 
   it('a router without targets offers every chat model, blocked ones with the reason (ROUT-1035)', async () => {

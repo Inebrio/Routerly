@@ -246,7 +246,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                         disabled={readOnly}
                         options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat', policyModelIds(p).slice(0, 1))}
                       />
-                      <ModelListNotice state={modelsState} empty={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').length === 0} />
+                      <ModelListNotice state={modelsState} empty={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').every(o => o.blocked)} />
                       {!p.config?.model && <div className="form-error" role="alert">{t('callConfig.error.policy_model_required')}</div>}
                       {p.type === 'decision' && !readOnly && <div style={{ marginTop: 8 }}><DecisionEgressNoticeFor models={models} ids={policyModelIds(p)} /></div>}
                     </div>

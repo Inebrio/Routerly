@@ -3494,7 +3494,7 @@ describe('TestPage target models (ROUT-899)', () => {
     global.fetch = f;
     await setupWithToken();
     await waitFor(() => expect(Array.from(modelSelect().options).slice(1).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
-      ['off', 'disabled'], ['emb', 'wrong_kind'], ['ok', ''],
+      ['off', 'disabled'], ['ok', ''],
     ]));
     await send();
     await waitFor(() => expect(f).toHaveBeenCalled());

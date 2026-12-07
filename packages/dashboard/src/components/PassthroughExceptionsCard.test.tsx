@@ -60,10 +60,10 @@ describe('PassthroughExceptionsCard models (ROUT-899)', () => {
     expect(screen.getByTestId('blocked-model-notice')).toBeTruthy();
     fireEvent.click(screen.getByRole('combobox'));
     const rows = screen.getAllByRole('option');
-    expect(rows).toHaveLength(3);
+    // The embedding target is another kind, not a choice here (ROUT-1213); the disabled one is listed, not selectable.
+    expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveAttribute('aria-disabled', 'true');
-    expect(rows[1]).toHaveAttribute('aria-disabled', 'true');
-    expect(rows[2]).not.toHaveAttribute('aria-disabled');
+    expect(rows[1]).not.toHaveAttribute('aria-disabled');
     fireEvent.click(screen.getByText('routers.routing.exceptions.add'));
     expect(onChange.mock.calls[0]![0][1].targetModelId).toBe('ok');
   });
