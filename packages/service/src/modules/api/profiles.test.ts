@@ -257,6 +257,18 @@ describe('POST /api/profiles', () => {
     expect(other.statusCode).toBe(400)
   })
 
+  it('PATCH traceContent null on a capturing profile needs trace:capture like false (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const capturing = { ...userProfile, traceContent: true }
+    const no = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [capturing] }), payload: { traceContent: null } })
+    expect(no.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    const yes = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [capturing] }), payload: { traceContent: null } })
+    await app.close()
+    expect(yes.statusCode).toBe(200)
+    expect(yes.json()).not.toHaveProperty('traceContent')
+  })
+
   it('PATCH errors that had no field now name it, and nothing is written (ROUT-1236)', async () => {
     const app = await buildApp()
     const send = (id: string, payload: object, profiles: object[]) =>

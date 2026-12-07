@@ -316,7 +316,8 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
         const notSelectable = await modelNotSelectableBody(patch, current);
         if (notSelectable) throw new ConfigUpdateAbort(400, notSelectable);
 
-        patchTrace = patch.traceContent as boolean | undefined;
+        // null removes the setting, which is "off": switching capture off that way needs trace:capture too.
+        patchTrace = clearFields.includes('traceContent') ? false : patch.traceContent as boolean | undefined;
         traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
         if (traceChanged && !req.dashUser?.permissions.includes('trace:capture')) {
           audit(req, 'trace:capture', 'forbidden');
