@@ -993,6 +993,46 @@ describe('routeRequest', () => {
       expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
     })
 
+    it('an exclusion during a provider-limit pause carries the limit into the resilience:excluded trace (ROUT-1200)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', resetAt: Date.now() + 600_000, window: 'unified-5h', origin: 'provider' })
+
+      const emit = vi.fn()
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, emit, undefined, undefined, undefined, store)
+
+      // m1 is paused by the provider limit; the request is served by m2 and the trace says why and until when.
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
+      const excluded = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:excluded')
+      expect(excluded?.details.excluded).toEqual([
+        {
+          modelId: 'm1',
+          level: 'connection',
+          reason: 'cooldown',
+          until: expect.any(Number),
+          limit: { reason: 'provider-limit', window: 'unified-5h', origin: 'provider' },
+        },
+      ])
+    })
+
+    it('an exclusion from a model lockout carries no limit (ROUT-1200)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'model', id: 'm1' }, { category: 'model-not-found' })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
+      expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'lockout' })])
+      expect(result.resilienceExcluded[0]).not.toHaveProperty('limit')
+    })
+
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)

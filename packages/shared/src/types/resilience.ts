@@ -36,6 +36,19 @@ export interface ResilienceFault {
 export type ResiliencePauseReason = 'provider-limit';
 export type ResiliencePauseOrigin = 'provider' | 'retry-after' | 'backoff';
 
+/**
+ * Why a pause exists, as it travels with a block or a trace exclusion (ROUT-1200): the cooldown the
+ * deciding entry describes — not the lockout — with the quota window and the end's origin when known.
+ * Absent when the pause is not a provider limit; consumers render it as absent, never as a default.
+ */
+export interface ResilienceLimitInfo {
+  reason: ResiliencePauseReason;
+  /** Quota window that ends the pause (e.g. `unified-5h`, `unified-7d_opus`), when the provider named one. */
+  window?: string;
+  /** Where the end of the pause comes from. */
+  origin?: ResiliencePauseOrigin;
+}
+
 /** Identifies the breaker for a given connection or model. */
 export interface ResilienceKey {
   level: ResilienceLevel;
