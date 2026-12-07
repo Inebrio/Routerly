@@ -578,7 +578,7 @@ export const getRouterTool: McpToolEntry = {
     return jsonResult({
       ...publicRouter(router),
       kind: router.kind ?? 'router',
-      // Same reading as toggle_model: a reference without the flag is enabled.
+      // A reference without the legacy flag is enabled (nothing writes it since ROUT-1235).
       models: router.models.map((m) => ({ modelId: m.modelId, enabled: m.enabled ?? true })),
     })
   },

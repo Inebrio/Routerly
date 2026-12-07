@@ -61,7 +61,7 @@ function makeCmd() {
 
 const toolRows = [
   { name: 'list_models', description: 'List models', scope: 'read', sourceModule: 'catalog.service', permission: 'model:read', access: 'every-token' },
-  { name: 'toggle_model', description: 'Toggle a model', scope: 'write', sourceModule: 'config.store', permission: 'router:write', access: 'scoped-token' },
+  { name: 'update_router_config', description: 'Change the configuration of one router', scope: 'write', sourceModule: 'config.store', permission: 'router:write', access: 'scoped-token' },
 ];
 
 const tokenRow = {
@@ -105,7 +105,7 @@ describe('mcp tools', () => {
     await makeCmd().parseAsync(['node', 'mcp', 'tools']);
     const out = lines.join('\n');
     expect(out).toContain('list_models');
-    expect(out).toContain('toggle_model');
+    expect(out).toContain('update_router_config');
     expect(out).toContain('model:read');
     expect(out).toContain('router:write');
     expect(mockApi).toHaveBeenCalledWith('GET', '/api/me/mcp-tools');
@@ -266,7 +266,7 @@ describe('mcp test', () => {
     });
     vi.stubGlobal('fetch', fetchSpy);
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
-    await expect(makeCmd().parseAsync(['node', 'mcp', 'test', 'toggle_model'])).rejects.toThrow('exit');
+    await expect(makeCmd().parseAsync(['node', 'mcp', 'test', 'update_router_config'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('router:write'));
     vi.unstubAllGlobals();

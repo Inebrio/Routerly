@@ -1768,6 +1768,8 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `exceptions` | array | Only on `kind: "passthrough"`. `{ id, match, targetModelId }[]`, ordered, first match wins. See [Passthrough exceptions](#passthrough-exceptions-router-field). |
 | `revision` | string | Optional. The `revision` you read: if the router changed since, the write is refused with `409 revision_conflict` and nothing is written. See [Revisions](#revisions). |
 
+**Errors name the field.** Every `400` of `PUT /api/routers/:id` on `models`, `routingModelId`, `fallbackRoutingModelIds`, `policies` and `optimizers` carries `fields: [{ path, message }]`: a wrong type (`models` not an array, a `modelId` or `routingModelId` that is not a string, `policies` not an array of `{ type, enabled?, config? }`) is `400 validation_failed` with the path of the value (`models[0].modelId`); a model id not in the registry (`models`, `routingModelId`, `fallbackRoutingModelIds`, the models of `policies`), an unknown policy type, a policy an orchestrator does not support, a missing or repeated pass-through entry and an invalid `optimizers` block keep their `error` sentence (and `details` for `optimizers`) and add `fields`. Nothing is written. MCP `update_router_config` shows the same paths.
+
 For a router with `kind: "passthrough"`, no request or response field
 changes here either — `toRouterResponse` still returns `tokens[]` as-is.
 `PUT` now issues a token (`tokens[]` gains an entry) the moment the submitted
@@ -4319,9 +4321,9 @@ With `?tokenId=<id>` of one of the caller's MCP tokens, returns exactly what
     "access": "every-token"
   },
   {
-    "name": "toggle_model",
+    "name": "update_router_config",
     "scope": "write",
-    "description": "Enable or disable one of a router's model refs (flips its `enabled` flag). The flag is persisted but not yet honored by the routing engine. Requires the 'router:write' permission.",
+    "description": "Change the configuration of one router: models, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop, quotaPriority, optimizersEnabled, optimizers, compactor, callConfig. ...",
     "sourceModule": "config.store",
     "permission": "router:write",
     "access": "scoped-token"

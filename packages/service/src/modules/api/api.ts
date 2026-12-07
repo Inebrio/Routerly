@@ -133,6 +133,17 @@ function unknownPolicyTypeError(policies: { type: string }[] | undefined): strin
   return bad.length ? `Unknown routing policy type: ${bad.join(', ')} (valid: ${ROUTING_POLICY_TYPES.join(', ')})` : undefined;
 }
 
+/** Types of the routing fields of PUT /api/routers/:id (null already taken out as "clear"); extra keys on rows and policies are left to the checks after. */
+const routerRoutingFieldsSchema = z.object({
+  routingModelId: z.string().optional(),
+  fallbackRoutingModelIds: z.array(z.string()).optional(),
+  models: z.array(z.object({ modelId: z.string(), prompt: z.string().nullish() })).optional(),
+  policies: z.array(z.object({ type: z.string(), enabled: z.boolean().optional() })).optional(),
+});
+
+/** ROUT-1235: an old sentence error of the router routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
+const withFields = (error: string, paths: string[], message: string) => ({ error, fields: paths.map(path => ({ path, message })) });
+
 /** ROUT-553: ids that are not in the registry (passthrough sentinel and ids already stored excluded) are rejected with 400. */
 async function unknownModelError(models: { modelId: string }[], alreadyStored: string[] = []): Promise<string | undefined> {
   const known = new Set((await listEffectiveModelsIncludingDisabled()).map(m => m.id));
@@ -2226,14 +2237,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // `Limit[]` — same cast-after-parse pattern as guardrails/pii below.
     const candidates = parsedCandidates.data as OrchestratorCandidateRef[] | undefined;
     if (req.body.name !== undefined && typeof req.body.name !== 'string') return reply.status(400).send({ error: 'Router name must be a string' });
-    if (req.body.models !== undefined && !Array.isArray(req.body.models)) return reply.status(400).send({ error: 'models must be an array' });
+    // ROUT-1235: the shape of the routing fields, so a wrong type is a 400 with its field, never a 500 or a stored oddity.
+    const parsedRouting = routerRoutingFieldsSchema.safeParse(req.body);
+    if (!parsedRouting.success) return reply.status(400).send(validationFailedBody('Invalid router fields', parsedRouting.error));
     if (req.body.name !== undefined && !req.body.name.trim()) return reply.status(400).send({ error: 'Router name cannot be empty' });
 
     // Unknown routing model ids are checked outside the lock (async registry read): only ids
     // the stored router does not already hold count, so a concurrent write cannot change the verdict.
     const stored = (await readConfig('routers')).find(r => r.id === req.params.id);
     const policyErr = unknownPolicyTypeError(req.body.policies);
-    if (policyErr) return reply.status(400).send({ error: policyErr });
+    if (policyErr) return reply.status(400).send(withFields(policyErr, ['policies'], 'unknown routing policy type'));
     let auxiliaryUpdate: AuxiliaryRequestsConfig | undefined;
     if (req.body.auxiliaryRequests !== undefined) {
       const parsed = await parseAuxiliaryRequests(req.body.auxiliaryRequests, parsedKind.data ?? stored?.kind ?? 'router');
@@ -2247,12 +2260,13 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         { routingModelId: req.body.routingModelId, fallbackRoutingModelIds: req.body.fallbackRoutingModelIds, policies: req.body.policies, ...(req.body.guardrails ? { guardrails: req.body.guardrails } : {}) },
         stored,
       );
-      if (routingModelsError) return reply.status(400).send({ error: routingModelsError });
+      // The sent fields that carry routing, guardrail or embedding model ids.
+      if (routingModelsError) return reply.status(400).send(withFields(routingModelsError, (['routingModelId', 'fallbackRoutingModelIds', 'policies', 'guardrails'] as const).filter(f => req.body[f] !== undefined), 'not in the model registry'));
       const decisionError = (parsedKind.data ?? stored.kind) === 'orchestrator' ? undefined : await decisionPolicyFields(req.body.policies, stored.policies, (req.body.models ?? stored.models).map(m => m.modelId));
       if (decisionError) return reply.status(400).send(decisionError);
       if (req.body.models !== undefined) {
         const err = await unknownModelError(req.body.models, (stored.models ?? []).map(m => m.modelId));
-        if (err) return reply.status(400).send({ error: err });
+        if (err) return reply.status(400).send(withFields(err, ['models'], 'unknown model id'));
       }
       const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined }, stored);
       if (notSelectable) return reply.status(400).send(notSelectable);
@@ -2324,7 +2338,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
         const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-        if (policiesError) throw new ConfigUpdateAbort(400, { error: policiesError });
+        if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError, ['policies'], 'policy type not supported by orchestrators'));
         const policyConfigBody = policyConfigErrorBody(req.body.policies);
         if (policyConfigBody) throw new ConfigUpdateAbort(400, policyConfigBody);
       }
@@ -2339,7 +2353,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ? bodyModels
         : bodyModels.filter(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
-      if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
+      if (modelsError) throw new ConfigUpdateAbort(modelsError.status, withFields(modelsError.message, ['models'], 'invalid pass-through entry'));
       // Exceptions: undefined keeps the stored rules, [] clears, an array replaces. The
       // stored list is re-validated against the new models, so a models edit that drops
       // a targeted model is a 400. A kind switch away from passthrough drops the rules.
@@ -2392,7 +2406,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         optimizersUpdate = {};
       } else if (req.body.optimizers !== undefined) {
         const parsed = optimizerConfigSchema.safeParse(req.body.optimizers);
-        if (!parsed.success) throw new ConfigUpdateAbort(400, { error: 'Invalid optimizers config', details: parsed.error.issues });
+        if (!parsed.success) throw new ConfigUpdateAbort(400, { error: 'Invalid optimizers config', details: parsed.error.issues, fields: validationFailedBody('', parsed.error, 'optimizers').fields });
         optimizersUpdate = { optimizers: parsed.data as OptimizerConfig };
       } else if (routers[index]!.optimizers) {
         optimizersUpdate = { optimizers: routers[index]!.optimizers };

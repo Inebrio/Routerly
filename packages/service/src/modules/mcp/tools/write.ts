@@ -1,9 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, inertiaConfigIssues, windowPacingConfigIssues, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, inertiaConfigIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE } from '../../../core/tokens.js'
-import { ConfigUpdateAbort, readConfig, updateConfig } from '../../config/loader.js'
-import { assertRevision, routerRevision } from '../../api/revision.js'
+import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
 import { connectionView } from './connection-view.js'
@@ -75,71 +74,6 @@ export const createRouterTokenTool: McpToolEntry = {
       createdAt: newToken.createdAt,
       scopes: scopes ?? [],
     })
-  },
-}
-
-/**
- * toggle_model: flip the `enabled` flag on one of an accessible router's model
- * refs and persist it (read-modify-write on routers.json, same as
- * create_router_token). The flag is genuinely stored on RouterModelRef but is
- * NOT yet consumed by the routing engine, so toggling it is currently inert at
- * request time until a later plan wires routing to honor it. Absent flag is
- * treated as `true`, so the first toggle disables the model.
- */
-export const toggleModelTool: McpToolEntry = {
-  name: 'toggle_model',
-  description:
-    "Enable or disable one of a router's model refs (flips its `enabled` flag). The flag is persisted but not yet honored by the routing engine. Requires the 'router:write' permission.",
-  inputSchema: {
-    type: 'object',
-    properties: { ...ROUTER_ID_PROPERTY, modelId: { type: 'string' }, ...REVISION_PROPERTY },
-    required: ['modelId'],
-    additionalProperties: false,
-  },
-  scope: 'write',
-  permission: 'router:write',
-  requires: CONFIG_STORE,
-  async handler(input, authCtx) {
-    const { routerId, modelId, revision } = (input ?? {}) as { routerId?: string; modelId?: string; revision?: unknown }
-    const resolved = resolveRouter(authCtx, routerId)
-    if ('error' in resolved) return resolved.error
-    const stale = revisionError(revision, resolved.router)
-    if (stale) return stale
-
-    let error: string | undefined
-    let enabled = false
-    let saved: RouterConfig | undefined
-    try {
-      await updateConfig('routers', (routers) => {
-        const index = routers.findIndex((p) => p.id === resolved.router.id)
-        if (index === -1) {
-          error = 'Router not found'
-          return routers
-        }
-        const router = routers[index]!
-        // Checked on the fresh read, inside the lock: two flips sent with the same revision flip once.
-        assertRevision(revision as string | undefined, routerRevision(router))
-        const ref = router.models.find((m) => m.modelId === modelId)
-        if (!ref) {
-          error = `Model not found in router: ${String(modelId)}`
-          return routers
-        }
-        enabled = !(ref.enabled ?? true)
-        const next = [...routers]
-        next[index] = {
-          ...router,
-          models: router.models.map((m) => (m === ref ? { ...m, enabled } : m)),
-        }
-        saved = next[index]
-        return next
-      })
-    } catch (e) {
-      if (e instanceof ConfigUpdateAbort) return apiResult(e)
-      throw e
-    }
-    if (error) return errorResult(error)
-
-    return jsonResult({ modelId, enabled, revision: routerRevision(saved!) })
   },
 }
 
@@ -501,6 +435,92 @@ export const setModelKindTool: McpToolEntry = {
     if (res.status >= 400) return apiResult(res)
     const body = res.body as { id: string; kind: string; warnings?: unknown[] }
     return jsonResult({ id: body.id, kind: body.kind, ...(body.warnings ? { warnings: body.warnings } : {}) })
+  },
+}
+
+/** The router fields update_router_config writes (ROUT-1235): nothing else reaches PUT /api/routers/:id. */
+const ROUTER_CONFIG_FIELDS = [
+  'models', 'routingModelId', 'fallbackRoutingModelIds', 'policies', 'keepModelInToolLoop', 'quotaPriority',
+  'optimizersEnabled', 'optimizers', 'compactor', 'callConfig',
+] as const
+
+/** What the written router does not apply, because a profile or a switch takes precedence (the saved values stay). */
+function routerConfigNotices(sent: Record<string, unknown>, router: RouterConfig): string[] {
+  const notices: string[] = []
+  const routingProfile = router.routingProfileId ?? router.profileId
+  const routingFields = (['policies', 'callConfig'] as const).filter((f) => f in sent)
+  if (routingProfile && routingFields.length) {
+    notices.push(`${routingFields.join(', ')}: saved, but the router uses routing profile ${routingProfile}, whose policies and call settings apply. Unlink the profile (set_router_profiles, or the router page) to use the router's own.`)
+  }
+  if ('optimizers' in sent && router.optimizerProfileId !== undefined) {
+    notices.push(router.optimizerProfileId === null
+      ? 'optimizers: saved, but the router is set to no optimizer profile, so no optimizer step runs.'
+      : `optimizers: saved, but the router uses optimizer profile ${router.optimizerProfileId}, whose steps apply.`)
+  }
+  if ('optimizers' in sent && router.optimizers && router.optimizersEnabled !== true) {
+    notices.push('optimizers: saved, but optimizersEnabled is off, so no optimizer step runs.')
+  }
+  if ('compactor' in sent && router.compactor && router.compactor.enabled !== true) {
+    notices.push('compactor: saved with enabled false, so it does not run.')
+  }
+  return notices
+}
+
+/**
+ * update_router_config (ROUT-1235): the routing and optimization fields of a router through PUT /api/routers/:id, so
+ * validation (errors with fields), permissions (optimizers:manage for optimizers, optimizersEnabled, compactor), the
+ * revision check and the audit entry are the route's. Replaces toggle_model, whose flag routing never read.
+ */
+export const updateRouterConfigTool: McpToolEntry = {
+  name: 'update_router_config',
+  description:
+    "Change the configuration of one router: models ([{ modelId, prompt? }] in routing order, the whole list; a row without prompt removes its saved prompt), routingModelId, fallbackRoutingModelIds, policies (the whole list, each { type, enabled, config } with the policy parameters in config), keepModelInToolLoop, quotaPriority, optimizersEnabled, optimizers, compactor, callConfig. Only the fields given change; null removes optimizers, compactor, callConfig, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop or quotaPriority. Same validation and errors as PUT /api/routers/:id. Answers the router as get_router_config, warnings, changeId (the entry to pass to revert_config_change; null when nothing changed) and notices: fields saved but not applied because a routing or optimizer profile or a switch takes precedence. Requires the 'router:write' permission; optimizers, optimizersEnabled and compactor also require 'optimizers:manage', and without it nothing is written.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      models: {
+        type: 'array',
+        items: { type: 'object', properties: { modelId: { type: 'string' }, prompt: { type: 'string' } }, required: ['modelId'], additionalProperties: false },
+      },
+      routingModelId: { type: ['string', 'null'] },
+      fallbackRoutingModelIds: { type: ['array', 'null'], items: { type: 'string' } },
+      policies: {
+        type: ['array', 'null'],
+        items: { type: 'object', properties: { type: { type: 'string' }, enabled: { type: 'boolean' }, config: { type: 'object' } }, required: ['type', 'enabled'] },
+      },
+      keepModelInToolLoop: { type: ['boolean', 'null'] },
+      quotaPriority: { type: ['boolean', 'null'] },
+      optimizersEnabled: { type: 'boolean' },
+      optimizers: { type: ['object', 'null'] },
+      compactor: { type: ['object', 'null'] },
+      callConfig: { type: ['object', 'null'] },
+      ...REVISION_PROPERTY,
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const allowed: readonly string[] = [...ROUTER_CONFIG_FIELDS, 'routerId', 'revision']
+    const unknown = Object.keys(args).filter((k) => !allowed.includes(k))
+    if (unknown.length) return errorResult(`Unknown field${unknown.length > 1 ? 's' : ''}: ${unknown.join(', ')}. Allowed: ${ROUTER_CONFIG_FIELDS.join(', ')}. Nothing was changed.`)
+    const body: Record<string, unknown> = {}
+    for (const f of ROUTER_CONFIG_FIELDS) if (args[f] !== undefined) body[f] = args[f]
+    if (Object.keys(body).length === 0) return errorResult(`Give at least one of ${ROUTER_CONFIG_FIELDS.join(', ')}. Nothing was changed.`)
+    if (args.routerId !== undefined && typeof args.routerId !== 'string') return errorResult('routerId must be a router id or name')
+    const resolved = resolveRouter(authCtx, args.routerId as string | undefined)
+    if ('error' in resolved) return resolved.error
+    const stale = revisionError(args.revision, resolved.router)
+    if (stale) return stale
+    // The route checks the revision again inside its lock, on the fresh router.
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(resolved.router.id)}`, { body: { ...body, revision: args.revision } })
+    if (res.status >= 400) return apiResult(res)
+    // Same view as get_router_config: the deprecated allow* aliases stay on the API only (ROUT-1149).
+    const { warnings, changeId, allowCacheRewrites: _cache, allowCostlierModels: _costlier, ...router } = res.body as RouterConfig & LegacyRouterSwitches & { warnings?: string[]; changeId?: string }
+    return jsonResult({ router, warnings: warnings ?? [], changeId: changeId ?? null, notices: routerConfigNotices(body, router) })
   },
 }
 

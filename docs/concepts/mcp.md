@@ -104,7 +104,7 @@ dashboard permission it needs, and the caller's role and token scope decide:
 
 ### Write tools need an explicit scope {#write-scope}
 
-A tool that changes configuration (`create_router_token`, `toggle_model`,
+A tool that changes configuration (`create_router_token`, `update_router_config`,
 `reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`,
 `set_router_cache_settings`, `set_auxiliary_requests`, `set_routing_models`, `set_connection_quota_cost`, `set_model_kind`, `revert_config_change`, `set_profile_policy`) is listed and callable only when the token **has a scope** and that scope contains
 the tool's permission (and your role still holds it). A token without a scope
@@ -125,7 +125,7 @@ first start after the upgrade, unscoped MCP tokens whose owner holds
 `token:write` keep `create_router_token` (`legacyWriteTools` on the token,
 shown in the token list; `users.json` is backed up first). It ends when the
 token is revoked and cannot be given to another token. The other write tools
-are not kept: `toggle_model` flips a flag routing does not read yet, and
+are not kept: `toggle_model` (since removed) flipped a flag routing did not read, and
 `reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`,
 `set_router_cache_settings` and `set_connection_quota_cost` arrive in this same release. Tokens created from now on need a scope for every write tool.
 :::
@@ -193,7 +193,7 @@ on that instance.
 | Tool | Permission | Does |
 |------|------------|------|
 | `create_router_token` | `token:write` | Mints a new API token on a router. Returns only `id`/`tokenSnippet`/`createdAt`/`scopes`; the raw token is never returned to the MCP client. |
-| `toggle_model` | `router:write` | Flips the `enabled` flag on one of a router's model refs. The flag is persisted but not yet honored by the routing engine. |
+| `update_router_config` | `router:write` (plus `optimizers:manage` for `optimizers`, `optimizersEnabled`, `compactor`) | Changes the configuration of one router (`routerId`, id or name). Only these fields, and only those given, are written: `models` (`[{ modelId, prompt? }]` in routing order, the whole list: a model left out leaves the router, a row without `prompt` removes its saved prompt; `enabled` and limits of each row are kept), `routingModelId`, `fallbackRoutingModelIds`, `policies` (the whole list, each `{ type, enabled, config }` with the policy parameters in `config`), `keepModelInToolLoop`, `quotaPriority`, `optimizersEnabled`, `optimizers`, `compactor`, `callConfig`. `null` removes `optimizers`, `compactor`, `callConfig`, `routingModelId`, `fallbackRoutingModelIds`, `policies`, `keepModelInToolLoop` or `quotaPriority`. Any other key, or no field at all, is an error and nothing is sent. It is `PUT /api/routers/:id`: same validation (an invalid value is a `400` naming the field in `fields[].path`, nothing written), router scope, optional [`revision`](#router-revision) and audit (`router:update`, `via: mcp`). Without `optimizers:manage` a call that touches `optimizers`, `optimizersEnabled` or `compactor` is a `403` and nothing is written, the other fields of the same call included. Answers `{ router, warnings, changeId, notices }`: `router` as `get_router_config` returns it, `warnings` of the API (models not in the registry), `changeId` the entry to pass to `revert_config_change` (`null` when nothing changed), `notices` the fields saved but not applied: `policies`/`callConfig` while a routing profile is linked, `optimizers` while an optimizer profile (or *no profile*) is set or `optimizersEnabled` is off, a `compactor` saved with `enabled: false`. Admin and operator hold both permissions; a viewer cannot call it, and a token needs them in its scope. It replaces `toggle_model`. |
 | `reorder_router_models` | `router:write` | Sets the routing order of a router's target models. `modelIds` must list every model of the router exactly once (the pass-through entry included), otherwise the call fails and nothing is written. Each row keeps its prompt, `enabled` flag and limits. Returns the saved order. It is `PUT /api/routers/:id` with `models`, so the change is audited (`router:update`, with before and after) and can be undone with `revert_config_change`. |
 | `set_router_quota_last_resort` | `router:write` | Sets `quotaLastResort` on a router of kind `router`: quota models (subscriptions, quota-based connections) go last. It is `PUT /api/routers/:id`: validation, router scope and an audit entry (`router:update`, with `changes`, `via: mcp` and the token id) are the API's, so `revert_config_change` can undo it. |
 | `set_router_quota_consumption_alert` | `router:write` | Sets the [hourly token alert on quota models](./routing.md#quota-consumption) of a router of kind `router`: `routerId`, `enabled`, `tokensPerHour`, or `clear: true` to remove it. A value left out keeps the saved one; enabling needs a threshold, saved or given. Same write and validation as `PUT /api/routers/:id`. Admin and operator hold `router:write`; a viewer cannot call it, and a token needs `router:write` in its scope. |
@@ -209,15 +209,15 @@ on that instance.
 
 ### Router revision {#router-revision}
 
-`list_routers`, `get_router` and `get_router_config` carry the router's `revision`, the same value as [`GET /api/routers`](../api/management.md#get-router): a hash of what is stored, ignoring tokens, members and Playground presets. The tools that change an existing router accept it as an optional `revision` with the meaning of `PUT /api/routers/:id`: `toggle_model`, `reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`, `set_router_cache_settings`, `set_auxiliary_requests` and `set_routing_models`.
+`list_routers`, `get_router` and `get_router_config` carry the router's `revision`, the same value as [`GET /api/routers`](../api/management.md#get-router): a hash of what is stored, ignoring tokens, members and Playground presets. The tools that change an existing router accept it as an optional `revision` with the meaning of `PUT /api/routers/:id`: `update_router_config`, `reorder_router_models`, `set_router_quota_last_resort`, `set_router_quota_consumption_alert`, `set_router_cache_settings`, `set_auxiliary_requests` and `set_routing_models`.
 
-- Same revision as the stored router: the change is written and the answer carries the new `revision`.
-- The router changed since it was read: nothing is written and the result is an error `409 revision_conflict: The resource was changed after it was read; read it again and retry. (revision: does not match the current revision) Current revision: <revision>`. Two `toggle_model` calls sent with the same revision flip the model once.
+- Same revision as the stored router: the change is written and the answer carries the new `revision` (`update_router_config`: in `router.revision`).
+- The router changed since it was read: nothing is written and the result is an error `409 revision_conflict: The resource was changed after it was read; read it again and retry. (revision: does not match the current revision) Current revision: <revision>`. Of two calls sent with the same revision, only the first is written.
 - No `revision`: written as before, without the check; the answer still carries the new `revision`. A `revision` that is not a string is refused and nothing is written.
 
 The permission check comes first: a token without `router:write` in force gets the permission error, never `revision_conflict`, and a router outside the owner's assignment is not accessible. `create_router_token` adds a token and does not take a revision.
 
-Every successful write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, `modelId`, the tool's result ids; never the raw token).
+Every successful write tool call is recorded in the audit log as `mcp:<tool>` (user of the token, `routerId`, the tool's result; never the raw token).
 
 ---
 
