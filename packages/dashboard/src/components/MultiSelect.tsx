@@ -9,6 +9,8 @@ export interface Option {
   label: string;
   /** Value that receives no traffic (ROUT-898): warned about; listed as a disabled row, never selectable (ROUT-1035). */
   blocked?: BlockedReason;
+  /** The model's connection, for the link of a blocked option (ROUT-1035). */
+  connectionId?: string;
 }
 
 interface MultiSelectProps {
@@ -140,14 +142,14 @@ export function MultiSelect({ options, value, onChange, placeholder, disabled, a
                 onClick={() => toggleOption(opt.value)}
               >
                 {opt.label}
-                {opt.blocked && <BlockedModelNotice reason={opt.blocked} modelId={opt.value} />}
+                {opt.blocked && <BlockedModelNotice reason={opt.blocked} modelId={opt.value} connectionId={opt.connectionId} />}
               </div>
             ))
           )}
         </div>
       )}
     </div>
-      {selectedOptions.map(o => o.blocked && <BlockedModelNotice key={o.value} reason={o.blocked} id={o.label} modelId={o.value} />)}
+      {selectedOptions.map(o => o.blocked && <BlockedModelNotice key={o.value} reason={o.blocked} id={o.label} modelId={o.value} connectionId={o.connectionId} />)}
     </div>
   );
 }

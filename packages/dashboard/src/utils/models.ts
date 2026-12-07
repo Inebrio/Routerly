@@ -27,14 +27,14 @@ export type BlockedReason = Exclude<ModelStatus, 'enabled'> | 'missing' | 'wrong
 export function toModelOptions(pool: Model[] | undefined, keep: string[] = [], all: Model[] | undefined = pool): SelectOption[] {
   const options: SelectOption[] = (pool ?? []).map(m => {
     const status = modelStatus(m);
-    return { value: m.id, label: modelLabel(m), description: m.provider, ...(status !== 'enabled' ? { blocked: status } : {}) };
+    return { value: m.id, label: modelLabel(m), description: m.provider, ...(m.connectionId ? { connectionId: m.connectionId } : {}), ...(status !== 'enabled' ? { blocked: status } : {}) };
   });
   for (const id of new Set(keep)) {
     if (!id || options.some(o => o.value === id)) continue;
     if (!all) { options.push({ value: id, label: id }); continue; }
     const m = all.find(x => x.id === id);
     const status = m && modelStatus(m);
-    options.push({ value: id, label: id, ...(m ? { description: m.provider } : {}), blocked: !status ? 'missing' : status === 'enabled' ? 'wrong_kind' : status });
+    options.push({ value: id, label: id, ...(m ? { description: m.provider } : {}), ...(m?.connectionId ? { connectionId: m.connectionId } : {}), blocked: !status ? 'missing' : status === 'enabled' ? 'wrong_kind' : status });
   }
   return options;
 }

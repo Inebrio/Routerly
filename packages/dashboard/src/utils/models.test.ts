@@ -55,6 +55,12 @@ describe('every model of the kind stays visible, the blocked ones with the reaso
     expect(modelOptions(undefined, 'chat', ['off'])).toEqual([{ value: 'off', label: 'off' }]);
     expect(toModelOptions(undefined, ['off'], undefined)).toEqual([{ value: 'off', label: 'off' }]);
   });
+  it('an option carries the connection id of its model, for the link to that connection', () => {
+    const list = [m('deepseek/deepseek-chat', { connectionId: 'conn-deepseek-ricerca', connectionEnabled: false })];
+    expect(toModelOptions(list)[0]!.connectionId).toBe('conn-deepseek-ricerca');
+    expect(toModelOptions([], ['deepseek/deepseek-chat'], list)[0]!.connectionId).toBe('conn-deepseek-ricerca');
+    expect(routerModelOptions(list, ['deepseek/deepseek-chat'], 'chat')[0]!.connectionId).toBe('conn-deepseek-ricerca');
+  });
   it('loaded and empty list: the kept value is missing', () => {
     expect(modelOptions([], 'chat', ['off'])[0]!.blocked).toBe('missing');
   });

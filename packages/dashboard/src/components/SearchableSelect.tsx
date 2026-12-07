@@ -10,6 +10,8 @@ export interface SelectOption {
   description?: string;
   /** Model that receives no traffic (ROUT-898): listed as a disabled row with the reason, never selectable (ROUT-1035). */
   blocked?: BlockedReason;
+  /** The model's connection, for the link of a blocked option (ROUT-1035). */
+  connectionId?: string;
 }
 
 interface SearchableSelectProps {
@@ -239,7 +241,7 @@ export function SearchableSelect({
                   {opt.description && (
                     <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.4 }}>{opt.description}</div>
                   )}
-                  {opt.blocked && <BlockedModelNotice reason={opt.blocked} modelId={opt.value} />}
+                  {opt.blocked && <BlockedModelNotice reason={opt.blocked} modelId={opt.value} connectionId={opt.connectionId} />}
                 </div>
               ))
             )}
@@ -247,7 +249,7 @@ export function SearchableSelect({
         </div>
       )}
     </div>
-      {selected?.blocked && <BlockedModelNotice reason={selected.blocked} modelId={selected.value} />}
+      {selected?.blocked && <BlockedModelNotice reason={selected.blocked} modelId={selected.value} connectionId={selected.connectionId} />}
     </div>
   );
 }

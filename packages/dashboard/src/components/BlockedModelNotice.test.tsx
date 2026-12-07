@@ -29,6 +29,10 @@ describe('SearchableSelect with a blocked value (ROUT-898)', () => {
     show('connection_disabled');
     expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections');
   });
+  it('a blocked option opens the connection named by its connection id (ROUT-1035)', () => {
+    render(<MemoryRouter><SearchableSelect options={[{ value: 'deepseek/deepseek-chat', label: 'deepseek/deepseek-chat', blocked: 'connection_disabled', connectionId: 'conn-deepseek-ricerca' }]} value="deepseek/deepseek-chat" onChange={vi.fn()} /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/conn-deepseek-ricerca');
+  });
   it('no permission: text without link', () => {
     allowed = false;
     show('disabled');
@@ -59,9 +63,13 @@ describe('BlockedModelNotice deep links (ROUT-1035)', () => {
     render(<MemoryRouter><BlockedModelNotice reason="disabled" modelId="deepseek/chat" /></MemoryRouter>);
     expect(screen.getByRole('link', { name: 'Open models' })).toHaveAttribute('href', '/dashboard/models/deepseek%2Fchat');
   });
-  it('a disabled connection links to that connection', () => {
-    render(<MemoryRouter><BlockedModelNotice reason="connection_disabled" modelId="deepseek/chat" /></MemoryRouter>);
-    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/deepseek');
+  it('a disabled connection links to that connection by its id, not the model prefix', () => {
+    render(<MemoryRouter><BlockedModelNotice reason="connection_disabled" modelId="deepseek/deepseek-chat" connectionId="conn-deepseek-ricerca" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/conn-deepseek-ricerca');
+  });
+  it('a disabled connection without a known id links to the connections list', () => {
+    render(<MemoryRouter><BlockedModelNotice reason="connection_disabled" modelId="deepseek/deepseek-chat" /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections');
   });
   it('without a model id the link stays at the page', () => {
     render(<MemoryRouter><BlockedModelNotice reason="disabled" /></MemoryRouter>);

@@ -90,7 +90,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
           {readOnly ? (
             <>
               <p style={{ fontSize: '0.85rem', margin: 0 }}>{ids.join(' › ') || t('common.rankingAlgorithm.noDecisionModel')}</p>
-              {blocked.map(o => <BlockedModelNotice key={o.value} reason={o.blocked!} id={o.value} />)}
+              {blocked.map(o => <BlockedModelNotice key={o.value} reason={o.blocked!} id={o.value} modelId={o.value} connectionId={o.connectionId} />)}
               {state === 'error' && <ModelListNotice state={state} empty={false} />}
               {decision && (
                 <p style={{ fontSize: '0.85rem', margin: '8px 0 0' }} data-testid="ranking-min-confidence-value">

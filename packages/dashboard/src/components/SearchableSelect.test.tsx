@@ -240,7 +240,7 @@ describe('SearchableSelect — keyboard (ROUT-879)', () => {
 describe('SearchableSelect — a blocked option stays visible (ROUT-1035)', () => {
   const opts = [
     { value: 'a', label: 'Alpha' },
-    { value: 'deepseek/chat', label: 'deepseek/chat', blocked: 'connection_disabled' as const },
+    { value: 'deepseek/chat', label: 'deepseek/chat', blocked: 'connection_disabled' as const, connectionId: 'conn-deepseek-ricerca' },
   ];
   const openList = (onChange: () => void) => {
     render(<MemoryRouter><SearchableSelect options={opts} value="a" onChange={onChange} /></MemoryRouter>);
@@ -253,7 +253,7 @@ describe('SearchableSelect — a blocked option stays visible (ROUT-1035)', () =
     const row = rowOf('deepseek/chat');
     expect(row).toHaveAttribute('aria-disabled', 'true');
     expect(row.querySelector('[data-testid="blocked-model-notice"]')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/deepseek');
+    expect(screen.getByRole('link', { name: 'Open connections' })).toHaveAttribute('href', '/dashboard/connections/conn-deepseek-ricerca');
   });
   it('does not select a blocked option on click', () => {
     const onChange = vi.fn();
