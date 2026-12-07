@@ -146,7 +146,7 @@ function costRows(t: TFunction, s: CallSummary, record: UsageRecord) {
         : (
           <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }} data-testid="summary-comparison">
             {t('usage.summary.comparison', { model: c.comparison.modelId, cost: formatCallCost(c.comparison.costUsd), delta: formatCallCost(Math.abs(c.comparison.deltaUsd)), percent: Math.round(Math.abs(c.comparison.deltaPercent) * 10) / 10 })}{' '}
-            {t(c.comparison.deltaUsd <= 0 ? 'usage.summary.cheaper' : 'usage.summary.dearer')}
+            {t(c.comparison.deltaUsd >= 0 ? 'usage.summary.cheaper' : 'usage.summary.dearer')}{/* savings.ts: positive delta = served traffic cheaper */}
           </span>
         ))}
     </>
