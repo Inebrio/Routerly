@@ -7,7 +7,7 @@ import { formatUptime } from './status.js';
 import type { Settings, SweepStatus, UsageFileStats, UsageRetentionConfig, UsageStorage } from '@routerly/shared';
 import { LOG_LEVELS } from '@routerly/shared';
 import { ask } from '../prompt.js';
-import { fmtBytes } from '../lib/fmt.js';
+import { fmtBytes, withoutApiConfirmHint } from '../lib/fmt.js';
 
 interface SystemInfo {
   version: string;
@@ -42,7 +42,8 @@ function fileLine(f: UsageFileStats): string {
 }
 
 function removedText(r: SweepStatus['removed']): string {
-  return `removed ${r.usage} usage, ${r.activity} activity, ${r.traceContent} trace text${r.traceContent === 1 ? '' : 's'}`;
+  const n = (v: number) => v.toLocaleString('en-US');
+  return `removed ${n(r.usage)} usage, ${n(r.activity)} activity, ${n(r.traceContent)} trace text${r.traceContent === 1 ? '' : 's'}`;
 }
 
 /** What the retention sweep did, one entry per line (ROUT-1243). `removed` is the last finished round, so it sits with its outcome. */
@@ -277,7 +278,7 @@ Examples:
           await api<void>('PUT', '/api/settings', opts.yes ? { ...patch, confirmDataLoss: true } : patch);
         } catch (err) {
           if (!(err instanceof ApiError) || err.code !== 'data_loss_unconfirmed') throw err;
-          console.error(chalk.yellow(err.message));
+          console.error(chalk.yellow(withoutApiConfirmHint(err.message)));
           if (!process.stdin.isTTY) {
             console.error(chalk.red('Pass --yes to confirm. Nothing was changed.'));
             process.exit(1);

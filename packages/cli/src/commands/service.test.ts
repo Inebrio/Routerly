@@ -613,6 +613,12 @@ describe('service status: storage and sweep (ROUT-1243)', () => {
     expect(out).toContain('Retention sweep: last success 2026-12-07 11:42 UTC, removed 120 usage, 4 activity, 30 trace texts');
   });
 
+  it('removed counts use the same thousands separator as the records (ROUT-1099)', async () => {
+    statusApi(storageBody({ ...sweepBase, removed: { usage: 2662, activity: 1000, traceContent: 1 } }));
+    await run('status');
+    expect(text()).toContain('removed 2,662 usage, 1,000 activity, 1 trace text');
+  });
+
   it('never run since the start', async () => {
     statusApi(storageBody(null));
     await run('status');

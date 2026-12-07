@@ -445,11 +445,11 @@ export function SettingsGeneralTab() {
 
 const BYTE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
 
-/** 1536 -> "1.5 kB" in the user's language (decimal units, like the CLI). */
+/** 1536 -> "1.5 kB" in the user's language. 1024 steps, like the CLI and the service's maxSizeMb limit (MB = 1024 * 1024 bytes). */
 export function formatBytes(bytes: number, lang: string): string {
   let i = 0;
   let n = bytes;
-  while (n >= 1000 && i < BYTE_UNITS.length - 1) { n /= 1000; i++; }
+  while (n >= 1024 && i < BYTE_UNITS.length - 1) { n /= 1024; i++; }
   return new Intl.NumberFormat(lang, { style: 'unit', unit: BYTE_UNITS[i], unitDisplay: 'short', maximumFractionDigits: i === 0 ? 0 : 1 }).format(n);
 }
 

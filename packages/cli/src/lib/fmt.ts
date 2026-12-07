@@ -18,3 +18,8 @@ export function fmtBytes(n: number): string {
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
   return `${v.toFixed(1)} ${units[i]}`;
 }
+
+/** API 422 message without its trailing "Send <field>: true to confirm." hint, which names the API field, not the CLI flag. */
+export function withoutApiConfirmHint(message: string): string {
+  return message.replace(/\s*Send \w+: true to confirm\.$/, '');
+}
