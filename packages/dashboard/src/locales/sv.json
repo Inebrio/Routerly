@@ -806,11 +806,8 @@
           "not_valid": "Ingen föredragen modell kan betjäna nu: routerns principer som inte anropar en modell ordnar dess modeller."
         },
         "served": {
-          "dedicated": "Den dedikerade modellen {{model}} betjänar förfrågan, utan AI-routning.",
-          "client": "Modellen klienten ber om, {{model}}, betjänar förfrågan, utan AI-routning.",
           "router": "Ingen föredragen modell kunde betjäna: routerns principer som inte anropar en modell valde {{model}}, utan AI-routning."
         },
-        "servedBy": "Betjänad av",
         "preferred": "Föredragna modeller",
         "leftOut": "Uteslutna",
         "notValid": {

@@ -806,11 +806,8 @@
           "not_valid": "Żaden preferowany model nie może teraz obsłużyć: polityki routera, które nie wywołują modelu, porządkują jego modele."
         },
         "served": {
-          "dedicated": "Model dedykowany {{model}} obsługuje żądanie, bez routingu AI.",
-          "client": "Model żądany przez klienta, {{model}}, obsługuje żądanie, bez routingu AI.",
           "router": "Żaden preferowany model nie mógł obsłużyć: polityki routera, które nie wywołują modelu, wybrały {{model}}, bez routingu AI."
         },
-        "servedBy": "Obsłużone przez",
         "preferred": "Preferowane modele",
         "leftOut": "Pominięte",
         "notValid": {

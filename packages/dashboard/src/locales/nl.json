@@ -806,11 +806,8 @@
           "not_valid": "Geen voorkeursmodel kan nu bedienen: het beleid van de router dat geen model aanroept, ordent zijn modellen."
         },
         "served": {
-          "dedicated": "Het toegewezen model {{model}} bedient het verzoek, zonder AI-routering.",
-          "client": "Het model gevraagd door de client, {{model}}, bedient het verzoek, zonder AI-routering.",
           "router": "Geen voorkeursmodel kon bedienen: het beleid van de router dat geen model aanroept, koos {{model}}, zonder AI-routering."
         },
-        "servedBy": "Bediend door",
         "preferred": "Voorkeursmodellen",
         "leftOut": "Uitgesloten",
         "notValid": {

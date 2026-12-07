@@ -806,11 +806,8 @@
           "not_valid": "Žádný preferovaný model teď nemůže obsloužit: politiky routeru, které nevolají model, řadí jeho modely."
         },
         "served": {
-          "dedicated": "Vyhrazený model {{model}} obsluhuje požadavek, bez AI směrování.",
-          "client": "Model požadovaný klientem, {{model}}, obsluhuje požadavek, bez AI směrování.",
           "router": "Žádný preferovaný model nemohl obsloužit: politiky routeru, které nevolají model, zvolily {{model}}, bez AI směrování."
         },
-        "servedBy": "Obsloužil",
         "preferred": "Preferované modely",
         "leftOut": "Vynechané",
         "notValid": {

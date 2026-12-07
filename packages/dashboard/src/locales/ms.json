@@ -806,11 +806,8 @@
           "not_valid": "Tiada model pilihan boleh melayan sekarang: dasar router yang tidak memanggil model menyusun modelnya."
         },
         "served": {
-          "dedicated": "Model khusus {{model}} melayan permintaan, tanpa penghalaan AI.",
-          "client": "Model yang diminta oleh klien, {{model}}, melayan permintaan, tanpa penghalaan AI.",
           "router": "Tiada model pilihan boleh melayan: dasar router yang tidak memanggil model memilih {{model}}, tanpa penghalaan AI."
         },
-        "servedBy": "Dilayan oleh",
         "preferred": "Model pilihan",
         "leftOut": "Dikecualikan",
         "notValid": {
