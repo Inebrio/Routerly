@@ -407,7 +407,7 @@ System information about the running instance:
 | Field | Description |
 |-------|-------------|
 | **Version** | Routerly version string |
-| **Channel** | Active update channel: `latest`, `current`, `next`, `develop`, or a pinned version tag. Editable — see [Update Channel](#update-channel) below |
+| **Channel** | Active update channel: `latest`, `current`, `next`, `develop`, or a pinned version tag. Editable — see [Update channel](#update-channel) below |
 | **Uptime** | How long the service has been running since last start |
 | **Node.js** | Node.js runtime version |
 | **Platform** | OS and architecture |
