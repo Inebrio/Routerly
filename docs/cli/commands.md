@@ -1949,7 +1949,8 @@ routerly audit revert <id> [--yes] [--confirm-disable-security] [--json]
 
 The command first prints a summary (`<field>: <current> -> <restored>`), asks `Undo this change?` (default no), then reports `Undone <id>.`, the restored fields and the skipped ones (values not recorded, fields that cannot be undone). Refusals, exit 1, nothing written:
 
-- `Not undone: the configuration changed after this entry.` with `<field>: expected <v>, now <v>` per field (or `the router or profile no longer exists`): the entry was changed or already undone; undo the newer entry instead.
+- `Entry <id> was already undone by <id2> (routerly audit show <id2>). Nothing was changed.`: the service lists an undo of this entry (`revertedBy`); no request is sent, as the dashboard shows no Undo button for it.
+- `Not undone: the configuration changed after this entry.` with `<field>: expected <v>, now <v>` per field (or `the router or profile no longer exists`): a newer change touched the same fields; undo the newer entry instead.
 - `Not undone: <message>` for an entry that cannot be undone, a missing permission or a validation error of the original route.
 
 Permissions: the permission of the original write, checked by the service: `router:write` for router changes, `profiles:manage` for profiles, `settings:write` for settings. Admin can undo everything; operator can undo router and profile changes (without `audit:read` the summary is skipped with a notice) and gets 403 on settings; read-only roles get 403. An API token undoes what its permissions allow.
