@@ -277,6 +277,17 @@ describe('buildPrivacyDiagnostics', () => {
     expect(d.destinations.every((x) => !x.eligible)).toBe(true)
   })
 
+  it('the dedicated models of the rule for accessory requests are destinations, with their role, only when the rule serves with them (ROUT-1221)', async () => {
+    seed({ a: undefined, d1: undefined, d2: undefined })
+    const rule = { enabled: true, serveWith: 'models' as const, modelIds: ['d1', 'd2'] }
+    const r = mk({ models: [{ modelId: 'a' }], privacyRequirements: { zeroRetention: true }, auxiliaryRequests: rule })
+    const d = await buildPrivacyDiagnostics(r)
+    expect(d.destinations.map((x) => `${x.role}:${x.modelId}:${x.eligible}`)).toEqual(['candidate:a:false', 'auxiliary-requests:d1:false', 'auxiliary-requests:d2:false'])
+    for (const off of [{ ...rule, enabled: false }, { enabled: true, serveWith: 'client-model' as const }]) {
+      expect((await buildPrivacyDiagnostics(mk({ models: [{ modelId: 'a' }], auxiliaryRequests: off }))).destinations.map((x) => x.role)).toEqual(['candidate'])
+    }
+  })
+
   it('guardrail judges are destinations only while the security switch is on (ROUT-924)', async () => {
     seed({ a: undefined, g: undefined })
     const guardrails = { rules: [{ id: 'x', type: 'topic', enabled: true, config: { modelId: 'g' } }] } as any
