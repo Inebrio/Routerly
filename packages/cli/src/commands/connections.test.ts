@@ -677,6 +677,10 @@ describe('connections quota weights (ROUT-1258)', () => {
     mockWithList(sub({ providerId: 'openai', quota: undefined }), () => ({ windows: [], weights: [] }))
     await run('show', 'c1')
     expect(out.join('\n')).toContain('Quota weights (not used: pay-per-use connection): no models')
+    const one = { modelId: 'openai/x', input: { value: 1, origin: 'price' }, output: { value: 4, origin: 'price' }, cacheRead: { value: null, origin: 'unknown' }, cacheWrite: { value: null, origin: 'unknown' } }
+    mockWithList(sub({ providerId: 'openai', quota: undefined }), () => ({ windows: [], weights: [one] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Quota weights (per model, relative to input; not used: pay-per-use connection):')
   })
 })
 

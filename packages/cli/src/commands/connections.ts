@@ -64,9 +64,9 @@ const weightLabel = (w: EffectiveQuotaWeight) =>
 
 /** Effective quota weights of each model (ROUT-1258): set on the connection, from the model price, or n/d. */
 function printQuotaWeights(weights: EffectiveQuotaWeights[], quotaModel: boolean): void {
-  const notUsed = quotaModel ? '' : ' (not used: pay-per-use connection)';
-  if (weights.length === 0) { console.log(chalk.gray(`  Quota weights${notUsed}: no models`)); return; }
-  console.log(`  Quota weights (per model, relative to input)${notUsed}:`);
+  const notUsed = quotaModel ? '' : 'not used: pay-per-use connection';
+  if (weights.length === 0) { console.log(chalk.gray(`  Quota weights${notUsed ? ` (${notUsed})` : ''}: no models`)); return; }
+  console.log(`  Quota weights (per model, relative to input${notUsed ? `; ${notUsed}` : ''}):`);
   for (const w of weights) {
     console.log(`    ${w.modelId}  input ${weightLabel(w.input)}  output ${weightLabel(w.output)}  cache read ${weightLabel(w.cacheRead)}  cache write ${weightLabel(w.cacheWrite)}`);
   }
