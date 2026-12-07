@@ -83,7 +83,7 @@ import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, quotaConsumptionAlertSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -141,8 +141,6 @@ const routerRoutingFieldsSchema = z.object({
   policies: z.array(z.object({ type: z.string(), enabled: z.boolean().optional() })).optional(),
 });
 
-/** ROUT-1235: an old sentence error of the router routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
-const withFields = (error: string, paths: string[], message: string) => ({ error, fields: paths.map(path => ({ path, message })) });
 
 /** ROUT-553: ids that are not in the registry (passthrough sentinel and ids already stored excluded) are rejected with 400. */
 async function unknownModelError(models: { modelId: string }[], alreadyStored: string[] = []): Promise<string | undefined> {

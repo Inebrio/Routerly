@@ -3744,6 +3744,10 @@ routerly mcp tools
 │ set_auxiliary_requests             │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ update_router_config               │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_profiles                │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ update_profile                     │ write │ config.store           │ profiles:manage    │ scoped only │
 └────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 

@@ -240,6 +240,38 @@ describe('POST /api/profiles', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(400)
+    // ROUT-1236: the sentence stays in error, the field is added.
+    expect(res.json()).toEqual({ error: expect.stringContaining('ghost'), fields: [{ path: 'policies', message: 'not in the model registry' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PATCH with only removals (null) is applied: the undo of a first-time value (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [{ ...userProfile, rankingAlgorithm: 'default' }] }), payload: { rankingAlgorithm: null } })
+    const other = await app.inject({ method: 'PATCH', url: '/api/profiles/o1', headers: authWith('profiles:manage', { profiles: [optimizerProfile] }), payload: { rankingAlgorithm: null } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).not.toHaveProperty('rankingAlgorithm')
+    expect(mockWriteConfig).toHaveBeenCalledWith('profiles', [expect.not.objectContaining({ rankingAlgorithm: expect.anything() })])
+    // A routing-only field on another kind is still refused.
+    expect(other.statusCode).toBe(400)
+  })
+
+  it('PATCH errors that had no field now name it, and nothing is written (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const send = (id: string, payload: object, profiles: object[]) =>
+      app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith('profiles:manage', { profiles }), payload })
+    const ranking = await send('u1', { rankingAlgorithm: 'decision-model' }, [userProfile])
+    const privacy = await send('o1', { label: 'X', privacyRequirements: { minTier: 'standard' } }, [optimizerProfile])
+    const guardrails = await send('s1', { guardrails: { rules: [{ type: 'topic', enabled: true, target: 'request', config: { modelId: 'ghost/judge', allowedTopics: 'a' } }] } }, [securityProfile])
+    await app.close()
+    expect(ranking.statusCode).toBe(400)
+    expect(ranking.json()).toEqual({ error: 'rankingDecision.model is required with the decision-model ranking algorithm', fields: [{ path: 'rankingDecision', message: 'rankingDecision.model is required with the decision-model ranking algorithm' }] })
+    expect(privacy.statusCode).toBe(400)
+    expect(privacy.json()).toEqual({ error: 'privacy_requirements_routing_only', fields: [{ path: 'privacyRequirements', message: 'applies to routing profiles only' }] })
+    expect(guardrails.statusCode).toBe(400)
+    expect(guardrails.json()).toEqual({ error: expect.stringContaining('ghost/judge'), fields: [{ path: 'guardrails', message: 'not in the model registry' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it.each([100, 120001, 1500.5, '2000'])('rejects an llm policy timeoutMs of %s with the error contract, on create and update (ROUT-1118)', async (timeoutMs) => {

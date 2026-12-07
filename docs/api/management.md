@@ -951,14 +951,27 @@ kind, at least one required. `kind` itself cannot be changed.
 `rankingAlgorithm` (`default`, `decision-model`) and `rankingDecision` apply to
 `routing` profiles; any other value is a `400`. See [Concepts: Routing](../concepts/routing.md#ranking-algorithm).
 
-Only user-created profiles can be updated. Every successful update bumps the
-profile's `version` field by 1.
+`null` removes `fallbackStrategy`, `callConfig`, `privacyRequirements`,
+`rankingAlgorithm`, `rankingDecision` or `traceContent`; a body with only removals is
+accepted (it is how an undo puts back a value set for the first time).
 
-**Response `200`:** the updated profile.
+Only user-created profiles can be updated. Every successful update bumps the
+profile's `version` field by 1. The profile is read, checked and written under the
+file lock, so two concurrent updates of different fields are both saved, whichever
+surface sends them (dashboard, CLI, API, MCP). Changing `traceContent` also needs
+`trace:capture` (see [Get routing trace](#get-routing-trace)); without it the answer is `403`
+and nothing is written.
+
+**Response `200`:** the updated profile, with `changeId` when something changed
+(see [List audit entries](#list-audit-entries)).
 
 **Errors**: `400` invalid body (including a field that does not belong to this
-profile's kind) · `404` profile not found · `409` `immutable_builtin_profile`
-(target id matches a built-in) · `403` insufficient permissions
+profile's kind), with `fields: [{ path, message }]` naming the field: an unknown
+routing, guardrail or embedding model (`policies`, `guardrails`), an incomplete
+ranking decision (`rankingDecision`), `privacy_requirements_routing_only`
+(`privacyRequirements`); the `error` sentence is unchanged · `404` profile not found ·
+`409` `immutable_builtin_profile` (target id matches a built-in) · `403` insufficient
+permissions
 
 ### Delete profile
 
@@ -996,7 +1009,8 @@ PUT /api/routers/:id/profiles
   always applies.
 
 The router then exposes `optimizerProfileId` / `securityProfileId` as: absent (custom),
-an id, or `null` (no profile). [Preview Optimizers](#preview-optimizers) of such a
+an id, or `null` (no profile). The change entry records absent as `"custom"` and no
+profile as `null`, so a move between the two is listed and can be undone. [Preview Optimizers](#preview-optimizers) of such a
 router runs zero steps and reports `pipeline.kind: "none"`.
 
 Kinds omitted from the body keep their current assignment.

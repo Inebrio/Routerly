@@ -5,7 +5,7 @@ import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingC
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RouterConfig, RoutingPolicy } from '@routerly/shared';
-import { ConfigUpdateAbort, readConfig, updateConfig, writeConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js';
 import { logAudit } from '../audit/logger.js';
 import { diffConfig, recordChange, revertConflictBody, PROFILE_CHANGE_FIELDS, ROUTER_CHANGE_FIELDS } from '../audit/config-changes.js';
 import type { AuditEntry } from '../audit/logger.js';
@@ -17,7 +17,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { assertRevision, routerRevision, takeRevision } from './revision.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody, withFields } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -115,6 +115,8 @@ const createSchema = z.discriminatedUnion('kind', [
 ]);
 
 /** Privacy requirements apply to routing profiles only; the other kinds' schemas would drop the key silently. */
+const PRIVACY_ROUTING_ONLY = withFields('privacy_requirements_routing_only', ['privacyRequirements'], 'applies to routing profiles only');
+
 const misplacedPrivacy = (kind: ProfileKind, body: unknown): boolean =>
   kind !== 'routing' && typeof body === 'object' && body !== null && 'privacyRequirements' in body;
 
@@ -206,18 +208,18 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
-    if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
+    if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send(PRIVACY_ROUTING_ONLY);
 
     if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
       const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
         ? { policies: parsed.data.policies as RoutingPolicy[] }
         : { guardrails: parsed.data.guardrails });
-      if (modelsError) return reply.status(400).send({ error: modelsError });
+      if (modelsError) return reply.status(400).send(withFields(modelsError, [parsed.data.kind === 'routing' ? 'policies' : 'guardrails'], 'not in the model registry'));
     }
 
     if (parsed.data.kind === 'routing') {
       const rankingError = await rankingDecisionError(parsed.data.rankingAlgorithm, parsed.data.rankingDecision);
-      if (rankingError) return reply.status(400).send({ error: rankingError });
+      if (rankingError) return reply.status(400).send(withFields(rankingError, ['rankingDecision'], rankingError));
       const decisionError = await decisionPolicyFields(parsed.data.policies);
       if (decisionError) return reply.status(400).send(decisionError);
     }
@@ -238,9 +240,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     // `callConfig: null` means "none": the key is never stored.
     const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
     const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
-    const userProfiles = await readConfig('profiles');
-    userProfiles.push(profile);
-    await writeConfig('profiles', userProfiles);
+    await updateConfig('profiles', (userProfiles) => [...userProfiles, profile]);
     audit(req, 'profile:create', 'success', { id: profile.id, kind: profile.kind });
     return reply.status(201).send(profile);
   });
@@ -256,9 +256,7 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (err) {
       return reply.status(400).send({ error: err instanceof Error ? err.message : String(err) });
     }
-    const userProfiles = await readConfig('profiles');
-    userProfiles.push(profile);
-    await writeConfig('profiles', userProfiles);
+    await updateConfig('profiles', (userProfiles) => [...userProfiles, profile]);
     audit(req, 'profile:clone', 'success', { id: profile.id, kind: profile.kind, baseId: parsed.data.baseId });
     return reply.send(profile);
   });
@@ -266,67 +264,84 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/profiles/:id', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
 
-    const userProfiles = await readConfig('profiles');
-    const idx = userProfiles.findIndex(p => p.id === req.params.id);
-    if (idx === -1) {
-      if (getBuiltin(req.params.id)) return reply.status(409).send({ error: 'immutable_builtin_profile' });
-      return reply.status(404).send({ error: 'Not found' });
-    }
-    const current = userProfiles[idx]!;
-    // The write is not under a lock (QUALITY-DEBT): an undo checks right before reading the body, the shortest window available.
-    const conflict = revertConflictBody(current, PROFILE_CHANGE_FIELDS);
-    if (conflict) return reply.status(409).send(conflict);
     // null on a plain field removes it (ROUT-1205: undo of a first-time value); validators see it as omitted.
     const clearFields = ['rankingAlgorithm', 'rankingDecision', 'traceContent', 'fallbackStrategy'].filter(f => (req.body as Record<string, unknown> | null)?.[f] === null);
     for (const f of clearFields) delete (req.body as Record<string, unknown>)[f];
-    const parsed = PATCH_SCHEMAS[current.kind].safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
-    if (misplacedPrivacy(current.kind, req.body)) return reply.status(400).send({ error: 'privacy_requirements_routing_only' });
 
-    if (current.kind === 'routing' && (parsed.data as { policies?: RoutingPolicy[] }).policies) {
-      const modelsError = await validateRoutingModels(
-        { policies: (parsed.data as { policies: RoutingPolicy[] }).policies },
-        { policies: current.policies },
-      );
-      if (modelsError) return reply.status(400).send({ error: modelsError });
+    // Read, checks and write under the file lock (ROUT-1236): a concurrent save, from any surface, is never lost, and
+    // an undo's conflict check sees the same copy that is written.
+    let current!: Profile;
+    let updated!: Profile;
+    let traceChanged = false;
+    let patchTrace: boolean | undefined;
+    try {
+      await updateConfig('profiles', async (userProfiles) => {
+        const idx = userProfiles.findIndex(p => p.id === req.params.id);
+        if (idx === -1) {
+          if (getBuiltin(req.params.id)) throw new ConfigUpdateAbort(409, { error: 'immutable_builtin_profile' });
+          throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        }
+        current = userProfiles[idx]!;
+        const conflict = revertConflictBody(current, PROFILE_CHANGE_FIELDS);
+        if (conflict) throw new ConfigUpdateAbort(409, conflict);
+        // Only removals (an undo of a first-time value) leave nothing for the schema, whose rule wants one field.
+        const onlyRemovals = current.kind === 'routing' && clearFields.length > 0 && Object.keys(req.body as object).length === 0;
+        const parsed = onlyRemovals ? { success: true as const, data: {} } : PATCH_SCHEMAS[current.kind].safeParse(req.body);
+        if (!parsed.success) throw new ConfigUpdateAbort(400, profileBodyError(parsed.error));
+        if (misplacedPrivacy(current.kind, req.body)) throw new ConfigUpdateAbort(400, PRIVACY_ROUTING_ONLY);
+        const patch = parsed.data as Record<string, unknown>;
+
+        if (current.kind === 'routing' && patch.policies) {
+          const modelsError = await validateRoutingModels({ policies: patch.policies as RoutingPolicy[] }, { policies: current.policies });
+          if (modelsError) throw new ConfigUpdateAbort(400, withFields(modelsError, ['policies'], 'not in the model registry'));
+        }
+
+        if (current.kind === 'routing') {
+          // The choice as it will be stored: the patch over what the profile already has.
+          const next = { ...(current as RoutingProfile), ...(patch as Partial<RoutingProfile>) };
+          const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
+          if (rankingError) throw new ConfigUpdateAbort(400, withFields(rankingError, ['rankingDecision'], rankingError));
+          const decisionError = await decisionPolicyFields(patch.policies, current.policies);
+          if (decisionError) throw new ConfigUpdateAbort(400, decisionError);
+        }
+
+        if (current.kind === 'security' && patch.guardrails) {
+          const modelsError = await validateRoutingModels(
+            { guardrails: patch.guardrails as { rules: { config?: unknown }[] } },
+            { guardrails: current.guardrails },
+          );
+          if (modelsError) throw new ConfigUpdateAbort(400, withFields(modelsError, ['guardrails'], 'not in the model registry'));
+        }
+
+        const notSelectable = await modelNotSelectableBody(patch, current);
+        if (notSelectable) throw new ConfigUpdateAbort(400, notSelectable);
+
+        patchTrace = patch.traceContent as boolean | undefined;
+        traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
+        if (traceChanged && !req.dashUser?.permissions.includes('trace:capture')) {
+          audit(req, 'trace:capture', 'forbidden');
+          throw new ConfigUpdateAbort(403, { error: 'Forbidden', message: 'Required permission: trace:capture' });
+        }
+
+        // The schema for this kind already rejected every field that does not belong
+        // to it, so the parsed body can be merged as-is.
+        // `callConfig: null` clears the stored config (the key is removed, not set to null).
+        // `privacyRequirements: null` clears likewise.
+        const { callConfig: patchCallConfig, privacyRequirements: patchPrivacy, ...patchRest } = patch;
+        const { callConfig: currentCallConfig, privacyRequirements: currentPrivacy, ...currentRest } = current as Profile & { callConfig?: unknown; privacyRequirements?: unknown };
+        const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
+        const nextPrivacy = patchPrivacy === undefined ? currentPrivacy : patchPrivacy;
+        updated = bumpVersion({ ...currentRest, ...patchRest, ...(nextCallConfig ? { callConfig: nextCallConfig } : {}), ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}) } as Profile);
+        for (const f of clearFields) delete (updated as unknown as Record<string, unknown>)[f];
+        assertWritableProfile(updated); // defensive - userProfiles entries are always builtin:false already
+        const out = [...userProfiles];
+        out[idx] = updated;
+        return out;
+      });
+    } catch (err) {
+      if (err instanceof ConfigUpdateAbort) return reply.status(err.status).send(err.body);
+      throw err;
     }
-
-    if (current.kind === 'routing') {
-      // The choice as it will be stored: the patch over what the profile already has.
-      const next = { ...(current as RoutingProfile), ...(parsed.data as Partial<RoutingProfile>) };
-      const rankingError = await rankingDecisionError(next.rankingAlgorithm, next.rankingDecision);
-      if (rankingError) return reply.status(400).send({ error: rankingError });
-      const decisionError = await decisionPolicyFields((parsed.data as { policies?: RoutingPolicy[] }).policies, current.policies);
-      if (decisionError) return reply.status(400).send(decisionError);
-    }
-
-    if (current.kind === 'security' && (parsed.data as { guardrails?: unknown }).guardrails) {
-      const modelsError = await validateRoutingModels(
-        { guardrails: (parsed.data as { guardrails: { rules: { config?: unknown }[] } }).guardrails },
-        { guardrails: current.guardrails },
-      );
-      if (modelsError) return reply.status(400).send({ error: modelsError });
-    }
-
-    const notSelectable = await modelNotSelectableBody(parsed.data, current);
-    if (notSelectable) return reply.status(400).send(notSelectable);
-
-    // The schema for this kind already rejected every field that does not belong
-    // to it, so the parsed body can be merged as-is.
-    // `callConfig: null` clears the stored config (the key is removed, not set to null).
-    // `privacyRequirements: null` clears likewise.
-    const patchTrace = (parsed.data as { traceContent?: boolean }).traceContent;
-    const traceChanged = patchTrace !== undefined && patchTrace !== ((current as { traceContent?: boolean }).traceContent === true);
-    if (traceChanged && !requirePerm(req, 'trace:capture', reply)) return;
-    const { callConfig: patchCallConfig, privacyRequirements: patchPrivacy, ...patchRest } = parsed.data as Record<string, unknown>;
-    const { callConfig: currentCallConfig, privacyRequirements: currentPrivacy, ...currentRest } = current as Profile & { callConfig?: unknown; privacyRequirements?: unknown };
-    const nextCallConfig = patchCallConfig === undefined ? currentCallConfig : patchCallConfig;
-    const nextPrivacy = patchPrivacy === undefined ? currentPrivacy : patchPrivacy;
-    const updated = bumpVersion({ ...currentRest, ...patchRest, ...(nextCallConfig ? { callConfig: nextCallConfig } : {}), ...(nextPrivacy ? { privacyRequirements: nextPrivacy } : {}) } as Profile);
-    for (const f of clearFields) delete (updated as unknown as Record<string, unknown>)[f];
-    assertWritableProfile(updated); // defensive - userProfiles entries are always builtin:false already
-    userProfiles[idx] = updated;
-    await writeConfig('profiles', userProfiles);
     const changeId = await recordChange(req, 'profile:update', { id: req.params.id, kind: current.kind }, diffConfig(current, updated, PROFILE_CHANGE_FIELDS));
     if (traceChanged) audit(req, patchTrace ? 'trace:capture-enable' : 'trace:capture-disable', 'success', { id: req.params.id, kind: 'routing-profile' });
     return reply.send(changeId ? { ...updated, changeId } : updated);
@@ -335,20 +350,24 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.delete<{ Params: { id: string } }>('/api/profiles/:id', async (req, reply) => {
     if (!requirePerm(req, 'profiles:manage', reply)) return;
 
-    const userProfiles = await readConfig('profiles');
-    const idx = userProfiles.findIndex(p => p.id === req.params.id);
-    if (idx === -1) {
-      if (getBuiltin(req.params.id)) return reply.status(409).send({ error: 'immutable_builtin_profile' });
-      return reply.status(404).send({ error: 'Not found' });
+    try {
+      await updateConfig('profiles', async (userProfiles) => {
+        const idx = userProfiles.findIndex(p => p.id === req.params.id);
+        if (idx === -1) {
+          if (getBuiltin(req.params.id)) throw new ConfigUpdateAbort(409, { error: 'immutable_builtin_profile' });
+          throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        }
+        const routers = await readConfig('routers');
+        const inUse = routers.some(p =>
+          Object.values(ROUTER_FIELD).some(field => p[field] === req.params.id) || p.profileId === req.params.id,
+        );
+        if (inUse) throw new ConfigUpdateAbort(409, { error: 'profile_in_use' });
+        return userProfiles.filter((_, i) => i !== idx);
+      });
+    } catch (err) {
+      if (err instanceof ConfigUpdateAbort) return reply.status(err.status).send(err.body);
+      throw err;
     }
-    const routers = await readConfig('routers');
-    const inUse = routers.some(p =>
-      Object.values(ROUTER_FIELD).some(field => p[field] === req.params.id) || p.profileId === req.params.id,
-    );
-    if (inUse) return reply.status(409).send({ error: 'profile_in_use' });
-
-    userProfiles.splice(idx, 1);
-    await writeConfig('profiles', userProfiles);
     audit(req, 'profile:delete', 'success', { id: req.params.id });
     return reply.status(204).send();
   });
