@@ -32,7 +32,7 @@ const entryPath = (id: string) => `/api/audit/${encodeURIComponent(id)}`;
 
 function show(v: unknown, redacted?: boolean): string {
   if (redacted) return 'value not recorded';
-  if (v === undefined) return 'not set';
+  if (v === undefined || v === null || v === '') return 'not set'; // same words as the dashboard
   return typeof v === 'string' ? v : JSON.stringify(v);
 }
 
@@ -203,6 +203,8 @@ Examples:
       if (e) {
         const changes = changesOf(e);
         if (changes.length === 0) fail(`Entry ${id} records no configuration change: nothing to undo.`);
+        const by = e.revertedBy?.[0];
+        if (by) fail(`Entry ${id} was already undone by ${by} (routerly audit show ${by}). Nothing was changed.`);
         say(`Undo ${e.action} on ${await objectName(e)}:`);
         for (const c of changes) say(`  ${c.field}: ${show(c.after, c.redacted)} -> ${show(c.before, c.redacted)}`);
       }

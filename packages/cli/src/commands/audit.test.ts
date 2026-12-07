@@ -385,6 +385,23 @@ describe('routerly audit revert', () => {
     expect(err.join('\n')).toContain(msg);
   });
 
+  it('a value stored as null reads "not set", as in the dashboard', async () => {
+    const sec = { ...entry, details: { id: 'r1', changes: [{ field: 'securityEnabled', before: null, after: true }] } };
+    routes({ 'GET /api/audit/c1': sec, 'GET /api/routers/r1': { name: 'Main' }, 'POST /api/audit/c1/revert': ok });
+    const { out } = io();
+    await run('revert', 'c1', '--yes');
+    expect(out.join('\n')).toContain('securityEnabled: true -> not set');
+  });
+
+  it('an entry already undone is not posted and names the entry that undid it', async () => {
+    routes({ 'GET /api/audit/c1': { ...entry, revertedBy: ['c9'] }, 'GET /api/routers/r1': { name: 'Main' } });
+    const { err, exit } = io();
+    await expect(run('revert', 'c1', '--yes')).rejects.toThrow('exit');
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Entry c1 was already undone by c9 (routerly audit show c9). Nothing was changed.');
+    expect(posts()).toEqual([]);
+  });
+
   it('an entry without changes is not posted', async () => {
     routes({ 'GET /api/audit/e2': sampleEntries[1] });
     const { err } = io();
