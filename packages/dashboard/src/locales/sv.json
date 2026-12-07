@@ -4985,6 +4985,12 @@
       "changed": "avgjord igen: konfigurationen har ändrats",
       "not_remembered": "inte ihågkommen, avgjord som vanligt",
       "unknown": "okänd orsak"
+    },
+    "fixedEffort": {
+      "label": "Fast ansträngning per uppgift",
+      "hint": "En uppgifts verktygssteg behåller ansträngningen från första rundan; utdatagräns och detaljnivå följer varje runda.",
+      "unused": "Ingen kolumn bestämmer ansträngningen: alternativet gäller när du anger en.",
+      "pinned": "{{option}} är på: rundor låsta till modellen behåller redan sin ansträngning; det här alternativet behåller den även när modellen byts."
     }
   },
   "privacy": {

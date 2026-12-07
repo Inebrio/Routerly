@@ -4985,6 +4985,12 @@
       "changed": "neu entschieden: Konfiguration geändert",
       "not_remembered": "nicht gespeichert, normal entschieden",
       "unknown": "Grund nicht erkannt"
+    },
+    "fixedEffort": {
+      "label": "Fester Aufwand pro Aufgabe",
+      "hint": "Die Tool-Schritte einer Aufgabe behalten den Aufwand der ersten Runde; Ausgabelimit und Ausführlichkeit folgen jeder Runde.",
+      "unused": "Keine Spalte legt den Aufwand fest: Die Option greift, sobald du einen festlegst.",
+      "pinned": "{{option}} ist aktiv: An das Modell gebundene Runden behalten ihren Aufwand bereits; diese Option behält ihn auch, wenn das Modell wechselt."
     }
   },
   "privacy": {

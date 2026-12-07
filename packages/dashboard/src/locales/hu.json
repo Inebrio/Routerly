@@ -4985,6 +4985,12 @@
       "changed": "újra eldöntve: a konfiguráció megváltozott",
       "not_remembered": "nincs megjegyezve, a szokásos módon eldöntve",
       "unknown": "ismeretlen ok"
+    },
+    "fixedEffort": {
+      "label": "Rögzített erőfeszítés feladatonként",
+      "hint": "A feladat eszközlépései megtartják az első kör erőfeszítését; a kimeneti korlát és a részletesség minden kört követ.",
+      "unused": "Egyik oszlop sem határozza meg az erőfeszítést: a beállítás akkor érvényes, ha megadsz egyet.",
+      "pinned": "{{option}} be van kapcsolva: a modellhez rögzített körök már megtartják az erőfeszítésüket; ez a beállítás akkor is megtartja, ha a modell változik."
     }
   },
   "privacy": {

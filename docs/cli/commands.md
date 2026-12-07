@@ -1938,13 +1938,14 @@ routerly audit show <id> [--json]
 Undo the configuration change recorded by an entry (`POST /api/audit/:id/revert`). The fields go back to their value before the change through the same route that made it, with your permissions, and a new audit entry (`Undoes <id>`) records it.
 
 ```
-routerly audit revert <id> [--yes] [--confirm-disable-security] [--json]
+routerly audit revert <id> [--yes] [--confirm-disable-security] [--confirm-data-loss] [--json]
 ```
 
 | Option | Description |
 |--------|-------------|
 | `-y, --yes` | Do not ask for confirmation. Without a terminal it is required: otherwise the command exits 1 and writes nothing |
 | `--confirm-disable-security` | Confirm an undo that turns a router's security off. Without it the service refuses (`security_disable_unconfirmed`); in a terminal the CLI explains and asks again |
+| `--confirm-data-loss` | Confirm an undo that makes the usage retention stricter and deletes records (the undo does not bring them back). Without it the service refuses (`data_loss_unconfirmed`); in a terminal the CLI explains and asks again |
 | `--json` | Print the API answer (or the error body, exit 1) on stdout; needs `--yes`, the summary goes to stderr |
 
 The command first prints a summary (`<field>: <current> -> <restored>`), asks `Undo this change?` (default no), then reports `Undone <id>.`, the restored fields and the skipped ones (values not recorded, fields that cannot be undone). Refusals, exit 1, nothing written:
@@ -3745,6 +3746,10 @@ routerly mcp tools
 │ set_auxiliary_requests             │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ update_router_config               │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_router_profiles                │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ update_profile                     │ write │ config.store           │ profiles:manage    │ scoped only │
 └────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 
@@ -4136,7 +4141,19 @@ routerly report timeline 3f2b1c4d-9a8b-4c7d-8e6f-1a2b3c4d5e6f
 routerly service status [--json]
 ```
 
-Same as `routerly status`. The output ends with one `Listening at:` line per address the service is reachable at (every IPv4 interface when bound to `0.0.0.0`, the single bind address otherwise).
+Shows the service configuration (not the same command as `routerly status`): version, uptime, port, host, dashboard, log level, the usage retention and how long captured text is kept, the default language, the number of models and routers, and one `Listening at:` line per address the service is reachable at (every IPv4 interface when bound to `0.0.0.0`, the single bind address otherwise). It also shows what the history weighs and how the retention sweep went (read from [`GET /api/usage/storage`](../api/management.md#usage-storage), needs `settings:read`):
+
+```
+  Usage retention: 30d, 500MB
+  Trace text kept: 24h
+  Usage history:  12.4 MB, 18,203 records, oldest 2026-11-07 10:00 UTC
+  Activity log:   220.1 KB, 1,040 records, oldest 2026-11-07 10:02 UTC
+  Retention sweep: last success 2026-12-07 11:42 UTC, removed 120 usage, 4 activity, 30 trace texts
+```
+
+The sweep line is `not run since the service started`, `running (started ...)`, or the last success with the records removed by that round. When the last round failed it shows `last error <time>: <file>: <message>` in red (no absolute paths), what that round still removed and the last success. An empty file reads `empty`. Without permission, or on a service that does not have the route, the line reads `Storage: not available`.
+
+`--json` prints `{ server, version, uptimeSeconds, port, host, dashboardEnabled, logLevel, usageRetention, traceContentRetentionHours, defaultLanguage, models, routers, listeningAddresses, storage }`, where `storage` is the answer of the route (`usage`, `activity`, `retention`, `sweep`) or `null` when it is not available.
 
 ### `routerly service health`
 
@@ -4162,6 +4179,12 @@ routerly service configure [options]
 | `--metrics-token <token>` | Bearer token protecting `/metrics` (empty string removes it) |
 | `--public-url <url>` | External URL of the service |
 | `--require-mfa <bool>` | Require two-factor authentication for all users |. Only `true` or `false` accepted (exit 1 otherwise); same for `--dashboard` and `--metrics`
+
+A stricter retention (`--usage-retention-days`, `--usage-retention-max-mb`, `--trace-content-retention-hours`) deletes records within a minute and the undo does not bring them back, so the service asks for confirmation (`422 data_loss_unconfirmed`). In a terminal `service configure` prints the message and asks `Delete the records beyond the new limit?` (default no; answering no changes nothing); without a terminal it exits 1 with `Pass --yes to confirm. Nothing was changed.`. `--yes` sends the confirmation straight away. Widening or removing a limit never asks.
+
+| Option | Description |
+|--------|-------------|
+| `--yes` | Confirm a stricter retention that deletes records, without asking |
 
 `routerly service metrics [--raw] [--token <token>]` reads `/metrics`; when it is protected by a token, pass `--token` or set `ROUTERLY_METRICS_TOKEN` (default: the account token).
 

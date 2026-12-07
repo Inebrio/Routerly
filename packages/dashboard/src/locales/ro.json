@@ -4985,6 +4985,12 @@
       "changed": "decis din nou: configurația s-a schimbat",
       "not_remembered": "nememorat, decis normal",
       "unknown": "motiv nerecunoscut"
+    },
+    "fixedEffort": {
+      "label": "Efort fix per sarcină",
+      "hint": "Pașii cu instrumente ai unei sarcini păstrează efortul primei runde; limita de ieșire și nivelul de detaliu urmează fiecare rundă.",
+      "unused": "Nicio coloană nu decide efortul: opțiunea se aplică atunci când setezi unul.",
+      "pinned": "{{option}} este activat: rundele fixate pe model își păstrează deja efortul; această opțiune îl păstrează și când modelul se schimbă."
     }
   },
   "privacy": {

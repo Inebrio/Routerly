@@ -4985,6 +4985,12 @@
       "changed": "yenidən qərar verildi: konfiqurasiya dəyişdi",
       "not_remembered": "yadda saxlanmayıb, adi qaydada qərar verildi",
       "unknown": "səbəb tanınmadı"
+    },
+    "fixedEffort": {
+      "label": "Hər tapşırıq üçün sabit səy",
+      "hint": "Tapşırığın alət addımları ilk raundun səyini saxlayır; çıxış limiti və təfərrüat hər raunda uyğun olur.",
+      "unused": "Heç bir sütun səyi müəyyən etmir: seçim birini təyin etdikdə tətbiq olunur.",
+      "pinned": "{{option}} aktivdir: modelə bağlanmış raundlar səyi artıq saxlayır; bu seçim model dəyişəndə də onu saxlayır."
     }
   },
   "privacy": {

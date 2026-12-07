@@ -4985,6 +4985,12 @@
       "changed": "diputuskan ulang: konfigurasi berubah",
       "not_remembered": "tidak diingat, diputuskan seperti biasa",
       "unknown": "alasan tidak dikenali"
+    },
+    "fixedEffort": {
+      "label": "Upaya tetap per tugas",
+      "hint": "Langkah alat dalam suatu tugas mempertahankan upaya ronde pertamanya; batas output dan verbositas mengikuti setiap ronde.",
+      "unused": "Tidak ada kolom yang menentukan upaya: opsi berlaku saat Anda menetapkannya.",
+      "pinned": "{{option}} aktif: ronde yang disematkan ke model sudah mempertahankan upayanya; opsi ini mempertahankannya juga saat model berganti."
     }
   },
   "privacy": {

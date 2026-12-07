@@ -9,6 +9,7 @@ vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undef
 vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
 
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
 import { logAudit } from '../audit/logger.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
 import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
@@ -706,6 +707,8 @@ describe('set_profile_policy (ROUT-1216)', () => {
       if (key === 'profiles') profiles = structuredClone(value) as never
       return baseWrite(key as never, value)
     }) as never)
+    // PATCH /api/profiles/:id writes under updateConfig (ROUT-1236): through the read and write above.
+    vi.mocked(updateConfig).mockImplementation(updateConfigVia(vi.mocked(readConfig) as never, vi.mocked(writeConfig) as never) as never)
   })
   const stored = () => profiles.find((p) => p.id === 'prof-1')!
   const untouched = () => expect(writeConfig).not.toHaveBeenCalledWith('profiles', expect.anything())

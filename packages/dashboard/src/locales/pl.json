@@ -4986,6 +4986,12 @@
       "changed": "ustalony ponownie: konfiguracja się zmieniła",
       "not_remembered": "niezapamiętany, ustalony normalnie",
       "unknown": "nierozpoznany powód"
+    },
+    "fixedEffort": {
+      "label": "Stały wysiłek na zadanie",
+      "hint": "Kroki narzędziowe zadania zachowują wysiłek z pierwszej rundy; limit wyjścia i szczegółowość podążają za każdą rundą.",
+      "unused": "Żadna kolumna nie określa wysiłku: opcja zadziała, gdy go ustawisz.",
+      "pinned": "{{option}} jest włączone: rundy przypięte do modelu już zachowują swój wysiłek; ta opcja zachowuje go także przy zmianie modelu."
     }
   },
   "privacy": {

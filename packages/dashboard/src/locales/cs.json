@@ -4986,6 +4986,12 @@
       "changed": "rozhodnuto znovu: konfigurace se změnila",
       "not_remembered": "nezapamatováno, rozhodnuto běžně",
       "unknown": "nerozpoznaný důvod"
+    },
+    "fixedEffort": {
+      "label": "Pevné úsilí pro úlohu",
+      "hint": "Kroky s nástroji v úloze si ponechají úsilí z prvního kola; limit výstupu a podrobnost se řídí každým kolem.",
+      "unused": "Žádný sloupec neurčuje úsilí: volba se uplatní, až nějaké nastavíte.",
+      "pinned": "{{option}} je zapnuto: kola připnutá k modelu si úsilí už ponechávají; tato volba ho ponechá i při změně modelu."
     }
   },
   "privacy": {

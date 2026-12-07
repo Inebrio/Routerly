@@ -4985,6 +4985,12 @@
       "changed": "diputuskan semula: konfigurasi berubah",
       "not_remembered": "tidak diingati, diputuskan seperti biasa",
       "unknown": "sebab tidak dikenali"
+    },
+    "fixedEffort": {
+      "label": "Usaha tetap bagi setiap tugas",
+      "hint": "Langkah alat bagi sesuatu tugas mengekalkan usaha pusingan pertamanya; had output dan keterperincian mengikut setiap pusingan.",
+      "unused": "Tiada lajur yang menentukan usaha: pilihan ini terpakai apabila anda menetapkannya.",
+      "pinned": "{{option}} dihidupkan: pusingan yang disematkan pada model sudah mengekalkan usahanya; pilihan ini mengekalkannya juga apabila model bertukar."
     }
   },
   "privacy": {
