@@ -488,15 +488,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-alue",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS käyttöavain ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS salainen käyttöavain",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Jätä tyhjäksi säilyttääksesi nykyisen",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Istuntotoken",
       "awsSessionTokenOptionalHint": "(valinnainen, väliaikaisille tunnuksille)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP-projektin ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Sijainti",
       "gcpLocationDefaultHint": "(oletus: us-central1)",
@@ -593,22 +593,22 @@
         "checks": "tarkistukset",
         "rules": "säännöt",
         "triggered": "lauenneet",
-        "skipped": "ohitettu",
         "injected": "lisätyt",
         "blockedBy": "estäjä",
         "request": "pyyntö",
         "response": "vastaus",
-        "applied": "käytetty",
-        "rolledBack": "peruttu",
-        "turn": "VUORO #{{n}}",
-        "attempts": "yritykset: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Estetty",
           "error": "Virhe",
-          "incomplete": "Keskeneräinen"
+          "incomplete": "Keskeneräinen",
+          "ok": "OK"
         },
-        "unknown": "tuntematon"
+        "unknown": "tuntematon",
+        "turn": "VUORO #{{n}}",
+        "attempts": "yritykset: {{n}}",
+        "applied": "käytetty",
+        "rolledBack": "peruttu",
+        "skipped": "ohitettu"
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} palautti virheen.",
         "failedBudget": "{{model}} on ylittänyt budjettinsa."
       },
+      "cacheAffinity": {
+        "kept": "Keskustelu pysyy mallissa {{model}}, joka vastasi edellisellä vuorolla.",
+        "keptSkipped": "Ei kysytty säilyttämisen vuoksi: {{policies}}.",
+        "resultKept": "Keskustelu pysyy mallissa {{model}}: mitään mallia ei pyydetty päättämään.",
+        "released": {
+          "limit": "{{model}} on saavuttanut rajan, joten keskustelu reititetään uudelleen.",
+          "privacy": "{{model}} ei täytä yksityisyysvaatimuksia, joten keskustelu reititetään uudelleen.",
+          "resilience": "{{model}} on jäähtymisvaiheessa tai sen yhteys on epävakaa, joten keskustelu reititetään uudelleen.",
+          "excluded_by_policy": "Politiikka sulki pois {{model}}, joten keskustelu reititetään uudelleen.",
+          "model_unavailable": "{{model}} ei ole enää saatavilla tälle routerille, joten keskustelu reititetään uudelleen.",
+          "client_model": "Asiakas pyysi eri mallia kuin {{model}}, joten keskustelu reititetään uudelleen.",
+          "demoted": "{{policies}} siirsi {{model}} viimeiseksi, joten keskustelu reititetään uudelleen."
+        },
+        "notApplied": {
+          "no_identity": "Keskustelua ei voitu tunnistaa: mitään mallia ei säilytetä.",
+          "no_state": "Edellistä vuoroa ei muisteta (ensimmäinen vuoro, yli 1 tunti tai tiivistetty historia): mitään mallia ei säilytetä."
+        }
+      },
       "compat": {
         "title": "Päättely pois päältä",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Mahtuu",
         "compacted": "Tiivistetty",
         "target-missed": "Tavoitetta ei saavutettu",
-        "skipped": "Ohitettu",
         "unchecked": "Ei tarkistettu",
         "disabled": "Tarkistus pois",
-        "applied": "Käytetty",
         "noop": "Ei muutosta",
         "skipped-class": "Ohitettu luokan vuoksi",
-        "failed": "Epäonnistui"
+        "failed": "Epäonnistui",
+        "applied": "Käytetty",
+        "skipped": "Ohitettu"
       },
       "compactorReason": {
         "last-candidate": "Tämän jälkeen ei ole ehdokkaita, joten pyyntö lähetetään sellaisenaan.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Tiivistelmämalli ei vastannut ajoissa.",
         "empty-summary": "Tiivistelmämalli palautti tyhjän tiivistelmän.",
         "no-valid-splice": "Tiivistelmää ei voitu sijoittaa keskusteluun."
-      },
-      "cacheAffinity": {
-        "kept": "Keskustelu pysyy mallissa {{model}}, joka vastasi edellisellä vuorolla.",
-        "keptSkipped": "Ei kysytty säilyttämisen vuoksi: {{policies}}.",
-        "resultKept": "Keskustelu pysyy mallissa {{model}}: mitään mallia ei pyydetty päättämään.",
-        "released": {
-          "limit": "{{model}} on saavuttanut rajan, joten keskustelu reititetään uudelleen.",
-          "privacy": "{{model}} ei täytä yksityisyysvaatimuksia, joten keskustelu reititetään uudelleen.",
-          "resilience": "{{model}} on jäähtymisvaiheessa tai sen yhteys on epävakaa, joten keskustelu reititetään uudelleen.",
-          "excluded_by_policy": "Politiikka sulki pois {{model}}, joten keskustelu reititetään uudelleen.",
-          "model_unavailable": "{{model}} ei ole enää saatavilla tälle routerille, joten keskustelu reititetään uudelleen.",
-          "client_model": "Asiakas pyysi eri mallia kuin {{model}}, joten keskustelu reititetään uudelleen.",
-          "demoted": "{{policies}} siirsi {{model}} viimeiseksi, joten keskustelu reititetään uudelleen."
-        },
-        "notApplied": {
-          "no_identity": "Keskustelua ei voitu tunnistaa: mitään mallia ei säilytetä.",
-          "no_state": "Edellistä vuoroa ei muisteta (ensimmäinen vuoro, yli 1 tunti tai tiivistetty historia): mitään mallia ei säilytetä."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "Järjestelmä – Sammutus",
         "systemUpdateAvailable": "Järjestelmä – Päivitys saatavilla",
         "systemPermissionsUnsafe": "Järjestelmä – turvattomat tiedosto-oikeudet",
-        "quotaThresholdReached": "Budjetti – Mallin kiintiö lähellä rajaa",
-        "quotaExhausted": "Budjetti – Mallin kiintiö loppui",
-        "quotaReset": "Budjetti – Mallin kiintiö palautettu",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea"
       },
       "removeChannelTooltip": "Poista kanava",
@@ -1604,8 +1604,8 @@
           "username": "Käyttäjätunnus",
           "password": "Salasana",
           "awsRegion": "AWS-alue",
-          "accessKeyId": "Käyttöavain ID",
-          "secretAccessKey": "Salainen käyttöavain",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-avain",
           "connectionString": "Yhteysmerkkijono",
           "clientId": "Asiakas-ID",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Valitse, kuka ne palvelee, jotta voit tallentaa.",
         "auxiliaryModelRequired": "Valitse malli, joka ne palvelee, jotta voit tallentaa.",
         "auxiliaryClassifierHint": "Niitä palveleva malli arvioi myös Claude Code -komentojen turvallisuuden automaattitilassa: Claude-mallia suositellaan.",
-        "inhibitCacheRewrites": "Keskustelun välimuistissa oleva osa",
-        "inhibitCacheRewritesHint": "Päällä: optimoijat ja tiivistin jättävät jo lähetetyn ennalleen. Pois: optimoijat ja tiivistin saavat kirjoittaa uudelleen sen, mitä kehotevälimuistia käyttävä palveluntarjoaja on jo saanut; menetetty välimuisti maksetaan uudelleen koko kontekstista 1,25-kertaisella syötehinnalla.",
-        "inhibitCacheRewritesToggle": "Estä välimuistissa olevan osan uudelleenkirjoitus",
-        "inhibitCacheRewritesNoPermission": "Tämän muuttamiseen tarvitaan käyttöoikeus ”{{permission}}”.",
-        "inhibitCostlierModels": "Kalliimmat mallit",
-        "inhibitCostlierModelsHint": "Päällä: asiakkaan pyytämää kalliimmat mallit jätetään pois, myös varamallit.",
-        "inhibitCostlierModelsToggle": "Estä kalliimman mallin tarjoaminen",
         "notificationChannels": "Ilmoituskanavat",
         "notificationChannelsHint": "Lähetä myös tämän reitittimen tapahtumat näihin kanaviin, lisäksi globaaleihin sopiviin kanaviin.",
         "saveChanges": "Tallenna muutokset",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Ilmoittaa kerran UTC-tunnissa, kun kiintiömallien tokenit ylittävät rajan.",
         "quotaAlertToggle": "Ilmoita rajan ylittyessä",
         "quotaAlertTokens": "Tokeneita tunnissa",
-        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1."
+        "quotaAlertTokensInvalid": "Anna kokonaisluku tokeneita tunnissa, vähintään 1.",
+        "inhibitCacheRewrites": "Keskustelun välimuistissa oleva osa",
+        "inhibitCacheRewritesHint": "Päällä: optimoijat ja tiivistin jättävät jo lähetetyn ennalleen. Pois: optimoijat ja tiivistin saavat kirjoittaa uudelleen sen, mitä kehotevälimuistia käyttävä palveluntarjoaja on jo saanut; menetetty välimuisti maksetaan uudelleen koko kontekstista 1,25-kertaisella syötehinnalla.",
+        "inhibitCacheRewritesToggle": "Estä välimuistissa olevan osan uudelleenkirjoitus",
+        "inhibitCacheRewritesNoPermission": "Tämän muuttamiseen tarvitaan käyttöoikeus ”{{permission}}”.",
+        "inhibitCostlierModels": "Kalliimmat mallit",
+        "inhibitCostlierModelsHint": "Päällä: asiakkaan pyytämää kalliimmat mallit jätetään pois, myös varamallit.",
+        "inhibitCostlierModelsToggle": "Estä kalliimman mallin tarjoaminen"
       }
     },
     "orchestrator": {
@@ -3725,7 +3725,7 @@
   "setup": {
     "welcome": "Tervetuloa! Tehdään käyttöönotto valmiiksi.",
     "welcomeSubtitle": "Luo ensimmäinen ylläpitäjätili aloittaaksesi Routerlyn hallinnan.",
-    "betaBadge": "🚧 Beeta",
+    "betaBadge": "🚧 Beta",
     "betaNotice": "Routerly kehittyy aktiivisesti. Bugeja voi ilmetä.",
     "betaFeedback": "Palautteesi auttaa muotoilemaan siitä tulevaa —",
     "betaLink": "ilmoita ongelmista tai jaa ideoita",
@@ -5192,7 +5192,7 @@
       "notUsed": "Ei minkään vaatimuksia sisältävän reitittimen käytössä.",
       "eligible": "täyttää vaatimukset",
       "excluded": "jätetään pois",
-      "open": "Avaa reitityksen välilehti",
+      "open": "Open routing tab",
       "loadFailed": "Vaikutusta reitittimiin ei voitu ladata."
     }
   },
@@ -5337,14 +5337,14 @@
       "notRevoked": "Yhteys katkaistu täällä, mutta palveluntarjoaja ei vahvistanut peruuttamista: poista Routerly myös tililtäsi siellä.",
       "connected": "Palvelin on valtuutettu. Voit nyt löytää sen työkalut.",
       "publicUrlWarning": "Routerlyn julkinen URL osoittaa localhostiin: kirjautumisen jälkeen selaimesi ei palaa tänne. Aseta julkinen URL Asetuksissa.",
-      "clientId": "Asiakas-ID",
+      "clientId": "Client ID",
       "clientIdHint": "Jätä tyhjäksi: Routerly rekisteröi itsensä.",
-      "clientSecret": "Asiakas-salaisuus",
+      "clientSecret": "Client secret",
       "secretKept": "Tallennettu: jätä tyhjäksi säilyttääksesi sen.",
       "removeSecret": "Poista tallennettu salaisuus",
       "scope": "Scopes",
       "scopeHint": "Jätä tyhjäksi kysyäksesi sitä, mitä palvelin ilmoittaa.",
-      "redirectUri": "Uudelleenohjaus-URI",
+      "redirectUri": "Redirect URI",
       "redirectUriHint": "Syötä se siihen, missä luot clientin käsin.",
       "errors": {
         "required": "Valtuuta palvelin ensin.",
@@ -5653,16 +5653,16 @@
       "serverUrl": "Palvelimen URL",
       "realm": "Realm",
       "domain": "Okta-domaini",
-      "authServer": "Valtuutuspalvelin",
+      "authServer": "Authorization server",
       "allowedDomains": "Sallitut domainit",
-      "tenantId": "Vuokraajan tunnus",
+      "tenantId": "Tenant ID",
       "tenant": "B2C-tenantin nimi",
       "policy": "Käyttäjävirta (policy)",
       "region": "AWS-alue",
-      "userPoolId": "Käyttäjäjoukon tunnus",
-      "authorizationUrl": "Valtuutus-URL",
-      "tokenUrl": "Token-URL",
-      "userinfoUrl": "Käyttäjäinfo-URL",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "ID-kenttä",
       "emailField": "Sähköpostikenttä",
       "nameField": "Nimikenttä",
@@ -5696,12 +5696,12 @@
       "id": "Tunniste",
       "idHint": "Pienet kirjaimet, numerot ja viivat. Tätä ei voi muuttaa myöhemmin.",
       "lockedHint": "Lukittu niin kauan kuin tilejä on linkitetty. Liittääksesi toisen identiteetin tarjoajan, luo uusi kirjautumisjärjestelmä.",
-      "clientId": "Asiakas-ID",
-      "clientSecret": "Asiakas-salaisuus",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Tallennettu: jätä tyhjäksi säilyttääksesi sen",
       "secretNone": "Ei (public client, PKCE)",
       "removeSecret": "Poista tallennettu secret",
-      "redirectUri": "Uudelleenohjaus-URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Tämä osoite käyttää localhostia, joten tarjoaja ohjaisi käyttäjät takaisin väärään paikkaan. Aseta ensin palvelun julkinen URL (Asetukset › Yleiset).",
       "enabled": "Aktiivinen",
       "enabledHint": "Lisää tälle järjestelmälle painikkeen kirjautumissivulle.",

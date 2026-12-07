@@ -488,28 +488,28 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS adgangsnøgle-ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS hemmelig adgangsnøgle",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Lad stå tomt for at bevare eksisterende",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Session-token",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(valgfrit, til midlertidige legitimationsoplysninger)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP projekt-ID",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Placering",
       "gcpLocationDefaultHint": "(standard: us-central1)",
       "gcpLocationPlaceholder": "us-central1",
-      "gcpServiceAccountKeyLabel": "Servicekonto-nøgle",
+      "gcpServiceAccountKeyLabel": "Service account key",
       "gcpServiceAccountKeyJsonHint": "(JSON)",
       "endpointUrl": "Endpoint-URL",
       "optional": "(valgfrit)",
       "webProvider": {
         "unofficialWarningTitle": "Uofficiel udbyder — bruges på eget ansvar.",
         "unofficialWarningBody": "Denne integration er afhængig af et udokumenteret internt API, der kan ændre sig eller ophøre uden varsel. Det kan være i strid med udbyderens brugsbetingelser og kan medføre suspendering af kontoen.",
-        "accessTokenLabel": "Adgangstoken",
-        "sessionTokenLabel": "Session-token",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Indsæt værdien af sessionKey-cookien (sk-ant-sid…)",
         "openaiInstructions": "Mens du er logget ind på ChatGPT, åbn <code>https://chatgpt.com/api/auth/session</code> i en ny fane. Kopier værdien af feltet <code>accessToken</code> (starter med <code>eyJ</code>). Tokenet er gyldigt i ca. 10 dage; indsæt et nyt, når testen begynder at fejle med 401. For pålidelig adgang, udfyld også feltet <strong>cf_clearance</strong> nedenfor.",
@@ -593,39 +593,39 @@
         "checks": "kontroller",
         "rules": "regler",
         "triggered": "udløst",
-        "skipped": "sprunget over",
         "injected": "indsat",
         "blockedBy": "blokeret af",
         "request": "forespørgsel",
         "response": "svar",
-        "applied": "anvendt",
-        "rolledBack": "rullet tilbage",
-        "turn": "TUR #{{n}}",
-        "attempts": "forsøg: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Blokeret",
           "error": "Fejl",
-          "incomplete": "Ufuldstændig"
+          "incomplete": "Ufuldstændig",
+          "ok": "OK"
         },
-        "unknown": "ukendt"
+        "unknown": "ukendt",
+        "turn": "TUR #{{n}}",
+        "attempts": "forsøg: {{n}}",
+        "applied": "anvendt",
+        "rolledBack": "rullet tilbage",
+        "skipped": "sprunget over"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
       "responseJson": "svar-JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING-KALD",
-      "fallbackAttempt": "Tilbagefald #{{attempt}}",
+      "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Embedding-model",
       "upstreamModel": "Upstream-model",
       "provider": "Udbyder",
       "source": "Kilde",
       "endpoint": "Endpoint",
-      "cacheHit": "Cache-hit",
+      "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL forlænget",
       "model": "Model",
       "similarity": "Lighed",
       "embedding": "Embedding",
-      "cacheMiss": "Cache-miss",
+      "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UDELUKKET AF GRÆNSER",
       "finalRanking": "ENDELIG RANGERING",
       "noRankingData": "Ingen rangeringsdata (posten kan være korrupt eller fra en ældre version)",
@@ -666,7 +666,7 @@
       "tok": "{{value}} tok",
       "reason": "grund",
       "budgetBlocked": "BUDGET BLOKERET",
-      "budgetOk": "Budget OK",
+      "budgetOk": "BUDGET OK",
       "egressSent": "UDGÅENDE SENDT",
       "status": "status",
       "encoding": "kodning",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} returnerede en fejl.",
         "failedBudget": "{{model}} har overskredet sit budget."
       },
+      "cacheAffinity": {
+        "kept": "Samtalen forbliver på {{model}}, modellen der betjente den forrige tur.",
+        "keptSkipped": "Ikke spurgt, for at bevare den: {{policies}}.",
+        "resultKept": "Samtalen forbliver på {{model}}: ingen model blev bedt om at beslutte.",
+        "released": {
+          "limit": "{{model}} har nået en grænse, så samtalen dirigeres igen.",
+          "privacy": "{{model}} opfylder ikke privatlivskravene, så samtalen dirigeres igen.",
+          "resilience": "{{model}} er i nedkøling eller forbindelsen svigter, så samtalen dirigeres igen.",
+          "excluded_by_policy": "En politik udelukkede {{model}}, så samtalen dirigeres igen.",
+          "model_unavailable": "{{model}} er ikke længere tilgængelig for denne router, så samtalen dirigeres igen.",
+          "client_model": "Klienten bad om en anden model end {{model}}, så samtalen dirigeres igen.",
+          "demoted": "{{policies}} flyttede {{model}} til slutningen, så samtalen dirigeres igen."
+        },
+        "notApplied": {
+          "no_identity": "Ingen samtale kunne genkendes: ingen model beholdes.",
+          "no_state": "Ingen tidligere tur huskes (første tur, over 1 time, eller komprimeret historik): ingen model beholdes."
+        }
+      },
       "compat": {
         "title": "Ræsonnement slået fra",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Passer",
         "compacted": "Komprimeret",
         "target-missed": "Mål ikke nået",
-        "skipped": "Sprunget over",
         "unchecked": "Ikke kontrolleret",
         "disabled": "Kontrol slået fra",
-        "applied": "Anvendt",
         "noop": "Ingen ændring",
         "skipped-class": "Sprunget over efter klasse",
-        "failed": "Mislykkedes"
+        "failed": "Mislykkedes",
+        "applied": "Anvendt",
+        "skipped": "Sprunget over"
       },
       "compactorReason": {
         "last-candidate": "Der er ingen kandidat tilbage efter denne, så forespørgslen sendes, som den er.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Resumémodellen svarede ikke i tide.",
         "empty-summary": "Resumémodellen returnerede et tomt resumé.",
         "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen."
-      },
-      "cacheAffinity": {
-        "kept": "Samtalen forbliver på {{model}}, modellen der betjente den forrige tur.",
-        "keptSkipped": "Ikke spurgt, for at bevare den: {{policies}}.",
-        "resultKept": "Samtalen forbliver på {{model}}: ingen model blev bedt om at beslutte.",
-        "released": {
-          "limit": "{{model}} har nået en grænse, så samtalen dirigeres igen.",
-          "privacy": "{{model}} opfylder ikke privatlivskravene, så samtalen dirigeres igen.",
-          "resilience": "{{model}} er i nedkøling eller forbindelsen svigter, så samtalen dirigeres igen.",
-          "excluded_by_policy": "En politik udelukkede {{model}}, så samtalen dirigeres igen.",
-          "model_unavailable": "{{model}} er ikke længere tilgængelig for denne router, så samtalen dirigeres igen.",
-          "client_model": "Klienten bad om en anden model end {{model}}, så samtalen dirigeres igen.",
-          "demoted": "{{policies}} flyttede {{model}} til slutningen, så samtalen dirigeres igen."
-        },
-        "notApplied": {
-          "no_identity": "Ingen samtale kunne genkendes: ingen model beholdes.",
-          "no_state": "Ingen tidligere tur huskes (første tur, over 1 time, eller komprimeret historik): ingen model beholdes."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1498,7 +1498,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Indgående Webhook"
+          "description": "Teams Incoming Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1529,9 +1529,9 @@
         "systemShutdown": "System – Nedlukning",
         "systemUpdateAvailable": "System – Opdatering tilgængelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
-        "quotaThresholdReached": "Budget – Modelkvote tæt på grænsen",
-        "quotaExhausted": "Budget – Modelkvote udtømt",
-        "quotaReset": "Budget – Modelkvote nulstillet",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget – Højt kvoteforbrug"
       },
       "removeChannelTooltip": "Fjern kanal",
@@ -1604,12 +1604,12 @@
           "username": "Brugernavn",
           "password": "Adgangskode",
           "awsRegion": "AWS-region",
-          "accessKeyId": "Adgangsnøgle-ID",
-          "secretAccessKey": "Hemmelig adgangsnøgle",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-nøgle",
           "connectionString": "Forbindelsesstreng",
-          "clientId": "Klient-ID",
-          "clientSecret": "Klienthemmelighed",
+          "clientId": "Client ID",
+          "clientSecret": "Client secret",
           "refreshToken": "Opfriskningstoken",
           "url": "URL",
           "method": "Metode",
@@ -1782,7 +1782,7 @@
         },
         "influxdb": {
           "label": "InfluxDB",
-          "description": "push — linjeprotokol"
+          "description": "push — line protocol"
         },
         "webhook": {
           "label": "Webhook",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Vælg, hvem der betjener dem, for at gemme.",
         "auxiliaryModelRequired": "Vælg den model, der betjener dem, for at gemme.",
         "auxiliaryClassifierHint": "Modellen, der betjener dem, vurderer også sikkerheden af Claude Code-kommandoer i automatisk tilstand: en Claude-model anbefales.",
-        "inhibitCacheRewrites": "Cachelagret del af samtalen",
-        "inhibitCacheRewritesHint": "Til: optimeringer og komprimeringen lader det allerede sendte være uændret. Fra: optimeringer og komprimeringen må omskrive det, som en udbyder med promptcache allerede har modtaget; en tabt cache betales igen for hele konteksten til 1,25 gange inputprisen.",
-        "inhibitCacheRewritesToggle": "Forhindr omskrivning af den cachelagrede del",
-        "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
-        "inhibitCostlierModels": "Dyrere modeller",
-        "inhibitCostlierModelsHint": "Til: modeller, der er dyrere end den, klienten bad om, udelades, også reservemodeller.",
-        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Send også denne routers begivenheder til disse kanaler, ud over de kanaler der matcher globalt.",
         "saveChanges": "Gem ændringer",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Giver besked én gang pr. UTC-time, når tokens på kvotemodeller overstiger tærsklen.",
         "quotaAlertToggle": "Giv besked over tærsklen",
         "quotaAlertTokens": "Tokens pr. time",
-        "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1."
+        "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1.",
+        "inhibitCacheRewrites": "Cachelagret del af samtalen",
+        "inhibitCacheRewritesHint": "Til: optimeringer og komprimeringen lader det allerede sendte være uændret. Fra: optimeringer og komprimeringen må omskrive det, som en udbyder med promptcache allerede har modtaget; en tabt cache betales igen for hele konteksten til 1,25 gange inputprisen.",
+        "inhibitCacheRewritesToggle": "Forhindr omskrivning af den cachelagrede del",
+        "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
+        "inhibitCostlierModels": "Dyrere modeller",
+        "inhibitCostlierModelsHint": "Til: modeller, der er dyrere end den, klienten bad om, udelades, også reservemodeller.",
+        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model"
       }
     },
     "orchestrator": {
@@ -2703,7 +2703,7 @@
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Tidsudløb (ms)",
+      "timeout": "Timeout (ms)",
       "maxInput": "Længste svar der omskrives (tegn)",
       "maxOutput": "Længste accepterede omskrivning (tegn)",
       "maxCost": "Ekstra omkostningsloft pr. omskrivning (USD)",
@@ -3005,8 +3005,8 @@
         "model": "Model",
         "provider": "Udbyder",
         "context": "Kontekst",
-        "input": "Inddata / 1M",
-        "output": "Udgang / 1M"
+        "input": "Input / 1M",
+        "output": "Output / 1M"
       },
       "badges": {
         "configured": "Konfigureret",
@@ -3163,8 +3163,8 @@
       "pricing": {
         "title": "Prissætning og kontekst",
         "description": "Omkostningsparametre og behandlingsgrænser brugt til fakturering og routing.",
-        "inputPerMillion": "Inddata $/1M",
-        "outputPerMillion": "Udgang $/1M",
+        "inputPerMillion": "Input $/1M",
+        "outputPerMillion": "Output $/1M",
         "cachePerMillion": "Cache-læsning $/1M",
         "cacheWritePerMillion": "Cache-skrivning $/1M",
         "optional": "(valgfrit)",
@@ -3278,8 +3278,8 @@
       "columns": {
         "id": "ID",
         "provider": "Udbyder",
-        "input": "Inddata $/1M",
-        "output": "Udgang $/1M",
+        "input": "Input $/1M",
+        "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Kontekststørrelse",
         "status": "Status",
@@ -3294,7 +3294,7 @@
         "verify": "Kør overensstemmelsestjek"
       },
       "pagination": {
-        "total": "({{count}} modeller)",
+        "total": "({{count}} model)",
         "total_other": "({{count}} modeller)",
         "previous": "← Forrige",
         "next": "Næste →",
@@ -4021,7 +4021,7 @@
         "accessoryOnly": "Kun hjælpeforespørgsler",
         "cacheSwitch": "Modelskift",
         "cacheSwitchOn": "Kun modelskift",
-        "httpStatus": "HTTP-status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Ukendt"
       },
       "caller": {
@@ -4129,7 +4129,7 @@
         "endUser": "Slutbruger",
         "tags": "Tags",
         "auxiliary": "Hjælpeforespørgsel",
-        "httpStatus": "HTTP-status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Ukendt"
       },
       "errorMessage": "Fejlmeddelelse",
@@ -4264,7 +4264,7 @@
       "tokens": "tokens",
       "compactorSaved": "Sparet af compactoren (estimat)",
       "compactorWindow": "Compactorens vindue",
-      "compactorWindowOf": "{{model}}, {{window}} tokener",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Omkostning ved compactorens opsummering",
       "cacheRead": "Læst fra cachen",
       "cacheSaved": "Sparet af cachen (estimat)",
@@ -5192,7 +5192,7 @@
       "notUsed": "Bruges ikke af nogen router med krav.",
       "eligible": "opfylder kravene",
       "excluded": "er udelukket",
-      "open": "Åbn routingfanen",
+      "open": "Open routing tab",
       "loadFailed": "Kunne ikke indlæse effekten på routere."
     }
   },
@@ -5659,7 +5659,7 @@
       "tenant": "B2C-tenantnavn",
       "policy": "Brugerflow (policy)",
       "region": "AWS-region",
-      "userPoolId": "Brugerpulje-ID",
+      "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization-URL",
       "tokenUrl": "Token-URL",
       "userinfoUrl": "Userinfo-URL",
@@ -5696,12 +5696,12 @@
       "id": "Identifikator",
       "idHint": "Små bogstaver, tal og bindestreger. Kan ikke ændres senere.",
       "lockedHint": "Låst mens konti er tilknyttet. For at forbinde en anden identitetsudbyder, opret et nyt logon-system.",
-      "clientId": "Klient-ID",
-      "clientSecret": "Klienthemmelighed",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Gemt: efterlad tom for at beholde",
       "secretNone": "Ingen (public client, PKCE)",
       "removeSecret": "Fjern den gemte secret",
-      "redirectUri": "Omdirigerings-URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Denne adresse bruger localhost, så udbyderen ville sende folk tilbage til det forkerte sted. Sæt tjenestens offentlige URL først (Indstillinger › Generelt).",
       "enabled": "Aktiv",
       "enabledHint": "Tilføjer en knap for dette system på login-siden.",

@@ -593,22 +593,22 @@
         "checks": "بررسی‌ها",
         "rules": "قاعده‌ها",
         "triggered": "فعال‌شده",
-        "skipped": "رد شد",
         "injected": "تزریق‌شده",
         "blockedBy": "مسدودشده توسط",
         "request": "درخواست",
         "response": "پاسخ",
-        "applied": "اعمال شد",
-        "rolledBack": "برگردانده شد",
-        "turn": "نوبت #{{n}}",
-        "attempts": "تلاش‌ها: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "مسدود شد",
           "error": "خطا",
-          "incomplete": "ناتمام"
+          "incomplete": "ناتمام",
+          "ok": "OK"
         },
-        "unknown": "ناشناخته"
+        "unknown": "ناشناخته",
+        "turn": "نوبت #{{n}}",
+        "attempts": "تلاش‌ها: {{n}}",
+        "applied": "اعمال شد",
+        "rolledBack": "برگردانده شد",
+        "skipped": "رد شد"
       },
       "systemPrompt": "پرامپت سیستمی",
       "responseText": "متن پاسخ",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} خطا برگرداند.",
         "failedBudget": "{{model}} از بودجه خود فراتر رفته است."
       },
+      "cacheAffinity": {
+        "kept": "گفت‌وگو روی {{model}} باقی می‌ماند، مدلی که در نوبت قبلی پاسخ داد.",
+        "keptSkipped": "پرسیده نشد، برای حفظ آن: {{policies}}.",
+        "resultKept": "گفت‌وگو روی {{model}} باقی می‌ماند: هیچ مدلی برای تصمیم‌گیری فراخوانی نشد.",
+        "released": {
+          "limit": "{{model}} به یک محدودیت رسیده است، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
+          "privacy": "{{model}} نیازمندی‌های حریم خصوصی را برآورده نمی‌کند، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
+          "resilience": "{{model}} در حال بازیابی یا اتصالش دچار مشکل است، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
+          "excluded_by_policy": "یک سیاست {{model}} را مستثنی کرد، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
+          "model_unavailable": "{{model}} دیگر برای این router در دسترس نیست، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
+          "client_model": "کلاینت مدل دیگری غیر از {{model}} را درخواست کرد، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
+          "demoted": "{{policies}} {{model}} را به انتها منتقل کردند، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود."
+        },
+        "notApplied": {
+          "no_identity": "هیچ گفت‌وگویی قابل شناسایی نبود: هیچ مدلی حفظ نشد.",
+          "no_state": "هیچ نوبت قبلی به‌خاطر سپرده نشده (نوبت اول، بیش از 1 ساعت گذشته، یا تاریخچه فشرده): هیچ مدلی نگه داشته نمی‌شود."
+        }
+      },
       "compat": {
         "title": "استدلال خاموش شد",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "جا می‌شود",
         "compacted": "فشرده شد",
         "target-missed": "به هدف نرسید",
-        "skipped": "رد شد",
         "unchecked": "بررسی نشد",
         "disabled": "بررسی خاموش است",
-        "applied": "اعمال شد",
         "noop": "بدون تغییر",
         "skipped-class": "به‌دلیل رده رد شد",
-        "failed": "ناموفق"
+        "failed": "ناموفق",
+        "applied": "اعمال شد",
+        "skipped": "رد شد"
       },
       "compactorReason": {
         "last-candidate": "پس از این نامزدی نمی‌ماند، پس درخواست همان‌گونه فرستاده می‌شود.",
@@ -957,24 +975,6 @@
         "summary-timeout": "مدل خلاصه‌سازی به‌موقع پاسخ نداد.",
         "empty-summary": "مدل خلاصه‌سازی خلاصهٔ خالی برگرداند.",
         "no-valid-splice": "خلاصه را نمی‌شد در گفتگو قرار داد."
-      },
-      "cacheAffinity": {
-        "kept": "گفت‌وگو روی {{model}} باقی می‌ماند، مدلی که در نوبت قبلی پاسخ داد.",
-        "keptSkipped": "پرسیده نشد، برای حفظ آن: {{policies}}.",
-        "resultKept": "گفت‌وگو روی {{model}} باقی می‌ماند: هیچ مدلی برای تصمیم‌گیری فراخوانی نشد.",
-        "released": {
-          "limit": "{{model}} به یک محدودیت رسیده است، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
-          "privacy": "{{model}} نیازمندی‌های حریم خصوصی را برآورده نمی‌کند، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
-          "resilience": "{{model}} در حال بازیابی یا اتصالش دچار مشکل است، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
-          "excluded_by_policy": "یک سیاست {{model}} را مستثنی کرد، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
-          "model_unavailable": "{{model}} دیگر برای این router در دسترس نیست، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
-          "client_model": "کلاینت مدل دیگری غیر از {{model}} را درخواست کرد، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود.",
-          "demoted": "{{policies}} {{model}} را به انتها منتقل کردند، بنابراین گفت‌وگو دوباره مسیر‌دهی می‌شود."
-        },
-        "notApplied": {
-          "no_identity": "هیچ گفت‌وگویی قابل شناسایی نبود: هیچ مدلی حفظ نشد.",
-          "no_state": "هیچ نوبت قبلی به‌خاطر سپرده نشده (نوبت اول، بیش از 1 ساعت گذشته، یا تاریخچه فشرده): هیچ مدلی نگه داشته نمی‌شود."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "بودجه – سهمیه مدل در آستانه محدودیت",
-        "quotaExhausted": "بودجه – سهمیه مدل به پایان رسیده",
-        "quotaReset": "بودجه – بازنشانی سهمیه مدل",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است"
       },
       "removeChannelTooltip": "حذف کانال",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "برای ذخیره، انتخاب کنید چه کسی پاسخ می‌دهد.",
         "auxiliaryModelRequired": "برای ذخیره، مدلی را که پاسخ می‌دهد انتخاب کنید.",
         "auxiliaryClassifierHint": "مدلی که پاسخ می‌دهد ایمنی فرمان‌های Claude Code را در حالت خودکار هم داوری می‌کند: یک مدل Claude توصیه می‌شود.",
-        "inhibitCacheRewrites": "بخش کش‌شدهٔ گفتگو",
-        "inhibitCacheRewritesHint": "روشن: بهینه‌سازها و فشرده‌ساز آنچه را قبلاً ارسال شده بدون تغییر می‌گذارند. خاموش: بهینه‌سازها و فشرده‌ساز می‌توانند آنچه را ارائه‌دهندهٔ دارای کش پرامپت قبلاً دریافت کرده بازنویسی کنند؛ کش ازدست‌رفته دوباره برای کل زمینه با ۱٫۲۵ برابر قیمت ورودی پرداخت می‌شود.",
-        "inhibitCacheRewritesToggle": "جلوگیری از بازنویسی بخش کش‌شده",
-        "inhibitCacheRewritesNoPermission": "برای تغییر این مورد مجوز «{{permission}}» لازم است.",
-        "inhibitCostlierModels": "مدل‌های گران‌تر",
-        "inhibitCostlierModelsHint": "روشن: مدل‌های گران‌تر از مدل درخواستی کلاینت، از جمله جایگزین‌ها، کنار گذاشته می‌شوند.",
-        "inhibitCostlierModelsToggle": "جلوگیری از ارائهٔ مدل گران‌تر",
         "notificationChannels": "کانال‌های اطلاع‌رسانی",
         "notificationChannelsHint": "رویدادهای این روتور علاوه بر کانال‌های سراسری، به این کانال‌ها نیز ارسال می‌شوند.",
         "saveChanges": "ذخیره تغییرات",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "هر ساعت UTC یک بار وقتی توکن‌های مدل‌های سهمیه‌ای از آستانه بگذرند اعلان می‌دهد.",
         "quotaAlertToggle": "اعلان بالای آستانه",
         "quotaAlertTokens": "توکن در ساعت",
-        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱."
+        "quotaAlertTokensInvalid": "یک عدد صحیح توکن در ساعت وارد کنید، حداقل ۱.",
+        "inhibitCacheRewrites": "بخش کش‌شدهٔ گفتگو",
+        "inhibitCacheRewritesHint": "روشن: بهینه‌سازها و فشرده‌ساز آنچه را قبلاً ارسال شده بدون تغییر می‌گذارند. خاموش: بهینه‌سازها و فشرده‌ساز می‌توانند آنچه را ارائه‌دهندهٔ دارای کش پرامپت قبلاً دریافت کرده بازنویسی کنند؛ کش ازدست‌رفته دوباره برای کل زمینه با ۱٫۲۵ برابر قیمت ورودی پرداخت می‌شود.",
+        "inhibitCacheRewritesToggle": "جلوگیری از بازنویسی بخش کش‌شده",
+        "inhibitCacheRewritesNoPermission": "برای تغییر این مورد مجوز «{{permission}}» لازم است.",
+        "inhibitCostlierModels": "مدل‌های گران‌تر",
+        "inhibitCostlierModelsHint": "روشن: مدل‌های گران‌تر از مدل درخواستی کلاینت، از جمله جایگزین‌ها، کنار گذاشته می‌شوند.",
+        "inhibitCostlierModelsToggle": "جلوگیری از ارائهٔ مدل گران‌تر"
       }
     },
     "orchestrator": {
@@ -5192,7 +5192,7 @@
       "notUsed": "توسط هیچ روتری با الزامات استفاده نمی‌شود.",
       "eligible": "الزامات را برآورده می‌کند",
       "excluded": "کنار گذاشته می‌شود",
-      "open": "باز کردن تب مسیریابی",
+      "open": "Open routing tab",
       "loadFailed": "بارگذاری تأثیر بر روترها ممکن نشد."
     }
   },
@@ -5261,7 +5261,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "حروف کوچک، اعداد و خط تیره. پس از ایجاد ثابت است؛ قبل از نام ابزارها قرار می‌گیرد.",
-      "url": "URL (HTTP قابل پخش)",
+      "url": "URL (Streamable HTTP)",
       "headers": "هدرهای ارسالی به سرور",
       "headersHint": "برای احراز هویت سرور. مقادیر رمزنگاری و دیگر نمایش داده نمی‌شوند؛ برای نگه داشتن مقدار، خالی بگذارید.",
       "timeout": "مهلت (ثانیه)",
@@ -5344,7 +5344,7 @@
       "removeSecret": "حذف رمز ذخیره‌شده",
       "scope": "اسکوپ‌ها",
       "scopeHint": "خالی بگذارید تا همان مواردی که سرور اعلام می‌کند درخواست شود.",
-      "redirectUri": "URI هدایت",
+      "redirectUri": "Redirect URI",
       "redirectUriHint": "آن را در جایی که کلاینت را به‌صورت دستی ایجاد می‌کنید وارد کنید.",
       "errors": {
         "required": "ابتدا سرور را مجاز کنید.",
@@ -5644,7 +5644,7 @@
         "description": "ورود با نام کاربری و رمز عبور یک دایرکتوری LDAP."
       },
       "active-directory": {
-        "name": "دایرکتوری فعال",
+        "name": "Active Directory",
         "description": "ورود با نام حساب Windows و رمز عبور یک دامنه Active Directory."
       }
     },
@@ -5653,16 +5653,16 @@
       "serverUrl": "آدرس سرور",
       "realm": "Realm",
       "domain": "دامنهٔ Okta",
-      "authServer": "سرور مجوز",
+      "authServer": "Authorization server",
       "allowedDomains": "دامنه‌های مجاز",
-      "tenantId": "شناسه مستاجر",
+      "tenantId": "Tenant ID",
       "tenant": "نام tenant در B2C",
       "policy": "جریان کاربر (policy)",
       "region": "منطقهٔ AWS",
-      "userPoolId": "شناسه استخر کاربری",
-      "authorizationUrl": "URL مجوز",
-      "tokenUrl": "URL توکن",
-      "userinfoUrl": "URL اطلاعات کاربر",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "فیلد ID",
       "emailField": "فیلد ایمیل",
       "nameField": "فیلد نام",
@@ -5696,12 +5696,12 @@
       "id": "شناسه",
       "idHint": "حروف کوچک انگلیسی، اعداد و خط تیره. بعداً قابل تغییر نیست.",
       "lockedHint": "هنگام متصل بودن حساب‌ها قفل است. برای اتصال ارائه‌دهندهٔ هویت دیگر، یک سامانهٔ ورود جدید بسازید.",
-      "clientId": "شناسه کلاینت",
-      "clientSecret": "کلید مخفی کلاینت",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "ذخیره‌شده: برای نگه داشتن، خالی بگذارید.",
       "secretNone": "هیچ (client عمومی، PKCE)",
       "removeSecret": "حذف راز ذخیره‌شده",
-      "redirectUri": "URI هدایت",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "این آدرس از localhost استفاده می‌کند، بنابراین ارائه‌دهنده افراد را به مکان اشتباه بازمی‌گرداند. ابتدا آدرس عمومی سرویس را تنظیم کنید (تنظیمات › عمومی).",
       "enabled": "فعال",
       "enabledHint": "برای این سامانه یک دکمه در صفحهٔ ورود اضافه می‌کند.",

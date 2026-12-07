@@ -593,22 +593,22 @@
         "checks": "verificações",
         "rules": "regras",
         "triggered": "acionadas",
-        "skipped": "pulado",
         "injected": "injetadas",
         "blockedBy": "bloqueada por",
         "request": "requisição",
         "response": "resposta",
-        "applied": "aplicado",
-        "rolledBack": "revertido",
-        "turn": "TURNO #{{n}}",
-        "attempts": "tentativas: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Bloqueada",
           "error": "Erro",
-          "incomplete": "Incompleta"
+          "incomplete": "Incompleta",
+          "ok": "OK"
         },
-        "unknown": "desconhecido"
+        "unknown": "desconhecido",
+        "turn": "TURNO #{{n}}",
+        "attempts": "tentativas: {{n}}",
+        "applied": "aplicado",
+        "rolledBack": "revertido",
+        "skipped": "pulado"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto de resposta",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} retornou um erro.",
         "failedBudget": "{{model}} ultrapassou o orçamento."
       },
+      "cacheAffinity": {
+        "kept": "A conversa permanece em {{model}}, o modelo que atendeu o turno anterior.",
+        "keptSkipped": "Não foi consultado, para mantê-lo: {{policies}}.",
+        "resultKept": "A conversa permanece em {{model}}: nenhum modelo foi solicitado a decidir.",
+        "released": {
+          "limit": "{{model}} atingiu um limite, portanto a conversa é roteada novamente.",
+          "privacy": "{{model}} não atende aos requisitos de privacidade, portanto a conversa é roteada novamente.",
+          "resilience": "{{model}} está em período de espera ou sua conexão está falhando, portanto a conversa é roteada novamente.",
+          "excluded_by_policy": "Uma política excluiu {{model}}, portanto a conversa é roteada novamente.",
+          "model_unavailable": "{{model}} não está mais disponível para este router, portanto a conversa é roteada novamente.",
+          "client_model": "O cliente solicitou um modelo diferente de {{model}}, portanto a conversa é roteada novamente.",
+          "demoted": "{{policies}} moveu {{model}} para o final, portanto a conversa é roteada novamente."
+        },
+        "notApplied": {
+          "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo foi mantido.",
+          "no_state": "Nenhum turno anterior é lembrado (primeiro turno, mais de 1 hora, ou histórico compactado): nenhum modelo é mantido."
+        }
+      },
       "compat": {
         "title": "Raciocínio desativado",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Cabe",
         "compacted": "Compactada",
         "target-missed": "Meta não atingida",
-        "skipped": "Pulado",
         "unchecked": "Não verificada",
         "disabled": "Verificação desligada",
-        "applied": "Aplicado",
         "noop": "Sem alteração",
         "skipped-class": "Pulada pela classe",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "applied": "Aplicado",
+        "skipped": "Pulado"
       },
       "compactorReason": {
         "last-candidate": "Não resta nenhum candidato depois deste, então a requisição é enviada como está.",
@@ -957,24 +975,6 @@
         "summary-timeout": "O modelo de resumo não respondeu a tempo.",
         "empty-summary": "O modelo de resumo devolveu um resumo vazio.",
         "no-valid-splice": "Não foi possível inserir o resumo na conversa."
-      },
-      "cacheAffinity": {
-        "kept": "A conversa permanece em {{model}}, o modelo que atendeu o turno anterior.",
-        "keptSkipped": "Não foi consultado, para mantê-lo: {{policies}}.",
-        "resultKept": "A conversa permanece em {{model}}: nenhum modelo foi solicitado a decidir.",
-        "released": {
-          "limit": "{{model}} atingiu um limite, portanto a conversa é roteada novamente.",
-          "privacy": "{{model}} não atende aos requisitos de privacidade, portanto a conversa é roteada novamente.",
-          "resilience": "{{model}} está em período de espera ou sua conexão está falhando, portanto a conversa é roteada novamente.",
-          "excluded_by_policy": "Uma política excluiu {{model}}, portanto a conversa é roteada novamente.",
-          "model_unavailable": "{{model}} não está mais disponível para este router, portanto a conversa é roteada novamente.",
-          "client_model": "O cliente solicitou um modelo diferente de {{model}}, portanto a conversa é roteada novamente.",
-          "demoted": "{{policies}} moveu {{model}} para o final, portanto a conversa é roteada novamente."
-        },
-        "notApplied": {
-          "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo foi mantido.",
-          "no_state": "Nenhum turno anterior é lembrado (primeiro turno, mais de 1 hora, ou histórico compactado): nenhum modelo é mantido."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1448,6 +1448,7 @@
         "usage": "Histórico de solicitações",
         "activity": "Atividade",
         "records_one": "{{formatted}} registro",
+        "records_many": "{{formatted}} registros",
         "records_other": "{{formatted}} registros",
         "since": "desde {{date}}",
         "empty": "Vazio, sem registros",
@@ -1529,9 +1530,9 @@
         "systemShutdown": "Sistema - encerramento",
         "systemUpdateAvailable": "Sistema - atualização disponível",
         "systemPermissionsUnsafe": "Sistema – Permissões de arquivo não seguras",
-        "quotaThresholdReached": "Orçamento – cota do modelo perto do limite",
-        "quotaExhausted": "Orçamento – cota do modelo esgotada",
-        "quotaReset": "Orçamento – cota do modelo zerada",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Orçamento - consumo de cota alto"
       },
       "removeChannelTooltip": "Remover canal",
@@ -2226,13 +2227,6 @@
         "auxiliaryServeWithRequired": "Escolha quem as atende para salvar.",
         "auxiliaryModelRequired": "Escolha o modelo que as atende para salvar.",
         "auxiliaryClassifierHint": "O modelo que as atende também avalia a segurança dos comandos do Claude Code no modo auto: recomenda-se um modelo Claude.",
-        "inhibitCacheRewrites": "Parte da conversa em cache",
-        "inhibitCacheRewritesHint": "Ligado: os otimizadores e o compactador mantêm sem alterações o que já foi enviado. Desligado: os otimizadores e o compactador podem reescrever o que um provedor com cache de prompt já recebeu; um cache perdido é pago de novo sobre todo o contexto a 1,25 vez o preço de entrada.",
-        "inhibitCacheRewritesToggle": "Impedir a reescrita da parte em cache",
-        "inhibitCacheRewritesNoPermission": "Para alterar isto é preciso a permissão «{{permission}}».",
-        "inhibitCostlierModels": "Modelos mais caros",
-        "inhibitCostlierModelsHint": "Ligado: modelos mais caros que o pedido pelo cliente são excluídos, inclusive as alternativas.",
-        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também envie eventos deste router para esses canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Salvar alterações",
@@ -2249,7 +2243,14 @@
         "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de cota passam do limite.",
         "quotaAlertToggle": "Notificar acima do limite",
         "quotaAlertTokens": "Tokens por hora",
-        "quotaAlertTokensInvalid": "Digite um número inteiro de tokens por hora, no mínimo 1."
+        "quotaAlertTokensInvalid": "Digite um número inteiro de tokens por hora, no mínimo 1.",
+        "inhibitCacheRewrites": "Parte da conversa em cache",
+        "inhibitCacheRewritesHint": "Ligado: os otimizadores e o compactador mantêm sem alterações o que já foi enviado. Desligado: os otimizadores e o compactador podem reescrever o que um provedor com cache de prompt já recebeu; um cache perdido é pago de novo sobre todo o contexto a 1,25 vez o preço de entrada.",
+        "inhibitCacheRewritesToggle": "Impedir a reescrita da parte em cache",
+        "inhibitCacheRewritesNoPermission": "Para alterar isto é preciso a permissão «{{permission}}».",
+        "inhibitCostlierModels": "Modelos mais caros",
+        "inhibitCostlierModelsHint": "Ligado: modelos mais caros que o pedido pelo cliente são excluídos, inclusive as alternativas.",
+        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro"
       }
     },
     "orchestrator": {
@@ -2703,7 +2704,7 @@
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Tempo limite (ms)",
+      "timeout": "Timeout (ms)",
       "maxInput": "Maior resposta a reescrever (caracteres)",
       "maxOutput": "Maior reescrita aceita (caracteres)",
       "maxCost": "Limite de custo extra por reescrita (USD)",
@@ -5192,7 +5193,7 @@
       "notUsed": "Não usado por nenhum roteador com requisitos.",
       "eligible": "atende aos requisitos",
       "excluded": "está excluído",
-      "open": "Abrir aba de roteamento",
+      "open": "Open routing tab",
       "loadFailed": "Não foi possível carregar o efeito nos roteadores."
     }
   },
@@ -5659,10 +5660,10 @@
       "tenant": "Nome do tenant B2C",
       "policy": "Fluxo de usuário (policy)",
       "region": "Região AWS",
-      "userPoolId": "ID do pool de usuários",
-      "authorizationUrl": "URL de autorização",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
-      "userinfoUrl": "URL de userinfo",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Campo ID",
       "emailField": "Campo de e-mail",
       "nameField": "Campo nome",
@@ -5697,11 +5698,11 @@
       "idHint": "Letras minúsculas, dígitos e traços. Não pode ser alterado depois.",
       "lockedHint": "Bloqueado enquanto contas estão vinculadas. Para conectar um provedor diferente, crie um novo sistema de login.",
       "clientId": "Client ID",
-      "clientSecret": "Segredo do cliente",
+      "clientSecret": "Client secret",
       "secretKept": "Armazenado: deixe em branco para mantê-lo",
       "secretNone": "Nenhum (public client, PKCE)",
       "removeSecret": "Remover o client secret armazenado",
-      "redirectUri": "URI de redirecionamento",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Este endereço usa localhost, então o provedor enviaria as pessoas de volta para o lugar errado. Defina primeiro a public URL do serviço (Configurações › Geral).",
       "enabled": "Ativo",
       "enabledHint": "Adiciona um botão para este sistema na página de login.",

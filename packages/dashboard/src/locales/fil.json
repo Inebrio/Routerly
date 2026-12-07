@@ -454,7 +454,7 @@
       "piiEntity": {
         "EMAIL": "Email",
         "PHONE": "Numero ng telepono",
-        "CREDIT_CARD": "Kredit card",
+        "CREDIT_CARD": "Credit card",
         "SSN": "Numero ng social security",
         "IBAN": "IBAN"
       },
@@ -493,7 +493,7 @@
       "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Iwanang blangko upang panatilihin ang umiiral na halaga",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Token ng sesyon",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(opsyonal, para sa pansamantalang kredensyal)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
       "gcpProjectId": "GCP project ID",
@@ -508,15 +508,15 @@
       "webProvider": {
         "unofficialWarningTitle": "Hindi opisyal na provider — gamitin sa iyong sariling panganib.",
         "unofficialWarningBody": "Ang integration na ito ay umaasa sa isang undocumented internal API na maaaring magbago o masira nang walang paunawa. Maaari itong labagin ang terms of service ng provider at maging sanhi ng suspension ng account.",
-        "accessTokenLabel": "Token ng access",
-        "sessionTokenLabel": "Token ng sesyon",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "I-paste ang value ng sessionKey cookie (sk-ant-sid…)",
         "openaiInstructions": "Habang naka-login sa ChatGPT, buksan ang <code>https://chatgpt.com/api/auth/session</code> sa bagong tab. Kopyahin ang halaga ng field na <code>accessToken</code> (nagsisimula sa <code>eyJ</code>). Ang token ay may bisa sa humigit-kumulang 10 araw; mag-paste ng bago kapag nagsimulang mag-fail ang test na may 401. Para sa maaasahang access, punan din ang <strong>cf_clearance</strong> field sa ibaba.",
         "anthropicInstructions": "<strong>Paano makuha ang iyong session key:</strong> Habang naka-log in sa <code>https://claude.ai</code>, pindutin ang F12 para buksan ang DevTools. Chrome/Edge: <strong>Application</strong> → Cookies → <code>https://claude.ai</code>. Firefox: <strong>Storage</strong> → Cookies → <code>https://claude.ai</code>. Kopyahin ang <strong>Value</strong> ng cookie na <code>sessionKey</code> (nagsisimula sa <code>sk-ant-sid</code>, halimbawa <code>sk-ant-sid02-</code>). Ito ay isang HttpOnly cookie, kaya hindi ito nakikita sa console ng page. Nananatili itong valid hanggang mag-log out ka o mag-expire; mag-paste ng bago kung magsimulang mag-fail ang Test."
       },
       "subscriptionProvider": {
-        "oauthTokenLabel": "OAuth token ng subscription",
+        "oauthTokenLabel": "Subscription OAuth token",
         "authFilePathLabel": "Path ng auth file",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
         "authFilePathPlaceholder": "/path/to/auth.json",
@@ -593,30 +593,30 @@
         "checks": "mga pagsusuri",
         "rules": "mga tuntunin",
         "triggered": "na-trigger",
-        "skipped": "nilaktawan",
         "injected": "isiningit",
         "blockedBy": "hinarang ng",
         "request": "kahilingan",
         "response": "tugon",
-        "applied": "inilapat",
-        "rolledBack": "ibinalik",
-        "turn": "PAGKAKATAON #{{n}}",
-        "attempts": "mga pagsubok: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Hinarang",
           "error": "Error",
-          "incomplete": "Hindi kumpleto"
+          "incomplete": "Hindi kumpleto",
+          "ok": "OK"
         },
-        "unknown": "hindi alam"
+        "unknown": "hindi alam",
+        "turn": "PAGKAKATAON #{{n}}",
+        "attempts": "mga pagsubok: {{n}}",
+        "applied": "inilapat",
+        "rolledBack": "ibinalik",
+        "skipped": "nilaktawan"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
       "responseJson": "response JSON",
-      "cacheEmbeddingCall": "TAWAG NG CACHE EMBEDDING",
+      "cacheEmbeddingCall": "CACHE EMBEDDING CALL",
       "fallbackAttempt": "fallback #{{attempt}}",
-      "embeddingModel": "Modelo ng embedding",
-      "upstreamModel": "Modelo ng upstream",
+      "embeddingModel": "Embedding model",
+      "upstreamModel": "Upstream model",
       "provider": "Provider",
       "source": "Pinagmulan",
       "endpoint": "Endpoint",
@@ -643,7 +643,7 @@
       "guardrailsEvaluated": "MGA GUARDRAIL NA NASURI ({{target}})",
       "ruleCount": "{{count}} rule",
       "ruleCount_other": "{{count}} rule",
-      "promptInjection": "Iniksyon ng prompt",
+      "promptInjection": "Prompt injection",
       "injects": "itutok",
       "judgeResponse": "Tugon ng judge",
       "piiScrubbed": "PII NAALIS",
@@ -656,7 +656,7 @@
       "took": "tumagal",
       "ms": "{{value}} ms",
       "entityTypesScanned": "mga uri ng entity na na-scan",
-      "guardrailInjection": "Iniksyon ng GUARDRAIL",
+      "guardrailInjection": "GUARDRAIL INJECTION",
       "rules": "mga rule",
       "chars": "mga karakter",
       "injectedText": "itinurok na teksto",
@@ -862,6 +862,24 @@
         "failedError": "Nagbalik ng error ang {{model}}.",
         "failedBudget": "Lampas na sa badyet ang {{model}}."
       },
+      "cacheAffinity": {
+        "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",
+        "keptSkipped": "Hindi tinanong, para panatilihin: {{policies}}.",
+        "resultKept": "Nananatili ang pag-uusap sa {{model}}: walang modelong hinilingang magpasya.",
+        "released": {
+          "limit": "{{model}} ay naabot na ang limitasyon, kaya muling niruruta ang pag-uusap.",
+          "privacy": "{{model}} ay hindi tumutugon sa mga kinakailangan sa privacy, kaya muling niruruta ang pag-uusap.",
+          "resilience": "{{model}} ay kasalukuyang nasa cooldown o may problema sa koneksyon, kaya muling niruruta ang pag-uusap.",
+          "excluded_by_policy": "Isang patakaran ang nag-alis sa {{model}}, kaya muling niruruta ang pag-uusap.",
+          "model_unavailable": "{{model}} ay hindi na magagamit sa router na ito, kaya muling niruruta ang pag-uusap.",
+          "client_model": "Hiniling ng kliyente ang ibang modelo kaysa sa {{model}}, kaya muling niruruta ang pag-uusap.",
+          "demoted": "{{policies}} inilipat ang {{model}} sa dulo, kaya muling niruruta ang pag-uusap."
+        },
+        "notApplied": {
+          "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
+          "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
+        }
+      },
       "compat": {
         "title": "Naka-off ang reasoning",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Kasya",
         "compacted": "Na-compact",
         "target-missed": "Hindi naabot ang target",
-        "skipped": "Nilaktawan",
         "unchecked": "Hindi nasuri",
         "disabled": "Naka-off ang pagsusuri",
-        "applied": "Inilapat",
         "noop": "Walang binago",
         "skipped-class": "Nilaktawan dahil sa klase",
-        "failed": "Nabigo"
+        "failed": "Nabigo",
+        "applied": "Inilapat",
+        "skipped": "Nilaktawan"
       },
       "compactorReason": {
         "last-candidate": "Wala nang kandidato pagkatapos nito, kaya ipinapadala ang kahilingan nang ganito.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Hindi sumagot sa oras ang modelo ng buod.",
         "empty-summary": "Walang lamang buod ang ibinalik ng modelo ng buod.",
         "no-valid-splice": "Hindi mailagay ang buod sa usapan."
-      },
-      "cacheAffinity": {
-        "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",
-        "keptSkipped": "Hindi tinanong, para panatilihin: {{policies}}.",
-        "resultKept": "Nananatili ang pag-uusap sa {{model}}: walang modelong hinilingang magpasya.",
-        "released": {
-          "limit": "{{model}} ay naabot na ang limitasyon, kaya muling niruruta ang pag-uusap.",
-          "privacy": "{{model}} ay hindi tumutugon sa mga kinakailangan sa privacy, kaya muling niruruta ang pag-uusap.",
-          "resilience": "{{model}} ay kasalukuyang nasa cooldown o may problema sa koneksyon, kaya muling niruruta ang pag-uusap.",
-          "excluded_by_policy": "Isang patakaran ang nag-alis sa {{model}}, kaya muling niruruta ang pag-uusap.",
-          "model_unavailable": "{{model}} ay hindi na magagamit sa router na ito, kaya muling niruruta ang pag-uusap.",
-          "client_model": "Hiniling ng kliyente ang ibang modelo kaysa sa {{model}}, kaya muling niruruta ang pag-uusap.",
-          "demoted": "{{policies}} inilipat ang {{model}} sa dulo, kaya muling niruruta ang pag-uusap."
-        },
-        "notApplied": {
-          "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
-          "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "Sistema – Pagsara",
         "systemUpdateAvailable": "System – Available ang update",
         "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga pahintulot ng file",
-        "quotaThresholdReached": "Badyet – Model quota malapit na sa limit",
-        "quotaExhausted": "Badyet – Naubos ang quota ng modelo",
-        "quotaReset": "Badyet – Na-reset ang quota ng modelo",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota"
       },
       "removeChannelTooltip": "Alisin ang channel",
@@ -1604,20 +1604,20 @@
           "username": "Username",
           "password": "Password",
           "awsRegion": "Rehiyon ng AWS",
-          "accessKeyId": "ID ng access key",
-          "secretAccessKey": "Sekretong access key",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API key",
-          "connectionString": "String ng koneksyon",
-          "clientId": "ID ng kliyente",
-          "clientSecret": "Sekreto ng kliyente",
-          "refreshToken": "Token ng pag-refresh",
+          "connectionString": "Connection string",
+          "clientId": "Client ID",
+          "clientSecret": "Client secret",
+          "refreshToken": "Refresh token",
           "url": "URL",
           "method": "Method",
-          "signingSecret": "Lihim ng pag-pirma",
-          "botToken": "Token ng bot",
-          "channelId": "ID ng channel",
-          "webhookUrl": "URL ng webhook",
-          "integrationKey": "Susi ng integrasyon"
+          "signingSecret": "Signing secret",
+          "botToken": "Bot token",
+          "channelId": "Channel ID",
+          "webhookUrl": "Webhook URL",
+          "integrationKey": "Integration key"
         },
         "values": {
           "enabled": "Pinagana",
@@ -1640,11 +1640,11 @@
         "sesIamHint": "Iwanang blangko ang kredensyal upang gamitin ang IAM instance role.",
         "sendgridApiKeyPlaceholder": "SG.…",
         "webhookUrlPlaceholder": "https://example.com/webhook",
-        "webhookSecretPlaceholder": "Susi ng HMAC para sa signing",
+        "webhookSecretPlaceholder": "HMAC signing key",
         "slackBotTokenPlaceholder": "xoxb-…",
         "slackChannelIdPlaceholder": "C1234567890",
         "teamsWebhookPlaceholder": "https://outlook.office.com/webhook/…",
-        "pagerdutyKeyPlaceholder": "32-character na routing key",
+        "pagerdutyKeyPlaceholder": "32-character routing key",
         "discordWebhookPlaceholder": "https://discord.com/api/webhooks/…",
         "routing": {
           "eventsHeading": "Mga kaganapan",
@@ -1752,15 +1752,15 @@
       "host": "Host",
       "port": "Port",
       "apiKey": "API key",
-      "connectionString": "String ng koneksyon",
-      "clientId": "ID ng kliyente",
-      "clientSecret": "Sekreto ng kliyente",
-      "refreshToken": "Token ng pag-refresh",
+      "connectionString": "Connection string",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
       "method": "Method",
-      "botToken": "Token ng bot",
-      "channelId": "ID ng channel",
-      "webhookUrl": "URL ng webhook",
-      "integrationKey": "Susi ng integrasyon"
+      "botToken": "Bot token",
+      "channelId": "Channel ID",
+      "webhookUrl": "Webhook URL",
+      "integrationKey": "Integration key"
     },
     "integrations": {
       "types": {
@@ -1803,7 +1803,7 @@
           "description": "Ilalantad ang <code>/metrics</code> sa Prometheus text format. Itakda ang token upang kailanganin ang Bearer auth."
         },
         "otel": {
-          "endpoint": "Endpoint ng kolektor",
+          "endpoint": "Collector endpoint",
           "description": "Base URL ng iyong OTLP receiver. Idadugtong ng Routerly ang <code>/v1/metrics</code>, at <code>/v1/traces</code> kapag naka-on ang trace export. Default HTTP port ay 4318, gRPC ay 4317.",
           "protocol": "Protocol",
           "headers": "Mga header"
@@ -1815,7 +1815,7 @@
           "site": "Site"
         },
         "grafana": {
-          "remoteWriteUrl": "URL ng remote write",
+          "remoteWriteUrl": "Remote write URL",
           "description": "Nakikita sa <strong>Grafana Cloud → Connections → Prometheus → Details</strong> bilang \"Remote Write Endpoint\".",
           "username": "Username / Stack ID",
           "usernameHint": "Numeric ID na nakikita sa detalye ng koneksyon ng Prometheus.",
@@ -2082,7 +2082,7 @@
         "callCount": "1 tawag",
         "callCount_other": "{{count}} tawag",
         "latency": "Latency",
-        "medianP95": "gitnang halaga · p95 {{value}}",
+        "medianP95": "median · p95 {{value}}",
         "ttft": "Oras hanggang sa unang token",
         "notMeasured": "hindi nasukat sa mga tawag na ito",
         "reliability": "Kaasahan",
@@ -2126,7 +2126,7 @@
           "calls": "Mga tawag",
           "share": "Bahagi",
           "cost": "Gastos",
-          "p95Latency": "Pagkaantala ng p95",
+          "p95Latency": "p95 latency",
           "errors": "Mga error"
         },
         "empty": "Walang tawag ang umabot sa isang modelo: lahat ay na-block o nabigo bago maipadala."
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Piliin kung sino ang nagsisilbi para makapag-save.",
         "auxiliaryModelRequired": "Piliin ang modelong nagsisilbi para makapag-save.",
         "auxiliaryClassifierHint": "Hinuhusgahan din ng modelong nagsisilbi ang kaligtasan ng mga utos ng Claude Code sa auto mode: inirerekomenda ang isang Claude na modelo.",
-        "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
-        "inhibitCacheRewritesHint": "Naka-on: hindi binabago ng mga optimizer at ng compactor ang naipadala na. Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
-        "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
-        "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
-        "inhibitCostlierModels": "Mas mahal na mga modelo",
-        "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
-        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga pagbabago",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Nag-aabiso nang isang beses bawat oras UTC kapag lumampas sa threshold ang mga token sa quota model.",
         "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
         "quotaAlertTokens": "Token bawat oras",
-        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1."
+        "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
+        "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
+        "inhibitCacheRewritesHint": "Naka-on: hindi binabago ng mga optimizer at ng compactor ang naipadala na. Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
+        "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
+        "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
+        "inhibitCostlierModels": "Mas mahal na mga modelo",
+        "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
+        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo"
       }
     },
     "orchestrator": {
@@ -2287,7 +2287,7 @@
         "routingHint": "Gamitin ang isang shared routing profile, o tukuyin ang sariling mga patakaran ng router na ito. Ang mga target model ay maaari pa ring i-konfigure sa alinman.",
         "profileMode": "Profile",
         "customMode": "Custom",
-        "routingProfile": "Perfil ng routing",
+        "routingProfile": "Routing profile",
         "builtinSuffix": "(built-in)",
         "profileHint": "Ang mga patakaran ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
         "saved": "Na-save!",
@@ -2297,7 +2297,7 @@
         "heading": "Mga target model",
         "hint": "Tukuyin ang pool ng mga model na sasala at pipiliin ng mga patakaran. Ang opsyonal na mga prompt ay nagtuturo sa AI router kung kailan pipiliin ang bawat model.",
         "orderHint": "Hindi binabago ng ayos ang mga puntos. Ang mga modelong may parehong puntos ay sinusubukan sa ayos na ito pagkatapos ng unang napili; sa passthrough router, ang posisyon ng passthrough entry ang nagtatakda ng default na gawi.",
-        "endpointModel": "Modelo ng endpoint",
+        "endpointModel": "Endpoint model",
         "selectModel": "Piliin ang model",
         "promptDefinition": "Kahulugan ng prompt",
         "promptPlaceholder": "Ilarawan nang eksakto kung kailan at bakit dapat piliin ng router ang model na ito...",
@@ -2361,11 +2361,11 @@
         "custom": "Custom"
       },
       "profileSelect": {
-        "ariaLabel": "Perfil ng optimizer",
+        "ariaLabel": "Optimizer profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Ang mga hakbang ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
         "disabledSuffix": "(naka-disable)",
-        "thresholdSuffix": ", antas {{threshold}}",
+        "thresholdSuffix": ", threshold {{threshold}}",
         "none": "Walang profile",
         "noneHint": "Walang optimizer na tumatakbo sa router na ito. Ang mga hakbang na nasa ilalim ng custom ay nananatili pero hindi ginagamit."
       },
@@ -2568,7 +2568,7 @@
         "custom": "Custom"
       },
       "profileSelect": {
-        "ariaLabel": "Perfil ng seguridad",
+        "ariaLabel": "Security profile",
         "builtinLabel": "{{label}} (built-in)",
         "hint": "Ang guardrails at PII policies ay galing sa profile at sumusunod sa mga pagbabago nito. I-edit ang mga ito sa Profiles page, o lumipat sa custom upang magsimula mula sa kopya nito.",
         "blockingSuffix": ", humaharang",
@@ -2684,16 +2684,16 @@
       }
     },
     "effective": {
-      "routingProfile": "Perfil ng routing",
-      "optimizerProfile": "Profil ng optimizer",
+      "routingProfile": "Routing profile",
+      "optimizerProfile": "Optimizer profile",
       "unresolved": "{{id}} (hindi nahanap, ang mga default na patakaran ang umiiral)",
       "noPolicies": "Walang patakaran"
     },
     "rewrite": {
-      "title": "Pagbabago ng tugon",
+      "title": "Response rewrite",
       "description": "Rewrites the final text answer with a model of your choice, to attenuate statistical watermarks. Off by default. It runs once, after the other response checks, and never proves that a watermark is gone: there is no official detector, so the trace says \"verification unavailable\".",
       "noPermission": "Wala kang pahintulot na tingnan ang response rewrite.",
-      "model": "Modelo ng pagbabago ng tugon",
+      "model": "Rewrite model",
       "noModel": "Pumili ng model",
       "modelHint": "Use a model whose serving adds no watermark, such as a local Ollama model. The answer text is sent to it.",
       "privacy": "Privacy: ang teksto ng sagot (nilinis na ng mga PII rule) ay ipinapadala sa rewrite model. Sa isang remote na model, lumalabas ito sa iyong infrastructure. Suriin ang mga termino ng paggamit ng provider at ang iyong mga tungkulin sa transparency (EU AI Act) bago i-publish ang na-rewrite na teksto.",
@@ -2703,7 +2703,7 @@
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Oras ng timeout (ms)",
+      "timeout": "Timeout (ms)",
       "maxInput": "Pinakamahabang sagot na i-rewrite (mga character)",
       "maxOutput": "Pinakamahabang rewrite na tinatanggap (mga character)",
       "maxCost": "Cap sa karagdagang gastos bawat rewrite (USD)",
@@ -2721,7 +2721,7 @@
         "modelRequired": "Pumili ng rewrite model.",
         "invalidNumber": "Maglagay ng positibong numero."
       },
-      "defaultValue": "Pangunahing halaga: {{value}}.",
+      "defaultValue": "Default: {{value}}.",
       "intensityHint": "Gaano kalaki ang pagbabago sa pananalita.",
       "timeoutHint": "Oras na ibinibigay para sa isang rewrite; kapag lumampas, ang orihinal ang ihahatid.",
       "maxInputHint": "Ang mas mahahabang sagot ay ihahatid nang ganito na lang.",
@@ -2816,9 +2816,9 @@
       "provider": "Provider",
       "groups": {
         "directApi": "Direct API",
-        "cloudPlatform": "Plataporma ng ulap",
+        "cloudPlatform": "Cloud platform",
         "subscription": "Subscription",
-        "browserSession": "Sesyon ng browser",
+        "browserSession": "Browser session",
         "selfHosted": "Self-hosted"
       },
       "upstreamProvider": {
@@ -3216,8 +3216,8 @@
         "reference": "Source"
       },
       "providerLabels": {
-        "anthropicOauth": "Anthropic (Pro/Max subskripsyon)",
-        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subskripsyon)",
+        "anthropicOauth": "Anthropic (Pro/Max subscription)",
+        "openaiOauth": "OpenAI (ChatGPT Plus/Pro subscription)",
         "githubCopilot": "GitHub Copilot"
       },
       "saveChanges": "I-save ang mga pagbabago",
@@ -3278,8 +3278,8 @@
       "columns": {
         "id": "ID",
         "provider": "Provider",
-        "input": "Entrada $/1M",
-        "output": "Labas $/1M",
+        "input": "Input $/1M",
+        "output": "Output $/1M",
         "cache": "Cache $/1M",
         "context": "Sukat ng konteksto",
         "status": "Status",
@@ -3672,8 +3672,8 @@
       "title": "Dalawang-hakbang na pagpapatunay",
       "backupPrompt": "Ilagay ang backup code.",
       "appPrompt": "Ilagay ang 6-digit code mula sa iyong authenticator app.",
-      "backupCodeLabel": "Kodigo ng backup",
-      "authenticatorCodeLabel": "Kodigo ng authenticator",
+      "backupCodeLabel": "Backup code",
+      "authenticatorCodeLabel": "Authenticator code",
       "verify": "I-verify",
       "useAuthenticatorInstead": "Gamitin ang authenticator app sa halip",
       "useBackupInstead": "Gamitin ang backup code sa halip"
@@ -3795,7 +3795,7 @@
       "mcp": "MCP"
     },
     "entry": {
-      "title": "Tala ng audit",
+      "title": "Audit entry",
       "back": "Bumalik sa tala ng audit",
       "notFoundTitle": "Hindi nahanap ang entry",
       "errorTitle": "Hindi ma-load ang entry ng audit",
@@ -3859,9 +3859,9 @@
         "candidates": "Mga kandidato na router",
         "models": "Mga modelo",
         "notifications": "Mga channel ng abiso",
-        "routingProfileId": "Profil ng routing",
-        "optimizerProfileId": "Profil ng optimizer",
-        "securityProfileId": "Profil ng seguridad",
+        "routingProfileId": "Routing profile",
+        "optimizerProfileId": "Optimizer profile",
+        "securityProfileId": "Security profile",
         "profileId": "Profile",
         "securityEnabled": "Seguridad",
         "optimizersEnabled": "Mga optimizer"
@@ -3873,13 +3873,13 @@
         "notifications": "Mga abiso",
         "integrations": "Mga integrasyon",
         "prometheusAuthToken": "Token ng pag-access sa metrics",
-        "sso": "Isahang pag-login",
+        "sso": "Single sign-on",
         "port": "Port",
         "host": "Host",
         "dashboardEnabled": "Dashboard",
         "logLevel": "Antas ng log",
         "publicUrl": "Pampublikong URL",
-        "channel": "Channel ng pag-update",
+        "channel": "Update channel",
         "metricsEnabled": "Metrics",
         "telemetry": "Telemetry",
         "requireMfa": "Kinakailangang two-factor authentication",
@@ -4010,8 +4010,8 @@
         "success": "Tagumpay",
         "blocked": "Nahadlangan",
         "error": "Error",
-        "sessionId": "ID ng session",
-        "endUser": "Tagagamit",
+        "sessionId": "Session ID",
+        "endUser": "End user",
         "tag": "Tag",
         "sessionIdPlaceholder": "Anumang session",
         "endUserPlaceholder": "Anumang end user",
@@ -4097,23 +4097,23 @@
       },
       "sections": {
         "tokensUnknown": "wala",
-        "traceLog": "Tala ng trace",
+        "traceLog": "Trace log",
         "compactor": "Compactor",
         "cacheSwitch": "Pagbabago ng modelo",
         "details": "Mga detalye"
       },
       "fields": {
-        "recordId": "ID ng rekord",
+        "recordId": "Record ID",
         "router": "Router",
         "token": "Token",
         "model": "Model",
         "callType": "Uri ng tawag",
         "requestType": "Uri ng request",
-        "inputTokens": "Mga input na token",
+        "inputTokens": "Input tokens",
         "cacheRead": "Mga token na binasa mula sa cache",
         "cacheWrite": "Mga token na isinulat sa cache",
         "uncachedInput": "Mga input token na wala sa cache",
-        "outputTokens": "Mga output na token",
+        "outputTokens": "Output tokens",
         "totalTokens": "Kabuuang tokens",
         "costUsd": "Gastos (USD)",
         "costUnknown": "Hindi Kilala",
@@ -4125,11 +4125,11 @@
         "guardrailTriggered": "Na-trigger ang guardrail",
         "blockedBy": "Nahadlangan ng",
         "piiRedacted": "Binurang PII",
-        "sessionId": "ID ng session",
-        "endUser": "Gumagamit",
+        "sessionId": "Session ID",
+        "endUser": "End user",
         "tags": "Tags",
         "auxiliary": "Pantulong na kahilingan",
-        "httpStatus": "Katayuan ng HTTP",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Hindi Kilala"
       },
       "errorMessage": "Mensahe ng error",
@@ -4420,12 +4420,12 @@
       "tooltip": "Hindi available ang streaming: kailangang suriin ang buong response bago ihatid dahil sa isang response-blocking guardrail.",
       "ariaLabel": "Hindi available ang streaming"
     },
-    "systemPrompt": "Prompt ng sistema",
+    "systemPrompt": "System prompt",
     "model": "Model",
     "modelPlaceholder": "Auto (default ng router)",
     "params": {
       "temp": "Temp",
-      "maxTokens": "Pinakamataas na bilang ng tokens",
+      "maxTokens": "Max tokens",
       "topP": "Top-p"
     },
     "stream": "Stream",
@@ -4708,8 +4708,8 @@
       "optimizer-aggressive": "Agresibo",
       "balanced": "Balanseng",
       "offline": "Hindi-konektado",
-      "security-injection": "Proteksyon laban sa injection",
-      "security-pii": "Pagwawaksi ng PII",
+      "security-injection": "Injection shield",
+      "security-pii": "PII redaction",
       "security-pii-reversible": "PII masking (mababawi)",
       "security-complete": "Kumpletong proteksyon"
     },
@@ -4744,7 +4744,7 @@
       "selector": {
         "label": "Selector",
         "argmax": "Pinakamataas na score (argmax)",
-        "weightedRandom": "Pinag-timbang na random",
+        "weightedRandom": "Weighted random",
         "argmaxHint": "Laging pinipili ang modelong may pinakamataas na score.",
         "weightedRandomHint": "Random na pagpili na may timbang ayon sa score: mas madalas mapili ang mga modelong mas mataas ang score."
       },
@@ -4754,7 +4754,7 @@
         "toggle": "I-capture ang routing at judge text"
       },
       "fallbackStrategy": {
-        "title": "Istratehiya ng fallback",
+        "title": "Fallback strategy",
         "hint": "Ang nangyayari kapag nabigo ang napiling modelo bago sumagot.",
         "abortWarning": "Inabort ang request kapag nagkaroon ng unang error sa provider, nang hindi sinusubukang gumamit ng ibang modelo. Gamitin lang ito kapag hindi katanggap-tanggap ang pagsagot gamit ang ibang modelo.",
         "options": {
@@ -5143,7 +5143,7 @@
       "loading": "Nilo-load ang pagiging karapat-dapat...",
       "role": {
         "candidate": "Kandidato",
-        "routing-llm": "Ruta ng LLM",
+        "routing-llm": "Routing LLM",
         "guardrail": "Guardrail",
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Konfigurasyon ng tawag",
@@ -5192,7 +5192,7 @@
       "notUsed": "Hindi ginagamit ng anumang router na may mga requirement.",
       "eligible": "natutugunan ang mga requirement",
       "excluded": "hindi kasama",
-      "open": "Buksan ang routing tab",
+      "open": "Open routing tab",
       "loadFailed": "Hindi ma-load ang epekto sa mga router."
     }
   },
@@ -5653,13 +5653,13 @@
       "serverUrl": "Server URL",
       "realm": "Realm",
       "domain": "Domain ng Okta",
-      "authServer": "Server ng awtorisasyon",
+      "authServer": "Authorization server",
       "allowedDomains": "Pinapayagang mga domain",
       "tenantId": "Tenant ID",
       "tenant": "Pangalan ng B2C tenant",
       "policy": "Daloy ng user (policy)",
       "region": "Rehiyon ng AWS",
-      "userPoolId": "ID ng user pool",
+      "userPoolId": "User pool ID",
       "authorizationUrl": "Authorization URL",
       "tokenUrl": "Token URL",
       "userinfoUrl": "Userinfo URL",
@@ -5672,7 +5672,7 @@
       "groupBaseDn": "Base DN ng grupo",
       "groupFilter": "Filter ng grupo",
       "security": "Seguridad ng koneksyon",
-      "caCertificate": "CA sertipiko"
+      "caCertificate": "CA certificate"
     },
     "fieldHint": {
       "tenantId": "Ang tenant GUID, hindi \"common\" o isang domain name.",
@@ -5725,7 +5725,7 @@
       "defaultRole": "Default na tungkulin",
       "defaultRoleNone": "Wala: tanggihan ang mga taong walang tumugmang rule",
       "defaultRoleHint": "Ang taong walang tumugmang rule ay makakakuha ng role na ito sa lahat ng router; kung wala nito, tinatanggihan ang login.",
-      "groupsClaim": "Mga claim ng grupo",
+      "groupsClaim": "Groups claim",
       "groupsClaimHint": "Claim (o userinfo field) na naglilista ng mga grupo. Iwanang walang laman para sa default ng uri.",
       "scopes": "Scopes",
       "scopesHint": "Pinaghiwalay ng espasyo. Iwanang walang laman para sa default ng uri.",

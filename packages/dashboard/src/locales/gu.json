@@ -593,22 +593,22 @@
         "checks": "ચકાસણીઓ",
         "rules": "નિયમો",
         "triggered": "સક્રિય થયેલા",
-        "skipped": "છોડ્યું",
         "injected": "ઉમેરેલા",
         "blockedBy": "રોકનાર",
         "request": "વિનંતી",
         "response": "જવાબ",
-        "applied": "લાગુ",
-        "rolledBack": "પાછું ખેંચ્યું",
-        "turn": "વારો #{{n}}",
-        "attempts": "પ્રયાસો: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "અવરોધિત",
           "error": "ભૂલ",
-          "incomplete": "અધૂરું"
+          "incomplete": "અધૂરું",
+          "ok": "OK"
         },
-        "unknown": "અજ્ઞાત"
+        "unknown": "અજ્ઞાત",
+        "turn": "વારો #{{n}}",
+        "attempts": "પ્રયાસો: {{n}}",
+        "applied": "લાગુ",
+        "rolledBack": "પાછું ખેંચ્યું",
+        "skipped": "છોડ્યું"
       },
       "systemPrompt": "સિસ્ટમ પ્રોમ્પ્ટ",
       "responseText": "પ્રતિક્રિયા ટેક્સ્ટ",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} એ ભૂલ પરત કરી.",
         "failedBudget": "{{model}} તેના બજેટથી વધી ગયું છે."
       },
+      "cacheAffinity": {
+        "kept": "વાતચીત {{model}} પર જ રહે છે, તે મોડેલ જેણે અગાઉના ટર્નમાં સેવા આપી હતી.",
+        "keptSkipped": "જાળવવા માટે પૂછાયું નહોતું: {{policies}}.",
+        "resultKept": "વાતચીત {{model}} પર જ રહે છે: કોઈ મોડેલને નિર્ણય લેવા માટે પૂછાયું નહોતું.",
+        "released": {
+          "limit": "{{model}} મર્યાદા સુધી પહોંચી ગયો છે, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
+          "privacy": "{{model}} ગોપનીયતા આવશ્યકતાઓ પૂર્ણ કરતું નથી, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
+          "resilience": "{{model}} ઠંડું થઈ રહ્યું છે અથવા તેની કનેક્શન નિષ્ફળ થઈ રહી છે, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
+          "excluded_by_policy": "નીતિએ {{model}}ને બહાર કાઢી દીધું, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
+          "model_unavailable": "{{model}} આ router માટે હવે ઉપલબ્ધ નથી, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
+          "client_model": "ગ્રાહકે {{model}} સિવાય બીજો મોડેલ માંગ્યો, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
+          "demoted": "{{policies}} એ {{model}} ને અંતે મૂકી દીધું, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે."
+        },
+        "notApplied": {
+          "no_identity": "કોઈ વાતચીત ઓળખી શકાઈ નહિ: કોઈ મોડેલ રાખવામાં આવ્યો નથી.",
+          "no_state": "પાછલુ ટર્ન યાદ નથી (પ્રથમ ટર્ન, 1 કલાકથી વધુ, અથવા સંકુચિત ઇતિહાસ): કોઈ મોડેલ રાખવામાં આવ્યો નથી."
+        }
+      },
       "compat": {
         "title": "તર્ક બંધ કરાયો",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "સમાય છે",
         "compacted": "કોમ્પેક્ટ કર્યું",
         "target-missed": "લક્ષ્ય ચૂકાયું",
-        "skipped": "છોડ્યું",
         "unchecked": "ચકાસ્યું નથી",
         "disabled": "ચકાસણી બંધ",
-        "applied": "લાગુ",
         "noop": "કોઈ ફેરફાર નથી",
         "skipped-class": "વર્ગને કારણે છોડ્યું",
-        "failed": "નિષ્ફળ"
+        "failed": "નિષ્ફળ",
+        "applied": "લાગુ",
+        "skipped": "છોડ્યું"
       },
       "compactorReason": {
         "last-candidate": "આ પછી કોઈ ઉમેદવાર બાકી નથી, તેથી વિનંતી જેમ છે તેમ મોકલાય છે.",
@@ -957,24 +975,6 @@
         "summary-timeout": "સારાંશ મોડલે સમયસર જવાબ આપ્યો નહીં.",
         "empty-summary": "સારાંશ મોડલે ખાલી સારાંશ પાછો આપ્યો.",
         "no-valid-splice": "સારાંશ વાતચીતમાં મૂકી શકાયો નહીં."
-      },
-      "cacheAffinity": {
-        "kept": "વાતચીત {{model}} પર જ રહે છે, તે મોડેલ જેણે અગાઉના ટર્નમાં સેવા આપી હતી.",
-        "keptSkipped": "જાળવવા માટે પૂછાયું નહોતું: {{policies}}.",
-        "resultKept": "વાતચીત {{model}} પર જ રહે છે: કોઈ મોડેલને નિર્ણય લેવા માટે પૂછાયું નહોતું.",
-        "released": {
-          "limit": "{{model}} મર્યાદા સુધી પહોંચી ગયો છે, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
-          "privacy": "{{model}} ગોપનીયતા આવશ્યકતાઓ પૂર્ણ કરતું નથી, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
-          "resilience": "{{model}} ઠંડું થઈ રહ્યું છે અથવા તેની કનેક્શન નિષ્ફળ થઈ રહી છે, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
-          "excluded_by_policy": "નીતિએ {{model}}ને બહાર કાઢી દીધું, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
-          "model_unavailable": "{{model}} આ router માટે હવે ઉપલબ્ધ નથી, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
-          "client_model": "ગ્રાહકે {{model}} સિવાય બીજો મોડેલ માંગ્યો, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે.",
-          "demoted": "{{policies}} એ {{model}} ને અંતે મૂકી દીધું, તેથી વાતચીત ફરીથી રૂટ કરવામાં આવે છે."
-        },
-        "notApplied": {
-          "no_identity": "કોઈ વાતચીત ઓળખી શકાઈ નહિ: કોઈ મોડેલ રાખવામાં આવ્યો નથી.",
-          "no_state": "પાછલુ ટર્ન યાદ નથી (પ્રથમ ટર્ન, 1 કલાકથી વધુ, અથવા સંકુચિત ઇતિહાસ): કોઈ મોડેલ રાખવામાં આવ્યો નથી."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "સિસ્ટમ – શટડાઉન",
         "systemUpdateAvailable": "સિસ્ટમ – અપડેટ ઉપલબ્ધ",
         "systemPermissionsUnsafe": "સિસ્ટમ – અસુરક્ષિત ફાઈલ પરવાનગીઓ",
-        "quotaThresholdReached": "બજેટ – મોડેલ ક્વોટા નજીક",
-        "quotaExhausted": "બજેટ – મોડેલ ક્વોટા સમાપ્ત",
-        "quotaReset": "બજેટ – મોડેલ ક્વોટા રીસેટ",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ"
       },
       "removeChannelTooltip": "ચેનલ દૂર કરો",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "સાચવવા માટે તેમને કોણ સેવા આપે તે પસંદ કરો.",
         "auxiliaryModelRequired": "સાચવવા માટે તેમને સેવા આપતું મોડલ પસંદ કરો.",
         "auxiliaryClassifierHint": "તેમને સેવા આપતું મોડલ ઓટો મોડમાં Claude Code આદેશોની સલામતી પણ નક્કી કરે છે: Claude મોડલની ભલામણ છે.",
-        "inhibitCacheRewrites": "વાતચીતનો કેશ કરેલો ભાગ",
-        "inhibitCacheRewritesHint": "ચાલુ: ઑપ્ટિમાઇઝર અને કોમ્પેક્ટર પહેલેથી મોકલેલો ભાગ બદલ્યા વગર રાખે છે. બંધ: ઑપ્ટિમાઇઝર અને કોમ્પેક્ટર પ્રોમ્પ્ટ કેશ ધરાવતા પ્રદાતાને પહેલેથી મળેલું ફરી લખી શકે છે; ગુમાવેલા કેશ માટે આખા કન્ટેક્સ્ટ પર ઇનપુટ કિંમતના 1.25 ગણા દરે ફરી ચૂકવવું પડે છે.",
-        "inhibitCacheRewritesToggle": "કેશ કરેલો ભાગ ફરી લખવાનું અટકાવો",
-        "inhibitCacheRewritesNoPermission": "આ બદલવા માટે «{{permission}}» પરવાનગી જોઈએ.",
-        "inhibitCostlierModels": "મોંઘા મોડલ",
-        "inhibitCostlierModelsHint": "ચાલુ: ક્લાયન્ટે માંગેલા મોડલ કરતાં મોંઘા મોડલ, ફોલબેક સહિત, બાકાત રખાય છે.",
-        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો",
         "notificationChannels": "સૂચના ચેનલો",
         "notificationChannelsHint": "આ રૂટરની ઘટનાઓનું આ ચેનલોને ગ્લોબલી મેળવનારા ચેનલ સિવાય પણ મોકલો.",
         "saveChanges": "પરિવર્તનો સાચવો",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "ક્વોટા મોડેલ પર ટોકન મર્યાદા વટાવે ત્યારે દરેક UTC કલાકે એક વાર જાણ કરે છે.",
         "quotaAlertToggle": "મર્યાદાથી ઉપર જાણ કરો",
         "quotaAlertTokens": "કલાક દીઠ ટોકન",
-        "quotaAlertTokensInvalid": "કલાક દીઠ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછા 1."
+        "quotaAlertTokensInvalid": "કલાક દીઠ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછા 1.",
+        "inhibitCacheRewrites": "વાતચીતનો કેશ કરેલો ભાગ",
+        "inhibitCacheRewritesHint": "ચાલુ: ઑપ્ટિમાઇઝર અને કોમ્પેક્ટર પહેલેથી મોકલેલો ભાગ બદલ્યા વગર રાખે છે. બંધ: ઑપ્ટિમાઇઝર અને કોમ્પેક્ટર પ્રોમ્પ્ટ કેશ ધરાવતા પ્રદાતાને પહેલેથી મળેલું ફરી લખી શકે છે; ગુમાવેલા કેશ માટે આખા કન્ટેક્સ્ટ પર ઇનપુટ કિંમતના 1.25 ગણા દરે ફરી ચૂકવવું પડે છે.",
+        "inhibitCacheRewritesToggle": "કેશ કરેલો ભાગ ફરી લખવાનું અટકાવો",
+        "inhibitCacheRewritesNoPermission": "આ બદલવા માટે «{{permission}}» પરવાનગી જોઈએ.",
+        "inhibitCostlierModels": "મોંઘા મોડલ",
+        "inhibitCostlierModelsHint": "ચાલુ: ક્લાયન્ટે માંગેલા મોડલ કરતાં મોંઘા મોડલ, ફોલબેક સહિત, બાકાત રખાય છે.",
+        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો"
       }
     },
     "orchestrator": {
@@ -5192,7 +5192,7 @@
       "notUsed": "જરૂરિયાતો ધરાવતા કોઈ રાઉટર દ્વારા ઉપયોગમાં નથી.",
       "eligible": "જરૂરિયાતો સંતોષે છે",
       "excluded": "બાકાત છે",
-      "open": "રાઉટીંગ ટેબ ખોલો",
+      "open": "Open routing tab",
       "loadFailed": "રાઉટર્સ પરની અસર લોડ કરી શકાઈ નથી."
     }
   },
@@ -5261,7 +5261,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "નાનુંક્ષરો, અંક અને ડેશ. બનાવ્યા પછી બદલાઈ શકશે નહીં; તે ટૂલ નામોનો પૂર્વગુણ થઇ જાય છે.",
-      "url": "URL (સ્ટ્રીમેબલ HTTP)",
+      "url": "URL (Streamable HTTP)",
       "headers": "સર્વરને મોકલાતા હેડર્સ",
       "headersHint": "તેનુ પ્રમાણીકરણ માટે. મૂલ્યો એન્ક્રિપ્ટેડ સંગ્રહાય છે અને ફરીથી બતાવવામાં આવતાં નથી; સાચવવા માટે મૂલ્ય ખાલી રાખો.",
       "timeout": "ટાઈમઆઉટ (સેકન્ડમાં)",
@@ -5630,7 +5630,7 @@
         "register": "GitHub માં: Settings › Developer settings › OAuth Apps › New OAuth App પસંદ કરો, આ સરનામું authorization callback URL તરીકે નાખો અને client secret બનાવો. જે organizations OAuth એપ્સને મર્યાદિત કરે છે તે લોગિનને દ્રશ્યમાન નથી જો સુધી તેઓ આ એપને મંજૂર ન કરે."
       },
       "oidc": {
-        "name": "OpenID કનેક્ટ",
+        "name": "OpenID Connect",
         "description": "કોઈપણ આઈડેન્ટિટી પ્રદાતા જે OpenID Connect discovery document પ્રકાશિત કરે છે.",
         "register": "તમારા પ્રદાતા પર confidential અથવા public client રજીસ્ટર કરો અને આ સરનામું redirect URI તરીકે આપો. ગ્રુપ્સ ID token માં હોવા જોઈએ (ડિફૉલ્ટ_claim \"groups\")."
       },
@@ -5644,25 +5644,25 @@
         "description": "LDAP ડિરેક્ટરીના વપરાશકર્તા નામ અને પાસવર્ડથી સાઇન ઇન કરો."
       },
       "active-directory": {
-        "name": "એક્ટિવ ડિરેક્ટરી",
+        "name": "Active Directory",
         "description": "Active Directory ડોમેનના Windows એકાઉન્ટ નામ અને પાસવર્ડથી સાઇન ઇન કરો."
       }
     },
     "field": {
-      "issuer": "ઇશ્યુર URL",
-      "serverUrl": "સર્વર URL",
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
       "realm": "Realm",
       "domain": "Okta ડોમેન",
-      "authServer": "ઓથોરાઈઝેશન સર્વર",
+      "authServer": "Authorization server",
       "allowedDomains": "મંજૂર ડોમેઇન",
-      "tenantId": "ટેનેન્ટ ID",
+      "tenantId": "Tenant ID",
       "tenant": "B2C ટેનન્ટનું નામ",
       "policy": "વપરાશકર્તા ફ્લો (policy)",
       "region": "AWS પ્રદેશ",
-      "userPoolId": "યુઝર પુલ ID",
-      "authorizationUrl": "ઓથોરાઈઝેશન URL",
-      "tokenUrl": "ટોકન URL",
-      "userinfoUrl": "યુઝર ઈન્ફો URL",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Id ફીલ્ડ",
       "emailField": "ઇમેઇલ ફીલ્ડ",
       "nameField": "નામ ફીલ્ડ",
@@ -5696,12 +5696,12 @@
       "id": "આઈડેન્ટિફાયર",
       "idHint": "નાના અક્ષરો, અંકો અને ડેશ. પછી બદલી નથી શકાતું.",
       "lockedHint": "એકાઉન્ટ જોડાયેલા હોય ત્યારે લોક થયેલ. ભિન્ન આઈડેન્ટિટી પ્રદાતા જોડવા માટે નવી સાઇન-ઇન સિસ્ટમ બનાવો.",
-      "clientId": "ક્લાઈન્ટ ID",
-      "clientSecret": "ક્લાઈન્ટ સિક્રેટ",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "સંગ્રહિત: તે જ રાખવા માટે ખાલી રાખો",
       "secretNone": "કોઇ નહીં (public client, PKCE)",
       "removeSecret": "સંગ્રહિત સિક્રેટ દૂર કરો",
-      "redirectUri": "રીડાયરેક્ટ URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "આ સરનામું localhost નો ઉપયોગ કરે છે, તેથી પ્રદાતા લોકોને ખોટી જગ્યાએ મોકલી દેશે. પહેલા સર્વિસનું public URL સેટ કરો (Settings › General).",
       "enabled": "સક્રિય",
       "enabledHint": "લોગિન પેજ પર આ સિસ્ટમ માટે એક બટન ઉમેરે છે.",
@@ -5725,7 +5725,7 @@
       "defaultRole": "ડિફોલ્ટ ભૂમિકા",
       "defaultRoleNone": "કોઈ નહીં: મેળ ખાતા નિયમ ન હોય તો વ્યક્તિને નકારી દેવી",
       "defaultRoleHint": "જેમણે મેળ ખાતો નિયમ નથી તેમને દરેક રૂટર પર આ ભૂમિકા મળે છે; તે વગર લોગિન નકારવામાં આવે છે.",
-      "groupsClaim": "ગ્રુપ્સ કલેમ",
+      "groupsClaim": "Groups claim",
       "groupsClaimHint": "ગ્રુપ્સ સૂચવતી claim (અથવા userinfo ફિલ્ડ). પ્રકારના ડિફોલ્ટ માટે ખાલી રાખો.",
       "scopes": "સ્કોપ્સ",
       "scopesHint": "સ્પેસથી અલગ કરો. પ્રકારના ડિફોલ્ટ માટે ખાલી રાખો.",

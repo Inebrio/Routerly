@@ -593,22 +593,22 @@
         "checks": "vérifications",
         "rules": "règles",
         "triggered": "déclenchées",
-        "skipped": "ignoré",
         "injected": "injectées",
         "blockedBy": "bloquée par",
         "request": "requête",
         "response": "réponse",
-        "applied": "appliqué",
-        "rolledBack": "annulé",
-        "turn": "TOUR #{{n}}",
-        "attempts": "tentatives: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Bloquée",
           "error": "Erreur",
-          "incomplete": "Incomplète"
+          "incomplete": "Incomplète",
+          "ok": "OK"
         },
-        "unknown": "inconnu"
+        "unknown": "inconnu",
+        "turn": "TOUR #{{n}}",
+        "attempts": "tentatives: {{n}}",
+        "applied": "appliqué",
+        "rolledBack": "annulé",
+        "skipped": "ignoré"
       },
       "systemPrompt": "prompt système",
       "responseText": "texte de réponse",
@@ -666,7 +666,7 @@
       "tok": "{{value}} tok",
       "reason": "raison",
       "budgetBlocked": "BUDGET BLOQUÉ",
-      "budgetOk": "Budget OK",
+      "budgetOk": "BUDGET OK",
       "egressSent": "SORTIE ENVOYÉE",
       "status": "statut",
       "encoding": "encodage",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} a renvoyé une erreur.",
         "failedBudget": "{{model}} a dépassé son budget."
       },
+      "cacheAffinity": {
+        "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",
+        "keptSkipped": "Non demandé, pour le conserver : {{policies}}.",
+        "resultKept": "La conversation reste sur {{model}} : aucun modèle n'a été sollicité pour décider.",
+        "released": {
+          "limit": "{{model}} a atteint une limite, donc la conversation est routée à nouveau.",
+          "privacy": "{{model}} ne répond pas aux exigences de confidentialité, donc la conversation est routée à nouveau.",
+          "resilience": "{{model}} est en période de refroidissement ou sa connexion échoue, donc la conversation est routée à nouveau.",
+          "excluded_by_policy": "Une politique a exclu {{model}}, donc la conversation est routée à nouveau.",
+          "model_unavailable": "{{model}} n'est plus disponible pour ce router, donc la conversation est routée à nouveau.",
+          "client_model": "Le client a demandé un modèle autre que {{model}}, donc la conversation est routée à nouveau.",
+          "demoted": "{{policies}} ont déplacé {{model}} en fin de liste, donc la conversation est routée à nouveau."
+        },
+        "notApplied": {
+          "no_identity": "Aucune conversation n'a pu être reconnue : aucun modèle n'est conservé.",
+          "no_state": "Aucun tour précédent n'est mémorisé (premier tour, plus d'une heure, ou historique compacté) : aucun modèle n'est conservé."
+        }
+      },
       "compat": {
         "title": "Raisonnement désactivé",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Tient dans la fenêtre",
         "compacted": "Compactée",
         "target-missed": "Cible manquée",
-        "skipped": "Ignoré",
         "unchecked": "Non vérifiée",
         "disabled": "Contrôle désactivé",
-        "applied": "Appliqué",
         "noop": "Aucun changement",
         "skipped-class": "Ignorée selon la classe",
-        "failed": "Échec"
+        "failed": "Échec",
+        "applied": "Appliqué",
+        "skipped": "Ignoré"
       },
       "compactorReason": {
         "last-candidate": "Aucun candidat ne reste après celui-ci, la requête est donc envoyée telle quelle.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Le modèle de résumé n'a pas répondu à temps.",
         "empty-summary": "Le modèle de résumé a renvoyé un résumé vide.",
         "no-valid-splice": "Le résumé n'a pas pu être placé dans la conversation."
-      },
-      "cacheAffinity": {
-        "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",
-        "keptSkipped": "Non demandé, pour le conserver : {{policies}}.",
-        "resultKept": "La conversation reste sur {{model}} : aucun modèle n'a été sollicité pour décider.",
-        "released": {
-          "limit": "{{model}} a atteint une limite, donc la conversation est routée à nouveau.",
-          "privacy": "{{model}} ne répond pas aux exigences de confidentialité, donc la conversation est routée à nouveau.",
-          "resilience": "{{model}} est en période de refroidissement ou sa connexion échoue, donc la conversation est routée à nouveau.",
-          "excluded_by_policy": "Une politique a exclu {{model}}, donc la conversation est routée à nouveau.",
-          "model_unavailable": "{{model}} n'est plus disponible pour ce router, donc la conversation est routée à nouveau.",
-          "client_model": "Le client a demandé un modèle autre que {{model}}, donc la conversation est routée à nouveau.",
-          "demoted": "{{policies}} ont déplacé {{model}} en fin de liste, donc la conversation est routée à nouveau."
-        },
-        "notApplied": {
-          "no_identity": "Aucune conversation n'a pu être reconnue : aucun modèle n'est conservé.",
-          "no_state": "Aucun tour précédent n'est mémorisé (premier tour, plus d'une heure, ou historique compacté) : aucun modèle n'est conservé."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1448,6 +1448,7 @@
         "usage": "Historique des requêtes",
         "activity": "Activité",
         "records_one": "{{formatted}} enregistrement",
+        "records_many": "{{formatted}} enregistrements",
         "records_other": "{{formatted}} enregistrements",
         "since": "depuis le {{date}}",
         "empty": "Vide, aucun enregistrement",
@@ -1498,7 +1499,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Webhook entrant de Teams"
+          "description": "Teams Incoming Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1529,9 +1530,9 @@
         "systemShutdown": "Système - arrêt",
         "systemUpdateAvailable": "Système - mise à jour disponible",
         "systemPermissionsUnsafe": "Système – Permissions de fichiers non sécurisées",
-        "quotaThresholdReached": "Budget – quota du modèle proche de la limite",
-        "quotaExhausted": "Budget – quota du modèle épuisé",
-        "quotaReset": "Budget – quota du modèle réinitialisé",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget - consommation de quota élevée"
       },
       "removeChannelTooltip": "Supprimer le canal",
@@ -2226,13 +2227,6 @@
         "auxiliaryServeWithRequired": "Choisissez qui les sert pour enregistrer.",
         "auxiliaryModelRequired": "Choisissez le modèle qui les sert pour enregistrer.",
         "auxiliaryClassifierHint": "Le modèle qui les sert juge aussi la sécurité des commandes de Claude Code en mode auto : un modèle Claude est recommandé.",
-        "inhibitCacheRewrites": "Partie en cache de la conversation",
-        "inhibitCacheRewritesHint": "Activé : les optimiseurs et le compacteur laissent inchangé ce qui a déjà été envoyé. Désactivé : les optimiseurs et le compacteur peuvent réécrire ce qu'un fournisseur avec cache de prompt a déjà reçu ; un cache perdu est repayé sur tout le contexte à 1,25 fois le prix d'entrée.",
-        "inhibitCacheRewritesToggle": "Interdire la réécriture de la partie en cache",
-        "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
-        "inhibitCostlierModels": "Modèles plus chers",
-        "inhibitCostlierModelsHint": "Activé : les modèles plus chers que celui demandé par le client sont écartés, replis compris.",
-        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher",
         "notificationChannels": "Canaux de notification",
         "notificationChannelsHint": "Envoyez également les événements de ce routeur à ces canaux, en plus des canaux globaux correspondants.",
         "saveChanges": "Enregistrer les modifications",
@@ -2249,7 +2243,14 @@
         "quotaAlertHint": "Notifie une fois par heure UTC lorsque les jetons des modèles à quota dépassent le seuil.",
         "quotaAlertToggle": "Notifier au-dessus du seuil",
         "quotaAlertTokens": "Jetons par heure",
-        "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1."
+        "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1.",
+        "inhibitCacheRewrites": "Partie en cache de la conversation",
+        "inhibitCacheRewritesHint": "Activé : les optimiseurs et le compacteur laissent inchangé ce qui a déjà été envoyé. Désactivé : les optimiseurs et le compacteur peuvent réécrire ce qu'un fournisseur avec cache de prompt a déjà reçu ; un cache perdu est repayé sur tout le contexte à 1,25 fois le prix d'entrée.",
+        "inhibitCacheRewritesToggle": "Interdire la réécriture de la partie en cache",
+        "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
+        "inhibitCostlierModels": "Modèles plus chers",
+        "inhibitCostlierModelsHint": "Activé : les modèles plus chers que celui demandé par le client sont écartés, replis compris.",
+        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher"
       }
     },
     "orchestrator": {
@@ -2476,7 +2477,7 @@
         "periodLabel": "Période",
         "every": "Chaque",
         "maxCost": "Max ($)",
-        "maxCalls": "Max (nb)",
+        "maxCalls": "Max (n.)",
         "maxTokens": "Max (jetons)",
         "allCombosSet": "Toutes les combinaisons métrique/période sont déjà définies",
         "addLimit": "Ajouter une limite",
@@ -5192,7 +5193,7 @@
       "notUsed": "Utilisé par aucun routeur ayant des exigences.",
       "eligible": "satisfait aux exigences",
       "excluded": "est exclu",
-      "open": "Ouvrir l'onglet de routage",
+      "open": "Open routing tab",
       "loadFailed": "Impossible de charger l'effet sur les routeurs."
     }
   },
@@ -5655,11 +5656,11 @@
       "domain": "Domaine Okta",
       "authServer": "Serveur d'autorisation",
       "allowedDomains": "Domaines autorisés",
-      "tenantId": "ID du tenant",
+      "tenantId": "Tenant ID",
       "tenant": "Nom du tenant B2C",
       "policy": "Flux utilisateur (policy)",
       "region": "Région AWS",
-      "userPoolId": "ID du pool d'utilisateurs",
+      "userPoolId": "User pool ID",
       "authorizationUrl": "URL d'autorisation",
       "tokenUrl": "URL du token",
       "userinfoUrl": "URL userinfo",
@@ -5696,8 +5697,8 @@
       "id": "Identifiant",
       "idHint": "Lettres minuscules, chiffres et tirets. Ne peut pas être modifié ensuite.",
       "lockedHint": "Verrouillé tant que des comptes sont liés. Pour connecter un autre fournisseur d'identité, créez un nouveau système de connexion.",
-      "clientId": "ID du client",
-      "clientSecret": "Secret client",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Enregistré : laissez vide pour le conserver",
       "secretNone": "Aucun (client public, PKCE)",
       "removeSecret": "Supprimer le secret enregistré",

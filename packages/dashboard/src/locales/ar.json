@@ -593,22 +593,22 @@
         "checks": "الفحوصات",
         "rules": "القواعد",
         "triggered": "المفعّلة",
-        "skipped": "مُتخطّى",
         "injected": "المُدرجة",
         "blockedBy": "محظور بواسطة",
         "request": "الطلب",
         "response": "الرد",
-        "applied": "مُطبّق",
-        "rolledBack": "مُتراجع عنه",
-        "turn": "الدور #{{n}}",
-        "attempts": "المحاولات: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "محظور",
           "error": "خطأ",
-          "incomplete": "غير مكتمل"
+          "incomplete": "غير مكتمل",
+          "ok": "OK"
         },
-        "unknown": "غير معروف"
+        "unknown": "غير معروف",
+        "turn": "الدور #{{n}}",
+        "attempts": "المحاولات: {{n}}",
+        "applied": "مُطبّق",
+        "rolledBack": "مُتراجع عنه",
+        "skipped": "مُتخطّى"
       },
       "systemPrompt": "مطالبة النظام",
       "responseText": "نص الاستجابة",
@@ -862,6 +862,24 @@
         "failedError": "أرجع {{model}} خطأ.",
         "failedBudget": "تجاوز {{model}} ميزانيته."
       },
+      "cacheAffinity": {
+        "kept": "تستمر المحادثة على {{model}}، النموذج الذي خدم الدور السابق.",
+        "keptSkipped": "لم يُطلب، للحفاظ عليه: {{policies}}.",
+        "resultKept": "تستمر المحادثة على {{model}}: لم يُطلب من أي نموذج أن يقرر.",
+        "released": {
+          "limit": "{{model}} بلغ حدًا، لذا تُوجَّه المحادثة مرة أخرى.",
+          "privacy": "{{model}} لا يستوفي متطلبات الخصوصية، لذا تُوجَّه المحادثة مرة أخرى.",
+          "resilience": "{{model}} في فترة تبريد أو يعاني من مشكلة اتصال، لذا تُوجَّه المحادثة مرة أخرى.",
+          "excluded_by_policy": "قامت سياسة باستبعاد {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
+          "model_unavailable": "{{model}} لم يعد متاحًا لهذا router، لذا تُوجَّه المحادثة مرة أخرى.",
+          "client_model": "طلب العميل نموذجًا آخر غير {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
+          "demoted": "تم نقل {{model}} إلى النهاية بواسطة {{policies}}، لذا تُوجَّه المحادثة مرة أخرى."
+        },
+        "notApplied": {
+          "no_identity": "لم يتم التعرف على أي محادثة: لم يتم الاحتفاظ بأي نموذج.",
+          "no_state": "لا يُتذكَّر أي دور سابق (الدور الأول، مرَّ أكثر من ساعة، أو تم ضغط السجل): لم يتم الاحتفاظ بأي نموذج."
+        }
+      },
       "compat": {
         "title": "تم إيقاف الاستدلال",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "يتّسع",
         "compacted": "مضغوط",
         "target-missed": "لم يتحقق الهدف",
-        "skipped": "مُتخطّى",
         "unchecked": "لم يُفحص",
         "disabled": "الفحص متوقف",
-        "applied": "مُطبّق",
         "noop": "لا تغيير",
         "skipped-class": "مُتخطّى بسبب الفئة",
-        "failed": "فشل"
+        "failed": "فشل",
+        "applied": "مُطبّق",
+        "skipped": "مُتخطّى"
       },
       "compactorReason": {
         "last-candidate": "لا يبقى مرشّح بعد هذا، لذا يُرسل الطلب كما هو.",
@@ -957,24 +975,6 @@
         "summary-timeout": "لم يرد نموذج التلخيص في الوقت المحدد.",
         "empty-summary": "أعاد نموذج التلخيص ملخصاً فارغاً.",
         "no-valid-splice": "تعذّر إدراج الملخص في المحادثة."
-      },
-      "cacheAffinity": {
-        "kept": "تستمر المحادثة على {{model}}، النموذج الذي خدم الدور السابق.",
-        "keptSkipped": "لم يُطلب، للحفاظ عليه: {{policies}}.",
-        "resultKept": "تستمر المحادثة على {{model}}: لم يُطلب من أي نموذج أن يقرر.",
-        "released": {
-          "limit": "{{model}} بلغ حدًا، لذا تُوجَّه المحادثة مرة أخرى.",
-          "privacy": "{{model}} لا يستوفي متطلبات الخصوصية، لذا تُوجَّه المحادثة مرة أخرى.",
-          "resilience": "{{model}} في فترة تبريد أو يعاني من مشكلة اتصال، لذا تُوجَّه المحادثة مرة أخرى.",
-          "excluded_by_policy": "قامت سياسة باستبعاد {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
-          "model_unavailable": "{{model}} لم يعد متاحًا لهذا router، لذا تُوجَّه المحادثة مرة أخرى.",
-          "client_model": "طلب العميل نموذجًا آخر غير {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
-          "demoted": "تم نقل {{model}} إلى النهاية بواسطة {{policies}}، لذا تُوجَّه المحادثة مرة أخرى."
-        },
-        "notApplied": {
-          "no_identity": "لم يتم التعرف على أي محادثة: لم يتم الاحتفاظ بأي نموذج.",
-          "no_state": "لا يُتذكَّر أي دور سابق (الدور الأول، مرَّ أكثر من ساعة، أو تم ضغط السجل): لم يتم الاحتفاظ بأي نموذج."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1447,7 +1447,11 @@
         "readOnly": "للقراءة فقط. حجم ملفات السجل ونتيجة التنظيف الدوري الذي يطبّق مدة الاحتفاظ.",
         "usage": "سجل الطلبات",
         "activity": "النشاط",
+        "records_zero": "{{formatted}} سجل",
         "records_one": "{{formatted}} سجل",
+        "records_two": "{{formatted}} سجل",
+        "records_few": "{{formatted}} سجلات",
+        "records_many": "{{formatted}} سجلًا",
         "records_other": "{{formatted}} سجل",
         "since": "منذ {{date}}",
         "empty": "فارغ، لا توجد سجلات",
@@ -1473,7 +1477,7 @@
           "description": "خادم بريد مخصص"
         },
         "ses": {
-          "label": "أمازون SES",
+          "label": "Amazon SES",
           "description": "خدمة البريد الإلكتروني البسيطة من AWS"
         },
         "sendgrid": {
@@ -1485,7 +1489,7 @@
           "description": "خدمات Azure Communication"
         },
         "google": {
-          "label": "جوجل / جيميل",
+          "label": "Google / Gmail",
           "description": "Gmail عبر OAuth2"
         },
         "webhook": {
@@ -1497,12 +1501,12 @@
           "description": "واجهة برمجة بوت Slack"
         },
         "teams": {
-          "label": "مايكروسوفت تيمز",
+          "label": "Microsoft Teams",
           "description": "Webhook وارد لـ Teams"
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty API الأحداث الإصدار 2"
+          "description": "PagerDuty Events API v2"
         },
         "discord": {
           "label": "Discord",
@@ -1777,7 +1781,7 @@
           "description": "دفع — واجهة برمجة المقاييس"
         },
         "grafana": {
-          "label": "غرافانا كلاود",
+          "label": "Grafana Cloud",
           "description": "دفع — remote_write"
         },
         "influxdb": {
@@ -2226,13 +2230,6 @@
         "auxiliaryServeWithRequired": "اختر من يخدمها للحفظ.",
         "auxiliaryModelRequired": "اختر النموذج الذي يخدمها للحفظ.",
         "auxiliaryClassifierHint": "النموذج الذي يخدمها يحكم أيضًا على أمان أوامر Claude Code في الوضع التلقائي: يُنصح بنموذج Claude.",
-        "inhibitCacheRewrites": "الجزء المخزّن مؤقتاً من المحادثة",
-        "inhibitCacheRewritesHint": "مفعّل: يترك المحسّنات والضاغط ما سبق إرساله دون تغيير. متوقف: يمكن للمحسّنات والضاغط إعادة كتابة ما استلمه مزوّد يدعم تخزين المطالبات؛ ويُدفع ثمن الذاكرة المفقودة من جديد على السياق كله بمعدل 1.25 ضعف سعر الإدخال.",
-        "inhibitCacheRewritesToggle": "منع إعادة كتابة الجزء المخزّن مؤقتاً",
-        "inhibitCacheRewritesNoPermission": "لتغيير هذا يلزم الإذن «{{permission}}».",
-        "inhibitCostlierModels": "النماذج الأغلى",
-        "inhibitCostlierModelsHint": "مفعّل: تُستبعد النماذج الأغلى من النموذج الذي طلبه العميل، بما فيها البدائل.",
-        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى",
         "notificationChannels": "قنوات الإشعارات",
         "notificationChannelsHint": "أرسل أحداث هذا الموجّه أيضاً إلى هذه القنوات، إضافة إلى القنوات التي تتطابق مع الإعدادات العامة.",
         "saveChanges": "حفظ التغييرات",
@@ -2249,7 +2246,14 @@
         "quotaAlertHint": "يُرسل إشعارًا مرة واحدة كل ساعة UTC عندما تتجاوز رموز نماذج الحصة الحد.",
         "quotaAlertToggle": "أرسل إشعارًا فوق الحد",
         "quotaAlertTokens": "رموز في الساعة",
-        "quotaAlertTokensInvalid": "أدخل عددًا صحيحًا من الرموز في الساعة، 1 على الأقل."
+        "quotaAlertTokensInvalid": "أدخل عددًا صحيحًا من الرموز في الساعة، 1 على الأقل.",
+        "inhibitCacheRewrites": "الجزء المخزّن مؤقتاً من المحادثة",
+        "inhibitCacheRewritesHint": "مفعّل: يترك المحسّنات والضاغط ما سبق إرساله دون تغيير. متوقف: يمكن للمحسّنات والضاغط إعادة كتابة ما استلمه مزوّد يدعم تخزين المطالبات؛ ويُدفع ثمن الذاكرة المفقودة من جديد على السياق كله بمعدل 1.25 ضعف سعر الإدخال.",
+        "inhibitCacheRewritesToggle": "منع إعادة كتابة الجزء المخزّن مؤقتاً",
+        "inhibitCacheRewritesNoPermission": "لتغيير هذا يلزم الإذن «{{permission}}».",
+        "inhibitCostlierModels": "النماذج الأغلى",
+        "inhibitCostlierModelsHint": "مفعّل: تُستبعد النماذج الأغلى من النموذج الذي طلبه العميل، بما فيها البدائل.",
+        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى"
       }
     },
     "orchestrator": {
@@ -5261,7 +5265,7 @@
       "label": "الاسم",
       "id": "المعرّف",
       "idHint": "أحرف صغيرة، أرقام، وشرطات. لا يمكن تغييره بعد الإنشاء؛ يسبق أسماء الأدوات.",
-      "url": "URL (قابل للبث HTTP)",
+      "url": "URL (Streamable HTTP)",
       "headers": "الترويسات المرسلة إلى الخادم",
       "headersHint": "للمصادقة الخاصة به. القيم مخزنة بشكل مشفر ولا تظهر مرة أخرى؛ اترك القيمة فارغة للحفاظ عليها.",
       "timeout": "مهلة (ثوان)",
@@ -5595,7 +5599,7 @@
     },
     "type": {
       "microsoft": {
-        "name": "مايكروسوفت Entra ID",
+        "name": "Microsoft Entra ID",
         "description": "سجّل الدخول باستخدام حسابات العمل لمستأجر Microsoft Entra ID (Azure AD).",
         "register": "في مركز إدارة Microsoft Entra: App registrations › New registration، اختر منصة Web، والصق هذا العنوان كـ redirect URI. أنشئ client secret ضمن Certificates & secrets. ضمن Token configuration أضف الحقل groups (المجموعات الأمنية): القواعد تطابق معرفات كائنات المجموعات. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
@@ -5610,7 +5614,7 @@
         "register": "في user pool: App integration › App client، مع منح authorization code واستخدم هذا العنوان كـ callback URL. تصل المجموعات في الحقل cognito:groups. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
       "google": {
-        "name": "جوجل وورك سبيس",
+        "name": "Google Workspace",
         "description": "سجّل الدخول باستخدام حسابات Google من نطاقات شركتك. حسابات Google الشخصية مرفوضة دائمًا.",
         "register": "في Google Cloud console: APIs & Services › Credentials › OAuth client ID (Web application)، والصق هذا العنوان كـ authorized redirect URI. تطابق القواعد نطاق Workspace الخاص بالحساب. يجب أن يستخدم عنوان إعادة التوجيه https؛ ولا يعمل http إلا مع localhost."
       },
@@ -5644,7 +5648,7 @@
         "description": "تسجيل الدخول باسم المستخدم وكلمة المرور من دليل LDAP."
       },
       "active-directory": {
-        "name": "الدليل النشط",
+        "name": "Active Directory",
         "description": "تسجيل الدخول باسم حساب Windows وكلمة المرور من نطاق Active Directory."
       }
     },
@@ -5655,14 +5659,14 @@
       "domain": "نطاق Okta",
       "authServer": "خادم التفويض",
       "allowedDomains": "النطاقات المسموح بها",
-      "tenantId": "معرّف المستأجر",
+      "tenantId": "Tenant ID",
       "tenant": "اسم مستأجر B2C",
       "policy": "مسار المستخدم (policy)",
       "region": "منطقة AWS",
-      "userPoolId": "معرّف مجموعة المستخدم",
-      "authorizationUrl": "عنوان التفويض",
-      "tokenUrl": "عنوان رمز الوصول",
-      "userinfoUrl": "عنوان معلومات المستخدم",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "حقل ID",
       "emailField": "حقل البريد الإلكتروني",
       "nameField": "حقل الاسم",
@@ -5696,12 +5700,12 @@
       "id": "المعرّف",
       "idHint": "حروف صغيرة وأرقام وواصلات. لا يمكن تغييره لاحقًا.",
       "lockedHint": "مقفل أثناء ربط الحسابات. لربط موفر هوية مختلف، أنشئ نظام تسجيل دخول جديد.",
-      "clientId": "معرّف العميل",
-      "clientSecret": "سر العميل",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "مخزّن: اتركه فارغًا للإبقاء عليه",
       "secretNone": "لا شيء (عميل عام، PKCE)",
       "removeSecret": "إزالة السر المخزّن",
-      "redirectUri": "عنوان URI إعادة التوجيه",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "هذا العنوان يستخدم localhost، لذا سيرجع الموفر الأشخاص إلى المكان الخطأ. قم بتعيين الـ public URL للخدمة أولًا (Settings › General).",
       "enabled": "نشط",
       "enabledHint": "يضيف زرًا لهذا النظام في صفحة تسجيل الدخول.",

@@ -486,17 +486,17 @@
       "azureApiVersionLabel": "Verze API",
       "azureApiVersionDefaultHint": "(výchozí: 2024-02-01)",
       "azureApiVersionPlaceholder": "2024-02-01",
-      "awsRegion": "oblast AWS",
+      "awsRegion": "AWS region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "ID přístupového klíče AWS",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS tajný klíč",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Nechte prázdné pro zachování stávající hodnoty",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
-      "awsSessionTokenLabel": "Token relace",
+      "awsSessionTokenLabel": "Session token",
       "awsSessionTokenOptionalHint": "(volitelné, pro dočasné přihlašovací údaje)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "ID projektu GCP",
+      "gcpProjectId": "GCP project ID",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "Umístění",
       "gcpLocationDefaultHint": "(výchozí: us-central1)",
@@ -508,8 +508,8 @@
       "webProvider": {
         "unofficialWarningTitle": "Neoficiální poskytovatel — používejte na vlastní riziko.",
         "unofficialWarningBody": "Tato integrace využívá nedokumentované interní API, které se může kdykoli změnit nebo přestat fungovat bez upozornění. Může porušovat podmínky poskytovatele a mohla by vést k zablokování účtu.",
-        "accessTokenLabel": "Přístupový token",
-        "sessionTokenLabel": "Token relace",
+        "accessTokenLabel": "Access token",
+        "sessionTokenLabel": "Session token",
         "accessTokenPlaceholder": "eyJ…",
         "sessionTokenPlaceholder": "Vložte hodnotu cookie sessionKey (sk-ant-sid…)",
         "openaiInstructions": "Zatímco jste přihlášeni v ChatGPT, otevřete v novém panelu <code>https://chatgpt.com/api/auth/session</code>. Zkopírujte hodnotu pole <code>accessToken</code> (začíná na <code>eyJ</code>). Token je platný přibližně 10 dní; vložte nový, jakmile test začne selhávat s chybou 401. Pro spolehlivější přístup vyplňte také pole <strong>cf_clearance</strong> níže.",
@@ -593,30 +593,30 @@
         "checks": "kontroly",
         "rules": "pravidla",
         "triggered": "spuštěná",
-        "skipped": "přeskočeno",
         "injected": "vložená",
         "blockedBy": "zablokováno pravidlem",
         "request": "požadavek",
         "response": "odpověď",
-        "applied": "použito",
-        "rolledBack": "vráceno zpět",
-        "turn": "KOLO #{{n}}",
-        "attempts": "pokusy: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Zablokováno",
           "error": "Chyba",
-          "incomplete": "Neúplné"
+          "incomplete": "Neúplné",
+          "ok": "OK"
         },
-        "unknown": "neznámé"
+        "unknown": "neznámé",
+        "turn": "KOLO #{{n}}",
+        "attempts": "pokusy: {{n}}",
+        "applied": "použito",
+        "rolledBack": "vráceno zpět",
+        "skipped": "přeskočeno"
       },
       "systemPrompt": "systémový prompt",
       "responseText": "text odpovědi",
       "responseJson": "JSON odpovědi",
       "cacheEmbeddingCall": "VOLÁNÍ EMBEDDING MEZIPAMĚTI",
       "fallbackAttempt": "záložní pokus #{{attempt}}",
-      "embeddingModel": "Vektorový model",
-      "upstreamModel": "Nadřazený model",
+      "embeddingModel": "Embedding model",
+      "upstreamModel": "Upstream model",
       "provider": "Poskytovatel",
       "source": "Zdroj",
       "endpoint": "Koncový bod",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} vrátil chybu.",
         "failedBudget": "{{model}} překročil svůj rozpočet."
       },
+      "cacheAffinity": {
+        "kept": "Konverzace zůstává u {{model}}, modelu, který obsloužil předchozí kolo.",
+        "keptSkipped": "Nebyl dotázán, aby zůstal: {{policies}}.",
+        "resultKept": "Konverzace zůstává u {{model}}: žádný model nebyl požádán o rozhodnutí.",
+        "released": {
+          "limit": "{{model}} dosáhl limitu, takže je konverzace znovu přesměrována.",
+          "privacy": "{{model}} nesplňuje požadavky na soukromí, takže je konverzace znovu přesměrována.",
+          "resilience": "{{model}} se ochlazuje nebo má problémy s připojením, takže je konverzace znovu přesměrována.",
+          "excluded_by_policy": "Politika vyloučila {{model}}, takže je konverzace znovu přesměrována.",
+          "model_unavailable": "{{model}} už pro tento router není dostupný, takže je konverzace znovu přesměrována.",
+          "client_model": "Klient požadoval jiný model než {{model}}, takže je konverzace znovu přesměrována.",
+          "demoted": "{{policies}} přesunuly {{model}} na konec, takže je konverzace znovu přesměrována."
+        },
+        "notApplied": {
+          "no_identity": "Nebyla rozpoznána žádná konverzace: žádný model není zachován.",
+          "no_state": "Předchozí kolo není zachováno (první kolo, více než 1 hodina nebo zkomprimovaná historie): žádný model není zachován."
+        }
+      },
       "compat": {
         "title": "Uvažování vypnuto",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Vejde se",
         "compacted": "Zhuštěno",
         "target-missed": "Cíl nesplněn",
-        "skipped": "Přeskočeno",
         "unchecked": "Nezkontrolováno",
         "disabled": "Kontrola vypnuta",
-        "applied": "Použito",
         "noop": "Beze změny",
         "skipped-class": "Přeskočeno kvůli třídě",
-        "failed": "Selhalo"
+        "failed": "Selhalo",
+        "applied": "Použito",
+        "skipped": "Přeskočeno"
       },
       "compactorReason": {
         "last-candidate": "Po tomto už žádný kandidát nezbývá, proto se požadavek odešle tak, jak je.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Model pro shrnutí neodpověděl včas.",
         "empty-summary": "Model pro shrnutí vrátil prázdné shrnutí.",
         "no-valid-splice": "Shrnutí se nepodařilo vložit do konverzace."
-      },
-      "cacheAffinity": {
-        "kept": "Konverzace zůstává u {{model}}, modelu, který obsloužil předchozí kolo.",
-        "keptSkipped": "Nebyl dotázán, aby zůstal: {{policies}}.",
-        "resultKept": "Konverzace zůstává u {{model}}: žádný model nebyl požádán o rozhodnutí.",
-        "released": {
-          "limit": "{{model}} dosáhl limitu, takže je konverzace znovu přesměrována.",
-          "privacy": "{{model}} nesplňuje požadavky na soukromí, takže je konverzace znovu přesměrována.",
-          "resilience": "{{model}} se ochlazuje nebo má problémy s připojením, takže je konverzace znovu přesměrována.",
-          "excluded_by_policy": "Politika vyloučila {{model}}, takže je konverzace znovu přesměrována.",
-          "model_unavailable": "{{model}} už pro tento router není dostupný, takže je konverzace znovu přesměrována.",
-          "client_model": "Klient požadoval jiný model než {{model}}, takže je konverzace znovu přesměrována.",
-          "demoted": "{{policies}} přesunuly {{model}} na konec, takže je konverzace znovu přesměrována."
-        },
-        "notApplied": {
-          "no_identity": "Nebyla rozpoznána žádná konverzace: žádný model není zachován.",
-          "no_state": "Předchozí kolo není zachováno (první kolo, více než 1 hodina nebo zkomprimovaná historie): žádný model není zachován."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1448,6 +1448,8 @@
         "usage": "Historie požadavků",
         "activity": "Aktivita",
         "records_one": "{{formatted}} záznam",
+        "records_few": "{{formatted}} záznamy",
+        "records_many": "{{formatted}} záznamu",
         "records_other": "{{formatted}} záznamů",
         "since": "od {{date}}",
         "empty": "Prázdné, žádné záznamy",
@@ -1498,7 +1500,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Příchozí webhook pro Teams"
+          "description": "Teams Incoming Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1529,9 +1531,9 @@
         "systemShutdown": "Systém – Vypnutí",
         "systemUpdateAvailable": "Systém – Dostupná aktualizace",
         "systemPermissionsUnsafe": "Systém – Nebezpečná oprávnění souborů",
-        "quotaThresholdReached": "Rozpočet – kvóta modelu na hranici vyčerpání",
-        "quotaExhausted": "Rozpočet – kvóta modelu vyčerpána",
-        "quotaReset": "Rozpočet – kvóta modelu byla resetována",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty"
       },
       "removeChannelTooltip": "Odstranit kanál",
@@ -1603,20 +1605,20 @@
           "tls": "TLS/SSL",
           "username": "Uživatelské jméno",
           "password": "Heslo",
-          "awsRegion": "oblast AWS",
-          "accessKeyId": "ID přístupového klíče",
-          "secretAccessKey": "Tajný přístupový klíč",
+          "awsRegion": "AWS region",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API klíč",
           "connectionString": "Připojovací řetězec",
-          "clientId": "ID klienta",
-          "clientSecret": "Klientský tajný klíč",
-          "refreshToken": "Obnovovací token",
+          "clientId": "Client ID",
+          "clientSecret": "Client secret",
+          "refreshToken": "Refresh token",
           "url": "URL",
           "method": "Metoda",
           "signingSecret": "Podpisový klíč",
-          "botToken": "Token bota",
+          "botToken": "Bot token",
           "channelId": "ID kanálu",
-          "webhookUrl": "URL webhooku",
+          "webhookUrl": "Webhook URL",
           "integrationKey": "Klíč integrace"
         },
         "values": {
@@ -1757,7 +1759,7 @@
       "clientSecret": "Tajný klíč klienta",
       "refreshToken": "Obnovovací token",
       "method": "Metoda",
-      "botToken": "Token bota",
+      "botToken": "Bot token",
       "channelId": "ID kanálu",
       "webhookUrl": "URL webhooku",
       "integrationKey": "Klíč integrace"
@@ -2015,7 +2017,7 @@
       "catalog": "Katalog poskytovatelů",
       "users": "Uživatelé",
       "roles": "Role",
-      "audit": "Auditní protokol",
+      "audit": "Audit log",
       "about": "O aplikaci",
       "access": "Přístup"
     }
@@ -2226,13 +2228,6 @@
         "auxiliaryServeWithRequired": "Pro uložení zvolte, kdo je obsluhuje.",
         "auxiliaryModelRequired": "Pro uložení zvolte model, který je obsluhuje.",
         "auxiliaryClassifierHint": "Model, který je obsluhuje, posuzuje také bezpečnost příkazů Claude Code v automatickém režimu: doporučuje se model Claude.",
-        "inhibitCacheRewrites": "Část konverzace v cache",
-        "inhibitCacheRewritesHint": "Zapnuto: optimalizátory a kompaktor ponechají již odeslanou část beze změny. Vypnuto: optimalizátory a kompaktor smějí přepsat to, co poskytovatel s cache promptů už obdržel; ztracená cache se znovu platí za celý kontext 1,25násobkem vstupní ceny.",
-        "inhibitCacheRewritesToggle": "Zakázat přepisování části v cache",
-        "inhibitCacheRewritesNoPermission": "Ke změně je potřeba oprávnění „{{permission}}“.",
-        "inhibitCostlierModels": "Dražší modely",
-        "inhibitCostlierModelsHint": "Zapnuto: modely dražší než ten, který klient požadoval, se vynechávají, včetně záložních.",
-        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem",
         "notificationChannels": "Notifikační kanály",
         "notificationChannelsHint": "Posílat události tohoto routeru i do těchto kanálů, kromě těch, které platí globálně.",
         "saveChanges": "Uložit změny",
@@ -2249,7 +2244,14 @@
         "quotaAlertHint": "Upozorní jednou za hodinu UTC, když tokeny kvótových modelů překročí práh.",
         "quotaAlertToggle": "Upozornit nad prahem",
         "quotaAlertTokens": "Tokeny za hodinu",
-        "quotaAlertTokensInvalid": "Zadejte celý počet tokenů za hodinu, alespoň 1."
+        "quotaAlertTokensInvalid": "Zadejte celý počet tokenů za hodinu, alespoň 1.",
+        "inhibitCacheRewrites": "Část konverzace v cache",
+        "inhibitCacheRewritesHint": "Zapnuto: optimalizátory a kompaktor ponechají již odeslanou část beze změny. Vypnuto: optimalizátory a kompaktor smějí přepsat to, co poskytovatel s cache promptů už obdržel; ztracená cache se znovu platí za celý kontext 1,25násobkem vstupní ceny.",
+        "inhibitCacheRewritesToggle": "Zakázat přepisování části v cache",
+        "inhibitCacheRewritesNoPermission": "Ke změně je potřeba oprávnění „{{permission}}“.",
+        "inhibitCostlierModels": "Dražší modely",
+        "inhibitCostlierModelsHint": "Zapnuto: modely dražší než ten, který klient požadoval, se vynechávají, včetně záložních.",
+        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem"
       }
     },
     "orchestrator": {
@@ -5035,6 +5037,7 @@
       "output": "Limit výstupních tokenů",
       "client": "Hodnoty již odeslané klientem"
     },
+    "hint": "Nechte router nastavit effort, max output tokens a verbosity pro každý požadavek na základě odhadované složitosti. Ve výchozím nastavení vypnuto: když je vypnuto, upstream volání se nemění.",
     "effortReason": {
       "first_round": "první krok úlohy",
       "remembered": "převzato z úlohy",
@@ -5192,7 +5195,7 @@
       "notUsed": "Nepoužívá jej žádný router s požadavky.",
       "eligible": "splňuje požadavky",
       "excluded": "je vyloučen",
-      "open": "Otevřít záložku směrování",
+      "open": "Open routing tab",
       "loadFailed": "Vliv na routery se nepodařilo načíst."
     }
   },
@@ -5337,7 +5340,7 @@
       "notRevoked": "Zde bylo odpojeno, ale poskytovatel nepotvrdil zrušení oprávnění: odstraňte tam také Routerly ze svého účtu.",
       "connected": "Server je autorizován. Nyní můžete prozkoumat jeho nástroje.",
       "publicUrlWarning": "Veřejná URL Routerly ukazuje na localhost:; po přihlášení se váš prohlížeč sem nevrátí. Nastavte veřejnou URL v Nastavení.",
-      "clientId": "ID klienta",
+      "clientId": "Client ID",
       "clientIdHint": "Nechte prázdné: Routerly se zaregistruje sama.",
       "clientSecret": "Tajný klíč klienta",
       "secretKept": "Uloženo: ponechte prázdné, chcete-li ho zachovat.",
@@ -5649,20 +5652,20 @@
       }
     },
     "field": {
-      "issuer": "URL vydavatele",
-      "serverUrl": "URL serveru",
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
       "realm": "Realm",
       "domain": "Okta doména",
-      "authServer": "Autorizanční server",
+      "authServer": "Authorization server",
       "allowedDomains": "Povolené domény",
-      "tenantId": "ID tenantu",
+      "tenantId": "Tenant ID",
       "tenant": "Název B2C tenanta",
       "policy": "Uživatelský tok (policy)",
       "region": "Oblast AWS",
-      "userPoolId": "ID uživatelského poolu",
-      "authorizationUrl": "URL autorizace",
-      "tokenUrl": "URL tokenu",
-      "userinfoUrl": "URL informací o uživateli",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Pole ID",
       "emailField": "Pole e‑mailu",
       "nameField": "Pole jména",
@@ -5696,12 +5699,12 @@
       "id": "Identifikátor",
       "idHint": "Malá písmena, číslice a pomlčky. Později nelze změnit.",
       "lockedHint": "Zamčeno, dokud jsou účty propojené. Chcete-li připojit jiného poskytovatele identity, vytvořte nový systém přihlášení.",
-      "clientId": "ID klienta",
-      "clientSecret": "Klientské tajemství",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Uloženo: ponechte prázdné pro zachování",
       "secretNone": "Žádné (public client, PKCE)",
       "removeSecret": "Odstranit uložené tajemství",
-      "redirectUri": "Přesměrovací URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Tato adresa používá localhost, takže poskytovatel by lidi poslal na špatné místo. Nejprve nastavte veřejné URL služby (Nastavení › Obecné).",
       "enabled": "Aktivní",
       "enabledHint": "Přidá na přihlašovací stránku tlačítko pro tento systém.",

@@ -488,9 +488,9 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-region",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS-åtkomstnyckel-ID",
+      "awsAccessKeyId": "AWS access key ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS-hemlig åtkomstnyckel",
+      "awsSecretAccessKey": "AWS secret access key",
       "awsSecretAccessKeyPlaceholderExisting": "Lämna tomt för att behålla befintligt",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "Sessionstoken",
@@ -593,22 +593,22 @@
         "checks": "kontroller",
         "rules": "regler",
         "triggered": "utlösta",
-        "skipped": "överhoppat",
         "injected": "infogade",
         "blockedBy": "blockerad av",
         "request": "begäran",
         "response": "svar",
-        "applied": "tillämpat",
-        "rolledBack": "återställt",
-        "turn": "TUR #{{n}}",
-        "attempts": "försök: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Blockerad",
           "error": "Fel",
-          "incomplete": "Ofullständig"
+          "incomplete": "Ofullständig",
+          "ok": "OK"
         },
-        "unknown": "okänd"
+        "unknown": "okänd",
+        "turn": "TUR #{{n}}",
+        "attempts": "försök: {{n}}",
+        "applied": "tillämpat",
+        "rolledBack": "återställt",
+        "skipped": "överhoppat"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -702,7 +702,7 @@
       "fact": {
         "stream": "Streaming",
         "messages": "Meddelanden",
-        "maxTokens": "Max tokener",
+        "maxTokens": "Max tokens",
         "temperature": "Temperatur",
         "inputCost": "Indatakostnad",
         "outputCost": "Utdatakostnad",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} returnerade ett fel.",
         "failedBudget": "{{model}} har överskridit sin budget."
       },
+      "cacheAffinity": {
+        "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",
+        "keptSkipped": "Inte tillfrågad, för att behålla den: {{policies}}.",
+        "resultKept": "Samtalet stannar kvar på {{model}}: ingen modell tillfrågades för att avgöra.",
+        "released": {
+          "limit": "{{model}} har nått en gräns, så samtalet dirigeras om.",
+          "privacy": "{{model}} uppfyller inte sekretesskraven, så samtalet dirigeras om.",
+          "resilience": "{{model}} är i nedkylning eller dess anslutning fungerar inte, så samtalet dirigeras om.",
+          "excluded_by_policy": "En policy uteslöt {{model}}, så samtalet dirigeras om.",
+          "model_unavailable": "{{model}} är inte längre tillgänglig för denna router, så samtalet dirigeras om.",
+          "client_model": "Klienten bad om en annan modell än {{model}}, så samtalet dirigeras om.",
+          "demoted": "{{policies}} flyttade {{model}} till slutet, så samtalet dirigeras om."
+        },
+        "notApplied": {
+          "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
+          "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
+        }
+      },
       "compat": {
         "title": "Resonemang avstängt",
         "reason": {
@@ -904,7 +922,7 @@
         "requested": "Begärd modell",
         "matched": "Modell i den här routern",
         "ceiling": "Pristak (medelvärde av indata och utdata)",
-        "perMillion": "{{price}} per 1 miljon tokener",
+        "perMillion": "{{price}} per 1M tokens",
         "unknown": "Okänt pris",
         "noCeiling": "Den begärda modellen saknar pris: ingen modell uteslöts.",
         "excluded": "Uteslutna eftersom de kostar mer",
@@ -937,13 +955,13 @@
         "fits": "Får plats",
         "compacted": "Komprimerad",
         "target-missed": "Målet missades",
-        "skipped": "Överhoppat",
         "unchecked": "Inte kontrollerad",
         "disabled": "Kontroll av",
-        "applied": "Tillämpat",
         "noop": "Ingen ändring",
         "skipped-class": "Överhoppad efter klass",
-        "failed": "Misslyckades"
+        "failed": "Misslyckades",
+        "applied": "Tillämpat",
+        "skipped": "Överhoppat"
       },
       "compactorReason": {
         "last-candidate": "Ingen kandidat återstår efter denna, så begäran skickas som den är.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Sammanfattningsmodellen svarade inte i tid.",
         "empty-summary": "Sammanfattningsmodellen gav en tom sammanfattning.",
         "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen."
-      },
-      "cacheAffinity": {
-        "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",
-        "keptSkipped": "Inte tillfrågad, för att behålla den: {{policies}}.",
-        "resultKept": "Samtalet stannar kvar på {{model}}: ingen modell tillfrågades för att avgöra.",
-        "released": {
-          "limit": "{{model}} har nått en gräns, så samtalet dirigeras om.",
-          "privacy": "{{model}} uppfyller inte sekretesskraven, så samtalet dirigeras om.",
-          "resilience": "{{model}} är i nedkylning eller dess anslutning fungerar inte, så samtalet dirigeras om.",
-          "excluded_by_policy": "En policy uteslöt {{model}}, så samtalet dirigeras om.",
-          "model_unavailable": "{{model}} är inte längre tillgänglig för denna router, så samtalet dirigeras om.",
-          "client_model": "Klienten bad om en annan modell än {{model}}, så samtalet dirigeras om.",
-          "demoted": "{{policies}} flyttade {{model}} till slutet, så samtalet dirigeras om."
-        },
-        "notApplied": {
-          "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
-          "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "System – Avstängning",
         "systemUpdateAvailable": "System – Uppdatering tillgänglig",
         "systemPermissionsUnsafe": "System – Osäkra filrättigheter",
-        "quotaThresholdReached": "Budget – Modellkvot nära gränsen",
-        "quotaExhausted": "Budget – Modellkvot uttömda",
-        "quotaReset": "Budget – Modellkvot återställd",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget – Hög kvotförbrukning"
       },
       "removeChannelTooltip": "Ta bort kanal",
@@ -1604,8 +1604,8 @@
           "username": "Användarnamn",
           "password": "Lösenord",
           "awsRegion": "AWS-region",
-          "accessKeyId": "Åtkomstnyckel-ID",
-          "secretAccessKey": "Hemlig åtkomstnyckel",
+          "accessKeyId": "Access key ID",
+          "secretAccessKey": "Secret access key",
           "apiKey": "API-nyckel",
           "connectionString": "Anslutningssträng",
           "clientId": "Klient-ID",
@@ -1815,7 +1815,7 @@
           "site": "Plats"
         },
         "grafana": {
-          "remoteWriteUrl": "Fjärrskriv-URL",
+          "remoteWriteUrl": "Remote write URL",
           "description": "Hittad i <strong>Grafana Cloud → Anslutningar → Prometheus → Detaljer</strong> som \"Remote Write Endpoint\".",
           "username": "Användarnamn / Stack-ID",
           "usernameHint": "Numeriskt ID som visas i Prometheus-anslutningsdetaljerna.",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Välj vem som betjänar dem för att spara.",
         "auxiliaryModelRequired": "Välj modellen som betjänar dem för att spara.",
         "auxiliaryClassifierHint": "Modellen som betjänar dem bedömer också säkerheten i Claude Code-kommandon i automatiskt läge: en Claude-modell rekommenderas.",
-        "inhibitCacheRewrites": "Cachad del av konversationen",
-        "inhibitCacheRewritesHint": "På: optimerare och kompaktorn lämnar det som redan skickats oförändrat. Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
-        "inhibitCacheRewritesToggle": "Förhindra omskrivning av den cachade delen",
-        "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
-        "inhibitCostlierModels": "Dyrare modeller",
-        "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
-        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Meddelar en gång per UTC-timme när tokens på kvotmodeller överstiger tröskeln.",
         "quotaAlertToggle": "Meddela över tröskeln",
         "quotaAlertTokens": "Tokens per timme",
-        "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1."
+        "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1.",
+        "inhibitCacheRewrites": "Cachad del av konversationen",
+        "inhibitCacheRewritesHint": "På: optimerare och kompaktorn lämnar det som redan skickats oförändrat. Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
+        "inhibitCacheRewritesToggle": "Förhindra omskrivning av den cachade delen",
+        "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
+        "inhibitCostlierModels": "Dyrare modeller",
+        "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
+        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används"
       }
     },
     "orchestrator": {
@@ -2477,7 +2477,7 @@
         "every": "Varje",
         "maxCost": "Max ($)",
         "maxCalls": "Max (antal)",
-        "maxTokens": "Max (tokener)",
+        "maxTokens": "Max (tokens)",
         "allCombosSet": "Alla mätvärdes-/periodkombinationer är redan inställda",
         "addLimit": "Lägg till begränsning",
         "windowType": {
@@ -3873,7 +3873,7 @@
         "notifications": "Notifieringar",
         "integrations": "Integrationer",
         "prometheusAuthToken": "Åtkomsttoken för mätvärden",
-        "sso": "Enkelt inloggning",
+        "sso": "Single sign-on",
         "port": "Port",
         "host": "Värd",
         "dashboardEnabled": "Dashboard",
@@ -4021,7 +4021,7 @@
         "accessoryOnly": "Endast hjälpförfrågningar",
         "cacheSwitch": "Modellbyte",
         "cacheSwitchOn": "Endast modellbyten",
-        "httpStatus": "HTTP-status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Okänd"
       },
       "caller": {
@@ -4114,7 +4114,7 @@
         "cacheWrite": "Token skrivna till cachen",
         "uncachedInput": "Indatatoken utanför cachen",
         "outputTokens": "Utmatningstoken",
-        "totalTokens": "Totala tokener",
+        "totalTokens": "Total tokens",
         "costUsd": "Kostnad (USD)",
         "costUnknown": "Okänd",
         "latency": "Latens",
@@ -4129,7 +4129,7 @@
         "endUser": "Slutanvändare",
         "tags": "Tags",
         "auxiliary": "Hjälpförfrågan",
-        "httpStatus": "HTTP-status",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Okänd"
       },
       "errorMessage": "Felmeddelande",
@@ -4264,7 +4264,7 @@
       "tokens": "tokens",
       "compactorSaved": "Sparat av compactorn (uppskattning)",
       "compactorWindow": "Compactorns fönster",
-      "compactorWindowOf": "{{model}}, {{window}} tokener",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Kostnad för compactorns sammanfattning",
       "cacheRead": "Läst från cachen",
       "cacheSaved": "Sparat av cachen (uppskattning)",
@@ -5192,7 +5192,7 @@
       "notUsed": "Används inte av någon router med krav.",
       "eligible": "uppfyller kraven",
       "excluded": "utesluts",
-      "open": "Öppna routingfliken",
+      "open": "Open routing tab",
       "loadFailed": "Det gick inte att läsa in påverkan på routrar."
     }
   },
@@ -5337,14 +5337,14 @@
       "notRevoked": "Frånkopplad här, men leverantören bekräftade inte återkallelsen: ta bort Routerly från ditt konto där också.",
       "connected": "Servern är auktoriserad. Du kan nu upptäcka dess verktyg.",
       "publicUrlWarning": "Routerlys publika URL pekar på localhost: efter inloggningen kommer din webbläsare inte tillbaka hit. Ange den publika URL:en i Inställningar.",
-      "clientId": "Klient-ID",
+      "clientId": "Client ID",
       "clientIdHint": "Lämna tomt: Routerly registrerar sig själv.",
-      "clientSecret": "Klienthemlighet",
+      "clientSecret": "Client secret",
       "secretKept": "Sparat: lämna tomt för att behålla det",
       "removeSecret": "Ta bort det sparade hemligheten",
       "scope": "Scopes",
       "scopeHint": "Lämna tomt för att begära det servern annonserar.",
-      "redirectUri": "Omdirigerings-URI",
+      "redirectUri": "Redirect URI",
       "redirectUriHint": "Ange den där du skapar klienten manuellt.",
       "errors": {
         "required": "Auktorisera servern först.",
@@ -5649,20 +5649,20 @@
       }
     },
     "field": {
-      "issuer": "Utfärdare-URL",
-      "serverUrl": "Server-URL",
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
       "realm": "Realm",
       "domain": "Okta-domän",
-      "authServer": "Autoriseringsserver",
+      "authServer": "Authorization server",
       "allowedDomains": "Tillåtna domäner",
       "tenantId": "Tenant-ID",
       "tenant": "B2C-tenantnamn",
       "policy": "Användarflöde (policy)",
       "region": "AWS-region",
       "userPoolId": "User pool-ID",
-      "authorizationUrl": "Autoriserings-URL",
-      "tokenUrl": "Token-URL",
-      "userinfoUrl": "Användarinfo-URL",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "ID-fält",
       "emailField": "E-postfält",
       "nameField": "Namnfält",
@@ -5696,12 +5696,12 @@
       "id": "Identifierare",
       "idHint": "Gemener, siffror och bindestreck. Kan inte ändras senare.",
       "lockedHint": "Låst medan konton är länkade. För att koppla en annan identitetsleverantör, skapa ett nytt inloggningssystem.",
-      "clientId": "Klient-ID",
-      "clientSecret": "Klienthemlighet",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Sparat: lämna tomt för att behålla det.",
       "secretNone": "Ingen (public client, PKCE)",
       "removeSecret": "Ta bort det sparade client secretet",
-      "redirectUri": "Omdirigerings-URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Denna adress använder localhost, så leverantören skulle skicka tillbaka folk till fel plats. Ange tjänstens publika URL först (Inställningar › Allmänt).",
       "enabled": "Aktiv",
       "enabledHint": "Lägger till en knapp för detta system på inloggningssidan.",

@@ -593,22 +593,22 @@
         "checks": "तपासण्या",
         "rules": "नियम",
         "triggered": "सक्रिय झालेले",
-        "skipped": "वगळले",
         "injected": "घातलेले",
         "blockedBy": "रोखणारा",
         "request": "विनंती",
         "response": "प्रतिसाद",
-        "applied": "लागू",
-        "rolledBack": "मागे घेतले",
-        "turn": "फेरी #{{n}}",
-        "attempts": "प्रयत्न: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "अडवले",
           "error": "त्रुटी",
-          "incomplete": "अपूर्ण"
+          "incomplete": "अपूर्ण",
+          "ok": "OK"
         },
-        "unknown": "अज्ञात"
+        "unknown": "अज्ञात",
+        "turn": "फेरी #{{n}}",
+        "attempts": "प्रयत्न: {{n}}",
+        "applied": "लागू",
+        "rolledBack": "मागे घेतले",
+        "skipped": "वगळले"
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया मजकूर",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} ने त्रुटी परत केली.",
         "failedBudget": "{{model}} ने त्याचे बजेट ओलांडले आहे."
       },
+      "cacheAffinity": {
+        "kept": "संवाद {{model}} वरच राहतो, ज्याने मागील टर्नला प्रतिसाद दिला होता.",
+        "keptSkipped": "ते ठेवण्यासाठी विचारले नाही: {{policies}}.",
+        "resultKept": "संवाद {{model}} वरच आहे: कोणत्याही मॉडेलला निर्णय घेण्यास विचारले गेले नाही.",
+        "released": {
+          "limit": "{{model}} ने मर्यादेला गाठले आहे, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
+          "privacy": "{{model}} गोपनीयता आवश्यकता पूर्ण करत नाही, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
+          "resilience": "{{model}} सध्या कूलिंग-डाऊन किंवा त्याचे कनेक्शन अयशस्वी होत आहे, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
+          "excluded_by_policy": "एका धोरणाने {{model}} वगळले, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
+          "model_unavailable": "{{model}} आता या router साठी उपलब्ध नाही, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
+          "client_model": "क्लायंटने {{model}} पेक्षा वेगळे मॉडेल मागितले, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
+          "demoted": "{{policies}} ने {{model}} ला शेवटी हलवले, त्यामुळे संवाद पुन्हा मार्गित केला जातो."
+        },
+        "notApplied": {
+          "no_identity": "कोणताही संवाद ओळखला जाऊ शकला नाही: कोणतेही मॉडेल ठेवले जात नाही.",
+          "no_state": "मागील टर्न लक्षात ठेवलेला नाही (पहिला टर्न, 1 तासाहून जास्त, किंवा संक्षेपित इतिहास): कोणतेही मॉडेल ठेवले जात नाही."
+        }
+      },
       "compat": {
         "title": "तर्क बंद केला",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "मावते",
         "compacted": "कॉम्पॅक्ट केले",
         "target-missed": "लक्ष्य साध्य नाही",
-        "skipped": "वगळले",
         "unchecked": "तपासले नाही",
         "disabled": "तपासणी बंद",
-        "applied": "लागू",
         "noop": "काही बदल नाही",
         "skipped-class": "वर्गामुळे वगळले",
-        "failed": "अयशस्वी"
+        "failed": "अयशस्वी",
+        "applied": "लागू",
+        "skipped": "वगळले"
       },
       "compactorReason": {
         "last-candidate": "यानंतर कोणताही उमेदवार उरत नाही, म्हणून विनंती आहे तशी पाठवली जाते.",
@@ -957,24 +975,6 @@
         "summary-timeout": "सारांश मॉडेलने वेळेत उत्तर दिले नाही.",
         "empty-summary": "सारांश मॉडेलने रिकामा सारांश परत केला.",
         "no-valid-splice": "सारांश संभाषणात ठेवता आला नाही."
-      },
-      "cacheAffinity": {
-        "kept": "संवाद {{model}} वरच राहतो, ज्याने मागील टर्नला प्रतिसाद दिला होता.",
-        "keptSkipped": "ते ठेवण्यासाठी विचारले नाही: {{policies}}.",
-        "resultKept": "संवाद {{model}} वरच आहे: कोणत्याही मॉडेलला निर्णय घेण्यास विचारले गेले नाही.",
-        "released": {
-          "limit": "{{model}} ने मर्यादेला गाठले आहे, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
-          "privacy": "{{model}} गोपनीयता आवश्यकता पूर्ण करत नाही, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
-          "resilience": "{{model}} सध्या कूलिंग-डाऊन किंवा त्याचे कनेक्शन अयशस्वी होत आहे, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
-          "excluded_by_policy": "एका धोरणाने {{model}} वगळले, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
-          "model_unavailable": "{{model}} आता या router साठी उपलब्ध नाही, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
-          "client_model": "क्लायंटने {{model}} पेक्षा वेगळे मॉडेल मागितले, त्यामुळे संवाद पुन्हा मार्गित केला जातो.",
-          "demoted": "{{policies}} ने {{model}} ला शेवटी हलवले, त्यामुळे संवाद पुन्हा मार्गित केला जातो."
-        },
-        "notApplied": {
-          "no_identity": "कोणताही संवाद ओळखला जाऊ शकला नाही: कोणतेही मॉडेल ठेवले जात नाही.",
-          "no_state": "मागील टर्न लक्षात ठेवलेला नाही (पहिला टर्न, 1 तासाहून जास्त, किंवा संक्षेपित इतिहास): कोणतेही मॉडेल ठेवले जात नाही."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "सिस्टम – बंद",
         "systemUpdateAvailable": "सिस्टम – अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "प्रणाली – असुरक्षित फाइल परवानग्या",
-        "quotaThresholdReached": "बजेट – मॉडेल कोटा जवळ मर्यादा",
-        "quotaExhausted": "बजेट – मॉडेल कोटा संपला",
-        "quotaReset": "बजेट – मॉडेल कोटा रीसेट",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त"
       },
       "removeChannelTooltip": "चॅनल काढून टाका",
@@ -1616,7 +1616,7 @@
           "signingSecret": "स्वाक्षरी गुप्त",
           "botToken": "बॉट टोकन",
           "channelId": "चॅनल ID",
-          "webhookUrl": "वेबहुक URL",
+          "webhookUrl": "Webhook URL",
           "integrationKey": "एकीकरण की"
         },
         "values": {
@@ -1759,7 +1759,7 @@
       "method": "Method",
       "botToken": "बॉट टोकन",
       "channelId": "चॅनल ID",
-      "webhookUrl": "वेबहुक URL",
+      "webhookUrl": "Webhook URL",
       "integrationKey": "एकीकरण की"
     },
     "integrations": {
@@ -2026,7 +2026,7 @@
       "subtitle": "Routerly प्रवेश करणारे ग्राहक अनुप्रयोग",
       "count": "1 राउटर",
       "count_other": "{{count}} routers",
-      "newRouter": "नवीन router",
+      "newRouter": "New router",
       "newOrchestrator": "नवीन ऑर्केस्ट्रेटर",
       "newPassthrough": "नवीन पास-थ्रू",
       "empty": "अजून कोणताही राउटर नाही.",
@@ -2065,7 +2065,7 @@
       },
       "backToRouters": "राउटर वर परत",
       "backToRoutersTitle": "राउटरमध्ये परत",
-      "newRouter": "नवीन router",
+      "newRouter": "New router",
       "newKind": "नवीन {{kind}}",
       "loading": "Loading...",
       "routerId": "Router ID:",
@@ -2226,17 +2226,10 @@
         "auxiliaryServeWithRequired": "जतन करण्यासाठी त्यांना कोण सेवा देईल ते निवडा.",
         "auxiliaryModelRequired": "जतन करण्यासाठी त्यांना सेवा देणारे मॉडेल निवडा.",
         "auxiliaryClassifierHint": "त्यांना सेवा देणारे मॉडेल ऑटो मोडमध्ये Claude Code आदेशांची सुरक्षितताही ठरवते: Claude मॉडेलची शिफारस केली जाते.",
-        "inhibitCacheRewrites": "संभाषणाचा कॅशे केलेला भाग",
-        "inhibitCacheRewritesHint": "चालू: ऑप्टिमायझर आणि कॉम्पॅक्टर आधी पाठवलेला भाग न बदलता ठेवतात. बंद: ऑप्टिमायझर आणि कॉम्पॅक्टर प्रॉम्प्ट कॅशे असलेल्या पुरवठादाराला आधीच मिळालेले पुन्हा लिहू शकतात; गमावलेल्या कॅशेसाठी संपूर्ण कॉन्टेक्स्टवर इनपुट किमतीच्या 1.25 पटीने पुन्हा पैसे द्यावे लागतात.",
-        "inhibitCacheRewritesToggle": "कॅशे केलेला भाग पुन्हा लिहिण्यास प्रतिबंध करा",
-        "inhibitCacheRewritesNoPermission": "हे बदलण्यासाठी «{{permission}}» परवानगी हवी.",
-        "inhibitCostlierModels": "महागडे मॉडेल",
-        "inhibitCostlierModelsHint": "चालू: क्लायंटने मागितलेल्या मॉडेलपेक्षा महागडे मॉडेल, फॉलबॅकसह, वगळले जातात.",
-        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा",
         "notificationChannels": "सूचना चॅनेल",
         "notificationChannelsHint": "या router च्या इव्हेंट्सना जागतिक चॅनेलशिवाय या चॅनेल्सना देखील पाठवा.",
         "saveChanges": "बदल सेव्ह करा",
-        "createRouter": "router तयार करा",
+        "createRouter": "Create router",
         "createOrchestrator": "ऑर्केस्ट्रेटर तयार करा",
         "createPassthrough": "पास-थ्रू तयार करा",
         "quotaPriorityHint": "प्राधान्य router \"$t(common.routingPolicies.labels.quota-reserve)\" च्या राखीवच्या खालीही कोटा-आधारित मॉडेल वापरत राहतो; राखीवच्या खाली इतर router आधी pay-per-use मॉडेल वापरून पाहतात. router ते धोरण वापरतो तेव्हाच याला महत्त्व असते.",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "कोटा मॉडेलवरील टोकन मर्यादा ओलांडल्यावर प्रत्येक UTC तासात एकदा सूचित करते.",
         "quotaAlertToggle": "मर्यादेवर सूचित करा",
         "quotaAlertTokens": "प्रति तास टोकन",
-        "quotaAlertTokensInvalid": "प्रति तास टोकनची पूर्ण संख्या लिहा, किमान 1."
+        "quotaAlertTokensInvalid": "प्रति तास टोकनची पूर्ण संख्या लिहा, किमान 1.",
+        "inhibitCacheRewrites": "संभाषणाचा कॅशे केलेला भाग",
+        "inhibitCacheRewritesHint": "चालू: ऑप्टिमायझर आणि कॉम्पॅक्टर आधी पाठवलेला भाग न बदलता ठेवतात. बंद: ऑप्टिमायझर आणि कॉम्पॅक्टर प्रॉम्प्ट कॅशे असलेल्या पुरवठादाराला आधीच मिळालेले पुन्हा लिहू शकतात; गमावलेल्या कॅशेसाठी संपूर्ण कॉन्टेक्स्टवर इनपुट किमतीच्या 1.25 पटीने पुन्हा पैसे द्यावे लागतात.",
+        "inhibitCacheRewritesToggle": "कॅशे केलेला भाग पुन्हा लिहिण्यास प्रतिबंध करा",
+        "inhibitCacheRewritesNoPermission": "हे बदलण्यासाठी «{{permission}}» परवानगी हवी.",
+        "inhibitCostlierModels": "महागडे मॉडेल",
+        "inhibitCostlierModelsHint": "चालू: क्लायंटने मागितलेल्या मॉडेलपेक्षा महागडे मॉडेल, फॉलबॅकसह, वगळले जातात.",
+        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा"
       }
     },
     "orchestrator": {
@@ -4021,7 +4021,7 @@
         "accessoryOnly": "फक्त सहाय्यक",
         "cacheSwitch": "मॉडेल बदल",
         "cacheSwitchOn": "फक्त मॉडेल बदल",
-        "httpStatus": "HTTP स्थिती",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Unknown"
       },
       "caller": {
@@ -4129,7 +4129,7 @@
         "endUser": "अंतिम वापरकर्ता",
         "tags": "Tags",
         "auxiliary": "सहाय्यक विनंती",
-        "httpStatus": "HTTP स्थिती",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Unknown"
       },
       "errorMessage": "त्रुटी संदेश",
@@ -5192,7 +5192,7 @@
       "notUsed": "आवश्यकता असलेल्या कोणत्याही राउटरद्वारे वापरले जात नाही.",
       "eligible": "आवश्यकता पूर्ण करते",
       "excluded": "वगळले जाते",
-      "open": "राऊटिंग टॅब उघडा",
+      "open": "Open routing tab",
       "loadFailed": "राउटरवरील परिणाम लोड करता आला नाही."
     }
   },
@@ -5261,7 +5261,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "लहान अक्षरे, अंक आणि डॅशेस. एकदा तयार झाल्यावर बदलू शकत नाही; हे साधन नावांना प्रिफिक्स करते.",
-      "url": "URL (स्ट्रीमएबल HTTP)",
+      "url": "URL (Streamable HTTP)",
       "headers": "सर्व्हरला पाठवले जाणारे हेडर्स",
       "headersHint": "त्याच्या प्रमाणीकरणासाठी. मूल्ये सुरक्षितपणे साठवली जातात आणि पुन्हा कधीच दाखवली जात नाहीत; ठेवायचे असल्यास मूल्य रिकामे ठेवा.",
       "timeout": "टाइमआउट (सेकंदात)",
@@ -5337,9 +5337,9 @@
       "notRevoked": "येथे डिस्कनेक्ट केले, पण प्रदात्याने रद्दीकरणाची पुष्टी केली नाही: तुमच्या खात्यातूनही Routerly काढा.",
       "connected": "सर्व्हर अधिकृत आहे. आता तुम्ही त्याची साधने शोधू शकता.",
       "publicUrlWarning": "Routerly चा सार्वजनिक URL localhost कडे निर्देश करतो: साइन इन केल्यानंतर तुमचा ब्राउझर येथे परत येणार नाही. Settings मध्ये सार्वजनिक URL सेट करा.",
-      "clientId": "क्लायंट आयडी",
+      "clientId": "Client ID",
       "clientIdHint": "रिकामे ठेवा: Routerly स्वतःची नोंदणी करते.",
-      "clientSecret": "क्लायंट सीक्रेट",
+      "clientSecret": "Client secret",
       "secretKept": "जतन केले: ते ठेवण्यासाठी रिकामे ठेवा",
       "removeSecret": "साठवलेला सीक्रेट काढा",
       "scope": "स्कोप",
@@ -5653,16 +5653,16 @@
       "serverUrl": "सर्व्हर URL",
       "realm": "Realm",
       "domain": "Okta डोमेन",
-      "authServer": "ऑथरायझेशन सर्व्हर",
+      "authServer": "Authorization server",
       "allowedDomains": "अनुमत डोमेन्स",
-      "tenantId": "टेनंट आयडी",
+      "tenantId": "Tenant ID",
       "tenant": "B2C tenant नाव",
       "policy": "वापरकर्ता फ्लो (policy)",
       "region": "AWS प्रदेश",
-      "userPoolId": "यूजर पूल आयडी",
-      "authorizationUrl": "ऑथरायझेशन URL",
-      "tokenUrl": "टोकन URL",
-      "userinfoUrl": "यूजरइन्फो URL",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Id फील्ड",
       "emailField": "ईमेल फील्ड",
       "nameField": "नाव फील्ड",
@@ -5696,12 +5696,12 @@
       "id": "आयडेंटिफायर",
       "idHint": "लहान अक्षरे, अंक आणि डॅश. नंतर बदलता येत नाही.",
       "lockedHint": "खाते लिंक असताना लॉक केलेले. वेगळा ओळख प्रदाता कनेक्ट करायचा असल्यास नवीन साइन-इन सिस्टम तयार करा.",
-      "clientId": "क्लायंट आयडी",
-      "clientSecret": "क्लायंट सीक्रेट",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "जतन केलेले: ते ठेवण्यासाठी रिक्त ठेवा",
       "secretNone": "नाही (public client, PKCE)",
       "removeSecret": "जतन केलेले secret काढा",
-      "redirectUri": "रीडायरेक्ट URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "हा पत्ता localhost वापरतो, त्यामुळे प्रदाता लोकांना चुकीच्या ठिकाणी परत पाठवेल. प्रथम सेवेसाठी public URL सेट करा (Settings › General).",
       "enabled": "सक्रिय",
       "enabledHint": "लॉगिन पृष्ठावर या सिस्टमसाठी बटण जोडते.",

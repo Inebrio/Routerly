@@ -593,28 +593,28 @@
         "checks": "pemeriksaan",
         "rules": "aturan",
         "triggered": "terpicu",
-        "skipped": "dilewati",
         "injected": "disisipkan",
         "blockedBy": "diblokir oleh",
         "request": "permintaan",
         "response": "respons",
-        "applied": "diterapkan",
-        "rolledBack": "dibatalkan",
-        "turn": "GILIRAN #{{n}}",
-        "attempts": "percobaan: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Diblokir",
           "error": "Galat",
-          "incomplete": "Belum selesai"
+          "incomplete": "Belum selesai",
+          "ok": "OK"
         },
-        "unknown": "tidak diketahui"
+        "unknown": "tidak diketahui",
+        "turn": "GILIRAN #{{n}}",
+        "attempts": "percobaan: {{n}}",
+        "applied": "diterapkan",
+        "rolledBack": "dibatalkan",
+        "skipped": "dilewati"
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
       "responseJson": "JSON respons",
       "cacheEmbeddingCall": "PANGGILAN EMBEDDING CACHE",
-      "fallbackAttempt": "cadangan #{{attempt}}",
+      "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Model embedding",
       "upstreamModel": "Model upstream",
       "provider": "Penyedia",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} mengembalikan galat.",
         "failedBudget": "{{model}} melebihi anggarannya."
       },
+      "cacheAffinity": {
+        "kept": "Percakapan tetap menggunakan {{model}}, model yang melayani putaran sebelumnya.",
+        "keptSkipped": "Tidak diminta, untuk mempertahankannya: {{policies}}.",
+        "resultKept": "Percakapan tetap pada {{model}}: tidak ada model yang diminta untuk memutuskan.",
+        "released": {
+          "limit": "{{model}} telah mencapai batas, jadi percakapan dirutekan ulang.",
+          "privacy": "{{model}} tidak memenuhi persyaratan privasi, jadi percakapan dirutekan ulang.",
+          "resilience": "{{model}} sedang pendinginan atau koneksinya bermasalah, jadi percakapan dirutekan ulang.",
+          "excluded_by_policy": "Sebuah kebijakan mengecualikan {{model}}, jadi percakapan dirutekan ulang.",
+          "model_unavailable": "{{model}} tidak lagi tersedia untuk router ini, jadi percakapan dirutekan ulang.",
+          "client_model": "Klien meminta model lain selain {{model}}, jadi percakapan dirutekan ulang.",
+          "demoted": "{{policies}} memindahkan {{model}} ke akhir, jadi percakapan dirutekan ulang."
+        },
+        "notApplied": {
+          "no_identity": "Tidak ada percakapan yang dikenali: tidak ada model yang dipertahankan.",
+          "no_state": "Tidak ada putaran sebelumnya yang diingat (putaran pertama, lebih dari 1 jam, atau riwayat yang dikompaksi): tidak ada model yang dipertahankan."
+        }
+      },
       "compat": {
         "title": "Penalaran dimatikan",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Muat",
         "compacted": "Dipadatkan",
         "target-missed": "Target tidak tercapai",
-        "skipped": "Dilewati",
         "unchecked": "Tidak diperiksa",
         "disabled": "Pemeriksaan mati",
-        "applied": "Diterapkan",
         "noop": "Tidak ada perubahan",
         "skipped-class": "Dilewati karena kelas",
-        "failed": "Gagal"
+        "failed": "Gagal",
+        "applied": "Diterapkan",
+        "skipped": "Dilewati"
       },
       "compactorReason": {
         "last-candidate": "Tidak ada kandidat setelah ini, jadi permintaan dikirim apa adanya.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Model ringkasan tidak menjawab tepat waktu.",
         "empty-summary": "Model ringkasan mengembalikan ringkasan kosong.",
         "no-valid-splice": "Ringkasan tidak dapat ditempatkan dalam percakapan."
-      },
-      "cacheAffinity": {
-        "kept": "Percakapan tetap menggunakan {{model}}, model yang melayani putaran sebelumnya.",
-        "keptSkipped": "Tidak diminta, untuk mempertahankannya: {{policies}}.",
-        "resultKept": "Percakapan tetap pada {{model}}: tidak ada model yang diminta untuk memutuskan.",
-        "released": {
-          "limit": "{{model}} telah mencapai batas, jadi percakapan dirutekan ulang.",
-          "privacy": "{{model}} tidak memenuhi persyaratan privasi, jadi percakapan dirutekan ulang.",
-          "resilience": "{{model}} sedang pendinginan atau koneksinya bermasalah, jadi percakapan dirutekan ulang.",
-          "excluded_by_policy": "Sebuah kebijakan mengecualikan {{model}}, jadi percakapan dirutekan ulang.",
-          "model_unavailable": "{{model}} tidak lagi tersedia untuk router ini, jadi percakapan dirutekan ulang.",
-          "client_model": "Klien meminta model lain selain {{model}}, jadi percakapan dirutekan ulang.",
-          "demoted": "{{policies}} memindahkan {{model}} ke akhir, jadi percakapan dirutekan ulang."
-        },
-        "notApplied": {
-          "no_identity": "Tidak ada percakapan yang dikenali: tidak ada model yang dipertahankan.",
-          "no_state": "Tidak ada putaran sebelumnya yang diingat (putaran pertama, lebih dari 1 jam, atau riwayat yang dikompaksi): tidak ada model yang dipertahankan."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "Sistem – Shutdown",
         "systemUpdateAvailable": "Sistem – Pembaruan tersedia",
         "systemPermissionsUnsafe": "Sistem – Izin file tidak aman",
-        "quotaThresholdReached": "Anggaran – Kuota model mendekati batas",
-        "quotaExhausted": "Anggaran – Kuota model telah habis",
-        "quotaReset": "Anggaran – Kuota model telah direset",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Anggaran – Konsumsi kuota tinggi"
       },
       "removeChannelTooltip": "Hapus saluran",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Pilih siapa yang melayani untuk menyimpan.",
         "auxiliaryModelRequired": "Pilih model yang melayani untuk menyimpan.",
         "auxiliaryClassifierHint": "Model yang melayaninya juga menilai keamanan perintah Claude Code dalam mode auto: model Claude disarankan.",
-        "inhibitCacheRewrites": "Bagian percakapan yang di-cache",
-        "inhibitCacheRewritesHint": "Aktif: pengoptimal dan pemadat membiarkan yang sudah dikirim tanpa perubahan. Nonaktif: pengoptimal dan pemadat boleh menulis ulang apa yang sudah diterima penyedia dengan cache prompt; cache yang hilang dibayar lagi atas seluruh konteks sebesar 1,25 kali harga input.",
-        "inhibitCacheRewritesToggle": "Cegah penulisan ulang bagian yang di-cache",
-        "inhibitCacheRewritesNoPermission": "Untuk mengubahnya diperlukan izin «{{permission}}».",
-        "inhibitCostlierModels": "Model yang lebih mahal",
-        "inhibitCostlierModelsHint": "Aktif: model yang lebih mahal daripada yang diminta klien dikeluarkan, termasuk cadangan.",
-        "inhibitCostlierModelsToggle": "Cegah melayani model yang lebih mahal",
         "notificationChannels": "Saluran notifikasi",
         "notificationChannelsHint": "Juga kirimkan acara router ini ke saluran ini, selain saluran yang sesuai secara global.",
         "saveChanges": "Simpan perubahan",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Memberi tahu sekali per jam UTC saat token pada model kuota melewati ambang.",
         "quotaAlertToggle": "Beri tahu di atas ambang",
         "quotaAlertTokens": "Token per jam",
-        "quotaAlertTokensInvalid": "Masukkan bilangan bulat token per jam, minimal 1."
+        "quotaAlertTokensInvalid": "Masukkan bilangan bulat token per jam, minimal 1.",
+        "inhibitCacheRewrites": "Bagian percakapan yang di-cache",
+        "inhibitCacheRewritesHint": "Aktif: pengoptimal dan pemadat membiarkan yang sudah dikirim tanpa perubahan. Nonaktif: pengoptimal dan pemadat boleh menulis ulang apa yang sudah diterima penyedia dengan cache prompt; cache yang hilang dibayar lagi atas seluruh konteks sebesar 1,25 kali harga input.",
+        "inhibitCacheRewritesToggle": "Cegah penulisan ulang bagian yang di-cache",
+        "inhibitCacheRewritesNoPermission": "Untuk mengubahnya diperlukan izin «{{permission}}».",
+        "inhibitCostlierModels": "Model yang lebih mahal",
+        "inhibitCostlierModelsHint": "Aktif: model yang lebih mahal daripada yang diminta klien dikeluarkan, termasuk cadangan.",
+        "inhibitCostlierModelsToggle": "Cegah melayani model yang lebih mahal"
       }
     },
     "orchestrator": {
@@ -2721,7 +2721,7 @@
         "modelRequired": "Pilih model penulisan ulang.",
         "invalidNumber": "Masukkan angka positif."
       },
-      "defaultValue": "Nilai default: {{value}}.",
+      "defaultValue": "Default: {{value}}.",
       "intensityHint": "Seberapa besar perubahan kalimatnya.",
       "timeoutHint": "Waktu yang diizinkan untuk satu penulisan ulang; jika lewat, teks asli yang dikirim.",
       "maxInputHint": "Jawaban yang lebih panjang dikirim apa adanya.",
@@ -3005,8 +3005,8 @@
         "model": "Model",
         "provider": "Penyedia",
         "context": "Konteks",
-        "input": "Input / 1Juta",
-        "output": "Output / 1Juta"
+        "input": "Input / 1M",
+        "output": "Output / 1M"
       },
       "badges": {
         "configured": "Dikonfigurasi",
@@ -3163,8 +3163,8 @@
       "pricing": {
         "title": "Harga & konteks",
         "description": "Parameter biaya dan batas pemrosesan yang digunakan untuk penagihan dan routing.",
-        "inputPerMillion": "Input $/1Juta",
-        "outputPerMillion": "Output $/1Juta",
+        "inputPerMillion": "Input $/1M",
+        "outputPerMillion": "Output $/1M",
         "cachePerMillion": "Baca cache $/1M",
         "cacheWritePerMillion": "Tulis cache $/1M",
         "optional": "(opt.)",
@@ -3278,9 +3278,9 @@
       "columns": {
         "id": "ID",
         "provider": "Penyedia",
-        "input": "Input $/1Juta",
-        "output": "Output $/1Juta",
-        "cache": "Cache $/1Juta",
+        "input": "Input $/1M",
+        "output": "Output $/1M",
+        "cache": "Cache $/1M",
         "context": "Ukuran konteks",
         "status": "Status",
         "conformance": "Conformance",
@@ -3873,7 +3873,7 @@
         "notifications": "Notifikasi",
         "integrations": "Integrasi",
         "prometheusAuthToken": "Token akses metrik",
-        "sso": "Masuk tunggal",
+        "sso": "Single sign-on",
         "port": "Port",
         "host": "Host",
         "dashboardEnabled": "Dashboard",
@@ -4021,7 +4021,7 @@
         "accessoryOnly": "Hanya pendukung",
         "cacheSwitch": "Perubahan model",
         "cacheSwitchOn": "Hanya perubahan model",
-        "httpStatus": "Status HTTP",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Tidak diketahui"
       },
       "caller": {
@@ -4129,7 +4129,7 @@
         "endUser": "Pengguna akhir",
         "tags": "Tags",
         "auxiliary": "Permintaan pendukung",
-        "httpStatus": "Status HTTP",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Tidak diketahui"
       },
       "errorMessage": "Pesan kesalahan",
@@ -4546,7 +4546,7 @@
       "routers": "Router"
     },
     "allRouters": "Semua",
-    "resetTwoFaTitle": "Atur ulang 2FA",
+    "resetTwoFaTitle": "Reset 2FA",
     "resetTwoFaConfirm": "Reset 2FA untuk {{email}}? Mereka akan perlu mendaftar ulang.",
     "deleteConfirm": "Hapus pengguna ini?",
     "emptyTitle": "Belum ada pengguna.",
@@ -5192,7 +5192,7 @@
       "notUsed": "Tidak digunakan oleh router mana pun yang memiliki persyaratan.",
       "eligible": "memenuhi persyaratan",
       "excluded": "dikecualikan",
-      "open": "Buka tab perutean",
+      "open": "Open routing tab",
       "loadFailed": "Tidak dapat memuat efek pada router."
     }
   },
@@ -5261,7 +5261,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Huruf kecil, angka dan tanda hubung. Tidak bisa diubah setelah dibuat; akan menjadi awalan nama tools.",
-      "url": "URL (HTTP yang dapat dialirkan)",
+      "url": "URL (Streamable HTTP)",
       "headers": "Header yang dikirim ke server",
       "headersHint": "Untuk autentikasi. Nilai disimpan terenkripsi dan tidak akan ditampilkan lagi; biarkan kosong untuk tetap sama.",
       "timeout": "Batas waktu (detik)",

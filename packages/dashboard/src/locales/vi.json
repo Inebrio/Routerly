@@ -593,22 +593,22 @@
         "checks": "kiểm tra",
         "rules": "quy tắc",
         "triggered": "đã kích hoạt",
-        "skipped": "đã bỏ qua",
         "injected": "đã chèn",
         "blockedBy": "bị chặn bởi",
         "request": "yêu cầu",
         "response": "phản hồi",
-        "applied": "đã áp dụng",
-        "rolledBack": "đã hoàn tác",
-        "turn": "LƯỢT #{{n}}",
-        "attempts": "số lần thử: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Bị chặn",
           "error": "Lỗi",
-          "incomplete": "Chưa hoàn tất"
+          "incomplete": "Chưa hoàn tất",
+          "ok": "OK"
         },
-        "unknown": "không rõ"
+        "unknown": "không rõ",
+        "turn": "LƯỢT #{{n}}",
+        "attempts": "số lần thử: {{n}}",
+        "applied": "đã áp dụng",
+        "rolledBack": "đã hoàn tác",
+        "skipped": "đã bỏ qua"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} trả về lỗi.",
         "failedBudget": "{{model}} đã vượt ngân sách."
       },
+      "cacheAffinity": {
+        "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
+        "keptSkipped": "Không được hỏi, để giữ lại: {{policies}}.",
+        "resultKept": "Cuộc hội thoại vẫn trên {{model}}: không có model nào được hỏi để quyết định.",
+        "released": {
+          "limit": "{{model}} đã đạt giới hạn, nên cuộc hội thoại được định tuyến lại.",
+          "privacy": "{{model}} không đáp ứng các yêu cầu về quyền riêng tư, nên cuộc hội thoại được định tuyến lại.",
+          "resilience": "{{model}} đang hạ nhiệt hoặc kết nối gặp sự cố, nên cuộc hội thoại được định tuyến lại.",
+          "excluded_by_policy": "Một chính sách đã loại trừ {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "model_unavailable": "{{model}} không còn khả dụng với router này, nên cuộc hội thoại được định tuyến lại.",
+          "client_model": "Client đã yêu cầu một model khác với {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "demoted": "{{policies}} đã đưa {{model}} xuống cuối, nên cuộc hội thoại được định tuyến lại."
+        },
+        "notApplied": {
+          "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
+          "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
+        }
+      },
       "compat": {
         "title": "Đã tắt suy luận",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Vừa đủ",
         "compacted": "Đã nén",
         "target-missed": "Không đạt mục tiêu",
-        "skipped": "Đã bỏ qua",
         "unchecked": "Chưa kiểm tra",
         "disabled": "Đã tắt kiểm tra",
-        "applied": "Đã áp dụng",
         "noop": "Không thay đổi",
         "skipped-class": "Bỏ qua do phân loại",
-        "failed": "Thất bại"
+        "failed": "Thất bại",
+        "applied": "Đã áp dụng",
+        "skipped": "Đã bỏ qua"
       },
       "compactorReason": {
         "last-candidate": "Không còn ứng viên nào sau mô hình này nên yêu cầu được gửi nguyên trạng.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Mô hình tóm tắt không trả lời kịp.",
         "empty-summary": "Mô hình tóm tắt trả về bản tóm tắt rỗng.",
         "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại."
-      },
-      "cacheAffinity": {
-        "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
-        "keptSkipped": "Không được hỏi, để giữ lại: {{policies}}.",
-        "resultKept": "Cuộc hội thoại vẫn trên {{model}}: không có model nào được hỏi để quyết định.",
-        "released": {
-          "limit": "{{model}} đã đạt giới hạn, nên cuộc hội thoại được định tuyến lại.",
-          "privacy": "{{model}} không đáp ứng các yêu cầu về quyền riêng tư, nên cuộc hội thoại được định tuyến lại.",
-          "resilience": "{{model}} đang hạ nhiệt hoặc kết nối gặp sự cố, nên cuộc hội thoại được định tuyến lại.",
-          "excluded_by_policy": "Một chính sách đã loại trừ {{model}}, nên cuộc hội thoại được định tuyến lại.",
-          "model_unavailable": "{{model}} không còn khả dụng với router này, nên cuộc hội thoại được định tuyến lại.",
-          "client_model": "Client đã yêu cầu một model khác với {{model}}, nên cuộc hội thoại được định tuyến lại.",
-          "demoted": "{{policies}} đã đưa {{model}} xuống cuối, nên cuộc hội thoại được định tuyến lại."
-        },
-        "notApplied": {
-          "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
-          "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1529,9 +1529,9 @@
         "systemShutdown": "Hệ thống - tắt",
         "systemUpdateAvailable": "Hệ thống - cập nhật có sẵn",
         "systemPermissionsUnsafe": "Hệ thống – Quyền tệp không an toàn",
-        "quotaThresholdReached": "Ngân sách – Hạn mức mô hình gần giới hạn",
-        "quotaExhausted": "Ngân sách – Hạn mức mô hình đã vượt quá giới hạn",
-        "quotaReset": "Ngân sách – Hạn mức mô hình đã đặt lại",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao"
       },
       "removeChannelTooltip": "Xóa kênh",
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Hãy chọn ai phục vụ chúng để lưu.",
         "auxiliaryModelRequired": "Hãy chọn mô hình phục vụ chúng để lưu.",
         "auxiliaryClassifierHint": "Mô hình phục vụ chúng cũng đánh giá độ an toàn của các lệnh Claude Code ở chế độ auto: nên dùng một mô hình Claude.",
-        "inhibitCacheRewrites": "Phần hội thoại đã lưu đệm",
-        "inhibitCacheRewritesHint": "Bật: các bộ tối ưu và bộ nén giữ nguyên phần đã gửi. Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
-        "inhibitCacheRewritesToggle": "Chặn ghi lại phần đã lưu đệm",
-        "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
-        "inhibitCostlierModels": "Mô hình đắt hơn",
-        "inhibitCostlierModelsHint": "Bật: các mô hình đắt hơn mô hình client yêu cầu bị loại, kể cả dự phòng.",
-        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Thông báo một lần mỗi giờ UTC khi token trên mô hình hạn mức vượt ngưỡng.",
         "quotaAlertToggle": "Thông báo khi vượt ngưỡng",
         "quotaAlertTokens": "Token mỗi giờ",
-        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1."
+        "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1.",
+        "inhibitCacheRewrites": "Phần hội thoại đã lưu đệm",
+        "inhibitCacheRewritesHint": "Bật: các bộ tối ưu và bộ nén giữ nguyên phần đã gửi. Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
+        "inhibitCacheRewritesToggle": "Chặn ghi lại phần đã lưu đệm",
+        "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
+        "inhibitCostlierModels": "Mô hình đắt hơn",
+        "inhibitCostlierModelsHint": "Bật: các mô hình đắt hơn mô hình client yêu cầu bị loại, kể cả dự phòng.",
+        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn"
       }
     },
     "orchestrator": {
@@ -5192,7 +5192,7 @@
       "notUsed": "Không được sử dụng bởi bất kỳ router nào có yêu cầu.",
       "eligible": "đáp ứng các yêu cầu",
       "excluded": "bị loại trừ",
-      "open": "Mở tab định tuyến",
+      "open": "Open routing tab",
       "loadFailed": "Không thể tải ảnh hưởng đến các router."
     }
   },
@@ -5337,14 +5337,14 @@
       "notRevoked": "Đã ngắt kết nối ở đây, nhưng nhà cung cấp chưa xác nhận thu hồi: hãy xóa Routerly khỏi tài khoản của bạn ở đó nữa.",
       "connected": "Máy chủ đã được ủy quyền. Bạn có thể khám phá các công cụ của nó.",
       "publicUrlWarning": "URL công khai của Routerly trỏ tới localhost: sau khi đăng nhập, trình duyệt sẽ không quay lại đây. Hãy đặt URL công khai trong Cài đặt.",
-      "clientId": "ID khách hàng",
+      "clientId": "Client ID",
       "clientIdHint": "Để trống: Routerly tự đăng ký.",
-      "clientSecret": "Mật khẩu khách hàng",
+      "clientSecret": "Client secret",
       "secretKept": "Đã lưu: để trống để giữ nguyên",
       "removeSecret": "Xóa secret đã lưu",
       "scope": "Phạm vi",
       "scopeHint": "Để trống để yêu cầu những gì server công bố.",
-      "redirectUri": "URI chuyển hướng",
+      "redirectUri": "Redirect URI",
       "redirectUriHint": "Nhập URI này tại nơi bạn tạo client thủ công.",
       "errors": {
         "required": "Hãy ủy quyền cho server trước.",
@@ -5653,16 +5653,16 @@
       "serverUrl": "URL máy chủ",
       "realm": "Realm",
       "domain": "Miền Okta",
-      "authServer": "Máy chủ ủy quyền",
+      "authServer": "Authorization server",
       "allowedDomains": "Các miền được phép",
-      "tenantId": "ID thuê",
+      "tenantId": "Tenant ID",
       "tenant": "Tên tenant B2C",
       "policy": "Luồng người dùng (policy)",
       "region": "Vùng AWS",
-      "userPoolId": "ID nhóm người dùng",
-      "authorizationUrl": "URL ủy quyền",
-      "tokenUrl": "URL mã thông báo",
-      "userinfoUrl": "URL thông tin người dùng",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Trường ID",
       "emailField": "Trường email",
       "nameField": "Trường tên",
@@ -5696,12 +5696,12 @@
       "id": "Định danh",
       "idHint": "Chữ thường, chữ số và dấu gạch ngang. Không thể thay đổi sau này.",
       "lockedHint": "Bị khóa khi có tài khoản liên kết. Để kết nối nhà cung cấp danh tính khác, tạo hệ thống đăng nhập mới.",
-      "clientId": "ID khách hàng",
-      "clientSecret": "Mật khẩu khách hàng",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Đã lưu: để trống để giữ nguyên",
       "secretNone": "Không (public client, PKCE)",
       "removeSecret": "Xóa secret đã lưu",
-      "redirectUri": "URI chuyển hướng",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Địa chỉ này sử dụng localhost, vì vậy nhà cung cấp sẽ gửi người dùng về chỗ không đúng. Hãy đặt public URL của dịch vụ trước (Cài đặt › Chung).",
       "enabled": "Đang hoạt động",
       "enabledHint": "Thêm một nút cho hệ thống này trên trang đăng nhập.",

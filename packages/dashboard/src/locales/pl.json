@@ -593,22 +593,22 @@
         "checks": "sprawdzenia",
         "rules": "reguły",
         "triggered": "wyzwolone",
-        "skipped": "pominięto",
         "injected": "wstrzyknięte",
         "blockedBy": "zablokowane przez",
         "request": "żądanie",
         "response": "odpowiedź",
-        "applied": "zastosowano",
-        "rolledBack": "cofnięto",
-        "turn": "TURA #{{n}}",
-        "attempts": "próby: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Zablokowane",
           "error": "Błąd",
-          "incomplete": "Niekompletne"
+          "incomplete": "Niekompletne",
+          "ok": "OK"
         },
-        "unknown": "nieznane"
+        "unknown": "nieznane",
+        "turn": "TURA #{{n}}",
+        "attempts": "próby: {{n}}",
+        "applied": "zastosowano",
+        "rolledBack": "cofnięto",
+        "skipped": "pominięto"
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} zwrócił błąd.",
         "failedBudget": "{{model}} przekroczył swój budżet."
       },
+      "cacheAffinity": {
+        "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",
+        "keptSkipped": "Nie pytano, aby go utrzymać: {{policies}}.",
+        "resultKept": "Rozmowa pozostaje na {{model}}: żaden model nie został poproszony o decyzję.",
+        "released": {
+          "limit": "{{model}} osiągnął limit, więc rozmowa jest ponownie przekierowywana.",
+          "privacy": "{{model}} nie spełnia wymogów prywatności, więc rozmowa jest ponownie przekierowywana.",
+          "resilience": "{{model}} jest w trakcie schładzania lub jego połączenie zawodzi, więc rozmowa jest ponownie przekierowywana.",
+          "excluded_by_policy": "Polityka wykluczyła {{model}}, więc rozmowa jest ponownie przekierowywana.",
+          "model_unavailable": "{{model}} nie jest już dostępny dla tego routera, więc rozmowa jest ponownie przekierowywana.",
+          "client_model": "Klient poprosił o inny model niż {{model}}, więc rozmowa jest ponownie przekierowywana.",
+          "demoted": "{{policies}} przeniosły {{model}} na koniec, więc rozmowa jest ponownie przekierowywana."
+        },
+        "notApplied": {
+          "no_identity": "Nie rozpoznano żadnej rozmowy: żaden model nie został zachowany.",
+          "no_state": "Nie zapamiętano poprzedniej tury (pierwsza tura, ponad 1 godzina lub skompaktowana historia): żaden model nie został zachowany."
+        }
+      },
       "compat": {
         "title": "Rozumowanie wyłączone",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Mieści się",
         "compacted": "Skompaktowano",
         "target-missed": "Nie osiągnięto celu",
-        "skipped": "Pominięto",
         "unchecked": "Nie sprawdzono",
         "disabled": "Sprawdzanie wyłączone",
-        "applied": "Zastosowano",
         "noop": "Brak zmian",
         "skipped-class": "Pominięto ze względu na klasę",
-        "failed": "Niepowodzenie"
+        "failed": "Niepowodzenie",
+        "applied": "Zastosowano",
+        "skipped": "Pominięto"
       },
       "compactorReason": {
         "last-candidate": "Po tym nie ma już kandydatów, więc żądanie jest wysyłane bez zmian.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Model streszczeń nie odpowiedział na czas.",
         "empty-summary": "Model streszczeń zwrócił puste streszczenie.",
         "no-valid-splice": "Nie udało się wstawić streszczenia do rozmowy."
-      },
-      "cacheAffinity": {
-        "kept": "Rozmowa pozostaje na {{model}}, modelu, który obsłużył poprzednią turę.",
-        "keptSkipped": "Nie pytano, aby go utrzymać: {{policies}}.",
-        "resultKept": "Rozmowa pozostaje na {{model}}: żaden model nie został poproszony o decyzję.",
-        "released": {
-          "limit": "{{model}} osiągnął limit, więc rozmowa jest ponownie przekierowywana.",
-          "privacy": "{{model}} nie spełnia wymogów prywatności, więc rozmowa jest ponownie przekierowywana.",
-          "resilience": "{{model}} jest w trakcie schładzania lub jego połączenie zawodzi, więc rozmowa jest ponownie przekierowywana.",
-          "excluded_by_policy": "Polityka wykluczyła {{model}}, więc rozmowa jest ponownie przekierowywana.",
-          "model_unavailable": "{{model}} nie jest już dostępny dla tego routera, więc rozmowa jest ponownie przekierowywana.",
-          "client_model": "Klient poprosił o inny model niż {{model}}, więc rozmowa jest ponownie przekierowywana.",
-          "demoted": "{{policies}} przeniosły {{model}} na koniec, więc rozmowa jest ponownie przekierowywana."
-        },
-        "notApplied": {
-          "no_identity": "Nie rozpoznano żadnej rozmowy: żaden model nie został zachowany.",
-          "no_state": "Nie zapamiętano poprzedniej tury (pierwsza tura, ponad 1 godzina lub skompaktowana historia): żaden model nie został zachowany."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1448,6 +1448,8 @@
         "usage": "Historia żądań",
         "activity": "Aktywność",
         "records_one": "{{formatted}} rekord",
+        "records_few": "{{formatted}} rekordy",
+        "records_many": "{{formatted}} rekordów",
         "records_other": "{{formatted}} rekordu",
         "since": "od {{date}}",
         "empty": "Pusty, brak rekordów",
@@ -1529,9 +1531,9 @@
         "systemShutdown": "System – Zamknięcie",
         "systemUpdateAvailable": "System – Aktualizacja dostępna",
         "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików",
-        "quotaThresholdReached": "Budżet – limit modelu bliski wyczerpaniu",
-        "quotaExhausted": "Budżet – limit modelu wyczerpany",
-        "quotaReset": "Budżet – reset limitu modelu",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu"
       },
       "removeChannelTooltip": "Usuń kanał",
@@ -2226,13 +2228,6 @@
         "auxiliaryServeWithRequired": "Wybierz, kto je obsługuje, aby zapisać.",
         "auxiliaryModelRequired": "Wybierz model, który je obsługuje, aby zapisać.",
         "auxiliaryClassifierHint": "Model, który je obsługuje, ocenia też bezpieczeństwo poleceń Claude Code w trybie auto: zalecany jest model Claude.",
-        "inhibitCacheRewrites": "Część rozmowy w pamięci podręcznej",
-        "inhibitCacheRewritesHint": "Włączone: optymalizatory i kompaktor pozostawiają bez zmian to, co już wysłano. Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
-        "inhibitCacheRewritesToggle": "Blokuj przepisywanie części w pamięci podręcznej",
-        "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
-        "inhibitCostlierModels": "Droższe modele",
-        "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
-        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem",
         "notificationChannels": "Kanały powiadomień",
         "notificationChannelsHint": "Wysyłaj zdarzenia tego routera również do tych kanałów, oprócz kanałów globalnych.",
         "saveChanges": "Zapisz zmiany",
@@ -2249,7 +2244,14 @@
         "quotaAlertHint": "Powiadamia raz na godzinę UTC, gdy tokeny modeli z limitem przekroczą próg.",
         "quotaAlertToggle": "Powiadamiaj powyżej progu",
         "quotaAlertTokens": "Tokeny na godzinę",
-        "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1."
+        "quotaAlertTokensInvalid": "Wpisz całkowitą liczbę tokenów na godzinę, co najmniej 1.",
+        "inhibitCacheRewrites": "Część rozmowy w pamięci podręcznej",
+        "inhibitCacheRewritesHint": "Włączone: optymalizatory i kompaktor pozostawiają bez zmian to, co już wysłano. Wyłączone: optymalizatory i kompaktor mogą przepisać to, co dostawca z pamięcią podręczną promptów już otrzymał; utraconą pamięć podręczną płaci się ponownie za cały kontekst po 1,25 ceny wejściowej.",
+        "inhibitCacheRewritesToggle": "Blokuj przepisywanie części w pamięci podręcznej",
+        "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
+        "inhibitCostlierModels": "Droższe modele",
+        "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
+        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem"
       }
     },
     "orchestrator": {
@@ -3873,7 +3875,7 @@
         "notifications": "Powiadomienia",
         "integrations": "Integracje",
         "prometheusAuthToken": "Token dostępu do metryk",
-        "sso": "Jednolite logowanie",
+        "sso": "Single sign-on",
         "port": "Port",
         "host": "Host",
         "dashboardEnabled": "Dashboard",
@@ -4021,7 +4023,7 @@
         "accessoryOnly": "Tylko pomocnicze",
         "cacheSwitch": "Zmiana modelu",
         "cacheSwitchOn": "Tylko zmiany modelu",
-        "httpStatus": "Status HTTP",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Nieznany"
       },
       "caller": {
@@ -4129,7 +4131,7 @@
         "endUser": "Użytkownik końcowy",
         "tags": "Tags",
         "auxiliary": "Żądanie pomocnicze",
-        "httpStatus": "Status HTTP",
+        "httpStatus": "HTTP status",
         "httpStatusUnknown": "Nieznany"
       },
       "errorMessage": "Komunikat o błędzie",
@@ -5035,6 +5037,7 @@
       "output": "Limit tokenów wyjściowych",
       "client": "Wartości już wysłane przez klienta"
     },
+    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
     "effortReason": {
       "first_round": "pierwszy krok zadania",
       "remembered": "zachowany z zadania",
@@ -5192,7 +5195,7 @@
       "notUsed": "Nie jest używany przez żaden router z wymaganiami.",
       "eligible": "spełnia wymagania",
       "excluded": "jest wykluczony",
-      "open": "Otwórz kartę routingu",
+      "open": "Open routing tab",
       "loadFailed": "Nie udało się wczytać wpływu na routery."
     }
   },
@@ -5261,7 +5264,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Małe litery, cyfry i myślniki. Ustalane raz – prefix dla nazw narzędzi.",
-      "url": "URL (HTTP strumieniowy)",
+      "url": "URL (Streamable HTTP)",
       "headers": "Nagłówki wysyłane do serwera",
       "headersHint": "Do jego uwierzytelniania. Wartości są szyfrowane i nigdy nie będą widoczne ponownie; zostaw pole puste, by zachować.",
       "timeout": "Limit czasu (sekundy)",
@@ -5337,14 +5340,14 @@
       "notRevoked": "Odłączono tutaj, ale dostawca nie potwierdził unieważnienia: usuń Routerly także ze swojego konta u niego.",
       "connected": "Serwer jest autoryzowany. Możesz teraz odkryć jego narzędzia.",
       "publicUrlWarning": "Publiczny URL Routerly wskazuje na localhost: po zalogowaniu przeglądarka nie wróci tutaj. Ustaw publiczny URL w Ustawieniach.",
-      "clientId": "ID klienta",
+      "clientId": "Client ID",
       "clientIdHint": "Pozostaw puste: Routerly zarejestruje się sam.",
-      "clientSecret": "Sekret klienta",
+      "clientSecret": "Client secret",
       "secretKept": "Zapisano: pozostaw puste, aby zachować",
       "removeSecret": "Usuń zapisany sekret",
       "scope": "Zakresy",
       "scopeHint": "Pozostaw puste, aby poprosić o to, co serwer ogłasza.",
-      "redirectUri": "URI przekierowania",
+      "redirectUri": "Redirect URI",
       "redirectUriHint": "Wprowadź go tam, gdzie tworzysz klienta ręcznie.",
       "errors": {
         "required": "Najpierw autoryzuj serwer.",
@@ -5655,14 +5658,14 @@
       "domain": "Domena Okta",
       "authServer": "Serwer autoryzacji",
       "allowedDomains": "Dozwolone domeny",
-      "tenantId": "ID dzierżawcy",
+      "tenantId": "Tenant ID",
       "tenant": "Nazwa tenant B2C",
       "policy": "Przepływ użytkownika (policy)",
       "region": "Region AWS",
-      "userPoolId": "ID puli użytkowników",
-      "authorizationUrl": "URL autoryzacji",
-      "tokenUrl": "URL tokenu",
-      "userinfoUrl": "URL informacji o użytkowniku",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Pole ID",
       "emailField": "Pole e-mail",
       "nameField": "Pole nazwy",
@@ -5696,12 +5699,12 @@
       "id": "Identyfikator",
       "idHint": "Małe litery, cyfry i myślniki. Nie można tego później zmienić.",
       "lockedHint": "Zablokowany, gdy konta są powiązane. Aby podłączyć innego dostawcę, utwórz nowy system logowania.",
-      "clientId": "ID klienta",
-      "clientSecret": "Sekret klienta",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Przechowywany: zostaw puste, aby zachować",
       "secretNone": "Brak (public client, PKCE)",
       "removeSecret": "Usuń przechowywany sekret",
-      "redirectUri": "URI przekierowania",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Ten adres używa localhost, więc dostawca odesłałby użytkowników pod niewłaściwy adres. Najpierw ustaw publiczny URL serwisu (Ustawienia › Ogólne).",
       "enabled": "Aktywny",
       "enabledHint": "Dodaje przycisk dla tego systemu na stronie logowania.",
@@ -5733,7 +5736,7 @@
       "sessionMaxHoursHint": "Jak długo sesję można odnawiać po logowaniu u dostawcy tożsamości, od 1 do 720 godzin. Potem wymagane będzie ponowne logowanie. Domyślnie 12.",
       "deviceLogin": "Logowanie z wiersza poleceń bez przeglądarki",
       "deviceLoginHint": "Dla SSH, kontenerów i CI: osoba wpisuje na innym urządzeniu kod pokazany przez wiersz poleceń.",
-      "bindDn": "DN łączenia",
+      "bindDn": "Bind DN",
       "bindPassword": "Hasło bind",
       "securityNone": "Brak",
       "plaintextWarning": "Bez szyfrowania hasła są przesyłane przez sieć otwartym tekstem.",

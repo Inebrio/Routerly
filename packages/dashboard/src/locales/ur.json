@@ -593,22 +593,22 @@
         "checks": "جانچ",
         "rules": "قواعد",
         "triggered": "متحرک",
-        "skipped": "چھوڑ دیا",
         "injected": "داخل کردہ",
         "blockedBy": "روکنے والا",
         "request": "درخواست",
         "response": "جواب",
-        "applied": "لاگو",
-        "rolledBack": "واپس لیا گیا",
-        "turn": "باری #{{n}}",
-        "attempts": "کوششیں: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "روک دیا گیا",
           "error": "خرابی",
-          "incomplete": "نامکمل"
+          "incomplete": "نامکمل",
+          "ok": "OK"
         },
-        "unknown": "نامعلوم"
+        "unknown": "نامعلوم",
+        "turn": "باری #{{n}}",
+        "attempts": "کوششیں: {{n}}",
+        "applied": "لاگو",
+        "rolledBack": "واپس لیا گیا",
+        "skipped": "چھوڑ دیا"
       },
       "systemPrompt": "سسٹم پروموٹ",
       "responseText": "ردعمل کا متن",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} نے خرابی واپس کی۔",
         "failedBudget": "{{model}} اپنے بجٹ سے تجاوز کر گیا ہے۔"
       },
+      "cacheAffinity": {
+        "kept": "گفتگو {{model}} پر برقرار رہتی ہے، وہی ماڈل جس نے پچھلے مرحلے میں جواب دیا تھا۔",
+        "keptSkipped": "اسے برقرار رکھنے کے لیے نہیں پوچھا گیا: {{policies}}.",
+        "resultKept": "گفتگو {{model}} پر برقرار رہتی ہے: کسی ماڈل سے فیصلہ طلب نہیں کیا گیا۔",
+        "released": {
+          "limit": "{{model}} نے حد پہنچالی ہے، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
+          "privacy": "{{model}} رازداری کی ضروریات پر پوری نہیں اترتا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
+          "resilience": "{{model}} ٹھنڈا ہو رہا ہے یا اس کا کنکشن ناکام ہو رہا ہے، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
+          "excluded_by_policy": "ایک پالیسی نے {{model}} کو خارج کر دیا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
+          "model_unavailable": "{{model}} اب اس router کے لیے دستیاب نہیں رہا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
+          "client_model": "کلائنٹ نے {{model}} کے بجائے کسی اور ماڈل کی درخواست کی، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
+          "demoted": "{{policies}} نے {{model}} کو فہرست کے آخر میں منتقل کیا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔"
+        },
+        "notApplied": {
+          "no_identity": "کوئی گفتگو شناخت نہیں ہو سکی: کوئی ماڈل برقرار نہیں رکھا گیا۔",
+          "no_state": "کوئی سابقہ ٹرن یاد نہیں رکھا گیا (پہلا ٹرن، 1 گھنٹے سے زیادہ، یا مختصر کی گئی ہسٹری): کوئی ماڈل برقرار نہیں رکھا گیا۔"
+        }
+      },
       "compat": {
         "title": "استدلال بند کیا گیا",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "سما جاتا ہے",
         "compacted": "کمپیکٹ کیا گیا",
         "target-missed": "ہدف پورا نہ ہوا",
-        "skipped": "چھوڑ دیا",
         "unchecked": "جانچ نہیں ہوئی",
         "disabled": "جانچ بند",
-        "applied": "لاگو",
         "noop": "کوئی فرق نہیں",
         "skipped-class": "درجے کی وجہ سے چھوڑا گیا",
-        "failed": "ناکام"
+        "failed": "ناکام",
+        "applied": "لاگو",
+        "skipped": "چھوڑ دیا"
       },
       "compactorReason": {
         "last-candidate": "اس کے بعد کوئی امیدوار باقی نہیں، اس لیے درخواست جوں کی توں بھیجی جاتی ہے۔",
@@ -957,24 +975,6 @@
         "summary-timeout": "خلاصہ ماڈل نے وقت پر جواب نہیں دیا۔",
         "empty-summary": "خلاصہ ماڈل نے خالی خلاصہ لوٹایا۔",
         "no-valid-splice": "خلاصہ گفتگو میں شامل نہیں کیا جا سکا۔"
-      },
-      "cacheAffinity": {
-        "kept": "گفتگو {{model}} پر برقرار رہتی ہے، وہی ماڈل جس نے پچھلے مرحلے میں جواب دیا تھا۔",
-        "keptSkipped": "اسے برقرار رکھنے کے لیے نہیں پوچھا گیا: {{policies}}.",
-        "resultKept": "گفتگو {{model}} پر برقرار رہتی ہے: کسی ماڈل سے فیصلہ طلب نہیں کیا گیا۔",
-        "released": {
-          "limit": "{{model}} نے حد پہنچالی ہے، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
-          "privacy": "{{model}} رازداری کی ضروریات پر پوری نہیں اترتا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
-          "resilience": "{{model}} ٹھنڈا ہو رہا ہے یا اس کا کنکشن ناکام ہو رہا ہے، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
-          "excluded_by_policy": "ایک پالیسی نے {{model}} کو خارج کر دیا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
-          "model_unavailable": "{{model}} اب اس router کے لیے دستیاب نہیں رہا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
-          "client_model": "کلائنٹ نے {{model}} کے بجائے کسی اور ماڈل کی درخواست کی، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔",
-          "demoted": "{{policies}} نے {{model}} کو فہرست کے آخر میں منتقل کیا، اس لیے گفتگو دوبارہ روٹ کی جاتی ہے۔"
-        },
-        "notApplied": {
-          "no_identity": "کوئی گفتگو شناخت نہیں ہو سکی: کوئی ماڈل برقرار نہیں رکھا گیا۔",
-          "no_state": "کوئی سابقہ ٹرن یاد نہیں رکھا گیا (پہلا ٹرن، 1 گھنٹے سے زیادہ، یا مختصر کی گئی ہسٹری): کوئی ماڈل برقرار نہیں رکھا گیا۔"
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1473,7 +1473,7 @@
           "description": "حسب ضرورت میل سرور"
         },
         "ses": {
-          "label": "ایمیزون SES",
+          "label": "Amazon SES",
           "description": "AWS سادہ ای میل سروس"
         },
         "sendgrid": {
@@ -1485,7 +1485,7 @@
           "description": "Azure کمیونیکیشن سروسز"
         },
         "google": {
-          "label": "گوگل / جی میل",
+          "label": "Google / Gmail",
           "description": "Gmail OAuth2 کے ذریعے"
         },
         "webhook": {
@@ -1497,12 +1497,12 @@
           "description": "Slack بوٹ API"
         },
         "teams": {
-          "label": "مائیکروسافٹ Teams",
-          "description": "Teams داخلی Webhook"
+          "label": "Microsoft Teams",
+          "description": "Teams Incoming Webhook"
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty ایونٹس API v2"
+          "description": "PagerDuty Events API v2"
         },
         "discord": {
           "label": "Discord",
@@ -1529,9 +1529,9 @@
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
-        "quotaThresholdReached": "بجٹ – ماڈل کوٹہ قریب حد پر",
-        "quotaExhausted": "بجٹ – ماڈل کوٹہ ختم",
-        "quotaReset": "بجٹ – ماڈل کوٹہ دوبارہ ری سیٹ",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
@@ -1616,7 +1616,7 @@
           "signingSecret": "دستخط خفیہ",
           "botToken": "بوٹ ٹوکن",
           "channelId": "چینل ID",
-          "webhookUrl": "Webhook یو آر ایل",
+          "webhookUrl": "Webhook URL",
           "integrationKey": "انضمام کی"
         },
         "values": {
@@ -1759,7 +1759,7 @@
       "method": "طریقہ",
       "botToken": "بوٹ ٹوکن",
       "channelId": "چینل ID",
-      "webhookUrl": "Webhook یو آر ایل",
+      "webhookUrl": "Webhook URL",
       "integrationKey": "انضمام کی"
     },
     "integrations": {
@@ -1777,7 +1777,7 @@
           "description": "push — میٹرکس API"
         },
         "grafana": {
-          "label": "گرافانا کلاؤڈ",
+          "label": "Grafana Cloud",
           "description": "پش — remote_write"
         },
         "influxdb": {
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "محفوظ کرنے کے لیے منتخب کریں کہ انہیں کون سرو کرے۔",
         "auxiliaryModelRequired": "محفوظ کرنے کے لیے وہ ماڈل منتخب کریں جو انہیں سرو کرے۔",
         "auxiliaryClassifierHint": "انہیں سرو کرنے والا ماڈل خودکار موڈ میں Claude Code کی کمانڈز کی حفاظت کا بھی فیصلہ کرتا ہے: Claude ماڈل تجویز کیا جاتا ہے۔",
-        "inhibitCacheRewrites": "گفتگو کا کیش شدہ حصہ",
-        "inhibitCacheRewritesHint": "چالو: آپٹیمائزرز اور کمپیکٹر پہلے بھیجے گئے مواد کو بغیر تبدیلی کے رکھتے ہیں۔ بند: آپٹیمائزرز اور کمپیکٹر وہ مواد دوبارہ لکھ سکتے ہیں جو پرامپٹ کیش والے فراہم کنندہ کو پہلے ہی مل چکا ہے؛ ضائع شدہ کیش کی قیمت پورے کانٹیکسٹ پر ان پٹ قیمت کے 1.25 گنا پر دوبارہ ادا ہوتی ہے۔",
-        "inhibitCacheRewritesToggle": "کیش شدہ حصے کو دوبارہ لکھنے سے روکیں",
-        "inhibitCacheRewritesNoPermission": "اسے تبدیل کرنے کے لیے اجازت «{{permission}}» درکار ہے۔",
-        "inhibitCostlierModels": "مہنگے ماڈلز",
-        "inhibitCostlierModelsHint": "چالو: کلائنٹ کے مانگے ہوئے ماڈل سے مہنگے ماڈلز، متبادل سمیت، خارج کر دیے جاتے ہیں۔",
-        "inhibitCostlierModelsToggle": "مہنگا ماڈل پیش کرنے سے روکیں",
         "notificationChannels": "اطلاع رسانی چینلز",
         "notificationChannelsHint": "اس روٹر کے واقعات کو ان چینلز پر بھی بھیجیں، اس کے علاوہ وہ چینلز جو عالمی طور پر میچ کرتے ہیں۔",
         "saveChanges": "تبدیلیاں محفوظ کریں",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "جب کوٹہ ماڈلز کے ٹوکن حد سے بڑھ جائیں تو ہر UTC گھنٹے میں ایک بار اطلاع دیتا ہے۔",
         "quotaAlertToggle": "حد سے اوپر اطلاع دیں",
         "quotaAlertTokens": "فی گھنٹہ ٹوکن",
-        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔"
+        "quotaAlertTokensInvalid": "فی گھنٹہ ٹوکن کی پوری تعداد درج کریں، کم از کم 1۔",
+        "inhibitCacheRewrites": "گفتگو کا کیش شدہ حصہ",
+        "inhibitCacheRewritesHint": "چالو: آپٹیمائزرز اور کمپیکٹر پہلے بھیجے گئے مواد کو بغیر تبدیلی کے رکھتے ہیں۔ بند: آپٹیمائزرز اور کمپیکٹر وہ مواد دوبارہ لکھ سکتے ہیں جو پرامپٹ کیش والے فراہم کنندہ کو پہلے ہی مل چکا ہے؛ ضائع شدہ کیش کی قیمت پورے کانٹیکسٹ پر ان پٹ قیمت کے 1.25 گنا پر دوبارہ ادا ہوتی ہے۔",
+        "inhibitCacheRewritesToggle": "کیش شدہ حصے کو دوبارہ لکھنے سے روکیں",
+        "inhibitCacheRewritesNoPermission": "اسے تبدیل کرنے کے لیے اجازت «{{permission}}» درکار ہے۔",
+        "inhibitCostlierModels": "مہنگے ماڈلز",
+        "inhibitCostlierModelsHint": "چالو: کلائنٹ کے مانگے ہوئے ماڈل سے مہنگے ماڈلز، متبادل سمیت، خارج کر دیے جاتے ہیں۔",
+        "inhibitCostlierModelsToggle": "مہنگا ماڈل پیش کرنے سے روکیں"
       }
     },
     "orchestrator": {
@@ -5192,7 +5192,7 @@
       "notUsed": "تقاضوں والے کسی router کی طرف سے استعمال نہیں ہوتا۔",
       "eligible": "تقاضے پورے کرتا ہے",
       "excluded": "خارج کر دیا گیا ہے",
-      "open": "روٹنگ ٹیب کھولیں",
+      "open": "Open routing tab",
       "loadFailed": "routers پر اثر لوڈ نہیں ہو سکا۔"
     }
   },
@@ -5337,7 +5337,7 @@
       "notRevoked": "یہاں سے منقطع ہو گیا، لیکن فراہم کنندہ نے منسوخی کی تصدیق نہیں کی: وہاں اپنے اکاؤنٹ سے بھی Routerly ہٹا دیں۔",
       "connected": "سرور کو اجازت دی گئی ہے۔ اب آپ اس کے ٹولز دریافت کر سکتے ہیں۔",
       "publicUrlWarning": "Routerly کا عوامی URL localhost کی طرف اشارہ کرتا ہے: سائن اِن کرنے کے بعد آپ کا براؤزر یہاں واپس نہیں آئے گا۔ Settings میں عوامی URL سیٹ کریں۔",
-      "clientId": "کلائنٹ ID",
+      "clientId": "Client ID",
       "clientIdHint": "خالی چھوڑیں: Routerly خود کو رجسٹر کرتا ہے۔",
       "clientSecret": "کلائنٹ سیکرٹ",
       "secretKept": "محفوظ ہو گیا: برقرار رکھنے کے لیے خالی چھوڑیں",
@@ -5649,20 +5649,20 @@
       }
     },
     "field": {
-      "issuer": "جاری کنندہ URL",
-      "serverUrl": "سرور URL",
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
       "realm": "Realm",
       "domain": "Okta ڈومین",
-      "authServer": "اجازت سرور",
+      "authServer": "Authorization server",
       "allowedDomains": "اجازت یافتہ ڈومینز",
-      "tenantId": "ٹیننٹ ID",
+      "tenantId": "Tenant ID",
       "tenant": "B2C tenant نام",
       "policy": "صارف فلو (policy)",
       "region": "AWS ریجن",
-      "userPoolId": "یوزر پول ID",
-      "authorizationUrl": "اجازت URL",
-      "tokenUrl": "ٹوکن URL",
-      "userinfoUrl": "صارف معلومات URL",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Id فیلڈ",
       "emailField": "ای میل فیلڈ",
       "nameField": "نام فیلڈ",
@@ -5696,12 +5696,12 @@
       "id": "شناخت کنندہ",
       "idHint": "چھوٹے حروف، اعداد اور ڈیش۔ بعد میں تبدیل نہیں کیا جا سکتا۔",
       "lockedHint": "جب تک اکاؤنٹس منسلک ہیں بند رہے گا۔ مختلف شناختی فراہم کنندہ کو جوڑنے کے لیے نیا سائن ان سسٹم بنائیں۔",
-      "clientId": "کلائنٹ ID",
-      "clientSecret": "کلائنٹ راز",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "محفوظ ہے: برقرار رکھنے کے لیے خالی چھوڑیں",
       "secretNone": "کوئی نہیں (public client, PKCE)",
       "removeSecret": "محفوظ شدہ secret ہٹائیں",
-      "redirectUri": "ری ڈائریکٹ URI",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "یہ ایڈریس localhost استعمال کرتا ہے، اس لیے فراہم کنندہ لوگوں کو غلط جگہ واپس بھیجے گا۔ پہلے سروس کا public URL سیٹ کریں (Settings › General).",
       "enabled": "فعال",
       "enabledHint": "لاگ ان پیج پر اس سسٹم کا بٹن شامل کرتا ہے۔",
@@ -5725,7 +5725,7 @@
       "defaultRole": "ڈیفالٹ رول",
       "defaultRoleNone": "کوئی نہیں: ملنے والا رول نہ ہو تو لوگوں کو مسترد کریں",
       "defaultRoleHint": "جس شخص کے لیے کوئی میل نہ ہو وہ ہر روٹر پر یہ رول پائے گا؛ اگر نہیں ہو تو لاگ ان مسترد ہوگا۔",
-      "groupsClaim": "گروپس کلیم",
+      "groupsClaim": "Groups claim",
       "groupsClaimHint": "وہ claim (یا userinfo فیلڈ) جو گروپس کی فہرست دے۔ خالی چھوڑیں تو قسم کا ڈیفالٹ استعمال ہوگا۔",
       "scopes": "Scopes",
       "scopesHint": "خالی جگہ سے جدا کریں۔ خالی چھوڑیں تو قسم کا ڈیفالٹ لاگو ہوگا۔",

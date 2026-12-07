@@ -593,22 +593,22 @@
         "checks": "verificações",
         "rules": "regras",
         "triggered": "acionadas",
-        "skipped": "ignorado",
         "injected": "injetadas",
         "blockedBy": "bloqueado por",
         "request": "pedido",
         "response": "resposta",
-        "applied": "aplicado",
-        "rolledBack": "revertido",
-        "turn": "VEZ #{{n}}",
-        "attempts": "tentativas: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Bloqueado",
           "error": "Erro",
-          "incomplete": "Incompleto"
+          "incomplete": "Incompleto",
+          "ok": "OK"
         },
-        "unknown": "desconhecido"
+        "unknown": "desconhecido",
+        "turn": "VEZ #{{n}}",
+        "attempts": "tentativas: {{n}}",
+        "applied": "aplicado",
+        "rolledBack": "revertido",
+        "skipped": "ignorado"
       },
       "systemPrompt": "prompt do sistema",
       "responseText": "texto da resposta",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} devolveu um erro.",
         "failedBudget": "{{model}} excedeu o orçamento."
       },
+      "cacheAffinity": {
+        "kept": "A conversa permanece em {{model}}, o modelo que serviu o turno anterior.",
+        "keptSkipped": "Não foi consultado, para o manter: {{policies}}.",
+        "resultKept": "A conversa permanece em {{model}}: nenhum modelo foi solicitado a decidir.",
+        "released": {
+          "limit": "{{model}} atingiu um limite, pelo que a conversa é encaminhada novamente.",
+          "privacy": "{{model}} não cumpre os requisitos de privacidade, pelo que a conversa é encaminhada novamente.",
+          "resilience": "{{model}} está a arrefecer ou a sua ligação está a falhar, pelo que a conversa é encaminhada novamente.",
+          "excluded_by_policy": "Uma política excluiu {{model}}, pelo que a conversa é encaminhada novamente.",
+          "model_unavailable": "{{model}} já não está disponível para este router, pelo que a conversa é encaminhada novamente.",
+          "client_model": "O cliente pediu um modelo diferente de {{model}}, pelo que a conversa é encaminhada novamente.",
+          "demoted": "{{policies}} colocou {{model}} no fim, pelo que a conversa é encaminhada novamente."
+        },
+        "notApplied": {
+          "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo é mantido.",
+          "no_state": "Nenhum turno anterior é lembrado (primeiro turno, há mais de 1 hora ou histórico compactado): nenhum modelo é mantido."
+        }
+      },
       "compat": {
         "title": "Raciocínio desativado",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Cabe",
         "compacted": "Compactado",
         "target-missed": "Objetivo não atingido",
-        "skipped": "Ignorado",
         "unchecked": "Não verificado",
         "disabled": "Verificação desligada",
-        "applied": "Aplicado",
         "noop": "Sem alterações",
         "skipped-class": "Ignorado pela classe",
-        "failed": "Falhou"
+        "failed": "Falhou",
+        "applied": "Aplicado",
+        "skipped": "Ignorado"
       },
       "compactorReason": {
         "last-candidate": "Não resta nenhum candidato depois deste, por isso o pedido é enviado tal como está.",
@@ -957,24 +975,6 @@
         "summary-timeout": "O modelo de resumo não respondeu a tempo.",
         "empty-summary": "O modelo de resumo devolveu um resumo vazio.",
         "no-valid-splice": "Não foi possível colocar o resumo na conversa."
-      },
-      "cacheAffinity": {
-        "kept": "A conversa permanece em {{model}}, o modelo que serviu o turno anterior.",
-        "keptSkipped": "Não foi consultado, para o manter: {{policies}}.",
-        "resultKept": "A conversa permanece em {{model}}: nenhum modelo foi solicitado a decidir.",
-        "released": {
-          "limit": "{{model}} atingiu um limite, pelo que a conversa é encaminhada novamente.",
-          "privacy": "{{model}} não cumpre os requisitos de privacidade, pelo que a conversa é encaminhada novamente.",
-          "resilience": "{{model}} está a arrefecer ou a sua ligação está a falhar, pelo que a conversa é encaminhada novamente.",
-          "excluded_by_policy": "Uma política excluiu {{model}}, pelo que a conversa é encaminhada novamente.",
-          "model_unavailable": "{{model}} já não está disponível para este router, pelo que a conversa é encaminhada novamente.",
-          "client_model": "O cliente pediu um modelo diferente de {{model}}, pelo que a conversa é encaminhada novamente.",
-          "demoted": "{{policies}} colocou {{model}} no fim, pelo que a conversa é encaminhada novamente."
-        },
-        "notApplied": {
-          "no_identity": "Nenhuma conversa pôde ser reconhecida: nenhum modelo é mantido.",
-          "no_state": "Nenhum turno anterior é lembrado (primeiro turno, há mais de 1 hora ou histórico compactado): nenhum modelo é mantido."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -1448,6 +1448,7 @@
         "usage": "Histórico de pedidos",
         "activity": "Atividade",
         "records_one": "{{formatted}} registo",
+        "records_many": "{{formatted}} registos",
         "records_other": "{{formatted}} registos",
         "since": "desde {{date}}",
         "empty": "Vazio, sem registos",
@@ -1486,7 +1487,7 @@
         },
         "google": {
           "label": "Google / Gmail",
-          "description": "Gmail com OAuth2"
+          "description": "Gmail via OAuth2"
         },
         "webhook": {
           "label": "Webhook",
@@ -1529,9 +1530,9 @@
         "systemShutdown": "Sistema – Encerramento",
         "systemUpdateAvailable": "Sistema – Atualização disponível",
         "systemPermissionsUnsafe": "Sistema – Permissões de ficheiro inseguras",
-        "quotaThresholdReached": "Orçamento – quota do modelo perto do limite",
-        "quotaExhausted": "Orçamento – quota do modelo esgotada",
-        "quotaReset": "Orçamento – quota do modelo redefinida",
+        "quotaThresholdReached": "Budget – Model quota near limit",
+        "quotaExhausted": "Budget – Model quota exhausted",
+        "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Orçamento – Consumo de quota elevado"
       },
       "removeChannelTooltip": "Remover canal",
@@ -2024,7 +2025,7 @@
     "list": {
       "title": "Routers",
       "subtitle": "Aplicações cliente que acedem ao Routerly",
-      "count": "1 roteador",
+      "count": "1 router",
       "count_other": "{{count}} routers",
       "newRouter": "Novo router",
       "newOrchestrator": "Novo orquestrador",
@@ -2226,13 +2227,6 @@
         "auxiliaryServeWithRequired": "Escolha quem os serve para guardar.",
         "auxiliaryModelRequired": "Escolha o modelo que os serve para guardar.",
         "auxiliaryClassifierHint": "O modelo que os serve também avalia a segurança dos comandos do Claude Code em modo auto: recomenda-se um modelo Claude.",
-        "inhibitCacheRewrites": "Parte da conversa em cache",
-        "inhibitCacheRewritesHint": "Ligado: os otimizadores e o compactador mantêm sem alterações o que já foi enviado. Desligado: os otimizadores e o compactador podem reescrever o que um fornecedor com cache de prompts já recebeu; uma cache perdida volta a ser paga sobre todo o contexto a 1,25 vezes o preço de entrada.",
-        "inhibitCacheRewritesToggle": "Impedir a reescrita da parte em cache",
-        "inhibitCacheRewritesNoPermission": "Para alterar isto precisa da permissão «{{permission}}».",
-        "inhibitCostlierModels": "Modelos mais caros",
-        "inhibitCostlierModelsHint": "Ligado: os modelos mais caros do que o pedido pelo cliente são excluídos, incluindo as alternativas.",
-        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro",
         "notificationChannels": "Canais de notificação",
         "notificationChannelsHint": "Também enviar os eventos deste router para estes canais, além dos canais que correspondem globalmente.",
         "saveChanges": "Guardar alterações",
@@ -2249,7 +2243,14 @@
         "quotaAlertHint": "Notifica uma vez por hora UTC quando os tokens em modelos de quota ultrapassam o limite.",
         "quotaAlertToggle": "Notificar acima do limite",
         "quotaAlertTokens": "Tokens por hora",
-        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1."
+        "quotaAlertTokensInvalid": "Introduza um número inteiro de tokens por hora, pelo menos 1.",
+        "inhibitCacheRewrites": "Parte da conversa em cache",
+        "inhibitCacheRewritesHint": "Ligado: os otimizadores e o compactador mantêm sem alterações o que já foi enviado. Desligado: os otimizadores e o compactador podem reescrever o que um fornecedor com cache de prompts já recebeu; uma cache perdida volta a ser paga sobre todo o contexto a 1,25 vezes o preço de entrada.",
+        "inhibitCacheRewritesToggle": "Impedir a reescrita da parte em cache",
+        "inhibitCacheRewritesNoPermission": "Para alterar isto precisa da permissão «{{permission}}».",
+        "inhibitCostlierModels": "Modelos mais caros",
+        "inhibitCostlierModelsHint": "Ligado: os modelos mais caros do que o pedido pelo cliente são excluídos, incluindo as alternativas.",
+        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro"
       }
     },
     "orchestrator": {
@@ -3873,7 +3874,7 @@
         "notifications": "Notificações",
         "integrations": "Integrações",
         "prometheusAuthToken": "Token de acesso às métricas",
-        "sso": "Autenticação única",
+        "sso": "Single sign-on",
         "port": "Porta",
         "host": "Host",
         "dashboardEnabled": "Dashboard",
@@ -5192,7 +5193,7 @@
       "notUsed": "Não é usado por nenhum router com requisitos.",
       "eligible": "cumpre os requisitos",
       "excluded": "é excluído",
-      "open": "Abrir aba de roteamento",
+      "open": "Open routing tab",
       "loadFailed": "Não foi possível carregar o efeito nos routers."
     }
   },
@@ -5261,7 +5262,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Letras minúsculas, dígitos e hífens. Fica fixo após a criação; serve de prefixo aos nomes das ferramentas.",
-      "url": "URL (HTTP transmissível)",
+      "url": "URL (Streamable HTTP)",
       "headers": "Headers enviados para o servidor",
       "headersHint": "Para autenticação. Os valores são guardados encriptados e nunca mais mostrados; deixe o valor vazio para o manter.",
       "timeout": "Timeout (segundos)",
@@ -5337,14 +5338,14 @@
       "notRevoked": "Desligado aqui, mas o fornecedor não confirmou a revogação: remova também o Routerly da sua conta lá.",
       "connected": "O servidor está autorizado. Já pode descobrir as suas ferramentas.",
       "publicUrlWarning": "O URL público do Routerly aponta para localhost: após iniciar sessão, o seu navegador não voltará aqui. Defina o URL público nas Definições.",
-      "clientId": "ID do cliente",
+      "clientId": "Client ID",
       "clientIdHint": "Deixe vazio: o Routerly regista-se automaticamente.",
       "clientSecret": "Segredo do cliente",
       "secretKept": "Guardado: deixe vazio para o manter",
       "removeSecret": "Remover o segredo guardado",
       "scope": "Âmbitos",
       "scopeHint": "Deixe vazio para pedir o que o servidor anuncia.",
-      "redirectUri": "URI de redirecionamento",
+      "redirectUri": "Redirect URI",
       "redirectUriHint": "Introduza-a onde cria o cliente manualmente.",
       "errors": {
         "required": "Autorize primeiro o servidor.",
@@ -5655,11 +5656,11 @@
       "domain": "Domínio Okta",
       "authServer": "Servidor de autorização",
       "allowedDomains": "Domínios autorizados",
-      "tenantId": "ID do inquilino",
+      "tenantId": "Tenant ID",
       "tenant": "Nome do tenant B2C",
       "policy": "Fluxo de utilizador (policy)",
       "region": "Região AWS",
-      "userPoolId": "ID do pool de utilizadores",
+      "userPoolId": "User pool ID",
       "authorizationUrl": "URL de autorização",
       "tokenUrl": "URL do token",
       "userinfoUrl": "URL userinfo",
@@ -5696,12 +5697,12 @@
       "id": "Identificador",
       "idHint": "Letras minúsculas, dígitos e traços. Não pode ser alterado posteriormente.",
       "lockedHint": "Bloqueado enquanto existirem contas ligadas. Para ligar um fornecedor de identidade diferente, crie um novo sistema de início de sessão.",
-      "clientId": "ID do cliente",
-      "clientSecret": "Segredo do cliente",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Armazenado: deixe vazio para manter",
       "secretNone": "Nenhum (cliente público, PKCE)",
       "removeSecret": "Remover o secret armazenado",
-      "redirectUri": "URI de redirecionamento",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Este endereço usa localhost, pelo que o fornecedor devolveria as pessoas para o lugar errado. Defina primeiro a URL pública do serviço (Definições › Geral).",
       "enabled": "Ativo",
       "enabledHint": "Adiciona um botão para este sistema na página de início de sessão.",

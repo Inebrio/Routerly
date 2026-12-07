@@ -593,22 +593,22 @@
         "checks": "yoxlamalar",
         "rules": "qaydalar",
         "triggered": "işə düşən",
-        "skipped": "buraxıldı",
         "injected": "əlavə edilən",
         "blockedBy": "bloklayan",
         "request": "sorğu",
         "response": "cavab",
-        "applied": "tətbiq edildi",
-        "rolledBack": "geri qaytarıldı",
-        "turn": "NÖVBƏ #{{n}}",
-        "attempts": "cəhdlər: {{n}}",
         "status": {
-          "ok": "OK",
           "blocked": "Bloklandı",
           "error": "Xəta",
-          "incomplete": "Tamamlanmayıb"
+          "incomplete": "Tamamlanmayıb",
+          "ok": "OK"
         },
-        "unknown": "naməlum"
+        "unknown": "naməlum",
+        "turn": "NÖVBƏ #{{n}}",
+        "attempts": "cəhdlər: {{n}}",
+        "applied": "tətbiq edildi",
+        "rolledBack": "geri qaytarıldı",
+        "skipped": "buraxıldı"
       },
       "systemPrompt": "sistem sorğusu",
       "responseText": "cavab mətni",
@@ -862,6 +862,24 @@
         "failedError": "{{model}} xəta qaytardı.",
         "failedBudget": "{{model}} büdcəsini aşıb."
       },
+      "cacheAffinity": {
+        "kept": "Söhbət əvvəlki növbəni təmin edən {{model}} modelində qalır.",
+        "keptSkipped": "Saxlanılması üçün soruşulmayıb: {{policies}}.",
+        "resultKept": "Söhbət {{model}} modelində qalır: qərar vermək üçün heç bir modelə soruşulmayıb.",
+        "released": {
+          "limit": "{{model}} limitə çatıb, buna görə söhbət yenidən yönləndirilir.",
+          "privacy": "{{model}} məxfilik tələblərinə cavab vermir, buna görə söhbət yenidən yönləndirilir.",
+          "resilience": "{{model}} soyuyur və ya bağlantısı uğursuz olur, buna görə söhbət yenidən yönləndirilir.",
+          "excluded_by_policy": "Bir siyasət {{model}}-i istisna etdi, buna görə söhbət yenidən yönləndirilir.",
+          "model_unavailable": "{{model}} artıq bu router üçün əlçatan deyil, buna görə söhbət yenidən yönləndirilir.",
+          "client_model": "Müştəri {{model}}-dən başqa bir model istədi, buna görə söhbət yenidən yönləndirilir.",
+          "demoted": "{{policies}} {{model}}-i sona keçirdi, buna görə söhbət yenidən yönləndirilir."
+        },
+        "notApplied": {
+          "no_identity": "Heç bir söhbət tanınmadı: heç bir model saxlanılmır.",
+          "no_state": "Əvvəlki növbə yadda saxlanılmayıb (ilk növbə, 1 saatdan çox, və ya sıxılmış tarixçə): heç bir model saxlanılmır."
+        }
+      },
       "compat": {
         "title": "Əsaslandırma söndürülüb",
         "reason": {
@@ -937,13 +955,13 @@
         "fits": "Yerləşir",
         "compacted": "Sıxıldı",
         "target-missed": "Hədəfə çatılmadı",
-        "skipped": "Buraxıldı",
         "unchecked": "Yoxlanılmayıb",
         "disabled": "Yoxlama söndürülüb",
-        "applied": "Tətbiq edildi",
         "noop": "Dəyişiklik yoxdur",
         "skipped-class": "Sinfə görə buraxıldı",
-        "failed": "Uğursuz"
+        "failed": "Uğursuz",
+        "applied": "Tətbiq edildi",
+        "skipped": "Buraxıldı"
       },
       "compactorReason": {
         "last-candidate": "Bundan sonra namizəd qalmadığı üçün sorğu olduğu kimi göndərilir.",
@@ -957,24 +975,6 @@
         "summary-timeout": "Xülasə modeli vaxtında cavab vermədi.",
         "empty-summary": "Xülasə modeli boş xülasə qaytardı.",
         "no-valid-splice": "Xülasəni söhbətə yerləşdirmək mümkün olmadı."
-      },
-      "cacheAffinity": {
-        "kept": "Söhbət əvvəlki növbəni təmin edən {{model}} modelində qalır.",
-        "keptSkipped": "Saxlanılması üçün soruşulmayıb: {{policies}}.",
-        "resultKept": "Söhbət {{model}} modelində qalır: qərar vermək üçün heç bir modelə soruşulmayıb.",
-        "released": {
-          "limit": "{{model}} limitə çatıb, buna görə söhbət yenidən yönləndirilir.",
-          "privacy": "{{model}} məxfilik tələblərinə cavab vermir, buna görə söhbət yenidən yönləndirilir.",
-          "resilience": "{{model}} soyuyur və ya bağlantısı uğursuz olur, buna görə söhbət yenidən yönləndirilir.",
-          "excluded_by_policy": "Bir siyasət {{model}}-i istisna etdi, buna görə söhbət yenidən yönləndirilir.",
-          "model_unavailable": "{{model}} artıq bu router üçün əlçatan deyil, buna görə söhbət yenidən yönləndirilir.",
-          "client_model": "Müştəri {{model}}-dən başqa bir model istədi, buna görə söhbət yenidən yönləndirilir.",
-          "demoted": "{{policies}} {{model}}-i sona keçirdi, buna görə söhbət yenidən yönləndirilir."
-        },
-        "notApplied": {
-          "no_identity": "Heç bir söhbət tanınmadı: heç bir model saxlanılmır.",
-          "no_state": "Əvvəlki növbə yadda saxlanılmayıb (ilk növbə, 1 saatdan çox, və ya sıxılmış tarixçə): heç bir model saxlanılmır."
-        }
       }
     },
     "rankingAlgorithm": {
@@ -2226,13 +2226,6 @@
         "auxiliaryServeWithRequired": "Saxlamaq üçün onlara kimin xidmət etdiyini seçin.",
         "auxiliaryModelRequired": "Saxlamaq üçün onlara xidmət edən modeli seçin.",
         "auxiliaryClassifierHint": "Onlara xidmət edən model avtomatik rejimdə Claude Code əmrlərinin təhlükəsizliyini də qiymətləndirir: Claude modeli tövsiyə olunur.",
-        "inhibitCacheRewrites": "Söhbətin keşdəki hissəsi",
-        "inhibitCacheRewritesHint": "Yandırılıb: optimallaşdırıcılar və sıxıcı artıq göndərilmiş hissəni dəyişmədən saxlayır. Söndürülüb: optimallaşdırıcılar və sıxıcı prompt keşi olan provayderin artıq aldığını yenidən yaza bilər; itirilmiş keş bütün kontekst üzrə giriş qiymətinin 1,25 misli ilə yenidən ödənilir.",
-        "inhibitCacheRewritesToggle": "Keşdəki hissənin yenidən yazılmasını qadağan et",
-        "inhibitCacheRewritesNoPermission": "Bunu dəyişmək üçün «{{permission}}» icazəsi lazımdır.",
-        "inhibitCostlierModels": "Daha bahalı modellər",
-        "inhibitCostlierModelsHint": "Yandırılıb: müştərinin istədiyindən bahalı modellər, ehtiyatlar daxil olmaqla, kənarda qalır.",
-        "inhibitCostlierModelsToggle": "Daha bahalı modelin verilməsini qadağan et",
         "notificationChannels": "Bildiriş kanalları",
         "notificationChannelsHint": "Bu router-ın hadisələrini də bu kanallara göndərin, qlobal olaraq uyğun gələn kanallara əlavə.",
         "saveChanges": "Dəyişiklikləri saxla",
@@ -2249,7 +2242,14 @@
         "quotaAlertHint": "Kvotalı modellərdə tokenlər həddi aşdıqda UTC saatında bir dəfə bildirir.",
         "quotaAlertToggle": "Həddən yuxarı bildir",
         "quotaAlertTokens": "Saatda token",
-        "quotaAlertTokensInvalid": "Saatda tam ədəd token daxil edin, ən azı 1."
+        "quotaAlertTokensInvalid": "Saatda tam ədəd token daxil edin, ən azı 1.",
+        "inhibitCacheRewrites": "Söhbətin keşdəki hissəsi",
+        "inhibitCacheRewritesHint": "Yandırılıb: optimallaşdırıcılar və sıxıcı artıq göndərilmiş hissəni dəyişmədən saxlayır. Söndürülüb: optimallaşdırıcılar və sıxıcı prompt keşi olan provayderin artıq aldığını yenidən yaza bilər; itirilmiş keş bütün kontekst üzrə giriş qiymətinin 1,25 misli ilə yenidən ödənilir.",
+        "inhibitCacheRewritesToggle": "Keşdəki hissənin yenidən yazılmasını qadağan et",
+        "inhibitCacheRewritesNoPermission": "Bunu dəyişmək üçün «{{permission}}» icazəsi lazımdır.",
+        "inhibitCostlierModels": "Daha bahalı modellər",
+        "inhibitCostlierModelsHint": "Yandırılıb: müştərinin istədiyindən bahalı modellər, ehtiyatlar daxil olmaqla, kənarda qalır.",
+        "inhibitCostlierModelsToggle": "Daha bahalı modelin verilməsini qadağan et"
       }
     },
     "orchestrator": {
@@ -5337,7 +5337,7 @@
       "notRevoked": "Burada bağlantı kəsildi, amma təminatçı ləğvi təsdiqləməyib: hesabınızdan Routerly-i oradan da silin.",
       "connected": "Server icazə verilib. İndi onun alətlərini kəşf edə bilərsiniz.",
       "publicUrlWarning": "Routerly-nin ictimai URL-i localhost-a yönləndirilibsə, daxil olduqdan sonra brauzeriniz buraya geri dönməyəcək. İctimai URL-i Parametrlərdə təyin edin.",
-      "clientId": "Klient ID-si",
+      "clientId": "Client ID",
       "clientIdHint": "Boş buraxın: Routerly özü qeydiyyatdan keçir.",
       "clientSecret": "Müştərinin gizli açarı",
       "secretKept": "Saxlanılıb: onu saxlamaq üçün boş buraxın",
@@ -5649,20 +5649,20 @@
       }
     },
     "field": {
-      "issuer": "Emitent URL-si",
-      "serverUrl": "Server URL-si",
+      "issuer": "Issuer URL",
+      "serverUrl": "Server URL",
       "realm": "Realm",
       "domain": "Okta domeni",
-      "authServer": "Avtorizasiya serveri",
+      "authServer": "Authorization server",
       "allowedDomains": "İcazə verilən domenlər",
-      "tenantId": "İcarəçi ID-si",
+      "tenantId": "Tenant ID",
       "tenant": "B2C tenant adı",
       "policy": "İstifadəçi axını (policy)",
       "region": "AWS regionu",
-      "userPoolId": "İstifadəçi hovuzunun ID-si",
-      "authorizationUrl": "Avtorizasiya URL-si",
-      "tokenUrl": "Token URL-si",
-      "userinfoUrl": "İstifadəçi məlumatları URL-si",
+      "userPoolId": "User pool ID",
+      "authorizationUrl": "Authorization URL",
+      "tokenUrl": "Token URL",
+      "userinfoUrl": "Userinfo URL",
       "idField": "Id sahəsi",
       "emailField": "E-poçt sahəsi",
       "nameField": "Ad sahəsi",
@@ -5696,12 +5696,12 @@
       "id": "İdentifikator",
       "idHint": "Kiçik hərflər, rəqəmlər və tirelər. Sonradan dəyişdirilə bilməz.",
       "lockedHint": "Hesablar bağlı olduqda kilidlənib. Başqa bir identitet təminatçısını qoşmaq üçün yeni giriş sistemi yaradın.",
-      "clientId": "Klient ID-si",
-      "clientSecret": "Klient sirri",
+      "clientId": "Client ID",
+      "clientSecret": "Client secret",
       "secretKept": "Saxlanılıb: dəyişdirməmək üçün boş buraxın.",
       "secretNone": "Heç biri (public client, PKCE)",
       "removeSecret": "Saxlanmış secret-i sil",
-      "redirectUri": "Yönləndirmə URI-si",
+      "redirectUri": "Redirect URI",
       "publicUrlWarning": "Bu ünvan localhost istifadə edir, buna görə təminatçı insanları yanlış yerə göndərəcək. Əvvəlcə xidmətin public URL-ni təyin edin (Parametrlər › Ümumi).",
       "enabled": "Aktiv",
       "enabledHint": "Bu sistem üçün giriş səhifəsinə düymə əlavə edir.",
@@ -5725,7 +5725,7 @@
       "defaultRole": "Varsayılan rol",
       "defaultRoleNone": "Heç biri: uyğun qaydası olmayanları rədd et",
       "defaultRoleHint": "Uyğun qaydası olmayan bir şəxs hər routerdə bu rolu alır; olmadan giriş rədd edilir.",
-      "groupsClaim": "Qruplar iddiası",
+      "groupsClaim": "Groups claim",
       "groupsClaimHint": "Qrupları sadalayan claim (və ya userinfo sahəsi). Tipin varsayılanı üçün boş saxlayın.",
       "scopes": "Scopes",
       "scopesHint": "Boşluqla ayrılmışdır. Tipin varsayılanı üçün boş saxlayın.",
