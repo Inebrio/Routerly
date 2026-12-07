@@ -98,7 +98,9 @@ routed request while the algorithm is selected (measured on `jev-latest`: about
 0.2 s and 1.3k input tokens with five candidates, 0.4 s and 3.5k with ten). The call is recorded as a
 `routing` call, so its cost appears in the reports as routing cost, separate
 from the client's spend. The request text and the policy results are sent to
-the decision-model service (see the egress notice on the model's connection).
+the decision model's provider: an outside service for TypeSafe or a hosted chat
+model, your own endpoint for a local model such as Ollama (see
+[Decision providers](./decision-providers.md#fully-local-decisions-ollama)).
 
 When the field is unset, `default` applies, so existing Routers behave
 exactly as before. A Router bound to a routing profile uses the profile's

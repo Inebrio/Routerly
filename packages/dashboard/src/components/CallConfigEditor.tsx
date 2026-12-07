@@ -14,6 +14,7 @@ import { Toggle } from './Toggle';
 import { FeatureSwitch } from './FeatureSwitch';
 import { useModelList } from '../hooks/useModelList';
 import { ModelListNotice } from './BlockedModelNotice';
+import { DecisionEgressNoticeFor } from './DecisionEgressNotice';
 import { modelOptions } from '../utils/models';
 
 /** The stored list, completed with the types not listed yet (switched off, after the others) so all three are always visible and orderable. */
@@ -231,6 +232,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                       />
                       <ModelListNotice state={modelsState} empty={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').length === 0} />
                       {!p.config?.model && <div className="form-error" role="alert">{t('callConfig.error.policy_model_required')}</div>}
+                      {p.type === 'decision' && !readOnly && <div style={{ marginTop: 8 }}><DecisionEgressNoticeFor models={models} ids={policyModelIds(p)} /></div>}
                     </div>
                   )}
                 </div>
