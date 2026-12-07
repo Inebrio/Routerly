@@ -569,7 +569,7 @@ export const setInertiaPolicyTool: McpToolEntry = {
     }
     const issues = inertiaConfigIssues(config)
     if (issues.length > 0) {
-      return errorResult(`Invalid inertia config: ${issues.map((i) => `${i.path || 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
+      return errorResult(`Invalid inertia config: ${issues.map((i) => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
     }
     const { config: _old, ...rest } = policy
     policies[index] = { ...rest, enabled: enabled ?? policy.enabled, ...(Object.keys(config).length ? { config } : {}) } as typeof policy

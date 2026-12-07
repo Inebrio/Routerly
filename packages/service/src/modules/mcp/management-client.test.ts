@@ -816,10 +816,10 @@ describe('set_inertia_policy (ROUT-1262)', () => {
 
   it.each([
     [{ routerId: 'sticky' }, 'Nothing was changed'],
-    [{ routerId: 'sticky', ttlMinutes: 0 }, 'ttlMinutes: ttlMinutes must be between 1 and 60'],
-    [{ routerId: 'sticky', fullStrengthTokens: 10 }, 'fullStrengthTokens: fullStrengthTokens must be between 1000 and 1000000'],
-    [{ routerId: 'sticky', expectedCalls: 1.5 }, 'expectedCalls: expectedCalls must be a whole number'],
-    [{ routerId: 'sticky', mode: 'bogus' }, 'mode: mode must be one of always, savings'],
+    [{ routerId: 'sticky', ttlMinutes: 0 }, 'config.ttlMinutes: ttlMinutes must be between 1 and 60'],
+    [{ routerId: 'sticky', fullStrengthTokens: 10 }, 'config.fullStrengthTokens: fullStrengthTokens must be between 1000 and 1000000'],
+    [{ routerId: 'sticky', expectedCalls: 1.5 }, 'config.expectedCalls: expectedCalls must be a whole number'],
+    [{ routerId: 'sticky', mode: 'bogus' }, 'config.mode: mode must be one of always, savings'],
     [{ routerId: 'sticky', enabled: 'yes' }, 'enabled must be true or false'],
     [{ routerId: 'research', mode: 'always' }, 'no inertia policy'],
     [{ routerId: 'research', enabled: false }, 'no inertia policy'],
