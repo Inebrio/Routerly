@@ -42,11 +42,13 @@ export function AuditEntryPage() {
     try {
       const entry = await getAuditEntry(id);
       // The lists are optional: a failed read leaves the ids, it does not fail the page.
-      const needs = !!changesOf(entry)?.length;
-      const read = <T,>(allowed: boolean, get: () => Promise<T>) => (needs && allowed ? get().catch(() => undefined) : Promise.resolve(undefined));
+      // Routers and profiles name the object even when nothing changed; models and channels only serve the change table.
+      const isObject = isConfigAction(entry.action);
+      const hasChanges = !!changesOf(entry)?.length;
+      const read = <T,>(needed: boolean, get: () => Promise<T>) => (needed ? get().catch(() => undefined) : Promise.resolve(undefined));
       const [models, routers, profiles, channels] = await Promise.all([
-        read(canModels, getModels), read(canRouters, getRouters),
-        read(canProfiles, () => getProfiles()), read(canChannels, getNotificationChannels),
+        read(hasChanges && canModels, getModels), read(isObject && canRouters, getRouters),
+        read(isObject && canProfiles, () => getProfiles()), read(hasChanges && canChannels, getNotificationChannels),
       ]);
       setLookups({ models, routers, profiles, channels });
       setView({ kind: 'entry', entry });

@@ -103,6 +103,10 @@ describe('AuditEntryPage', () => {
     renderPage();
     expect(await screen.findByTestId('audit-entry-no-changes')).toHaveTextContent('nothing to compare');
     expect(screen.queryByTestId('config-change-list')).toBeNull();
+    // The object is still linked; only the lists the change table needs are skipped.
+    expect(screen.getByRole('link', { name: 'Team router' })).toHaveAttribute('href', '/dashboard/routers/r1');
+    expect(modelsApi).not.toHaveBeenCalled();
+    expect(channelsApi).not.toHaveBeenCalled();
   });
 
   it('links an undo to the entry it undid and an undone entry to its undo', async () => {
