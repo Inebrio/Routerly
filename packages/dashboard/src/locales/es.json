@@ -379,6 +379,30 @@
           "models": "Intención {{intent}}: elige al menos un modelo candidato.",
           "other": "$t(common.routingPolicies.labels.decision): el valor de {{field}} no es válido."
         }
+      },
+      "inertia": {
+        "mode": "Modo",
+        "modes": {
+          "score": "Solo puntuación",
+          "always": "Siempre",
+          "savings": "Ahorro"
+        },
+        "modeHint": {
+          "score": "Da una ventaja al modelo en caché; su peso es la posición de la política en la lista.",
+          "always": "Mantiene la conversación en el modelo que la atendió mientras su caché sea válida.",
+          "savings": "Cambia de modelo solo cuando el ahorro esperado compensa reescribir el contexto."
+        },
+        "ttlMinutes": "Duración de la caché (minutos)",
+        "fullStrengthTokens": "Contexto a plena fuerza (tokens)",
+        "expectedCalls": "Llamadas previstas",
+        "curve": "Curva de la ventaja",
+        "curveCaption": "La ventaja crece con el contexto en caché y es plena a partir de {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "La configuración de inercia no es válida.",
+          "notAnInteger": "{{field}} debe ser un número entero.",
+          "invalidMode": "Elige uno de los modos de la lista."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "precio del modelo",
         "fromProvider": "precio público en {{provider}}",
         "cache": "Caché de prompts",
-        "noCache": "Sin caché válida: la política se abstuvo"
+        "noCache": "Sin caché válida: la política se abstuvo",
+        "cachedModel": "Modelo en caché",
+        "cacheAge": "Antigüedad de la caché",
+        "cacheTtl": "Duración de la caché",
+        "contextTokens": "Contexto en caché (tokens)",
+        "strength": "Fuerza",
+        "rewriteCost": "Coste de reescribir el contexto",
+        "expectedSaving": "Ahorro esperado",
+        "switchWorthwhile": "Cambio rentable"
       },
       "decisionCode": {
         "no_model": "ningún modelo de decisión configurado",

@@ -379,6 +379,30 @@
           "models": "意图 {{intent}}：至少选择一个候选模型。",
           "other": "$t(common.routingPolicies.labels.decision)：{{field}} 的值无效。"
         }
+      },
+      "inertia": {
+        "mode": "模式",
+        "modes": {
+          "score": "仅评分",
+          "always": "始终",
+          "savings": "节省"
+        },
+        "modeHint": {
+          "score": "为缓存中的模型提供优势；其权重为策略在列表中的位置。",
+          "always": "在缓存有效期间，让对话保持在为其提供服务的模型上。",
+          "savings": "仅当预期节省足以抵消重写上下文的成本时才切换模型。"
+        },
+        "ttlMinutes": "缓存时长（分钟）",
+        "fullStrengthTokens": "全强度上下文（token）",
+        "expectedCalls": "预计调用次数",
+        "curve": "优势曲线",
+        "curveCaption": "优势随缓存上下文增长，从 {{tokens}} 个 token 起达到最大。",
+        "curveTokens": "{{tokens}} 个 token",
+        "errors": {
+          "invalid": "惯性设置无效。",
+          "notAnInteger": "{{field}} 必须是整数。",
+          "invalidMode": "请从列出的模式中选择一个。"
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "模型价格",
         "fromProvider": "{{provider}} 的公开价格",
         "cache": "提示缓存",
-        "noCache": "没有有效缓存：策略放弃了"
+        "noCache": "没有有效缓存：策略放弃了",
+        "cachedModel": "缓存中的模型",
+        "cacheAge": "缓存已存在时间",
+        "cacheTtl": "缓存时长",
+        "contextTokens": "缓存中的上下文（token）",
+        "strength": "强度",
+        "rewriteCost": "重写上下文的成本",
+        "expectedSaving": "预计节省",
+        "switchWorthwhile": "值得切换"
       },
       "decisionCode": {
         "no_model": "未配置决策模型",

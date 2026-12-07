@@ -1768,7 +1768,8 @@ describe('TraceEntryRenderer — policy:result (ROUT-572)', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('exhausted');
     expect(text).toContain('Response header');
-    expect(text).toContain('demotes');
+    expect(text).toContain('Models moved last');
+    expect(text).not.toContain('demotes');
     expect(text).not.toContain('contribution');
   });
 });
@@ -2184,6 +2185,18 @@ describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
     expect(container.textContent).toContain('Prompt cache');
     expect(container.textContent).toContain('No valid cache: the policy abstained');
     expect(container.textContent).not.toContain('no_cache');
+    cleanup();
+  });
+
+  it('labels every fact of the inertia detail (ROUT-1263): no raw key left', () => {
+    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
+    const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'openai/b', point: 0.2, contribution: 0.2, detail }], demotes: ['openai/b'] });
+    const text = container.textContent ?? '';
+    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
+      expect(text).toContain(label);
+    }
+    for (const raw of [...Object.keys(detail), 'demotes']) expect(text).not.toContain(raw);
+    expect(text).toContain('Models moved last');
     cleanup();
   });
 });

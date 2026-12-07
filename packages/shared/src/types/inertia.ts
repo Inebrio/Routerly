@@ -56,3 +56,8 @@ export function inertiaConfigIssues(config: unknown): InertiaIssue[] {
   }
   return issues;
 }
+
+/** Strength of the cache advantage for a context: linear up to `fullStrengthTokens`, then full. Used by the engine and the dashboard curve. */
+export function inertiaStrength(contextTokens: number, fullStrengthTokens: number): number {
+  return Math.min(1, contextTokens / fullStrengthTokens);
+}
