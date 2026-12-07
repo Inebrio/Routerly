@@ -102,6 +102,7 @@ describe('mcp module', () => {
         'list_connections',
         'set_connection_quota_cost',
         'set_model_kind',
+        'set_profile_policy',
         'get_quota_consumption',
         'list_requests',
         'list_errors',

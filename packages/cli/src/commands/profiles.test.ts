@@ -425,6 +425,128 @@ describe('profiles update', () => {
   });
 });
 
+// ─── profiles policy (ROUT-1216) ───────────────────────────────────────────
+
+describe('profiles policy', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('enables inertia mode always on a user profile and PATCHes the full policy list', async () => {
+    mockApi
+      .mockResolvedValueOnce([builtinProfile, userProfile])
+      .mockResolvedValueOnce({ ...userProfile, version: 2, policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'inertia', '--config', '{"mode":"always"}']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] });
+    expect(lines.join('\n')).toContain('Policy "inertia" enabled for profile "My Custom" (version 2)');
+  });
+
+  it('switches on an existing disabled policy, keeping the others', async () => {
+    const withPolicies: RoutingProfile = { ...userProfile, policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: false }] };
+    mockApi
+      .mockResolvedValueOnce([withPolicies])
+      .mockResolvedValueOnce({ ...withPolicies, version: 2, policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: true }] });
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'cheapest']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: true }] });
+  });
+
+  it('refuses an invalid config with the per-field message and writes nothing', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'inertia', '--config', '{"mode":"bogus"}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('config.mode: mode must be one of always, savings'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('exits 1 on invalid JSON in --config', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'llm', '--config', 'not json'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid JSON in --config'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables an existing policy and keeps its config', async () => {
+    const withLlm: RoutingProfile = { ...userProfile, policies: [{ type: 'llm', enabled: true, config: { model: 't/a' } }] };
+    mockApi
+      .mockResolvedValueOnce([withLlm])
+      .mockResolvedValueOnce({ ...withLlm, version: 2, policies: [{ type: 'llm', enabled: false, config: { model: 't/a' } }] });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'disable', 'user-1', 'llm']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'llm', enabled: false, config: { model: 't/a' } }] });
+    expect(lines.join('\n')).toContain('Policy "llm" disabled for profile "My Custom" (version 2)');
+  });
+
+  it('says so and writes nothing when the policy is not configured', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'disable', 'user-1', 'health']);
+    expect(lines.join('\n')).toContain('not configured');
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('exits 1 on an unknown profile without writing', async () => {
+    mockApi.mockResolvedValueOnce([builtinProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'ghost', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Profile "ghost" not found'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a built-in profile before writing', async () => {
+    mockApi.mockResolvedValueOnce([builtinProfile, userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'auto', 'inertia', '--config', '{"mode":"always"}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('built-in'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a profile of another kind', async () => {
+    mockApi.mockResolvedValueOnce([optimizerProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'optimizer-balanced', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('routing profiles only'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects an unknown policy type without calling the API', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'bogus'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Unknown policy type "bogus"'));
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('shows the API message and exits 1 on 403', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi
+      .mockResolvedValueOnce([userProfile])
+      .mockRejectedValueOnce(new ApiError(403, 'Required permission: profiles:manage'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Required permission: profiles:manage'));
+  });
+
+  it('exits 1 on a non-ApiError', async () => {
+    mockApi.mockRejectedValueOnce(new Error('fail'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('fail'));
+  });
+});
+
 // ─── profiles clone ────────────────────────────────────────────────────────
 
 describe('profiles clone', () => {
