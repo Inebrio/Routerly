@@ -464,6 +464,19 @@ describe('cache switch (ROUT-1108)', () => {
     expect(ev.cacheSwitch.rewrittenTokens).toBe(300)
   })
 
+  it('pinReleased travels in the list, the detail and the timeline (ROUT-1214)', async () => {
+    setupData([
+      makeRecord({ id: 'pin1', timestamp: T('01'), traceId: 'trP', modelId: 'b', inputTokens: 500, cacheSwitch: switchStat({ pinReleased: 'limit' }) }),
+      makeRecord({ id: 'pin2', timestamp: T('02'), traceId: 'trQ', modelId: 'b', inputTokens: 500, cacheSwitch: switchStat({ pinReleased: 'upstream_failed' }) }),
+    ])
+    const list = (await get('/api/usage?period=all')).json()
+    expect(list.records.find((r: any) => r.id === 'pin1').cacheSwitch.pinReleased).toBe('limit')
+    expect(list.records.find((r: any) => r.id === 'pin2').cacheSwitch.pinReleased).toBe('upstream_failed')
+    expect((await get('/api/usage/pin1')).json().cacheSwitch.pinReleased).toBe('limit')
+    const t = (await get('/api/timeline?period=all&cacheSwitch=true')).json()
+    expect(t.groups.flatMap((g: any) => g.events).find((e: any) => e.id === 'pin1').cacheSwitch.pinReleased).toBe('limit')
+  })
+
   it('a user without report:read gets 403 on the cache switch filter too (AC5)', async () => {
     mockVerifyToken.mockReturnValue({ sub: 'np' } as any)
     mockReadConfig.mockImplementation(async (t: string) => {
