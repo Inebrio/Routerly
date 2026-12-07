@@ -18,7 +18,7 @@ import { CONFIG_PATHS } from '../../lib/paths.js';
 import { writeFileAtomic } from '../../lib/atomic-file.js';
 import { foldTextContent } from '../../lib/message-identity.js';
 import { ratesFor } from '../../lib/cost.js';
-import type { CacheSwitchStat, ModelConfig } from '@routerly/shared';
+import type { CacheSwitchStat, ModelConfig, PinReleaseReason } from '@routerly/shared';
 import {
   carriesNewInput,
   isToolLoopContinuation,
@@ -71,6 +71,13 @@ export interface ConversationTurn {
   stateTtlMs?: number;
   /** Set by the `inertia` policy: the state of this conversation goes to disk. */
   persist?: boolean;
+  /**
+   * The model that answered the previous turn of this conversation, for up to one hour whatever the cache TTL: what `inertia` in
+   * `always` mode holds (ROUT-1214). Absent for a first turn, an expired state, a compacted history or another conversation.
+   */
+  last?: { model: string; ts: number };
+  /** Set by the routing engine when it held a model for this turn: `released` says why that hold ended. Read by the tracker. */
+  pin?: { held: string; released?: PinReleaseReason };
 }
 
 /** Turn of a request, set at ingress on the request object the policies later receive. */
@@ -111,7 +118,7 @@ function loadFromFile(now: number): void {
   try {
     const raw = JSON.parse(readFileSync(FILE(), 'utf-8')) as Record<string, { inputsKey: string; lastModel: string; lastTs: number; ttlMs: number; byModel: Record<string, ModelContext> }>;
     for (const [slot, st] of Object.entries(raw)) {
-      if (!st || typeof st.lastTs !== 'number' || typeof st.ttlMs !== 'number' || now - st.lastTs >= st.ttlMs || !st.byModel) continue;
+      if (!st || typeof st.lastTs !== 'number' || typeof st.ttlMs !== 'number' || now - st.lastTs >= MAX_TTL_MS || !st.byModel) continue;
       store.set(slot, { ...st, byModel: new Map(Object.entries(st.byModel)), persist: true });
     }
   } catch { /* missing or damaged file: no cache known */ }
@@ -172,6 +179,7 @@ export function beginConversationTurn(
     turn.stateTtlMs = state.ttlMs;
     turn.cached = [...state.byModel].filter(([, c]) => c.contextTokens > 0).map(([model, c]) => ({ model, contextTokens: c.contextTokens, ts: c.ts }));
   }
+  if (state && state.inputsKey === expected && now - state.lastTs < MAX_TTL_MS) turn.last = { model: state.lastModel, ts: state.lastTs };
   if (state && state.inputsKey === expected && now - state.lastTs < state.ttlMs) {
     const last = state.byModel.get(state.lastModel);
     if (last && last.contextTokens > 0) turn.prior = { model: state.lastModel, contextTokens: last.contextTokens };
@@ -226,8 +234,10 @@ export interface SwitchInput {
 export function cacheSwitchOf(turn: ConversationTurn | undefined, call: SwitchInput): CacheSwitchStat | undefined {
   const prior = turn?.prior;
   if (!prior || prior.model === call.model.id) return undefined;
+  // The engine held a model and another one answered: the hold was released, or the held model failed upstream (ROUT-1214).
+  const pin = turn?.pin && turn.pin.held !== call.model.id ? { pinReleased: turn.pin.released ?? 'upstream_failed' as const } : {};
   if (call.tokensUnknown) {
-    return { fromModel: prior.model, contextTokens: prior.contextTokens, rewrittenTokens: null, cost: null, reason: 'model_change' };
+    return { fromModel: prior.model, contextTokens: prior.contextTokens, rewrittenTokens: null, cost: null, reason: 'model_change', ...pin };
   }
   const rewrittenTokens = Math.max(0, Math.min(prior.contextTokens, call.inputTokens - call.cachedInputTokens));
   let cost: number | null = null;
@@ -236,7 +246,7 @@ export function cacheSwitchOf(turn: ConversationTurn | undefined, call: SwitchIn
     const rate = call.cacheCreationInputTokens > 0 ? (rates.cacheWritePerMillion ?? rates.inputPerMillion) : rates.inputPerMillion;
     cost = Math.round((rewrittenTokens / 1_000_000) * rate * 1_000_000_000) / 1_000_000_000;
   }
-  return { fromModel: prior.model, contextTokens: prior.contextTokens, rewrittenTokens, cost, reason: 'model_change' };
+  return { fromModel: prior.model, contextTokens: prior.contextTokens, rewrittenTokens, cost, reason: 'model_change', ...pin };
 }
 
 /** Test support: forget every conversation. */
