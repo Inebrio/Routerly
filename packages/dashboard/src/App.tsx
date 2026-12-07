@@ -285,10 +285,9 @@ function LogsRedirect() {
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
 }
 
-/** The old router Test tab: the Playground with the router preselected. */
+/** The old router Test tab: the Playground, which only ever runs with a token the user pastes. */
 function TestRedirect() {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
+  return <Navigate to="/dashboard/test" replace />;
 }
 
 export function __resetPermissionCheckForTests() {

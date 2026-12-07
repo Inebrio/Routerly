@@ -90,12 +90,12 @@ describe('RouterLayout — loaded state', () => {
     });
   });
 
-  it('has no Usage/Test tabs; header links go to Usage and Playground filtered on the router', async () => {
+  it('has no Usage/Test tabs; the header links to Usage, and no link to the Playground', async () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => expect(screen.getByText('Usage').closest('a')!.getAttribute('href')).toBe('/dashboard/usage?router=proj-1'));
-    expect(screen.getByText('Playground').closest('a')!.getAttribute('href')).toBe('/dashboard/test?router=proj-1');
+    expect(screen.queryByText('Playground')).toBeNull();
     expect(screen.queryByText('Test')).toBeNull();
-    expect(document.querySelectorAll('a[href$="/test"], a[href$="/usage"]').length).toBe(0);
+    expect(document.querySelectorAll('a[href*="/dashboard/test"], a[href$="/test"], a[href$="/usage"]').length).toBe(0);
   });
 
   it('hides the Usage link without report:read', async () => {
@@ -103,7 +103,7 @@ describe('RouterLayout — loaded state', () => {
     renderLayout('/dashboard/routers/proj-1/general');
     await waitFor(() => expect(screen.getByText('General')).toBeTruthy());
     expect(screen.queryByText('Usage')).toBeNull();
-    expect(screen.getByText('Playground')).toBeTruthy();
+    expect(screen.queryByText('Playground')).toBeNull();
   });
 
   it('marks Dashboard active on the bare router URL', async () => {

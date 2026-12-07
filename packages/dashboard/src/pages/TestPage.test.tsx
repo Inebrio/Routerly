@@ -3388,14 +3388,15 @@ describe('TestPage — ComparePanel HTTP error non-JSON body', () => {
   });
 });
 
-describe('TestPage — no token-less Playground (ROUT-589)', () => {
-  it('has no router selector and sends only with the pasted token to /v1/chat/completions', async () => {
+describe('TestPage — no token-less Playground (ROUT-589, ROUT-1028)', () => {
+  it('without a token: no router is preselected from the URL, the message asks for a token, nothing is sent', async () => {
     const fetchMock = vi.fn().mockResolvedValue(makeSSEResponse('stop', 'Hi.'));
     global.fetch = fetchMock;
     render(<MemoryRouter initialEntries={['/dashboard/test?router=proj-1']}><TestPage /></MemoryRouter>);
     await waitFor(() => expect(getRouters).toHaveBeenCalled());
     expect(screen.queryByTestId('playground-router-select')).toBeNull();
-    // a preselected router loads models/presets but does not enable sending
+    expect(screen.queryByText(FAKE_ROUTER.name)).toBeNull();
+    expect(screen.getByText('Enter a router token above to start.')).toBeInTheDocument();
     expect(screen.getByTestId('playground-send-button')).toHaveProperty('disabled', true);
     await userEvent.type(screen.getByPlaceholderText('Type a message...'), 'hello');
     await userEvent.keyboard('{Enter}');
