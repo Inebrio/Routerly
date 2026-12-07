@@ -118,6 +118,8 @@ describe('mcp module', () => {
         'update_profile',
         'list_config_changes',
         'revert_config_change',
+        'get_settings',
+        'update_settings',
         'list_experiments',
         'get_experiment_metrics',
       ].sort(),
