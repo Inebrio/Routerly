@@ -3389,14 +3389,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const bad = (path: string, message: string) => reply.status(400).send({ error: 'validation_failed', message, fields: [{ path, message }] });
     if ((q.compareFrom === undefined) !== (q.compareTo === undefined)) return bad('compareFrom', 'compareFrom and compareTo go together');
     if (q.compare && q.compareFrom) return bad('compare', 'Use compare=previous or compareFrom/compareTo, not both');
-    const window = periodWindow(q.period, q.from, q.to);
+    // The window ends now at the latest: no call comes after it, and the response declares the end it really read.
+    const opened = periodWindow(q.period, q.from, q.to);
+    const window = { since: opened.since, until: new Date(Math.min(opened.until.getTime(), Date.now())) };
     const filter: UsageFilter = { ...q, window, tags: tagFilters(req.query as Record<string, unknown>) };
     let compareWindow: { since: Date; until: Date } | undefined;
     if (q.compareFrom !== undefined) compareWindow = periodWindow('custom', q.compareFrom, q.compareTo);
     else if (q.compare) {
-      // The window just before, as long as the one asked (an open end counts up to now).
+      // The window just before, as long as the one asked.
       if (window.since.getTime() === 0) return bad('compare', 'compare=previous needs a window with a start: use period daily, weekly, monthly or from');
-      const length = Math.min(window.until.getTime(), Date.now()) - window.since.getTime();
+      const length = window.until.getTime() - window.since.getTime();
       compareWindow = { since: new Date(window.since.getTime() - length), until: new Date(window.since.getTime() - 1) };
     }
     try {

@@ -466,6 +466,17 @@ describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-106
     expect(JSON.parse((await call(name, READ)).text).totals.calls).toBe(2)
   })
 
+  it('get_usage_summary declares an open window ending now, whether from or windowHours opens it (ROUT-1007)', async () => {
+    for (const args of [{ groupBy: 'token', compare: 'previous', from: new Date(Date.now() - 6 * 3_600_000).toISOString() }, { groupBy: 'hour', windowHours: 6 }]) {
+      const before = Date.now()
+      const res = await call('viewer', 'get_usage_summary', args)
+      expect(res.isError).toBe(false)
+      const end = Date.parse(JSON.parse(res.text).window.to)
+      expect(end).toBeGreaterThanOrEqual(before)
+      expect(end).toBeLessThanOrEqual(Date.now())
+    }
+  })
+
   it('a user limited to a router sees only that router', async () => {
     expect(JSON.parse((await call('assigned', READ)).text).rows).toEqual([expect.objectContaining({ routerId: 'research' })])
     expect((await call('assigned', READ, { routerId: 'support' })).text).toContain('not accessible')
