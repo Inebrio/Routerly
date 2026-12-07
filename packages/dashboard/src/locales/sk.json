@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} volanie merané",
       "callsMeasured_other": "{{count}} volaní meraných",
       "empty": "Zatiaľ žiadne volania v tomto okne. Nasmerujte klienta na token experimentu, aby ste začali porovnanie.",
+      "countingRule": "Počítajú sa len volania completion vykonané tokenom experimentu; volania vykonané tokenom routera, ani jednej z jeho variantov, sa nepočítajú.",
+      "emptyWindow": {
+        "title": "V tomto období nebolo namerané žiadne volanie completion",
+        "uncounted": "{{count}} záznam tohto experimentu nebol započítaný: nie je to volanie completion klienta (napríklad embeddings, audio, obrázky, rerank alebo interné volania smerovania a guardrailov) alebo nemá priradený variant.",
+        "uncounted_other": "Záznamy tohto experimentu neboli započítané ({{count}}): nie sú to volania completion klienta (napríklad embeddings, audio, obrázky, rerank alebo interné volania smerovania a guardrailov) alebo nemajú priradený variant.",
+        "openToken": "Otvoriť token experimentu"
+      },
       "notConclusive": "Zatiaľ nie je záverečný: každá varianta potrebuje aspoň {{minSamples}} volaní v tomto okne. ",
       "explanation": "Lepší údaj z každej páru je zvýraznený: lacnejšie za volanie, rýchlejšie, vyššie skóre rozhodcu. Percento pod hodnotou je jej vzdialenosť od najlepšieho ramena. Skóre rozhodcu je spustená priemerná trvání celého života experimentu, takže je to jediná postava, ktorú okno neomezuje.",
       "lowSample": "Nízka vzorka",

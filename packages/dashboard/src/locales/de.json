@@ -3482,6 +3482,13 @@
       "callsMeasured": "{{count}} Aufruf gemessen",
       "callsMeasured_other": "{{count}} Aufrufe gemessen",
       "empty": "Noch keine Aufrufe in diesem Zeitfenster. Richte einen Client auf den Experiment-Token, um den Vergleich zu starten.",
+      "countingRule": "Gezählt werden nur Completion-Aufrufe mit dem Experiment-Token; Aufrufe mit dem Token eines Routers, auch einer seiner Varianten, zählen nicht.",
+      "emptyWindow": {
+        "title": "Keine Completion-Aufrufe in diesem Zeitfenster gemessen",
+        "uncounted": "{{count}} Datensatz dieses Experiments wurde nicht gezählt: Er ist kein Completion-Aufruf des Clients (zum Beispiel Embeddings, Audio, Bilder, Rerank oder interne Routing- und Guardrail-Aufrufe) oder hat keine zugeordnete Variante.",
+        "uncounted_other": "{{count}} Datensätze dieses Experiments wurden nicht gezählt: Sie sind keine Completion-Aufrufe des Clients (zum Beispiel Embeddings, Audio, Bilder, Rerank oder interne Routing- und Guardrail-Aufrufe) oder haben keine zugeordnete Variante.",
+        "openToken": "Experiment-Token öffnen"
+      },
       "notConclusive": "Noch nicht schlüssig: Jede Variante benötigt mindestens {{minSamples}} Aufrufe in diesem Zeitfenster. ",
       "explanation": "Der bessere Wert jedes Paares ist hervorgehoben: günstiger pro Aufruf, schneller, höhere Bewertung. Der Prozentsatz unter einem Wert ist sein Abstand zum besten Kandidaten. Die Bewertung ist ein laufender Durchschnitt über die gesamte Laufzeit des Experiments, daher ist es der einzige Wert, den das Zeitfenster nicht eingrenzt.",
       "lowSample": "Geringe Stichprobe",
