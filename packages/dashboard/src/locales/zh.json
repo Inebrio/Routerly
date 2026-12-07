@@ -1040,6 +1040,13 @@
       "skippedSteps": "为保护缓存，在支持提示缓存的模型上跳过的步骤数：{{count}}。",
       "unavailable": "无法获取缓存保护状态。",
       "settingsLink": "路由器缓存设置"
+    },
+    "revisionConflict": {
+      "title": "打开此页面后路由器已被更改：未保存任何内容",
+      "partial": "打开此页面后路由器已被更改：部分更改已保存，其余未保存",
+      "discard": "重新加载会丢弃未保存的更改。",
+      "reload": "重新加载当前数据",
+      "reloadFailed": "无法读取当前数据。请重试。"
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "启用",
         "disable": "禁用"
       },
-      "noPermission": "您无权查看设置。"
+      "noPermission": "您无权查看设置。",
+      "storage": {
+        "heading": "历史记录存储",
+        "readOnly": "只读。历史文件的大小，以及执行保留策略的定期清理结果。",
+        "usage": "请求历史",
+        "activity": "活动",
+        "records_one": "{{formatted}}条记录",
+        "records_other": "{{formatted}}条记录",
+        "since": "自 {{date}} 起",
+        "empty": "空，没有记录",
+        "lastSweep": "上次清理",
+        "never": "服务启动后尚未运行",
+        "running": "正在运行",
+        "removed": "{{date}} · 已删除：{{records}}",
+        "lastError": "上次错误",
+        "loadFailed": "无法读取历史记录存储。",
+        "retry": "重试",
+        "dataLoss": "新的保留期限比当前更严格。超出新限制的记录会在下一轮清理时（一分钟内）删除，撤销更改也无法恢复。",
+        "dataLossConfirm": "保存并删除记录"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "你没有撤销此更改的权限。",
       "invalid": "之前的配置已不再被接受：{{code}}",
       "securityUnconfirmed": "此次撤销会关闭路由器的安全防护，但未经确认。未做任何更改。",
-      "failed": "撤销失败，请重试。"
+      "failed": "撤销失败，请重试。",
+      "confirmDataLossButton": "撤销并删除记录"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "已尝试的模型",
       "inactive": {
         "no_policy": "调用配置已开启，但没有启用的策略：请求未被修改。"
-      }
+      },
+      "fixedEffort": "固定推理努力"
     },
     "editProfile": "编辑配置文件",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "令牌阈值",
       "output": "输出令牌上限",
       "client": "客户端已发送的值"
+    },
+    "effortReason": {
+      "first_round": "任务的第一步",
+      "remembered": "沿用任务的设置",
+      "changed": "重新决定：配置已更改",
+      "not_remembered": "未记住，按常规决定",
+      "unknown": "无法识别的原因"
+    },
+    "fixedEffort": {
+      "label": "每个任务固定推理努力",
+      "hint": "任务的工具步骤保持第一轮的推理努力；输出上限和详细程度随每一轮而定。",
+      "unused": "没有列决定推理努力：设置后此选项才会生效。",
+      "pinned": "{{option}}已开启：固定在模型上的轮次已保持其推理努力；此选项在模型变化时也会保持。"
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "以下模型无法接收流量：{{models}}。请在“模型”页面启用它们，或选择其他模型。",
     "api_key_required": "Ollama Cloud 需要 API 密钥。请在 ollama.com/settings/keys 创建一个",
     "authorization_expired": "GitHub 授权已过期或被撤销。请重新授权。",
-    "github_unreachable": "无法连接到 GitHub。请重试。"
+    "github_unreachable": "无法连接到 GitHub。请重试。",
+    "revision_conflict": "页面打开后此数据已被更改：未保存任何内容。请重新加载页面以查看当前数据。"
   },
   "access": {
     "title": "访问",

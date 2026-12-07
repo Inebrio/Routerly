@@ -1040,6 +1040,13 @@
       "skippedSteps": "Keşi qorumaq üçün prompt keşli modellərdə buraxılan addımlar: {{count}}.",
       "unavailable": "Keş qorumasının vəziyyəti əlçatan deyil.",
       "settingsLink": "Routerin keş parametrləri"
+    },
+    "revisionConflict": {
+      "title": "Router bu səhifə açıldıqdan sonra dəyişdi: heç nə yadda saxlanmadı",
+      "partial": "Router bu səhifə açıldıqdan sonra dəyişdi: dəyişikliklərin bir hissəsi yadda saxlanıldı, qalanı yox",
+      "discard": "Yenidən yükləmə yadda saxlanmamış dəyişiklikləri ləğv edir.",
+      "reload": "Cari məlumatları yenidən yüklə",
+      "reloadFailed": "Cari məlumatları oxumaq mümkün olmadı. Yenidən cəhd edin."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Aktivləşdir",
         "disable": "Deaktivləşdir"
       },
-      "noPermission": "Parametrlərə baxmaq üçün icazəniz yoxdur."
+      "noPermission": "Parametrlərə baxmaq üçün icazəniz yoxdur.",
+      "storage": {
+        "heading": "Tarixçənin yaddaşı",
+        "readOnly": "Yalnız oxumaq üçün. Tarixçə fayllarının ölçüsü və saxlama müddətini tətbiq edən dövri təmizləmənin nəticəsi.",
+        "usage": "Sorğu tarixçəsi",
+        "activity": "Fəaliyyət",
+        "records_one": "{{formatted}} qeyd",
+        "records_other": "{{formatted}} qeyd",
+        "since": "{{date}} tarixindən",
+        "empty": "Boş, qeyd yoxdur",
+        "lastSweep": "Son təmizləmə",
+        "never": "Xidmət başlayandan bəri işləməyib",
+        "running": "İcra olunur",
+        "removed": "{{date}} · silindi: {{records}}",
+        "lastError": "Son xəta",
+        "loadFailed": "Tarixçənin yaddaşı oxuna bilmədi.",
+        "retry": "Yenidən cəhd et",
+        "dataLoss": "Yeni saxlama müddəti indikindən daha sərtdir. Yeni limitdən kənar qeydlər növbəti təmizləmədə, bir dəqiqə ərzində silinir və dəyişikliyi geri qaytarmaq onları bərpa etmir.",
+        "dataLossConfirm": "Yadda saxla və qeydləri sil"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Bu dəyişikliyi geri almaq icazəniz yoxdur.",
       "invalid": "Əvvəlki konfiqurasiya artıq qəbul edilmir: {{code}}",
       "securityUnconfirmed": "Bu geri alma marşrutlaşdırıcının təhlükəsizliyini söndürür və təsdiqlənməyib. Heç nə dəyişmədi.",
-      "failed": "Geri alma alınmadı. Yenidən cəhd edin."
+      "failed": "Geri alma alınmadı. Yenidən cəhd edin.",
+      "confirmDataLossButton": "Geri qaytar və qeydləri sil"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Sınaqdan keçirilən modellər",
       "inactive": {
         "no_policy": "Çağrı konfiqurasiyası açıqdır, amma heç bir siyasət aktiv deyil: sorğu dəyişdirilmir."
-      }
+      },
+      "fixedEffort": "Sabit səy"
     },
     "editProfile": "Profili redaktə et",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Token hədləri",
       "output": "Çıxış token limiti",
       "client": "Client tərəfindən artıq göndərilən dəyərlər"
+    },
+    "effortReason": {
+      "first_round": "tapşırığın ilk addımı",
+      "remembered": "tapşırıqdan saxlanıldı",
+      "changed": "yenidən qərar verildi: konfiqurasiya dəyişdi",
+      "not_remembered": "yadda saxlanmayıb, adi qaydada qərar verildi",
+      "unknown": "səbəb tanınmadı"
+    },
+    "fixedEffort": {
+      "label": "Hər tapşırıq üçün sabit səy",
+      "hint": "Tapşırığın alət addımları ilk raundun səyini saxlayır; çıxış limiti və təfərrüat hər raunda uyğun olur.",
+      "unused": "Heç bir sütun səyi müəyyən etmir: seçim birini təyin etdikdə tətbiq olunur.",
+      "pinned": "{{option}} aktivdir: modelə bağlanmış raundlar səyi artıq saxlayır; bu seçim model dəyişəndə də onu saxlayır."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Bu modellər trafik qəbul edə bilməz: {{models}}. Onları Modellər bölməsində aktivləşdirin və ya başqalarını seçin.",
     "api_key_required": "Ollama Cloud API açarı tələb edir. ollama.com/settings/keys ünvanında yaradın",
     "authorization_expired": "GitHub avtorizasiyasının vaxtı bitib və ya ləğv edilib. Yenidən avtorizasiya edin.",
-    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin."
+    "github_unreachable": "GitHub-a qoşulmaq mümkün olmadı. Yenidən cəhd edin.",
+    "revision_conflict": "Səhifə açıldıqdan sonra bu dəyişdi: heç nə yadda saxlanmadı. Cari məlumatları görmək üçün səhifəni yenidən yükləyin."
   },
   "access": {
     "title": "Giriş",

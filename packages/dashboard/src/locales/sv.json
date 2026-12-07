@@ -1040,6 +1040,13 @@
       "skippedSteps": "Överhoppade steg på modeller med promptcache för att skydda cachen: {{count}}.",
       "unavailable": "Status för cacheskyddet är inte tillgänglig.",
       "settingsLink": "Routerns cacheinställningar"
+    },
+    "revisionConflict": {
+      "title": "Routern ändrades efter att den här sidan öppnades: inget sparades",
+      "partial": "Routern ändrades efter att den här sidan öppnades: en del av ändringarna sparades, resten inte",
+      "discard": "Att läsa in igen kastar de osparade ändringarna.",
+      "reload": "Läs in aktuella data igen",
+      "reloadFailed": "Det gick inte att läsa aktuella data. Försök igen."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Aktivera",
         "disable": "Inaktivera"
       },
-      "noPermission": "Du har inte behörighet att visa inställningar."
+      "noPermission": "Du har inte behörighet att visa inställningar.",
+      "storage": {
+        "heading": "Lagring av historik",
+        "readOnly": "Skrivskyddat. Storleken på historikfilerna och resultatet av den periodiska rensningen som tillämpar lagringstiden.",
+        "usage": "Begäranshistorik",
+        "activity": "Aktivitet",
+        "records_one": "{{formatted}} post",
+        "records_other": "{{formatted}} poster",
+        "since": "sedan {{date}}",
+        "empty": "Tom, inga poster",
+        "lastSweep": "Senaste rensning",
+        "never": "Inte körd sedan tjänsten startade",
+        "running": "Pågår",
+        "removed": "{{date}} · borttagna: {{records}}",
+        "lastError": "Senaste fel",
+        "loadFailed": "Det gick inte att läsa historikens lagring.",
+        "retry": "Försök igen",
+        "dataLoss": "Den nya lagringstiden är strängare än den nuvarande. Poster utöver den nya gränsen raderas vid nästa rensning inom en minut, och att ångra ändringen återställer dem inte.",
+        "dataLossConfirm": "Spara och radera poster"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Du har inte behörighet att ångra den här ändringen.",
       "invalid": "Den tidigare konfigurationen accepteras inte längre: {{code}}",
       "securityUnconfirmed": "Den här ångringen stänger av routerns säkerhet och bekräftades inte. Inget ändrades.",
-      "failed": "Ångringen misslyckades. Försök igen."
+      "failed": "Ångringen misslyckades. Försök igen.",
+      "confirmDataLossButton": "Ångra och radera poster"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Försökta modeller",
       "inactive": {
         "no_policy": "Anropskonfigurationen är på men ingen policy är aktiverad: förfrågan ändrades inte."
-      }
+      },
+      "fixedEffort": "Fast ansträngning"
     },
     "editProfile": "Redigera profil",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Tokentrösklar",
       "output": "Gräns för outputtokens",
       "client": "Värden som klienten redan skickat"
+    },
+    "effortReason": {
+      "first_round": "uppgiftens första steg",
+      "remembered": "behållen från uppgiften",
+      "changed": "avgjord igen: konfigurationen har ändrats",
+      "not_remembered": "inte ihågkommen, avgjord som vanligt",
+      "unknown": "okänd orsak"
+    },
+    "fixedEffort": {
+      "label": "Fast ansträngning per uppgift",
+      "hint": "En uppgifts verktygssteg behåller ansträngningen från första rundan; utdatagräns och detaljnivå följer varje runda.",
+      "unused": "Ingen kolumn bestämmer ansträngningen: alternativet gäller när du anger en.",
+      "pinned": "{{option}} är på: rundor låsta till modellen behåller redan sin ansträngning; det här alternativet behåller den även när modellen byts."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Dessa modeller kan inte ta emot trafik: {{models}}. Aktivera dem under Modeller eller välj andra.",
     "api_key_required": "Ollama Cloud kräver en API-nyckel. Skapa en på ollama.com/settings/keys",
     "authorization_expired": "GitHub-auktoriseringen har gått ut eller återkallats. Auktorisera igen.",
-    "github_unreachable": "Det gick inte att nå GitHub. Försök igen."
+    "github_unreachable": "Det gick inte att nå GitHub. Försök igen.",
+    "revision_conflict": "Detta ändrades efter att sidan öppnades: inget sparades. Läs in sidan igen för att se aktuella data."
   },
   "access": {
     "title": "Åtkomst",

@@ -11637,7 +11637,8 @@ describe('PUT /api/settings — usageRetention', () => {
     const res = await app.inject({
       method: 'PUT', url: '/api/settings',
       headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
-      payload: JSON.stringify({ usageRetention: { maxAgeDays: 30 } }),
+      // No limit -> 30 days is stricter: it needs the confirmation (ROUT-1243).
+      payload: JSON.stringify({ usageRetention: { maxAgeDays: 30 }, confirmDataLoss: true }),
     })
     await app.close()
     expect(res.statusCode).toBe(200)

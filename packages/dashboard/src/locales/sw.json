@@ -1040,6 +1040,13 @@
       "skippedSteps": "Hatua zilizorukwa kwenye miundo yenye kache ya prompti ili kulinda kache: {{count}}.",
       "unavailable": "Hali ya ulinzi wa kache haipatikani.",
       "settingsLink": "Mipangilio ya kache ya kipanga njia"
+    },
+    "revisionConflict": {
+      "title": "Kipanga njia kilibadilika baada ya ukurasa huu kufunguliwa: hakuna kilichohifadhiwa",
+      "partial": "Kipanga njia kilibadilika baada ya ukurasa huu kufunguliwa: sehemu ya mabadiliko ilihifadhiwa, mengine hayakuhifadhiwa",
+      "discard": "Kupakia upya kunatupa mabadiliko ambayo hayajahifadhiwa.",
+      "reload": "Pakia upya data ya sasa",
+      "reloadFailed": "Data ya sasa haikuweza kusomwa. Jaribu tena."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Weza",
         "disable": "Zui"
       },
-      "noPermission": "Huna ruhusa ya kuona mipangilio."
+      "noPermission": "Huna ruhusa ya kuona mipangilio.",
+      "storage": {
+        "heading": "Hifadhi ya historia",
+        "readOnly": "Kusoma tu. Ukubwa wa faili za historia na matokeo ya usafishaji wa mara kwa mara unaotekeleza muda wa kuhifadhi.",
+        "usage": "Historia ya maombi",
+        "activity": "Shughuli",
+        "records_one": "{{formatted}} rekodi",
+        "records_other": "{{formatted}} rekodi",
+        "since": "tangu {{date}}",
+        "empty": "Tupu, hakuna rekodi",
+        "lastSweep": "Usafishaji wa mwisho",
+        "never": "Haujaendeshwa tangu huduma ianze",
+        "running": "Unaendelea",
+        "removed": "{{date}} · zilizoondolewa: {{records}}",
+        "lastError": "Hitilafu ya mwisho",
+        "loadFailed": "Haikuwezekana kusoma hifadhi ya historia.",
+        "retry": "Jaribu tena",
+        "dataLoss": "Muda mpya wa kuhifadhi ni mkali kuliko wa sasa. Rekodi zinazozidi kikomo kipya hufutwa katika usafishaji ujao ndani ya dakika moja, na kutendua mabadiliko hakuzirudishi.",
+        "dataLossConfirm": "Hifadhi na ufute rekodi"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Huna ruhusa ya kutendua mabadiliko haya.",
       "invalid": "Usanidi wa awali haukubaliwi tena: {{code}}",
       "securityUnconfirmed": "Utenduaji huu unazima usalama wa kipanga njia na haukuthibitishwa. Hakuna kilichobadilika.",
-      "failed": "Imeshindwa kutendua. Jaribu tena."
+      "failed": "Imeshindwa kutendua. Jaribu tena.",
+      "confirmDataLossButton": "Tendua na ufute rekodi"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Modeli zilizojaribiwa",
       "inactive": {
         "no_policy": "Usanidi wa simu umewashwa lakini hakuna sera iliyowashwa: ombi halikubadilishwa."
-      }
+      },
+      "fixedEffort": "Jitihada isiyobadilika"
     },
     "editProfile": "Hariri wasifu",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Vizingiti vya tokeni",
       "output": "Kikomo cha tokeni za tokeo",
       "client": "Thamani ambazo mteja ameshatuma"
+    },
+    "effortReason": {
+      "first_round": "hatua ya kwanza ya kazi",
+      "remembered": "imehifadhiwa kutoka kwa kazi",
+      "changed": "imeamuliwa upya: usanidi umebadilika",
+      "not_remembered": "haikukumbukwa, imeamuliwa kawaida",
+      "unknown": "sababu haijatambuliwa"
+    },
+    "fixedEffort": {
+      "label": "Jitihada isiyobadilika kwa kila kazi",
+      "hint": "Hatua za zana za kazi huhifadhi jitihada ya mzunguko wake wa kwanza; kikomo cha matokeo na undani hufuata kila mzunguko.",
+      "unused": "Hakuna safu inayoamua jitihada: chaguo linatumika utakapoweka moja.",
+      "pinned": "{{option}} kimewashwa: mizunguko iliyobanwa kwenye modeli tayari huhifadhi jitihada yake; chaguo hili huihifadhi pia modeli inapobadilika."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Modeli hizi haziwezi kupokea trafiki: {{models}}. Ziwashe kwenye Modeli au chagua nyingine.",
     "api_key_required": "Ollama Cloud inahitaji ufunguo wa API. Tengeneza moja kwenye ollama.com/settings/keys",
     "authorization_expired": "Idhini ya GitHub imeisha muda au imebatilishwa. Idhinisha tena.",
-    "github_unreachable": "GitHub haikuweza kufikiwa. Jaribu tena."
+    "github_unreachable": "GitHub haikuweza kufikiwa. Jaribu tena.",
+    "revision_conflict": "Data hii ilibadilika baada ya ukurasa kufunguliwa: hakuna kilichohifadhiwa. Pakia upya ukurasa ili kuona data ya sasa."
   },
   "access": {
     "title": "Upatikanaji",

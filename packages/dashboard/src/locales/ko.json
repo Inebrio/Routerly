@@ -1040,6 +1040,13 @@
       "skippedSteps": "캐시를 보호하기 위해 프롬프트 캐시 모델에서 건너뛰는 단계 수: {{count}}.",
       "unavailable": "캐시 보호 상태를 가져올 수 없습니다.",
       "settingsLink": "라우터 캐시 설정"
+    },
+    "revisionConflict": {
+      "title": "이 페이지를 연 후 라우터가 변경되었습니다. 아무것도 저장되지 않았습니다",
+      "partial": "이 페이지를 연 후 라우터가 변경되었습니다. 변경 사항 일부는 저장되었고 나머지는 저장되지 않았습니다",
+      "discard": "다시 불러오면 저장하지 않은 변경 사항이 삭제됩니다.",
+      "reload": "현재 데이터 다시 불러오기",
+      "reloadFailed": "현재 데이터를 읽을 수 없습니다. 다시 시도하세요."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "활성화",
         "disable": "비활성화"
       },
-      "noPermission": "설정 보기 권한이 없습니다."
+      "noPermission": "설정 보기 권한이 없습니다.",
+      "storage": {
+        "heading": "기록 저장 공간",
+        "readOnly": "읽기 전용입니다. 기록 파일의 크기와 보존 기간을 적용하는 정기 정리의 결과입니다.",
+        "usage": "요청 기록",
+        "activity": "활동",
+        "records_one": "{{formatted}}개 레코드",
+        "records_other": "{{formatted}}개 레코드",
+        "since": "{{date}}부터",
+        "empty": "비어 있음, 레코드 없음",
+        "lastSweep": "마지막 정리",
+        "never": "서비스 시작 후 실행되지 않음",
+        "running": "실행 중",
+        "removed": "{{date}} · 삭제됨: {{records}}",
+        "lastError": "마지막 오류",
+        "loadFailed": "기록 저장 공간을 읽을 수 없습니다.",
+        "retry": "다시 시도",
+        "dataLoss": "새 보존 기간이 현재보다 엄격합니다. 새 한도를 넘는 레코드는 다음 정리 때 1분 이내에 삭제되며, 변경을 되돌려도 복원되지 않습니다.",
+        "dataLossConfirm": "저장하고 레코드 삭제"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "이 변경을 실행 취소할 권한이 없습니다.",
       "invalid": "이전 구성은 더 이상 허용되지 않습니다: {{code}}",
       "securityUnconfirmed": "이 실행 취소는 라우터의 보안을 끄지만 확인되지 않았습니다. 아무것도 변경되지 않았습니다.",
-      "failed": "실행 취소하지 못했습니다. 다시 시도하세요."
+      "failed": "실행 취소하지 못했습니다. 다시 시도하세요.",
+      "confirmDataLossButton": "되돌리고 레코드 삭제"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "시도한 모델",
       "inactive": {
         "no_policy": "호출 구성이 켜져 있지만 활성화된 정책이 없습니다: 요청이 수정되지 않았습니다."
-      }
+      },
+      "fixedEffort": "고정 추론 노력"
     },
     "editProfile": "프로필 편집",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "토큰 임계값",
       "output": "출력 토큰 제한",
       "client": "클라이언트가 이미 보낸 값"
+    },
+    "effortReason": {
+      "first_round": "작업의 첫 단계",
+      "remembered": "작업에서 유지됨",
+      "changed": "다시 결정됨: 구성이 변경됨",
+      "not_remembered": "기억되지 않음, 평소대로 결정됨",
+      "unknown": "알 수 없는 이유"
+    },
+    "fixedEffort": {
+      "label": "작업별 추론 노력 고정",
+      "hint": "작업의 도구 단계는 첫 라운드의 추론 노력을 유지합니다. 출력 한도와 상세도는 라운드마다 따릅니다.",
+      "unused": "추론 노력을 정하는 열이 없습니다. 하나를 설정하면 옵션이 적용됩니다.",
+      "pinned": "{{option}}이(가) 켜져 있습니다. 모델에 고정된 라운드는 이미 추론 노력을 유지하며, 이 옵션은 모델이 바뀌어도 유지합니다."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "다음 모델은 트래픽을 받을 수 없습니다: {{models}}. 모델 페이지에서 활성화하거나 다른 모델을 선택하세요.",
     "api_key_required": "Ollama Cloud에는 API 키가 필요합니다. ollama.com/settings/keys에서 만드세요",
     "authorization_expired": "GitHub 인증이 만료되었거나 취소되었습니다. 다시 인증하세요.",
-    "github_unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요."
+    "github_unreachable": "GitHub에 연결할 수 없습니다. 다시 시도하세요.",
+    "revision_conflict": "페이지를 연 후 이 데이터가 변경되었습니다. 아무것도 저장되지 않았습니다. 현재 데이터를 보려면 페이지를 다시 불러오세요."
   },
   "access": {
     "title": "액세스",

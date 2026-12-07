@@ -4,7 +4,7 @@ import { providersConf, type ProviderConnection } from '@routerly/shared';
 vi.mock('../catalog/fetcher.js', () => ({ catalogFetcher: { peek: vi.fn() } }));
 
 import { catalogFetcher } from '../catalog/fetcher.js';
-import { resolveQuotaPrice } from './quota-price.js';
+import { effectiveQuotaWeights, resolveQuotaPrice } from './quota-price.js';
 
 const peek = vi.mocked(catalogFetcher.peek);
 const conn = (over: Partial<ProviderConnection>): ProviderConnection =>
@@ -80,5 +80,50 @@ describe('resolveQuotaPrice (ROUT-1061)', () => {
     // github-copilot has no pay-per-use twin.
     peek.mockReturnValue(catalog(3, 15));
     expect(resolveQuotaPrice(sonnet, conn({ providerId: 'github-copilot' }))).toEqual(unknown);
+  });
+});
+
+describe('effectiveQuotaWeights (ROUT-1258)', () => {
+  const priced = { id: 'm', cost: { inputPerMillion: 3, outputPerMillion: 15, cachePerMillion: 0.3, cacheWritePerMillion: 3.75 } };
+  const price = (value: number) => ({ value, origin: 'price' });
+  const unknown = { value: null, origin: 'unknown' };
+
+  it('takes the ratio of the model price to its input price', () => {
+    expect(effectiveQuotaWeights(priced, conn({ providerId: 'custom', quotaBased: true }))).toEqual({
+      modelId: 'm', input: price(1), output: price(5), cacheRead: price(0.1), cacheWrite: price(1.25),
+    });
+  });
+
+  it('a set weight wins per component, 0 included; the others stay from the price', () => {
+    const c = conn({ providerId: 'custom', quota: { weights: { output: 0, cacheRead: 2 } } });
+    expect(effectiveQuotaWeights(priced, c)).toEqual({
+      modelId: 'm', input: price(1), output: { value: 0, origin: 'set' }, cacheRead: { value: 2, origin: 'set' }, cacheWrite: price(1.25),
+    });
+  });
+
+  it('ignores a malformed stored weight', () => {
+    const c = conn({ providerId: 'custom', quota: { weights: { output: -1, input: 'x' as unknown as number } } });
+    expect(effectiveQuotaWeights(priced, c)).toMatchObject({ input: price(1), output: price(5) });
+  });
+
+  it('a subscription model without its own price takes the ratio from the pay-per-use twin', () => {
+    peek.mockReturnValue({ anthropic: { endpoint: '', models: [{ id: 'claude-sonnet-x', input: 3, output: 15, cache: 0.3, cacheWrite: 3.75 }] } });
+    const twin = (value: number) => ({ value, origin: 'price', priceProvider: 'anthropic' });
+    expect(effectiveQuotaWeights(sonnet, conn({}))).toEqual({
+      modelId: 'sub/claude-sonnet-x', input: twin(1), output: twin(5), cacheRead: twin(0.1), cacheWrite: twin(1.25),
+    });
+  });
+
+  it('a price without cache prices leaves those components unknown, never 1:1', () => {
+    expect(effectiveQuotaWeights({ id: 'm', cost: { inputPerMillion: 2, outputPerMillion: 8 } }, conn({ providerId: 'custom' })))
+      .toEqual({ modelId: 'm', input: price(1), output: price(4), cacheRead: unknown, cacheWrite: unknown });
+  });
+
+  it('with no input price anywhere everything not set is unknown', () => {
+    const c = conn({ providerId: 'github-copilot', quota: { weights: { output: 4 } } });
+    expect(effectiveQuotaWeights({ id: 'x', cost: { inputPerMillion: 0, outputPerMillion: 10 } }, c)).toEqual({
+      modelId: 'x', input: unknown, output: { value: 4, origin: 'set' }, cacheRead: unknown, cacheWrite: unknown,
+    });
+    expect(effectiveQuotaWeights({ id: 'x' }, undefined)).toMatchObject({ input: unknown, output: unknown });
   });
 });

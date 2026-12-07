@@ -51,6 +51,14 @@ const ABSENT_AS: Record<string, unknown> = { autoRouting: true, timeoutMs: DEFAU
 /** Missing, false and an empty list all mean "off": a form that sends `false` for an unset switch changed nothing. */
 const isOff = (v: unknown): boolean => v === null || v === false || (Array.isArray(v) && v.length === 0);
 
+/**
+ * A router's profile fields have two empty states: missing is its own settings ('custom', as the dashboard reads it),
+ * null is no profile at all (optimizer, security). Recorded apart, so a change between them can be listed and undone.
+ */
+const PROFILE_ID_FIELDS = new Set(['routingProfileId', 'optimizerProfileId', 'securityProfileId']);
+const valueOf = (o: Record<string, unknown>, field: string): unknown =>
+  o[field] === undefined && PROFILE_ID_FIELDS.has(field) ? 'custom' : norm(o[field]);
+
 /** Top-level diff of two objects, restricted by the allowlist. Empty when nothing recordable changed. */
 export function diffConfig(before: object, after: object, fields: Record<string, FieldClass>): FieldChange[] {
   const b = before as Record<string, unknown>;
@@ -59,8 +67,8 @@ export function diffConfig(before: object, after: object, fields: Record<string,
   for (const field of new Set([...Object.keys(b), ...Object.keys(a)])) {
     const cls = fields[field] ?? 'name';
     if (cls === 'excluded') continue;
-    const bv = norm(b[field]);
-    const av = norm(a[field]);
+    const bv = valueOf(b, field);
+    const av = valueOf(a, field);
     if (isDeepStrictEqual(bv, av) || (isOff(bv) && isOff(av) && !(field in ABSENT_AS))) continue;
     if (field in ABSENT_AS && isDeepStrictEqual(bv ?? ABSENT_AS[field], av ?? ABSENT_AS[field])) continue;
     out.push(cls === 'name' ? { field, redacted: true } : { field, before: bv, after: av });

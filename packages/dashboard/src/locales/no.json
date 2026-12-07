@@ -1040,6 +1040,13 @@
       "skippedSteps": "Trinn hoppet over på modeller med promptbuffer for å beskytte bufferen: {{count}}.",
       "unavailable": "Status for bufferbeskyttelsen er ikke tilgjengelig.",
       "settingsLink": "Ruterens bufferinnstillinger"
+    },
+    "revisionConflict": {
+      "title": "Ruteren ble endret etter at denne siden ble åpnet: ingenting ble lagret",
+      "partial": "Ruteren ble endret etter at denne siden ble åpnet: en del av endringene ble lagret, resten ikke",
+      "discard": "Ny innlasting forkaster endringene som ikke er lagret.",
+      "reload": "Last inn gjeldende data på nytt",
+      "reloadFailed": "Kunne ikke lese gjeldende data. Prøv igjen."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Aktiver",
         "disable": "Deaktiver"
       },
-      "noPermission": "Du har ikke tillatelse til å se innstillinger."
+      "noPermission": "Du har ikke tillatelse til å se innstillinger.",
+      "storage": {
+        "heading": "Lagring av historikk",
+        "readOnly": "Skrivebeskyttet. Størrelsen på historikkfilene og resultatet av den periodiske oppryddingen som bruker oppbevaringen.",
+        "usage": "Forespørselshistorikk",
+        "activity": "Aktivitet",
+        "records_one": "{{formatted}} post",
+        "records_other": "{{formatted}} poster",
+        "since": "siden {{date}}",
+        "empty": "Tom, ingen poster",
+        "lastSweep": "Siste opprydding",
+        "never": "Ikke kjørt siden tjenesten startet",
+        "running": "Kjører nå",
+        "removed": "{{date}} · fjernet: {{records}}",
+        "lastError": "Siste feil",
+        "loadFailed": "Kunne ikke lese lagringen av historikken.",
+        "retry": "Prøv igjen",
+        "dataLoss": "Den nye oppbevaringen er strengere enn den nåværende. Poster utover den nye grensen slettes ved neste opprydding innen ett minutt, og å angre endringen henter dem ikke tilbake.",
+        "dataLossConfirm": "Lagre og slett poster"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Du har ikke tillatelse til å angre denne endringen.",
       "invalid": "Den forrige konfigurasjonen godtas ikke lenger: {{code}}",
       "securityUnconfirmed": "Denne angringen slår av ruterens sikkerhet og ble ikke bekreftet. Ingenting ble endret.",
-      "failed": "Angring mislyktes. Prøv igjen."
+      "failed": "Angring mislyktes. Prøv igjen.",
+      "confirmDataLossButton": "Angre og slett poster"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Modeller prøvd",
       "inactive": {
         "no_policy": "Samtalekonfigurasjon er på, men ingen retningslinje er aktiv: forespørselen er ikke endret."
-      }
+      },
+      "fixedEffort": "Fast innsats"
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Token-terskler",
       "output": "Grense for utdata-tokens",
       "client": "Verdier klienten allerede har sendt"
+    },
+    "effortReason": {
+      "first_round": "oppgavens første trinn",
+      "remembered": "beholdt fra oppgaven",
+      "changed": "bestemt på nytt: konfigurasjonen er endret",
+      "not_remembered": "ikke husket, bestemt som vanlig",
+      "unknown": "ukjent årsak"
+    },
+    "fixedEffort": {
+      "label": "Fast innsats per oppgave",
+      "hint": "Verktøytrinnene i en oppgave beholder innsatsen fra første runde; utdatagrense og detaljnivå følger hver runde.",
+      "unused": "Ingen kolonne bestemmer innsatsen: alternativet gjelder når du angir en.",
+      "pinned": "{{option}} er på: runder låst til modellen beholder allerede innsatsen sin; dette alternativet beholder den også når modellen endres."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Disse modellene kan ikke motta trafikk: {{models}}. Aktiver dem under Modeller, eller velg andre.",
     "api_key_required": "Ollama Cloud krever en API-nøkkel. Lag en på ollama.com/settings/keys",
     "authorization_expired": "GitHub-autorisasjonen er utløpt eller trukket tilbake. Autoriser på nytt.",
-    "github_unreachable": "Kunne ikke nå GitHub. Prøv igjen."
+    "github_unreachable": "Kunne ikke nå GitHub. Prøv igjen.",
+    "revision_conflict": "Dette ble endret etter at siden ble åpnet: ingenting ble lagret. Last inn siden på nytt for å se gjeldende data."
   },
   "access": {
     "title": "Tilgang",

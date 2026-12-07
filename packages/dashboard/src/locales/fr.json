@@ -1040,6 +1040,13 @@
       "skippedSteps": "Étapes ignorées sur les modèles avec cache de prompt, pour protéger le cache : {{count}}.",
       "unavailable": "État de la protection du cache indisponible.",
       "settingsLink": "Réglages du cache du routeur"
+    },
+    "revisionConflict": {
+      "title": "Le routeur a changé après l'ouverture de cette page : rien n'a été enregistré",
+      "partial": "Le routeur a changé après l'ouverture de cette page : une partie des modifications a été enregistrée, le reste non",
+      "discard": "Le rechargement supprime les modifications non enregistrées.",
+      "reload": "Recharger les données actuelles",
+      "reloadFailed": "Impossible de lire les données actuelles. Réessayez."
     }
   },
   "profile": {
@@ -1405,7 +1412,27 @@
         "enable": "Activer",
         "disable": "Désactiver"
       },
-      "noPermission": "Vous n'avez pas la permission de voir les paramètres."
+      "noPermission": "Vous n'avez pas la permission de voir les paramètres.",
+      "storage": {
+        "heading": "Stockage de l'historique",
+        "readOnly": "Lecture seule. Taille des fichiers d'historique et résultat du nettoyage périodique qui applique la conservation.",
+        "usage": "Historique des requêtes",
+        "activity": "Activité",
+        "records_one": "{{formatted}} enregistrement",
+        "records_many": "{{formatted}} enregistrements",
+        "records_other": "{{formatted}} enregistrements",
+        "since": "depuis le {{date}}",
+        "empty": "Vide, aucun enregistrement",
+        "lastSweep": "Dernier nettoyage",
+        "never": "Pas exécuté depuis le démarrage du service",
+        "running": "En cours",
+        "removed": "{{date}} · supprimés : {{records}}",
+        "lastError": "Dernière erreur",
+        "loadFailed": "Impossible de lire le stockage de l'historique.",
+        "retry": "Réessayer",
+        "dataLoss": "La nouvelle conservation est plus stricte que l'actuelle. Les enregistrements au-delà de la nouvelle limite sont supprimés au prochain nettoyage, dans la minute, et annuler la modification ne les restaure pas.",
+        "dataLossConfirm": "Enregistrer et supprimer"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3941,8 @@
       "forbidden": "Vous n'avez pas l'autorisation d'annuler cette modification.",
       "invalid": "La configuration précédente n'est plus acceptée : {{code}}",
       "securityUnconfirmed": "Cette annulation désactive la sécurité du routeur et n'a pas été confirmée. Rien n'a été modifié.",
-      "failed": "L'annulation a échoué. Réessayez."
+      "failed": "L'annulation a échoué. Réessayez.",
+      "confirmDataLossButton": "Annuler et supprimer les enregistrements"
     }
   },
   "usage": {
@@ -4892,7 +4920,8 @@
       "attempts": "Modèles essayés",
       "inactive": {
         "no_policy": "La configuration de l'appel est activée mais aucune politique ne l'est : requête non modifiée."
-      }
+      },
+      "fixedEffort": "Effort fixe"
     },
     "editProfile": "Modifier le profil",
     "error": {
@@ -4977,6 +5006,19 @@
       "thresholds": "Seuils de jetons",
       "output": "Limite de jetons en sortie",
       "client": "Valeurs déjà envoyées par le client"
+    },
+    "effortReason": {
+      "first_round": "première étape de la tâche",
+      "remembered": "conservé depuis la tâche",
+      "changed": "décidé à nouveau : configuration modifiée",
+      "not_remembered": "non mémorisé, décidé normalement",
+      "unknown": "motif non reconnu"
+    },
+    "fixedEffort": {
+      "label": "Effort fixe par tâche",
+      "hint": "Les étapes avec outils d'une tâche gardent l'effort de son premier tour ; la limite de sortie et la verbosité suivent chaque tour.",
+      "unused": "Aucune colonne ne décide l'effort : l'option s'applique dès que vous en définissez un.",
+      "pinned": "{{option}} est activé : les tours fixés sur le modèle gardent déjà leur effort ; cette option le garde aussi quand le modèle change."
     }
   },
   "privacy": {
@@ -5456,7 +5498,8 @@
     "model_not_selectable": "Ces modèles ne peuvent pas recevoir de trafic : {{models}}. Activez-les dans Modèles ou choisissez-en d’autres.",
     "api_key_required": "Ollama Cloud nécessite une clé API. Créez-en une sur ollama.com/settings/keys",
     "authorization_expired": "L’autorisation GitHub a expiré ou a été révoquée. Autorisez à nouveau.",
-    "github_unreachable": "GitHub est injoignable. Réessayez."
+    "github_unreachable": "GitHub est injoignable. Réessayez.",
+    "revision_conflict": "Ces données ont changé après l'ouverture de la page : rien n'a été enregistré. Rechargez la page pour voir les données actuelles."
   },
   "access": {
     "title": "Accès",

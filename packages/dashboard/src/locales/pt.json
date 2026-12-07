@@ -1040,6 +1040,13 @@
       "skippedSteps": "Passos ignorados em modelos com cache de prompts para proteger a cache: {{count}}.",
       "unavailable": "Estado da proteção da cache indisponível.",
       "settingsLink": "Definições de cache do router"
+    },
+    "revisionConflict": {
+      "title": "O router foi alterado depois de esta página ser aberta: nada foi guardado",
+      "partial": "O router foi alterado depois de esta página ser aberta: parte das alterações foi guardada, o resto não",
+      "discard": "Recarregar descarta as alterações não guardadas.",
+      "reload": "Recarregar dados atuais",
+      "reloadFailed": "Não foi possível ler os dados atuais. Tente novamente."
     }
   },
   "profile": {
@@ -1405,7 +1412,27 @@
         "enable": "Ativar",
         "disable": "Desativar"
       },
-      "noPermission": "Não tem permissão para ver as definições."
+      "noPermission": "Não tem permissão para ver as definições.",
+      "storage": {
+        "heading": "Armazenamento do histórico",
+        "readOnly": "Só de leitura. Tamanho dos ficheiros do histórico e resultado da limpeza periódica que aplica a retenção.",
+        "usage": "Histórico de pedidos",
+        "activity": "Atividade",
+        "records_one": "{{formatted}} registo",
+        "records_many": "{{formatted}} registos",
+        "records_other": "{{formatted}} registos",
+        "since": "desde {{date}}",
+        "empty": "Vazio, sem registos",
+        "lastSweep": "Última limpeza",
+        "never": "Não executada desde o arranque do serviço",
+        "running": "Em curso",
+        "removed": "{{date}} · removidos: {{records}}",
+        "lastError": "Último erro",
+        "loadFailed": "Não foi possível ler o armazenamento do histórico.",
+        "retry": "Tentar novamente",
+        "dataLoss": "A nova retenção é mais restrita do que a atual. Os registos além do novo limite são apagados na próxima limpeza, dentro de um minuto, e anular a alteração não os recupera.",
+        "dataLossConfirm": "Guardar e apagar registos"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3941,8 @@
       "forbidden": "Não tem permissão para anular esta alteração.",
       "invalid": "A configuração anterior já não é aceite: {{code}}",
       "securityUnconfirmed": "Esta anulação desliga a segurança do router e não foi confirmada. Nada foi alterado.",
-      "failed": "Não foi possível anular. Tente novamente."
+      "failed": "Não foi possível anular. Tente novamente.",
+      "confirmDataLossButton": "Anular e apagar registos"
     }
   },
   "usage": {
@@ -4892,7 +4920,8 @@
       "attempts": "Modelos tentados",
       "inactive": {
         "no_policy": "A configuração da chamada está ativa, mas nenhuma política está ativa: pedido não modificado."
-      }
+      },
+      "fixedEffort": "Esforço fixo"
     },
     "editProfile": "Editar perfil",
     "error": {
@@ -4977,6 +5006,19 @@
       "thresholds": "Limiares de tokens",
       "output": "Limite de tokens de saída",
       "client": "Valores já enviados pelo cliente"
+    },
+    "effortReason": {
+      "first_round": "primeiro passo da tarefa",
+      "remembered": "mantido da tarefa",
+      "changed": "decidido de novo: a configuração mudou",
+      "not_remembered": "não memorizado, decidido normalmente",
+      "unknown": "motivo não reconhecido"
+    },
+    "fixedEffort": {
+      "label": "Esforço fixo por tarefa",
+      "hint": "Os passos com ferramentas de uma tarefa mantêm o esforço da primeira ronda; o limite de saída e a verbosidade seguem cada ronda.",
+      "unused": "Nenhuma coluna decide o esforço: a opção aplica-se quando definir um.",
+      "pinned": "{{option}} está ativado: as rondas fixadas no modelo já mantêm o esforço; esta opção mantém-no também quando o modelo muda."
     }
   },
   "privacy": {
@@ -5456,7 +5498,8 @@
     "model_not_selectable": "Estes modelos não podem receber tráfego: {{models}}. Ative-os em Modelos ou escolha outros.",
     "api_key_required": "O Ollama Cloud precisa de uma chave de API. Crie uma em ollama.com/settings/keys",
     "authorization_expired": "A autorização do GitHub expirou ou foi revogada. Autorize novamente.",
-    "github_unreachable": "Não foi possível contactar o GitHub. Tente novamente."
+    "github_unreachable": "Não foi possível contactar o GitHub. Tente novamente.",
+    "revision_conflict": "Isto foi alterado depois de a página ser aberta: nada foi guardado. Recarregue a página para ver os dados atuais."
   },
   "access": {
     "title": "Acesso",

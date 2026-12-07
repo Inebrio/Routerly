@@ -1040,6 +1040,13 @@
       "skippedSteps": "Kroki pominięte dla modeli z pamięcią podręczną promptów, aby ją chronić: {{count}}.",
       "unavailable": "Stan ochrony pamięci podręcznej jest niedostępny.",
       "settingsLink": "Ustawienia pamięci podręcznej routera"
+    },
+    "revisionConflict": {
+      "title": "Router zmienił się po otwarciu tej strony: nic nie zostało zapisane",
+      "partial": "Router zmienił się po otwarciu tej strony: część zmian została zapisana, reszta nie",
+      "discard": "Ponowne wczytanie odrzuca niezapisane zmiany.",
+      "reload": "Wczytaj aktualne dane",
+      "reloadFailed": "Nie udało się odczytać aktualnych danych. Spróbuj ponownie."
     }
   },
   "profile": {
@@ -1405,7 +1412,28 @@
         "enable": "Włącz",
         "disable": "Wyłącz"
       },
-      "noPermission": "Nie masz uprawnień, aby przeglądać ustawienia."
+      "noPermission": "Nie masz uprawnień, aby przeglądać ustawienia.",
+      "storage": {
+        "heading": "Miejsce zajmowane przez historię",
+        "readOnly": "Tylko do odczytu. Rozmiar plików historii i wynik okresowego czyszczenia, które stosuje retencję.",
+        "usage": "Historia żądań",
+        "activity": "Aktywność",
+        "records_one": "{{formatted}} rekord",
+        "records_few": "{{formatted}} rekordy",
+        "records_many": "{{formatted}} rekordów",
+        "records_other": "{{formatted}} rekordu",
+        "since": "od {{date}}",
+        "empty": "Pusty, brak rekordów",
+        "lastSweep": "Ostatnie czyszczenie",
+        "never": "Nie uruchomiono od startu usługi",
+        "running": "W toku",
+        "removed": "{{date}} · usunięto: {{records}}",
+        "lastError": "Ostatni błąd",
+        "loadFailed": "Nie udało się odczytać miejsca zajmowanego przez historię.",
+        "retry": "Ponów",
+        "dataLoss": "Nowa retencja jest bardziej restrykcyjna niż obecna. Rekordy poza nowym limitem zostaną usunięte przy następnym czyszczeniu, w ciągu minuty, a cofnięcie zmiany ich nie przywróci.",
+        "dataLossConfirm": "Zapisz i usuń rekordy"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3942,8 @@
       "forbidden": "Nie masz uprawnień do cofnięcia tej zmiany.",
       "invalid": "Poprzednia konfiguracja nie jest już akceptowana: {{code}}",
       "securityUnconfirmed": "To cofnięcie wyłącza zabezpieczenia routera i nie zostało potwierdzone. Nic nie zostało zmienione.",
-      "failed": "Cofnięcie nie powiodło się. Spróbuj ponownie."
+      "failed": "Cofnięcie nie powiodło się. Spróbuj ponownie.",
+      "confirmDataLossButton": "Cofnij i usuń rekordy"
     }
   },
   "usage": {
@@ -4892,7 +4921,8 @@
       "attempts": "Próbowane modele",
       "inactive": {
         "no_policy": "Konfiguracja wywołania jest włączona, ale żadna zasada nie jest aktywna: żądanie niezmodyfikowane."
-      }
+      },
+      "fixedEffort": "Stały wysiłek"
     },
     "editProfile": "Edytuj profil",
     "error": {
@@ -4978,7 +5008,20 @@
       "output": "Limit tokenów wyjściowych",
       "client": "Wartości już wysłane przez klienta"
     },
-    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane."
+    "hint": "Pozwól routerowi ustawić effort, maksymalną liczbę tokenów wyjściowych i szczegółowość dla każdego żądania na podstawie szacowanej złożoności. Domyślnie wyłączone: kiedy wyłączone, wywołanie upstream nie jest zmieniane.",
+    "effortReason": {
+      "first_round": "pierwszy krok zadania",
+      "remembered": "zachowany z zadania",
+      "changed": "ustalony ponownie: konfiguracja się zmieniła",
+      "not_remembered": "niezapamiętany, ustalony normalnie",
+      "unknown": "nierozpoznany powód"
+    },
+    "fixedEffort": {
+      "label": "Stały wysiłek na zadanie",
+      "hint": "Kroki narzędziowe zadania zachowują wysiłek z pierwszej rundy; limit wyjścia i szczegółowość podążają za każdą rundą.",
+      "unused": "Żadna kolumna nie określa wysiłku: opcja zadziała, gdy go ustawisz.",
+      "pinned": "{{option}} jest włączone: rundy przypięte do modelu już zachowują swój wysiłek; ta opcja zachowuje go także przy zmianie modelu."
+    }
   },
   "privacy": {
     "title": "Prywatność",
@@ -5457,7 +5500,8 @@
     "model_not_selectable": "Te modele nie mogą otrzymywać ruchu: {{models}}. Włącz je na stronie Modele lub wybierz inne.",
     "api_key_required": "Ollama Cloud wymaga klucza API. Utwórz go na ollama.com/settings/keys",
     "authorization_expired": "Autoryzacja GitHub wygasła lub została cofnięta. Autoryzuj ponownie.",
-    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie."
+    "github_unreachable": "Nie można połączyć się z GitHub. Spróbuj ponownie.",
+    "revision_conflict": "Dane zmieniły się po otwarciu strony: nic nie zostało zapisane. Wczytaj stronę ponownie, aby zobaczyć aktualne dane."
   },
   "access": {
     "title": "Dostęp",

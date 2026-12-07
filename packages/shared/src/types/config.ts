@@ -191,6 +191,35 @@ export interface ConnectionQuota {
   declared?: DeclaredQuotaWindow[];
   /** Key of the window that is this connection's free allowance (ROUT-571); the `quota-first` policy reads it. Absent = no free quota. */
   freeWindow?: string;
+  /** How much one token of each kind weighs on the quota, relative to an input token (ROUT-1258). A component left out = from the model price. */
+  weights?: QuotaWeights;
+}
+
+/** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
+export interface QuotaWeights {
+  input?: number;
+  output?: number;
+  cacheRead?: number;
+  cacheWrite?: number;
+}
+
+/** Where an effective quota weight comes from: set on the connection, ratio of the model price to its input price, or unknown. */
+export type QuotaWeightOrigin = 'set' | 'price' | 'unknown';
+
+/** One effective quota weight. `value` is null only when `origin` is 'unknown'. `priceProvider`: the pay-per-use twin whose list price gave the ratio. */
+export interface EffectiveQuotaWeight {
+  value: number | null;
+  origin: QuotaWeightOrigin;
+  priceProvider?: string;
+}
+
+/** The four effective quota weights of one model of a connection (GET /api/connections/:id/quota). */
+export interface EffectiveQuotaWeights {
+  modelId: string;
+  input: EffectiveQuotaWeight;
+  output: EffectiveQuotaWeight;
+  cacheRead: EffectiveQuotaWeight;
+  cacheWrite: EffectiveQuotaWeight;
 }
 
 /** Window kind from a window key: `unified-5h` session, `unified-7d` weekly, anything else rolling. */
@@ -2028,6 +2057,41 @@ export interface UsageRetentionConfig {
   maxAgeDays?: number;
   /** Keep the file under this size in MB, dropping the oldest records first. Omitted = no size limit. */
   maxSizeMb?: number;
+}
+
+/** State of the periodic retention sweep, kept in memory by the service (ROUT-1243). `null` until a round started since boot. */
+export interface SweepStatus {
+  running: boolean;
+  lastStartedAt: string;
+  /** End of the last round that finished; null while the first one runs. */
+  lastFinishedAt: string | null;
+  /** End of the last round that succeeded for every file; null if none did yet. */
+  lastSuccessAt: string | null;
+  /** Error of the last finished round (no absolute paths); null after a clean round. */
+  lastError: { at: string; message: string } | null;
+  /** Records removed by the last finished round (not a total since boot). */
+  removed: { usage: number; activity: number; traceContent: number };
+}
+
+/** Size and content of one history file. A missing file is 0, 0, null. */
+export interface UsageFileStats {
+  bytes: number;
+  records: number;
+  /** Oldest record timestamp; null when no record has a readable one. */
+  oldestAt: string | null;
+}
+
+/** `GET /api/usage/storage` (ROUT-1243). */
+export interface UsageStorage {
+  usage: UsageFileStats;
+  activity: UsageFileStats;
+  retention: {
+    /** null = no limit configured. */
+    usageRetention: UsageRetentionConfig | null;
+    /** Effective hours: an absent setting reads as 24. */
+    traceContentRetentionHours: number;
+  };
+  sweep: SweepStatus | null;
 }
 
 // ─── Update info ─────────────────────────────────────────────────────────────

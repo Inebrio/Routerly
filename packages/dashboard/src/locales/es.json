@@ -1040,6 +1040,13 @@
       "skippedSteps": "Pasos omitidos en modelos con caché de prompts para proteger la caché: {{count}}.",
       "unavailable": "Estado de la protección de caché no disponible.",
       "settingsLink": "Ajustes de caché del router"
+    },
+    "revisionConflict": {
+      "title": "El router cambió después de abrir esta página: no se guardó nada",
+      "partial": "El router cambió después de abrir esta página: se guardó una parte de los cambios, el resto no",
+      "discard": "Al recargar se descartan los cambios no guardados.",
+      "reload": "Recargar datos actuales",
+      "reloadFailed": "No se pudieron leer los datos actuales. Inténtalo de nuevo."
     }
   },
   "profile": {
@@ -1405,7 +1412,27 @@
         "enable": "Activar",
         "disable": "Desactivar"
       },
-      "noPermission": "No tienes permiso para ver la configuración."
+      "noPermission": "No tienes permiso para ver la configuración.",
+      "storage": {
+        "heading": "Almacenamiento del historial",
+        "readOnly": "Solo lectura. Tamaño de los archivos del historial y resultado de la limpieza periódica que aplica la retención.",
+        "usage": "Historial de solicitudes",
+        "activity": "Actividad",
+        "records_one": "{{formatted}} registro",
+        "records_many": "{{formatted}} registros",
+        "records_other": "{{formatted}} registros",
+        "since": "desde el {{date}}",
+        "empty": "Vacío, sin registros",
+        "lastSweep": "Última limpieza",
+        "never": "No se ha ejecutado desde el inicio del servicio",
+        "running": "En curso",
+        "removed": "{{date}} · eliminados: {{records}}",
+        "lastError": "Último error",
+        "loadFailed": "No se pudo leer el almacenamiento del historial.",
+        "retry": "Reintentar",
+        "dataLoss": "La nueva retención es más estricta que la actual. Los registros que superen el nuevo límite se eliminan en la próxima limpieza, en menos de un minuto, y deshacer el cambio no los recupera.",
+        "dataLossConfirm": "Guardar y eliminar registros"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3941,8 @@
       "forbidden": "No tienes permiso para deshacer este cambio.",
       "invalid": "La configuración anterior ya no se acepta: {{code}}",
       "securityUnconfirmed": "Deshacer esto desactiva la seguridad del router y no se confirmó. No se cambió nada.",
-      "failed": "No se pudo deshacer. Inténtalo de nuevo."
+      "failed": "No se pudo deshacer. Inténtalo de nuevo.",
+      "confirmDataLossButton": "Deshacer y eliminar registros"
     }
   },
   "usage": {
@@ -4892,7 +4920,8 @@
       "attempts": "Modelos probados",
       "inactive": {
         "no_policy": "La configuración de la llamada está activada pero no hay ninguna política activa: solicitud sin modificar."
-      }
+      },
+      "fixedEffort": "Esfuerzo fijo"
     },
     "editProfile": "Editar perfil",
     "error": {
@@ -4977,6 +5006,19 @@
       "thresholds": "Umbrales de tokens",
       "output": "Límite de tokens de salida",
       "client": "Valores ya enviados por el cliente"
+    },
+    "effortReason": {
+      "first_round": "primer paso de la tarea",
+      "remembered": "conservado de la tarea",
+      "changed": "decidido de nuevo: la configuración cambió",
+      "not_remembered": "no recordado, decidido normalmente",
+      "unknown": "motivo no reconocido"
+    },
+    "fixedEffort": {
+      "label": "Esfuerzo fijo por tarea",
+      "hint": "Los pasos con herramientas de una tarea mantienen el esfuerzo de su primera ronda; el límite de salida y la verbosidad siguen cada ronda.",
+      "unused": "Ninguna columna decide el esfuerzo: la opción se aplica cuando configures uno.",
+      "pinned": "{{option}} está activado: las rondas fijadas al modelo ya mantienen su esfuerzo; esta opción lo mantiene también cuando cambia el modelo."
     }
   },
   "privacy": {
@@ -5456,7 +5498,8 @@
     "model_not_selectable": "Estos modelos no pueden recibir tráfico: {{models}}. Habilítelos en Modelos o elija otros.",
     "api_key_required": "Ollama Cloud necesita una clave API. Crea una en ollama.com/settings/keys",
     "authorization_expired": "La autorización de GitHub ha caducado o se ha revocado. Vuelve a autorizar.",
-    "github_unreachable": "No se pudo conectar con GitHub. Inténtalo de nuevo."
+    "github_unreachable": "No se pudo conectar con GitHub. Inténtalo de nuevo.",
+    "revision_conflict": "Esto cambió después de abrir la página: no se guardó nada. Recarga la página para ver los datos actuales."
   },
   "access": {
     "title": "Acceso",

@@ -1040,6 +1040,13 @@
       "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
       "unavailable": "Cache protection status unavailable.",
       "settingsLink": "Router cache settings"
+    },
+    "revisionConflict": {
+      "title": "The router changed after this page was opened: nothing was saved",
+      "partial": "The router changed after this page was opened: part of the changes was saved, the rest was not",
+      "discard": "Reloading discards the unsaved changes.",
+      "reload": "Reload current data",
+      "reloadFailed": "The current data could not be read. Try again."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Enable",
         "disable": "Disable"
       },
-      "noPermission": "You don't have permission to view settings."
+      "noPermission": "You don't have permission to view settings.",
+      "storage": {
+        "heading": "History storage",
+        "readOnly": "Read only. Size of the history files and outcome of the periodic cleanup that applies the retention.",
+        "usage": "Request history",
+        "activity": "Activity",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} records",
+        "since": "since {{date}}",
+        "empty": "Empty, no records",
+        "lastSweep": "Last cleanup",
+        "never": "Not run since the service started",
+        "running": "Running now",
+        "removed": "{{date}} · {{records}} removed",
+        "lastError": "Last error",
+        "loadFailed": "Could not read the history storage.",
+        "retry": "Retry",
+        "dataLoss": "The new retention is stricter than the current one. Records beyond the new limit are deleted at the next cleanup round, within a minute, and undoing the change does not bring them back.",
+        "dataLossConfirm": "Save and delete records"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "You don't have the permission to undo this change.",
       "invalid": "The previous configuration is no longer accepted: {{code}}",
       "securityUnconfirmed": "This undo turns the router's security off and was not confirmed. Nothing was changed.",
-      "failed": "Undo failed. Try again."
+      "failed": "Undo failed. Try again.",
+      "confirmDataLossButton": "Undo and delete records"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Models tried",
       "inactive": {
         "no_policy": "Call configuration is on but no policy is enabled: request not modified."
-      }
+      },
+      "fixedEffort": "Fixed effort"
     },
     "editProfile": "Edit profile",
     "error": {
@@ -4978,6 +5006,19 @@
       "thresholds": "Token thresholds",
       "output": "Output token limit",
       "client": "Values already sent by the client"
+    },
+    "effortReason": {
+      "first_round": "set by the first step of the task",
+      "remembered": "kept from the task",
+      "changed": "decided again: configuration changed",
+      "not_remembered": "not remembered, decided normally",
+      "unknown": "reason not recognized"
+    },
+    "fixedEffort": {
+      "label": "Fixed effort per task",
+      "hint": "A task's tool steps keep the effort of its first round; output cap and verbosity follow each round.",
+      "unused": "No column decides the effort: the option applies when you set one.",
+      "pinned": "{{option}} is on: rounds pinned to the model already keep their effort; this option keeps it also when the model changes."
     }
   },
   "privacy": {
@@ -5457,7 +5498,8 @@
     "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others.",
     "api_key_required": "Ollama Cloud needs an API key. Create one at ollama.com/settings/keys",
     "authorization_expired": "The GitHub authorization has expired or was revoked. Authorize again.",
-    "github_unreachable": "GitHub could not be reached. Try again."
+    "github_unreachable": "GitHub could not be reached. Try again.",
+    "revision_conflict": "This was changed after the page was opened: nothing was saved. Reload the page to see the current data."
   },
   "access": {
     "title": "Access",

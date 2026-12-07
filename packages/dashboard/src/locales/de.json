@@ -1040,6 +1040,13 @@
       "skippedSteps": "Zum Schutz des Caches übersprungene Schritte bei Modellen mit Prompt-Cache: {{count}}.",
       "unavailable": "Status des Cache-Schutzes nicht verfügbar.",
       "settingsLink": "Cache-Einstellungen des Routers"
+    },
+    "revisionConflict": {
+      "title": "Der Router wurde nach dem Öffnen dieser Seite geändert: Es wurde nichts gespeichert",
+      "partial": "Der Router wurde nach dem Öffnen dieser Seite geändert: Ein Teil der Änderungen wurde gespeichert, der Rest nicht",
+      "discard": "Beim Neuladen werden die nicht gespeicherten Änderungen verworfen.",
+      "reload": "Aktuelle Daten neu laden",
+      "reloadFailed": "Die aktuellen Daten konnten nicht gelesen werden. Versuche es erneut."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Aktivieren",
         "disable": "Deaktivieren"
       },
-      "noPermission": "Sie haben keine Berechtigung, Einstellungen anzuzeigen."
+      "noPermission": "Sie haben keine Berechtigung, Einstellungen anzuzeigen.",
+      "storage": {
+        "heading": "Speicher des Verlaufs",
+        "readOnly": "Nur lesen. Größe der Verlaufsdateien und Ergebnis der regelmäßigen Bereinigung, die die Aufbewahrung anwendet.",
+        "usage": "Anfrageverlauf",
+        "activity": "Aktivität",
+        "records_one": "{{formatted}} Eintrag",
+        "records_other": "{{formatted}} Einträge",
+        "since": "seit {{date}}",
+        "empty": "Leer, keine Einträge",
+        "lastSweep": "Letzte Bereinigung",
+        "never": "Seit dem Start nicht ausgeführt",
+        "running": "Läuft gerade",
+        "removed": "{{date}} · entfernt: {{records}}",
+        "lastError": "Letzter Fehler",
+        "loadFailed": "Der Speicher des Verlaufs konnte nicht gelesen werden.",
+        "retry": "Erneut versuchen",
+        "dataLoss": "Die neue Aufbewahrung ist strenger als die aktuelle. Einträge jenseits des neuen Limits werden bei der nächsten Bereinigung innerhalb einer Minute gelöscht, und das Rückgängigmachen der Änderung stellt sie nicht wieder her.",
+        "dataLossConfirm": "Speichern und Einträge löschen"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Du hast keine Berechtigung, diese Änderung rückgängig zu machen.",
       "invalid": "Die vorherige Konfiguration wird nicht mehr akzeptiert: {{code}}",
       "securityUnconfirmed": "Dieses Rückgängigmachen schaltet die Sicherheit des Routers aus und wurde nicht bestätigt. Es wurde nichts geändert.",
-      "failed": "Rückgängigmachen fehlgeschlagen. Versuche es erneut."
+      "failed": "Rückgängigmachen fehlgeschlagen. Versuche es erneut.",
+      "confirmDataLossButton": "Rückgängig machen und Einträge löschen"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Versuchte Modelle",
       "inactive": {
         "no_policy": "Aufrufkonfiguration ist aktiv, aber keine Richtlinie ist aktiviert: Anfrage nicht verändert."
-      }
+      },
+      "fixedEffort": "Fester Aufwand"
     },
     "editProfile": "Profil bearbeiten",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Token-Schwellen",
       "output": "Limit für Ausgabe-Tokens",
       "client": "Vom Client bereits gesendete Werte"
+    },
+    "effortReason": {
+      "first_round": "erster Schritt der Aufgabe",
+      "remembered": "von der Aufgabe übernommen",
+      "changed": "neu entschieden: Konfiguration geändert",
+      "not_remembered": "nicht gespeichert, normal entschieden",
+      "unknown": "Grund nicht erkannt"
+    },
+    "fixedEffort": {
+      "label": "Fester Aufwand pro Aufgabe",
+      "hint": "Die Tool-Schritte einer Aufgabe behalten den Aufwand der ersten Runde; Ausgabelimit und Ausführlichkeit folgen jeder Runde.",
+      "unused": "Keine Spalte legt den Aufwand fest: Die Option greift, sobald du einen festlegst.",
+      "pinned": "{{option}} ist aktiv: An das Modell gebundene Runden behalten ihren Aufwand bereits; diese Option behält ihn auch, wenn das Modell wechselt."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Diese Modelle können keinen Traffic empfangen: {{models}}. Aktivieren Sie sie unter Modelle oder wählen Sie andere.",
     "api_key_required": "Ollama Cloud benötigt einen API-Schlüssel. Erstelle einen unter ollama.com/settings/keys",
     "authorization_expired": "Die GitHub-Autorisierung ist abgelaufen oder wurde widerrufen. Autorisieren Sie erneut.",
-    "github_unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut."
+    "github_unreachable": "GitHub ist nicht erreichbar. Versuchen Sie es erneut.",
+    "revision_conflict": "Dies wurde nach dem Öffnen der Seite geändert: Es wurde nichts gespeichert. Lade die Seite neu, um die aktuellen Daten zu sehen."
   },
   "access": {
     "title": "Zugriff",

@@ -1040,6 +1040,13 @@
       "skippedSteps": "キャッシュ保護のためにプロンプトキャッシュ対応モデルでスキップされるステップ数: {{count}}。",
       "unavailable": "キャッシュ保護の状態を取得できません。",
       "settingsLink": "ルーターのキャッシュ設定"
+    },
+    "revisionConflict": {
+      "title": "このページを開いた後にルーターが変更されました。何も保存されていません",
+      "partial": "このページを開いた後にルーターが変更されました。変更の一部は保存されましたが、残りは保存されていません",
+      "discard": "再読み込みすると、保存されていない変更は破棄されます。",
+      "reload": "現在のデータを再読み込み",
+      "reloadFailed": "現在のデータを読み込めませんでした。もう一度お試しください。"
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "有効化",
         "disable": "無効化"
       },
-      "noPermission": "設定を表示する権限がありません。"
+      "noPermission": "設定を表示する権限がありません。",
+      "storage": {
+        "heading": "履歴の保存容量",
+        "readOnly": "読み取り専用。履歴ファイルのサイズと、保持期間を適用する定期クリーンアップの結果です。",
+        "usage": "リクエスト履歴",
+        "activity": "アクティビティ",
+        "records_one": "{{formatted}}件",
+        "records_other": "{{formatted}}件",
+        "since": "{{date}} から",
+        "empty": "空、レコードなし",
+        "lastSweep": "前回のクリーンアップ",
+        "never": "サービス起動後まだ実行されていません",
+        "running": "実行中",
+        "removed": "{{date}} · 削除: {{records}}",
+        "lastError": "前回のエラー",
+        "loadFailed": "履歴の保存容量を読み取れませんでした。",
+        "retry": "再試行",
+        "dataLoss": "新しい保持期間は現在より厳しくなっています。新しい上限を超えるレコードは次回のクリーンアップで 1 分以内に削除され、変更を元に戻しても復元されません。",
+        "dataLossConfirm": "保存してレコードを削除"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "この変更を元に戻す権限がありません。",
       "invalid": "以前の設定は受け付けられなくなりました: {{code}}",
       "securityUnconfirmed": "この取り消しはルーターのセキュリティをオフにしますが、確認されていません。何も変更されていません。",
-      "failed": "元に戻せませんでした。もう一度お試しください。"
+      "failed": "元に戻せませんでした。もう一度お試しください。",
+      "confirmDataLossButton": "元に戻してレコードを削除"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "試行したモデル",
       "inactive": {
         "no_policy": "呼び出し設定は有効ですが、有効なポリシーがありません: リクエストは変更されません。"
-      }
+      },
+      "fixedEffort": "固定の推論強度"
     },
     "editProfile": "プロファイルを編集",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "トークンの閾値",
       "output": "出力トークンの上限",
       "client": "クライアントが送信済みの値"
+    },
+    "effortReason": {
+      "first_round": "タスクの最初のステップ",
+      "remembered": "タスクから引き継ぎ",
+      "changed": "再決定: 設定が変更された",
+      "not_remembered": "記憶なし、通常どおり決定",
+      "unknown": "不明な理由"
+    },
+    "fixedEffort": {
+      "label": "タスクごとに推論強度を固定",
+      "hint": "タスクのツールステップは最初のラウンドの推論強度を維持します。出力上限と詳細度は各ラウンドに従います。",
+      "unused": "推論強度を決める列がありません。設定すると、このオプションが適用されます。",
+      "pinned": "{{option}}がオンです。モデルに固定されたラウンドはすでに推論強度を維持します。このオプションはモデルが変わっても維持します。"
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "次のモデルはトラフィックを受け取れません: {{models}}。モデル画面で有効にするか、別のモデルを選んでください。",
     "api_key_required": "Ollama Cloud には APIキーが必要です。ollama.com/settings/keys で作成してください",
     "authorization_expired": "GitHub の認可が期限切れか、取り消されました。もう一度認可してください。",
-    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。"
+    "github_unreachable": "GitHub に接続できませんでした。もう一度お試しください。",
+    "revision_conflict": "ページを開いた後にこのデータが変更されました。何も保存されていません。現在のデータを表示するにはページを再読み込みしてください。"
   },
   "access": {
     "title": "アクセス",

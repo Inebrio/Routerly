@@ -178,6 +178,52 @@ describe('undo a configuration change (ROUT-1205)', () => {
     expect('publicUrl' in store['settings']).toBe(false)
   })
 
+  describe('an undo that makes the retention stricter needs confirmDataLoss (ROUT-1243)', () => {
+    async function widened() {
+      const a = await app('lead')
+      store['settings'].usageRetention = { maxAgeDays: 10 }
+      const w = await a.inject({ method: 'PUT', url: '/api/settings', headers: h, payload: { usageRetention: { maxAgeDays: 30 } } })
+      expect(w.statusCode).toBe(200)
+      return { a, id: w.json().changeId as string }
+    }
+
+    it('without the confirmation: 422 data_loss_unconfirmed with revertOf, nothing written', async () => {
+      const { a, id } = await widened()
+      const writesBefore = mockWriteConfig.mock.calls.length
+      const r = await revert(a, id)
+      expect(r.statusCode).toBe(422)
+      expect(r.json()).toMatchObject({ error: 'data_loss_unconfirmed', revertOf: id, fields: [{ path: 'usageRetention.maxAgeDays' }] })
+      expect(mockWriteConfig.mock.calls.length).toBe(writesBefore)
+      expect(store['settings'].usageRetention).toEqual({ maxAgeDays: 30 })
+    })
+
+    it('with confirmDataLoss: 200, a new entry, the old limit back, the confirmation not stored', async () => {
+      const { a, id } = await widened()
+      const r = await revert(a, id, { confirmDataLoss: true })
+      expect(r.statusCode).toBe(200)
+      expect(r.json().changeId).toBeTruthy()
+      expect(store['settings'].usageRetention).toEqual({ maxAgeDays: 10 })
+      expect(store['settings']).not.toHaveProperty('confirmDataLoss')
+    })
+
+    it('an undo that widens needs no confirmation', async () => {
+      const a = await app('lead')
+      const w = await a.inject({ method: 'PUT', url: '/api/settings', headers: h, payload: { usageRetention: { maxAgeDays: 30 }, confirmDataLoss: true } })
+      expect(w.statusCode).toBe(200)
+      const r = await revert(a, w.json().changeId)
+      expect(r.statusCode).toBe(200)
+      expect('usageRetention' in store['settings']).toBe(false)
+    })
+
+    it('confirmDataLoss is not forwarded to the route of a router undo', async () => {
+      const a = await app('lead')
+      const id = await put(a, { name: 'renamed' })
+      const r = await revert(a, id, { confirmDataLoss: true })
+      expect(r.statusCode).toBe(200)
+      expect(store['routers'][0]).not.toHaveProperty('confirmDataLoss')
+    })
+  })
+
   it('profile: restores the label; 409 after another change', async () => {
     const a = await app('lead')
     const w = await a.inject({ method: 'PATCH', url: '/api/profiles/p1', headers: h, payload: { label: 'Renamed' } })

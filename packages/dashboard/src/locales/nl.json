@@ -1040,6 +1040,13 @@
       "skippedSteps": "Overgeslagen stappen op modellen met promptcache om de cache te beschermen: {{count}}.",
       "unavailable": "Status van de cachebescherming niet beschikbaar.",
       "settingsLink": "Cache-instellingen van de router"
+    },
+    "revisionConflict": {
+      "title": "De router is gewijzigd nadat deze pagina werd geopend: er is niets opgeslagen",
+      "partial": "De router is gewijzigd nadat deze pagina werd geopend: een deel van de wijzigingen is opgeslagen, de rest niet",
+      "discard": "Opnieuw laden verwijdert de niet-opgeslagen wijzigingen.",
+      "reload": "Huidige gegevens opnieuw laden",
+      "reloadFailed": "De huidige gegevens konden niet worden gelezen. Probeer het opnieuw."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Inschakelen",
         "disable": "Uitschakelen"
       },
-      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken."
+      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken.",
+      "storage": {
+        "heading": "Opslag van de geschiedenis",
+        "readOnly": "Alleen lezen. Grootte van de geschiedenisbestanden en resultaat van de periodieke opschoning die de bewaartermijn toepast.",
+        "usage": "Aanvraaggeschiedenis",
+        "activity": "Activiteit",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} records",
+        "since": "sinds {{date}}",
+        "empty": "Leeg, geen records",
+        "lastSweep": "Laatste opschoning",
+        "never": "Niet uitgevoerd sinds de start van de service",
+        "running": "Bezig",
+        "removed": "{{date}} · verwijderd: {{records}}",
+        "lastError": "Laatste fout",
+        "loadFailed": "De opslag van de geschiedenis kon niet worden gelezen.",
+        "retry": "Opnieuw proberen",
+        "dataLoss": "De nieuwe bewaartermijn is strenger dan de huidige. Records buiten de nieuwe limiet worden bij de volgende opschoning binnen een minuut verwijderd, en de wijziging ongedaan maken brengt ze niet terug.",
+        "dataLossConfirm": "Opslaan en records verwijderen"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Je hebt geen toestemming om deze wijziging ongedaan te maken.",
       "invalid": "De vorige configuratie wordt niet meer geaccepteerd: {{code}}",
       "securityUnconfirmed": "Dit ongedaan maken schakelt de beveiliging van de router uit en is niet bevestigd. Er is niets gewijzigd.",
-      "failed": "Ongedaan maken mislukt. Probeer het opnieuw."
+      "failed": "Ongedaan maken mislukt. Probeer het opnieuw.",
+      "confirmDataLossButton": "Ongedaan maken en records verwijderen"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Geprobeerde modellen",
       "inactive": {
         "no_policy": "Oproepconfiguratie staat aan maar er is geen beleid ingeschakeld: verzoek niet gewijzigd."
-      }
+      },
+      "fixedEffort": "Vaste inspanning"
     },
     "editProfile": "Profiel bewerken",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
+    },
+    "effortReason": {
+      "first_round": "eerste stap van de taak",
+      "remembered": "behouden van de taak",
+      "changed": "opnieuw bepaald: configuratie gewijzigd",
+      "not_remembered": "niet onthouden, normaal bepaald",
+      "unknown": "reden niet herkend"
+    },
+    "fixedEffort": {
+      "label": "Vaste inspanning per taak",
+      "hint": "De toolstappen van een taak behouden de inspanning van de eerste ronde; uitvoerlimiet en uitgebreidheid volgen elke ronde.",
+      "unused": "Geen kolom bepaalt de inspanning: de optie geldt zodra je er een instelt.",
+      "pinned": "{{option}} staat aan: rondes die aan het model zijn vastgezet behouden hun inspanning al; deze optie behoudt die ook als het model wisselt."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere.",
     "api_key_required": "Ollama Cloud heeft een API-sleutel nodig. Maak er een aan op ollama.com/settings/keys",
     "authorization_expired": "De GitHub-autorisatie is verlopen of ingetrokken. Autoriseer opnieuw.",
-    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
+    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw.",
+    "revision_conflict": "Dit is gewijzigd nadat de pagina werd geopend: er is niets opgeslagen. Laad de pagina opnieuw om de huidige gegevens te zien."
   },
   "access": {
     "title": "Toegang",

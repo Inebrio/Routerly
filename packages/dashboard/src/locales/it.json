@@ -1040,6 +1040,13 @@
       "skippedSteps": "Passi saltati sui modelli con prompt cache per proteggere la cache: {{count}}.",
       "unavailable": "Stato della protezione cache non disponibile.",
       "settingsLink": "Impostazioni cache del router"
+    },
+    "revisionConflict": {
+      "title": "Il router è cambiato dopo l'apertura di questa pagina: salvataggio non eseguito",
+      "partial": "Il router è cambiato dopo l'apertura di questa pagina: una parte delle modifiche è stata salvata, il resto no",
+      "discard": "Le modifiche non salvate vengono scartate.",
+      "reload": "Ricarica i dati attuali",
+      "reloadFailed": "Impossibile leggere i dati attuali. Riprova."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Attiva",
         "disable": "Disattiva"
       },
-      "noPermission": "Non hai il permesso di visualizzare le impostazioni."
+      "noPermission": "Non hai il permesso di visualizzare le impostazioni.",
+      "storage": {
+        "heading": "Spazio dello storico",
+        "readOnly": "Sola lettura. Dimensione dei file dello storico ed esito della pulizia periodica che applica la conservazione.",
+        "usage": "Storico richieste",
+        "activity": "Attività",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} record",
+        "since": "dal {{date}}",
+        "empty": "Vuoto, nessun record",
+        "lastSweep": "Ultima pulizia",
+        "never": "Mai eseguita da questo avvio",
+        "running": "In corso",
+        "removed": "{{date}} · rimossi: {{records}}",
+        "lastError": "Ultimo errore",
+        "loadFailed": "Impossibile leggere lo spazio dello storico.",
+        "retry": "Riprova",
+        "dataLoss": "La nuova conservazione è più stretta di quella attuale. I record oltre il nuovo limite vengono cancellati al prossimo giro di pulizia, entro un minuto, e annullare la modifica non li ripristina.",
+        "dataLossConfirm": "Salva e cancella i record"
+      }
     },
     "notifications": {
       "providers": {
@@ -3953,7 +3979,8 @@
       "forbidden": "Non hai il permesso di annullare questa modifica.",
       "invalid": "La configurazione precedente non è più accettata: {{code}}",
       "securityUnconfirmed": "Questo annullamento spegne la sicurezza del router e non è stato confermato. Non è cambiato nulla.",
-      "failed": "Annullamento non riuscito. Riprova."
+      "failed": "Annullamento non riuscito. Riprova.",
+      "confirmDataLossButton": "Annulla e cancella i record"
     }
   },
   "usage": {
@@ -4931,7 +4958,8 @@
       "attempts": "Modelli provati",
       "inactive": {
         "no_policy": "Configurazione della chiamata accesa ma nessuna policy attiva: richiesta non modificata."
-      }
+      },
+      "fixedEffort": "Sforzo fisso"
     },
     "editProfile": "Modifica profilo",
     "error": {
@@ -5016,6 +5044,19 @@
       "thresholds": "Soglie dei token",
       "output": "Limite dei token in uscita",
       "client": "Valori già inviati dal client"
+    },
+    "effortReason": {
+      "first_round": "deciso al primo passo del compito",
+      "remembered": "mantenuto dal compito",
+      "changed": "ricalcolato: configurazione cambiata",
+      "not_remembered": "non ricordato, deciso normalmente",
+      "unknown": "motivo non riconosciuto"
+    },
+    "fixedEffort": {
+      "label": "Sforzo fisso per compito",
+      "hint": "I passaggi con strumenti di un compito mantengono lo sforzo del primo passaggio; limite di output e verbosità seguono ogni passaggio.",
+      "unused": "Nessuna colonna decide lo sforzo: l'opzione si applica quando ne imposti uno.",
+      "pinned": "{{option}} è attivo: i passaggi fissati sul modello mantengono già lo sforzo; questa opzione lo mantiene anche quando il modello cambia."
     }
   },
   "privacy": {
@@ -5495,7 +5536,8 @@
     "model_not_selectable": "Questi modelli non possono ricevere traffico: {{models}}. Riattivali in $t(app.nav.models) o scegline altri.",
     "api_key_required": "Ollama Cloud richiede una chiave API. Creane una su ollama.com/settings/keys",
     "authorization_expired": "L'autorizzazione GitHub è scaduta o è stata revocata. Autorizza di nuovo.",
-    "github_unreachable": "GitHub non è raggiungibile. Riprova."
+    "github_unreachable": "GitHub non è raggiungibile. Riprova.",
+    "revision_conflict": "Questi dati sono cambiati dopo l'apertura della pagina: salvataggio non eseguito. Ricarica la pagina per vedere i dati attuali."
   },
   "access": {
     "title": "Accesso",

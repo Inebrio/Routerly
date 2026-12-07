@@ -1040,6 +1040,13 @@
       "skippedSteps": "Langkah yang dilangkau pada model dengan cache prom untuk melindungi cache: {{count}}.",
       "unavailable": "Status perlindungan cache tidak tersedia.",
       "settingsLink": "Tetapan cache penghala"
+    },
+    "revisionConflict": {
+      "title": "Penghala berubah selepas halaman ini dibuka: tiada apa-apa disimpan",
+      "partial": "Penghala berubah selepas halaman ini dibuka: sebahagian perubahan disimpan, selebihnya tidak",
+      "discard": "Memuat semula akan membuang perubahan yang belum disimpan.",
+      "reload": "Muat semula data semasa",
+      "reloadFailed": "Data semasa tidak dapat dibaca. Cuba lagi."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Aktifkan",
         "disable": "Nonaktifkan"
       },
-      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat tetapan."
+      "noPermission": "Anda tidak mempunyai kebenaran untuk melihat tetapan.",
+      "storage": {
+        "heading": "Storan sejarah",
+        "readOnly": "Baca sahaja. Saiz fail sejarah dan hasil pembersihan berkala yang menerapkan tempoh simpanan.",
+        "usage": "Sejarah permintaan",
+        "activity": "Aktiviti",
+        "records_one": "{{formatted}} rekod",
+        "records_other": "{{formatted}} rekod",
+        "since": "sejak {{date}}",
+        "empty": "Kosong, tiada rekod",
+        "lastSweep": "Pembersihan terakhir",
+        "never": "Belum dijalankan sejak perkhidmatan bermula",
+        "running": "Sedang berjalan",
+        "removed": "{{date}} · dibuang: {{records}}",
+        "lastError": "Ralat terakhir",
+        "loadFailed": "Storan sejarah tidak dapat dibaca.",
+        "retry": "Cuba lagi",
+        "dataLoss": "Tempoh simpanan baharu lebih ketat daripada yang semasa. Rekod melebihi had baharu dipadam pada pembersihan seterusnya, dalam masa seminit, dan membatalkan perubahan tidak mengembalikannya.",
+        "dataLossConfirm": "Simpan dan padam rekod"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Anda tiada kebenaran untuk membuat asal perubahan ini.",
       "invalid": "Konfigurasi sebelumnya tidak lagi diterima: {{code}}",
       "securityUnconfirmed": "Tindakan ini mematikan keselamatan penghala dan tidak disahkan. Tiada apa yang diubah.",
-      "failed": "Gagal membuat asal. Cuba lagi."
+      "failed": "Gagal membuat asal. Cuba lagi.",
+      "confirmDataLossButton": "Batal dan padam rekod"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Model dicuba",
       "inactive": {
         "no_policy": "Konfigurasi panggilan dihidupkan tetapi tiada dasar diaktifkan: permintaan tidak diubah suai."
-      }
+      },
+      "fixedEffort": "Usaha tetap"
     },
     "editProfile": "Sunting profil",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Ambang token",
       "output": "Had token output",
       "client": "Nilai yang telah dihantar oleh klien"
+    },
+    "effortReason": {
+      "first_round": "langkah pertama tugas",
+      "remembered": "dikekalkan daripada tugas",
+      "changed": "diputuskan semula: konfigurasi berubah",
+      "not_remembered": "tidak diingati, diputuskan seperti biasa",
+      "unknown": "sebab tidak dikenali"
+    },
+    "fixedEffort": {
+      "label": "Usaha tetap bagi setiap tugas",
+      "hint": "Langkah alat bagi sesuatu tugas mengekalkan usaha pusingan pertamanya; had output dan keterperincian mengikut setiap pusingan.",
+      "unused": "Tiada lajur yang menentukan usaha: pilihan ini terpakai apabila anda menetapkannya.",
+      "pinned": "{{option}} dihidupkan: pusingan yang disematkan pada model sudah mengekalkan usahanya; pilihan ini mengekalkannya juga apabila model bertukar."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Model ini tidak boleh menerima trafik: {{models}}. Dayakan di halaman Model atau pilih yang lain.",
     "api_key_required": "Ollama Cloud memerlukan kunci API. Buat satu di ollama.com/settings/keys",
     "authorization_expired": "Kebenaran GitHub telah tamat tempoh atau dibatalkan. Beri kebenaran semula.",
-    "github_unreachable": "GitHub tidak dapat dihubungi. Cuba lagi."
+    "github_unreachable": "GitHub tidak dapat dihubungi. Cuba lagi.",
+    "revision_conflict": "Data ini berubah selepas halaman dibuka: tiada apa-apa disimpan. Muat semula halaman untuk melihat data semasa."
   },
   "access": {
     "title": "Akses",

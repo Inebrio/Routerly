@@ -1040,6 +1040,13 @@
       "skippedSteps": "Välimuistin suojaamiseksi ohitetut vaiheet kehotevälimuistia käyttävissä malleissa: {{count}}.",
       "unavailable": "Välimuistin suojauksen tila ei ole saatavilla.",
       "settingsLink": "Reitittimen välimuistiasetukset"
+    },
+    "revisionConflict": {
+      "title": "Reititintä muutettiin tämän sivun avaamisen jälkeen: mitään ei tallennettu",
+      "partial": "Reititintä muutettiin tämän sivun avaamisen jälkeen: osa muutoksista tallennettiin, loput eivät",
+      "discard": "Uudelleenlataus hylkää tallentamattomat muutokset.",
+      "reload": "Lataa nykyiset tiedot uudelleen",
+      "reloadFailed": "Nykyisiä tietoja ei voitu lukea. Yritä uudelleen."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Ota käyttöön",
         "disable": "Poista käytöstä"
       },
-      "noPermission": "Sinulla ei ole oikeutta nähdä asetuksia."
+      "noPermission": "Sinulla ei ole oikeutta nähdä asetuksia.",
+      "storage": {
+        "heading": "Historian tallennustila",
+        "readOnly": "Vain luku. Historiatiedostojen koko ja säilytystä soveltavan säännöllisen siivouksen tulos.",
+        "usage": "Pyyntöhistoria",
+        "activity": "Toiminta",
+        "records_one": "{{formatted}} tietue",
+        "records_other": "{{formatted}} tietuetta",
+        "since": "{{date}} alkaen",
+        "empty": "Tyhjä, ei tietueita",
+        "lastSweep": "Viimeisin siivous",
+        "never": "Ei suoritettu palvelun käynnistyksen jälkeen",
+        "running": "Käynnissä",
+        "removed": "{{date}} · poistettu: {{records}}",
+        "lastError": "Viimeisin virhe",
+        "loadFailed": "Historian tallennustilaa ei voitu lukea.",
+        "retry": "Yritä uudelleen",
+        "dataLoss": "Uusi säilytys on nykyistä tiukempi. Uuden rajan ylittävät tietueet poistetaan seuraavassa siivouksessa minuutin kuluessa, eikä muutoksen kumoaminen palauta niitä.",
+        "dataLossConfirm": "Tallenna ja poista tietueet"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Sinulla ei ole oikeutta kumota tätä muutosta.",
       "invalid": "Aiempaa määritystä ei enää hyväksytä: {{code}}",
       "securityUnconfirmed": "Tämä kumoaminen poistaa reitittimen suojauksen käytöstä, eikä sitä vahvistettu. Mitään ei muutettu.",
-      "failed": "Kumoaminen epäonnistui. Yritä uudelleen."
+      "failed": "Kumoaminen epäonnistui. Yritä uudelleen.",
+      "confirmDataLossButton": "Kumoa ja poista tietueet"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Yritetyt mallit",
       "inactive": {
         "no_policy": "Puhelun asetukset ovat päällä, mutta mikään käytäntö ei ole käytössä: pyyntöä ei muokattu."
-      }
+      },
+      "fixedEffort": "Kiinteä panostus"
     },
     "editProfile": "Muokkaa profiilia",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Tokenkynnykset",
       "output": "Ulostulotokenien raja",
       "client": "Asiakkaan jo lähettämät arvot"
+    },
+    "effortReason": {
+      "first_round": "tehtävän ensimmäinen vaihe",
+      "remembered": "säilytetty tehtävästä",
+      "changed": "päätetty uudelleen: määritys muuttui",
+      "not_remembered": "ei muistettu, päätetty tavalliseen tapaan",
+      "unknown": "tuntematon syy"
+    },
+    "fixedEffort": {
+      "label": "Kiinteä panostus tehtävää kohden",
+      "hint": "Tehtävän työkaluvaiheet säilyttävät ensimmäisen kierroksen panostuksen; tulosteen raja ja monisanaisuus seuraavat jokaista kierrosta.",
+      "unused": "Mikään sarake ei määritä panostusta: asetus pätee, kun asetat sellaisen.",
+      "pinned": "{{option}} on käytössä: malliin kiinnitetyt kierrokset säilyttävät jo panostuksensa; tämä asetus säilyttää sen myös mallin vaihtuessa."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut.",
     "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys",
     "authorization_expired": "GitHub-valtuutus on vanhentunut tai peruutettu. Valtuuta uudelleen.",
-    "github_unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
+    "github_unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen.",
+    "revision_conflict": "Tätä muutettiin sivun avaamisen jälkeen: mitään ei tallennettu. Lataa sivu uudelleen nähdäksesi nykyiset tiedot."
   },
   "access": {
     "title": "Käyttöoikeudet",

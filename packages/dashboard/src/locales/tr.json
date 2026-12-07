@@ -1040,6 +1040,13 @@
       "skippedSteps": "Önbelleği korumak için istem önbellekli modellerde atlanan adımlar: {{count}}.",
       "unavailable": "Önbellek koruma durumu alınamıyor.",
       "settingsLink": "Yönlendiricinin önbellek ayarları"
+    },
+    "revisionConflict": {
+      "title": "Router bu sayfa açıldıktan sonra değişti: hiçbir şey kaydedilmedi",
+      "partial": "Router bu sayfa açıldıktan sonra değişti: değişikliklerin bir kısmı kaydedildi, geri kalanı kaydedilmedi",
+      "discard": "Yeniden yükleme kaydedilmemiş değişiklikleri atar.",
+      "reload": "Güncel verileri yeniden yükle",
+      "reloadFailed": "Güncel veriler okunamadı. Tekrar deneyin."
     }
   },
   "profile": {
@@ -1405,7 +1412,26 @@
         "enable": "Etkinleştir",
         "disable": "Devre dışı bırak"
       },
-      "noPermission": "Ayarları görüntüleme izniniz yok."
+      "noPermission": "Ayarları görüntüleme izniniz yok.",
+      "storage": {
+        "heading": "Geçmiş depolama alanı",
+        "readOnly": "Salt okunur. Geçmiş dosyalarının boyutu ve saklama süresini uygulayan dönemsel temizliğin sonucu.",
+        "usage": "İstek geçmişi",
+        "activity": "Etkinlik",
+        "records_one": "{{formatted}} kayıt",
+        "records_other": "{{formatted}} kayıt",
+        "since": "{{date}} tarihinden beri",
+        "empty": "Boş, kayıt yok",
+        "lastSweep": "Son temizlik",
+        "never": "Hizmet başladığından beri çalışmadı",
+        "running": "Çalışıyor",
+        "removed": "{{date}} · kaldırılan: {{records}}",
+        "lastError": "Son hata",
+        "loadFailed": "Geçmiş depolama alanı okunamadı.",
+        "retry": "Yeniden dene",
+        "dataLoss": "Yeni saklama süresi mevcut olandan daha sıkı. Yeni sınırın dışındaki kayıtlar bir dakika içinde, bir sonraki temizlikte silinir ve değişikliği geri almak onları geri getirmez.",
+        "dataLossConfirm": "Kaydet ve kayıtları sil"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3940,8 @@
       "forbidden": "Bu değişikliği geri alma izniniz yok.",
       "invalid": "Önceki yapılandırma artık kabul edilmiyor: {{code}}",
       "securityUnconfirmed": "Bu geri alma yönlendiricinin güvenliğini kapatır ve onaylanmadı. Hiçbir şey değişmedi.",
-      "failed": "Geri alma başarısız oldu. Tekrar deneyin."
+      "failed": "Geri alma başarısız oldu. Tekrar deneyin.",
+      "confirmDataLossButton": "Geri al ve kayıtları sil"
     }
   },
   "usage": {
@@ -4892,7 +4919,8 @@
       "attempts": "Denenen modeller",
       "inactive": {
         "no_policy": "Çağrı yapılandırması açık ama etkin ilke yok: istek değiştirilmedi."
-      }
+      },
+      "fixedEffort": "Sabit çaba"
     },
     "editProfile": "Profili düzenle",
     "error": {
@@ -4977,6 +5005,19 @@
       "thresholds": "Token eşikleri",
       "output": "Çıktı token sınırı",
       "client": "İstemcinin zaten gönderdiği değerler"
+    },
+    "effortReason": {
+      "first_round": "görevin ilk adımı",
+      "remembered": "görevden korundu",
+      "changed": "yeniden karar verildi: yapılandırma değişti",
+      "not_remembered": "hatırlanmadı, normal şekilde karar verildi",
+      "unknown": "tanınmayan neden"
+    },
+    "fixedEffort": {
+      "label": "Görev başına sabit çaba",
+      "hint": "Bir görevin araç adımları ilk turun çabasını korur; çıktı sınırı ve ayrıntı düzeyi her turu izler.",
+      "unused": "Hiçbir sütun çabayı belirlemiyor: seçenek, bir tane ayarladığınızda uygulanır.",
+      "pinned": "{{option}} açık: modele sabitlenen turlar çabalarını zaten korur; bu seçenek model değiştiğinde de korur."
     }
   },
   "privacy": {
@@ -5456,7 +5497,8 @@
     "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin.",
     "api_key_required": "Ollama Cloud bir API anahtarı gerektirir. ollama.com/settings/keys adresinden oluşturun",
     "authorization_expired": "GitHub yetkilendirmesinin süresi doldu veya iptal edildi. Yeniden yetkilendirin.",
-    "github_unreachable": "GitHub'a ulaşılamadı. Tekrar deneyin."
+    "github_unreachable": "GitHub'a ulaşılamadı. Tekrar deneyin.",
+    "revision_conflict": "Bu, sayfa açıldıktan sonra değişti: hiçbir şey kaydedilmedi. Güncel verileri görmek için sayfayı yeniden yükleyin."
   },
   "access": {
     "title": "Erişim",

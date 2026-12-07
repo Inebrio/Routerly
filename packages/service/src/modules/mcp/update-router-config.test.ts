@@ -251,6 +251,16 @@ describe('update_router_config: concurrency', () => {
     expect(routerOf('support')).toMatchObject({ quotaPriority: true, keepModelInToolLoop: true })
   })
 
+  // ROUT-1096: the two router write tools of ROUT-1235 and ROUT-1236 on one router at the same time.
+  it('update_router_config and set_router_profiles at the same time on one router are both saved', async () => {
+    const [a, b] = await Promise.all([
+      call('admin', TOOL, { routerId: 'support', quotaPriority: true }),
+      call('operator', 'set_router_profiles', { routerId: 'support', routing: 'cheap' }),
+    ])
+    expect([a, b].filter((r) => r.isError).map((r) => r.text)).toEqual([])
+    expect(routerOf('support')).toMatchObject({ quotaPriority: true, routingProfileId: 'cheap' })
+  })
+
   it('two concurrent writes on the same field leave two audit entries, each one undoable in turn', async () => {
     const [a, b] = await Promise.all([
       call('admin', TOOL, { routerId: 'support', routingModelId: 'b/2' }),
