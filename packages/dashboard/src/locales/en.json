@@ -3668,7 +3668,8 @@
         "forbidden": "Forbidden",
         "error": "Error"
       },
-      "refresh": "Refresh"
+      "refresh": "Refresh",
+      "withChanges": "Configuration changes only"
     },
     "columns": {
       "timestamp": "Timestamp",
@@ -3684,7 +3685,179 @@
       "page": "Page {{page}} of {{totalPages}}",
       "total": "({{count}} total)"
     },
-    "noPermission": "You don't have permission to view the audit log."
+    "noPermission": "You don't have permission to view the audit log.",
+    "summary": {
+      "changed": "Changed: {{fields}}",
+      "changedMore": "Changed: {{fields}} and {{count}} more",
+      "noChanges": "Saved, nothing changed"
+    },
+    "actions": {
+      "router_update": "Router changed",
+      "router_profiles_update": "Router profiles changed",
+      "profile_update": "Profile changed",
+      "settings_update": "Settings changed"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Audit entry",
+      "back": "Back to audit log",
+      "notFoundTitle": "Entry not found",
+      "notFoundBody": "There is no audit entry {{id}}, or it is outside the routers you can see.",
+      "sections": {
+        "details": "Details",
+        "changes": "What changed"
+      },
+      "fields": {
+        "when": "When",
+        "via": "From",
+        "object": "Object",
+        "revertOf": "Undoes",
+        "revertedBy": "Undone by"
+      },
+      "openEntry": "Open the undone entry",
+      "settingsObject": "Settings",
+      "noChanges": "This save changed nothing, so there is nothing to compare."
+    },
+    "changes": {
+      "field": "Field",
+      "before": "Before",
+      "after": "After",
+      "none": "No changes"
+    },
+    "value": {
+      "notSet": "Not set",
+      "notRecorded": "Value not recorded",
+      "removed": "(removed)",
+      "yes": "Yes",
+      "no": "No",
+      "none": "None",
+      "complex": "Changed"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Redact",
+        "reversible": "Reversible"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Warning",
+        "error": "Error"
+      },
+      "serveWith": {
+        "client-model": "The model the client asked for",
+        "models": "A list of models"
+      },
+      "fallbackStrategy": {
+        "next-best": "Next best model",
+        "retry-after-cooldown": "Retry after cooldown",
+        "abort": "Stop"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Name",
+        "description": "Description",
+        "kind": "Kind",
+        "candidates": "Candidate routers",
+        "models": "Models",
+        "notifications": "Notification channels",
+        "routingProfileId": "Routing profile",
+        "optimizerProfileId": "Optimizer profile",
+        "securityProfileId": "Security profile",
+        "profileId": "Profile",
+        "securityEnabled": "Security",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Name"
+      },
+      "settings": {
+        "notifications": "Notifications",
+        "integrations": "Integrations",
+        "prometheusAuthToken": "Metrics access token",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Log level",
+        "publicUrl": "Public URL",
+        "channel": "Update channel",
+        "metricsEnabled": "Metrics",
+        "telemetry": "Telemetry",
+        "requireMfa": "Require two-factor authentication",
+        "defaultLanguage": "Default language",
+        "providerRepos": "Provider catalog sources",
+        "usageRetention": "Usage retention",
+        "traceContentRetentionHours": "Trace content retention",
+        "localLogin": "Local sign-in"
+      },
+      "sub": {
+        "routingModelId": "Routing model",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback routing models",
+        "policies": "Policies",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Decision model ranking",
+        "timeoutMs": "Timeout",
+        "guardrails": "Guardrails",
+        "pii": "PII protection",
+        "optimizers": "Optimizers",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Trace content",
+        "moderationFallback": "Moderation fallback",
+        "quotaPriority": "Quota models first",
+        "quotaLastResort": "Quota models last",
+        "quotaConsumptionAlert": "Quota consumption alert",
+        "keepModelInToolLoop": "Keep the model in a tool loop",
+        "auxiliaryRequests": "Auxiliary requests",
+        "inhibitCacheRewrites": "Avoid cache rewrites",
+        "inhibitCostlierModels": "Avoid costlier models",
+        "callConfig": "Call settings",
+        "privacyRequirements": "Privacy requirements",
+        "exceptions": "Exceptions",
+        "selector": "Selector",
+        "fallbackStrategy": "Fallback strategy",
+        "label": "Name",
+        "enabled": "Enabled",
+        "config": "Settings",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Models",
+        "fallbackModelIds": "Fallback models",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limits",
+        "limitsMode": "Limits mode",
+        "minConfidence": "Minimum confidence",
+        "serveWith": "Served with",
+        "channels": "Channels",
+        "detectInjection": "Detect prompt injection",
+        "rules": "Rules",
+        "mode": "Mode",
+        "zeroRetention": "Zero retention",
+        "noTraining": "No training",
+        "regions": "Regions",
+        "verifiedOnly": "Verified claims only",
+        "id": "ID",
+        "name": "Name",
+        "action": "Action",
+        "pattern": "Pattern",
+        "entities": "Entities",
+        "policiesEnabled": "Policies enabled"
+      }
+    }
   },
   "usage": {
     "page": {

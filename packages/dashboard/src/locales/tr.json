@@ -3668,7 +3668,8 @@
         "forbidden": "Yasak",
         "error": "Hata"
       },
-      "refresh": "Yenile"
+      "refresh": "Yenile",
+      "withChanges": "Sadece yapılandırma değişiklikleri"
     },
     "columns": {
       "timestamp": "Zaman damgası",
@@ -3684,7 +3685,179 @@
       "page": "Sayfa {{page}} / {{totalPages}}",
       "total": "({{count}} toplam)"
     },
-    "noPermission": "Denetim kaydını görüntüleme izniniz yok."
+    "noPermission": "Denetim kaydını görüntüleme izniniz yok.",
+    "summary": {
+      "changed": "Değiştirildi: {{fields}}",
+      "changedMore": "Değiştirildi: {{fields}} ve {{count}} daha fazla",
+      "noChanges": "Kaydedildi, değişiklik yok"
+    },
+    "actions": {
+      "router_update": "Router değiştirildi",
+      "router_profiles_update": "Router profilleri değiştirildi",
+      "profile_update": "Profil değiştirildi",
+      "settings_update": "Ayarlar değiştirildi"
+    },
+    "via": {
+      "session": "Kontrol paneli",
+      "api_token": "API anahtarı",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Denetim girdisi",
+      "back": "Denetim kaydına dön",
+      "notFoundTitle": "Girdi bulunamadı",
+      "notFoundBody": "{{id}} denetim girdisi yok veya görebileceğiniz routerların dışında.",
+      "sections": {
+        "details": "Detaylar",
+        "changes": "Ne değişti"
+      },
+      "fields": {
+        "when": "Ne zaman",
+        "via": "Kimden",
+        "object": "Nesne",
+        "revertOf": "Geri alır",
+        "revertedBy": "Şunun tarafından geri alındı"
+      },
+      "openEntry": "Geri alınan girdiyi aç",
+      "settingsObject": "Ayarlar",
+      "noChanges": "Bu kaydedilen değişiklik yok, karşılaştırılacak bir şey yok."
+    },
+    "changes": {
+      "field": "Alan",
+      "before": "Önce",
+      "after": "Sonra",
+      "none": "Değişiklik yok"
+    },
+    "value": {
+      "notSet": "Ayarlanmamış",
+      "notRecorded": "Değer kaydedilmemiş",
+      "removed": "(kaldırıldı)",
+      "yes": "Evet",
+      "no": "Hayır",
+      "none": "Hiçbiri",
+      "complex": "Değiştirildi"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Redakte et",
+        "reversible": "Geri döndürülebilir"
+      },
+      "logLevel": {
+        "debug": "Hata ayıklama",
+        "info": "Bilgi",
+        "warn": "Uyarı",
+        "error": "Hata"
+      },
+      "serveWith": {
+        "client-model": "İstemcinin istediği model",
+        "models": "Model listesi"
+      },
+      "fallbackStrategy": {
+        "next-best": "Bir sonraki en iyi model",
+        "retry-after-cooldown": "Soğuma sonrası yeniden dene",
+        "abort": "Durdur"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Ad",
+        "description": "Açıklama",
+        "kind": "Tür",
+        "candidates": "Aday routerlar",
+        "models": "Modeller",
+        "notifications": "Bildirim kanalları",
+        "routingProfileId": "Yönlendirme profili",
+        "optimizerProfileId": "Optimize edici profili",
+        "securityProfileId": "Güvenlik profili",
+        "profileId": "Profil",
+        "securityEnabled": "Güvenlik",
+        "optimizersEnabled": "Optimize ediciler"
+      },
+      "profile": {
+        "label": "Ad"
+      },
+      "settings": {
+        "notifications": "Bildirimler",
+        "integrations": "Entegrasyonlar",
+        "prometheusAuthToken": "Metrik erişim tokenı",
+        "sso": "Tek oturum açma",
+        "port": "Port",
+        "host": "Sunucu",
+        "dashboardEnabled": "Panel",
+        "logLevel": "Kayıt seviyesi",
+        "publicUrl": "Genel URL",
+        "channel": "Güncelleme kanalı",
+        "metricsEnabled": "Metrikler",
+        "telemetry": "Telemetri",
+        "requireMfa": "İki faktörlü kimlik doğrulama zorunlu",
+        "defaultLanguage": "Varsayılan dil",
+        "providerRepos": "Sağlayıcı katalog kaynakları",
+        "usageRetention": "Kullanım saklama",
+        "traceContentRetentionHours": "İz içerik saklama saatleri",
+        "localLogin": "Yerel oturum açma"
+      },
+      "sub": {
+        "routingModelId": "Yönlendirme modeli",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Yedek yönlendirme modelleri",
+        "policies": "Politikalar",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Karar modeli sıralaması",
+        "timeoutMs": "Zaman aşımı",
+        "guardrails": "Koruyucu önlemler",
+        "pii": "Kişisel veri koruması",
+        "optimizers": "Optimizatörler",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "İz içeriği",
+        "moderationFallback": "Moderatör yedeği",
+        "quotaPriority": "Öncelikli kota modelleri",
+        "quotaLastResort": "Son çare kota modelleri",
+        "quotaConsumptionAlert": "Kota kullanım uyarısı",
+        "keepModelInToolLoop": "Modelin araç döngüsünde kalması",
+        "auxiliaryRequests": "Yardımcı istekler",
+        "inhibitCacheRewrites": "Önbellek yeniden yazmalarını önle",
+        "inhibitCostlierModels": "Daha maliyetli modellerden kaçın",
+        "callConfig": "Çağrı ayarları",
+        "privacyRequirements": "Gizlilik gereksinimleri",
+        "exceptions": "İstisnalar",
+        "selector": "Seçici",
+        "fallbackStrategy": "Yedekleme stratejisi",
+        "label": "Ad",
+        "enabled": "Etkin",
+        "config": "Ayarlar",
+        "type": "Tür",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modeller",
+        "fallbackModelIds": "Yedek modeller",
+        "routerId": "Router",
+        "prompt": "İstekte bulun",
+        "limits": "Sınırlar",
+        "limitsMode": "Sınır modu",
+        "minConfidence": "Minimum güven",
+        "serveWith": "Şununla sunuldu",
+        "channels": "Kanallar",
+        "detectInjection": "İstek enjeksiyonunu tespit et",
+        "rules": "Kurallar",
+        "mode": "Mod",
+        "zeroRetention": "Sıfır saklama",
+        "noTraining": "Eğitim yok",
+        "regions": "Bölgeler",
+        "verifiedOnly": "Sadece doğrulanmış talepler",
+        "id": "ID",
+        "name": "Ad",
+        "action": "Eylem",
+        "pattern": "Desen",
+        "entities": "Varlıklar",
+        "policiesEnabled": "Politikalar etkin"
+      }
+    }
   },
   "usage": {
     "page": {

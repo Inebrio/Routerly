@@ -3668,7 +3668,8 @@
         "forbidden": "Ipinagbabawal",
         "error": "Error"
       },
-      "refresh": "I-refresh"
+      "refresh": "I-refresh",
+      "withChanges": "Mga pagbabagong konfigurasyon lamang"
     },
     "columns": {
       "timestamp": "Timestamp",
@@ -3684,7 +3685,179 @@
       "page": "Pahina {{page}} ng {{totalPages}}",
       "total": "({{count}} kabuuan)"
     },
-    "noPermission": "Wala kang pahintulot na tingnan ang audit log."
+    "noPermission": "Wala kang pahintulot na tingnan ang audit log.",
+    "summary": {
+      "changed": "Binago: {{fields}}",
+      "changedMore": "Binago: {{fields}} at {{count}} pa",
+      "noChanges": "Nai-save, walang binago"
+    },
+    "actions": {
+      "router_update": "Binago ang router",
+      "router_profiles_update": "Binago ang mga profile ng router",
+      "profile_update": "Binago ang profile",
+      "settings_update": "Binago ang mga setting"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Audit entry",
+      "back": "Bumalik sa tala ng audit",
+      "notFoundTitle": "Hindi nahanap ang entry",
+      "notFoundBody": "Walang audit entry na {{id}}, o ito ay nasa labas ng mga router na maaari mong makita.",
+      "sections": {
+        "details": "Detalye",
+        "changes": "Ano ang binago"
+      },
+      "fields": {
+        "when": "Kailan",
+        "via": "Mula sa",
+        "object": "Bagay",
+        "revertOf": "Binabalik",
+        "revertedBy": "Binawi ng"
+      },
+      "openEntry": "Buksan ang binawi na tala",
+      "settingsObject": "Mga setting",
+      "noChanges": "Walang binago sa pag-save na ito, kaya walang maihahambing."
+    },
+    "changes": {
+      "field": "Patlang",
+      "before": "Bago",
+      "after": "Pagkatapos",
+      "none": "Walang pagbabago"
+    },
+    "value": {
+      "notSet": "Hindi nakatakda",
+      "notRecorded": "Halaga hindi naitala",
+      "removed": "(tinanggal)",
+      "yes": "Oo",
+      "no": "Hindi",
+      "none": "Wala",
+      "complex": "Binago"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Itago",
+        "reversible": "Nababaligtad"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Impormasyon",
+        "warn": "Babala",
+        "error": "Error"
+      },
+      "serveWith": {
+        "client-model": "Ang modelong hiniling ng kliyente",
+        "models": "Isang listahan ng mga modelo"
+      },
+      "fallbackStrategy": {
+        "next-best": "Susunod na pinakamahusay na modelo",
+        "retry-after-cooldown": "Subukang muli pagkatapos ng cooldown",
+        "abort": "Itigil"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Pangalan",
+        "description": "Paglalarawan",
+        "kind": "Uri",
+        "candidates": "Mga kandidato na router",
+        "models": "Mga modelo",
+        "notifications": "Mga channel ng abiso",
+        "routingProfileId": "Routing profile",
+        "optimizerProfileId": "Optimizer profile",
+        "securityProfileId": "Security profile",
+        "profileId": "Profile",
+        "securityEnabled": "Seguridad",
+        "optimizersEnabled": "Mga optimizer"
+      },
+      "profile": {
+        "label": "Pangalan"
+      },
+      "settings": {
+        "notifications": "Mga abiso",
+        "integrations": "Mga integrasyon",
+        "prometheusAuthToken": "Token ng pag-access sa metrics",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Antas ng log",
+        "publicUrl": "Pampublikong URL",
+        "channel": "Update channel",
+        "metricsEnabled": "Metrics",
+        "telemetry": "Telemetry",
+        "requireMfa": "Kinakailangang two-factor authentication",
+        "defaultLanguage": "Default na wika",
+        "providerRepos": "Mga pinagkukunan ng katalogo ng provider",
+        "usageRetention": "Pananatili ng paggamit",
+        "traceContentRetentionHours": "Pananatili ng nilalaman ng trace",
+        "localLogin": "Lokal na pag-sign in"
+      },
+      "sub": {
+        "routingModelId": "Modelo ng routing",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Mga fallback na modelo ng routing",
+        "policies": "Mga patakaran",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Pagraranggo ng modelo ng desisyon",
+        "timeoutMs": "Timeout",
+        "guardrails": "Mga guardrail",
+        "pii": "Proteksyon ng PII",
+        "optimizers": "Mga optimizer",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Nilalaman ng trace",
+        "moderationFallback": "Fallback sa moderasyon",
+        "quotaPriority": "Mga quota na modelo muna",
+        "quotaLastResort": "Mga quota na modelo huli",
+        "quotaConsumptionAlert": "Alerto sa paggamit ng quota",
+        "keepModelInToolLoop": "Panatilihin ang modelo sa loop ng tool",
+        "auxiliaryRequests": "Mga pandagdag na kahilingan",
+        "inhibitCacheRewrites": "Iwasan ang muling pagsulat ng cache",
+        "inhibitCostlierModels": "Iwasan ang mas mahal na mga modelo",
+        "callConfig": "Mga setting ng tawag",
+        "privacyRequirements": "Mga kinakailangan sa privacy",
+        "exceptions": "Mga eksepsyon",
+        "selector": "Selector",
+        "fallbackStrategy": "Estratehiya ng fallback",
+        "label": "Pangalan",
+        "enabled": "Pinagana",
+        "config": "Mga setting",
+        "type": "Uri",
+        "model": "Modelo",
+        "modelId": "Modelo",
+        "modelIds": "Mga modelo",
+        "fallbackModelIds": "Mga fallback na modelo",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Mga limitasyon",
+        "limitsMode": "Paraan ng mga limitasyon",
+        "minConfidence": "Minimum na tiwala",
+        "serveWith": "Ihain gamit",
+        "channels": "Mga channel",
+        "detectInjection": "Tuklasin ang prompt injection",
+        "rules": "Mga patakaran",
+        "mode": "Paraan",
+        "zeroRetention": "Walang retention",
+        "noTraining": "Walang pagsasanay",
+        "regions": "Mga rehiyon",
+        "verifiedOnly": "Mga beripikadong claim lamang",
+        "id": "ID",
+        "name": "Pangalan",
+        "action": "Aksyon",
+        "pattern": "Padron",
+        "entities": "Mga entidad",
+        "policiesEnabled": "Mga pinapagana na polisiya"
+      }
+    }
   },
   "usage": {
     "page": {

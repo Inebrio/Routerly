@@ -3668,7 +3668,8 @@
         "forbidden": "Заборонено",
         "error": "Помилка"
       },
-      "refresh": "Оновити"
+      "refresh": "Оновити",
+      "withChanges": "Тільки зміни конфігурації"
     },
     "columns": {
       "timestamp": "Часова мітка",
@@ -3684,7 +3685,179 @@
       "page": "Сторінка {{page}} з {{totalPages}}",
       "total": "({{count}} всього)"
     },
-    "noPermission": "У вас немає дозволу на перегляд журналу аудиту."
+    "noPermission": "У вас немає дозволу на перегляд журналу аудиту.",
+    "summary": {
+      "changed": "Змінено: {{fields}}",
+      "changedMore": "Змінено: {{fields}} і ще {{count}}",
+      "noChanges": "Збережено, змін немає"
+    },
+    "actions": {
+      "router_update": "Router змінено",
+      "router_profiles_update": "Профілі router змінено",
+      "profile_update": "Профіль змінено",
+      "settings_update": "Налаштування змінено"
+    },
+    "via": {
+      "session": "Інтерфейс",
+      "api_token": "API токен",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Запис аудиту",
+      "back": "Повернутися до журналу аудиту",
+      "notFoundTitle": "Запис не знайдено",
+      "notFoundBody": "Запис аудиту {{id}} відсутній або він поза межами доступних для вас маршрутизаторів.",
+      "sections": {
+        "details": "Деталі",
+        "changes": "Що змінено"
+      },
+      "fields": {
+        "when": "Коли",
+        "via": "Від",
+        "object": "Об’єкт",
+        "revertOf": "Відміняє",
+        "revertedBy": "Відмінено за допомогою"
+      },
+      "openEntry": "Відкрити скасований запис",
+      "settingsObject": "Налаштування",
+      "noChanges": "Це збереження нічого не змінило, тому порівнювати нема чого."
+    },
+    "changes": {
+      "field": "Поле",
+      "before": "До",
+      "after": "Після",
+      "none": "Змін немає"
+    },
+    "value": {
+      "notSet": "Не встановлено",
+      "notRecorded": "Значення не зафіксовано",
+      "removed": "(видалено)",
+      "yes": "Так",
+      "no": "Ні",
+      "none": "Немає",
+      "complex": "Змінено"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Оркестратор",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Редагувати",
+        "reversible": "Відновлюваний"
+      },
+      "logLevel": {
+        "debug": "Налагодження",
+        "info": "Інформація",
+        "warn": "Попередження",
+        "error": "Помилка"
+      },
+      "serveWith": {
+        "client-model": "Модель, запитана клієнтом",
+        "models": "Список моделей"
+      },
+      "fallbackStrategy": {
+        "next-best": "Наступна найкраща модель",
+        "retry-after-cooldown": "Повторити після охолодження",
+        "abort": "Зупинити"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Назва",
+        "description": "Опис",
+        "kind": "Тип",
+        "candidates": "Кандидатні маршрутизатори",
+        "models": "Моделі",
+        "notifications": "Канали сповіщень",
+        "routingProfileId": "Профіль маршрутизації",
+        "optimizerProfileId": "Профіль оптимізатора",
+        "securityProfileId": "Профіль безпеки",
+        "profileId": "Профіль",
+        "securityEnabled": "Безпека",
+        "optimizersEnabled": "Оптимізатори"
+      },
+      "profile": {
+        "label": "Назва"
+      },
+      "settings": {
+        "notifications": "Сповіщення",
+        "integrations": "Інтеграції",
+        "prometheusAuthToken": "Токен доступу до метрик",
+        "sso": "Єдиний вхід",
+        "port": "Порт",
+        "host": "Хост",
+        "dashboardEnabled": "Панель керування",
+        "logLevel": "Рівень журналу",
+        "publicUrl": "Публічна URL",
+        "channel": "Канал оновлень",
+        "metricsEnabled": "Метрики",
+        "telemetry": "Телеметрія",
+        "requireMfa": "Вимагати двофакторну автентифікацію",
+        "defaultLanguage": "Мова за замовчуванням",
+        "providerRepos": "Джерела каталогу провайдерів",
+        "usageRetention": "Зберігання використання",
+        "traceContentRetentionHours": "Термін зберігання вмісту трасування (години)",
+        "localLogin": "Локальний вхід"
+      },
+      "sub": {
+        "routingModelId": "Маршрутизуюча модель",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Резервні маршрутизуючі моделі",
+        "policies": "Політики",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Ранжування моделей прийняття рішення",
+        "timeoutMs": "Таймаут",
+        "guardrails": "Обмеження",
+        "pii": "Захист PII",
+        "optimizers": "Оптимізатори",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Вміст трасування",
+        "moderationFallback": "Резервна модерація",
+        "quotaPriority": "Моделі квоти пріоритетно",
+        "quotaLastResort": "Моделі квоти як останній засіб",
+        "quotaConsumptionAlert": "Сповіщення про споживання квоти",
+        "keepModelInToolLoop": "Тримати модель у циклі інструмента",
+        "auxiliaryRequests": "Допоміжні запити",
+        "inhibitCacheRewrites": "Уникати перезапису кешу",
+        "inhibitCostlierModels": "Уникати дорожчих моделей",
+        "callConfig": "Налаштування виклику",
+        "privacyRequirements": "Вимоги до конфіденційності",
+        "exceptions": "Винятки",
+        "selector": "Селектор",
+        "fallbackStrategy": "Стратегія резервного варіанту",
+        "label": "Назва",
+        "enabled": "Увімкнено",
+        "config": "Налаштування",
+        "type": "Тип",
+        "model": "Модель",
+        "modelId": "Модель",
+        "modelIds": "Моделі",
+        "fallbackModelIds": "Резервні моделі",
+        "routerId": "Router",
+        "prompt": "Підказка",
+        "limits": "Обмеження",
+        "limitsMode": "Режим обмежень",
+        "minConfidence": "Мінімальна впевненість",
+        "serveWith": "Обслуговується з",
+        "channels": "Канали",
+        "detectInjection": "Виявляти ін’єкції підказок",
+        "rules": "Правила",
+        "mode": "Режим",
+        "zeroRetention": "Відсутність зберігання",
+        "noTraining": "Без навчання",
+        "regions": "Регіони",
+        "verifiedOnly": "Тільки підтверджені вимоги",
+        "id": "ID",
+        "name": "Ім’я",
+        "action": "Дія",
+        "pattern": "Шаблон",
+        "entities": "Сутності",
+        "policiesEnabled": "Політики активні"
+      }
+    }
   },
   "usage": {
     "page": {

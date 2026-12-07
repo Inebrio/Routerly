@@ -3668,7 +3668,8 @@
         "forbidden": "Запрещено",
         "error": "Ошибка"
       },
-      "refresh": "Обновить"
+      "refresh": "Обновить",
+      "withChanges": "Только изменения конфигурации"
     },
     "columns": {
       "timestamp": "Временная метка",
@@ -3684,7 +3685,179 @@
       "page": "Страница {{page}} из {{totalPages}}",
       "total": "({{count}} всего)"
     },
-    "noPermission": "У вас нет разрешения на просмотр журнала аудита."
+    "noPermission": "У вас нет разрешения на просмотр журнала аудита.",
+    "summary": {
+      "changed": "Изменено: {{fields}}",
+      "changedMore": "Изменено: {{fields}} и ещё {{count}}",
+      "noChanges": "Сохранено, без изменений"
+    },
+    "actions": {
+      "router_profiles_update": "Профили router изменены",
+      "profile_update": "Профиль изменён",
+      "settings_update": "Настройки изменены",
+      "router_update": "Router изменён"
+    },
+    "via": {
+      "session": "Панель управления",
+      "api_token": "API токен",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Запись аудита",
+      "back": "Назад к журналу аудита",
+      "notFoundTitle": "Запись не найдена",
+      "notFoundBody": "Записи аудита {{id}} нет или она за пределами доступных вам маршрутизаторов.",
+      "sections": {
+        "details": "Детали",
+        "changes": "Что изменилось"
+      },
+      "fields": {
+        "when": "Когда",
+        "via": "Откуда",
+        "object": "Объект",
+        "revertOf": "Отменяет",
+        "revertedBy": "Отменено"
+      },
+      "openEntry": "Открыть отменённую запись",
+      "settingsObject": "Настройки",
+      "noChanges": "При сохранении изменений не было, сравнивать нечего."
+    },
+    "changes": {
+      "field": "Поле",
+      "before": "Было",
+      "after": "Стало",
+      "none": "Изменений нет"
+    },
+    "value": {
+      "notSet": "Не задано",
+      "notRecorded": "Значение не записано",
+      "removed": "(удалено)",
+      "yes": "Да",
+      "no": "Нет",
+      "none": "Нет",
+      "complex": "Изменено"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Редактировать",
+        "reversible": "Обратимый"
+      },
+      "logLevel": {
+        "debug": "Отладка",
+        "info": "Информация",
+        "warn": "Предупреждение",
+        "error": "Ошибка"
+      },
+      "serveWith": {
+        "client-model": "Модель, запрошенная клиентом",
+        "models": "Список моделей"
+      },
+      "fallbackStrategy": {
+        "next-best": "Следующая лучшая модель",
+        "retry-after-cooldown": "Повторить после периода ожидания",
+        "abort": "Остановить"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Имя",
+        "description": "Описание",
+        "kind": "Тип",
+        "candidates": "Кандидатные routerы",
+        "models": "Модели",
+        "notifications": "Каналы уведомлений",
+        "routingProfileId": "Маршрутизирующий профиль",
+        "optimizerProfileId": "Профиль оптимизатора",
+        "securityProfileId": "Профиль безопасности",
+        "profileId": "Профиль",
+        "securityEnabled": "Безопасность",
+        "optimizersEnabled": "Оптимизаторы"
+      },
+      "profile": {
+        "label": "Имя"
+      },
+      "settings": {
+        "notifications": "Уведомления",
+        "integrations": "Интеграции",
+        "prometheusAuthToken": "Токен доступа к метрикам",
+        "sso": "Единый вход",
+        "port": "Порт",
+        "host": "Хост",
+        "dashboardEnabled": "Панель управления",
+        "logLevel": "Уровень логирования",
+        "publicUrl": "Публичный URL",
+        "channel": "Канал обновлений",
+        "metricsEnabled": "Метрики",
+        "telemetry": "Телеметрия",
+        "requireMfa": "Требовать двухфакторную аутентификацию",
+        "defaultLanguage": "Язык по умолчанию",
+        "providerRepos": "Источники каталога провайдеров",
+        "usageRetention": "Хранение данных об использовании",
+        "traceContentRetentionHours": "Время хранения содержимого трассировки (в часах)",
+        "localLogin": "Локальный вход"
+      },
+      "sub": {
+        "routingModelId": "Маршрутизирующая модель",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Резервные маршрутизирующие модели",
+        "policies": "Политики",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Ранжирование модели решения",
+        "timeoutMs": "Тайм-аут",
+        "guardrails": "Ограничения",
+        "pii": "Защита PII",
+        "optimizers": "Оптимизаторы",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Содержимое трассировки",
+        "moderationFallback": "Резервная модерация",
+        "quotaPriority": "Квотные модели с приоритетом",
+        "quotaLastResort": "Квотные модели в последнюю очередь",
+        "quotaConsumptionAlert": "Оповещение о расходе квоты",
+        "keepModelInToolLoop": "Держать модель в инструментальном цикле",
+        "auxiliaryRequests": "Вспомогательные запросы",
+        "inhibitCacheRewrites": "Избегать перезаписи кэша",
+        "inhibitCostlierModels": "Избегать более дорогих моделей",
+        "callConfig": "Настройки вызова",
+        "privacyRequirements": "Требования к конфиденциальности",
+        "exceptions": "Исключения",
+        "selector": "Селектор",
+        "fallbackStrategy": "Стратегия резервирования",
+        "label": "Имя",
+        "enabled": "Включено",
+        "config": "Настройки",
+        "type": "Тип",
+        "model": "Модель",
+        "modelId": "Модель",
+        "modelIds": "Модели",
+        "fallbackModelIds": "Резервные модели",
+        "routerId": "Router",
+        "prompt": "Подсказка",
+        "limits": "Ограничения",
+        "limitsMode": "Режим ограничений",
+        "minConfidence": "Минимальная уверенность",
+        "serveWith": "Обслуживается с помощью",
+        "channels": "Каналы",
+        "detectInjection": "Обнаружение внедрения подсказки",
+        "rules": "Правила",
+        "mode": "Режим",
+        "zeroRetention": "Отсутствие хранения",
+        "noTraining": "Без обучения",
+        "regions": "Регионы",
+        "verifiedOnly": "Только проверенные утверждения",
+        "id": "ID",
+        "name": "Имя",
+        "action": "Действие",
+        "pattern": "Шаблон",
+        "entities": "Сущности",
+        "policiesEnabled": "Политики включены"
+      }
+    }
   },
   "usage": {
     "page": {

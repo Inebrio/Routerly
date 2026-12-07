@@ -3668,7 +3668,8 @@
         "forbidden": "Verboten",
         "error": "Fehler"
       },
-      "refresh": "Aktualisieren"
+      "refresh": "Aktualisieren",
+      "withChanges": "Nur Konfigurationsänderungen"
     },
     "columns": {
       "timestamp": "Zeitstempel",
@@ -3684,7 +3685,179 @@
       "page": "Seite {{page}} von {{totalPages}}",
       "total": "({{count}} insgesamt)"
     },
-    "noPermission": "Sie haben keine Berechtigung, das Audit-Log anzuzeigen."
+    "noPermission": "Sie haben keine Berechtigung, das Audit-Log anzuzeigen.",
+    "summary": {
+      "changed": "Geändert: {{fields}}",
+      "changedMore": "Geändert: {{fields}} und {{count}} weitere",
+      "noChanges": "Gespeichert, keine Änderungen"
+    },
+    "actions": {
+      "router_update": "Router geändert",
+      "router_profiles_update": "Router-Profile geändert",
+      "profile_update": "Profil geändert",
+      "settings_update": "Einstellungen geändert"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API-Token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Audit-Eintrag",
+      "back": "Zurück zum Audit-Log",
+      "notFoundTitle": "Eintrag nicht gefunden",
+      "notFoundBody": "Es gibt keinen Audit-Eintrag {{id}} oder er liegt außerhalb der router, die Sie sehen können.",
+      "sections": {
+        "details": "Details",
+        "changes": "Was sich geändert hat"
+      },
+      "fields": {
+        "when": "Wann",
+        "via": "Von",
+        "object": "Objekt",
+        "revertOf": "Hebt auf",
+        "revertedBy": "Wurde aufgehoben von"
+      },
+      "openEntry": "Öffne den aufgehobenen Eintrag",
+      "settingsObject": "Einstellungen",
+      "noChanges": "Diese Speicherung hat nichts geändert, daher gibt es nichts zu vergleichen."
+    },
+    "changes": {
+      "field": "Feld",
+      "before": "Vorher",
+      "after": "Nachher",
+      "none": "Keine Änderungen"
+    },
+    "value": {
+      "notSet": "Nicht gesetzt",
+      "notRecorded": "Wert nicht protokolliert",
+      "removed": "(entfernt)",
+      "yes": "Ja",
+      "no": "Nein",
+      "none": "Keine",
+      "complex": "Geändert"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Schwärzen",
+        "reversible": "Umkehrbar"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Warnung",
+        "error": "Fehler"
+      },
+      "serveWith": {
+        "client-model": "Das Modell, das der Client angefragt hat",
+        "models": "Eine Liste von Modellen"
+      },
+      "fallbackStrategy": {
+        "next-best": "Nächstbestes Modell",
+        "retry-after-cooldown": "Nach Abkühlzeit erneut versuchen",
+        "abort": "Abbrechen"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Name",
+        "description": "Beschreibung",
+        "kind": "Art",
+        "candidates": "Kandidaten-router",
+        "models": "Modelle",
+        "notifications": "Benachrichtigungskanäle",
+        "routingProfileId": "Routing-Profil",
+        "optimizerProfileId": "Optimizer-Profil",
+        "securityProfileId": "Sicherheitsprofil",
+        "profileId": "Profil",
+        "securityEnabled": "Sicherheit",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Name"
+      },
+      "settings": {
+        "notifications": "Benachrichtigungen",
+        "integrations": "Integrationen",
+        "prometheusAuthToken": "Metrics-Zugriffstoken",
+        "sso": "Single Sign-On",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Protokollierungsstufe",
+        "publicUrl": "Öffentliche URL",
+        "channel": "Update-Kanal",
+        "metricsEnabled": "Metriken",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Zwei-Faktor-Authentifizierung erforderlich",
+        "defaultLanguage": "Standardsprache",
+        "providerRepos": "Anbieterkatalog-Quellen",
+        "usageRetention": "Nutzungsaufbewahrung",
+        "traceContentRetentionHours": "Aufbewahrungsdauer der Trace-Inhalte (Stunden)",
+        "localLogin": "Lokale Anmeldung"
+      },
+      "sub": {
+        "routingModelId": "Routing-Modell",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback-Routing-Modelle",
+        "policies": "Richtlinien",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Entscheidungsmodell-Ranking",
+        "timeoutMs": "Timeout",
+        "guardrails": "Sicherheitsrichtlinien",
+        "pii": "PII-Schutz",
+        "optimizers": "Optimierer",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Trace-Inhalt",
+        "moderationFallback": "Moderations-Fallback",
+        "quotaPriority": "Quota-Modelle zuerst",
+        "quotaLastResort": "Quota-Modelle zuletzt",
+        "quotaConsumptionAlert": "Quota-Verbrauchsbenachrichtigung",
+        "keepModelInToolLoop": "Modell in Tool-Schleife halten",
+        "auxiliaryRequests": "Hilfsanfragen",
+        "inhibitCacheRewrites": "Cache-Umschreibungen vermeiden",
+        "inhibitCostlierModels": "Teurere Modelle vermeiden",
+        "callConfig": "Aufruf-Einstellungen",
+        "privacyRequirements": "Datenschutzanforderungen",
+        "exceptions": "Ausnahmen",
+        "selector": "Selektor",
+        "fallbackStrategy": "Fallback-Strategie",
+        "label": "Name",
+        "enabled": "Aktiviert",
+        "config": "Einstellungen",
+        "type": "Typ",
+        "model": "Modell",
+        "modelId": "Modell",
+        "modelIds": "Modelle",
+        "fallbackModelIds": "Fallback-Modelle",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Beschränkungen",
+        "limitsMode": "Beschränkungsmodus",
+        "minConfidence": "Minimale Zuversicht",
+        "serveWith": "Serviert mit",
+        "channels": "Kanäle",
+        "detectInjection": "Prompt-Injektion erkennen",
+        "rules": "Regeln",
+        "mode": "Modus",
+        "zeroRetention": "Keine Speicherung",
+        "noTraining": "Kein Training",
+        "regions": "Regionen",
+        "verifiedOnly": "Nur verifizierte Angaben",
+        "id": "ID",
+        "name": "Name",
+        "action": "Aktion",
+        "pattern": "Muster",
+        "entities": "Entitäten",
+        "policiesEnabled": "Richtlinien aktiviert"
+      }
+    }
   },
   "usage": {
     "page": {

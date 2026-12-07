@@ -3668,7 +3668,8 @@
         "forbidden": "Bị cấm",
         "error": "Lỗi"
       },
-      "refresh": "Làm mới"
+      "refresh": "Làm mới",
+      "withChanges": "Chỉ thay đổi cấu hình"
     },
     "columns": {
       "timestamp": "Dấu thời gian",
@@ -3684,7 +3685,179 @@
       "page": "Trang {{page}} của {{totalPages}}",
       "total": "({{count}} tổng cộng)"
     },
-    "noPermission": "Bạn không có quyền xem nhật ký kiểm tra."
+    "noPermission": "Bạn không có quyền xem nhật ký kiểm tra.",
+    "summary": {
+      "changed": "Đã thay đổi: {{fields}}",
+      "changedMore": "Đã thay đổi: {{fields}} và thêm {{count}} mục",
+      "noChanges": "Đã lưu, không có thay đổi"
+    },
+    "actions": {
+      "router_update": "Router đã thay đổi",
+      "router_profiles_update": "Profiles của router đã thay đổi",
+      "profile_update": "Profile đã thay đổi",
+      "settings_update": "Cài đặt đã thay đổi"
+    },
+    "via": {
+      "session": "Bảng điều khiển",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Mục kiểm tra",
+      "back": "Quay lại nhật ký kiểm tra",
+      "notFoundTitle": "Không tìm thấy mục",
+      "notFoundBody": "Không có mục kiểm tra {{id}}, hoặc nằm ngoài các router bạn có thể xem.",
+      "sections": {
+        "details": "Chi tiết",
+        "changes": "Những gì đã thay đổi"
+      },
+      "fields": {
+        "when": "Khi nào",
+        "via": "Từ",
+        "object": "Đối tượng",
+        "revertOf": "Hoàn tác của",
+        "revertedBy": "Đã bị hoàn tác bởi"
+      },
+      "openEntry": "Mở mục đã bị hoàn tác",
+      "settingsObject": "Cài đặt",
+      "noChanges": "Lần lưu này không thay đổi gì, vì vậy không có gì để so sánh."
+    },
+    "changes": {
+      "field": "Trường",
+      "before": "Trước",
+      "after": "Sau",
+      "none": "Không có thay đổi"
+    },
+    "value": {
+      "notSet": "Chưa đặt",
+      "notRecorded": "Giá trị không được ghi lại",
+      "removed": "(đã gỡ)",
+      "yes": "Có",
+      "no": "Không",
+      "none": "Không có",
+      "complex": "Đã thay đổi"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Ẩn",
+        "reversible": "Có thể đảo ngược"
+      },
+      "logLevel": {
+        "debug": "Gỡ lỗi",
+        "info": "Thông tin",
+        "warn": "Cảnh báo",
+        "error": "Lỗi"
+      },
+      "serveWith": {
+        "client-model": "Mô hình mà khách hàng yêu cầu",
+        "models": "Danh sách mô hình"
+      },
+      "fallbackStrategy": {
+        "next-best": "Mô hình tốt kế tiếp",
+        "retry-after-cooldown": "Thử lại sau thời gian chờ",
+        "abort": "Dừng lại"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Tên",
+        "description": "Mô tả",
+        "kind": "Loại",
+        "candidates": "Router ứng cử viên",
+        "models": "Mô hình",
+        "notifications": "Kênh thông báo",
+        "routingProfileId": "Hồ sơ định tuyến",
+        "optimizerProfileId": "Hồ sơ tối ưu hóa",
+        "securityProfileId": "Hồ sơ bảo mật",
+        "profileId": "Hồ sơ",
+        "securityEnabled": "Bảo mật",
+        "optimizersEnabled": "Bộ tối ưu hóa"
+      },
+      "profile": {
+        "label": "Tên"
+      },
+      "settings": {
+        "notifications": "Thông báo",
+        "integrations": "Tích hợp",
+        "prometheusAuthToken": "Mã truy cập thống kê",
+        "sso": "Đăng nhập một lần",
+        "port": "Cổng",
+        "host": "Máy chủ",
+        "dashboardEnabled": "Bảng điều khiển",
+        "logLevel": "Mức ghi nhật ký",
+        "publicUrl": "URL công khai",
+        "channel": "Kênh cập nhật",
+        "metricsEnabled": "Thống kê",
+        "telemetry": "Điều khiển từ xa",
+        "requireMfa": "Yêu cầu xác thực hai yếu tố",
+        "defaultLanguage": "Ngôn ngữ mặc định",
+        "providerRepos": "Nguồn nhà cung cấp",
+        "usageRetention": "Lưu giữ sử dụng",
+        "traceContentRetentionHours": "Lưu giữ nội dung truy vết (giờ)",
+        "localLogin": "Đăng nhập cục bộ"
+      },
+      "sub": {
+        "routingModelId": "Mô hình định tuyến",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Mô hình định tuyến dự phòng",
+        "policies": "Chính sách",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Xếp hạng mô hình quyết định",
+        "timeoutMs": "Thời gian chờ (ms)",
+        "guardrails": "Tiêu chuẩn bảo vệ",
+        "pii": "Bảo vệ thông tin cá nhân (PII)",
+        "optimizers": "Tối ưu hóa",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Nội dung truy vết",
+        "moderationFallback": "Dự phòng giám sát nội dung",
+        "quotaPriority": "Ưu tiên mô hình theo hạn mức",
+        "quotaLastResort": "Mô hình hạn mức cuối cùng",
+        "quotaConsumptionAlert": "Cảnh báo sử dụng hạn mức",
+        "keepModelInToolLoop": "Giữ mô hình trong vòng lặp công cụ",
+        "auxiliaryRequests": "Yêu cầu phụ trợ",
+        "inhibitCacheRewrites": "Tránh ghi đè bộ nhớ đệm",
+        "inhibitCostlierModels": "Tránh mô hình có chi phí cao hơn",
+        "callConfig": "Cài đặt cuộc gọi",
+        "privacyRequirements": "Yêu cầu về quyền riêng tư",
+        "exceptions": "Ngoại lệ",
+        "selector": "Bộ chọn",
+        "fallbackStrategy": "Chiến lược dự phòng",
+        "label": "Tên",
+        "enabled": "Đã bật",
+        "config": "Cài đặt",
+        "type": "Loại",
+        "model": "Mô hình",
+        "modelId": "Mô hình",
+        "modelIds": "Các mô hình",
+        "fallbackModelIds": "Mô hình dự phòng",
+        "routerId": "Router",
+        "prompt": "Lời nhắc",
+        "limits": "Giới hạn",
+        "limitsMode": "Chế độ giới hạn",
+        "minConfidence": "Độ tin cậy tối thiểu",
+        "serveWith": "Phục vụ với",
+        "channels": "Kênh",
+        "detectInjection": "Phát hiện chèn lời nhắc",
+        "rules": "Quy tắc",
+        "mode": "Chế độ",
+        "zeroRetention": "Không lưu trữ",
+        "noTraining": "Không đào tạo",
+        "regions": "Khu vực",
+        "verifiedOnly": "Chỉ yêu cầu đã xác minh",
+        "id": "ID",
+        "name": "Tên",
+        "action": "Hành động",
+        "pattern": "Mẫu",
+        "entities": "Thực thể",
+        "policiesEnabled": "Chính sách được bật"
+      }
+    }
   },
   "usage": {
     "page": {

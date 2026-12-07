@@ -3668,7 +3668,8 @@
         "forbidden": "Verboden",
         "error": "Fout"
       },
-      "refresh": "Vernieuwen"
+      "refresh": "Vernieuwen",
+      "withChanges": "Alleen configuratiewijzigingen"
     },
     "columns": {
       "timestamp": "Tijdstempel",
@@ -3684,7 +3685,179 @@
       "page": "Pagina {{page}} van {{totalPages}}",
       "total": "({{count}} totaal)"
     },
-    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken."
+    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken.",
+    "summary": {
+      "changed": "Gewijzigd: {{fields}}",
+      "changedMore": "Gewijzigd: {{fields}} en nog {{count}}",
+      "noChanges": "Opgeslagen, niets gewijzigd"
+    },
+    "actions": {
+      "router_update": "Router gewijzigd",
+      "router_profiles_update": "Routerprofielen gewijzigd",
+      "profile_update": "Profiel gewijzigd",
+      "settings_update": "Instellingen gewijzigd"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API-token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Auditvermelding",
+      "back": "Terug naar auditlog",
+      "notFoundTitle": "Vermelding niet gevonden",
+      "notFoundBody": "Er is geen auditvermelding {{id}}, of deze valt buiten de routers die je kunt zien.",
+      "sections": {
+        "details": "Details",
+        "changes": "Wat is gewijzigd"
+      },
+      "fields": {
+        "when": "Wanneer",
+        "via": "Van",
+        "object": "Object",
+        "revertOf": "Herstelt",
+        "revertedBy": "Hersteld door"
+      },
+      "openEntry": "Open de herstelde vermelding",
+      "settingsObject": "Instellingen",
+      "noChanges": "Deze opslag wijzigde niets, er is dus niets om te vergelijken."
+    },
+    "changes": {
+      "field": "Veld",
+      "before": "Voor",
+      "after": "Na",
+      "none": "Geen wijzigingen"
+    },
+    "value": {
+      "notSet": "Niet ingesteld",
+      "notRecorded": "Waarde niet geregistreerd",
+      "removed": "(verwijderd)",
+      "yes": "Ja",
+      "no": "Nee",
+      "none": "Geen",
+      "complex": "Gewijzigd"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Redigeren",
+        "reversible": "Omkeerbaar"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Waarschuwing",
+        "error": "Fout"
+      },
+      "serveWith": {
+        "client-model": "Het model waar de client om vroeg",
+        "models": "Een lijst met modellen"
+      },
+      "fallbackStrategy": {
+        "next-best": "Volgende beste model",
+        "retry-after-cooldown": "Opnieuw proberen na afkoeltijd",
+        "abort": "Stoppen"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Naam",
+        "description": "Beschrijving",
+        "kind": "Soort",
+        "candidates": "Kandidaat-routers",
+        "models": "Modellen",
+        "notifications": "Meldingskanalen",
+        "routingProfileId": "Routeringsprofiel",
+        "optimizerProfileId": "Optimizer-profiel",
+        "securityProfileId": "Beveiligingsprofiel",
+        "profileId": "Profiel",
+        "securityEnabled": "Beveiliging",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Naam"
+      },
+      "settings": {
+        "notifications": "Meldingen",
+        "integrations": "Integraties",
+        "prometheusAuthToken": "Toegangstoken voor statistieken",
+        "sso": "Single sign-on",
+        "port": "Poort",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Logniveau",
+        "publicUrl": "Publieke URL",
+        "channel": "Update-kanaal",
+        "metricsEnabled": "Statistieken",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Tweefactorauthenticatie verplichten",
+        "defaultLanguage": "Standaardtaal",
+        "providerRepos": "Bronnen van providercatalogus",
+        "usageRetention": "Bewaring van gebruik",
+        "traceContentRetentionHours": "Bewaring van trace-inhoud in uren",
+        "localLogin": "Lokale aanmelding"
+      },
+      "sub": {
+        "routingModelId": "Routeringsmodel",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback-routeringsmodellen",
+        "policies": "Beleidsregels",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Ranking van beslissingsmodel",
+        "timeoutMs": "Timeout",
+        "guardrails": "Beveiligingsregels",
+        "pii": "PII-bescherming",
+        "optimizers": "Optimizeringsmethoden",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Trace-inhoud",
+        "moderationFallback": "Fallback voor moderatie",
+        "quotaPriority": "Quota-modellen eerst",
+        "quotaLastResort": "Quota-modellen als laatste redmiddel",
+        "quotaConsumptionAlert": "Waarschuwing bij quotagebruik",
+        "keepModelInToolLoop": "Model in hulpprogrammalus houden",
+        "auxiliaryRequests": "Hulprequests",
+        "inhibitCacheRewrites": "Vermijd overschrijven van cache",
+        "inhibitCostlierModels": "Vermijd duurdere modellen",
+        "callConfig": "Oproepinstellingen",
+        "privacyRequirements": "Privacyvereisten",
+        "exceptions": "Uitzonderingen",
+        "selector": "Selector",
+        "fallbackStrategy": "Fallbackstrategie",
+        "label": "Naam",
+        "enabled": "Ingeschakeld",
+        "config": "Instellingen",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modellen",
+        "fallbackModelIds": "Fallback-modellen",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limieten",
+        "limitsMode": "Limietenmodus",
+        "minConfidence": "Minimale vertrouwen",
+        "serveWith": "Geserveerd met",
+        "channels": "Kanalen",
+        "detectInjection": "Detecteer promptinvoeging",
+        "rules": "Regels",
+        "mode": "Modus",
+        "zeroRetention": "Geen bewaaring",
+        "noTraining": "Geen training",
+        "regions": "Regio's",
+        "verifiedOnly": "Alleen geverifieerde claims",
+        "id": "ID",
+        "name": "Naam",
+        "action": "Actie",
+        "pattern": "Patroon",
+        "entities": "Entiteiten",
+        "policiesEnabled": "Beleid ingeschakeld"
+      }
+    }
   },
   "usage": {
     "page": {

@@ -3668,7 +3668,8 @@
         "forbidden": "ممنوع",
         "error": "خرابی"
       },
-      "refresh": "تازہ کریں"
+      "refresh": "تازہ کریں",
+      "withChanges": "صرف ترتیب میں تبدیلیاں"
     },
     "columns": {
       "timestamp": "ٹائم سٹیمپ",
@@ -3684,7 +3685,179 @@
       "page": "صفحہ {{page}} میں {{totalPages}}",
       "total": "({{count}} کل)"
     },
-    "noPermission": "آپ کو آڈٹ لاگ دیکھنے کی اجازت نہیں ہے۔"
+    "noPermission": "آپ کو آڈٹ لاگ دیکھنے کی اجازت نہیں ہے۔",
+    "summary": {
+      "changed": "بدلا ہوا: {{fields}}",
+      "changedMore": "بدلا ہوا: {{fields}} اور {{count}} مزید",
+      "noChanges": "محفوظ کیا گیا، کوئی تبدیلی نہیں ہوئی"
+    },
+    "actions": {
+      "router_update": "Router بدلا گیا",
+      "router_profiles_update": "Router پروفائلز بدلے گئے",
+      "profile_update": "پروفائل بدلا گیا",
+      "settings_update": "ترتیبات میں تبدیلی کی گئی"
+    },
+    "via": {
+      "session": "ڈیش بورڈ",
+      "api_token": "API ٹوکن",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "آڈٹ اندراج",
+      "back": "آڈٹ لاگ پر واپس جائیں",
+      "notFoundTitle": "اندراج نہیں ملا",
+      "notFoundBody": "کوئی آڈٹ اندراج {{id}} نہیں ہے، یا یہ آپ کے دیکھنے والے routers کے دائرے سے باہر ہے۔",
+      "sections": {
+        "details": "تفصیلات",
+        "changes": "کیا بدلا"
+      },
+      "fields": {
+        "when": "کب",
+        "via": "کی طرف سے",
+        "object": "آبجیکٹ",
+        "revertOf": "واپس کرتا ہے",
+        "revertedBy": "دوبارہ کالعدم کیا گیا"
+      },
+      "openEntry": "واپس کیے گئے اندراج کو کھولیں",
+      "settingsObject": "ترتیبات",
+      "noChanges": "اس سیو میں کوئی تبدیلی نہیں ہوئی، اس لیے موازنہ کرنے کے لیے کچھ نہیں ہے۔"
+    },
+    "changes": {
+      "field": "فیلڈ",
+      "before": "قبل",
+      "after": "بعد",
+      "none": "کوئی تبدیلی نہیں"
+    },
+    "value": {
+      "notSet": "مقرر نہیں کیا گیا",
+      "notRecorded": "قدر ریکارڈ نہیں کی گئی",
+      "removed": "(ہٹایا گیا)",
+      "yes": "ہاں",
+      "no": "نہیں",
+      "none": "کوئی نہیں",
+      "complex": "بدلا گیا"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Redact",
+        "reversible": "قابل واپسی"
+      },
+      "logLevel": {
+        "debug": "ڈی بگ",
+        "info": "معلومات",
+        "warn": "انتباہ",
+        "error": "خرابی"
+      },
+      "serveWith": {
+        "client-model": "ماڈل جو کلائنٹ نے طلب کیا",
+        "models": "ماڈلز کی فہرست"
+      },
+      "fallbackStrategy": {
+        "next-best": "اگلا بہترین ماڈل",
+        "retry-after-cooldown": "کولڈاؤن کے بعد دوبارہ کوشش کریں",
+        "abort": "روکیں"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "نام",
+        "description": "تفصیل",
+        "kind": "قسم",
+        "candidates": "ممکنہ routers",
+        "models": "ماڈلز",
+        "notifications": "اطلاع کے چینلز",
+        "routingProfileId": "روٹنگ پروفائل",
+        "optimizerProfileId": "اوپٹیمائزر پروفائل",
+        "securityProfileId": "سیکیورٹی پروفائل",
+        "profileId": "پروفائل",
+        "securityEnabled": "سیکیورٹی",
+        "optimizersEnabled": "اوپٹیمائزر"
+      },
+      "profile": {
+        "label": "نام"
+      },
+      "settings": {
+        "notifications": "اطلاعات",
+        "integrations": "انضمام",
+        "prometheusAuthToken": "میٹرکس رسائی ٹوکن",
+        "sso": "سنگل سائن آن",
+        "port": "پورٹ",
+        "host": "ہوسٹ",
+        "dashboardEnabled": "ڈیش بورڈ",
+        "logLevel": "لاگ کی سطح",
+        "publicUrl": "عوامی URL",
+        "channel": "اپ ڈیٹ چینل",
+        "metricsEnabled": "میٹرکس",
+        "telemetry": "ٹیلیمیٹری",
+        "requireMfa": "دو-عنصری توثیق درکار ہے",
+        "defaultLanguage": "ڈیفالٹ زبان",
+        "providerRepos": "پرووائیڈر کیٹلاگ کے ذرائع",
+        "usageRetention": "استعمال کی مدت",
+        "traceContentRetentionHours": "ٹریس مواد کا تحفظ (گھنٹوں میں)",
+        "localLogin": "مقامی سائن ان"
+      },
+      "sub": {
+        "routingModelId": "روٹنگ ماڈل",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "فال بیک روٹنگ ماڈلز",
+        "policies": "پالیسیاں",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "فیصلہ ماڈل درجہ بندی",
+        "timeoutMs": "ٹائم آؤٹ",
+        "guardrails": "گардریل",
+        "pii": "PII تحفظ",
+        "optimizers": "اپٹیمائزرز",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "ٹریس مواد",
+        "moderationFallback": "اعتدال فال بیک",
+        "quotaPriority": "کوٹہ ماڈلز پہلے",
+        "quotaLastResort": "کوٹہ ماڈلز آخری آپشن",
+        "quotaConsumptionAlert": "کوٹہ استعمال الرٹ",
+        "keepModelInToolLoop": "ماڈل کو ٹول لوپ میں رکھیں",
+        "auxiliaryRequests": "ضمنی درخواستیں",
+        "inhibitCacheRewrites": "کیشے ری رائٹس سے اجتناب کریں",
+        "inhibitCostlierModels": "مہنگے ماڈلز سے بچیں",
+        "callConfig": "کال کی ترتیبات",
+        "privacyRequirements": "پرائیویسی کی ضروریات",
+        "exceptions": "استثناءات",
+        "selector": "سیلیکٹر",
+        "fallbackStrategy": "فال بیک حکمت عملی",
+        "label": "نام",
+        "enabled": "فعال",
+        "config": "ترتیبات",
+        "type": "قسم",
+        "model": "ماڈل",
+        "modelId": "ماڈل",
+        "modelIds": "ماڈلز",
+        "fallbackModelIds": "فال بیک ماڈلز",
+        "routerId": "Router",
+        "prompt": "پرامپٹ",
+        "limits": "حدود",
+        "limitsMode": "حدود کا طریقہ",
+        "minConfidence": "کم از کم اعتماد",
+        "serveWith": "کے ساتھ فراہم کیا گیا",
+        "channels": "چینلز",
+        "detectInjection": "پرامپٹ انجیکشن کا پتہ لگائیں",
+        "rules": "قواعد",
+        "mode": "موڈ",
+        "zeroRetention": "صفر تحفظ",
+        "noTraining": "کوئی تربیت نہیں",
+        "regions": "علاقے",
+        "verifiedOnly": "صرف تصدیق شدہ دعوے",
+        "id": "شناخت",
+        "name": "نام",
+        "action": "عمل",
+        "pattern": "پیٹرن",
+        "entities": "ادارے",
+        "policiesEnabled": "پالیسیاں فعال ہیں"
+      }
+    }
   },
   "usage": {
     "page": {

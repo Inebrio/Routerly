@@ -3668,7 +3668,8 @@
         "forbidden": "Interdit",
         "error": "Erreur"
       },
-      "refresh": "Rafraîchir"
+      "refresh": "Rafraîchir",
+      "withChanges": "Modifications de configuration uniquement"
     },
     "columns": {
       "timestamp": "Horodatage",
@@ -3684,7 +3685,179 @@
       "page": "Page {{page}} sur {{totalPages}}",
       "total": "({{count}} au total)"
     },
-    "noPermission": "Vous n'avez pas la permission de voir le journal d'audit."
+    "noPermission": "Vous n'avez pas la permission de voir le journal d'audit.",
+    "summary": {
+      "changed": "Modifié : {{fields}}",
+      "changedMore": "Modifié : {{fields}} et {{count}} de plus",
+      "noChanges": "Enregistré, rien n'a changé"
+    },
+    "actions": {
+      "router_update": "Router modifié",
+      "router_profiles_update": "Profils du router modifiés",
+      "profile_update": "Profil modifié",
+      "settings_update": "Paramètres modifiés"
+    },
+    "via": {
+      "session": "Tableau de bord",
+      "api_token": "Jeton API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Entrée d'audit",
+      "back": "Retour au journal d'audit",
+      "notFoundTitle": "Entrée introuvable",
+      "notFoundBody": "Il n’y a pas d’entrée d’audit {{id}}, ou elle est en dehors des routeurs que vous pouvez voir.",
+      "sections": {
+        "details": "Détails",
+        "changes": "Modifications"
+      },
+      "fields": {
+        "when": "Quand",
+        "via": "Depuis",
+        "object": "Objet",
+        "revertOf": "Annule",
+        "revertedBy": "Annulé par"
+      },
+      "openEntry": "Ouvrir l'entrée annulée",
+      "settingsObject": "Paramètres",
+      "noChanges": "Cet enregistrement n’a rien modifié, donc rien à comparer."
+    },
+    "changes": {
+      "field": "Champ",
+      "before": "Avant",
+      "after": "Après",
+      "none": "Aucun changement"
+    },
+    "value": {
+      "notSet": "Non défini",
+      "notRecorded": "Valeur non enregistrée",
+      "removed": "(supprimé)",
+      "yes": "Oui",
+      "no": "Non",
+      "none": "Aucun",
+      "complex": "Modifié"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrateur",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Caviardage",
+        "reversible": "Réversible"
+      },
+      "logLevel": {
+        "debug": "Débogage",
+        "info": "Info",
+        "warn": "Avertissement",
+        "error": "Erreur"
+      },
+      "serveWith": {
+        "client-model": "Le modèle demandé par le client",
+        "models": "Une liste de modèles"
+      },
+      "fallbackStrategy": {
+        "next-best": "Modèle suivant meilleur",
+        "retry-after-cooldown": "Réessayer après temporisation",
+        "abort": "Arrêter"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nom",
+        "description": "Description",
+        "kind": "Type",
+        "candidates": "Routeurs candidats",
+        "models": "Modèles",
+        "notifications": "Canaux de notification",
+        "routingProfileId": "Profil de routage",
+        "optimizerProfileId": "Profil d'optimisation",
+        "securityProfileId": "Profil de sécurité",
+        "profileId": "Profil",
+        "securityEnabled": "Sécurité",
+        "optimizersEnabled": "Optimiseurs"
+      },
+      "profile": {
+        "label": "Nom"
+      },
+      "settings": {
+        "notifications": "Notifications",
+        "integrations": "Intégrations",
+        "prometheusAuthToken": "Jeton d'accès aux métriques",
+        "sso": "Authentification unique",
+        "port": "Port",
+        "host": "Hôte",
+        "dashboardEnabled": "Tableau de bord",
+        "logLevel": "Niveau de journalisation",
+        "publicUrl": "URL publique",
+        "channel": "Canal de mise à jour",
+        "metricsEnabled": "Métriques",
+        "telemetry": "Télémétrie",
+        "requireMfa": "Exiger l’authentification à deux facteurs",
+        "defaultLanguage": "Langue par défaut",
+        "providerRepos": "Sources du catalogue fournisseur",
+        "usageRetention": "Rétention d’usage",
+        "traceContentRetentionHours": "Durée de conservation du contenu des traces (heures)",
+        "localLogin": "Connexion locale"
+      },
+      "sub": {
+        "routingModelId": "Modèle de routage",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Modèles de routage de secours",
+        "policies": "Politiques",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Classement du modèle de décision",
+        "timeoutMs": "Délai d'attente",
+        "guardrails": "Garde-fous",
+        "pii": "Protection des données personnelles (PII)",
+        "optimizers": "Optimiseurs",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Contenu de la trace",
+        "moderationFallback": "Solution de repli de modération",
+        "quotaPriority": "Modèles avec quota prioritaires",
+        "quotaLastResort": "Modèles avec quota en dernier recours",
+        "quotaConsumptionAlert": "Alerte de consommation de quota",
+        "keepModelInToolLoop": "Garder le modèle dans une boucle d'outil",
+        "auxiliaryRequests": "Requêtes auxiliaires",
+        "inhibitCacheRewrites": "Éviter la réécriture du cache",
+        "inhibitCostlierModels": "Éviter les modèles plus coûteux",
+        "callConfig": "Paramètres d'appel",
+        "privacyRequirements": "Exigences de confidentialité",
+        "exceptions": "Exceptions",
+        "selector": "Sélecteur",
+        "fallbackStrategy": "Stratégie de repli",
+        "label": "Nom",
+        "enabled": "Activé",
+        "config": "Paramètres",
+        "type": "Type",
+        "model": "Modèle",
+        "modelId": "Modèle",
+        "modelIds": "Modèles",
+        "fallbackModelIds": "Modèles de repli",
+        "routerId": "Router",
+        "prompt": "Invite",
+        "limits": "Limites",
+        "limitsMode": "Mode des limites",
+        "minConfidence": "Confiance minimale",
+        "serveWith": "Servi avec",
+        "channels": "Canaux",
+        "detectInjection": "Détecter l'injection d'invite",
+        "rules": "Règles",
+        "mode": "Mode",
+        "zeroRetention": "Rétention nulle",
+        "noTraining": "Pas d'entraînement",
+        "regions": "Régions",
+        "verifiedOnly": "Réclamations vérifiées uniquement",
+        "id": "ID",
+        "name": "Nom",
+        "action": "Action",
+        "pattern": "Modèle",
+        "entities": "Entités",
+        "policiesEnabled": "Politiques activées"
+      }
+    }
   },
   "usage": {
     "page": {

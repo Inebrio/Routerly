@@ -3707,7 +3707,8 @@
         "forbidden": "Vietato",
         "error": "Errore"
       },
-      "refresh": "Aggiorna"
+      "refresh": "Aggiorna",
+      "withChanges": "Solo modifiche di configurazione"
     },
     "columns": {
       "timestamp": "Data e ora",
@@ -3723,7 +3724,179 @@
       "page": "Pagina {{page}} di {{totalPages}}",
       "total": "({{count}} in totale)"
     },
-    "noPermission": "Non hai il permesso di visualizzare il registro audit."
+    "noPermission": "Non hai il permesso di visualizzare il registro audit.",
+    "summary": {
+      "changed": "Modificato: {{fields}}",
+      "changedMore": "Modificato: {{fields}} e altri {{count}}",
+      "noChanges": "Salvato, nessuna modifica"
+    },
+    "actions": {
+      "router_update": "Router modificato",
+      "router_profiles_update": "Profili del router modificati",
+      "profile_update": "Profilo modificato",
+      "settings_update": "Impostazioni modificate"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "Token API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Voce di audit",
+      "back": "Torna al registro audit",
+      "notFoundTitle": "Voce non trovata",
+      "notFoundBody": "Non esiste alcuna voce di audit {{id}}, oppure è fuori dai router che puoi vedere.",
+      "sections": {
+        "details": "Dettagli",
+        "changes": "Cosa è cambiato"
+      },
+      "fields": {
+        "when": "Quando",
+        "via": "Da",
+        "object": "Oggetto",
+        "revertOf": "Annulla la voce",
+        "revertedBy": "Annullato da"
+      },
+      "openEntry": "Apri la voce annullata",
+      "settingsObject": "Impostazioni",
+      "noChanges": "Questo salvataggio non ha apportato modifiche, quindi non c'è niente da confrontare."
+    },
+    "changes": {
+      "field": "Campo",
+      "before": "Prima",
+      "after": "Dopo",
+      "none": "Nessuna modifica"
+    },
+    "value": {
+      "notSet": "Non impostato",
+      "notRecorded": "Valore non registrato",
+      "removed": "(rimosso)",
+      "yes": "Sì",
+      "no": "No",
+      "none": "Nessuno",
+      "complex": "Modificato"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Redigi",
+        "reversible": "Rimovibile"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Avviso",
+        "error": "Errore"
+      },
+      "serveWith": {
+        "client-model": "Il modello richiesto dal client",
+        "models": "Una lista di modelli"
+      },
+      "fallbackStrategy": {
+        "next-best": "Prossimo modello migliore",
+        "retry-after-cooldown": "Riprova dopo il cooldown",
+        "abort": "Interrompi"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nome",
+        "description": "Descrizione",
+        "kind": "Tipo",
+        "candidates": "Router candidati",
+        "models": "Modelli",
+        "notifications": "Canali di notifica",
+        "routingProfileId": "Profilo di routing",
+        "optimizerProfileId": "Profilo ottimizzatore",
+        "securityProfileId": "Profilo di sicurezza",
+        "profileId": "Profilo",
+        "securityEnabled": "Sicurezza",
+        "optimizersEnabled": "Ottimizzatori"
+      },
+      "profile": {
+        "label": "Nome"
+      },
+      "settings": {
+        "notifications": "Notifiche",
+        "integrations": "Integrazioni",
+        "prometheusAuthToken": "Token di accesso metriche",
+        "sso": "Accesso unico (SSO)",
+        "port": "Porta",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Livello di log",
+        "publicUrl": "URL pubblico",
+        "channel": "Canale di aggiornamento",
+        "metricsEnabled": "Metriche",
+        "telemetry": "Telemetria",
+        "requireMfa": "Richiedi autenticazione a due fattori",
+        "defaultLanguage": "Lingua predefinita",
+        "providerRepos": "Fonti catalogo provider",
+        "usageRetention": "Conservazione utilizzi",
+        "traceContentRetentionHours": "Conservazione contenuti tracciamento (ore)",
+        "localLogin": "Accesso locale"
+      },
+      "sub": {
+        "routingModelId": "Modello di instradamento",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Modelli di instradamento di riserva",
+        "policies": "Policy",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Classifica modello decisionale",
+        "timeoutMs": "Timeout",
+        "guardrails": "Guardrail",
+        "pii": "Protezione PII",
+        "optimizers": "Ottimizzatori",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Contenuto trace",
+        "moderationFallback": "Moderazione di riserva",
+        "quotaPriority": "Priorità modelli quota",
+        "quotaLastResort": "Quota modelli ultima risorsa",
+        "quotaConsumptionAlert": "Avviso consumo quota",
+        "keepModelInToolLoop": "Mantieni il modello in un ciclo di strumenti",
+        "auxiliaryRequests": "Richieste ausiliarie",
+        "inhibitCacheRewrites": "Evita riscritture cache",
+        "inhibitCostlierModels": "Evita modelli più costosi",
+        "callConfig": "Impostazioni chiamata",
+        "privacyRequirements": "Requisiti di privacy",
+        "exceptions": "Eccezioni",
+        "selector": "Selettore",
+        "fallbackStrategy": "Strategia di riserva",
+        "label": "Nome",
+        "enabled": "Abilitato",
+        "config": "Impostazioni",
+        "type": "Tipo",
+        "model": "Modello",
+        "modelId": "Modello",
+        "modelIds": "Modelli",
+        "fallbackModelIds": "Modelli di riserva",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limiti",
+        "limitsMode": "Modalità limiti",
+        "minConfidence": "Fiducia minima",
+        "serveWith": "Servito con",
+        "channels": "Canali",
+        "detectInjection": "Rileva iniezione prompt",
+        "rules": "Regole",
+        "mode": "Modalità",
+        "zeroRetention": "Nessuna conservazione dei dati",
+        "noTraining": "Nessun addestramento",
+        "regions": "Regioni",
+        "verifiedOnly": "Solo richieste verificate",
+        "id": "ID",
+        "name": "Nome",
+        "action": "Azione",
+        "pattern": "Modello",
+        "entities": "Entità",
+        "policiesEnabled": "Policy attive"
+      }
+    }
   },
   "usage": {
     "page": {

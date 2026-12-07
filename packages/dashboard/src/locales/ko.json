@@ -3668,7 +3668,8 @@
         "forbidden": "금지됨",
         "error": "오류"
       },
-      "refresh": "새로고침"
+      "refresh": "새로고침",
+      "withChanges": "구성 변경만"
     },
     "columns": {
       "timestamp": "타임스탬프",
@@ -3684,7 +3685,179 @@
       "page": "페이지 {{page}}/{{totalPages}}",
       "total": "({{count}}개 총계)"
     },
-    "noPermission": "감사 로그를 볼 권한이 없습니다."
+    "noPermission": "감사 로그를 볼 권한이 없습니다.",
+    "summary": {
+      "changed": "변경됨: {{fields}}",
+      "changedMore": "변경됨: {{fields}} 및 추가 {{count}}개",
+      "noChanges": "저장됨, 변경된 내용 없음"
+    },
+    "actions": {
+      "router_update": "Router 변경됨",
+      "router_profiles_update": "Router 프로필 변경됨",
+      "profile_update": "프로필 변경됨",
+      "settings_update": "설정 변경됨"
+    },
+    "via": {
+      "session": "대시보드",
+      "api_token": "API 토큰",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "감사 항목",
+      "back": "감사 로그로 돌아가기",
+      "notFoundTitle": "항목을 찾을 수 없습니다",
+      "notFoundBody": "감사 항목 {{id}}가 없거나 볼 수 있는 router 범위를 벗어났습니다.",
+      "sections": {
+        "details": "세부 정보",
+        "changes": "변경 내용"
+      },
+      "fields": {
+        "when": "시기",
+        "via": "출처",
+        "object": "대상",
+        "revertOf": "되돌림",
+        "revertedBy": "되돌린 사용자"
+      },
+      "openEntry": "되돌려진 항목 열기",
+      "settingsObject": "설정",
+      "noChanges": "이번 저장은 변경된 내용이 없어 비교할 것이 없습니다."
+    },
+    "changes": {
+      "field": "필드",
+      "before": "이전 값",
+      "after": "변경 후",
+      "none": "변경 없음"
+    },
+    "value": {
+      "notSet": "설정되지 않음",
+      "notRecorded": "값이 기록되지 않음",
+      "removed": "(제거됨)",
+      "yes": "예",
+      "no": "아니오",
+      "none": "없음",
+      "complex": "변경됨"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "숨김",
+        "reversible": "복원 가능"
+      },
+      "logLevel": {
+        "debug": "디버그",
+        "info": "정보",
+        "warn": "경고",
+        "error": "오류"
+      },
+      "serveWith": {
+        "client-model": "클라이언트가 요청한 모델",
+        "models": "모델 목록"
+      },
+      "fallbackStrategy": {
+        "next-best": "다음 최적 모델",
+        "retry-after-cooldown": "쿨다운 후 재시도",
+        "abort": "중지"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "이름",
+        "description": "설명",
+        "kind": "종류",
+        "candidates": "후보 router들",
+        "models": "모델들",
+        "notifications": "알림 채널",
+        "routingProfileId": "라우팅 프로필",
+        "optimizerProfileId": "최적화 프로필",
+        "securityProfileId": "보안 프로필",
+        "profileId": "프로필",
+        "securityEnabled": "보안",
+        "optimizersEnabled": "최적화기"
+      },
+      "profile": {
+        "label": "이름"
+      },
+      "settings": {
+        "notifications": "알림",
+        "integrations": "통합",
+        "prometheusAuthToken": "메트릭 액세스 토큰",
+        "sso": "싱글 사인온",
+        "port": "포트",
+        "host": "호스트",
+        "dashboardEnabled": "대시보드",
+        "logLevel": "로그 레벨",
+        "publicUrl": "공개 URL",
+        "channel": "업데이트 채널",
+        "metricsEnabled": "메트릭",
+        "telemetry": "원격 측정",
+        "requireMfa": "2단계 인증 요구",
+        "defaultLanguage": "기본 언어",
+        "providerRepos": "프로바이더 카탈로그 출처",
+        "usageRetention": "사용 데이터 보관",
+        "traceContentRetentionHours": "추적 내용 보관 시간",
+        "localLogin": "로컬 로그인"
+      },
+      "sub": {
+        "routingModelId": "라우팅 모델",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "대체 라우팅 모델",
+        "policies": "정책",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "의사결정 모델 순위",
+        "timeoutMs": "타임아웃",
+        "guardrails": "가드레일",
+        "pii": "PII 보호",
+        "optimizers": "최적화기",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "추적 내용",
+        "moderationFallback": "모더레이션 대체",
+        "quotaPriority": "쿼터 모델 우선",
+        "quotaLastResort": "쿼터 모델 최후 수단",
+        "quotaConsumptionAlert": "쿼터 사용 경고",
+        "keepModelInToolLoop": "도구 루프 내 모델 유지",
+        "auxiliaryRequests": "보조 요청",
+        "inhibitCacheRewrites": "캐시 재작성 방지",
+        "inhibitCostlierModels": "비용이 높은 모델 회피",
+        "callConfig": "호출 설정",
+        "privacyRequirements": "개인정보 보호 요구사항",
+        "exceptions": "예외",
+        "selector": "선택기",
+        "fallbackStrategy": "대체 전략",
+        "label": "이름",
+        "enabled": "활성화됨",
+        "config": "설정",
+        "type": "유형",
+        "model": "모델",
+        "modelId": "모델",
+        "modelIds": "모델들",
+        "fallbackModelIds": "대체 모델",
+        "routerId": "Router",
+        "prompt": "프롬프트",
+        "limits": "제한",
+        "limitsMode": "제한 모드",
+        "minConfidence": "최소 신뢰도",
+        "serveWith": "제공 대상",
+        "channels": "채널",
+        "detectInjection": "프롬프트 인젝션 탐지",
+        "rules": "규칙",
+        "mode": "모드",
+        "zeroRetention": "제로 보존",
+        "noTraining": "학습 없음",
+        "regions": "지역",
+        "verifiedOnly": "검증된 클레임만",
+        "id": "ID",
+        "name": "이름",
+        "action": "동작",
+        "pattern": "패턴",
+        "entities": "엔터티",
+        "policiesEnabled": "정책 활성화됨"
+      }
+    }
   },
   "usage": {
     "page": {

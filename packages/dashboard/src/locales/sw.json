@@ -3668,7 +3668,8 @@
         "forbidden": "Harufu",
         "error": "Hitilafu"
       },
-      "refresh": "Kutengeneza upya"
+      "refresh": "Kutengeneza upya",
+      "withChanges": "Mabadiliko ya usanidi pekee"
     },
     "columns": {
       "timestamp": "Wakati",
@@ -3684,7 +3685,179 @@
       "page": "Ukurasa {{page}} wa {{totalPages}}",
       "total": "({{count}} jumla)"
     },
-    "noPermission": "Huna ruhusa ya kuona kumbukumbu ya ukaguzi."
+    "noPermission": "Huna ruhusa ya kuona kumbukumbu ya ukaguzi.",
+    "summary": {
+      "changed": "Imebadilika: {{fields}}",
+      "changedMore": "Imebadilika: {{fields}} na {{count}} zaidi",
+      "noChanges": "Imehifadhiwa, hakuna kilichobadilika"
+    },
+    "actions": {
+      "router_update": "Router imetengenezwa upya",
+      "router_profiles_update": "Profaili za router zimebadilika",
+      "profile_update": "Profaili imebadilika",
+      "settings_update": "Mipangilio imebadilika"
+    },
+    "via": {
+      "session": "Dashibodi",
+      "api_token": "Tokeni ya API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Kuingia kwa ukaguzi",
+      "back": "Rudi kwenye kumbukumbu za ukaguzi",
+      "notFoundTitle": "Kuingia hakikupatikana",
+      "notFoundBody": "Hakuna kuingia kwa ukaguzi {{id}}, au iko nje ya ma-router unayoweza kuona.",
+      "sections": {
+        "details": "Maelezo",
+        "changes": "Kilichobadilika"
+      },
+      "fields": {
+        "when": "Wakati",
+        "via": "Kutoka",
+        "object": "Kipengee",
+        "revertOf": "Inarudisha",
+        "revertedBy": "Imerejeshwa na"
+      },
+      "openEntry": "Fungua kuingia ambako imefutwa",
+      "settingsObject": "Mipangilio",
+      "noChanges": "Hifadhi hii haikubadilisha chochote, kwa hivyo hakuna cha kulinganisha."
+    },
+    "changes": {
+      "field": "Sehemu",
+      "before": "Kabla",
+      "after": "Baada",
+      "none": "Hakuna mabadiliko"
+    },
+    "value": {
+      "notSet": "Haijatekwa",
+      "notRecorded": "Thamani haijarekodiwa",
+      "removed": "(imeondolewa)",
+      "yes": "Ndiyo",
+      "no": "Hapana",
+      "none": "Hakuna",
+      "complex": "Imebadilika"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Mratibu",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Futa",
+        "reversible": "Inayoweza kurudiwa"
+      },
+      "logLevel": {
+        "debug": "Uchambuzi",
+        "info": "Taarifa",
+        "warn": "Kiwango cha tahadhari",
+        "error": "Hitilafu"
+      },
+      "serveWith": {
+        "client-model": "Mfano ulioombwa na mteja",
+        "models": "Orodha ya mifano"
+      },
+      "fallbackStrategy": {
+        "next-best": "Mfano bora unaofuata",
+        "retry-after-cooldown": "Jaribu tena baada ya kuweka baridi",
+        "abort": "Simama"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Jina",
+        "description": "Maelezo",
+        "kind": "Aina",
+        "candidates": "Routere wa wagombea",
+        "models": "Mifano",
+        "notifications": "Njia za arifa",
+        "routingProfileId": "Wasifu wa upitishaji",
+        "optimizerProfileId": "Wasifu wa optimizer",
+        "securityProfileId": "Wasifu wa usalama",
+        "profileId": "Wasifu",
+        "securityEnabled": "Usalama",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Jina"
+      },
+      "settings": {
+        "notifications": "Arifa",
+        "integrations": "Muunganiko",
+        "prometheusAuthToken": "Tokeni ya ufikiaji wa vipimo",
+        "sso": "Ingia mara moja",
+        "port": "Puuzi",
+        "host": "Mwenyeji",
+        "dashboardEnabled": "Dashibodi",
+        "logLevel": "Kiwango cha logi",
+        "publicUrl": "URL ya umma",
+        "channel": "Kituo cha masasisho",
+        "metricsEnabled": "Vipimo",
+        "telemetry": "Telemetry",
+        "requireMfa": "Lazimisha uthibitishaji wa sehemu mbili",
+        "defaultLanguage": "Lugha ya msingi",
+        "providerRepos": "Vyanzo vya orodha ya wasambazaji",
+        "usageRetention": "Uhifadhi wa matumizi",
+        "traceContentRetentionHours": "Uhifadhi wa maudhui ya ufuatiliaji kwa saa",
+        "localLogin": "Ingia kwa ndani"
+      },
+      "sub": {
+        "routingModelId": "Mfano wa usambazaji",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Mifano ya usambazaji ya dharura",
+        "policies": "Sera",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Kuweka kipaumbele kwa mfano wa uamuzi",
+        "timeoutMs": "Muda wa kusitisha",
+        "guardrails": "Vizuizi",
+        "pii": "Ulinzi wa PII",
+        "optimizers": "Wanaboreshaji",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Yaliyomo ya ufuatiliaji",
+        "moderationFallback": "Dharura ya uangalizi",
+        "quotaPriority": "Mifano ya sehemu kipaumbele kwanza",
+        "quotaLastResort": "Mifano ya sehemu kwa dharura mwisho",
+        "quotaConsumptionAlert": "Onyo la matumizi ya sehemu",
+        "keepModelInToolLoop": "Weka mfano katika mzunguko wa zana",
+        "auxiliaryRequests": "Maombi ya ziada",
+        "inhibitCacheRewrites": "Zuia marekebisho ya cache",
+        "inhibitCostlierModels": "Zuia mifano gharama zaidi",
+        "callConfig": "Mipangilio ya simu",
+        "privacyRequirements": "Mahitaji ya faragha",
+        "exceptions": "Isipokuwa",
+        "selector": "Mchaguzi",
+        "fallbackStrategy": "Mbinu ya dharura",
+        "label": "Jina",
+        "enabled": "Imewezeshwa",
+        "config": "Mipangilio",
+        "type": "Aina",
+        "model": "Mfano",
+        "modelId": "Mfano",
+        "modelIds": "Mifano",
+        "fallbackModelIds": "Mifano ya dharura",
+        "routerId": "Router",
+        "prompt": "Chipukizi",
+        "limits": "Mikomo",
+        "limitsMode": "Hali ya mikomo",
+        "minConfidence": "Uaminifu wa chini kabisa",
+        "serveWith": "Imetolewa na",
+        "channels": "Njia",
+        "detectInjection": "Gundua sindano ya chipukizi",
+        "rules": "Sheria",
+        "mode": "Hali",
+        "zeroRetention": "Hakuna uhifadhi",
+        "noTraining": "Hakuna mafunzo",
+        "regions": "Mikoa",
+        "verifiedOnly": "Madai yaliyohakiki pekee",
+        "id": "Kitambulisho",
+        "name": "Jina",
+        "action": "Kitendo",
+        "pattern": "Mfumo",
+        "entities": "Vitu",
+        "policiesEnabled": "Sera zimewashwa"
+      }
+    }
   },
   "usage": {
     "page": {

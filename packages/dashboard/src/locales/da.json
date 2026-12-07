@@ -3668,7 +3668,8 @@
         "forbidden": "Forbudt",
         "error": "Fejl"
       },
-      "refresh": "Opdater"
+      "refresh": "Opdater",
+      "withChanges": "Kun konfigurationsændringer"
     },
     "columns": {
       "timestamp": "Tidsstempel",
@@ -3684,7 +3685,179 @@
       "page": "Side {{page}} af {{totalPages}}",
       "total": "({{count}} i alt)"
     },
-    "noPermission": "Du har ikke tilladelse til at se revisionsloggen."
+    "noPermission": "Du har ikke tilladelse til at se revisionsloggen.",
+    "summary": {
+      "changed": "Ændret: {{fields}}",
+      "changedMore": "Ændret: {{fields}} og {{count}} mere",
+      "noChanges": "Gemt, intet ændret"
+    },
+    "actions": {
+      "router_update": "Router ændret",
+      "router_profiles_update": "Router-profiler ændret",
+      "profile_update": "Profil ændret",
+      "settings_update": "Indstillinger ændret"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Revision post",
+      "back": "Tilbage til revisionslog",
+      "notFoundTitle": "Post ikke fundet",
+      "notFoundBody": "Der findes ingen revisionspost {{id}}, eller den er uden for de routere, du kan se.",
+      "sections": {
+        "details": "Detaljer",
+        "changes": "Hvad ændrede sig"
+      },
+      "fields": {
+        "when": "Hvornår",
+        "via": "Fra",
+        "object": "Objekt",
+        "revertOf": "Ophæver",
+        "revertedBy": "Ophævet af"
+      },
+      "openEntry": "Åbn den ophævede post",
+      "settingsObject": "Indstillinger",
+      "noChanges": "Denne gemning ændrede ingenting, så der er intet at sammenligne."
+    },
+    "changes": {
+      "field": "Felt",
+      "before": "Før",
+      "after": "Efter",
+      "none": "Ingen ændringer"
+    },
+    "value": {
+      "notSet": "Ikke sat",
+      "notRecorded": "Værdi ikke registreret",
+      "removed": "(fjernet)",
+      "yes": "Ja",
+      "no": "Nej",
+      "none": "Ingen",
+      "complex": "Ændret"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Rediger",
+        "reversible": "Omvendelig"
+      },
+      "logLevel": {
+        "debug": "Fejlfinding",
+        "info": "Info",
+        "warn": "Advarsel",
+        "error": "Fejl"
+      },
+      "serveWith": {
+        "client-model": "Modellen klienten bad om",
+        "models": "En liste over modeller"
+      },
+      "fallbackStrategy": {
+        "next-best": "Næstbedste model",
+        "retry-after-cooldown": "Prøv igen efter afkøling",
+        "abort": "Stop"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Navn",
+        "description": "Beskrivelse",
+        "kind": "Type",
+        "candidates": "Kandidat-routere",
+        "models": "Modeller",
+        "notifications": "Notifikationskanaler",
+        "routingProfileId": "Routing-profil",
+        "optimizerProfileId": "Optimeringsprofil",
+        "securityProfileId": "Sikkerhedsprofil",
+        "profileId": "Profil",
+        "securityEnabled": "Sikkerhed",
+        "optimizersEnabled": "Optimeringer"
+      },
+      "profile": {
+        "label": "Navn"
+      },
+      "settings": {
+        "notifications": "Notifikationer",
+        "integrations": "Integrationer",
+        "prometheusAuthToken": "Token til metriktilladelse",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Vært",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Logniveau",
+        "publicUrl": "Offentlig URL",
+        "channel": "Opdateringskanal",
+        "metricsEnabled": "Metrikker",
+        "telemetry": "Telemetri",
+        "requireMfa": "Krav om tofaktorgodkendelse",
+        "defaultLanguage": "Standard sprog",
+        "providerRepos": "Kilde til providerkatalog",
+        "usageRetention": "Bevaring af brug",
+        "traceContentRetentionHours": "Bevaring af trace-indhold",
+        "localLogin": "Lokal login"
+      },
+      "sub": {
+        "routingModelId": "Routingmodel",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback routingmodeller",
+        "policies": "Politikker",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Beslutningsmodelrangering",
+        "timeoutMs": "Timeout",
+        "guardrails": "Værn",
+        "pii": "PII-beskyttelse",
+        "optimizers": "Optimeringer",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Sporingsindhold",
+        "moderationFallback": "Fallback for moderation",
+        "quotaPriority": "Kvotemodeller først",
+        "quotaLastResort": "Kvotemodeller som sidste udvej",
+        "quotaConsumptionAlert": "Kvoteforbrugsadvarsel",
+        "keepModelInToolLoop": "Behold modellen i værktøjssløjfen",
+        "auxiliaryRequests": "Supplerende forespørgsler",
+        "inhibitCacheRewrites": "Undgå cache-overskrivninger",
+        "inhibitCostlierModels": "Undgå dyrere modeller",
+        "callConfig": "Opkaldsindstillinger",
+        "privacyRequirements": "Privatlivskrav",
+        "exceptions": "Undtagelser",
+        "selector": "Vælger",
+        "fallbackStrategy": "Fallback-strategi",
+        "label": "Navn",
+        "enabled": "Aktiveret",
+        "config": "Indstillinger",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modeller",
+        "fallbackModelIds": "Fallback-modeller",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Grænser",
+        "limitsMode": "Grænsetilstand",
+        "minConfidence": "Minimum tillid",
+        "serveWith": "Serveres med",
+        "channels": "Kanaler",
+        "detectInjection": "Registrer prompt-injektion",
+        "rules": "Regler",
+        "mode": "Tilstand",
+        "zeroRetention": "Ingen lagring",
+        "noTraining": "Ingen træning",
+        "regions": "Regioner",
+        "verifiedOnly": "Kun verificerede påstande",
+        "id": "ID",
+        "name": "Navn",
+        "action": "Handling",
+        "pattern": "Mønster",
+        "entities": "Enheder",
+        "policiesEnabled": "Politikker aktiveret"
+      }
+    }
   },
   "usage": {
     "page": {

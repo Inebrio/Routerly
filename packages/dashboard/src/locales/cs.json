@@ -3668,7 +3668,8 @@
         "forbidden": "Zakázáno",
         "error": "Chyba"
       },
-      "refresh": "Obnovit"
+      "refresh": "Obnovit",
+      "withChanges": "Pouze změny konfigurace"
     },
     "columns": {
       "timestamp": "Časové razítko",
@@ -3684,7 +3685,179 @@
       "page": "Stránka {{page}} z {{totalPages}}",
       "total": "(celkem {{count}})"
     },
-    "noPermission": "Nemáte oprávnění zobrazit auditní záznamy."
+    "noPermission": "Nemáte oprávnění zobrazit auditní záznamy.",
+    "summary": {
+      "changed": "Změněno: {{fields}}",
+      "changedMore": "Změněno: {{fields}} a dalších {{count}}",
+      "noChanges": "Uloženo, nic se nezměnilo"
+    },
+    "actions": {
+      "router_update": "Router změněn",
+      "router_profiles_update": "Profily routeru byly změněny",
+      "profile_update": "Profil změněn",
+      "settings_update": "Nastavení změněno"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Záznam auditu",
+      "back": "Zpět do protokolu auditu",
+      "notFoundTitle": "Záznam nenalezen",
+      "notFoundBody": "Záznam auditu {{id}} neexistuje nebo není v rámci routerů, které můžete vidět.",
+      "sections": {
+        "details": "Detaily",
+        "changes": "Co se změnilo"
+      },
+      "fields": {
+        "when": "Kdy",
+        "via": "Odkud",
+        "object": "Objekt",
+        "revertOf": "Vrací",
+        "revertedBy": "Vráceno záznamem"
+      },
+      "openEntry": "Otevřít vrácený záznam",
+      "settingsObject": "Nastavení",
+      "noChanges": "Toto uložení nic nezměnilo, proto není co porovnávat."
+    },
+    "changes": {
+      "field": "Pole",
+      "before": "Před",
+      "after": "Po",
+      "none": "Žádné změny"
+    },
+    "value": {
+      "notSet": "Není nastaveno",
+      "notRecorded": "Hodnota nezaznamenána",
+      "removed": "(odstraněno)",
+      "yes": "Ano",
+      "no": "Ne",
+      "none": "Žádné",
+      "complex": "Změněno"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Zamaskovat",
+        "reversible": "Obousměrný"
+      },
+      "logLevel": {
+        "debug": "Ladění",
+        "info": "Informace",
+        "warn": "Varování",
+        "error": "Chyba"
+      },
+      "serveWith": {
+        "client-model": "Model požadovaný klientem",
+        "models": "Seznam modelů"
+      },
+      "fallbackStrategy": {
+        "next-best": "Další nejlepší model",
+        "retry-after-cooldown": "Zkusit po odpočinku",
+        "abort": "Zastavit"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Název",
+        "description": "Popis",
+        "kind": "Typ",
+        "candidates": "Kandidátní routery",
+        "models": "Modely",
+        "notifications": "Notifikační kanály",
+        "routingProfileId": "Routingový profil",
+        "optimizerProfileId": "Optimalizační profil",
+        "securityProfileId": "Bezpečnostní profil",
+        "profileId": "Profil",
+        "securityEnabled": "Bezpečnost",
+        "optimizersEnabled": "Optimalizátory"
+      },
+      "profile": {
+        "label": "Název"
+      },
+      "settings": {
+        "notifications": "Notifikace",
+        "integrations": "Integrace",
+        "prometheusAuthToken": "Token přístupu k metrikám",
+        "sso": "Jednotné přihlášení",
+        "port": "Port",
+        "host": "Hostitel",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Úroveň logu",
+        "publicUrl": "Veřejná URL",
+        "channel": "Aktualizační kanál",
+        "metricsEnabled": "Metriky",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Vyžadovat dvoufaktorové ověření",
+        "defaultLanguage": "Výchozí jazyk",
+        "providerRepos": "Zdroje katalogu poskytovatelů",
+        "usageRetention": "Uchovávání použití",
+        "traceContentRetentionHours": "Doba uchování obsahu tras",
+        "localLogin": "Místní přihlášení"
+      },
+      "sub": {
+        "routingModelId": "Směrovací model",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Záložní směrovací modely",
+        "policies": "Zásady",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Řazení rozhodovacího modelu",
+        "timeoutMs": "Časový limit",
+        "guardrails": "Ochranné prvky",
+        "pii": "Ochrana PII",
+        "optimizers": "Optimalizátory",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Obsah sledování",
+        "moderationFallback": "Záložní moderace",
+        "quotaPriority": "Modely podle kvóty prioritně",
+        "quotaLastResort": "Modely podle kvóty nakonec",
+        "quotaConsumptionAlert": "Upozornění na spotřebu kvóty",
+        "keepModelInToolLoop": "Udržovat model v nástrojové smyčce",
+        "auxiliaryRequests": "Pomocné požadavky",
+        "inhibitCacheRewrites": "Zabránit přepisům cache",
+        "inhibitCostlierModels": "Zabránit dražším modelům",
+        "callConfig": "Nastavení volání",
+        "privacyRequirements": "Požadavky na soukromí",
+        "exceptions": "Výjimky",
+        "selector": "Volba",
+        "fallbackStrategy": "Záložní strategie",
+        "label": "Název",
+        "enabled": "Povoleno",
+        "config": "Nastavení",
+        "type": "Typ",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modely",
+        "fallbackModelIds": "Záložní modely",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limity",
+        "limitsMode": "Režim limitů",
+        "minConfidence": "Minimální důvěra",
+        "serveWith": "Poskytováno s",
+        "channels": "Kanály",
+        "detectInjection": "Detekovat injekci promptu",
+        "rules": "Pravidla",
+        "mode": "Režim",
+        "zeroRetention": "Žádné uchovávání",
+        "noTraining": "Žádný trénink",
+        "regions": "Regiony",
+        "verifiedOnly": "Pouze ověřená tvrzení",
+        "id": "ID",
+        "name": "Název",
+        "action": "Akce",
+        "pattern": "Vzorec",
+        "entities": "Entity",
+        "policiesEnabled": "Politiky povoleny"
+      }
+    }
   },
   "usage": {
     "page": {

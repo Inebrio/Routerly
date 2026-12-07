@@ -3668,7 +3668,8 @@
         "forbidden": "Terlarang",
         "error": "Kesalahan"
       },
-      "refresh": "Segarkan"
+      "refresh": "Segarkan",
+      "withChanges": "Hanya perubahan konfigurasi"
     },
     "columns": {
       "timestamp": "Timestamp",
@@ -3684,7 +3685,179 @@
       "page": "Halaman {{page}} dari {{totalPages}}",
       "total": "({{count}} total)"
     },
-    "noPermission": "Anda tidak memiliki izin untuk melihat log audit."
+    "noPermission": "Anda tidak memiliki izin untuk melihat log audit.",
+    "summary": {
+      "changed": "Diubah: {{fields}}",
+      "changedMore": "Diubah: {{fields}} dan {{count}} lainnya",
+      "noChanges": "Tersimpan, tidak ada perubahan"
+    },
+    "actions": {
+      "router_update": "Router diubah",
+      "router_profiles_update": "Profil router diubah",
+      "profile_update": "Profil diubah",
+      "settings_update": "Pengaturan diubah"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "Token API",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Entri audit",
+      "back": "Kembali ke log audit",
+      "notFoundTitle": "Entri tidak ditemukan",
+      "notFoundBody": "Tidak ada entri audit {{id}}, atau entri tersebut berada di luar router yang dapat Anda lihat.",
+      "sections": {
+        "details": "Rincian",
+        "changes": "Yang diubah"
+      },
+      "fields": {
+        "when": "Kapan",
+        "via": "Dari",
+        "object": "Objek",
+        "revertOf": "Membatalkan",
+        "revertedBy": "Dibatalkan oleh"
+      },
+      "openEntry": "Buka entri yang dibatalkan",
+      "settingsObject": "Pengaturan",
+      "noChanges": "Simpan ini tidak mengubah apa pun, jadi tidak ada yang bisa dibandingkan."
+    },
+    "changes": {
+      "field": "Bidang",
+      "before": "Sebelum",
+      "after": "Sesudah",
+      "none": "Tidak ada perubahan"
+    },
+    "value": {
+      "notSet": "Belum diatur",
+      "notRecorded": "Nilai tidak dicatat",
+      "removed": "(dihapus)",
+      "yes": "Ya",
+      "no": "Tidak",
+      "none": "Tidak ada",
+      "complex": "Berubah"
+    },
+    "values": {
+      "kind": {
+        "router": "Router",
+        "orchestrator": "Orchestrator",
+        "passthrough": "Passthrough"
+      },
+      "mode": {
+        "redact": "Redaksi",
+        "reversible": "Dapat dibalik"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Peringatan",
+        "error": "Kesalahan"
+      },
+      "serveWith": {
+        "client-model": "Model yang diminta klien",
+        "models": "Daftar model"
+      },
+      "fallbackStrategy": {
+        "next-best": "Model terbaik berikutnya",
+        "retry-after-cooldown": "Coba lagi setelah masa jeda",
+        "abort": "Berhenti"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Nama",
+        "description": "Deskripsi",
+        "kind": "Jenis",
+        "candidates": "Router kandidat",
+        "models": "Model",
+        "notifications": "Saluran notifikasi",
+        "routingProfileId": "Profil pengalihan",
+        "optimizerProfileId": "Profil optimizer",
+        "securityProfileId": "Profil keamanan",
+        "profileId": "Profil",
+        "securityEnabled": "Keamanan",
+        "optimizersEnabled": "Optimizer"
+      },
+      "profile": {
+        "label": "Nama"
+      },
+      "settings": {
+        "notifications": "Notifikasi",
+        "integrations": "Integrasi",
+        "prometheusAuthToken": "Token akses metrik",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Tingkat log",
+        "publicUrl": "URL publik",
+        "channel": "Saluran pembaruan",
+        "metricsEnabled": "Metrik",
+        "telemetry": "Telemetri",
+        "requireMfa": "Memerlukan autentikasi dua faktor",
+        "defaultLanguage": "Bahasa default",
+        "providerRepos": "Sumber katalog penyedia",
+        "usageRetention": "Penyimpanan penggunaan",
+        "traceContentRetentionHours": "Penyimpanan konten jejak (jam)",
+        "localLogin": "Masuk lokal"
+      },
+      "sub": {
+        "routingModelId": "Model routing",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Model routing cadangan",
+        "policies": "Kebijakan",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Peringkat model keputusan",
+        "timeoutMs": "Batas waktu",
+        "guardrails": "Batasan",
+        "pii": "Perlindungan PII",
+        "optimizers": "Pengoptimal",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Konten jejak",
+        "moderationFallback": "Cadangan moderasi",
+        "quotaPriority": "Model kuota prioritas",
+        "quotaLastResort": "Model kuota terakhir",
+        "quotaConsumptionAlert": "Peringatan penggunaan kuota",
+        "keepModelInToolLoop": "Pertahankan model dalam loop alat",
+        "auxiliaryRequests": "Permintaan tambahan",
+        "inhibitCacheRewrites": "Hindari penulisan ulang cache",
+        "inhibitCostlierModels": "Hindari model yang lebih mahal",
+        "callConfig": "Pengaturan panggilan",
+        "privacyRequirements": "Persyaratan privasi",
+        "exceptions": "Pengecualian",
+        "selector": "Pemilih",
+        "fallbackStrategy": "Strategi cadangan",
+        "label": "Nama",
+        "enabled": "Aktif",
+        "config": "Pengaturan",
+        "type": "Tipe",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Model",
+        "fallbackModelIds": "Model cadangan",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Batas",
+        "limitsMode": "Mode batas",
+        "minConfidence": "Kepercayaan minimum",
+        "serveWith": "Dilayani dengan",
+        "channels": "Saluran",
+        "detectInjection": "Deteksi injeksi prompt",
+        "rules": "Aturan",
+        "mode": "Mode",
+        "zeroRetention": "Retensi nol",
+        "noTraining": "Tanpa pelatihan",
+        "regions": "Wilayah",
+        "verifiedOnly": "Hanya klaim terverifikasi",
+        "id": "ID",
+        "name": "Nama",
+        "action": "Aksi",
+        "pattern": "Polanya",
+        "entities": "Entitas",
+        "policiesEnabled": "Kebijakan diaktifkan"
+      }
+    }
   },
   "usage": {
     "page": {
