@@ -827,11 +827,12 @@ describe('RouterGeneralTab — revision (ROUT-1254)', () => {
     expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2', name: 'Second' });
   });
 
-  it('a 409 revision_conflict shows the translated message in the form error', async () => {
+  it('a 409 revision_conflict shows the conflict notice instead of the form error (ROUT-1255)', async () => {
     mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('This was changed after the page was opened: nothing was saved. Reload the page to see the current data.'), { status: 409, code: 'revision_conflict' }));
     renderWithState();
     await userEvent.type(await screen.findByPlaceholderText('My app'), 'x');
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
-    expect(await screen.findByText(/nothing was saved/)).toHaveClass('form-error');
+    expect(await screen.findByTestId('revision-conflict')).toBeInTheDocument();
+    expect(document.querySelector('.form-error')).toBeNull();
   });
 });
