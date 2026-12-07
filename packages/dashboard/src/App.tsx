@@ -75,7 +75,7 @@ import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 
-import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Split, Layers, Plug } from 'lucide-react';
+import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, AppWindow, Split, Layers, Plug } from 'lucide-react';
 import { Logo } from './components/Logo';
 import { ProfileNotificationBadge } from './components/NotificationBell';
 
@@ -286,10 +286,9 @@ function LogsRedirect() {
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
 }
 
-/** The old router Test tab: the Playground with the router preselected. */
+/** The old router Test tab: the Playground, which only ever runs with a token the user pastes. */
 function TestRedirect() {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
+  return <Navigate to="/dashboard/test" replace />;
 }
 
 export function __resetPermissionCheckForTests() {

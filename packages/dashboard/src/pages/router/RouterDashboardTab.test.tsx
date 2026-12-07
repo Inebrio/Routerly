@@ -338,10 +338,10 @@ describe('RouterDashboardTab — router never used', () => {
     expect(href('Create a token')).toBe('/dashboard/routers/proj-1/token');
   });
 
-  it('a ready router offers the test request and the Connect tab', async () => {
+  it('a ready router offers the Connect tab, not a Playground shortcut', async () => {
     renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }], tokens: [{ id: 't' }] });
     await screen.findByText('This router has not received any requests yet');
-    expect(href('Send a test request')).toBe('/dashboard/test?router=proj-1');
+    expect(screen.queryByText('Send a test request')).toBeNull();
     expect(href('Connect a client')).toBe('/dashboard/routers/proj-1/connect');
   });
 
@@ -349,7 +349,7 @@ describe('RouterDashboardTab — router never used', () => {
     renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }] });
     await screen.findByText('This router has not received any requests yet');
     expect(screen.queryByRole('link', { name: 'Create a token' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Send a test request' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Connect a client' })).toBeInTheDocument();
   });
 
   it('offers no button for a step the user cannot do, and says so', async () => {
