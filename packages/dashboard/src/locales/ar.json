@@ -1405,7 +1405,30 @@
         "enable": "تفعيل",
         "disable": "تعطيل"
       },
-      "noPermission": "ليس لديك إذن لعرض الإعدادات."
+      "noPermission": "ليس لديك إذن لعرض الإعدادات.",
+      "storage": {
+        "heading": "مساحة السجل",
+        "readOnly": "للقراءة فقط. حجم ملفات السجل ونتيجة التنظيف الدوري الذي يطبّق مدة الاحتفاظ.",
+        "usage": "سجل الطلبات",
+        "activity": "النشاط",
+        "records_zero": "{{formatted}} سجل",
+        "records_one": "{{formatted}} سجل",
+        "records_two": "{{formatted}} سجل",
+        "records_few": "{{formatted}} سجلات",
+        "records_many": "{{formatted}} سجلًا",
+        "records_other": "{{formatted}} سجل",
+        "since": "منذ {{date}}",
+        "empty": "فارغ، لا توجد سجلات",
+        "lastSweep": "آخر تنظيف",
+        "never": "لم يُنفَّذ منذ بدء الخدمة",
+        "running": "قيد التنفيذ",
+        "removed": "{{date}} · المحذوف: {{records}}",
+        "lastError": "آخر خطأ",
+        "loadFailed": "تعذّرت قراءة مساحة السجل.",
+        "retry": "إعادة المحاولة",
+        "dataLoss": "مدة الاحتفاظ الجديدة أكثر صرامة من الحالية. تُحذف السجلات التي تتجاوز الحد الجديد في جولة التنظيف التالية خلال دقيقة، والتراجع عن التغيير لا يعيدها.",
+        "dataLossConfirm": "حفظ وحذف السجلات"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3937,8 @@
       "forbidden": "ليس لديك إذن للتراجع عن هذا التغيير.",
       "invalid": "لم يعد الإعداد السابق مقبولًا: {{code}}",
       "securityUnconfirmed": "هذا التراجع يوقف حماية الموجّه ولم يتم تأكيده. لم يتغير شيء.",
-      "failed": "تعذّر التراجع. حاول مرة أخرى."
+      "failed": "تعذّر التراجع. حاول مرة أخرى.",
+      "confirmDataLossButton": "تراجع وحذف السجلات"
     }
   },
   "usage": {

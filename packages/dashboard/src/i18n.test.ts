@@ -120,6 +120,32 @@ describe('ROUT-864 texts translated in every locale', () => {
   });
 });
 
+// ROUT-1245: the history storage block and the data loss confirmation are translated in every locale.
+describe('History storage texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const inScope = (k: string) => k.startsWith('settings.general.storage.') || k === 'audit.undo.confirmDataLossButton';
+  const en = Object.entries(read('en.json')).filter(([k]) => inScope(k));
+  /** "record" is the native word in these languages. */
+  const SAME_AS_ENGLISH: Record<string, string[]> = {
+    it: ['settings.general.storage.records_one'],
+    fil: ['settings.general.storage.records_one'],
+    nl: ['settings.general.storage.records_one', 'settings.general.storage.records_other'],
+  };
+  it('en has the texts', () => expect(en.length).toBeGreaterThan(15));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no history storage text left in English`, () => {
+      const loc = read(file);
+      const allowed = new Set(SAME_AS_ENGLISH[code] ?? []);
+      expect(en.filter(([k, v]) => loc[k] === v && !allowed.has(k)).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k]) => typeof loc[k] !== 'string').map(([k]) => k)).toEqual([]);
+    });
+  }
+});
+
 // ROUT-866: the Compactor tab (routers.compactor.*) is translated in every locale, no removed keys left.
 describe('Compactor tab translated in every locale', () => {
   const dir = join(__dirname, 'locales');

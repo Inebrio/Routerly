@@ -16,7 +16,7 @@ const modelsApi = vi.mocked(getModels as () => Promise<unknown>);
 const routersApi = vi.mocked(getRouters as () => Promise<unknown>);
 const profilesApi = vi.mocked(getProfiles as () => Promise<unknown>);
 const channelsApi = vi.mocked(getNotificationChannels as () => Promise<unknown>);
-const revertApi = vi.mocked(revertAuditEntry as (id: string, confirmDisableSecurity: boolean) => Promise<unknown>);
+const revertApi = vi.mocked(revertAuditEntry as (id: string, confirmDisableSecurity: boolean, confirmDataLoss?: boolean) => Promise<unknown>);
 const http = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
 
 const routerChange = {
@@ -182,7 +182,7 @@ describe('AuditEntryPage: undo the change (ROUT-1232)', () => {
     expect(dialog).not.toHaveTextContent('Security');
     entryApi.mockResolvedValue({ ...undoable, revertedBy: ['e9'] });
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(revertApi).toHaveBeenCalledWith('e1', false);
+    expect(revertApi).toHaveBeenCalledWith('e1', false, false);
     const notice = await screen.findByTestId('audit-undo-done');
     expect(notice).toHaveTextContent('Change undone');
     expect(screen.getByRole('link', { name: 'Open the new entry' })).toHaveAttribute('href', '/dashboard/settings/audit/e9');
@@ -292,10 +292,35 @@ describe('AuditEntryPage: undo the change (ROUT-1232)', () => {
     await userEvent.click(await undoButton());
     expect(screen.getByTestId('audit-undo-security')).toHaveTextContent('turns security off');
     await userEvent.click(screen.getByRole('button', { name: 'Undo and turn security off' }));
-    expect(revertApi).toHaveBeenCalledWith('e1', true);
+    expect(revertApi).toHaveBeenCalledWith('e1', true, false);
     // A save that changed nothing new (no changeId): success without a link.
     expect(await screen.findByTestId('audit-undo-done')).toHaveTextContent('Change undone');
     expect(screen.queryByRole('link', { name: 'Open the new entry' })).toBeNull();
+  });
+
+  it('ROUT-1245 an undo that makes the retention stricter asks to confirm the data loss: Cancel sends nothing more, Confirm sends confirmDataLoss', async () => {
+    const retentionUndo = {
+      ...undoable, action: 'settings:update',
+      details: { via: 'session', changes: [{ field: 'usageRetention', before: { maxAgeDays: 7 }, after: { maxAgeDays: 30 } }] },
+      revert: { fields: ['usageRetention'], skipped: [], requires: ['settings:write'] },
+    };
+    entryApi.mockResolvedValue(retentionUndo);
+    const refused = Object.assign(new Error('stricter'), { status: 422, code: 'data_loss_unconfirmed' });
+    revertApi.mockRejectedValueOnce(refused).mockRejectedValueOnce(refused).mockResolvedValueOnce({ revertOf: 'e1', changeId: 'e9', reverted: ['usageRetention'], skipped: [] });
+    renderPage();
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText(/stricter than the current one/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(/stricter than the current one/)).toBeNull();
+    expect(revertApi).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(await undoButton());
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo and delete records' }));
+    expect(revertApi).toHaveBeenLastCalledWith('e1', false, true);
+    expect(await screen.findByTestId('audit-undo-done')).toHaveTextContent('Change undone');
   });
 });
 

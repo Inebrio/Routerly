@@ -1405,7 +1405,27 @@
         "enable": "Activează",
         "disable": "Dezactivează"
       },
-      "noPermission": "Nu aveți permisiunea de a vizualiza setările."
+      "noPermission": "Nu aveți permisiunea de a vizualiza setările.",
+      "storage": {
+        "heading": "Spațiul istoricului",
+        "readOnly": "Doar citire. Dimensiunea fișierelor de istoric și rezultatul curățării periodice care aplică păstrarea.",
+        "usage": "Istoricul cererilor",
+        "activity": "Activitate",
+        "records_one": "{{formatted}} înregistrare",
+        "records_few": "{{formatted}} înregistrări",
+        "records_other": "{{formatted}} de înregistrări",
+        "since": "din {{date}}",
+        "empty": "Gol, nicio înregistrare",
+        "lastSweep": "Ultima curățare",
+        "never": "Nu a rulat de la pornirea serviciului",
+        "running": "În desfășurare",
+        "removed": "{{date}} · eliminate: {{records}}",
+        "lastError": "Ultima eroare",
+        "loadFailed": "Spațiul istoricului nu a putut fi citit.",
+        "retry": "Reîncearcă",
+        "dataLoss": "Noua păstrare este mai strictă decât cea actuală. Înregistrările peste noua limită sunt șterse la următoarea curățare, în cel mult un minut, iar anularea modificării nu le readuce.",
+        "dataLossConfirm": "Salvează și șterge înregistrările"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3934,8 @@
       "forbidden": "Nu ai permisiunea de a anula această modificare.",
       "invalid": "Configurația anterioară nu mai este acceptată: {{code}}",
       "securityUnconfirmed": "Această anulare dezactivează securitatea routerului și nu a fost confirmată. Nu s-a schimbat nimic.",
-      "failed": "Anularea nu a reușit. Încearcă din nou."
+      "failed": "Anularea nu a reușit. Încearcă din nou.",
+      "confirmDataLossButton": "Anulează și șterge înregistrările"
     }
   },
   "usage": {

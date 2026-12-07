@@ -1405,7 +1405,26 @@
         "enable": "Aktivləşdir",
         "disable": "Deaktivləşdir"
       },
-      "noPermission": "Parametrlərə baxmaq üçün icazəniz yoxdur."
+      "noPermission": "Parametrlərə baxmaq üçün icazəniz yoxdur.",
+      "storage": {
+        "heading": "Tarixçənin yaddaşı",
+        "readOnly": "Yalnız oxumaq üçün. Tarixçə fayllarının ölçüsü və saxlama müddətini tətbiq edən dövri təmizləmənin nəticəsi.",
+        "usage": "Sorğu tarixçəsi",
+        "activity": "Fəaliyyət",
+        "records_one": "{{formatted}} qeyd",
+        "records_other": "{{formatted}} qeyd",
+        "since": "{{date}} tarixindən",
+        "empty": "Boş, qeyd yoxdur",
+        "lastSweep": "Son təmizləmə",
+        "never": "Xidmət başlayandan bəri işləməyib",
+        "running": "İcra olunur",
+        "removed": "{{date}} · silindi: {{records}}",
+        "lastError": "Son xəta",
+        "loadFailed": "Tarixçənin yaddaşı oxuna bilmədi.",
+        "retry": "Yenidən cəhd et",
+        "dataLoss": "Yeni saxlama müddəti indikindən daha sərtdir. Yeni limitdən kənar qeydlər növbəti təmizləmədə, bir dəqiqə ərzində silinir və dəyişikliyi geri qaytarmaq onları bərpa etmir.",
+        "dataLossConfirm": "Yadda saxla və qeydləri sil"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Bu dəyişikliyi geri almaq icazəniz yoxdur.",
       "invalid": "Əvvəlki konfiqurasiya artıq qəbul edilmir: {{code}}",
       "securityUnconfirmed": "Bu geri alma marşrutlaşdırıcının təhlükəsizliyini söndürür və təsdiqlənməyib. Heç nə dəyişmədi.",
-      "failed": "Geri alma alınmadı. Yenidən cəhd edin."
+      "failed": "Geri alma alınmadı. Yenidən cəhd edin.",
+      "confirmDataLossButton": "Geri qaytar və qeydləri sil"
     }
   },
   "usage": {

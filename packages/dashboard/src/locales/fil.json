@@ -1405,7 +1405,26 @@
         "enable": "Paganahin",
         "disable": "I-disable"
       },
-      "noPermission": "Wala kang pahintulot upang tingnan ang mga setting."
+      "noPermission": "Wala kang pahintulot upang tingnan ang mga setting.",
+      "storage": {
+        "heading": "Storage ng kasaysayan",
+        "readOnly": "Pagbasa lamang. Laki ng mga file ng kasaysayan at resulta ng pana-panahong paglilinis na naglalapat ng retention.",
+        "usage": "Kasaysayan ng mga request",
+        "activity": "Aktibidad",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} na record",
+        "since": "mula {{date}}",
+        "empty": "Walang laman, walang record",
+        "lastSweep": "Huling paglilinis",
+        "never": "Hindi pa tumatakbo mula nang magsimula ang serbisyo",
+        "running": "Tumatakbo ngayon",
+        "removed": "{{date}} · inalis: {{records}}",
+        "lastError": "Huling error",
+        "loadFailed": "Hindi mabasa ang storage ng kasaysayan.",
+        "retry": "Subukan ulit",
+        "dataLoss": "Mas mahigpit ang bagong retention kaysa sa kasalukuyan. Ang mga record na lampas sa bagong limit ay binubura sa susunod na paglilinis, sa loob ng isang minuto, at hindi sila maibabalik ng pag-undo sa pagbabago.",
+        "dataLossConfirm": "I-save at burahin ang mga record"
+      }
     },
     "notifications": {
       "providers": {
@@ -3914,7 +3933,8 @@
       "forbidden": "Wala kang pahintulot na i-undo ang pagbabagong ito.",
       "invalid": "Hindi na tinatanggap ang dating configuration: {{code}}",
       "securityUnconfirmed": "Pinapatay ng pag-undo na ito ang seguridad ng router at hindi ito nakumpirma. Walang nabago.",
-      "failed": "Hindi na-undo. Subukang muli."
+      "failed": "Hindi na-undo. Subukang muli.",
+      "confirmDataLossButton": "I-undo at burahin ang mga record"
     }
   },
   "usage": {
