@@ -182,7 +182,7 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     if (res.status === 403 && code === 'mfa_required') window.dispatchEvent(new CustomEvent('lr-mfa-required'));
     const fields = Array.isArray(body.fields) ? body.fields : undefined;
     const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
-      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' ? i18n.t(`apiErrors.${code}`)
+      : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' || code === 'revision_conflict' ? i18n.t(`apiErrors.${code}`)
       : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
     throw httpError(message, res.status, code, fields);
   }
@@ -495,7 +495,7 @@ import type {
   RouterConfig,
   RouterKind,
   RouterToken as SharedRouterToken,
-  RouterMember,
+  RouterMember as SharedRouterMember,
   RouterModelRef,
   CallConfig,
   AppliedCallConfig,
@@ -504,7 +504,9 @@ import type {
 export type { RouterKind } from '@routerly/shared';
 
 /** List/detail responses omit the raw token value: only creation returns it. */
-export type RouterToken = Omit<SharedRouterToken, 'token'>;
+export type RouterToken = Omit<SharedRouterToken, 'token'> & { revision: string };
+/** Every response carries `revision`: the dashboard sends it back on each write (ROUT-1254). */
+export type RouterMember = SharedRouterMember & { revision: string };
 
 export type GuardrailRuleType = 'regex' | 'semantic' | 'topic' | 'moderation';
 export type GuardrailTarget = 'request' | 'response' | 'both';
@@ -575,6 +577,8 @@ export interface OrchestratorCandidate {
  *  are optional to match what list/detail responses actually send, and
  *  `candidates` is the name-resolved wire shape, not the stored one. */
 export type Router = Omit<RouterConfig, 'models' | 'tokens' | 'members' | 'candidates'> & {
+  /** Always in a response; sent back on every write so a stale page gets a 409 instead of overwriting (ROUT-1254). */
+  revision: string;
   models: RouterModelRef[];
   tokens?: RouterToken[];
   members?: RouterMember[];
@@ -606,6 +610,8 @@ export const createRouter = (data: {
 }) => request<Router>('/routers', { method: 'POST', body: JSON.stringify(data) });
 
 export const updateRouter = (id: string, data: {
+  /** The revision the page read (`router.revision`, or the last write's response): a stale one is a 409 revision_conflict. */
+  revision: string;
   name: string;
   kind?: RouterKind;
   candidates?: { routerId: string; limits?: Limit[] }[];
@@ -647,11 +653,13 @@ export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyReq
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
-export const updateRouterToken = (id: string, tokenId: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
+/** `revision` is the token's own (`token.revision`): a stale one is a 409 revision_conflict. */
+export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
 export const deleteRouterToken = (id: string, tokenId: string) => request<void>(`/routers/${id}/tokens/${tokenId}`, { method: 'DELETE' });
 
 export const addRouterMember = (id: string, userId: string, role: string) => request<RouterMember>(`/routers/${id}/members`, { method: 'POST', body: JSON.stringify({ userId, role }) });
-export const updateRouterMember = (id: string, userId: string, role: string) => request<RouterMember>(`/routers/${id}/members/${userId}`, { method: 'PUT', body: JSON.stringify({ role }) });
+/** `revision` is the member's own (`member.revision`): a stale one is a 409 revision_conflict. */
+export const updateRouterMember = (id: string, userId: string, role: string, revision: string) => request<RouterMember>(`/routers/${id}/members/${userId}`, { method: 'PUT', body: JSON.stringify({ role, revision }) });
 export const removeRouterMember = (id: string, userId: string) => request<void>(`/routers/${id}/members/${userId}`, { method: 'DELETE' });
 
 // ── Users ─────────────────────────────────────────────────────────────────
@@ -1575,10 +1583,11 @@ export const deleteProfile = (id: string) => request<void>(`/profiles/${encodeUR
  * Binds one or more kinds at once. Omitted kinds are left as they are. A string
  * assigns that profile, `{ mode: 'custom' }` goes back to the router's own
  * settings, `null` is profile mode with no profile (optimizer and security only).
+ * `revision` is the router's (from the page or the previous write in the same save).
  */
 export const assignRouterProfiles = (
   routerId: string,
-  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>>,
+  body: Partial<Record<ProfileKind, string | null | { mode: 'custom' }>> & { revision: string },
 ) => request<Router>(`/routers/${encodeURIComponent(routerId)}/profiles`, { method: 'PUT', body: JSON.stringify(body) });
 
 // ── Experiments (T73) ─────────────────────────────────────────────────────────

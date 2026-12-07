@@ -190,14 +190,14 @@ export function RouterTokenEditPage() {
 
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setLoading(true);
-    if (!router || !routerId || !tokenId) return;
+    if (!router || !routerId || !tokenId || !editingToken) return;
     try {
       const cleanedModels = editModels.map(m => ({
         modelId: m.modelId,
         ...(m.limitsMode !== 'replace' ? { limitsMode: m.limitsMode } : {}),
         limits: limitRowsToLimits(m.limitRows),
       }));
-      const updated = await updateRouterToken(routerId, tokenId, cleanedModels, editLabels, editTags, editScopes);
+      const updated = await updateRouterToken(routerId, tokenId, editingToken.revision, cleanedModels, editLabels, editTags, editScopes);
       setRouter(p => p ? { ...p, tokens: p.tokens?.map(tok => tok.id === tokenId ? updated : tok) || [] } : p);
       navigate(`/dashboard/routers/${routerId}/token`);
     } catch (e) { setErr(e instanceof Error ? e.message : t('routers.token.edit.errors.saveFailed')); }

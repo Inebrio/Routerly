@@ -2366,6 +2366,18 @@ describe('RouterSecurityTab — security profile assignment', () => {
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: 'custom-sec' }));
   });
 
+  it('multi-step save chains the revision: rules, then profile, each with the previous answer (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, revision: 'r3' });
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(await screen.findByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r2', security: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1' });
+  });
+
   it('switching to Custom keeps the stored rules, not the profile copy, and clears the profile on Save', async () => {
     const user = userEvent.setup();
     mockAssignProfile.mockResolvedValue({ ...mockRouter });

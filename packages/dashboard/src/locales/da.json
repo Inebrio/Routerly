@@ -1040,6 +1040,13 @@
       "skippedSteps": "Trin sprunget over på modeller med promptcache for at beskytte cachen: {{count}}.",
       "unavailable": "Status for cachebeskyttelsen er ikke tilgængelig.",
       "settingsLink": "Routerens cacheindstillinger"
+    },
+    "revisionConflict": {
+      "title": "Routeren blev ændret, efter denne side blev åbnet: intet blev gemt",
+      "partial": "Routeren blev ændret, efter denne side blev åbnet: en del af ændringerne blev gemt, resten ikke",
+      "discard": "Genindlæsning kasserer de ikke-gemte ændringer.",
+      "reload": "Genindlæs aktuelle data",
+      "reloadFailed": "De aktuelle data kunne ikke læses. Prøv igen."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
     "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
     "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
-    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
+    "github_unreachable": "GitHub kunne ikke nås. Prøv igen.",
+    "revision_conflict": "Dette blev ændret, efter siden blev åbnet: intet blev gemt. Genindlæs siden for at se de aktuelle data."
   },
   "access": {
     "title": "Adgang",

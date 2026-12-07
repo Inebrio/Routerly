@@ -296,8 +296,10 @@ export function RouterRoutingTab() {
 
     setSaving(true);
     let assigning = false;
+    let latest = router;
     try {
       const payload: Parameters<typeof updateRouter>[1] = {
+        revision: router.revision,
         name: router.name,
         policies: policies.map(p => {
           const { internalId: _internalId, ...rest } = p;
@@ -314,13 +316,16 @@ export function RouterRoutingTab() {
         ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
         ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
       };
-      let updated = await updateRouter(router.id, payload);
+      latest = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
-      setRouter(updated);
+      // The second step sends the revision the first one returned: the page's own would be a false conflict.
+      if (draft.isPending) latest = await assignRouterProfiles(router.id, { revision: latest.revision, routing: draft.selected ?? { mode: 'custom' } });
+      setRouter(latest);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
+      // A failed second step leaves the first one saved: show that state (and its revision) as Security does.
+      if (latest !== router) setRouter(latest);
       const fields = (err as { fields?: { path: string; message: string }[] }).fields;
       if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
       setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));

@@ -1040,6 +1040,13 @@
       "skippedSteps": "Önbelleği korumak için istem önbellekli modellerde atlanan adımlar: {{count}}.",
       "unavailable": "Önbellek koruma durumu alınamıyor.",
       "settingsLink": "Yönlendiricinin önbellek ayarları"
+    },
+    "revisionConflict": {
+      "title": "Router bu sayfa açıldıktan sonra değişti: hiçbir şey kaydedilmedi",
+      "partial": "Router bu sayfa açıldıktan sonra değişti: değişikliklerin bir kısmı kaydedildi, geri kalanı kaydedilmedi",
+      "discard": "Yeniden yükleme kaydedilmemiş değişiklikleri atar.",
+      "reload": "Güncel verileri yeniden yükle",
+      "reloadFailed": "Güncel veriler okunamadı. Tekrar deneyin."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Bu modeller trafik alamaz: {{models}}. Modeller sayfasında etkinleştirin veya başkalarını seçin.",
     "api_key_required": "Ollama Cloud bir API anahtarı gerektirir. ollama.com/settings/keys adresinden oluşturun",
     "authorization_expired": "GitHub yetkilendirmesinin süresi doldu veya iptal edildi. Yeniden yetkilendirin.",
-    "github_unreachable": "GitHub'a ulaşılamadı. Tekrar deneyin."
+    "github_unreachable": "GitHub'a ulaşılamadı. Tekrar deneyin.",
+    "revision_conflict": "Bu, sayfa açıldıktan sonra değişti: hiçbir şey kaydedilmedi. Güncel verileri görmek için sayfayı yeniden yükleyin."
   },
   "access": {
     "title": "Erişim",

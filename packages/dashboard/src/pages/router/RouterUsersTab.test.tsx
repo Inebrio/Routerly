@@ -69,7 +69,7 @@ const mockRouter = {
   name: 'Test',
   models: [],
   members: [
-    { userId: 'u1', role: 'editor' },
+    { userId: 'u1', role: 'editor', revision: 'mr1' },
   ],
 };
 
@@ -350,7 +350,7 @@ describe('RouterUsersTab — edit member role', () => {
     const select = screen.getByRole('combobox') as HTMLSelectElement;
     await userEvent.selectOptions(select, 'admin');
     await userEvent.click(screen.getByTitle('Save changes'));
-    await waitFor(() => expect(mockUpdateRouterMember).toHaveBeenCalledWith('proj-1', 'u1', 'admin'));
+    await waitFor(() => expect(mockUpdateRouterMember).toHaveBeenCalledWith('proj-1', 'u1', 'admin', 'mr1'));
   });
 
   it('Cancel (X) button exits edit mode without saving', async () => {

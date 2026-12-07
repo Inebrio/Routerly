@@ -1040,6 +1040,13 @@
       "skippedSteps": "Välimuistin suojaamiseksi ohitetut vaiheet kehotevälimuistia käyttävissä malleissa: {{count}}.",
       "unavailable": "Välimuistin suojauksen tila ei ole saatavilla.",
       "settingsLink": "Reitittimen välimuistiasetukset"
+    },
+    "revisionConflict": {
+      "title": "Reititintä muutettiin tämän sivun avaamisen jälkeen: mitään ei tallennettu",
+      "partial": "Reititintä muutettiin tämän sivun avaamisen jälkeen: osa muutoksista tallennettiin, loput eivät",
+      "discard": "Uudelleenlataus hylkää tallentamattomat muutokset.",
+      "reload": "Lataa nykyiset tiedot uudelleen",
+      "reloadFailed": "Nykyisiä tietoja ei voitu lukea. Yritä uudelleen."
     }
   },
   "profile": {
@@ -5490,7 +5497,8 @@
     "model_not_selectable": "Nämä mallit eivät voi vastaanottaa liikennettä: {{models}}. Ota ne käyttöön Mallit-sivulla tai valitse muut.",
     "api_key_required": "Ollama Cloud vaatii API-avaimen. Luo se osoitteessa ollama.com/settings/keys",
     "authorization_expired": "GitHub-valtuutus on vanhentunut tai peruutettu. Valtuuta uudelleen.",
-    "github_unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen."
+    "github_unreachable": "GitHubiin ei saatu yhteyttä. Yritä uudelleen.",
+    "revision_conflict": "Tätä muutettiin sivun avaamisen jälkeen: mitään ei tallennettu. Lataa sivu uudelleen nähdäksesi nykyiset tiedot."
   },
   "access": {
     "title": "Käyttöoikeudet",

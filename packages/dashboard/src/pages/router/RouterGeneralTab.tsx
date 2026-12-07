@@ -132,6 +132,7 @@ export function RouterGeneralTab() {
     setSaving(true);
     try {
       const payload = {
+        revision: router.revision,
         name: form.name,
         ...(router.routingModelId ? { routingModelId: router.routingModelId } : {}),
         models: router.models.map(m => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
@@ -151,13 +152,8 @@ export function RouterGeneralTab() {
         // Sent only when changed: a stored rule naming a model removed since would otherwise refuse every other save.
         ...(auxChanged ? { auxiliaryRequests: auxNext } : {}),
       };
-      await updateRouter(router.id, payload);
-      // Update context and reset form so isDirty becomes false — no navigation needed
-      const { notifications: _n, quotaConsumptionAlert: storedAlert, ...rest } = router;
-      const savedAlert = alertChanged ? nextAlert : storedAlert;
-      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), ...(auxChanged ? { auxiliaryRequests: auxNext } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, inhibitCacheRewrites: canManageOptimizers ? form.inhibitCacheRewrites : router.inhibitCacheRewrites === true, inhibitCostlierModels: form.inhibitCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
-      setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, inhibitCacheRewrites: updated.inhibitCacheRewrites, inhibitCostlierModels: updated.inhibitCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
+      // The response is the stored router with its new revision: the form resets from it (effect on `router`).
+      setRouter(await updateRouter(router.id, payload));
     } catch (err) {
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
       fieldErrors.fromError(err);

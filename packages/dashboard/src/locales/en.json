@@ -1040,6 +1040,13 @@
       "skippedSteps": "Steps skipped on models with prompt cache, to protect the cache: {{count}}.",
       "unavailable": "Cache protection status unavailable.",
       "settingsLink": "Router cache settings"
+    },
+    "revisionConflict": {
+      "title": "The router changed after this page was opened: nothing was saved",
+      "partial": "The router changed after this page was opened: part of the changes was saved, the rest was not",
+      "discard": "Reloading discards the unsaved changes.",
+      "reload": "Reload current data",
+      "reloadFailed": "The current data could not be read. Try again."
     }
   },
   "profile": {
@@ -5491,7 +5498,8 @@
     "model_not_selectable": "These models cannot receive traffic: {{models}}. Enable them in $t(app.nav.models) or choose others.",
     "api_key_required": "Ollama Cloud needs an API key. Create one at ollama.com/settings/keys",
     "authorization_expired": "The GitHub authorization has expired or was revoked. Authorize again.",
-    "github_unreachable": "GitHub could not be reached. Try again."
+    "github_unreachable": "GitHub could not be reached. Try again.",
+    "revision_conflict": "This was changed after the page was opened: nothing was saved. Reload the page to see the current data."
   },
   "access": {
     "title": "Access",

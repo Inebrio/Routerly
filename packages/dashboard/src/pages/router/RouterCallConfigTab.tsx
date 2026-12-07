@@ -40,7 +40,7 @@ export function RouterCallConfigTab() {
     setErr('');
     setSaving(true);
     try {
-      const updated = await updateRouter(router.id, { name: router.name, models: router.models, ...(value !== undefined && { callConfig: value }) });
+      const updated = await updateRouter(router.id, { revision: router.revision, name: router.name, models: router.models, ...(value !== undefined && { callConfig: value }) });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
