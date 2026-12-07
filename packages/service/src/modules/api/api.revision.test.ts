@@ -127,6 +127,22 @@ describe('revision on the API (ROUT-1227)', () => {
     expect((await getRouter()).revision).not.toBe(r0)
   })
 
+  it('AC3 (ROUT-1124): DELETE /api/models/:id?cascade=true on a used model changes the router revision; a stale PUT is then a 409', async () => {
+    write('instances', [{ id: 'gone', provider: 'openai' }, { id: 'kept', provider: 'openai' }])
+    write('routers', [{ ...baseRouter(), models: [{ modelId: 'gone' }, { modelId: 'kept' }] }])
+    setRole(['router:read', 'router:write', 'token:write', 'model:write'])
+    const r0 = (await getRouter()).revision
+    const del = await app.inject({ method: 'DELETE', url: '/api/models/gone?cascade=true', headers: h })
+    expect(del.statusCode).toBe(204)
+    const after = await getRouter()
+    expect(after.models.map((m: { modelId: string }) => m.modelId)).toEqual(['kept'])
+    expect(after.revision).not.toBe(r0)
+    const stale = await call('PUT', '/api/routers/r1', { name: 'x', revision: r0 })
+    expect(stale.statusCode).toBe(409)
+    expect(stale.json()).toMatchObject({ error: 'revision_conflict', revision: after.revision })
+    setRole(['router:read', 'router:write', 'token:write'])
+  })
+
   it('AC4: token and member revisions; a wrong revision is a 409 and writes nothing', async () => {
     write('routers', [baseRouter()])
     const r = await getRouter()
