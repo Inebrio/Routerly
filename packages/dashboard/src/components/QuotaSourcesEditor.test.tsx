@@ -15,6 +15,15 @@ describe('quotaWindowLabel', () => {
     expect(quotaWindowLabel(i18n.getFixedT('it'), 'unified-5h')).toBe('Sessione di 5 ore');
     expect(quotaWindowLabel(t, 'x-custom')).toBe('x-custom');
   });
+
+  it('labels a family window with the base label and the family name (ROUT-1200)', () => {
+    expect(quotaWindowLabel(t, 'unified-7d_opus')).toBe('Weekly (7 days) · opus');
+    expect(quotaWindowLabel(i18n.getFixedT('it'), 'unified-7d_opus')).toBe('Settimanale (7 giorni) · opus');
+  });
+
+  it('keeps a fully unknown key, family or not, as is', () => {
+    expect(quotaWindowLabel(t, 'unified-9x_zz')).toBe('unified-9x_zz');
+  });
 });
 
 describe('freeWindow', () => {

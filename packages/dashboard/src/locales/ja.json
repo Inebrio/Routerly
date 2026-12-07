@@ -569,22 +569,22 @@
         "checks": "チェック",
         "rules": "ルール",
         "triggered": "発動",
+        "skipped": "スキップ",
         "injected": "挿入",
         "blockedBy": "ブロック元",
         "request": "リクエスト",
         "response": "レスポンス",
-        "status": {
-          "blocked": "ブロック",
-          "error": "エラー",
-          "incomplete": "未完了",
-          "ok": "OK"
-        },
-        "unknown": "不明",
-        "turn": "ターン #{{n}}",
-        "attempts": "試行回数: {{n}}",
         "applied": "適用",
         "rolledBack": "ロールバック",
-        "skipped": "スキップ"
+        "turn": "ターン #{{n}}",
+        "attempts": "試行回数: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "ブロック",
+          "error": "エラー",
+          "incomplete": "未完了"
+        },
+        "unknown": "不明"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} がエラーを返しました。",
         "failedBudget": "{{model}} は予算を超えています。"
       },
-      "cacheAffinity": {
-        "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
-        "keptSkipped": "維持するために問い合わせは行われませんでした：{{policies}}。",
-        "resultKept": "会話は{{model}}に留まります：決定を求められたモデルはありませんでした。",
-        "released": {
-          "limit": "{{model}}は制限に達したため、会話は再ルーティングされます。",
-          "privacy": "{{model}}はプライバシー要件を満たさないため、会話は再ルーティングされます。",
-          "resilience": "{{model}}はクールダウン中か接続に障害が発生しているため、会話は再ルーティングされます。",
-          "excluded_by_policy": "ポリシーが{{model}}を除外したため、会話は再ルーティングされます。",
-          "model_unavailable": "{{model}}はこのrouterで利用できなくなったため、会話は再ルーティングされます。",
-          "client_model": "クライアントが{{model}}とは別のモデルを要求したため、会話は再ルーティングされます。",
-          "demoted": "{{policies}}が{{model}}を末尾に移動したため、会話は再ルーティングされます。"
-        },
-        "notApplied": {
-          "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
-          "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
-        }
-      },
       "compat": {
         "title": "推論をオフにしました",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "収まる",
         "compacted": "圧縮済み",
         "target-missed": "目標未達",
+        "skipped": "スキップ",
         "unchecked": "未確認",
         "disabled": "確認オフ",
+        "applied": "適用",
         "noop": "変更なし",
         "skipped-class": "クラスによりスキップ",
-        "failed": "失敗",
-        "applied": "適用",
-        "skipped": "スキップ"
+        "failed": "失敗"
       },
       "compactorReason": {
         "last-candidate": "この後に候補がないため、リクエストはそのまま送信されます。",
@@ -946,6 +928,24 @@
         "summary-timeout": "要約モデルが時間内に応答しませんでした。",
         "empty-summary": "要約モデルが空の要約を返しました。",
         "no-valid-splice": "要約を会話に挿入できませんでした。"
+      },
+      "cacheAffinity": {
+        "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
+        "keptSkipped": "維持するために問い合わせは行われませんでした：{{policies}}。",
+        "resultKept": "会話は{{model}}に留まります：決定を求められたモデルはありませんでした。",
+        "released": {
+          "limit": "{{model}}は制限に達したため、会話は再ルーティングされます。",
+          "privacy": "{{model}}はプライバシー要件を満たさないため、会話は再ルーティングされます。",
+          "resilience": "{{model}}はクールダウン中か接続に障害が発生しているため、会話は再ルーティングされます。",
+          "excluded_by_policy": "ポリシーが{{model}}を除外したため、会話は再ルーティングされます。",
+          "model_unavailable": "{{model}}はこのrouterで利用できなくなったため、会話は再ルーティングされます。",
+          "client_model": "クライアントが{{model}}とは別のモデルを要求したため、会話は再ルーティングされます。",
+          "demoted": "{{policies}}が{{model}}を末尾に移動したため、会話は再ルーティングされます。"
+        },
+        "notApplied": {
+          "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
+          "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "予算 – モデルのクォータが上限に近づいています",
+        "quotaExhausted": "予算 – モデルのクォータを使い果たしました",
+        "quotaReset": "予算 – モデルのクォータがリセットされました",
         "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
       },
       "removeChannelTooltip": "チャネルを削除",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "保存するには、処理するモデルの種類を選んでください。",
         "auxiliaryModelRequired": "保存するには、処理するモデルを選んでください。",
         "auxiliaryClassifierHint": "処理するモデルは、auto モードでの Claude Code のコマンドの安全性も判断します。Claude モデルを推奨します。",
+        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
+        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
+        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
+        "inhibitCostlierModels": "より高価なモデル",
+        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "クォータモデルのトークンがしきい値を超えると、UTC の 1 時間ごとに 1 回通知します。",
         "quotaAlertToggle": "しきい値を超えたら通知",
         "quotaAlertTokens": "1 時間あたりのトークン",
-        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
-        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
-        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
-        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
-        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
-        "inhibitCostlierModels": "より高価なモデル",
-        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
-        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
+        "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。"
       }
     },
     "orchestrator": {
@@ -5163,7 +5163,7 @@
       "notUsed": "要件を持つ router では使用されていません。",
       "eligible": "要件を満たしています",
       "excluded": "除外されています",
-      "open": "Open routing tab",
+      "open": "ルーティングタブを開く",
       "loadFailed": "Router への影響を読み込めませんでした。"
     }
   },
@@ -5620,7 +5620,7 @@
       }
     },
     "field": {
-      "issuer": "Issuer URL",
+      "issuer": "発行者のURL",
       "serverUrl": "サーバー URL",
       "realm": "Realm",
       "domain": "Okta ドメイン",
@@ -5631,9 +5631,9 @@
       "policy": "ユーザーフロー（ポリシー）",
       "region": "AWS リージョン",
       "userPoolId": "ユーザープール ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "authorizationUrl": "認可URL",
+      "tokenUrl": "トークンURL",
+      "userinfoUrl": "ユーザー情報URL",
       "idField": "ID フィールド",
       "emailField": "メールフィールド",
       "nameField": "名前フィールド",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "接続",
         "model": "モデル"
+      },
+      "reasons": {
+        "provider-limit": "プロバイダ制限"
+      },
+      "origins": {
+        "provider": "プロバイダによって宣言された起点を復元",
+        "retry-after": "プロバイダからの Retry-After",
+        "backoff": "段階的な待機"
       }
     }
   }

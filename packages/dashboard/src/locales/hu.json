@@ -569,22 +569,22 @@
         "checks": "ellenőrzések",
         "rules": "szabályok",
         "triggered": "kiváltott",
+        "skipped": "kihagyva",
         "injected": "beszúrt",
         "blockedBy": "letiltotta",
         "request": "kérés",
         "response": "válasz",
-        "status": {
-          "blocked": "Letiltva",
-          "error": "Hiba",
-          "incomplete": "Befejezetlen",
-          "ok": "OK"
-        },
-        "unknown": "ismeretlen",
-        "turn": "KÖR #{{n}}",
-        "attempts": "próbálkozások: {{n}}",
         "applied": "alkalmazva",
         "rolledBack": "visszavonva",
-        "skipped": "kihagyva"
+        "turn": "KÖR #{{n}}",
+        "attempts": "próbálkozások: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Letiltva",
+          "error": "Hiba",
+          "incomplete": "Befejezetlen"
+        },
+        "unknown": "ismeretlen"
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} hibát adott vissza.",
         "failedBudget": "{{model}} túllépte a költségkeretét."
       },
-      "cacheAffinity": {
-        "kept": "A beszélgetés a {{model}}-nél marad, amely az előző fordulót kiszolgálta.",
-        "keptSkipped": "Nem kérték megőrzésre: {{policies}}.",
-        "resultKept": "A beszélgetés a {{model}}-nél marad: egyik modellt sem kérték döntésre.",
-        "released": {
-          "limit": "{{model}} elérte a korlátot, ezért a beszélgetés újra irányításra kerül.",
-          "privacy": "{{model}} nem felel meg az adatvédelmi követelményeknek, ezért a beszélgetés újra irányításra kerül.",
-          "resilience": "{{model}} hűl le, vagy a kapcsolata hibás, ezért a beszélgetés újra irányításra kerül.",
-          "excluded_by_policy": "Egy irányelv kizárta {{model}}-t, ezért a beszélgetés újra irányításra kerül.",
-          "model_unavailable": "{{model}} már nem elérhető ennél a routernél, ezért a beszélgetés újra irányításra kerül.",
-          "client_model": "A kliens másik modellt kért, nem {{model}}, ezért a beszélgetés újra irányításra kerül.",
-          "demoted": "{{policies}} a végére sorolta {{model}}-t, ezért a beszélgetés újra irányításra kerül."
-        },
-        "notApplied": {
-          "no_identity": "Nem sikerült beszélgetést felismerni: nincs megtartott modell.",
-          "no_state": "Nincs megjegyzett előző fordulat (első fordulat, több mint 1 óra, vagy tömörített előzmények): nincs megtartott modell."
-        }
-      },
       "compat": {
         "title": "Gondolkodás kikapcsolva",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Belefér",
         "compacted": "Tömörítve",
         "target-missed": "A cél nem teljesült",
+        "skipped": "Kihagyva",
         "unchecked": "Nincs ellenőrizve",
         "disabled": "Ellenőrzés kikapcsolva",
+        "applied": "Alkalmazva",
         "noop": "Nincs változás",
         "skipped-class": "Osztály miatt kihagyva",
-        "failed": "Sikertelen",
-        "applied": "Alkalmazva",
-        "skipped": "Kihagyva"
+        "failed": "Sikertelen"
       },
       "compactorReason": {
         "last-candidate": "Ez után nem marad jelölt, ezért a kérés változatlanul kerül elküldésre.",
@@ -946,6 +928,24 @@
         "summary-timeout": "Az összegző modell nem válaszolt időben.",
         "empty-summary": "Az összegző modell üres összegzést adott vissza.",
         "no-valid-splice": "Az összegzést nem sikerült beilleszteni a beszélgetésbe."
+      },
+      "cacheAffinity": {
+        "kept": "A beszélgetés a {{model}}-nél marad, amely az előző fordulót kiszolgálta.",
+        "keptSkipped": "Nem kérték megőrzésre: {{policies}}.",
+        "resultKept": "A beszélgetés a {{model}}-nél marad: egyik modellt sem kérték döntésre.",
+        "released": {
+          "limit": "{{model}} elérte a korlátot, ezért a beszélgetés újra irányításra kerül.",
+          "privacy": "{{model}} nem felel meg az adatvédelmi követelményeknek, ezért a beszélgetés újra irányításra kerül.",
+          "resilience": "{{model}} hűl le, vagy a kapcsolata hibás, ezért a beszélgetés újra irányításra kerül.",
+          "excluded_by_policy": "Egy irányelv kizárta {{model}}-t, ezért a beszélgetés újra irányításra kerül.",
+          "model_unavailable": "{{model}} már nem elérhető ennél a routernél, ezért a beszélgetés újra irányításra kerül.",
+          "client_model": "A kliens másik modellt kért, nem {{model}}, ezért a beszélgetés újra irányításra kerül.",
+          "demoted": "{{policies}} a végére sorolta {{model}}-t, ezért a beszélgetés újra irányításra kerül."
+        },
+        "notApplied": {
+          "no_identity": "Nem sikerült beszélgetést felismerni: nincs megtartott modell.",
+          "no_state": "Nincs megjegyzett előző fordulat (első fordulat, több mint 1 óra, vagy tömörített előzmények): nincs megtartott modell."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "Rendszer – Leállítás",
         "systemUpdateAvailable": "Rendszer – Frissítés elérhető",
         "systemPermissionsUnsafe": "Rendszer – Nem biztonságos fájlengedélyek",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Költségvetés – Modell kvóta a határ közelében",
+        "quotaExhausted": "Költségvetés – Modell kvóta kimerült",
+        "quotaReset": "Költségvetés – Modell kvóta visszaállítása",
         "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás"
       },
       "removeChannelTooltip": "Csatorna eltávolítása",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "A mentéshez válassza ki, ki szolgálja ki őket.",
         "auxiliaryModelRequired": "A mentéshez válassza ki a modellt, amely kiszolgálja őket.",
         "auxiliaryClassifierHint": "Az őket kiszolgáló modell a Claude Code parancsainak biztonságát is megítéli automatikus módban: Claude modell ajánlott.",
+        "inhibitCacheRewrites": "A beszélgetés gyorsítótárazott része",
+        "inhibitCacheRewritesHint": "Be: az optimalizálók és a tömörítő változatlanul hagyják a már elküldött részt. Ki: az optimalizálók és a tömörítő átírhatják, amit egy promptgyorsítótárral rendelkező szolgáltató már megkapott; az elveszett gyorsítótárat a teljes kontextusra újra ki kell fizetni a bemeneti ár 1,25-szörösén.",
+        "inhibitCacheRewritesToggle": "A gyorsítótárazott rész átírásának tiltása",
+        "inhibitCacheRewritesNoPermission": "A módosításhoz a(z) „{{permission}}” jogosultság szükséges.",
+        "inhibitCostlierModels": "Drágább modellek",
+        "inhibitCostlierModelsHint": "Be: a kliens által kértnél drágább modellek kimaradnak, a tartalékok is.",
+        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása",
         "notificationChannels": "Értesítési csatornák",
         "notificationChannelsHint": "A router eseményeit ezen csatornákra is küldje el, a globálisan megfelelők mellett.",
         "saveChanges": "Módosítások mentése",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "UTC-óránként egyszer értesít, ha a kvótás modellek tokenjei túllépik a küszöböt.",
         "quotaAlertToggle": "Értesítés a küszöb felett",
         "quotaAlertTokens": "Token óránként",
-        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et.",
-        "inhibitCacheRewrites": "A beszélgetés gyorsítótárazott része",
-        "inhibitCacheRewritesHint": "Be: az optimalizálók és a tömörítő változatlanul hagyják a már elküldött részt. Ki: az optimalizálók és a tömörítő átírhatják, amit egy promptgyorsítótárral rendelkező szolgáltató már megkapott; az elveszett gyorsítótárat a teljes kontextusra újra ki kell fizetni a bemeneti ár 1,25-szörösén.",
-        "inhibitCacheRewritesToggle": "A gyorsítótárazott rész átírásának tiltása",
-        "inhibitCacheRewritesNoPermission": "A módosításhoz a(z) „{{permission}}” jogosultság szükséges.",
-        "inhibitCostlierModels": "Drágább modellek",
-        "inhibitCostlierModelsHint": "Be: a kliens által kértnél drágább modellek kimaradnak, a tartalékok is.",
-        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása"
+        "quotaAlertTokensInvalid": "Adj meg egész számú tokent óránként, legalább 1-et."
       }
     },
     "orchestrator": {
@@ -5163,7 +5163,7 @@
       "notUsed": "Egyetlen követelményekkel rendelkező router sem használja.",
       "eligible": "megfelel a követelményeknek",
       "excluded": "ki van zárva",
-      "open": "Open routing tab",
+      "open": "Routing fül megnyitása",
       "loadFailed": "Nem sikerült betölteni a routerekre gyakorolt hatást."
     }
   },
@@ -5620,20 +5620,20 @@
       }
     },
     "field": {
-      "issuer": "Issuer URL",
+      "issuer": "Kibocsátó URL",
       "serverUrl": "Szerver URL",
       "realm": "Realm",
       "domain": "Okta-tartomány",
-      "authServer": "Authorization server",
+      "authServer": "Engedélyezési szerver",
       "allowedDomains": "Engedélyezett domainek",
-      "tenantId": "Tenant ID",
+      "tenantId": "Bérlő azonosító",
       "tenant": "B2C tenant neve",
       "policy": "Felhasználói folyamat (policy)",
       "region": "AWS régió",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
+      "userPoolId": "Felhasználói pool azonosító",
+      "authorizationUrl": "Engedélyezési URL",
       "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userinfoUrl": "Felhasználói információ URL",
       "idField": "Id mező",
       "emailField": "E-mail mező",
       "nameField": "Név mező",
@@ -5667,12 +5667,12 @@
       "id": "Azonosító",
       "idHint": "kisbetűk, számok és kötőjelek. Később nem módosítható.",
       "lockedHint": "Lezárva, amíg fiókok kapcsolódnak hozzá. Ha más identitásszolgáltatót akarsz csatlakoztatni, hozz létre egy új bejelentkezési rendszert.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "Kliensazonosító",
+      "clientSecret": "Kliens titok",
       "secretKept": "Tárolva: hagyd üresen a megtartáshoz",
       "secretNone": "Nincs (public client, PKCE)",
       "removeSecret": "Tárolt titok eltávolítása",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "Átirányítási URI",
       "publicUrlWarning": "Ez a cím localhostot használ, így a szolgáltató a rossz helyre küldené vissza a felhasználókat. Állítsd be előbb a szolgáltatás publikus URL-jét (Beállítások › Általános).",
       "enabled": "Aktív",
       "enabledHint": "Gombot ad hozzá ennek a rendszernek a bejelentkezési oldalhoz.",
@@ -5696,7 +5696,7 @@
       "defaultRole": "Alapértelmezett szerep",
       "defaultRoleNone": "Nincs: elutasítja az illeszkedés nélküli embereket",
       "defaultRoleHint": "Aki nem illeszkedik egyetlen szabályhoz sem, ezen szerepet kapja minden routeren; enélkül a bejelentkezés elutasításra kerül.",
-      "groupsClaim": "Groups claim",
+      "groupsClaim": "Csoport-állítás",
       "groupsClaimHint": "Az a claim (vagy userinfo mező), amely felsorolja a csoportokat. Hagyd üresen a típus alapértelmezettjéhez.",
       "scopes": "Scopes",
       "scopesHint": "Szóközzel elválasztva. Hagyd üresen a típus alapértelmezettjéhez.",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "Kapcsolat",
         "model": "Modell"
+      },
+      "reasons": {
+        "provider-limit": "Szolgáltatói korlátozás"
+      },
+      "origins": {
+        "provider": "A szolgáltató által deklarált visszaállítás",
+        "retry-after": "A szolgáltató által küldött Retry-After",
+        "backoff": "Lépcsőzetes várakozás"
       }
     }
   }

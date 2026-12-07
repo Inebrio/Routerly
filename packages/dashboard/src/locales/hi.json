@@ -569,22 +569,22 @@
         "checks": "जाँच",
         "rules": "नियम",
         "triggered": "सक्रिय हुए",
+        "skipped": "छोड़ा गया",
         "injected": "जोड़े गए",
         "blockedBy": "रोकने वाला",
         "request": "अनुरोध",
         "response": "उत्तर",
-        "status": {
-          "blocked": "अवरुद्ध",
-          "error": "त्रुटि",
-          "incomplete": "अधूरा",
-          "ok": "OK"
-        },
-        "unknown": "अज्ञात",
-        "turn": "बारी #{{n}}",
-        "attempts": "प्रयास: {{n}}",
         "applied": "लागू",
         "rolledBack": "वापस लिया गया",
-        "skipped": "छोड़ा गया"
+        "turn": "बारी #{{n}}",
+        "attempts": "प्रयास: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "अवरुद्ध",
+          "error": "त्रुटि",
+          "incomplete": "अधूरा"
+        },
+        "unknown": "अज्ञात"
       },
       "systemPrompt": "सिस्टम प्रॉम्प्ट",
       "responseText": "प्रतिक्रिया पाठ",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} ने त्रुटि लौटाई।",
         "failedBudget": "{{model}} अपने बजट से अधिक हो गया है।"
       },
-      "cacheAffinity": {
-        "kept": "बातचीत {{model}} पर बनी रहती है, वही मॉडल जिसने पिछला टर्न संभाला था।",
-        "keptSkipped": "इसे बनाए रखने के लिए नहीं पूछा गया: {{policies}}.",
-        "resultKept": "बातचीत {{model}} पर बनी रहती है: किसी मॉडल से निर्णय करने के लिए कहा नहीं गया।",
-        "released": {
-          "limit": "{{model}} ने एक सीमा पार कर ली है, इसलिए बातचीत फिर से मार्गित की जाती है।",
-          "privacy": "{{model}} गोपनीयता आवश्यकताओं को पूरा नहीं करता, इसलिए बातचीत फिर से मार्गित की जाती है।",
-          "resilience": "{{model}} ठंडा हो रहा है या इसकी कनेक्शन में समस्या आ रही है, इसलिए बातचीत फिर से मार्गित की जाती है।",
-          "excluded_by_policy": "एक नीति ने {{model}} को बाहर कर दिया, इसलिए बातचीत फिर से मार्गित की जाती है।",
-          "model_unavailable": "{{model}} अब इस router के लिए उपलब्ध नहीं है, इसलिए बातचीत फिर से मार्गित की जाती है।",
-          "client_model": "क्लाइंट ने {{model}} के बजाय किसी अन्य मॉडल का अनुरोध किया, इसलिए बातचीत फिर से मार्गित की जाती है।",
-          "demoted": "{{policies}} ने {{model}} को सूची के अंत में रखा, इसलिए बातचीत फिर से मार्गित की जाती है।"
-        },
-        "notApplied": {
-          "no_identity": "कोई बातचीत पहचानी नहीं जा सकी: कोई मॉडल नहीं रखा गया।",
-          "no_state": "कोई पिछला टर्न याद नहीं है (पहला टर्न, 1 घंटे से अधिक, या संकुचित इतिहास): कोई मॉडल नहीं रखा गया।"
-        }
-      },
       "compat": {
         "title": "तर्क बंद किया गया",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "समा जाता है",
         "compacted": "कॉम्पैक्ट किया गया",
         "target-missed": "लक्ष्य चूक गया",
+        "skipped": "छोड़ा गया",
         "unchecked": "जाँचा नहीं गया",
         "disabled": "जाँच बंद",
+        "applied": "लागू",
         "noop": "कोई बदलाव नहीं",
         "skipped-class": "श्रेणी के कारण छोड़ा गया",
-        "failed": "विफल",
-        "applied": "लागू",
-        "skipped": "छोड़ा गया"
+        "failed": "विफल"
       },
       "compactorReason": {
         "last-candidate": "इसके बाद कोई उम्मीदवार नहीं बचता, इसलिए अनुरोध जैसा है वैसा भेजा जाता है।",
@@ -946,6 +928,24 @@
         "summary-timeout": "सारांश मॉडल ने समय पर उत्तर नहीं दिया।",
         "empty-summary": "सारांश मॉडल ने खाली सारांश लौटाया।",
         "no-valid-splice": "सारांश को बातचीत में नहीं रखा जा सका।"
+      },
+      "cacheAffinity": {
+        "kept": "बातचीत {{model}} पर बनी रहती है, वही मॉडल जिसने पिछला टर्न संभाला था।",
+        "keptSkipped": "इसे बनाए रखने के लिए नहीं पूछा गया: {{policies}}.",
+        "resultKept": "बातचीत {{model}} पर बनी रहती है: किसी मॉडल से निर्णय करने के लिए कहा नहीं गया।",
+        "released": {
+          "limit": "{{model}} ने एक सीमा पार कर ली है, इसलिए बातचीत फिर से मार्गित की जाती है।",
+          "privacy": "{{model}} गोपनीयता आवश्यकताओं को पूरा नहीं करता, इसलिए बातचीत फिर से मार्गित की जाती है।",
+          "resilience": "{{model}} ठंडा हो रहा है या इसकी कनेक्शन में समस्या आ रही है, इसलिए बातचीत फिर से मार्गित की जाती है।",
+          "excluded_by_policy": "एक नीति ने {{model}} को बाहर कर दिया, इसलिए बातचीत फिर से मार्गित की जाती है।",
+          "model_unavailable": "{{model}} अब इस router के लिए उपलब्ध नहीं है, इसलिए बातचीत फिर से मार्गित की जाती है।",
+          "client_model": "क्लाइंट ने {{model}} के बजाय किसी अन्य मॉडल का अनुरोध किया, इसलिए बातचीत फिर से मार्गित की जाती है।",
+          "demoted": "{{policies}} ने {{model}} को सूची के अंत में रखा, इसलिए बातचीत फिर से मार्गित की जाती है।"
+        },
+        "notApplied": {
+          "no_identity": "कोई बातचीत पहचानी नहीं जा सकी: कोई मॉडल नहीं रखा गया।",
+          "no_state": "कोई पिछला टर्न याद नहीं है (पहला टर्न, 1 घंटे से अधिक, या संकुचित इतिहास): कोई मॉडल नहीं रखा गया।"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "सिस्टम — शटडाउन",
         "systemUpdateAvailable": "सिस्टम — अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "बजट – मॉडल कोटा सीमा के नज़दीक",
+        "quotaExhausted": "बजट – मॉडल कोटा समाप्त",
+        "quotaReset": "बजट – मॉडल कोटा पुनः सेट",
         "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक"
       },
       "removeChannelTooltip": "चैनल हटाएं",
@@ -1587,7 +1587,7 @@
           "signingSecret": "हस्ताक्षर गुप्त",
           "botToken": "बॉट टोकन",
           "channelId": "चैनल आईडी",
-          "webhookUrl": "Webhook URL",
+          "webhookUrl": "वेबहुक URL",
           "integrationKey": "एकीकरण की"
         },
         "values": {
@@ -1730,7 +1730,7 @@
       "method": "विधि",
       "botToken": "बॉट टोकन",
       "channelId": "चैनल आईडी",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "वेबहुक URL",
       "integrationKey": "एकीकरण की"
     },
     "integrations": {
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "सहेजने के लिए चुनें कि इन्हें कौन सर्व करे।",
         "auxiliaryModelRequired": "सहेजने के लिए वह मॉडल चुनें जो इन्हें सर्व करे।",
         "auxiliaryClassifierHint": "इन्हें सर्व करने वाला मॉडल ऑटो मोड में Claude Code के कमांड की सुरक्षा भी आँकता है: Claude मॉडल की सलाह दी जाती है।",
+        "inhibitCacheRewrites": "बातचीत का कैश किया गया हिस्सा",
+        "inhibitCacheRewritesHint": "चालू: ऑप्टिमाइज़र और कॉम्पैक्टर पहले भेजी गई सामग्री को बिना बदले रखते हैं। बंद: ऑप्टिमाइज़र और कॉम्पैक्टर वह सामग्री दोबारा लिख सकते हैं जो प्रॉम्प्ट कैश वाले प्रदाता को पहले ही मिल चुकी है; खोए कैश का भुगतान पूरे कॉन्टेक्स्ट पर इनपुट कीमत के 1.25 गुना पर फिर होता है।",
+        "inhibitCacheRewritesToggle": "कैश किए हिस्से को दोबारा लिखने से रोकें",
+        "inhibitCacheRewritesNoPermission": "इसे बदलने के लिए अनुमति «{{permission}}» चाहिए।",
+        "inhibitCostlierModels": "महँगे मॉडल",
+        "inhibitCostlierModelsHint": "चालू: क्लाइंट के माँगे मॉडल से महँगे मॉडल, फ़ॉलबैक सहित, बाहर रखे जाते हैं।",
+        "inhibitCostlierModelsToggle": "महँगा मॉडल देने से रोकें",
         "notificationChannels": "अधिसूचना चैनल",
         "notificationChannelsHint": "साथ ही इस router की घटनाएं इन चैनलों को भी भेजें, इसके अलावा जो चैनल वैश्विक रूप से मेल खाते हैं।",
         "saveChanges": "परिवर्तन सहेजें",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "कोटा मॉडल पर टोकन सीमा पार करने पर हर UTC घंटे में एक बार सूचित करता है।",
         "quotaAlertToggle": "सीमा से ऊपर सूचित करें",
         "quotaAlertTokens": "प्रति घंटे टोकन",
-        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।",
-        "inhibitCacheRewrites": "बातचीत का कैश किया गया हिस्सा",
-        "inhibitCacheRewritesHint": "चालू: ऑप्टिमाइज़र और कॉम्पैक्टर पहले भेजी गई सामग्री को बिना बदले रखते हैं। बंद: ऑप्टिमाइज़र और कॉम्पैक्टर वह सामग्री दोबारा लिख सकते हैं जो प्रॉम्प्ट कैश वाले प्रदाता को पहले ही मिल चुकी है; खोए कैश का भुगतान पूरे कॉन्टेक्स्ट पर इनपुट कीमत के 1.25 गुना पर फिर होता है।",
-        "inhibitCacheRewritesToggle": "कैश किए हिस्से को दोबारा लिखने से रोकें",
-        "inhibitCacheRewritesNoPermission": "इसे बदलने के लिए अनुमति «{{permission}}» चाहिए।",
-        "inhibitCostlierModels": "महँगे मॉडल",
-        "inhibitCostlierModelsHint": "चालू: क्लाइंट के माँगे मॉडल से महँगे मॉडल, फ़ॉलबैक सहित, बाहर रखे जाते हैं।",
-        "inhibitCostlierModelsToggle": "महँगा मॉडल देने से रोकें"
+        "quotaAlertTokensInvalid": "प्रति घंटे टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।"
       }
     },
     "orchestrator": {
@@ -5163,7 +5163,7 @@
       "notUsed": "आवश्यकताओं वाले किसी भी राउटर द्वारा उपयोग नहीं किया गया।",
       "eligible": "आवश्यकताएँ पूरी करता है",
       "excluded": "बाहर रखा गया है",
-      "open": "Open routing tab",
+      "open": "राउटिंग टैब खोलें",
       "loadFailed": "राउटर पर प्रभाव लोड नहीं हो सका।"
     }
   },
@@ -5232,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "छोटे अक्षर, अंक और डैश। एक बार बनाने पर फिक्स; यह टूल नाम से पहले आता है।",
-      "url": "URL (Streamable HTTP)",
+      "url": "यूआरएल (Streamable HTTP)",
       "headers": "सर्वर को भेजे जाने वाले हैडर",
       "headersHint": "इसके प्रमाणीकरण के लिए। मान एन्क्रिप्टेड स्टोर होते हैं और दोबारा नहीं दिखेंगे; मान को खाली छोड़ने पर यह बना रहेगा।",
       "timeout": "समयसीमा (सेकंड में)",
@@ -5620,20 +5620,20 @@
       }
     },
     "field": {
-      "issuer": "Issuer URL",
+      "issuer": "जारीकर्ता URL",
       "serverUrl": "सर्वर URL",
       "realm": "Realm",
       "domain": "Okta डोमेन",
-      "authServer": "Authorization server",
+      "authServer": "ऑथराइज़ेशन सर्वर",
       "allowedDomains": "अनुमत डोमेन्स",
-      "tenantId": "Tenant ID",
+      "tenantId": "टेनेंट ID",
       "tenant": "B2C टेनेंट नाम",
       "policy": "उपयोगकर्ता फ़्लो (policy)",
       "region": "AWS क्षेत्र",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "यूज़र पूल ID",
+      "authorizationUrl": "ऑथराइज़ेशन URL",
+      "tokenUrl": "टोकन URL",
+      "userinfoUrl": "यूज़र इंफो URL",
       "idField": "Id फ़ील्ड",
       "emailField": "ईमेल फ़ील्ड",
       "nameField": "नाम फ़ील्ड",
@@ -5667,12 +5667,12 @@
       "id": "पहचानकर्ता",
       "idHint": "छोटे अक्षर, अंक और डैश। बाद में बदला नहीं जा सकता।",
       "lockedHint": "खाते जुड़ने पर लॉक हो जाता है। अलग identity provider कनेक्ट करने के लिए नया साइन-इन सिस्टम बनाएं।",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "क्लाइंट ID",
+      "clientSecret": "क्लाइंट सीक्रेट",
       "secretKept": "संग्रहीत: इसे बनाए रखने के लिए खाली छोड़ें",
       "secretNone": "कोई नहीं (public client, PKCE)",
       "removeSecret": "संग्रहीत secret हटाएँ",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "रीडायरेक्ट URI",
       "publicUrlWarning": "यह पता localhost का उपयोग करता है, इसलिए प्रदाता लोगों को गलत जगह वापस भेजेगा। पहले सेवा का public URL सेट करें (Settings › General)।",
       "enabled": "सक्रिय",
       "enabledHint": "इस सिस्टम के लिए लॉगिन पेज पर एक बटन जोड़ता है।",
@@ -5696,7 +5696,7 @@
       "defaultRole": "डिफ़ॉल्ट भूमिका",
       "defaultRoleNone": "कोई नहीं: कोई मिलान नियम न होने पर व्यक्ति को अस्वीकार करें",
       "defaultRoleHint": "जिसका कोई मिलान नियम नहीं है, उसे हर राउटर पर यह भूमिका मिलती है; इसके बिना लॉगिन अस्वीकार कर दिया जाता है।",
-      "groupsClaim": "Groups claim",
+      "groupsClaim": "ग्रुप्स क्लेम",
       "groupsClaimHint": "वह claim (या userinfo फ़ील्ड) जो समूहों को सूचीबद्ध करता है। टाइप के डिफ़ॉल्ट के लिए खाली छोड़ें।",
       "scopes": "Scopes",
       "scopesHint": "स्पेस से अलग। टाइप के डिफ़ॉल्ट के लिए खाली छोड़ें।",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "कनेक्शन",
         "model": "मॉडल"
+      },
+      "reasons": {
+        "provider-limit": "प्रदाता-सीमा"
+      },
+      "origins": {
+        "provider": "प्रदाता द्वारा घोषित को पुनर्स्थापित करें",
+        "retry-after": "प्रदाता से Retry-After",
+        "backoff": "क्रमागत प्रतीक्षा"
       }
     }
   }

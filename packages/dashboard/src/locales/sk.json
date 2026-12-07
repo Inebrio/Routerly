@@ -569,22 +569,22 @@
         "checks": "kontroly",
         "rules": "pravidlá",
         "triggered": "spustené",
+        "skipped": "preskočené",
         "injected": "vložené",
         "blockedBy": "zablokované pravidlom",
         "request": "požiadavka",
         "response": "odpoveď",
-        "status": {
-          "blocked": "Zablokované",
-          "error": "Chyba",
-          "incomplete": "Neúplné",
-          "ok": "OK"
-        },
-        "unknown": "neznáme",
-        "turn": "KOLO #{{n}}",
-        "attempts": "pokusy: {{n}}",
         "applied": "použité",
         "rolledBack": "vrátené späť",
-        "skipped": "preskočené"
+        "turn": "KOLO #{{n}}",
+        "attempts": "pokusy: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Zablokované",
+          "error": "Chyba",
+          "incomplete": "Neúplné"
+        },
+        "unknown": "neznáme"
       },
       "systemPrompt": "systémová výzva",
       "responseText": "text odpovede",
@@ -592,7 +592,7 @@
       "cacheEmbeddingCall": "VOLANIE VKLADANIA CACHE",
       "fallbackAttempt": "náhradný pokus #{{attempt}}",
       "embeddingModel": "Model vkladania",
-      "upstreamModel": "Upstream model",
+      "upstreamModel": "Nadradený model",
       "provider": "Poskytovateľ",
       "source": "Zdroj",
       "endpoint": "Koncový bod",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} vrátil chybu.",
         "failedBudget": "{{model}} prekročil svoj rozpočet."
       },
-      "cacheAffinity": {
-        "kept": "Konverzácia zostáva na {{model}}, modeli, ktorý obslúžil predchádzajúci ťah.",
-        "keptSkipped": "Nebolo to vyžiadané, zachované kvôli: {{policies}}.",
-        "resultKept": "Konverzácia zostáva na {{model}}: žiadny model nebol požiadaný o rozhodnutie.",
-        "released": {
-          "limit": "{{model}} dosiahol limit, takže konverzácia je znova presmerovaná.",
-          "privacy": "{{model}} nespĺňa požiadavky na súkromie, takže konverzácia je znova presmerovaná.",
-          "resilience": "{{model}} sa ochladzuje alebo jeho pripojenie zlyháva, takže konverzácia je znova presmerovaná.",
-          "excluded_by_policy": "Politika vylúčila {{model}}, takže konverzácia je znova presmerovaná.",
-          "model_unavailable": "{{model}} už nie je dostupný pre tento router, takže konverzácia je znova presmerovaná.",
-          "client_model": "Klient požadoval iný model ako {{model}}, takže konverzácia je znova presmerovaná.",
-          "demoted": "{{policies}} presunuli {{model}} na koniec, takže konverzácia je znova presmerovaná."
-        },
-        "notApplied": {
-          "no_identity": "Nebola rozpoznaná žiadna konverzácia: žiadny model nebol zachovaný.",
-          "no_state": "Žiadny predchádzajúci ťah sa nezachoval (prvý ťah, viac ako 1 hodina alebo skomprimovaná história): žiadny model nebol zachovaný."
-        }
-      },
       "compat": {
         "title": "Uvažovanie vypnuté",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Zmestí sa",
         "compacted": "Zhustené",
         "target-missed": "Cieľ nesplnený",
+        "skipped": "Preskočené",
         "unchecked": "Neskontrolované",
         "disabled": "Kontrola vypnutá",
+        "applied": "Použité",
         "noop": "Bez zmeny",
         "skipped-class": "Preskočené pre triedu",
-        "failed": "Zlyhalo",
-        "applied": "Použité",
-        "skipped": "Preskočené"
+        "failed": "Zlyhalo"
       },
       "compactorReason": {
         "last-candidate": "Po tomto už nezostáva žiadny kandidát, preto sa požiadavka odošle tak, ako je.",
@@ -946,6 +928,24 @@
         "summary-timeout": "Model na zhrnutie neodpovedal včas.",
         "empty-summary": "Model na zhrnutie vrátil prázdne zhrnutie.",
         "no-valid-splice": "Zhrnutie sa nepodarilo vložiť do konverzácie."
+      },
+      "cacheAffinity": {
+        "kept": "Konverzácia zostáva na {{model}}, modeli, ktorý obslúžil predchádzajúci ťah.",
+        "keptSkipped": "Nebolo to vyžiadané, zachované kvôli: {{policies}}.",
+        "resultKept": "Konverzácia zostáva na {{model}}: žiadny model nebol požiadaný o rozhodnutie.",
+        "released": {
+          "limit": "{{model}} dosiahol limit, takže konverzácia je znova presmerovaná.",
+          "privacy": "{{model}} nespĺňa požiadavky na súkromie, takže konverzácia je znova presmerovaná.",
+          "resilience": "{{model}} sa ochladzuje alebo jeho pripojenie zlyháva, takže konverzácia je znova presmerovaná.",
+          "excluded_by_policy": "Politika vylúčila {{model}}, takže konverzácia je znova presmerovaná.",
+          "model_unavailable": "{{model}} už nie je dostupný pre tento router, takže konverzácia je znova presmerovaná.",
+          "client_model": "Klient požadoval iný model ako {{model}}, takže konverzácia je znova presmerovaná.",
+          "demoted": "{{policies}} presunuli {{model}} na koniec, takže konverzácia je znova presmerovaná."
+        },
+        "notApplied": {
+          "no_identity": "Nebola rozpoznaná žiadna konverzácia: žiadny model nebol zachovaný.",
+          "no_state": "Žiadny predchádzajúci ťah sa nezachoval (prvý ťah, viac ako 1 hodina alebo skomprimovaná história): žiadny model nebol zachovaný."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1419,8 +1419,6 @@
         "usage": "História požiadaviek",
         "activity": "Aktivita",
         "records_one": "{{formatted}} záznam",
-        "records_few": "{{formatted}} záznamy",
-        "records_many": "{{formatted}} záznamu",
         "records_other": "{{formatted}} záznamov",
         "since": "od {{date}}",
         "empty": "Prázdne, žiadne záznamy",
@@ -1502,9 +1500,9 @@
         "systemShutdown": "Systém – Vypnutie",
         "systemUpdateAvailable": "Systém – Aktualizácia dostupná",
         "systemPermissionsUnsafe": "Systém – Nechránené povolenia súborov",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Rozpočet – kvóta modelu sa blíži k limitu",
+        "quotaExhausted": "Rozpočet – kvóta modelu vyčerpaná",
+        "quotaReset": "Rozpočet – kvóta modelu obnovená",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty"
       },
       "removeChannelTooltip": "Odstrániť kanál",
@@ -1587,7 +1585,7 @@
           "url": "Adresa URL",
           "method": "Metóda",
           "signingSecret": "Podpisovanie tajomstva",
-          "botToken": "Bot token",
+          "botToken": "Token bota",
           "channelId": "ID kanála",
           "webhookUrl": "Adresa URL webhooku",
           "integrationKey": "Kľúč integrácie"
@@ -1730,7 +1728,7 @@
       "clientSecret": "Tajomstvo klienta",
       "refreshToken": "Obnovit token",
       "method": "Metóda",
-      "botToken": "Bot token",
+      "botToken": "Token bota",
       "channelId": "ID kanála",
       "webhookUrl": "Adresa URL webhooku",
       "integrationKey": "Kľúč integrácie"
@@ -1797,7 +1795,7 @@
         },
         "influxdb": {
           "url": "Adresa URL",
-          "urlHint": "InfluxDB v2 instance URL. Cloud: <code>https://us-east-1-1.aws.cloud2.influxdata.com</code>",
+          "urlHint": "URL inštancie InfluxDB v2. Cloud: <code>https://us-east-1-1.aws.cloud2.influxdata.com</code>",
           "token": "Token",
           "tokenPlaceholder": "Váš API token InfluxDB",
           "tokenHint": "Musí mať <strong>write</strong> prístup k vedru.",
@@ -2199,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Na uloženie zvoľte, kto ich obsluhuje.",
         "auxiliaryModelRequired": "Na uloženie zvoľte model, ktorý ich obsluhuje.",
         "auxiliaryClassifierHint": "Model, ktorý ich obsluhuje, posudzuje aj bezpečnosť príkazov Claude Code v automatickom režime: odporúča sa model Claude.",
+        "inhibitCacheRewrites": "Časť konverzácie v cache",
+        "inhibitCacheRewritesHint": "Zapnuté: optimalizátory a kompaktor ponechajú už odoslanú časť bez zmeny. Vypnuté: optimalizátory a kompaktor smú prepísať to, čo poskytovateľ s cache promptov už dostal; stratená cache sa znova platí za celý kontext 1,25-násobkom vstupnej ceny.",
+        "inhibitCacheRewritesToggle": "Zakázať prepisovanie časti v cache",
+        "inhibitCacheRewritesNoPermission": "Na zmenu je potrebné oprávnenie „{{permission}}“.",
+        "inhibitCostlierModels": "Drahšie modely",
+        "inhibitCostlierModelsHint": "Zapnuté: modely drahšie než ten, ktorý klient žiadal, sa vynechávajú vrátane záložných.",
+        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom",
         "notificationChannels": "Kanály notifikácií",
         "notificationChannelsHint": "Posielať udalosti tohto routera aj do týchto kanálov, okrem kanálov zhodujúcich sa globálne.",
         "saveChanges": "Uložiť zmeny",
@@ -2215,14 +2220,7 @@
         "quotaAlertHint": "Upozorní raz za hodinu UTC, keď tokeny kvótových modelov prekročia prah.",
         "quotaAlertToggle": "Upozorniť nad prahom",
         "quotaAlertTokens": "Tokeny za hodinu",
-        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1.",
-        "inhibitCacheRewrites": "Časť konverzácie v cache",
-        "inhibitCacheRewritesHint": "Zapnuté: optimalizátory a kompaktor ponechajú už odoslanú časť bez zmeny. Vypnuté: optimalizátory a kompaktor smú prepísať to, čo poskytovateľ s cache promptov už dostal; stratená cache sa znova platí za celý kontext 1,25-násobkom vstupnej ceny.",
-        "inhibitCacheRewritesToggle": "Zakázať prepisovanie časti v cache",
-        "inhibitCacheRewritesNoPermission": "Na zmenu je potrebné oprávnenie „{{permission}}“.",
-        "inhibitCostlierModels": "Drahšie modely",
-        "inhibitCostlierModelsHint": "Zapnuté: modely drahšie než ten, ktorý klient žiadal, sa vynechávajú vrátane záložných.",
-        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom"
+        "quotaAlertTokensInvalid": "Zadajte celý počet tokenov za hodinu, aspoň 1."
       }
     },
     "orchestrator": {
@@ -3267,7 +3265,7 @@
         "verify": "Spustiť kontrolu zhody"
       },
       "pagination": {
-        "total": "({{count}} model)",
+        "total": "({{count}} modelov)",
         "total_other": "({{count}} modelov)",
         "previous": "← Predchádzajúce",
         "next": "Ďalší →",
@@ -5165,7 +5163,7 @@
       "notUsed": "Nepoužíva ho žiadny router s požiadavkami.",
       "eligible": "spĺňa požiadavky",
       "excluded": "je vylúčený",
-      "open": "Open routing tab",
+      "open": "Otvoriť routovaciu záložku",
       "loadFailed": "Nepodarilo sa načítať efekt na smerovačoch."
     }
   },
@@ -5310,14 +5308,14 @@
       "notRevoked": "Odpojené tu, ale poskytovateľ nepotvrdil odvolanie: odstráňte Routerly aj zo svojho účtu u poskytovateľa.",
       "connected": "Server je autorizovaný. Teraz môžete objaviť jeho nástroje.",
       "publicUrlWarning": "Verejná URL adresa Routerly ukazuje na localhost: po prihlásení sa váš prehliadač sem nevráti. Nastavte verejnú URL adresu v Nastaveniach.",
-      "clientId": "Client ID",
+      "clientId": "ID klienta",
       "clientIdHint": "Ponechajte prázdne: Routerly sa zaregistruje sám.",
-      "clientSecret": "Client secret",
+      "clientSecret": "Klientské tajomstvo",
       "secretKept": "Uložené: ponechajte prázdne, aby sa zachovalo",
       "removeSecret": "Odstrániť uložené tajomstvo",
       "scope": "Rozsahy",
       "scopeHint": "Ponechajte prázdne, ak chcete požiadať o to, čo server inzeruje.",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "Presmerovacie URI",
       "redirectUriHint": "Zadajte ho tam, kde klienta vytvárate ručne.",
       "errors": {
         "required": "Najprv server autorizujte.",
@@ -5622,20 +5620,20 @@
       }
     },
     "field": {
-      "issuer": "Issuer URL",
-      "serverUrl": "Server URL",
+      "issuer": "URL vydavateľa",
+      "serverUrl": "URL servera",
       "realm": "Realm",
       "domain": "Doména Okta",
-      "authServer": "Authorization server",
+      "authServer": "Server autorizácie",
       "allowedDomains": "Povolené domény",
-      "tenantId": "Tenant ID",
+      "tenantId": "ID nájomníka",
       "tenant": "Názov B2C tenanta",
       "policy": "Používateľský tok (policy)",
       "region": "AWS región",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "ID skupiny používateľov",
+      "authorizationUrl": "URL autorizácie",
+      "tokenUrl": "URL tokenu",
+      "userinfoUrl": "URL informácií o používateľovi",
       "idField": "Pole ID",
       "emailField": "Pole email",
       "nameField": "Pole meno",
@@ -5669,12 +5667,12 @@
       "id": "Identifikátor",
       "idHint": "Malé písmená, číslice a pomlčky. Neskôr ho nemožno zmeniť.",
       "lockedHint": "Zamknuté, kým sú účty prepojené. Ak sa chcete pripojiť k inému poskytovateľovi identity, vytvorte nový systém prihlásenia.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "ID klienta",
+      "clientSecret": "Tajomstvo klienta",
       "secretKept": "Uložené: nechajte prázdne, ak ho chcete zachovať",
       "secretNone": "Žiadny (public client, PKCE)",
       "removeSecret": "Odstrániť uložený secret",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "Presmerovacie URI",
       "publicUrlWarning": "Táto adresa používa localhost, poskytovateľ by tak ľudí poslal na nesprávne miesto. Najprv nastavte verejnú URL služby (Nastavenia › Všeobecné).",
       "enabled": "Aktívny",
       "enabledHint": "Pridá tlačidlo pre tento systém na prihlasovaciu stránku.",
@@ -5725,6 +5723,14 @@
       "levels": {
         "connection": "Pripojenie",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Limit poskytovateľa"
+      },
+      "origins": {
+        "provider": "Poskytovateľom deklarované",
+        "retry-after": "Retry-After od poskytovateľa",
+        "backoff": "Postupné čakanie"
       }
     }
   }

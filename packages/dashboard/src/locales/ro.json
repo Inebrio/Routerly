@@ -569,22 +569,22 @@
         "checks": "verificări",
         "rules": "reguli",
         "triggered": "declanșate",
+        "skipped": "omis",
         "injected": "injectate",
         "blockedBy": "blocată de",
         "request": "cerere",
         "response": "răspuns",
-        "status": {
-          "blocked": "Blocată",
-          "error": "Eroare",
-          "incomplete": "Incompletă",
-          "ok": "OK"
-        },
-        "unknown": "necunoscut",
-        "turn": "TURA #{{n}}",
-        "attempts": "încercări: {{n}}",
         "applied": "aplicat",
         "rolledBack": "anulat",
-        "skipped": "omis"
+        "turn": "TURA #{{n}}",
+        "attempts": "încercări: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blocată",
+          "error": "Eroare",
+          "incomplete": "Incompletă"
+        },
+        "unknown": "necunoscut"
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} a returnat o eroare.",
         "failedBudget": "{{model}} și-a depășit bugetul."
       },
-      "cacheAffinity": {
-        "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",
-        "keptSkipped": "Nu a fost întrebat, pentru a-l păstra: {{policies}}.",
-        "resultKept": "Conversația rămâne pe {{model}}: niciun model nu a fost solicitat să decidă.",
-        "released": {
-          "limit": "{{model}} a atins o limită, astfel că conversația este redirecționată din nou.",
-          "privacy": "{{model}} nu îndeplinește cerințele de confidențialitate, astfel că conversația este redirecționată din nou.",
-          "resilience": "{{model}} se află în perioada de răcire sau conexiunea sa are probleme, astfel că conversația este redirecționată din nou.",
-          "excluded_by_policy": "O politică a exclus {{model}}, astfel că conversația este redirecționată din nou.",
-          "model_unavailable": "{{model}} nu mai este disponibil pentru acest router, astfel că conversația este redirecționată din nou.",
-          "client_model": "Clientul a cerut un alt model decât {{model}}, astfel că conversația este redirecționată din nou.",
-          "demoted": "{{policies}} au mutat {{model}} la sfârșit, astfel că conversația este redirecționată din nou."
-        },
-        "notApplied": {
-          "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
-          "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
-        }
-      },
       "compat": {
         "title": "Raționamentul este dezactivat",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Încape",
         "compacted": "Compactată",
         "target-missed": "Ținta nu a fost atinsă",
+        "skipped": "Omis",
         "unchecked": "Neverificată",
         "disabled": "Verificare oprită",
+        "applied": "Aplicat",
         "noop": "Nicio modificare",
         "skipped-class": "Omisă din cauza clasei",
-        "failed": "Eșuată",
-        "applied": "Aplicat",
-        "skipped": "Omis"
+        "failed": "Eșuată"
       },
       "compactorReason": {
         "last-candidate": "Nu mai rămâne niciun candidat după acesta, așa că cererea este trimisă așa cum este.",
@@ -946,6 +928,24 @@
         "summary-timeout": "Modelul de rezumare nu a răspuns la timp.",
         "empty-summary": "Modelul de rezumare a returnat un rezumat gol.",
         "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație."
+      },
+      "cacheAffinity": {
+        "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",
+        "keptSkipped": "Nu a fost întrebat, pentru a-l păstra: {{policies}}.",
+        "resultKept": "Conversația rămâne pe {{model}}: niciun model nu a fost solicitat să decidă.",
+        "released": {
+          "limit": "{{model}} a atins o limită, astfel că conversația este redirecționată din nou.",
+          "privacy": "{{model}} nu îndeplinește cerințele de confidențialitate, astfel că conversația este redirecționată din nou.",
+          "resilience": "{{model}} se află în perioada de răcire sau conexiunea sa are probleme, astfel că conversația este redirecționată din nou.",
+          "excluded_by_policy": "O politică a exclus {{model}}, astfel că conversația este redirecționată din nou.",
+          "model_unavailable": "{{model}} nu mai este disponibil pentru acest router, astfel că conversația este redirecționată din nou.",
+          "client_model": "Clientul a cerut un alt model decât {{model}}, astfel că conversația este redirecționată din nou.",
+          "demoted": "{{policies}} au mutat {{model}} la sfârșit, astfel că conversația este redirecționată din nou."
+        },
+        "notApplied": {
+          "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
+          "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1419,7 +1419,6 @@
         "usage": "Istoricul cererilor",
         "activity": "Activitate",
         "records_one": "{{formatted}} înregistrare",
-        "records_few": "{{formatted}} înregistrări",
         "records_other": "{{formatted}} de înregistrări",
         "since": "din {{date}}",
         "empty": "Gol, nicio înregistrare",
@@ -1470,7 +1469,7 @@
         },
         "teams": {
           "label": "Microsoft Teams",
-          "description": "Teams Incoming Webhook"
+          "description": "Webhook de intrare Teams"
         },
         "pagerduty": {
           "label": "PagerDuty",
@@ -1501,9 +1500,9 @@
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Buget – cota modelului aproape de limită",
+        "quotaExhausted": "Buget – cota modelului epuizată",
+        "quotaReset": "Buget – cota modelului resetată",
         "quotaConsumptionHigh": "Buget – Consum ridicat din cotă"
       },
       "removeChannelTooltip": "Elimină canal",
@@ -2198,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Alege cine le servește pentru a salva.",
         "auxiliaryModelRequired": "Alege modelul care le servește pentru a salva.",
         "auxiliaryClassifierHint": "Modelul care le servește judecă și siguranța comenzilor Claude Code în modul auto: se recomandă un model Claude.",
+        "inhibitCacheRewrites": "Partea conversației din cache",
+        "inhibitCacheRewritesHint": "Pornit: optimizatorii și compactorul lasă neschimbat ceea ce a fost deja trimis. Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
+        "inhibitCacheRewritesToggle": "Împiedică rescrierea părții din cache",
+        "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
+        "inhibitCostlierModels": "Modele mai scumpe",
+        "inhibitCostlierModelsHint": "Pornit: modelele mai scumpe decât cel cerut de client sunt excluse, inclusiv cele de rezervă.",
+        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
@@ -2214,14 +2220,7 @@
         "quotaAlertHint": "Notifică o dată pe oră UTC când tokenii pe modelele cu cotă depășesc pragul.",
         "quotaAlertToggle": "Notifică peste prag",
         "quotaAlertTokens": "Tokeni pe oră",
-        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1.",
-        "inhibitCacheRewrites": "Partea conversației din cache",
-        "inhibitCacheRewritesHint": "Pornit: optimizatorii și compactorul lasă neschimbat ceea ce a fost deja trimis. Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
-        "inhibitCacheRewritesToggle": "Împiedică rescrierea părții din cache",
-        "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
-        "inhibitCostlierModels": "Modele mai scumpe",
-        "inhibitCostlierModelsHint": "Pornit: modelele mai scumpe decât cel cerut de client sunt excluse, inclusiv cele de rezervă.",
-        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump"
+        "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1."
       }
     },
     "orchestrator": {
@@ -5164,7 +5163,7 @@
       "notUsed": "Nu este folosit de niciun router cu cerințe.",
       "eligible": "îndeplinește cerințele",
       "excluded": "este exclus",
-      "open": "Open routing tab",
+      "open": "Deschide fila de rutare",
       "loadFailed": "Nu s-a putut încărca efectul asupra rutelor."
     }
   },
@@ -5233,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Litere mici, cifre și cratime. Rămâne neschimbat după creare; prefixează numele uneltelor.",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL (HTTP streamabil)",
       "headers": "Antete trimise către server",
       "headersHint": "Pentru autentificarea sa. Valorile sunt stocate criptat și nu vor mai fi afișate; lăsați valoarea goală pentru a o păstra.",
       "timeout": "Timeout (secunde)",
@@ -5309,7 +5308,7 @@
       "notRevoked": "Deconectat aici, dar furnizorul nu a confirmat revocarea: elimină Routerly și din contul tău de acolo.",
       "connected": "Serverul este autorizat. Acum poți descoperi instrumentele sale.",
       "publicUrlWarning": "URL-ul public al Routerly indică spre localhost: după autentificare, browserul tău nu va reveni aici. Setează URL-ul public în Setări.",
-      "clientId": "Client ID",
+      "clientId": "ID-ul clientului",
       "clientIdHint": "Lasă gol: Routerly se înregistrează singur.",
       "clientSecret": "Secretul clientului",
       "secretKept": "Salvat: lasă gol pentru a-l păstra",
@@ -5625,14 +5624,14 @@
       "serverUrl": "URL server",
       "realm": "Realm",
       "domain": "Domeniu Okta",
-      "authServer": "Authorization server",
+      "authServer": "Server de autorizare",
       "allowedDomains": "Domenii permise",
-      "tenantId": "Tenant ID",
+      "tenantId": "ID-ul tenantului",
       "tenant": "Nume tenant B2C",
       "policy": "Flux de utilizator (policy)",
       "region": "Regiune AWS",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
+      "userPoolId": "ID-ul pool-ului de utilizatori",
+      "authorizationUrl": "URL de autorizare",
       "tokenUrl": "URL token",
       "userinfoUrl": "URL userinfo",
       "idField": "Câmp ID",
@@ -5668,12 +5667,12 @@
       "id": "Identificator",
       "idHint": "Litere mici, cifre și liniuțe. Nu poate fi schimbat ulterior.",
       "lockedHint": "Blocat cât sunt conturi legate. Pentru a conecta un alt furnizor de identitate, creați un sistem de autentificare nou.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "ID client",
+      "clientSecret": "Secretul clientului",
       "secretKept": "Stocat: lăsați gol pentru a păstra valoarea",
       "secretNone": "Niciunul (client public, PKCE)",
       "removeSecret": "Eliminați secretul stocat",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "URI de redirecționare",
       "publicUrlWarning": "Această adresă folosește localhost, astfel furnizorul ar trimite utilizatorii în loc greșit. Setați mai întâi URL-ul public al serviciului (Setări › General).",
       "enabled": "Activ",
       "enabledHint": "Adaugă un buton pentru acest sistem pe pagina de autentificare.",
@@ -5697,7 +5696,7 @@
       "defaultRole": "Rol implicit",
       "defaultRoleNone": "Niciunul: refuză persoanele fără o regulă potrivită",
       "defaultRoleHint": "O persoană fără o regulă potrivită primește acest rol pe toate routerele; fără el autentificarea este refuzată.",
-      "groupsClaim": "Groups claim",
+      "groupsClaim": "Declarația despre grupuri",
       "groupsClaimHint": "Claim (sau câmp userinfo) care listează grupurile. Lăsați gol pentru valoarea implicită a tipului.",
       "scopes": "Scopes",
       "scopesHint": "Separate prin spațiu. Lăsați gol pentru valoarea implicită a tipului.",
@@ -5724,6 +5723,14 @@
       "levels": {
         "connection": "Conexiune",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Limită a furnizorului"
+      },
+      "origins": {
+        "provider": "Restabilire declarată de furnizor",
+        "retry-after": "Retry-After de la furnizor",
+        "backoff": "Așteptare progresivă"
       }
     }
   }

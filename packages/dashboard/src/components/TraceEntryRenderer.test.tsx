@@ -2310,6 +2310,60 @@ describe('TraceEntryRenderer — resilience (ROUT-1086)', () => {
   });
 });
 
+describe('TraceEntryRenderer — provider limit of the pause (ROUT-1200)', () => {
+  const until = Date.parse('2026-12-04T10:01:00Z');
+
+  it('resilience:blocked shows the reason, the window and the term source as pills', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until, limit: { reason: 'provider-limit', window: 'unified-5h', origin: 'provider' } },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.reasons.provider-limit'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('common.quotaWindows.unified-5h'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.origins.provider'))).toBeTruthy();
+  });
+
+  it('resilience:blocked without a limit draws no limit pills (absent stays absent, L12)', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until },
+      }} />
+    );
+    expect(screen.queryByText(i18n.t('resilience.trace.reasons.provider-limit'))).toBeNull();
+    expect(screen.queryByText(i18n.t('resilience.trace.origins.provider'))).toBeNull();
+  });
+
+  it('an excluded model during a provider-limit pause carries the limit, family window included', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:excluded',
+        panel: 'router-request',
+        details: { excluded: [{ modelId: 'anthropic/opus', level: 'connection', until, limit: { reason: 'provider-limit', window: 'unified-7d_opus', origin: 'retry-after' } }] },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.reasons.provider-limit'))).toBeTruthy();
+    expect(screen.getByText(`${i18n.t('common.quotaWindows.unified-7d')} · opus`)).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.origins.retry-after'))).toBeTruthy();
+  });
+
+  it('shows an unknown window as its raw key and hides an unknown origin or reason', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until, limit: { reason: 'provider-limit', window: 'unified-9x', origin: 'telepathy' } },
+      }} />
+    );
+    expect(screen.getByText('unified-9x')).toBeTruthy();
+    expect(screen.queryByText('telepathy')).toBeNull();
+  });
+});
+
 describe('policy:result:cheapest on quota models (ROUT-1061)', () => {
   const row = (model: string, detail?: Record<string, unknown>) => ({ model, point: 0.5, contribution: 0.5, ...(detail ? { detail } : {}) });
 

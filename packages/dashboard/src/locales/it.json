@@ -833,24 +833,6 @@
         "failedError": "{{model}} ha restituito un errore.",
         "failedBudget": "{{model}} ha superato il suo budget."
       },
-      "cacheAffinity": {
-        "kept": "La conversazione resta su {{model}}, il modello che ha servito il turno precedente.",
-        "keptSkipped": "Non interrogato, per mantenerlo: {{policies}}.",
-        "resultKept": "La conversazione resta su {{model}}: nessun modello è stato interrogato per decidere.",
-        "released": {
-          "limit": "{{model}} ha raggiunto un limite, quindi la conversazione viene instradata di nuovo.",
-          "privacy": "{{model}} non soddisfa i requisiti di privacy, quindi la conversazione viene instradata di nuovo.",
-          "resilience": "{{model}} è in fase di raffreddamento o la sua connessione sta fallendo, quindi la conversazione viene instradata di nuovo.",
-          "excluded_by_policy": "Una policy ha escluso {{model}}, quindi la conversazione viene instradata di nuovo.",
-          "model_unavailable": "{{model}} non è più disponibile per questo router, quindi la conversazione viene instradata di nuovo.",
-          "client_model": "Il client ha richiesto un modello diverso da {{model}}, quindi la conversazione viene instradata di nuovo.",
-          "demoted": "{{policies}} hanno spostato {{model}} alla fine, quindi la conversazione viene instradata di nuovo."
-        },
-        "notApplied": {
-          "no_identity": "Nessuna conversazione riconosciuta: nessun modello è mantenuto.",
-          "no_state": "Nessun turno precedente memorizzato (primo turno, oltre 1 ora, o cronologia compattata): nessun modello viene mantenuto."
-        }
-      },
       "compat": {
         "title": "Ragionamento disattivato",
         "reason": {
@@ -946,6 +928,24 @@
         "summary-timeout": "Il modello di riassunto non ha risposto in tempo.",
         "empty-summary": "Il modello di riassunto ha restituito un riassunto vuoto.",
         "no-valid-splice": "Non è stato possibile inserire il riassunto nella conversazione."
+      },
+      "cacheAffinity": {
+        "kept": "La conversazione resta su {{model}}, il modello che ha servito il turno precedente.",
+        "keptSkipped": "Non interrogato, per mantenerlo: {{policies}}.",
+        "resultKept": "La conversazione resta su {{model}}: nessun modello è stato interrogato per decidere.",
+        "released": {
+          "limit": "{{model}} ha raggiunto un limite, quindi la conversazione viene instradata di nuovo.",
+          "privacy": "{{model}} non soddisfa i requisiti di privacy, quindi la conversazione viene instradata di nuovo.",
+          "resilience": "{{model}} è in fase di raffreddamento o la sua connessione sta fallendo, quindi la conversazione viene instradata di nuovo.",
+          "excluded_by_policy": "Una policy ha escluso {{model}}, quindi la conversazione viene instradata di nuovo.",
+          "model_unavailable": "{{model}} non è più disponibile per questo router, quindi la conversazione viene instradata di nuovo.",
+          "client_model": "Il client ha richiesto un modello diverso da {{model}}, quindi la conversazione viene instradata di nuovo.",
+          "demoted": "{{policies}} hanno spostato {{model}} alla fine, quindi la conversazione viene instradata di nuovo."
+        },
+        "notApplied": {
+          "no_identity": "Nessuna conversazione riconosciuta: nessun modello è mantenuto.",
+          "no_state": "Nessun turno precedente memorizzato (primo turno, oltre 1 ora, o cronologia compattata): nessun modello viene mantenuto."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1452,7 +1452,7 @@
           "description": "Twilio SendGrid"
         },
         "azure": {
-          "label": "Azure communication",
+          "label": "Azure comunicazione",
           "description": "Azure Communication Services"
         },
         "google": {
@@ -1790,7 +1790,7 @@
           "description": "La trovi in <strong>Grafana Cloud → Connections → Prometheus → Details</strong> come \"Remote Write Endpoint\".",
           "username": "Nome utente / Stack ID",
           "usernameHint": "ID numerico mostrato nei dettagli di connessione Prometheus.",
-          "apiKey": "API key / token",
+          "apiKey": "chiave API / token",
           "apiKeyHint": "Token Grafana Cloud con il ruolo <strong>MetricsPublisher</strong>."
         },
         "influxdb": {
@@ -1989,45 +1989,6 @@
       "audit": "Log di audit",
       "about": "Informazioni",
       "access": "Accesso"
-    },
-    "sso": {
-      "title": "Single sign-on (OIDC)",
-      "intro": "Permette di accedere con il vostro identity provider. Gli account si creano al primo accesso; ruolo e router arrivano dai gruppi inviati dal provider. Gli account locali continuano a funzionare.",
-      "enabled": "Attiva il single sign-on",
-      "enabledHint": "Aggiunge il pulsante «Accedi con single sign-on» alla pagina di accesso.",
-      "issuer": "URL dell'issuer",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
-      "secretKept": "Salvato — lascia vuoto per mantenerlo",
-      "secretNone": "Nessuno (client pubblico, PKCE)",
-      "removeSecret": "Rimuovi il secret salvato",
-      "redirectUri": "URI di reindirizzamento",
-      "redirectUriHint": "Registra questo indirizzo presso l'identity provider come redirect consentito.",
-      "groupsClaim": "Claim dei gruppi",
-      "groupsClaimHint": "Claim dell'ID token che elenca i gruppi dell'utente.",
-      "defaultRole": "Ruolo se nessun gruppo corrisponde",
-      "defaultRoleNone": "Nessuno — rifiuta l'accesso",
-      "defaultRoleHint": "Con un ruolo impostato, chi non ha gruppi mappati lo riceve su tutti i router.",
-      "mappings": "Mappatura dei gruppi",
-      "mappingsHint": "La prima regola che corrisponde dà il ruolo; tutte le regole che corrispondono insieme danno i router. Una regola senza router dà tutti i router. Ruolo e router si aggiornano a ogni accesso.",
-      "noMappings": "Nessuna regola: nessuno può accedere se non c'è un ruolo predefinito.",
-      "group": "Gruppo dell'identity provider",
-      "role": "Ruolo",
-      "allRouters": "Tutti i router",
-      "addRule": "Aggiungi regola",
-      "removeRule": "Rimuovi la regola per {{group}}",
-      "save": "Salva",
-      "test": "Prova la connessione",
-      "saved": "Impostazioni del single sign-on salvate.",
-      "testOk": "{{issuer}} risponde e pubblica un documento di discovery valido.",
-      "errors": {
-        "loadFailed": "Impossibile caricare le impostazioni del single sign-on",
-        "saveFailed": "Impossibile salvare le impostazioni del single sign-on",
-        "testFailed": "Impossibile raggiungere l'identity provider"
-      },
-      "sessionMaxHours": "Durata della sessione (ore)",
-      "sessionMaxHoursHint": "Passate queste ore dal login sul provider di identità, la persona deve rifare l'accesso lì. Le modifiche ai gruppi e le rimozioni sul provider valgono da quel momento (la sessione già aperta può durare fino a un'ora in più). Da 1 a 720.",
-      "publicUrlWarning": "La redirect URI usa localhost, ma non sei su questa macchina. Imposta prima l'URL pubblico in impostazioni › generale (CLI: routerly service configure --public-url), poi registra qui sul provider di identità la redirect URI mostrata sopra."
     }
   },
   "routers": {
@@ -2236,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Scegli chi le serve per salvare.",
         "auxiliaryModelRequired": "Scegli il modello che le serve per salvare.",
         "auxiliaryClassifierHint": "Il modello che le serve giudica anche la sicurezza dei comandi di Claude Code in auto mode: è consigliato un modello Claude.",
+        "inhibitCacheRewrites": "Parte in cache della conversazione",
+        "inhibitCacheRewritesHint": "Acceso: ottimizzatori e compactor lasciano invariato ciò che è già stato inviato. Spento: ottimizzatori e compactor possono riscrivere ciò che un provider con prompt cache ha già ricevuto; una cache persa si ripaga su tutto il contesto a 1,25x il prezzo di input.",
+        "inhibitCacheRewritesToggle": "Inibisci la riscrittura della parte in cache",
+        "inhibitCacheRewritesNoPermission": "Per modificarlo serve il permesso «{{permission}}».",
+        "inhibitCostlierModels": "Modelli più costosi",
+        "inhibitCostlierModelsHint": "Acceso: i modelli più costosi di quello chiesto dal client sono esclusi, ripieghi compresi.",
+        "inhibitCostlierModelsToggle": "Inibisci di servire un modello più costoso",
         "notificationChannels": "Canali di notifica",
         "notificationChannelsHint": "Invia gli eventi di questo router anche a questi canali, oltre a quelli che corrispondono globalmente.",
         "saveChanges": "Salva modifiche",
@@ -2252,14 +2220,7 @@
         "quotaAlertHint": "Notifica una volta per ora UTC quando i token sui modelli a quota superano la soglia.",
         "quotaAlertToggle": "Notifica sopra la soglia",
         "quotaAlertTokens": "Token per ora",
-        "quotaAlertTokensInvalid": "Inserisci un numero intero di token per ora, almeno 1.",
-        "inhibitCacheRewrites": "Parte in cache della conversazione",
-        "inhibitCacheRewritesHint": "Acceso: ottimizzatori e compactor lasciano invariato ciò che è già stato inviato. Spento: ottimizzatori e compactor possono riscrivere ciò che un provider con prompt cache ha già ricevuto; una cache persa si ripaga su tutto il contesto a 1,25x il prezzo di input.",
-        "inhibitCacheRewritesToggle": "Inibisci la riscrittura della parte in cache",
-        "inhibitCacheRewritesNoPermission": "Per modificarlo serve il permesso «{{permission}}».",
-        "inhibitCostlierModels": "Modelli più costosi",
-        "inhibitCostlierModelsHint": "Acceso: i modelli più costosi di quello chiesto dal client sono esclusi, ripieghi compresi.",
-        "inhibitCostlierModelsToggle": "Inibisci di servire un modello più costoso"
+        "quotaAlertTokensInvalid": "Inserisci un numero intero di token per ora, almeno 1."
       }
     },
     "orchestrator": {
@@ -5347,9 +5308,9 @@
       "notRevoked": "Scollegato qui, ma il fornitore non ha confermato la revoca: rimuovi Routerly anche dal tuo account presso il fornitore.",
       "connected": "Il server è autorizzato. Ora puoi scoprirne gli strumenti.",
       "publicUrlWarning": "L’URL pubblico di Routerly punta a localhost: dopo l’accesso il browser non tornerà qui. Imposta l’URL pubblico nelle impostazioni.",
-      "clientId": "Client ID",
+      "clientId": "ID client",
       "clientIdHint": "Lascia vuoto: Routerly si registra da solo.",
-      "clientSecret": "Client secret",
+      "clientSecret": "Segreto client",
       "secretKept": "Salvato: lascia vuoto per mantenerlo",
       "removeSecret": "Rimuovi il segreto salvato",
       "scope": "Scope",
@@ -5663,9 +5624,9 @@
       "serverUrl": "URL del server",
       "realm": "Realm",
       "domain": "Dominio Okta",
-      "authServer": "Authorization server",
+      "authServer": "Server di autorizzazione",
       "allowedDomains": "Domini consentiti",
-      "tenantId": "Tenant ID",
+      "tenantId": "ID tenant",
       "tenant": "Nome del tenant B2C",
       "policy": "Flusso utente (policy)",
       "region": "Regione AWS",
@@ -5706,8 +5667,8 @@
       "id": "Identificativo",
       "idHint": "Lettere minuscole, cifre e trattini. Non si può cambiare in seguito.",
       "lockedHint": "Bloccato finché ci sono account collegati. Per collegare un altro identity provider crea un nuovo sistema di accesso.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "ID client",
+      "clientSecret": "Segreto client",
       "secretKept": "Memorizzato: lascia vuoto per mantenerlo",
       "secretNone": "Nessuno (client pubblico, PKCE)",
       "removeSecret": "Rimuovi il secret memorizzato",
@@ -5762,6 +5723,14 @@
       "levels": {
         "connection": "Connessione",
         "model": "Modello"
+      },
+      "reasons": {
+        "provider-limit": "Limite del fornitore"
+      },
+      "origins": {
+        "provider": "Ripristino dichiarato dal fornitore",
+        "retry-after": "Retry-After del fornitore",
+        "backoff": "Attesa progressiva"
       }
     }
   }

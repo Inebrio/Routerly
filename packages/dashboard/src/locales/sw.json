@@ -569,22 +569,22 @@
         "checks": "ukaguzi",
         "rules": "sheria",
         "triggered": "zilizochochewa",
+        "skipped": "imerukwa",
         "injected": "zilizoingizwa",
         "blockedBy": "imezuiwa na",
         "request": "ombi",
         "response": "jibu",
-        "status": {
-          "blocked": "Imezuiwa",
-          "error": "Hitilafu",
-          "incomplete": "Haijakamilika",
-          "ok": "OK"
-        },
-        "unknown": "haijulikani",
-        "turn": "ZAMU #{{n}}",
-        "attempts": "majaribio: {{n}}",
         "applied": "imetumika",
         "rolledBack": "imerejeshwa",
-        "skipped": "imerukwa"
+        "turn": "ZAMU #{{n}}",
+        "attempts": "majaribio: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Imezuiwa",
+          "error": "Hitilafu",
+          "incomplete": "Haijakamilika"
+        },
+        "unknown": "haijulikani"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} imerudisha hitilafu.",
         "failedBudget": "{{model}} imezidi bajeti yake."
       },
-      "cacheAffinity": {
-        "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",
-        "keptSkipped": "Hakuulizwa, ili kuihifadhi: {{policies}}.",
-        "resultKept": "Mazungumzo yanaendelea kwenye {{model}}: hakuna modeli iliyoulizwa kuamua.",
-        "released": {
-          "limit": "{{model}} imefikia kikomo, kwa hivyo mazungumzo yameelekezwa tena.",
-          "privacy": "{{model}} haikutimiza mahitaji ya faragha, kwa hivyo mazungumzo yameelekezwa tena.",
-          "resilience": "{{model}} iko kwenye kipindi cha kupoa au muunganisho wake unashindwa, kwa hivyo mazungumzo yameelekezwa tena.",
-          "excluded_by_policy": "Sera iliondoa {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
-          "model_unavailable": "{{model}} haipatikani tena kwa router, kwa hivyo mazungumzo yameelekezwa tena.",
-          "client_model": "Mteja aliomba modeli tofauti na {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
-          "demoted": "{{policies}} waliweka {{model}} mwishoni, kwa hivyo mazungumzo yameelekezwa tena."
-        },
-        "notApplied": {
-          "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
-          "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
-        }
-      },
       "compat": {
         "title": "Ufikiri umezimwa",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Inatosha",
         "compacted": "Imebanwa",
         "target-missed": "Lengo halikufikiwa",
+        "skipped": "Imerukwa",
         "unchecked": "Haijakaguliwa",
         "disabled": "Ukaguzi umezimwa",
+        "applied": "Imetumika",
         "noop": "Hakuna mabadiliko",
         "skipped-class": "Imerukwa kwa sababu ya daraja",
-        "failed": "Imeshindwa",
-        "applied": "Imetumika",
-        "skipped": "Imerukwa"
+        "failed": "Imeshindwa"
       },
       "compactorReason": {
         "last-candidate": "Hakuna mgombea aliyebaki baada ya huyu, kwa hivyo ombi linatumwa lilivyo.",
@@ -946,6 +928,24 @@
         "summary-timeout": "Muundo wa muhtasari haukujibu kwa wakati.",
         "empty-summary": "Muundo wa muhtasari ulirudisha muhtasari mtupu.",
         "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo."
+      },
+      "cacheAffinity": {
+        "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",
+        "keptSkipped": "Hakuulizwa, ili kuihifadhi: {{policies}}.",
+        "resultKept": "Mazungumzo yanaendelea kwenye {{model}}: hakuna modeli iliyoulizwa kuamua.",
+        "released": {
+          "limit": "{{model}} imefikia kikomo, kwa hivyo mazungumzo yameelekezwa tena.",
+          "privacy": "{{model}} haikutimiza mahitaji ya faragha, kwa hivyo mazungumzo yameelekezwa tena.",
+          "resilience": "{{model}} iko kwenye kipindi cha kupoa au muunganisho wake unashindwa, kwa hivyo mazungumzo yameelekezwa tena.",
+          "excluded_by_policy": "Sera iliondoa {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
+          "model_unavailable": "{{model}} haipatikani tena kwa router, kwa hivyo mazungumzo yameelekezwa tena.",
+          "client_model": "Mteja aliomba modeli tofauti na {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
+          "demoted": "{{policies}} waliweka {{model}} mwishoni, kwa hivyo mazungumzo yameelekezwa tena."
+        },
+        "notApplied": {
+          "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
+          "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "Mfumo – Kufunga",
         "systemUpdateAvailable": "Mfumo – Kuboreshwa kinapatikana",
         "systemPermissionsUnsafe": "Mfumo – Ruhusa hatari za faili",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Bajeti – Kiwango cha matumizi ya modeli karibu na ukomo",
+        "quotaExhausted": "Bajeti – Kiwango cha matumizi ya modeli kimeisha",
+        "quotaReset": "Bajeti – Kiwango cha matumizi ya modeli kimewekwa upya",
         "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa"
       },
       "removeChannelTooltip": "Ondoa njia",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Chagua nani anayahudumia ili kuhifadhi.",
         "auxiliaryModelRequired": "Chagua modeli inayoyahudumia ili kuhifadhi.",
         "auxiliaryClassifierHint": "Modeli inayoyahudumia pia hupima usalama wa amri za Claude Code katika hali ya auto: modeli ya Claude inapendekezwa.",
+        "inhibitCacheRewrites": "Sehemu ya mazungumzo iliyo kwenye kache",
+        "inhibitCacheRewritesHint": "Imewashwa: viboreshaji na kibanaji huacha bila kubadilisha kile ambacho tayari kimetumwa. Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
+        "inhibitCacheRewritesToggle": "Zuia kuandika upya sehemu iliyo kwenye kache",
+        "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
+        "inhibitCostlierModels": "Miundo ya gharama zaidi",
+        "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
+        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza mabadiliko",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "Huarifu mara moja kila saa ya UTC tokeni za modeli za mgawo zinapozidi kiwango.",
         "quotaAlertToggle": "Arifu juu ya kiwango",
         "quotaAlertTokens": "Tokeni kwa saa",
-        "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1.",
-        "inhibitCacheRewrites": "Sehemu ya mazungumzo iliyo kwenye kache",
-        "inhibitCacheRewritesHint": "Imewashwa: viboreshaji na kibanaji huacha bila kubadilisha kile ambacho tayari kimetumwa. Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
-        "inhibitCacheRewritesToggle": "Zuia kuandika upya sehemu iliyo kwenye kache",
-        "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
-        "inhibitCostlierModels": "Miundo ya gharama zaidi",
-        "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
-        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi"
+        "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1."
       }
     },
     "orchestrator": {
@@ -5163,7 +5163,7 @@
       "notUsed": "Haitumiki na router yoyote yenye mahitaji.",
       "eligible": "inakidhi mahitaji",
       "excluded": "imeondolewa",
-      "open": "Open routing tab",
+      "open": "Fungua tab ya routing",
       "loadFailed": "Imeshindwa kupakia athari kwa router."
     }
   },
@@ -5232,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Herufi ndogo, tarakimu na vistari. Haitabadilika baada ya kuundwa; inatangulia majina ya zana.",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL (HTTP inayoweza kutiririka)",
       "headers": "Vichwa vinavyotumwa kwa seva",
       "headersHint": "Kwa uthibitisho wake. Thamani zimehifadhiwa kwa usimbaji fiche na hazitaonyeshwa tena; acha thamani wazi ili kubaki.",
       "timeout": "Muda wa kusubiri (sekunde)",
@@ -5308,7 +5308,7 @@
       "notRevoked": "Imetenganishwa hapa, lakini mtoa huduma hakuthibitisha kufutwa: ondoa Routerly kwenye akaunti yako huko pia.",
       "connected": "Seva imeidhinishwa. Sasa unaweza kugundua zana zake.",
       "publicUrlWarning": "URL ya umma ya Routerly inaelekeza localhost: baada ya kuingia, kivinjari chako hakitakurudi hapa. Weka URL ya umma kwenye Mipangilio.",
-      "clientId": "Client ID",
+      "clientId": "Kitambulisho cha Mteja",
       "clientIdHint": "Acha wazi: Routerly hujisajili yenyewe.",
       "clientSecret": "Siri ya mteja",
       "secretKept": "Imehifadhiwa: acha wazi ili kuihifadhi",
@@ -5620,20 +5620,20 @@
       }
     },
     "field": {
-      "issuer": "Issuer URL",
+      "issuer": "URL ya Mtoa Mamlaka",
       "serverUrl": "URL ya server",
       "realm": "Realm",
       "domain": "Kikoa la Okta",
-      "authServer": "Authorization server",
+      "authServer": "Server ya Uidhinishaji",
       "allowedDomains": "Vikoa vilivyoidhinishwa",
-      "tenantId": "Tenant ID",
+      "tenantId": "Kitambulisho cha mpangaji",
       "tenant": "Jina la tenanti la B2C",
       "policy": "Mtiririko wa mtumiaji (policy)",
       "region": "Eneo la AWS",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "Kitambulisho cha kundi la watumiaji",
+      "authorizationUrl": "URL ya Uidhinishaji",
+      "tokenUrl": "URL ya Tokeni",
+      "userinfoUrl": "URL ya Userinfo",
       "idField": "Shamba la ID",
       "emailField": "Shamba la barua pepe",
       "nameField": "Shamba la jina",
@@ -5667,12 +5667,12 @@
       "id": "Kitambulisho",
       "idHint": "Herufi ndogo, nambari na dash. Haiwezi kubadilishwa baadaye.",
       "lockedHint": "Imefungwa wakati akaunti zikiwa zimeunganishwa. Ili kuunganisha mtoa utambulisho tofauti, tengeneza mfumo mpya wa kuingia.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "Kitambulisho cha Mteja",
+      "clientSecret": "Siri ya Mteja",
       "secretKept": "Imehifadhiwa: acha tupu ili ibaki.",
       "secretNone": "Hakuna (public client, PKCE)",
       "removeSecret": "Ondoa secret iliyohifadhiwa",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "URI ya kurudisha",
       "publicUrlWarning": "Anwani hii inatumia localhost, hivyo mtoa huduma atawatuma watu mahali pasipofaa. Weka kwanza public URL ya huduma (Mipangilio › General).",
       "enabled": "Hai",
       "enabledHint": "Inaongeza kitufe kwa mfumo huu kwenye ukurasa wa kuingia.",
@@ -5696,7 +5696,7 @@
       "defaultRole": "Jukumu la default",
       "defaultRoleNone": "Hakuna: katai watu wasiokuwa na sheria zinazofanana",
       "defaultRoleHint": "Mtu asiyepata sheria inayofanana atapewa jukumu hili kwenye kila router; bila hilo kuingia kutakataliwa.",
-      "groupsClaim": "Groups claim",
+      "groupsClaim": "Madai ya Vikundi",
       "groupsClaimHint": "Claim (au shamba la userinfo) linaloorodhesha vikundi. Acha tupu kwa default ya aina hii.",
       "scopes": "Scopes",
       "scopesHint": "Zimetengwa kwa nafasi. Acha tupu kwa default ya aina hii.",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "Muunganisho",
         "model": "Modeli"
+      },
+      "reasons": {
+        "provider-limit": "Ukomo wa mtoa huduma"
+      },
+      "origins": {
+        "provider": "Urejeshaji uliotajwa na mtoa huduma",
+        "retry-after": "Rudia baada ya muda kutoka kwa mtoa huduma",
+        "backoff": "Muda wa kusubiri unaoongezeka"
       }
     }
   }

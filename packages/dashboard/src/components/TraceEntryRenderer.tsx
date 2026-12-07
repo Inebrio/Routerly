@@ -197,6 +197,23 @@ function Pill({ text, color }: { text: string; color: string }) {
   );
 }
 
+/** The provider limit naming a pause (ROUT-1200): reason, quota window and term source as pills. Unknown reason/origin stay hidden (never raw keys); the window is a technical identifier and shows as is when unknown. */
+function LimitPills({ limit }: { limit: { reason?: string; window?: string; origin?: string } | undefined }) {
+  const { t } = useTranslation();
+  if (!limit) return null;
+  const reason = limit.reason === 'provider-limit' ? t('resilience.trace.reasons.provider-limit') : null;
+  const origin = limit.origin === 'provider' ? t('resilience.trace.origins.provider')
+    : limit.origin === 'retry-after' ? t('resilience.trace.origins.retry-after')
+    : limit.origin === 'backoff' ? t('resilience.trace.origins.backoff') : null;
+  return (
+    <>
+      {reason && <Pill text={reason} color="#94a3b8" />}
+      {limit.window && <Pill text={quotaWindowLabel(t, limit.window)} color="#94a3b8" />}
+      {origin && <Pill text={origin} color="#94a3b8" />}
+    </>
+  );
+}
+
 /** What the model named by the client put out of reach (`router:promotion-guard`, ROUT-1067). Always open. */
 function PromotionGuardBox({ details }: { details: PromotionGuardTrace }) {
   const { t } = useTranslation();
@@ -1223,6 +1240,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             {typeof e.details?.until === 'number' && (
               <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.until')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{new Date(e.details.until).toLocaleTimeString()}</span></span>
             )}
+            <LimitPills limit={e.details?.limit as { reason?: string; window?: string; origin?: string } | undefined} />
           </div>
         </Box>
 
@@ -1236,6 +1254,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {typeof x.until === 'number' && (
                 <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.until')} {new Date(x.until).toLocaleTimeString()}</span>
               )}
+              <LimitPills limit={x.limit} />
             </div>
           ))}
         </Box>

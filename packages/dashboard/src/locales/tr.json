@@ -569,22 +569,22 @@
         "checks": "denetimler",
         "rules": "kurallar",
         "triggered": "tetiklenen",
+        "skipped": "atlandı",
         "injected": "eklenen",
         "blockedBy": "engelleyen",
         "request": "istek",
         "response": "yanıt",
-        "status": {
-          "blocked": "Engellendi",
-          "error": "Hata",
-          "incomplete": "Tamamlanmadı",
-          "ok": "OK"
-        },
-        "unknown": "bilinmiyor",
-        "turn": "TUR #{{n}}",
-        "attempts": "denemeler: {{n}}",
         "applied": "uygulandı",
         "rolledBack": "geri alındı",
-        "skipped": "atlandı"
+        "turn": "TUR #{{n}}",
+        "attempts": "denemeler: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Engellendi",
+          "error": "Hata",
+          "incomplete": "Tamamlanmadı"
+        },
+        "unknown": "bilinmiyor"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} bir hata döndürdü.",
         "failedBudget": "{{model}} bütçesini aştı."
       },
-      "cacheAffinity": {
-        "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",
-        "keptSkipped": "Korumak için sorulmadı: {{policies}}.",
-        "resultKept": "Konuşma {{model}} üzerinde kalır: karar vermesi için hiçbir modele sorulmadı.",
-        "released": {
-          "limit": "{{model}} bir limite ulaştı, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "privacy": "{{model}} gizlilik gereksinimlerini karşılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "resilience": "{{model}} soğuma sürecinde veya bağlantısı kopuyor, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "excluded_by_policy": "Bir politika nedeniyle {{model}} hariç tutuldu, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "model_unavailable": "{{model}} artık bu router için kullanılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "client_model": "İstemci {{model}} dışındaki başka bir modeli istedi, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "demoted": "{{policies}} nedeniyle {{model}} sona alındı, bu yüzden konuşma yeniden yönlendiriliyor."
-        },
-        "notApplied": {
-          "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
-          "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
-        }
-      },
       "compat": {
         "title": "Akıl yürütme kapatıldı",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Sığıyor",
         "compacted": "Sıkıştırıldı",
         "target-missed": "Hedefe ulaşılamadı",
+        "skipped": "Atlandı",
         "unchecked": "Denetlenmedi",
         "disabled": "Denetim kapalı",
+        "applied": "Uygulandı",
         "noop": "Değişiklik yok",
         "skipped-class": "Sınıf nedeniyle atlandı",
-        "failed": "Başarısız",
-        "applied": "Uygulandı",
-        "skipped": "Atlandı"
+        "failed": "Başarısız"
       },
       "compactorReason": {
         "last-candidate": "Bundan sonra aday kalmadığı için istek olduğu gibi gönderilir.",
@@ -946,6 +928,24 @@
         "summary-timeout": "Özet modeli zamanında yanıt vermedi.",
         "empty-summary": "Özet modeli boş bir özet döndürdü.",
         "no-valid-splice": "Özet konuşmaya yerleştirilemedi."
+      },
+      "cacheAffinity": {
+        "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",
+        "keptSkipped": "Korumak için sorulmadı: {{policies}}.",
+        "resultKept": "Konuşma {{model}} üzerinde kalır: karar vermesi için hiçbir modele sorulmadı.",
+        "released": {
+          "limit": "{{model}} bir limite ulaştı, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "privacy": "{{model}} gizlilik gereksinimlerini karşılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "resilience": "{{model}} soğuma sürecinde veya bağlantısı kopuyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "excluded_by_policy": "Bir politika nedeniyle {{model}} hariç tutuldu, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "model_unavailable": "{{model}} artık bu router için kullanılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "client_model": "İstemci {{model}} dışındaki başka bir modeli istedi, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "demoted": "{{policies}} nedeniyle {{model}} sona alındı, bu yüzden konuşma yeniden yönlendiriliyor."
+        },
+        "notApplied": {
+          "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
+          "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "Sistem – Kapatma",
         "systemUpdateAvailable": "Sistem – Güncelleme mevcut",
         "systemPermissionsUnsafe": "Sistem – Güvensiz dosya izinleri",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Bütçe – Model kotası sınırına yaklaşıyor",
+        "quotaExhausted": "Bütçe – Model kotası tükendi",
+        "quotaReset": "Bütçe – Model kotası sıfırlandı",
         "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek"
       },
       "removeChannelTooltip": "Kanalı kaldır",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Kaydetmek için bunları kimin sunacağını seçin.",
         "auxiliaryModelRequired": "Kaydetmek için bunları sunan modeli seçin.",
         "auxiliaryClassifierHint": "Bunları sunan model, otomatik modda Claude Code komutlarının güvenliğini de değerlendirir: bir Claude modeli önerilir.",
+        "inhibitCacheRewrites": "Konuşmanın önbellekteki bölümü",
+        "inhibitCacheRewritesHint": "Açık: optimize ediciler ve sıkıştırıcı daha önce gönderilen içeriği değiştirmeden bırakır. Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
+        "inhibitCacheRewritesToggle": "Önbellekteki bölümün yeniden yazılmasını engelle",
+        "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
+        "inhibitCostlierModels": "Daha pahalı modeller",
+        "inhibitCostlierModelsHint": "Açık: istemcinin istediğinden daha pahalı modeller, yedekler dahil, dışarıda bırakılır.",
+        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri kaydet",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "Kotalı modellerdeki tokenler eşiği aştığında UTC saati başına bir kez bildirir.",
         "quotaAlertToggle": "Eşiğin üstünde bildir",
         "quotaAlertTokens": "Saat başına token",
-        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1.",
-        "inhibitCacheRewrites": "Konuşmanın önbellekteki bölümü",
-        "inhibitCacheRewritesHint": "Açık: optimize ediciler ve sıkıştırıcı daha önce gönderilen içeriği değiştirmeden bırakır. Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
-        "inhibitCacheRewritesToggle": "Önbellekteki bölümün yeniden yazılmasını engelle",
-        "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
-        "inhibitCostlierModels": "Daha pahalı modeller",
-        "inhibitCostlierModelsHint": "Açık: istemcinin istediğinden daha pahalı modeller, yedekler dahil, dışarıda bırakılır.",
-        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle"
+        "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1."
       }
     },
     "orchestrator": {
@@ -5163,7 +5163,7 @@
       "notUsed": "Gereksinimleri olan hiçbir router tarafından kullanılmıyor.",
       "eligible": "gereksinimleri karşılıyor",
       "excluded": "hariç tutuluyor",
-      "open": "Open routing tab",
+      "open": "Yönlendirme sekmesini aç",
       "loadFailed": "Router'lar üzerindeki etki yüklenemedi."
     }
   },
@@ -5624,16 +5624,16 @@
       "serverUrl": "Sunucu URL'si",
       "realm": "Realm",
       "domain": "Okta alanı",
-      "authServer": "Authorization server",
+      "authServer": "Yetkilendirme sunucusu",
       "allowedDomains": "İzinli alanlar",
       "tenantId": "Tenant ID",
       "tenant": "B2C tenant adı",
       "policy": "Kullanıcı akışı (policy)",
       "region": "AWS bölgesi",
       "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "authorizationUrl": "Yetkilendirme URL",
+      "tokenUrl": "Jeton URL",
+      "userinfoUrl": "Kullanıcı Bilgisi URL",
       "idField": "Id alanı",
       "emailField": "E-posta alanı",
       "nameField": "Ad alanı",
@@ -5667,12 +5667,12 @@
       "id": "Tanımlayıcı",
       "idHint": "Küçük harfler, rakamlar ve tire. Sonradan değiştirilemez.",
       "lockedHint": "Hesaplar bağlıyken kilitli. Farklı bir kimlik sağlayıcı bağlamak için yeni bir giriş sistemi oluşturun.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "İstemci Kimliği",
+      "clientSecret": "İstemci Sırrı",
       "secretKept": "Depolandı: korumak için boş bırakın",
       "secretNone": "Yok (public client, PKCE)",
       "removeSecret": "Saklanan gizliyi kaldır",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "Yönlendirme URI",
       "publicUrlWarning": "Bu adres localhost kullanıyor, dolayısıyla sağlayıcı insanları yanlış yere yönlendirir. Önce servisin genel URL'sini ayarlayın (Ayarlar › Genel).",
       "enabled": "Etkin",
       "enabledHint": "Giriş sayfasına bu sistem için bir düğme ekler.",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "Bağlantı",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Sağlayıcı sınırı"
+      },
+      "origins": {
+        "provider": "Sağlayıcı tarafından beyan edilen geri yükleme",
+        "retry-after": "Sağlayıcıdan gelen Retry-After",
+        "backoff": "Kademeli bekleme"
       }
     }
   }

@@ -569,22 +569,22 @@
         "checks": "যাচাই",
         "rules": "নিয়ম",
         "triggered": "সক্রিয়",
+        "skipped": "বাদ দেওয়া হয়েছে",
         "injected": "যোগ করা",
         "blockedBy": "আটকেছে",
         "request": "অনুরোধ",
         "response": "উত্তর",
-        "status": {
-          "blocked": "আটকানো হয়েছে",
-          "error": "ত্রুটি",
-          "incomplete": "অসম্পূর্ণ",
-          "ok": "OK"
-        },
-        "unknown": "অজানা",
-        "turn": "পালা #{{n}}",
-        "attempts": "চেষ্টা: {{n}}",
         "applied": "প্রয়োগ হয়েছে",
         "rolledBack": "ফিরিয়ে নেওয়া হয়েছে",
-        "skipped": "বাদ দেওয়া হয়েছে"
+        "turn": "পালা #{{n}}",
+        "attempts": "চেষ্টা: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "আটকানো হয়েছে",
+          "error": "ত্রুটি",
+          "incomplete": "অসম্পূর্ণ"
+        },
+        "unknown": "অজানা"
       },
       "systemPrompt": "সিস্টেম প্রম্পট",
       "responseText": "প্রতিক্রিয়া পাঠ্য",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} একটি ত্রুটি ফেরত দিয়েছে।",
         "failedBudget": "{{model}} তার বাজেট ছাড়িয়ে গেছে।"
       },
-      "cacheAffinity": {
-        "kept": "কথোপকথনটি {{model}}-এ থাকে, আগের টার্নে সেবা করা মডেল।",
-        "keptSkipped": "রাখার জন্য জিজ্ঞাসা করা হয়নি: {{policies}}.",
-        "resultKept": "কথোপকথনটি {{model}}-এ থাকে: কোনও মডেলকে সিদ্ধান্ত নিতে বলা হয়নি।",
-        "released": {
-          "limit": "{{model}} সীমা ছুঁয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
-          "privacy": "{{model}} গোপনীয়তা প্রয়োজনীয়তা পূরণ করে না, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
-          "resilience": "{{model}} কুলডাউন-অবস্থায় আছে বা তার সংযোগ ব্যর্থ হচ্ছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
-          "excluded_by_policy": "একটি নীতি {{model}} বাদ দিয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
-          "model_unavailable": "{{model}} এই router-এর কাছে আর উপলব্ধ নেই, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
-          "client_model": "ক্লায়েন্ট {{model}} ছাড়া অন্য একটি মডেল চেয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
-          "demoted": "{{policies}} {{model}}-কে শেষদিকে সরিয়ে দিয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।"
-        },
-        "notApplied": {
-          "no_identity": "কোনো কথোপকথন শনাক্ত করা যায়নি: কোনো মডেল রাখা হয়নি।",
-          "no_state": "কোনো পূর্ববর্তী টার্ন মনে রাখা নেই (প্রথম টার্ন, 1 ঘন্টার বেশি সময়, বা সঙ্কুচিত ইতিহাস): কোনো মডেল রাখা হয়নি।"
-        }
-      },
       "compat": {
         "title": "যুক্তি বন্ধ করা হয়েছে",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "ধরে",
         "compacted": "কম্প্যাক্ট করা হয়েছে",
         "target-missed": "লক্ষ্য পূরণ হয়নি",
+        "skipped": "বাদ দেওয়া হয়েছে",
         "unchecked": "পরীক্ষা হয়নি",
         "disabled": "পরীক্ষা বন্ধ",
+        "applied": "প্রয়োগ হয়েছে",
         "noop": "কোনো পরিবর্তন নেই",
         "skipped-class": "শ্রেণির কারণে বাদ",
-        "failed": "ব্যর্থ",
-        "applied": "প্রয়োগ হয়েছে",
-        "skipped": "বাদ দেওয়া হয়েছে"
+        "failed": "ব্যর্থ"
       },
       "compactorReason": {
         "last-candidate": "এর পরে কোনো প্রার্থী বাকি নেই, তাই অনুরোধটি যেমন আছে তেমন পাঠানো হয়।",
@@ -946,6 +928,24 @@
         "summary-timeout": "সারাংশ মডেল সময়মতো উত্তর দেয়নি।",
         "empty-summary": "সারাংশ মডেল খালি সারাংশ ফেরত দিয়েছে।",
         "no-valid-splice": "সারাংশটি কথোপকথনে বসানো যায়নি।"
+      },
+      "cacheAffinity": {
+        "kept": "কথোপকথনটি {{model}}-এ থাকে, আগের টার্নে সেবা করা মডেল।",
+        "keptSkipped": "রাখার জন্য জিজ্ঞাসা করা হয়নি: {{policies}}.",
+        "resultKept": "কথোপকথনটি {{model}}-এ থাকে: কোনও মডেলকে সিদ্ধান্ত নিতে বলা হয়নি।",
+        "released": {
+          "limit": "{{model}} সীমা ছুঁয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
+          "privacy": "{{model}} গোপনীয়তা প্রয়োজনীয়তা পূরণ করে না, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
+          "resilience": "{{model}} কুলডাউন-অবস্থায় আছে বা তার সংযোগ ব্যর্থ হচ্ছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
+          "excluded_by_policy": "একটি নীতি {{model}} বাদ দিয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
+          "model_unavailable": "{{model}} এই router-এর কাছে আর উপলব্ধ নেই, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
+          "client_model": "ক্লায়েন্ট {{model}} ছাড়া অন্য একটি মডেল চেয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।",
+          "demoted": "{{policies}} {{model}}-কে শেষদিকে সরিয়ে দিয়েছে, তাই কথোপকথন পুনরায় রাউট করা হচ্ছে।"
+        },
+        "notApplied": {
+          "no_identity": "কোনো কথোপকথন শনাক্ত করা যায়নি: কোনো মডেল রাখা হয়নি।",
+          "no_state": "কোনো পূর্ববর্তী টার্ন মনে রাখা নেই (প্রথম টার্ন, 1 ঘন্টার বেশি সময়, বা সঙ্কুচিত ইতিহাস): কোনো মডেল রাখা হয়নি।"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1444,7 +1444,7 @@
           "description": "কাস্টম মেইল সার্ভার"
         },
         "ses": {
-          "label": "Amazon SES",
+          "label": "আমাজন SES",
           "description": "AWS সহজ ইমেইল সেবা"
         },
         "sendgrid": {
@@ -1456,7 +1456,7 @@
           "description": "Azure যোগাযোগ সেবা"
         },
         "google": {
-          "label": "Google / Gmail",
+          "label": "গুগল / জিমেইল",
           "description": "Gmail OAuth2 এর মাধ্যমে"
         },
         "webhook": {
@@ -1468,7 +1468,7 @@
           "description": "Slack বট API"
         },
         "teams": {
-          "label": "Microsoft Teams",
+          "label": "মাইক্রোসফ্ট টিমস",
           "description": "Teams আসন্ন Webhook"
         },
         "pagerduty": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
         "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "বাজেট – মডেল কোয়াটা নিকট সীমা",
+        "quotaExhausted": "বাজেট – মডেল কোয়াটা শেষ হয়েছে",
+        "quotaReset": "বাজেট – মডেল কোয়াটা পুনরায় সেট",
         "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "সংরক্ষণ করতে বেছে নিন কে এগুলো পরিবেশন করবে।",
         "auxiliaryModelRequired": "সংরক্ষণ করতে যে মডেল এগুলো পরিবেশন করবে তা বেছে নিন।",
         "auxiliaryClassifierHint": "যে মডেল এগুলো পরিবেশন করে সেটি অটো মোডে Claude Code কমান্ডের নিরাপত্তাও বিচার করে: একটি Claude মডেল সুপারিশ করা হয়।",
+        "inhibitCacheRewrites": "কথোপকথনের ক্যাশ করা অংশ",
+        "inhibitCacheRewritesHint": "চালু: অপটিমাইজার ও কম্প্যাক্টর আগে পাঠানো অংশ অপরিবর্তিত রাখে। বন্ধ: অপটিমাইজার ও কম্প্যাক্টর প্রম্পট ক্যাশ থাকা প্রদানকারী যা আগেই পেয়েছে তা পুনর্লিখন করতে পারে; হারানো ক্যাশের জন্য পুরো কনটেক্সটে ইনপুট দামের 1.25 গুণ হারে আবার অর্থ দিতে হয়।",
+        "inhibitCacheRewritesToggle": "ক্যাশ করা অংশ পুনর্লিখন বন্ধ করুন",
+        "inhibitCacheRewritesNoPermission": "এটি বদলাতে «{{permission}}» অনুমতি লাগবে।",
+        "inhibitCostlierModels": "বেশি দামি মডেল",
+        "inhibitCostlierModelsHint": "চালু: ক্লায়েন্টের চাওয়া মডেলের চেয়ে দামি মডেল, ফলব্যাকসহ, বাদ দেওয়া হয়।",
+        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন",
         "notificationChannels": "বিজ্ঞপ্তি চ্যানেলসমূহ",
         "notificationChannelsHint": "গ্লোবালি মেলানো চ্যানেল ছাড়াও এই রাউটারের ইভেন্টগুলো এই চ্যানেলগুলিতেও পাঠান।",
         "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "কোটা মডেলের টোকেন সীমা ছাড়ালে প্রতি UTC ঘণ্টায় একবার জানায়।",
         "quotaAlertToggle": "সীমার ওপরে জানান",
         "quotaAlertTokens": "প্রতি ঘণ্টায় টোকেন",
-        "quotaAlertTokensInvalid": "প্রতি ঘণ্টায় টোকেনের একটি পূর্ণ সংখ্যা দিন, অন্তত 1।",
-        "inhibitCacheRewrites": "কথোপকথনের ক্যাশ করা অংশ",
-        "inhibitCacheRewritesHint": "চালু: অপটিমাইজার ও কম্প্যাক্টর আগে পাঠানো অংশ অপরিবর্তিত রাখে। বন্ধ: অপটিমাইজার ও কম্প্যাক্টর প্রম্পট ক্যাশ থাকা প্রদানকারী যা আগেই পেয়েছে তা পুনর্লিখন করতে পারে; হারানো ক্যাশের জন্য পুরো কনটেক্সটে ইনপুট দামের 1.25 গুণ হারে আবার অর্থ দিতে হয়।",
-        "inhibitCacheRewritesToggle": "ক্যাশ করা অংশ পুনর্লিখন বন্ধ করুন",
-        "inhibitCacheRewritesNoPermission": "এটি বদলাতে «{{permission}}» অনুমতি লাগবে।",
-        "inhibitCostlierModels": "বেশি দামি মডেল",
-        "inhibitCostlierModelsHint": "চালু: ক্লায়েন্টের চাওয়া মডেলের চেয়ে দামি মডেল, ফলব্যাকসহ, বাদ দেওয়া হয়।",
-        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন"
+        "quotaAlertTokensInvalid": "প্রতি ঘণ্টায় টোকেনের একটি পূর্ণ সংখ্যা দিন, অন্তত 1।"
       }
     },
     "orchestrator": {
@@ -3189,7 +3189,7 @@
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
         "openaiOauth": "OpenAI (ChatGPT Plus/Pro সাবস্ক্রিপশন)",
-        "githubCopilot": "GitHub Copilot"
+        "githubCopilot": "গিটহাব কপাইলট"
       },
       "saveChanges": "পরিবর্তন সংরক্ষণ করুন",
       "createClone": "ক্লোন তৈরি করুন",
@@ -5163,7 +5163,7 @@
       "notUsed": "প্রয়োজনীয়তাসম্পন্ন কোনো রাউটার এটি ব্যবহার করে না।",
       "eligible": "প্রয়োজনীয়তাগুলো পূরণ করে",
       "excluded": "বাদ দেওয়া হয়েছে",
-      "open": "Open routing tab",
+      "open": "রাউটিং ট্যাব খোলুন",
       "loadFailed": "রাউটারগুলোর উপর প্রভাব লোড করা যায়নি।"
     }
   },
@@ -5232,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "ছোট হরফ, সংখ্যা এবং ড্যাশ। একবার তৈরি হলে অপরিবর্তনীয়; এটি টুলের নামের পূর্বে থাকবে।",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL (স্ট্রিমেবল HTTP)",
       "headers": "সার্ভারে পাঠানো হেডারসমূহ",
       "headersHint": "এর প্রমাণিকরণের জন্য। মানগুলো এনক্রিপ্টেড হিসেবে সংরক্ষিত হয় এবং পরে আর দেখানো হবে না; মান খালি রাখলে এটি পরিবর্তন হবে না।",
       "timeout": "টাইমআউট (সেকেন্ড)",
@@ -5308,14 +5308,14 @@
       "notRevoked": "এখানে সংযোগ বিচ্ছিন্ন করা হয়েছে, কিন্তু প্রোভাইডার প্রত্যাহার নিশ্চিত করেনি: সেখানে আপনার অ্যাকাউন্ট থেকে Routerly-কে ও সরিয়ে ফেলুন।",
       "connected": "সার্ভারটি অনুমোদিত। এখন আপনি এর টুলগুলো আবিষ্কার করতে পারবেন।",
       "publicUrlWarning": "Routerly-এর public URL যদি localhost: নির্দেশ করে, সাইন-ইন করার পরে আপনার ব্রাউজার এখানে ফিরে আসবে না। Settings-এ public URL সেট করুন।",
-      "clientId": "Client ID",
+      "clientId": "ক্লায়েন্ট ID",
       "clientIdHint": "খালি রাখুন: Routerly নিজেই রেজিস্টার করে।",
-      "clientSecret": "Client secret",
+      "clientSecret": "ক্লায়েন্ট সিক্রেট",
       "secretKept": "সংরক্ষিত: বজায় রাখতে খালি রাখুন",
       "removeSecret": "সংরক্ষিত সিক্রেট মুছে ফেলুন",
       "scope": "স্কোপ",
       "scopeHint": "সার্ভার যা প্রকাশ করে তা চাওয়ার জন্য খালি রাখুন।",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "রিডাইরেক্ট URI",
       "redirectUriHint": "আপনি ক্লায়েন্টটি হাতে তৈরি করার সময় এটি সেখানে প্রবেশ করান।",
       "errors": {
         "required": "প্রথমে সার্ভার অনুমোদন করুন।",
@@ -5566,12 +5566,12 @@
     },
     "type": {
       "microsoft": {
-        "name": "Microsoft Entra ID",
+        "name": "মাইক্রোসফ্ট Entra ID",
         "description": "Microsoft Entra ID (Azure AD) টেন্যান্টের কর্মস্থলের অ্যাকাউন্ট দিয়ে সাইন ইন করুন।",
         "register": "Microsoft Entra admin center-এ: App registrations › New registration, platform Web, এবং এই ঠিকানাটি redirect URI হিসেবে পেস্ট করুন। Certificates & secrets-এ একটি client secret তৈরি করুন। Token configuration-এ groups claim (security groups) যোগ করুন: নিয়মগুলো গ্রুপ object ID-এর সাথে মেলে। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
       },
       "azure-b2c": {
-        "name": "Azure AD B2C",
+        "name": "অ্যাজুর AD B2C",
         "description": "Azure AD B2C user flow দিয়ে গ্রাহক সাইন-ইন।",
         "register": "আপনার B2C টেন্যান্টে একটি ওয়েব অ্যাপ রেজিস্টার করুন এবং এই ঠিকানাটি redirect URI হিসেবে দিন এবং একটি client secret তৈরি করুন। B2C নিজে থেকে groups পাঠায় না: user flow-এ একটি custom attribute যোগ করুন এবং Advanced settings-এ এর claim নাম দিন; এটি ছাড়া কেবল ডিফল্ট ভূমিকাই প্রযোজ্য হবে। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
       },
@@ -5581,7 +5581,7 @@
         "register": "User pool-এ: App integration › App client, authorization code grant সহ এবং এই ঠিকানাটি callback URL হিসেবে দিন। Groups আসে cognito:groups claim-এ। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
       },
       "google": {
-        "name": "Google Workspace",
+        "name": "গুগল ওয়ার্কস্পেস",
         "description": "আপনার কোম্পানির ডোমেইনের Google অ্যাকাউন্ট দিয়ে সাইন ইন। ব্যক্তিগত Google অ্যাকাউন্ট সবসময় প্রত্যাখ্যান করা হয়।",
         "register": "Google Cloud console-এ: APIs & Services › Credentials › OAuth client ID (Web application), এবং এই ঠিকানাটি authorized redirect URI হিসেবে পেস্ট করুন। নিয়মগুলো অ্যাকাউন্টের Workspace ডোমেইনের সাথে মেলে। রিডাইরেক্ট URI-তে অবশ্যই https থাকতে হবে; http শুধু localhost-এর জন্য কাজ করে।"
       },
@@ -5615,25 +5615,25 @@
         "description": "LDAP ডিরেক্টরির ব্যবহারকারীনাম ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
       },
       "active-directory": {
-        "name": "Active Directory",
+        "name": "অ্যাকটিভ ডিরেক্টরি",
         "description": "Active Directory ডোমেইনের Windows অ্যাকাউন্টের নাম ও পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
       }
     },
     "field": {
-      "issuer": "Issuer URL",
-      "serverUrl": "Server URL",
+      "issuer": "ইস্যার URL",
+      "serverUrl": "সার্ভার URL",
       "realm": "Realm",
       "domain": "Okta ডোমেইন",
-      "authServer": "Authorization server",
+      "authServer": "অথরাইজেশন সার্ভার",
       "allowedDomains": "অনুমোদিত ডোমেইন",
-      "tenantId": "Tenant ID",
+      "tenantId": "টেন্যান্ট ID",
       "tenant": "B2C টেন্যান্টের নাম",
       "policy": "ব্যবহারকারী ফ্লো (policy)",
       "region": "AWS অঞ্চল",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "ইউজার পুল ID",
+      "authorizationUrl": "অথরাইজেশন URL",
+      "tokenUrl": "টোকেন URL",
+      "userinfoUrl": "ইউজারইনফো URL",
       "idField": "Id ক্ষেত্র",
       "emailField": "ইমেল ক্ষেত্র",
       "nameField": "নাম ক্ষেত্র",
@@ -5667,12 +5667,12 @@
       "id": "আইডেন্টিফায়ার",
       "idHint": "নিচু হাতের অক্ষর, সংখ্যা এবং হাইফেন। পরে পরিবর্তন করা যাবে না।",
       "lockedHint": "অ্যাকাউন্টগুলো লিঙ্ক করা অবস্থায় লক থাকে। ভিন্ন identity provider যুক্ত করতে নতুন সাইন-ইন সিস্টেম তৈরি করুন।",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "ক্লায়েন্ট ID",
+      "clientSecret": "ক্লায়েন্ট সিক্রেট",
       "secretKept": "সংরক্ষিত: রাখতে খালি রাখুন",
       "secretNone": "কোনোটি নয় (পাবলিক ক্লায়েন্ট, PKCE)",
       "removeSecret": "সংরক্ষিত secret অপসারণ",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "রিডাইরেক্ট URI",
       "publicUrlWarning": "এই ঠিকানায় localhost ব্যবহার করা হয়েছে, তাই provider মানুষকে ভুল স্থানে ফিরিয়ে পাঠাবে। প্রথমে সার্ভিসের public URL সেট করুন (Settings › General)।",
       "enabled": "সক্রিয়",
       "enabledHint": "এই সিস্টেমের জন্য লগইন পেজে একটি বাটন যোগ করে।",
@@ -5696,7 +5696,7 @@
       "defaultRole": "ডিফল্ট ভূমিকা",
       "defaultRoleNone": "কিছুই নেই: কোনো মিল না হলে ব্যক্তিকে প্রত্যাখ্যান করুন",
       "defaultRoleHint": "যদি কোনো মিল না হয় একজন ব্যক্তি এই ভূমিকা সব রাউটারেই পাবে; না থাকলে লগইন প্রত্যাখ্যান করা হবে।",
-      "groupsClaim": "Groups claim",
+      "groupsClaim": "গ্রুপ ক্লেইম",
       "groupsClaimHint": "Groups তালিকাভুক্ত করার claim (বা userinfo field)। টাইপের ডিফল্ট ফাঁকা রাখুন।",
       "scopes": "Scopes",
       "scopesHint": "স্পেস-বিচ্ছিন্ন। টাইপের ডিফল্ট ফাঁকা রাখুন।",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "সংযোগ",
         "model": "মডেল"
+      },
+      "reasons": {
+        "provider-limit": "প্রোভাইডার সীমা"
+      },
+      "origins": {
+        "provider": "প্রোভাইডার দ্বারা ঘোষিত পুনরুদ্ধার",
+        "retry-after": "প্রোভাইডার থেকে Retry-After",
+        "backoff": "ক্রমবর্ধমান অপেক্ষা"
       }
     }
   }

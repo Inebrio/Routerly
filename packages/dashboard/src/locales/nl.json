@@ -102,7 +102,7 @@
       "everyLabel": "Elke",
       "maxCost": "Max kosten",
       "maxCount": "Max aantal",
-      "maxTokens": "Max tokens",
+      "maxTokens": "Maximale tokens",
       "allCombosSet": "Alle metriek/periode-combinaties zijn al ingesteld",
       "addLimit": "Limiet toevoegen",
       "metric": {
@@ -464,9 +464,9 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "AWS-regio",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS access key ID",
+      "awsAccessKeyId": "AWS toegangssleutel-ID",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS secret access key",
+      "awsSecretAccessKey": "AWS geheime toegangssleutel",
       "awsSecretAccessKeyPlaceholderExisting": "Leeg laten om bestaande te behouden",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/...",
       "awsSessionTokenLabel": "Sessietoken",
@@ -569,22 +569,22 @@
         "checks": "controles",
         "rules": "regels",
         "triggered": "geactiveerd",
+        "skipped": "overgeslagen",
         "injected": "ingevoegd",
         "blockedBy": "geblokkeerd door",
         "request": "verzoek",
         "response": "antwoord",
-        "status": {
-          "blocked": "Geblokkeerd",
-          "error": "Fout",
-          "incomplete": "Onvolledig",
-          "ok": "OK"
-        },
-        "unknown": "onbekend",
-        "turn": "BEURT #{{n}}",
-        "attempts": "pogingen: {{n}}",
         "applied": "toegepast",
         "rolledBack": "teruggedraaid",
-        "skipped": "overgeslagen"
+        "turn": "BEURT #{{n}}",
+        "attempts": "pogingen: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Geblokkeerd",
+          "error": "Fout",
+          "incomplete": "Onvolledig"
+        },
+        "unknown": "onbekend"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -592,7 +592,7 @@
       "cacheEmbeddingCall": "CACHE INSLUITINGSOPROEP",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Insluitingsmodel",
-      "upstreamModel": "Upstream model",
+      "upstreamModel": "Bovenliggend model",
       "provider": "Provider",
       "source": "Bron",
       "endpoint": "Eindpunt",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} gaf een fout terug.",
         "failedBudget": "{{model}} heeft zijn budget overschreden."
       },
-      "cacheAffinity": {
-        "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
-        "keptSkipped": "Niet gevraagd, om het te behouden: {{policies}}.",
-        "resultKept": "Het gesprek blijft bij {{model}}: er is geen model gevraagd om te beslissen.",
-        "released": {
-          "limit": "{{model}} heeft een limiet bereikt, dus het gesprek wordt opnieuw gerouteerd.",
-          "privacy": "{{model}} voldoet niet aan de privacy-eisen, dus het gesprek wordt opnieuw gerouteerd.",
-          "resilience": "{{model}} koelt af of de verbinding faalt, dus het gesprek wordt opnieuw gerouteerd.",
-          "excluded_by_policy": "Een beleid sloot {{model}} uit, dus het gesprek wordt opnieuw gerouteerd.",
-          "model_unavailable": "{{model}} is niet langer beschikbaar voor deze router, dus het gesprek wordt opnieuw gerouteerd.",
-          "client_model": "De client vroeg om een ander model dan {{model}}, dus het gesprek wordt opnieuw gerouteerd.",
-          "demoted": "{{policies}} verplaatsten {{model}} naar het einde, dus het gesprek wordt opnieuw gerouteerd."
-        },
-        "notApplied": {
-          "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
-          "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
-        }
-      },
       "compat": {
         "title": "Redenering uitgeschakeld",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Past",
         "compacted": "Gecomprimeerd",
         "target-missed": "Doel niet gehaald",
+        "skipped": "Overgeslagen",
         "unchecked": "Niet gecontroleerd",
         "disabled": "Controle uit",
+        "applied": "Toegepast",
         "noop": "Geen wijziging",
         "skipped-class": "Overgeslagen op klasse",
-        "failed": "Mislukt",
-        "applied": "Toegepast",
-        "skipped": "Overgeslagen"
+        "failed": "Mislukt"
       },
       "compactorReason": {
         "last-candidate": "Na deze is er geen kandidaat meer, dus het verzoek wordt ongewijzigd verzonden.",
@@ -946,6 +928,24 @@
         "summary-timeout": "Het samenvattingsmodel antwoordde niet op tijd.",
         "empty-summary": "Het samenvattingsmodel gaf een lege samenvatting terug.",
         "no-valid-splice": "De samenvatting kon niet in het gesprek worden geplaatst."
+      },
+      "cacheAffinity": {
+        "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
+        "keptSkipped": "Niet gevraagd, om het te behouden: {{policies}}.",
+        "resultKept": "Het gesprek blijft bij {{model}}: er is geen model gevraagd om te beslissen.",
+        "released": {
+          "limit": "{{model}} heeft een limiet bereikt, dus het gesprek wordt opnieuw gerouteerd.",
+          "privacy": "{{model}} voldoet niet aan de privacy-eisen, dus het gesprek wordt opnieuw gerouteerd.",
+          "resilience": "{{model}} koelt af of de verbinding faalt, dus het gesprek wordt opnieuw gerouteerd.",
+          "excluded_by_policy": "Een beleid sloot {{model}} uit, dus het gesprek wordt opnieuw gerouteerd.",
+          "model_unavailable": "{{model}} is niet langer beschikbaar voor deze router, dus het gesprek wordt opnieuw gerouteerd.",
+          "client_model": "De client vroeg om een ander model dan {{model}}, dus het gesprek wordt opnieuw gerouteerd.",
+          "demoted": "{{policies}} verplaatsten {{model}} naar het einde, dus het gesprek wordt opnieuw gerouteerd."
+        },
+        "notApplied": {
+          "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
+          "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "Systeem - afsluiten",
         "systemUpdateAvailable": "Systeem - update beschikbaar",
         "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Modelquota nabij limiet",
+        "quotaExhausted": "Budget – Modelquota uitgeput",
+        "quotaReset": "Budget – Modelquota gereset",
         "quotaConsumptionHigh": "Budget - hoog quotumverbruik"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
@@ -1575,8 +1575,8 @@
           "username": "Gebruikersnaam",
           "password": "Wachtwoord",
           "awsRegion": "AWS-regio",
-          "accessKeyId": "Access key ID",
-          "secretAccessKey": "Secret access key",
+          "accessKeyId": "Toegangssleutel-ID",
+          "secretAccessKey": "Geheime toegangssleutel",
           "apiKey": "API-sleutel",
           "connectionString": "Verbindingsreeks",
           "clientId": "Client-ID",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Kies wie ze bedient om op te slaan.",
         "auxiliaryModelRequired": "Kies het model dat ze bedient om op te slaan.",
         "auxiliaryClassifierHint": "Het model dat ze bedient, beoordeelt ook de veiligheid van de opdrachten van Claude Code in automodus: een Claude-model wordt aanbevolen.",
+        "inhibitCacheRewrites": "Deel van het gesprek in de cache",
+        "inhibitCacheRewritesHint": "Aan: optimizers en de compactor laten wat al is verzonden ongewijzigd. Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
+        "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
+        "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
+        "inhibitCostlierModels": "Duurdere modellen",
+        "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
+        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "Meldt één keer per UTC-uur wanneer de tokens op quotamodellen de drempel overschrijden.",
         "quotaAlertToggle": "Melden boven de drempel",
         "quotaAlertTokens": "Tokens per uur",
-        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
-        "inhibitCacheRewrites": "Deel van het gesprek in de cache",
-        "inhibitCacheRewritesHint": "Aan: optimizers en de compactor laten wat al is verzonden ongewijzigd. Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
-        "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
-        "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
-        "inhibitCostlierModels": "Duurdere modellen",
-        "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
-        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen"
+        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1."
       }
     },
     "orchestrator": {
@@ -2674,7 +2674,7 @@
         "medium": "Medium",
         "strong": "Strong"
       },
-      "timeout": "Timeout (ms)",
+      "timeout": "Time-out (ms)",
       "maxInput": "Langste antwoord om te herschrijven (tekens)",
       "maxOutput": "Langste geaccepteerde herschrijving (tekens)",
       "maxCost": "Extra kostenlimiet per herschrijving (USD)",
@@ -3265,7 +3265,7 @@
         "verify": "Conformiteitscontrole uitvoeren"
       },
       "pagination": {
-        "total": "({{count}} model)",
+        "total": "({{count}} modellen)",
         "total_other": "({{count}} modellen)",
         "previous": "← Vorige",
         "next": "Volgende →",
@@ -3992,7 +3992,7 @@
         "accessoryOnly": "Alleen bijkomende",
         "cacheSwitch": "Modelwijziging",
         "cacheSwitchOn": "Alleen modelwijzigingen",
-        "httpStatus": "HTTP status",
+        "httpStatus": "HTTP-status",
         "httpStatusUnknown": "Onbekend"
       },
       "caller": {
@@ -4100,7 +4100,7 @@
         "endUser": "Eindgebruiker",
         "tags": "Tags",
         "auxiliary": "Bijkomend verzoek",
-        "httpStatus": "HTTP status",
+        "httpStatus": "HTTP-status",
         "httpStatusUnknown": "Onbekend"
       },
       "errorMessage": "Foutbericht",
@@ -4396,7 +4396,7 @@
     "modelPlaceholder": "Automatisch (router standaard)",
     "params": {
       "temp": "Temp",
-      "maxTokens": "Max tokens",
+      "maxTokens": "Maximale tokens",
       "topP": "Top-p"
     },
     "stream": "Stream",
@@ -5163,7 +5163,7 @@
       "notUsed": "Niet gebruikt door een router met vereisten.",
       "eligible": "voldoet aan de vereisten",
       "excluded": "wordt uitgesloten",
-      "open": "Open routing tab",
+      "open": "Routing-tab openen",
       "loadFailed": "Kon het effect op routers niet laden."
     }
   },
@@ -5624,13 +5624,13 @@
       "serverUrl": "Server-URL",
       "realm": "Realm",
       "domain": "Okta-domein",
-      "authServer": "Authorization server",
+      "authServer": "Autorisatieserver",
       "allowedDomains": "Toegestane domeinen",
       "tenantId": "Tenant-ID",
       "tenant": "B2C-tenantnaam",
       "policy": "Gebruikersstroom (policy)",
       "region": "AWS-regio",
-      "userPoolId": "User pool ID",
+      "userPoolId": "Gebruikerspool-ID",
       "authorizationUrl": "Authorization-URL",
       "tokenUrl": "Token-URL",
       "userinfoUrl": "Userinfo-URL",
@@ -5668,7 +5668,7 @@
       "idHint": "Kleine letters, cijfers en streepjes. Kan later niet worden gewijzigd.",
       "lockedHint": "Vergrendeld zolang accounts gekoppeld zijn. Om een andere identiteitsprovider te koppelen, maak een nieuw aanmeldsysteem aan.",
       "clientId": "Client-ID",
-      "clientSecret": "Client secret",
+      "clientSecret": "Clientgeheim",
       "secretKept": "Opgeslagen: laat leeg om te behouden",
       "secretNone": "Geen (public client, PKCE)",
       "removeSecret": "Verwijder de opgeslagen secret",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "Verbinding",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "provider-limiet"
+      },
+      "origins": {
+        "provider": "Herstel zoals opgegeven door de provider",
+        "retry-after": "Retry-After van de aanbieder",
+        "backoff": "Progressieve wachttijd"
       }
     }
   }

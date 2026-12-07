@@ -569,22 +569,22 @@
         "checks": "comprobaciones",
         "rules": "reglas",
         "triggered": "activadas",
+        "skipped": "omitido",
         "injected": "inyectadas",
         "blockedBy": "bloqueada por",
         "request": "solicitud",
         "response": "respuesta",
-        "status": {
-          "blocked": "Bloqueada",
-          "error": "Error",
-          "incomplete": "Incompleta",
-          "ok": "OK"
-        },
-        "unknown": "desconocido",
-        "turn": "TURNO #{{n}}",
-        "attempts": "intentos: {{n}}",
         "applied": "aplicado",
         "rolledBack": "revertido",
-        "skipped": "omitido"
+        "turn": "TURNO #{{n}}",
+        "attempts": "intentos: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Bloqueada",
+          "error": "Error",
+          "incomplete": "Incompleta"
+        },
+        "unknown": "desconocido"
       },
       "systemPrompt": "instrucción del sistema",
       "responseText": "texto de la respuesta",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} devolvió un error.",
         "failedBudget": "{{model}} ha superado su presupuesto."
       },
-      "cacheAffinity": {
-        "kept": "La conversación permanece en {{model}}, el modelo que atendió el turno anterior.",
-        "keptSkipped": "No se consultó, para mantenerlo: {{policies}}.",
-        "resultKept": "La conversación permanece en {{model}}: no se pidió a ningún modelo que decidiera.",
-        "released": {
-          "limit": "{{model}} ha alcanzado un límite, por lo que la conversación se enruta de nuevo.",
-          "privacy": "{{model}} no cumple los requisitos de privacidad, por lo que la conversación se enruta de nuevo.",
-          "resilience": "{{model}} está en periodo de enfriamiento o su conexión está fallando, por lo que la conversación se enruta de nuevo.",
-          "excluded_by_policy": "Una política excluyó a {{model}}, por lo que la conversación se enruta de nuevo.",
-          "model_unavailable": "{{model}} ya no está disponible para este router, por lo que la conversación se enruta de nuevo.",
-          "client_model": "El cliente solicitó otro modelo distinto de {{model}}, por lo que la conversación se enruta de nuevo.",
-          "demoted": "{{policies}} movieron {{model}} al final, por lo que la conversación se enruta de nuevo."
-        },
-        "notApplied": {
-          "no_identity": "No se pudo reconocer ninguna conversación: no se mantiene ningún modelo.",
-          "no_state": "No se recuerda ningún turno previo (primer turno, más de 1 hora, o historial compactado): no se mantiene ningún modelo."
-        }
-      },
       "compat": {
         "title": "Razonamiento desactivado",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "Cabe",
         "compacted": "Compactada",
         "target-missed": "Objetivo no alcanzado",
+        "skipped": "Omitido",
         "unchecked": "Sin comprobar",
         "disabled": "Comprobación desactivada",
+        "applied": "Aplicado",
         "noop": "Sin cambios",
         "skipped-class": "Omitida por clase",
-        "failed": "Fallida",
-        "applied": "Aplicado",
-        "skipped": "Omitido"
+        "failed": "Fallida"
       },
       "compactorReason": {
         "last-candidate": "No queda ningún candidato después de este, así que la solicitud se envía tal cual.",
@@ -946,6 +928,24 @@
         "summary-timeout": "El modelo de resumen no respondió a tiempo.",
         "empty-summary": "El modelo de resumen devolvió un resumen vacío.",
         "no-valid-splice": "No se pudo colocar el resumen en la conversación."
+      },
+      "cacheAffinity": {
+        "kept": "La conversación permanece en {{model}}, el modelo que atendió el turno anterior.",
+        "keptSkipped": "No se consultó, para mantenerlo: {{policies}}.",
+        "resultKept": "La conversación permanece en {{model}}: no se pidió a ningún modelo que decidiera.",
+        "released": {
+          "limit": "{{model}} ha alcanzado un límite, por lo que la conversación se enruta de nuevo.",
+          "privacy": "{{model}} no cumple los requisitos de privacidad, por lo que la conversación se enruta de nuevo.",
+          "resilience": "{{model}} está en periodo de enfriamiento o su conexión está fallando, por lo que la conversación se enruta de nuevo.",
+          "excluded_by_policy": "Una política excluyó a {{model}}, por lo que la conversación se enruta de nuevo.",
+          "model_unavailable": "{{model}} ya no está disponible para este router, por lo que la conversación se enruta de nuevo.",
+          "client_model": "El cliente solicitó otro modelo distinto de {{model}}, por lo que la conversación se enruta de nuevo.",
+          "demoted": "{{policies}} movieron {{model}} al final, por lo que la conversación se enruta de nuevo."
+        },
+        "notApplied": {
+          "no_identity": "No se pudo reconocer ninguna conversación: no se mantiene ningún modelo.",
+          "no_state": "No se recuerda ningún turno previo (primer turno, más de 1 hora, o historial compactado): no se mantiene ningún modelo."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1419,7 +1419,6 @@
         "usage": "Historial de solicitudes",
         "activity": "Actividad",
         "records_one": "{{formatted}} registro",
-        "records_many": "{{formatted}} registros",
         "records_other": "{{formatted}} registros",
         "since": "desde el {{date}}",
         "empty": "Vacío, sin registros",
@@ -1446,7 +1445,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Simple Email Service"
+          "description": "AWS Servicio de Correo Simple"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -1454,7 +1453,7 @@
         },
         "azure": {
           "label": "Azure Communication",
-          "description": "Azure Communication Services"
+          "description": "Servicios de Comunicación de Azure"
         },
         "google": {
           "label": "Google / Gmail",
@@ -1474,7 +1473,7 @@
         },
         "pagerduty": {
           "label": "PagerDuty",
-          "description": "PagerDuty Events API v2"
+          "description": "PagerDuty API de Eventos v2"
         },
         "discord": {
           "label": "Discord",
@@ -1501,9 +1500,9 @@
         "systemShutdown": "Sistema – Apagado",
         "systemUpdateAvailable": "Sistema – Actualización disponible",
         "systemPermissionsUnsafe": "Sistema – Permisos de archivo inseguros",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Presupuesto – cuota del modelo cerca del límite",
+        "quotaExhausted": "Presupuesto – cuota del modelo agotada",
+        "quotaReset": "Presupuesto – cuota del modelo restablecida",
         "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado"
       },
       "removeChannelTooltip": "Eliminar canal",
@@ -2198,6 +2197,13 @@
         "auxiliaryServeWithRequired": "Elige quién las sirve para guardar.",
         "auxiliaryModelRequired": "Elige el modelo que las sirve para guardar.",
         "auxiliaryClassifierHint": "El modelo que las sirve también juzga la seguridad de los comandos de Claude Code en modo auto: se recomienda un modelo Claude.",
+        "inhibitCacheRewrites": "Parte en caché de la conversación",
+        "inhibitCacheRewritesHint": "Activado: los optimizadores y el compactador dejan sin cambios lo ya enviado. Desactivado: los optimizadores y el compactador pueden reescribir lo que un proveedor con caché de prompts ya recibió; una caché perdida se vuelve a pagar sobre todo el contexto a 1,25 veces el precio de entrada.",
+        "inhibitCacheRewritesToggle": "Impedir la reescritura de la parte en caché",
+        "inhibitCacheRewritesNoPermission": "Para cambiar esto necesitas el permiso «{{permission}}».",
+        "inhibitCostlierModels": "Modelos más caros",
+        "inhibitCostlierModelsHint": "Activado: se descartan los modelos más caros que el que pidió el cliente, incluidos los de respaldo.",
+        "inhibitCostlierModelsToggle": "Impedir servir un modelo más caro",
         "notificationChannels": "Canales de notificación",
         "notificationChannelsHint": "También enviar eventos de este router a estos canales, además de los canales que coinciden globalmente.",
         "saveChanges": "Guardar cambios",
@@ -2214,14 +2220,7 @@
         "quotaAlertHint": "Avisa una vez por hora UTC cuando los tokens en modelos de cuota superan el umbral.",
         "quotaAlertToggle": "Avisar por encima del umbral",
         "quotaAlertTokens": "Tokens por hora",
-        "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1.",
-        "inhibitCacheRewrites": "Parte en caché de la conversación",
-        "inhibitCacheRewritesHint": "Activado: los optimizadores y el compactador dejan sin cambios lo ya enviado. Desactivado: los optimizadores y el compactador pueden reescribir lo que un proveedor con caché de prompts ya recibió; una caché perdida se vuelve a pagar sobre todo el contexto a 1,25 veces el precio de entrada.",
-        "inhibitCacheRewritesToggle": "Impedir la reescritura de la parte en caché",
-        "inhibitCacheRewritesNoPermission": "Para cambiar esto necesitas el permiso «{{permission}}».",
-        "inhibitCostlierModels": "Modelos más caros",
-        "inhibitCostlierModelsHint": "Activado: se descartan los modelos más caros que el que pidió el cliente, incluidos los de respaldo.",
-        "inhibitCostlierModelsToggle": "Impedir servir un modelo más caro"
+        "quotaAlertTokensInvalid": "Introduce un número entero de tokens por hora, al menos 1."
       }
     },
     "orchestrator": {
@@ -5164,7 +5163,7 @@
       "notUsed": "No lo usa ningún router con requisitos.",
       "eligible": "cumple los requisitos",
       "excluded": "queda excluido",
-      "open": "Open routing tab",
+      "open": "Abrir pestaña de enrutamiento",
       "loadFailed": "No se pudo cargar el efecto en los routers."
     }
   },
@@ -5233,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "Letras minúsculas, dígitos y guiones. Fijo una vez creado; es prefijo de los nombres de herramientas.",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL (HTTP en streaming)",
       "headers": "Encabezados enviados al servidor",
       "headersHint": "Para su autenticación. Los valores se almacenan cifrados y no se muestran de nuevo; deja el valor vacío para conservarlo.",
       "timeout": "Tiempo de espera (segundos)",
@@ -5627,14 +5626,14 @@
       "domain": "Dominio de Okta",
       "authServer": "Servidor de autorización",
       "allowedDomains": "Dominios permitidos",
-      "tenantId": "Tenant ID",
+      "tenantId": "ID de inquilino",
       "tenant": "Nombre del tenant B2C",
       "policy": "Flujo de usuario (policy)",
       "region": "Región AWS",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "ID de pool de usuarios",
+      "authorizationUrl": "URL de autorización",
+      "tokenUrl": "URL de token",
+      "userinfoUrl": "URL de información de usuario",
       "idField": "Campo ID",
       "emailField": "Campo de correo electrónico",
       "nameField": "Campo nombre",
@@ -5668,12 +5667,12 @@
       "id": "Identificador",
       "idHint": "Letras minúsculas, dígitos y guiones. No puede cambiarse después.",
       "lockedHint": "Bloqueado mientras las cuentas estén vinculadas. Para conectar otro proveedor de identidad, crea un nuevo sistema de inicio de sesión.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "ID de cliente",
+      "clientSecret": "Secreto de cliente",
       "secretKept": "Almacenado: deja vacío para conservarlo",
       "secretNone": "Ninguno (cliente público, PKCE)",
       "removeSecret": "Eliminar el secret almacenado",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "URI de redirección",
       "publicUrlWarning": "Esta dirección usa localhost, así que el proveedor enviaría a las personas al lugar equivocado. Establece primero la URL pública del servicio (Ajustes › General).",
       "enabled": "Activo",
       "enabledHint": "Añade un botón para este sistema en la página de inicio de sesión.",
@@ -5724,6 +5723,14 @@
       "levels": {
         "connection": "Conexión",
         "model": "Modelo"
+      },
+      "reasons": {
+        "provider-limit": "Límite del proveedor"
+      },
+      "origins": {
+        "provider": "Restaurar declarado por el proveedor",
+        "retry-after": "Retry-After del proveedor",
+        "backoff": "Espera progresiva"
       }
     }
   }

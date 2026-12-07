@@ -569,22 +569,22 @@
         "checks": "తనిఖీలు",
         "rules": "నియమాలు",
         "triggered": "ప్రేరేపితం",
+        "skipped": "దాటవేయబడింది",
         "injected": "చొప్పించినవి",
         "blockedBy": "నిరోధించినది",
         "request": "అభ్యర్థన",
         "response": "ప్రతిస్పందన",
-        "status": {
-          "blocked": "నిరోధించబడింది",
-          "error": "లోపం",
-          "incomplete": "అసంపూర్ణం",
-          "ok": "OK"
-        },
-        "unknown": "తెలియదు",
-        "turn": "వంతు #{{n}}",
-        "attempts": "ప్రయత్నాలు: {{n}}",
         "applied": "వర్తింపజేయబడింది",
         "rolledBack": "వెనక్కి తీసుకోబడింది",
-        "skipped": "దాటవేయబడింది"
+        "turn": "వంతు #{{n}}",
+        "attempts": "ప్రయత్నాలు: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "నిరోధించబడింది",
+          "error": "లోపం",
+          "incomplete": "అసంపూర్ణం"
+        },
+        "unknown": "తెలియదు"
       },
       "systemPrompt": "సిస్టమ్ ప్రాంప్ట్",
       "responseText": "ప్రతిస్పందన కూర్పు",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} లోపాన్ని తిరిగి ఇచ్చింది.",
         "failedBudget": "{{model}} తన బడ్జెట్‌ను మించింది."
       },
-      "cacheAffinity": {
-        "kept": "చర్చ {{model}}పై కొనసాగుతుంది, ఇది గత టర్న్‌కు స్పందించిన మోడల్.",
-        "keptSkipped": "ప్రశ్నించబడలేదు, నిలిపేందుకు: {{policies}}.",
-        "resultKept": "చర్చ {{model}}పై కొనసాగుతుంది: ఏ మోడల్‌ను నిర్ణయం చేయడానికి అడగలేదు.",
-        "released": {
-          "limit": "{{model}} పరిమితికి చేరింది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
-          "privacy": "{{model}} గోప్యతా అవసరాలను తీర్చదు, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
-          "resilience": "{{model}} కూల్‌డౌన్‌లో ఉంద లేదా దాని కనెక్షన్ విఫలమవుతోంది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
-          "excluded_by_policy": "ఒక పాలసీ {{model}}ను తప్పించింది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
-          "model_unavailable": "ఈ router కు {{model}} ఇక అందుబాటులో లేదు, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
-          "client_model": "క్లయింట్ {{model}} కాకుండా మరో మోడల్‌ను కోరింది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
-          "demoted": "{{policies}} {{model}}ను చివరిలో వేసాయి, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది."
-        },
-        "notApplied": {
-          "no_identity": "ఏ సంభాషణ కూడా గుర్తించలేదు: ఏ మోడల్ నిలిపి పెట్టలేదు.",
-          "no_state": "గత టర్న్ గుర్తు లేదు (మొదటి టర్న్, 1 గంటకు పైగా, లేదా చరిత్ర సంకుచితం చేయబడింది): ఏ మోడల్ నిలిపి పెట్టబడలేదు."
-        }
-      },
       "compat": {
         "title": "ఆలోచన ఆపివేయబడింది",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "సరిపోతుంది",
         "compacted": "కాంపాక్ట్ చేయబడింది",
         "target-missed": "లక్ష్యం చేరలేదు",
+        "skipped": "దాటవేయబడింది",
         "unchecked": "తనిఖీ చేయలేదు",
         "disabled": "తనిఖీ ఆఫ్",
+        "applied": "వర్తింపజేయబడింది",
         "noop": "మార్పు లేదు",
         "skipped-class": "తరగతి వల్ల దాటవేయబడింది",
-        "failed": "విఫలమైంది",
-        "applied": "వర్తింపజేయబడింది",
-        "skipped": "దాటవేయబడింది"
+        "failed": "విఫలమైంది"
       },
       "compactorReason": {
         "last-candidate": "దీని తర్వాత అభ్యర్థి ఎవరూ లేరు, కాబట్టి అభ్యర్థన యథాతథంగా పంపబడుతుంది.",
@@ -946,6 +928,24 @@
         "summary-timeout": "సారాంశ మోడల్ సమయానికి స్పందించలేదు.",
         "empty-summary": "సారాంశ మోడల్ ఖాళీ సారాంశాన్ని ఇచ్చింది.",
         "no-valid-splice": "సారాంశాన్ని సంభాషణలో చేర్చలేకపోయాం."
+      },
+      "cacheAffinity": {
+        "kept": "చర్చ {{model}}పై కొనసాగుతుంది, ఇది గత టర్న్‌కు స్పందించిన మోడల్.",
+        "keptSkipped": "ప్రశ్నించబడలేదు, నిలిపేందుకు: {{policies}}.",
+        "resultKept": "చర్చ {{model}}పై కొనసాగుతుంది: ఏ మోడల్‌ను నిర్ణయం చేయడానికి అడగలేదు.",
+        "released": {
+          "limit": "{{model}} పరిమితికి చేరింది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
+          "privacy": "{{model}} గోప్యతా అవసరాలను తీర్చదు, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
+          "resilience": "{{model}} కూల్‌డౌన్‌లో ఉంద లేదా దాని కనెక్షన్ విఫలమవుతోంది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
+          "excluded_by_policy": "ఒక పాలసీ {{model}}ను తప్పించింది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
+          "model_unavailable": "ఈ router కు {{model}} ఇక అందుబాటులో లేదు, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
+          "client_model": "క్లయింట్ {{model}} కాకుండా మరో మోడల్‌ను కోరింది, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది.",
+          "demoted": "{{policies}} {{model}}ను చివరిలో వేసాయి, కాబట్టి చర్చ మళ్లీ మార్గనిర్దేశం చేయబడుతుంది."
+        },
+        "notApplied": {
+          "no_identity": "ఏ సంభాషణ కూడా గుర్తించలేదు: ఏ మోడల్ నిలిపి పెట్టలేదు.",
+          "no_state": "గత టర్న్ గుర్తు లేదు (మొదటి టర్న్, 1 గంటకు పైగా, లేదా చరిత్ర సంకుచితం చేయబడింది): ఏ మోడల్ నిలిపి పెట్టబడలేదు."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1456,7 +1456,7 @@
           "description": "Azure సంభాషణ సంస్కరణలు"
         },
         "google": {
-          "label": "Google / Gmail",
+          "label": "గూగుల్ / Gmail",
           "description": "OAuth2 ద్వారా Gmail"
         },
         "webhook": {
@@ -1468,7 +1468,7 @@
           "description": "Slack బాట్ API"
         },
         "teams": {
-          "label": "Microsoft Teams",
+          "label": "మైక్రోసాఫ్ట్ టీమ్స్",
           "description": "టీమ్‌లు అంతర్గత Webhook"
         },
         "pagerduty": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "సిస్టమ్ – నిష్క్రియం చేసారు",
         "systemUpdateAvailable": "సిస్టమ్ – నవీకరణ అందుబాటులో ఉంది",
         "systemPermissionsUnsafe": "సిస్టమ్ – సురక్షితం కాని ఫైల్ అనుమతులు",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "బడ్జetat – మోడల్ కోటా లిమిటికి దగ్గరగా ఉంది",
+        "quotaExhausted": "బడ్జెట్ – మోడల్ కోటా అయిపోయింది",
+        "quotaReset": "బడ్జెట్ – మోడల్ కోటా పునఃస్థాపనం",
         "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
@@ -1587,7 +1587,7 @@
           "signingSecret": "సంతకం రహస్యం",
           "botToken": "బాట్ టోకెన్",
           "channelId": "సరిభాగం ID",
-          "webhookUrl": "Webhook URL",
+          "webhookUrl": "వెబ్‌హుక్ URL",
           "integrationKey": "సమన్వయం కీ"
         },
         "values": {
@@ -1730,7 +1730,7 @@
       "method": "పద్ధతి",
       "botToken": "బాట్ టోకెన్",
       "channelId": "సరిభాగం ID",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "వెబ్‌హుక్ URL",
       "integrationKey": "సమన్వయం కీ"
     },
     "integrations": {
@@ -1748,7 +1748,7 @@
           "description": "push — మెట్రిక్‌లు API"
         },
         "grafana": {
-          "label": "Grafana Cloud",
+          "label": "గ్రాఫానా క్లౌడ్",
           "description": "పుష్ — remote_write"
         },
         "influxdb": {
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "సేవ్ చేయడానికి వాటిని ఎవరు అందిస్తారో ఎంచుకోండి.",
         "auxiliaryModelRequired": "సేవ్ చేయడానికి వాటిని అందించే మోడల్‌ను ఎంచుకోండి.",
         "auxiliaryClassifierHint": "వాటిని అందించే మోడల్ ఆటో మోడ్‌లో Claude Code కమాండ్‌ల భద్రతను కూడా అంచనా వేస్తుంది: Claude మోడల్ సిఫార్సు చేయబడింది.",
+        "inhibitCacheRewrites": "సంభాషణలో క్యాష్ చేసిన భాగం",
+        "inhibitCacheRewritesHint": "ఆన్: ఆప్టిమైజర్లు, కాంపాక్టర్ ఇప్పటికే పంపిన భాగాన్ని మార్చకుండా ఉంచుతాయి. ఆఫ్: ప్రాంప్ట్ క్యాష్ ఉన్న ప్రొవైడర్ ఇప్పటికే అందుకున్న దానిని ఆప్టిమైజర్లు, కాంపాక్టర్ తిరిగి రాయవచ్చు; కోల్పోయిన క్యాష్‌కు మొత్తం కాంటెక్స్ట్‌పై ఇన్‌పుట్ ధరకు 1.25 రెట్లు మళ్లీ చెల్లించాలి.",
+        "inhibitCacheRewritesToggle": "క్యాష్ చేసిన భాగాన్ని తిరిగి రాయడాన్ని నిరోధించండి",
+        "inhibitCacheRewritesNoPermission": "దీన్ని మార్చడానికి «{{permission}}» అనుమతి కావాలి.",
+        "inhibitCostlierModels": "ఖరీదైన మోడళ్లు",
+        "inhibitCostlierModelsHint": "ఆన్: క్లయింట్ అడిగిన మోడల్ కంటే ఖరీదైన మోడళ్లు, ఫాల్‌బ్యాక్‌లతో సహా, మినహాయించబడతాయి.",
+        "inhibitCostlierModelsToggle": "ఖరీదైన మోడల్‌ను అందించడాన్ని నిరోధించండి",
         "notificationChannels": "నోటిఫికేషన్ చానల్స్",
         "notificationChannelsHint": "గ్లోబల్‌గా సరిపోలే చానల్స్‌కు అదనంగా, ఈ రౌటర్ ఈ ఈవెంట్స్‌ను కూడా ఈ చానల్స్‌కు పంపండి.",
         "saveChanges": "మార్పులను సేవ చేయండి",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "కోటా మోడళ్లపై టోకెన్లు పరిమితి దాటినప్పుడు ప్రతి UTC గంటకు ఒకసారి తెలియజేస్తుంది.",
         "quotaAlertToggle": "పరిమితి పైన తెలియజేయి",
         "quotaAlertTokens": "గంటకు టోకెన్లు",
-        "quotaAlertTokensInvalid": "గంటకు టోకెన్ల పూర్ణ సంఖ్య ఇవ్వండి, కనీసం 1.",
-        "inhibitCacheRewrites": "సంభాషణలో క్యాష్ చేసిన భాగం",
-        "inhibitCacheRewritesHint": "ఆన్: ఆప్టిమైజర్లు, కాంపాక్టర్ ఇప్పటికే పంపిన భాగాన్ని మార్చకుండా ఉంచుతాయి. ఆఫ్: ప్రాంప్ట్ క్యాష్ ఉన్న ప్రొవైడర్ ఇప్పటికే అందుకున్న దానిని ఆప్టిమైజర్లు, కాంపాక్టర్ తిరిగి రాయవచ్చు; కోల్పోయిన క్యాష్‌కు మొత్తం కాంటెక్స్ట్‌పై ఇన్‌పుట్ ధరకు 1.25 రెట్లు మళ్లీ చెల్లించాలి.",
-        "inhibitCacheRewritesToggle": "క్యాష్ చేసిన భాగాన్ని తిరిగి రాయడాన్ని నిరోధించండి",
-        "inhibitCacheRewritesNoPermission": "దీన్ని మార్చడానికి «{{permission}}» అనుమతి కావాలి.",
-        "inhibitCostlierModels": "ఖరీదైన మోడళ్లు",
-        "inhibitCostlierModelsHint": "ఆన్: క్లయింట్ అడిగిన మోడల్ కంటే ఖరీదైన మోడళ్లు, ఫాల్‌బ్యాక్‌లతో సహా, మినహాయించబడతాయి.",
-        "inhibitCostlierModelsToggle": "ఖరీదైన మోడల్‌ను అందించడాన్ని నిరోధించండి"
+        "quotaAlertTokensInvalid": "గంటకు టోకెన్ల పూర్ణ సంఖ్య ఇవ్వండి, కనీసం 1."
       }
     },
     "orchestrator": {
@@ -5163,7 +5163,7 @@
       "notUsed": "అవసరాలు ఉన్న ఏ రౌటర్ ద్వారా ఉపయోగించబడలేదు.",
       "eligible": "అవసరాలను తీరుస్తుంది",
       "excluded": "మినహాయించబడింది",
-      "open": "Open routing tab",
+      "open": "రౌటింగ్ టాబ్ ను తెరవండి",
       "loadFailed": "రౌటర్లపై ప్రభావాన్ని లోడ్ చేయలేకపోయింది."
     }
   },
@@ -5232,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "చిన్నాపాటి అక్షరాలు, సంఖ్యలు మరియు డాష్‌లు మాత్రమే. సృష్టించిన తరువాత మార్చలేరు; ఇది టూల్ పేర్లకు ప్రిఫిక్స్‌గా ఉంటుంది.",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL (స్ట్రీమబుల్ HTTP)",
       "headers": "సర్వర్‌కు పంపే హెడర్లు",
       "headersHint": "దాని దృఢీకరణ కోసం. విలువలు గుప్తంగా భద్రపరచబడతాయి, తరువాత మళ్ళీ చూపబడవు; అలాగే ఉంచాలంటే విలువ ఖాళీగా వదలండి.",
       "timeout": "సమయం ముగింపు (సెకన్లు)",
@@ -5308,14 +5308,14 @@
       "notRevoked": "ఇక్కడ డిస్‌కనెక్ట్ అయింది, కానీ provider రద్దును నిర్ధారించలేదు: మీ ఖాతా నుండి కూడా Routerly ను తీసివేయండి.",
       "connected": "సర్వర్‌కు అధికారం ఇవ్వబడింది. ఇప్పుడు మీరు దాని టూల్స్‌ను కనుగొనవచ్చు.",
       "publicUrlWarning": "Routerly యొక్క పబ్లిక్ URL localhost ను సూచిస్తోంది: సైన్ ఇన్ చేసిన తర్వాత, మీ బ్రౌజర్ ఇక్కడికి తిరిగి రాదు. Settings లో పబ్లిక్ URL సెట్ చేయండి.",
-      "clientId": "Client ID",
+      "clientId": "క్లయింట్ ID",
       "clientIdHint": "ఖాళీగా వదిలేయండి: Routerly స్వయంగా నమోదు చేసుకుంటుంది.",
-      "clientSecret": "Client secret",
+      "clientSecret": "క్లయింట్ సీక్రెట్",
       "secretKept": "సేవ్ అయింది: దాన్ని ఉంచడానికి ఖాళీగా వదిలేయండి",
       "removeSecret": "సేవ్ చేసిన secret ను తీసివేయండి",
       "scope": "Scopes",
       "scopeHint": "సర్వర్ ప్రకటించే వాటిని అడగాలంటే ఖాళీగా వదిలేయండి.",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "రిడైరెక్ట్ URI",
       "redirectUriHint": "మీరు క్లయింట్‌ను చేతితో సృష్టించే చోట దీన్ని నమోదు చేయండి.",
       "errors": {
         "required": "మొదట సర్వర్‌ను అధికారపరచండి.",
@@ -5581,7 +5581,7 @@
         "register": "యూజర్ పూల్‌లో: App integration › App client, authorization code grant మరియు ఈ చిరునామాను callback URL గా ఉంచి సెట్ చేయండి. Groups cognito:groups క్లెయిమ్‌లో వస్తాయి. రీడైరెక్ట్ URI తప్పనిసరిగా https వాడాలి; http కేవలం localhost కోసం మాత్రమే పనిచేస్తుంది."
       },
       "google": {
-        "name": "Google Workspace",
+        "name": "గూగుల్ వర్క్‌స్పేస్",
         "description": "మీ కంపెనీ డొమైన్‌ల Google ఖాతాలతో సైన్ ఇన్ చేయండి. వ్యక్తిగత Google ఖాతాలు ఎప్పుడూ తిరస్కరించబడతాయి.",
         "register": "Google Cloud కన్సోల్‌లో: APIs & Services › Credentials › OAuth client ID (Web application), మరియు ఈ చిరునామాను authorized redirect URI గా పేస్ట్ చేయండి. రూల్స్ ఖాతా యొక్క Workspace డొమైన్‌ను మ్యాచ్ చేస్తాయి. రీడైరెక్ట్ URI తప్పనిసరిగా https వాడాలి; http కేవలం localhost కోసం మాత్రమే పనిచేస్తుంది."
       },
@@ -5615,25 +5615,25 @@
         "description": "LDAP డైరెక్టరీ వినియోగదారు పేరు మరియు పాస్వర్డ్‌తో సైన్ ఇన్ చేయండి."
       },
       "active-directory": {
-        "name": "Active Directory",
+        "name": "యాక్టివ్ డైరెక్టరీ",
         "description": "Active Directory డొమైన్ Windows ఖాతా పేరు మరియు పాస్వర్డ్‌తో సైన్ ఇన్ చేయండి."
       }
     },
     "field": {
-      "issuer": "Issuer URL",
-      "serverUrl": "Server URL",
+      "issuer": "ఇష్యూయర్ URL",
+      "serverUrl": "సర్వర్ URL",
       "realm": "Realm",
       "domain": "Okta డొమైన్",
-      "authServer": "Authorization server",
+      "authServer": "అథారైజేషన్ సర్వర్",
       "allowedDomains": "అనుమతించిన డొమైన్‌లు",
-      "tenantId": "Tenant ID",
+      "tenantId": "టెన్నెంట్ ID",
       "tenant": "B2C tenant పేరు",
       "policy": "వినియోగదారు ఫ్లో (policy)",
       "region": "AWS ప్రాంతం",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "యూజర్ పూల్ ID",
+      "authorizationUrl": "అథారైజేషన్ URL",
+      "tokenUrl": "టోకెన్ URL",
+      "userinfoUrl": "యూజర్ ఇన్ఫో URL",
       "idField": "Id ఫీల్డ్",
       "emailField": "Email ఫీల్డ్",
       "nameField": "పేరు ఫీల్డ్",
@@ -5667,12 +5667,12 @@
       "id": "ఐడెంటిఫైర్",
       "idHint": "నెలలోయర్ అక్షరాలు, డిజిట్లు మరియు డాష్‌లు. ఇది తర్వాత మారుచుకోదు.",
       "lockedHint": "ఖాతాలు లింక్ ఉన్నప్పుడు లాక్ చేయబడింది. వేరే ఐడెంటిటీ ప్రొవైడర్‌ను కనెక్ట్ చేయడానికి కొత్త సైన్-ఇన్ వ్యవస్థ సృష్టించండి.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "క్లయింట్ ID",
+      "clientSecret": "క్లయింట్ సీక్రెట్",
       "secretKept": "స్టోర్ చేయబడింది: కొనసాగించడానికి ఖాళీగా ఉంచండి",
       "secretNone": "ఏదీ లేదు (పబ్లిక్ క్లయంట్, PKCE)",
       "removeSecret": "సేవ్ చేసిన సీక్రెట్ తొలగించండి",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "రిడైరెక్ట్ URI",
       "publicUrlWarning": "ఈ చిరునామా localhost ఉపయోగిస్తుంది, కాబట్టి ప్రొవైడర్ ప్రజల్ని తప్పు చోటకు తిరిగిస్తుంది. మొదట సేవ యొక్క public URL ని (Settings › General) సెట్ చేయండి.",
       "enabled": "సక్రియం",
       "enabledHint": "ఈ వ్యవస్థ కోసం లాగిన్ పేజీలో బటన్ జోడిస్తుంది.",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "కనెక్షన్",
         "model": "మోడల్"
+      },
+      "reasons": {
+        "provider-limit": "ప్రొవైడర్ పరిమితి"
+      },
+      "origins": {
+        "provider": "ప్రొవైడర్ ద్వారా ప్రకటించిన మూలం పునఃస్థాపనం",
+        "retry-after": "ప్రొవైడర్ నుండి Retry-After",
+        "backoff": "పెరుగుతున్న వేచి ఉండటం"
       }
     }
   }

@@ -464,15 +464,15 @@
       "azureApiVersionPlaceholder": "2024-02-01",
       "awsRegion": "ภูมิภาค AWS",
       "awsRegionPlaceholder": "us-east-1",
-      "awsAccessKeyId": "AWS access key ID",
+      "awsAccessKeyId": "รหัสคีย์เข้าถึง AWS",
       "awsAccessKeyIdPlaceholder": "AKIAIOSFODNN7EXAMPLE",
-      "awsSecretAccessKey": "AWS secret access key",
+      "awsSecretAccessKey": "รหัสลับการเข้าถึง AWS",
       "awsSecretAccessKeyPlaceholderExisting": "ปล่อยให้ว่างเพื่อเก็บไว้ที่มีอยู่",
       "awsSecretAccessKeyPlaceholderNew": "wJalrXUtnFEMI/K7MDENG/…",
       "awsSessionTokenLabel": "โทเค็นเซッ션นี้",
       "awsSessionTokenOptionalHint": "(เลือกได้ สำหรับข้อมูลประจำตัวชั่วคราว)",
       "awsSessionTokenPlaceholder": "AQoDYXdz…",
-      "gcpProjectId": "GCP project ID",
+      "gcpProjectId": "รหัสโปรเจ็กต์ GCP",
       "gcpProjectIdPlaceholder": "my-gcp-project",
       "gcpLocationLabel": "ตำแหน่ง",
       "gcpLocationDefaultHint": "(ค่าเริ่มต้น: us-central1)",
@@ -569,22 +569,22 @@
         "checks": "การตรวจสอบ",
         "rules": "กฎ",
         "triggered": "ทำงาน",
+        "skipped": "ข้ามแล้ว",
         "injected": "แทรก",
         "blockedBy": "บล็อกโดย",
         "request": "คำขอ",
         "response": "การตอบกลับ",
-        "status": {
-          "blocked": "ถูกบล็อก",
-          "error": "ข้อผิดพลาด",
-          "incomplete": "ไม่สมบูรณ์",
-          "ok": "OK"
-        },
-        "unknown": "ไม่ทราบ",
-        "turn": "รอบ #{{n}}",
-        "attempts": "จำนวนครั้งที่ลอง: {{n}}",
         "applied": "ใช้แล้ว",
         "rolledBack": "ย้อนกลับแล้ว",
-        "skipped": "ข้ามแล้ว"
+        "turn": "รอบ #{{n}}",
+        "attempts": "จำนวนครั้งที่ลอง: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "ถูกบล็อก",
+          "error": "ข้อผิดพลาด",
+          "incomplete": "ไม่สมบูรณ์"
+        },
+        "unknown": "ไม่ทราบ"
       },
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} ส่งข้อผิดพลาดกลับมา",
         "failedBudget": "{{model}} ใช้เกินงบประมาณแล้ว"
       },
-      "cacheAffinity": {
-        "kept": "การสนทนายังคงใช้ {{model}} ซึ่งเป็นโมเดลที่ตอบในเทิร์นก่อนหน้า.",
-        "keptSkipped": "ไม่ได้ถูกถาม เพื่อเก็บไว้: {{policies}}.",
-        "resultKept": "การสนทนายังคงใช้ {{model}}: ไม่มีโมเดลใดถูกขอให้ตัดสินใจ.",
-        "released": {
-          "limit": "{{model}} ถึงขีดจำกัดแล้ว จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
-          "privacy": "{{model}} ไม่เป็นไปตามข้อกำหนดด้านความเป็นส่วนตัว จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
-          "resilience": "{{model}} อยู่ในช่วงพักการใช้งานหรือการเชื่อมต่อล้มเหลว จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
-          "excluded_by_policy": "นโยบายได้ยกเว้น {{model}} จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
-          "model_unavailable": "{{model}} ไม่สามารถใช้งานได้กับ router นี้อีกต่อไป จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
-          "client_model": "ไคลเอนต์ขอโมเดลอื่นนอกเหนือจาก {{model}} จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
-          "demoted": "{{policies}} เลื่อน {{model}} ไปไว้ท้าย ทำให้การสนทนาถูกกำหนดเส้นทางอีกครั้ง."
-        },
-        "notApplied": {
-          "no_identity": "ไม่สามารถระบุการสนทนาได้: ไม่มีโมเดลใดถูกเก็บไว้.",
-          "no_state": "ไม่มีเทิร์นก่อนหน้าจดจำได้ (เทิร์นแรก, เกิน 1 ชั่วโมง, หรือประวัติถูกย่อ): ไม่มีโมเดลใดถูกเก็บไว้."
-        }
-      },
       "compat": {
         "title": "ปิดการให้เหตุผลแล้ว",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "พอดี",
         "compacted": "บีบอัดแล้ว",
         "target-missed": "ไม่ถึงเป้าหมาย",
+        "skipped": "ข้ามแล้ว",
         "unchecked": "ไม่ได้ตรวจสอบ",
         "disabled": "ปิดการตรวจสอบ",
+        "applied": "ใช้แล้ว",
         "noop": "ไม่มีการเปลี่ยนแปลง",
         "skipped-class": "ข้ามเพราะระดับ",
-        "failed": "ล้มเหลว",
-        "applied": "ใช้แล้ว",
-        "skipped": "ข้ามแล้ว"
+        "failed": "ล้มเหลว"
       },
       "compactorReason": {
         "last-candidate": "ไม่มีตัวเลือกเหลือหลังจากนี้ จึงส่งคำขอตามเดิม",
@@ -946,6 +928,24 @@
         "summary-timeout": "โมเดลสรุปตอบไม่ทันเวลา",
         "empty-summary": "โมเดลสรุปส่งสรุปว่างกลับมา",
         "no-valid-splice": "ไม่สามารถใส่สรุปลงในบทสนทนาได้"
+      },
+      "cacheAffinity": {
+        "kept": "การสนทนายังคงใช้ {{model}} ซึ่งเป็นโมเดลที่ตอบในเทิร์นก่อนหน้า.",
+        "keptSkipped": "ไม่ได้ถูกถาม เพื่อเก็บไว้: {{policies}}.",
+        "resultKept": "การสนทนายังคงใช้ {{model}}: ไม่มีโมเดลใดถูกขอให้ตัดสินใจ.",
+        "released": {
+          "limit": "{{model}} ถึงขีดจำกัดแล้ว จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
+          "privacy": "{{model}} ไม่เป็นไปตามข้อกำหนดด้านความเป็นส่วนตัว จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
+          "resilience": "{{model}} อยู่ในช่วงพักการใช้งานหรือการเชื่อมต่อล้มเหลว จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
+          "excluded_by_policy": "นโยบายได้ยกเว้น {{model}} จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
+          "model_unavailable": "{{model}} ไม่สามารถใช้งานได้กับ router นี้อีกต่อไป จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
+          "client_model": "ไคลเอนต์ขอโมเดลอื่นนอกเหนือจาก {{model}} จึงกำหนดเส้นทางการสนทนาอีกครั้ง.",
+          "demoted": "{{policies}} เลื่อน {{model}} ไปไว้ท้าย ทำให้การสนทนาถูกกำหนดเส้นทางอีกครั้ง."
+        },
+        "notApplied": {
+          "no_identity": "ไม่สามารถระบุการสนทนาได้: ไม่มีโมเดลใดถูกเก็บไว้.",
+          "no_state": "ไม่มีเทิร์นก่อนหน้าจดจำได้ (เทิร์นแรก, เกิน 1 ชั่วโมง, หรือประวัติถูกย่อ): ไม่มีโมเดลใดถูกเก็บไว้."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1445,7 +1445,7 @@
         },
         "ses": {
           "label": "Amazon SES",
-          "description": "AWS Simple Email Service"
+          "description": "บริการ AWS Simple Email Service"
         },
         "sendgrid": {
           "label": "SendGrid",
@@ -1500,9 +1500,9 @@
         "systemShutdown": "ระบบ - ปิด",
         "systemUpdateAvailable": "ระบบ - อัปเดตพร้อม",
         "systemPermissionsUnsafe": "ระบบ – สิทธิ์ไฟล์ที่ไม่ปลอดภัย",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "งบประมาณ – โควต้าของโมเดลใกล้ถึงขีดจำกัด",
+        "quotaExhausted": "งบประมาณ – โควต้าของโมเดลหมด",
+        "quotaReset": "งบประมาณ – โควต้าของโมเดลถูกรีเซ็ต",
         "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง"
       },
       "removeChannelTooltip": "ลบช่อง",
@@ -1575,19 +1575,19 @@
           "username": "ชื่อผู้ใช้",
           "password": "รหัสผ่าน",
           "awsRegion": "ภูมิภาค AWS",
-          "accessKeyId": "Access key ID",
-          "secretAccessKey": "Secret access key",
+          "accessKeyId": "รหัสคีย์เข้าถึง",
+          "secretAccessKey": "รหัสลับการเข้าถึง",
           "apiKey": "API key",
           "connectionString": "สตริงการเชื่อมต่อ",
-          "clientId": "Client ID",
+          "clientId": "ไอดีไคลเอนต์",
           "clientSecret": "รหัสลับของลูกค้า",
-          "refreshToken": "Refresh token",
+          "refreshToken": "โทเค็นรีเฟรช",
           "url": "URL",
           "method": "วิธี",
           "signingSecret": "ความลับลงชื่อ",
-          "botToken": "Bot token",
-          "channelId": "Channel ID",
-          "webhookUrl": "Webhook URL",
+          "botToken": "โทเค็นบอท",
+          "channelId": "รหัสช่อง",
+          "webhookUrl": "URL webhook",
           "integrationKey": "ปุ่มบูรณาการ"
         },
         "values": {
@@ -1724,7 +1724,7 @@
       "port": "พอร์ต",
       "apiKey": "API key",
       "connectionString": "สตริงการเชื่อมต่อ",
-      "clientId": "Client ID",
+      "clientId": "ไอดีไคลเอนต์",
       "clientSecret": "รหัสลับลูกค้า",
       "refreshToken": "รีเฟรชโทเค็น",
       "method": "วิธี",
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "เลือกผู้ให้บริการก่อนบันทึก",
         "auxiliaryModelRequired": "เลือกโมเดลที่ให้บริการก่อนบันทึก",
         "auxiliaryClassifierHint": "โมเดลที่ให้บริการยังตัดสินความปลอดภัยของคำสั่ง Claude Code ในโหมด auto ด้วย: แนะนำให้ใช้โมเดล Claude",
+        "inhibitCacheRewrites": "ส่วนของบทสนทนาที่แคชไว้",
+        "inhibitCacheRewritesHint": "เปิด: ตัวปรับแต่งและตัวบีบอัดจะคงสิ่งที่ส่งไปแล้วไว้ตามเดิม ปิด: ตัวปรับแต่งและตัวบีบอัดอาจเขียนใหม่สิ่งที่ผู้ให้บริการที่มีแคชพรอมต์ได้รับไปแล้ว แคชที่เสียไปจะถูกคิดเงินอีกครั้งสำหรับบริบททั้งหมดที่ 1.25 เท่าของราคาอินพุต",
+        "inhibitCacheRewritesToggle": "ห้ามเขียนส่วนที่แคชไว้ใหม่",
+        "inhibitCacheRewritesNoPermission": "หากต้องการเปลี่ยนต้องมีสิทธิ์ “{{permission}}”",
+        "inhibitCostlierModels": "โมเดลที่แพงกว่า",
+        "inhibitCostlierModelsHint": "เปิด: โมเดลที่แพงกว่าที่ไคลเอนต์ขอจะถูกตัดออก รวมถึงตัวสำรอง",
+        "inhibitCostlierModelsToggle": "ห้ามให้บริการด้วยโมเดลที่แพงกว่า",
         "notificationChannels": "ช่องทางแจ้งเตือน",
         "notificationChannelsHint": "ส่งเหตุการณ์ของ router นี้ไปยังช่องทางเหล่านี้ด้วย นอกเหนือจากช่องทางที่ตั้งค่าแบบทั่วโลกแล้ว",
         "saveChanges": "บันทึกการเปลี่ยนแปลง",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "แจ้งเตือนหนึ่งครั้งต่อชั่วโมง UTC เมื่อโทเค็นของโมเดลโควตาเกินเกณฑ์",
         "quotaAlertToggle": "แจ้งเตือนเมื่อเกินเกณฑ์",
         "quotaAlertTokens": "โทเค็นต่อชั่วโมง",
-        "quotaAlertTokensInvalid": "ป้อนจำนวนเต็มของโทเค็นต่อชั่วโมง อย่างน้อย 1",
-        "inhibitCacheRewrites": "ส่วนของบทสนทนาที่แคชไว้",
-        "inhibitCacheRewritesHint": "เปิด: ตัวปรับแต่งและตัวบีบอัดจะคงสิ่งที่ส่งไปแล้วไว้ตามเดิม ปิด: ตัวปรับแต่งและตัวบีบอัดอาจเขียนใหม่สิ่งที่ผู้ให้บริการที่มีแคชพรอมต์ได้รับไปแล้ว แคชที่เสียไปจะถูกคิดเงินอีกครั้งสำหรับบริบททั้งหมดที่ 1.25 เท่าของราคาอินพุต",
-        "inhibitCacheRewritesToggle": "ห้ามเขียนส่วนที่แคชไว้ใหม่",
-        "inhibitCacheRewritesNoPermission": "หากต้องการเปลี่ยนต้องมีสิทธิ์ “{{permission}}”",
-        "inhibitCostlierModels": "โมเดลที่แพงกว่า",
-        "inhibitCostlierModelsHint": "เปิด: โมเดลที่แพงกว่าที่ไคลเอนต์ขอจะถูกตัดออก รวมถึงตัวสำรอง",
-        "inhibitCostlierModelsToggle": "ห้ามให้บริการด้วยโมเดลที่แพงกว่า"
+        "quotaAlertTokensInvalid": "ป้อนจำนวนเต็มของโทเค็นต่อชั่วโมง อย่างน้อย 1"
       }
     },
     "orchestrator": {
@@ -3166,7 +3166,7 @@
         "type": "ประเภท",
         "addLimit": "เพิ่มขีดจำกัด",
         "windowSession": "เซสชัน (ชั่วโมงนับจากใช้งานครั้งแรก)",
-        "windowDays": "N days from a start date",
+        "windowDays": "N วันจากวันที่เริ่มต้น",
         "sessionHours": "ความยาวเซสชัน (ชั่วโมง)",
         "periodDays": "จำนวนวัน / วันเริ่มต้น",
         "anchorDate": "รอบแรกเริ่มต้น",
@@ -5006,7 +5006,6 @@
       "output": "ขีดจำกัดโทเคนเอาต์พุต",
       "client": "ค่าที่ไคลเอนต์ส่งมาแล้ว"
     },
-    "hint": "ให้ router ตั้งค่าระดับความพยายาม จำนวนโทเค็นสูงสุด และความละเอียดสำหรับแต่ละคำขอ ตามความซับซ้อนที่ประเมินไว้ ปิดโดยค่าเริ่มต้น: เมื่อปิด การเรียกต้นทางจะไม่ถูกเปลี่ยนแปลง",
     "effortReason": {
       "first_round": "ขั้นแรกของงาน",
       "remembered": "คงไว้จากงาน",
@@ -5164,7 +5163,7 @@
       "notUsed": "ไม่ได้ถูกใช้โดย router ที่มีข้อกำหนดใด ๆ",
       "eligible": "เป็นไปตามข้อกำหนด",
       "excluded": "ถูกตัดออก",
-      "open": "Open routing tab",
+      "open": "เปิดแท็บการกำหนดเส้นทาง",
       "loadFailed": "ไม่สามารถโหลดผลกระทบต่อ router ได้"
     }
   },
@@ -5233,7 +5232,7 @@
       "label": "Name",
       "id": "Identifier",
       "idHint": "ใช้อักษรตัวพิมพ์เล็ก ตัวเลข และขีดกลางเท่านั้น สร้างแล้วแก้ไม่ได้; จะเป็นคำนำหน้าชื่อเครื่องมือ",
-      "url": "URL (Streamable HTTP)",
+      "url": "URL (HTTP ที่สตรีมได้)",
       "headers": "Headers ที่ส่งไปยังเซิร์ฟเวอร์",
       "headersHint": "ใช้สำหรับการยืนยันตัวตน ค่าเหล่านี้จะถูกเข้ารหัสและไม่แสดงอีกครั้ง; เว้นว่างหากต้องการคงค่าเดิมไว้",
       "timeout": "หมดเวลา (วินาที)",
@@ -5309,14 +5308,14 @@
       "notRevoked": "ตัดการเชื่อมต่อที่นี่แล้ว แต่ผู้ให้บริการไม่ได้ยืนยันการเพิกถอน: โปรดลบ Routerly ออกจากบัญชีของคุณที่นั่นด้วย",
       "connected": "เซิร์ฟเวอร์ได้รับอนุญาตแล้ว ตอนนี้คุณสามารถค้นหาเครื่องมือของเซิร์ฟเวอร์ได้",
       "publicUrlWarning": "URL สาธารณะของ Routerly ชี้ไปที่ localhost: หลังจากลงชื่อเข้าใช้ เบราว์เซอร์ของคุณจะไม่กลับมาที่นี่ ตั้งค่า URL สาธารณะในการตั้งค่า",
-      "clientId": "Client ID",
+      "clientId": "ไอดีไคลเอนต์",
       "clientIdHint": "เว้นว่างไว้: Routerly จะลงทะเบียนตัวเอง",
-      "clientSecret": "Client secret",
+      "clientSecret": "รหัสลับไคลเอนต์",
       "secretKept": "บันทึกแล้ว: เว้นว่างไว้เพื่อเก็บค่าเดิม",
       "removeSecret": "ลบ secret ที่บันทึกไว้",
       "scope": "ขอบเขต",
       "scopeHint": "เว้นว่างไว้เพื่อขอตามที่เซิร์ฟเวอร์ประกาศ",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "URI สำหรับการเปลี่ยนเส้นทาง",
       "redirectUriHint": "กรอกที่นี่เมื่อคุณสร้างไคลเอนต์ด้วยตัวเอง",
       "errors": {
         "required": "อนุญาตเซิร์ฟเวอร์ก่อน",
@@ -5622,19 +5621,19 @@
     },
     "field": {
       "issuer": "URL ของ issuer",
-      "serverUrl": "Server URL",
+      "serverUrl": "URL ของเซิร์ฟเวอร์",
       "realm": "Realm",
       "domain": "โดเมน Okta",
-      "authServer": "Authorization server",
+      "authServer": "เซิร์ฟเวอร์อนุมัติ",
       "allowedDomains": "โดเมนที่อนุญาต",
-      "tenantId": "Tenant ID",
+      "tenantId": "รหัสผู้เช่าบริการ",
       "tenant": "ชื่อ B2C tenant",
       "policy": "โฟลว์ผู้ใช้ (policy)",
       "region": "ภูมิภาค AWS",
-      "userPoolId": "User pool ID",
-      "authorizationUrl": "Authorization URL",
-      "tokenUrl": "Token URL",
-      "userinfoUrl": "Userinfo URL",
+      "userPoolId": "รหัสพูลผู้ใช้",
+      "authorizationUrl": "URL การอนุมัติ",
+      "tokenUrl": "URL ของโทเค็น",
+      "userinfoUrl": "URL ข้อมูลผู้ใช้",
       "idField": "ช่อง ID",
       "emailField": "ช่องอีเมล",
       "nameField": "ช่องชื่อ",
@@ -5668,12 +5667,12 @@
       "id": "ตัวระบุ",
       "idHint": "ตัวอักษรพิมพ์เล็ก ตัวเลข และขีดกลาง เท่านั้น ไม่สามารถเปลี่ยนแปลงได้ภายหลัง.",
       "lockedHint": "ล็อกไว้ขณะที่บัญชีถูกเชื่อมโยง หากต้องการเชื่อมต่อผู้ให้บริการยืนยันตัวตนอื่น ให้สร้างระบบลงชื่อเข้าใช้ใหม่.",
-      "clientId": "Client ID",
-      "clientSecret": "Client secret",
+      "clientId": "รหัสลูกค้า",
+      "clientSecret": "รหัสลับลูกค้า",
       "secretKept": "เก็บไว้: เว้นว่างเพื่อเก็บค่าเดิม",
       "secretNone": "ไม่มี (public client, PKCE)",
       "removeSecret": "ลบ secret ที่เก็บไว้",
-      "redirectUri": "Redirect URI",
+      "redirectUri": "URI เปลี่ยนเส้นทาง",
       "publicUrlWarning": "ที่อยู่นี้เป็น localhost ทำให้ผู้ให้บริการจะส่งผู้ใช้กลับไปยังที่อยู่ผิด ให้ตั้งค่า public URL ของบริการก่อน (การตั้งค่า › ทั่วไป).",
       "enabled": "ใช้งาน",
       "enabledHint": "จะเพิ่มปุ่มสำหรับระบบนี้บนหน้าล็อกอิน",
@@ -5697,7 +5696,7 @@
       "defaultRole": "บทบาทเริ่มต้น",
       "defaultRoleNone": "ไม่มี: ปฏิเสธผู้ที่ไม่มีการจับคู่กฎ",
       "defaultRoleHint": "ผู้ที่ไม่มีการจับคู่กฎจะได้บทบาทนี้บนทุก router; หากไม่มีจะปฏิเสธการเข้าสู่ระบบ.",
-      "groupsClaim": "Groups claim",
+      "groupsClaim": "กลุ่ม claim",
       "groupsClaimHint": "Claim (หรือช่องใน userinfo) ที่ระบุ groups. เว้นว่างเพื่อใช้ค่าเริ่มต้นของประเภทนี้.",
       "scopes": "Scopes",
       "scopesHint": "คั่นด้วยช่องว่าง เว้นว่างเพื่อใช้ค่าเริ่มต้นของประเภทนี้.",
@@ -5724,6 +5723,14 @@
       "levels": {
         "connection": "การเชื่อมต่อ",
         "model": "โมเดล"
+      },
+      "reasons": {
+        "provider-limit": "ขีดจำกัดของผู้ให้บริการ"
+      },
+      "origins": {
+        "provider": "การกู้คืนที่ประกาศโดยผู้ให้บริการ",
+        "retry-after": "Retry-After จากผู้ให้บริการ",
+        "backoff": "การรอแบบค่อยๆ เพิ่ม"
       }
     }
   }

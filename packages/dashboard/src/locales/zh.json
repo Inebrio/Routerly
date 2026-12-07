@@ -569,22 +569,22 @@
         "checks": "检查",
         "rules": "规则",
         "triggered": "已触发",
+        "skipped": "已跳过",
         "injected": "已注入",
         "blockedBy": "拦截规则",
         "request": "请求",
         "response": "响应",
-        "status": {
-          "blocked": "已拦截",
-          "error": "错误",
-          "incomplete": "未完成",
-          "ok": "OK"
-        },
-        "unknown": "未知",
-        "turn": "轮次 #{{n}}",
-        "attempts": "尝试次数: {{n}}",
         "applied": "已应用",
         "rolledBack": "已回滚",
-        "skipped": "已跳过"
+        "turn": "轮次 #{{n}}",
+        "attempts": "尝试次数: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "已拦截",
+          "error": "错误",
+          "incomplete": "未完成"
+        },
+        "unknown": "未知"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -833,24 +833,6 @@
         "failedError": "{{model}} 返回了错误。",
         "failedBudget": "{{model}} 已超出预算。"
       },
-      "cacheAffinity": {
-        "kept": "对话继续使用 {{model}}，该模型服务了上一轮。",
-        "keptSkipped": "为保留而未询问：{{policies}}。",
-        "resultKept": "对话继续使用 {{model}}：没有模型被询问来决定。",
-        "released": {
-          "limit": "{{model}} 已达到限制，因此对话将再次路由。",
-          "privacy": "{{model}} 不符合隐私要求，因此对话将再次路由。",
-          "resilience": "{{model}} 正在冷却或其连接失败，因此对话将再次路由。",
-          "excluded_by_policy": "某项策略排除了 {{model}}，因此对话将再次路由。",
-          "model_unavailable": "{{model}} 对此 router 不再可用，因此对话将再次路由。",
-          "client_model": "客户端请求了除 {{model}} 之外的其它模型，因此对话将再次路由。",
-          "demoted": "{{policies}} 将 {{model}} 移到末尾，因此对话将再次路由。"
-        },
-        "notApplied": {
-          "no_identity": "无法识别对话：未保留任何模型。",
-          "no_state": "没有记住上一次交互（首次、超过 1 小时或历史被压缩）：未保留任何模型。"
-        }
-      },
       "compat": {
         "title": "已关闭推理",
         "reason": {
@@ -926,13 +908,13 @@
         "fits": "可容纳",
         "compacted": "已压缩",
         "target-missed": "未达到目标",
+        "skipped": "已跳过",
         "unchecked": "未检查",
         "disabled": "检查已关闭",
+        "applied": "已应用",
         "noop": "无变化",
         "skipped-class": "因类别跳过",
-        "failed": "失败",
-        "applied": "已应用",
-        "skipped": "已跳过"
+        "failed": "失败"
       },
       "compactorReason": {
         "last-candidate": "此候选之后没有其他候选，因此请求原样发送。",
@@ -946,6 +928,24 @@
         "summary-timeout": "摘要模型未及时响应。",
         "empty-summary": "摘要模型返回了空摘要。",
         "no-valid-splice": "无法将摘要插入对话。"
+      },
+      "cacheAffinity": {
+        "kept": "对话继续使用 {{model}}，该模型服务了上一轮。",
+        "keptSkipped": "为保留而未询问：{{policies}}。",
+        "resultKept": "对话继续使用 {{model}}：没有模型被询问来决定。",
+        "released": {
+          "limit": "{{model}} 已达到限制，因此对话将再次路由。",
+          "privacy": "{{model}} 不符合隐私要求，因此对话将再次路由。",
+          "resilience": "{{model}} 正在冷却或其连接失败，因此对话将再次路由。",
+          "excluded_by_policy": "某项策略排除了 {{model}}，因此对话将再次路由。",
+          "model_unavailable": "{{model}} 对此 router 不再可用，因此对话将再次路由。",
+          "client_model": "客户端请求了除 {{model}} 之外的其它模型，因此对话将再次路由。",
+          "demoted": "{{policies}} 将 {{model}} 移到末尾，因此对话将再次路由。"
+        },
+        "notApplied": {
+          "no_identity": "无法识别对话：未保留任何模型。",
+          "no_state": "没有记住上一次交互（首次、超过 1 小时或历史被压缩）：未保留任何模型。"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1444,7 +1444,7 @@
           "description": "自定义邮件服务器"
         },
         "ses": {
-          "label": "Amazon SES",
+          "label": "亚马逊 SES",
           "description": "AWS简单电子邮件服务"
         },
         "sendgrid": {
@@ -1468,7 +1468,7 @@
           "description": "Slack 机器人 API"
         },
         "teams": {
-          "label": "Microsoft Teams",
+          "label": "微软 Teams",
           "description": "Teams传入Webhook"
         },
         "pagerduty": {
@@ -1500,9 +1500,9 @@
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "预算 – 模型配额接近上限",
+        "quotaExhausted": "预算 – 模型配额已耗尽",
+        "quotaReset": "预算 – 模型配额已重置",
         "quotaConsumptionHigh": "预算 - 配额消耗过高"
       },
       "removeChannelTooltip": "删除频道",
@@ -1587,7 +1587,7 @@
           "signingSecret": "签名密钥",
           "botToken": "Bot令牌",
           "channelId": "频道ID",
-          "webhookUrl": "Webhook URL",
+          "webhookUrl": "Webhook 地址",
           "integrationKey": "集成密钥"
         },
         "values": {
@@ -1730,7 +1730,7 @@
       "method": "方法",
       "botToken": "Bot令牌",
       "channelId": "频道ID",
-      "webhookUrl": "Webhook URL",
+      "webhookUrl": "Webhook 地址",
       "integrationKey": "集成密钥"
     },
     "integrations": {
@@ -1748,7 +1748,7 @@
           "description": "push - 指标API"
         },
         "grafana": {
-          "label": "Grafana Cloud",
+          "label": "Grafana 云",
           "description": "push - remote_write"
         },
         "influxdb": {
@@ -2197,6 +2197,13 @@
         "auxiliaryServeWithRequired": "请选择由谁处理后再保存。",
         "auxiliaryModelRequired": "请选择处理它们的模型后再保存。",
         "auxiliaryClassifierHint": "处理它们的模型也会在 auto 模式下判断 Claude Code 命令的安全性：建议使用 Claude 模型。",
+        "inhibitCacheRewrites": "对话中已缓存的部分",
+        "inhibitCacheRewritesHint": "开启：优化器和压缩器保持已发送的内容不变。关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
+        "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
+        "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
+        "inhibitCostlierModels": "更昂贵的模型",
+        "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
+        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -2213,14 +2220,7 @@
         "quotaAlertHint": "配额模型的令牌超过阈值时，每个 UTC 小时通知一次。",
         "quotaAlertToggle": "超过阈值时通知",
         "quotaAlertTokens": "每小时令牌数",
-        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
-        "inhibitCacheRewrites": "对话中已缓存的部分",
-        "inhibitCacheRewritesHint": "开启：优化器和压缩器保持已发送的内容不变。关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
-        "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
-        "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
-        "inhibitCostlierModels": "更昂贵的模型",
-        "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
-        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务"
+        "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。"
       }
     },
     "orchestrator": {
@@ -2949,10 +2949,10 @@
         "context": "上下文",
         "ctxOptions": {
           "all": "全部",
-          "small": "< 32k",
+          "small": "小于 32k",
           "medium": "32k-200k",
           "large": "200k-1M",
-          "xl": "> 1M"
+          "xl": "大于 1M"
         },
         "pricePer1M": "价格 / 1M",
         "priceOptions": {
@@ -5163,7 +5163,7 @@
       "notUsed": "未被任何有要求的路由器使用。",
       "eligible": "满足要求",
       "excluded": "被排除",
-      "open": "Open routing tab",
+      "open": "打开路由选项卡",
       "loadFailed": "无法加载对路由器的影响。"
     }
   },
@@ -5308,9 +5308,9 @@
       "notRevoked": "已在此处断开连接，但提供商未确认撤销：请同时在你的账户中移除 Routerly。",
       "connected": "服务器已授权。现在可以发现其工具。",
       "publicUrlWarning": "Routerly 的公共 URL 指向 localhost：登录后，你的浏览器将无法返回此处。请在设置中设置公共 URL。",
-      "clientId": "Client ID",
+      "clientId": "客户端 ID",
       "clientIdHint": "留空：Routerly 会自行注册。",
-      "clientSecret": "Client secret",
+      "clientSecret": "客户端密钥",
       "secretKept": "已保存：留空以保留",
       "removeSecret": "移除已保存的密钥",
       "scope": "作用域",
@@ -5615,7 +5615,7 @@
         "description": "使用 LDAP 目录的用户名和密码登录。"
       },
       "active-directory": {
-        "name": "Active Directory",
+        "name": "活动目录",
         "description": "使用 Active Directory 域的 Windows 账户名和密码登录。"
       }
     },
@@ -5633,7 +5633,7 @@
       "userPoolId": "用户池 ID",
       "authorizationUrl": "授权 URL",
       "tokenUrl": "令牌 URL",
-      "userinfoUrl": "Userinfo URL",
+      "userinfoUrl": "用户信息 URL",
       "idField": "ID 字段",
       "emailField": "邮箱字段",
       "nameField": "姓名字段",
@@ -5723,6 +5723,14 @@
       "levels": {
         "connection": "连接",
         "model": "模型"
+      },
+      "reasons": {
+        "provider-limit": "提供商限制"
+      },
+      "origins": {
+        "provider": "由提供商声明的来源",
+        "retry-after": "来自提供商的 Retry-After",
+        "backoff": "渐进式等待"
       }
     }
   }
