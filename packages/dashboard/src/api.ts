@@ -321,6 +321,8 @@ export interface Model {
   /** False when the model's connection is disabled: it receives no traffic. */
   connectionEnabled?: boolean;
   upstreamModelId?: string;
+  /** What the model is served as, answered by the server (ROUT-1106). Absent on older servers: the dashboard derives it. */
+  kind?: 'chat' | 'embedding' | 'decision';
   /** Absent = price not tracked (ROUT-547): not 0 (free). */
   cost?: { inputPerMillion: number; outputPerMillion: number; cachePerMillion?: number; cacheWritePerMillion?: number; pricingTiers?: PricingTier[] };
   contextWindow?: number;

@@ -61,4 +61,5 @@ Content you send to a decision model leaves your infrastructure for the vendor. 
 - In the usage detail the `decision:ok` and `decision:error` entries are shown as a "Decision model" box: model, latency, tokens or the error. A network failure reads "Provider unreachable" in the dashboard language, not the raw runtime message.
 - The text a feature sends to the provider (requests and responses) is shared with that third party. The dashboard says so on the connection and model forms; `routerly model show` says so for a decision model.
 - Every decision call a feature makes leaves one trace entry, `decision:ok` (model, latency, tokens) or `decision:error` (model, latency, error). An error never fails the client request.
+- The kind a picker reads is the `kind` the server answers on each model (`chat`, `embedding`, `decision`); the dashboard derives it only when an older server does not send it. A saved value of the wrong kind stays visible, marked as the wrong kind.
 - In the dashboard, pickers of chat models never list decision models; pickers of decision models (used by the features that need one) list only them.
