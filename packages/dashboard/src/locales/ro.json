@@ -3022,10 +3022,6 @@
         "legendYes": "modelul poate face asta",
         "legendNo": "cererile care au nevoie de asta ocolesc acest model",
         "items": {
-          "decision": {
-            "label": "Model de decizie",
-            "hint": "Răspunde la deciziile de rutare prin chat, fără să deservească cereri de chat"
-          },
           "tools": {
             "label": "Apelarea instrumentelor",
             "hint": "Apeluri de funcții și instrumente"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "Ieșire JSON",
             "hint": "Răspunsuri JSON structurate"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embeddinguri vectoriale în loc de chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "Salvează modificări",
       "createClone": "Creează clon",
-      "createModel": "Creează model"
+      "createModel": "Creează model",
+      "kind": {
+        "label": "Tip de model",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Decizie"
+        },
+        "hints": {
+          "chat": "Răspunde la cereri de chat. Declară mai jos ce acceptă.",
+          "embedding": "Generează embeddinguri vectoriale, nu completări de chat.",
+          "decision": "Răspunde la întrebări cu opțiuni predefinite. Nu poate deservi cereri de chat."
+        },
+        "lockedProvider": "Acest furnizor deservește doar modele de decizie, deci tipul nu poate fi schimbat.",
+        "errors": {
+          "kind_conflict": "Tipul intră în conflict cu capabilitățile declarate pentru acest model.",
+          "kind_not_supported": "Acest furnizor deservește doar modele de decizie."
+        }
+      }
     },
     "page": {
       "title": "Modele",
@@ -4872,7 +4882,8 @@
     "deleteAll": "Șterge tot textul capturat"
   },
   "decision": {
-    "egressNotice": "Acest furnizor răspunde la întrebări despre conținut, deci textul solicitărilor și răspunsurilor pe care o caracteristică îl trimite către acesta este partajat cu această terță parte. Folosește-l doar dacă politica ta de date permite acest lucru."
+    "egressNotice": "Acest furnizor răspunde la întrebări despre conținut, deci textul solicitărilor și răspunsurilor pe care o caracteristică îl trimite către acesta este partajat cu această terță parte. Folosește-l doar dacă politica ta de date permite acest lucru.",
+    "egressNoticeViaChat": "Acest model răspunde printr-un furnizor de chat: textul cererilor și al răspunsurilor îi este trimis, iar încrederea sa este declarată chiar de model, nu măsurată. Folosește-l doar dacă politica ta de date permite."
   },
   "mcpServers": {
     "title": "MCP servers",

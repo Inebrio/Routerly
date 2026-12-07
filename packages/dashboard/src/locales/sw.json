@@ -3022,10 +3022,6 @@
         "legendYes": "modeli inaweza kufanya hivyo",
         "legendNo": "maombi yanayoihitaji huruka modeli hii",
         "items": {
-          "decision": {
-            "label": "Muundo wa uamuzi",
-            "hint": "Hujibu maamuzi ya uelekezaji kupitia gumzo, bila kuhudumia maombi ya gumzo"
-          },
           "tools": {
             "label": "Kuita zana",
             "hint": "Miito ya kazi na zana"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "Matokeo ya JSON",
             "hint": "Majibu ya JSON yaliyopangwa"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Embedding za vekta badala ya gumzo"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "Kutengeneza mabadiliko",
       "createClone": "Tengeneza nakala",
-      "createModel": "Tengeneza modeli"
+      "createModel": "Tengeneza modeli",
+      "kind": {
+        "label": "Aina ya modeli",
+        "options": {
+          "chat": "Gumzo",
+          "embedding": "Embedding",
+          "decision": "Uamuzi"
+        },
+        "hints": {
+          "chat": "Hujibu maombi ya gumzo. Tangaza hapa chini kinachosaidiwa nayo.",
+          "embedding": "Huzalisha embedding za vekta, si majibu ya gumzo.",
+          "decision": "Hujibu maswali kwa chaguo zilizoainishwa awali. Haiwezi kuhudumia maombi ya gumzo."
+        },
+        "lockedProvider": "Mtoa huduma huyu huhudumia modeli za uamuzi pekee, kwa hivyo aina haiwezi kubadilishwa.",
+        "errors": {
+          "kind_conflict": "Aina hii inakinzana na uwezo uliotangazwa kwa modeli hii.",
+          "kind_not_supported": "Mtoa huduma huyu huhudumia modeli za uamuzi pekee."
+        }
+      }
     },
     "page": {
       "title": "Modeli",
@@ -4872,7 +4882,8 @@
     "deleteAll": "Futa maandishi yote yaliyorekodiwa"
   },
   "decision": {
-    "egressNotice": "Mtoa huduma huyu hujibu maswali kuhusu maudhui, hivyo maandishi ya maombi na majibu yanayotumwa kwake yanashirikishwa na mdau wa tatu. Tumia tu ikiwa sera yako ya data inaruhusu."
+    "egressNotice": "Mtoa huduma huyu hujibu maswali kuhusu maudhui, hivyo maandishi ya maombi na majibu yanayotumwa kwake yanashirikishwa na mdau wa tatu. Tumia tu ikiwa sera yako ya data inaruhusu.",
+    "egressNoticeViaChat": "Modeli hii hujibu kupitia mtoa huduma wa gumzo: maandishi ya maombi na majibu hutumwa kwake, na uhakika wake hutangazwa na modeli yenyewe, haupimwi. Itumie tu ikiwa sera yako ya data inaruhusu."
   },
   "mcpServers": {
     "title": "MCP servers",

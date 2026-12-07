@@ -3022,10 +3022,6 @@
         "legendYes": "kaya ito ng modelo",
         "legendNo": "nilalaktawan ng mga request na nangangailangan nito ang modelong ito",
         "items": {
-          "decision": {
-            "label": "Modelo ng desisyon",
-            "hint": "Sumasagot sa mga desisyon sa routing sa pamamagitan ng chat, hindi nagsisilbi sa mga chat request"
-          },
           "tools": {
             "label": "Pag-tawag ng tool",
             "hint": "Mga tawag sa function at tool"
@@ -3041,10 +3037,6 @@
           "json": {
             "label": "JSON output",
             "hint": "Mga nakabalangkas na tugon sa JSON"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Mga vector embedding sa halip na chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3126,7 +3118,25 @@
       },
       "saveChanges": "I-save ang mga pagbabago",
       "createClone": "Gumawa ng clone",
-      "createModel": "Gumawa ng model"
+      "createModel": "Gumawa ng model",
+      "kind": {
+        "label": "Uri ng modelo",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Desisyon"
+        },
+        "hints": {
+          "chat": "Sumasagot sa mga chat request. Ideklara sa ibaba kung ano ang sinusuportahan nito.",
+          "embedding": "Gumagawa ng mga vector embedding, hindi mga chat completion.",
+          "decision": "Sumasagot sa mga tanong gamit ang mga paunang natukoy na opsyon. Hindi nito kayang pagsilbihan ang mga chat request."
+        },
+        "lockedProvider": "Mga decision model lang ang sineserbisyuhan ng provider na ito, kaya hindi mapapalitan ang uri.",
+        "errors": {
+          "kind_conflict": "Salungat ang uri sa mga kakayahang idineklara para sa modelong ito.",
+          "kind_not_supported": "Mga decision model lang ang sineserbisyuhan ng provider na ito."
+        }
+      }
     },
     "page": {
       "title": "Mga model",
@@ -4872,7 +4882,8 @@
     "deleteAll": "Tanggalin lahat ng na-capture na teksto"
   },
   "decision": {
-    "egressNotice": "Sinasagot ng provider na ito ang mga tanong tungkol sa nilalaman, kaya ang teksto ng mga kahilingan at tugon na ipinapadala ng feature dito ay ibinabahagi sa ikatlong partido. Gamitin lamang ito kung pinapayagan ng iyong patakaran sa datos."
+    "egressNotice": "Sinasagot ng provider na ito ang mga tanong tungkol sa nilalaman, kaya ang teksto ng mga kahilingan at tugon na ipinapadala ng feature dito ay ibinabahagi sa ikatlong partido. Gamitin lamang ito kung pinapayagan ng iyong patakaran sa datos.",
+    "egressNoticeViaChat": "Sumasagot ang modelong ito sa pamamagitan ng isang chat provider: ipinapadala rito ang teksto ng mga request at response, at ang kumpiyansa nito ay idineklara mismo ng modelo, hindi sinukat. Gamitin lang ito kung pinapayagan ng iyong data policy."
   },
   "mcpServers": {
     "title": "MCP servers",

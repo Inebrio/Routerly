@@ -329,6 +329,8 @@ export interface Model {
   /** @deprecated use limits */ globalThresholds?: { daily?: number; weekly?: number; monthly?: number };
   /** `null` = not declared (what a PUT with `null` leaves). */
   capabilities?: ModelCapabilities | null;
+  /** What the model is for, as the service serves it (ROUT-1106). Absent on an older service: the form derives it. */
+  kind?: 'chat' | 'embedding' | 'decision';
   conformance?: ConformanceResult;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
@@ -371,6 +373,8 @@ export interface CatalogEntry {
   /** Null = the catalog publishes no price (not tracked, not free). */
   pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
   local?: boolean;
+  /** What the model is for; `embedding` and `decision` stay for older services. */
+  kind?: 'chat' | 'embedding' | 'decision';
   embedding?: boolean;
   decision?: boolean;
   isConfigured: boolean;
@@ -435,6 +439,8 @@ export const createModel = (data: {
   pricingTiers?: PricingTier[];
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** The type of the model; create sends it always, an update only when changed. */
+  kind?: 'chat' | 'embedding' | 'decision';
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>('/models', { method: 'POST', body: JSON.stringify(data) });
@@ -453,6 +459,8 @@ export const updateModel = (id: string, data: {
   pricingTiers?: PricingTier[];
   limits?: Limit[];
   capabilities?: ModelCapabilities;
+  /** The type of the model; create sends it always, an update only when changed. */
+  kind?: 'chat' | 'embedding' | 'decision';
   fieldOverrides?: Partial<Record<string, boolean>>;
   privacy?: PrivacyMetadata | null;
 }) => request<Model>(`/models/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) });
