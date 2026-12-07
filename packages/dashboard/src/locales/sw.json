@@ -379,6 +379,30 @@
           "models": "Nia {{intent}}: chagua angalau modeli moja inayogombea.",
           "other": "$t(common.routingPolicies.labels.decision): thamani ya {{field}} si sahihi."
         }
+      },
+      "inertia": {
+        "mode": "Hali",
+        "modes": {
+          "score": "Alama pekee",
+          "always": "Daima",
+          "savings": "Akiba"
+        },
+        "modeHint": {
+          "score": "Hupa modeli iliyo kwenye akiba faida; uzito wake ni nafasi ya sera kwenye orodha.",
+          "always": "Huweka mazungumzo kwenye modeli iliyoyahudumia muda wote akiba yake ni halali.",
+          "savings": "Hubadilisha modeli tu wakati akiba inayotarajiwa inalipia kuandika upya muktadha."
+        },
+        "ttlMinutes": "Muda wa akiba (dakika)",
+        "fullStrengthTokens": "Muktadha kwa nguvu kamili (tokeni)",
+        "expectedCalls": "Simu zinazotarajiwa",
+        "curve": "Mkunjo wa faida",
+        "curveCaption": "Faida huongezeka pamoja na muktadha ulio kwenye akiba na ni kamili kuanzia tokeni {{tokens}}.",
+        "curveTokens": "tokeni {{tokens}}",
+        "errors": {
+          "invalid": "Mipangilio ya hali tuli si sahihi.",
+          "notAnInteger": "{{field}} lazima iwe namba kamili.",
+          "invalidMode": "Chagua mojawapo ya hali zilizoorodheshwa."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "bei ya muundo",
         "fromProvider": "bei ya umma ya {{provider}}",
         "cache": "Kache ya ombi",
-        "noCache": "Hakuna kache halali: sera ilijiepuka"
+        "noCache": "Hakuna kache halali: sera ilijiepuka",
+        "cachedModel": "Modeli iliyo kwenye akiba",
+        "cacheAge": "Umri wa akiba",
+        "cacheTtl": "Muda wa akiba",
+        "contextTokens": "Muktadha ulio kwenye akiba (tokeni)",
+        "strength": "Nguvu",
+        "rewriteCost": "Gharama ya kuandika upya muktadha",
+        "expectedSaving": "Akiba inayotarajiwa",
+        "switchWorthwhile": "Inafaa kubadilisha"
       },
       "decisionCode": {
         "no_model": "hakuna modeli ya maamuzi iliyosanidiwa",

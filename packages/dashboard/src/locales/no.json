@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: velg minst én kandidatmodell.",
           "other": "$t(common.routingPolicies.labels.decision): verdien til {{field}} er ikke gyldig."
         }
+      },
+      "inertia": {
+        "mode": "Modus",
+        "modes": {
+          "score": "Bare poengsum",
+          "always": "Alltid",
+          "savings": "Besparelse"
+        },
+        "modeHint": {
+          "score": "Gir modellen i hurtigbufferen en fordel; vekten er policyens plass i listen.",
+          "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
+          "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
+        },
+        "ttlMinutes": "Hurtigbufferens varighet (minutter)",
+        "fullStrengthTokens": "Kontekst ved full styrke (tokens)",
+        "expectedCalls": "Forventede kall",
+        "curve": "Fordelskurve",
+        "curveCaption": "Fordelen vokser med konteksten i hurtigbufferen og er full fra {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "Treghetsinnstillingene er ugyldige.",
+          "notAnInteger": "{{field}} må være et heltall.",
+          "invalidMode": "Velg en av modusene i listen."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "modellens pris",
         "fromProvider": "offentlig pris hos {{provider}}",
         "cache": "Prompt-cache",
-        "noCache": "Ingen gyldig cache: policyen avstod"
+        "noCache": "Ingen gyldig cache: policyen avstod",
+        "cachedModel": "Modell i hurtigbufferen",
+        "cacheAge": "Hurtigbufferens alder",
+        "cacheTtl": "Hurtigbufferens varighet",
+        "contextTokens": "Kontekst i hurtigbufferen (tokens)",
+        "strength": "Styrke",
+        "rewriteCost": "Kostnad for å skrive om konteksten",
+        "expectedSaving": "Forventet besparelse",
+        "switchWorthwhile": "Bytte lønner seg"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodell konfigurert",

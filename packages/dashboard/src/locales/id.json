@@ -379,6 +379,30 @@
           "models": "Intent {{intent}}: pilih setidaknya satu model kandidat.",
           "other": "$t(common.routingPolicies.labels.decision): nilai {{field}} tidak valid."
         }
+      },
+      "inertia": {
+        "mode": "Mode",
+        "modes": {
+          "score": "Hanya skor",
+          "always": "Selalu",
+          "savings": "Penghematan"
+        },
+        "modeHint": {
+          "score": "Memberi keunggulan pada model di cache; bobotnya adalah posisi kebijakan dalam daftar.",
+          "always": "Menjaga percakapan pada model yang melayaninya selama cache-nya masih berlaku.",
+          "savings": "Mengganti model hanya jika penghematan yang diharapkan menutup biaya menulis ulang konteks."
+        },
+        "ttlMinutes": "Durasi cache (menit)",
+        "fullStrengthTokens": "Konteks pada kekuatan penuh (token)",
+        "expectedCalls": "Panggilan yang diharapkan",
+        "curve": "Kurva keunggulan",
+        "curveCaption": "Keunggulan bertambah seiring konteks di cache dan penuh mulai {{tokens}} token.",
+        "curveTokens": "{{tokens}} token",
+        "errors": {
+          "invalid": "Pengaturan inersia tidak valid.",
+          "notAnInteger": "{{field}} harus bilangan bulat.",
+          "invalidMode": "Pilih salah satu mode yang tercantum."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "harga model",
         "fromProvider": "harga publik di {{provider}}",
         "cache": "Cache prompt",
-        "noCache": "Tidak ada cache yang valid: kebijakan menahan diri"
+        "noCache": "Tidak ada cache yang valid: kebijakan menahan diri",
+        "cachedModel": "Model di cache",
+        "cacheAge": "Usia cache",
+        "cacheTtl": "Durasi cache",
+        "contextTokens": "Konteks di cache (token)",
+        "strength": "Kekuatan",
+        "rewriteCost": "Biaya menulis ulang konteks",
+        "expectedSaving": "Penghematan yang diharapkan",
+        "switchWorthwhile": "Layak diganti"
       },
       "decisionCode": {
         "no_model": "tidak ada model keputusan yang dikonfigurasi",

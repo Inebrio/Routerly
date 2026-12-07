@@ -533,8 +533,29 @@ describe('routePreviewTool', () => {
   })
 })
 
+
+// GET /api/usage?cacheQuota=1 as the management client sees it (ROUT-1260): the tools pass its block on unchanged.
+const CQ = { total: { hitRate: null, quotaShare: null }, byRouter: {}, byModel: {} }
+const cqApi = { request: vi.fn(async () => ({ status: 200, body: { summary: {}, cacheQuota: CQ } })) }
+
 describe('usageSummaryTool', () => {
   beforeEach(() => mockReadUsageRecords.mockReset())
+
+  it('passes on cacheQuota of GET /api/usage?cacheQuota=1 for the resolved router, unchanged (ROUT-1260)', async () => {
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    cqApi.request.mockClear()
+    const out = JSON.parse((await usageSummaryTool.handler({ from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z', auxiliary: 'exclude' }, authCtx, cqApi)).content[0]!.text)
+    expect(out.cacheQuota).toEqual(CQ)
+    expect(cqApi.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ cacheQuota: '1', period: 'custom', routerId: 'proj-1', from: '2026-12-01T00:00:00.000Z', to: '2026-12-02T00:00:00Z', auxiliary: 'exclude' }) })
+  })
+
+  it('returns the API error when the route refuses (ROUT-1260)', async () => {
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const denied = { request: vi.fn(async () => ({ status: 403, body: { error: 'forbidden', message: 'missing report:read' } })) }
+    const res = await usageSummaryTool.handler({}, authCtx, denied)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('403')
+  })
 
   it('is a read-scoped tool gated on the usage-tracker DI token', () => {
     expect(usageSummaryTool.name).toBe('get_usage_summary')
@@ -550,12 +571,12 @@ describe('usageSummaryTool', () => {
       { routerId: 'proj-1', timestamp: at, cost: 4, inputTokens: 40, outputTokens: 4, auxiliary: 'title' },
       { routerId: 'proj-2', timestamp: at, cost: 8, inputTokens: 80, outputTokens: 8, auxiliary: 'title' },
     ] as never)
-    const read = async (input: object) => JSON.parse(((await usageSummaryTool.handler(input, authCtx, noApi)).content[0] as { text: string }).text)
+    const read = async (input: object) => JSON.parse(((await usageSummaryTool.handler(input, authCtx, cqApi)).content[0] as { text: string }).text)
     for (const [auxiliary, count, cost] of [[undefined, 3, 7], ['only', 2, 6], ['exclude', 1, 1], ['title', 1, 4]] as const) {
       const out = await read(auxiliary ? { auxiliary } : {})
       expect([out.count, out.cost, out.byAuxiliary]).toEqual([count, cost, { classifier: 1, title: 1 }])
     }
-    const bad = await usageSummaryTool.handler({ auxiliary: 'nope' }, authCtx, noApi)
+    const bad = await usageSummaryTool.handler({ auxiliary: 'nope' }, authCtx, cqApi)
     expect(bad.isError).toBe(true)
     expect(usageSummaryTool.permission).toBe('report:read')
   })
@@ -574,7 +595,7 @@ describe('usageSummaryTool', () => {
     mockReadUsageRecords.mockImplementation((async (opts?: { sinceMs?: number }) =>
       fixture.filter((r) => opts?.sinceMs === undefined || new Date(r.timestamp).getTime() >= opts.sinceMs)) as never)
 
-    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, noApi)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, cqApi)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       routerId: 'proj-1',
@@ -592,6 +613,7 @@ describe('usageSummaryTool', () => {
       uncachedInputTokens: 36,
       unknownCacheCalls: 1,
       cacheSwitch: { uncachedInputTokens: 86, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
+      cacheQuota: CQ,
     })
   })
 
@@ -603,7 +625,7 @@ describe('usageSummaryTool', () => {
       { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.1, inputTokens: 100, outputTokens: 10, outcome: 'success',
         cacheSwitch: { fromModel: 'a', contextTokens: 50, rewrittenTokens: null, cost: null, reason: 'model_change' } },
     ] as unknown as Awaited<ReturnType<typeof readUsageRecords>>)
-    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, noApi)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, cqApi)
     expect(JSON.parse(res.content[0]!.text).cacheSwitch).toEqual({
       uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0,
     })
@@ -615,7 +637,7 @@ describe('usageSummaryTool', () => {
       { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 40, outputTokens: 5 },
     ] as never)
 
-    const res = await usageSummaryTool.handler({}, authCtx, noApi)
+    const res = await usageSummaryTool.handler({}, authCtx, cqApi)
 
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 1 })
     expect(usageSummaryTool.permission).toBe('report:read')
@@ -627,7 +649,7 @@ describe('usageSummaryTool', () => {
       { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: null, inputTokens: 10, outputTokens: 1 },
       { routerId: 'proj-1', timestamp: at, outcome: 'success', inputTokens: 0, outputTokens: 0, tokensUnknown: true },
     ] as never)
-    const out = JSON.parse((await usageSummaryTool.handler({}, authCtx, noApi)).content[0]!.text)
+    const out = JSON.parse((await usageSummaryTool.handler({}, authCtx, cqApi)).content[0]!.text)
     expect(out).toMatchObject({ count: 2, cost: null, unpricedCalls: 1, unknownTokenCalls: 1 })
   })
 
@@ -638,10 +660,10 @@ describe('usageSummaryTool', () => {
       { routerId: 'other', timestamp: at, cost: 4, inputTokens: 1, outputTokens: 1 },
     ] as never)
     const two = { ...authCtx, routers: [authCtx.routers[0]!, { ...authCtx.routers[0]!, id: 'other', name: 'other' }] }
-    const out = JSON.parse((await usageSummaryTool.handler({}, two, noApi)).content[0]!.text)
+    const out = JSON.parse((await usageSummaryTool.handler({}, two, cqApi)).content[0]!.text)
     expect(out).toMatchObject({ routerIds: ['proj-1', 'other'], count: 2, cost: 5 })
-    expect(JSON.parse((await usageSummaryTool.handler({ routerId: 'proj-1' }, two, noApi)).content[0]!.text)).toMatchObject({ routerId: 'proj-1', count: 1 })
-    expect((await usageSummaryTool.handler({ routerId: 'nope' }, two, noApi)).isError).toBe(true)
+    expect(JSON.parse((await usageSummaryTool.handler({ routerId: 'proj-1' }, two, cqApi)).content[0]!.text)).toMatchObject({ routerId: 'proj-1', count: 1 })
+    expect((await usageSummaryTool.handler({ routerId: 'nope' }, two, cqApi)).isError).toBe(true)
   })
 
   it('groupBy, tokenIds and compare are a view over GET /api/usage/aggregate with the same filters', async () => {
@@ -660,7 +682,7 @@ describe('usageSummaryTool', () => {
   it('defaults to a 24h window and leaks no secrets', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
 
-    const res = await usageSummaryTool.handler({}, authCtx, noApi)
+    const res = await usageSummaryTool.handler({}, authCtx, cqApi)
 
     expect(JSON.parse(res.content[0]!.text).windowHours).toBe(24)
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -739,8 +761,11 @@ describe('metricsSnapshotTool', () => {
       models: [],
     } as never)
 
-    const res = await metricsSnapshotTool.handler({}, authCtx, noApi)
+    const res = await metricsSnapshotTool.handler({}, authCtx, cqApi)
     const parsed = JSON.parse(res.content[0]!.text)
+    // Cache and quota of the last 24 hours from GET /api/usage?cacheQuota=1, for this router only (ROUT-1260).
+    expect(parsed.cacheQuota).toEqual(CQ)
+    expect(cqApi.request).toHaveBeenLastCalledWith('GET', '/api/usage', { query: expect.objectContaining({ cacheQuota: '1', routerId: authCtx.routers[0]!.id }) })
 
     expect(parsed.router).toEqual({ id: 'proj-1', name: 'Alpha' })
     expect(parsed.requests).toEqual([{ model: 'openai/gpt-4o', provider: 'openai', status: 'success', value: 5 }])

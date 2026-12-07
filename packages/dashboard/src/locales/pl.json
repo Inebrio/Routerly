@@ -379,6 +379,30 @@
           "models": "Intencja {{intent}}: wybierz co najmniej jeden model kandydujący.",
           "other": "$t(common.routingPolicies.labels.decision): wartość {{field}} jest nieprawidłowa."
         }
+      },
+      "inertia": {
+        "mode": "Tryb",
+        "modes": {
+          "score": "Tylko punktacja",
+          "always": "Zawsze",
+          "savings": "Oszczędność"
+        },
+        "modeHint": {
+          "score": "Daje przewagę modelowi w pamięci podręcznej; jej waga to pozycja polityki na liście.",
+          "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
+          "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
+        },
+        "ttlMinutes": "Czas pamięci podręcznej (minuty)",
+        "fullStrengthTokens": "Kontekst przy pełnej sile (tokeny)",
+        "expectedCalls": "Przewidywane wywołania",
+        "curve": "Krzywa przewagi",
+        "curveCaption": "Przewaga rośnie wraz z kontekstem w pamięci podręcznej i jest pełna od {{tokens}} tokenów.",
+        "curveTokens": "{{tokens}} tokenów",
+        "errors": {
+          "invalid": "Ustawienia bezwładności są nieprawidłowe.",
+          "notAnInteger": "{{field}} musi być liczbą całkowitą.",
+          "invalidMode": "Wybierz jeden z wymienionych trybów."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "cena modelu",
         "fromProvider": "publiczna cena u {{provider}}",
         "cache": "Pamięć podręczna promptów",
-        "noCache": "Brak ważnej pamięci podręcznej: polityka się wstrzymała."
+        "noCache": "Brak ważnej pamięci podręcznej: polityka się wstrzymała.",
+        "cachedModel": "Model w pamięci podręcznej",
+        "cacheAge": "Wiek pamięci podręcznej",
+        "cacheTtl": "Czas pamięci podręcznej",
+        "contextTokens": "Kontekst w pamięci podręcznej (tokeny)",
+        "strength": "Siła",
+        "rewriteCost": "Koszt przepisania kontekstu",
+        "expectedSaving": "Oczekiwana oszczędność",
+        "switchWorthwhile": "Zmiana się opłaca"
       },
       "decisionCode": {
         "no_model": "nie skonfigurowano modelu decyzyjnego",

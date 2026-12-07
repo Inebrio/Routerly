@@ -379,6 +379,30 @@
           "models": "Intenția {{intent}}: alege cel puțin un model candidat.",
           "other": "$t(common.routingPolicies.labels.decision): valoarea pentru {{field}} nu este validă."
         }
+      },
+      "inertia": {
+        "mode": "Mod",
+        "modes": {
+          "score": "Doar scor",
+          "always": "Întotdeauna",
+          "savings": "Economie"
+        },
+        "modeHint": {
+          "score": "Oferă un avantaj modelului din cache; ponderea lui este poziția politicii în listă.",
+          "always": "Ține conversația pe modelul care a servit-o cât timp cache-ul lui este valid.",
+          "savings": "Schimbă modelul doar când economia așteptată plătește rescrierea contextului."
+        },
+        "ttlMinutes": "Durata cache-ului (minute)",
+        "fullStrengthTokens": "Context la forță maximă (tokeni)",
+        "expectedCalls": "Apeluri estimate",
+        "curve": "Curba avantajului",
+        "curveCaption": "Avantajul crește cu contextul din cache și este maxim de la {{tokens}} tokeni.",
+        "curveTokens": "{{tokens}} tokeni",
+        "errors": {
+          "invalid": "Setările de inerție nu sunt valide.",
+          "notAnInteger": "{{field}} trebuie să fie un număr întreg.",
+          "invalidMode": "Alege unul dintre modurile din listă."
+        }
       }
     },
     "securityRules": {
@@ -719,7 +743,15 @@
         "fromModel": "prețul modelului",
         "fromProvider": "preț public la {{provider}}",
         "cache": "Cache de prompturi",
-        "noCache": "Niciun cache valid: politica s-a abținut"
+        "noCache": "Niciun cache valid: politica s-a abținut",
+        "cachedModel": "Model din cache",
+        "cacheAge": "Vechimea cache-ului",
+        "cacheTtl": "Durata cache-ului",
+        "contextTokens": "Context din cache (tokeni)",
+        "strength": "Forță",
+        "rewriteCost": "Costul rescrierii contextului",
+        "expectedSaving": "Economie așteptată",
+        "switchWorthwhile": "Schimbarea merită"
       },
       "decisionCode": {
         "no_model": "niciun model de decizie configurat",
