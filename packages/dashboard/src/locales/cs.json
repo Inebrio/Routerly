@@ -1412,7 +1412,28 @@
         "enable": "Povolit",
         "disable": "Zakázat"
       },
-      "noPermission": "Nemáte oprávnění zobrazit nastavení."
+      "noPermission": "Nemáte oprávnění zobrazit nastavení.",
+      "storage": {
+        "heading": "Místo zabrané historií",
+        "readOnly": "Pouze ke čtení. Velikost souborů historie a výsledek pravidelného čištění, které uplatňuje uchovávání.",
+        "usage": "Historie požadavků",
+        "activity": "Aktivita",
+        "records_one": "{{formatted}} záznam",
+        "records_few": "{{formatted}} záznamy",
+        "records_many": "{{formatted}} záznamu",
+        "records_other": "{{formatted}} záznamů",
+        "since": "od {{date}}",
+        "empty": "Prázdné, žádné záznamy",
+        "lastSweep": "Poslední čištění",
+        "never": "Od spuštění služby neproběhlo",
+        "running": "Probíhá",
+        "removed": "{{date}} · odstraněno: {{records}}",
+        "lastError": "Poslední chyba",
+        "loadFailed": "Místo zabrané historií se nepodařilo načíst.",
+        "retry": "Zkusit znovu",
+        "dataLoss": "Nové uchovávání je přísnější než současné. Záznamy nad nový limit se smažou při příštím čištění do minuty a vrácení změny je neobnoví.",
+        "dataLossConfirm": "Uložit a smazat záznamy"
+      }
     },
     "notifications": {
       "providers": {
@@ -3921,7 +3942,8 @@
       "forbidden": "Nemáte oprávnění vrátit tuto změnu.",
       "invalid": "Předchozí konfigurace už není přijímána: {{code}}",
       "securityUnconfirmed": "Toto vrácení vypne zabezpečení routeru a nebylo potvrzeno. Nic se nezměnilo.",
-      "failed": "Vrácení se nezdařilo. Zkuste to znovu."
+      "failed": "Vrácení se nezdařilo. Zkuste to znovu.",
+      "confirmDataLossButton": "Vrátit a smazat záznamy"
     }
   },
   "usage": {

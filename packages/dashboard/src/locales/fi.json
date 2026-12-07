@@ -1412,7 +1412,26 @@
         "enable": "Ota käyttöön",
         "disable": "Poista käytöstä"
       },
-      "noPermission": "Sinulla ei ole oikeutta nähdä asetuksia."
+      "noPermission": "Sinulla ei ole oikeutta nähdä asetuksia.",
+      "storage": {
+        "heading": "Historian tallennustila",
+        "readOnly": "Vain luku. Historiatiedostojen koko ja säilytystä soveltavan säännöllisen siivouksen tulos.",
+        "usage": "Pyyntöhistoria",
+        "activity": "Toiminta",
+        "records_one": "{{formatted}} tietue",
+        "records_other": "{{formatted}} tietuetta",
+        "since": "{{date}} alkaen",
+        "empty": "Tyhjä, ei tietueita",
+        "lastSweep": "Viimeisin siivous",
+        "never": "Ei suoritettu palvelun käynnistyksen jälkeen",
+        "running": "Käynnissä",
+        "removed": "{{date}} · poistettu: {{records}}",
+        "lastError": "Viimeisin virhe",
+        "loadFailed": "Historian tallennustilaa ei voitu lukea.",
+        "retry": "Yritä uudelleen",
+        "dataLoss": "Uusi säilytys on nykyistä tiukempi. Uuden rajan ylittävät tietueet poistetaan seuraavassa siivouksessa minuutin kuluessa, eikä muutoksen kumoaminen palauta niitä.",
+        "dataLossConfirm": "Tallenna ja poista tietueet"
+      }
     },
     "notifications": {
       "providers": {
@@ -3921,7 +3940,8 @@
       "forbidden": "Sinulla ei ole oikeutta kumota tätä muutosta.",
       "invalid": "Aiempaa määritystä ei enää hyväksytä: {{code}}",
       "securityUnconfirmed": "Tämä kumoaminen poistaa reitittimen suojauksen käytöstä, eikä sitä vahvistettu. Mitään ei muutettu.",
-      "failed": "Kumoaminen epäonnistui. Yritä uudelleen."
+      "failed": "Kumoaminen epäonnistui. Yritä uudelleen.",
+      "confirmDataLossButton": "Kumoa ja poista tietueet"
     }
   },
   "usage": {

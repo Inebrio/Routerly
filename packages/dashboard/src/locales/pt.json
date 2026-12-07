@@ -1412,7 +1412,27 @@
         "enable": "Ativar",
         "disable": "Desativar"
       },
-      "noPermission": "Não tem permissão para ver as definições."
+      "noPermission": "Não tem permissão para ver as definições.",
+      "storage": {
+        "heading": "Armazenamento do histórico",
+        "readOnly": "Só de leitura. Tamanho dos ficheiros do histórico e resultado da limpeza periódica que aplica a retenção.",
+        "usage": "Histórico de pedidos",
+        "activity": "Atividade",
+        "records_one": "{{formatted}} registo",
+        "records_many": "{{formatted}} registos",
+        "records_other": "{{formatted}} registos",
+        "since": "desde {{date}}",
+        "empty": "Vazio, sem registos",
+        "lastSweep": "Última limpeza",
+        "never": "Não executada desde o arranque do serviço",
+        "running": "Em curso",
+        "removed": "{{date}} · removidos: {{records}}",
+        "lastError": "Último erro",
+        "loadFailed": "Não foi possível ler o armazenamento do histórico.",
+        "retry": "Tentar novamente",
+        "dataLoss": "A nova retenção é mais restrita do que a atual. Os registos além do novo limite são apagados na próxima limpeza, dentro de um minuto, e anular a alteração não os recupera.",
+        "dataLossConfirm": "Guardar e apagar registos"
+      }
     },
     "notifications": {
       "providers": {
@@ -3921,7 +3941,8 @@
       "forbidden": "Não tem permissão para anular esta alteração.",
       "invalid": "A configuração anterior já não é aceite: {{code}}",
       "securityUnconfirmed": "Esta anulação desliga a segurança do router e não foi confirmada. Nada foi alterado.",
-      "failed": "Não foi possível anular. Tente novamente."
+      "failed": "Não foi possível anular. Tente novamente.",
+      "confirmDataLossButton": "Anular e apagar registos"
     }
   },
   "usage": {

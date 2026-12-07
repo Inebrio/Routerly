@@ -1412,7 +1412,26 @@
         "enable": "Aktiver",
         "disable": "Deaktiver"
       },
-      "noPermission": "Du har ikke tilladelse til at se indstillinger."
+      "noPermission": "Du har ikke tilladelse til at se indstillinger.",
+      "storage": {
+        "heading": "Lager til historik",
+        "readOnly": "Skrivebeskyttet. Størrelsen af historikfilerne og resultatet af den periodiske oprydning, der anvender opbevaringen.",
+        "usage": "Anmodningshistorik",
+        "activity": "Aktivitet",
+        "records_one": "{{formatted}} post",
+        "records_other": "{{formatted}} poster",
+        "since": "siden {{date}}",
+        "empty": "Tom, ingen poster",
+        "lastSweep": "Seneste oprydning",
+        "never": "Ikke kørt siden tjenesten startede",
+        "running": "Kører nu",
+        "removed": "{{date}} · fjernet: {{records}}",
+        "lastError": "Seneste fejl",
+        "loadFailed": "Kunne ikke læse historikkens lager.",
+        "retry": "Prøv igen",
+        "dataLoss": "Den nye opbevaring er strammere end den nuværende. Poster ud over den nye grænse slettes ved næste oprydning inden for et minut, og at fortryde ændringen bringer dem ikke tilbage.",
+        "dataLossConfirm": "Gem og slet poster"
+      }
     },
     "notifications": {
       "providers": {
@@ -3921,7 +3940,8 @@
       "forbidden": "Du har ikke tilladelse til at fortryde denne ændring.",
       "invalid": "Den tidligere konfiguration accepteres ikke længere: {{code}}",
       "securityUnconfirmed": "Denne fortrydelse slår routerens sikkerhed fra og blev ikke bekræftet. Intet blev ændret.",
-      "failed": "Fortrydelse mislykkedes. Prøv igen."
+      "failed": "Fortrydelse mislykkedes. Prøv igen.",
+      "confirmDataLossButton": "Fortryd og slet poster"
     }
   },
   "usage": {

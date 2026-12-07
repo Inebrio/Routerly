@@ -1412,7 +1412,28 @@
         "enable": "Włącz",
         "disable": "Wyłącz"
       },
-      "noPermission": "Nie masz uprawnień, aby przeglądać ustawienia."
+      "noPermission": "Nie masz uprawnień, aby przeglądać ustawienia.",
+      "storage": {
+        "heading": "Miejsce zajmowane przez historię",
+        "readOnly": "Tylko do odczytu. Rozmiar plików historii i wynik okresowego czyszczenia, które stosuje retencję.",
+        "usage": "Historia żądań",
+        "activity": "Aktywność",
+        "records_one": "{{formatted}} rekord",
+        "records_few": "{{formatted}} rekordy",
+        "records_many": "{{formatted}} rekordów",
+        "records_other": "{{formatted}} rekordu",
+        "since": "od {{date}}",
+        "empty": "Pusty, brak rekordów",
+        "lastSweep": "Ostatnie czyszczenie",
+        "never": "Nie uruchomiono od startu usługi",
+        "running": "W toku",
+        "removed": "{{date}} · usunięto: {{records}}",
+        "lastError": "Ostatni błąd",
+        "loadFailed": "Nie udało się odczytać miejsca zajmowanego przez historię.",
+        "retry": "Ponów",
+        "dataLoss": "Nowa retencja jest bardziej restrykcyjna niż obecna. Rekordy poza nowym limitem zostaną usunięte przy następnym czyszczeniu, w ciągu minuty, a cofnięcie zmiany ich nie przywróci.",
+        "dataLossConfirm": "Zapisz i usuń rekordy"
+      }
     },
     "notifications": {
       "providers": {
@@ -3921,7 +3942,8 @@
       "forbidden": "Nie masz uprawnień do cofnięcia tej zmiany.",
       "invalid": "Poprzednia konfiguracja nie jest już akceptowana: {{code}}",
       "securityUnconfirmed": "To cofnięcie wyłącza zabezpieczenia routera i nie zostało potwierdzone. Nic nie zostało zmienione.",
-      "failed": "Cofnięcie nie powiodło się. Spróbuj ponownie."
+      "failed": "Cofnięcie nie powiodło się. Spróbuj ponownie.",
+      "confirmDataLossButton": "Cofnij i usuń rekordy"
     }
   },
   "usage": {

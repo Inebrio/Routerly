@@ -1412,7 +1412,26 @@
         "enable": "활성화",
         "disable": "비활성화"
       },
-      "noPermission": "설정 보기 권한이 없습니다."
+      "noPermission": "설정 보기 권한이 없습니다.",
+      "storage": {
+        "heading": "기록 저장 공간",
+        "readOnly": "읽기 전용입니다. 기록 파일의 크기와 보존 기간을 적용하는 정기 정리의 결과입니다.",
+        "usage": "요청 기록",
+        "activity": "활동",
+        "records_one": "{{formatted}}개 레코드",
+        "records_other": "{{formatted}}개 레코드",
+        "since": "{{date}}부터",
+        "empty": "비어 있음, 레코드 없음",
+        "lastSweep": "마지막 정리",
+        "never": "서비스 시작 후 실행되지 않음",
+        "running": "실행 중",
+        "removed": "{{date}} · 삭제됨: {{records}}",
+        "lastError": "마지막 오류",
+        "loadFailed": "기록 저장 공간을 읽을 수 없습니다.",
+        "retry": "다시 시도",
+        "dataLoss": "새 보존 기간이 현재보다 엄격합니다. 새 한도를 넘는 레코드는 다음 정리 때 1분 이내에 삭제되며, 변경을 되돌려도 복원되지 않습니다.",
+        "dataLossConfirm": "저장하고 레코드 삭제"
+      }
     },
     "notifications": {
       "providers": {
@@ -3921,7 +3940,8 @@
       "forbidden": "이 변경을 실행 취소할 권한이 없습니다.",
       "invalid": "이전 구성은 더 이상 허용되지 않습니다: {{code}}",
       "securityUnconfirmed": "이 실행 취소는 라우터의 보안을 끄지만 확인되지 않았습니다. 아무것도 변경되지 않았습니다.",
-      "failed": "실행 취소하지 못했습니다. 다시 시도하세요."
+      "failed": "실행 취소하지 못했습니다. 다시 시도하세요.",
+      "confirmDataLossButton": "되돌리고 레코드 삭제"
     }
   },
   "usage": {
