@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Bağlantı",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Provayder məhdudiyyəti"
+      },
+      "origins": {
+        "provider": "Provayder tərəfindən bəyan olunan bərpa",
+        "retry-after": "Provayderdən gələn Retry-After",
+        "backoff": "Artımlı gözləmə"
       }
     }
   }

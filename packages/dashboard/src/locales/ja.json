@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "接続",
         "model": "モデル"
+      },
+      "reasons": {
+        "provider-limit": "プロバイダ制限"
+      },
+      "origins": {
+        "provider": "プロバイダによって宣言された起点を復元",
+        "retry-after": "プロバイダからの Retry-After",
+        "backoff": "段階的な待機"
       }
     }
   }

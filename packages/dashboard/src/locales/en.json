@@ -5756,6 +5756,14 @@
       "levels": {
         "connection": "Connection",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Provider limit"
+      },
+      "origins": {
+        "provider": "Restore declared by the provider",
+        "retry-after": "Retry-After from the provider",
+        "backoff": "Progressive wait"
       }
     }
   }

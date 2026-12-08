@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Koneksi",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Batas penyedia"
+      },
+      "origins": {
+        "provider": "Pemulihan yang dinyatakan oleh penyedia",
+        "retry-after": "Retry-After dari penyedia",
+        "backoff": "Penundaan bertahap"
       }
     }
   }

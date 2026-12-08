@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Anslutning",
         "model": "Modell"
+      },
+      "reasons": {
+        "provider-limit": "Leverantörsbegränsning"
+      },
+      "origins": {
+        "provider": "Återställs enligt leverantören",
+        "retry-after": "Retry-After från leverantören",
+        "backoff": "Progressiv väntan"
       }
     }
   }

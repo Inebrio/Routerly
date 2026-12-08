@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Kết nối",
         "model": "Mô hình"
+      },
+      "reasons": {
+        "provider-limit": "Giới hạn nhà cung cấp"
+      },
+      "origins": {
+        "provider": "Khôi phục được khai báo bởi nhà cung cấp",
+        "retry-after": "Retry-After từ nhà cung cấp",
+        "backoff": "Đợi tăng dần"
       }
     }
   }

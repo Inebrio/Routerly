@@ -5756,6 +5756,14 @@
       "levels": {
         "connection": "Conexiune",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Limită a furnizorului"
+      },
+      "origins": {
+        "provider": "Restabilire declarată de furnizor",
+        "retry-after": "Retry-After de la furnizor",
+        "backoff": "Așteptare progresivă"
       }
     }
   }

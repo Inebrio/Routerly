@@ -1,4 +1,4 @@
-import type { ModelConfig, ResilienceEntry, ResilienceLevel, ResilienceStore } from '@routerly/shared';
+import type { ModelConfig, ResilienceEntry, ResilienceLevel, ResilienceLimitInfo, ResilienceStore } from '@routerly/shared';
 import { resilienceKeys } from './keys.js';
 
 /**
@@ -14,6 +14,8 @@ export interface RoutingBlock {
   /** `cooldown`: a rate limit or quota window is running (retriable); `lockout`: only a model lockout is. */
   reason: 'cooldown' | 'lockout';
   until: number;
+  /** The cooldown the deciding entry describes, when it names a provider limit (ROUT-1200); absent otherwise. */
+  limit?: ResilienceLimitInfo;
 }
 
 function entryFor(store: ResilienceStore, level: ResilienceLevel, id: string): ResilienceEntry | undefined {
@@ -32,8 +34,19 @@ export function timedBlock(store: ResilienceStore | undefined, model: ModelConfi
     if (!entry) continue;
     const active = [entry.cooldownUntil, entry.lockoutUntil].filter((t): t is number => t !== undefined && t > now);
     if (active.length === 0) continue;
-    const reason = (entry.cooldownUntil ?? 0) > now ? 'cooldown' : 'lockout';
-    return { level, reason, until: Math.max(...active) };
+    const inCooldown = (entry.cooldownUntil ?? 0) > now;
+    const reason = inCooldown ? 'cooldown' : 'lockout';
+    // The limit describes the cooldown the deciding entry names, never the lockout and never an
+    // entry from before ROUT-1199 (no reason): absent stays absent (L12).
+    const limit: ResilienceLimitInfo | undefined =
+      inCooldown && entry.reason
+        ? {
+            reason: entry.reason,
+            ...(entry.window !== undefined ? { window: entry.window } : {}),
+            ...(entry.origin !== undefined ? { origin: entry.origin } : {}),
+          }
+        : undefined;
+    return { level, reason, until: Math.max(...active), ...(limit ? { limit } : {}) };
   }
   return undefined;
 }

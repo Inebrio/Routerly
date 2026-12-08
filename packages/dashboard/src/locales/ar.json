@@ -5759,6 +5759,14 @@
       "levels": {
         "connection": "الاتصال",
         "model": "النموذج"
+      },
+      "reasons": {
+        "provider-limit": "حد المزود"
+      },
+      "origins": {
+        "provider": "استعادة مُعلنة من قبل المزود",
+        "retry-after": "Retry-After من المزود",
+        "backoff": "انتظار تدريجي"
       }
     }
   }

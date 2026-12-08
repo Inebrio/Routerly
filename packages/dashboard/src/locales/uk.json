@@ -5758,6 +5758,14 @@
       "levels": {
         "connection": "Підключення",
         "model": "Модель"
+      },
+      "reasons": {
+        "provider-limit": "Ліміт провайдера"
+      },
+      "origins": {
+        "provider": "Відновлено провайдером",
+        "retry-after": "Retry-After від провайдера",
+        "backoff": "Поступова затримка"
       }
     }
   }

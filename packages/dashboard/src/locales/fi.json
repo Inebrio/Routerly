@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Yhteys",
         "model": "Malli"
+      },
+      "reasons": {
+        "provider-limit": "Palveluntarjoajan rajoitus"
+      },
+      "origins": {
+        "provider": "Palveluntarjoajan ilmoittama palautus",
+        "retry-after": "Retry-After palveluntarjoajalta",
+        "backoff": "Kasvava odotus"
       }
     }
   }

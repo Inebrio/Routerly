@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "కనెక్షన్",
         "model": "మోడల్"
+      },
+      "reasons": {
+        "provider-limit": "ప్రొవైడర్ పరిమితి"
+      },
+      "origins": {
+        "provider": "ప్రొవైడర్ ద్వారా ప్రకటించిన మూలం పునఃస్థాపనం",
+        "retry-after": "ప్రొవైడర్ నుండి Retry-After",
+        "backoff": "పెరుగుతున్న వేచి ఉండటం"
       }
     }
   }

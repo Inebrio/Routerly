@@ -225,6 +225,7 @@ export type {
   ResilienceStore,
   ResiliencePauseReason,
   ResiliencePauseOrigin,
+  ResilienceLimitInfo,
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';

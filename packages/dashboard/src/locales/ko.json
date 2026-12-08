@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "연결",
         "model": "모델"
+      },
+      "reasons": {
+        "provider-limit": "제공자 한도"
+      },
+      "origins": {
+        "provider": "제공자에 의해 선언된 복원",
+        "retry-after": "공급자의 Retry-After",
+        "backoff": "점진적 대기"
       }
     }
   }

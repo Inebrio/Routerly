@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Koneksyon",
         "model": "Modelo"
+      },
+      "reasons": {
+        "provider-limit": "Limit ng provider"
+      },
+      "origins": {
+        "provider": "Ibalik ang ipinahayag ng provider",
+        "retry-after": "Retry-After mula sa tagapagkaloob",
+        "backoff": "Unti-unting paghihintay"
       }
     }
   }

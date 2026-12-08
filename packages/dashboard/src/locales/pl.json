@@ -5758,6 +5758,14 @@
       "levels": {
         "connection": "Połączenie",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Limit dostawcy"
+      },
+      "origins": {
+        "provider": "Przywrócenie zadeklarowane przez dostawcę",
+        "retry-after": "Retry-After od dostawcy",
+        "backoff": "Stopniowe oczekiwanie"
       }
     }
   }

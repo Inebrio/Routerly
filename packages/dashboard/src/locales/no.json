@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Tilkobling",
         "model": "Modell"
+      },
+      "reasons": {
+        "provider-limit": "Leverandørbegrensning"
+      },
+      "origins": {
+        "provider": "Gjenoppretting angitt av leverandøren",
+        "retry-after": "Prøv igjen etter leverandøren",
+        "backoff": "Gradvis ventetid"
       }
     }
   }

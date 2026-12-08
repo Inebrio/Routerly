@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "இணைப்பு",
         "model": "மாதிரி"
+      },
+      "reasons": {
+        "provider-limit": "Provider வரம்பு"
+      },
+      "origins": {
+        "provider": "provider மூலம் அறிவிக்கப்பட்டதை மீட்டமைக்கவும்",
+        "retry-after": "provider மூலம் Retry-After",
+        "backoff": "முன்னேற்றமான காத்திர்வு"
       }
     }
   }

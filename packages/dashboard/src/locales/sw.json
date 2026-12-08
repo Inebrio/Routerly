@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Muunganisho",
         "model": "Modeli"
+      },
+      "reasons": {
+        "provider-limit": "Ukomo wa mtoa huduma"
+      },
+      "origins": {
+        "provider": "Urejeshaji uliotajwa na mtoa huduma",
+        "retry-after": "Rudia baada ya muda kutoka kwa mtoa huduma",
+        "backoff": "Muda wa kusubiri unaoongezeka"
       }
     }
   }

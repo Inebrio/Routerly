@@ -938,11 +938,13 @@ describe('modelHealthTool (ROUT-1128)', () => {
   it('returns the full breaker list from /api/resilience when the token holds resilience:read', async () => {
     mockModels([model()])
     mockReadUsageRecords.mockResolvedValue([] as never)
-    const api = { request: vi.fn().mockResolvedValue({ status: 200, body: { entries: [{ key: { level: 'model', id: 'x' }, state: 'open' }] } }) }
+    // ROUT-1200: the pause fields (reason/window/origin) flow through untouched — the tool spreads the API body.
+    const entry = { key: { level: 'model', id: 'x' }, state: 'open', reason: 'provider-limit', window: 'unified-5h', origin: 'provider' }
+    const api = { request: vi.fn().mockResolvedValue({ status: 200, body: { entries: [entry] } }) }
     const ctx = mcpAuthContext({ permissions: ['report:read', 'resilience:read'] as never })
     const out = JSON.parse((await modelHealthTool.handler({}, ctx, api as never)).content[0]!.text)
     expect(api.request).toHaveBeenCalledWith('GET', '/api/resilience')
-    expect(out.resilience).toMatchObject({ available: true, entries: [{ state: 'open' }] })
+    expect(out.resilience).toMatchObject({ available: true, entries: [entry] })
   })
 
   it('on stdio declares the in-memory state unavailable and never reports circuits as closed', async () => {
