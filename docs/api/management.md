@@ -2829,7 +2829,7 @@ Every response carries `summary.cacheSwitch` (ROUT-1108): the prompt-cache cost 
 }
 ```
 
-- `uncachedInputTokens`: input tokens the answered calls did not read from cache, over calls whose token counts are known.
+- `uncachedInputTokens`: input minus cache reads and writes over the answered calls that reported cache data, the same definition as the `cache` block; `null` when none did.
 - `switches`: calls that moved their conversation to another model.
 - `rewrittenTokens`: tokens those calls wrote again into cache, over the switches whose counts are known; `unknownTokenSwitches` counts the others.
 - `cost`: USD of the switches whose cost is known, `null` when none is. `unpricedSwitches` counts those with tokens known but no price.

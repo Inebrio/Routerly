@@ -437,7 +437,7 @@ describe('cache switch (ROUT-1108)', () => {
     setupData(cacheRecords())
     const u = (await get('/api/usage?period=all')).json()
     expect(u.summary.cacheSwitch).toEqual({
-      uncachedInputTokens: 1500, // plain 1000 + cs1 500; cs2 has no token count
+      uncachedInputTokens: null, // no call reported cache data: unknown, never counted as not cached (ROUT-1056)
       switches: 2,
       rewrittenTokens: 300,
       unknownTokenSwitches: 1,

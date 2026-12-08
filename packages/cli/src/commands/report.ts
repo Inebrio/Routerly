@@ -68,7 +68,7 @@ function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
 
 /** Same shape as `summary.cacheSwitch` of GET /api/usage (ROUT-1108). */
 interface CacheSwitchFigures {
-  uncachedInputTokens: number;
+  uncachedInputTokens: number | null;
   switches: number;
   rewrittenTokens: number;
   unknownTokenSwitches: number;
@@ -550,7 +550,7 @@ Examples:
         if (cs && (cs.switches > 0 || opts.cacheSwitch)) {
           // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/d.
           const tokens = (n: number, unknown: number) => `${n.toLocaleString('en-US')} tokens${unknown ? ` (${unknown} without count)` : ''}`;
-          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${cs.uncachedInputTokens.toLocaleString('en-US')} tokens`));
+          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${fmtCache(cs.uncachedInputTokens)} tokens`));
         }
 
         // What `--type` has to choose from in this window (T210): the flag takes
