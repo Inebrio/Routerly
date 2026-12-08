@@ -1702,10 +1702,10 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   background: var(--bg-elevated); border-inline-start: 1px solid var(--border); box-shadow: var(--shadow-lg);
   animation: drawer-in 0.2s ease;
 }
-.drawer-wide { width: min(1040px, 92vw); }
+.drawer-wide { width: min(940px, 92vw); } /* UsageRecordDetail is 900 px wide at most, plus the body padding */
 @keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
-@media (max-width: 768px) { .drawer, .drawer-wide { width: 100%; } }
+@media (max-width: 767px) { .drawer, .drawer-wide { width: 100%; } }
 .drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
 .drawer-title { min-width: 0; font-size: 1rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
 .drawer-subtitle { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); }
