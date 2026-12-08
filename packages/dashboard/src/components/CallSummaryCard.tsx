@@ -22,7 +22,8 @@ export function CallSummaryCard({ summary: s }: { summary: CallSummary }) {
   const requested = s.request?.model;
   const notServed = s.decision?.reason === 'not_served';
   const served = s.decision?.servedModel ?? s.response.modelId;
-  const differs = !own && !notServed && !!requested && requested !== served;
+  // The service says whether the served model is not the one asked for, also when the client named none this router serves.
+  const differs = !own && !notServed && !!requested && s.decision?.changed === true;
   const r = s.response;
 
   const model = notServed

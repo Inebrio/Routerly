@@ -106,6 +106,7 @@ export function RequestSection({ s }: { s: CallSummary }) {
   const r = s.request;
   const items: FactItem[] = [];
   if (r) {
+    if (r.auto === true) items.push([t('usage.detail.summary.model'), t('usage.summary.auto')]);
     if (r.messages != null) items.push([t('usage.summary.messages'), n(r.messages)]);
     if (r.tools != null) items.push([t('usage.summary.tools'), n(r.tools)]);
     if (r.effort) items.push([t('callConfig.setting.effort'), r.effort]);
@@ -118,7 +119,6 @@ export function RequestSection({ s }: { s: CallSummary }) {
     <Section id="call-request" title={t('usage.detail.sections.request')}>
       {!r ? <Sentence>{t('usage.summary.notRecorded')}</Sentence> : (
         <>
-          {r.auto === true && <Sentence>{t('usage.summary.auto')}</Sentence>}
           {items.length > 0 && <Facts items={items} />}
         </>
       )}
@@ -195,9 +195,15 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
     items.push([t('usage.detail.provider.tokens'), <Unavailable key="u" code="tokens_unknown" />]);
   } else {
     items.push([t('usage.summary.inputProvider'), <Metric name="tokens.input">{record.inputTokens.toLocaleString()}</Metric>]);
-    items.push([t('usage.record.fields.cacheRead'), tokens(record.cachedInputTokens, 'tokens.cacheRead')]);
-    items.push([t('usage.record.fields.cacheWrite'), tokens(record.cacheCreationInputTokens, 'tokens.cacheWrite')]);
-    items.push([t('usage.record.fields.uncachedInput'), tokens(uncachedInputTokens(record), 'tokens.uncached')]);
+    const uncached = uncachedInputTokens(record);
+    if (record.cachedInputTokens === undefined && record.cacheCreationInputTokens === undefined && uncached === undefined) {
+      // Nothing about the prompt cache was reported: one fact, not three.
+      items.push([t('usage.detail.provider.cache'), <Unavailable key="c" code="cache_not_reported" />]);
+    } else {
+      items.push([t('usage.record.fields.cacheRead'), tokens(record.cachedInputTokens, 'tokens.cacheRead')]);
+      items.push([t('usage.record.fields.cacheWrite'), tokens(record.cacheCreationInputTokens, 'tokens.cacheWrite')]);
+      items.push([t('usage.record.fields.uncachedInput'), tokens(uncached, 'tokens.uncached')]);
+    }
     items.push([t('usage.record.fields.outputTokens'), <Metric name="tokens.output">{record.outputTokens.toLocaleString()}</Metric>]);
   }
   if (r.stopReason) items.push([t('usage.summary.stopReason'), t(`usage.summary.stopReasons.${r.stopReason}`, { defaultValue: r.stopReason })]);
