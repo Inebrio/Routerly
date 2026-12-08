@@ -14,7 +14,7 @@ The compactor never changes headers and adds no fields. When it compacts, only t
 Every router has a context check, with or without a compactor. Before each attempt, Routerly estimates the request size (about 4 characters per token) and compares it to the context window of the model about to be called.
 
 - The window can hold the request: the attempt goes ahead.
-- The window cannot hold it and a later candidate exists: the attempt is skipped without calling the provider.
+- The window cannot hold it and a later candidate exists: the attempt is skipped without calling the provider. Under an [orchestrator](routing.md#orchestrator) a later candidate router counts too, if the orchestrator can still try it (a live router within its candidate limits); the request does not come back to a skipped model if that router then fails.
 - The window cannot hold it and this is the last candidate: the provider is called anyway, so the client gets the provider's own error (unless an earlier candidate failed transiently or is in cooldown: then the answer is [retriable](../service/endpoints.md)).
 - The model has no known context window: it is never skipped.
 
