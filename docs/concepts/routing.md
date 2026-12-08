@@ -805,6 +805,21 @@ The consumption compared with the threshold is **input plus output tokens** (cac
 
 The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
 
+### Consumption alerts {#consumption-alerts}
+
+A router of kind `router` can warn when its traffic of the **last 60 minutes** goes over a threshold: `usageAlerts`, with two alerts that work on their own. Both are off until someone saves them on, and they never block or reorder a request.
+
+| Alert | What is compared with the threshold | Notification |
+|---|---|---|
+| `quotaRate` (`maxTokensPerHour`) | Weighted [quota tokens](../reference/quota-sources.md#quota-tokens) of the router's calls on quota models in the last 60 minutes | [`budget.quota_rate_exceeded`](./notifications.md) |
+| `cacheWrites` (`maxTokensPerMessage`) | Cache write tokens per client request in the last 60 minutes, judged only once at least 5 requests reported cache writes (the first request of a session writes the whole context) | [`budget.cache_writes_exceeded`](./notifications.md) |
+
+Every minute Routerly judges each alert that is on: one notification when the value goes over the threshold, the next only after it was measured under it again. A minute where the value cannot be measured changes nothing. Turning an alert off keeps its threshold.
+
+Set them with `routerly router edit <router> --alert-quota-tokens-per-hour 200000 --alert-cache-writes-per-message 30000` (`off` turns one off), `PUT /api/routers/:id` with `usageAlerts`, or the MCP tool `set_usage_alerts`; all writes need `router:write` (admin, operator). Read the state, the same the minute check uses, in `cacheQuota.usageAlerts` of `GET /api/usage?cacheQuota=1`, in `routerly report usage` and in the MCP tool `get_usage_summary`, all with `report:read`.
+
+**Difference with the hourly alert.** The [hourly alert](#quota-consumption) `quotaConsumptionAlert` counts raw input plus output tokens on quota models in the **current UTC hour**, and starts again at every hour. `quotaRate` counts **weighted** quota tokens (cache reads and writes at their weight) over a **sliding** 60 minutes, so a burst across two UTC hours is seen whole. Both can be on together; neither replaces the other.
+
 ### Moderation fallback
 
 Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.

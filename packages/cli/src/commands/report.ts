@@ -167,7 +167,8 @@ const CQ_HEAD = ['Hit rate', 'Cache writes/msg', 'Model changes/task', 'Routing 
 async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelIds: string[] = []): Promise<void> {
   if (!cq) return;
   // Same row labels as the sibling tables: router as `name (id)`, deleted models marked.
-  const names = Object.keys(cq.byRouter).length > 0 ? await routerNames() : new Map<string, string>();
+  const alerts = Object.entries(cq.usageAlerts ?? {});
+  const names = Object.keys(cq.byRouter).length > 0 || alerts.length > 0 ? await routerNames() : new Map<string, string>();
   const label = { Router: (id: string) => (names.has(id) ? `${names.get(id)} (${id})` : id), Model: (id: string) => (deletedModelIds.includes(id) ? `${id} (deleted)` : id) };
   const t = cqRow(cq.total);
   console.log(chalk.gray(`\nCache and quota — total: ${CQ_HEAD.slice(0, 7).map((h, i) => `${h.toLowerCase()} ${t[i]}`).join('  |  ')}`));
@@ -177,6 +178,20 @@ async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelId
     const table = new Table({ head: [kind, ...CQ_HEAD].map(h => chalk.cyan(h)) });
     for (const [id, m] of entries) table.push([label[kind](id), ...cqRow(m)]);
     console.log(table.toString());
+  }
+  // Consumption alerts (ROUT-1275): the state the API judged, no computing here.
+  if (alerts.length > 0) {
+    console.log(chalk.gray('Consumption alerts (last 60 minutes):'));
+    const state = (exceeded: boolean | null, nd: string) => (exceeded === true ? chalk.red('over') : exceeded === false ? 'ok' : `n/d (${nd})`);
+    const num = (v: number | null) => (v === null ? 'n/d' : v.toLocaleString());
+    for (const [id, a] of alerts) {
+      if (a.quotaRate) {
+        console.log(`  ${label.Router(id)} · quota tokens per hour: ${num(a.quotaRate.value)} / ${a.quotaRate.threshold.toLocaleString()} · ${state(a.quotaRate.exceeded, 'calls without weights or token counts')}${a.quotaRate.enabled ? '' : ' (off)'}`);
+      }
+      if (a.cacheWrites) {
+        console.log(`  ${label.Router(id)} · cache writes per message: ${num(a.cacheWrites.value)} / ${a.cacheWrites.threshold.toLocaleString()} · ${state(a.cacheWrites.exceeded, `fewer than ${a.cacheWrites.minRequests} requests with cache writes`)}${a.cacheWrites.enabled ? '' : ' (off)'}`);
+      }
+    }
   }
   console.log(chalk.gray('n/d = nothing to measure; (N excl.) = calls left out of that measure.'));
 }

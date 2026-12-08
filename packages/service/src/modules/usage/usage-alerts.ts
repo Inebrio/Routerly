@@ -4,7 +4,7 @@
  * the CLI, MCP and the dashboard). One event when an alert crosses its threshold; it is re-armed when the value
  * is measured under it again. The state lives in memory: after a restart an alert still over notifies once more.
  */
-import { isCompletionCall, type CacheQuotaMetrics, type RouterConfig, type UsageAlertStatus, type UsageRecord } from '@routerly/shared';
+import { isCompletionCall, type CacheQuotaMetrics, type RouterConfig, type UsageAlertStatus, type UsageAlertsReadout, type UsageRecord } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { cacheQuotaSummary } from './cache-metrics.js';
@@ -44,6 +44,60 @@ export function usageAlertStatus(router: RouterConfig, m: CacheQuotaMetrics | un
   return out;
 }
 
+/**
+ * Each router's records of the 60 minutes before `now` and their measures (undefined: no calls). One definition
+ * for the sweep and the API readout. A router whose measures fail is left out of the map.
+ */
+function measureLastHour(routers: RouterConfig[], usage: UsageRecord[], quota: QuotaConfig, now: Date) {
+  const since = now.getTime() - WINDOW_MINUTES * 60_000;
+  const records = usage.filter(r => { const t = Date.parse(r.timestamp); return t > since && t <= now.getTime(); });
+  const out = new Map<string, { records: UsageRecord[]; metrics: CacheQuotaMetrics | undefined }>();
+  for (const router of routers) {
+    try {
+      const mine = records.filter(r => r.routerId === router.id);
+      const metrics = mine.length
+        ? cacheQuotaSummary({ ...quota, records: mine, context: mine, lastHour: mine, allInWindow: null }).byRouter[router.id]
+        : undefined;
+      out.set(router.id, { records: mine, metrics });
+    } catch (err) {
+      console.error(`[usage] consumption alerts of router ${router.id} could not be measured:`, err);
+    }
+  }
+  return out;
+}
+
+const exceeded = (s: UsageAlertStatus | undefined) => s?.state === 'over' ? true : s?.state === 'ok' ? false : null;
+
+/**
+ * State of every saved alert of `routers` (kind router), on or off, for GET /api/usage?cacheQuota=1 (ROUT-1275):
+ * the sweep's own measures and comparison, so the API states what the sweep notifies.
+ */
+export function usageAlertsReadout(routers: RouterConfig[], usage: UsageRecord[], quota: QuotaConfig, now: Date = new Date()): UsageAlertsReadout {
+  const saved = routers.filter(r => (r.kind ?? 'router') === 'router' && (r.usageAlerts?.quotaRate || r.usageAlerts?.cacheWrites));
+  const out: UsageAlertsReadout = {};
+  const measured = saved.length ? measureLastHour(saved, usage, quota, now) : new Map();
+  for (const router of saved) {
+    const { quotaRate, cacheWrites } = router.usageAlerts!;
+    // Judged as if on: an alert turned off shows what it would say once turned on.
+    const on = { ...router, usageAlerts: {
+      ...(quotaRate ? { quotaRate: { ...quotaRate, enabled: true } } : {}),
+      ...(cacheWrites ? { cacheWrites: { ...cacheWrites, enabled: true } } : {}),
+    } };
+    const m = measured.get(router.id);
+    const statuses = m ? usageAlertStatus(on, m.metrics) : [];
+    const q = statuses.find(s => s.alert === 'quotaRate');
+    const c = statuses.find(s => s.alert === 'cacheWrites');
+    out[router.id] = {
+      ...(quotaRate ? { quotaRate: { enabled: quotaRate.enabled === true, threshold: quotaRate.maxTokensPerHour, value: q?.value ?? null, exceeded: exceeded(q) } } : {}),
+      ...(cacheWrites ? { cacheWrites: {
+        enabled: cacheWrites.enabled === true, threshold: cacheWrites.maxTokensPerMessage, value: c?.value ?? null,
+        measuredRequests: c?.requests ?? 0, minRequests: CACHE_WRITES_MIN_REQUESTS, exceeded: exceeded(c),
+      } } : {}),
+    };
+  }
+  return out;
+}
+
 /** `routerId:alert` -> true while the alert is over and already notified. */
 const over = new Map<string, boolean>();
 
@@ -74,12 +128,11 @@ export async function evaluateUsageAlerts(
   // Nothing enabled: the usage history is not even read.
   if (routers.length === 0) return [];
 
-  let records: UsageRecord[];
+  let usage: UsageRecord[];
   let quotaConfig: QuotaConfig;
   try {
-    const [usage, instances, connections] = await Promise.all([readUsage(), readConfig('instances'), readConfig('connections')]);
-    const since = now.getTime() - WINDOW_MINUTES * 60_000;
-    records = usage.filter(r => { const t = Date.parse(r.timestamp); return t > since && t <= now.getTime(); });
+    const [records, instances, connections] = await Promise.all([readUsage(), readConfig('instances'), readConfig('connections')]);
+    usage = records;
     quotaConfig = { instances, connections, routers: allRouters };
   } catch (err) {
     // Unknown for every router: no state changes.
@@ -87,14 +140,13 @@ export async function evaluateUsageAlerts(
     return [];
   }
 
+  const measured = measureLastHour(routers, usage, quotaConfig, now);
   const statuses: UsageAlertStatus[] = [];
   for (const router of routers) {
+    const m = measured.get(router.id);
+    if (!m) continue;
     try {
-      const mine = records.filter(r => r.routerId === router.id);
-      const metrics = mine.length
-        ? cacheQuotaSummary({ ...quotaConfig, records: mine, context: mine, lastHour: mine, allInWindow: null }).byRouter[router.id]
-        : undefined;
-      for (const s of usageAlertStatus(router, metrics)) {
+      for (const s of usageAlertStatus(router, m.metrics)) {
         statuses.push(s);
         const key = `${router.id}:${s.alert}`;
         if (s.state === 'ok') over.set(key, false);
@@ -102,7 +154,7 @@ export async function evaluateUsageAlerts(
         over.set(key, true);
         await emitEvent(EVENTS[s.alert], 'warning', {
           routerId: router.id, routerName: router.name, value: s.value, threshold: s.threshold,
-          windowMinutes: WINDOW_MINUTES, requests: s.requests, mainModelId: mainModel(mine),
+          windowMinutes: WINDOW_MINUTES, requests: s.requests, mainModelId: mainModel(m.records),
         }, { routerId: router.id });
       }
     } catch (err) {
