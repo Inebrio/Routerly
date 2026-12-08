@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CallConfig, ModelConfig, RouterConfig } from '@routerly/shared';
 
 // The whole chain, not a stub of decide(): tier policy -> decideSafe -> chatDecide -> OllamaAdapter -> HTTP (ROUT-1017).
@@ -18,6 +18,8 @@ const short = { model: 'x', messages: [{ role: 'user', content: 'Prove there are
 const deps = { models: async () => [local], requirements: async () => ({}), track: async () => {}, limits: async () => {} };
 
 describe('call-config decision policy on a local Ollama model (ROUT-1017)', () => {
+  afterEach(() => { mockCreate.mockReset(); });
+
   it('decides the tier from a bare answers map, asking Ollama with reasoning off', async () => {
     mockCreate.mockResolvedValue({
       choices: [{ message: { content: '{"complexity": {"type": "choice", "choice": "high", "confidence": 0.95, "probabilities": {"low": 0.02, "medium": 0.03, "high": 0.95}}}' } }],
@@ -36,5 +38,35 @@ describe('call-config decision policy on a local Ollama model (ROUT-1017)', () =
     const d = await decideCallConfig(short, cfg, 'router', { router: { id: 'r1' } as RouterConfig, deps });
     expect(d.policies![0]).toMatchObject({ type: 'decision', status: 'failed' });
     expect(d.fallback).toBe(true);
+  });
+
+  it('values mode: the bare answers map sets effort and the cap inside the columns', async () => {
+    const t = { low: { effort: 'low' as const, maxOutputTokens: 512 }, high: { effort: 'high' as const, maxOutputTokens: 8192 } };
+    mockCreate.mockResolvedValue({
+      choices: [{ message: { content: JSON.stringify({
+        complexity: { type: 'choice', choice: 'high', confidence: 0.95 },
+        effort: { type: 'choice', choice: 'medium', confidence: 0.9 },
+        length: { type: 'score', score: 4, confidence: 0.9 },
+      }) } }],
+      usage: { prompt_tokens: 300, completion_tokens: 180 },
+    });
+    const values: CallConfig = { enabled: true, tiers: t, policies: [{ type: 'decision', enabled: true, config: { model: local.id, mode: 'values' } }] };
+    const d = await decideCallConfig(short, values, 'router', { router: { id: 'r1' } as RouterConfig, deps });
+    expect(d.policies![0]).toMatchObject({ status: 'ok' });
+    expect(d.desired).toEqual({ effort: 'medium', maxOutputTokens: 8192 });
+  });
+
+  it('Ollama down: the policy fails as unreachable, the request is still decided', async () => {
+    mockCreate.mockRejectedValue(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }));
+    const d = await decideCallConfig(short, cfg, 'router', { router: { id: 'r1' } as RouterConfig, deps });
+    expect(d.policies![0]).toMatchObject({ type: 'decision', status: 'failed', model: local.id, error: 'fetch failed' });
+    expect(d.fallback).toBe(true);
+  });
+
+  it('the same Ollama model not declared decision is refused, never called', async () => {
+    const chat = { ...local, capabilities: {} } as ModelConfig;
+    const d = await decideCallConfig(short, cfg, 'router', { router: { id: 'r1' } as RouterConfig, deps: { ...deps, models: async () => [chat] } });
+    expect(d.policies![0]).toMatchObject({ status: 'failed' });
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 });
