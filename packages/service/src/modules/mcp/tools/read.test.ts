@@ -1045,6 +1045,19 @@ describe('getCallTool (ROUT-1103)', () => {
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision).not.toHaveProperty('effortReason')
   })
 
+  it('the summary carries total latency, ttft, generation speed with its reason and the request total (ROUT-1297)', async () => {
+    const streamed = { ...call, outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, billing: 'subscription', cost: 0,
+      trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, stream: true, estimatePartial: false } }, { panel: 'router-response', message: 'trace:recap', details: { durationMs: 5200 } }] }
+    const routing = { ...call, id: 'c2', callType: 'routing', purpose: 'llm', cost: 0.00005855, trace: [] }
+    mockReadUsageRecords.mockResolvedValue([streamed, routing] as never)
+    const out = JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary
+    expect(out.response).toMatchObject({ totalMs: 5200, ttftMs: 1000, tokensPerSec: 64 })
+    expect(out.request.estimate.partial).toBe(false)
+    expect(out.cost).toMatchObject({ requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription'], requestTotalCalls: 2 })
+    mockReadUsageRecords.mockResolvedValue([{ ...call, outputTokens: 192, latencyMs: 2028, ttftMs: 2028, tokensPerSec: 56837 }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' })
+  })
+
   it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
     mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
     expect((await run({ id: 'c1' })).isError).toBe(true)
