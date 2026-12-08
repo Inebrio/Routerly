@@ -2777,16 +2777,13 @@ describe('RouterRoutingTab — routing warnings (ROUT-1114)', () => {
   });
 });
 
-describe('RouterRoutingTab — 400 on an inertia entry saved without mode (ROUT-1270)', () => {
-  it('names the inertia policy, not the decision one, and brings the message into view', async () => {
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('Invalid policy config'), { fields: [{ path: 'policies[1].config.mode', message: 'mode is required when the policy is enabled: always or savings' }] }));
+describe('RouterRoutingTab — stored inertia entry without mode (ROUT-1270, ROUT-1271)', () => {
+  it('blocks the save before the request and says the mode is required', async () => {
+    mockUpdateRouter.mockClear();
     renderTab({ ...mockRouter, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5 } }] });
-    await userEvent.click(await screen.findByRole('button', { name: 'Save routing configuration' }));
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toBe('Inertia policy: Choose a mode to turn the policy on.');
-    expect(scroll).toHaveBeenCalled();
-    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    expect((await screen.findAllByText('Choose a mode to turn the policy on.')).length).toBeGreaterThan(0);
+    const save = screen.getByRole('button', { name: 'Save routing configuration' });
+    if (!(save as HTMLButtonElement).disabled) await userEvent.click(save);
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
   });
 });
