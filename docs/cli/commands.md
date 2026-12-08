@@ -3488,6 +3488,16 @@ before/after plan, then applies it.
 | `--yes` | Skip the consent prompt without supplying `--token` (a new token is still minted) |
 | `--json` | Output `{ plan, applied, validated }` as JSON instead of the human-readable plan |
 
+**Gateway address:** the base URL written into the file (and into the manual
+steps) is the one the service reports in `GET /api/clients`, the same as
+`clients endpoints`: the configured Public URL, or, when it is empty, the
+address the CLI used to reach the service. If that route is unavailable
+(404, 5xx, network error) the login URL is used and a warning is printed; a
+401/403 stops the command without writing anything. When the address is a
+loopback (`localhost`, `127.x`, `::1`) a warning on stderr suggests
+`routerly service configure --public-url <url>`, because clients on other
+machines cannot reach it.
+
 **Mint vs. `--token`:** by default `configure` mints a brand-new router
 token via `POST /api/routers/:id/tokens` and asks for confirmation first
 (`Mint a new Routerly token for router "…" to configure …?`). Pass an
