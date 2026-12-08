@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Client MCP",
+      "transportAriaLabel": "Conexiune",
+      "transport": {
+        "http": "Rețea (HTTP)",
+        "stdio": "Local (CLI)"
+      },
       "hints": {
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
         "claudeDesktop": "Puneți acest lucru în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi reporniți aplicația. Claude Desktop nu poate ajunge singur la un URL la distanță, așa că rulează <code>mcp-remote</code> ca pod local: Node.js trebuie instalat. Dacă aplicația nu găsește <code>npx</code>, înlocuiți <code>command</code> cu calea sa absolută (<code>which npx</code>, sau <code>where npx.cmd</code> pe Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Pune-o în <code>~/.cursor/mcp.json</code>, sau în <code>.cursor/mcp.json</code> pentru a-l rescopi la un singur proiect.",
         "cline": "Pune-o în <code>~/.cline/mcp.json</code>, sau lipește-o în Configure MCP Servers din panoul Cline.",
         "zed": "Pune-o în <code>settings.json</code> din Zed, alături de orice alt server de context.",
-        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit."
+        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit.",
+        "stdio": "Funcționează doar pe mașina pe care rulează Routerly: clientul pornește CLI-ul Routerly, care verifică tokenul acolo. Dacă clientul nu găsește <code>routerly</code>, folosiți calea absolută (<code>which routerly</code> sau <code>where routerly</code> pe Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Setați <settingsLink>URL-ul public</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) pentru ca alte dispozitive să se poată conecta.",
-      "loopbackNoticeNoAccess": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Această adresă funcționează doar în rețeaua dvs. locală. Pentru a vă conecta din altă parte, setați <settingsLink>URL-ul public</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) sau folosiți un tunel; conectorii la distanță ai claude.ai nu pot ajunge la o adresă din rețeaua locală.",
+      "privateNoticeNoAccess": "Această adresă funcționează doar în rețeaua dvs. locală, iar conectorii la distanță ai claude.ai nu pot ajunge la ea. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general)) sau să folosească un tunel.",
+      "insecureNotice": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Setați un <settingsLink>URL public</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Cereți unui administrator să seteze un URL public https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "cu unul dintre tokenurile tale. Crearea unui token arată același fragment cu valoarea deja în el.",
         "otherClient": "Orice alt client",
         "httpInstructionsPre": "Pe HTTP, redirecționează-l la acest punct terminal și autentifică-te cu",
-        "httpInstructionsPost": ". Este JSON-RPC 2.0 peste HTTP transmisibil.",
-        "stdioInstructionsPre": "Pe stdio, CLI-ul îl conectează și trece tokenul tău prin. Rulezi serviciul direct? Setează",
-        "stdioInstructionsAnd": "și",
-        "stdioInstructionsPost": "singur."
+        "httpInstructionsPost": ". Este JSON-RPC 2.0 peste HTTP transmisibil."
       },
       "newToken": {
         "backToMcp": "Înapoi la MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Conectează un client",
           "hint": "Alege clientul pe care-l firezi. Fragmentul deja poartă acest token."
-        },
-        "bridgeSection": {
-          "title": "Sau folosește puntea locală",
-          "hint": "Pentru un client care vorbește doar stdio, CLI-ul îl conectează și trece tokenul tău prin."
         },
         "doneButton": "Gata",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Conectează un client",
           "hint": "Alege clientul pe care îl configurezi. Fragmentul de cod conține deja acest token."
-        },
-        "bridgeSection": {
-          "title": "Pod prin stdio",
-          "hint": "Pentru clienții care comunică doar prin stdio, CLI face legătura cu serviciul și transmite tokenul mai departe."
         }
       }
     }

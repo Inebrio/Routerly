@@ -64,7 +64,7 @@ describe('RouterConnectTab (ROUT-840, ROUT-1283)', () => {
   });
 
   it('a loopback address brings the notice with the Settings link', async () => {
-    allow('settings:read');
+    allow('settings:write'); // the link is for who can change the Public URL (ROUT-1286)
     mockGetClients.mockResolvedValue(clientsAt('http://localhost:3000', 'publicUrl', true));
     renderTab();
     const notice = await screen.findByTestId('gateway-url-notice');

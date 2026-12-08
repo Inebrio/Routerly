@@ -69,7 +69,7 @@ describe('GatewayUrlNotice', () => {
     expect(screen.getByTestId('gateway-url-notice').textContent).toContain('only works on the machine running Routerly');
   });
 
-  it('links to Settings for who can read them', () => {
+  it('links to Settings for who can change them', () => {
     renderNotice(true);
     const link = screen.getByRole('link', { name: 'public URL' });
     expect(link.getAttribute('href')).toBe('/dashboard/settings/general');
@@ -77,8 +77,8 @@ describe('GatewayUrlNotice', () => {
     expect(link.className).toBe('inline-link');
   });
 
-  it('without settings:read: no link, asks an administrator', () => {
-    auth.can = p => p !== 'settings:read';
+  it('without settings:write: no link, asks an administrator', () => {
+    auth.can = p => p !== 'settings:write';
     renderNotice(true);
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.getByTestId('gateway-url-notice').textContent).toContain('Ask an administrator to set the public URL (Settings › General)');

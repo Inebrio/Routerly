@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Cliente MCP",
+      "transportAriaLabel": "Ligação",
+      "transport": {
+        "http": "Rede (HTTP)",
+        "stdio": "Local (CLI)"
+      },
       "hints": {
         "claudeCode": "Execute isto uma vez, em qualquer lugar. Claude Code armazena o servidor em <code>~/.claude.json</code>.",
         "claudeDesktop": "Coloca isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) e reinicia a app. O Claude Desktop não consegue atingir sozinho um URL remoto, por isso executa <code>mcp-remote</code> como ponte local: o Node.js tem de estar instalado. Se a app não encontrar <code>npx</code>, substitui <code>command</code> pelo caminho absoluto (<code>which npx</code>, ou <code>where npx.cmd</code> no Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Coloque isto em <code>~/.cursor/mcp.json</code>, ou em <code>.cursor/mcp.json</code> para limitar ao projeto.",
         "cline": "Coloque isto em <code>~/.cline/mcp.json</code>, ou copie-o em Configure MCP Servers no painel Cline.",
         "zed": "Coloque isto no seu <code>settings.json</code> do Zed, juntamente com qualquer outro servidor de contexto.",
-        "chatgptDesktop": "Abra <code>~/.codex/config.toml</code> (ou <code>$CODEX_HOME/config.toml</code>, se a variável estiver definida), cole este bloco no fim do ficheiro e reinicie o ChatGPT Desktop. A aplicação lê este ficheiro no modo Codex; o modo de chat não está coberto."
+        "chatgptDesktop": "Abra <code>~/.codex/config.toml</code> (ou <code>$CODEX_HOME/config.toml</code>, se a variável estiver definida), cole este bloco no fim do ficheiro e reinicie o ChatGPT Desktop. A aplicação lê este ficheiro no modo Codex; o modo de chat não está coberto.",
+        "stdio": "Só funciona na máquina onde o Routerly é executado: o cliente inicia a CLI do Routerly, que verifica o token aí. Se o cliente não encontrar <code>routerly</code>, use o caminho absoluto (<code>which routerly</code>, ou <code>where routerly</code> no Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Este endereço só funciona na máquina onde o Routerly está a ser executado. Defina o <settingsLink>URL público</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) para que outros dispositivos se possam ligar.",
-      "loopbackNoticeNoAccess": "Este endereço só funciona na máquina onde o Routerly está a ser executado. Peça a um administrador para definir o URL público ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Este endereço só funciona na máquina onde o Routerly está a ser executado. Peça a um administrador para definir o URL público ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Este endereço só funciona na sua rede local. Para se ligar de outro lugar, defina o <settingsLink>URL público</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) ou use um túnel; os conectores remotos do claude.ai não alcançam um endereço de rede local.",
+      "privateNoticeNoAccess": "Este endereço só funciona na sua rede local e os conectores remotos do claude.ai não o alcançam. Peça a um administrador para definir o URL público ($t(settings.title) › $t(settings.tabs.general)) ou usar um túnel.",
+      "insecureNotice": "Este endereço usa HTTP simples, por isso o token circula em texto simples. Defina um <settingsLink>URL público</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Este endereço usa HTTP simples, por isso o token circula em texto simples. Peça a um administrador para definir um URL público https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "por um dos seus tokens. Criar um token mostra o mesmo trecho com o valor já nele.",
         "otherClient": "Qualquer outro cliente",
         "httpInstructionsPre": "Por HTTP, aponte para este ponto final e autentique com",
-        "httpInstructionsPost": ". É JSON-RPC 2.0 por HTTP Streamable.",
-        "stdioInstructionsPre": "Por stdio, o CLI faz ponte e passa o seu token. Executar o serviço diretamente? Configure",
-        "stdioInstructionsAnd": "e",
-        "stdioInstructionsPost": "você mesmo."
+        "httpInstructionsPost": ". É JSON-RPC 2.0 por HTTP Streamable."
       },
       "newToken": {
         "backToMcp": "Voltar ao MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Conectar um cliente",
           "hint": "Escolha o cliente que está a ligar. O trecho já transporta este token."
-        },
-        "bridgeSection": {
-          "title": "Ou use a ponte local",
-          "hint": "Para um cliente que apenas fala stdio, o CLI faz ponte e passa o seu token."
         },
         "doneButton": "Concluído",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Ligar um cliente",
           "hint": "Escolha o cliente que está a configurar. O snippet já contém este token."
-        },
-        "bridgeSection": {
-          "title": "Ponte sobre stdio",
-          "hint": "Para clientes que só usam stdio, o CLI faz a ponte para o serviço e passa o token adiante."
         }
       }
     }

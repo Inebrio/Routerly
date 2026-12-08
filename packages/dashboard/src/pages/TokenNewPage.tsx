@@ -181,22 +181,13 @@ export function TokenNewPage() {
                 <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginTop: 8 }} />
               </section>
             ) : (
-              <>
-                <section>
-                  <div style={SECTION_TITLE}>{t('profile.tokens.new.connectSection.title')}</div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 12px' }}>
-                    {t('profile.tokens.new.connectSection.hint')}
-                  </p>
-                  <McpClientGuide token={revealed} />
-                </section>
-                <section>
-                  <div style={SECTION_TITLE}>{t('profile.tokens.new.bridgeSection.title')}</div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
-                    {t('profile.tokens.new.bridgeSection.hint')}
-                  </p>
-                  <CopyBlock text="routerly mcp serve" />
-                </section>
-              </>
+              <section>
+                <div style={SECTION_TITLE}>{t('profile.tokens.new.connectSection.title')}</div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 12px' }}>
+                  {t('profile.tokens.new.connectSection.hint')}
+                </p>
+                <McpClientGuide token={revealed} />
+              </section>
             )}
 
             <div>
