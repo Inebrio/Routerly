@@ -21,6 +21,8 @@ Every save in a router tab (General, Orchestrator, Routing with its passthrough 
 
 ## Routers list
 
+The Routers section has three tabs, each with its own address: **Routers** (`/dashboard/routers`), **Profiles** (`/dashboard/routers/profiles`, shown with `profiles:read`) and **Experiments** (`/dashboard/routers/experiments`, shown with `experiments:read`; see [Experiments](experiments.md)). Old `/dashboard/profiles` and `/dashboard/experiments` links open the matching tab.
+
 ![Routers list showing router names, token count, routing policies and assigned models](../assets/screenshot-routers.png)
 
 The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.

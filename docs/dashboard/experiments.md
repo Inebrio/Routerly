@@ -31,7 +31,7 @@ The counter on the left shows how many experiments there are.
 
 The row actions are **Token** (opens the token tab, `experiments:read`),
 **Edit** and **Clone** (`experiments:manage`), and **Delete** (`experiments:manage`).
-Clone opens the create form pre-filled from the experiment's name, rotation,
+Clone opens the create form named `<name> copy` and pre-filled with the experiment's rotation,
 variants, and judge settings; the copy gets its own variants and no tokens.
 Clicking anywhere else on a row opens that experiment.
 

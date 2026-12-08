@@ -193,14 +193,14 @@ describe('RouterSectionTabs', () => {
 
   it('offers the Experiments tab with experiments:read, without probing the API', () => {
     renderTabs();
-    expect(screen.getByRole('link', { name: 'Experiments' })).toHaveAttribute('href', '/dashboard/routers/experiments');
+    expect(screen.getByRole('tab', { name: 'Experiments' })).toHaveAttribute('href', '/dashboard/routers/experiments');
     expect(mockGetExperiments).not.toHaveBeenCalled();
   });
 
   it('hides the Experiments tab without experiments:read', () => {
     setAuth(['profiles:read']);
     renderTabs();
-    expect(screen.queryByRole('link', { name: 'Experiments' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Profiles' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Experiments' })).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Profiles' })).toBeInTheDocument();
   });
 });
