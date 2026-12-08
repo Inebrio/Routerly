@@ -23,8 +23,9 @@ import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provide
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
-import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { getResilienceStore } from '../resilience/index.js';
+import { forgetConnectionLimits } from '../resilience/limits-file.js';
+import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { connectionPause } from '../resilience/pause.js';
 import {
   startCopilotDeviceFlow, pollCopilotDeviceFlow, exchangeCopilotToken,
@@ -634,6 +635,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       await updateConfig('instances', (current) => current.filter(i => !removable.includes(i.id)));
     }
     await writeConfig('connections', filtered);
+    await forgetConnectionLimits(getResilienceStore(), req.params.id, removable);
     audit(req, 'connection:delete', 'success', { id: req.params.id, removedModels: removable });
     return reply.status(204).send();
   });

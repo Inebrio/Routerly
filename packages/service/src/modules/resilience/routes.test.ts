@@ -25,6 +25,10 @@ import { RESILIENCE_STORE } from '../../core/tokens.js'
 import { buildKernel } from '../../core/lifecycle/bootstrap.js'
 import { readConfig } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
+import { readFileSync } from 'node:fs'
+import { CONFIG_PATHS } from '../../lib/paths.js'
+import { saveProviderLimits, startLimitsFile, stopLimitsFile } from './limits-file.js'
+import type { InMemoryResilienceStore } from './store.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockVerifyToken = vi.mocked(verifyToken)
@@ -156,6 +160,24 @@ describe('POST /api/resilience/reset', () => {
     expect(store.snapshot().entries).toHaveLength(0)
   })
 
+  it('writes the reset to the limits file at once: a restart right after does not bring the pause back (ROUT-1092)', async () => {
+    const { app, kernel } = await buildApp()
+    const store = kernel.container.resolve(RESILIENCE_STORE) as InMemoryResilienceStore
+    await stopLimitsFile() // the kernel start of an earlier buildApp holds the file
+    startLimitsFile(store)
+    store.record({ level: 'connection', id: 'acct-1' }, { category: 'rate-limit', resetAt: Date.now() + 3_600_000, window: 'unified-7d', origin: 'provider' })
+    await saveProviderLimits()
+    expect(readFileSync(CONFIG_PATHS.providerLimits, 'utf-8')).toContain('acct-1')
+
+    const res = await app.inject({
+      method: 'POST', url: '/api/resilience/reset', headers: auth('resilience:manage'), payload: { level: 'connection', id: 'acct-1' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(JSON.parse(readFileSync(CONFIG_PATHS.providerLimits, 'utf-8')).pauses).toEqual([])
+    await stopLimitsFile()
+  })
+
   it('resets a single key when level+id are both supplied', async () => {
     const { app, kernel } = await buildApp()
     const store = kernel.container.resolve(RESILIENCE_STORE)
@@ -268,6 +290,21 @@ describe('POST /api/resilience/reset with includeModels (ROUT-1277)', () => {
     expect(store.isAvailable({ level: 'model', id: 'sonnet' })).toBe(false) // lockout of another cause kept
     expect(store.snapshot().entries.find(e => e.key.id === 'sonnet')?.cooldownUntil).toBeUndefined()
     expect(store.isAvailable({ level: 'model', id: 'gpt' })).toBe(false) // other connection untouched
+  })
+
+  it('with includeModels the ended model pauses leave the limits file at once (ROUT-1092)', async () => {
+    const { app, kernel } = await buildApp()
+    const store = kernel.container.resolve(RESILIENCE_STORE) as InMemoryResilienceStore
+    await stopLimitsFile()
+    startLimitsFile(store)
+    store.record({ level: 'model', id: 'opus' }, { ...family, resetAt: Date.now() + 600_000 })
+    store.record({ level: 'model', id: 'gpt' }, { ...family, resetAt: Date.now() + 600_000 })
+    await saveProviderLimits()
+    const res = await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: asAdmin(), payload: { level: 'connection', id: 'c1', includeModels: true } })
+    await app.close()
+    expect(res.json()).toEqual({ ok: true, modelIds: ['opus'] })
+    expect(JSON.parse(readFileSync(CONFIG_PATHS.providerLimits, 'utf-8')).pauses.map((p: { id: string }) => p.id)).toEqual(['gpt'])
+    await stopLimitsFile()
   })
 
   it('includeModels with level model or without level is 400', async () => {
