@@ -4329,7 +4329,6 @@
         "auxiliary_request": "સહાયક વિનંતી, router ના નિયમે AI રૂટિંગ વિના સેવા આપી",
         "cache_affinity": "વાતચીત આ મોડેલ પર જ રહે છે (કેશ એફિનિટી)",
         "single_candidate": "જવાબ આપી શકે તેવો એકમાત્ર મોડેલ",
-        "experiment": "પ્રયોગે પસંદ કર્યો",
         "orchestrator": "ઓર્કેસ્ટ્રેટરે પસંદ કર્યો",
         "ranking_decision_model": "નિર્ણય મોડેલે પસંદ કર્યો",
         "policy": "{{policy}} નીતિએ નક્કી કર્યું",

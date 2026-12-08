@@ -157,6 +157,14 @@ describe('groupTimeline', () => {
     expect(g!.durationMs).toBe(2200);
   });
 
+  it('carries the experiment and the variant of the request (ROUT-1304), absent outside an experiment', () => {
+    const [g] = groupTimeline([rec({ traceId: 't', experimentId: 'e1', experimentVariantId: 'v-a' })], []);
+    expect(g).toMatchObject({ experimentId: 'e1', experimentVariantId: 'v-a' });
+    const [plain] = groupTimeline([rec({ traceId: 't2' })], []);
+    expect(plain).not.toHaveProperty('experimentId');
+    expect(plain).not.toHaveProperty('experimentVariantId');
+  });
+
   it('orders groups most recent first', () => {
     const groups = groupTimeline([], [act({ id: 'old', timestamp: '2026-01-01T09:00:00.000Z' }), act({ id: 'new', timestamp: '2026-01-01T12:00:00.000Z' })]);
     expect(groups.map((g) => g.id)).toEqual(['new', 'old']);

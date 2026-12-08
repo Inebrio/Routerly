@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { ExperimentConfig, ExperimentVariant } from '@routerly/shared';
+import type { ExperimentConfig, ExperimentPickReason, ExperimentVariant } from '@routerly/shared';
 import { variantShares } from '@routerly/shared';
 
 /**
@@ -61,40 +61,46 @@ export function stickyKeyFor(experiment: ExperimentConfig, input: RotationInput)
   return createHash('sha256').update(`${mode}:${raw}`).digest('hex').slice(0, 32);
 }
 
+/** The variant a request runs on and why the rotation drew it (ROUT-1304). */
+export interface VariantPick {
+  variant: ExperimentVariant;
+  pick: ExperimentPickReason;
+}
+
 /**
- * Pick the variant this request runs on. Returns null only when the experiment
+ * Pick the variant this request runs on, with the reason. Returns null only when the experiment
  * declares no variant at all: every strategy always resolves to one otherwise.
  */
-export function pickVariant(experiment: ExperimentConfig, input: RotationInput): ExperimentVariant | null {
+export function pickVariant(experiment: ExperimentConfig, input: RotationInput): VariantPick | null {
   const variants = experiment.variants;
   if (variants.length === 0) return null;
-  if (variants.length === 1) return variants[0]!;
+  if (variants.length === 1) return { variant: variants[0]!, pick: 'only_variant' };
 
   switch (experiment.rotation) {
     case 'round-robin': {
       const cursor = roundRobinCursors.get(experiment.id) ?? 0;
       roundRobinCursors.set(experiment.id, cursor + 1);
-      return variants[cursor % variants.length]!;
+      return { variant: variants[cursor % variants.length]!, pick: 'round_robin' };
     }
     case 'weighted':
-      return weightedPick(variants);
+      return { variant: weightedPick(variants), pick: 'weighted_draw' };
     case 'sticky': {
       const key = stickyKeyFor(experiment, input);
       // Nothing stable to key on: still serve the request, on a random variant.
-      if (!key) return weightedPick(variants);
+      if (!key) return { variant: weightedPick(variants), pick: 'sticky_no_key' };
       const mapKey = `${experiment.id}:${key}`;
       const assigned = stickyAssignments.get(mapKey);
       const known = assigned ? variants.find(v => v.id === assigned) : undefined;
       // A remembered variant that has since been removed from the experiment
       // must not pin the caller to nothing: re-draw and remember the new one.
-      if (known) return known;
+      if (known) return { variant: known, pick: 'sticky_kept' };
       const picked = weightedPick(variants);
       if (stickyAssignments.size >= STICKY_LIMIT) {
         const oldest = stickyAssignments.keys().next().value;
         if (oldest !== undefined) stickyAssignments.delete(oldest);
       }
       stickyAssignments.set(mapKey, picked.id);
-      return picked;
+      return { variant: picked, pick: 'sticky_first_draw' };
     }
   }
 }

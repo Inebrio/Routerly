@@ -4329,7 +4329,6 @@
         "auxiliary_request": "ombi la ziada, limehudumiwa na kanuni ya router bila njia ya AI",
         "cache_affinity": "mazungumzo yanabaki kwenye modeli hii (uhusiano wa akiba)",
         "single_candidate": "modeli pekee iliyoweza kujibu",
-        "experiment": "iliyochaguliwa na jaribio",
         "orchestrator": "iliyochaguliwa na kiratibu",
         "ranking_decision_model": "iliyochaguliwa na modeli ya uamuzi",
         "policy": "iliamuliwa na sera ya {{policy}}",

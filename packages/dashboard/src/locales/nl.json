@@ -4329,7 +4329,6 @@
         "auxiliary_request": "bijkomend verzoek, bediend door de regel van de router zonder AI-routering",
         "cache_affinity": "het gesprek blijft op dit model (cache-affiniteit)",
         "single_candidate": "het enige model dat kon antwoorden",
-        "experiment": "gekozen door een experiment",
         "orchestrator": "gekozen door een orchestrator",
         "ranking_decision_model": "gekozen door het beslismodel",
         "policy": "beslist door de policy {{policy}}",

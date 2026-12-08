@@ -119,7 +119,7 @@ function router(models: string[], extra: Partial<RouterConfig> = {}): RouterConf
   return { id, name: id, tokens: [{ id: `tok-${id}`, token: `t-${id}`, createdAt: now }], members: [], models: models.map((modelId) => ({ modelId })), ...extra }
 }
 
-interface Experiment { config: ExperimentConfig; bearer: string; expected: { tokenId: string; experimentId: string; experimentVariantId: string } }
+interface Experiment { config: ExperimentConfig; bearer: string; expected: { tokenId: string; experimentId: string; experimentVariantId: string; experimentPick: string } }
 
 /** Seeds the models and the routers, and an experiment with one variant on `target`: its token always draws that variant. */
 async function seed(target: RouterConfig, models: ModelConfig[], others: RouterConfig[] = []): Promise<Experiment> {
@@ -136,7 +136,7 @@ async function seed(target: RouterConfig, models: ModelConfig[], others: RouterC
   return {
     config,
     bearer: config.tokens[0]!.token,
-    expected: { tokenId: config.tokens[0]!.id, experimentId: config.id, experimentVariantId: config.variants[0]!.id },
+    expected: { tokenId: config.tokens[0]!.id, experimentId: config.id, experimentVariantId: config.variants[0]!.id, experimentPick: 'only_variant' },
   }
 }
 
@@ -338,5 +338,6 @@ describe('a router token on the same lanes', () => {
     expect(rec).toMatchObject({ tokenId: r.tokens[0]!.id })
     expect(rec).not.toHaveProperty('experimentId')
     expect(rec).not.toHaveProperty('experimentVariantId')
+    expect(rec).not.toHaveProperty('experimentPick')
   })
 })

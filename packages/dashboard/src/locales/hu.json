@@ -4329,7 +4329,6 @@
         "auxiliary_request": "kiegészítő kérés, a router szabálya szolgálta ki AI útválasztás nélkül",
         "cache_affinity": "a beszélgetés ennél a modellnél marad (gyorsítótár-affinitás)",
         "single_candidate": "az egyetlen modell, amely válaszolhatott",
-        "experiment": "kísérlet választotta",
         "orchestrator": "orkesztrátor választotta",
         "ranking_decision_model": "a döntési modell választotta",
         "policy": "a(z) {{policy}} szabályzat döntött",

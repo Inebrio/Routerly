@@ -4330,7 +4330,6 @@
         "auxiliary_request": "solicitud accesoria, servida por la regla del router sin enrutamiento por IA",
         "cache_affinity": "la conversación se mantiene en este modelo (afinidad de caché)",
         "single_candidate": "el único modelo que podía responder",
-        "experiment": "elegido por un experimento",
         "orchestrator": "elegido por un orquestador",
         "ranking_decision_model": "elegido por el modelo de decisión",
         "policy": "decidido por la política {{policy}}",

@@ -635,6 +635,31 @@ describe('report calls', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('adds a dimmed experiment line in the Router cell, named when /api/experiments answers (ROUT-1304)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234-5678', experimentVariantId: 'v-a' }, usageFixture.records[0]] };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? [{ id: 'exp-1234-5678', name: 'Prompt A vs B' }] : data));
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment Prompt A vs B');
+    expect(text.split('\n').filter((l) => l.includes('experiment '))).toHaveLength(1);
+  });
+
+  it('falls back to the experiment id without experiments:read, with nothing on stderr (ROUT-1304)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234', experimentVariantId: 'v-a' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/experiments') throw new Error('403 Forbidden');
+      return data;
+    });
+    const { out, err } = await run('calls');
+    expect(stripAnsi(out.join('\n'))).toContain('experiment exp-1234');
+    expect(err).toEqual([]);
+  });
+
+  it('does not read /api/experiments when no call of the page came from an experiment (ROUT-1304)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/experiments');
+  });
+
   it('prints call records table', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');

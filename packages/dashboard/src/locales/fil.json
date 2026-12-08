@@ -4329,7 +4329,6 @@
         "auxiliary_request": "pantulong na kahilingan, pinagsilbihan ng panuntunan ng router nang walang AI routing",
         "cache_affinity": "nananatili ang usapan sa modelong ito (cache affinity)",
         "single_candidate": "ang tanging model na makakasagot",
-        "experiment": "pinili ng isang eksperimento",
         "orchestrator": "pinili ng isang orchestrator",
         "ranking_decision_model": "pinili ng decision model",
         "policy": "napagpasyahan ng policy na {{policy}}",

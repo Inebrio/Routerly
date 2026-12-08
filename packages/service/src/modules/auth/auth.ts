@@ -131,7 +131,7 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
       }
       request.router = await applyProfiles(experiment.router);
       // A copy: the experiment's stored token never carries the runtime attribution (T71, ROUT-1121).
-      request.token = { ...experiment.token, experiment: { id: experiment.experiment.id, variantId: experiment.variant.id } };
+      request.token = { ...experiment.token, experiment: { id: experiment.experiment.id, variantId: experiment.variant.id, pick: experiment.pick } };
       return;
     }
 

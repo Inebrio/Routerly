@@ -4329,7 +4329,6 @@
         "auxiliary_request": "hjælpeforespørgsel, betjent af routerens regel uden AI-routing",
         "cache_affinity": "samtalen bliver på denne model (cache-affinitet)",
         "single_candidate": "den eneste model, der kunne svare",
-        "experiment": "valgt af et eksperiment",
         "orchestrator": "valgt af en orkestrator",
         "ranking_decision_model": "valgt af beslutningsmodellen",
         "policy": "besluttet af politikken {{policy}}",

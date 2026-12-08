@@ -5,6 +5,7 @@
  */
 import type { CallEffortReason, CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
 import type { SpeedUnavailable } from '../call-speed.js';
+import type { ExperimentPickReason } from './experiments.js';
 
 /**
  * Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2;
@@ -12,7 +13,7 @@ import type { SpeedUnavailable } from '../call-speed.js';
  * `servedModel` is only the router's first model the row is filed under).
  */
 export const CALL_DECISION_REASONS = [
-  'exception', 'client_model_required', 'tool_loop_model_kept', 'auxiliary_request', 'cache_affinity', 'single_candidate', 'experiment', 'orchestrator',
+  'exception', 'client_model_required', 'tool_loop_model_kept', 'auxiliary_request', 'cache_affinity', 'single_candidate', 'orchestrator',
   'ranking_decision_model', 'policy', 'tie', 'selector', 'fallback_after_error', 'not_recorded', 'not_served',
 ] as const;
 export type CallDecisionReason = (typeof CALL_DECISION_REASONS)[number];
@@ -67,6 +68,23 @@ export interface CallSummary {
     thinking?: string;
     stream: boolean | null;
   };
+  /**
+   * Completion calls routed by an experiment only (ROUT-1304): which experiment, which variant (a router) it drew and
+   * why. `routerId` is the variant's router as the record names it. `name`/`variantName` (the variant's name, else its
+   * router's) only for a caller holding `experiments:read`; `deleted`/`variantDeleted` when they no longer exist.
+   * `variantId` is absent on records the 0.6.x attribution migration could not attribute to one variant; `pick` is absent
+   * on calls recorded before the reason was stored.
+   */
+  experiment?: {
+    id: string;
+    name?: string;
+    deleted?: true;
+    variantId?: string;
+    variantName?: string;
+    variantDeleted?: true;
+    routerId: string;
+    pick?: ExperimentPickReason;
+  };
   decision?: {
     servedModel: string;
     changed: boolean | 'unknown';
@@ -80,7 +98,6 @@ export interface CallSummary {
     skipped?: { setting: string; reason: string }[];
     /** With `fixedEffortPerTask` on: where the round's effort came from (ROUT-1132); absent when the option is off. */
     effortReason?: CallEffortReason;
-    experimentId?: string;
     orchestratorId?: string;
   };
   response: {

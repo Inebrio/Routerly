@@ -4329,7 +4329,6 @@
         "auxiliary_request": "보조 요청, AI 라우팅 없이 router 규칙으로 처리",
         "cache_affinity": "대화가 이 모델에 유지됨(캐시 어피니티)",
         "single_candidate": "응답할 수 있는 유일한 모델",
-        "experiment": "실험이 선택함",
         "orchestrator": "오케스트레이터가 선택함",
         "ranking_decision_model": "결정 모델이 선택함",
         "policy": "{{policy}} 정책이 결정함",

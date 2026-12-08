@@ -4333,7 +4333,6 @@
         "auxiliary_request": "طلب ملحق، خدمته قاعدة الـ router دون توجيه بالذكاء الاصطناعي",
         "cache_affinity": "تبقى المحادثة على هذا النموذج (ارتباط الذاكرة المؤقتة)",
         "single_candidate": "النموذج الوحيد الذي كان يمكنه الرد",
-        "experiment": "اختارته تجربة",
         "orchestrator": "اختاره منسّق",
         "ranking_decision_model": "اختاره نموذج القرار",
         "policy": "قررته سياسة {{policy}}",

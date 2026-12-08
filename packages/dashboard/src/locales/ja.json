@@ -4329,7 +4329,6 @@
         "auxiliary_request": "付随リクエスト、AI ルーティングなしで router のルールが処理",
         "cache_affinity": "会話はこのモデルに留まる（キャッシュアフィニティ）",
         "single_candidate": "応答できる唯一のモデル",
-        "experiment": "実験が選択",
         "orchestrator": "オーケストレーターが選択",
         "ranking_decision_model": "判断モデルが選択",
         "policy": "ポリシー {{policy}} が決定",

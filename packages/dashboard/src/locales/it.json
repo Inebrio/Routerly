@@ -4368,7 +4368,6 @@
         "auxiliary_request": "richiesta accessoria, servita dalla regola del router senza routing AI",
         "cache_affinity": "la conversazione resta su questo modello (affinità di cache)",
         "single_candidate": "l'unico modello che poteva rispondere",
-        "experiment": "scelto da un esperimento",
         "orchestrator": "scelto da un orchestratore",
         "ranking_decision_model": "scelto dal modello decisionale",
         "policy": "ha deciso la policy {{policy}}",

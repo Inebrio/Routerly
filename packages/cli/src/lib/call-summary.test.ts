@@ -44,6 +44,36 @@ describe('callSummaryLines', () => {
     expect(text).not.toContain('Served by');
   });
 
+  it('an experiment call has an Experiment section before Decision, with the variant, its router and the pick in words (ROUT-1304)', () => {
+    const s = summary();
+    s.experiment = { id: 'e1', name: 'Prompt A vs B', variantId: 'v-a', variantName: 'Arm A', routerId: 'rt-a', pick: 'sticky_kept' };
+    const text = callSummaryLines(s).join('\n');
+    expect(text).toMatch(/Experiment\n  Prompt A vs B: variant Arm A, router rt-a\n  Variant chosen: sticky, the caller keeps the variant it had\nDecision/);
+    expect(callSummaryLines(summary()).join('\n')).not.toContain('Experiment');
+  });
+
+  it('words every pick, and says when it was not recorded (ROUT-1304)', () => {
+    const words = { only_variant: 'the only usable variant', round_robin: 'round robin, its turn', weighted_draw: 'drawn by weight',
+      sticky_kept: 'sticky, the caller keeps the variant it had', sticky_first_draw: 'sticky, first call of the caller: drawn by weight and remembered',
+      sticky_no_key: 'sticky, but the request carried nothing to recognise the caller: drawn by weight' } as const;
+    for (const [pick, text] of Object.entries(words)) {
+      const s = summary();
+      s.experiment = { id: 'e1', variantId: 'v-a', routerId: 'rt', pick: pick as keyof typeof words };
+      expect(callSummaryLines(s).join('\n')).toContain(`Variant chosen: ${text}`);
+    }
+    const old = summary();
+    old.experiment = { id: 'e1', variantId: 'v-a', routerId: 'rt' };
+    expect(callSummaryLines(old).join('\n')).toContain('Variant chosen: not recorded (call made before the reason was recorded)');
+  });
+
+  it('ids without names, deleted experiment and variant, variant not recorded (ROUT-1304)', () => {
+    const s = summary();
+    s.experiment = { id: 'e1', deleted: true, variantId: 'v-x', variantDeleted: true, routerId: 'rt' };
+    expect(callSummaryLines(s).join('\n')).toContain('  e1 (deleted): variant v-x (removed), router rt');
+    s.experiment = { id: 'e1', routerId: 'rt' };
+    expect(callSummaryLines(s).join('\n')).toContain('  e1: variant not recorded, router rt');
+  });
+
   it('an own call points to its client request', () => {
     const own: CallSummary = { recordId: 'k', callType: 'routing', purpose: 'llm', parent: { traceId: 't', recordId: 'p' }, response: { outcome: 'success', outputTokens: 5, providerMs: 10, totalMs: null, totalUnavailable: 'own_call', ttftUnavailable: 'not_streamed', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', routingMs: null, modelId: 'small' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.001, requestTotalExcludes: [], requestTotalCalls: 1 } };
     expect(callSummaryLines(own).join('\n')).toContain('Belongs to the client request p');

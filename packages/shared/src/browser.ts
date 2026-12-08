@@ -56,6 +56,7 @@ export type {
 // Experiments (T70) — plain data plus pure functions
 export {
   EXPERIMENT_ROTATIONS,
+  EXPERIMENT_PICK_REASONS,
   STICKY_KEYS,
   ROTATION_CATALOG,
   STICKY_KEY_CATALOG,
@@ -67,6 +68,7 @@ export {
 export type {
   ExperimentConfig,
   ExperimentRotation,
+  ExperimentPickReason,
   ExperimentRotationMeta,
   ExperimentStickyKey,
   ExperimentVariant,

@@ -4329,7 +4329,6 @@
         "auxiliary_request": "accessory request, served by the router rule without AI routing",
         "cache_affinity": "the conversation stays on this model (cache affinity)",
         "single_candidate": "the only model that could answer",
-        "experiment": "chosen by an experiment",
         "orchestrator": "chosen by an orchestrator",
         "ranking_decision_model": "chosen by the decision model",
         "policy": "decided by the {{policy}}",

@@ -4329,7 +4329,6 @@
         "auxiliary_request": "yardımcı istek, router kuralıyla AI yönlendirmesi olmadan sunuldu",
         "cache_affinity": "konuşma bu modelde kalıyor (önbellek yakınlığı)",
         "single_candidate": "yanıt verebilen tek model",
-        "experiment": "bir deney seçti",
         "orchestrator": "bir orkestratör seçti",
         "ranking_decision_model": "karar modeli seçti",
         "policy": "{{policy}} politikası karar verdi",

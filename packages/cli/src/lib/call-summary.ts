@@ -1,4 +1,4 @@
-import type { CallSummary } from '@routerly/shared';
+import type { CallSummary, ExperimentPickReason } from '@routerly/shared';
 import { fmtUsd } from './fmt.js';
 import { effortReasonText, skipReasonText } from './call-config.js';
 
@@ -38,6 +38,25 @@ function requestTotalLine(c: CallSummary['cost']): string {
     + `${c.requestTotalExcludes.includes('cost_unknown') ? ' (partial: some costs unknown)' : ''}`;
 }
 
+const PICK_TEXT: Record<ExperimentPickReason, string> = {
+  only_variant: 'the only usable variant',
+  round_robin: 'round robin, its turn',
+  weighted_draw: 'drawn by weight',
+  sticky_kept: 'sticky, the caller keeps the variant it had',
+  sticky_first_draw: 'sticky, first call of the caller: drawn by weight and remembered',
+  sticky_no_key: 'sticky, but the request carried nothing to recognise the caller: drawn by weight',
+};
+
+/** The Experiment section (ROUT-1304): names when the caller may read experiments, ids otherwise. */
+function experimentLines(x: NonNullable<CallSummary['experiment']>): string[] {
+  const variant = x.variantId === undefined ? 'not recorded' : `${x.variantName ?? x.variantId}${x.variantDeleted ? ' (removed)' : ''}`;
+  return [
+    'Experiment',
+    `  ${x.name ?? x.id}${x.deleted ? ' (deleted)' : ''}: variant ${variant}, router ${x.routerId}`,
+    `  Variant chosen: ${x.pick ? PICK_TEXT[x.pick] : 'not recorded (call made before the reason was recorded)'}`,
+  ];
+}
+
 /** Lines of `routerly report call`: the service's CallSummary worded for the terminal (the service sends codes and numbers). */
 export function callSummaryLines(s: CallSummary): string[] {
   const out: string[] = [];
@@ -59,6 +78,7 @@ export function callSummaryLines(s: CallSummary): string[] {
   if (e.before != null) out.push(`  Estimate (Routerly): ${n(e.before)} before${e.afterOptimizers != null ? `, ${n(e.afterOptimizers)} after optimizers` : ''}${e.afterCompactor != null ? `, ${n(e.afterCompactor)} after compactor` : ''}${e.partial ? ' (partial: images, documents or redacted thinking not counted)' : ''}`);
   const asked = [q.effort && `effort ${q.effort}`, q.verbosity && `verbosity ${q.verbosity}`, q.maxOutputTokens != null && `max output ${q.maxOutputTokens}`, q.thinking && `thinking ${q.thinking}`].filter(Boolean);
   out.push(`  Settings asked: ${asked.length > 0 ? asked.join(', ') : 'none'}`);
+  if (s.experiment) out.push(...experimentLines(s.experiment));
   out.push('Decision');
   if (d.reason === 'not_served') out.push(`  Not served: Routerly refused the call before calling any model${s.response.error ? ` (${s.response.error})` : ''}`);
   else out.push(`  Served by ${d.servedModel}${d.changed === true ? ' (changed by the router)' : d.changed === false ? '' : ' (change unknown)'}; reason: ${d.reason}${d.decisivePolicy ? ` (${d.decisivePolicy.type}, weight ${d.decisivePolicy.weight}, advantage ${d.decisivePolicy.advantage})` : ''}${d.tie ? `, tie between ${d.tie.models.join(', ')}` : ''}`);

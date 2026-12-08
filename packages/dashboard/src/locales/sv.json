@@ -4329,7 +4329,6 @@
         "auxiliary_request": "hjälpförfrågan, betjänad av routerns regel utan AI-routning",
         "cache_affinity": "konversationen stannar på denna modell (cache-affinitet)",
         "single_candidate": "den enda modell som kunde svara",
-        "experiment": "vald av ett experiment",
         "orchestrator": "vald av en orkestrerare",
         "ranking_decision_model": "vald av beslutsmodellen",
         "policy": "beslutad av policyn {{policy}}",

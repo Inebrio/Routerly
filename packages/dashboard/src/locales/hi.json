@@ -4329,7 +4329,6 @@
         "auxiliary_request": "सहायक अनुरोध, router के नियम ने AI राउटिंग के बिना सर्व किया",
         "cache_affinity": "बातचीत इसी मॉडल पर बनी रहती है (कैश एफ़िनिटी)",
         "single_candidate": "उत्तर दे सकने वाला एकमात्र मॉडल",
-        "experiment": "एक प्रयोग ने चुना",
         "orchestrator": "एक ऑर्केस्ट्रेटर ने चुना",
         "ranking_decision_model": "निर्णय मॉडल ने चुना",
         "policy": "{{policy}} नीति ने तय किया",
