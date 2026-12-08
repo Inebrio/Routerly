@@ -1446,7 +1446,8 @@
         "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。",
         "traceContentRetention": "捕获文本保留时间（小时）",
         "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。",
-        "useDetectedUrl": "使用此地址"
+        "useDetectedUrl": "使用此地址",
+        "detectedUrlLoopback": "您正在本机访问，因此没有可建议的网络地址：请从其他设备打开控制台，或手动填写地址。"
       },
       "internationalization": {
         "heading": "国际化",

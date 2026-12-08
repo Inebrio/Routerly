@@ -1446,7 +1446,8 @@
         "retentionHint": "Bruk/faktureringhistorikk som er eldre enn så mange dager, eller som overstiger denne størrelsen, slippes fra den aktive loggen. La begge være tomme for ingen oppbevaringsgrense.",
         "traceContentRetention": "Bevaring av fanget tekst (timer)",
         "traceContentRetentionHint": "Hvor lenge fanget prompt- og responstekst oppbevares i spor før det slettes automatisk. Standard 24. 0 = lagres aldri. Når du senker dette, slettes eldre tekst innen ett minutt.",
-        "useDetectedUrl": "Bruk denne adressen"
+        "useDetectedUrl": "Bruk denne adressen",
+        "detectedUrlLoopback": "Du surfer fra denne maskinen, så det finnes ingen nettverksadresse å foreslå: åpne dashbordet fra en annen enhet, eller skriv inn adressen."
       },
       "internationalization": {
         "heading": "Internasjonalisering",

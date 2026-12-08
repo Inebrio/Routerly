@@ -1446,7 +1446,8 @@
         "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție.",
         "traceContentRetention": "Păstrare text capturat (ore)",
         "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut.",
-        "useDetectedUrl": "Folosește această adresă"
+        "useDetectedUrl": "Folosește această adresă",
+        "detectedUrlLoopback": "Navigați de pe această mașină, deci nu există o adresă de rețea de sugerat: deschideți panoul de pe alt dispozitiv sau introduceți adresa."
       },
       "internationalization": {
         "heading": "Internaționalizare",

@@ -1446,7 +1446,8 @@
         "retentionHint": "Matumizi/historia ya malipo ya zamani kuliko siku hii nyingi, au inayozidi ukubwa huu, iva kuanguka kutoka kwa goria lililotumiwa. Acha zote mbili tupu kwa hakuna kiwango cha kutengeneza.",
         "traceContentRetention": "Muda wa kuhifadhi maandishi yaliyogunduliwa (masaa)",
         "traceContentRetentionHint": "Muda gani maandishi ya maelezo na majibu yaliyogunduliwa yanahifadhiwa katika nasibu kabla ya kufutwa moja kwa moja. Chaguo la asili ni 24. 0 = hayahifadhiwi kamwe. Ukishusha thamani hii, maandishi ya zamani hufutwa ndani ya dakika moja.",
-        "useDetectedUrl": "Tumia anwani hii"
+        "useDetectedUrl": "Tumia anwani hii",
+        "detectedUrlLoopback": "Unavinjari kutoka mashine hii, kwa hiyo hakuna anwani ya mtandao ya kupendekeza: fungua dashibodi kutoka kifaa kingine, au andika anwani."
       },
       "internationalization": {
         "heading": "Ubinafsi wa dunia",

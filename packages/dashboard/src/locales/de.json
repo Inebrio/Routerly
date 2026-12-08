@@ -1446,7 +1446,8 @@
         "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit.",
         "traceContentRetention": "Aufbewahrungsdauer erfasster Texte (Stunden)",
         "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht.",
-        "useDetectedUrl": "Diese Adresse verwenden"
+        "useDetectedUrl": "Diese Adresse verwenden",
+        "detectedUrlLoopback": "Sie greifen von diesem Rechner zu, daher gibt es keine Netzwerkadresse vorzuschlagen: Öffnen Sie das Dashboard von einem anderen Gerät oder geben Sie die Adresse ein."
       },
       "internationalization": {
         "heading": "Internationalisierung",

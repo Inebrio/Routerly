@@ -1446,7 +1446,8 @@
         "retentionHint": "Tätä päivämäärää vanhempi tai tämän koon ylittävä käyttö-/laskutushistoria poistetaan aktiivisesta lokista. Jätä molemmat tyhjäksi, jos säilytysrajaa ei haluta.",
         "traceContentRetention": "Tallennetun tekstin säilytysaika (tunteina)",
         "traceContentRetentionHint": "Kuinka kauan kaapatut kehotteet ja vastaukset säilytetään jäljityksissä ennen kuin ne poistetaan automaattisesti. Oletus 24. 0 = ei koskaan tallenneta. Kun alennat arvoa, vanhat tekstit poistetaan minuutin sisällä.",
-        "useDetectedUrl": "Käytä tätä osoitetta"
+        "useDetectedUrl": "Käytä tätä osoitetta",
+        "detectedUrlLoopback": "Selaat tältä koneelta, joten ehdotettavaa verkko-osoitetta ei ole: avaa hallintapaneeli toiselta laitteelta tai kirjoita osoite."
       },
       "internationalization": {
         "heading": "Kansainvälistäminen",

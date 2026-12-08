@@ -1446,7 +1446,8 @@
         "retentionHint": "Histórico de uso/faturamento mais antigo que esse número de dias, ou excedendo esse tamanho, é descartado do log ativo. Deixe ambos vazios para nenhum limite de retenção.",
         "traceContentRetention": "Retenção do texto capturado (horas)",
         "traceContentRetentionHint": "Por quanto tempo o texto capturado do prompt e da resposta é mantido nos rastros antes de ser excluído automaticamente. Padrão 24. 0 = nunca armazenado. Se diminuir, textos antigos são excluídos em até um minuto.",
-        "useDetectedUrl": "Usar este endereço"
+        "useDetectedUrl": "Usar este endereço",
+        "detectedUrlLoopback": "Você está navegando desta máquina, então não há endereço de rede para sugerir: abra o painel de outro dispositivo ou digite o endereço."
       },
       "internationalization": {
         "heading": "Internacionalização",

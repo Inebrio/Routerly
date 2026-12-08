@@ -1446,7 +1446,8 @@
         "retentionHint": "이 며칠보다 오래되거나 이 크기를 초과하는 사용량/청구 기록은 활성 로그에서 삭제됩니다. 보존 제한이 없으려면 둘 다 비워두세요.",
         "traceContentRetention": "캡처된 텍스트 보관 기간(시간)",
         "traceContentRetentionHint": "캡처된 프롬프트 및 응답 텍스트가 자동으로 삭제되기 전에 트레이스에 유지되는 시간입니다. 기본값 24. 0 = 저장하지 않음. 값을 줄일 경우 오래된 텍스트는 1분 이내 삭제됩니다.",
-        "useDetectedUrl": "이 주소 사용"
+        "useDetectedUrl": "이 주소 사용",
+        "detectedUrlLoopback": "이 컴퓨터에서 접속 중이므로 제안할 네트워크 주소가 없습니다. 다른 기기에서 대시보드를 열거나 주소를 직접 입력하세요."
       },
       "internationalization": {
         "heading": "국제화",

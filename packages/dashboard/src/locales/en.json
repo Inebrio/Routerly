@@ -1446,7 +1446,8 @@
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit.",
         "traceContentRetention": "Captured text retention (hours)",
         "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
-        "useDetectedUrl": "Use this address"
+        "useDetectedUrl": "Use this address",
+        "detectedUrlLoopback": "You are browsing from this machine, so there is no network address to suggest: open the dashboard from another device, or type the address."
       },
       "internationalization": {
         "heading": "Internationalization",

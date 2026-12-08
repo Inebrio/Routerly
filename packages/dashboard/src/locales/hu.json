@@ -1446,7 +1446,8 @@
         "retentionHint": "Az ennyi napnál régebbi vagy ezt a méretet meghaladó használat/számlázási előzmények az aktív naplóból kikerülnek. Hagyja üresen a megőrzési korlát nélkül.",
         "traceContentRetention": "Rögzített szöveg megőrzése (órában)",
         "traceContentRetentionHint": "Mennyi ideig maradnak meg a rögzített prompt és válasz szövegek a trace-ekben, mielőtt automatikusan törlésre kerülnének. Alapértelmezett 24. 0 = soha nem tárolja. Ha csökkented, az idősebb szövegek egy percen belül törlődnek.",
-        "useDetectedUrl": "Ennek a címnek a használata"
+        "useDetectedUrl": "Ennek a címnek a használata",
+        "detectedUrlLoopback": "Erről a gépről böngészik, így nincs javasolható hálózati cím: nyissa meg az irányítópultot egy másik eszközről, vagy írja be a címet."
       },
       "internationalization": {
         "heading": "Nemzetköziesítés",

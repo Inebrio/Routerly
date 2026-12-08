@@ -16,7 +16,7 @@ function LoopbackNotice({ style }: { style: CSSProperties | undefined }) {
   const { t } = useTranslation();
   const canSettings = useAuth().can('settings:read');
   return (
-    <div className="notice-warning" role="status" data-testid="gateway-url-notice" style={style}>
+    <div className="notice-warning" role="note" data-testid="gateway-url-notice" style={style}>
       <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
       <span>
         {canSettings

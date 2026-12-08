@@ -1446,7 +1446,8 @@
         "retentionHint": "Histórico de utilização/cobrança mais antigo do que muitos dias, ou excedendo este tamanho, é descartado do registo ativo. Deixe ambos vazios para sem limite de retenção.",
         "traceContentRetention": "Retenção do texto capturado (horas)",
         "traceContentRetentionHint": "Quanto tempo o texto capturado do prompt e da resposta é guardado nas traces antes de ser eliminado automaticamente. Padrão 24. 0 = nunca armazenado. Ao reduzir este valor, texto mais antigo é apagado em menos de um minuto.",
-        "useDetectedUrl": "Usar este endereço"
+        "useDetectedUrl": "Usar este endereço",
+        "detectedUrlLoopback": "Está a navegar a partir desta máquina, por isso não há endereço de rede para sugerir: abra o painel noutro dispositivo ou escreva o endereço."
       },
       "internationalization": {
         "heading": "Internacionalização",

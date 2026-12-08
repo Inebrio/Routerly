@@ -1446,7 +1446,8 @@
         "retentionHint": "Bu qədər gündən köhnə, ya da bu ölçüdən çox olan istifadə/hesablaşma tarixçəsi aktiv jurnaldan silinir. Saxlama limiti olmaması üçün hər ikisini boş qoyun.",
         "traceContentRetention": "Yazılmış mətnin saxlanma müddəti (saat)",
         "traceContentRetentionHint": "Yazılmış prompt və cavab mətninin izlərdə avtomatik silinməzdən əvvəl saxlanma müddəti. Varsayılan 24. 0 = heç vaxt saxlanmır. Azaldanda, köhnə mətn bir dəqiqə içində silinir.",
-        "useDetectedUrl": "Bu ünvandan istifadə et"
+        "useDetectedUrl": "Bu ünvandan istifadə et",
+        "detectedUrlLoopback": "Bu maşından baxırsınız, ona görə təklif ediləcək şəbəkə ünvanı yoxdur: idarə panelini başqa cihazdan açın və ya ünvanı yazın."
       },
       "internationalization": {
         "heading": "Beynəlmiləlləşdirmə",

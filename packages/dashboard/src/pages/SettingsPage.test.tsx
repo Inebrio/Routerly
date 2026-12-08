@@ -368,7 +368,15 @@ describe('SettingsGeneralTab', () => {
     expect((screen.getByLabelText('Public URL') as HTMLInputElement).value).toBe('http://192.168.1.37:3000');
     expect(mockUpdateSettings).not.toHaveBeenCalled();
     // Already filled: nothing left to do.
-    expect(use).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+  });
+
+  it('"Use this address" is not offered for a loopback address, with a note saying why', async () => {
+    mockGetSettings.mockResolvedValue({ ...baseSettings, publicUrl: '', detectedUrl: 'http://localhost:3000' } as never);
+    renderGeneral();
+    await waitFor(() => screen.getByLabelText('Public URL'));
+    expect(screen.queryByRole('button', { name: 'Use this address' })).toBeNull();
+    expect(screen.getByText(/no network address to suggest/)).toBeTruthy();
   });
 
   it('"Use this address" is disabled without settings:write, absent with no detected address', async () => {

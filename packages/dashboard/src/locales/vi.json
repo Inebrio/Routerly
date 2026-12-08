@@ -1446,7 +1446,8 @@
         "retentionHint": "Lịch sử sử dụng/thanh toán cũ hơn số ngày này, hoặc vượt quá kích thước này, bị loại khỏi nhật ký hoạt động. Để trống cả hai để không có giới hạn giữ lại.",
         "traceContentRetention": "Lưu trữ văn bản đã ghi lại (giờ)",
         "traceContentRetentionHint": "Thời gian lưu giữ văn bản lời nhắc và phản hồi trong bản ghi truy vết trước khi tự động xóa. Mặc định 24. 0 = không lưu. Khi giảm thời gian này, văn bản cũ sẽ bị xóa trong vòng một phút.",
-        "useDetectedUrl": "Dùng địa chỉ này"
+        "useDetectedUrl": "Dùng địa chỉ này",
+        "detectedUrlLoopback": "Bạn đang truy cập từ chính máy này nên không có địa chỉ mạng để gợi ý: hãy mở bảng điều khiển từ thiết bị khác hoặc nhập địa chỉ."
       },
       "internationalization": {
         "heading": "Quốc tế hóa",

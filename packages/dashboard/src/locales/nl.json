@@ -1446,7 +1446,8 @@
         "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet.",
         "traceContentRetention": "Bewaring van vastgelegde tekst (uren)",
         "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd.",
-        "useDetectedUrl": "Dit adres gebruiken"
+        "useDetectedUrl": "Dit adres gebruiken",
+        "detectedUrlLoopback": "U surft vanaf deze machine, dus er is geen netwerkadres om voor te stellen: open het dashboard vanaf een ander apparaat of typ het adres."
       },
       "internationalization": {
         "heading": "Internationalisering",

@@ -1446,7 +1446,8 @@
         "retentionHint": "La cronologia di utilizzo/fatturazione più vecchia di questo numero di giorni o che supera questa dimensione viene rimossa dal registro attivo. Lascia entrambi i campi vuoti per nessun limite di conservazione.",
         "traceContentRetention": "Conservazione del testo catturato (ore)",
         "traceContentRetentionHint": "Per quanto tempo il testo di prompt e risposte catturato resta nelle tracce prima di essere eliminato automaticamente. Predefinito 24. 0 = mai salvato. Se lo riduci, il testo più vecchio viene eliminato entro un minuto.",
-        "useDetectedUrl": "Usa questo indirizzo"
+        "useDetectedUrl": "Usa questo indirizzo",
+        "detectedUrlLoopback": "Stai navigando da questa macchina, quindi non c'è un indirizzo di rete da suggerire: apri la dashboard da un altro dispositivo oppure scrivi l'indirizzo."
       },
       "internationalization": {
         "heading": "Internazionalizzazione",

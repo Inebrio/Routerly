@@ -1446,7 +1446,8 @@
         "retentionHint": "L'historique d'utilisation/facturation plus ancien que ce nombre de jours, ou dépassant cette taille, est supprimé du journal actif. Laissez les deux vides pour aucune limite de rétention.",
         "traceContentRetention": "Conservation du texte capturé (heures)",
         "traceContentRetentionHint": "Durée de conservation des instructions et réponses capturées dans les traces avant suppression automatique. Par défaut 24. 0 = jamais stocké. En réduisant cette valeur, les textes plus anciens sont supprimés en moins d'une minute.",
-        "useDetectedUrl": "Utiliser cette adresse"
+        "useDetectedUrl": "Utiliser cette adresse",
+        "detectedUrlLoopback": "Vous naviguez depuis cette machine, il n'y a donc pas d'adresse réseau à proposer : ouvrez le tableau de bord depuis un autre appareil ou saisissez l'adresse."
       },
       "internationalization": {
         "heading": "Internationalisation",

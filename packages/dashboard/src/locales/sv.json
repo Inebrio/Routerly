@@ -1446,7 +1446,8 @@
         "retentionHint": "Användnings-/faktureringshistorik som är äldre än denna tid eller överskrider denna storlek, tas bort från den aktiva loggen. Lämna båda tomma för ingen bevarandebegränsning.",
         "traceContentRetention": "Behållningstid för insamlad text (timmar)",
         "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut.",
-        "useDetectedUrl": "Använd den här adressen"
+        "useDetectedUrl": "Använd den här adressen",
+        "detectedUrlLoopback": "Du surfar från den här datorn, så det finns ingen nätverksadress att föreslå: öppna instrumentpanelen från en annan enhet eller skriv adressen."
       },
       "internationalization": {
         "heading": "Internationalisering",

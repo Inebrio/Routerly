@@ -1446,7 +1446,8 @@
         "retentionHint": "Historia użycia/rozliczeń starsza niż ta liczba dni lub przekraczająca ten rozmiar zostaje usunięta z aktywnego dziennika. Pozostaw oba puste, aby nie było limitu zatrzymania.",
         "traceContentRetention": "Przechowywanie przechwyconego tekstu (w godzinach)",
         "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty.",
-        "useDetectedUrl": "Użyj tego adresu"
+        "useDetectedUrl": "Użyj tego adresu",
+        "detectedUrlLoopback": "Przeglądasz z tego komputera, więc nie ma adresu sieciowego do zaproponowania: otwórz panel z innego urządzenia albo wpisz adres."
       },
       "internationalization": {
         "heading": "Internacjonalizacja",

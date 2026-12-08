@@ -1446,7 +1446,8 @@
         "retentionHint": "Riwayat penggunaan/penagihan lebih lama dari hari-hari ini, atau melebihi ukuran ini, dihapus dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi.",
         "traceContentRetention": "Penyimpanan teks dirakam (jam)",
         "traceContentRetentionHint": "Berapa lama teks arahan dan respons yang dirakam disimpan dalam jejak sebelum dipadam secara automatik. Lalai 24. 0 = tidak disimpan langsung. Apabila anda menurunkannya, teks lama dipadam dalam masa satu minit.",
-        "useDetectedUrl": "Guna alamat ini"
+        "useDetectedUrl": "Guna alamat ini",
+        "detectedUrlLoopback": "Anda melayari dari mesin ini, jadi tiada alamat rangkaian untuk dicadangkan: buka papan pemuka dari peranti lain, atau taip alamatnya."
       },
       "internationalization": {
         "heading": "Internasionalisasi",

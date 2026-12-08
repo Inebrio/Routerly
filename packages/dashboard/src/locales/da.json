@@ -1446,7 +1446,8 @@
         "retentionHint": "Forbrugs-/faktureringshistorik ældre end dette antal dage, eller der overstiger denne størrelse, fjernes fra den aktive log. Lad begge stå tomme for ingen opbevaringsgrænse.",
         "traceContentRetention": "Opbevaring af fanget tekst (timer)",
         "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut.",
-        "useDetectedUrl": "Brug denne adresse"
+        "useDetectedUrl": "Brug denne adresse",
+        "detectedUrlLoopback": "Du browser fra denne maskine, så der er ingen netværksadresse at foreslå: åbn dashboardet fra en anden enhed, eller skriv adressen."
       },
       "internationalization": {
         "heading": "Internationalisering",

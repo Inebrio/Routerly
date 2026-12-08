@@ -1446,7 +1446,8 @@
         "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání.",
         "traceContentRetention": "Doba uchování zachyceného textu (hodiny)",
         "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty.",
-        "useDetectedUrl": "Použít tuto adresu"
+        "useDetectedUrl": "Použít tuto adresu",
+        "detectedUrlLoopback": "Prohlížíte z tohoto počítače, takže není co navrhnout jako síťovou adresu: otevřete panel z jiného zařízení nebo adresu zadejte."
       },
       "internationalization": {
         "heading": "Internacionalizace",

@@ -1446,7 +1446,8 @@
         "retentionHint": "Ang kasaysayan ng usage/billing na mas matanda sa bilang na ito ng araw, o lumagpas sa laking ito, ay tinatanggal mula sa aktibong log. Iwanang blangko ang dalawa upang walang limitasyon sa retention.",
         "traceContentRetention": "Pagtagal ng pag-iingat ng nakuha na teksto (oras)",
         "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto.",
-        "useDetectedUrl": "Gamitin ang address na ito"
+        "useDetectedUrl": "Gamitin ang address na ito",
+        "detectedUrlLoopback": "Nagba-browse ka mula sa makinang ito, kaya walang network address na maimumungkahi: buksan ang dashboard mula sa ibang device, o i-type ang address."
       },
       "internationalization": {
         "heading": "Pandaigdigang wika",
