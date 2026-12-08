@@ -2555,9 +2555,19 @@ export interface UsageRecord {
   cost: number | null;
   /** Latency in ms (from forwarding start to last byte received) */
   latencyMs: number;
-  /** Time to first token in ms (streaming only) */
+  /**
+   * Time to first token in ms: from the provider call start to the first output chunk (text, thinking or tool call).
+   * Streaming only, absent when not streamed or not measured. Records written before 0.6.2 stored `latencyMs` on
+   * non-streamed answers: read it with the shared `streamedTtftMs`.
+   */
   ttftMs?: number;
-  /** Tokens per second: (inputTokens + outputTokens) / (latencyMs / 1000) */
+  /** Output chunks of a streamed answer (text, thinking or tool call), same definition as `ttftMs`. Absent before 0.6.2. */
+  outputChunks?: number;
+  /**
+   * Generation speed: outputTokens / ((latencyMs - ttftMs) / 1000), shared `outputTokensPerSec` (ROUT-1297).
+   * Written only when measurable. Records written before 0.6.2 stored (input + output) / latency: never read it,
+   * recompute from the raw fields.
+   */
   tokensPerSec?: number;
   outcome: CallOutcome;
   errorMessage?: string;
