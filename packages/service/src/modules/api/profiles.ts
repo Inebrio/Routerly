@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, windowPacingConfigIssues, inertiaPolicyIssues } from '@routerly/shared';
+import { RANKING_ALGORITHMS, SELECTOR_TYPES, ROUTING_POLICY_TYPES, supportsRoutingProfile, windowPacingConfigIssues, inertiaPolicyIssues } from '@routerly/shared';
 import { decisionPolicyFields, rankingDecisionError, rankingDecisionSchema } from './ranking-decision.js';
 import type { RoutingProfile } from '@routerly/shared';
 import type { Permission, Profile, ProfileKind, RouterConfig, RoutingPolicy } from '@routerly/shared';
@@ -185,6 +185,9 @@ const assignSchema = z.object({
   optimizer: z.union([z.string(), z.null(), customMode]).optional(),
   security: z.union([z.string(), z.null(), customMode]).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one kind must be provided' });
+
+/** Message of the 422 `routing_profile_unsupported` (ROUT-937). */
+const ROUTING_PROFILE_UNSUPPORTED_MSG = 'A routing profile cannot be assigned to an orchestrator: it orders its candidate routers with its own routing policies and ranking algorithm.';
 
 /**
  * 400 body of the error contract for a body the schema refuses: an invalid callConfig gets the same code as on
@@ -402,7 +405,18 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     const body = parsed.data;
 
-    if (!(await readConfig('routers')).some(p => p.id === req.params.id)) return reply.status(404).send({ error: 'Not found' });
+    const routers = await readConfig('routers');
+    const idx = routers.findIndex(p => p.id === req.params.id);
+    if (idx === -1) return reply.status(404).send({ error: 'Not found' });
+    // Assigning a profile where routing never reads one is refused before anything is written, so a body that
+    // also assigns other kinds changes nothing. `{ mode: 'custom' }` stays allowed: it only removes a binding.
+    if (typeof body.routing === 'string' && !supportsRoutingProfile(routers[idx]!.kind)) {
+      return reply.status(422).send({
+        error: 'routing_profile_unsupported',
+        message: ROUTING_PROFILE_UNSUPPORTED_MSG,
+        fields: [{ path: 'routing', message: ROUTING_PROFILE_UNSUPPORTED_MSG }],
+      });
+    }
 
     // undefined removes the key, null clears it to null, a value sets it. Checked
     // against the profiles that exist now; the router itself is changed under the lock below.

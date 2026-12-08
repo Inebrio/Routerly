@@ -1,13 +1,4 @@
-import type { RouterKind, RoutingPolicy } from '@routerly/shared';
-
-/**
- * Policy types that score a Router candidate as a whole (weight/health/rate-limit/
- * fairness/performance/budget-remaining). Every other type (`cheapest`, `capability`,
- * `context`, `llm`, `semantic-intent`, `model-preference`) picks among a *pool of
- * models* — an Orchestrator has no models of its own to score, so those types are
- * rejected at write time instead of being silently stored and ignored.
- */
-export const ORCHESTRATOR_POLICY_TYPES: RoutingPolicy['type'][] = ['health', 'rate-limit', 'fairness', 'performance', 'budget-remaining'];
+import { ORCHESTRATOR_POLICY_TYPES, type RouterKind, type RoutingPolicy } from '@routerly/shared';
 
 /**
  * Validates a router's `policies` array at write time. Returns the 400 error
@@ -16,7 +7,7 @@ export const ORCHESTRATOR_POLICY_TYPES: RoutingPolicy['type'][] = ['health', 'ra
  */
 export function validateOrchestratorPolicies(kind: RouterKind, policies: RoutingPolicy[] | undefined): { message: string; indexes: number[] } | null {
   if (kind !== 'orchestrator' || !policies) return null;
-  const indexes = policies.flatMap((p, i) => (ORCHESTRATOR_POLICY_TYPES.includes(p.type) ? [] : [i]));
+  const indexes = policies.flatMap((p, i) => ((ORCHESTRATOR_POLICY_TYPES as readonly string[]).includes(p.type) ? [] : [i]));
   if (indexes.length === 0) return null;
   return {
     message: `Orchestrators only support these policy types: ${ORCHESTRATOR_POLICY_TYPES.join(', ')} (got: ${indexes.map(i => policies[i]!.type).join(', ')})`,

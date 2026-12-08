@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
 import { contextPolicyError, decisionPolicyProblems, inertiaProblems, policiesConfigError, policyErrorText } from './routingPolicyValidation';
 import { ReadOnlyFieldset } from './ProfileDraftControls';
-import { ORCHESTRATOR_POLICY_TYPES } from '../pages/router/RouterOrchestratorTab';
+import { ORCHESTRATOR_POLICY_TYPES } from '@routerly/shared';
 import i18n from '../i18n';
 
 vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
