@@ -93,7 +93,7 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
           {calls.map(c => (
             <tr key={c.recordId} data-metric-scope="routing-call" {...rowLink(`/dashboard/usage/${c.recordId}`)}>
               <td>{c.purpose ? routingPurposeLabel(t, c.purpose) : t('usage.summary.notRecorded')}</td>
-              <td className="mono">{c.modelId}</td>
+              <td className="mono" style={{ whiteSpace: 'nowrap' }}>{c.modelId}</td>
               <td style={{ textAlign: 'right' }}>{c.inputTokens == null && c.outputTokens == null ? t('usage.detail.unavailable.tokens_unknown') : `${formatTokens(c.inputTokens)} / ${formatTokens(c.outputTokens)}`}</td>
               <td style={{ textAlign: 'right' }}>{formatDuration(c.latencyMs)}</td>
               <td style={{ textAlign: 'right' }}>{c.costUsd == null ? t('usage.detail.unavailable.cost_unknown') : formatCallCost(c.costUsd)}</td>
@@ -149,6 +149,8 @@ export function DecisionSection({ s, record }: { s: CallSummary; record: UsageRe
     const policy = d.decisivePolicy ? policyLabel(t, d.decisivePolicy.type) : '';
     const items: FactItem[] = [[t('usage.detail.decision.reason'), t(`usage.summary.reason.${d.reason}`, { policy })]];
     if (d.attempts > 1) items.push([t('usage.summary.attempts'), n(d.attempts)]);
+    // One routing call: its row in the table already says its time.
+    if (s.response.routingMs != null && calls.length !== 1) items.push([t('usage.summary.routingTime'), <Metric name="latency.routing">{formatDuration(s.response.routingMs)}</Metric>]);
     if (d.tie) items.push([t('usage.summary.tie'), d.tie.models.join(', ')]);
     if (d.tier) items.push([t('usage.detail.decision.tier'), `${t(`usage.detail.decision.tierLevel.${d.tier}`, { defaultValue: d.tier })}${record.callConfig?.source ? ` (${t(`usage.detail.decision.tierSource.${record.callConfig.source}`)})` : ''}`]);
     // Fixed effort per task (ROUT-1251): the effort sent and where it came from; an unknown code reads as a generic text.
@@ -219,7 +221,6 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
   if (r.stopReason) items.push([t('usage.summary.stopReason'), t(`usage.summary.stopReasons.${r.stopReason}`, { defaultValue: r.stopReason })]);
   if (r.toolCalls != null) items.push([t('usage.summary.toolCalls'), n(r.toolCalls)]);
   if (!notCalled) items.push([t('usage.detail.provider.latency'), <Metric name="latency.provider">{formatDuration(r.providerMs)}</Metric>, t('usage.detail.provider.latencyHint')]);
-  if (r.routingMs != null) items.push([t('usage.summary.routingTime'), <Metric name="latency.routing">{formatDuration(r.routingMs)}</Metric>]);
   if (!notCalled) items.push([t('usage.record.fields.ttft'), maybe(r.ttftUnavailable ?? (r.ttftMs == null ? 'not_measured' : undefined), <Metric name="ttft">{formatDuration(r.ttftMs ?? null)}</Metric>), t('usage.detail.provider.ttftHint')]);
   if (!notCalled) items.push([t('usage.detail.provider.speed'), maybe(r.tokensPerSec == null ? (r.tokensPerSecUnavailable ?? 'not_measured') : undefined, <Metric name="speed">{`${Math.round((r.tokensPerSec ?? 0) * 10) / 10} tok/s`}</Metric>), t('usage.detail.provider.speedHint')]);
   const failure = record.errorMessage ?? r.error;
@@ -237,6 +238,11 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
   );
 }
 
+/** The compactor's tokens before → after; one number when it changed nothing. */
+const tokensFact = (t: TFunction, before: number, after: number): FactItem => before === after
+  ? [t('usage.detail.provider.tokens'), n(before)]
+  : [t('usage.record.compactor.tokens'), `${n(before)} → ${n(after)}`];
+
 const savedText = (t: TFunction, savedTokens: number, percent: number | null) => `${n(savedTokens)} ${t('usage.summary.tokens')}${percent != null ? ` (${percent}%)` : ''}`;
 
 /** Optimizations: guardrails, PII, optimizers, compactor and Routerly's own token estimates. A block shows only if it has data. */
@@ -250,6 +256,7 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
   const comp = record.compactor;
   const est = s.request?.estimate;
   const blocks: ReactNode[] = [];
+  const shown = new Set<number>(); // token counts the compactor block already says
 
   if (guardrails || record.guardrailTriggered || record.blockedBy) {
     const items: FactItem[] = [];
@@ -284,7 +291,8 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
       items.push([t('usage.record.compactor.outcome'), traceWord(t, 'compactorOutcome', comp.outcome)]);
       // Named only when it differs from the model that answered (after a fallback): otherwise it repeats the summary.
       if (comp.modelId !== record.modelId) items.push([t('usage.record.compactor.model'), <Mono key="m">{comp.modelId}</Mono>]);
-      items.push([t('usage.record.compactor.window'), n(comp.contextWindow)], [t('usage.record.compactor.target'), n(comp.target)], [t('usage.record.compactor.tokens'), `${n(comp.tokensBefore)} → ${n(comp.tokensAfter)}`]);
+      items.push([t('usage.record.compactor.window'), n(comp.contextWindow)], [t('usage.record.compactor.target'), n(comp.target)], tokensFact(t, comp.tokensBefore, comp.tokensAfter));
+      shown.add(comp.tokensBefore).add(comp.tokensAfter);
       if ((num(recapCompactor?.checks) ?? 0) > 1) items.push([t('common.trace.summary.checks'), String(recapCompactor!.checks)]);
       if (comp.promptCache) items.push([t('common.trace.optimizerCache.title'), t(`common.trace.optimizerCache.mode.${comp.promptCache}`)]);
       if (comp.cacheRewrite) items.push([t('usage.record.compactor.cacheRewrite'), t('callConfig.trace.yes')]);
@@ -294,7 +302,8 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
     if (!comp && recapCompactor) {
       if (str(recapCompactor.outcome)) items.push([t('usage.record.compactor.outcome'), traceWord(t, 'compactorOutcome', recapCompactor.outcome)]);
       if (str(recapCompactor.modelId) && recapCompactor.modelId !== record.modelId) items.push([t('usage.record.compactor.model'), <Mono key="rm">{str(recapCompactor.modelId)}</Mono>]);
-      if (num(recapCompactor.tokensBefore) != null && num(recapCompactor.tokensAfter) != null) items.push([t('usage.record.compactor.tokens'), `${n(num(recapCompactor.tokensBefore))} → ${n(num(recapCompactor.tokensAfter))}`]);
+      const before = num(recapCompactor.tokensBefore), after = num(recapCompactor.tokensAfter);
+      if (before != null && after != null) { items.push(tokensFact(t, before, after)); shown.add(before).add(after); }
       items.push([t('common.trace.summary.steps'), `${num(recapCompactor.applied) ?? 0}/${num(recapCompactor.steps) ?? 0}`]);
       if ((num(recapCompactor.checks) ?? 0) > 1) items.push([t('common.trace.summary.checks'), String(recapCompactor.checks)]);
     }
@@ -321,15 +330,20 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
       </Block>,
     );
   }
-  if (est && (est.before != null || est.afterOptimizers != null || est.afterCompactor != null)) {
-    const items: FactItem[] = [];
-    if (est.before != null) items.push([t('usage.summary.estimateBefore'), <Metric name="tokens.estimateBefore">{n(est.before)}</Metric>]);
-    if (est.afterOptimizers != null) items.push([t('usage.summary.estimateAfterOptimizers'), <Metric name="tokens.estimateAfterOptimizers">{n(est.afterOptimizers)}</Metric>]);
-    if (est.afterCompactor != null) items.push([t('usage.summary.estimateAfterCompactor'), <Metric name="tokens.estimateAfterCompactor">{n(est.afterCompactor)}</Metric>]);
+  // An estimate step that changed nothing, or that the compactor block already says, is not repeated.
+  const estItems: FactItem[] = [];
+  let prev: number | null = null;
+  for (const [key, label, v] of [['estimateBefore', 'usage.summary.estimateBefore', est?.before], ['estimateAfterOptimizers', 'usage.summary.estimateAfterOptimizers', est?.afterOptimizers], ['estimateAfterCompactor', 'usage.summary.estimateAfterCompactor', est?.afterCompactor]] as const) {
+    if (v == null) continue;
+    if (v !== prev && !shown.has(v)) estItems.push([t(label), <Metric name={`tokens.${key}`}>{n(v)}</Metric>]);
+    prev = v;
+  }
+  if (estItems.length > 0) {
+    const items = estItems;
     blocks.push(
       <Block key="estimate" title={t('usage.detail.optimizations.estimate')} testId="opt-estimate">
         <Facts items={items} />
-        {est.partial === true && <Sentence muted>{t('usage.detail.optimizations.partial')}</Sentence>}
+        {est?.partial === true && <Sentence muted>{t('usage.detail.optimizations.partial')}</Sentence>}
       </Block>,
     );
   }
@@ -359,7 +373,7 @@ export function CostSection({ s, record }: { s: CallSummary; record: UsageRecord
     else call = <Unavailable code={notCalled ? 'not_called' : record.tokensUnknown ? 'tokens_unknown' : 'cost_unknown'} />;
     items.push([t('usage.detail.cost.call'), <Metric name="cost.call">{call}</Metric>]);
   }
-  if (c.routing.calls.length > 0) items.push([t('usage.detail.cost.routing', { count: c.routing.calls.length }), <Metric name="cost.routing">{c.routing.costUsd != null ? formatCallCost(c.routing.costUsd) : <Unavailable code="cost_unknown" />}</Metric>]);
+  if (c.routing.calls.length > 1) items.push([t('usage.detail.cost.routing', { count: c.routing.calls.length }), <Metric name="cost.routing">{c.routing.costUsd != null ? formatCallCost(c.routing.costUsd) : <Unavailable code="cost_unknown" />}</Metric>]);
   if (c.compactor) items.push([t('usage.summary.compactorSummaryCost'), <Metric name="cost.compactorSummary">{record.compactor?.summary?.cached ? t('usage.record.compactor.summaryCached') : formatCallCost(c.compactor.summaryCostUsd)}</Metric>]);
   if (c.optimizers?.costSavedUsd != null) items.push([t('usage.summary.optimizersCost'), <Metric name="cost.optimizersSaved">{formatCallCost(c.optimizers.costSavedUsd)}</Metric>]);
   if (c.cache?.savedUsd != null) items.push([t('usage.summary.cacheSaved'), <Metric name="cost.cacheSaved">{formatCallCost(c.cache.savedUsd)}</Metric>]);
@@ -420,7 +434,6 @@ export function TechnicalSection({ s, record, routers }: { s: CallSummary; recor
   // Records written before requestType existed were all chat calls.
   items.push([t('usage.record.fields.requestType'), requestTypeLabel(record.requestType ?? 'chat')]);
   if (record.auxiliary) items.push([t('usage.record.fields.auxiliary'), <AuxiliaryBadge key="aux" kind={record.auxiliary} />]);
-  items.push([t('usage.record.fields.timestamp'), <Mono key="ts">{new Date(record.timestamp).toISOString()}</Mono>]);
   if (record.sessionId) items.push([t('usage.record.fields.sessionId'), <Mono key="se">{record.sessionId}</Mono>]);
   if (record.endUserId) items.push([t('usage.record.fields.endUser'), <Mono key="eu">{record.endUserId}</Mono>]);
   if (record.tags && Object.keys(record.tags).length > 0) items.push([t('usage.record.fields.tags'), Object.entries(record.tags).map(([k, v]) => `${k}: ${v}`).join(', ')]);
