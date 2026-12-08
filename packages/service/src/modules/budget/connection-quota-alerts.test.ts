@@ -207,6 +207,50 @@ describe('connection quota alerts: exhaustion and reset', () => {
     expect(events()).toEqual(['budget.quota_threshold_reached'])
   })
 
+  it('a threshold added while the window is already past it gives no reset at the next period', async () => {
+    connections = [conn()]
+    await read(h5(85))
+    connections = [conn([80])]
+    await read(h5(86))
+    await read(h5(5, RESET2))
+    expect(events()).toEqual([])
+  })
+
+  it('an exhaustion seen without alertAt, thresholds set later in the same period: no reset at the next period', async () => {
+    connections = [conn()]
+    await read(h5(100))
+    await pause(rejected())
+    connections = [conn([80])]
+    await read(h5(100))
+    await read(h5(5, RESET2))
+    expect(events()).toEqual([])
+  })
+
+  it('the reset timer re-reads the thresholds: removed in the meantime, no reset', async () => {
+    await read(h5(85))
+    connections = [conn([])]
+    await vi.advanceTimersByTimeAsync(RESET1 - NOW + 1)
+    await flushConnectionQuotaAlerts()
+    expect(events()).toEqual(['budget.quota_threshold_reached'])
+  })
+
+  it('two readings recorded together over the same threshold give one alert', async () => {
+    recordProviderQuota('c1', h5(55))
+    recordProviderQuota('c1', h5(56))
+    await flushConnectionQuotaAlerts()
+    expect(events()).toEqual(['budget.quota_threshold_reached'])
+  })
+
+  it('a config read that fails sends nothing and throws nothing on the request path', async () => {
+    const { readConfig } = await import('../config/loader.js')
+    vi.mocked(readConfig).mockRejectedValueOnce(new Error('EIO'))
+    expect(() => recordProviderQuota('c1', h5(55))).not.toThrow()
+    await flushConnectionQuotaAlerts()
+    expect(events()).toEqual([])
+    await read(h5(85))
+    expect(calls()).toEqual([expect.objectContaining({ threshold: 80 })])
+  })
+
   it('a failing event sink does not stop later alerts', async () => {
     vi.mocked(emitEvent).mockRejectedValueOnce(new Error('sink down'))
     await read(h5(55))

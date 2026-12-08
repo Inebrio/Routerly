@@ -17,7 +17,9 @@ vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedV
 
 import { emitEvent } from '../notifications/emitter.js'
 import { forwardAnthropicOAuth } from '../reverse-proxy/lanes/oauthForward.js'
-import { clearProviderQuota } from './provider-quota.js'
+import { clearProviderQuota, restoreProviderQuota } from './provider-quota.js'
+import { InMemoryResilienceStore } from '../resilience/store.js'
+import { setResilienceStore } from '../resilience/index.js'
 import { flushConnectionQuotaAlerts, resetConnectionQuotaAlerts } from './connection-quota-alerts.js'
 
 const A = 'anthropic-ratelimit-'
@@ -45,6 +47,7 @@ beforeAll(async () => {
 })
 afterAll(() => new Promise<void>(r => upstream.close(() => r())))
 afterEach(() => {
+  setResilienceStore(undefined)
   resetConnectionQuotaAlerts()
   clearProviderQuota()
   vi.mocked(emitEvent).mockClear()
@@ -74,6 +77,10 @@ async function call(n = 1): Promise<number[]> {
   return res.map(r => r.statusCode)
 }
 
+/** A rejected 5h window with the given reset (unix seconds). */
+const rejectedAt = (reset: number) => ({
+  status: 429, headers: { [`${A}unified-5h-utilization`]: '1', [`${A}unified-5h-reset`]: String(reset), [`${A}unified-5h-status`]: 'rejected' },
+})
 const reading = (pct: number, reset = RESET1) => ({
   status: 200, headers: { [`${A}unified-5h-utilization`]: String(pct / 100), [`${A}unified-5h-reset`]: String(reset), [`${A}unified-5h-status`]: 'allowed' },
 })
@@ -106,6 +113,34 @@ describe('connection quota alerts through the subscription lane (ROUT-1294)', ()
       expect.objectContaining({ event: 'budget.quota_exhausted', window: 'unified-5h', pct: 100, resetsAt: new Date(RESET1 * 1000).toISOString() }),
       expect.objectContaining({ event: 'budget.quota_reset', window: 'unified-5h', pct: 10, resetsAt: new Date(RESET1 * 1000).toISOString() }),
     ])
+  })
+
+  it('AC1 with the real pause and no traffic at the reset: the timer announces it once, the next reading does not repeat it', async () => {
+    connections = [conn([50, 80])]
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    const reset = Math.ceil(Date.now() / 1000) + 2
+    for (const pct of [55, 85]) { answer = reading(pct, reset); await call() }
+    answer = rejectedAt(reset)
+    expect(await call(3)).toEqual([429, 429, 429])
+    expect(store.isAvailable({ level: 'connection', id: 'c1' })).toBe(false)
+    await new Promise(r => setTimeout(r, reset * 1000 - Date.now() + 300))
+    await flushConnectionQuotaAlerts()
+    expect(store.isAvailable({ level: 'connection', id: 'c1' })).toBe(true)
+    answer = reading(10, reset + 5 * 3600)
+    expect(await call()).toEqual([200])
+    expect(quotaEvents().map(e => e.event)).toEqual([
+      'budget.quota_threshold_reached', 'budget.quota_threshold_reached', 'budget.quota_exhausted', 'budget.quota_reset',
+    ])
+    expect(quotaEvents()[3]).not.toHaveProperty('pct')
+  })
+
+  it('AC5: after a restore at 85% with [80], a reading at 86% through the lane sends nothing', async () => {
+    connections = [conn([80])]
+    restoreProviderQuota('c1', 'unified-5h', { unit: 'percent', limit: 100, used: 85, resetsAt: new Date(RESET1 * 1000), readAt: Date.now() - 60_000 })
+    answer = reading(86)
+    expect(await call()).toEqual([200])
+    expect(quotaEvents()).toEqual([])
   })
 
   it.each([[undefined], [[]]])('AC2: alertAt %j -> no event from the connection', async (alertAt) => {

@@ -113,7 +113,8 @@ export function onQuotaReadings(connectionId: string, changes: QuotaChange[]): v
         // A new period: announce the reset of the previous one when it had an alert and the timer did not already.
         // shortcut: which resets were announced is kept in memory; a restart between a timer reset and the next reading announces it again. Persist it with the limits file if that shows up.
         const old = p && near(p.resetsAt, prevReset) ? p : undefined;
-        const alerted = old ? !old.done && (old.fired.size > 0 || old.exhausted || pctOf(prev) >= t.alertAt[0]!) : pctOf(prev) >= t.alertAt[0]!;
+        // A period this process saw counts only the alerts it sent; one known only from the limits file (restart) falls back to its last reading.
+        const alerted = old ? !old.done && (old.fired.size > 0 || old.exhausted) : pctOf(prev) >= t.alertAt[0]!;
         if (old) old.done = true;
         if (alerted) await emit(t, 'budget.quota_reset', 'info', window, { pct: Math.round(pctOf(next)), resetsAt: new Date(prevReset).toISOString() }, next.modelId);
       }
