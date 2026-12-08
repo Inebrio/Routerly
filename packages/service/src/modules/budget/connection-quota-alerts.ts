@@ -104,23 +104,33 @@ export function onQuotaReadings(connectionId: string, changes: QuotaChange[]): v
   if (!relevant.length) return;
   enqueue(async () => {
     const t = await target(connectionId);
-    if (!t) return;
     for (const { window, prev, next } of relevant) {
       const key = keyOf(connectionId, window);
       const nextReset = next.resetsAt.getTime();
       const prevReset = prev?.resetsAt.getTime();
-      let p = periods.get(key);
+      const seen = periods.get(key);
+      const unseen = !seen || !near(seen.resetsAt, nextReset);
+      if (!t) {
+        // Remember the period seen without thresholds: thresholds added later in it give no alert and no reset for it.
+        if (unseen) openPeriod(key, nextReset, next.modelId);
+        continue;
+      }
       if (prev && prevReset !== undefined && nextReset - prevReset > SAME_PERIOD_MS) {
         // A new period: announce the reset of the previous one when it had an alert and the timer did not already.
         // shortcut: which resets were announced is kept in memory; a restart between a timer reset and the next reading announces it again. Persist it with the limits file if that shows up.
-        const old = p && near(p.resetsAt, prevReset) ? p : undefined;
+        const old = seen && near(seen.resetsAt, prevReset) ? seen : undefined;
         // A period this process saw counts only the alerts it sent; one known only from the limits file (restart) falls back to its last reading.
         const alerted = old ? !old.done && (old.fired.size > 0 || old.exhausted) : pctOf(prev) >= t.alertAt[0]!;
         if (old) old.done = true;
-        if (alerted) emit(t, 'budget.quota_reset', 'info', window, { pct: Math.round(pctOf(next)), resetsAt: new Date(prevReset).toISOString() }, next.modelId);
+        if (alerted) emit(t, 'budget.quota_reset', 'info', window, { resetsAt: new Date(prevReset).toISOString() }, next.modelId);
       }
-      if (!p || !near(p.resetsAt, nextReset) || p.done) p = openPeriod(key, nextReset, next.modelId);
       const start = prev && prevReset !== undefined && near(prevReset, nextReset) ? pctOf(prev) : 0;
+      const p = unseen || seen.done ? openPeriod(key, nextReset, next.modelId) : seen;
+      if (unseen && start > 0) {
+        // A period in progress known only from the limits file (restart): the thresholds its saved reading passed were announced before, so its reset still is.
+        for (const s of t.alertAt) if (s <= start) p.fired.add(s);
+        if (p.fired.size) arm(connectionId, window, p);
+      }
       const now = pctOf(next);
       const crossed = t.alertAt.filter(s => start < s && s <= now && !p.fired.has(s));
       if (!crossed.length) continue;

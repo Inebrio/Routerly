@@ -156,7 +156,9 @@ describe('connection quota alerts: exhaustion and reset', () => {
     await read(h5(10, RESET2))
     await read(h5(12, RESET2))
     expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_exhausted', 'budget.quota_reset'])
-    expect(calls()[2]).toMatchObject({ severity: 'info', window: 'unified-5h', pct: 10, resetsAt: new Date(RESET1).toISOString() })
+    expect(calls()[2]).toMatchObject({ severity: 'info', window: 'unified-5h', resetsAt: new Date(RESET1).toISOString() })
+    // Same details as the timer's reset: no percentage of the new period.
+    expect(calls()[2]).not.toHaveProperty('pct')
     await read(h5(60, RESET2))
     expect(events().at(-1)).toBe('budget.quota_threshold_reached')
     expect(calls().at(-1)).toMatchObject({ threshold: 50 })
@@ -178,6 +180,32 @@ describe('connection quota alerts: exhaustion and reset', () => {
     restoreProviderQuota('c1', 'unified-5h', { unit: 'percent', limit: 100, used: 85, resetsAt: new Date(RESET1), readAt: NOW - 60_000 })
     await read(h5(5, RESET2))
     expect(events()).toEqual(['budget.quota_reset'])
+  })
+
+  it('after a restart, readings of the same period keep the restored alert: the next period still gets its reset', async () => {
+    connections = [conn([80])]
+    restoreProviderQuota('c1', 'unified-5h', { unit: 'percent', limit: 100, used: 85, resetsAt: new Date(RESET1), readAt: NOW - 60_000 })
+    await read(h5(86))
+    expect(events()).toEqual([])
+    await read(h5(5, RESET2))
+    await read(h5(6, RESET2))
+    expect(events()).toEqual(['budget.quota_reset'])
+  })
+
+  it('after a restart, a reading of the same period arms the reset timer of the restored alert', async () => {
+    restoreProviderQuota('c1', 'unified-5h', { unit: 'percent', limit: 100, used: 60, resetsAt: new Date(RESET1), readAt: NOW - 60_000 })
+    await read(h5(61))
+    await vi.advanceTimersByTimeAsync(RESET1 - NOW + 1)
+    await flushConnectionQuotaAlerts()
+    await read(h5(5, RESET2))
+    expect(events()).toEqual(['budget.quota_reset'])
+  })
+
+  it('a restored reading under the lowest threshold gives no reset after later readings', async () => {
+    restoreProviderQuota('c1', 'unified-5h', { unit: 'percent', limit: 100, used: 40, resetsAt: new Date(RESET1), readAt: NOW - 60_000 })
+    await read(h5(45))
+    await read(h5(5, RESET2))
+    expect(events()).toEqual([])
   })
 
   it('without traffic the reset comes at the reset time, and the next reading does not repeat it', async () => {

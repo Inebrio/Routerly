@@ -111,7 +111,7 @@ describe('connection quota alerts through the subscription lane (ROUT-1294)', ()
       expect.objectContaining({ event: 'budget.quota_threshold_reached', connectionId: 'c1', window: 'unified-5h', threshold: 50, pct: 55 }),
       expect.objectContaining({ event: 'budget.quota_threshold_reached', window: 'unified-5h', threshold: 80, pct: 85 }),
       expect.objectContaining({ event: 'budget.quota_exhausted', window: 'unified-5h', pct: 100, resetsAt: new Date(RESET1 * 1000).toISOString() }),
-      expect.objectContaining({ event: 'budget.quota_reset', window: 'unified-5h', pct: 10, resetsAt: new Date(RESET1 * 1000).toISOString() }),
+      expect.objectContaining({ event: 'budget.quota_reset', window: 'unified-5h', resetsAt: new Date(RESET1 * 1000).toISOString() }),
     ])
   })
 
