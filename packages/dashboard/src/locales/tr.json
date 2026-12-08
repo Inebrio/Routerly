@@ -1558,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek",
-        "quotaRateExceeded": "Bütçe – Kota hızı aşıldı",
+        "quotaRateExceeded": "Bütçe – Son 60 dakikadaki kota tokenları",
         "cacheWritesExceeded": "Bütçe – Önbellek yazmaları aşıldı"
       },
       "removeChannelTooltip": "Kanalı kaldır",

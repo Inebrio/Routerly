@@ -1558,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "பட்ஜெட் – ஒதுக்கீட்டு நுகர்வு அதிகம்",
-        "quotaRateExceeded": "பட்ஜெட் – ஒதுக்கீட்டு வேகம் மீறப்பட்டது",
+        "quotaRateExceeded": "பட்ஜெட் – கடைசி 60 நிமிடங்களில் ஒதுக்கீட்டு டோக்கன்கள்",
         "cacheWritesExceeded": "பட்ஜெட் – தற்காலிக நினைவக எழுத்துகள் மீறப்பட்டன"
       },
       "removeChannelTooltip": "சிறை அகற்றவும்",

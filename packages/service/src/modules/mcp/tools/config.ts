@@ -1,4 +1,4 @@
-import type { LegacyRouterSwitches, ProviderConnection, RouterConfig } from '@routerly/shared'
+import type { LegacyRouterSwitches, McpAuthContext, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { CONFIG_STORE, USAGE_TRACKER } from '../../../core/tokens.js'
 import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS } from '../../usage/sweep-status.js'
 import type { McpToolEntry } from '../registry.js'
@@ -66,18 +66,47 @@ export const getProfileTool: McpToolEntry = {
   },
 }
 
+// The pause lives in the gateway's in-memory resilience store: a stdio server holds its own empty one, which must
+// never read as "no pause" (same rule as get_model_health, ROUT-1098).
+const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings) is not reachable; use the HTTP transport"
+
+/** `pause` and `liveState` of one connection read (ROUT-1277): the API's pause on HTTP, nothing on stdio or without the resilience module. */
+function pauseView(authCtx: McpAuthContext, body: { pause?: unknown }) {
+  if (authCtx.transport === 'stdio') return { liveState: { available: false, reason: STDIO_PAUSE_REASON } }
+  if (!('pause' in body)) return { liveState: { available: false, reason: 'the resilience module is off: the pause state is unknown' } }
+  return { pause: body.pause, liveState: { available: true } }
+}
+
 export const listConnectionsTool: McpToolEntry = {
   name: 'list_connections',
   description:
-    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens read by the cheapest and decision policies; absent = the public price of each model). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
+    "List the provider connections (id, label, providerId, enabled, quotaModel: whether its models draw on a quota, quotaBased: the explicit flag, quotaCost: the equivalent price in USD per 1M tokens read by the cheapest and decision policies; absent = the public price of each model; pause: null when the connection is not paused by a provider limit, otherwise { until ISO UTC, window?, source: provider | retry-after | backoff, scope: connection | models, modelIds? }; liveState.available false means the pause is unknown and is omitted, never null: stdio transport or resilience module off). No credentials or endpoints are returned. Requires the 'connections:read' permission.",
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',
   requires: CONFIG_STORE,
-  async handler(_input, _authCtx, api) {
+  async handler(_input, authCtx, api) {
     const res = await api.request('GET', '/api/connections')
     if (res.status >= 400 || !Array.isArray(res.body)) return apiResult(res)
-    return jsonResult((res.body as ProviderConnection[]).map(connectionView))
+    return jsonResult((res.body as (ProviderConnection & { pause?: unknown })[]).map((c) => ({ ...connectionView(c), ...pauseView(authCtx, c) })))
+  },
+}
+
+export const getConnectionQuotaTool: McpToolEntry = {
+  name: 'get_connection_quota',
+  description:
+    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: header, declared or measured; an empty list means no reading, never 0%), weights of its models, and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, header readings are missing. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
+  scope: 'read',
+  permission: 'connections:read',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Connection not found: ${String(id)}`)
+    const res = await api.request('GET', `/api/connections/${encodeURIComponent(id)}/quota`)
+    if (res.status >= 400) return apiResult(res)
+    const { pause: _pause, ...body } = res.body as { pause?: unknown }
+    return jsonResult({ ...body, ...pauseView(authCtx, res.body as { pause?: unknown }) })
   },
 }
 

@@ -1558,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง",
-        "quotaRateExceeded": "อัตราโควตาเกินกำหนด",
+        "quotaRateExceeded": "โทเค็นโควตาใน 60 นาทีล่าสุด",
         "cacheWritesExceeded": "การเขียนแคชเกินกำหนด"
       },
       "removeChannelTooltip": "ลบช่อง",

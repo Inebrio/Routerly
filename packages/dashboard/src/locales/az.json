@@ -1558,7 +1558,7 @@
         "quotaExhausted": "Büdcə – Model kvotası tükəndi",
         "quotaReset": "Büdcə – Model kvotası sıfırlandı",
         "quotaConsumptionHigh": "Büdcə – Kvota istehlakı yüksəkdir",
-        "quotaRateExceeded": "Büdcə – Kvota tempi aşıldı",
+        "quotaRateExceeded": "Büdcə – Son 60 dəqiqədə kvota tokenləri",
         "cacheWritesExceeded": "Büdcə – Keş yazıları aşıldı"
       },
       "removeChannelTooltip": "Kanalı sil",

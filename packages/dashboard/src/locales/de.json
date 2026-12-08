@@ -1558,7 +1558,7 @@
         "quotaExhausted": "Budget – Model Quota exhausted",
         "quotaReset": "Budget – Modellkontingent zurückgesetzt",
         "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch",
-        "quotaRateExceeded": "Budget – Kontingentrate überschritten",
+        "quotaRateExceeded": "Budget – Kontingent-Tokens der letzten 60 Minuten",
         "cacheWritesExceeded": "Budget – Cache-Schreibvorgänge überschritten"
       },
       "removeChannelTooltip": "Kanal entfernen",

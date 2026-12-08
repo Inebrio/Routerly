@@ -1559,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה",
-        "quotaRateExceeded": "תקציב – קצב המכסה חורג",
+        "quotaRateExceeded": "תקציב – אסימוני מכסה ב-60 הדקות האחרונות",
         "cacheWritesExceeded": "תקציב – כתיבות למטמון חורגות"
       },
       "removeChannelTooltip": "הסר ערוץ",

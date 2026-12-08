@@ -1559,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Buget – Consum ridicat din cotă",
-        "quotaRateExceeded": "Buget – Ritmul cotei depășit",
+        "quotaRateExceeded": "Buget – Tokeni de cotă din ultimele 60 de minute",
         "cacheWritesExceeded": "Buget – Scrieri în cache depășite"
       },
       "removeChannelTooltip": "Elimină canal",

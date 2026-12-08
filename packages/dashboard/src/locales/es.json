@@ -1559,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado",
-        "quotaRateExceeded": "Presupuesto – Ritmo de cuota superado",
+        "quotaRateExceeded": "Presupuesto – Tokens de cuota en los últimos 60 minutos",
         "cacheWritesExceeded": "Presupuesto – Escrituras en caché superadas"
       },
       "removeChannelTooltip": "Eliminar canal",

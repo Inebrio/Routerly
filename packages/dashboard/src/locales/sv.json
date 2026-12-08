@@ -1558,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget – Hög kvotförbrukning",
-        "quotaRateExceeded": "Budget – Kvottakt överskriden",
+        "quotaRateExceeded": "Budget – Kvottokens de senaste 60 minuterna",
         "cacheWritesExceeded": "Budget – Cacheskrivningar överskridna"
       },
       "removeChannelTooltip": "Ta bort kanal",
