@@ -513,7 +513,7 @@ describe('mcp connect', () => {
     await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code']);
     const out = lines.join('\n');
     expect(out).toContain('http://localhost:3000');
-    expect(out).toContain('imposta il Public URL');
+    expect(out).toContain('imposta il public URL');
   });
 
   it('warns on private and on insecure addresses', async () => {

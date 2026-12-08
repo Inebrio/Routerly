@@ -291,14 +291,14 @@ Examples:
           baseUrl = (account?.serverUrl ?? '').replace(/\/$/, '');
         }
         if (!baseUrl) {
-          console.error(chalk.red('No Routerly address found. Set the Public URL in Settings > Gateway, or sign in with: routerly auth login --url <url>'));
+          console.error(chalk.red('No Routerly address found. Set the public URL in `Settings > Gateway`, or sign in with: routerly auth login --url <url>'));
           process.exit(1);
         }
         try {
           const reach = mcpAddressReach(baseUrl);
-          if (reach === 'loopback') console.log(chalk.yellow('Attenzione: questo indirizzo funziona solo su questa macchina; imposta il Public URL in Settings > Gateway.'));
+          if (reach === 'loopback') console.log(chalk.yellow('Attenzione: questo indirizzo funziona solo su questa macchina; imposta il public URL in `Settings > Gateway`.'));
           else if (reach === 'private') console.log(chalk.yellow('Attenzione: questo indirizzo non è raggiungibile da altre macchine; i connettori remoti di claude.ai richiedono un indirizzo pubblico o un tunnel.'));
-          else if (reach === 'insecure') console.log(chalk.yellow('Attenzione: la connessione usa http in chiaro; il token viaggia senza cifratura. Considera un Public URL https.'));
+          else if (reach === 'insecure') console.log(chalk.yellow('Attenzione: la connessione usa http in chiaro; il token viaggia senza cifratura. Considera un public URL https.'));
         } catch {
           // An address the service stored that is not a valid http(s) URL: the
           // snippet still prints; the classification cannot warn.
