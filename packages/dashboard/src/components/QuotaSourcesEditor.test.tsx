@@ -162,6 +162,12 @@ describe('quota alert thresholds (ROUT-1296)', () => {
     const alerts = screen.getAllByRole('alert').map(a => a.textContent);
     expect(alerts).toEqual([t('connections.form.quota.alerts.range'), t('connections.form.quota.alerts.duplicate')]);
   });
+  it('with the limit headers off the thresholds are kept but locked, like the header max age (ROUT-1091)', () => {
+    render(<QuotaSourcesEditor value={{ header: false, alertAt: [50] }} onChange={vi.fn()} />);
+    expect(field(0).disabled).toBe(true);
+    expect(screen.queryByText(t('connections.form.quota.alerts.add'))).toBeNull();
+    expect(screen.queryByLabelText(t('connections.form.quota.alerts.remove'))).toBeNull();
+  });
   it('an unreadable entry is kept as invalid, not dropped', () => {
     const onChange = vi.fn();
     render(<QuotaSourcesEditor value={{ alertAt: [50] }} onChange={onChange} />);
