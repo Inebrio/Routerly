@@ -1551,7 +1551,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
-        "quotaRateExceeded": "কোটার হার ছাড়িয়েছে",
+        "quotaRateExceeded": "শেষ 60 মিনিটে কোটা টোকেন",
         "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
       },
       "removeChannelTooltip": "চ্যানেল সরান",

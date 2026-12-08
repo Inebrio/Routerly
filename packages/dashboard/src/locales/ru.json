@@ -1553,7 +1553,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Бюджет – Высокий расход квоты",
-        "quotaRateExceeded": "Бюджет – Превышен темп квоты",
+        "quotaRateExceeded": "Бюджет – Токены квоты за последние 60 минут",
         "cacheWritesExceeded": "Бюджет – Превышены записи в кеш"
       },
       "removeChannelTooltip": "Удалить канал",

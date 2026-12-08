@@ -1551,7 +1551,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
-        "quotaRateExceeded": "予算 – クォータのペース超過",
+        "quotaRateExceeded": "予算 – 直近 60 分のクォータトークン",
         "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
       },
       "removeChannelTooltip": "チャネルを削除",

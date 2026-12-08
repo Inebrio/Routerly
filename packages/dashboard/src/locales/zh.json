@@ -1551,7 +1551,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "预算 - 配额消耗过高",
-        "quotaRateExceeded": "配额速率超限",
+        "quotaRateExceeded": "最近 60 分钟的配额令牌",
         "cacheWritesExceeded": "缓存写入超限"
       },
       "removeChannelTooltip": "删除频道",

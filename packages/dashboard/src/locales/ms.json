@@ -1551,7 +1551,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi",
-        "quotaRateExceeded": "Anggaran – Kadar kuota melebihi had",
+        "quotaRateExceeded": "Anggaran – Token kuota dalam 60 minit terakhir",
         "cacheWritesExceeded": "Anggaran – Tulisan cache melebihi had"
       },
       "removeChannelTooltip": "Hapus saluran",

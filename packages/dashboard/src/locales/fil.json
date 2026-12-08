@@ -1551,7 +1551,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota",
-        "quotaRateExceeded": "Budget – Lumampas ang bilis ng quota",
+        "quotaRateExceeded": "Budget – Mga quota token sa huling 60 minuto",
         "cacheWritesExceeded": "Budget – Lumampas ang pagsulat sa cache"
       },
       "removeChannelTooltip": "Alisin ang channel",

@@ -1551,7 +1551,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa",
-        "quotaRateExceeded": "Bajeti – Kasi ya mgao imezidi",
+        "quotaRateExceeded": "Bajeti – Tokeni za mgao katika dakika 60 zilizopita",
         "cacheWritesExceeded": "Bajeti – Maandishi ya akiba yamezidi"
       },
       "removeChannelTooltip": "Ondoa njia",

@@ -1555,7 +1555,7 @@
         "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
         "quotaReset": "الميزانية – إعادة ضبط حصة النموذج",
         "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع",
-        "quotaRateExceeded": "الميزانية – تم تجاوز وتيرة الحصة",
+        "quotaRateExceeded": "الميزانية – رموز الحصة في آخر 60 دقيقة",
         "cacheWritesExceeded": "الميزانية – تم تجاوز الكتابة في ذاكرة التخزين المؤقت"
       },
       "removeChannelTooltip": "إزالة القناة",

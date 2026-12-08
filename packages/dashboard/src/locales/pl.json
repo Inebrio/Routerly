@@ -1553,7 +1553,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu",
-        "quotaRateExceeded": "Budżet – Przekroczono tempo limitu",
+        "quotaRateExceeded": "Budżet – Tokeny limitu z ostatnich 60 minut",
         "cacheWritesExceeded": "Budżet – Przekroczono zapisy w pamięci podręcznej"
       },
       "removeChannelTooltip": "Usuń kanał",
