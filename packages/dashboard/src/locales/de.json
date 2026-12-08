@@ -2802,7 +2802,9 @@
       },
       "status": {
         "enabled": "Aktiviert",
-        "disabled": "Deaktiviert"
+        "disabled": "Deaktiviert",
+        "paused": "Pausiert bis {{time}}",
+        "modelsPaused": "Modelle pausiert bis {{time}}"
       },
       "actions": {
         "models": "Modelle",
@@ -2916,15 +2918,8 @@
         "remove": "Entfernen",
         "add": "Fenster hinzufügen",
         "live": {
-          "title": "Aktuelle Messwerte",
-          "desc": "Was Routerly derzeit für jedes Fenster verwendet, basierend auf den oben genannten Quellen. Ein veralteter Wert bedeutet, dass eine bevorzugte Quelle abgelaufen ist und die nächste geantwortet hat.",
           "loading": "Messwerte werden geladen...",
           "error": "Messwerte konnten nicht geladen werden.",
-          "empty": "Noch kein Fenster bekannt: Kein Limit-Header erkannt, nichts deklariert und kein Modell-Limit mit einem Provider-Fenster.",
-          "window": "Fenster",
-          "usage": "Verbraucht / Limit",
-          "remaining": "Verbleibend",
-          "resets": "Rücksetzungen",
           "source": "Quelle",
           "stale": "veraltet",
           "unit_percent": "%",
@@ -2956,7 +2951,8 @@
             "price": "Aus dem Modellpreis",
             "unknown": "Kein Preis und nicht gesetzt"
           }
-        }
+        },
+        "readingsMoved": "Aktuelle Messwerte und eine eventuelle Pause wegen des Anbieterlimits stehen auf der <pageLink>Verbindungsseite</pageLink>."
       },
       "copilot": {
         "termsNote": "Inoffizielle Integration: Die Copilot-API ist nicht öffentlich dokumentiert. Prüfen Sie, ob Ihr Tarif und die Richtlinie Ihrer Organisation die Nutzung über ein Gateway erlauben. Eine Copilot-Lizenz gilt für eine Person.",
@@ -3007,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Verbindung nicht gefunden."
+    },
+    "quota": {
+      "title": "Kontingent",
+      "desc": "Was Routerly gerade für jedes Anbieterfenster dieser Verbindung liest.",
+      "empty": "Keine Messwerte: noch kein Limit-Header empfangen und nichts deklariert.",
+      "usedPercent": "{{percent}} % verbraucht",
+      "usedOf": "{{used}} von {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} verbraucht",
+      "remaining": "{{value}} übrig",
+      "resets": "Zurückgesetzt um {{time}}",
+      "pause": {
+        "connection": "Wegen des Anbieterlimits pausiert bis {{time}}.",
+        "models": "Modelle wegen des Anbieterlimits pausiert bis {{time}}: {{models}}.",
+        "window": "Fenster: {{window}}",
+        "source": "Quelle: {{source}}",
+        "resume": "Jetzt fortsetzen",
+        "confirm": "Pause von {{label}} jetzt beenden? Ist das Anbieterlimit noch erreicht, wird der nächste Aufruf abgelehnt und die Pause beginnt erneut.",
+        "resumeFailed": "Die Verbindung konnte nicht fortgesetzt werden."
+      }
     }
   },
   "models": {

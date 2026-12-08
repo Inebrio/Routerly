@@ -2802,7 +2802,9 @@
       },
       "status": {
         "enabled": "Aktiveret",
-        "disabled": "Deaktiveret"
+        "disabled": "Deaktiveret",
+        "paused": "På pause indtil {{time}}",
+        "modelsPaused": "Modeller på pause indtil {{time}}"
       },
       "actions": {
         "models": "Modeller",
@@ -2916,15 +2918,8 @@
         "remove": "Fjern",
         "add": "Tilføj vindue",
         "live": {
-          "title": "Nuværende aflæsninger",
-          "desc": "Hvad Routerly bruger lige nu for hvert vindue, efter kilderne ovenfor. En forældet værdi betyder, at en foretrukken kilde udløb, og den næste svarede.",
           "loading": "Indlæser aflæsninger...",
           "error": "Kunne ikke indlæse aflæsninger.",
-          "empty": "Intet vindue kendt endnu: ingen grænseheader observeret, intet angivet, og ingen modelbegrænsning med et udbyder-vindue.",
-          "window": "Vindue",
-          "usage": "Brugt / Begrænsning",
-          "remaining": "Resterende",
-          "resets": "Nulstillinger",
           "source": "Kilde",
           "stale": "Forældet",
           "unit_percent": "%",
@@ -2956,7 +2951,8 @@
             "price": "Fra modelprisen",
             "unknown": "Ingen pris og ikke sat"
           }
-        }
+        },
+        "readingsMoved": "Aktuelle aflæsninger og en eventuel pause på grund af udbyderens grænse findes på <pageLink>forbindelsessiden</pageLink>."
       },
       "copilot": {
         "termsNote": "Uofficiel integration: Copilot-API'et er ikke offentligt dokumenteret. Kontrollér, at dit abonnement og din organisations politik tillader brug gennem en gateway. En Copilot-licens er til én person.",
@@ -3007,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Forbindelse ikke fundet."
+    },
+    "quota": {
+      "title": "Kvote",
+      "desc": "Hvad Routerly læser lige nu for hvert udbydervindue på denne forbindelse.",
+      "empty": "Ingen aflæsninger: ingen grænseheader modtaget og intet erklæret.",
+      "usedPercent": "{{percent}} % brugt",
+      "usedOf": "{{used}} af {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} brugt",
+      "remaining": "{{value}} tilbage",
+      "resets": "Nulstilles kl. {{time}}",
+      "pause": {
+        "connection": "Sat på pause af udbyderens grænse indtil {{time}}.",
+        "models": "Modeller sat på pause af udbyderens grænse indtil {{time}}: {{models}}.",
+        "window": "Vindue: {{window}}",
+        "source": "Kilde: {{source}}",
+        "resume": "Genoptag nu",
+        "confirm": "Afslut pausen for {{label}} nu? Hvis udbyderens grænse stadig er nået, afvises næste kald, og pausen starter igen.",
+        "resumeFailed": "Forbindelsen kunne ikke genoptages."
+      }
     }
   },
   "models": {

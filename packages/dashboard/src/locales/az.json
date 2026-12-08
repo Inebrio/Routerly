@@ -2802,7 +2802,9 @@
       },
       "status": {
         "enabled": "Aktiv",
-        "disabled": "Deaktiv"
+        "disabled": "Deaktiv",
+        "paused": "{{time}} qədər fasilədə",
+        "modelsPaused": "Modellər {{time}} qədər fasilədə"
       },
       "actions": {
         "models": "Modellər",
@@ -2916,15 +2918,8 @@
         "remove": "Sil",
         "add": "Bir pəncərə əlavə et",
         "live": {
-          "title": "Cari oxunmalar",
-          "desc": "Routerly hazırda hər pəncərə üçün yuxarıdakı mənbələrdən sonra istifadə etdiyi göstəricidir. Köhnə dəyər üstünlük verilən mənbə müddəti keçdikdən sonra və növbəti cavab verdikdə baş verir.",
           "loading": "Oxunmalar yüklənir...",
           "error": "Oxunmalar yüklənmədi.",
-          "empty": "Hələlik heç bir pəncərə məlum deyil: limit headers görünmədi, heç nə bəyan edilməyib və provayder pəncərəsi ilə model limit yoxdur.",
-          "window": "Pəncərə",
-          "usage": "İstifadə edilmiş / limit",
-          "remaining": "Qalan",
-          "resets": "Sıfırlamalar",
           "source": "Mənbə",
           "stale": "köhnə",
           "unit_percent": "%",
@@ -2956,7 +2951,8 @@
             "price": "Model qiymətindən",
             "unknown": "Qiymət yoxdur və təyin edilməyib"
           }
-        }
+        },
+        "readingsMoved": "Cari oxunuşlar və provayder limitinə görə mümkün fasilə <pageLink>bağlantı səhifəsindədir</pageLink>."
       },
       "copilot": {
         "termsNote": "Qeyri-rəsmi inteqrasiya: Copilot API açıq sənədləşdirilməyib. Planınızın və təşkilatınızın siyasətinin şlüz vasitəsilə istifadəyə icazə verdiyini yoxlayın. Bir Copilot lisenziyası bir nəfər üçündür.",
@@ -3007,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Bağlantı tapılmadı."
+    },
+    "quota": {
+      "title": "Kvota",
+      "desc": "Routerly-nin bu bağlantının hər provayder pəncərəsi üçün hazırda oxuduğu dəyərlər.",
+      "empty": "Oxunuş yoxdur: hələ limit başlığı alınmayıb və heç nə bəyan edilməyib.",
+      "usedPercent": "{{percent}}% istifadə olunub",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} istifadə olunub",
+      "remaining": "{{value}} qalıb",
+      "resets": "{{time}} sıfırlanır",
+      "pause": {
+        "connection": "Provayder limitinə görə {{time}} qədər fasilədədir.",
+        "models": "Modellər provayder limitinə görə {{time}} qədər fasilədədir: {{models}}.",
+        "window": "Pəncərə: {{window}}",
+        "source": "Mənbə: {{source}}",
+        "resume": "İndi davam et",
+        "confirm": "{{label}} fasiləsi indi bitirilsin? Provayder limiti hələ dolubsa, növbəti çağırış rədd edilir və fasilə yenidən başlayır.",
+        "resumeFailed": "Bağlantını davam etdirmək mümkün olmadı."
+      }
     }
   },
   "models": {

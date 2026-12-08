@@ -7,6 +7,8 @@ import {
   type Connection, type Model, type ProviderHealth,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { activePause } from '../components/ConnectionQuotaSection';
+import { localTime } from '../utils/localTime';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { Pagination } from '../components/Pagination';
 import { TableSearch } from '../components/TableSearch';
@@ -22,7 +24,7 @@ type SortKey = 'name' | 'type' | 'models' | 'usage' | 'status';
 
 /** List of connections as the portal's standard table: the row opens the connection page (`/connections/:id`), row actions are icons with a tooltip. */
 export function ConnectionsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const rowLink = useRowLink();
   const { can } = useAuth();
   const providerLabel = useProviderLabels();
@@ -222,6 +224,14 @@ export function ConnectionsPage() {
                               )}
                               <td style={{ color: conn.enabled ? 'var(--success)' : 'var(--text-muted)' }}>
                                 {conn.enabled ? t('connections.list.status.enabled') : t('connections.list.status.disabled')}
+                                {(() => {
+                                  const p = activePause(conn.pause);
+                                  return p && (
+                                    <span className="badge badge-warning" style={{ marginInlineStart: 8 }}>
+                                      {t(p.scope === 'models' ? 'connections.list.status.modelsPaused' : 'connections.list.status.paused', { time: localTime(p.until, i18n.language) })}
+                                    </span>
+                                  );
+                                })()}
                               </td>
                               <td style={{ whiteSpace: 'nowrap' }}>
                                 {canManage && (

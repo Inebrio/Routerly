@@ -2802,7 +2802,9 @@
       },
       "status": {
         "enabled": "Etkin",
-        "disabled": "Devre dışı"
+        "disabled": "Devre dışı",
+        "paused": "{{time}} saatine kadar duraklatıldı",
+        "modelsPaused": "Modeller {{time}} saatine kadar duraklatıldı"
       },
       "actions": {
         "models": "Modeller",
@@ -2916,15 +2918,8 @@
         "remove": "Kaldır",
         "add": "Bir pencere ekle",
         "live": {
-          "title": "Mevcut okumalar",
-          "desc": "Routerly şu anda her pencere için kullandığı değerler, yukarıdaki kaynaklardan sonra. Eski bir değer, tercih edilen kaynağın süresinin dolduğunu ve bir sonraki kaynağın yanıt verdiğini gösterir.",
           "loading": "Okumalar yükleniyor...",
           "error": "Okumalar yüklenemedi.",
-          "empty": "Henüz bilinmeyen bir pencere yok: limit başlığı görünmedi, hiçbir şey beyan edilmedi ve sağlayıcı penceresiyle model limiti yok.",
-          "window": "Pencere",
-          "usage": "Kullanılan / limit",
-          "remaining": "Kalan",
-          "resets": "Sıfırlamalar",
           "source": "Kaynak",
           "stale": "eski",
           "unit_percent": "%",
@@ -2956,7 +2951,8 @@
             "price": "Model fiyatından",
             "unknown": "Fiyat yok ve ayarlı değil"
           }
-        }
+        },
+        "readingsMoved": "Güncel okumalar ve sağlayıcı limiti nedeniyle olası duraklatma <pageLink>bağlantı sayfasında</pageLink>."
       },
       "copilot": {
         "termsNote": "Resmi olmayan entegrasyon: Copilot API'si herkese açık olarak belgelenmemiştir. Planınızın ve kuruluşunuzun politikasının ağ geçidi üzerinden kullanıma izin verdiğini doğrulayın. Bir Copilot lisansı tek kişiliktir.",
@@ -3007,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Bağlantı bulunamadı."
+    },
+    "quota": {
+      "title": "Kota",
+      "desc": "Routerly'nin bu bağlantının her sağlayıcı penceresi için şu anda okuduğu değerler.",
+      "empty": "Okuma yok: henüz limit başlığı alınmadı ve hiçbir şey bildirilmedi.",
+      "usedPercent": "%{{percent}} kullanıldı",
+      "usedOf": "{{used}} / {{limit}} {{unit}} (%{{percent}})",
+      "usedOnly": "{{used}} {{unit}} kullanıldı",
+      "remaining": "{{value}} kaldı",
+      "resets": "{{time}} saatinde sıfırlanır",
+      "pause": {
+        "connection": "Sağlayıcı limiti nedeniyle {{time}} saatine kadar duraklatıldı.",
+        "models": "Modeller sağlayıcı limiti nedeniyle {{time}} saatine kadar duraklatıldı: {{models}}.",
+        "window": "Pencere: {{window}}",
+        "source": "Kaynak: {{source}}",
+        "resume": "Şimdi devam et",
+        "confirm": "{{label}} için duraklatma şimdi sona erdirilsin mi? Sağlayıcı limiti hâlâ doluysa sonraki çağrı reddedilir ve duraklatma yeniden başlar.",
+        "resumeFailed": "Bağlantı devam ettirilemedi."
+      }
     }
   },
   "models": {

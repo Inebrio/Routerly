@@ -2804,7 +2804,9 @@
       },
       "status": {
         "enabled": "Povolené",
-        "disabled": "Zakázané"
+        "disabled": "Zakázané",
+        "paused": "Pozastavené do {{time}}",
+        "modelsPaused": "Modely pozastavené do {{time}}"
       },
       "actions": {
         "models": "Modely",
@@ -2918,15 +2920,8 @@
         "remove": "Odstrániť",
         "add": "Pridať okno",
         "live": {
-          "title": "Aktuálne merania",
-          "desc": "Čo Routerly používa práve teraz pre každé okno, po zdrojoch uvedených vyššie. Zastaralá hodnota znamená, že uprednostnený zdroj vypršal a nasledujúci odpovedal.",
           "loading": "Načítavanie meraní...",
           "error": "Nepodarilo sa načítať merania.",
-          "empty": "Zatiaľ žiadne okno nie je známe: neboli zistené žiadne hlavičky limitu, nič nie je deklarované a neexistuje modelový limit s poskytovateľovým oknom.",
-          "window": "Okno",
-          "usage": "Použité / limit",
-          "remaining": "Zostáva",
-          "resets": "Obnovenia",
           "source": "Zdroj",
           "stale": "Zastaralé",
           "unit_percent": "%",
@@ -2958,7 +2953,8 @@
             "price": "Podľa ceny modelu",
             "unknown": "Bez ceny a nenastavené"
           }
-        }
+        },
+        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>."
       },
       "copilot": {
         "termsNote": "Neoficiálna integrácia: API služby Copilot nie je verejne zdokumentované. Overte, že váš plán a pravidlá organizácie dovoľujú použitie cez bránu. Licencia Copilot patrí jednej osobe.",
@@ -3009,6 +3005,25 @@
     },
     "detail": {
       "notFound": "Pripojenie sa nenašlo."
+    },
+    "quota": {
+      "title": "Kvóta",
+      "desc": "Čo Routerly práve číta pre každé okno poskytovateľa tohto pripojenia.",
+      "empty": "Žiadne údaje: neprišla žiadna hlavička limitu a nič nie je deklarované.",
+      "usedPercent": "Využité {{percent}} %",
+      "usedOf": "{{used}} z {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "Využité {{used}} {{unit}}",
+      "remaining": "Zostáva {{value}}",
+      "resets": "Obnoví sa o {{time}}",
+      "pause": {
+        "connection": "Pozastavené limitom poskytovateľa do {{time}}.",
+        "models": "Modely pozastavené limitom poskytovateľa do {{time}}: {{models}}.",
+        "window": "Okno: {{window}}",
+        "source": "Zdroj: {{source}}",
+        "resume": "Obnoviť teraz",
+        "confirm": "Ukončiť pauzu {{label}} teraz? Ak je limit poskytovateľa stále dosiahnutý, ďalšie volanie bude odmietnuté a pauza začne znova.",
+        "resumeFailed": "Pripojenie sa nepodarilo obnoviť."
+      }
     }
   },
   "models": {
