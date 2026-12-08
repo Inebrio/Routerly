@@ -120,6 +120,32 @@ export const getModelInstanceTool: McpToolEntry = {
 }
 
 /**
+ * test_model (ROUT-1019): the Test button of the dashboard as a tool, through POST /api/models/:id/test, so the probe
+ * (a chat ping, an embeddings call for an embedding model, a yes/no question for a decision model), the error codes
+ * and the rule that only a caller with model:write stores a verdict on the model are the route's own.
+ */
+export const testModelTool: McpToolEntry = {
+  name: 'test_model',
+  description:
+    "Test one configured model with a real call to its provider and say whether it answers: a chat model gets a short ping, an embedding model an embeddings call, a decision model one yes/no question. Returns { ok, kind, latencyMs, code?, detail? } (code: auth, rate limit, network, model_not_offered, ...). The call is a real upstream request. Only a token that also holds 'model:write' lets the test store its verdict (a model the provider proves missing is marked unavailable and disabled; a pass lifts a mark a test set), and then the answer has marked: true. Requires the 'model:read' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { id: { type: 'string', description: 'Model id (see list_models).' } },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'read',
+  permission: 'model:read',
+  requires: CATALOG,
+  async handler(input, _authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    const res = await api.request('POST', `/api/models/${encodeURIComponent(id)}/test`, { body: {} })
+    return apiResult(res)
+  },
+}
+
+/**
  * route_preview: run the router's scoring pipeline for one accessible router and
  * return the ordered candidate models (id + weight) plus the reasoning trace,
  * without forwarding anything upstream. routeRequest only scores and orders

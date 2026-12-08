@@ -6,6 +6,7 @@ import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
 import {
   listModelsTool,
   getModelInstanceTool,
+  testModelTool,
   routePreviewTool,
   usageSummaryTool,
   getCallTool,
@@ -25,6 +26,7 @@ import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsT
 const BUILT_IN_TOOLS: McpToolEntry[] = [
   listModelsTool,
   getModelInstanceTool,
+  testModelTool,
   routePreviewTool,
   usageSummaryTool,
   getCallTool,

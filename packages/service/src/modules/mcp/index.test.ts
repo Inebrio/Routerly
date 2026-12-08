@@ -84,6 +84,7 @@ describe('mcp module', () => {
       [
         'list_models',
         'get_model',
+        'test_model',
         'route_preview',
         'get_usage_summary',
         'get_call',
