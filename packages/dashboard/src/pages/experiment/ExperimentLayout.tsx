@@ -11,19 +11,24 @@ export function ExperimentLayout() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const isNew = !id;
+  // Clone (`/new?base=<id>`): the create form starts from this experiment, minus its tokens.
+  const cloneId = isNew ? new URLSearchParams(location.search).get('base') : null;
 
   const [experiment, setExperiment] = useState<MaskedExperiment | null>(null);
-  const [loading, setLoading] = useState(!isNew);
+  const [cloneFrom, setCloneFrom] = useState<MaskedExperiment | null>(null);
+  const [loading, setLoading] = useState(!isNew || !!cloneId);
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    if (isNew || !id) return;
+    const sourceId = isNew ? cloneId : id;
+    if (!sourceId) return;
     setLoading(true);
-    getExperiment(id)
-      .then(setExperiment)
-      .catch(e => setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')))
+    getExperiment(sourceId)
+      .then(e => (isNew ? setCloneFrom(e) : setExperiment(e)))
+      // A missing clone source falls back to a blank form, as the profiles clone does.
+      .catch(e => { if (!isNew) setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')); })
       .finally(() => setLoading(false));
-  }, [id, isNew]);
+  }, [id, isNew, cloneId]);
 
   const tabs = [
     { id: 'config', label: t('experiments.layout.tabs.config'), icon: <Settings size={16} /> },
@@ -31,11 +36,11 @@ export function ExperimentLayout() {
     { id: 'token', label: t('experiments.layout.tabs.token'), icon: <Key size={16} />, disabled: isNew },
   ];
 
-  if (err && !isNew) {
+  if (err) {
     return (
       <div className="page-body">
         <div className="form-error">{err}</div>
-        <button className="btn btn-secondary" style={{ marginTop: 16 }} onClick={() => navigate('/dashboard/experiments')}>
+        <button className="btn btn-secondary" style={{ marginTop: 16 }} onClick={() => navigate('/dashboard/routers/experiments')}>
           {t('experiments.layout.backToExperiments')}
         </button>
       </div>
@@ -51,7 +56,7 @@ export function ExperimentLayout() {
     <>
       <div className="page-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button className="btn-icon" onClick={() => navigate('/dashboard/experiments')} title={t('experiments.layout.backToExperiments')}>
+          <button className="btn-icon" onClick={() => navigate('/dashboard/routers/experiments')} title={t('experiments.layout.backToExperiments')}>
             <ArrowLeft size={18} />
           </button>
           <div>
@@ -65,7 +70,7 @@ export function ExperimentLayout() {
         </div>
 
         <SectionTabs label={isNew ? t('experiments.layout.newExperiment') : experiment?.name || t('experiments.layout.loading')} tabs={tabs.map(tab => ({
-          to: isNew ? '#' : `/dashboard/experiments/${id}/${tab.id}`,
+          to: isNew ? '#' : `/dashboard/routers/experiments/${id}/${tab.id}`,
           label: tab.label, icon: tab.icon, disabled: tab.disabled, hint: t('experiments.layout.disabledTabTitle'),
           /* v8 ignore next */
           active: currentTab === tab.id || (currentTab === id && tab.id === 'config'),
@@ -76,7 +81,7 @@ export function ExperimentLayout() {
         {loading ? (
           <div className="loading-center"><div className="spinner" /></div>
         ) : (
-          <Outlet context={{ experiment, setExperiment }} />
+          <Outlet context={{ experiment, setExperiment, cloneFrom }} />
         )}
       </div>
     </>
@@ -88,5 +93,6 @@ export function useExperiment() {
   return useOutletContext<{
     experiment: MaskedExperiment | null;
     setExperiment: React.Dispatch<React.SetStateAction<MaskedExperiment | null>>;
+    cloneFrom: MaskedExperiment | null;
   }>();
 }

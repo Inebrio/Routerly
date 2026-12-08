@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../api', () => ({
   getProfiles: vi.fn(),
+  getExperiments: vi.fn(() => Promise.resolve([])),
   deleteProfile: vi.fn(),
 }));
 
