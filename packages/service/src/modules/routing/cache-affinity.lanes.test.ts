@@ -72,13 +72,13 @@ function history(n: number, toolRound = false): unknown[] {
 }
 
 /** One call on /v1/messages (streaming), awaited until its usage record is written; the record of the answer. */
-async function call(router: RouterConfig, conv: string, messages: unknown[]): Promise<UsageRecord> {
+async function call(router: RouterConfig, conv: string, messages: unknown[], system: unknown[] = SYSTEM): Promise<UsageRecord> {
   const answers = async () => (await readConfig('usage')).filter(u => u.routerId === router.id && u.callType === 'completion' && u.outcome === 'success')
   const before = (await answers()).length
   const res = await app.inject({
     method: 'POST', url: '/v1/messages',
     headers: { authorization: `Bearer ${router.tokens[0]!.token}`, 'x-routerly-conversation-id': conv },
-    payload: { model: 'any', max_tokens: 64, system: SYSTEM, messages, stream: true, tools: [{ name: 'search', description: 's', input_schema: { type: 'object' } }] },
+    payload: { model: 'any', max_tokens: 64, system, messages, stream: true, tools: [{ name: 'search', description: 's', input_schema: { type: 'object' } }] },
   })
   expect(res.statusCode).toBe(200)
   await vi.waitFor(async () => expect((await answers()).length).toBeGreaterThan(before), { timeout: 5000 })
@@ -171,4 +171,41 @@ describe('the state on disk', () => {
     await call(router, uid('conv'), history(1))
     expect(await slots(router)).toEqual([])
   })
+})
+
+// ROUT-1053: `savings` over the whole server. The cache counters come from the provider's answer, so a client that marks no
+// cache breakpoint leaves nothing in cache and the policy abstains.
+describe('inertia savings with the provider cache counters', () => {
+  const SAVINGS = P('inertia', { mode: 'savings' })
+  type Point = { model: string; point: number; detail: Record<string, unknown> }
+  const inertiaOf = (rec: UsageRecord): Point[] =>
+    (rec.trace?.find(t => t.message === 'policy:result:inertia')?.details as { routing: Point[] }).routing
+
+  it('a cheaper model that does not repay the rewrite is passed over; the trace has age, duration and rewrite cost', async () => {
+    const dear = priced('dear', 4); const cheap = priced('cheap', 2)
+    const router = await seed([dear, cheap], [SAVINGS, P('cheapest')])
+    const conv = uid('conv')
+    const first = await call(router, conv, history(1))
+    expect((first.cachedInputTokens ?? 0) + (first.cacheCreationInputTokens ?? 0)).toBeGreaterThan(0)
+    await setModels(router, [{ modelId: dear.id }, { modelId: cheap.id }])
+    const rec = await call(router, conv, history(2))
+    expect(rec.modelId).toBe(dear.id)
+    const points = inertiaOf(rec)
+    expect(points.find(p => p.model === dear.id)!.detail).toMatchObject({ cachedModel: dear.id, ttlSeconds: 300 })
+    expect(points.find(p => p.model === dear.id)!.detail.cacheAgeSeconds).toEqual(expect.any(Number))
+    expect(points.find(p => p.model === cheap.id)!.detail).toMatchObject({ switchWorthwhile: false, rewriteCost: expect.any(Number) })
+  }, 60_000)
+
+  it('without a cache breakpoint the provider caches nothing: no advantage, the cheaper model serves', async () => {
+    const dear = priced('dear', 4); const cheap = priced('cheap', 2)
+    const router = await seed([dear, cheap], [SAVINGS, P('cheapest')])
+    const conv = uid('conv')
+    const plain = [{ type: 'text', text: SYSTEM[0]!.text }]
+    const first = await call(router, conv, history(1), plain)
+    expect((first.cachedInputTokens ?? 0) + (first.cacheCreationInputTokens ?? 0)).toBe(0)
+    await setModels(router, [{ modelId: dear.id }, { modelId: cheap.id }])
+    const rec = await call(router, conv, history(2), plain)
+    expect(rec.modelId).toBe(cheap.id)
+    expect(inertiaOf(rec).every(p => p.detail.reason === 'no_cache')).toBe(true)
+  }, 60_000)
 })
