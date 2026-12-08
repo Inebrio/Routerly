@@ -35,7 +35,7 @@ Everything lives under the installing user's home directory.
     ├── usage.ndjson     # Usage records (append-only NDJSON)
     ├── notifications.json # Notification inbox
     ├── audit.json        # Audit log
-    ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
+    ├── tool-loop.json    # Models and efforts remembered per tool-call turn (keepModelInToolLoop, fixedEffortPerTask; one hour sliding)
     ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
     ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
     └── update-announcement.json # Last update alert announced (RA-15)
@@ -201,7 +201,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
 | `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
 | `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
-| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
+| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound (an orchestrator never has one: `routingProfileId` is removed from orchestrators) |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
 | `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
@@ -309,13 +309,14 @@ The service reads the file line by line and never loads it whole, so a large his
 
 ## data/tool-loop.json
 
-The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with. Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
+The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)) and of the call settings' `fixedEffortPerTask` (see [Fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with (`model`, `call`, only with `keepModelInToolLoop`), and the effort of the task (`effort`: `low`, `medium`, `high`, or `null` for no effort; only with `fixedEffortPerTask`). Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
 
 ```json
 {
   "version": 1,
   "entries": {
-    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 }
+    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 },
+    "my-router:-:9a01c2...": { "effort": "low", "ts": 1796331112480 }
   }
 }
 ```

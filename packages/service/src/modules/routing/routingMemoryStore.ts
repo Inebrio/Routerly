@@ -56,6 +56,7 @@ import { foldTextContent } from '../../lib/message-identity.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { stripSystemReminders } from './request-content.js';
 import type { CallDecision } from './call-config.js';
+import type { CallEffortReason, CallLevel } from '@routerly/shared';
 
 /** What a turn keeps from its first round: the model that answered, and the call decision it ran with. */
 export interface RememberedCall {
@@ -65,11 +66,28 @@ export interface RememberedCall {
   valuesCombined?: true;
 }
 export interface RememberedRound {
-  model: string;
+  /** keepModelInToolLoop: the model that served the turn (absent when only the effort is remembered). */
+  model?: string;
   /** null when the round ran without a call configuration. */
-  call: RememberedCall | null;
+  call?: RememberedCall | null;
+  /** fixedEffortPerTask (ROUT-1132): the effort the task runs with; null = the task runs with no effort. */
+  effort?: CallLevel | null;
   ts: number;
 }
+/** How a round writes the task's effort: `replace` it, or write it only `if_absent` (no live value yet). */
+export type EffortWrite = 'replace' | 'if_absent';
+
+/**
+ * The write rule of each reason (ROUT-1132): a round that opens the task, or decides again because the remembered
+ * value is no longer admitted, replaces it; a round that found nothing writes only if no parallel round wrote
+ * first; a round that reused it writes nothing (its use already slid the TTL).
+ */
+export function effortWriteFor(reason: CallEffortReason | undefined): EffortWrite | undefined {
+  if (reason === 'first_round' || reason === 'changed') return 'replace';
+  return reason === 'not_remembered' ? 'if_absent' : undefined;
+}
+
+const EFFORT_VALUES = new Set<unknown>([null, 'low', 'medium', 'high']);
 export interface ToolLoopState {
   /** The last segment carries a tool result: the client is continuing a tool-call loop. */
   continuation: boolean;
@@ -81,8 +99,8 @@ const TOOL_LOOP_TTL_MS = 60 * 60 * 1_000; // 1 hour, sliding
 const TOOL_LOOP_MAX_ENTRIES = 10_000;
 const TOOL_LOOP_FILE = CONFIG_PATHS.toolLoop;
 
-type LoopMessage = { role?: string; content?: unknown };
-type LoopRequest = { messages?: LoopMessage[] };
+export type LoopMessage = { role?: string; content?: unknown };
+export type LoopRequest = { messages?: LoopMessage[] };
 
 const REMINDER_TAG = '<system-reminder>';
 /** Blocks that carry new user input on their own (an image or a file, no text needed). */
@@ -98,7 +116,7 @@ function isReminderOnlyText(b: unknown): boolean {
 }
 
 /** A user message carries new input when it has non-reminder text or an image/file block. */
-function carriesNewInput(content: unknown): boolean {
+export function carriesNewInput(content: unknown): boolean {
   if (typeof content === 'string') return content.includes(REMINDER_TAG) ? stripSystemReminders(content) !== '' : content !== '';
   if (!Array.isArray(content)) return false;
   return content.some(b => {
@@ -154,7 +172,7 @@ export function toolLoopTask(key: string): string {
  * client, `cache_control` markers that move to the last blocks. The change between string and text
  * block content is folded afterwards (`foldTextContent`). Other content is kept as is.
  */
-function normalizeForKey(v: unknown): unknown {
+export function normalizeForKey(v: unknown): unknown {
   if (typeof v === 'string') return v.includes(REMINDER_TAG) ? stripSystemReminders(v) : v;
   if (Array.isArray(v)) return v.filter(b => !isReminderOnlyText(b)).map(normalizeForKey);
   if (v && typeof v === 'object') {
@@ -188,12 +206,26 @@ async function readLoopFile(): Promise<Map<string, RememberedRound>> {
   try {
     const parsed = JSON.parse(raw) as Partial<ToolLoopFile>;
     for (const [key, e] of Object.entries(parsed.entries ?? {})) {
-      if (typeof e?.model === 'string' && typeof e.ts === 'number' && e.ts >= cutoff) map.set(key, e);
+      const valid = typeof e?.model === 'string' || (e?.effort !== undefined && EFFORT_VALUES.has(e.effort));
+      if (valid && typeof e.ts === 'number' && e.ts >= cutoff) map.set(key, e);
     }
   } catch {
     // A damaged file is not a reason to stop routing: the turns are routed again.
   }
   return map;
+}
+
+/**
+ * Id of the turn a client call belongs to (`UsageRecord.taskId`, ROUT-1135): the same
+ * key as the tool-loop pin, hashed and truncated, so no text can be read back from it.
+ * Undefined when the request carries no user turn (no message history).
+ */
+export function turnTaskId(routerId: string, tokenId: string | undefined, request: unknown): string | undefined {
+  const messages = (request as { messages?: unknown } | null | undefined)?.messages;
+  // Runs before validation: anything that is not a list of objects has no turn.
+  if (!Array.isArray(messages) || !messages.every(m => m !== null && typeof m === 'object')) return undefined;
+  const { key } = toolLoopState({ messages: messages as LoopMessage[] }, routerId, tokenId);
+  return key ? createHash('sha256').update(key).digest('hex').slice(0, 16) : undefined;
 }
 
 function loopMap(): Promise<Map<string, RememberedRound>> {
@@ -216,19 +248,35 @@ function persist(map: Map<string, RememberedRound>): Promise<void> {
 
 // ── Remember / recall ────────────────────────────────────────────────────────
 
-/** Records the model (and call decision) that served a round of the turn `key` identifies. */
-export async function rememberToolLoopRound(key: string, round: { model: string; call: RememberedCall | null }): Promise<void> {
+/**
+ * Records what a round of the turn `key` identifies leaves for the next ones: the model (and call decision) that
+ * served it, and/or the task's effort. What the round does not write is kept from a live entry.
+ */
+export async function rememberToolLoopRound(
+  key: string,
+  round: { model?: string; call?: RememberedCall | null; effort?: { value: CallLevel | null; write: EffortWrite } },
+): Promise<void> {
   const map = await loopMap();
-  map.set(key, { model: round.model, call: round.call, ts: Date.now() });
+  const now = Date.now();
+  const prev = map.get(key);
+  const live = prev && prev.ts >= now - TOOL_LOOP_TTL_MS ? prev : undefined;
+  const next: RememberedRound = { ...live, ts: now };
+  if (round.model !== undefined) { next.model = round.model; next.call = round.call ?? null; }
+  if (round.effort && (round.effort.write === 'replace' || live?.effort === undefined)) next.effort = round.effort.value;
+  map.set(key, next);
   await persist(map);
 }
 
-/** The round remembered for `key`, if still inside the TTL. A hit slides the TTL forward. */
-export async function recallToolLoopRound(key: string | undefined): Promise<RememberedRound | undefined> {
+/**
+ * The round remembered for `key`, if still inside the TTL. A hit slides the TTL forward, except with
+ * `touch: false` (route_preview: it reads, it never extends the memory nor writes the file).
+ */
+export async function recallToolLoopRound(key: string | undefined, opts: { touch?: boolean } = {}): Promise<RememberedRound | undefined> {
   if (!key) return undefined;
   const map = await loopMap();
   const e = map.get(key);
   if (!e || e.ts < Date.now() - TOOL_LOOP_TTL_MS) return undefined;
+  if (opts.touch === false) return { ...e };
   e.ts = Date.now();
   await persist(map);
   return e;

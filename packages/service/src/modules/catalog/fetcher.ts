@@ -162,7 +162,8 @@ const MISSING_INDEX_STATUS: ReadonlySet<number> = new Set([404, 403, 410]);
  */
 export const isProposable = (providerId: string, m: { id: string; deprecated?: boolean; input?: number; output?: number; capabilities?: ModelCapabilities }): boolean => {
   if (m.deprecated) return false;
-  const priced = providerId === 'omniroute' || providerId === 'github-copilot' || (m.input !== undefined && m.output !== undefined);
+  // Subscription providers: the account's models carry no per-token price (usage counts against the plan).
+  const priced = providerId === 'omniroute' || providerId === 'github-copilot' || providerId === 'openai-oauth' || (m.input !== undefined && m.output !== undefined);
   return priced && isUsableKind(modelKind({ id: m.id, capabilities: m.capabilities }));
 };
 

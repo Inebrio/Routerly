@@ -115,6 +115,7 @@ function orchestratorDecision(orchestrator: RouterConfig, algorithm: RankingAlgo
       request: ctx.request as ChatCompletionRequest,
       router: orchestrator,
       orchestratorId: orchestrator.id,
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.token ? { token: ctx.token } : {}),
       ...(ctx.traceId ? { traceId: ctx.traceId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
@@ -250,7 +251,7 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
  */
 const CANDIDATE_STATE_KEYS = [
   'piiMap', 'piiInput', 'piiOutput', 'piiRedacted', 'requestInjection', 'requestInjectionApplied', 'optimizerStats',
-  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'sentPrefix', 'phase',
+  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'sentPrefix', 'phase', 'conversationTurn', 'toolLoop',
 ] as const satisfies readonly (keyof ProxyContext)[];
 
 interface CandidateState {

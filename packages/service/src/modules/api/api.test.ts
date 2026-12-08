@@ -1147,6 +1147,21 @@ describe('POST /api/models', () => {
     expect(res.json().error).toMatch(/^id:/)
   })
 
+  it('refuses an openai-oauth model whose auth.json path does not exist, before saving (ROUT-699)', async () => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/models',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ id: 'codex-x', provider: 'openai-oauth', apiKey: '/nonexistent-rout699/auth.json', inputPerMillion: 0, outputPerMillion: 0 }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json().error).toBe('auth_file_invalid')
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('persists timeout and rejects a non-numeric one with 400', async () => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => {
@@ -7577,6 +7592,121 @@ describe('PUT /api/models/:id — optional fields', () => {
     })
   })
 
+  describe('kind (ROUT-1106)', () => {
+    const conns = [
+      { id: 'c-oa', providerId: 'openai', label: 'OpenAI', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true },
+      { id: 'c-ts', providerId: 'typesafe', label: 'TypeSafe', credentials: {}, endpoint: 'https://typesafe.example', enabled: true },
+    ]
+    const seed = (instances: unknown[] = [], routers: unknown[] = []) => {
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [adminUser]
+        if (t === 'instances') return instances
+        if (t === 'connections') return conns
+        if (t === 'routers') return routers
+        return []
+      })
+      mockWriteConfig.mockResolvedValue(undefined)
+    }
+    const call = async (method: 'POST' | 'PUT', url: string, body: Record<string, unknown>) => {
+      const app = await buildApp()
+      const res = await app.inject({ method, url, headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(body) })
+      await app.close()
+      return { status: res.statusCode, body: JSON.parse(res.body) }
+    }
+    const post = (body: Record<string, unknown>) => call('POST', '/api/models', { provider: 'openai', connectionId: 'c-oa', ...body })
+    const stored = (id: string) => mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').at(-1)?.[1].find((i: { id: string }) => i.id === id)
+
+    it('creates an embedding and a decision model; responses carry kind and the flags are pinned', async () => {
+      setupAdminAuth(); seed()
+      const emb = await post({ id: 'emb', upstreamModelId: 'my-vectors', kind: 'embedding' })
+      expect(emb.status).toBe(201)
+      expect(emb.body.kind).toBe('embedding')
+      expect(stored('emb').capabilities).toEqual({ embedding: true })
+      expect(stored('emb').fieldOverrides).toEqual({ capabilities: true })
+      const dec = await post({ id: 'dec', kind: 'decision', capabilities: { json: true } })
+      expect(dec.status).toBe(201)
+      expect(dec.body.kind).toBe('decision')
+      expect(stored('dec').capabilities).toEqual({ json: true, decision: true })
+    })
+
+    it('an embedding id without kind is stored as embedding (not pinned); kind=chat keeps it chat with embedding:false', async () => {
+      setupAdminAuth(); seed()
+      const auto = await post({ id: 'text-embedding-3-small' })
+      expect(auto.body.kind).toBe('embedding')
+      expect(stored('text-embedding-3-small').capabilities).toEqual({ embedding: true })
+      expect(stored('text-embedding-3-small').fieldOverrides).toBeUndefined()
+      const chat = await post({ id: 'te-chat', upstreamModelId: 'text-embedding-3-small', kind: 'chat' })
+      expect(chat.body.kind).toBe('chat')
+      expect(stored('te-chat').capabilities).toEqual({ embedding: false })
+      expect(stored('te-chat').fieldOverrides?.capabilities).toBe(true)
+    })
+
+    it('kind pins capabilities even when the body manages its own fieldOverrides', async () => {
+      setupAdminAuth(); seed()
+      await post({ id: 'e2', kind: 'embedding', fieldOverrides: { contextWindow: true } })
+      expect(stored('e2').fieldOverrides).toEqual({ contextWindow: true, capabilities: true })
+    })
+
+    it('400 validation_failed on fields.kind: unknown value, conflict with capabilities, non-decision kind on TypeSafe', async () => {
+      setupAdminAuth(); seed()
+      const bad = await post({ id: 'x', kind: 'image' })
+      expect(bad.status).toBe(400)
+      expect(bad.body).toMatchObject({ error: 'validation_failed', fields: [{ path: 'kind' }] })
+      const conflict = await post({ id: 'x', kind: 'chat', capabilities: { embedding: true } })
+      expect(conflict.status).toBe(400)
+      expect(conflict.body).toMatchObject({ error: 'validation_failed', code: 'kind_conflict', fields: [{ path: 'kind' }] })
+      const ts = await call('POST', '/api/models', { id: 'x', provider: 'typesafe', connectionId: 'c-ts', kind: 'chat' })
+      expect(ts.status).toBe(400)
+      expect(ts.body).toMatchObject({ error: 'validation_failed', code: 'kind_not_supported', fields: [{ path: 'kind' }] })
+      expect((await call('POST', '/api/models', { id: 'y', provider: 'typesafe', connectionId: 'c-ts', kind: 'decision' })).status).toBe(201)
+      expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'instances').map(c => c[1].map((i: { id: string }) => i.id)).flat()).not.toContain('x')
+    })
+
+    it('PUT changes the kind; on a model in use it saves and answers warnings with the usages', async () => {
+      setupAdminAuth()
+      const inst = { id: 'm1', connectionId: 'c-oa', upstreamModelId: 'gpt-4o', contextWindow: 0, capabilities: { tools: true } }
+      seed([inst], [{ id: 'r1', name: 'Main', models: [{ modelId: 'm1' }] }])
+      const res = await call('PUT', '/api/models/m1', { kind: 'embedding' })
+      expect(res.status).toBe(200)
+      expect(res.body.kind).toBe('embedding')
+      expect(stored('m1').capabilities).toEqual({ tools: true, embedding: true })
+      expect(res.body.warnings).toEqual([expect.objectContaining({ code: 'kind_changed_in_use', usages: [expect.objectContaining({ id: 'r1', type: 'router' })] })])
+      seed([{ ...inst, capabilities: { tools: true, embedding: true } }], [{ id: 'r1', name: 'Main', models: [{ modelId: 'm1' }] }])
+      const same = await call('PUT', '/api/models/m1', { kind: 'embedding' })
+      expect(same.body.warnings).toBeUndefined()
+    })
+
+    it('PUT kind=decision on a TypeSafe model in use: already decision, no warning', async () => {
+      setupAdminAuth()
+      seed([{ id: 'ts1', connectionId: 'c-ts', upstreamModelId: 'jev-latest', contextWindow: 0 }], [{ id: 'r1', name: 'Main', models: [{ modelId: 'ts1' }] }])
+      const res = await call('PUT', '/api/models/ts1', { kind: 'decision' })
+      expect(res.status).toBe(200)
+      expect(res.body.kind).toBe('decision')
+      expect(res.body.warnings).toBeUndefined()
+    })
+
+    it('PUT without kind keeps the stored flags; GET lists kind', async () => {
+      setupAdminAuth()
+      seed([{ id: 'm1', connectionId: 'c-oa', upstreamModelId: 'text-embedding-3-small', contextWindow: 0, capabilities: { embedding: false } }])
+      const res = await call('PUT', '/api/models/m1', { contextWindow: 8000 })
+      expect(res.body.kind).toBe('chat')
+      expect(stored('m1').capabilities).toEqual({ embedding: false })
+      const app = await buildApp()
+      const list = JSON.parse((await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })).body)
+      await app.close()
+      expect(list[0].kind).toBe('chat')
+    })
+
+    it('403 without model:write, even with kind', async () => {
+      vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'viewer-id' } as any)
+      mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+      const app = await buildApp()
+      const res = await app.inject({ method: 'POST', url: '/api/models', headers: { authorization: 'Bearer tok', 'content-type': 'application/json' }, payload: JSON.stringify({ id: 'z', provider: 'openai', kind: 'embedding' }) })
+      await app.close()
+      expect(res.statusCode).toBe(403)
+    })
+  })
+
   it('preserves existing upstreamModelId when body omits it', async () => {
     setupAdminAuth()
     seedGpt4({ upstreamModelId: 'openai/gpt-4' })
@@ -7955,6 +8085,19 @@ describe('GET /api/usage — additional branches', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(200)
+  })
+
+  it('reads a date-time without zone as UTC and keeps the bounds exact (ROUT-1097)', async () => {
+    setupAdminAuth()
+    const rec = (id: string, ts: string) => ({ id, timestamp: ts, routerId: 'p1', modelId: 'm1', inputTokens: 1, outputTokens: 1, cost: 0, outcome: 'success', callType: 'completion', latencyMs: 1 })
+    const usage = [rec('in', '2026-12-01T10:30:00.000Z'), rec('before', '2026-12-01T09:59:59.000Z'), rec('after', '2026-12-01T11:00:01.000Z')]
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'usage' ? usage : []))
+    const app = await buildApp()
+    const ids = async (q: string) => (await app.inject({ method: 'GET', url: `/api/usage?period=custom&${q}`, headers: adminAuthHeaders() })).json().records.map((r: { id: string }) => r.id)
+    expect(await ids('from=2026-12-01T10:00:00&to=2026-12-01T11:00:00')).toEqual(['in'])
+    expect(await ids('from=2026-12-01T10:00:00Z&to=2026-12-01T11:00:00%2B00:00')).toEqual(['in'])
+    expect(await ids('from=2026-12-01T12:00:00%2B02:00&to=2026-12-01T13:00:00%2B02:00')).toEqual(['in'])
+    await app.close()
   })
 
   it('supports pagination with page and pageSize', async () => {
@@ -8404,6 +8547,42 @@ describe('GET /api/usage/:id — router:promotion-guard entry', () => {
 
   it('is refused without report:read', async () => {
     expect((await read(['router:read'])).statusCode).toBe(403)
+  })
+})
+
+// ─── GET /api/usage/:id — thinking-disabled and quota fallback entries (ROUT-1048) ──
+
+describe('GET /api/usage/:id — compat:thinking-disabled and quota fallback entries', () => {
+  const trace = [
+    { panel: 'router-request', message: 'compat:thinking-disabled', details: { modelId: 'ds/flash', reason: 'missing_reasoning' } },
+    { panel: 'router-request', message: 'compat:thinking-disabled', details: { modelId: 'ds/flash', reason: 'upstream_400_retry' } },
+    { panel: 'router-response', message: 'router:fallback', details: { strategy: 'default', action: 'next', model: 'ds/flash', reason: 'http_500', quotaModel: true } },
+  ]
+  const record = { id: 't1', timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'claude/haiku', cost: 0, outcome: 'success', callType: 'completion', inputTokens: 1, outputTokens: 1, latencyMs: 1, trace }
+
+  async function read(roleId: string, customRoles: unknown[] = []) {
+    const user = { id: 'td-id', email: 'td@example.com', passwordHash: 'h', roleId, routerIds: ['p1'] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'td-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return customRoles
+      if (t === 'usage') return [record]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/usage/t1', headers: { authorization: 'Bearer tok' } })
+    await app.close()
+    return res
+  }
+
+  it.each([['viewer'], ['operator']])('are returned to the built-in %s role (report:read)', async (roleId) => {
+    const res = await read(roleId)
+    expect(res.statusCode).toBe(200)
+    expect(res.json().trace).toEqual(trace)
+  })
+
+  it('are refused to a role without report:read', async () => {
+    expect((await read('noreport', [{ id: 'noreport', name: 'NoReport', permissions: ['router:read', 'model:read'] }])).statusCode).toBe(403)
   })
 })
 
@@ -11458,7 +11637,8 @@ describe('PUT /api/settings — usageRetention', () => {
     const res = await app.inject({
       method: 'PUT', url: '/api/settings',
       headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
-      payload: JSON.stringify({ usageRetention: { maxAgeDays: 30 } }),
+      // No limit -> 30 days is stricter: it needs the confirmation (ROUT-1243).
+      payload: JSON.stringify({ usageRetention: { maxAgeDays: 30 }, confirmDataLoss: true }),
     })
     await app.close()
     expect(res.statusCode).toBe(200)
@@ -14574,6 +14754,33 @@ describe('POST /api/test/openai-oauth — missing model:read permission (line 16
   })
 })
 
+describe('POST /api/test/openai-oauth with connectionId needs connections:manage (ROUT-699)', () => {
+  const call = async (permissions: string[]) => {
+    mockVerifyToken.mockReturnValue({ sub: 'limited-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...adminUser, id: 'limited-id', roleId: 'limited' }]
+      if (type === 'roles') return [{ id: 'limited', name: 'Limited', permissions }]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'POST', url: '/api/test/openai-oauth',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ connectionId: 'missing-conn' }),
+    })
+    await app.close()
+    return res
+  }
+
+  it('a read-only role (model:read) gets 403', async () => {
+    expect((await call(['model:read'])).statusCode).toBe(403)
+  })
+
+  it('a role with connections:manage reaches the connection lookup (404 for an unknown id)', async () => {
+    expect((await call(['model:read', 'connections:manage'])).statusCode).toBe(404)
+  })
+})
+
 // ─── GET /api/notifications/inbox — invalid `to` date (line 1574 if branch=1) ──
 
 describe('GET /api/notifications/inbox — invalid to date (line 1574 if branch=1)', () => {
@@ -15428,6 +15635,58 @@ describe('Optimizers API', () => {
     expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
   })
 
+  it('PUT /api/routers validates the inertia config (ROUT-1201): 200 valid, 400 with the field path, 403 without router:write', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (config: unknown) => app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'inertia', enabled: true, ...(config === undefined ? {} : { config }) }] }),
+    })
+    expect((await put({ ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 3 })).statusCode).toBe(200)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const bad = await put({ ttlMinutes: 61, expectedCalls: 0.5, ttl: 1 })
+    expect(bad.statusCode).toBe(400)
+    expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: expect.arrayContaining([
+      expect.objectContaining({ path: 'policies[0].config.ttlMinutes' }),
+      expect.objectContaining({ path: 'policies[0].config.expectedCalls' }),
+      expect.objectContaining({ path: 'policies[0].config.ttl' }),
+    ]) })
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put({ ttlMinutes: 10 })
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PUT /api/routers validates the inertia mode (ROUT-1214): always and savings 200, an unknown one 400 on mode, read-only 403, orchestrator 400', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const put = (config: unknown, extra: Record<string, unknown> = {}) => app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'inertia', enabled: true, config }], ...extra }),
+    })
+    expect((await put({ mode: 'always' })).statusCode).toBe(200)
+    expect((await put({ mode: 'savings', expectedCalls: 2 })).statusCode).toBe(200)
+    for (const mode of ['bogus', 3, '']) {
+      const bad = await put({ mode })
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'policies[0].config.mode' })] })
+    }
+    const orchestrator = await put({ mode: 'always' }, { kind: 'orchestrator', candidates: [] })
+    expect(orchestrator.statusCode).toBe(400)
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put({ mode: 'always' })
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {
     authAs(adminUser)
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
@@ -15530,6 +15789,40 @@ describe('Optimizers API', () => {
     expect(unknown.statusCode).toBe(400)
     expect((unknown.json() as { message: string }).message).toContain('ghost-model')
     expect(disabled.statusCode).toBe(200)
+  })
+
+  it('PUT /api/routers/:id validates summaryFallbackModelIds (ROUT-1042): 400 unknown, duplicate or main-model repeat; 200 valid', async () => {
+    authAs(adminUser)
+    const { instances, connections } = registered(['sum-a', 'sum-b'])
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'routers') return [router]
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      return []
+    })
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const policies = [{ id: 'llm-summary', enabled: true }]
+    const withFb = (fb: unknown) => ({ ...compactorBody, policies, summaryModelId: 'sum-a', summaryFallbackModelIds: fb })
+    const unknown = await putCompactor(app, withFb(['ghost']))
+    const dup = await putCompactor(app, withFb(['sum-b', 'sum-b']))
+    const repeat = await putCompactor(app, withFb(['sum-a']))
+    const ok = await putCompactor(app, withFb(['sum-b']))
+    await app.close()
+    expect(unknown.statusCode).toBe(400)
+    expect(unknown.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'compactor.summaryFallbackModelIds' })] })
+    expect((unknown.json() as { message: string }).message).toContain('ghost')
+    for (const bad of [dup, repeat]) {
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [expect.objectContaining({ path: 'compactor.summaryFallbackModelIds' })] })
+    }
+    expect(ok.statusCode).toBe(200)
+    expect((ok.json() as Record<string, unknown>)['compactor']).toEqual(withFb(['sum-b']))
+    expect(mockWriteConfig).toHaveBeenCalledWith('routers', expect.arrayContaining([
+      expect.objectContaining({ id: 'p1', compactor: withFb(['sum-b']) }),
+    ]))
   })
 
   it('PUT /api/routers/:id names compactor.enabled when the flag is missing (validation_failed)', async () => {
@@ -17047,6 +17340,44 @@ describe('trace content capture (ROUT-439)', () => {
     res = await app.inject({ method: 'GET', url: '/api/usage/u-1', headers: adminAuthHeaders() })
     await app.close()
     expect(res.body).toContain('secret')
+  })
+
+  it('GET /api/usage/:id: the recomposed answer of a stream needs trace:read, and report:read to reach the record (ROUT-892)', async () => {
+    const rec = { id: 'u-2', traceId: 't2', timestamp: new Date().toISOString(), trace: [{ panel: 'response', message: 'content:returned', details: { streamed: true }, content: { body: { object: 'chat.completion', choices: [{ message: { content: 'recomposed answer' } }] }, chunks: [{ at: 5, data: '{"chunk":"kept chunk"}' }] } }] }
+    const read = async (perms: string[]) => {
+      asRole(perms, { usage: [rec] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: '/api/usage/u-2', headers: adminAuthHeaders() })
+      await app.close()
+      return res
+    }
+    expect((await read(['router:read'])).statusCode).toBe(403)
+    const hidden = await read(['report:read'])
+    expect(hidden.statusCode).toBe(200)
+    expect(hidden.body).not.toContain('recomposed answer')
+    expect(hidden.body).not.toContain('kept chunk') // the stream chunks share the content's gate
+    const shown = await read(['report:read', 'trace:read'])
+    expect(shown.json().trace[0].content.body.choices[0].message.content).toBe('recomposed answer')
+    expect(shown.json().trace[0].content.chunks).toEqual([{ at: 5, data: '{"chunk":"kept chunk"}' }])
+  })
+
+  it('GET /api/usage/:id?includeContent=false leaves the text out for trace:read too and audits nothing (ROUT-1097)', async () => {
+    const rec = { id: 'u-1', traceId: 't1', timestamp: new Date().toISOString(), trace: withText }
+    asRole(['report:read', 'trace:read'], { usage: [rec] })
+    vi.mocked(logAudit).mockClear()
+    const app = await buildApp()
+    const off = await app.inject({ method: 'GET', url: '/api/usage/u-1?includeContent=false', headers: adminAuthHeaders() })
+    expect(off.statusCode).toBe(200)
+    expect(off.body).not.toContain('secret')
+    expect(off.json().trace[0]).toMatchObject({ message: 'content:received' })
+    expect(audited('trace:content-view')).toBe(false)
+    // Absent or true: the text stays with the holders of trace:read (the dashboard).
+    for (const q of ['', '?includeContent=true']) {
+      const on = await app.inject({ method: 'GET', url: `/api/usage/u-1${q}`, headers: adminAuthHeaders() })
+      expect(on.body).toContain('secret')
+    }
+    await app.close()
+    expect(audited('trace:content-view')).toBe(true)
   })
 
   it('PUT router: changing traceContent needs trace:capture (403 without), audited with', async () => {

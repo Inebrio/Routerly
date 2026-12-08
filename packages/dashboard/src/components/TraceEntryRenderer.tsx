@@ -1,5 +1,7 @@
 import React from 'react';
 import { Facts } from './Facts';
+import { ResponseObjectView } from './ResponseObjectView';
+import type { ReceivedChunk } from '../utils/chatReply';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
@@ -8,8 +10,9 @@ import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
-import { formatCallCost } from '../utils/traceUtils';
-import { formatBudgetUsd, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
+import { formatCallCost, formatDuration } from '../utils/traceUtils';
+import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
+import { classWord, policyWord, traceWord } from '../utils/traceWords';
 
 /** Guardrail rule types as the service names them in `rule` and `reason` (guardrails.ts). */
 const GUARDRAIL_RULE_TYPES = new Set(['regex', 'semantic', 'topic', 'moderation']);
@@ -87,6 +90,61 @@ function toolLoopText(t: TFunction, message: string, d: any): string | null {
 }
 
 /**
+ * Accessory requests rule of the router (ROUT-1222): who serves, and why the router ordered them itself. Same box as the
+ * tool loop (title = the router switch, one sentence, Facts). Values with no words are shown as they are.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function AuxiliaryRuleBox({ message, d }: { message: string; d: any }) {
+  const { t } = useTranslation();
+  const words = (key: string, v: unknown) => t(`${key}.${String(v)}`, { defaultValue: String(v ?? '') });
+  const mode = (v: unknown) => (v === 'models' ? t('routers.general.form.auxiliaryServeWithModels') : v === 'client-model' ? t('routers.general.form.auxiliaryServeWithClient') : String(v ?? ''));
+  const facts: Array<[string, React.ReactNode]> = [
+    [t('usage.record.fields.auxiliary'), words('usage.auxiliary.kinds', d?.kind ?? d?.auxiliary)],
+    [t('routers.general.form.auxiliaryServeWith'), mode(d?.mode)],
+  ];
+  let text = '';
+  if (message === 'router:result') {
+    // The order decided before the call: the first model may fail and a reserve answer, so it never says who served.
+    const models: string[] = Array.isArray(d?.final) ? d.final.map((f: { model: unknown }) => String(f?.model ?? '')) : [];
+    if (d?.served === 'router') text = t('common.trace.auxiliary.served.router', { model: models[0] ?? '' });
+    if (models.length > 1) facts.push([t('callConfig.policies.reserves'), models.slice(1).join(', ')]);
+  } else {
+    text = d?.first ? t('common.trace.auxiliary.first', { model: String(d.first) }) : words('common.trace.auxiliary.reason', d?.reason);
+    if (Array.isArray(d?.preferred) && d.preferred.length > 0) facts.push([t('common.trace.auxiliary.preferred'), d.preferred.join(', ')]);
+    if (Array.isArray(d?.notValid) && d.notValid.length > 0) {
+      facts.push([t('common.trace.auxiliary.leftOut'), d.notValid.map((n: { model: unknown; reason: unknown }) => `${String(n.model)} (${words('common.trace.auxiliary.notValid', n.reason)})`).join(', ')]);
+    }
+  }
+  return (
+    <Box color="#8b5cf6" title={t('routers.general.form.auxiliaryRequests')}>
+      {text && <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-rule">{text}</div>}
+      <Facts items={facts} />
+    </Box>
+  );
+}
+
+/**
+ * inertia in `always` mode (ROUT-1214): the conversation keeps its model, or why it does not. Null for any other event, and for a note or
+ * reason with no words yet (shown with the generic facts).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped trace payload
+function cacheAffinityText(t: TFunction, message: string, d: any): string | null {
+  if (message === 'router:result') {
+    return d?.note === 'cache_affinity_kept' ? t('common.trace.cacheAffinity.resultKept', { model: String(d.final?.[0]?.model ?? '') }) : null;
+  }
+  if (message !== 'router:cache-affinity') return null;
+  const model = String(d?.model ?? '');
+  const policies = (Array.isArray(d?.policies) ? d.policies : []).map((p: string) => policyLabel(t, p)).join(', ');
+  if (d?.note === 'kept') {
+    const skipped = (Array.isArray(d.skippedPolicies) ? d.skippedPolicies : []).map((p: string) => policyLabel(t, p)).join(', ');
+    return t('common.trace.cacheAffinity.kept', { model }) + (skipped ? ` ${t('common.trace.cacheAffinity.keptSkipped', { policies: skipped })}` : '');
+  }
+  const key = d?.note === 'released' && (PIN_RELEASE_REASONS as readonly string[]).includes(d.reason) ? `released.${d.reason}`
+    : d?.note === 'not_applied' && (d.reason === 'no_identity' || d.reason === 'no_state') ? `notApplied.${d.reason}` : '';
+  return key ? t(`common.trace.cacheAffinity.${key}`, { model, policies }) : null;
+}
+
+/**
  * TraceEntryRenderer
  *
  * Renders a single trace entry in a human-readable format.
@@ -139,6 +197,23 @@ function Pill({ text, color }: { text: string; color: string }) {
     <span style={{ fontSize: '0.68rem', fontWeight: 700, color, background: `${color}22`, border: `1px solid ${color}55`, padding: '1px 7px', borderRadius: 99, whiteSpace: 'nowrap' }}>
       {text}
     </span>
+  );
+}
+
+/** The provider limit naming a pause (ROUT-1200): reason, quota window and term source as pills. Unknown reason/origin stay hidden (never raw keys); the window is a technical identifier and shows as is when unknown. */
+function LimitPills({ limit }: { limit: { reason?: string; window?: string; origin?: string } | undefined }) {
+  const { t } = useTranslation();
+  if (!limit) return null;
+  const reason = limit.reason === 'provider-limit' ? t('resilience.trace.reasons.provider-limit') : null;
+  const origin = limit.origin === 'provider' ? t('resilience.trace.origins.provider')
+    : limit.origin === 'retry-after' ? t('resilience.trace.origins.retry-after')
+    : limit.origin === 'backoff' ? t('resilience.trace.origins.backoff') : null;
+  return (
+    <>
+      {reason && <Pill text={reason} color="#94a3b8" />}
+      {limit.window && <Pill text={quotaWindowLabel(t, limit.window)} color="#94a3b8" />}
+      {origin && <Pill text={origin} color="#94a3b8" />}
+    </>
   );
 }
 
@@ -202,13 +277,14 @@ function FallbackBox({ details: d }: { details: any }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider']);
+const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider',
+  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
 /** Facts a policy reported for one candidate (`detail` plus any extra field of the row), with translated labels where known. */
 function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const d = (k: string) => t(`common.trace.policyDetail.${k}`);
   const items: Array<[string, React.ReactNode]> = [];
   if (detail.score != null) items.push([d('score'), String(detail.score)]);
@@ -220,6 +296,17 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.quota_source != null) items.push([t('connections.form.quota.live.source'), t(`connections.form.quota.live.origin_${String(detail.quota_source)}`, { defaultValue: String(detail.quota_source) })]);
   if (detail.stale === true) items.push([t('connections.form.quota.live.stale'), t('common.routingPolicies.settings.yes')]);
   if (detail.config_invalid === true) items.push([d('configInvalid'), t('common.routingPolicies.settings.yes')]);
+  // inertia without a valid cache abstains (ROUT-1214): said in words, not as the raw reason.
+  if (detail.reason === 'no_cache') items.push([d('cache'), d('noCache')]);
+  // inertia with a valid cache (ROUT-1263): the cache it read and, for a model to switch to, the saving against the rewrite.
+  if (detail.cachedModel != null) items.push([d('cachedModel'), String(detail.cachedModel)]);
+  if (detail.cacheAgeSeconds != null) items.push([d('cacheAge'), formatDuration(Number(detail.cacheAgeSeconds) * 1000)]);
+  if (detail.ttlSeconds != null) items.push([d('cacheTtl'), formatDuration(Number(detail.ttlSeconds) * 1000)]);
+  if (detail.contextTokens != null) items.push([d('contextTokens'), Number(detail.contextTokens).toLocaleString(i18n.language)]);
+  if (detail.strength != null) items.push([d('strength'), PCT(detail.strength)]);
+  if (detail.rewriteCost != null) items.push([d('rewriteCost'), formatBudgetUsd(Number(detail.rewriteCost))]);
+  if (detail.expectedSaving != null) items.push([d('expectedSaving'), formatBudgetUsd(Number(detail.expectedSaving))]);
+  if (detail.switchWorthwhile != null) items.push([d('switchWorthwhile'), t(`common.routingPolicies.settings.${detail.switchWorthwhile === true ? 'yes' : 'no'}`)]);
   // Health with tools (ROUT-1128): the class series behind the point, shown only for a request with tools.
   if (detail.requestClass === 'tools') {
     items.push([d('toolRequest'), t('common.routingPolicies.settings.yes')]);
@@ -253,9 +340,11 @@ function TextBlock({ title, text, style }: { title: string; text: string; style?
 const FACT_LABEL_KEYS: Record<string, string> = {
   modelId: 'common.trace.model', model: 'common.trace.model', provider: 'common.trace.provider',
   resolved: 'common.trace.resolvedModel',
+  // What a policy result removed or moved last (inertia, quota policies), in the words the rest of the trace uses.
+  excludes: 'common.trace.auxiliary.leftOut', demotes: 'common.trace.quota.demotesTitle',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
-  inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'common.trace.fact.cachedTokens',
+  inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'usage.record.fields.cacheRead', cacheCreationInputTokens: 'usage.record.fields.cacheWrite',
   outputTokens: 'usage.record.fields.outputTokens', latencyMs: 'usage.record.fields.latency', ttftMs: 'usage.record.fields.ttft',
   tokensPerSec: 'usage.record.fields.tokensPerSec', inputCostUsd: 'common.trace.fact.inputCost', outputCostUsd: 'common.trace.fact.outputCost',
   totalCostUsd: 'usage.record.fields.costUsd', inputPerMillion: 'common.trace.fact.inputPerMillion', outputPerMillion: 'common.trace.fact.outputPerMillion',
@@ -313,37 +402,65 @@ function bodyText(body: unknown): string | undefined {
   return undefined;
 }
 
+/** The stream chunks a trace entry kept (ROUT-892), and the line saying what is missing: older records kept none, long streams are capped. */
+function chunkProps(chunks: ReceivedChunk[] | undefined, total: unknown, streamed: boolean, t: TFunction): { chunks?: ReceivedChunk[]; note?: string } {
+  if (!chunks?.length) return streamed ? { note: t('common.responseView.chunksNotStored') } : {};
+  return { chunks, ...(typeof total === 'number' && total > chunks.length ? { note: t('common.responseView.chunksTruncated', { kept: chunks.length, n: total }) } : {}) };
+}
+
 /**
  * Captured prompt/answer text of an entry (ROUT-439): the messages as role + text,
  * the answer body as text with its full JSON below, anything else as JSON.
  * Only rendered when the API returned `content`, i.e. capture on and `trace:read` held.
  */
-export function CapturedContent({ content }: { content: Record<string, unknown> }) {
+/** One captured text: collapsed by default (role, preview, length); open it for the full text in a scrollable area (ROUT-997). */
+function CollapsibleText({ label, text, style }: { label: string; text: string; style: React.CSSProperties }) {
   const { t } = useTranslation();
-  const { messages, body, ...rest } = content;
+  const [open, setOpen] = React.useState(false);
+  const preview = text.replace(/\s+/g, ' ').trim().slice(0, 150);
+  return (
+    <div style={style}>
+      <button type="button" data-captured-toggle aria-expanded={open} onClick={() => setOpen(o => !o)}
+        style={{ all: 'unset', cursor: 'pointer', display: 'flex', gap: 6, alignItems: 'baseline', width: '100%', boxSizing: 'border-box' }}>
+        <span aria-hidden="true" style={{ fontSize: '0.68rem' }}>{open ? '▾' : '▸'}</span>
+        <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{label}</span>
+        {!open && <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview}</span>}
+        <span style={{ marginLeft: 'auto', fontSize: '0.68rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>{text.length} {t('common.trace.chars')}</span>
+      </button>
+      {open && <div tabIndex={0} style={{ maxHeight: 320, overflow: 'auto', marginTop: 4 }}>{text}</div>}
+    </div>
+  );
+}
+
+export function CapturedContent({ content, details }: { content: Record<string, unknown>; details?: Record<string, unknown> }) {
+  const { t } = useTranslation();
+  // `responseText` is how streamed answers were snapshotted before the recomposed object (ROUT-892).
+  const { messages, body, responseText, chunks, chunksTotal, ...rest } = content;
+  const kept = Array.isArray(chunks) ? chunks as ReceivedChunk[] : undefined;
   const box: React.CSSProperties = {
     margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
     background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
     color: 'var(--text-primary)',
   };
-  const text = body !== undefined ? bodyText(body) : undefined;
+  const text = body !== undefined ? bodyText(body) : typeof responseText === 'string' ? responseText : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
-      <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--info-text)', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
       {Array.isArray(messages) && messages.map((m, i) => {
         const msg = (m ?? {}) as { role?: unknown; content?: unknown };
         return (
-          <div key={i} style={box}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>{String(msg.role ?? '?')}</div>
-            {messageText(msg.content)}
-          </div>
+          <CollapsibleText key={i} label={String(msg.role ?? '?')} text={messageText(msg.content) ?? ''} style={box} />
         );
       })}
-      {text !== undefined && <div style={box}>{text}</div>}
-      {body !== undefined && (
-        <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(body, null, 2)} style={box} />
+      {text && <CollapsibleText label={t('common.trace.capturedText')} text={text} style={box} />}
+      {(body !== undefined || kept) && (
+        <ResponseObjectView
+          response={body}
+          interrupted={details?.interrupted === true}
+          {...chunkProps(kept, chunksTotal, details?.streamed === true, t)}
+        />
       )}
-      {Object.keys(rest).length > 0 && <pre style={box}>{JSON.stringify(rest, null, 2)}</pre>}
+      {Object.keys(rest).length > 0 && <CollapsibleText label={t('common.trace.capturedText')} text={JSON.stringify(rest, null, 2)} style={box} />}
     </div>
   );
 }
@@ -383,27 +500,35 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isPromotionGuard = e.message === 'router:promotion-guard';
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
-  const isCompat = e.message === 'compat:thinking-disabled';
+  const isEffortAdjusted = e.message === 'compat:effort-adjusted';
+  const isCompat = e.message === 'compat:thinking-disabled' || isEffortAdjusted;
   const isFallback = e.message === 'router:fallback';
   const isQuotaModel = e.message === 'router:quota-model';
   const isQuotaSelected = e.message === 'router:quota-selected';
   const isPolicyResult = e.message.startsWith('policy:result:') && Array.isArray(e.details?.routing);
   const isDecisionCall = e.message === 'decision:ok' || e.message === 'decision:error';
   const isDecisionPolicy = e.message === 'decision-policy:result';
+  const isLlmPolicy = e.message === 'llm-policy:result' || e.message === 'llm-policy:unavailable';
+  // Accessory request (ROUT-1110): how it was recognised, and the policy that stayed out of it.
+  const isAuxiliary = e.message === 'request:auxiliary';
+  const isAuxiliaryAbstention = e.message === 'policy:semantic-intent:abstained' && e.details?.reason === 'accessory_request';
   const toolLoop = toolLoopText(t, e.message, e.details);
+  const isAuxiliaryRule = e.message === 'router:auxiliary' || (e.message === 'router:result' && e.details?.note === 'auxiliary_request');
+  const cacheAffinity = cacheAffinityText(t, e.message, e.details);
   // Events that draw their own titled box: the generic message header would repeat it.
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
     || isResilienceBlocked || isResilienceExcluded
-    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || toolLoop !== null || isPromotionGuard;
+    || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
+    || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule;
 
   const labelColor = isError ? 'var(--danger)' : isGuardrailTriggered ? '#ef4444' : isGuardrailEvaluated ? '#fb923c' : isPiiScrubbed ? '#f97316' : isPiiEvaluated ? '#34d399' : isThinking ? '#a78bfa' : isModelPrompt ? '#c4b5fd' : isRecap ? '#34d399' : isCacheEmbedding ? '#38bdf8' : isCacheHit ? '#10b981' : isCacheMiss ? '#f59e0b' : 'var(--accent)';
   const hasDetails = e.details != null && Object.keys(e.details).length > 0;
 
   // Prompts and answers live in `content` (only present when the router opted in);
   // traces recorded before 0.4.0 still carry them inside `details`.
-  const { systemPrompt, responseText, responseJSON, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const { systemPrompt, responseText, responseJSON, chunks, chunksTotal, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
   const isContentSnapshot = e.message.startsWith('content:');
   const hasContent = e.content != null && Object.keys(e.content).length > 0;
   const thinkingText = String(e.content?.text ?? e.details?.text ?? '');
@@ -460,7 +585,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* System prompt sempre espanso (solo chiamate routing) */}
           {systemPrompt != null && (
             <>
-              <div style={{ fontSize: '0.75rem', color: '#a5b4fc', fontWeight: 600, marginTop: 2 }}>{t('common.trace.systemPrompt')}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--info-text)', fontWeight: 600, marginTop: 2 }}>{t('common.trace.systemPrompt')}</div>
               <pre style={{ ...preStyle, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', color: '#c4b5fd' }}>
                 {String(systemPrompt)}
               </pre>
@@ -470,18 +595,18 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* Prompt of an extra call (routing, guardrail, judge) */}
           {Array.isArray(promptMessages) && <CapturedContent content={{ messages: promptMessages }} />}
 
-          {/* Response text (extra calls and streamed answers) */}
-          {responseText != null && (
+          {/* Response text (extra calls and streamed answers); an answer made of tool calls has none */}
+          {responseText != null && responseText !== '' && (
             <>
-              <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
-              <pre style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: '#86efac' }}>
+              <div style={{ fontSize: '0.75rem', color: 'color-mix(in srgb, var(--success) 55%, var(--text-primary))', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
+              <pre className="trace-block" tabIndex={0} aria-label={t('common.trace.responseText')} style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: 'var(--text-primary)' }}>
                 {String(responseText)}
               </pre>
             </>
           )}
 
-          {/* Full response JSON (routing calls only) */}
-          {responseJSON != null && <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(responseJSON, null, 2)} style={preStyle} />}
+          {/* The whole answer object (routing calls and verbatim forwards) */}
+          {responseJSON != null && <ResponseObjectView response={responseJSON} {...chunkProps(Array.isArray(chunks) ? chunks as ReceivedChunk[] : undefined, chunksTotal, false, t)} />}
         </div>
 
       ) : isCacheEmbedding ? (
@@ -882,10 +1007,10 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isOptimizerStep ? (
         <Box
           color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
-          title={t('common.trace.optimizer', { id: String(e.details?.id ?? '') })}
+          title={t('common.trace.optimizer', { id: optimizerLabel(String(e.details?.id ?? '')) })}
           badge={<>
-            <Pill text={String(e.details?.outcome ?? '')} color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />
-            {e.details?.klass && <Pill text={String(e.details.klass)} color="#94a3b8" />}
+            <Pill text={traceWord(t, 'optimizerOutcome', e.details?.outcome)} color={OPTIMIZER_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />
+            {e.details?.klass && <Pill text={classWord(t, e.details.klass)} color="#94a3b8" />}
           </>}
         >
           <Facts items={[
@@ -894,18 +1019,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               : []),
             ...(e.details?.saved != null ? [[t('common.trace.saved'), t('common.trace.tok', { value: String(e.details.saved) })] as [string, React.ReactNode]] : []),
             ...(e.details?.ms != null ? [[t('common.trace.took'), t('common.trace.ms', { value: String(e.details.ms) })] as [string, React.ReactNode]] : []),
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'optimizerReason', e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
-          {(e.details?.reason === 'prompt-cache' || e.details?.reason === 'no-new-messages') && (
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t(`common.trace.optimizerReason.${String(e.details.reason)}`)}</div>
-          )}
         </Box>
 
       ) : isCompactorCheck ? (
         <Box
           color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
           title={t('common.trace.compactor.check')}
-          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+          badge={<Pill text={traceWord(t, 'compactorOutcome', e.details?.outcome)} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
         >
           <Facts items={[
             ...(e.details?.modelId ? [[t('common.trace.compactor.model'), String(e.details.modelId)] as [string, React.ReactNode]] : []),
@@ -921,7 +1043,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             ...(e.details?.triggerTokens != null ? [[t('common.trace.compactor.triggerTokens'), String(e.details.triggerTokens)] as [string, React.ReactNode]] : []),
             ...(e.details?.reusedMessages ? [[t('common.trace.optimizerCache.reused'), String(e.details.reusedMessages)] as [string, React.ReactNode]] : []),
             ...(e.details?.cacheRewrite ? [[t('common.trace.compactor.cacheRewrite'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'compactorReason', e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
           {e.details?.summary && (
             <Facts items={[
@@ -935,15 +1057,15 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
       ) : isCompactorStep ? (
         <Box
           color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'}
-          title={t('common.trace.compactor.step', { id: String(e.details?.id ?? '') })}
-          badge={<Pill text={String(e.details?.outcome ?? '')} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
+          title={t('common.trace.compactor.step', { id: policyWord(t, String(e.details?.id ?? '')) })}
+          badge={<Pill text={traceWord(t, 'compactorOutcome', e.details?.outcome)} color={COMPACTOR_COLORS[String(e.details?.outcome)] ?? '#94a3b8'} />}
         >
           <Facts items={[
             ...(e.details?.tokensBefore != null
               ? [[t('common.trace.tokens'), `${String(e.details.tokensBefore)} → ${String(e.details.tokensAfter ?? e.details.tokensBefore)}`] as [string, React.ReactNode]]
               : []),
             ...(e.details?.cached ? [[t('common.trace.compactor.cached'), t('callConfig.trace.yes')] as [string, React.ReactNode]] : []),
-            ...(e.details?.reason ? [[t('common.trace.reason'), String(e.details.reason)] as [string, React.ReactNode]] : []),
+            ...(e.details?.reason ? [[t('common.trace.reason'), traceWord(t, 'compactorReason', e.details.reason)] as [string, React.ReactNode]] : []),
           ]} />
         </Box>
 
@@ -1007,12 +1129,14 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ? [[t('callConfig.trace.outputTokens'), String(e.details.signals.requestedOutputTokens)] as [string, string]] : []),
             ...(e.details?.thresholds?.mediumFromOutputTokens !== undefined || e.details?.thresholds?.highFromOutputTokens !== undefined
               ? [[t('callConfig.trace.outputThresholds'), `${String(e.details.thresholds.mediumFromOutputTokens ?? '—')} / ${String(e.details.thresholds.highFromOutputTokens ?? '—')}`] as [string, string]] : []),
+            ...(e.details?.effortReason
+              ? [[t('callConfig.trace.fixedEffort'), t(`callConfig.effortReason.${String(e.details.effortReason)}`, { defaultValue: t('callConfig.effortReason.unknown') })] as [string, string]] : []),
           ]} />
           {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
           {(e.details?.policies as any[] | undefined)?.map((p: any, i: number) => (
             <div key={`p${i}`} data-testid="call-config-trace-policy" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.8rem' }}>
               <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{t(`callConfig.policies.type.${String(p.type)}`)}</span>
-              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : 'var(--danger-text, #ef4444)' }}>
+              <span style={{ color: p.status === 'ok' ? 'var(--text-primary)' : p.status === 'skipped' ? 'var(--text-muted)' : 'var(--danger-text, #ef4444)' }}>
                 {p.status === 'ok' ? t(`callConfig.tier.${String(p.tier)}`) : t(`callConfig.trace.policyStatus.${String(p.status)}`)}
               </span>
               <span style={{ color: 'var(--text-muted)' }}>{t('callConfig.trace.policyWeight', { weight: p.weight })}{p.mode === 'values' ? ` · ${t('callConfig.trace.modeValues')}` : ''}{p.model ? ` · ${String(p.model)}` : ''}{p.latencyMs ? ` · ${String(p.latencyMs)} ms` : ''}{typeof p.costUsd === 'number' ? ` · $${p.costUsd.toFixed(5)}` : ''}</span>
@@ -1027,7 +1151,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
                   )}
                 </span>
               )}
-              {p.error && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
+              {p.error && p.status !== 'skipped' && <span style={{ color: 'var(--text-muted)' }}>{String(p.error)}</span>}
               {Array.isArray(p.attempts) && p.attempts.length > 1 && (
                 <div data-testid="call-config-trace-attempts" style={{ flexBasis: '100%', color: 'var(--text-muted)' }}>
                   {t('callConfig.trace.attempts')}: {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload */}
@@ -1081,16 +1205,44 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           ))}
         </Box>
 
+      ) : isAuxiliaryRule ? (
+        <AuxiliaryRuleBox message={e.message} d={e.details} />
+      ) : cacheAffinity !== null ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'inertia')}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-cache-affinity">{cacheAffinity}</div>
+        </Box>
       ) : toolLoop !== null ? (
         <Box color="#8b5cf6" title={t('routers.general.form.keepModelInToolLoop')}>
           <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-tool-loop">{toolLoop}</div>
           {e.details?.task && <Facts items={[[t('common.trace.toolLoop.task'), String(e.details.task)]]} />}
         </Box>
       ) : isCompat ? (
-        <Box color="#f59e0b" title={t('common.trace.compat.title')}>
-          {e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />}
+        <Box color="#f59e0b" title={t(isEffortAdjusted ? 'common.trace.compat.effort.title' : 'common.trace.compat.title')}>
+          {isEffortAdjusted ? (
+            <Facts items={[
+              ...(e.details?.modelId ? [[t('common.trace.model'), String(e.details.modelId)] as [string, string]] : []),
+              [t('common.trace.compat.effort.requested'), e.details?.requested != null ? String(e.details.requested) : t('common.trace.compat.effort.none')],
+              [t('common.trace.compat.effort.sent'), e.details?.sent != null ? String(e.details.sent) : t('common.trace.compat.effort.removed')],
+            ]} />
+          ) : (
+            e.details?.modelId && <Facts items={[[t('common.trace.model'), String(e.details.modelId)]]} />
+          )}
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            {t(`common.trace.compat.reason.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
+            {t(`common.trace.compat.${isEffortAdjusted ? 'effortReason' : 'reason'}.${String(e.details?.reason)}`, { defaultValue: String(e.details?.reason ?? '') })}
+          </div>
+        </Box>
+
+      ) : isAuxiliary ? (
+        <Box color="#8b5cf6" title={t('common.trace.auxiliary.title')} badge={<Pill text={t(`usage.auxiliary.kinds.${String(e.details?.kind)}`)} color="#8b5cf6" />}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary">
+            {t(`common.trace.auxiliary.${e.details?.via === 'header' ? 'byHeader' : 'bySignature'}`)}
+          </div>
+        </Box>
+
+      ) : isAuxiliaryAbstention ? (
+        <Box color="#8b5cf6" title={policyLabel(t, 'semantic-intent')}>
+          <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }} data-testid="trace-auxiliary-abstained">
+            {t('common.trace.auxiliary.semanticSkipped')}
           </div>
         </Box>
 
@@ -1115,6 +1267,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             {typeof e.details?.until === 'number' && (
               <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.until')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{new Date(e.details.until).toLocaleTimeString()}</span></span>
             )}
+            <LimitPills limit={e.details?.limit as { reason?: string; window?: string; origin?: string } | undefined} />
           </div>
         </Box>
 
@@ -1128,6 +1281,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               {typeof x.until === 'number' && (
                 <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.until')} {new Date(x.until).toLocaleTimeString()}</span>
               )}
+              <LimitPills limit={x.limit} />
             </div>
           ))}
         </Box>
@@ -1258,6 +1412,32 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
             )}
           </Box>
         );
+      })() : isLlmPolicy ? (() => {
+        // The AI routing policy's verdict (ROUT-1120): which model decided (main or reserve N) and every model tried,
+        // with the same words as the decision policy. The raw llm-policy:skip / error / fallback rows are left out by TraceLog.
+        const d = e.details ?? {};
+        const failed = e.message === 'llm-policy:unavailable';
+        const color = failed ? '#ef4444' : '#a78bfa';
+        const attempts: unknown[] = Array.isArray(d.attempts) ? d.attempts : [];
+        const reserve = typeof d.reserve === 'number' ? d.reserve : 0;
+        return (
+          <Box color={color} title={t('common.routingPolicies.labels.llm')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${failed ? 'failed' : 'ok'}`)} color={color} />}>
+            {!failed && (
+              <Facts items={[
+                ...(d.model ? [[t('common.trace.model'), String(d.model)] as [string, React.ReactNode]] : []),
+                [t('common.trace.llmPolicy.decidedBy'), reserve > 0 ? t('common.modelFallback.reserveLabel', { n: reserve }) : t('common.modelFallback.primary')] as [string, React.ReactNode],
+              ]} />
+            )}
+            {failed && (
+              <div data-testid="trace-llm-policy-failed" style={{ fontSize: '0.78rem', color: 'var(--danger)' }}>{t('common.trace.llmPolicy.unavailable')}</div>
+            )}
+            {attempts.length > 0 && (
+              <div data-testid="trace-llm-policy-attempts" style={{ color: 'var(--text-muted)', marginTop: 2, fontSize: '0.78rem' }}>
+                {attempts.map((a) => decisionAttemptText(t, a)).join(' → ')}
+              </div>
+            )}
+          </Box>
+        );
       })() : isDecisionCall ? (() => {
         // One call to a decision model (ROUT-299): the same words as the recap's "Models tried" line, never the raw runtime error.
         const failed = e.message === 'decision:error';
@@ -1305,7 +1485,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
 
       ) : isContentSnapshot ? (
-        hasContent ? <CapturedContent content={e.content!} /> : rawDetails
+        hasContent ? <CapturedContent content={e.content!} details={e.details} /> : rawDetails
 
       ) : (
         <>

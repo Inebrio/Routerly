@@ -66,11 +66,11 @@ When the effective [privacy requirements](../concepts/privacy.md) are active, ca
 
 Routerly's own calls that choose a model (the `llm` routing policy, the call configuration `llm` and `decision` policies, the `decision` routing policy and the ranking, and the embedding of `semantic-intent`) use the same resilience state as the completions (ROUT-1086):
 
-- **Cooldown or lockout running** on the connection or the model: the model is not called. The next reserve is asked at once, and the trace records `resilience:blocked` with the model, the scope (`connection` or `model`) and the time it ends. In the call configuration and the decision attempts, the attempt carries the code `cooldown`. If every model of the chain is blocked, the policy fails without any call, and the request is served by the other policies or by the defaults.
+- **Cooldown or lockout running** on the connection or the model: the model is not called. The next reserve is asked at once, and the trace records `resilience:blocked` with the model, the scope (`connection` or `model`) and the time it ends. When the pause was started by a provider limit, the entry also carries `details.limit` (`reason: provider-limit`, the rejected quota `window`, and the `origin` of its end: `provider`, `retry-after` or `backoff`), and so does the exclusion when the candidate filter removes the model (ROUT-1200). In the call configuration and the decision attempts, the attempt carries the code `cooldown`. If every model of the chain is blocked, the policy fails without any call, and the request is served by the other policies or by the defaults.
 - **Breaker open** on the connection: the model goes last in its chain, and is called only when the models before it fail. One half-open probe may be granted, to the first model of the chain that is not blocked by time.
 - Every model is checked again just before its attempt, so a 429 received by an earlier attempt of the same request counts.
 - The budget of a call configuration policy is shared among the models that can be called.
-- Outcomes are recorded like a completion's: a 429 or 529 cools the connection down (the `retry-after` of the provider is kept, and a longer running cooldown is never shortened), a 5xx or auth fault counts toward the breaker, a 400 is only a request problem. A timeout from our own deadline is not recorded: the provider did not fail.
+- Outcomes are recorded like a completion's: a 429 or 529 cools the connection down (the `retry-after` of the provider is kept, and a longer running cooldown is never shortened), a 5xx or auth fault counts toward the breaker, a 400 is only a request problem. A timeout from our own deadline is not recorded: the provider did not fail. The end of a rate-limit pause follows the provider when it declares one (its quota reset, cut to 8 days at most); without provider data it starts at 30 s and doubles on every consecutive 429 up to 15 minutes.
 - Routing calls are not the model's health: the `health` policy ignores them.
 
 Nothing here is a new setting: the thresholds and durations are the resilience module's own (the same ones as for completions). The cooldowns in force are listed by `routerly resilience status`.
@@ -232,6 +232,14 @@ Optional config `nearLimit` (used share 0-1) and `penalty` (0-1): a model whose 
 
 ---
 
+### `inertia`
+
+**Type:** scoring, never excludes. Implementation: `routing/policies/inertia.ts` (`inertiaScores` is the pure formula, `inertiaPolicy` reads the state). Config contract in shared (`inertiaConfigIssues`, `INERTIA_DEFAULTS`, `INERTIA_RANGES`).
+
+State: `routing/conversationCache.ts` (ROUT-1108), extended, no second store. `ConversationTurn.cached` lists every model that holds the conversation's context (tokens, timestamp); the turn read at ingress is attached to the request object (`attachConversationTurn`) and the policy gets it with `conversationTurnOf` (computed again when the request did not go through ingress, as in simulation). A conversation without an id moves to a new slot at every turn and carries its models with it. The policy marks the turn `persist` and sets its duration; the tracker settles it after the answered call and writes `data/conversation-cache.json` (`CONFIG_PATHS.conversationCache`, `writeFileAtomic`, writes coalesced: one at a time, a later change schedules one more). The file is read once on first use; entries past their duration are dropped, a damaged file is ignored. Only conversations seen by an `inertia` policy are written.
+
+Scoring and the trace `detail` are described in [routing concepts](../concepts/routing.md#inertia).
+
 ### `window-pacing`
 
 **Type:** scoring. Implementation: `routing/policies/window-pacing.ts`, reads `getConnectionQuotaWindows` (ROUT-570, one read per connection per request). Config contract in shared (`windowPacingConfigIssues`, `WINDOW_PACING_DEFAULTS`).
@@ -276,7 +284,7 @@ If the embedding call itself fails (e.g. provider is unavailable), the policy de
 
 | Config key | Default | Description |
 |------------|---------|-------------|
-| `embedding_provider` | _(required)_ | `openai` or `ollama` |
+| `embedding_provider` | _(required)_ | `openai` or `ollama`; at call time the dialect follows the registered embedding model's provider (for example `ollama/nomic-embed-text` uses Ollama `/api/embed`) |
 | `embedding_model` | _(required)_ | Embedding model ID. The model must have `capabilities.embedding = true` in `models.json`. Credentials (`apiKey`, `endpoint`) are resolved from the model registry automatically. |
 | `embedding_endpoint` | — | Custom base URL override (useful for self-hosted Ollama). If not provided, the endpoint is looked up from the model registry. |
 | `embedding_api_key` | — | API key override. If not provided, the key is looked up from the model registry. |
@@ -438,6 +446,8 @@ non-streaming:
 | `next-best` | Default. Try the next-highest-ranked remaining candidate. |
 | `retry-after-cooldown` | Wait 2 seconds (`COOLDOWN_MS`) and retry the same model, at most 2 times per request across all candidates (`MAX_COOLDOWN_RETRIES`), then move on to the next candidate. A model demoted as unhealthy (health policy or open circuit breaker) or on cooldown is not retried, and neither is a deterministic client error (400, 401, 403, 404, 422): the loop moves on at once. |
 | `abort` | Return the provider error at the first upstream failure; no other model is tried. A local skip (budget refusal, unknown model) is not a failure and does not abort. |
+
+A candidate whose connection or model enters a cooldown or lockout while the request is running is skipped without a call once another attempt was made (traced as `router:fallback`, reason `cooldown`). The first candidate is always tried.
 
 - Streaming requests fail over only before the first chunk is sent.
 - Every decision is traced as a `router:fallback` entry

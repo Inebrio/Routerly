@@ -1,4 +1,4 @@
-import type { ResilienceEntry, ResilienceFault, ResilienceKey, ResilienceSnapshot, ResilienceStore } from '@routerly/shared';
+import type { ResiliencePauseOrigin, ResilienceEntry, ResilienceFault, ResilienceKey, ResilienceSnapshot, ResilienceStore } from '@routerly/shared';
 
 // ponytail: 5 hard faults / 60s rolling window is a guess, tune from real provider incident data.
 const BREAKER_FAILURE_THRESHOLD = 5;
@@ -7,8 +7,9 @@ const BREAKER_WINDOW_MS = 60_000;
 // ponytail: 60s open duration before the first half-open probe (and the wait before an unused probe expires) is a guess, tune from real provider recovery times.
 const BREAKER_OPEN_MS = 60_000;
 
-// ponytail: 30s default connection cooldown (used only when the provider gave no retry-after) is a guess, tune from observed rate-limit windows.
+// ponytail: 30s first step, doubled on each consecutive 429 without any provider data, capped at 15 min: a guess, tune from observed rate-limit windows.
 const DEFAULT_COOLDOWN_MS = 30_000;
+const MAX_BACKOFF_MS = 15 * 60_000;
 
 // ponytail: 5 minute model-instance lockout (longer than the cooldown default, per brief) is a guess, tune from real 404/content-safety recurrence rates.
 const MODEL_LOCKOUT_MS = 300_000;
@@ -21,6 +22,8 @@ interface InternalEntry extends ResilienceEntry {
   probeStartedAt?: number;
   /** Epoch ms of hard faults still inside the rolling window (connection circuit breaker only). */
   faultTimestamps: number[];
+  /** Consecutive 429s that arrived without any provider data (doubling step); a success resets it. */
+  backoffStep: number;
 }
 
 function mapKey(key: ResilienceKey): string {
@@ -37,6 +40,9 @@ function toPublicEntry(entry: InternalEntry): ResilienceEntry {
   if (entry.openedAt !== undefined) out.openedAt = entry.openedAt;
   if (entry.cooldownUntil !== undefined) out.cooldownUntil = entry.cooldownUntil;
   if (entry.lockoutUntil !== undefined) out.lockoutUntil = entry.lockoutUntil;
+  if (entry.reason !== undefined) out.reason = entry.reason;
+  if (entry.window !== undefined) out.window = entry.window;
+  if (entry.origin !== undefined) out.origin = entry.origin;
   return out;
 }
 
@@ -57,7 +63,7 @@ export class InMemoryResilienceStore implements ResilienceStore {
     const mk = mapKey(key);
     let entry = this.entries.get(mk);
     if (!entry) {
-      entry = { key: { ...key }, state: 'closed', failureCount: 0, probeInFlight: false, faultTimestamps: [] };
+      entry = { key: { ...key }, state: 'closed', failureCount: 0, probeInFlight: false, faultTimestamps: [], backoffStep: 0 };
       this.entries.set(mk, entry);
     }
     return entry;
@@ -96,7 +102,9 @@ export class InMemoryResilienceStore implements ResilienceStore {
   /** A success closes the breaker from any state: demoted (open) connections are still dispatched as last resort. */
   recordSuccess(key: ResilienceKey): void {
     const entry = this.entries.get(mapKey(key));
-    if (!entry || entry.state === 'closed') return;
+    if (!entry) return;
+    entry.backoffStep = 0; // the account answers: the next 429 without data starts again at 30s; a running pause stays
+    if (entry.state === 'closed') return;
     entry.state = 'closed';
     entry.failureCount = 0;
     entry.faultTimestamps = [];
@@ -131,10 +139,26 @@ export class InMemoryResilienceStore implements ResilienceStore {
 
   private recordCooldown(entry: InternalEntry, fault: ResilienceFault): void {
     const now = Date.now();
-    const computedUntil = now + (fault.retryAfterMs ?? DEFAULT_COOLDOWN_MS);
-    const until = fault.resetAt !== undefined && fault.resetAt > computedUntil ? fault.resetAt : computedUntil;
-    // The longest cooldown wins: a shorter retry-after from a later response never shortens a running one (ROUT-1086).
-    entry.cooldownUntil = Math.max(entry.cooldownUntil ?? 0, until);
+    const retryUntil = fault.retryAfterMs !== undefined ? now + fault.retryAfterMs : undefined;
+    const providerUntil = fault.resetAt;
+    let until: number;
+    let origin: ResiliencePauseOrigin;
+    if (retryUntil === undefined && providerUntil === undefined) {
+      // No data from the provider. A pause already running keeps its end and the step (N simultaneous 429 = one step).
+      if (entry.cooldownUntil !== undefined && now < entry.cooldownUntil) return;
+      until = now + Math.min(DEFAULT_COOLDOWN_MS * 2 ** entry.backoffStep, MAX_BACKOFF_MS);
+      entry.backoffStep++;
+      origin = 'backoff';
+    } else {
+      until = Math.max(retryUntil ?? 0, providerUntil ?? 0);
+      origin = fault.origin === 'provider' && providerUntil !== undefined && providerUntil >= (retryUntil ?? 0) ? 'provider' : 'retry-after';
+    }
+    // The longest cooldown wins: a shorter end from a later response never shortens a running one (ROUT-1086).
+    if (entry.cooldownUntil !== undefined && until <= entry.cooldownUntil && now < entry.cooldownUntil) return;
+    entry.cooldownUntil = until;
+    entry.reason = 'provider-limit';
+    entry.origin = origin;
+    if (origin === 'provider' && fault.window !== undefined) entry.window = fault.window; else delete entry.window;
   }
 
   private recordLockout(entry: InternalEntry): void {

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ShieldOff } from 'lucide-react';
 import type { Router } from '../api';
 import { useUsageCall, type UsageCallView } from '../hooks/useUsageCall';
 import { Drawer } from './Drawer';
@@ -9,6 +10,7 @@ import { UsageRecordDetail } from './UsageRecordDetail';
 export function UsageCallBody({ id, view, routers, onRetry }: { id: string; view: UsageCallView; routers: Router[]; onRetry: () => void }) {
   const { t } = useTranslation();
 
+  if (view.kind === 'forbidden') return <div className="empty-state" data-testid="record-no-permission"><ShieldOff size={40} /><p>{t('usage.record.noPermission')}</p></div>;
   if (view.kind === 'loading') return <div className="loading-center"><div className="spinner" /></div>;
 
   if (view.kind === 'error' || view.kind === 'missing') {

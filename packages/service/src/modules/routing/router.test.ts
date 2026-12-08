@@ -14,6 +14,7 @@ vi.mock('./policies/budget-remaining.js', () => ({ budgetRemainingPolicy: vi.fn(
 vi.mock('./policies/semantic-intent.js', () => ({ semanticIntentPolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
+import { openTrace, resetTraceStore, setTraceAuxiliary } from '../trace/store.js'
 import { RANKING_MAP } from './ranking/index.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
@@ -215,6 +216,13 @@ describe('routeRequest', () => {
       const result = await routeRequest(request, makeRouter(['emb', 'm1']))
       expect(result.models.map(m => m.model)).toEqual(['m1'])
     }
+  })
+
+  it('an embedding id without flag is not a chat candidate; with embedding:false it is (ROUT-1106)', async () => {
+    mockModels([makeModel('m1'), makeModel('text-embedding-3-small'), { ...makeModel('text-embedding-3-large'), capabilities: { embedding: false } }])
+    mockIsAllowed.mockResolvedValue(true)
+    const result = await routeRequest(request, makeRouter(['text-embedding-3-small', 'text-embedding-3-large', 'm1']))
+    expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'text-embedding-3-large'])
   })
 
   it('gives a clear error when the router holds only embedding models (ROUT-834)', async () => {
@@ -854,6 +862,27 @@ describe('routeRequest', () => {
     await expect(routeRequest(request, router, undefined, emit)).resolves.toBeDefined()
   })
 
+  it('trace router:policies masks secrets but keeps numeric token settings (fullStrengthTokens)', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCheapestPolicy.mockResolvedValue({
+      routing: [{ model: 'm1', point: 0.8 }, { model: 'm2', point: 0.4 }],
+    })
+
+    const router = makeRouter(['m1', 'm2'], [
+      { type: 'cheapest', enabled: true, config: { fullStrengthTokens: 100000, ttlMinutes: 30, apiToken: 'abc', apiKey: 'k', nested: { secret: 's' } } },
+    ])
+    const emit = vi.fn()
+    await routeRequest(request, router, undefined, emit)
+    const entry = emit.mock.calls.find((c: any) => c[0].message === 'router:policies')![0]
+    const cfg = entry.details.policies[0].config
+    expect(cfg.fullStrengthTokens).toBe(100000)
+    expect(cfg.ttlMinutes).toBe(30)
+    expect(cfg.apiToken).toBe('***')
+    expect(cfg.apiKey).toBe('***')
+    expect(cfg.nested.secret).toBe('***')
+  })
+
   it('same model excluded by two policies → excludeReasons has(id) already (line 237 if branch=1)', async () => {
     // m1 excluded by both cheapest and capability → second exclusion hits line 237 false branch
     mockModels([makeModel('m1'), makeModel('m2')])
@@ -962,6 +991,46 @@ describe('routeRequest', () => {
       const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
 
       expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
+    })
+
+    it('an exclusion during a provider-limit pause carries the limit into the resilience:excluded trace (ROUT-1200)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', resetAt: Date.now() + 600_000, window: 'unified-5h', origin: 'provider' })
+
+      const emit = vi.fn()
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, emit, undefined, undefined, undefined, store)
+
+      // m1 is paused by the provider limit; the request is served by m2 and the trace says why and until when.
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
+      const excluded = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:excluded')
+      expect(excluded?.details.excluded).toEqual([
+        {
+          modelId: 'm1',
+          level: 'connection',
+          reason: 'cooldown',
+          until: expect.any(Number),
+          limit: { reason: 'provider-limit', window: 'unified-5h', origin: 'provider' },
+        },
+      ])
+    })
+
+    it('an exclusion from a model lockout carries no limit (ROUT-1200)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'model', id: 'm1' }, { category: 'model-not-found' })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
+      expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'lockout' })])
+      expect(result.resilienceExcluded?.[0]).not.toHaveProperty('limit')
     })
 
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {
@@ -1380,6 +1449,22 @@ describe('yielding excludes (ROUT-895)', () => {
     const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }, { type: 'fairness', enabled: true }]))
     expect(result.models.map(m => m.model)).toEqual(['m2'])
     expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toMatchObject({ policy: 'fairness', models: ['m2'] })
+  })
+})
+
+describe('routeRequest — accessory requests (ROUT-1110)', () => {
+  it('tells the policies the request is accessory, from the mark on its trace', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true as never)
+    mockLlmPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0 }] })
+    openTrace('t-aux')
+    setTraceAuxiliary('t-aux', 'title')
+    openTrace('t-work')
+    const router = makeRouter(['m1', 'm2'], [{ type: 'llm', enabled: true, config: { routingModelId: 'm1' } }])
+    await routeRequest(request, router, undefined, undefined, undefined, 't-aux')
+    await routeRequest(request, router, undefined, undefined, undefined, 't-work')
+    expect(mockLlmPolicy.mock.calls.map(c => c[0].auxiliary)).toEqual(['title', undefined])
+    resetTraceStore()
   })
 })
 

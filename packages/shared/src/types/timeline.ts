@@ -3,8 +3,8 @@
 // (MCP tool calls and non-model proxy routes). Nothing here is stored in
 // usage.ndjson, so Usage totals are untouched.
 
-import type { CallOutcome, TraceEntry } from './config.js';
-import type { RequestType } from './usage.js';
+import type { CacheSwitchStat, CallOutcome, TraceEntry } from './config.js';
+import type { AuxiliaryKind, RequestType } from './usage.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
 export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
@@ -61,9 +61,13 @@ export interface TimelineEvent {
   blockedBy?: string;
   /** Routing calls only: the reserve model that made the call (1 = first reserve), absent for the main model (ROUT-1118). */
   routingReserve?: number;
+  /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
+  errorStatus?: number;
   errorMessage?: string;
   /** The client dropped the connection before the stream ended; the call itself completed and is billed. */
   clientAborted?: true;
+  /** The call moved its conversation to another model and rewrote the cached context (ROUT-1108). */
+  cacheSwitch?: CacheSwitchStat;
   /** mcp tool name / proxy `METHOD /path` */
   name?: string;
   /** MCP calls through a gateway: which gateway and server, who called (secret name, or anonymous). */
@@ -91,6 +95,8 @@ export interface TimelineGroup {
   endUserId?: string;
   userId?: string;
   outcome: CallOutcome | ActivityOutcome;
+  /** Kind of an accessory request (`UsageRecord.auxiliary`); absent = work. */
+  auxiliary?: AuxiliaryKind;
   /** Number of completion attempts */
   attempts: number;
   /** attempts > 1 */
@@ -116,6 +122,8 @@ export interface TimelineGroup {
 export interface InFlightRequest {
   traceId: string;
   routerId?: string;
+  /** Kind of an accessory request, known at ingress. */
+  auxiliary?: AuxiliaryKind;
   /** Ingress time, ISO */
   timestamp: string;
   elapsedMs: number;

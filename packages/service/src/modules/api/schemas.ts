@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaConfigIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -130,6 +130,7 @@ export const compactorConfigSchema = z.object({
   // ROUT-866: removed. Rejected, not dropped in silence: turn the policies on or off instead.
   allowedClasses: z.unknown().optional().refine((v) => v === undefined, { message: 'removed: turn the policies on or off instead' }),
   summaryModelId: z.string().min(1).optional(),
+  summaryFallbackModelIds: z.array(z.string().min(1)).max(10).optional(),
   policies: z.array(z.object({
     id: z.enum(COMPACTOR_POLICY_IDS),
     enabled: z.boolean(),
@@ -145,6 +146,8 @@ export const compactorConfigSchema = z.object({
   if (cfg.enabled && cfg.policies.some(p => p.id === 'llm-summary' && p.enabled) && !cfg.summaryModelId) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryModelId is required when llm-summary is enabled', path: ['summaryModelId'] });
   }
+  const fb = cfg.summaryFallbackModelIds ?? [];
+  if (new Set(fb).size !== fb.length || (cfg.summaryModelId && fb.includes(cfg.summaryModelId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'summaryFallbackModelIds must not repeat a model or the summary model', path: ['summaryFallbackModelIds'] });
 });
 
 // Response rewrite (ROUT-562). That modelId exists among the models is checked by the route: it needs an async registry read.
@@ -164,6 +167,20 @@ export const rewriteConfigSchema = z.object({
   if (cfg.enabled && !cfg.modelId) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelId is required when the rewrite is enabled', path: ['modelId'] });
   const fb = cfg.fallbackModelIds ?? [];
   if (new Set(fb).size !== fb.length || (cfg.modelId && fb.includes(cfg.modelId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'fallbackModelIds must not repeat a model or the main model', path: ['fallbackModelIds'] });
+});
+
+// Auxiliary requests of a router (ROUT-1220). That every id is a known chat model is checked by the route (async registry read).
+export const auxiliaryRequestsSchema = z.object({
+  enabled: z.boolean(),
+  serveWith: z.enum(AUXILIARY_SERVE_WITH).optional(),
+  modelIds: z.array(z.string().min(1)).optional(),
+}).strict().superRefine((cfg, ctx) => {
+  const ids = cfg.modelIds ?? [];
+  if (cfg.modelIds !== undefined && new Set(ids).size !== ids.length) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelIds must not repeat a model', path: ['modelIds'] });
+  if (cfg.serveWith === 'client-model' && cfg.modelIds !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelIds is only used with serveWith "models"', path: ['modelIds'] });
+  if (!cfg.enabled) return;
+  if (!cfg.serveWith) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'serveWith is required when auxiliary requests are enabled', path: ['serveWith'] });
+  if (cfg.serveWith === 'models' && ids.length === 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'modelIds needs at least one model with serveWith "models"', path: ['modelIds'] });
 });
 
 /** Config of the `context` routing policy (ContextPolicyConfig). Shared by router and profile validation. */
@@ -196,6 +213,28 @@ export const quotaConsumptionQuerySchema = z.object({
   tokenIds: z.string().optional(),
 });
 
+/** Query of `GET /api/usage/aggregate` (ROUT-1100): the filters and periods of /api/usage, plus the grouping and the comparison window. */
+export const usageAggregateQuerySchema = z.object({
+  groupBy: z.enum(USAGE_GROUP_BY),
+  period: z.enum(['daily', 'weekly', 'monthly', 'all', 'custom']).default('monthly'),
+  from: dateQuery.optional(),
+  to: dateQuery.optional(),
+  compare: z.literal('previous').optional(),
+  compareFrom: dateQuery.optional(),
+  compareTo: dateQuery.optional(),
+  routerId: z.string().optional(),
+  routerIds: z.string().optional(),
+  modelIds: z.string().optional(),
+  tokenIds: z.string().optional(),
+  callType: z.string().optional(),
+  requestType: z.string().optional(),
+  auxiliary: z.string().optional(),
+  outcome: z.string().optional(),
+  endUserId: z.string().optional(),
+  sessionId: z.string().optional(),
+  cacheSwitch: z.string().optional(),
+});
+
 /** `llm` routing policy: the whole time budget of the policy (ROUT-1118); the models live in `routingModelId` / `fallbackModelIds`. */
 export const llmPolicyConfigSchema = z.object({
   timeoutMs: z.number().int().min(LLM_ROUTING_TIMEOUT_MIN_MS).max(LLM_ROUTING_TIMEOUT_MAX_MS).optional(),
@@ -223,6 +262,8 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
     } else if (p.type === 'window-pacing') {
       windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+    } else if (p.type === 'inertia') {
+      inertiaConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
     }
   });
   return out;
@@ -248,3 +289,6 @@ export function validationFailedBody(message: string, error: z.ZodError, prefix?
     })),
   };
 }
+
+/** ROUT-1235: an old sentence error of the router and profile routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
+export const withFields = (error: string, paths: string[], message: string) => ({ error, fields: paths.map(path => ({ path, message })) });

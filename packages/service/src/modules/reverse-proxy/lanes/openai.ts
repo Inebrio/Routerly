@@ -20,6 +20,7 @@ import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress } from '../helpers.js'
 import { mergeIntoSystemMessage } from '../injection.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
+import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { usageAttribution } from '../attribution.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
 import type { ResponsesRequest } from '../../provider/responses-compat.js'
@@ -28,8 +29,10 @@ import type { ResponsesRequest } from '../../provider/responses-compat.js'
 export function buildOpenAIContext(req: FastifyRequest, reply: FastifyReply): ProxyContext {
   const body = req.body as ChatCompletionRequest
   const conversationId = (req.headers['x-routerly-conversation-id'] as string | undefined) || undefined
+  const taskId = turnTaskId(req.router.id, req.token?.id, body)
   return {
     protocol: 'openai',
+    ...(taskId ? { taskId } : {}),
     req,
     reply,
     log: req.log,
@@ -58,6 +61,8 @@ export function buildResponsesContext(req: FastifyRequest, reply: FastifyReply):
   ctx.request = chat
   ctx.stream = chat.stream === true
   ctx.responsesApi = true
+  const taskId = turnTaskId(ctx.routerId, ctx.token?.id, chat)
+  if (taskId) ctx.taskId = taskId
   return ctx
 }
 
@@ -109,6 +114,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.token ? { token: ctx.token } : {}),
       callType: 'completion',
       traceId: ctx.traceId,
+      ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
       ...(ctx.emit ? { emit: ctx.emit } : {}),
       log,
       ...(endUserId ? { endUserId } : {}),
@@ -116,6 +122,7 @@ export const openaiUpstream: Processor<ProxyContext> = {
       ...(ctx.piiRedacted ? { piiRedacted: ctx.piiRedacted } : {}),
       ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
       ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+      ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
       ...(ctx.conversationId ? { sessionId: ctx.conversationId } : {}),
       ...(ctx.token?.tags ? { tags: ctx.token.tags } : {}),
       ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),

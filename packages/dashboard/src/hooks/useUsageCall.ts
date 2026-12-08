@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getRouters, getTimelineGroup, getTrace, getUsageRecord, type ApiError, type Router, type TraceEntry, type UsageRecord } from '../api';
 import { useLiveTraces } from './useLiveTraces';
+import { useAuth } from '../AuthContext';
 
 /**
  * What a call id stands for (ROUT-855). It is a record id, or the trace id of a request still being served: that
@@ -10,12 +11,13 @@ import { useLiveTraces } from './useLiveTraces';
  */
 export type UsageCallView =
   | { kind: 'loading' }
+  | { kind: 'forbidden' }
   | { kind: 'record'; record: UsageRecord }
   | { kind: 'live'; trace: TraceEntry[] }
   | { kind: 'missing' }
   | { kind: 'error'; message: string };
 
-type Resolved = Exclude<UsageCallView, { kind: 'loading' }> | { kind: 'redirect'; recordId: string };
+type Resolved = Exclude<UsageCallView, { kind: 'loading' } | { kind: 'forbidden' }> | { kind: 'redirect'; recordId: string };
 
 /** A request that just ended may reach the usage store a moment later: wait this many poll cycles before "not found". */
 const MAX_PENDING_CYCLES = 3;
@@ -47,16 +49,19 @@ async function resolve(id: string, pending: { n: number }): Promise<Resolved> {
 /** `onRedirect` moves the caller to the record that answered (the page changes its URL, the panel its `?call=`). */
 export function useUsageCall(id: string | undefined, onRedirect: (recordId: string) => void) {
   const { t } = useTranslation();
+  const { can } = useAuth();
+  // The call, its trace and the router names each need their own read permission: nothing is asked without it.
+  const canRead = can('report:read');
   const [view, setView] = useState<UsageCallView>({ kind: 'loading' });
   const [routers, setRouters] = useState<Router[]>([]);
   const pending = useRef({ n: 0 });
   const redirect = useRef(onRedirect);
   redirect.current = onRedirect;
 
-  useEffect(() => { getRouters().then(setRouters).catch(console.error); }, []);
+  useEffect(() => { if (canRead && can('router:read')) getRouters().then(setRouters).catch(console.error); }, [canRead, can]);
 
   const load = useCallback(async (): Promise<void> => {
-    if (!id) return;
+    if (!id || !canRead) return;
     try {
       const next = await resolve(id, pending.current);
       if (next.kind === 'redirect') redirect.current(next.recordId);
@@ -64,7 +69,7 @@ export function useUsageCall(id: string | undefined, onRedirect: (recordId: stri
     } catch (e) {
       setView({ kind: 'error', message: e instanceof Error ? e.message : t('usage.record.errors.loadFailed') });
     }
-  }, [id, t]);
+  }, [id, t, canRead]);
 
   useEffect(() => {
     pending.current = { n: 0 };
@@ -72,8 +77,8 @@ export function useUsageCall(id: string | undefined, onRedirect: (recordId: stri
     void load();
   }, [load]);
 
-  useLiveTraces(view.kind === 'live', load, id);
+  useLiveTraces(canRead && view.kind === 'live', load, id);
 
   const retry = useCallback(() => { setView({ kind: 'loading' }); void load(); }, [load]);
-  return { view, routers, retry };
+  return { view: canRead ? view : { kind: 'forbidden' } as const, routers, retry };
 }

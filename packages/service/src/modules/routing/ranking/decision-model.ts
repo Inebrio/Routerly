@@ -1,3 +1,4 @@
+import type { AuxiliaryKind } from '@routerly/shared';
 import {
   CALL_POLICY_DEFAULT_TIMEOUT_MS,
   RANKING_DECISION_MIN_CONFIDENCE,
@@ -39,6 +40,8 @@ export interface RankItem {
 
 export interface DecisionRankEnv {
   request: ChatCompletionRequest;
+  /** Kind of an accessory request (ROUT-1110): the model reads its description, not its text. */
+  auxiliary?: AuxiliaryKind;
   router: RouterConfig;
   token?: RouterToken;
   traceId?: string;
@@ -77,7 +80,7 @@ const pairs = (n: number): [number, number][] => {
   return out;
 };
 
-export function rankingState(request: ChatCompletionRequest, items: RankItem[]): string {
+export function rankingState(request: ChatCompletionRequest, items: RankItem[], auxiliary?: AuxiliaryKind): string {
   const rows = items.map((it, i) => `${qid(i)} = ${describe(it)}`);
   // The weights tell the model which results matter most, as they do for the default algorithm.
   // Union over all candidates (by name): one without data for a policy must not hide it from the header.
@@ -86,7 +89,7 @@ export function rankingState(request: ChatCompletionRequest, items: RankItem[]):
     ? `Policies configured by the operator, most important first (weight): ${policies.map(p => `${p.name} (${p.weight ?? 1})`).join(', ')}. ` +
       'They are the ranking criteria: a candidate that scores better on the more important policies fits better.\n\n'
     : '';
-  return `${requestDigest(request)}\n\n${head}Candidates with the result of each policy (0 = worst, 1 = best):\n${rows.join('\n')}`;
+  return `${requestDigest(request, auxiliary)}\n\n${head}Candidates with the result of each policy (0 = worst, 1 = best):\n${rows.join('\n')}`;
 }
 
 /** One choice per pair; each option carries the candidate's policy results, which is what keeps the answer on them. */
@@ -125,8 +128,8 @@ export async function rankWithDecisionModel(items: RankItem[], config: RankingDe
   }
   // Without a policy that tells the candidates apart the model would rank on its idea of the names: not a decision.
   if (items.every(it => it.signals.length === 0)) return skip('no_signal', 'no policy tells the candidates apart: nothing to arbitrate');
-  const { emit, log, deps, router, token, traceId, privacy, orchestratorId, request } = env;
-  const out = await decideWithReserves([config.model, ...(config.fallbackModelIds ?? [])], rankingState(request, items), rankingQuestions(items), {
+  const { emit, log, deps, router, token, traceId, privacy, orchestratorId, request, auxiliary } = env;
+  const out = await decideWithReserves([config.model, ...(config.fallbackModelIds ?? [])], rankingState(request, items, auxiliary), rankingQuestions(items), {
     router, token, traceId, privacy, orchestratorId, emit, log, deps, purpose: 'ranking',
     timeoutMs: config.timeoutMs ?? CALL_POLICY_DEFAULT_TIMEOUT_MS,
     interpret: result => {

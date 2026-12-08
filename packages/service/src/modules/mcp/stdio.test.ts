@@ -18,7 +18,7 @@ import {
   OBSERVABILITY,
   CONFIG_STORE,
 } from '../../core/tokens.js'
-import { mcpAuthContext, noDispatch } from '../../test-support/mcp-auth.js'
+import { mcpAuthContext, routersDispatch } from '../../test-support/mcp-auth.js'
 import { mcpModule } from './index.js'
 import { startStdioServer } from './stdio.js'
 
@@ -52,7 +52,7 @@ describe('startStdioServer', () => {
     const { registry } = await fullRegistry()
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
 
-    await startStdioServer(registry, noDispatch, fakeResolveAuth(mcpAuthContext()), serverSide)
+    await startStdioServer(registry, routersDispatch, fakeResolveAuth(mcpAuthContext()), serverSide)
 
     const client = new Client({ name: 'test', version: '0.0.0' })
     await client.connect(clientSide)
@@ -74,7 +74,7 @@ describe('startStdioServer', () => {
 
     await startStdioServer(
       registry,
-      noDispatch,
+      routersDispatch,
       fakeResolveAuth(mcpAuthContext({ permissions: ['model:read'] })),
       serverSide,
     )
@@ -94,7 +94,7 @@ describe('startStdioServer', () => {
     const [, serverSide] = InMemoryTransport.createLinkedPair()
 
     await expect(
-      startStdioServer(registry, noDispatch, fakeResolveAuth(mcpAuthContext()), serverSide),
+      startStdioServer(registry, routersDispatch, fakeResolveAuth(mcpAuthContext()), serverSide),
     ).rejects.toThrow(/ROUTERLY_MCP_TOKEN is required/)
   })
 
@@ -103,7 +103,7 @@ describe('startStdioServer', () => {
     const [, serverSide] = InMemoryTransport.createLinkedPair()
 
     await expect(
-      startStdioServer(registry, noDispatch, async () => ({ error: 'MCP token expired.' }), serverSide),
+      startStdioServer(registry, routersDispatch, async () => ({ error: 'MCP token expired.' }), serverSide),
     ).rejects.toThrow(/MCP token expired/)
   })
 })

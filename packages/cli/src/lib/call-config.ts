@@ -17,6 +17,33 @@ export function readCallConfigArg(raw: string): unknown {
   }
 }
 
+/** `--fixed-effort on|off` (ROUT-1253). Checked before any API call. */
+export function parseFixedEffort(raw: string): boolean {
+  if (raw === 'on') return true;
+  if (raw === 'off') return false;
+  throw new Error(`--fixed-effort must be on or off, not "${raw}".`);
+}
+
+/**
+ * Sets `fixedEffortPerTask` on `cc` (in place) and returns the lines to print. Priority: `flag` > the field in the given JSON
+ * (`fromJson`) > first enable: a configuration created now (`hadSaved` false) and enabled starts with it on, as in the
+ * dashboard. An existing configuration without the field stays off (absent is off, L12).
+ */
+export function applyFixedEffort(cc: CallConfig, opts: { flag: boolean | undefined; hadSaved: boolean; fromJson: boolean }): string[] {
+  let note = '';
+  if (opts.flag !== undefined) cc.fixedEffortPerTask = opts.flag;
+  else if (opts.hadSaved || opts.fromJson || !cc.enabled) return [];
+  else {
+    cc.fixedEffortPerTask = true;
+    note = ' (set on first enable; turn off with --fixed-effort off)';
+  }
+  const lines = [`Fixed effort per task: ${cc.fixedEffortPerTask ? 'on' : 'off'}${note}`];
+  const effortManaged = CALL_TIERS.some(t => cc.tiers?.[t]?.effort !== undefined) || cc.clientValues?.effort === 'override';
+  if (cc.fixedEffortPerTask && !effortManaged) lines.push('No tier sets an effort: the option applies once one does.');
+  if (!cc.enabled) lines.push('Saved; the call configuration is off, so it does not apply yet.');
+  return lines;
+}
+
 function settingsSummary(s: CallSettings | undefined): string {
   const parts: string[] = [];
   if (s?.effort) parts.push(`effort=${s.effort}`);
@@ -88,6 +115,7 @@ export function printCallConfig(cc: CallConfig | undefined, indent = '  '): void
   console.log(`${indent}${chalk.gray('Output:       ')}${outputThresholdsText(cc)}`);
   const cv = Object.entries(cc.clientValues ?? {}).map(([k, v]) => `${k}=${v}`);
   console.log(`${indent}${chalk.gray('Client values:')} ${cv.length ? cv.join(', ') : chalk.gray('(keep all)')}`);
+  console.log(`${indent}${chalk.gray('Fixed effort: ')} ${cc.fixedEffortPerTask === true ? chalk.green('on') : 'off'}${chalk.gray(' (per task: tool steps keep the effort of the first round)')}`);
   for (const tier of CALL_TIERS) {
     console.log(`${indent}${chalk.gray(`Tier ${tier}:`.padEnd(13))} ${settingsSummary(cc.tiers[tier])}`);
   }
@@ -99,16 +127,48 @@ function outputThresholdsText(cc: CallConfig): string {
   return [mo !== undefined ? `medium from ${mo}` : '', ho !== undefined ? `high from ${ho}` : ''].filter(Boolean).join(', ') + ' output tokens requested by the client';
 }
 
+/** Why a configured setting was not sent, in words (same reasons as the dashboard). */
+export function skipReasonText(reason: string): string {
+  return ({
+    client_kept: 'client value kept',
+    unsupported: 'not supported by the model',
+    invalid: 'invalid value',
+    tools_unsupported: 'the model takes no effort in a request with tools',
+  } as Record<string, string>)[reason] ?? reason;
+}
+
+/** Where the round's effort came from under fixed effort per task (ROUT-1132); an unknown code is never printed raw. */
+export function effortReasonText(reason: string): string {
+  return ({
+    first_round: 'set by the first step of the task',
+    remembered: 'kept from the task',
+    changed: 'decided again: configuration changed',
+    not_remembered: 'not remembered, decided normally',
+  } as Record<string, string>)[reason] ?? 'reason not recognized';
+}
+
 /** One cell "low: effort=low max-output-tokens=300", or "-" when no call configuration applied. */
 export function appliedCallConfigText(c: AppliedCallConfig | undefined): string {
   if (!c) return '-';
   const settings = settingsSummary(c.applied);
-  return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}`;
+  const skipped = c.skipped?.length ? `; not sent: ${c.skipped.map(s => `${s.setting} (${skipReasonText(s.reason)})`).join(', ')}` : '';
+  const effort = c.effortReason ? `; effort ${effortReasonText(c.effortReason)}` : '';
+  return `${c.tier}${c.valuesCombined ? ' (values combined)' : ''}: ${settings}${skipped}${effort}`;
 }
 
-/** One line for a `compat:thinking-disabled` trace entry (ROUT-1057): the provider's thinking was turned off, and why. */
-export function compatTraceLine(details: unknown): string {
-  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown };
+/**
+ * One line for a `compat:*` trace entry: the provider's thinking was turned off (ROUT-1057, `compat:thinking-disabled`),
+ * or the effort was changed because the model takes none with tools (ROUT-1127, `compat:effort-adjusted`), and why.
+ */
+export function compatTraceLine(details: unknown, message = 'compat:thinking-disabled'): string {
+  const d = (details ?? {}) as { modelId?: unknown; reason?: unknown; requested?: unknown; sent?: unknown };
+  if (message === 'compat:effort-adjusted') {
+    const change = `${d.requested !== undefined ? `asked effort ${String(d.requested)}` : 'no effort asked'}, sent ${d.sent !== undefined ? String(d.sent) : 'none (field removed)'}`;
+    const why = d.reason === 'upstream_400_retry'
+      ? 'the provider refused function tools with a reasoning effort, retried once with effort none'
+      : 'the model takes no reasoning effort in a request with tools';
+    return `Effort adjusted${d.modelId ? ` (${String(d.modelId)})` : ''}: ${change}; ${why}`;
+  }
   const why = d.reason === 'upstream_400_retry'
     ? 'the provider refused the request about reasoning_content, retried once with thinking off'
     : 'a tool-call turn came back without its reasoning, thinking turned off for this call';
@@ -129,6 +189,7 @@ export function callConfigTraceLines(d: any): string[] {
     out.push(`  ${String(p.type)} (weight ${String(p.weight)}${p.mode === 'values' ? ', values' : ''}): ${answer}${proposal}`);
   }
   out.push(`${d?.valuesCombined ? 'Values combined from the policies' : 'Values of the tier'}: ${settingsSummary(d?.desired)}`);
+  if (d?.effortReason) out.push(`Fixed effort: ${effortReasonText(String(d.effortReason))}`);
   for (const w of (d?.warnings ?? []) as string[]) if (w === 'low_tier_high_effort') out.push('Warning: tier low with effort high (applied, not blocked).');
   return out;
 }

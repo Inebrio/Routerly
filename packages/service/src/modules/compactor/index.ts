@@ -12,6 +12,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
+import { auxiliaryRuleApplies } from '../routing/auxiliary-request.js'
 import { estimateInputTokens } from '../routing/request-content.js'
 import { dropRestoredPrefix, restoreSentPrefix } from '../optimizers/cache-prefix.js'
 import { POLICIES } from './policies/index.js'
@@ -121,6 +122,7 @@ export const compactorApply: Processor<ProxyContext> = {
     if (ctx.result) return
     // A router reached through an orchestrator is ctx.router here (forwardToRouter swaps it). Passthrough and the orchestrator's own level are untouched.
     if ((ctx.router.kind ?? 'router') !== 'router') return
+    if (auxiliaryRuleApplies(ctx)) return // an accessory request under the router's rule is sent as it is (ROUT-1221)
     const attempt = ctx.attempt // budget.upstream drops it when the candidate is over budget
     if (!attempt) return
 
