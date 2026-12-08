@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "Ez az esemény nem tartalmaz trace id-t, ezért egyedül jelenik meg és nem kapcsolódik más kéréshez.",
       "unknownCost": "Ismeretlen költség",
       "noRouter": "Nincs router",
-      "cost": "Cost",
+      "cost": "Költség",
       "gateway": "Átjáró",
       "anonymous": "Névtelen",
       "byUser": "Személyes token",
@@ -4592,6 +4592,17 @@
         "guardrail": "Guardrails ellenőrzése",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Kérés",
+      "open": "A kérés részletei",
+      "callsSub": "Sikeres: {{succeeded}} · sikertelen: {{failed}} · blokkolt: {{blocked}}",
+      "costSub": "Csak a sikeres hívások",
+      "unpriced": "Ismeretlen árú hívások: {{count}}",
+      "duration": "Időtartam",
+      "durationSub": "Az első hívástól az utolsóig",
+      "models": "Modellek",
+      "notFound": "Ez a kérés nincs a használati előzményekben."
     }
   },
   "playground": {

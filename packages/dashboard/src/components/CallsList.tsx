@@ -32,7 +32,7 @@ function useCallLink(): (id: string) => { search: string } {
   return id => { const p = new URLSearchParams(searchParams); p.set('call', id); return { search: `?${p}` }; };
 }
 
-function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
+export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   const { t } = useTranslation();
   const callLink = useCallLink();
   const label = ev.kind === 'attempt'
@@ -83,9 +83,19 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   );
 }
 
-/** A request is always open: its calls are the content, not something to dig for. Each call opens in the page's side panel. */
+/** The recap of a request opens in the same side panel as a call (`?request=<trace id>`, ROUT-992). */
+function useRequestLink(): (id: string) => { search: string } {
+  const [searchParams] = useSearchParams();
+  return id => { const p = new URLSearchParams(searchParams); p.delete('call'); p.set('request', id); return { search: `?${p}` }; };
+}
+
+/**
+ * A request is always open: its calls are the content, not something to dig for. Each call opens in the page's side
+ * panel; a request with a trace also opens its recap there (an uncorrelated row is a single call, its own Details).
+ */
 function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
   const { t } = useTranslation();
+  const requestLink = useRequestLink();
   return (
     <div className="card" data-testid="timeline-group" style={{ padding: '12px 16px', marginBottom: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
@@ -100,6 +110,11 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
+        {g.correlated && (
+          <Link to={requestLink(g.id)} className="btn btn-sm btn-secondary" data-testid="group-detail" aria-label={t('timeline.request.open')}>
+            {t('timeline.live.detail')}
+          </Link>
+        )}
       </div>
       <div style={{ marginTop: 10 }}>
         {g.events.map(ev => <EventRow key={ev.id} ev={ev} byUser={!!g.userId} />)}

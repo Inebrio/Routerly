@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "Sự kiện này không chứa trace id, nên được hiển thị riêng lẻ và không bao giờ hợp nhất với yêu cầu khác.",
       "unknownCost": "Chi phí không xác định",
       "noRouter": "Không có router",
-      "cost": "Cost",
+      "cost": "Chi phí",
       "gateway": "Cổng",
       "anonymous": "Ẩn danh",
       "byUser": "Token cá nhân",
@@ -4592,6 +4592,17 @@
         "guardrail": "Đang kiểm tra guardrail",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Yêu cầu",
+      "open": "Chi tiết của yêu cầu này",
+      "callsSub": "Thành công: {{succeeded}} · thất bại: {{failed}} · bị chặn: {{blocked}}",
+      "costSub": "Chỉ các lệnh gọi thành công",
+      "unpriced": "Lệnh gọi chưa rõ giá: {{count}}",
+      "duration": "Thời lượng",
+      "durationSub": "Từ lệnh gọi đầu tiên đến cuối cùng",
+      "models": "Mô hình",
+      "notFound": "Yêu cầu này không có trong lịch sử sử dụng."
     }
   },
   "playground": {

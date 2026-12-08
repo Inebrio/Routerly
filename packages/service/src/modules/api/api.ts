@@ -95,7 +95,7 @@ import { DEFAULT_TRACE_CONTENT_RETENTION_HOURS, getSweepStatus } from '../usage/
 import { narrowedRetentionFields } from '../usage/retention-narrowing.js';
 import { listInFlight } from '../trace/inflight.js';
 import { getModelLimitStatus, startOfPeriod } from '../budget/budget.js';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, requestSummary, knownCost, unpricedCalls, unknownTokenCalls, emptyTokenTotals, addTokens, namesConfiguredModel } from '../usage/timeline.js';
 import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
 import { cacheQuotaSummary } from '../usage/cache-metrics.js';
 import { usageAlertsReadout } from '../usage/usage-alerts.js';
@@ -3589,6 +3589,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const activity = records.length > 0 ? [] : (await readActivity()).filter(a => a.id === id && inRouterScope(req, a.routerId));
     const group = groupTimeline(records, activity)[0];
     if (!group) return reply.status(404).send({ error: 'timeline_entry_not_found', message: 'Timeline entry not found' });
+    group.summary = requestSummary(group, records);
     // Metadata only: the trace entries of each record, without prompts or responses.
     const traces = new Map(records.map(r => [r.id, r.trace]));
     for (const e of group.events) {

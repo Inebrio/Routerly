@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "Tukio hili halina kitambulisho cha ufuatiliaji, hivyo linaonyeshwa pekee na halichanganywi na ombi lingine.",
       "unknownCost": "Gharama haijulikani",
       "noRouter": "Hakuna router",
-      "cost": "Cost",
+      "cost": "Gharama",
       "gateway": "Mlango",
       "anonymous": "Bila jina",
       "byUser": "Token ya kibinafsi",
@@ -4592,6 +4592,17 @@
         "guardrail": "Inakagua guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Ombi",
+      "open": "Maelezo ya ombi hili",
+      "callsSub": "Yaliyofaulu: {{succeeded}} · yaliyoshindwa: {{failed}} · yaliyozuiwa: {{blocked}}",
+      "costSub": "Simu zilizofaulu pekee",
+      "unpriced": "Simu zisizojulikana bei: {{count}}",
+      "duration": "Muda",
+      "durationSub": "Kutoka simu ya kwanza hadi ya mwisho",
+      "models": "Miundo",
+      "notFound": "Ombi hili halimo kwenye historia ya matumizi."
     }
   },
   "playground": {

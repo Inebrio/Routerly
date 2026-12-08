@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "이 이벤트에는 추적 ID가 없으므로 단독으로 표시되며 다른 요청과 병합되지 않습니다.",
       "unknownCost": "비용 미상",
       "noRouter": "라우터 없음",
-      "cost": "Cost",
+      "cost": "비용",
       "gateway": "게이트웨이",
       "anonymous": "익명",
       "byUser": "개인 토큰",
@@ -4592,6 +4592,17 @@
         "guardrail": "가드레일 확인 중",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "요청",
+      "open": "이 요청의 세부 정보",
+      "callsSub": "성공 {{succeeded}} · 실패 {{failed}} · 차단 {{blocked}}",
+      "costSub": "성공한 호출만",
+      "unpriced": "가격을 알 수 없는 호출: {{count}}",
+      "duration": "소요 시간",
+      "durationSub": "첫 호출부터 마지막 호출까지",
+      "models": "모델",
+      "notFound": "이 요청은 사용 기록에 없습니다."
     }
   },
   "playground": {

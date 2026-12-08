@@ -4559,7 +4559,7 @@
       "uncorrelatedHint": "Este evento não tem id de rastreio, por isso é mostrado sozinho e nunca combinado com outro pedido.",
       "unknownCost": "Custo desconhecido",
       "noRouter": "Sem router",
-      "cost": "Cost",
+      "cost": "Custo",
       "gateway": "Gateway",
       "anonymous": "Anónimo",
       "byUser": "Token pessoal",
@@ -4593,6 +4593,17 @@
         "guardrail": "A verificar guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Pedido",
+      "open": "Detalhes deste pedido",
+      "callsSub": "{{succeeded}} com êxito · {{failed}} com erro · {{blocked}} bloqueadas",
+      "costSub": "Apenas chamadas com êxito",
+      "unpriced": "Chamadas com preço desconhecido: {{count}}",
+      "duration": "Duração",
+      "durationSub": "Da primeira chamada à última",
+      "models": "Modelos",
+      "notFound": "Este pedido não está no histórico de utilização."
     }
   },
   "playground": {

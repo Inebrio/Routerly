@@ -1,5 +1,5 @@
 import type {
-  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TokenTotals, TraceEntry, UsageRecord,
+  ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TimelineSummary, TokenTotals, TraceEntry, UsageRecord,
 } from '@routerly/shared';
 import { isCompletionCall, streamedTtftMs } from '@routerly/shared';
 
@@ -264,5 +264,24 @@ export function timelineTotals(groups: TimelineGroup[]) {
   return {
     groups: groups.length, requests, events, cost: knownCost(succeeded),
     unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), eventsByKind,
+  };
+}
+
+/** Recap of one request (ROUT-992): `records` are the usage records the group was built from. */
+export function requestSummary(group: TimelineGroup, records: UsageRecord[]): TimelineSummary {
+  const tokens = emptyTokenTotals();
+  for (const r of records) addTokens(tokens, r);
+  const usage = group.events.filter((e) => e.recordId !== undefined);
+  const count = (o: string) => group.events.filter((e) => e.outcome === o).length;
+  const succeeded = count('success');
+  const blocked = count('blocked');
+  return {
+    calls: group.events.length,
+    succeeded,
+    failed: group.events.length - succeeded - blocked,
+    blocked,
+    models: [...new Set(usage.flatMap((e) => (e.modelId ? [e.modelId] : [])))],
+    tokens,
+    unpricedCalls: unpricedCalls(usage.filter((e) => e.outcome === 'success')),
   };
 }

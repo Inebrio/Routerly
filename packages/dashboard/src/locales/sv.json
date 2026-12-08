@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "Denna händelse har inget spår-ID, så den visas ensam och slås aldrig samman med en annan förfrågan.",
       "unknownCost": "Kostnad okänd",
       "noRouter": "Ingen router",
-      "cost": "Cost",
+      "cost": "Kostnad",
       "gateway": "Gateway",
       "anonymous": "Anonym",
       "byUser": "Personligt token",
@@ -4592,6 +4592,17 @@
         "guardrail": "Kontrollerar guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Begäran",
+      "open": "Detaljer om denna begäran",
+      "callsSub": "{{succeeded}} lyckade · {{failed}} misslyckade · {{blocked}} blockerade",
+      "costSub": "Endast lyckade anrop",
+      "unpriced": "Anrop med okänt pris: {{count}}",
+      "duration": "Varaktighet",
+      "durationSub": "Från första anropet till det sista",
+      "models": "Modeller",
+      "notFound": "Denna begäran finns inte i användningshistoriken."
     }
   },
   "playground": {

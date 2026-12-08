@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "เหตุการณ์นี้ไม่มี trace id ดังนั้นจะแสดงแยกเดี่ยวและจะไม่ถูกรวมกับคำขออื่น",
       "unknownCost": "ค่าใช้จ่ายไม่ทราบ",
       "noRouter": "ไม่มี router",
-      "cost": "Cost",
+      "cost": "ต้นทุน",
       "gateway": "เกตเวย์",
       "anonymous": "ไม่ระบุตัวตน",
       "byUser": "โทเค็นส่วนตัว",
@@ -4592,6 +4592,17 @@
         "guardrail": "กำลังตรวจสอบ guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "คำขอ",
+      "open": "รายละเอียดของคำขอนี้",
+      "callsSub": "สำเร็จ: {{succeeded}} · ล้มเหลว: {{failed}} · ถูกบล็อก: {{blocked}}",
+      "costSub": "เฉพาะการเรียกที่สำเร็จ",
+      "unpriced": "การเรียกที่ไม่ทราบราคา: {{count}}",
+      "duration": "ระยะเวลา",
+      "durationSub": "ตั้งแต่การเรียกแรกถึงครั้งสุดท้าย",
+      "models": "โมเดล",
+      "notFound": "คำขอนี้ไม่อยู่ในประวัติการใช้งาน"
     }
   },
   "playground": {

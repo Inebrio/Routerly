@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "Acara ini tidak mempunyai id jejak, jadi ia dipaparkan sendirian dan tidak pernah digabung dengan permintaan lain.",
       "unknownCost": "Kos tidak diketahui",
       "noRouter": "Tiada router",
-      "cost": "Cost",
+      "cost": "Kos",
       "gateway": "Gerbang",
       "anonymous": "Tanpa nama",
       "byUser": "Token peribadi",
@@ -4592,6 +4592,17 @@
         "guardrail": "Menyemak guardrail",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Permintaan",
+      "open": "Butiran permintaan ini",
+      "callsSub": "Berjaya: {{succeeded}} · gagal: {{failed}} · disekat: {{blocked}}",
+      "costSub": "Panggilan yang berjaya sahaja",
+      "unpriced": "Panggilan dengan harga tidak diketahui: {{count}}",
+      "duration": "Tempoh",
+      "durationSub": "Dari panggilan pertama hingga terakhir",
+      "models": "Model",
+      "notFound": "Permintaan ini tiada dalam sejarah penggunaan."
     }
   },
   "playground": {

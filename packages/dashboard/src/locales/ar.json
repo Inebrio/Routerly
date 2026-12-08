@@ -4562,7 +4562,7 @@
       "uncorrelatedHint": "يحمل هذا الحدث معرف تتبع فارغًا، لذا يتم عرضه بمفرده ولا يدمج أبدًا مع طلب آخر.",
       "unknownCost": "التكلفة غير معروفة",
       "noRouter": "لا يوجد router",
-      "cost": "Cost",
+      "cost": "التكلفة",
       "gateway": "بوابة",
       "anonymous": "مجهول",
       "byUser": "رمز شخصي",
@@ -4596,6 +4596,17 @@
         "guardrail": "فحص الضوابط",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "الطلب",
+      "open": "تفاصيل هذا الطلب",
+      "callsSub": "ناجحة: {{succeeded}} · فاشلة: {{failed}} · محظورة: {{blocked}}",
+      "costSub": "الاستدعاءات الناجحة فقط",
+      "unpriced": "استدعاءات بسعر غير معروف: {{count}}",
+      "duration": "المدة",
+      "durationSub": "من أول استدعاء إلى آخره",
+      "models": "النماذج",
+      "notFound": "هذا الطلب غير موجود في سجل الاستخدام."
     }
   },
   "playground": {

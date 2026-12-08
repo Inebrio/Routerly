@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "Tämä tapahtuma ei sisällä jälkitunnusta, joten se näytetään yksinään eikä sitä koskaan yhdistetä toiseen pyyntöön.",
       "unknownCost": "Kustannus tuntematon",
       "noRouter": "Ei reititintä",
-      "cost": "Cost",
+      "cost": "Kustannus",
       "gateway": "Yhdyskäytävä",
       "anonymous": "Anonyymi",
       "byUser": "Henkilökohtainen token",
@@ -4592,6 +4592,17 @@
         "guardrail": "Tarkistetaan suojakaiteita",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Pyyntö",
+      "open": "Tämän pyynnön tiedot",
+      "callsSub": "{{succeeded}} onnistui · {{failed}} epäonnistui · {{blocked}} estetty",
+      "costSub": "Vain onnistuneet kutsut",
+      "unpriced": "Kutsut, joiden hinta on tuntematon: {{count}}",
+      "duration": "Kesto",
+      "durationSub": "Ensimmäisestä kutsusta viimeiseen",
+      "models": "Mallit",
+      "notFound": "Tätä pyyntöä ei ole käyttöhistoriassa."
     }
   },
   "playground": {

@@ -168,7 +168,7 @@ export const listErrorsTool: McpToolEntry = {
 export const getRequestTool: McpToolEntry = {
   name: 'get_request',
   description:
-    "Get one request by record id or traceId: the record with its trace (the router's decision: per-model scores, routing calls, optimizer and compactor steps, attempts) and the timeline events of the whole request (every call sharing its traceId). hasTrace false: no trace was captured for the call (e.g. the native Anthropic lane) and only the record is returned. Captured prompt and answer text is left out unless includeContent is true AND the token holds 'trace:read' (then each view is audited as trace:content-view); without that permission the trace comes back without text. Requires the 'report:read' permission.",
+    "Get one request by record id or traceId: the record with its trace (the router's decision: per-model scores, routing calls, optimizer and compactor steps, attempts) and the timeline events of the whole request (every call sharing its traceId), with timeline.summary recapping the request: calls, succeeded/failed/blocked counts, models used, tokens (input, output, cached) and unpriced calls; timeline.cost and timeline.durationMs are its cost and duration. hasTrace false: no trace was captured for the call (e.g. the native Anthropic lane) and only the record is returned. Captured prompt and answer text is left out unless includeContent is true AND the token holds 'trace:read' (then each view is audited as trace:content-view); without that permission the trace comes back without text. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {

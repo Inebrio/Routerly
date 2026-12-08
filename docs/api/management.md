@@ -3277,6 +3277,8 @@ GET /api/timeline/:id
 
 Requires `report:read`. `:id` is the group id (the trace id, or the record id for an uncorrelated record). The entry has the same fields as in the list, `quotaFallback` included. Event `trace` entries are returned without their `content`; the [`router:fallback`, `compat:thinking-disabled` and `compat:effort-adjusted` entries](#get-routing-trace) are among them.
 
+The entry also carries `summary`, a recap of the whole request (only here, not in the list): `calls` (every event), `succeeded`, `failed` (neither success nor blocked, as the error count of `/api/usage`), `blocked`, `models` (distinct models in the order they were first called), `tokens` (`calls`, `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens`, `outputTokens`, `unknownTokenCalls`, summed over every model call of the request, failed attempts and routing calls included) and `unpricedCalls` (successful calls left out of `cost` because their price is unknown). The request's cost and duration are the entry's `cost` and `durationMs`.
+
 **Errors**: `404` `timeline_entry_not_found` · `403` missing `report:read`
 
 Activity events are stored in `data/activity.ndjson`, kept under the same retention as usage records. They never enter `usage.ndjson`, so Usage totals are unchanged. CLI: [`routerly report timeline`](../cli/commands.md#routerly-report-timeline).

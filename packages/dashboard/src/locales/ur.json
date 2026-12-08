@@ -4558,7 +4558,7 @@
       "uncorrelatedHint": "یہ ایونٹ کسی ٹریس ID کے بغیر ہے، اس لیے اسے اکیلا دکھایا جاتا ہے اور کبھی بھی کسی اور درخواست کے ساتھ ضم نہیں کیا جاتا۔",
       "unknownCost": "لاگت نامعلوم",
       "noRouter": "کوئی router نہیں",
-      "cost": "Cost",
+      "cost": "لاگت",
       "gateway": "گیٹ وے",
       "anonymous": "گمنام",
       "byUser": "ذاتی ٹوکن",
@@ -4592,6 +4592,17 @@
         "guardrail": "guardrails کی جانچ ہو رہی ہے",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "درخواست",
+      "open": "اس درخواست کی تفصیلات",
+      "callsSub": "کامیاب: {{succeeded}} · ناکام: {{failed}} · مسدود: {{blocked}}",
+      "costSub": "صرف کامیاب کالز",
+      "unpriced": "نامعلوم قیمت والی کالز: {{count}}",
+      "duration": "دورانیہ",
+      "durationSub": "پہلی کال سے آخری تک",
+      "models": "ماڈلز",
+      "notFound": "یہ درخواست استعمال کی تاریخ میں نہیں ہے۔"
     }
   },
   "playground": {

@@ -10,6 +10,7 @@ import { getUsage, getRouters, getModels, getExperiments, type UsageStats, type 
 import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
 import { UsageCallDrawer } from '../components/UsageCallBody';
+import { UsageRequestDrawer } from '../components/UsageRequestDrawer';
 import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { UsageBreakdownSection, type BreakdownView } from '../components/UsageBreakdownSection';
@@ -117,8 +118,10 @@ export function UsagePage() {
   const linkedRouter = searchParams.get('router');
   // The call open in the side panel (ROUT-991). Opening pushes a history entry, so the browser Back closes it too.
   const openCall = searchParams.get('call');
+  // The recap of a request (ROUT-992) shares the panel: a call opened from it takes its place, closing closes both.
+  const openRequest = searchParams.get('request');
   const setOpenCall = useCallback((id: string | null): void => {
-    setSearchParams(prev => { if (id) prev.set('call', id); else prev.delete('call'); return prev; }, { replace: true });
+    setSearchParams(prev => { if (id) prev.set('call', id); else { prev.delete('call'); prev.delete('request'); } return prev; }, { replace: true });
   }, [setSearchParams]);
   useEffect(() => {
     if (!linkedRouter) return;
@@ -882,7 +885,9 @@ export function UsagePage() {
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}
-        {openCall && <UsageCallDrawer id={openCall} onClose={() => setOpenCall(null)} onRedirect={setOpenCall} />}
+        {openCall
+          ? <UsageCallDrawer id={openCall} onClose={() => setOpenCall(null)} onRedirect={setOpenCall} />
+          : openRequest && <UsageRequestDrawer id={openRequest} onClose={() => setOpenCall(null)} />}
       </div>
     </>
   );
