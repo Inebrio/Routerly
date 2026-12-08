@@ -74,7 +74,7 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
       <p style={{ ...MUTED, margin: '0 0 12px' }}>{t('connections.quota.desc')}</p>
 
       {running && (
-        <div className="notice-warning" data-testid="connection-pause" style={{ marginBottom: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div className="notice-warning" role="status" data-testid="connection-pause" style={{ marginBottom: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <AlertTriangle size={15} style={{ flexShrink: 0 }} />
           <span style={{ flex: 1, minWidth: 220 }}>
             {running.scope === 'models'
@@ -109,12 +109,10 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
             const remaining = w.unit === 'percent' ? `${num(w.remaining)}%` : `${num(w.remaining)} ${unit}`;
             return (
               <div key={w.window} className="card" style={{ padding: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-                  <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{quotaWindowLabel(t, w.window)}</span>
-                  <span style={MUTED}>
-                    {t(`connections.form.quota.live.origin_${w.origin}`)}
-                    {w.stale && <span className="badge badge-warning" style={{ marginInlineStart: 6 }}>{t('connections.form.quota.live.stale')}</span>}
-                  </span>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{quotaWindowLabel(t, w.window)}</div>
+                <div style={{ ...MUTED, marginTop: 2 }}>
+                  {t(`connections.form.quota.live.origin_${w.origin}`)}
+                  {w.stale && <span className="badge badge-warning" style={{ marginInlineStart: 6 }}>{t('connections.form.quota.live.stale')}</span>}
                 </div>
                 {pct !== null && (
                   <div role="progressbar" aria-label={quotaWindowLabel(t, w.window)} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
@@ -123,10 +121,8 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
                   </div>
                 )}
                 <div style={{ fontSize: '0.82rem', marginTop: pct === null ? 8 : 0 }}>{usage}</div>
-                <div style={{ ...MUTED, display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
-                  {pct !== null && <span>{t('connections.quota.remaining', { value: remaining })}</span>}
-                  {w.resetsAt && <span>{t('connections.quota.resets', { time: localTime(w.resetsAt, lang) })}</span>}
-                </div>
+                {pct !== null && <div style={{ ...MUTED, marginTop: 2 }}>{t('connections.quota.remaining', { value: remaining })}</div>}
+                {w.resetsAt && <div style={{ ...MUTED, marginTop: 2 }}>{t('connections.quota.resets', { time: localTime(w.resetsAt, lang) })}</div>}
               </div>
             );
           })}
