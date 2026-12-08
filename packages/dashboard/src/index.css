@@ -1203,6 +1203,8 @@ td .badge {
 .md-content a { color: var(--accent); text-decoration: underline; }
 /* Link inside running text (Trans components): the global `a` rule hides it. */
 .inline-link { color: var(--accent); text-decoration: underline; }
+/* Accent on the amber notice background is ~4.0:1 (below AA); keep the notice text colour, underline and weight mark the link. */
+.notice-warning .inline-link { color: inherit; font-weight: 600; }
 .md-content hr { border: none; border-top: 1px solid var(--border); margin: 0.6em 0; }
 .md-content strong { font-weight: 600; }
 .md-content em { font-style: italic; }

@@ -71,7 +71,10 @@ describe('GatewayUrlNotice', () => {
 
   it('links to Settings for who can read them', () => {
     renderNotice(true);
-    expect(screen.getByRole('link', { name: 'public URL' }).getAttribute('href')).toBe('/dashboard/settings/general');
+    const link = screen.getByRole('link', { name: 'public URL' });
+    expect(link.getAttribute('href')).toBe('/dashboard/settings/general');
+    // the global `a` rule hides links in running text: the shared class makes it visible
+    expect(link.className).toBe('inline-link');
   });
 
   it('without settings:read: no link, asks an administrator', () => {

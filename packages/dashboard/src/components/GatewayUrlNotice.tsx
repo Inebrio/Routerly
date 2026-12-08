@@ -20,7 +20,7 @@ function LoopbackNotice({ style }: { style: CSSProperties | undefined }) {
       <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
       <span>
         {canSettings
-          ? <Trans i18nKey="common.gatewayUrl.loopbackNotice" components={{ settingsLink: <Link to="/dashboard/settings/general" /> }} />
+          ? <Trans i18nKey="common.gatewayUrl.loopbackNotice" components={{ settingsLink: <Link to="/dashboard/settings/general" className="inline-link" /> }} />
           : t('common.gatewayUrl.loopbackNoticeNoAccess')}
       </span>
     </div>
