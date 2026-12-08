@@ -617,10 +617,11 @@ const quotaAlertKindBody = () => ({ error: 'validation_failed', message: 'quotaC
 
 /** 400 of an enabled consumption alert on a router that serves no model itself (ROUT-1275). */
 const usageAlertsKindBody = () => ({ error: 'validation_failed', message: 'usageAlerts only applies to routers of kind router', fields: [{ path: 'usageAlerts', message: 'only routers of kind router serve models' }] });
-const anyUsageAlertOn = (a: UsageAlertsConfig | null | undefined) => a?.quotaRate?.enabled === true || a?.cacheWrites?.enabled === true;
+type UsageAlertsInput = z.infer<typeof usageAlertsSchema> | UsageAlertsConfig | null | undefined;
+const anyUsageAlertOn = (a: UsageAlertsInput) => a?.quotaRate?.enabled === true || a?.cacheWrites?.enabled === true;
 /** `{}` and alerts on a router of another kind are stored as no alerts. */
-const storedUsageAlerts = (a: UsageAlertsConfig | null | undefined, kind: RouterKind) =>
-  kind === 'router' && a && (a.quotaRate || a.cacheWrites) ? { usageAlerts: a } : {};
+const storedUsageAlerts = (a: UsageAlertsInput, kind: RouterKind) =>
+  kind === 'router' && a && (a.quotaRate || a.cacheWrites) ? { usageAlerts: a as UsageAlertsConfig } : {};
 
 /** Message of the 422 `data_loss_unconfirmed` (ROUT-1243). */
 const DATA_LOSS_MSG = 'This retention is stricter than the current one: records beyond the new limit are deleted within a minute and undoing the change does not bring them back. Send confirmDataLoss: true to confirm.';

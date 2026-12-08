@@ -1317,7 +1317,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1396,6 +1396,68 @@ describe('router edit', () => {
     await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
     const out = vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
     expect(out).toContain('off (threshold 10 tokens per hour)');
+  });
+
+  it('sets the consumption alerts, off keeps the saved threshold, the other alert is kept (ROUT-1275)', async () => {
+    const edit = async (router: object, ...flags: string[]) => {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([router]).mockResolvedValueOnce(undefined);
+      await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', ...flags]);
+      return (mockApi.mock.calls[1]![2] as { usageAlerts?: unknown }).usageAlerts;
+    };
+    const saved = { ...baseRouter, usageAlerts: { quotaRate: { enabled: true, maxTokensPerHour: 500 }, cacheWrites: { enabled: true, maxTokensPerMessage: 40 } } };
+    expect(await edit(baseRouter, '--alert-quota-tokens-per-hour', '1000')).toEqual({ quotaRate: { enabled: true, maxTokensPerHour: 1000 } });
+    expect(await edit(saved, '--alert-quota-tokens-per-hour', 'off')).toEqual({ quotaRate: { enabled: false, maxTokensPerHour: 500 }, cacheWrites: { enabled: true, maxTokensPerMessage: 40 } });
+    expect(await edit(saved, '--alert-cache-writes-per-message', '60', '--alert-quota-tokens-per-hour', '700')).toEqual({ quotaRate: { enabled: true, maxTokensPerHour: 700 }, cacheWrites: { enabled: true, maxTokensPerMessage: 60 } });
+    expect(await edit(baseRouter, '--alert-cache-writes-per-message', 'off')).toEqual({});
+    expect(await edit(saved, '--name', 'x')).toBeUndefined();
+  });
+
+  it.each([
+    [['--alert-quota-tokens-per-hour', '0'], '--alert-quota-tokens-per-hour must be a whole number of at least 1, or off'],
+    [['--alert-quota-tokens-per-hour', '1.5'], '--alert-quota-tokens-per-hour must be a whole number of at least 1, or off'],
+    [['--alert-cache-writes-per-message', '-3'], '--alert-cache-writes-per-message must be a whole number of at least 1, or off'],
+    [['--alert-cache-writes-per-message', 'x'], '--alert-cache-writes-per-message must be a whole number of at least 1, or off'],
+  ])('refuses %j without any call (ROUT-1275)', async (flags, message) => {
+    mockApi.mockReset();
+    mockApi.mockResolvedValue([baseRouter]);
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', ...flags])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(mockApi).not.toHaveBeenCalled();
+    await expect(makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', ...flags])).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('refuses the alerts on a router of another kind, and prints the 403 of a viewer (ROUT-1275)', async () => {
+    mockApi.mockReset();
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'create', '--name', 'P', '--kind', 'passthrough', '--alert-quota-tokens-per-hour', '5'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Consumption alerts apply to routers of kind router only'));
+    expect(mockApi).not.toHaveBeenCalled();
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'Required permission: router:write'));
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--alert-quota-tokens-per-hour', '5'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('router:write'));
+  });
+
+  it('create sends the consumption alerts only when asked; show prints them (ROUT-1275)', async () => {
+    mockApi.mockReset();
+    mockApi.mockResolvedValue({ id: 'new', name: 'N', token: 't' });
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N']);
+    expect(mockApi.mock.calls[0]![2]).not.toHaveProperty('usageAlerts');
+    await makeCmd().parseAsync(['node', 'router', 'create', '--name', 'N', '--alert-quota-tokens-per-hour', '200000', '--alert-cache-writes-per-message', 'off']);
+    expect(mockApi.mock.calls[1]![2]).toMatchObject({ usageAlerts: { quotaRate: { enabled: true, maxTokensPerHour: 200000 } } });
+    expect((mockApi.mock.calls[1]![2] as { usageAlerts: object }).usageAlerts).not.toHaveProperty('cacheWrites');
+    const show = async (router: object) => {
+      mockApi.mockReset();
+      mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/routers' ? [router] : []));
+      vi.mocked(console.log).mockClear();
+      await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+      return vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
+    };
+    expect(await show({ ...baseRouter, usageAlerts: { quotaRate: { enabled: true, maxTokensPerHour: 200000 }, cacheWrites: { enabled: false, maxTokensPerMessage: 40 } } }))
+      .toContain('Consumption alerts: quota per hour > 200,000 tokens (on) · cache writes per message > 40 tokens (off)');
+    expect(await show(baseRouter)).toContain('Consumption alerts: none');
   });
 
   it('turns the optimizers switch on and off, and refuses both flags together (ROUT-923)', async () => {
