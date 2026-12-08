@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Tryb",
+        "modePlaceholder": "Wybierz tryb",
         "modes": {
           "always": "Zawsze",
           "savings": "Oszczędność"
         },
         "modeHint": {
+          "none": "Wybierz, co zrobić z modelem, który obsłużył rozmowę.",
           "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
           "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Przełączenie awaryjne",
         "failedModel": "Model, który zawiódł",
+        "skippedModel": "Pominięty model (nie wywołano)",
+        "pausedConnection": "Połączenie wstrzymane",
+        "pausedUntil": "do {{date}}",
         "decision": "Następny krok",
         "strategy": "Strategia",
         "reason": "Powód",
@@ -4077,6 +4082,8 @@
         "allRouters": "Wszystkie routery",
         "allModels": "Wszystkie modele",
         "allTokens": "Wszystkie tokeny",
+        "experiment": "Eksperyment",
+        "allExperiments": "Wszystkie eksperymenty",
         "resetFilters": "Resetuj filtry",
         "all": "Wszystkie",
         "success": "Powodzenie",

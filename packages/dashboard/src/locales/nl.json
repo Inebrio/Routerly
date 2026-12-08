@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Kies een modus",
         "modes": {
           "always": "Altijd",
           "savings": "Besparing"
         },
         "modeHint": {
+          "none": "Kies wat er gebeurt met het model dat het gesprek bediende.",
           "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
           "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Terugval",
         "failedModel": "Mislukt model",
+        "skippedModel": "Model overgeslagen (niet aangeroepen)",
+        "pausedConnection": "Verbinding gepauzeerd",
+        "pausedUntil": "tot {{date}}",
         "decision": "Volgende stap",
         "strategy": "Strategie",
         "reason": "Reden",
@@ -4075,6 +4080,8 @@
         "allRouters": "Alle routers",
         "allModels": "Alle modellen",
         "allTokens": "Alle tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alle experimenten",
         "resetFilters": "Filters opnieuw instellen",
         "all": "Alles",
         "success": "Succes",

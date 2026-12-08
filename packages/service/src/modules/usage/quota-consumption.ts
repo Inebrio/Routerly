@@ -11,6 +11,7 @@ import { isQuotaModel } from '@routerly/shared';
 import { startOfPeriod } from '../budget/budget.js';
 import { bucketKey, seriesBucket, SERIES_MAX_POINTS } from './savings.js';
 import { addTokens, emptyTokenTotals, namesConfiguredModel } from './timeline.js';
+import { experimentFilter } from './filter.js';
 
 export const HOUR_MS = 3_600_000;
 
@@ -185,22 +186,26 @@ export function quotaAlertStatus(router: RouterWithAlert, hour: Date, records: C
 export interface QuotaConsumptionInput extends QuotaConfig {
   /** Records of the routers the caller may reach. */
   records: UsageRecord[];
-  /** Only read to tell whether a token still exists. */
+  /** Read to tell whether a token still exists and which tokens an experiment has (experimentIds). */
   experiments: ExperimentConfig[];
   /** Routers asked for (and reachable): rows, totals and alerts show only these. */
   visibleRouter: (routerId: string) => boolean;
   window: { since: Date; until: Date };
   /** Narrows rows and totals; the state of an alert is always the one of the whole router. */
   tokenIds: Set<string> | null;
+  /** Same as tokenIds, by the experiment whose token the call came in on (ROUT-1021); absent = all. */
+  experimentIds?: Set<string> | null;
   now: Date;
 }
 
 /** Body of GET /api/usage/quota-consumption. */
 export function quotaConsumption(input: QuotaConsumptionInput): QuotaConsumptionResponse {
-  const { window, tokenIds, visibleRouter, now } = input;
+  const { window, tokenIds, experimentIds, visibleRouter, now } = input;
   const visible = input.records.filter(r => visibleRouter(r.routerId));
   const all = classifyQuotaRecords(visible, input);
-  const ofToken = (r: UsageRecord) => !tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId));
+  const ofExperiment = experimentFilter(experimentIds, input.experiments);
+  const ofToken = (r: UsageRecord) => (!tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId)))
+    && (!ofExperiment || ofExperiment(r));
   const asked = (r: UsageRecord) => {
     const at = new Date(r.timestamp);
     return at >= window.since && at <= window.until && ofToken(r);

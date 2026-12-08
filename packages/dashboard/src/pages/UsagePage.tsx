@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Star, ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import { AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, type AuxiliaryFilter, type CallType, requestTypeLabel, type RequestType } from '@routerly/shared';
 import { useAuth } from '../AuthContext.js';
-import { getUsage, getRouters, getModels, type UsageStats, type Router, type Model } from '../api';
+import { getUsage, getRouters, getModels, getExperiments, type UsageStats, type Router, type Model, type MaskedExperiment } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
 import { UsageCallDrawer } from '../components/UsageCallBody';
@@ -69,6 +69,7 @@ export function UsagePage() {
   const [listRefresh, setListRefresh] = useState(0);
   const [stats, setStats]               = useState<UsageStats | null>(null);
   const [routers, setRouters]         = useState<Router[]>([]);
+  const [experiments, setExperiments] = useState<MaskedExperiment[]>([]);
   const [allModels, setAllModels]       = useState<Model[]>([]);
   // "This month" is the default, and it has to arrive as a real range: an empty
   // one used to be filled in on mount, which overwrote a stored "All time" on
@@ -77,6 +78,7 @@ export function UsagePage() {
   const [routerIds, setRouterIds]     = useFilterState<string[]>({ key: 'usage-filters-routerIds', defaultValue: [] });
   const [modelIds, setModelIds]         = useFilterState<string[]>({ key: 'usage-filters-modelIds', defaultValue: [] });
   const [tokenIds, setTokenIds]         = useFilterState<string[]>({ key: 'usage-filters-tokenIds', defaultValue: [] });
+  const [experimentIds, setExperimentIds] = useFilterState<string[]>({ key: 'usage-filters-experimentIds', defaultValue: [] });
   const [callTypeFilter, setCallTypeFilter] = useFilterState<'all' | 'mcp' | CallType>({ key: 'usage-filters-callType', defaultValue: 'all' });
   // MCP calls are activity, not model calls: the usage statistics never see them, so that filter only narrows the Calls list.
   const apiCallType = callTypeFilter === 'mcp' ? 'all' : callTypeFilter;
@@ -158,6 +160,7 @@ export function UsagePage() {
     // does not collapse when a model filter is active (server-filtered records
     // would otherwise shrink the option list)
     if (can('model:read')) getModels().then(setAllModels).catch(console.error);
+    if (can('experiments:read')) getExperiments().then(setExperiments).catch(console.error);
   }, []);
 
   const fetchStats = useCallback((): Promise<void> => {
@@ -175,6 +178,7 @@ export function UsagePage() {
       routerIds,
       modelIds,
       tokenIds,
+      experimentIds,
       callType: apiCallType,
       requestType: requestTypeFilter,
       auxiliary: auxiliaryFilter,
@@ -196,7 +200,7 @@ export function UsagePage() {
         setFetchError(msg);
         console.error('Failed to load usage stats:', msg);
       });
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, experimentIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   // Window of the quota consumption section: a recent preset is re-read on every fetch, as above.
   const resolveWindow = useCallback(() => {
@@ -206,7 +210,7 @@ export function UsagePage() {
   }, [dateRange]);
   // A new key on every filter change and manual refresh: the section reloads with them.
   const [quotaRefresh, setQuotaRefresh] = useState(0);
-  useEffect(() => { setQuotaRefresh(n => n + 1); }, [dateRange, routerIds, tokenIds, listRefresh]);
+  useEffect(() => { setQuotaRefresh(n => n + 1); }, [dateRange, routerIds, tokenIds, experimentIds, listRefresh]);
 
   const handleRefreshNow = useCallback(() => {
     setListRefresh(n => n + 1);
@@ -243,6 +247,7 @@ export function UsagePage() {
       routerIds,
       modelIds,
       tokenIds,
+      experimentIds,
       callType: apiCallType,
       requestType: requestTypeFilter,
       auxiliary: auxiliaryFilter,
@@ -257,7 +262,7 @@ export function UsagePage() {
     })
       .then(setSavingsStats)
       .catch(() => setSavingsStats(null));
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, experimentIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   const savingsData = useMemo(() => savingsSeriesData(savingsStats?.series), [savingsStats]);
 
@@ -309,8 +314,20 @@ export function UsagePage() {
     );
   }, [routers, routerIds]);
 
+  // Experiments run on their own tokens (ROUT-1021): picking one isolates its calls and totals. A deleted experiment
+  // with calls in the window (deletedExperimentIds) is listed as "<id> (deleted)", like a deleted model; an id kept in
+  // the stored filter and known nowhere else stays listed by id, so the filter can still be removed.
+  const experimentOptions = useMemo(() => {
+    // Same permission as the list of experiments: without experiments:read the filter is not offered at all.
+    const deleted = can('experiments:read') ? stats?.deletedExperimentIds ?? [] : [];
+    const known = experiments.map(e => ({ value: e.id, label: e.name }));
+    const gone = deleted.filter(id => !experiments.some(e => e.id === id)).map(id => ({ value: id, label: `${id} (${t('usage.page.table.deleted')})` }));
+    const stored = experimentIds.filter(id => !experiments.some(e => e.id === id) && !deleted.includes(id)).map(id => ({ value: id, label: id }));
+    return [...known, ...gone, ...stored];
+  }, [experiments, experimentIds, stats, t, can]);
 
-  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || statusFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
+
+  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || experimentIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || statusFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = hasActiveFilters;
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
@@ -528,6 +545,18 @@ export function UsagePage() {
               </div>
             )}
 
+            {(experimentOptions.length > 0 || experimentIds.length > 0) && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 200 }}>
+                <FilterLabel>{t('usage.page.filters.experiment')}</FilterLabel>
+                <MultiSelect
+                  options={experimentOptions}
+                  value={experimentIds}
+                  onChange={setExperimentIds}
+                  placeholder={t('usage.page.filters.allExperiments')}
+                />
+              </div>
+            )}
+
 {<>
             {(callerOptions.length > 1 || callTypeFilter !== 'all' || can('mcpgw:read')) && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -637,7 +666,7 @@ export function UsagePage() {
                 <FilterLabel>&nbsp;</FilterLabel>
                 <button className="btn btn-sm btn-secondary"
                   onClick={() => {
-                    setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId('');
+                    setRouterIds([]); setTokenIds([]); setExperimentIds([]); setSessionId(''); setEndUserId('');
                     setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setAuxiliaryFilter('all'); setOutcomeFilter('all'); setStatusFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
                   }}>
                   {t('usage.page.filters.resetFilters')}
@@ -754,7 +783,7 @@ export function UsagePage() {
             {/* Ranking by model, token or router (ROUT-1101); the model view keeps the table with performance columns + Rank. */}
             <UsageBreakdownSection view={breakdownView} onView={setBreakdownView} compare={breakdownCompare} onCompare={setBreakdownCompare}
               resolveWindow={resolveWindow} routers={routers} deletedModelIds={deletedModelIds} refreshKey={quotaRefresh} pollInterval={pollInterval}
-              filters={{ routerIds, modelIds, tokenIds, callType: apiCallType, requestType: requestTypeFilter, auxiliary: auxiliaryFilter,
+              filters={{ routerIds, modelIds, tokenIds, experimentIds, callType: apiCallType, requestType: requestTypeFilter, auxiliary: auxiliaryFilter,
                 outcome: outcomeFilter, cacheSwitch: cacheSwitchFilter === 'switch', sessionId: sessionId.trim(), endUserId: endUserId.trim(), tag: tagFilter.trim() }}>
             {sortedModelRows.length > 0 && (() => {
               const modelPages = Math.ceil(sortedModelRows.length / MODEL_ROWS_PER_PAGE);
@@ -837,7 +866,7 @@ export function UsagePage() {
             </UsageBreakdownSection>
 
             {/* Token consumption on quota models (ROUT-1062): router and token filters apply, model and call filters do not. */}
-            <QuotaConsumptionSection resolveWindow={resolveWindow} routerIds={routerIds} tokenIds={tokenIds} routers={routers}
+            <QuotaConsumptionSection resolveWindow={resolveWindow} routerIds={routerIds} tokenIds={tokenIds} experimentIds={experimentIds} routers={routers}
               refreshKey={quotaRefresh} pollInterval={pollInterval} />
 
             </>}
@@ -847,7 +876,7 @@ export function UsagePage() {
               {t('usage.page.recentCalls.title')}
             </h3>
             <CallsList
-              dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
+              dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} experimentIds={experimentIds} sessionId={sessionId} endUserId={endUserId}
               requestType={requestTypeFilter} auxiliary={auxiliaryFilter} cacheSwitch={cacheSwitchFilter === 'switch'} tag={tagFilter}
               kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter} status={statusFilter}
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />

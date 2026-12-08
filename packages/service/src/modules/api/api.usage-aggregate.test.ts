@@ -15,7 +15,7 @@ const H = 3_600_000
 const at = (hoursAgo: number) => new Date(Math.floor(Date.now() / H) * H - hoursAgo * H + 60_000).toISOString()
 const base = { outcome: 'success', callType: 'completion', outputTokens: 10, inputTokens: 100, cost: 1, latencyMs: 100 }
 const usage = [
-  { ...base, id: '1', timestamp: at(1), routerId: 'support', modelId: 'claude', tokenId: 't1', latencyMs: 100 },
+  { ...base, id: '1', timestamp: at(1), routerId: 'support', modelId: 'claude', tokenId: 't1', latencyMs: 100, experimentId: 'e1', experimentVariantId: 'v1' },
   { ...base, id: '2', timestamp: at(1), routerId: 'support', modelId: 'claude', tokenId: 't2', latencyMs: 300, cachedInputTokens: 40 },
   { ...base, id: '3', timestamp: at(2), routerId: 'support', modelId: 'gpt', tokenId: 't3', cost: null },
   { ...base, id: '4', timestamp: at(2), routerId: 'support', modelId: 'gpt', outcome: 'error', cost: null, inputTokens: 0, outputTokens: 0, tokensUnknown: true },
@@ -27,12 +27,13 @@ const roles = [
   { id: 'noreport', name: 'noreport', permissions: ['router:read'] },
 ]
 const routers = [{ id: 'support', name: 'Support', tokens: [] }, { id: 'research', name: 'research', tokens: [] }]
+const experiments = [{ id: 'e1', name: 'E1', tokens: [{ id: 'xt1' }] }]
 
 async function get(roleId: string, url: string, routerIds: string[] | null = ['support']) {
   const user = { id: 'u', email: 'u@x', roleId, routerIds: routerIds ?? undefined }
   vi.mocked(verifyToken).mockReturnValue({ sub: user.id } as never)
   vi.mocked(readConfig as (key: string) => Promise<unknown>).mockImplementation(async (t) =>
-    t === 'users' ? [user] : t === 'roles' ? roles : t === 'routers' ? routers : t === 'usage' ? usage : [])
+    t === 'users' ? [user] : t === 'roles' ? roles : t === 'routers' ? routers : t === 'usage' ? usage : t === 'experiments' ? experiments : [])
   const a = Fastify({ logger: false })
   await a.register(apiRoutes)
   await a.ready()
@@ -77,6 +78,15 @@ describe('GET /api/usage/aggregate (ROUT-1100)', () => {
   it('applies the filters of /api/usage', async () => {
     const body = (await get('lead', '/api/usage/aggregate?groupBy=model&period=all&tokenIds=t1&outcome=success')).json()
     expect(body.totals.calls).toBe(2)
+  })
+
+  it('filters by experiment (ROUT-1021)', async () => {
+    expect((await get('lead', '/api/usage/aggregate?groupBy=model&period=all&experimentIds=e1')).json().totals.calls).toBe(1)
+    // A call on e1's token without experimentId (attribution migration left it) counts; a router token never does.
+    usage.push({ ...usage[0]!, id: 'legacy', tokenId: 'xt1', experimentId: undefined, experimentVariantId: undefined } as never)
+    try {
+      expect((await get('lead', '/api/usage/aggregate?groupBy=model&period=all&experimentIds=e1')).json().totals.calls).toBe(2)
+    } finally { usage.pop() }
   })
 
   it('compares with the previous window, an empty one included', async () => {

@@ -1,4 +1,5 @@
 import type { ModelConfig, QuotaUnit, ResilienceFault, UsageQuotaReading } from '@routerly/shared';
+import { forgetConnectionQuotaAlerts, onQuotaReadings, type QuotaChange } from './connection-quota-alerts.js';
 
 /**
  * Quota data reported by the provider itself, read from the response headers of
@@ -88,8 +89,15 @@ export function recordProviderQuota(connectionId: string, headers: Record<string
   const parsed = parseProviderQuotaHeaders(headers, now);
   if (!parsed.size) return;
   const cur = store.get(connectionId) ?? new Map<string, ProviderQuota>();
-  for (const [k, v] of parsed) cur.set(k, modelId !== undefined && k.includes('_') ? { ...v, modelId } : v);
+  const changes: QuotaChange[] = [];
+  for (const [k, v] of parsed) {
+    const next = modelId !== undefined && k.includes('_') ? { ...v, modelId } : v;
+    changes.push({ window: k, prev: cur.get(k), next });
+    cur.set(k, next);
+  }
   store.set(connectionId, cur);
+  // The connection's threshold alerts (ROUT-1294) compare each reading with the one it replaced.
+  onQuotaReadings(connectionId, changes);
 }
 
 /** Quota windows of a response's headers, recorded for its connection (verbatim lanes, which do not go through the SDK). */
@@ -207,6 +215,7 @@ export function restoreProviderQuota(connectionId: string, window: string, q: Pr
 /** A deleted connection takes its readings with it. */
 export function forgetProviderQuota(connectionId: string): void {
   store.delete(connectionId);
+  forgetConnectionQuotaAlerts(connectionId);
 }
 
 /** Test helper. */
