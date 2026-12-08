@@ -40,6 +40,13 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
             <Field label={t('usage.record.cacheSwitch.rewritten')} value={record.cacheSwitch.rewrittenTokens == null ? t('usage.record.cacheSwitch.unknown') : record.cacheSwitch.rewrittenTokens.toLocaleString()} />
             <Field label={t('usage.record.cacheSwitch.cost')} value={record.cacheSwitch.cost == null ? t('usage.record.cacheSwitch.unknown') : `$${record.cacheSwitch.cost.toFixed(6)}`} />
             <Field label={t('usage.record.cacheSwitch.reason')} value={t('usage.record.cacheSwitch.reasonModelChange')} />
+            {/* ROUT-1266: why the inertia hold ended before this call; a reason we do not know yet is n/a, never the raw key. */}
+            {record.cacheSwitch.pinReleased && (
+              <Field
+                label={t('usage.record.cacheSwitch.pinReleased')}
+                value={t(`usage.record.cacheSwitch.pinReleasedReasons.${record.cacheSwitch.pinReleased}`, { defaultValue: t('usage.record.cacheSwitch.unknown') })}
+              />
+            )}
           </div>
         </div>
       )}
