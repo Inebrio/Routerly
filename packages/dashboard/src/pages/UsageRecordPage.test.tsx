@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { UsageRecordPage } from './UsageRecordPage';
+import { UsageCallDrawer } from '../components/UsageCallBody';
 
 vi.mock('../api', () => ({
   getUsageRecord: vi.fn(),
@@ -823,5 +824,46 @@ describe('UsageRecordPage — permissions', () => {
     renderPage();
     await waitFor(() => screen.getByText('Record ID'));
     expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+});
+
+// ── The side panel of the Usage page shows the same call, with the same permissions (ROUT-1298) ──
+
+describe('UsageCallDrawer — same content, same permissions', () => {
+  const drawer = () => render(<MemoryRouter><UsageCallDrawer id="rec-1" onClose={() => {}} onRedirect={() => {}} /></MemoryRouter>);
+
+  it('shows the six sections and the trace, all visible', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord());
+    drawer();
+    await screen.findByTestId('call-summary');
+    for (const id of ['call-request', 'call-decision', 'call-provider', 'call-optimizations', 'call-cost', 'call-details']) expect(screen.getByTestId(id)).toBeTruthy();
+    expect(document.querySelector('details')).toBeNull();
+  });
+
+  it('a read-only user (report:read, no router:read) sees the panel and no request fails', async () => {
+    denied = ['router:read', 'settings:write', 'router:write'];
+    mockGetRecord.mockResolvedValue(makeRecord());
+    drawer();
+    await screen.findByTestId('call-summary');
+    expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+
+  it('without report:read the panel says there is no permission and asks for nothing', () => {
+    denied = ['report:read'];
+    drawer();
+    expect(screen.getByTestId('record-no-permission')).toBeTruthy();
+    expect(mockGetRecord).not.toHaveBeenCalled();
+    expect(mockGetRouters).not.toHaveBeenCalled();
+  });
+
+  it('a call that does not exist says so; a network error offers a retry', async () => {
+    mockGetRecord.mockRejectedValue(http(404));
+    const first = drawer();
+    await screen.findByTestId('record-missing');
+    first.unmount();
+    mockGetRecord.mockRejectedValue(new Error('network down'));
+    drawer();
+    await screen.findByTestId('record-error');
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
   });
 });
