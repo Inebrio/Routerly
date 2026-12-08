@@ -2801,7 +2801,9 @@
       },
       "status": {
         "enabled": "Inatumiwa",
-        "disabled": "Imezuiliwa"
+        "disabled": "Imezuiliwa",
+        "paused": "Imesitishwa hadi {{time}}",
+        "modelsPaused": "Miundo imesitishwa hadi {{time}}"
       },
       "actions": {
         "models": "Modeli",
@@ -2915,15 +2917,8 @@
         "remove": "Ondoa",
         "add": "Ongeza dirisha",
         "live": {
-          "title": "Vipimo vya sasa",
-          "desc": "Yanayotumiwa na Routerly kwa sasa kwa kila dirisha, baada ya vyanzo hapo juu. Thamani iliyopitwa na wakati inaashiria kuwa chanzo kilichopendelea kilishamalizika muda, na inayofuata ilijibu.",
           "loading": "Inapakia vipimo...",
           "error": "Haiwezi kupakia vipimo.",
-          "empty": "Bado hakuna dirisha linalojulikana: hakuna header ya mipaka iliyoonekana, hakuna kilichotangazwa, na hakuna mipaka ya mfano na dirisha la mtoa huduma.",
-          "window": "Dirisha",
-          "usage": "Metumiwa / Kiwango",
-          "remaining": "Imebakia",
-          "resets": "Inarudi upya",
           "source": "Chanzo",
           "stale": "imepitwa na muda",
           "unit_percent": "%",
@@ -2955,7 +2950,8 @@
             "price": "Kutoka bei ya modeli",
             "unknown": "Hakuna bei na haijawekwa"
           }
-        }
+        },
+        "readingsMoved": "Usomaji wa sasa na usitishaji wowote kwa sababu ya kikomo cha mtoa huduma uko kwenye <pageLink>ukurasa wa muunganisho</pageLink>."
       },
       "copilot": {
         "termsNote": "Muunganisho usio rasmi: API ya Copilot haijaandikwa hadharani. Hakikisha mpango wako na sera ya shirika lako zinaruhusu matumizi kupitia gateway. Leseni moja ya Copilot ni ya mtu mmoja.",
@@ -3006,6 +3002,25 @@
     },
     "detail": {
       "notFound": "Muunganisho haujapatikana."
+    },
+    "quota": {
+      "title": "Kiwango",
+      "desc": "Kile Routerly inachosoma sasa hivi kwa kila dirisha la mtoa huduma la muunganisho huu.",
+      "empty": "Hakuna usomaji: bado hakuna kichwa cha kikomo kilichopokelewa na hakuna kilichotangazwa.",
+      "usedPercent": "{{percent}}% imetumika",
+      "usedOf": "{{used}} kati ya {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} zimetumika",
+      "remaining": "Zimebaki {{value}}",
+      "resets": "Huwekwa upya saa {{time}}",
+      "pause": {
+        "connection": "Imesitishwa na kikomo cha mtoa huduma hadi {{time}}.",
+        "models": "Miundo imesitishwa na kikomo cha mtoa huduma hadi {{time}}: {{models}}.",
+        "window": "Dirisha: {{window}}",
+        "source": "Chanzo: {{source}}",
+        "resume": "Endelea sasa",
+        "confirm": "Kumaliza usitishaji wa {{label}} sasa? Ikiwa kikomo cha mtoa huduma bado kimefikiwa, simu inayofuata itakataliwa na usitishaji utaanza upya.",
+        "resumeFailed": "Imeshindwa kuendeleza muunganisho."
+      }
     }
   },
   "models": {

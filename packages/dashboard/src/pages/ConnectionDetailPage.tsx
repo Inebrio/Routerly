@@ -7,6 +7,7 @@ import {
   type Connection, type Model,
 } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ConnectionQuotaSection } from '../components/ConnectionQuotaSection';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { ProviderBadge } from '../components/ProviderBadge';
 import { ProviderLogo } from '../components/ProviderLogo';
@@ -22,6 +23,7 @@ export function ConnectionDetailPage() {
   const canManage = can('connections:manage');
   const canReadModels = can('model:read');
   const canWriteModels = can('model:write');
+  const canResume = can('resilience:manage');
 
   const [conn, setConn] = useState<Connection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -158,6 +160,9 @@ export function ConnectionDetailPage() {
             </div>
           </div>
         )}
+
+        <ConnectionQuotaSection connectionId={conn.id} label={conn.label} canResume={canResume}
+          onResumed={() => { if (canReadModels) void getModels().then(setModels).catch(() => {}); }} />
 
         {canReadModels && (
           <>

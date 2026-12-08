@@ -2802,7 +2802,9 @@
       },
       "status": {
         "enabled": "Ativado",
-        "disabled": "Desativado"
+        "disabled": "Desativado",
+        "paused": "Em pausa até às {{time}}",
+        "modelsPaused": "Modelos em pausa até às {{time}}"
       },
       "actions": {
         "models": "Modelos",
@@ -2916,15 +2918,8 @@
         "remove": "Remover",
         "add": "Adicionar uma janela",
         "live": {
-          "title": "Leituras atuais",
-          "desc": "O que o Routerly usa neste momento para cada janela, após as fontes acima. Um valor desatualizado significa que uma fonte preferencial expirou e a próxima respondeu.",
           "loading": "Carregando leituras...",
           "error": "Não foi possível carregar as leituras.",
-          "empty": "Ainda não há nenhuma janela conhecida: não foi visto nenhum cabeçalho de limite, nada declarado e nenhum limite de modelo com uma janela do fornecedor.",
-          "window": "Janela",
-          "usage": "Usado / limite",
-          "remaining": "Restante",
-          "resets": "Redefinições",
           "source": "Fonte",
           "stale": "Desatualizado",
           "unit_percent": "%",
@@ -2956,7 +2951,8 @@
             "price": "Pelo preço do modelo",
             "unknown": "Sem preço e não definido"
           }
-        }
+        },
+        "readingsMoved": "As leituras atuais e qualquer pausa pelo limite do fornecedor estão na <pageLink>página da ligação</pageLink>."
       },
       "copilot": {
         "termsNote": "Integração não oficial: a API do Copilot não está documentada publicamente. Confirme que o seu plano e a política da sua organização permitem a utilização através de um gateway. Uma licença do Copilot é para uma só pessoa.",
@@ -3007,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Ligação não encontrada."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "O que o Routerly lê neste momento para cada janela do fornecedor desta ligação.",
+      "empty": "Sem leituras: nenhum cabeçalho de limite recebido e nada declarado.",
+      "usedPercent": "{{percent}}% usado",
+      "usedOf": "{{used}} de {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} usados",
+      "remaining": "Restam {{value}}",
+      "resets": "Repõe às {{time}}",
+      "pause": {
+        "connection": "Em pausa pelo limite do fornecedor até às {{time}}.",
+        "models": "Modelos em pausa pelo limite do fornecedor até às {{time}}: {{models}}.",
+        "window": "Janela: {{window}}",
+        "source": "Origem: {{source}}",
+        "resume": "Retomar agora",
+        "confirm": "Terminar agora a pausa de {{label}}? Se o limite do fornecedor ainda estiver atingido, a próxima chamada é recusada e a pausa recomeça.",
+        "resumeFailed": "Não foi possível retomar a ligação."
+      }
     }
   },
   "models": {

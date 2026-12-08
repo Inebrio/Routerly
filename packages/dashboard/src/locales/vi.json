@@ -2801,7 +2801,9 @@
       },
       "status": {
         "enabled": "Được bật",
-        "disabled": "Bị tắt"
+        "disabled": "Bị tắt",
+        "paused": "Tạm dừng đến {{time}}",
+        "modelsPaused": "Mô hình tạm dừng đến {{time}}"
       },
       "actions": {
         "models": "Mô hình",
@@ -2915,15 +2917,8 @@
         "remove": "Xóa",
         "add": "Thêm cửa sổ",
         "live": {
-          "title": "Đọc hiện tại",
-          "desc": "Những gì Routerly đang dùng cho từng cửa sổ hiện tại, sau các nguồn ở trên. Giá trị cũ cho thấy nguồn ưu tiên đã hết hạn và nguồn tiếp theo đã trả lời.",
           "loading": "Đang tải các phép đo...",
           "error": "Không thể tải các phép đo.",
-          "empty": "Chưa có cửa sổ được nhận biết: chưa thấy header giới hạn, chưa khai báo và không có giới hạn mô hình với cửa sổ từ nhà cung cấp.",
-          "window": "Cửa sổ",
-          "usage": "Đã dùng / giới hạn",
-          "remaining": "Còn lại",
-          "resets": "Đặt lại",
           "source": "Nguồn",
           "stale": "cũ",
           "unit_percent": "%",
@@ -2955,7 +2950,8 @@
             "price": "Theo giá của mô hình",
             "unknown": "Không có giá và chưa đặt"
           }
-        }
+        },
+        "readingsMoved": "Số đọc hiện tại và mọi lần tạm dừng do giới hạn của nhà cung cấp nằm trên <pageLink>trang kết nối</pageLink>."
       },
       "copilot": {
         "termsNote": "Tích hợp không chính thức: API của Copilot không được công bố tài liệu. Hãy kiểm tra gói của bạn và chính sách tổ chức có cho phép dùng qua gateway không. Một giấy phép Copilot chỉ dành cho một người.",
@@ -3006,6 +3002,25 @@
     },
     "detail": {
       "notFound": "Không tìm thấy kết nối."
+    },
+    "quota": {
+      "title": "Hạn mức",
+      "desc": "Những gì Routerly đang đọc lúc này cho từng cửa sổ của nhà cung cấp trên kết nối này.",
+      "empty": "Không có số đọc: chưa nhận được header giới hạn và chưa khai báo gì.",
+      "usedPercent": "Đã dùng {{percent}}%",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "Đã dùng {{used}} {{unit}}",
+      "remaining": "Còn lại {{value}}",
+      "resets": "Đặt lại lúc {{time}}",
+      "pause": {
+        "connection": "Tạm dừng do giới hạn của nhà cung cấp đến {{time}}.",
+        "models": "Các mô hình tạm dừng do giới hạn của nhà cung cấp đến {{time}}: {{models}}.",
+        "window": "Cửa sổ: {{window}}",
+        "source": "Nguồn: {{source}}",
+        "resume": "Tiếp tục ngay",
+        "confirm": "Kết thúc tạm dừng của {{label}} ngay bây giờ? Nếu giới hạn của nhà cung cấp vẫn đạt, lệnh gọi tiếp theo sẽ bị từ chối và tạm dừng bắt đầu lại.",
+        "resumeFailed": "Không thể tiếp tục kết nối."
+      }
     }
   },
   "models": {

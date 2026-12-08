@@ -2802,7 +2802,9 @@
       },
       "status": {
         "enabled": "Activada",
-        "disabled": "Desactivada"
+        "disabled": "Desactivada",
+        "paused": "En pausa hasta las {{time}}",
+        "modelsPaused": "Modelos en pausa hasta las {{time}}"
       },
       "actions": {
         "models": "Modelos",
@@ -2916,15 +2918,8 @@
         "remove": "Eliminar",
         "add": "Añadir una ventana",
         "live": {
-          "title": "Lecturas actuales",
-          "desc": "Qué usa Routerly en este momento para cada ventana, después de las fuentes anteriores. Un valor desactualizado significa que una fuente preferida expiró y la siguiente respondió.",
           "loading": "Cargando lecturas...",
           "error": "No se pudieron cargar las lecturas.",
-          "empty": "Aún no se conoce ninguna ventana: no se ha visto cabecera de límite, no se ha declarado nada y no hay límite de modelo con una ventana del proveedor.",
-          "window": "Ventana",
-          "usage": "Usado / Límite",
-          "remaining": "Restante",
-          "resets": "Reinicios",
           "source": "Fuente",
           "stale": "obsoleto",
           "unit_percent": "%",
@@ -2956,7 +2951,8 @@
             "price": "Según el precio del modelo",
             "unknown": "Sin precio y no definido"
           }
-        }
+        },
+        "readingsMoved": "Las lecturas actuales y cualquier pausa por el límite del proveedor están en la <pageLink>página de la conexión</pageLink>."
       },
       "copilot": {
         "termsNote": "Integración no oficial: la API de Copilot no está documentada públicamente. Comprueba que tu plan y la política de tu organización permitan usarla a través de un gateway. Una licencia de Copilot es para una sola persona.",
@@ -3007,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Conexión no encontrada."
+    },
+    "quota": {
+      "title": "Cuota",
+      "desc": "Lo que Routerly lee ahora mismo para cada ventana del proveedor de esta conexión.",
+      "empty": "Sin lecturas: no se ha recibido ningún encabezado de límite ni hay nada declarado.",
+      "usedPercent": "{{percent}} % usado",
+      "usedOf": "{{used}} de {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} usados",
+      "remaining": "Quedan {{value}}",
+      "resets": "Se restablece a las {{time}}",
+      "pause": {
+        "connection": "En pausa por el límite del proveedor hasta las {{time}}.",
+        "models": "Modelos en pausa por el límite del proveedor hasta las {{time}}: {{models}}.",
+        "window": "Ventana: {{window}}",
+        "source": "Origen: {{source}}",
+        "resume": "Reanudar ahora",
+        "confirm": "¿Terminar ahora la pausa de {{label}}? Si el límite del proveedor sigue alcanzado, la siguiente llamada se rechaza y la pausa empieza de nuevo.",
+        "resumeFailed": "No se pudo reanudar la conexión."
+      }
     }
   },
   "models": {

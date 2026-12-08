@@ -2801,7 +2801,9 @@
       },
       "status": {
         "enabled": "Enabled",
-        "disabled": "Disabled"
+        "disabled": "Disabled",
+        "paused": "Paused until {{time}}",
+        "modelsPaused": "Models paused until {{time}}"
       },
       "actions": {
         "models": "Models",
@@ -2915,15 +2917,8 @@
         "remove": "Remove",
         "add": "Add a window",
         "live": {
-          "title": "Current readings",
-          "desc": "What Routerly uses right now for each window, after the sources above. A stale value means a preferred source had expired and the next one answered.",
           "loading": "Loading readings...",
           "error": "Could not load the readings.",
-          "empty": "No window known yet: no limit header seen, nothing declared and no model limit with a provider window.",
-          "window": "Window",
-          "usage": "Used / limit",
-          "remaining": "Remaining",
-          "resets": "Resets",
           "source": "Source",
           "stale": "stale",
           "unit_percent": "%",
@@ -2955,7 +2950,8 @@
             "price": "From the model price",
             "unknown": "No price and not set"
           }
-        }
+        },
+        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>."
       },
       "copilot": {
         "termsNote": "Unofficial integration: the Copilot API is not publicly documented. Check that your plan and your organization's policy allow use through a gateway. A Copilot seat is for one person.",
@@ -3006,6 +3002,25 @@
     },
     "detail": {
       "notFound": "Connection not found."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "What Routerly reads right now for each provider window of this connection.",
+      "empty": "No readings: no limit header seen and nothing declared yet.",
+      "usedPercent": "{{percent}}% used",
+      "usedOf": "{{used}} of {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} used",
+      "remaining": "{{value}} left",
+      "resets": "Resets at {{time}}",
+      "pause": {
+        "connection": "Paused by the provider limit until {{time}}.",
+        "models": "Models paused by the provider limit until {{time}}: {{models}}.",
+        "window": "Window: {{window}}",
+        "source": "Source: {{source}}",
+        "resume": "Resume now",
+        "confirm": "End the pause of {{label}} now? If the provider limit is still reached, the next call is refused and the pause starts again.",
+        "resumeFailed": "Could not resume the connection."
+      }
     }
   },
   "models": {

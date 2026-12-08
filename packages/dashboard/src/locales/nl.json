@@ -2801,7 +2801,9 @@
       },
       "status": {
         "enabled": "Ingeschakeld",
-        "disabled": "Uitgeschakeld"
+        "disabled": "Uitgeschakeld",
+        "paused": "Gepauzeerd tot {{time}}",
+        "modelsPaused": "Modellen gepauzeerd tot {{time}}"
       },
       "actions": {
         "models": "Modellen",
@@ -2915,15 +2917,8 @@
         "remove": "Verwijderen",
         "add": "Voeg een venster toe",
         "live": {
-          "title": "Huidige metingen",
-          "desc": "Wat Routerly momenteel gebruikt voor elk venster, na de bovenstaande bronnen. Een verouderde waarde betekent dat een voorkeursbron verlopen is en de volgende heeft geantwoord.",
           "loading": "Metingen laden...",
           "error": "Kon de metingen niet laden.",
-          "empty": "Nog geen venster bekend: geen limietheader gezien, niets opgegeven en geen modellimiet met een provider-venster.",
-          "window": "Venster",
-          "usage": "Gebruikt / Limiet",
-          "remaining": "Resterend",
-          "resets": "Resetten",
           "source": "Bron",
           "stale": "verouderd",
           "unit_percent": "%",
@@ -2955,7 +2950,8 @@
             "price": "Uit de modelprijs",
             "unknown": "Geen prijs en niet ingesteld"
           }
-        }
+        },
+        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>."
       },
       "copilot": {
         "termsNote": "Onofficiële integratie: de Copilot-API is niet openbaar gedocumenteerd. Controleer of je abonnement en het beleid van je organisatie gebruik via een gateway toestaan. Een Copilot-licentie is voor één persoon.",
@@ -3006,6 +3002,25 @@
     },
     "detail": {
       "notFound": "Verbinding niet gevonden."
+    },
+    "quota": {
+      "title": "Quotum",
+      "desc": "Wat Routerly nu leest voor elk providervenster van deze verbinding.",
+      "empty": "Geen metingen: nog geen limietheader ontvangen en niets opgegeven.",
+      "usedPercent": "{{percent}}% gebruikt",
+      "usedOf": "{{used}} van {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} gebruikt",
+      "remaining": "{{value}} over",
+      "resets": "Reset om {{time}}",
+      "pause": {
+        "connection": "Gepauzeerd door de providerlimiet tot {{time}}.",
+        "models": "Modellen gepauzeerd door de providerlimiet tot {{time}}: {{models}}.",
+        "window": "Venster: {{window}}",
+        "source": "Bron: {{source}}",
+        "resume": "Nu hervatten",
+        "confirm": "De pauze van {{label}} nu beëindigen? Als de providerlimiet nog bereikt is, wordt de volgende aanroep geweigerd en begint de pauze opnieuw.",
+        "resumeFailed": "Kan de verbinding niet hervatten."
+      }
     }
   },
   "models": {

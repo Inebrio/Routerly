@@ -2801,7 +2801,9 @@
       },
       "status": {
         "enabled": "Engedélyezve",
-        "disabled": "Letiltva"
+        "disabled": "Letiltva",
+        "paused": "Szüneteltetve eddig: {{time}}",
+        "modelsPaused": "Modellek szüneteltetve eddig: {{time}}"
       },
       "actions": {
         "models": "Modellek",
@@ -2915,15 +2917,8 @@
         "remove": "Törlés",
         "add": "Adj időablakot",
         "live": {
-          "title": "Aktuális mérések",
-          "desc": "Jelenleg a Routerly minden ablakhoz a fenti források után használja a mért értékeket. Egy elavult érték azt jelenti, hogy egy előnyben részes forrás lejárt, és a következő válasz érkezett.",
           "loading": "Olvasások betöltése...",
           "error": "Nem sikerült betölteni az olvasásokat.",
-          "empty": "Még nincs ismert ablak: nem látott korlátozó fejlécet, semmit sem deklaráltak, és nincs modellkorlátozás szolgáltatói ablak mellett.",
-          "window": "Ablak",
-          "usage": "Használt / korlát",
-          "remaining": "Hátralévő",
-          "resets": "Újraállítások",
           "source": "Forrás",
           "stale": "elavult",
           "unit_percent": "%",
@@ -2955,7 +2950,8 @@
             "price": "A modell árából",
             "unknown": "Nincs ár, és nincs beállítva"
           }
-        }
+        },
+        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók."
       },
       "copilot": {
         "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",
@@ -3006,6 +3002,25 @@
     },
     "detail": {
       "notFound": "A kapcsolat nem található."
+    },
+    "quota": {
+      "title": "Kvóta",
+      "desc": "Amit a Routerly éppen most olvas a kapcsolat minden szolgáltatói ablakára.",
+      "empty": "Nincs adat: még nem érkezett korlátfejléc, és semmi sincs megadva.",
+      "usedPercent": "{{percent}}% felhasználva",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} felhasználva",
+      "remaining": "{{value}} maradt",
+      "resets": "Visszaáll: {{time}}",
+      "pause": {
+        "connection": "A szolgáltatói korlát miatt szüneteltetve eddig: {{time}}.",
+        "models": "Modellek a szolgáltatói korlát miatt szüneteltetve eddig: {{time}}: {{models}}.",
+        "window": "Ablak: {{window}}",
+        "source": "Forrás: {{source}}",
+        "resume": "Folytatás most",
+        "confirm": "Befejezed most a(z) {{label}} szünetét? Ha a szolgáltatói korlát még mindig elérve, a következő hívást elutasítják, és a szünet újraindul.",
+        "resumeFailed": "Nem sikerült folytatni a kapcsolatot."
+      }
     }
   },
   "models": {

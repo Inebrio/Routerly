@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useFieldErrors } from '../hooks/useFieldErrors';
 import { ProviderLogo } from '../components/ProviderLogo';
 import { useTranslation, Trans } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, ShieldOff, X } from 'lucide-react';
 import { providersConf, suggestConnectionLabel, isQuotaModel, CATALOG_SYNC_DEFAULT_OFF, type ConnectionQuota, type PrivacyMetadata } from '@routerly/shared';
 import {
@@ -16,7 +16,7 @@ import {
 } from '../components/ConnectionCredentialsFields';
 import { OpenAILoginPanel } from '../components/OpenAILoginPanel';
 import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
-import { QuotaSourcesEditor, QuotaReadings, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { TriStateToggle, type TriState } from '../components/TriStateToggle';
@@ -429,7 +429,11 @@ export function ConnectionFormPage() {
           <div className="form-section">
             <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} serverErrors={fields.errors}
               {...(isEditing && id ? { connectionId: id } : {})} />
-            {isEditing && id && <QuotaReadings connectionId={id} />}
+            {isEditing && id && (
+              <div className="form-note" style={{ marginTop: 16, marginBottom: 0 }}>
+                <Trans i18nKey="connections.form.quota.readingsMoved" components={{ pageLink: <Link to={`/dashboard/connections/${encodeURIComponent(id)}`} className="inline-link" /> }} />
+              </div>
+            )}
           </div>
 
           <div className="form-section">
