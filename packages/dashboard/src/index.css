@@ -1613,8 +1613,8 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 /* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
 /* Never wider than its container: on a phone the choices wrap, all visible, instead of spilling out of the card. */
 .segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
-.segmented-item:last-child { border-inline-end: 0; }
+/* Separators as shadows the container clips at its edges: when long labels wrap, each row fills the width and no divider is left hanging. */
+.segmented-item { flex: 1 1 auto; background: var(--bg-elevated); color: var(--text-secondary); border: 0; box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
 .segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
 .segmented-item.is-no { background: var(--error, #dc2626); color: #fff; }
 .segmented-item.is-unset { background: var(--surface-active, var(--bg-elevated)); color: var(--text-primary); font-weight: 600; }

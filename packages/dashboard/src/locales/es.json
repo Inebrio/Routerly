@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Modo",
-        "modePlaceholder": "Elige un modo",
         "modes": {
-          "always": "Siempre",
-          "savings": "Ahorro"
+          "always": "Nunca cambiar el modelo en la conversación",
+          "savings": "Cambiar solo si el ahorro supera el costo"
         },
         "modeHint": {
           "none": "Elige qué hacer con el modelo que atendió la conversación.",
           "always": "Mantiene la conversación en el modelo que la atendió mientras su caché sea válida.",
-          "savings": "Cambia de modelo solo cuando el ahorro esperado compensa reescribir el contexto."
+          "savings": "Cambia el modelo solo cuando el ahorro esperado paga reescribir el contexto; los modelos que no lo pagan pasan al final de la lista, nunca se excluyen."
         },
         "ttlMinutes": "Duración de la caché (minutos)",
         "fullStrengthTokens": "Contexto a plena fuerza (tokens)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} debe ser un número entero.",
           "invalidMode": "Elige uno de los modos de la lista.",
           "modeRequired": "Elige un modo para activar la política."
+        },
+        "ttlMinutesHint": {
+          "always": "Cuánto tiempo se mantiene el modelo tras la última llamada.",
+          "savings": "Cuánto tiempo se mantiene el modelo tras la última llamada."
         }
       }
     },
@@ -4246,7 +4249,18 @@
         "cost": "Coste del cambio",
         "reason": "Motivo",
         "reasonModelChange": "La conversación pasó a otro modelo durante la vida de la caché.",
-        "unknown": "n/d"
+        "unknown": "n/d",
+        "pinReleased": "Retención liberada",
+        "pinReleasedReasons": {
+          "limit": "Límite alcanzado",
+          "privacy": "Privacidad",
+          "resilience": "Proveedor enfriándose o fallando",
+          "excluded_by_policy": "Excluido por política",
+          "model_unavailable": "Modelo ya no disponible",
+          "client_model": "El cliente pidió otro modelo",
+          "demoted": "Degradado por políticas",
+          "upstream_failed": "El modelo retenido falló"
+        }
       },
       "noPermission": "No tienes permiso para ver las llamadas."
     },

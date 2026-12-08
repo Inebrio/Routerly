@@ -382,15 +382,18 @@
       },
       "inertia": {
         "mode": "Mode",
-        "modePlaceholder": "Choose a mode",
         "modes": {
-          "always": "Always",
-          "savings": "Savings"
+          "always": "Never change the model in the conversation",
+          "savings": "Change only if the saving beats the cost"
         },
         "modeHint": {
           "none": "Choose what to do with the model that served the conversation.",
           "always": "Keeps the conversation on the model that served it while its cache is valid.",
-          "savings": "Switches model only when the expected saving pays for rewriting the context."
+          "savings": "Changes model only when the expected saving repays rewriting the context; models that do not repay it go to the bottom of the list, never excluded."
+        },
+        "ttlMinutesHint": {
+          "always": "How long the model is kept after the last call.",
+          "savings": "How long the model is kept after the last call."
         },
         "ttlMinutes": "Cache duration (minutes)",
         "fullStrengthTokens": "Context at full strength (tokens)",
@@ -4245,6 +4248,17 @@
         "cost": "Cost of the change",
         "reason": "Reason",
         "reasonModelChange": "The conversation moved to another model within the cache lifetime.",
+        "pinReleased": "Hold released",
+        "pinReleasedReasons": {
+          "limit": "Limit reached",
+          "privacy": "Privacy",
+          "resilience": "Provider cooling down or failing",
+          "excluded_by_policy": "Excluded by policy",
+          "model_unavailable": "Model no longer available",
+          "client_model": "Client asked for another model",
+          "demoted": "Demoted by policies",
+          "upstream_failed": "Held model failed"
+        },
         "unknown": "n/a"
       },
       "noPermission": "You don't have permission to view calls."

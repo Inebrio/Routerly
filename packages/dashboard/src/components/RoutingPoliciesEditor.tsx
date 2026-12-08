@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Trash2, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -14,6 +14,8 @@ import { InertiaCurve } from './InertiaCurve';
 import { MultiSelect } from './MultiSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
+import { SegmentedChoice } from './SegmentedChoice';
+import { ReadOnlyContext } from './readOnlyContext';
 import { EmptyState } from './EmptyState';
 import { IntentsEditor, type IntentsMap } from './IntentsEditor';
 import { DecisionPolicyFields } from './DecisionPolicyFields';
@@ -64,6 +66,8 @@ interface RoutingPoliciesEditorProps {
  */
 export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router', pickIntentModels = false }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
+  // Read-only viewers see the saved choice but cannot change it (ROUT-1266).
+  const readOnly = useContext(ReadOnlyContext);
   // Drag state
   const [draggedPolicyIdx, setDraggedPolicyIdx] = useState<number | null>(null);
 
@@ -579,7 +583,12 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     const mode = inertiaModeOf(cfg);
                     const fieldLabel = (f: string) => t(`common.routingPolicies.inertia.${f}`);
                     const errorOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f) })).join(' ') || undefined;
-                    const numKeys = ['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const;
+                    // The shown parameters follow the mode: `always` keeps the model anyway, the saving parameters matter only for `savings`.
+                    const shownKeys = mode === 'savings'
+                      ? (['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const)
+                      : mode === 'always'
+                        ? (['ttlMinutes'] as const)
+                        : ([] as const);
                     const full = cfg.fullStrengthTokens;
                     const { min: fMin, max: fMax } = INERTIA_RANGES.fullStrengthTokens;
                     const curveFull = Number.isInteger(full) && (full as number) >= fMin && (full as number) <= fMax ? (full as number) : INERTIA_DEFAULTS.fullStrengthTokens;
@@ -587,45 +596,55 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       <div style={{ paddingLeft: 30 }}>
                         <div className="field-max">
                           <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode ?? 'none'}`)} error={errorOf('mode')}>
-                            <SearchableSelect
+                            <SegmentedChoice
                               // No preselected mode (L12): the operator picks one, saving is blocked until then.
-                              value={mode ?? ''}
-                              placeholder={t('common.routingPolicies.inertia.modePlaceholder')}
-                              onChange={v => updatePolicyConfig(idx, { mode: v || undefined })}
-                              options={(['always', 'savings'] as const).map(m => ({ value: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                              value={mode}
+                              onChange={m => updatePolicyConfig(idx, { mode: m })}
+                              options={(['always', 'savings'] as const).map(m => ({ key: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                              disabled={readOnly}
                             />
                           </FormField>
                         </div>
-                        <AdvancedSettings
-                          testId={`inertia-advanced-${idx}`}
-                          forceOpen={problems.some(pr => pr.path !== 'mode') || numKeys.some(k => cfg[k] !== undefined)}
-                        >
-                          <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
-                            {numKeys.map(key => {
-                              const { min, max } = INERTIA_RANGES[key];
-                              return (
-                                <div className="field-max" key={key}>
-                                  <FormField label={fieldLabel(key)} error={errorOf(key)}>
-                                    <input
-                                      type="number" min={min} max={max} step={1}
-                                      className="form-input"
-                                      placeholder={String(INERTIA_DEFAULTS[key])}
-                                      value={cfg[key] === undefined ? '' : String(cfg[key])}
-                                      onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
-                                      onMouseDown={e => e.stopPropagation()}
-                                    />
-                                  </FormField>
+                        {mode && (
+                          <AdvancedSettings
+                            testId={`inertia-advanced-${idx}`}
+                            // Any problem opens it, also one about a hidden parameter: the row below then names the field.
+                            forceOpen={problems.length > 0 || shownKeys.some(k => cfg[k] !== undefined)}
+                          >
+                            <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
+                              {shownKeys.map(key => {
+                                const { min, max } = INERTIA_RANGES[key];
+                                return (
+                                  <div className="field-max" key={key}>
+                                    <FormField
+                                      label={fieldLabel(key)}
+                                      hint={key === 'ttlMinutes' ? t(`common.routingPolicies.inertia.ttlMinutesHint.${mode}`) : undefined}
+                                      error={errorOf(key)}
+                                    >
+                                      <input
+                                        type="number" min={min} max={max} step={1}
+                                        className="form-input"
+                                        placeholder={String(INERTIA_DEFAULTS[key])}
+                                        value={cfg[key] === undefined ? '' : String(cfg[key])}
+                                        onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                                        onMouseDown={e => e.stopPropagation()}
+                                      />
+                                    </FormField>
+                                  </div>
+                                );
+                              })}
+                              {mode === 'savings' && (
+                                <div className="field-max">
+                                  <InertiaCurve fullStrengthTokens={curveFull} testId={`inertia-curve-${idx}`} />
                                 </div>
-                              );
-                            })}
-                            <div className="field-max">
-                              <InertiaCurve fullStrengthTokens={curveFull} testId={`inertia-curve-${idx}`} />
+                              )}
+                              {/* Problems about hidden parameters still block Save: shown with the field name so the cause is visible (L3). */}
+                              {problems.filter(pr => pr.path !== 'mode' && !(shownKeys as readonly string[]).includes(String(pr.path))).map((pr, k) => (
+                                <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, { ...pr.params, ...(pr.path ? { field: fieldLabel(String(pr.path)) } : {}) })}</p>
+                              ))}
                             </div>
-                            {problems.filter(pr => pr.path !== 'mode' && !(numKeys as readonly string[]).includes(pr.path)).map((pr, k) => (
-                              <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, pr.params)}</p>
-                            ))}
-                          </div>
-                        </AdvancedSettings>
+                          </AdvancedSettings>
+                        )}
                       </div>
                     );
                   })()}

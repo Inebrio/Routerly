@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import type { CallSummary } from '@routerly/shared';
+import type { CacheSwitchStat, CallSummary } from '@routerly/shared';
 import type { Router, UsageRecord } from '../api';
 import { UsageRecordDetail } from './UsageRecordDetail';
 
@@ -296,5 +296,39 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     for (const l of ['Compactor summary cost', 'Optimizers saved in cost (estimate)', 'Cache saved (estimate)', 'Routing calls (1)']) expect(screen.getByTestId('call-cost').textContent).toContain(l);
     // "Total tokens" is the sum of two figures already shown: the one field not carried over.
     expect(page).not.toContain('Total tokens');
+  });
+});
+
+// ROUT-1266: when the inertia hold was released before this call, the cost section's model change block says why.
+describe('UsageRecordDetail — cache affinity release (ROUT-1266)', () => {
+  const withSwitch = (pinReleased?: CacheSwitchStat['pinReleased']): UsageRecord => record({
+    cacheSwitch: { fromModel: 'model-a', contextTokens: 1200, rewrittenTokens: 300, cost: 0.0009, reason: 'model_change', ...(pinReleased ? { pinReleased } : {}) },
+  });
+  const field = (label: string) => within(screen.getByTestId('cache-switch-block')).getByText(label).closest('[data-fact]')?.lastElementChild?.textContent;
+  const reasons: [string, string][] = [
+    ['limit', 'Limit reached'],
+    ['privacy', 'Privacy'],
+    ['resilience', 'Provider cooling down or failing'],
+    ['excluded_by_policy', 'Excluded by policy'],
+    ['model_unavailable', 'Model no longer available'],
+    ['client_model', 'Client asked for another model'],
+    ['demoted', 'Demoted by policies'],
+    ['upstream_failed', 'Held model failed'],
+  ];
+  it.each(reasons)('reason %s shows its translated text under "Hold released"', (reason, text) => {
+    show(withSwitch(reason as CacheSwitchStat['pinReleased']));
+    expect(field('Hold released')).toBe(text);
+  });
+
+  it('a call without a released hold shows no "Hold released" field', () => {
+    show(withSwitch());
+    expect(screen.queryByText('Hold released')).toBeNull();
+    expect(screen.getByTestId('cache-switch-block')).toBeTruthy();
+  });
+
+  it('an unknown reason says n/a, never the raw key', () => {
+    show(withSwitch('some_future_reason' as CacheSwitchStat['pinReleased']));
+    expect(field('Hold released')).toBe('n/a');
+    expect(screen.queryByText('some_future_reason')).toBeNull();
   });
 });

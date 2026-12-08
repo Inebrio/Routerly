@@ -377,6 +377,8 @@ export function CostSection({ s, record }: { s: CallSummary; record: UsageRecord
             [t('usage.record.cacheSwitch.rewritten'), sw.rewrittenTokens == null ? t('usage.record.cacheSwitch.unknown') : n(sw.rewrittenTokens)],
             [t('usage.record.cacheSwitch.cost'), <Metric name="cost.cacheRewrite">{sw.cost == null ? t('usage.record.cacheSwitch.unknown') : formatCallCost(sw.cost)}</Metric>],
             [t('usage.record.cacheSwitch.reason'), t('usage.record.cacheSwitch.reasonModelChange')],
+            // ROUT-1266: why the inertia hold ended before this call; an unknown reason is n/a, never the raw key.
+            ...(sw.pinReleased ? [[t('usage.record.cacheSwitch.pinReleased'), t(`usage.record.cacheSwitch.pinReleasedReasons.${sw.pinReleased}`, { defaultValue: t('usage.record.cacheSwitch.unknown') })] as FactItem] : []),
           ]} />
         </Block>
       )}

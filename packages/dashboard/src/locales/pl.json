@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Tryb",
-        "modePlaceholder": "Wybierz tryb",
         "modes": {
-          "always": "Zawsze",
-          "savings": "Oszczędność"
+          "always": "Nigdy nie zmieniaj modelu w rozmowie",
+          "savings": "Zmień tylko, gdy oszczędność przewyższa koszt"
         },
         "modeHint": {
           "none": "Wybierz, co zrobić z modelem, który obsłużył rozmowę.",
           "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
-          "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
+          "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność zwraca koszt przepisania kontekstu; modele, które tego nie zwracają, schodzą na koniec listy, nigdy nie są wykluczane."
         },
         "ttlMinutes": "Czas pamięci podręcznej (minuty)",
         "fullStrengthTokens": "Kontekst przy pełnej sile (tokeny)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} musi być liczbą całkowitą.",
           "invalidMode": "Wybierz jeden z wymienionych trybów.",
           "modeRequired": "Wybierz tryb, aby włączyć zasadę."
+        },
+        "ttlMinutesHint": {
+          "always": "Jak długo model jest utrzymywany po ostatnim wywołaniu.",
+          "savings": "Jak długo model jest utrzymywany po ostatnim wywołaniu."
         }
       }
     },
@@ -4247,7 +4250,18 @@
         "cost": "Koszt zmiany",
         "reason": "Powód",
         "reasonModelChange": "Rozmowa przeszła na inny model w okresie ważności pamięci podręcznej.",
-        "unknown": "brak danych"
+        "unknown": "brak danych",
+        "pinReleased": "Zablokowanie zwolnione",
+        "pinReleasedReasons": {
+          "limit": "Osiągnięto limit",
+          "privacy": "Prywatność",
+          "resilience": "Dostawca stygnie lub zawodzi",
+          "excluded_by_policy": "Wykluczone przez politykę",
+          "model_unavailable": "Model niedostępny",
+          "client_model": "Klient poprosił o inny model",
+          "demoted": "Obniżone przez polityki",
+          "upstream_failed": "Utrzymywany model zawiodł"
+        }
       },
       "noPermission": "Nie masz uprawnień do przeglądania wywołań."
     },

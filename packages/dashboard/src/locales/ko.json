@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "모드",
-        "modePlaceholder": "모드 선택",
         "modes": {
-          "always": "항상",
-          "savings": "절약"
+          "always": "대화에 모델 전환하지 않음",
+          "savings": "절약이 비용을 넘어갈 때만 전환"
         },
         "modeHint": {
           "none": "대화를 처리한 모델을 어떻게 할지 선택하세요.",
           "always": "캐시가 유효한 동안 대화를 응답한 모델에 유지합니다.",
-          "savings": "예상 절약이 컨텍스트 재작성 비용을 넘을 때만 모델을 바꿉니다."
+          "savings": "예상 절약분이 컨텍스트 재작성 비용을 충당할 때만 모델을 변경합니다. 충당하지 못하는 모델은 목록 하단으로 내려가며 절대 제외되지 않습니다."
         },
         "ttlMinutes": "캐시 기간(분)",
         "fullStrengthTokens": "최대 강도 컨텍스트(토큰)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}}은(는) 정수여야 합니다.",
           "invalidMode": "목록의 모드 중 하나를 선택하세요.",
           "modeRequired": "정책을 켜려면 모드를 선택하세요."
+        },
+        "ttlMinutesHint": {
+          "always": "마지막 호출 후 모델을 얼마나 유지하는지.",
+          "savings": "마지막 호출 후 모델을 얼마나 유지하는지."
         }
       }
     },
@@ -4245,7 +4248,18 @@
         "cost": "변경 비용",
         "reason": "이유",
         "reasonModelChange": "캐시 수명 안에 대화가 다른 모델로 옮겨졌습니다.",
-        "unknown": "해당 없음"
+        "unknown": "해당 없음",
+        "pinReleased": "유지 해제됨",
+        "pinReleasedReasons": {
+          "limit": "한도 도달",
+          "privacy": "프라이버시",
+          "resilience": "공급자 냉각 중 또는 오류",
+          "excluded_by_policy": "정책으로 제외됨",
+          "model_unavailable": "모델을 더 이상 사용할 수 없음",
+          "client_model": "클라이언트가 다른 모델 요청",
+          "demoted": "정책에 의해 강등됨",
+          "upstream_failed": "유지하던 모델 실패"
+        }
       },
       "noPermission": "호출을 볼 권한이 없습니다."
     },

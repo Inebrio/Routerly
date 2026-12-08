@@ -580,6 +580,22 @@ describe('report calls', () => {
     expect(text).toContain('rewritten: n/d · cost: n/d');
   });
 
+  it('names why the inertia hold was released on a model change (ROUT-1266)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], modelId: 'anthropic/new', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 11700, rewrittenTokens: 11700, cost: 0.0351, reason: 'model_change', pinReleased: 'limit' } },
+        { ...usageFixture.records[0], modelId: 'anthropic/newer', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 900, rewrittenTokens: 100, cost: 0.001, reason: 'model_change', pinReleased: 'upstream_failed' } },
+        { ...usageFixture.records[0], modelId: 'anthropic/kept', cacheSwitch: { fromModel: 'anthropic/old', contextTokens: 300, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+      ],
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('hold released: limit reached');
+    expect(text).toContain('hold released: held model failed');
+    // A call that kept the hold says nothing about a release: exactly two release lines for the two released records.
+    expect(text.split('\n').filter(l => l.includes('hold released'))).toHaveLength(2);
+  });
+
   it('says nothing about model changes on calls that made none (ROUT-1108)', async () => {
     mockApi.mockResolvedValue(usageFixture);
     expect(stripAnsi((await run('calls')).out.join('\n'))).not.toContain('model change');
