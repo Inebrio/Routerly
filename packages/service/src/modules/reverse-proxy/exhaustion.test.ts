@@ -215,3 +215,42 @@ describe('ExhaustionLog with declared provider pauses (ROUT-1089)', () => {
     expect(log.decide('openai', GENERIC).headers).toEqual({ 'retry-after': '10' })
   })
 })
+
+describe('ExhaustionLog.decide for a routing refusal (ROUT-1001)', () => {
+  const TEXT = 'No model of this router can serve this request: 2 excluded by the policy context.'
+
+  it('a policy exclusion that ends with time gives 429 with Retry-After to its end', () => {
+    const log = new ExhaustionLog()
+    log.recordRecoveries([Date.now() + 42_000])
+    const answer = log.decide('anthropic', 'No model of this router is currently available: 1 excluded by the policy rate-limit.')
+    expect(answer.status).toBe(429)
+    expect(Number(answer.headers?.['retry-after'])).toBeGreaterThanOrEqual(41)
+    expect(Number(answer.headers?.['retry-after'])).toBeLessThanOrEqual(42)
+    expect(answer.body).toMatchObject({ type: 'error', error: { type: 'rate_limit_error' } })
+  })
+
+  it.each([
+    ['anthropic', { type: 'error', error: { type: 'api_error', message: TEXT } }],
+    ['openai', { error: { message: TEXT, type: 'server_error' } }],
+  ] as const)('nothing recovers with time: %s gets a 503 the client must not retry', (protocol, body) => {
+    const log = new ExhaustionLog()
+    log.markUnroutable()
+    expect(log.decide(protocol, TEXT)).toEqual({ kind: 'block', status: 503, body, headers: { 'x-should-retry': 'false' } })
+  })
+
+  it('a cooldown wins over an unroutable refusal (orchestrator: one router cooled, one unroutable)', () => {
+    const log = new ExhaustionLog()
+    log.markUnroutable()
+    log.recordCooldowns([{ modelId: 'a', level: 'model', reason: 'cooldown', until: Date.now() + 9_000 }])
+    const answer = log.decide('openai', TEXT)
+    expect(answer.status).toBe(429)
+    expect(answer.headers?.['x-should-retry']).toBeUndefined()
+  })
+
+  it('a transient failure of another candidate wins over an unroutable refusal', () => {
+    const log = new ExhaustionLog()
+    log.markUnroutable()
+    log.recordFailure({ status: 503, body: {}, text: '503 overloaded', transient: true, headers: { 'retry-after': '5' } })
+    expect(log.decide('openai', TEXT)).toMatchObject({ status: 503, headers: { 'retry-after': '5' } })
+  })
+})
