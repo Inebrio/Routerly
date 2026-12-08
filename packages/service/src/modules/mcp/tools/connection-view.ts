@@ -13,4 +13,5 @@ export const connectionView = (c: ProviderConnection) => ({
   ...(c.quotaBased !== undefined ? { quotaBased: c.quotaBased } : {}),
   ...(c.quotaCost !== undefined ? { quotaCost: c.quotaCost } : {}),
   ...(c.quota?.weights !== undefined ? { quotaWeights: c.quota.weights } : {}),
+  ...(c.quota?.alertAt !== undefined ? { quotaAlertAt: c.quota.alertAt } : {}),
 })

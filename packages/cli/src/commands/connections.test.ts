@@ -694,6 +694,44 @@ describe('connections quota weights (ROUT-1258)', () => {
   })
 })
 
+describe('connections quota alerts (ROUT-1295)', () => {
+  let out: string[]
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }] }
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never)
+  })
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const sub = (quota: unknown) => [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, quota }]
+
+  it('show prints the thresholds, or off when none', async () => {
+    mockWithList(sub({ ...stored, alertAt: [50, 80] }), () => ({ windows: [] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Alerts at: 50%, 80%')
+    out.length = 0
+    mockWithList(sub(stored), () => ({ windows: [] }))
+    await run('show', 'c1')
+    expect(out.join('\n')).toContain('Alerts: off')
+  })
+
+  it('quota prints the thresholds from the quota answer, or off when empty', async () => {
+    mockWithList(sub(stored), () => ({ windows: [], alertAt: [50, 80] }))
+    await run('quota', 'c1')
+    expect(out.join('\n')).toContain('Alerts at: 50%, 80%')
+    out.length = 0
+    mockWithList(sub(stored), () => ({ windows: [], alertAt: [] }))
+    await run('quota', 'c1')
+    expect(out.join('\n')).toContain('Alerts: off')
+  })
+
+  it('edit --quota sends alertAt as given (the whole quota is replaced)', async () => {
+    mockWithList(sub(stored), () => ({ id: 'c1' }))
+    await run('edit', 'c1', '--quota', '{"alertAt":[50,80]}')
+    expect(mockApi.mock.calls.filter(c => c[0] !== 'GET')).toEqual([['PATCH', '/api/connections/c1', { quota: { alertAt: [50, 80] } }]])
+  })
+})
+
 describe('connections --catalog-sync', () => {
   beforeEach(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
