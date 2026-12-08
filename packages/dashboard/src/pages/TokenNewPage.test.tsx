@@ -87,7 +87,9 @@ describe('TokenNewPage', () => {
     await waitFor(() => expect(screen.getByText('sk-rt-mcp-raw-value')).toBeTruthy());
     expect(mockCreate).toHaveBeenCalledWith({ name: 'desktop', audience: 'mcp' });
     expect(screen.getByText(/Bearer sk-rt-mcp-raw-value/)).toBeTruthy();
-    expect(screen.getByText('routerly mcp serve')).toBeTruthy();
+    // One guide with the transport choice; the separate stdio bridge block is gone (ROUT-1286).
+    expect(screen.getByRole('radiogroup', { name: 'Connection' })).toBeTruthy();
+    expect(screen.queryByText('routerly mcp serve')).toBeNull();
     expect(screen.queryByLabelText('Name')).toBeNull();
   });
 

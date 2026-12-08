@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP client",
+      "transportAriaLabel": "कनेक्शन",
+      "transport": {
+        "http": "नेटवर्क (HTTP)",
+        "stdio": "स्थानिक (CLI)"
+      },
       "hints": {
         "claudeCode": "हे एकदा कुठेही चलवा। Claude Code सर्व्हर <code>~/.claude.json</code> मध्ये संग्रहित करतो।",
         "claudeDesktop": "हे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> मध्ये ठेवा (Windows वर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) आणि नंतर अ‍ॅप पुन्हा सुरू करा. Claude Desktop स्वतः दूरच्या URL पर्यंत पोहोचू शकत नाही, म्हणून ते <code>mcp-remote</code> ला स्थानिक ब्रिज म्हणून चालवते: Node.js स्थापित असणे आवश्यक आहे. अ‍ॅपला <code>npx</code> सापडत नसेल, तर <code>command</code> च्या जागी त्याचा निरपेक्ष मार्ग वापरा (<code>which npx</code>, किंवा Windows वर <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "हे <code>~/.cursor/mcp.json</code> मध्ये ठेवा, किंवा एक प्रकल्प स्कोप करण्यासाठी <code>.cursor/mcp.json</code> मध्ये।",
         "cline": "हे <code>~/.cline/mcp.json</code> मध्ये ठेवा, किंवा Cline पॅनेलमध्ये कॉन्फिगर MCP सर्व्हर्समध्ये पेस्ट करा।",
         "zed": "हे आपल्या Zed <code>settings.json</code> मध्ये ठेवा, इतर संदर्भ सर्व्हर सह.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> उघडा (किंवा हे व्हेरिएबल सेट असल्यास <code>$CODEX_HOME/config.toml</code>), हा ब्लॉक फाइलच्या शेवटी पेस्ट करा, आणि ChatGPT Desktop पुन्हा सुरू करा. अ‍ॅप Codex मोडमध्ये ही फाइल वाचतो; चॅट मोड यात समाविष्ट नाही."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> उघडा (किंवा हे व्हेरिएबल सेट असल्यास <code>$CODEX_HOME/config.toml</code>), हा ब्लॉक फाइलच्या शेवटी पेस्ट करा, आणि ChatGPT Desktop पुन्हा सुरू करा. अ‍ॅप Codex मोडमध्ये ही फाइल वाचतो; चॅट मोड यात समाविष्ट नाही.",
+        "stdio": "फक्त Routerly चालत असलेल्या मशीनवरच काम करते: क्लायंट Routerly चा CLI सुरू करतो, जो तिथेच टोकन तपासतो. क्लायंटला <code>routerly</code> सापडत नसल्यास त्याचा पूर्ण मार्ग वापरा (<code>which routerly</code>, किंवा Windows वर <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "हा पत्ता फक्त Routerly चालत असलेल्या मशीनवरच काम करतो. इतर उपकरणे जोडू शकतील यासाठी <settingsLink>सार्वजनिक URL</settingsLink> सेट करा ($t(settings.title) › $t(settings.tabs.general)).",
-      "loopbackNoticeNoAccess": "हा पत्ता फक्त Routerly चालत असलेल्या मशीनवरच काम करतो. सार्वजनिक URL सेट करण्यास प्रशासकाला सांगा ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "हा पत्ता फक्त Routerly चालत असलेल्या मशीनवरच काम करतो. सार्वजनिक URL सेट करण्यास प्रशासकाला सांगा ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "हा पत्ता फक्त तुमच्या स्थानिक नेटवर्कवर काम करतो. इतरत्रून जोडण्यासाठी <settingsLink>सार्वजनिक URL</settingsLink> सेट करा ($t(settings.title) › $t(settings.tabs.general)) किंवा टनेल वापरा; claude.ai चे रिमोट कनेक्टर स्थानिक नेटवर्कच्या पत्त्यापर्यंत पोहोचू शकत नाहीत.",
+      "privateNoticeNoAccess": "हा पत्ता फक्त तुमच्या स्थानिक नेटवर्कवर काम करतो आणि claude.ai चे रिमोट कनेक्टर त्यापर्यंत पोहोचू शकत नाहीत. प्रशासकाला सार्वजनिक URL सेट करण्यास ($t(settings.title) › $t(settings.tabs.general)) किंवा टनेल वापरण्यास सांगा.",
+      "insecureNotice": "हा पत्ता साधा HTTP वापरतो, त्यामुळे टोकन उघड्या मजकुरात जातो. https असलेला <settingsLink>सार्वजनिक URL</settingsLink> सेट करा ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "हा पत्ता साधा HTTP वापरतो, त्यामुळे टोकन उघड्या मजकुरात जातो. प्रशासकाला https असलेला सार्वजनिक URL सेट करण्यास सांगा ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "आपल्या टोकनपैकी एकासह. टोकन तयार करणे मूल्य आधीच त्यात असलेले समान स्निपेट दर्शविते.",
         "otherClient": "इतर कोणताही ग्राहक",
         "httpInstructionsPre": "HTTP वर, हे एंडपॉइंट येथे निर्देशित करा आणि प्रमाणीकृत करा",
-        "httpInstructionsPost": ". हे JSON-RPC 2.0 Streamable HTTP वर आहे.",
-        "stdioInstructionsPre": "stdio वर, CLI हे ब्रिज करतो आणि आपल्या टोकन द्वारे पास करतो. याऐवजी सेवा थेट चलवा? सेट करा",
-        "stdioInstructionsAnd": "and",
-        "stdioInstructionsPost": "yourself."
+        "httpInstructionsPost": ". हे JSON-RPC 2.0 Streamable HTTP वर आहे."
       },
       "newToken": {
         "backToMcp": "MCP वर परत",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "एक ग्राहक कनेक्ट करा",
           "hint": "आपण जोडणारे ग्राहक निवडा. स्निपेट आधीच हे टोकन वाहून नेतो."
-        },
-        "bridgeSection": {
-          "title": "किंवा स्थानीय ब्रिज वापरा",
-          "hint": "केवळ stdio बोलणारे ग्राहकासाठी, CLI हे ब्रिज करतो आणि आपल्या टोकन द्वारे पास करतो."
         },
         "doneButton": "Done",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "क्लायंट जोडा",
           "hint": "ज्या क्लायंटशी तुम्ही कनेक्ट करत आहात त्याची निवड करा. कोड स्निपेटमध्ये आधीच हा टोकन आहे."
-        },
-        "bridgeSection": {
-          "title": "stdio वर ब्रिज करा",
-          "hint": "फक्त stdio बोलणाऱ्या क्लायंटसाठी, CLI सेवा कडे ब्रिज करते आणि टोकन पास करते."
         }
       }
     }

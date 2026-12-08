@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP கிளையன்ட்",
+      "transportAriaLabel": "இணைப்பு",
+      "transport": {
+        "http": "நெட்வொர்க் (HTTP)",
+        "stdio": "உள்ளூர் (CLI)"
+      },
       "hints": {
         "claudeCode": "இதை ஒருமுறை இயக்கவும், எங்கும். Claude Code மூலம் சேமிக்கிறது <code>~/.claude.json</code>.",
         "claudeDesktop": "இதை <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>-இல் வைக்கவும் (Windows-இல், <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), பிறகு ஆப்பை மறுதொடக்கம் செய்யவும். Claude Desktop ஒரு தூர URL-ஐ நேரடியாக அணுக முடியாது, எனவே <code>mcp-remote</code>-ஐ உள்ளூர் பாலமாக இயக்குகிறது: Node.js நிறுவப்பட வேண்டும். ஆப் <code>npx</code>-ஐ கண்டுபிடிக்கவில்லை எனில், <code>command</code>-க்கு பதிலாக அதன் முழு பாதையைப் பயன்படுத்தவும் (<code>which npx</code>, அல்லது Windows-இல் <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "இதை வைக்கவும் <code>~/.cursor/mcp.json</code>, அல்லது <code>.cursor/mcp.json</code> ஒரு திரு சம்பந்தம்.",
         "cline": "இதை வைக்கவும் <code>~/.cline/mcp.json</code>, அல்லது Cline குழு இல் அமைப்பு MCP சேவைகளுக்கு பேஸ் செய்யவும்.",
         "zed": "Zed வைக்கவும் <code>settings.json</code>, எந்த கூடுதல் சூழல் சேவைகளையும்.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> ஐத் திறக்கவும் (அல்லது இந்த மாறி அமைக்கப்பட்டிருந்தால் <code>$CODEX_HOME/config.toml</code>), இந்தத் தொகுதியைக் கோப்பின் இறுதியில் ஒட்டவும், பின்னர் ChatGPT Desktop ஐ மீண்டும் தொடங்கவும். பயன்பாடு Codex பயன்முறையில் இந்தக் கோப்பைப் படிக்கிறது; அரட்டைப் பயன்முறை இதில் சேர்க்கப்படவில்லை."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> ஐத் திறக்கவும் (அல்லது இந்த மாறி அமைக்கப்பட்டிருந்தால் <code>$CODEX_HOME/config.toml</code>), இந்தத் தொகுதியைக் கோப்பின் இறுதியில் ஒட்டவும், பின்னர் ChatGPT Desktop ஐ மீண்டும் தொடங்கவும். பயன்பாடு Codex பயன்முறையில் இந்தக் கோப்பைப் படிக்கிறது; அரட்டைப் பயன்முறை இதில் சேர்க்கப்படவில்லை.",
+        "stdio": "Routerly இயங்கும் கணினியில் மட்டுமே செயல்படும்: கிளையன்ட் Routerly CLI ஐத் தொடங்குகிறது, அது அங்கேயே டோக்கனைச் சரிபார்க்கிறது. கிளையன்டால் <code>routerly</code> ஐக் கண்டறிய முடியவில்லை என்றால், அதன் முழுப் பாதையைப் பயன்படுத்தவும் (<code>which routerly</code>, அல்லது Windows இல் <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "இந்த முகவரி Routerly இயங்கும் கணினியில் மட்டுமே செயல்படும். மற்ற சாதனங்கள் இணைய <settingsLink>பொது URL</settingsLink> ஐ அமைக்கவும் ($t(settings.title) › $t(settings.tabs.general)).",
-      "loopbackNoticeNoAccess": "இந்த முகவரி Routerly இயங்கும் கணினியில் மட்டுமே செயல்படும். பொது URL ஐ அமைக்க நிர்வாகியிடம் கேளுங்கள் ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "இந்த முகவரி Routerly இயங்கும் கணினியில் மட்டுமே செயல்படும். பொது URL ஐ அமைக்க நிர்வாகியிடம் கேளுங்கள் ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "இந்த முகவரி உங்கள் உள்ளூர் நெட்வொர்க்கில் மட்டுமே செயல்படும். வேறு இடத்திலிருந்து இணைக்க <settingsLink>பொது URL</settingsLink> ஐ அமைக்கவும் ($t(settings.title) › $t(settings.tabs.general)) அல்லது டனலைப் பயன்படுத்தவும்; claude.ai தொலை இணைப்பிகள் உள்ளூர் நெட்வொர்க் முகவரியை அடைய முடியாது.",
+      "privateNoticeNoAccess": "இந்த முகவரி உங்கள் உள்ளூர் நெட்வொர்க்கில் மட்டுமே செயல்படும், claude.ai தொலை இணைப்பிகள் இதை அடைய முடியாது. பொது URL ஐ அமைக்க ($t(settings.title) › $t(settings.tabs.general)) அல்லது டனலைப் பயன்படுத்த ஒரு நிர்வாகியிடம் கேளுங்கள்.",
+      "insecureNotice": "இந்த முகவரி சாதாரண HTTP ஐப் பயன்படுத்துகிறது, எனவே டோக்கன் வெளிப்படையான உரையாகச் செல்கிறது. https உடன் ஒரு <settingsLink>பொது URL</settingsLink> ஐ அமைக்கவும் ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "இந்த முகவரி சாதாரண HTTP ஐப் பயன்படுத்துகிறது, எனவே டோக்கன் வெளிப்படையான உரையாகச் செல்கிறது. https உடன் பொது URL ஐ அமைக்க ஒரு நிர்வாகியிடம் கேளுங்கள் ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "உங்கள் ஒன்று டோகன்கள் உடன். டோகன் உருவாக்க அதே பகுதி மதிப்பு உடன் கூறப்பட்ட.",
         "otherClient": "மற்ற எந்த கிளையன்ட்",
         "httpInstructionsPre": "HTTP, இல் முனை இல் endpoint மற்றும் உறுப்படி",
-        "httpInstructionsPost": ". இது JSON-RPC 2.0 மூலம் நேரவரிசைப்படுத்தக்கூடிய HTTP.",
-        "stdioInstructionsPre": "stdio, CLI பாலம் அந்த மற்றும் டோகன் மூலம். சேவை நேரடியாக பயன்படுத்த? அமைপு",
-        "stdioInstructionsAnd": "மற்றும்",
-        "stdioInstructionsPost": "நিজ."
+        "httpInstructionsPost": ". இது JSON-RPC 2.0 மூலம் நேரவரிசைப்படுத்தக்கூடிய HTTP."
       },
       "newToken": {
         "backToMcp": "MCP திரும்ப",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "கிளையன்ட் இணைக்கவும்",
           "hint": "கிளையன்ட் நீங்கள் கம்பி மேலே தேர்ந்தெடு. பகுதி ஏற்கனவே இந்த டோகன் கொண்ட."
-        },
-        "bridgeSection": {
-          "title": "அல்லது உபயோக பிற்பட்ட பாலம்",
-          "hint": "கிளையன்ட் என்று stdio மாத்திரம் பேசுகிறது, CLI பாலம் அந்த மற்றும் டோகன் மூலம்."
         },
         "doneButton": "முடிந்த",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "தொலைபேசி இணைக்கவும்",
           "hint": "நீங்கள் இணைப்பதற்கான கிளையண்டை தெரிவுசெய்க. ஸ்நிபெட் ஏற்கனவே இந்த டோகனைக் கொண்டுள்ளது."
-        },
-        "bridgeSection": {
-          "title": "stdio வழியாக பாலம் அமைக்கவும்",
-          "hint": "stdio மட்டுமே பேசும் கிளையண்டுகளுக்காக, CLI சேவைக்கு பாலம் அமைத்து டோகனைக் கடத்துகிறது."
         }
       }
     }

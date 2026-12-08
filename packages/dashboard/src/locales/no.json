@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP-klient",
+      "transportAriaLabel": "Tilkobling",
+      "transport": {
+        "http": "Nettverk (HTTP)",
+        "stdio": "Lokal (CLI)"
+      },
       "hints": {
         "claudeCode": "Kjør dette en gang, hvor som helst. Claude Code lagrer serveren i <code>~/.claude.json</code>.",
         "claudeDesktop": "Legg dette inn i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) og start appen på nytt. Claude Desktop kan ikke nå en ekstern URL på egen hånd, så det starter <code>mcp-remote</code> opp som en lokal bro: Node.js må være installert. Hvis appen ikke finner <code>npx</code>, bytt ut <code>command</code> med den absolutte stien (<code>which npx</code>, eller <code>where npx.cmd</code> på Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Legg dette i <code>~/.cursor/mcp.json</code>, eller i <code>.cursor/mcp.json</code> for å begrense det til ett prosjekt.",
         "cline": "Legg dette i <code>~/.cline/mcp.json</code>, eller lim det inn i Configure MCP Servers i Cline-panelet.",
         "zed": "Legg dette i Zed <code>settings.json</code> ved siden av andre kontekstservere.",
-        "chatgptDesktop": "Åpne <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code> hvis variabelen er satt), lim inn denne blokken på slutten av filen, og start ChatGPT Desktop på nytt. Appen leser filen i Codex-modus; chatmodus er ikke dekket."
+        "chatgptDesktop": "Åpne <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code> hvis variabelen er satt), lim inn denne blokken på slutten av filen, og start ChatGPT Desktop på nytt. Appen leser filen i Codex-modus; chatmodus er ikke dekket.",
+        "stdio": "Fungerer bare på maskinen som kjører Routerly: klienten starter Routerly-CLI-en, som sjekker tokenet der. Hvis klienten ikke finner <code>routerly</code>, bruk den absolutte stien (<code>which routerly</code>, eller <code>where routerly</code> på Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Denne adressen fungerer bare på maskinen som kjører Routerly. Angi den <settingsLink>offentlige URL-en</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) slik at andre enheter kan koble til.",
-      "loopbackNoticeNoAccess": "Denne adressen fungerer bare på maskinen som kjører Routerly. Be en administrator om å angi den offentlige URL-en ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Denne adressen fungerer bare på maskinen som kjører Routerly. Be en administrator om å angi den offentlige URL-en ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Denne adressen fungerer bare på det lokale nettverket ditt. For å koble til fra andre steder, angi den <settingsLink>offentlige URL-en</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) eller bruk en tunnel; eksterne koblinger i claude.ai når ikke en adresse på et lokalt nettverk.",
+      "privateNoticeNoAccess": "Denne adressen fungerer bare på det lokale nettverket ditt, og eksterne koblinger i claude.ai når den ikke. Be en administrator om å angi den offentlige URL-en ($t(settings.title) › $t(settings.tabs.general)) eller bruke en tunnel.",
+      "insecureNotice": "Denne adressen bruker vanlig HTTP, så tokenet sendes i klartekst. Angi en https-<settingsLink>offentlig URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Denne adressen bruker vanlig HTTP, så tokenet sendes i klartekst. Be en administrator om å angi en offentlig https-URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "med en av dine tokener. Opprettelse av et token viser det samme utdraget med verdien allerede i det.",
         "otherClient": "Hvilken som helst annen klient",
         "httpInstructionsPre": "Over HTTP, peker du på dette sluttpunktet og autentiserer med",
-        "httpInstructionsPost": ". Det er JSON-RPC 2.0 over strømmbar HTTP.",
-        "stdioInstructionsPre": "Over stdio, CLI-en bygger det og sender tokenet ditt gjennom. Kjører tjenesten direkte i stedet? Sett",
-        "stdioInstructionsAnd": "og",
-        "stdioInstructionsPost": "selv."
+        "httpInstructionsPost": ". Det er JSON-RPC 2.0 over strømmbar HTTP."
       },
       "newToken": {
         "backToMcp": "Tilbake til MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Koble til en klient",
           "hint": "Velg klienten du kobler til. Utdraget bærer allerede dette tokenet."
-        },
-        "bridgeSection": {
-          "title": "Eller bruk den lokale broen",
-          "hint": "For en klient som bare snakker stdio, CLI-en bygger det og sender tokenet ditt gjennom."
         },
         "doneButton": "Ferdig",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Koble til en klient",
           "hint": "Velg klienten du kobler til. Kodesnutten inneholder allerede denne token."
-        },
-        "bridgeSection": {
-          "title": "Bro over stdio",
-          "hint": "For klienter som kun bruker stdio, fungerer CLI som bro til tjenesten og sender tokenet videre."
         }
       }
     }

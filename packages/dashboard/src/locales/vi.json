@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Khách hàng MCP",
+      "transportAriaLabel": "Kết nối",
+      "transport": {
+        "http": "Mạng (HTTP)",
+        "stdio": "Cục bộ (CLI)"
+      },
       "hints": {
         "claudeCode": "Chạy cái này một lần, ở bất kỳ đâu. Claude Code lưu trữ máy chủ trong <code>~/.claude.json</code>.",
         "claudeDesktop": "Đặt nội dung này vào <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (trên Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sau đó khởi động lại ứng dụng. Claude Desktop không tự truy cập được một URL từ xa, nên nó chạy <code>mcp-remote</code> như một cầu nối cục bộ: Node.js phải được cài đặt. Nếu ứng dụng không tìm thấy <code>npx</code>, hãy thay <code>command</code> bằng đường dẫn tuyệt đối của nó (<code>which npx</code>, hoặc <code>where npx.cmd</code> trên Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Đặt điều này trong <code>~/.cursor/mcp.json</code>, hoặc trong <code>.cursor/mcp.json</code> để giới hạn nó cho một dự án.",
         "cline": "Đặt điều này trong <code>~/.cline/mcp.json</code>, hoặc dán nó vào Cấu hình máy chủ MCP trong bảng điều khiển Cline.",
         "zed": "Đặt điều này trong <code>settings.json</code> của Zed của bạn, cùng với bất kỳ máy chủ ngữ cảnh nào khác.",
-        "chatgptDesktop": "Mở <code>~/.codex/config.toml</code> (hoặc <code>$CODEX_HOME/config.toml</code> nếu biến này được đặt), dán khối này vào cuối tệp, rồi khởi động lại ChatGPT Desktop. Ứng dụng đọc tệp này ở chế độ Codex; chế độ trò chuyện không được bao phủ."
+        "chatgptDesktop": "Mở <code>~/.codex/config.toml</code> (hoặc <code>$CODEX_HOME/config.toml</code> nếu biến này được đặt), dán khối này vào cuối tệp, rồi khởi động lại ChatGPT Desktop. Ứng dụng đọc tệp này ở chế độ Codex; chế độ trò chuyện không được bao phủ.",
+        "stdio": "Chỉ hoạt động trên máy đang chạy Routerly: ứng dụng khách khởi động CLI của Routerly, CLI này kiểm tra token ngay tại đó. Nếu ứng dụng khách không tìm thấy <code>routerly</code>, hãy dùng đường dẫn tuyệt đối (<code>which routerly</code>, hoặc <code>where routerly</code> trên Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Địa chỉ này chỉ hoạt động trên máy đang chạy Routerly. Hãy đặt <settingsLink>URL công khai</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) để các thiết bị khác có thể kết nối.",
-      "loopbackNoticeNoAccess": "Địa chỉ này chỉ hoạt động trên máy đang chạy Routerly. Hãy nhờ quản trị viên đặt URL công khai ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Địa chỉ này chỉ hoạt động trên máy đang chạy Routerly. Hãy nhờ quản trị viên đặt URL công khai ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Địa chỉ này chỉ hoạt động trong mạng cục bộ của bạn. Để kết nối từ nơi khác, hãy đặt <settingsLink>URL công khai</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) hoặc dùng đường hầm; trình kết nối từ xa của claude.ai không truy cập được địa chỉ mạng cục bộ.",
+      "privateNoticeNoAccess": "Địa chỉ này chỉ hoạt động trong mạng cục bộ của bạn và trình kết nối từ xa của claude.ai không truy cập được. Hãy nhờ quản trị viên đặt URL công khai ($t(settings.title) › $t(settings.tabs.general)) hoặc dùng đường hầm.",
+      "insecureNotice": "Địa chỉ này dùng HTTP thường, nên token được gửi dưới dạng văn bản rõ. Hãy đặt <settingsLink>URL công khai</settingsLink> dùng https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Địa chỉ này dùng HTTP thường, nên token được gửi dưới dạng văn bản rõ. Hãy nhờ quản trị viên đặt URL công khai dùng https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "với một trong những token của bạn. Tạo token hiển thị đoạn mã tương tự với giá trị đã có.",
         "otherClient": "Bất kỳ khách hàng nào khác",
         "httpInstructionsPre": "Qua HTTP, hướng nó đến điểm cuối này và xác thực bằng",
-        "httpInstructionsPost": ". Nó là JSON-RPC 2.0 qua HTTP có thể truyền.",
-        "stdioInstructionsPre": "Qua stdio, CLI cầu nối nó và chuyển token của bạn. Chạy dịch vụ trực tiếp thay thế? Đặt",
-        "stdioInstructionsAnd": "và",
-        "stdioInstructionsPost": "tự mình."
+        "httpInstructionsPost": ". Nó là JSON-RPC 2.0 qua HTTP có thể truyền."
       },
       "newToken": {
         "backToMcp": "Quay lại MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Kết nối khách hàng",
           "hint": "Chọn khách hàng bạn đang kết nối. Đoạn mã đã mang theo token này."
-        },
-        "bridgeSection": {
-          "title": "Hoặc sử dụng cầu nối cục bộ",
-          "hint": "Đối với khách hàng chỉ nói stdio, CLI cầu nối nó và chuyển token của bạn."
         },
         "doneButton": "Hoàn tất",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Kết nối client",
           "hint": "Chọn client bạn đang kết nối. Đoạn mã đã mang theo token này."
-        },
-        "bridgeSection": {
-          "title": "Kết nối qua stdio",
-          "hint": "Dành cho client chỉ giao tiếp qua stdio, CLI sẽ kết nối đến dịch vụ và chuyển tiếp token."
         }
       }
     }

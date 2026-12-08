@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCPクライアント",
+      "transportAriaLabel": "接続方法",
+      "transport": {
+        "http": "ネットワーク (HTTP)",
+        "stdio": "ローカル (CLI)"
+      },
       "hints": {
         "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
         "claudeDesktop": "これを <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows の場合は <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)に入れ、アプリを再起動してください。Claude Desktop 単体ではリモート URL に到達できないため、<code>mcp-remote</code> をローカルブリッジとして起動します。Node.js が必要です。アプリが <code>npx</code> が見つからない場合は、<code>command</code> を絶対パスに置き換えてください(<code>which npx</code>、Windows では <code>where npx.cmd</code>)。",
@@ -571,7 +576,8 @@
         "cursor": "これを<code>~/.cursor/mcp.json</code>またはプロジェクト単位で<code>.cursor/mcp.json</code>に入れてください。",
         "cline": "これを<code>~/.cline/mcp.json</code>に入れるか、Clineパネルの「MCPサーバーを構成」に貼り付けてください。",
         "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。"
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。",
+        "stdio": "Routerly が動作しているマシンでのみ使えます。クライアントは Routerly の CLI を起動し、CLI がそのマシンでトークンを確認します。クライアントが <code>routerly</code> を見つけられない場合は、絶対パスを指定してください（<code>which routerly</code>、Windows では <code>where routerly</code>）。"
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "このアドレスは Routerly が動作しているマシンでのみ使えます。他のデバイスから接続できるよう、<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
-      "loopbackNoticeNoAccess": "このアドレスは Routerly が動作しているマシンでのみ使えます。公開URLを設定するよう管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
+      "loopbackNoticeNoAccess": "このアドレスは Routerly が動作しているマシンでのみ使えます。公開URLを設定するよう管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "privateNotice": "このアドレスはローカルネットワーク内でのみ使えます。外部から接続するには<settingsLink>公開URL</settingsLink>を設定する（$t(settings.title) › $t(settings.tabs.general)）か、トンネルを使ってください。claude.ai のリモートコネクタはローカルネットワークのアドレスに到達できません。",
+      "privateNoticeNoAccess": "このアドレスはローカルネットワーク内でのみ使え、claude.ai のリモートコネクタからは到達できません。公開URLの設定（$t(settings.title) › $t(settings.tabs.general)）またはトンネルの利用を管理者に依頼してください。",
+      "insecureNotice": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "insecureNoticeNoAccess": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の公開URLの設定を管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "をいずれかのトークンと置き換えます。トークンを作成すると、値が既に入っているのと同じスニペットが表示されます。",
         "otherClient": "その他のクライアント",
         "httpInstructionsPre": "HTTPの場合、このエンドポイントをポイントして",
-        "httpInstructionsPost": "で認証します。JSON-RPC 2.0ストリーム可能HTTP上です。",
-        "stdioInstructionsPre": "stdioの場合、CLIがこれをブリッジしてトークンを通します。代わりにサービスを直接実行しますか?設定",
-        "stdioInstructionsAnd": "と",
-        "stdioInstructionsPost": "を自分で。"
+        "httpInstructionsPost": "で認証します。JSON-RPC 2.0ストリーム可能HTTP上です。"
       },
       "newToken": {
         "backToMcp": "MCPに戻る",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "クライアントを接続",
           "hint": "配線しているクライアントを選びます。スニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "またはローカルブリッジを使用",
-          "hint": "stdioのみでしゃべるクライアントの場合、CLIがブリッジしてトークンを通します。"
         },
         "doneButton": "完了",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "クライアントを接続する",
           "hint": "接続するクライアントを選択してください。このスニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "stdio経由のブリッジ",
-          "hint": "stdioのみで通信するクライアント向けに、CLIがサービスにブリッジしトークンを中継します。"
         }
       }
     }

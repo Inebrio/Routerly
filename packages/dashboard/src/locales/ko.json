@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP 클라이언트",
+      "transportAriaLabel": "연결 방식",
+      "transport": {
+        "http": "네트워크 (HTTP)",
+        "stdio": "로컬 (CLI)"
+      },
       "hints": {
         "claudeCode": "어디서나 한 번 실행하세요. Claude Code는 <code>~/.claude.json</code>에 서버를 저장합니다.",
         "claudeDesktop": "이 내용을 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows의 경우 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)에 넣고 앱을 다시 시작하세요. Claude Desktop은 원격 URL에 스스로 도달할 수 없으므로 <code>mcp-remote</code>를 로컬 브리지로 실행합니다. Node.js가 설치되어 있어야 합니다. 앱에서 <code>npx</code>를 찾지 못하면 <code>command</code>를 절대 경로로 바꾸세요(<code>which npx</code>, Windows에서는 <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "<code>~/.cursor/mcp.json</code>에 또는 한 프로젝트에 범위를 지정하려면 <code>.cursor/mcp.json</code>에 넣으세요.",
         "cline": "<code>~/.cline/mcp.json</code>에 또는 Cline 패널의 MCP 서버 구성에 붙여넣으세요.",
         "zed": "Zed <code>settings.json</code>에 다른 문맥 서버와 함께 넣으세요.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code>(해당 변수가 설정되어 있으면 <code>$CODEX_HOME/config.toml</code>)을 열고, 이 블록을 파일 끝에 붙여넣은 다음 ChatGPT Desktop을 다시 시작하세요. 앱은 Codex 모드에서 이 파일을 읽습니다. 채팅 모드는 포함되지 않습니다."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>(해당 변수가 설정되어 있으면 <code>$CODEX_HOME/config.toml</code>)을 열고, 이 블록을 파일 끝에 붙여넣은 다음 ChatGPT Desktop을 다시 시작하세요. 앱은 Codex 모드에서 이 파일을 읽습니다. 채팅 모드는 포함되지 않습니다.",
+        "stdio": "Routerly가 실행 중인 컴퓨터에서만 작동합니다. 클라이언트가 Routerly CLI를 실행하고, CLI가 그 컴퓨터에서 토큰을 확인합니다. 클라이언트가 <code>routerly</code>을(를) 찾지 못하면 절대 경로를 사용하세요(<code>which routerly</code>, Windows에서는 <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "이 주소는 Routerly가 실행 중인 컴퓨터에서만 작동합니다. 다른 기기가 연결할 수 있도록 <settingsLink>공개 URL</settingsLink>을 지정하세요($t(settings.title) › $t(settings.tabs.general)).",
-      "loopbackNoticeNoAccess": "이 주소는 Routerly가 실행 중인 컴퓨터에서만 작동합니다. 관리자에게 공개 URL을 지정해 달라고 요청하세요($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "이 주소는 Routerly가 실행 중인 컴퓨터에서만 작동합니다. 관리자에게 공개 URL을 지정해 달라고 요청하세요($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "이 주소는 로컬 네트워크에서만 작동합니다. 다른 곳에서 연결하려면 <settingsLink>공개 URL</settingsLink>을 지정하거나($t(settings.title) › $t(settings.tabs.general)) 터널을 사용하세요. claude.ai 원격 커넥터는 로컬 네트워크 주소에 접근할 수 없습니다.",
+      "privateNoticeNoAccess": "이 주소는 로컬 네트워크에서만 작동하며 claude.ai 원격 커넥터는 접근할 수 없습니다. 관리자에게 공개 URL 지정($t(settings.title) › $t(settings.tabs.general)) 또는 터널 사용을 요청하세요.",
+      "insecureNotice": "이 주소는 일반 HTTP를 사용하므로 토큰이 평문으로 전송됩니다. https <settingsLink>공개 URL</settingsLink>을 지정하세요($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "이 주소는 일반 HTTP를 사용하므로 토큰이 평문으로 전송됩니다. 관리자에게 https 공개 URL 지정을 요청하세요($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "를 토큰 중 하나로 바꾸세요. 토큰을 작성하면 값이 이미 포함된 동일한 스니펫을 표시합니다.",
         "otherClient": "다른 클라이언트",
         "httpInstructionsPre": "HTTP에서 이 엔드포인트를 가리키고 다음을 사용하여 인증합니다",
-        "httpInstructionsPost": ". 스트리밍 가능한 HTTP를 통한 JSON-RPC 2.0입니다.",
-        "stdioInstructionsPre": "stdio에서 CLI는 이를 브릿지하고 토큰을 통과시킵니다. 서비스를 직접 실행하는 경우",
-        "stdioInstructionsAnd": "및",
-        "stdioInstructionsPost": "를 직접 설정하세요."
+        "httpInstructionsPost": ". 스트리밍 가능한 HTTP를 통한 JSON-RPC 2.0입니다."
       },
       "newToken": {
         "backToMcp": "MCP로 돌아가기",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "클라이언트 연결",
           "hint": "연결 중인 클라이언트를 선택하세요. 스니펫에는 이미 이 토큰이 포함되어 있습니다."
-        },
-        "bridgeSection": {
-          "title": "또는 로컬 브릿지 사용",
-          "hint": "stdio만 지원하는 클라이언트의 경우 CLI가 이를 브릿지하고 토큰을 통과시킵니다."
         },
         "doneButton": "완료",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "클라이언트 연결",
           "hint": "연결할 클라이언트를 선택하세요. 스니펫에 이 토큰이 이미 포함되어 있습니다."
-        },
-        "bridgeSection": {
-          "title": "stdio를 통한 브리지",
-          "hint": "stdio만 사용하는 클라이언트의 경우 CLI가 서비스에 브리지 역할을 하며 토큰을 전달합니다."
         }
       }
     }
