@@ -356,6 +356,45 @@ function makeFrameNoEventType(payload: object): Buffer {
   return frame;
 }
 
+describe('BedrockAdapter cache usage (ROUT-1135, ROUT-1056)', () => {
+  // Converse counts the cached input apart from inputTokens: the prompt count includes reads and writes.
+  const usage = { inputTokens: 100, cacheReadInputTokens: 600, cacheWriteInputTokens: 300, outputTokens: 5 };
+  const expected = {
+    prompt_tokens: 1000, completion_tokens: 5, total_tokens: 1005,
+    prompt_tokens_details: { cached_tokens: 600, cache_creation_tokens: 300 },
+  };
+
+  it('chatCompletion reports cache reads and writes inside prompt_tokens', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ output: { message: { content: [{ text: 'ok' }] } }, stopReason: 'end_turn', usage }),
+    }) as any;
+    const resp = await new BedrockAdapter().chatCompletion({ messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel);
+    expect(resp.usage).toEqual(expected);
+  });
+
+  it('streamCompletion reports the same usage from the metadata event', async () => {
+    const body = makeStreamBody(
+      makeEventFrame('contentBlockDelta', { contentBlockIndex: 0, delta: { text: 'ok' } }),
+      makeEventFrame('messageStop', { stopReason: 'end_turn' }),
+      makeEventFrame('metadata', { usage }),
+    );
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, body }) as any;
+    const chunks: any[] = [];
+    for await (const c of new BedrockAdapter().streamCompletion({ messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel)) chunks.push(c);
+    expect(chunks.find(c => c.usage)?.usage).toEqual(expected);
+  });
+
+  it('a Converse usage without cache fields reports no cache details', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ output: { message: { content: [{ text: 'ok' }] } }, stopReason: 'end_turn', usage: { inputTokens: 10, outputTokens: 5 } }),
+    }) as any;
+    const resp = await new BedrockAdapter().chatCompletion({ messages: [{ role: 'user', content: 'Hi' }] } as any, baseModel);
+    expect(resp.usage).toEqual({ prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 });
+  });
+});
+
 describe('BedrockAdapter streamCompletion', () => {
   it('yields text chunks from contentBlockDelta events', async () => {
     const body = makeStreamBody(

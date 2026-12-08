@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa Models."
     },
     "clear": "Tyhjennä",
+    "closePanel": "Sulje paneeli",
     "sortable": {
       "drag": "Vedä järjestyksen muuttamiseksi",
       "moveUp": "Siirrä kohdetta {{n}} ylös",
@@ -1116,7 +1117,6 @@
       "tokens": "Pääsytunnukset"
     },
     "notifications": {
-      "close": "Sulje",
       "refresh": "Päivitä",
       "clear": "Tyhjennä",
       "empty": "Ilmoituksia ei löytynyt.",
@@ -4402,7 +4402,7 @@
     "hitRateTokens": "Välimuistista palvellut syötetokenit",
     "noCacheData": "Yksikään kutsu ei raportoinut välimuistitietoja",
     "cacheWrites": "Välimuistikirjoitukset viestiä kohden",
-    "cacheWritesSub": "Välimuistitokenit kirjoitettuna pyyntöä kohden, joka kirjoitti jotakin",
+    "cacheWritesSub": "Keskiarvo pyynnöistä, jotka raportoivat välimuistikirjoitukset, nollat mukaan lukien",
     "switches": "Mallinvaihdot tehtävää kohden",
     "switchesSub": "Mallinvaihdot keskimäärin saman tehtävän kutsujen välillä",
     "routing": "Reitityskutsut pyyntöä kohden",

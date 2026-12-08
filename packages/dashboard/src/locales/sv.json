@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",
+    "closePanel": "Stäng panelen",
     "sortable": {
       "drag": "Dra för att ordna om",
       "moveUp": "Flytta objekt {{n}} uppåt",
@@ -1116,7 +1117,6 @@
       "tokens": "Åtkomsttoken"
     },
     "notifications": {
-      "close": "Stäng",
       "refresh": "Uppdatera",
       "clear": "Rensa",
       "empty": "Inga aviseringar funna.",
@@ -4402,7 +4402,7 @@
     "hitRateTokens": "Indatatokens som levererats från cachen",
     "noCacheData": "Inget anrop har rapporterat cachedata",
     "cacheWrites": "Cacheskrivningar per meddelande",
-    "cacheWritesSub": "Cachetokens skrivna per förfrågan som skrev några",
+    "cacheWritesSub": "Genomsnitt över förfrågningar som rapporterar cacheskrivningar, nollor inräknade",
     "switches": "Modellbyten per uppgift",
     "switchesSub": "Genomsnittliga modellbyten mellan anropen i en uppgift",
     "routing": "Routinganrop per förfrågan",

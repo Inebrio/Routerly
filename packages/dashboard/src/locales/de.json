@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Kein Entscheidungsmodell verfügbar. Fügen Sie eines unter Modelle hinzu."
     },
     "clear": "Leeren",
+    "closePanel": "Bereich schließen",
     "sortable": {
       "drag": "Zum Umordnen ziehen",
       "moveUp": "Element {{n}} nach oben verschieben",
@@ -1116,7 +1117,6 @@
       "tokens": "Zugriffstoken"
     },
     "notifications": {
-      "close": "Schließen",
       "refresh": "Aktualisieren",
       "clear": "Löschen",
       "empty": "Keine Benachrichtigungen gefunden.",
@@ -4402,7 +4402,7 @@
     "hitRateTokens": "Aus dem Cache gelieferte Eingabe-Token",
     "noCacheData": "Kein Aufruf hat Cache-Daten gemeldet",
     "cacheWrites": "Cache-Schreibvorgänge pro Nachricht",
-    "cacheWritesSub": "Cache-Token, die pro Anfrage mit Schreibvorgängen geschrieben wurden",
+    "cacheWritesSub": "Durchschnitt über die Anfragen, die Cache-Schreibvorgänge melden, Nullwerte inbegriffen",
     "switches": "Modellwechsel pro Aufgabe",
     "switchesSub": "Durchschnittliche Modellwechsel zwischen den Aufrufen einer Aufgabe",
     "routing": "Routing-Aufrufe pro Anfrage",

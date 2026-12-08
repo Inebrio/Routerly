@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
+    "closePanel": "Panel bezárása",
     "sortable": {
       "drag": "Húzd az átrendezéshez",
       "moveUp": "Mozdítsd feljebb a(z) {{n}} elemet",
@@ -1116,7 +1117,6 @@
       "tokens": "Elérési tokenek"
     },
     "notifications": {
-      "close": "Bezárás",
       "refresh": "Frissítés",
       "clear": "Törlés",
       "empty": "Nincs találat értesítés.",
@@ -4402,7 +4402,7 @@
     "hitRateTokens": "A gyorsítótárból kiszolgált bemeneti tokenek",
     "noCacheData": "Egyetlen hívás sem jelentett gyorsítótár-adatot",
     "cacheWrites": "Gyorsítótár-írások üzenetenként",
-    "cacheWritesSub": "A gyorsítótárba írt tokenek azon kérésenként, amely írt valamit",
+    "cacheWritesSub": "Átlag a gyorsítótár-írást jelentő kérésekre, a nullákkal együtt",
     "switches": "Modellváltások feladatonként",
     "switchesSub": "Átlagos modellváltások egy feladat hívásai között",
     "routing": "Útválasztó hívások kérésenként",

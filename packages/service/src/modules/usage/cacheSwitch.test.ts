@@ -9,7 +9,12 @@ const rec = (over: Partial<UsageRecord>): UsageRecord => ({
 
 describe('cacheSwitchSummary (ROUT-1108)', () => {
   it('is all zeros with a known zero cost when no call switched', () => {
-    expect(cacheSwitchSummary([rec({})])).toEqual({ uncachedInputTokens: 100, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 })
+    expect(cacheSwitchSummary([rec({})])).toEqual({ uncachedInputTokens: null, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 })
+  })
+
+  it('uncached input uses the shared definition: input minus reads and writes, null when no call measured the cache (ROUT-1056)', () => {
+    expect(cacheSwitchSummary([rec({ cachedInputTokens: 60, cacheCreationInputTokens: 30 }), rec({ id: 'b' })]).uncachedInputTokens).toBe(10)
+    expect(cacheSwitchSummary([rec({})]).uncachedInputTokens).toBeNull()
   })
 
   it('leaves unknown switch costs out of the total and says how many there are', () => {

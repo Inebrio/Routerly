@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
+    "closePanel": "Zavrieť panel",
     "sortable": {
       "drag": "Pretiahnite na preusporiadanie",
       "moveUp": "Posuňte položku {{n}} hore",
@@ -1116,7 +1117,6 @@
       "tokens": "Prístupové tokeny"
     },
     "notifications": {
-      "close": "Zavrieť",
       "refresh": "Osviežiť",
       "clear": "Vyčistiť",
       "empty": "Žiadne notifikácie nenájdené.",
@@ -4404,7 +4404,7 @@
     "hitRateTokens": "Vstupné tokeny obslúžené cache",
     "noCacheData": "Žiadne volanie nenahlásilo údaje cache",
     "cacheWrites": "Zápisy do cache na správu",
-    "cacheWritesSub": "Tokeny zapísané do cache na požiadavku, ktorá nejaké zapísala",
+    "cacheWritesSub": "Priemer za požiadavky, ktoré hlásia zápisy do cache, vrátane nulových",
     "switches": "Zmeny modelu na úlohu",
     "switchesSub": "Priemerné zmeny modelu medzi volaniami jednej úlohy",
     "routing": "Smerovacie volania na požiadavku",
