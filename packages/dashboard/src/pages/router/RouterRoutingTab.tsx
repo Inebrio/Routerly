@@ -613,12 +613,13 @@ export function RouterRoutingTab() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {targetModels.map(item => {
               if (!isEmbeddingId(item.modelId)) return null;
-              const blocked = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId)?.blocked;
+              const opt = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId);
+              const blocked = opt?.blocked;
               return (
               <div key={item.internalId} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>{item.modelId}</span>
-                  {blocked && <BlockedModelNotice reason={blocked} />}
+                  {blocked && <BlockedModelNotice reason={blocked} modelId={item.modelId} connectionId={opt?.connectionId} />}
                 </div>
                 <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
                 {canWrite && (

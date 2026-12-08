@@ -57,7 +57,7 @@ export function RouterAuxiliaryRequests({ value, onChange, canWrite, serverError
   const reserveOptions = modelOptions(models, 'chat', reserves);
   const errors = Object.entries(serverErrors).filter(([p]) => p === 'auxiliaryRequests' || p.startsWith('auxiliaryRequests.'));
   const isReserve = (p: string) => /modelIds\[[1-9]\d*\]/.test(p);
-  const reservesNeedAttention = reserveOptions.some(o => o.blocked) || errors.some(([p]) => isReserve(p));
+  const reservesNeedAttention = reserveOptions.some(o => o.blocked && reserves.includes(o.value)) || errors.some(([p]) => isReserve(p));
   const localError = auxiliaryFormError(value);
   const set = (patch: Partial<AuxiliaryForm>) => onChange({ ...value, ...patch });
   const errorLines = (list: [string, string][]) => list.map(([p, m]) => <div key={p} className="form-error" role="alert">{m}</div>);
@@ -105,7 +105,7 @@ export function RouterAuxiliaryRequests({ value, onChange, canWrite, serverError
                   onChange={id => set({ modelIds: [id, ...reserves] })}
                   options={modelOptions(models, 'chat', main ? [main] : []).filter(o => !reserves.includes(o.value))}
                 />
-                <ModelListNotice state={state} empty={modelOptions(models, 'chat').length === 0} />
+                <ModelListNotice state={state} empty={modelOptions(models, 'chat').every(o => o.blocked)} />
                 <AdvancedSettings forceOpen={reservesNeedAttention} testId="auxiliary-advanced">
                   <div data-testid="auxiliary-reserves" style={{ marginTop: 8 }}>
                     <span className="form-label">{t('callConfig.policies.reserves')}</span>

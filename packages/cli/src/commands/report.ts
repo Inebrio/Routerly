@@ -164,15 +164,18 @@ function cqRow(m: CacheQuotaMetrics): string[] {
 const CQ_HEAD = ['Hit rate', 'Cache writes/msg', 'Model changes/task', 'Routing calls/req', 'Quota last hour', 'Peak hour', 'Quota period', 'Share of connection'];
 
 /** Prints the cacheQuota block as the API computed it: no arithmetic here (ROUT-1260). */
-function printCacheQuota(cq: CacheQuotaSummary | undefined): void {
+async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelIds: string[] = []): Promise<void> {
   if (!cq) return;
+  // Same row labels as the sibling tables: router as `name (id)`, deleted models marked.
+  const names = Object.keys(cq.byRouter).length > 0 ? await routerNames() : new Map<string, string>();
+  const label = { Router: (id: string) => (names.has(id) ? `${names.get(id)} (${id})` : id), Model: (id: string) => (deletedModelIds.includes(id) ? `${id} (deleted)` : id) };
   const t = cqRow(cq.total);
   console.log(chalk.gray(`\nCache and quota — total: ${CQ_HEAD.slice(0, 7).map((h, i) => `${h.toLowerCase()} ${t[i]}`).join('  |  ')}`));
-  for (const [label, rows] of [['Router', cq.byRouter], ['Model', cq.byModel]] as const) {
+  for (const [kind, rows] of [['Router', cq.byRouter], ['Model', cq.byModel]] as const) {
     const entries = Object.entries(rows);
     if (entries.length === 0) continue;
-    const table = new Table({ head: [label, ...CQ_HEAD].map(h => chalk.cyan(h)) });
-    for (const [id, m] of entries) table.push([id, ...cqRow(m)]);
+    const table = new Table({ head: [kind, ...CQ_HEAD].map(h => chalk.cyan(h)) });
+    for (const [id, m] of entries) table.push([label[kind](id), ...cqRow(m)]);
     console.log(table.toString());
   }
   console.log(chalk.gray('n/d = nothing to measure; (N excl.) = calls left out of that measure.'));
@@ -488,7 +491,7 @@ Examples:
         if (data.summary.totalCalls === 0) {
           console.log(chalk.yellow(`No usage records for period: ${opts.period}`));
           printEmptyHints(opts.period, opts.router);
-          printCacheQuota(data.cacheQuota);
+          await printCacheQuota(data.cacheQuota, data.deletedModelIds);
           return;
         }
 
@@ -546,7 +549,7 @@ Examples:
         if (accessory.length > 0) {
           console.log(chalk.gray(`Accessory — ${accessory.map(k => `${auxiliaryKindLabel(k)}: ${data.byAuxiliary![k]}`).join('  |  ')}`));
         }
-        printCacheQuota(data.cacheQuota);
+        await printCacheQuota(data.cacheQuota, data.deletedModelIds);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);

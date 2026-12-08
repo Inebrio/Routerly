@@ -368,7 +368,7 @@ function RuleModels({ list, kind, label, placeholder, primary, fallbacks, onPrim
         <FormField label={label}>
           <SearchableSelect options={options} value={primary} onChange={onPrimary} placeholder={placeholder} />
         </FormField>
-        <ModelListNotice state={list.state} empty={modelOptions(list.models, kind).length === 0} />
+        <ModelListNotice state={list.state} empty={modelOptions(list.models, kind).every(o => o.blocked)} />
       </div>
       <FormField label={t('common.securityRules.fallbackModelsLabel')}>
         <MultiSelect

@@ -11,6 +11,7 @@ vi.mock('../../budget/budget.js', () => ({ isAllowed: vi.fn(), getViolatedLimits
 import { readConfig } from '../../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../../budget/budget.js'
 import { routePreviewTool } from './read.js'
+import { toolAccess } from '../access.js'
 import { beginConversationTurn, resetConversationCache, settleConversationTurn, conversationCacheWritten } from '../../routing/conversationCache.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
@@ -55,5 +56,54 @@ describe('route_preview and inertia always (ROUT-1214)', () => {
     const out = JSON.parse(res.content[0]!.text) as { models: { model: string }[]; trace: { message: string; details: Record<string, unknown> }[] }
     expect(out.trace.find(t => t.message === 'router:cache-affinity')!.details).toMatchObject({ note: 'not_applied', reason: 'no_state' })
     expect(out.models[0]!.model).toBe('b')
+  })
+
+  describe('with tokenId (ROUT-1267)', () => {
+    const T = { id: 'tok-T', token: 'secret-T', createdAt: '2026-01-01T00:00:00Z' }
+    const withToken: RouterConfig = { ...router, tokens: [T as never] }
+    const remember = async () => {
+      const t1 = beginConversationTurn('rprev', 'tok-T', undefined, { messages: messages.slice(0, 1) } as never)!
+      t1.persist = true
+      settleConversationTurn(t1, { model: 'a', cacheTokens: 100_000, compacted: false })
+      await conversationCacheWritten()
+      return JSON.stringify(beginConversationTurn('rprev', 'tok-T', undefined, { messages } as never))
+    }
+    type Out = { models: { model: string }[]; trace: { message: string; details: Record<string, unknown> }[] }
+
+    it('reads the memory of the calls made with that token, shows kept, and writes nothing', async () => {
+      const before = await remember()
+      const res = await routePreviewTool.handler({ messages, tokenId: 'tok-T' }, mcpAuthContext({ routers: [withToken] }), noApi)
+      const out = JSON.parse(res.content[0]!.text) as Out
+      expect(out.models[0]!.model).toBe('a')
+      expect(out.trace.find(t => t.message === 'router:cache-affinity')!.details).toMatchObject({ note: 'kept', model: 'a' })
+      expect(out.trace.find(t => t.message === 'router:result')!.details).toMatchObject({ note: 'cache_affinity_kept' })
+      expect(res.content[0]!.text).not.toContain('secret-T')
+      expect(JSON.stringify(beginConversationTurn('rprev', 'tok-T', undefined, { messages } as never))).toBe(before)
+    })
+
+    it('without tokenId the same conversation has no state', async () => {
+      await remember()
+      const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [withToken] }), noApi)
+      const out = JSON.parse(res.content[0]!.text) as Out
+      expect(out.trace.find(t => t.message === 'router:cache-affinity')!.details).toMatchObject({ note: 'not_applied', reason: 'no_state' })
+    })
+
+    it('rejects a token of another router, and an expired one, with no preview', async () => {
+      const other: RouterConfig = { ...router, id: 'other', tokens: [{ ...T, id: 'tok-O' } as never] }
+      const ctx = mcpAuthContext({ routers: [withToken, other] })
+      const res = await routePreviewTool.handler({ routerId: 'rprev', messages, tokenId: 'tok-O' }, ctx, noApi)
+      expect(res.isError).toBe(true)
+      expect(res.content[0]!.text).toBe('tokenId is not a token of this router')
+      const expired: RouterConfig = { ...router, tokens: [{ ...T, expiresAt: '2020-01-01T00:00:00Z' } as never] }
+      const r2 = await routePreviewTool.handler({ messages, tokenId: 'tok-T' }, mcpAuthContext({ routers: [expired] }), noApi)
+      expect(r2.isError).toBe(true)
+    })
+
+    it('stays read-only: router:read permission, read scope; a token without router:read does not get it', () => {
+      expect(routePreviewTool.permission).toBe('router:read')
+      expect(routePreviewTool.scope).toBe('read')
+      expect(toolAccess(routePreviewTool as never, mcpAuthContext()).status).toBe('ok')
+      expect(toolAccess(routePreviewTool as never, mcpAuthContext({ permissions: ['model:read'] as never })).status).toBe('no_permission')
+    })
   })
 })

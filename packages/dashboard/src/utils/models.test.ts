@@ -28,7 +28,7 @@ describe('modelsOfKind', () => {
   });
 });
 
-describe('only routable models, the current value stays with its reason (ROUT-898)', () => {
+describe('every model of the kind stays visible, the blocked ones with the reason (ROUT-1035 on ROUT-898)', () => {
   const m = (id: string, extra: object = {}) => ({ id, provider: 'openai', ...extra }) as Model;
   const all = [
     m('ok'), m('off', { enabled: false }), m('new', { enabled: false, isNew: true }), m('gone', { unavailable: 'removed' }),
@@ -36,10 +36,12 @@ describe('only routable models, the current value stays with its reason (ROUT-89
   ];
   const chatPool = modelsOfKind(all, 'chat');
 
-  it('offers routable models only', () => {
-    expect(modelOptions(all, 'chat').map(o => o.value)).toEqual(['ok']);
-    expect(modelOptions(all, 'decision').map(o => o.value)).toEqual(['judge']);
-    expect(toModelOptions(chatPool).map(o => o.value)).toEqual(['ok']);
+  it('offers every model of the kind, the blocked ones marked with the reason', () => {
+    const chat = modelOptions(all, 'chat');
+    expect(chat.map(o => o.value)).toEqual(['ok', 'off', 'new', 'gone', 'noconn', 'orphan']);
+    expect(chat.map(o => o.blocked)).toEqual([undefined, 'disabled', 'new', 'unavailable', 'connection_disabled', 'orphan']);
+    expect(modelOptions(all, 'decision').map(o => [o.value, o.blocked])).toEqual([['judge', undefined]]);
+    expect(toModelOptions(chatPool).map(o => o.value)).toEqual(['ok', 'off', 'new', 'gone', 'noconn', 'orphan']);
   });
   it('a kept value comes back blocked with the reason', () => {
     const reasons = Object.fromEntries(modelOptions(all, 'chat', ['off', 'new', 'gone', 'noconn', 'orphan', 'zzz', 'judge', 'ok', '']).map(o => [o.value, o.blocked]));
@@ -53,6 +55,12 @@ describe('only routable models, the current value stays with its reason (ROUT-89
     expect(modelOptions(undefined, 'chat', ['off'])).toEqual([{ value: 'off', label: 'off' }]);
     expect(toModelOptions(undefined, ['off'], undefined)).toEqual([{ value: 'off', label: 'off' }]);
   });
+  it('an option carries the connection id of its model, for the link to that connection', () => {
+    const list = [m('deepseek/deepseek-chat', { connectionId: 'conn-deepseek-ricerca', connectionEnabled: false })];
+    expect(toModelOptions(list)[0]!.connectionId).toBe('conn-deepseek-ricerca');
+    expect(toModelOptions([], ['deepseek/deepseek-chat'], list)[0]!.connectionId).toBe('conn-deepseek-ricerca');
+    expect(routerModelOptions(list, ['deepseek/deepseek-chat'], 'chat')[0]!.connectionId).toBe('conn-deepseek-ricerca');
+  });
   it('loaded and empty list: the kept value is missing', () => {
     expect(modelOptions([], 'chat', ['off'])[0]!.blocked).toBe('missing');
   });
@@ -64,13 +72,17 @@ describe('routerModelOptions: choices among the models of one router (ROUT-899)'
   const ids = ['__passthrough__', 'off', 'ok', 'noconn', 'emb'];
   const values = (o: { value: string; blocked?: string }[]) => o.map(x => x.blocked ? `${x.value}:${x.blocked}` : x.value);
 
-  it('offers routable models of the kind, in router order, with the passthrough sentinel', () => {
-    expect(values(routerModelOptions(all, ids, 'chat'))).toEqual(['__passthrough__', 'ok']);
-    expect(values(routerModelOptions(all, ids, 'any'))).toEqual(['__passthrough__', 'ok', 'emb']);
+  it('offers every model of the router of the kind in router order, the blocked ones with the reason', () => {
+    // Another kind is not a choice (ROUT-1213): only a kept value of that kind is shown, flagged.
+    expect(values(routerModelOptions(all, ids, 'chat'))).toEqual(['__passthrough__', 'off:disabled', 'ok', 'noconn:connection_disabled']);
+    expect(values(routerModelOptions(all, ids, 'any'))).toEqual(['__passthrough__', 'off:disabled', 'ok', 'noconn:connection_disabled', 'emb']);
+  });
+  it('a router id missing from the list comes back blocked', () => {
+    expect(values(routerModelOptions(all, ['gone'], 'chat'))).toEqual(['gone:missing']);
   });
   it('kept values that are not offered come back with the reason', () => {
     expect(values(routerModelOptions(all, ids, 'chat', ['off', 'emb', 'noconn', 'gone', '__passthrough__', '']))).toEqual(
-      ['__passthrough__', 'ok', 'off:disabled', 'emb:wrong_kind', 'noconn:connection_disabled', 'gone:missing']);
+      ['__passthrough__', 'off:disabled', 'ok', 'noconn:connection_disabled', 'emb:wrong_kind', 'gone:missing']);
   });
   it('a good model outside the router is neither offered nor judged', () => {
     expect(values(routerModelOptions(all, ['ok'], 'chat', ['other']))).toEqual(['ok']);

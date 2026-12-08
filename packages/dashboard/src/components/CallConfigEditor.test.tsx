@@ -339,14 +339,16 @@ describe('CallConfigEditor model selectors (ROUT-899)', () => {
   ];
   const show = (config: object) => render(<MemoryRouter><CallConfigEditor value={llmCfg(config)} onChange={vi.fn()} /></MemoryRouter>);
 
-  it('hides non-routable and embedding models; a disabled main model and reserve keep their value with a notice', async () => {
+  it('lists non-routable chat models disabled with the reason, hides embedding ones; a disabled main model and reserve keep their value with a notice', async () => {
     vi.mocked(getModels).mockResolvedValueOnce(models as never);
     show({ model: 'off', fallbackModelIds: ['noconn'] });
     expect((await screen.findAllByTestId('blocked-model-notice')).length).toBeGreaterThan(0);
     openAdvanced();
     expect(screen.getAllByTestId('blocked-model-notice')).toHaveLength(2);
     fireEvent.click(within(screen.getByTestId('call-config-model-llm')).getByRole('combobox'));
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['okopenai']);
+    const rows = screen.getAllByRole('option');
+    expect(rows.map(o => o.textContent?.split(/(?=Disabled|Connection disabled)/)[0])).toEqual(['okopenai', 'offopenai', 'noconnopenai']);
+    expect(rows.map(o => o.getAttribute('aria-disabled'))).toEqual([null, 'true', 'true']);
   });
 
   it('without model:read no request is made and the saved id stays without judgment', () => {
