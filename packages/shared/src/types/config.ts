@@ -7,6 +7,7 @@ import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
+import type { ExperimentPickReason } from './experiments.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import { modelKind } from './model-kind.js';
 import type { QuotaConsumptionAlert, UsageAlertsConfig } from './quota-consumption.js';
@@ -2664,6 +2665,8 @@ export interface UsageRecord {
   experimentId?: string;
   /** Variant of that experiment the rotation picked. Always set together with `experimentId`. */
   experimentVariantId?: string;
+  /** Why the rotation picked that variant (ROUT-1304). Absent on calls recorded before the reason was stored. */
+  experimentPick?: ExperimentPickReason;
   /**
    * Set when this call was forwarded through an Orchestrator (RTR-02).
    * `routerId`/`modelId` on this same record always identify the Router

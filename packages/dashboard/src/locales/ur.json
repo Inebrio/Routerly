@@ -4329,7 +4329,6 @@
         "auxiliary_request": "ضمنی درخواست، router کے قاعدے نے AI روٹنگ کے بغیر سرو کی",
         "cache_affinity": "گفتگو اسی ماڈل پر رہتی ہے (کیش سے وابستگی)",
         "single_candidate": "واحد ماڈل جو جواب دے سکتا تھا",
-        "experiment": "ایک تجربے نے منتخب کیا",
         "orchestrator": "ایک آرکسٹریٹر نے منتخب کیا",
         "ranking_decision_model": "فیصلہ ساز ماڈل نے منتخب کیا",
         "policy": "پالیسی {{policy}} نے فیصلہ کیا",

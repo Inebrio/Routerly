@@ -6,7 +6,7 @@
  * `computeSavings`: there is no second formula. It returns codes and numbers, not sentences. What the record or the
  * trace does not carry stays unknown (absent or null), never 0.
  */
-import type { CallDecisionReason, CallSummary, CallSummaryGap, CallSummaryRoutingCall, ModelConfig, RoutingPurpose, TraceEntry, UsageRecord } from '@routerly/shared';
+import type { CallDecisionReason, CallSummary, CallSummaryGap, CallSummaryRoutingCall, ExperimentConfig, ModelConfig, RoutingPurpose, TraceEntry, UsageRecord } from '@routerly/shared';
 import { outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
 import { buildRecap } from '../trace/recap.js';
 import { computeSavings } from './savings.js';
@@ -50,7 +50,6 @@ function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefine
   const first = str(attempts[0]?.modelId);
   if (attempts.length > 1 && first !== undefined && first !== r.modelId) return 'fallback_after_error';
   if (r.routedBy === 'exception') return 'exception';
-  if (r.experimentId) return 'experiment';
   const note = str(result?.note);
   if (note === 'client_model_required' || note === 'tool_loop_model_kept' || note === 'auxiliary_request') return note;
   if (note === 'cache_affinity_kept') return 'cache_affinity';
@@ -136,7 +135,43 @@ function requestTotal(records: UsageRecord[]): Pick<CallSummary['cost'], 'reques
   return { requestTotalUsd: known ? Math.round(usd * 1e10) / 1e10 : null, requestTotalExcludes: [...excludes], requestTotalCalls: records.length };
 }
 
-export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], models: ModelConfig[]): CallSummary {
+/**
+ * What the summary reads to describe an experiment call (ROUT-1304): the configured experiments, the routers (a
+ * variant without a name is shown with its router's), and whether the caller holds `experiments:read` (names).
+ */
+export interface CallSummaryExperiments {
+  experiments: ExperimentConfig[];
+  routers: { id: string; name: string }[];
+  names: boolean;
+}
+
+/**
+ * The experiment block of a completion call, undefined when the call was not routed by an experiment. A record the
+ * attribution migration left with only the experiment's token is recognised as `experimentFilter` does, variant
+ * absent. Without `ctx` only the ids are known: no names, and nothing can be said deleted.
+ */
+function experimentOf(r: UsageRecord, ctx: CallSummaryExperiments | undefined): CallSummary['experiment'] {
+  const byToken = r.experimentId === undefined && r.tokenId !== undefined
+    ? ctx?.experiments.find((e) => e.tokens?.some((t) => t.id === r.tokenId))
+    : undefined;
+  const id = r.experimentId ?? byToken?.id;
+  if (id === undefined) return undefined;
+  const exp = ctx?.experiments.find((e) => e.id === id);
+  const variant = r.experimentVariantId !== undefined ? exp?.variants.find((v) => v.id === r.experimentVariantId) : undefined;
+  const variantName = variant ? (variant.name ?? ctx?.routers.find((p) => p.id === variant.routerId)?.name) : undefined;
+  return {
+    id,
+    ...(ctx?.names && exp ? { name: exp.name } : {}),
+    ...(ctx && !exp ? { deleted: true as const } : {}),
+    ...(r.experimentVariantId !== undefined ? { variantId: r.experimentVariantId } : {}),
+    ...(ctx?.names && variantName ? { variantName } : {}),
+    ...(ctx && r.experimentVariantId !== undefined && !variant ? { variantDeleted: true as const } : {}),
+    routerId: r.orchestratorId ?? r.routerId,
+    ...(r.experimentPick ? { pick: r.experimentPick } : {}),
+  };
+}
+
+export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], models: ModelConfig[], experiments?: CallSummaryExperiments): CallSummary {
   const callType = record.callType ?? 'completion';
   const own = siblings.filter((s) => s.id !== record.id && s.traceId !== undefined && s.traceId === record.traceId);
   const base = { recordId: record.id, ...(record.traceId ? { traceId: record.traceId } : {}), callType, ...(record.purpose ? { purpose: record.purpose } : {}) };
@@ -187,9 +222,11 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
   const optBefore = optimizers[0]?.tokensBefore;
   const routing = own.filter((s) => s.callType === 'routing').sort((a, b) => a.timestamp.localeCompare(b.timestamp)).map((c) => routingCall(c, routerRecap));
   const applied = record.callConfig?.applied;
+  const experiment = experimentOf(record, experiments);
 
   return {
     ...base,
+    ...(experiment ? { experiment } : {}),
     request: {
       ...(str(received?.model ?? intake?.model) ? { model: str(received?.model ?? intake?.model)! } : {}),
       auto,
@@ -221,7 +258,6 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(applied && Object.keys(applied).length > 0 ? { applied } : {}),
       ...(record.callConfig?.skipped?.length ? { skipped: record.callConfig.skipped.map((s) => ({ setting: s.setting, reason: s.reason })) } : {}),
       ...(record.callConfig?.effortReason ? { effortReason: record.callConfig.effortReason } : {}),
-      ...(record.experimentId ? { experimentId: record.experimentId } : {}),
       ...(record.orchestratorId ? { orchestratorId: record.orchestratorId } : {}),
     },
     response: {

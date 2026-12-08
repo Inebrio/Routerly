@@ -97,6 +97,9 @@ export interface TimelineGroup {
   sessionId?: string;
   endUserId?: string;
   userId?: string;
+  /** Experiment and variant the request was routed by, from its usage records (ROUT-1304). */
+  experimentId?: string;
+  experimentVariantId?: string;
   outcome: CallOutcome | ActivityOutcome;
   /** Kind of an accessory request (`UsageRecord.auxiliary`); absent = work. */
   auxiliary?: AuxiliaryKind;

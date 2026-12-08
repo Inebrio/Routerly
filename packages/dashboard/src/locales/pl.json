@@ -4331,7 +4331,6 @@
         "auxiliary_request": "żądanie pomocnicze, obsłużone przez regułę routera bez routingu AI",
         "cache_affinity": "rozmowa pozostaje przy tym modelu (powinowactwo pamięci podręcznej)",
         "single_candidate": "jedyny model, który mógł odpowiedzieć",
-        "experiment": "wybrany przez eksperyment",
         "orchestrator": "wybrany przez orkiestrator",
         "ranking_decision_model": "wybrany przez model decyzyjny",
         "policy": "zdecydowała polityka {{policy}}",

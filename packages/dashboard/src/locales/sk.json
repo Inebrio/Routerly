@@ -4331,7 +4331,6 @@
         "auxiliary_request": "pomocná požiadavka, obslúžená pravidlom routera bez smerovania AI",
         "cache_affinity": "konverzácia zostáva pri tomto modeli (afinita vyrovnávacej pamäte)",
         "single_candidate": "jediný model, ktorý mohol odpovedať",
-        "experiment": "vybral experiment",
         "orchestrator": "vybral orchestrátor",
         "ranking_decision_model": "vybral rozhodovací model",
         "policy": "rozhodla politika {{policy}}",

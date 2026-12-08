@@ -123,6 +123,8 @@ interface UsageResponse {
     routerId: string;
     /** Router token the call authenticated with. Absent on records written before it was tracked. */
     tokenId?: string;
+    /** Experiment the call was routed by, when it came in on an experiment token. */
+    experimentId?: string;
     modelId: string;
     inputTokens: number;
     outputTokens: number;
@@ -379,6 +381,16 @@ function printSavingsTrend(series: UsageSeries | undefined): void {
 function printEmptyHints(period: string, router?: string): void {
   if (period !== 'all') console.log(chalk.gray('Try --period all to look at the whole history.'));
   if (router) console.log(chalk.gray('Calls appear here after a client sends a request through this router: see `routerly clients list` to connect one.'));
+}
+
+/** Experiment names for `report calls` (ROUT-1304); a caller without `experiments:read` sees the ids. */
+async function experimentNames(): Promise<Map<string, string>> {
+  try {
+    const experiments = await api<{ id: string; name: string }[]>('GET', '/api/experiments');
+    return new Map(experiments.map(e => [e.id, e.name]));
+  } catch {
+    return new Map();
+  }
 }
 
 /** Router names for the quota report; a caller without `router:read` sees the ids. */
@@ -740,11 +752,12 @@ Examples:
           ]);
         }
 
+        const experiments = limited.some(r => r.experimentId) ? await experimentNames() : new Map<string, string>();
         for (const r of limited) {
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
           table.push([
             new Date(r.timestamp).toLocaleString(),
-            r.routerId.slice(0, 8),
+            [r.routerId.slice(0, 8), ...(r.experimentId ? [chalk.dim(`experiment ${experiments.get(r.experimentId) ?? r.experimentId}`)] : [])].join('\n'),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
             [r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId, ...cacheSwitchLines(r.cacheSwitch)].join('\n'),
@@ -920,7 +933,9 @@ Examples:
         const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
         if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
-        for (const line of callSummaryLines(rec.summary)) console.log(line);
+        // The variant's router by name when the caller may read routers (ROUT-1304); the id otherwise.
+        const routers = rec.summary.experiment ? await routerNames() : new Map<string, string>();
+        for (const line of callSummaryLines(rec.summary, routers)) console.log(line);
         if (rec.errorStatus !== undefined) console.log(`HTTP status: ${rec.errorStatus}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

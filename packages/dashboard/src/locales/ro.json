@@ -4330,7 +4330,6 @@
         "auxiliary_request": "cerere accesorie, servită de regula routerului fără rutare IA",
         "cache_affinity": "conversația rămâne pe acest model (afinitate de cache)",
         "single_candidate": "singurul model care putea răspunde",
-        "experiment": "ales de un experiment",
         "orchestrator": "ales de un orchestrator",
         "ranking_decision_model": "ales de modelul de decizie",
         "policy": "decis de politica {{policy}}",

@@ -70,7 +70,7 @@ function sumCost(events: TimelineEvent[]): number | null {
 function buildGroup(
   id: string,
   events: TimelineEvent[],
-  meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId', string | undefined>>,
+  meta: Partial<Record<'routerId' | 'tokenId' | 'sessionId' | 'endUserId' | 'userId' | 'experimentId' | 'experimentVariantId', string | undefined>>,
   correlated: boolean,
   auxiliary?: UsageRecord['auxiliary'],
 ): TimelineGroup {
@@ -165,6 +165,8 @@ function usageMeta(records: UsageRecord[]) {
     tokenId: firstDefined(records, (r) => r.tokenId),
     sessionId: firstDefined(records, (r) => r.sessionId),
     endUserId: firstDefined(records, (r) => r.endUserId),
+    experimentId: firstDefined(records, (r) => r.experimentId),
+    experimentVariantId: firstDefined(records, (r) => r.experimentVariantId),
   };
 }
 

@@ -4329,7 +4329,6 @@
         "auxiliary_request": "apupyyntö, jonka routerin sääntö palveli ilman AI-reititystä",
         "cache_affinity": "keskustelu pysyy tässä mallissa (välimuistiaffiniteetti)",
         "single_candidate": "ainoa malli, joka pystyi vastaamaan",
-        "experiment": "kokeilun valitsema",
         "orchestrator": "orkestraattorin valitsema",
         "ranking_decision_model": "päätösmallin valitsema",
         "policy": "päättänyt käytäntö {{policy}}",

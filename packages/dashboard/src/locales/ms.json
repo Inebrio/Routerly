@@ -4329,7 +4329,6 @@
         "auxiliary_request": "permintaan sampingan, dilayan oleh peraturan router tanpa penghalaan AI",
         "cache_affinity": "perbualan kekal pada model ini (afiniti cache)",
         "single_candidate": "satu-satunya model yang boleh menjawab",
-        "experiment": "dipilih oleh eksperimen",
         "orchestrator": "dipilih oleh orkestrator",
         "ranking_decision_model": "dipilih oleh model keputusan",
         "policy": "diputuskan oleh dasar {{policy}}",

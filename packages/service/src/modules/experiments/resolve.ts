@@ -1,4 +1,4 @@
-import type { ExperimentConfig, ExperimentVariant, RouterConfig, RouterToken } from '@routerly/shared';
+import type { ExperimentConfig, ExperimentPickReason, ExperimentVariant, RouterConfig, RouterToken } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { touchLastUsed } from '../config/touch-last-used.js';
 import { pickVariant, type RotationInput } from './rotation.js';
@@ -10,7 +10,7 @@ import { pickVariant, type RotationInput } from './rotation.js';
  * case and lets the caller fall through to its own invalid-token answer.
  */
 export type ExperimentResolution =
-  | { status: 'ok'; experiment: ExperimentConfig; token: RouterToken; variant: ExperimentVariant; router: RouterConfig }
+  | { status: 'ok'; experiment: ExperimentConfig; token: RouterToken; variant: ExperimentVariant; pick: ExperimentPickReason; router: RouterConfig }
   | { status: 'expired'; experiment: ExperimentConfig }
   | { status: 'misconfigured'; experiment: ExperimentConfig };
 
@@ -52,8 +52,9 @@ export async function resolveExperimentRequest(
   const usable = experiment.variants.filter(v => byId.has(v.routerId));
   if (usable.length === 0) return { status: 'misconfigured', experiment };
 
-  const variant = pickVariant({ ...experiment, variants: usable }, input);
-  if (!variant) return { status: 'misconfigured', experiment };
+  const drawn = pickVariant({ ...experiment, variants: usable }, input);
+  if (!drawn) return { status: 'misconfigured', experiment };
+  const { variant, pick } = drawn;
 
   touchLastUsed('experiments', token.token, (experiments, at) => {
     const entry = experiments.find(e => e.id === experiment.id)?.tokens?.find(t => t.token === token.token);
@@ -61,6 +62,6 @@ export async function resolveExperimentRequest(
     entry.lastUsedAt = at;
     return true;
   });
-  return { status: 'ok', experiment, token, variant, router: byId.get(variant.routerId)! };
+  return { status: 'ok', experiment, token, variant, pick, router: byId.get(variant.routerId)! };
 }
 

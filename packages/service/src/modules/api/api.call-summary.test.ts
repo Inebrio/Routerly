@@ -18,7 +18,10 @@ const usage = [
   { ...base, id: 'mine-routing', routerId: 'support', modelId: 'small', traceId: 't1', callType: 'routing', purpose: 'llm' },
   { ...base, id: 'old', routerId: 'support', modelId: 'claude' },
   { ...base, id: 'hidden', routerId: 'research', modelId: 'claude' },
+  { ...base, id: 'exp-call', routerId: 'support', modelId: 'claude', tokenId: 'tok-e1', experimentId: 'e1', experimentVariantId: 'v-a', experimentPick: 'sticky_first_draw', trace: [{ panel: 'router-response', message: 'router:recap', details: { policies: [], final: [], tie: { count: 2, models: ['claude', 'small'] } } }] },
+  { ...base, id: 'exp-hidden', routerId: 'research', modelId: 'claude', experimentId: 'e1', experimentVariantId: 'v-b' },
 ]
+const experiments = [{ id: 'e1', name: 'Prompt A vs B', rotation: 'sticky', createdAt: base.timestamp, variants: [{ id: 'v-a', routerId: 'support' }, { id: 'v-b', routerId: 'research' }], tokens: [{ id: 'tok-e1', token: 't', createdAt: base.timestamp }] }]
 const roles = [
   { id: 'lead', name: 'lead', permissions: ['router:read', 'report:read'] },
   { id: 'noreport', name: 'noreport', permissions: ['router:read'] },
@@ -29,7 +32,7 @@ async function app(roleId: string) {
   const user = { id: 'u', email: 'u@x', roleId, routerIds: ['support'] }
   vi.mocked(verifyToken).mockReturnValue({ sub: user.id } as never)
   vi.mocked(readConfig as (key: string) => Promise<unknown>).mockImplementation(async (t) =>
-    t === 'users' ? [user] : t === 'roles' ? roles : t === 'routers' ? routers : t === 'usage' ? usage : [])
+    t === 'users' ? [user] : t === 'roles' ? roles : t === 'routers' ? routers : t === 'usage' ? usage : t === 'experiments' ? experiments : [])
   const a = Fastify({ logger: false })
   await a.register(apiRoutes)
   await a.ready()
@@ -67,5 +70,25 @@ describe('GET /api/usage/:id summary (ROUT-1103)', () => {
     expect((await get('noreport', '/api/usage/mine')).statusCode).toBe(403)
     expect(JSON.stringify((await get('noreport', '/api/usage/mine')).json())).not.toMatch(/totalMs|tokensPerSec|requestTotalUsd/)
     expect((await get('lead', '/api/usage/hidden')).statusCode).toBe(404)
+  })
+})
+
+describe('GET /api/usage/:id summary.experiment (ROUT-1304)', () => {
+  it('with experiments:read (viewer): ids, names, the variant router and the pick; the reason is the router own', async () => {
+    const res = await get('viewer', '/api/usage/exp-call')
+    expect(res.statusCode).toBe(200)
+    const { experiment, decision } = res.json().summary
+    expect(experiment).toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-a', variantName: 'support', routerId: 'support', pick: 'sticky_first_draw' })
+    expect(decision.reason).toBe('tie')
+    expect(decision).not.toHaveProperty('experimentId')
+  })
+
+  it('with report:read only: the block without names', async () => {
+    expect((await get('lead', '/api/usage/exp-call')).json().summary.experiment).toEqual({ id: 'e1', variantId: 'v-a', routerId: 'support', pick: 'sticky_first_draw' })
+  })
+
+  it('403 without report:read; a user limited to some routers does not reach the experiment calls of the others', async () => {
+    expect((await get('noreport', '/api/usage/exp-call')).statusCode).toBe(403)
+    expect((await get('lead', '/api/usage/exp-hidden')).statusCode).toBe(404)
   })
 })

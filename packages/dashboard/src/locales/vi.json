@@ -4329,7 +4329,6 @@
         "auxiliary_request": "yêu cầu phụ, được quy tắc của router phục vụ không qua định tuyến AI",
         "cache_affinity": "cuộc trò chuyện giữ nguyên mô hình này (ưu tiên bộ nhớ đệm)",
         "single_candidate": "mô hình duy nhất có thể trả lời",
-        "experiment": "do một thử nghiệm chọn",
         "orchestrator": "do một bộ điều phối chọn",
         "ranking_decision_model": "do mô hình quyết định chọn",
         "policy": "do chính sách {{policy}} quyết định",
