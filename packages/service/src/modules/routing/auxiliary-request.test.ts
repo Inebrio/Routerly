@@ -137,7 +137,7 @@ describe('what the deciding models read', () => {
     await seed([model('router-model'), model('a'), model('b')])
     vi.mocked(llmChat).mockResolvedValue({ choices: [{ message: { content: '{"routing":[{"model":"a","point":1},{"model":"b","point":0}]}' } }] } as never)
     await llmPolicy({ request, candidates: [{ model: model('a') }, { model: model('b') }], config: { routingModelId: 'router-model' }, routerId: 'r', auxiliary: 'classifier' })
-    const sent = vi.mocked(llmChat).mock.calls[0]![0].messages[1]!.content as string
+    const sent = (vi.mocked(llmChat).mock.calls[0]![0].messages[1]!.content as unknown as { text: string }[]).map(b => b.text).join('')
     expect(sent).toContain('Accessory request of a coding client (kind: classifier)')
     expect(sent).not.toContain('SECRET-TRANSCRIPT-LINE')
     expect(sent).not.toContain('security monitor')
