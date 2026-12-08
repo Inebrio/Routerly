@@ -211,6 +211,18 @@ export class InMemoryResilienceStore implements ResilienceStore {
     };
   }
 
+  clearCooldown(key: ResilienceKey): boolean {
+    const entry = this.entries.get(mapKey(key));
+    if (!entry) return false;
+    const running = entry.cooldownUntil !== undefined && Date.now() < entry.cooldownUntil;
+    delete entry.cooldownUntil;
+    delete entry.reason;
+    delete entry.window;
+    delete entry.origin;
+    entry.backoffStep = 0;
+    return running;
+  }
+
   reset(key?: ResilienceKey): void {
     if (!key) {
       this.entries.clear();

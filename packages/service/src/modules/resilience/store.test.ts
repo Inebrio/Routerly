@@ -366,3 +366,40 @@ describe('InMemoryResilienceStore: pause until the provider restores (ROUT-1199)
     expect(s.snapshot().entries).toEqual([]);
   });
 });
+
+describe('InMemoryResilienceStore.clearCooldown (ROUT-1277)', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const m = { level: 'model', id: 'claude-opus' } as const;
+
+  it('removes the pause and keeps the lockout on the same key', () => {
+    const s = new InMemoryResilienceStore();
+    s.record(m, { category: 'quota', resetAt: Date.now() + 600_000, origin: 'provider', window: 'unified-7d_opus' });
+    s.record(m, { category: 'model-not-found' });
+    expect(s.clearCooldown(m)).toBe(true);
+    expect(s.isAvailable(m)).toBe(false); // lockout still running
+    const e = s.snapshot().entries[0]!;
+    expect(e.cooldownUntil).toBeUndefined();
+    expect(e.reason).toBeUndefined();
+    expect(e.window).toBeUndefined();
+    expect(e.origin).toBeUndefined();
+    expect(e.lockoutUntil).toBeGreaterThan(Date.now());
+  });
+
+  it('with only a pause the key becomes available and the backoff step restarts', () => {
+    const s = new InMemoryResilienceStore();
+    s.record(m, { category: 'rate-limit' }); // backoff 30s, step 1
+    expect(s.clearCooldown(m)).toBe(true);
+    expect(s.isAvailable(m)).toBe(true);
+    s.record(m, { category: 'rate-limit' });
+    expect(s.snapshot().entries[0]!.cooldownUntil! - Date.now()).toBe(30_000);
+  });
+
+  it('returns false for an absent key or an expired pause', () => {
+    const s = new InMemoryResilienceStore();
+    expect(s.clearCooldown(m)).toBe(false);
+    s.record(m, { category: 'rate-limit', retryAfterMs: 1_000 });
+    vi.advanceTimersByTime(2_000);
+    expect(s.clearCooldown(m)).toBe(false);
+  });
+});

@@ -89,6 +89,7 @@ describe('timedBlock limit (ROUT-1200)', () => {
       isAvailable: () => true,
       tryProbe: () => true,
       reset: () => {},
+      clearCooldown: () => false,
     };
     expect(timedBlock(fake, model('m', 'c'))).toEqual({ level: 'connection', reason: 'cooldown', until: NOW + 60_000 });
   });

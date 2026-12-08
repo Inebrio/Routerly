@@ -84,4 +84,20 @@ export interface ResilienceStore {
   isAvailable(key: ResilienceKey): boolean;
   tryProbe(key: ResilienceKey): boolean; // atomic compare-and-set: exactly one half-open probe
   reset(key?: ResilienceKey): void; // key omitted -> reset all
+  /** Ends only the provider-limit pause of a key; lockout and breaker stay. True when a pause was running (ROUT-1277). */
+  clearCooldown(key: ResilienceKey): boolean;
+}
+
+/**
+ * Provider-limit pause of a connection, derived from the resilience snapshot at read time and never
+ * saved (ROUT-1277). `connection`: the account's own key is paused; `models`: only some of its models
+ * (family windows such as `unified-7d_opus`), with `until` the farthest end.
+ */
+export interface ConnectionPause {
+  /** ISO UTC end of the pause. */
+  until: string;
+  window?: string;
+  source: ResiliencePauseOrigin;
+  scope: 'connection' | 'models';
+  modelIds?: string[];
 }
