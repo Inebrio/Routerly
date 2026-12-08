@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Token đầu vào:",
-        "output": "Token đầu ra:",
-        "fromCache": "Từ bộ nhớ cache:",
-        "cacheSaved": "({{amount}} đã tiết kiệm)"
+        "output": "Token đầu ra:"
       },
       "oneModel": {
         "heading": "Nếu mọi thứ đã đi đến một mô hình",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Cửa sổ hạn mức miễn phí",
         "freeWindowHint": "Cửa sổ của kết nối này chứa hạn mức miễn phí, do chính sách «$t(common.routingPolicies.labels.quota-first)» đọc. Để trống = không có hạn mức miễn phí.",
-        "freeWindowNone": "Không"
+        "freeWindowNone": "Không",
+        "weights": {
+          "title": "Trọng số hạn mức",
+          "hint": "Một token mỗi loại nặng bao nhiêu trong hạn mức so với một token đầu vào. Để trống = theo giá của mô hình.",
+          "input": "Đầu vào",
+          "output": "Đầu ra",
+          "cacheRead": "Đọc bộ nhớ đệm",
+          "cacheWrite": "Ghi bộ nhớ đệm",
+          "placeholder": "Theo giá của mô hình",
+          "effective": "Trọng số hiệu lực theo từng mô hình",
+          "model": "Mô hình",
+          "unknown": "không có",
+          "origin": {
+            "set": "Đặt trên kết nối này",
+            "price": "Theo giá của mô hình",
+            "unknown": "Không có giá và chưa đặt"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Tích hợp không chính thức: API của Copilot không được công bố tài liệu. Hãy kiểm tra gói của bạn và chính sách tổ chức có cho phép dùng qua gateway không. Một giấy phép Copilot chỉ dành cho một người.",
@@ -4334,6 +4349,36 @@
       "loadFailed": "Không đọc được bảng xếp hạng ({{error}}): các giá trị chưa xác định.",
       "empty": "Không có lệnh gọi nào trong kỳ này.",
       "tokenRemoved": "Token đã gỡ"
+    }
+  },
+  "cacheQuota": {
+    "title": "Bộ nhớ đệm và hạn mức",
+    "hint": "Đo trên các lần gọi của khoảng thời gian và bộ lọc, theo trọng số hạn mức của từng kết nối. Ở đây không có gì được ước tính.",
+    "noValue": "không có",
+    "hitRate": "Tỷ lệ trúng bộ nhớ đệm",
+    "hitRateSaved": "{{tokens}} token đầu vào từ bộ nhớ đệm, tiết kiệm {{saved}}",
+    "hitRateTokens": "Token đầu vào được phục vụ từ bộ nhớ đệm",
+    "noCacheData": "Không có lần gọi nào báo cáo dữ liệu bộ nhớ đệm",
+    "cacheWrites": "Lần ghi bộ nhớ đệm trên mỗi tin nhắn",
+    "cacheWritesSub": "Token được ghi vào bộ nhớ đệm trên mỗi yêu cầu có ghi dữ liệu",
+    "switches": "Số lần đổi mô hình trên mỗi tác vụ",
+    "switchesSub": "Số lần đổi mô hình trung bình giữa các lần gọi của một tác vụ",
+    "routing": "Lần gọi định tuyến trên mỗi yêu cầu",
+    "routingSub": "Lần gọi định tuyến gắn với mỗi yêu cầu qua trace",
+    "quotaHour": "Token hạn mức, giờ gần nhất",
+    "peakHour": "Đỉnh {{tokens}} lúc {{hour}} UTC",
+    "noPeakHour": "Không có lần gọi hạn mức trong khoảng thời gian",
+    "share": "{{share}} hạn mức của kết nối",
+    "excluded": "{{count}} lần gọi nằm ngoài hạn mức: không có trọng số, token không rõ hoặc mô hình không rõ",
+    "noQuota": "Không có mô hình nào dùng hạn mức trong khoảng thời gian này.",
+    "passthrough": "Bộ định tuyến này chuyển tiếp phản hồi mà không đọc: bộ nhớ đệm và hạn mức không được đo.",
+    "table": {
+      "model": "Mô hình",
+      "hitRate": "Tỷ lệ trúng",
+      "cacheWrites": "Lần ghi bộ nhớ đệm",
+      "switches": "Lần đổi mô hình",
+      "routing": "Lần gọi định tuyến",
+      "quotaHour": "Token hạn mức (giờ gần nhất)"
     }
   },
   "timeline": {

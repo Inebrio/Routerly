@@ -8,6 +8,7 @@ import { useAuth } from '../../AuthContext';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
 import { EmptyPeriodState } from '../../components/EmptyPeriodState';
 import { EmptyState } from '../../components/EmptyState';
+import { CacheQuotaSection } from '../../components/CacheQuotaSection';
 import { useAllTimeActivity } from '../../hooks/useAllTimeActivity';
 import { useFilterState } from '../../hooks/useFilterState';
 import { useRouter } from './RouterLayout';
@@ -55,7 +56,7 @@ export function RouterDashboardTab() {
     }
     const period = from || to ? 'custom' : 'all';
     // pageSize 1: this tab reads aggregates only, the record list belongs to Logs.
-    return getUsage(period, routerId, from, to, 1, 1, { savings: true })
+    return getUsage(period, routerId, from, to, 1, 1, { savings: true, cacheQuota: true })
       .then(data => { setStats(data); setErr(''); })
       .catch(e => setErr(e.message));
   }, [routerId, dateRange, canReport, t]);
@@ -181,16 +182,10 @@ export function RouterDashboardTab() {
             <span>{t('routers.dashboard.tokens.input')} <strong style={{ color: 'var(--text-secondary)' }}>{tokensIn.toLocaleString()}</strong></span>
             <span>&middot;</span>
             <span>{t('routers.dashboard.tokens.output')} <strong style={{ color: 'var(--text-secondary)' }}>{tokensOut.toLocaleString()}</strong></span>
-            {savings && savings.cache.inputTokens > 0 && (
-              <>
-                <span>&middot;</span>
-                <span>
-                  {t('routers.dashboard.tokens.fromCache')} <strong style={{ color: 'var(--text-secondary)' }}>{savings.cache.inputTokens.toLocaleString()}</strong>
-                  {' '}{t('routers.dashboard.tokens.cacheSaved', { amount: usd(savings.cache.cost) })}
-                </span>
-              </>
-            )}
           </div>}
+
+          {/* Cache and quota of the same window (ROUT-1259): the cache saving sits on the hit rate card */}
+          {stats?.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} {...(savings ? { savings } : {})} {...(routerId ? { routerId } : {})} passthrough={isPassthrough} />}
 
           {/* Counterfactual against the router targets (does not apply to the passthrough lane) */}
           {!isPassthrough && <>

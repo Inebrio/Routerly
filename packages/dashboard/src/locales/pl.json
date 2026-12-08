@@ -2114,9 +2114,7 @@
       },
       "tokens": {
         "input": "Tokeny wejściowe:",
-        "output": "Tokeny wyjściowe:",
-        "fromCache": "Z pamięci podręcznej:",
-        "cacheSaved": "({{amount}} zaoszczędzono)"
+        "output": "Tokeny wyjściowe:"
       },
       "oneModel": {
         "heading": "Gdyby wszystko poszło do jednego modelu",
@@ -2927,7 +2925,24 @@
         },
         "freeWindow": "Okno darmowego limitu",
         "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę „$t(common.routingPolicies.labels.quota-first)”. Puste = brak darmowego limitu.",
-        "freeWindowNone": "Brak"
+        "freeWindowNone": "Brak",
+        "weights": {
+          "title": "Wagi limitu",
+          "hint": "Jak bardzo token każdego rodzaju waży w limicie w porównaniu z tokenem wejściowym. Puste = z ceny modelu.",
+          "input": "Wejście",
+          "output": "Wyjście",
+          "cacheRead": "Odczyt z pamięci podręcznej",
+          "cacheWrite": "Zapis do pamięci podręcznej",
+          "placeholder": "Z ceny modelu",
+          "effective": "Efektywne wagi według modelu",
+          "model": "Model",
+          "unknown": "brak danych",
+          "origin": {
+            "set": "Ustawione w tym połączeniu",
+            "price": "Z ceny modelu",
+            "unknown": "Brak ceny i nieustawione"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Nieoficjalna integracja: API usługi Copilot nie jest publicznie udokumentowane. Sprawdź, czy twój plan i zasady organizacji pozwalają na użycie przez bramę. Licencja Copilot jest dla jednej osoby.",
@@ -4336,6 +4351,36 @@
       "loadFailed": "Nie udało się odczytać rankingu ({{error}}): wartości są nieznane.",
       "empty": "Brak wywołań w tym okresie.",
       "tokenRemoved": "Usunięty token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Pamięć podręczna i limit",
+    "hint": "Mierzone na wywołaniach z wybranego okresu i filtrów, z wagami limitu każdego połączenia. Tutaj nic nie jest szacowane.",
+    "noValue": "brak danych",
+    "hitRate": "Współczynnik trafień pamięci podręcznej",
+    "hitRateSaved": "{{tokens}} tokenów wejściowych z pamięci podręcznej, zaoszczędzono {{saved}}",
+    "hitRateTokens": "Tokeny wejściowe obsłużone z pamięci podręcznej",
+    "noCacheData": "Żadne wywołanie nie zgłosiło danych pamięci podręcznej",
+    "cacheWrites": "Zapisy do pamięci podręcznej na wiadomość",
+    "cacheWritesSub": "Tokeny zapisane w pamięci podręcznej na żądanie, które coś zapisało",
+    "switches": "Zmiany modelu na zadanie",
+    "switchesSub": "Średnie zmiany modelu między wywołaniami zadania",
+    "routing": "Wywołania routingu na żądanie",
+    "routingSub": "Wywołania routingu przypisane do każdego żądania przez ślad",
+    "quotaHour": "Tokeny limitu, ostatnia godzina",
+    "peakHour": "Szczyt {{tokens}} o {{hour}} UTC",
+    "noPeakHour": "Brak wywołań limitu w okresie",
+    "share": "{{share}} limitu połączenia",
+    "excluded": "{{count}} wywołań pominiętych w limicie: bez wagi, nieznane tokeny lub nieznany model",
+    "noQuota": "Żaden model nie zużył limitu w tym okresie.",
+    "passthrough": "Ten router przekazuje odpowiedzi bez ich odczytywania: pamięć podręczna i limit nie są mierzone.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Trafienia",
+      "cacheWrites": "Zapisy do pamięci podręcznej",
+      "switches": "Zmiany modelu",
+      "routing": "Wywołania routingu",
+      "quotaHour": "Tokeny limitu (ostatnia godzina)"
     }
   },
   "timeline": {

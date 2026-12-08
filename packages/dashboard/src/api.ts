@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -824,9 +824,13 @@ export interface UsageStats {
   savings?: SavingsSummary;
   /** Only present when the call asked for it with `series: true`. */
   series?: UsageSeries;
+  /** Only present when the call asked for it with `cacheQuota: true` (ROUT-1259). */
+  cacheQuota?: CacheQuotaSummary;
 }
 
 export interface GetUsageOptions {
+  /** The `cacheQuota` block: cache and quota measures of the same records (ROUT-1259). */
+  cacheQuota?: boolean;
   period?: string;
   routerId?: string;
   from?: string;
@@ -881,6 +885,7 @@ export const getUsage = (period = 'monthly', routerId?: string, from?: string, t
   setUsageFilters(params, opts);
   if (opts?.savings) params.set('savings', '1');
   if (opts?.series) params.set('series', '1');
+  if (opts?.cacheQuota) params.set('cacheQuota', '1');
   return request<UsageStats>(`/usage?${params.toString()}`);
 };
 
@@ -1466,7 +1471,7 @@ export interface Connection {
 
 /** Real-quota windows of a connection, each resolved along the source chain (ROUT-570). */
 export const getConnectionQuota = (id: string) =>
-  request<{ windows: QuotaWindowStatus[] }>(`/connections/${encodeURIComponent(id)}/quota`);
+  request<{ windows: QuotaWindowStatus[]; weights: EffectiveQuotaWeights[] }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
 /** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */

@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Giriş tokenləri:",
-        "output": "Çıxış tokenləri:",
-        "fromCache": "Keşdən:",
-        "cacheSaved": "({{amount}} qənaət)"
+        "output": "Çıxış tokenləri:"
       },
       "oneModel": {
         "heading": "Hər şey bir modelə göndərilsəydi",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Pulsuz kvota pəncərəsi",
         "freeWindowHint": "Bu bağlantının pulsuz kvotanı saxlayan pəncərəsi; \"$t(common.routingPolicies.labels.quota-first)\" siyasəti oxuyur. Boş = pulsuz kvota yoxdur.",
-        "freeWindowNone": "Yoxdur"
+        "freeWindowNone": "Yoxdur",
+        "weights": {
+          "title": "Kvota çəkiləri",
+          "hint": "Hər növ bir tokenin giriş tokenindən müqayisədə kvotada nə qədər çəkisi var. Boş = model qiymətindən.",
+          "input": "Giriş",
+          "output": "Çıxış",
+          "cacheRead": "Keşdən oxuma",
+          "cacheWrite": "Keşə yazma",
+          "placeholder": "Model qiymətindən",
+          "effective": "Model üzrə effektiv çəkilər",
+          "model": "Model",
+          "unknown": "yoxdur",
+          "origin": {
+            "set": "Bu bağlantıda təyin edilib",
+            "price": "Model qiymətindən",
+            "unknown": "Qiymət yoxdur və təyin edilməyib"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Qeyri-rəsmi inteqrasiya: Copilot API açıq sənədləşdirilməyib. Planınızın və təşkilatınızın siyasətinin şlüz vasitəsilə istifadəyə icazə verdiyini yoxlayın. Bir Copilot lisenziyası bir nəfər üçündür.",
@@ -4334,6 +4349,36 @@
       "loadFailed": "Sıralamanı oxumaq mümkün olmadı ({{error}}): dəyərlər məlum deyil.",
       "empty": "Bu dövrdə çağırış yoxdur.",
       "tokenRemoved": "Silinmiş token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Keş və kvota",
+    "hint": "Dövrün və filtrlərin çağırışlarında, hər bağlantının kvota çəkiləri ilə ölçülür. Burada heç nə təxmin edilmir.",
+    "noValue": "yoxdur",
+    "hitRate": "Keş uğur nisbəti",
+    "hitRateSaved": "Keşdən {{tokens}} giriş tokeni, {{saved}} qənaət",
+    "hitRateTokens": "Keşdən verilmiş giriş tokenləri",
+    "noCacheData": "Heç bir çağırış keş məlumatı bildirməyib",
+    "cacheWrites": "Hər mesaj üçün keş yazıları",
+    "cacheWritesSub": "Yazı aparan hər sorğu üzrə keşə yazılmış tokenlər",
+    "switches": "Hər tapşırıq üzrə model dəyişiklikləri",
+    "switchesSub": "Bir tapşırığın çağırışları arasında orta model dəyişiklikləri",
+    "routing": "Hər sorğu üzrə marşrutlaşdırma çağırışları",
+    "routingSub": "İz vasitəsilə hər sorğuya bağlanmış marşrutlaşdırma çağırışları",
+    "quotaHour": "Kvota tokenləri, son saat",
+    "peakHour": "{{hour}} UTC-də zirvə {{tokens}}",
+    "noPeakHour": "Dövrdə kvota çağırışı yoxdur",
+    "share": "Bağlantı kvotasının {{share}}",
+    "excluded": "Kvotadan kənarda qalan {{count}} çağırış: çəki yoxdur, naməlum tokenlər və ya naməlum model",
+    "noQuota": "Bu dövrdə heç bir model kvota istifadə etməyib.",
+    "passthrough": "Bu marşrutlaşdırıcı cavabları oxumadan ötürür: keş və kvota ölçülmür.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Uğur nisbəti",
+      "cacheWrites": "Keş yazıları",
+      "switches": "Model dəyişiklikləri",
+      "routing": "Marşrutlaşdırma çağırışları",
+      "quotaHour": "Kvota tokenləri (son saat)"
     }
   },
   "timeline": {

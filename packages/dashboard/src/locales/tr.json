@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Giriş jetonları:",
-        "output": "Çıkış jetonları:",
-        "fromCache": "Önbellekten:",
-        "cacheSaved": "({{amount}} kaydedildi)"
+        "output": "Çıkış jetonları:"
       },
       "oneModel": {
         "heading": "Her şey bir modele gitseydi",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Ücretsiz kota penceresi",
         "freeWindowHint": "Bu bağlantının ücretsiz kotayı taşıyan penceresi; „$t(common.routingPolicies.labels.quota-first)“ ilkesi okur. Boş = ücretsiz kota yok.",
-        "freeWindowNone": "Yok"
+        "freeWindowNone": "Yok",
+        "weights": {
+          "title": "Kota ağırlıkları",
+          "hint": "Her türden bir tokenin kotada bir girdi tokenine kıyasla ne kadar ağırlık taşıdığı. Boş = model fiyatından.",
+          "input": "Girdi",
+          "output": "Çıktı",
+          "cacheRead": "Önbellek okuma",
+          "cacheWrite": "Önbellek yazma",
+          "placeholder": "Model fiyatından",
+          "effective": "Modele göre etkin ağırlıklar",
+          "model": "Model",
+          "unknown": "yok",
+          "origin": {
+            "set": "Bu bağlantıda ayarlandı",
+            "price": "Model fiyatından",
+            "unknown": "Fiyat yok ve ayarlı değil"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Resmi olmayan entegrasyon: Copilot API'si herkese açık olarak belgelenmemiştir. Planınızın ve kuruluşunuzun politikasının ağ geçidi üzerinden kullanıma izin verdiğini doğrulayın. Bir Copilot lisansı tek kişiliktir.",
@@ -4334,6 +4349,36 @@
       "loadFailed": "Sıralama okunamadı ({{error}}): değerler bilinmiyor.",
       "empty": "Bu dönemde çağrı yok.",
       "tokenRemoved": "Kaldırılmış token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Önbellek ve kota",
+    "hint": "Dönemin ve filtrelerin çağrılarında, her bağlantının kota ağırlıklarıyla ölçülür. Burada hiçbir şey tahmin edilmez.",
+    "noValue": "yok",
+    "hitRate": "Önbellek isabet oranı",
+    "hitRateSaved": "Önbellekten {{tokens}} girdi tokeni, {{saved}} tasarruf",
+    "hitRateTokens": "Önbellekten sunulan girdi tokenleri",
+    "noCacheData": "Hiçbir çağrı önbellek verisi bildirmedi",
+    "cacheWrites": "Mesaj başına önbellek yazmaları",
+    "cacheWritesSub": "Yazma yapan istek başına önbelleğe yazılan tokenler",
+    "switches": "Görev başına model değişiklikleri",
+    "switchesSub": "Bir görevin çağrıları arasındaki ortalama model değişiklikleri",
+    "routing": "İstek başına yönlendirme çağrıları",
+    "routingSub": "İz üzerinden her isteğe bağlanan yönlendirme çağrıları",
+    "quotaHour": "Kota tokenleri, son saat",
+    "peakHour": "{{hour}} UTC'de zirve {{tokens}}",
+    "noPeakHour": "Dönemde kota çağrısı yok",
+    "share": "Bağlantı kotasının {{share}}",
+    "excluded": "Kota dışında kalan {{count}} çağrı: ağırlık yok, bilinmeyen tokenler veya bilinmeyen model",
+    "noQuota": "Bu dönemde hiçbir model kota tüketmedi.",
+    "passthrough": "Bu yönlendirici yanıtları okumadan iletir: önbellek ve kota ölçülmez.",
+    "table": {
+      "model": "Model",
+      "hitRate": "İsabet oranı",
+      "cacheWrites": "Önbellek yazmaları",
+      "switches": "Model değişiklikleri",
+      "routing": "Yönlendirme çağrıları",
+      "quotaHour": "Kota tokenleri (son saat)"
     }
   },
   "timeline": {

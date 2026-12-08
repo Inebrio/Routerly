@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Eingabe-Tokens:",
-        "output": "Ausgabe-Tokens:",
-        "fromCache": "Aus dem Cache:",
-        "cacheSaved": "({{amount}} gespart)"
+        "output": "Ausgabe-Tokens:"
       },
       "oneModel": {
         "heading": "Wenn alles an ein Modell gegangen wäre",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Fenster des kostenlosen Kontingents",
         "freeWindowHint": "Fenster dieser Verbindung mit dem kostenlosen Kontingent, gelesen von „$t(common.routingPolicies.labels.quota-first)“. Leer = kein kostenloses Kontingent.",
-        "freeWindowNone": "Keines"
+        "freeWindowNone": "Keines",
+        "weights": {
+          "title": "Quotengewichte",
+          "hint": "Wie stark ein Token jeder Art auf die Quota zählt, im Verhältnis zu einem Eingabe-Token. Leer = aus dem Modellpreis.",
+          "input": "Eingabe",
+          "output": "Ausgabe",
+          "cacheRead": "Cache-Lesen",
+          "cacheWrite": "Cache-Schreiben",
+          "placeholder": "Aus dem Modellpreis",
+          "effective": "Wirksame Gewichte je Modell",
+          "model": "Modell",
+          "unknown": "k. A.",
+          "origin": {
+            "set": "Auf dieser Verbindung gesetzt",
+            "price": "Aus dem Modellpreis",
+            "unknown": "Kein Preis und nicht gesetzt"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Inoffizielle Integration: Die Copilot-API ist nicht öffentlich dokumentiert. Prüfen Sie, ob Ihr Tarif und die Richtlinie Ihrer Organisation die Nutzung über ein Gateway erlauben. Eine Copilot-Lizenz gilt für eine Person.",
@@ -4334,6 +4349,36 @@
       "loadFailed": "Die Rangliste konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
       "empty": "Keine Aufrufe in diesem Zeitraum.",
       "tokenRemoved": "Entfernter Token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache und Quote",
+    "hint": "Gemessen an den Aufrufen des Zeitraums und der Filter, mit den Quotengewichten jeder Verbindung. Hier wird nichts geschätzt.",
+    "noValue": "k. A.",
+    "hitRate": "Trefferquote des Caches",
+    "hitRateSaved": "{{tokens}} Eingabe-Token aus dem Cache, {{saved}} eingespart",
+    "hitRateTokens": "Aus dem Cache gelieferte Eingabe-Token",
+    "noCacheData": "Kein Aufruf hat Cache-Daten gemeldet",
+    "cacheWrites": "Cache-Schreibvorgänge pro Nachricht",
+    "cacheWritesSub": "Cache-Token, die pro Anfrage mit Schreibvorgängen geschrieben wurden",
+    "switches": "Modellwechsel pro Aufgabe",
+    "switchesSub": "Durchschnittliche Modellwechsel zwischen den Aufrufen einer Aufgabe",
+    "routing": "Routing-Aufrufe pro Anfrage",
+    "routingSub": "Routing-Aufrufe, je Anfrage über die Trace-ID zugeordnet",
+    "quotaHour": "Quota-Token, letzte Stunde",
+    "peakHour": "Spitze {{tokens}} um {{hour}} UTC",
+    "noPeakHour": "Im Zeitraum kein Quota-Aufruf",
+    "share": "{{share}} der Quota der Verbindung",
+    "excluded": "{{count}} Aufrufe nicht in der Quota berücksichtigt: ohne Gewicht, unbekannte Token oder unbekanntes Modell",
+    "noQuota": "Im Zeitraum hat kein Modell Quota verbraucht.",
+    "passthrough": "Dieser Router leitet Antworten weiter, ohne sie zu lesen: Cache und Quota werden nicht gemessen.",
+    "table": {
+      "model": "Modell",
+      "hitRate": "Trefferquote",
+      "cacheWrites": "Cache-Schreibvorgänge",
+      "switches": "Modellwechsel",
+      "routing": "Routing-Aufrufe",
+      "quotaHour": "Quota-Token (letzte Stunde)"
     }
   },
   "timeline": {

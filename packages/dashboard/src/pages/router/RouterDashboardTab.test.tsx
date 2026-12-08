@@ -70,6 +70,17 @@ function makeStats(overrides: Record<string, unknown> = {}) {
       ],
       optimizers: [],
     },
+    // The cacheQuota block of the same request (ROUT-1259): no quota model, a hit rate of 50%.
+    cacheQuota: {
+      total: {
+        hitRate: 0.5, callsWithoutCacheData: 0, requests: 10, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+        tasks: 3, callsWithoutTask: 0, modelSwitchesPerTask: 0, routingCallsPerRequest: 0.2, routingCallsWithoutTrace: 0,
+        quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
+        unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0,
+      },
+      byRouter: {},
+      byModel: {},
+    },
     ...overrides,
   };
 }
@@ -102,7 +113,13 @@ describe('RouterDashboardTab', () => {
     await waitFor(() => expect(mockGetUsage).toHaveBeenCalled());
     const args = mockGetUsage.mock.calls[0]!;
     expect(args[1]).toBe('proj-1');
-    expect(args[6]).toEqual({ savings: true });
+    expect(args[6]).toEqual({ savings: true, cacheQuota: true });
+  });
+
+  it('shows the cache and quota section from the same request, after the token line', async () => {
+    renderTab();
+    expect(await screen.findByTestId('cache-quota')).toBeInTheDocument();
+    expect(screen.getByText('50.0%')).toBeInTheDocument(); // hit rate of the window
   });
 
   it('headlines the saving against the most expensive target', async () => {
@@ -143,7 +160,7 @@ describe('RouterDashboardTab', () => {
       savings: { ...base.savings, cache: { inputTokens: 400, cost: null } },
     } as never);
     renderTab();
-    expect(await screen.findByText(/\(— saved\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/400 input tokens from cache, — saved/)).toBeInTheDocument();
   });
 
   it('lists one counterfactual row per target, priced and never timed', async () => {

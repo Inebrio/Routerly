@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Mga input token:",
-        "output": "Mga output token:",
-        "fromCache": "Mula sa cache:",
-        "cacheSaved": "({{amount}} naitipid)"
+        "output": "Mga output token:"
       },
       "oneModel": {
         "heading": "Kung napunta ang lahat sa isang model",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Window ng libreng quota",
         "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang \"$t(common.routingPolicies.labels.quota-first)\". Walang laman = walang libreng quota.",
-        "freeWindowNone": "Wala"
+        "freeWindowNone": "Wala",
+        "weights": {
+          "title": "Mga bigat ng quota",
+          "hint": "Gaano kabigat ang isang token ng bawat uri sa quota kumpara sa isang input token. Walang laman = mula sa presyo ng modelo.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Pagbasa sa cache",
+          "cacheWrite": "Pagsulat sa cache",
+          "placeholder": "Mula sa presyo ng modelo",
+          "effective": "Mga epektibong bigat kada modelo",
+          "model": "Modelo",
+          "unknown": "hindi magagamit",
+          "origin": {
+            "set": "Nakatakda sa koneksyong ito",
+            "price": "Mula sa presyo ng modelo",
+            "unknown": "Walang presyo at hindi nakatakda"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Hindi opisyal na integrasyon: walang pampublikong dokumentasyon ang Copilot API. Tiyaking pinapayagan ng iyong plan at patakaran ng organisasyon ang paggamit sa pamamagitan ng gateway. Ang isang Copilot license ay para sa isang tao.",
@@ -4334,6 +4349,36 @@
       "loadFailed": "Hindi mabasa ang ranggo ({{error}}): hindi alam ang mga halaga.",
       "empty": "Walang tawag sa panahong ito.",
       "tokenRemoved": "Inalis na token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache at quota",
+    "hint": "Sinukat sa mga tawag ng panahon at mga filter, may mga bigat ng quota ng bawat koneksyon. Walang tinatantiya dito.",
+    "noValue": "hindi magagamit",
+    "hitRate": "Hit rate ng cache",
+    "hitRateSaved": "{{tokens}} input token mula sa cache, {{saved}} ang natipid",
+    "hitRateTokens": "Mga input token na galing sa cache",
+    "noCacheData": "Walang tawag na nag-ulat ng data ng cache",
+    "cacheWrites": "Mga pagsulat sa cache kada mensahe",
+    "cacheWritesSub": "Mga token na isinulat sa cache kada kahilingang may isinulat",
+    "switches": "Mga pagbabago ng modelo kada gawain",
+    "switchesSub": "Karaniwang pagbabago ng modelo sa pagitan ng mga tawag ng isang gawain",
+    "routing": "Mga tawag sa routing kada kahilingan",
+    "routingSub": "Mga tawag sa routing na nakaugnay sa bawat kahilingan sa pamamagitan ng trace",
+    "quotaHour": "Mga token ng quota, huling oras",
+    "peakHour": "Tuktok na {{tokens}} sa {{hour}} UTC",
+    "noPeakHour": "Walang tawag sa quota sa panahon",
+    "share": "{{share}} ng quota ng koneksyon",
+    "excluded": "{{count}} tawag na hindi isinama sa quota: walang bigat, hindi alam na mga token o hindi alam na modelo",
+    "noQuota": "Walang modelong gumamit ng quota sa panahong ito.",
+    "passthrough": "Ipinapasa ng router na ito ang mga sagot nang hindi binabasa: hindi sinusukat ang cache at quota.",
+    "table": {
+      "model": "Modelo",
+      "hitRate": "Antas ng hit",
+      "cacheWrites": "Mga pagsulat sa cache",
+      "switches": "Mga pagbabago ng modelo",
+      "routing": "Mga tawag sa routing",
+      "quotaHour": "Mga token ng quota (huling oras)"
     }
   },
   "timeline": {
