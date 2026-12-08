@@ -19,6 +19,7 @@ vi.mock('./pages/ConnectionsPage', () => ({ ConnectionsPage: () => <div>Connecti
 vi.mock('./pages/ConnectionFormPage', () => ({ ConnectionFormPage: () => <div>ConnectionFormPage</div> }));
 vi.mock('./pages/ConnectionDetailPage', () => ({ ConnectionDetailPage: () => <div>ConnectionDetailPage</div> }));
 vi.mock('./pages/ProfilesPage', () => ({ ProfilesPage: () => <div>ProfilesPage</div> }));
+vi.mock('./pages/ExperimentsPage', () => ({ ExperimentsPage: () => <div>ExperimentsPage</div>, useExperimentsEnabled: () => null }));
 vi.mock('./pages/ProfileFormPage', () => ({ ProfileFormPage: () => <div>ProfileFormPage</div> }));
 vi.mock('./pages/RoutersPage', () => ({ RoutersPage: () => <div>RoutersPage</div> }));
 vi.mock('./pages/router/RouterLayout', () => ({ RouterLayout: () => <div>RouterLayout</div> }));
@@ -516,28 +517,23 @@ describe('Sidebar', () => {
     await waitFor(() => expect(screen.getByText('Usage')).toBeTruthy());
   });
 
-  it('offers Experiments only when the module answers', async () => {
+  it('has no Experiments menu entry: it is a tab of Routers (ROUT-1024)', async () => {
+    mockGetExperiments.mockResolvedValue([]);
     renderApp();
     await waitFor(() => screen.getByText('Overview'));
-    expect(screen.queryByText('Experiments')).toBeNull();
-
-    mockGetExperiments.mockResolvedValue([]);
-    cleanup();
-    renderApp();
-    await waitFor(() => expect(screen.getByText('Experiments')).toBeTruthy());
+    const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
+    expect(labels).not.toContain('Experiments');
   });
 
   it('lists the nav flat, in setup then measure order, Playground last', async () => {
-    // Both optional modules on, so the whole intended order is visible at once.
+    // Clients module on, so the whole intended order is visible at once.
     mockGetClients.mockResolvedValue([]);
-    mockGetExperiments.mockResolvedValue([]);
     renderApp();
     await waitFor(() => screen.getByText('Connect app'));
-    await waitFor(() => screen.getByText('Experiments'));
     const labels = Array.from(document.querySelectorAll('.sidebar-nav .nav-label')).map(el => el.textContent);
     expect(labels).toEqual([
       'Overview', 'Providers', 'Routers', 'MCP gateway', 'Spend groups',
-      'Experiments', 'Usage', 'Playground',
+      'Usage', 'Playground',
     ]);
     // Connect app is a setup step, not a daily destination: it sits with Settings.
     const footer = Array.from(document.querySelectorAll('.sidebar-footer .nav-label')).map(el => el.textContent);
@@ -769,6 +765,9 @@ describe('Provider and model routes keep working', () => {
     ['/dashboard/profiles/new?kind=security', 'ProfileFormPage', '/dashboard/routers/profiles/new?kind=security'],
     ['/dashboard/profiles/auto', 'ProfileFormPage', '/dashboard/routers/profiles/auto'],
     ['/dashboard/routers/profiles', 'ProfilesPage', '/dashboard/routers/profiles'],
+    // Experiments moved into the Router section (ROUT-1024): old links keep their sub-path.
+    ['/dashboard/experiments', 'ExperimentsPage', '/dashboard/routers/experiments'],
+    ['/dashboard/routers/experiments', 'ExperimentsPage', '/dashboard/routers/experiments'],
     ['/dashboard/connections', 'ConnectionsPage', '/dashboard/connections'],
     ['/dashboard/connections/new', 'ConnectionFormPage', '/dashboard/connections/new'],
     ['/dashboard/connections/c1', 'ConnectionDetailPage', '/dashboard/connections/c1'],

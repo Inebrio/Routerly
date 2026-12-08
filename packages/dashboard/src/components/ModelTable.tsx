@@ -463,7 +463,7 @@ const USAGE_HREF: Record<ModelUsage['type'], (id: string) => string> = {
   orchestrator: id => `/dashboard/routers/${encodeURIComponent(id)}`,
   passthrough: id => `/dashboard/routers/${encodeURIComponent(id)}`,
   profile: id => `/dashboard/routers/profiles/${encodeURIComponent(id)}`,
-  experiment: id => `/dashboard/experiments/${encodeURIComponent(id)}`,
+  experiment: id => `/dashboard/routers/experiments/${encodeURIComponent(id)}`,
 };
 
 /** Where the models about to be deleted are used: type, then the name as a link (opens in a new tab, the dialog stays). */

@@ -9,9 +9,10 @@ The Experiments section runs A/B tests that split live traffic across whole
 routers. See [Concepts: Experiments](../concepts/experiments.md) for what a
 variant is, how the rotation picks one, and how the numbers are computed.
 
-Navigate to `/dashboard/experiments`.
-
-The **Experiments** entry appears in the sidebar when your role has `experiments:read`.
+Navigate to `/dashboard/routers/experiments`. Experiments are the third tab of
+the **Routers** section, next to Routers and Profiles; the tab appears when
+your role has `experiments:read` and the module is on. Old `/dashboard/experiments`
+links redirect to the new address.
 
 ---
 
@@ -28,9 +29,11 @@ The **Experiments** entry appears in the sidebar when your role has `experiments
 
 The counter on the left shows how many experiments there are.
 
-**Delete** is the only row action, and needs `experiments:manage`. Clicking
-anywhere else on a row opens that experiment, so there is no separate open
-action.
+The row actions are **Token** (opens the token tab, `experiments:read`),
+**Edit** and **Clone** (`experiments:manage`), and **Delete** (`experiments:manage`).
+Clone opens the create form pre-filled from the experiment's name, rotation,
+variants, and judge settings; the copy gets its own variants and no tokens.
+Clicking anywhere else on a row opens that experiment.
 
 Deleting asks for confirmation and warns that the experiment's tokens stop
 working immediately.

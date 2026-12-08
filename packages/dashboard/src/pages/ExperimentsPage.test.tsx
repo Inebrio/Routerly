@@ -27,7 +27,8 @@ vi.mock('../components/ConfirmDialog', () => ({
   ),
 }));
 
-import { ExperimentsPage, useExperimentsEnabled } from './ExperimentsPage';
+import { ExperimentsPage } from './ExperimentsPage';
+import { useExperimentsEnabled } from '../hooks/useExperimentsEnabled';
 import { getExperiments, getRouters, deleteExperiment } from '../api';
 import { useAuth } from '../AuthContext';
 
@@ -114,7 +115,7 @@ describe('ExperimentsPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Cheap vs premium')).toBeInTheDocument());
     expect(screen.getByRole('link', { name: 'Cheap vs premium' }).getAttribute('href'))
-      .toBe('/dashboard/experiments/exp-1');
+      .toBe('/dashboard/routers/experiments/exp-1');
   });
 
   it('warns about an experiment no client can reach', async () => {
@@ -128,7 +129,7 @@ describe('ExperimentsPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Cheap vs premium')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /new experiment/i }));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/experiments/new');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/new');
   });
 
   it('opens the experiment when clicking the row', async () => {
@@ -136,7 +137,24 @@ describe('ExperimentsPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Which one wins')).toBeInTheDocument());
     await user.click(screen.getByText('Which one wins'));
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/experiments/exp-1');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/exp-1');
+  });
+
+  it('clones an experiment into the create form, and opens its token tab', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Which one wins')).toBeInTheDocument());
+    await user.click(screen.getAllByTitle('Clone')[0]!);
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/new?base=exp-1');
+    await user.click(screen.getAllByTitle('Token')[0]!);
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/exp-1/token');
+  });
+
+  it('sits in the Routers section as its third tab once the module answers', async () => {
+    mockGetExperiments.mockResolvedValue([]);
+    renderPage();
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Experiments' })).toBeInTheDocument());
+    expect(screen.getByRole('tab', { name: 'Experiments' }).getAttribute('href')).toBe('/dashboard/routers/experiments');
   });
 
   it('opens the config tab from the edit icon', async () => {
@@ -144,7 +162,7 @@ describe('ExperimentsPage', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Which one wins')).toBeInTheDocument());
     await user.click(screen.getAllByTitle('Edit experiment')[0]!);
-    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/experiments/exp-1/config');
+    expect(mockNavigate).toHaveBeenCalledWith('/dashboard/routers/experiments/exp-1/config');
   });
 
   it('hides every management action without the manage permission', async () => {
