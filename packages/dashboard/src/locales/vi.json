@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Token đầu vào được phục vụ từ bộ nhớ đệm",
     "noCacheData": "Không có lần gọi nào báo cáo dữ liệu bộ nhớ đệm",
     "cacheWrites": "Lần ghi bộ nhớ đệm trên mỗi tin nhắn",
-    "cacheWritesSub": "Token được ghi vào bộ nhớ đệm trên mỗi yêu cầu có ghi dữ liệu",
+    "cacheWritesSub": "Trung bình trên các yêu cầu báo cáo ghi bộ nhớ đệm, kể cả bằng 0",
     "switches": "Số lần đổi mô hình trên mỗi tác vụ",
     "switchesSub": "Số lần đổi mô hình trung bình giữa các lần gọi của một tác vụ",
     "routing": "Lần gọi định tuyến trên mỗi yêu cầu",

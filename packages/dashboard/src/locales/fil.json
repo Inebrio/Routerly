@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Mga input token na galing sa cache",
     "noCacheData": "Walang tawag na nag-ulat ng data ng cache",
     "cacheWrites": "Mga pagsulat sa cache kada mensahe",
-    "cacheWritesSub": "Mga token na isinulat sa cache kada kahilingang may isinulat",
+    "cacheWritesSub": "Karaniwan sa mga kahilingang nag-uulat ng pagsulat sa cache, kasama ang mga zero",
     "switches": "Mga pagbabago ng modelo kada gawain",
     "switchesSub": "Karaniwang pagbabago ng modelo sa pagitan ng mga tawag ng isang gawain",
     "routing": "Mga tawag sa routing kada kahilingan",

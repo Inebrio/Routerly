@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Input tokens served from the cache",
     "noCacheData": "No call reported cache data",
     "cacheWrites": "Cache writes per message",
-    "cacheWritesSub": "Cache tokens written per request that wrote some",
+    "cacheWritesSub": "Average over the requests that report cache writes, zeros included",
     "switches": "Model changes per task",
     "switchesSub": "Average model changes between the calls of a task",
     "routing": "Routing calls per request",

@@ -4383,7 +4383,7 @@
     "hitRateTokens": "Tokeni de intrare serviți din cache",
     "noCacheData": "Niciun apel nu a raportat date de cache",
     "cacheWrites": "Scrieri în cache pe mesaj",
-    "cacheWritesSub": "Tokeni scriși în cache per cerere care a scris ceva",
+    "cacheWritesSub": "Medie pe cererile care raportează scrieri în cache, inclusiv cele cu 0",
     "switches": "Schimbări de model pe sarcină",
     "switchesSub": "Schimbări medii de model între apelurile unei sarcini",
     "routing": "Apeluri de rutare per cerere",

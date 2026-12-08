@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Invoertokens geleverd door de cache",
     "noCacheData": "Geen aanroep meldde cachegegevens",
     "cacheWrites": "Cacheschrijfacties per bericht",
-    "cacheWritesSub": "Cachetokens geschreven per verzoek dat er schreef",
+    "cacheWritesSub": "Gemiddelde over de verzoeken die cache-schrijfacties melden, nullen inbegrepen",
     "switches": "Modelwisselingen per taak",
     "switchesSub": "Gemiddelde modelwisselingen tussen de aanroepen van een taak",
     "routing": "Routeringsaanroepen per verzoek",

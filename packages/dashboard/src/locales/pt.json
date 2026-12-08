@@ -4383,7 +4383,7 @@
     "hitRateTokens": "Tokens de entrada servidos pela cache",
     "noCacheData": "Nenhuma chamada reportou dados de cache",
     "cacheWrites": "Escritas na cache por mensagem",
-    "cacheWritesSub": "Tokens de cache escritos por pedido que escreveu algum",
+    "cacheWritesSub": "Média sobre os pedidos que indicam escritas em cache, incluindo os de 0",
     "switches": "Mudanças de modelo por tarefa",
     "switchesSub": "Mudanças de modelo em média entre as chamadas de uma tarefa",
     "routing": "Chamadas de encaminhamento por pedido",

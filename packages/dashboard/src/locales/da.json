@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Input-tokens leveret af cachen",
     "noCacheData": "Ingen kald har rapporteret cachedata",
     "cacheWrites": "Cacheskrivninger pr. besked",
-    "cacheWritesSub": "Cache-tokens skrevet pr. forespørgsel, der skrev nogen",
+    "cacheWritesSub": "Gennemsnit over forespørgsler, der rapporterer cache-skrivninger, nuller inkluderet",
     "switches": "Modelskift pr. opgave",
     "switchesSub": "Gennemsnitlige modelskift mellem kaldene i en opgave",
     "routing": "Routingkald pr. forespørgsel",

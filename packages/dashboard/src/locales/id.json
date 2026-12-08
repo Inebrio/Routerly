@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Token input yang dilayani dari cache",
     "noCacheData": "Tidak ada panggilan yang melaporkan data cache",
     "cacheWrites": "Penulisan cache per pesan",
-    "cacheWritesSub": "Token yang ditulis ke cache per permintaan yang menulis sesuatu",
+    "cacheWritesSub": "Rata-rata atas permintaan yang melaporkan penulisan cache, termasuk nol",
     "switches": "Perpindahan model per tugas",
     "switchesSub": "Rata-rata perpindahan model antara panggilan sebuah tugas",
     "routing": "Panggilan routing per permintaan",

@@ -4382,7 +4382,7 @@
     "hitRateTokens": "캐시에서 제공된 입력 토큰",
     "noCacheData": "캐시 데이터를 보고한 호출이 없습니다",
     "cacheWrites": "메시지당 캐시 쓰기",
-    "cacheWritesSub": "쓰기가 있었던 요청당 캐시에 기록된 토큰",
+    "cacheWritesSub": "캐시 쓰기를 보고한 요청의 평균(0 포함)",
     "switches": "작업당 모델 전환",
     "switchesSub": "작업의 호출 사이 평균 모델 전환",
     "routing": "요청당 라우팅 호출",

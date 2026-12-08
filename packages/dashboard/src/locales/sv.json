@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Indatatokens som levererats från cachen",
     "noCacheData": "Inget anrop har rapporterat cachedata",
     "cacheWrites": "Cacheskrivningar per meddelande",
-    "cacheWritesSub": "Cachetokens skrivna per förfrågan som skrev några",
+    "cacheWritesSub": "Genomsnitt över förfrågningar som rapporterar cacheskrivningar, nollor inräknade",
     "switches": "Modellbyten per uppgift",
     "switchesSub": "Genomsnittliga modellbyten mellan anropen i en uppgift",
     "routing": "Routinganrop per förfrågan",

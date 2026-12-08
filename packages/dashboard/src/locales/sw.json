@@ -4382,7 +4382,7 @@
     "hitRateTokens": "Tokeni za ingizo zilizotolewa na akiba",
     "noCacheData": "Hakuna simu iliyoripoti data ya akiba",
     "cacheWrites": "Uandishi wa akiba kwa kila ujumbe",
-    "cacheWritesSub": "Tokeni zilizoandikwa akibani kwa kila ombi lililoandika kitu",
+    "cacheWritesSub": "Wastani wa maombi yanayoripoti uandishi akibani, pamoja na sufuri",
     "switches": "Mabadiliko ya modeli kwa kila kazi",
     "switchesSub": "Wastani wa mabadiliko ya modeli kati ya simu za kazi moja",
     "routing": "Simu za uelekezaji kwa kila ombi",

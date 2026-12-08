@@ -742,7 +742,7 @@ export function UsagePage() {
             )}
 
             {/* Cache and quota of the filtered window (ROUT-1259). Every router filtered and passthrough: nothing is measured. */}
-            {stats.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})}
+            {stats.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} cachedInputTokens={stats.summary.cachedInputTokens} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})}
               {...(routerIds.length === 1 ? { routerId: routerIds[0]! } : {})} passthrough={routerIds.length > 0 && routerIds.every(id => routers.find(r => r.id === id)?.kind === 'passthrough')} />}
 
             {/* Ranking by model, token or router (ROUT-1101); the model view keeps the table with performance columns + Rank. */}
