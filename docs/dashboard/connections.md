@@ -28,8 +28,9 @@ provider name), endpoint (or a dash if using the provider default) and
 `Enabled` / `Disabled`. When a provider limit has paused the connection, the state cell adds a
 badge **Paused until 11:05** (or **Models paused until …** when only some of its models are paused, for
 example on a model-family window); the time is local, with the date when it is not today. No badge when
-there is no running pause, or when the resilience module is off (the state is then unknown). Rows wrap on a phone: there is no horizontal scroll at 390 px
-and nothing is hidden. There is no accordion and no **⋯** menu: every action is a visible
+there is no running pause, or when the resilience module is off (the state is then unknown). On a phone the table keeps its
+columns and scrolls sideways inside its frame, like the Models and Users lists (the page itself does not
+scroll): Models, Calls and State (with the pause badge) are reached by scrolling the table. There is no accordion and no **⋯** menu: every action is a visible
 button on the row.
 
 Row buttons: **Models** (opens the connection page), and with `connections:manage`
