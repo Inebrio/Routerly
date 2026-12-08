@@ -5,6 +5,7 @@ import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { getResilienceStore } from './index.js';
 import { markHealthReset } from './health-reset.js';
+import { readConfig } from '../config/loader.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -31,9 +32,14 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 const resetBodySchema = z.object({
   level: z.enum(['connection', 'model']).optional(),
   id: z.string().optional(),
+  /** Also end the provider-limit pauses of the connection's models (ROUT-1277); only with level connection. */
+  includeModels: z.boolean().optional(),
 }).refine(
   (body) => (body.level === undefined) === (body.id === undefined),
   { message: 'level and id must both be provided together, or both omitted' },
+).refine(
+  (body) => !body.includeModels || body.level === 'connection',
+  { message: 'includeModels is only valid with level connection', path: ['includeModels'] },
 );
 
 /** GET /api/resilience — contributed to API_ROUTES by resilienceModule.register() (index.ts). */
@@ -62,10 +68,20 @@ export async function resetResilienceHandler(request: unknown, reply: unknown): 
   const store = getResilienceStore();
   if (!store) return rep.status(500).send({ error: 'resilience store unavailable' });
 
-  const { level, id } = parsed.data;
+  const { level, id, includeModels } = parsed.data;
   const key: ResilienceKey | undefined = level !== undefined && id !== undefined ? { level, id } : undefined;
   store.reset(key);
   markHealthReset(key);
+  if (includeModels && key) {
+    // Only the limit pause of each model ends: a lockout or breaker of another cause on the same model stays.
+    const modelIds = (await readConfig('instances'))
+      .filter((m) => m.connectionId === key.id)
+      .map((m) => m.id)
+      .filter((mid) => store.clearCooldown({ level: 'model', id: mid }))
+      .sort();
+    audit(req, 'resilience:reset', 'success', { key, modelIds });
+    return rep.send({ ok: true, modelIds });
+  }
   audit(req, 'resilience:reset', 'success', key ? { key } : { key: 'all' });
   return rep.send({ ok: true });
 }

@@ -223,3 +223,68 @@ describe('POST /api/resilience/reset', () => {
     expect(res.statusCode).toBe(400)
   })
 })
+
+describe('POST /api/resilience/reset with includeModels (ROUT-1277)', () => {
+  const instances = [
+    { id: 'opus', connectionId: 'c1', providerId: 'anthropic-oauth', name: 'opus' },
+    { id: 'sonnet', connectionId: 'c1', providerId: 'anthropic-oauth', name: 'sonnet' },
+    { id: 'gpt', connectionId: 'c2', providerId: 'openai', name: 'gpt' },
+  ]
+  const asAdmin = () => {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId: 'admin' }]
+      if (type === 'instances') return instances
+      return []
+    })
+    return { authorization: 'Bearer valid-jwt-token' }
+  }
+  const family = { category: 'quota', resetAt: Date.now() + 600_000, origin: 'provider', window: 'unified-7d_opus' } as const
+
+  it('without includeModels the model pause stays and the answer is unchanged', async () => {
+    const { app, kernel } = await buildApp()
+    const store = kernel.container.resolve(RESILIENCE_STORE)
+    store.record({ level: 'model', id: 'opus' }, { ...family, resetAt: Date.now() + 600_000 })
+    const res = await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: asAdmin(), payload: { level: 'connection', id: 'c1' } })
+    await app.close()
+    expect(res.json()).toEqual({ ok: true })
+    expect(store.isAvailable({ level: 'model', id: 'opus' })).toBe(false)
+  })
+
+  it('with includeModels closes the pauses of the models of that connection only, keeps a lockout', async () => {
+    const { app, kernel } = await buildApp()
+    const store = kernel.container.resolve(RESILIENCE_STORE)
+    store.record({ level: 'connection', id: 'c1' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    store.record({ level: 'model', id: 'opus' }, { ...family, resetAt: Date.now() + 600_000 })
+    store.record({ level: 'model', id: 'sonnet' }, { ...family, resetAt: Date.now() + 600_000 })
+    store.record({ level: 'model', id: 'sonnet' }, { category: 'model-not-found' })
+    store.record({ level: 'model', id: 'gpt' }, { ...family, resetAt: Date.now() + 600_000 })
+    const res = await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: asAdmin(), payload: { level: 'connection', id: 'c1', includeModels: true } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).toEqual({ ok: true, modelIds: ['opus', 'sonnet'] })
+    expect(store.isAvailable({ level: 'connection', id: 'c1' })).toBe(true)
+    expect(store.isAvailable({ level: 'model', id: 'opus' })).toBe(true)
+    expect(store.isAvailable({ level: 'model', id: 'sonnet' })).toBe(false) // lockout of another cause kept
+    expect(store.snapshot().entries.find(e => e.key.id === 'sonnet')?.cooldownUntil).toBeUndefined()
+    expect(store.isAvailable({ level: 'model', id: 'gpt' })).toBe(false) // other connection untouched
+  })
+
+  it('includeModels with level model or without level is 400', async () => {
+    const { app } = await buildApp()
+    for (const payload of [{ level: 'model', id: 'opus', includeModels: true }, { includeModels: true }]) {
+      expect((await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: asAdmin(), payload })).statusCode).toBe(400)
+    }
+    await app.close()
+  })
+
+  it.each(['viewer', 'operator'])('%s is forbidden (403) and nothing is reset', async (role) => {
+    const { app, kernel } = await buildApp()
+    const store = kernel.container.resolve(RESILIENCE_STORE)
+    store.record({ level: 'model', id: 'opus' }, { ...family, resetAt: Date.now() + 600_000 })
+    const res = await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: builtInAuth(role), payload: { level: 'connection', id: 'c1', includeModels: true } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(store.isAvailable({ level: 'model', id: 'opus' })).toBe(false)
+  })
+})
