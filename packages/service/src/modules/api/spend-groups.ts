@@ -10,6 +10,7 @@ import { limitSchema } from '../budget/limit-schema.js';
 import { snapshotSpendGroup } from '../budget/budget.js';
 import { subtreeGroupIds } from '../budget/spend-groups.js';
 import { readUsageRecords } from '../usage/usageStore.js';
+import { assertIdFree, importFields, isRefusal } from './config-import.js';
 
 // Same route-local helpers as experiments.ts/profiles.ts; errors follow the contract (ARCHITECTURE.md §4).
 
@@ -108,9 +109,12 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'spend-groups:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return invalid(reply, parsed.error);
+    // The configuration import keeps the group id (ROUT-1316).
+    const imp = importFields(req);
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
     const d = parsed.data;
     const group: SpendGroupConfig = {
-      id: randomUUID(),
+      id: imp?.id ?? randomUUID(),
       name: d.name,
       ...(d.description ? { description: d.description } : {}),
       ...(d.parentId ? { parentId: d.parentId } : {}),
@@ -119,7 +123,11 @@ export const spendGroupsRoutes: FastifyPluginAsync = async (fastify) => {
       createdAt: new Date().toISOString(),
     };
     try {
-      await updateConfig('spendGroups', async groups => { await assertValid(groups, group); return [...groups, group]; });
+      await updateConfig('spendGroups', async groups => {
+        if (imp) assertIdFree(groups, imp.id);
+        await assertValid(groups, group);
+        return [...groups, group];
+      });
     } catch (e) {
       if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
       throw e;

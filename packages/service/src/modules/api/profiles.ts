@@ -9,12 +9,13 @@ import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js
 import { logAudit } from '../audit/logger.js';
 import { diffConfig, recordChange, revertConflictBody, PROFILE_CHANGE_FIELDS, ROUTER_CHANGE_FIELDS } from '../audit/config-changes.js';
 import type { AuditEntry } from '../audit/logger.js';
-import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile } from '../routing/profiles/store.js';
+import { listProfiles, cloneProfile, bumpVersion, assertWritableProfile, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import { getBuiltin } from '../routing/profiles/presets.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyRequirementsSchema } from '../routing/privacy.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
+import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { assertRevision, routerRevision, takeRevision } from './revision.js';
 import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, contextPolicyConfigSchema, quotaReserveConfigSchema, llmPolicyConfigSchema, validationFailedBody, withFields } from './schemas.js';
@@ -228,6 +229,9 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(profileBodyError(parsed.error));
     if (misplacedPrivacy(parsed.data.kind, req.body)) return reply.status(400).send(PRIVACY_ROUTING_ONLY);
+    // The configuration import keeps the profile id (ROUT-1316).
+    const imp = importFields(req);
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
 
     if (parsed.data.kind === 'routing' || parsed.data.kind === 'security') {
       const modelsError = await validateRoutingModels(parsed.data.kind === 'routing'
@@ -258,8 +262,17 @@ export const profilesRoutes: FastifyPluginAsync = async (fastify) => {
 
     // `callConfig: null` means "none": the key is never stored.
     const { callConfig: createCallConfig, privacyRequirements: createPrivacy, ...createRest } = parsed.data as typeof parsed.data & { callConfig?: unknown; privacyRequirements?: unknown };
-    const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: randomUUID(), version: 1, builtin: false } as Profile;
-    await updateConfig('profiles', (userProfiles) => [...userProfiles, profile]);
+    const profile = { ...createRest, ...(createCallConfig ? { callConfig: createCallConfig } : {}), ...(createPrivacy ? { privacyRequirements: createPrivacy } : {}), id: imp?.id ?? randomUUID(), version: 1, builtin: false } as Profile;
+    try {
+      await updateConfig('profiles', (userProfiles) => {
+        // Built-in ids and the ephemeral custom id are taken too: a router resolves against all of them.
+        if (imp) assertIdFree([...userProfiles, { id: CUSTOM_PROFILE_ID }, ...(getBuiltin(imp.id) ? [{ id: imp.id }] : [])], imp.id);
+        return [...userProfiles, profile];
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
     audit(req, 'profile:create', 'success', { id: profile.id, kind: profile.kind });
     return reply.status(201).send(profile);
   });
