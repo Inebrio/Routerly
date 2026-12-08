@@ -7,8 +7,8 @@ export interface CacheQuotaSectionProps {
   summary: CacheQuotaSummary;
   /** Cache savings of the same window (the hit rate card names them); absent = the card shows the tokens only. */
   savings?: SavingsSummary;
-  /** `summary.cachedInputTokens` of the same window: every token read from the cache, priced or not (the saving covers priced calls only). */
-  cachedInputTokens?: number;
+  /** `summary.cachedInputTokens` of the same window: every token read from the cache, priced or not (the saving covers priced calls only); null = not measured, absent = older server (the saving tokens are shown). */
+  cachedInputTokens?: number | null | undefined;
   /** Every router of the filtered window forwards answers unread: nothing is measured, so nothing is shown as a value. */
   passthrough?: boolean;
   /** The one router in view: its own share of the connection quota is read from `byRouter` (the total has none). */
@@ -44,7 +44,7 @@ export function CacheQuotaSection({ summary, savings, cachedInputTokens, passthr
             <StatCard testId="cache-quota-hit-rate" label={t('cacheQuota.hitRate')}
               value={total.hitRate == null ? na : pct(total.hitRate)}
               sub={total.hitRate == null ? t('cacheQuota.noCacheData') : savings
-                ? t('cacheQuota.hitRateSaved', { tokens: num(cachedInputTokens ?? savings.cache.inputTokens), saved: savings.cache.cost == null ? '—' : `$${savings.cache.cost.toFixed(4)}` })
+                ? t('cacheQuota.hitRateSaved', { tokens: num(cachedInputTokens === undefined ? savings.cache.inputTokens : cachedInputTokens), saved: savings.cache.cost == null ? '—' : `$${savings.cache.cost.toFixed(4)}` })
                 : t('cacheQuota.hitRateTokens')} />
             <StatCard label={t('cacheQuota.cacheWrites')}
               value={total.cacheWriteTokensPerMessage == null ? na : compactTokens(total.cacheWriteTokensPerMessage)}
