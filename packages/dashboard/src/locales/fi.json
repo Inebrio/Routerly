@@ -269,7 +269,7 @@
         "quota-first": "Suosii malleja, joiden yhteydellä on vielä ilmaista kiintiötä. Kun se loppuu, malli saa peruspistemäärän tai sitä kokeillaan vain viimeisenä keinona.",
         "decision": "Päätösmalli arvioi pyynnön. $t(common.routingPolicies.settings.modeModels)-tilassa se pisteyttää jokaisen ehdokkaan; $t(common.routingPolicies.settings.modeIntents)-tilassa se tunnistaa kategorian ja sulkee pois sen ulkopuoliset ehdokkaat. Jos se on epävarma tai ei vastaa, käytäntö ei toimi.",
         "quota-reserve": "Varaa palveluntarjoajan kiintiön viimeisen osan prioriteettireitittimille. Varauksen alapuolella muut reitittimet kokeilevat ensin pay-per-use-malleja ja vasta niiden jälkeen kiintiöpohjaista mallia; mallia ei koskaan suljeta pois eikä yhtään pyyntöä estetä.",
-        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa, sitä vahvemmin mitä pidempi konteksti on, ja lakkaa vastustamasta vaihtoa, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään."
+        "inertia": "Pitää keskustelun mallissa, jolla on yhä sen konteksti kehotevälimuistissa. Kaksi tilaa: älä koskaan vaihda mallia keskustelun aikana, tai vaihda vain, kun toisen mallin odotettu säästö ylittää kontekstin uudelleenkirjoittamisen kustannuksen. Ilman voimassa olevaa välimuistia se ei tee mitään."
       },
       "selectModel": "Valitse malli",
       "context": {

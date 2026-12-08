@@ -269,7 +269,7 @@
         "quota-first": "Uprednostňuje modely, ktorých pripojenie má ešte bezplatnú kvótu. Po vyčerpaní dostane model základné skóre alebo sa skúsi len ako posledná možnosť.",
         "decision": "Rozhodovací model posudzuje požiadavku. V režime $t(common.routingPolicies.settings.modeModels) ohodnotí každého kandidáta; v režime $t(common.routingPolicies.settings.modeIntents) rozpozná kategóriu a vylúči kandidátov mimo nej. Ak si nie je istý alebo neodpovie, politika nezasiahne.",
         "quota-reserve": "Vyhradzuje poslednú časť kvóty poskytovateľa pre prioritné smerovače. Pod rezervou ostatné smerovače najprv skúšajú modely pay-per-use a až po nich kvótový model; model nie je nikdy vylúčený a žiadna požiadavka nie je blokovaná.",
-        "inertia": "Udržiava konverzáciu pri modeli, ktorý má jej kontext stále v cache promptov, tým silnejšie, čím je kontext dlhší, a prestane brániť zmene, keď očakávaná úspora iného modelu prevýši náklady na prepísanie kontextu. Bez platnej cache nerobí nič."
+        "inertia": "Drží konverzáciu na modeli, ktorý má stále jej kontext vo vyrovnávacej pamäti promptov. Dva režimy: nikdy nemeniť model počas konverzácie, alebo zmeniť len vtedy, keď očakávaná úspora iného modelu prevýši náklady na prepísanie kontextu. Bez platnej vyrovnávacej pamäte nerobí nič."
       },
       "selectModel": "Vybrať model",
       "context": {
