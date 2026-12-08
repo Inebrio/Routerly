@@ -610,22 +610,22 @@
         "checks": "mga pagsusuri",
         "rules": "mga tuntunin",
         "triggered": "na-trigger",
+        "skipped": "nilaktawan",
         "injected": "isiningit",
         "blockedBy": "hinarang ng",
         "request": "kahilingan",
         "response": "tugon",
-        "status": {
-          "blocked": "Hinarang",
-          "error": "Error",
-          "incomplete": "Hindi kumpleto",
-          "ok": "OK"
-        },
-        "unknown": "hindi alam",
-        "turn": "PAGKAKATAON #{{n}}",
-        "attempts": "mga pagsubok: {{n}}",
         "applied": "inilapat",
         "rolledBack": "ibinalik",
-        "skipped": "nilaktawan"
+        "turn": "PAGKAKATAON #{{n}}",
+        "attempts": "mga pagsubok: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Hinarang",
+          "error": "Error",
+          "incomplete": "Hindi kumpleto"
+        },
+        "unknown": "hindi alam"
       },
       "systemPrompt": "system prompt",
       "responseText": "teksto ng tugon",
@@ -879,24 +879,6 @@
         "failedError": "Nagbalik ng error ang {{model}}.",
         "failedBudget": "Lampas na sa badyet ang {{model}}."
       },
-      "cacheAffinity": {
-        "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",
-        "keptSkipped": "Hindi tinanong, para panatilihin: {{policies}}.",
-        "resultKept": "Nananatili ang pag-uusap sa {{model}}: walang modelong hinilingang magpasya.",
-        "released": {
-          "limit": "{{model}} ay naabot na ang limitasyon, kaya muling niruruta ang pag-uusap.",
-          "privacy": "{{model}} ay hindi tumutugon sa mga kinakailangan sa privacy, kaya muling niruruta ang pag-uusap.",
-          "resilience": "{{model}} ay kasalukuyang nasa cooldown o may problema sa koneksyon, kaya muling niruruta ang pag-uusap.",
-          "excluded_by_policy": "Isang patakaran ang nag-alis sa {{model}}, kaya muling niruruta ang pag-uusap.",
-          "model_unavailable": "{{model}} ay hindi na magagamit sa router na ito, kaya muling niruruta ang pag-uusap.",
-          "client_model": "Hiniling ng kliyente ang ibang modelo kaysa sa {{model}}, kaya muling niruruta ang pag-uusap.",
-          "demoted": "{{policies}} inilipat ang {{model}} sa dulo, kaya muling niruruta ang pag-uusap."
-        },
-        "notApplied": {
-          "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
-          "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
-        }
-      },
       "compat": {
         "title": "Naka-off ang reasoning",
         "reason": {
@@ -975,13 +957,13 @@
         "fits": "Kasya",
         "compacted": "Na-compact",
         "target-missed": "Hindi naabot ang target",
+        "skipped": "Nilaktawan",
         "unchecked": "Hindi nasuri",
         "disabled": "Naka-off ang pagsusuri",
+        "applied": "Inilapat",
         "noop": "Walang binago",
         "skipped-class": "Nilaktawan dahil sa klase",
-        "failed": "Nabigo",
-        "applied": "Inilapat",
-        "skipped": "Nilaktawan"
+        "failed": "Nabigo"
       },
       "compactorReason": {
         "last-candidate": "Wala nang kandidato pagkatapos nito, kaya ipinapadala ang kahilingan nang ganito.",
@@ -995,6 +977,24 @@
         "summary-timeout": "Hindi sumagot sa oras ang modelo ng buod.",
         "empty-summary": "Walang lamang buod ang ibinalik ng modelo ng buod.",
         "no-valid-splice": "Hindi mailagay ang buod sa usapan."
+      },
+      "cacheAffinity": {
+        "kept": "Nananatili ang pag-uusap sa {{model}}, ang modelong nagsilbi sa nakaraang tugon.",
+        "keptSkipped": "Hindi tinanong, para panatilihin: {{policies}}.",
+        "resultKept": "Nananatili ang pag-uusap sa {{model}}: walang modelong hinilingang magpasya.",
+        "released": {
+          "limit": "{{model}} ay naabot na ang limitasyon, kaya muling niruruta ang pag-uusap.",
+          "privacy": "{{model}} ay hindi tumutugon sa mga kinakailangan sa privacy, kaya muling niruruta ang pag-uusap.",
+          "resilience": "{{model}} ay kasalukuyang nasa cooldown o may problema sa koneksyon, kaya muling niruruta ang pag-uusap.",
+          "excluded_by_policy": "Isang patakaran ang nag-alis sa {{model}}, kaya muling niruruta ang pag-uusap.",
+          "model_unavailable": "{{model}} ay hindi na magagamit sa router na ito, kaya muling niruruta ang pag-uusap.",
+          "client_model": "Hiniling ng kliyente ang ibang modelo kaysa sa {{model}}, kaya muling niruruta ang pag-uusap.",
+          "demoted": "{{policies}} inilipat ang {{model}} sa dulo, kaya muling niruruta ang pag-uusap."
+        },
+        "notApplied": {
+          "no_identity": "Walang makilalang pag-uusap: walang modelong pinananatili.",
+          "no_state": "Walang naaalalang nakaraang turno (unang turno, lampas 1 oras, o pinaikling kasaysayan): walang modelong pinananatili."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2265,6 +2265,13 @@
         "auxiliaryServeWithRequired": "Piliin kung sino ang nagsisilbi para makapag-save.",
         "auxiliaryModelRequired": "Piliin ang modelong nagsisilbi para makapag-save.",
         "auxiliaryClassifierHint": "Hinuhusgahan din ng modelong nagsisilbi ang kaligtasan ng mga utos ng Claude Code sa auto mode: inirerekomenda ang isang Claude na modelo.",
+        "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
+        "inhibitCacheRewritesHint": "Naka-on: hindi binabago ng mga optimizer at ng compactor ang naipadala na. Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
+        "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
+        "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
+        "inhibitCostlierModels": "Mas mahal na mga modelo",
+        "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
+        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo",
         "notificationChannels": "Mga notification channel",
         "notificationChannelsHint": "Ipapadala rin ang mga event ng router na ito sa mga channel na ito, bukod pa sa mga channel na tugma sa global.",
         "saveChanges": "I-save ang mga pagbabago",
@@ -2282,13 +2289,6 @@
         "quotaAlertToggle": "Mag-abiso kapag lampas sa threshold",
         "quotaAlertTokens": "Token bawat oras",
         "quotaAlertTokensInvalid": "Maglagay ng buong bilang ng token bawat oras, hindi bababa sa 1.",
-        "inhibitCacheRewrites": "Naka-cache na bahagi ng usapan",
-        "inhibitCacheRewritesHint": "Naka-on: hindi binabago ng mga optimizer at ng compactor ang naipadala na. Naka-off: maaaring muling isulat ng mga optimizer at ng compactor ang natanggap na ng provider na may prompt cache; ang nawalang cache ay binabayaran ulit sa buong konteksto sa 1.25 beses ng presyo ng input.",
-        "inhibitCacheRewritesToggle": "Pigilan ang muling pagsulat ng naka-cache na bahagi",
-        "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
-        "inhibitCostlierModels": "Mas mahal na mga modelo",
-        "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
-        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo",
         "usageAlerts": {
           "title": "Mga alerto sa konsumo",
           "hint": "Binibilang ng alerto sa quota token ang bawat oras ng UTC; binabantayan ng dalawa pa ang huling 60 minuto, sinusuri bawat minuto.",
@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "wala",
-        "traceLog": "Trace log",
-        "compactor": "Compactor",
-        "cacheSwitch": "Pagbabago ng modelo",
-        "details": "Mga detalye"
+        "traceLog": "Trace log"
       },
       "fields": {
         "recordId": "Record ID",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Output tokens",
         "totalTokens": "Kabuuang tokens",
         "costUsd": "Gastos (USD)",
-        "costUnknown": "Hindi Kilala",
         "latency": "Latency",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4243,7 +4239,6 @@
         "step": "Hakbang",
         "noSteps": "Walang compaction step na tumakbo.",
         "summaryModel": "Modelo ng summary",
-        "summaryCost": "Gastos sa summary",
         "summaryCached": "naka-cache"
       },
       "cacheSwitch": {
@@ -4317,28 +4312,16 @@
     },
     "summary": {
       "title": "Buod ng tawag",
-      "rows": {
-        "request": "Kahilingan",
-        "decision": "Desisyon",
-        "response": "Tugon",
-        "cost": "Gastos at tipid",
-        "parent": "Bahagi ng"
-      },
       "notRecorded": "hindi naitala",
-      "askedFor": "Hiniling",
-      "askedNone": "Walang hiniling na model",
       "auto": "pinili ng router ang model",
       "messages": "Mga mensahe",
       "tools": "Mga tool",
       "maxOutput": "Max na output",
       "thinking": "Pangangatwiran",
       "inputProvider": "Mga input token (binilang ng provider)",
-      "fromCache": "kung saan mula sa cache",
       "estimateBefore": "Tantiya ng Routerly bago ang mga optimizer",
       "estimateAfterOptimizers": "Tantiya ng Routerly pagkatapos ng mga optimizer",
       "estimateAfterCompactor": "Tantiya ng Routerly pagkatapos ng compactor",
-      "served": "Naibigay",
-      "differs": "Iba sa hiniling na model ({{model}})",
       "reason": {
         "exception": "ipinadala rito ng isang exception rule ang tawag",
         "client_model_required": "pinangalanan ng client ang model na ito at kinakailangan ito ng router",
@@ -4360,21 +4343,13 @@
       "applied": "Mga setting ng tawag",
       "toolCalls": "Mga tawag sa tool",
       "stopReason": "Dahilan ng paghinto",
-      "providerTime": "Oras ng provider",
       "routingTime": "Oras ng routing (kabuuan)",
-      "subscription": "Subscription: binabayaran sa quota, walang presyo bawat tawag",
-      "costUnknown": "Hindi available ang gastos",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Quota pagkatapos ng tawag (buong account)",
       "resets": "magre-reset {{at}}",
       "optimizersSaved": "Natipid ng mga optimizer (tantiya)",
       "optimizersCost": "Gastos na natipid ng mga optimizer (tantiya)",
       "tokens": "mga token",
       "compactorSaved": "Natipid ng compactor (tantiya)",
-      "compactorWindow": "Window ng compactor",
-      "compactorWindowOf": "{{model}}, {{window}} token",
       "compactorSummaryCost": "Gastos ng buod ng compactor",
-      "cacheRead": "Nabasa mula sa cache",
       "cacheSaved": "Natipid ng cache (tantiya)",
       "comparisonTitle": "Paghahambing sa hiniling na model",
       "comparison": "Parehong mga token sa presyo ng {{model}} (tantiya): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4410,6 +4385,92 @@
         "stop_sequence": "Naabot ang stop sequence"
       },
       "notServed": "Walang model na tinawag: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Request: ang hinihingi ng kliyente",
+        "decision": "Desisyon ng router: aling modelo at bakit",
+        "provider": "Tawag sa provider: paano ito sumagot",
+        "optimizations": "Mga pag-optimize: ano ang binago ng Routerly sa request",
+        "cost": "Gastos: magkano ang nagastos",
+        "technical": "Teknikal na datos",
+        "parent": "Bahagi ng request ng kliyente"
+      },
+      "summary": {
+        "model": "Modelo",
+        "noModelCalled": "walang modelong tinawag",
+        "chosenByRouter": "pinili ng router",
+        "differs": "Iba sa modelong hiniling",
+        "totalLatency": "Kabuuang pagkaantala",
+        "totalLatencyHint": "Mula sa pagdating ng request hanggang sa pagtatapos ng sagot: routing, optimizers, compactor at provider.",
+        "requestTotal": "Kabuuan ng request",
+        "requestTotalHint": "Bawat tawag sa request: ang na-serve na tawag, nabigong pagtatangka, routing, compaction at guardrail. Ang subscription ay nagdaragdag ng quota, hindi ng dolyar.",
+        "callCost": "Gastos ng tawag na ito",
+        "subscriptionPlus": "{{amount}} at quota ng subscription"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Dahilan",
+        "effort": "Ipinadalang effort",
+        "failedAttempts": "Nabigong pagtatangka",
+        "routingCalls": "Routing calls",
+        "noRoutingCalls": "Walang routing calls: pinili ang modelo nang hindi humihingi sa ibang modelo.",
+        "tier": "Antas",
+        "tierLevel": {
+          "low": "mababa",
+          "medium": "katamtaman",
+          "high": "mataas"
+        },
+        "tierSource": {
+          "router": "pinili ng router",
+          "profile": "itinakda ng profayl"
+        }
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Cache ng prompt",
+        "latency": "Latency ng provider",
+        "latencyHint": "Mula sa pagtawag sa provider hanggang sa pagtatapos ng sagot nito; hindi kasama ang routing.",
+        "ttftHint": "Mula sa pagtawag sa provider hanggang sa unang bahagi ng sagot.",
+        "speed": "Bilis ng pagbuo",
+        "speedHint": "Mga output tokens kada segundo, mula sa unang bahagi hanggang sa pagtatapos ng sagot.",
+        "notCalled": "Walang tawag sa provider: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Tantya ng Routerly (mga 4 na karakter kada token)",
+        "partial": "Bahagyang: hindi binibilang ang mga imahe at dokumento.",
+        "none": "Walang pag-optimize sa request na ito."
+      },
+      "cost": {
+        "subscription": "Subscription",
+        "call": "Tawag sa modelo",
+        "routing": "Mga tawag sa ruta ({{count}})",
+        "partial": {
+          "subscription": "Hindi kasama sa kabuuan ang quota na ginamit mula sa subscription.",
+          "cost_unknown": "Bahagyang: may ilang gastos na hindi alam."
+        },
+        "cacheSwitch": "Pag-rewrite ng cache pagkatapos ng pagbabago ng modelo"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Hindi magagamit: iniulat ng provider na walang token",
+        "no_output": "Hindi magagamit: walang lumabas na token",
+        "not_streamed": "Hindi magagamit: hindi ipinadaloy ang tugon",
+        "not_measured": "Hindi magagamit: hindi nasukat sa landas na ito",
+        "single_chunk": "Hindi magagamit: dumating ang sagot bilang isang piraso",
+        "not_recorded": "Hindi magagamit: hindi naitala, ang tawag ay mas maaga kaysa sa bersyong ito",
+        "no_trace": "Hindi magagamit: hindi naitala ang pagsubaybay",
+        "own_call": "Hindi magagamit: nasa kahilingan ng kliyente ang kabuuan",
+        "cache_not_reported": "hindi iniulat ng provider",
+        "quota_not_reported": "quota hindi iniulat ng provider",
+        "not_called": "walang gastos: hindi tinawag ang modelo",
+        "cost_unknown": "hindi alam"
+      }
     },
     "breakdown": {
       "label": "Ranggo ayon sa",
@@ -5053,7 +5114,7 @@
       "verbosity": "Dami ng salita"
     },
     "reason": {
-      "client_kept": "halaga ng kliyente pinanatili",
+      "client_kept": "iniwan ayon sa itinakda ng kliyente",
       "unsupported": "hindi sinusuportahan ng modelo",
       "invalid": "hindi wastong halaga",
       "tools_unsupported": "hindi tinatanggap ng modelo ang effort kapag may mga tool"
@@ -5070,8 +5131,7 @@
       "messages": "Mga mensahe",
       "thresholds": "Mga threshold",
       "desired": "Nakatakda",
-      "skipped": "nilaktawan",
-      "none": "walang nakatakda",
+      "none": "Walang binagong parameter",
       "yes": "oo",
       "no": "hindi",
       "policyStatus": {

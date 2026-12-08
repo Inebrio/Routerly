@@ -610,22 +610,22 @@
         "checks": "controles",
         "rules": "regels",
         "triggered": "geactiveerd",
+        "skipped": "overgeslagen",
         "injected": "ingevoegd",
         "blockedBy": "geblokkeerd door",
         "request": "verzoek",
         "response": "antwoord",
-        "status": {
-          "blocked": "Geblokkeerd",
-          "error": "Fout",
-          "incomplete": "Onvolledig",
-          "ok": "OK"
-        },
-        "unknown": "onbekend",
-        "turn": "BEURT #{{n}}",
-        "attempts": "pogingen: {{n}}",
         "applied": "toegepast",
         "rolledBack": "teruggedraaid",
-        "skipped": "overgeslagen"
+        "turn": "BEURT #{{n}}",
+        "attempts": "pogingen: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Geblokkeerd",
+          "error": "Fout",
+          "incomplete": "Onvolledig"
+        },
+        "unknown": "onbekend"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
@@ -879,24 +879,6 @@
         "failedError": "{{model}} gaf een fout terug.",
         "failedBudget": "{{model}} heeft zijn budget overschreden."
       },
-      "cacheAffinity": {
-        "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
-        "keptSkipped": "Niet gevraagd, om het te behouden: {{policies}}.",
-        "resultKept": "Het gesprek blijft bij {{model}}: er is geen model gevraagd om te beslissen.",
-        "released": {
-          "limit": "{{model}} heeft een limiet bereikt, dus het gesprek wordt opnieuw gerouteerd.",
-          "privacy": "{{model}} voldoet niet aan de privacy-eisen, dus het gesprek wordt opnieuw gerouteerd.",
-          "resilience": "{{model}} koelt af of de verbinding faalt, dus het gesprek wordt opnieuw gerouteerd.",
-          "excluded_by_policy": "Een beleid sloot {{model}} uit, dus het gesprek wordt opnieuw gerouteerd.",
-          "model_unavailable": "{{model}} is niet langer beschikbaar voor deze router, dus het gesprek wordt opnieuw gerouteerd.",
-          "client_model": "De client vroeg om een ander model dan {{model}}, dus het gesprek wordt opnieuw gerouteerd.",
-          "demoted": "{{policies}} verplaatsten {{model}} naar het einde, dus het gesprek wordt opnieuw gerouteerd."
-        },
-        "notApplied": {
-          "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
-          "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
-        }
-      },
       "compat": {
         "title": "Redenering uitgeschakeld",
         "reason": {
@@ -975,13 +957,13 @@
         "fits": "Past",
         "compacted": "Gecomprimeerd",
         "target-missed": "Doel niet gehaald",
+        "skipped": "Overgeslagen",
         "unchecked": "Niet gecontroleerd",
         "disabled": "Controle uit",
+        "applied": "Toegepast",
         "noop": "Geen wijziging",
         "skipped-class": "Overgeslagen op klasse",
-        "failed": "Mislukt",
-        "applied": "Toegepast",
-        "skipped": "Overgeslagen"
+        "failed": "Mislukt"
       },
       "compactorReason": {
         "last-candidate": "Na deze is er geen kandidaat meer, dus het verzoek wordt ongewijzigd verzonden.",
@@ -995,6 +977,24 @@
         "summary-timeout": "Het samenvattingsmodel antwoordde niet op tijd.",
         "empty-summary": "Het samenvattingsmodel gaf een lege samenvatting terug.",
         "no-valid-splice": "De samenvatting kon niet in het gesprek worden geplaatst."
+      },
+      "cacheAffinity": {
+        "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
+        "keptSkipped": "Niet gevraagd, om het te behouden: {{policies}}.",
+        "resultKept": "Het gesprek blijft bij {{model}}: er is geen model gevraagd om te beslissen.",
+        "released": {
+          "limit": "{{model}} heeft een limiet bereikt, dus het gesprek wordt opnieuw gerouteerd.",
+          "privacy": "{{model}} voldoet niet aan de privacy-eisen, dus het gesprek wordt opnieuw gerouteerd.",
+          "resilience": "{{model}} koelt af of de verbinding faalt, dus het gesprek wordt opnieuw gerouteerd.",
+          "excluded_by_policy": "Een beleid sloot {{model}} uit, dus het gesprek wordt opnieuw gerouteerd.",
+          "model_unavailable": "{{model}} is niet langer beschikbaar voor deze router, dus het gesprek wordt opnieuw gerouteerd.",
+          "client_model": "De client vroeg om een ander model dan {{model}}, dus het gesprek wordt opnieuw gerouteerd.",
+          "demoted": "{{policies}} verplaatsten {{model}} naar het einde, dus het gesprek wordt opnieuw gerouteerd."
+        },
+        "notApplied": {
+          "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
+          "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2265,6 +2265,13 @@
         "auxiliaryServeWithRequired": "Kies wie ze bedient om op te slaan.",
         "auxiliaryModelRequired": "Kies het model dat ze bedient om op te slaan.",
         "auxiliaryClassifierHint": "Het model dat ze bedient, beoordeelt ook de veiligheid van de opdrachten van Claude Code in automodus: een Claude-model wordt aanbevolen.",
+        "inhibitCacheRewrites": "Deel van het gesprek in de cache",
+        "inhibitCacheRewritesHint": "Aan: optimizers en de compactor laten wat al is verzonden ongewijzigd. Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
+        "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
+        "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
+        "inhibitCostlierModels": "Duurdere modellen",
+        "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
+        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -2282,13 +2289,6 @@
         "quotaAlertToggle": "Melden boven de drempel",
         "quotaAlertTokens": "Tokens per uur",
         "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
-        "inhibitCacheRewrites": "Deel van het gesprek in de cache",
-        "inhibitCacheRewritesHint": "Aan: optimizers en de compactor laten wat al is verzonden ongewijzigd. Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
-        "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
-        "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
-        "inhibitCostlierModels": "Duurdere modellen",
-        "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
-        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen",
         "usageAlerts": {
           "title": "Verbruiksmeldingen",
           "hint": "De tokenmelding voor quota telt elk UTC-uur; de andere twee bekijken elke minuut de laatste 60 minuten.",
@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "n.v.t.",
-        "traceLog": "Tracelogboek",
-        "compactor": "Compactor",
-        "cacheSwitch": "Modelwijziging",
-        "details": "Details"
+        "traceLog": "Tracelogboek"
       },
       "fields": {
         "recordId": "Record-ID",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Uitvoertokens",
         "totalTokens": "Totale tokens",
         "costUsd": "Kosten (USD)",
-        "costUnknown": "Onbekend",
         "latency": "Latentie",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4243,7 +4239,6 @@
         "step": "Stap",
         "noSteps": "Er is geen compactiestap uitgevoerd.",
         "summaryModel": "Samenvattingsmodel",
-        "summaryCost": "Samenvattingskosten",
         "summaryCached": "in cache"
       },
       "cacheSwitch": {
@@ -4317,28 +4312,16 @@
     },
     "summary": {
       "title": "Samenvatting van de aanroep",
-      "rows": {
-        "request": "Verzoek",
-        "decision": "Beslissing",
-        "response": "Antwoord",
-        "cost": "Kosten en besparing",
-        "parent": "Onderdeel van"
-      },
       "notRecorded": "niet vastgelegd",
-      "askedFor": "Gevraagd",
-      "askedNone": "Geen model gevraagd",
       "auto": "de router koos het model",
       "messages": "Berichten",
       "tools": "Tools",
       "maxOutput": "Max. uitvoer",
       "thinking": "Redeneren",
       "inputProvider": "Invoertokens (geteld door de provider)",
-      "fromCache": "waarvan uit de cache",
       "estimateBefore": "Routerly-schatting vóór de optimizers",
       "estimateAfterOptimizers": "Routerly-schatting na de optimizers",
       "estimateAfterCompactor": "Routerly-schatting na de compactor",
-      "served": "Geleverd",
-      "differs": "Anders dan het gevraagde model ({{model}})",
       "reason": {
         "exception": "een uitzonderingsregel stuurde de aanroep hierheen",
         "client_model_required": "de client noemde dit model en de router eist het",
@@ -4360,21 +4343,13 @@
       "applied": "Aanroepinstellingen",
       "toolCalls": "Toolaanroepen",
       "stopReason": "Reden van stoppen",
-      "providerTime": "Tijd van de provider",
       "routingTime": "Routeringstijd (som)",
-      "subscription": "Abonnement: betaald via quotum, geen prijs per aanroep",
-      "costUnknown": "Kosten niet beschikbaar",
-      "routingCost": "routering {{cost}}",
-      "quotaAfter": "Quotum na de aanroep (hele account)",
       "resets": "reset {{at}}",
       "optimizersSaved": "Bespaard door de optimizers (schatting)",
       "optimizersCost": "Kostenbesparing door de optimizers (schatting)",
       "tokens": "tokens",
       "compactorSaved": "Bespaard door de compactor (schatting)",
-      "compactorWindow": "Venster van de compactor",
-      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Kosten van de samenvatting van de compactor",
-      "cacheRead": "Uit de cache gelezen",
       "cacheSaved": "Bespaard door de cache (schatting)",
       "comparisonTitle": "Vergelijking met het gevraagde model",
       "comparison": "Dezelfde tokens tegen de prijs van {{model}} (schatting): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4410,6 +4385,92 @@
         "stop_sequence": "Stopreeks bereikt"
       },
       "notServed": "Geen model aangeroepen: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Verzoek: wat de client vroeg",
+        "decision": "Beslissing van de router: welk model en waarom",
+        "provider": "Aanroep van de provider: hoe die antwoordde",
+        "optimizations": "Optimalisaties: wat Routerly in het verzoek wijzigde",
+        "cost": "Kosten: wat het kostte",
+        "technical": "Technische gegevens",
+        "parent": "Onderdeel van een clientverzoek"
+      },
+      "summary": {
+        "model": "Model",
+        "noModelCalled": "Geen model aangeroepen",
+        "chosenByRouter": "Gekozen door de router",
+        "differs": "Verschilt van het gevraagde model",
+        "totalLatency": "Totale latentie",
+        "totalLatencyHint": "Vanaf aankomst van het verzoek tot het einde van het antwoord: routing, optimizers, compactor en provider.",
+        "requestTotal": "Totaal van het verzoek",
+        "requestTotalHint": "Elke uitvoering van het verzoek: de geslaagde oproep, mislukte pogingen, routing, compactor en guardrail. Een abonnement voegt quota toe, geen kosten.",
+        "callCost": "Kosten van deze oproep",
+        "subscriptionPlus": "{{amount}} plus abonnementsquotum"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Reden",
+        "effort": "Verstuurde inspanning",
+        "failedAttempts": "Mislukte pogingen",
+        "routingCalls": "Routing-oproepen",
+        "noRoutingCalls": "Geen routing-oproepen: het model werd gekozen zonder een model te vragen.",
+        "tier": "Niveau",
+        "tierLevel": {
+          "low": "laag",
+          "medium": "gemiddeld",
+          "high": "hoog"
+        },
+        "tierSource": {
+          "router": "gekozen door de router",
+          "profile": "ingesteld door het profiel"
+        }
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Promptcache",
+        "latency": "Provider-latentie",
+        "latencyHint": "Vanaf de oproep naar de provider tot het einde van diens antwoord; routing is niet inbegrepen.",
+        "ttftHint": "Vanaf de oproep naar de provider tot het eerste deel van het antwoord.",
+        "speed": "Generatiesnelheid",
+        "speedHint": "Uitgaande tokens per seconde, van het eerste deel tot het einde van het antwoord.",
+        "notCalled": "Geen provider-oproep: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly-schatting (ongeveer 4 tekens per token)",
+        "partial": "Gedeeltelijk: afbeeldingen en documenten worden niet meegeteld.",
+        "none": "Geen optimalisatie voor dit verzoek."
+      },
+      "cost": {
+        "subscription": "Abonnement",
+        "call": "Modeloproep",
+        "routing": "Routing-oproepen ({{count}})",
+        "partial": {
+          "subscription": "Het totaal houdt geen rekening met het gebruikte abonnementsquota.",
+          "cost_unknown": "Gedeeltelijk: sommige kosten zijn niet bekend."
+        },
+        "cacheSwitch": "Cache-herschrijving na een modelwijziging"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Niet beschikbaar: de provider meldde geen tokens",
+        "no_output": "Niet beschikbaar: geen outputtokens",
+        "not_streamed": "Niet beschikbaar: antwoord niet gestreamd",
+        "not_measured": "Niet beschikbaar: niet gemeten op dit pad",
+        "single_chunk": "Niet beschikbaar: het antwoord kwam in één stuk",
+        "not_recorded": "Niet beschikbaar: niet geregistreerd, de oproep dateert van voor deze versie",
+        "no_trace": "Niet beschikbaar: trace niet geregistreerd",
+        "own_call": "Niet beschikbaar: het totaal staat bij het clientverzoek",
+        "cache_not_reported": "Niet gerapporteerd door de provider",
+        "quota_not_reported": "Quota niet gerapporteerd door de provider",
+        "not_called": "Geen kosten: model niet aangeroepen",
+        "cost_unknown": "Niet bekend"
+      }
     },
     "breakdown": {
       "label": "Ranglijst per",
@@ -5053,7 +5114,7 @@
       "verbosity": "Detailniveau"
     },
     "reason": {
-      "client_kept": "waarde van de client behouden",
+      "client_kept": "Gelaten zoals de client het instelde",
       "unsupported": "niet door het model ondersteund",
       "invalid": "ongeldige waarde",
       "tools_unsupported": "het model accepteert geen effort met tools"
@@ -5070,8 +5131,7 @@
       "messages": "Berichten",
       "thresholds": "Drempels",
       "desired": "Geconfigureerd",
-      "skipped": "overgeslagen",
-      "none": "geen instellingen",
+      "none": "Geen parameter gewijzigd",
       "yes": "ja",
       "no": "nee",
       "policyStatus": {

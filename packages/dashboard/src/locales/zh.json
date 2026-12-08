@@ -610,22 +610,22 @@
         "checks": "检查",
         "rules": "规则",
         "triggered": "已触发",
+        "skipped": "已跳过",
         "injected": "已注入",
         "blockedBy": "拦截规则",
         "request": "请求",
         "response": "响应",
-        "status": {
-          "blocked": "已拦截",
-          "error": "错误",
-          "incomplete": "未完成",
-          "ok": "OK"
-        },
-        "unknown": "未知",
-        "turn": "轮次 #{{n}}",
-        "attempts": "尝试次数: {{n}}",
         "applied": "已应用",
         "rolledBack": "已回滚",
-        "skipped": "已跳过"
+        "turn": "轮次 #{{n}}",
+        "attempts": "尝试次数: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "已拦截",
+          "error": "错误",
+          "incomplete": "未完成"
+        },
+        "unknown": "未知"
       },
       "systemPrompt": "系统提示",
       "responseText": "响应文本",
@@ -879,24 +879,6 @@
         "failedError": "{{model}} 返回了错误。",
         "failedBudget": "{{model}} 已超出预算。"
       },
-      "cacheAffinity": {
-        "kept": "对话继续使用 {{model}}，该模型服务了上一轮。",
-        "keptSkipped": "为保留而未询问：{{policies}}。",
-        "resultKept": "对话继续使用 {{model}}：没有模型被询问来决定。",
-        "released": {
-          "limit": "{{model}} 已达到限制，因此对话将再次路由。",
-          "privacy": "{{model}} 不符合隐私要求，因此对话将再次路由。",
-          "resilience": "{{model}} 正在冷却或其连接失败，因此对话将再次路由。",
-          "excluded_by_policy": "某项策略排除了 {{model}}，因此对话将再次路由。",
-          "model_unavailable": "{{model}} 对此 router 不再可用，因此对话将再次路由。",
-          "client_model": "客户端请求了除 {{model}} 之外的其它模型，因此对话将再次路由。",
-          "demoted": "{{policies}} 将 {{model}} 移到末尾，因此对话将再次路由。"
-        },
-        "notApplied": {
-          "no_identity": "无法识别对话：未保留任何模型。",
-          "no_state": "没有记住上一次交互（首次、超过 1 小时或历史被压缩）：未保留任何模型。"
-        }
-      },
       "compat": {
         "title": "已关闭推理",
         "reason": {
@@ -975,13 +957,13 @@
         "fits": "可容纳",
         "compacted": "已压缩",
         "target-missed": "未达到目标",
+        "skipped": "已跳过",
         "unchecked": "未检查",
         "disabled": "检查已关闭",
+        "applied": "已应用",
         "noop": "无变化",
         "skipped-class": "因类别跳过",
-        "failed": "失败",
-        "applied": "已应用",
-        "skipped": "已跳过"
+        "failed": "失败"
       },
       "compactorReason": {
         "last-candidate": "此候选之后没有其他候选，因此请求原样发送。",
@@ -995,6 +977,24 @@
         "summary-timeout": "摘要模型未及时响应。",
         "empty-summary": "摘要模型返回了空摘要。",
         "no-valid-splice": "无法将摘要插入对话。"
+      },
+      "cacheAffinity": {
+        "kept": "对话继续使用 {{model}}，该模型服务了上一轮。",
+        "keptSkipped": "为保留而未询问：{{policies}}。",
+        "resultKept": "对话继续使用 {{model}}：没有模型被询问来决定。",
+        "released": {
+          "limit": "{{model}} 已达到限制，因此对话将再次路由。",
+          "privacy": "{{model}} 不符合隐私要求，因此对话将再次路由。",
+          "resilience": "{{model}} 正在冷却或其连接失败，因此对话将再次路由。",
+          "excluded_by_policy": "某项策略排除了 {{model}}，因此对话将再次路由。",
+          "model_unavailable": "{{model}} 对此 router 不再可用，因此对话将再次路由。",
+          "client_model": "客户端请求了除 {{model}} 之外的其它模型，因此对话将再次路由。",
+          "demoted": "{{policies}} 将 {{model}} 移到末尾，因此对话将再次路由。"
+        },
+        "notApplied": {
+          "no_identity": "无法识别对话：未保留任何模型。",
+          "no_state": "没有记住上一次交互（首次、超过 1 小时或历史被压缩）：未保留任何模型。"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2265,6 +2265,13 @@
         "auxiliaryServeWithRequired": "请选择由谁处理后再保存。",
         "auxiliaryModelRequired": "请选择处理它们的模型后再保存。",
         "auxiliaryClassifierHint": "处理它们的模型也会在 auto 模式下判断 Claude Code 命令的安全性：建议使用 Claude 模型。",
+        "inhibitCacheRewrites": "对话中已缓存的部分",
+        "inhibitCacheRewritesHint": "开启：优化器和压缩器保持已发送的内容不变。关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
+        "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
+        "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
+        "inhibitCostlierModels": "更昂贵的模型",
+        "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
+        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务",
         "notificationChannels": "通知通道",
         "notificationChannelsHint": "除了全局匹配的通道外，还将此路由器的事件发送到这些通道。",
         "saveChanges": "保存更改",
@@ -2282,13 +2289,6 @@
         "quotaAlertToggle": "超过阈值时通知",
         "quotaAlertTokens": "每小时令牌数",
         "quotaAlertTokensInvalid": "请输入每小时令牌数，至少为 1 的整数。",
-        "inhibitCacheRewrites": "对话中已缓存的部分",
-        "inhibitCacheRewritesHint": "开启：优化器和压缩器保持已发送的内容不变。关闭：优化器和压缩器可以重写支持提示缓存的提供商已经收到的内容；丢失的缓存需按输入价格的 1.25 倍对整个上下文重新付费。",
-        "inhibitCacheRewritesToggle": "禁止重写已缓存部分",
-        "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
-        "inhibitCostlierModels": "更昂贵的模型",
-        "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
-        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务",
         "usageAlerts": {
           "title": "消耗提醒",
           "hint": "配额令牌提醒按每个 UTC 小时统计;另外两个提醒每分钟检查最近 60 分钟。",
@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "不适用",
-        "traceLog": "跟踪日志",
-        "compactor": "Compactor",
-        "cacheSwitch": "模型切换",
-        "details": "详情"
+        "traceLog": "跟踪日志"
       },
       "fields": {
         "recordId": "记录ID",
@@ -4213,7 +4210,6 @@
         "outputTokens": "输出令牌",
         "totalTokens": "总令牌",
         "costUsd": "成本(美元)",
-        "costUnknown": "未知",
         "latency": "延迟",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4243,7 +4239,6 @@
         "step": "步骤",
         "noSteps": "未运行任何压缩步骤。",
         "summaryModel": "摘要模型",
-        "summaryCost": "摘要成本",
         "summaryCached": "已缓存"
       },
       "cacheSwitch": {
@@ -4317,28 +4312,16 @@
     },
     "summary": {
       "title": "调用摘要",
-      "rows": {
-        "request": "请求",
-        "decision": "决策",
-        "response": "响应",
-        "cost": "成本与节省",
-        "parent": "所属"
-      },
       "notRecorded": "未记录",
-      "askedFor": "请求的模型",
-      "askedNone": "未指定模型",
       "auto": "由路由器选择模型",
       "messages": "消息",
       "tools": "工具",
       "maxOutput": "最大输出",
       "thinking": "推理",
       "inputProvider": "输入令牌(由提供商统计)",
-      "fromCache": "其中来自缓存",
       "estimateBefore": "优化器之前的 Routerly 估算",
       "estimateAfterOptimizers": "优化器之后的 Routerly 估算",
       "estimateAfterCompactor": "压缩器之后的 Routerly 估算",
-      "served": "已服务",
-      "differs": "与请求的模型({{model}})不同",
       "reason": {
         "exception": "例外规则把调用发到了这里",
         "client_model_required": "客户端指定了此模型,路由器要求使用",
@@ -4360,21 +4343,13 @@
       "applied": "调用设置",
       "toolCalls": "工具调用",
       "stopReason": "停止原因",
-      "providerTime": "提供商耗时",
       "routingTime": "路由耗时(合计)",
-      "subscription": "订阅:按配额付费,无单次调用价格",
-      "costUnknown": "成本不可用",
-      "routingCost": "路由 {{cost}}",
-      "quotaAfter": "调用后的配额(整个账户)",
       "resets": "{{at}} 重置",
       "optimizersSaved": "优化器节省(估算)",
       "optimizersCost": "优化器节省的成本(估算)",
       "tokens": "令牌",
       "compactorSaved": "压缩器节省(估算)",
-      "compactorWindow": "压缩器窗口",
-      "compactorWindowOf": "{{model}},{{window}} 令牌",
       "compactorSummaryCost": "压缩器摘要成本",
-      "cacheRead": "从缓存读取",
       "cacheSaved": "缓存节省(估算)",
       "comparisonTitle": "与请求的模型比较",
       "comparison": "相同令牌按 {{model}} 的价格(估算):{{cost}},{{delta}}({{percent}}%)",
@@ -4410,6 +4385,92 @@
         "stop_sequence": "达到停止序列"
       },
       "notServed": "未调用任何模型：{{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "请求：客户端的要求",
+        "decision": "路由器决定：选择哪个模型及原因",
+        "provider": "提供者调用：它如何回应",
+        "optimizations": "优化：Routerly 在请求中做了什么修改",
+        "cost": "成本：费用明细",
+        "technical": "技术数据",
+        "parent": "客户端请求的一部分"
+      },
+      "summary": {
+        "model": "模型",
+        "noModelCalled": "未调用模型",
+        "chosenByRouter": "由路由器选择",
+        "differs": "与请求的模型不同",
+        "totalLatency": "总延迟",
+        "totalLatencyHint": "从请求到达到回答结束：路由、优化器、压缩器和提供者。",
+        "requestTotal": "请求总计",
+        "requestTotalHint": "每次请求的所有调用：已服务的调用、失败尝试、路由、压缩和 guardrail。订阅增加配额，而不是美元。",
+        "callCost": "此调用的费用",
+        "subscriptionPlus": "{{amount}} 加订阅配额"
+      },
+      "request": {
+        "stream": "流式"
+      },
+      "decision": {
+        "reason": "原因",
+        "effort": "发送的 effort",
+        "failedAttempts": "失败的尝试",
+        "routingCalls": "路由调用",
+        "noRoutingCalls": "无路由调用：在未询问模型的情况下选择了模型。",
+        "tier": "层级",
+        "tierLevel": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        },
+        "tierSource": {
+          "router": "由路由器选择",
+          "profile": "由配置文件设定"
+        }
+      },
+      "provider": {
+        "name": "提供者",
+        "tokens": "tokens",
+        "cache": "提示缓存",
+        "latency": "提供者延迟",
+        "latencyHint": "从调用提供者到其答案结束；不包含路由时间。",
+        "ttftHint": "从调用提供者到答案第一块数据到达。",
+        "speed": "生成速度",
+        "speedHint": "输出 tokens 每秒，从第一块到答案结束。",
+        "notCalled": "未调用提供者：{{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly 估算（约每个 token 为 4 个字符）",
+        "partial": "部分：图像和文档不计入。",
+        "none": "此请求未做任何优化。"
+      },
+      "cost": {
+        "subscription": "订阅",
+        "call": "模型调用",
+        "routing": "路由调用（{{count}}）",
+        "partial": {
+          "subscription": "总计不包括使用的订阅配额。",
+          "cost_unknown": "部分：部分成本未知。"
+        },
+        "cacheSwitch": "模型更改后的缓存重写"
+      },
+      "technical": {
+        "traceId": "跟踪 ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "不可用：提供者未报告任何 token",
+        "no_output": "不可用：没有输出 token",
+        "not_streamed": "不可用：响应未流式传输",
+        "not_measured": "不可用：该路径未测量",
+        "single_chunk": "不可用：答案仅有一个数据块",
+        "not_recorded": "不可用：未记录，调用早于此版本",
+        "no_trace": "不可用：跟踪未记录",
+        "own_call": "不可用：总计包含在客户端请求中",
+        "cache_not_reported": "未被提供者报告",
+        "quota_not_reported": "提供者未报告配额",
+        "not_called": "无费用：未调用模型",
+        "cost_unknown": "未知"
+      }
     },
     "breakdown": {
       "label": "排名依据",
@@ -5053,7 +5114,7 @@
       "verbosity": "详尽程度"
     },
     "reason": {
-      "client_kept": "保留客户端值",
+      "client_kept": "保持客户端设置",
       "unsupported": "模型不支持",
       "invalid": "无效值",
       "tools_unsupported": "该模型在使用工具时不接受 effort"
@@ -5070,8 +5131,7 @@
       "messages": "消息",
       "thresholds": "阈值",
       "desired": "已配置",
-      "skipped": "已跳过",
-      "none": "无设置",
+      "none": "未更改任何参数",
       "yes": "是",
       "no": "否",
       "policyStatus": {

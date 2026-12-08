@@ -484,3 +484,38 @@ describe('ROUT-1226 experiment metrics empty window translated in every locale',
     });
   }
 });
+
+// ROUT-1298: the call detail (sections, reasons a figure is missing, call settings phrases) is translated in every locale.
+describe('ROUT-1298 call detail translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) =>
+    k.startsWith('usage.detail.') || k === 'callConfig.trace.none' || k === 'callConfig.reason.client_kept');
+  it('en: texts present, sentence case', () => {
+    expect(en.length).toBeGreaterThanOrEqual(55);
+    expect(en.flatMap(([, v]) => sentenceCaseViolations(v))).toEqual([]);
+  });
+  it('it: sentence case', () => {
+    const it = read('it.json');
+    expect(en.flatMap(([k]) => sentenceCaseViolations(it[k]!))).toEqual([]);
+  });
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file}: every key present, placeholders kept, no sentence left in English`, () => {
+      const loc = read(file);
+      expect(en.filter(([k]) => typeof loc[k] !== 'string' || !loc[k]!.trim()).map(([k]) => k)).toEqual([]);
+      const ph = (s: string) => (s.match(/\{\{[^}]*\}\}/g) ?? []).sort().join('|');
+      expect(en.filter(([k, v]) => ph(loc[k]!) !== ph(v)).map(([k]) => k)).toEqual([]);
+      // A single word (Model, Provider, Streaming) may be the same in the language; a sentence may not.
+      expect(en.filter(([k, v]) => v.trim().split(/\s+/).length > 2 && loc[k] === v).map(([k]) => k)).toEqual([]);
+    });
+  }
+  it('the keys removed with the old Details card, model change card and compactor card are gone from every locale', () => {
+    const gone = ['usage.record.sections.details', 'usage.record.sections.cacheSwitch', 'usage.record.sections.compactor', 'usage.summary.askedFor', 'usage.summary.served', 'callConfig.trace.skipped'];
+    for (const file of readdirSync(dir).filter(f => f.endsWith('.json'))) {
+      const loc = read(file);
+      expect(gone.filter(k => k in loc)).toEqual([]);
+    }
+  });
+});

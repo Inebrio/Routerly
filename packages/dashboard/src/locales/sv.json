@@ -610,22 +610,22 @@
         "checks": "kontroller",
         "rules": "regler",
         "triggered": "utlösta",
+        "skipped": "överhoppat",
         "injected": "infogade",
         "blockedBy": "blockerad av",
         "request": "begäran",
         "response": "svar",
-        "status": {
-          "blocked": "Blockerad",
-          "error": "Fel",
-          "incomplete": "Ofullständig",
-          "ok": "OK"
-        },
-        "unknown": "okänd",
-        "turn": "TUR #{{n}}",
-        "attempts": "försök: {{n}}",
         "applied": "tillämpat",
         "rolledBack": "återställt",
-        "skipped": "överhoppat"
+        "turn": "TUR #{{n}}",
+        "attempts": "försök: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blockerad",
+          "error": "Fel",
+          "incomplete": "Ofullständig"
+        },
+        "unknown": "okänd"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svarstext",
@@ -879,24 +879,6 @@
         "failedError": "{{model}} returnerade ett fel.",
         "failedBudget": "{{model}} har överskridit sin budget."
       },
-      "cacheAffinity": {
-        "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",
-        "keptSkipped": "Inte tillfrågad, för att behålla den: {{policies}}.",
-        "resultKept": "Samtalet stannar kvar på {{model}}: ingen modell tillfrågades för att avgöra.",
-        "released": {
-          "limit": "{{model}} har nått en gräns, så samtalet dirigeras om.",
-          "privacy": "{{model}} uppfyller inte sekretesskraven, så samtalet dirigeras om.",
-          "resilience": "{{model}} är i nedkylning eller dess anslutning fungerar inte, så samtalet dirigeras om.",
-          "excluded_by_policy": "En policy uteslöt {{model}}, så samtalet dirigeras om.",
-          "model_unavailable": "{{model}} är inte längre tillgänglig för denna router, så samtalet dirigeras om.",
-          "client_model": "Klienten bad om en annan modell än {{model}}, så samtalet dirigeras om.",
-          "demoted": "{{policies}} flyttade {{model}} till slutet, så samtalet dirigeras om."
-        },
-        "notApplied": {
-          "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
-          "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
-        }
-      },
       "compat": {
         "title": "Resonemang avstängt",
         "reason": {
@@ -975,13 +957,13 @@
         "fits": "Får plats",
         "compacted": "Komprimerad",
         "target-missed": "Målet missades",
+        "skipped": "Överhoppat",
         "unchecked": "Inte kontrollerad",
         "disabled": "Kontroll av",
+        "applied": "Tillämpat",
         "noop": "Ingen ändring",
         "skipped-class": "Överhoppad efter klass",
-        "failed": "Misslyckades",
-        "applied": "Tillämpat",
-        "skipped": "Överhoppat"
+        "failed": "Misslyckades"
       },
       "compactorReason": {
         "last-candidate": "Ingen kandidat återstår efter denna, så begäran skickas som den är.",
@@ -995,6 +977,24 @@
         "summary-timeout": "Sammanfattningsmodellen svarade inte i tid.",
         "empty-summary": "Sammanfattningsmodellen gav en tom sammanfattning.",
         "no-valid-splice": "Sammanfattningen kunde inte placeras i konversationen."
+      },
+      "cacheAffinity": {
+        "kept": "Samtalet stannar kvar på {{model}}, modellen som svarade i föregående tur.",
+        "keptSkipped": "Inte tillfrågad, för att behålla den: {{policies}}.",
+        "resultKept": "Samtalet stannar kvar på {{model}}: ingen modell tillfrågades för att avgöra.",
+        "released": {
+          "limit": "{{model}} har nått en gräns, så samtalet dirigeras om.",
+          "privacy": "{{model}} uppfyller inte sekretesskraven, så samtalet dirigeras om.",
+          "resilience": "{{model}} är i nedkylning eller dess anslutning fungerar inte, så samtalet dirigeras om.",
+          "excluded_by_policy": "En policy uteslöt {{model}}, så samtalet dirigeras om.",
+          "model_unavailable": "{{model}} är inte längre tillgänglig för denna router, så samtalet dirigeras om.",
+          "client_model": "Klienten bad om en annan modell än {{model}}, så samtalet dirigeras om.",
+          "demoted": "{{policies}} flyttade {{model}} till slutet, så samtalet dirigeras om."
+        },
+        "notApplied": {
+          "no_identity": "Inget samtal kunde identifieras: ingen modell behålls.",
+          "no_state": "Ingen föregående tur är ihågkommen (första turen, över 1 timme eller kompakterad historik): ingen modell behålls."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2265,6 +2265,13 @@
         "auxiliaryServeWithRequired": "Välj vem som betjänar dem för att spara.",
         "auxiliaryModelRequired": "Välj modellen som betjänar dem för att spara.",
         "auxiliaryClassifierHint": "Modellen som betjänar dem bedömer också säkerheten i Claude Code-kommandon i automatiskt läge: en Claude-modell rekommenderas.",
+        "inhibitCacheRewrites": "Cachad del av konversationen",
+        "inhibitCacheRewritesHint": "På: optimerare och kompaktorn lämnar det som redan skickats oförändrat. Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
+        "inhibitCacheRewritesToggle": "Förhindra omskrivning av den cachade delen",
+        "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
+        "inhibitCostlierModels": "Dyrare modeller",
+        "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
+        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Skicka även denna routers händelser till dessa kanaler, utöver de kanaler som matchar globalt.",
         "saveChanges": "Spara ändringar",
@@ -2282,13 +2289,6 @@
         "quotaAlertToggle": "Meddela över tröskeln",
         "quotaAlertTokens": "Tokens per timme",
         "quotaAlertTokensInvalid": "Ange ett heltal tokens per timme, minst 1.",
-        "inhibitCacheRewrites": "Cachad del av konversationen",
-        "inhibitCacheRewritesHint": "På: optimerare och kompaktorn lämnar det som redan skickats oförändrat. Av: optimerare och kompaktorn får skriva om det som en leverantör med promptcache redan har tagit emot; en förlorad cache betalas igen för hela kontexten till 1,25 gånger inmatningspriset.",
-        "inhibitCacheRewritesToggle": "Förhindra omskrivning av den cachade delen",
-        "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
-        "inhibitCostlierModels": "Dyrare modeller",
-        "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
-        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används",
         "usageAlerts": {
           "title": "Förbrukningsaviseringar",
           "hint": "Kvottokenaviseringen räknar varje UTC-timme; de andra två bevakar de senaste 60 minuterna och kontrolleras varje minut.",
@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "saknas",
-        "traceLog": "Spårlogg",
-        "compactor": "Compactor",
-        "cacheSwitch": "Modellbyte",
-        "details": "Detaljer"
+        "traceLog": "Spårlogg"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Utmatningstoken",
         "totalTokens": "Total tokens",
         "costUsd": "Kostnad (USD)",
-        "costUnknown": "Okänd",
         "latency": "Latens",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4243,7 +4239,6 @@
         "step": "Steg",
         "noSteps": "Ingen kompakteringssteg kördes.",
         "summaryModel": "Sammanfattningsmodell",
-        "summaryCost": "Sammanfattningskostnad",
         "summaryCached": "cachad"
       },
       "cacheSwitch": {
@@ -4317,28 +4312,16 @@
     },
     "summary": {
       "title": "Sammanfattning av anropet",
-      "rows": {
-        "request": "Begäran",
-        "decision": "Beslut",
-        "response": "Svar",
-        "cost": "Kostnad och besparing",
-        "parent": "Del av"
-      },
       "notRecorded": "inte registrerat",
-      "askedFor": "Begärde",
-      "askedNone": "Ingen modell begärd",
       "auto": "routern valde modellen",
       "messages": "Meddelanden",
       "tools": "Verktyg",
       "maxOutput": "Max utdata",
       "thinking": "Resonemang",
       "inputProvider": "Indatatokens (räknade av leverantören)",
-      "fromCache": "varav från cachen",
       "estimateBefore": "Routerly-uppskattning före optimizers",
       "estimateAfterOptimizers": "Routerly-uppskattning efter optimizers",
       "estimateAfterCompactor": "Routerly-uppskattning efter compactorn",
-      "served": "Levererad",
-      "differs": "Annan än den begärda modellen ({{model}})",
       "reason": {
         "exception": "en undantagsregel skickade anropet hit",
         "client_model_required": "klienten angav den här modellen och routern kräver den",
@@ -4360,21 +4343,13 @@
       "applied": "Anropsinställningar",
       "toolCalls": "Verktygsanrop",
       "stopReason": "Orsak till stopp",
-      "providerTime": "Leverantörens tid",
       "routingTime": "Routingtid (summa)",
-      "subscription": "Prenumeration: betalas via kvot, inget pris per anrop",
-      "costUnknown": "Kostnad inte tillgänglig",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Kvot efter anropet (hela kontot)",
       "resets": "återställs {{at}}",
       "optimizersSaved": "Sparat av optimizers (uppskattning)",
       "optimizersCost": "Kostnad sparad av optimizers (uppskattning)",
       "tokens": "tokens",
       "compactorSaved": "Sparat av compactorn (uppskattning)",
-      "compactorWindow": "Compactorns fönster",
-      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Kostnad för compactorns sammanfattning",
-      "cacheRead": "Läst från cachen",
       "cacheSaved": "Sparat av cachen (uppskattning)",
       "comparisonTitle": "Jämförelse med den begärda modellen",
       "comparison": "Samma tokens till priset för {{model}} (uppskattning): {{cost}}, {{delta}} ({{percent}} %)",
@@ -4410,6 +4385,92 @@
         "stop_sequence": "Nådde en stoppsekvens"
       },
       "notServed": "Ingen modell anropad: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Begäran: vad klienten bad om",
+        "decision": "Routerbeslut: vilken modell och varför",
+        "provider": "Provider-anrop: hur den svarade",
+        "optimizations": "Optimeringar: vad Routerly ändrade i begäran",
+        "cost": "Kostnad: vad det kostade",
+        "technical": "Teknisk data",
+        "parent": "Del av en klientbegäran"
+      },
+      "summary": {
+        "model": "Modell",
+        "noModelCalled": "Ingen modell anropad",
+        "chosenByRouter": "Vald av routern",
+        "differs": "Skiljer sig från den begärda modellen",
+        "totalLatency": "Total latens",
+        "totalLatencyHint": "Från begärans ankomst till svarets slut: routing, optimizers, compactor och provider.",
+        "requestTotal": "Begärans total",
+        "requestTotalHint": "Varje anrop i begäran: det serverade anropet, misslyckade försök, routing, compaction och guardrail. En prenumeration ger kvot, inte kostnad.",
+        "callCost": "Kostnad för detta anrop",
+        "subscriptionPlus": "{{amount}} plus prenumerationskvot"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Orsak",
+        "effort": "Skickad ansträngning",
+        "failedAttempts": "Misslyckade försök",
+        "routingCalls": "Routinganrop",
+        "noRoutingCalls": "Inga routinganrop: modellen valdes utan att fråga någon modell.",
+        "tier": "Nivå",
+        "tierLevel": {
+          "low": "låg",
+          "medium": "medel",
+          "high": "hög"
+        },
+        "tierSource": {
+          "router": "vald av routern",
+          "profile": "satt av profilen"
+        }
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Prompt-cache",
+        "latency": "Provider-latens",
+        "latencyHint": "Från anropet till provider till svarets slut; routing ingår inte.",
+        "ttftHint": "Från anropet till provider till första delen av svaret.",
+        "speed": "Genereringshastighet",
+        "speedHint": "Utdata-tokens per sekund, från första delen till svarets slut.",
+        "notCalled": "Inget provider-anrop: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly-uppskattning (ungefär 4 tecken per token)",
+        "partial": "Delvis: bilder och dokument räknas inte.",
+        "none": "Ingen optimering på denna begäran."
+      },
+      "cost": {
+        "subscription": "Prenumeration",
+        "call": "Modellanrop",
+        "routing": "Routinganrop ({{count}})",
+        "partial": {
+          "subscription": "Totalsumman utesluter använd prenumerationskvot.",
+          "cost_unknown": "Delvis: vissa kostnader är okända."
+        },
+        "cacheSwitch": "Cache-omskrivning efter modellbyte"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Ej tillgängligt: providern rapporterade inga tokens",
+        "no_output": "Ej tillgängligt: inga utgående tokens",
+        "not_streamed": "Ej tillgängligt: svaret strömdes inte",
+        "not_measured": "Ej tillgängligt: ej mätt på denna väg",
+        "single_chunk": "Ej tillgängligt: svaret kom i en enda del",
+        "not_recorded": "Ej tillgängligt: ej inspelat, anropet föregår denna version",
+        "no_trace": "Ej tillgängligt: spårning ej inspelad",
+        "own_call": "Ej tillgängligt: totalen finns i klientbegäran",
+        "cache_not_reported": "Ej rapporterat av providern",
+        "quota_not_reported": "Kvot ej rapporterad av providern",
+        "not_called": "Ingen kostnad: modell ej anropad",
+        "cost_unknown": "Okänt"
+      }
     },
     "breakdown": {
       "label": "Rangordning efter",
@@ -5053,7 +5114,7 @@
       "verbosity": "Detaljnivå"
     },
     "reason": {
-      "client_kept": "klientvärdet behölls",
+      "client_kept": "Lämnat som klienten angav",
       "unsupported": "stöds inte av modellen",
       "invalid": "ogiltigt värde",
       "tools_unsupported": "modellen tar inget effort med verktyg"
@@ -5070,8 +5131,7 @@
       "messages": "Meddelanden",
       "thresholds": "Gränsvärden",
       "desired": "Konfigurerat",
-      "skipped": "hoppad över",
-      "none": "inga inställningar",
+      "none": "Ingen parameter ändrad",
       "yes": "ja",
       "no": "nej",
       "policyStatus": {

@@ -610,22 +610,22 @@
         "checks": "kontroller",
         "rules": "regler",
         "triggered": "utløst",
+        "skipped": "hoppet over",
         "injected": "satt inn",
         "blockedBy": "blokkert av",
         "request": "forespørsel",
         "response": "svar",
-        "status": {
-          "blocked": "Blokkert",
-          "error": "Feil",
-          "incomplete": "Ufullstendig",
-          "ok": "OK"
-        },
-        "unknown": "ukjent",
-        "turn": "TUR #{{n}}",
-        "attempts": "forsøk: {{n}}",
         "applied": "brukt",
         "rolledBack": "rullet tilbake",
-        "skipped": "hoppet over"
+        "turn": "TUR #{{n}}",
+        "attempts": "forsøk: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blokkert",
+          "error": "Feil",
+          "incomplete": "Ufullstendig"
+        },
+        "unknown": "ukjent"
       },
       "systemPrompt": "systemmeldingen",
       "responseText": "svarenekst",
@@ -879,24 +879,6 @@
         "failedError": "{{model}} returnerte en feil.",
         "failedBudget": "{{model}} har overskredet budsjettet sitt."
       },
-      "cacheAffinity": {
-        "kept": "Samtalen forblir på {{model}}, modellen som besvarte forrige runde.",
-        "keptSkipped": "Ikke spurt, for å beholde den: {{policies}}.",
-        "resultKept": "Samtalen forblir på {{model}}: ingen modell ble bedt om å avgjøre.",
-        "released": {
-          "limit": "{{model}} har nådd en grense, så samtalen rutes på nytt.",
-          "privacy": "{{model}} tilfredsstiller ikke personvernkravene, så samtalen rutes på nytt.",
-          "resilience": "{{model}} er i nedkjøling eller tilkoblingen svikter, så samtalen rutes på nytt.",
-          "excluded_by_policy": "En policy ekskluderte {{model}}, så samtalen rutes på nytt.",
-          "model_unavailable": "{{model}} er ikke lenger tilgjengelig for denne routeren, så samtalen rutes på nytt.",
-          "client_model": "Klienten ba om en annen modell enn {{model}}, så samtalen rutes på nytt.",
-          "demoted": "{{policies}} flyttet {{model}} til slutten, så samtalen rutes på nytt."
-        },
-        "notApplied": {
-          "no_identity": "Ingen samtale kunne gjenkjennes: ingen modell beholdes.",
-          "no_state": "Ingen forrige runde er husket (første runde, over 1 time, eller komprimert historikk): ingen modell beholdes."
-        }
-      },
       "compat": {
         "title": "Resonnering av",
         "reason": {
@@ -975,13 +957,13 @@
         "fits": "Får plass",
         "compacted": "Komprimert",
         "target-missed": "Målet ble ikke nådd",
+        "skipped": "Hoppet over",
         "unchecked": "Ikke kontrollert",
         "disabled": "Kontroll av",
+        "applied": "Brukt",
         "noop": "Ingen endring",
         "skipped-class": "Hoppet over etter klasse",
-        "failed": "Mislyktes",
-        "applied": "Brukt",
-        "skipped": "Hoppet over"
+        "failed": "Mislyktes"
       },
       "compactorReason": {
         "last-candidate": "Ingen kandidat gjenstår etter denne, så forespørselen sendes som den er.",
@@ -995,6 +977,24 @@
         "summary-timeout": "Sammendragsmodellen svarte ikke i tide.",
         "empty-summary": "Sammendragsmodellen returnerte et tomt sammendrag.",
         "no-valid-splice": "Sammendraget kunne ikke plasseres i samtalen."
+      },
+      "cacheAffinity": {
+        "kept": "Samtalen forblir på {{model}}, modellen som besvarte forrige runde.",
+        "keptSkipped": "Ikke spurt, for å beholde den: {{policies}}.",
+        "resultKept": "Samtalen forblir på {{model}}: ingen modell ble bedt om å avgjøre.",
+        "released": {
+          "limit": "{{model}} har nådd en grense, så samtalen rutes på nytt.",
+          "privacy": "{{model}} tilfredsstiller ikke personvernkravene, så samtalen rutes på nytt.",
+          "resilience": "{{model}} er i nedkjøling eller tilkoblingen svikter, så samtalen rutes på nytt.",
+          "excluded_by_policy": "En policy ekskluderte {{model}}, så samtalen rutes på nytt.",
+          "model_unavailable": "{{model}} er ikke lenger tilgjengelig for denne routeren, så samtalen rutes på nytt.",
+          "client_model": "Klienten ba om en annen modell enn {{model}}, så samtalen rutes på nytt.",
+          "demoted": "{{policies}} flyttet {{model}} til slutten, så samtalen rutes på nytt."
+        },
+        "notApplied": {
+          "no_identity": "Ingen samtale kunne gjenkjennes: ingen modell beholdes.",
+          "no_state": "Ingen forrige runde er husket (første runde, over 1 time, eller komprimert historikk): ingen modell beholdes."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2265,6 +2265,13 @@
         "auxiliaryServeWithRequired": "Velg hvem som betjener dem for å lagre.",
         "auxiliaryModelRequired": "Velg modellen som betjener dem for å lagre.",
         "auxiliaryClassifierHint": "Modellen som betjener dem, vurderer også sikkerheten til Claude Code-kommandoer i automatisk modus: en Claude-modell anbefales.",
+        "inhibitCacheRewrites": "Hurtigbufret del av samtalen",
+        "inhibitCacheRewritesHint": "På: optimaliseringer og komprimeringen lar det som allerede er sendt, være uendret. Av: optimaliseringer og komprimeringen kan skrive om det en leverandør med promptbuffer allerede har mottatt; en tapt buffer betales på nytt for hele konteksten til 1,25 ganger inndataprisen.",
+        "inhibitCacheRewritesToggle": "Hindre omskriving av den bufrede delen",
+        "inhibitCacheRewritesNoPermission": "For å endre dette kreves tillatelsen «{{permission}}».",
+        "inhibitCostlierModels": "Dyrere modeller",
+        "inhibitCostlierModelsHint": "På: modeller som er dyrere enn den klienten ba om, utelates, også reservemodeller.",
+        "inhibitCostlierModelsToggle": "Hindre levering av en dyrere modell",
         "notificationChannels": "Varslingskanaler",
         "notificationChannelsHint": "Send også denne routerens hendelser til disse kanalene, i tillegg til kanalene som samsvarer globalt.",
         "saveChanges": "Lagre endringer",
@@ -2282,13 +2289,6 @@
         "quotaAlertToggle": "Varsle over terskelen",
         "quotaAlertTokens": "Tokens per time",
         "quotaAlertTokensInvalid": "Skriv inn et helt antall tokens per time, minst 1.",
-        "inhibitCacheRewrites": "Hurtigbufret del av samtalen",
-        "inhibitCacheRewritesHint": "På: optimaliseringer og komprimeringen lar det som allerede er sendt, være uendret. Av: optimaliseringer og komprimeringen kan skrive om det en leverandør med promptbuffer allerede har mottatt; en tapt buffer betales på nytt for hele konteksten til 1,25 ganger inndataprisen.",
-        "inhibitCacheRewritesToggle": "Hindre omskriving av den bufrede delen",
-        "inhibitCacheRewritesNoPermission": "For å endre dette kreves tillatelsen «{{permission}}».",
-        "inhibitCostlierModels": "Dyrere modeller",
-        "inhibitCostlierModelsHint": "På: modeller som er dyrere enn den klienten ba om, utelates, også reservemodeller.",
-        "inhibitCostlierModelsToggle": "Hindre levering av en dyrere modell",
         "usageAlerts": {
           "title": "Forbruksvarsler",
           "hint": "Kvotetokenvarselet teller hver UTC-time; de to andre overvåker de siste 60 minuttene og sjekkes hvert minutt.",
@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "n/a",
-        "traceLog": "Spor logg",
-        "compactor": "Compactor",
-        "cacheSwitch": "Modellendring",
-        "details": "Detaljer"
+        "traceLog": "Spor logg"
       },
       "fields": {
         "recordId": "Posten-ID",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Output tokens",
         "totalTokens": "Totalt antall tokens",
         "costUsd": "Kostnad (USD)",
-        "costUnknown": "Ukjent",
         "latency": "Latens",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/sek",
@@ -4243,7 +4239,6 @@
         "step": "Trinn",
         "noSteps": "Ingen komprimeringssteg ble utført.",
         "summaryModel": "Oppsummeringsmodell",
-        "summaryCost": "Oppsummeringskostnad",
         "summaryCached": "hurtigbuffer"
       },
       "cacheSwitch": {
@@ -4317,28 +4312,16 @@
     },
     "summary": {
       "title": "Sammendrag av kallet",
-      "rows": {
-        "request": "Forespørsel",
-        "decision": "Beslutning",
-        "response": "Svar",
-        "cost": "Kostnad og besparelse",
-        "parent": "Del av"
-      },
       "notRecorded": "ikke registrert",
-      "askedFor": "Ba om",
-      "askedNone": "Ingen modell forespurt",
       "auto": "ruteren valgte modellen",
       "messages": "Meldinger",
       "tools": "Verktøy",
       "maxOutput": "Maks. utdata",
       "thinking": "Resonnering",
       "inputProvider": "Input-tokens (talt av leverandøren)",
-      "fromCache": "hvorav fra hurtigbufferen",
       "estimateBefore": "Routerly-estimat før optimizers",
       "estimateAfterOptimizers": "Routerly-estimat etter optimizers",
       "estimateAfterCompactor": "Routerly-estimat etter compactoren",
-      "served": "Levert",
-      "differs": "Annerledes enn den forespurte modellen ({{model}})",
       "reason": {
         "exception": "en unntaksregel sendte kallet hit",
         "client_model_required": "klienten oppga denne modellen, og ruteren krever den",
@@ -4360,21 +4343,13 @@
       "applied": "Kallinnstillinger",
       "toolCalls": "Verktøykall",
       "stopReason": "Årsak til stopp",
-      "providerTime": "Leverandørens tid",
       "routingTime": "Rutingtid (sum)",
-      "subscription": "Abonnement: betalt via kvote, ingen pris per kall",
-      "costUnknown": "Kostnad ikke tilgjengelig",
-      "routingCost": "ruting {{cost}}",
-      "quotaAfter": "Kvote etter kallet (hele kontoen)",
       "resets": "nullstilles {{at}}",
       "optimizersSaved": "Spart av optimizers (estimat)",
       "optimizersCost": "Kostnad spart av optimizers (estimat)",
       "tokens": "tokens",
       "compactorSaved": "Spart av compactoren (estimat)",
-      "compactorWindow": "Compactorens vindu",
-      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Kostnad for compactorens sammendrag",
-      "cacheRead": "Lest fra hurtigbufferen",
       "cacheSaved": "Spart av hurtigbufferen (estimat)",
       "comparisonTitle": "Sammenligning med den forespurte modellen",
       "comparison": "Samme tokens til prisen for {{model}} (estimat): {{cost}}, {{delta}} ({{percent}} %)",
@@ -4410,6 +4385,92 @@
         "stop_sequence": "Nådde en stoppsekvens"
       },
       "notServed": "Ingen modell kalt: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Forespørsel: hva klienten ba om",
+        "decision": "Router-beslutning: hvilken modell og hvorfor",
+        "provider": "Provider-anrop: hvordan den svarte",
+        "optimizations": "Optimaliseringer: hva Routerly endret i forespørselen",
+        "cost": "Kostnad: hva det kostet",
+        "technical": "Tekniske data",
+        "parent": "Del av en klientforespørsel"
+      },
+      "summary": {
+        "model": "Modell",
+        "noModelCalled": "ingen modell ble kalt",
+        "chosenByRouter": "valgt av routeren",
+        "differs": "Forskjellig fra den forespurte modellen",
+        "totalLatency": "Total latenstid",
+        "totalLatencyHint": "Fra forespørselen ankommer til svaret er fullført: routing, optimizers, compactor og provider.",
+        "requestTotal": "Totalt for forespørselen",
+        "requestTotalHint": "Hvert kall i forespørselen: det serverte kallet, mislykkede forsøk, routing, compactor og guardrail. Et abonnement gir kvote, ikke penger.",
+        "callCost": "Kostnad for dette kallet",
+        "subscriptionPlus": "{{amount}} pluss abonnementskvote"
+      },
+      "request": {
+        "stream": "Strømming"
+      },
+      "decision": {
+        "reason": "Årsak",
+        "effort": "Sendt innsats",
+        "failedAttempts": "Mislykkede forsøk",
+        "routingCalls": "Routing-kall",
+        "noRoutingCalls": "Ingen routing-kall: modellen ble valgt uten å spørre en modell.",
+        "tier": "Nivå",
+        "tierLevel": {
+          "low": "lav",
+          "medium": "middels",
+          "high": "høy"
+        },
+        "tierSource": {
+          "router": "valgt av routeren",
+          "profile": "satt av profilen"
+        }
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Prompt-cache",
+        "latency": "Provider-latenstid",
+        "latencyHint": "Fra kallet til provider til slutten av svaret; routing er ikke inkludert.",
+        "ttftHint": "Fra kallet til provider til den første delen av svaret.",
+        "speed": "Genereringshastighet",
+        "speedHint": "Utgående tokens per sekund, fra første del til svarets slutt.",
+        "notCalled": "Ingen provider-anrop: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly-estimat (omtrent 4 tegn per token)",
+        "partial": "Delvis: bilder og dokumenter telles ikke.",
+        "none": "Ingen optimalisering for denne forespørselen."
+      },
+      "cost": {
+        "subscription": "Abonnement",
+        "call": "Modellkall",
+        "routing": "Routing-kall ({{count}})",
+        "partial": {
+          "subscription": "Totalen inkluderer ikke brukt abonnementskvote.",
+          "cost_unknown": "Delvis: noen kostnader er ukjente."
+        },
+        "cacheSwitch": "Cache-omskriving etter modellendring"
+      },
+      "technical": {
+        "traceId": "Spor-ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "ikke tilgjengelig: provider rapporterte ingen tokens",
+        "no_output": "ikke tilgjengelig: ingen utgående tokens",
+        "not_streamed": "ikke tilgjengelig: responsen ble ikke streamet",
+        "not_measured": "ikke tilgjengelig: ikke målt på denne stien",
+        "single_chunk": "ikke tilgjengelig: svaret kom i én del",
+        "not_recorded": "ikke tilgjengelig: ikke registrert, kallet er eldre enn denne versjonen",
+        "no_trace": "ikke tilgjengelig: spor ikke registrert",
+        "own_call": "ikke tilgjengelig: totalen er i klientforespørselen",
+        "cache_not_reported": "ikke rapportert av provider",
+        "quota_not_reported": "kvote ikke rapportert av provider",
+        "not_called": "ingen kostnad: modellen ble ikke kalt",
+        "cost_unknown": "ukjent"
+      }
     },
     "breakdown": {
       "label": "Rangering etter",
@@ -5053,7 +5114,7 @@
       "verbosity": "Detaljnivå"
     },
     "reason": {
-      "client_kept": "klientverdi beholdt",
+      "client_kept": "beholdt som klienten satte det",
       "unsupported": "ikke støttet av modellen",
       "invalid": "ugyldig verdi",
       "tools_unsupported": "modellen godtar ikke effort med verktøy"
@@ -5070,8 +5131,7 @@
       "messages": "Meldinger",
       "thresholds": "Terskler",
       "desired": "Konfigurert",
-      "skipped": "hoppet over",
-      "none": "ingen innstillinger",
+      "none": "Ingen parametere ble endret",
       "yes": "ja",
       "no": "nei",
       "policyStatus": {

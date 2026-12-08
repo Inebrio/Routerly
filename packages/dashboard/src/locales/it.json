@@ -4233,10 +4233,7 @@
       },
       "sections": {
         "tokensUnknown": "n/d",
-        "traceLog": "Log di traccia",
-        "compactor": "Compactor",
-        "cacheSwitch": "Cambio di modello",
-        "details": "Dettagli"
+        "traceLog": "Log di traccia"
       },
       "fields": {
         "recordId": "ID record",
@@ -4252,7 +4249,6 @@
         "outputTokens": "Token in uscita",
         "totalTokens": "Token totali",
         "costUsd": "Costo (USD)",
-        "costUnknown": "Sconosciuto",
         "latency": "Latenza",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4282,7 +4278,6 @@
         "step": "Passo",
         "noSteps": "Nessun passaggio di compattazione eseguito.",
         "summaryModel": "Modello riepilogativo",
-        "summaryCost": "Costo riepilogativo",
         "summaryCached": "in cache"
       },
       "cacheSwitch": {
@@ -4356,28 +4351,16 @@
     },
     "summary": {
       "title": "Riepilogo della chiamata",
-      "rows": {
-        "request": "Richiesta",
-        "decision": "Decisione",
-        "response": "Risposta",
-        "cost": "Costo e risparmio",
-        "parent": "Parte di"
-      },
       "notRecorded": "non registrato",
-      "askedFor": "Chiesto",
-      "askedNone": "Nessun modello richiesto",
       "auto": "ha scelto il router",
       "messages": "Messaggi",
       "tools": "Tool",
       "maxOutput": "Output massimo",
       "thinking": "Ragionamento",
       "inputProvider": "Token in ingresso (contati dal provider)",
-      "fromCache": "di cui da cache",
       "estimateBefore": "Stima Routerly prima degli optimizer",
       "estimateAfterOptimizers": "Stima Routerly dopo gli optimizer",
       "estimateAfterCompactor": "Stima Routerly dopo il compactor",
-      "served": "Servito",
-      "differs": "Diverso dal modello richiesto ({{model}})",
       "reason": {
         "exception": "una regola di eccezione ha mandato qui la chiamata",
         "client_model_required": "il client ha indicato questo modello e il router lo impone",
@@ -4399,21 +4382,13 @@
       "applied": "Impostazioni di chiamata",
       "toolCalls": "Chiamate a tool",
       "stopReason": "Motivo di arresto",
-      "providerTime": "Tempo del provider",
       "routingTime": "Tempo di routing (somma)",
-      "subscription": "Abbonamento: pagato a quota, nessun prezzo per chiamata",
-      "costUnknown": "Costo non disponibile",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Quota dopo la chiamata (intero account)",
       "resets": "si azzera {{at}}",
       "optimizersSaved": "Risparmiato dagli optimizer (stima)",
       "optimizersCost": "Risparmio in costo dagli optimizer (stima)",
       "tokens": "token",
       "compactorSaved": "Risparmiato dal compactor (stima)",
-      "compactorWindow": "Finestra del compactor",
-      "compactorWindowOf": "{{model}}, {{window}} token",
       "compactorSummaryCost": "Costo del riassunto del compactor",
-      "cacheRead": "Letti da cache",
       "cacheSaved": "Risparmiato dalla cache (stima)",
       "comparisonTitle": "Confronto con il modello richiesto",
       "comparison": "Stessi token al prezzo di {{model}} (stima): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4449,6 +4424,92 @@
         "stop_sequence": "Sequenza di stop raggiunta"
       },
       "notServed": "Nessun modello chiamato: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Richiesta: cosa ha chiesto il client",
+        "decision": "Decisione del router: quale modello e perché",
+        "provider": "Chiamata al provider: come ha risposto",
+        "optimizations": "Ottimizzazioni: cosa ha cambiato Routerly nella richiesta",
+        "cost": "Costo: quanto è costato",
+        "technical": "Dati tecnici",
+        "parent": "Parte di una richiesta del client"
+      },
+      "summary": {
+        "model": "Modello",
+        "noModelCalled": "nessun modello chiamato",
+        "chosenByRouter": "scelto dal router",
+        "differs": "Diverso dal modello richiesto",
+        "totalLatency": "Latenza totale",
+        "totalLatencyHint": "Dall'arrivo della richiesta alla fine della risposta: routing, optimizer, compactor e provider.",
+        "requestTotal": "Totale della richiesta",
+        "requestTotalHint": "Tutte le chiamate della richiesta: quella servita, i tentativi falliti, il routing, la compattazione e i guardrail. Un abbonamento aggiunge quota, non dollari.",
+        "callCost": "Costo di questa chiamata",
+        "subscriptionPlus": "{{amount}} più quota dell'abbonamento"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Motivo",
+        "effort": "Effort inviato",
+        "failedAttempts": "Tentativi falliti",
+        "routingCalls": "Chiamate di routing",
+        "noRoutingCalls": "Nessuna chiamata di routing: il modello è stato scelto senza interrogare un modello.",
+        "tier": "Livello",
+        "tierLevel": {
+          "low": "basso",
+          "medium": "medio",
+          "high": "alto"
+        },
+        "tierSource": {
+          "router": "scelto dal router",
+          "profile": "impostato dal profilo"
+        }
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Token",
+        "cache": "Cache del prompt",
+        "latency": "Latenza del provider",
+        "latencyHint": "Dalla chiamata al provider alla fine della sua risposta; il routing non è compreso.",
+        "ttftHint": "Dalla chiamata al provider al primo blocco della risposta.",
+        "speed": "Velocità di generazione",
+        "speedHint": "Token in uscita al secondo, dal primo blocco alla fine della risposta.",
+        "notCalled": "Nessuna chiamata al provider: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Stima Routerly (circa 4 caratteri per token)",
+        "partial": "Parziale: immagini e documenti non sono contati.",
+        "none": "Nessuna ottimizzazione su questa richiesta."
+      },
+      "cost": {
+        "subscription": "Abbonamento",
+        "call": "Chiamata al modello",
+        "routing": "Chiamate di routing ({{count}})",
+        "partial": {
+          "subscription": "Il totale non comprende la quota di abbonamento usata.",
+          "cost_unknown": "Parziale: alcuni costi non sono noti."
+        },
+        "cacheSwitch": "Riscrittura della cache per cambio modello"
+      },
+      "technical": {
+        "traceId": "ID traccia"
+      },
+      "unavailable": {
+        "tokens_unknown": "non disponibile: token non riportati dal provider",
+        "no_output": "non disponibile: nessun token in uscita",
+        "not_streamed": "non disponibile: risposta non in streaming",
+        "not_measured": "non disponibile: non misurato su questo percorso",
+        "single_chunk": "non disponibile: risposta arrivata in un solo blocco",
+        "not_recorded": "non disponibile: non registrato, chiamata precedente a questa versione",
+        "no_trace": "non disponibile: traccia non registrata",
+        "own_call": "non disponibile: il totale è sulla richiesta del client",
+        "cache_not_reported": "non riportata dal provider",
+        "quota_not_reported": "quota non riportata dal provider",
+        "not_called": "nessun costo: modello non chiamato",
+        "cost_unknown": "non noto"
+      }
     },
     "breakdown": {
       "label": "Classifica per",
@@ -5092,7 +5153,7 @@
       "verbosity": "Verbosità"
     },
     "reason": {
-      "client_kept": "valore client mantenuto",
+      "client_kept": "lasciato il valore del client",
       "unsupported": "non supportato dal modello",
       "invalid": "valore non valido",
       "tools_unsupported": "il modello non accetta l'effort con i tool"
@@ -5109,8 +5170,7 @@
       "messages": "Messaggi",
       "thresholds": "Soglie",
       "desired": "Configurato",
-      "skipped": "saltato",
-      "none": "nessuna impostazione",
+      "none": "Nessun parametro cambiato",
       "yes": "sì",
       "no": "no",
       "policyStatus": {

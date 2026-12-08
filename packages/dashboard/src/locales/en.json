@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "n/a",
-        "traceLog": "Trace log",
-        "compactor": "Compactor",
-        "cacheSwitch": "Model change",
-        "details": "Details"
+        "traceLog": "Trace log"
       },
       "fields": {
         "recordId": "Record ID",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Output tokens",
         "totalTokens": "Total tokens",
         "costUsd": "Cost (USD)",
-        "costUnknown": "Unknown",
         "latency": "Latency",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4243,7 +4239,6 @@
         "step": "Step",
         "noSteps": "No compaction step ran.",
         "summaryModel": "Summary model",
-        "summaryCost": "Summary cost",
         "summaryCached": "cached"
       },
       "cacheSwitch": {
@@ -4317,28 +4312,16 @@
     },
     "summary": {
       "title": "Call summary",
-      "rows": {
-        "request": "Request",
-        "decision": "Decision",
-        "response": "Response",
-        "cost": "Cost and savings",
-        "parent": "Part of"
-      },
       "notRecorded": "not recorded",
-      "askedFor": "Asked for",
-      "askedNone": "No model requested",
       "auto": "the router chose the model",
       "messages": "Messages",
       "tools": "Tools",
       "maxOutput": "Max output",
       "thinking": "Thinking",
       "inputProvider": "Input tokens (counted by the provider)",
-      "fromCache": "of which from cache",
       "estimateBefore": "Routerly estimate before optimizers",
       "estimateAfterOptimizers": "Routerly estimate after optimizers",
       "estimateAfterCompactor": "Routerly estimate after compactor",
-      "served": "Served",
-      "differs": "Different from the model requested ({{model}})",
       "reason": {
         "exception": "an exception rule sent the call here",
         "client_model_required": "the client named this model and the router requires it",
@@ -4360,21 +4343,13 @@
       "applied": "Call settings",
       "toolCalls": "Tool calls",
       "stopReason": "Stop reason",
-      "providerTime": "Provider time",
       "routingTime": "Routing time (sum)",
-      "subscription": "Subscription: paid by quota, no price per call",
-      "costUnknown": "Cost not available",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Quota after the call (whole account)",
       "resets": "resets {{at}}",
       "optimizersSaved": "Optimizers saved (estimate)",
       "optimizersCost": "Optimizers saved in cost (estimate)",
       "tokens": "tokens",
       "compactorSaved": "Compactor saved (estimate)",
-      "compactorWindow": "Compactor window",
-      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Compactor summary cost",
-      "cacheRead": "Read from cache",
       "cacheSaved": "Cache saved (estimate)",
       "comparisonTitle": "Compared with the requested model",
       "comparison": "Same tokens at the price of {{model}} (estimate): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4410,6 +4385,92 @@
         "stop_sequence": "Reached a stop sequence"
       },
       "notServed": "No model called: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Request: what the client asked",
+        "decision": "Router decision: which model and why",
+        "provider": "Provider call: how it answered",
+        "optimizations": "Optimizations: what Routerly changed in the request",
+        "cost": "Cost: what it cost",
+        "technical": "Technical data",
+        "parent": "Part of a client request"
+      },
+      "summary": {
+        "model": "Model",
+        "noModelCalled": "no model called",
+        "chosenByRouter": "chosen by the router",
+        "differs": "Different from the requested model",
+        "totalLatency": "Total latency",
+        "totalLatencyHint": "From the arrival of the request to the end of the answer: routing, optimizers, compactor and provider.",
+        "requestTotal": "Request total",
+        "requestTotalHint": "Every call of the request: the served call, failed attempts, routing, compaction and guardrail. A subscription adds quota, not dollars.",
+        "callCost": "Cost of this call",
+        "subscriptionPlus": "{{amount}} plus subscription quota"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Reason",
+        "effort": "Effort sent",
+        "failedAttempts": "Failed attempts",
+        "routingCalls": "Routing calls",
+        "noRoutingCalls": "No routing calls: the model was chosen without asking a model.",
+        "tier": "Tier",
+        "tierLevel": {
+          "low": "low",
+          "medium": "medium",
+          "high": "high"
+        },
+        "tierSource": {
+          "router": "chosen by the router",
+          "profile": "set by the profile"
+        }
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Prompt cache",
+        "latency": "Provider latency",
+        "latencyHint": "From the call to the provider to the end of its answer; routing is not included.",
+        "ttftHint": "From the call to the provider to the first chunk of the answer.",
+        "speed": "Generation speed",
+        "speedHint": "Output tokens a second, from the first chunk to the end of the answer.",
+        "notCalled": "No provider call: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly estimate (about 4 characters a token)",
+        "partial": "Partial: images and documents are not counted.",
+        "none": "No optimization on this request."
+      },
+      "cost": {
+        "subscription": "Subscription",
+        "call": "Model call",
+        "routing": "Routing calls ({{count}})",
+        "partial": {
+          "subscription": "The total leaves out the subscription quota used.",
+          "cost_unknown": "Partial: some costs are not known."
+        },
+        "cacheSwitch": "Cache rewrite after a model change"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "not available: the provider reported no tokens",
+        "no_output": "not available: no output tokens",
+        "not_streamed": "not available: response not streamed",
+        "not_measured": "not available: not measured on this path",
+        "single_chunk": "not available: the answer came in one chunk",
+        "not_recorded": "not available: not recorded, the call predates this version",
+        "no_trace": "not available: trace not recorded",
+        "own_call": "not available: the total is on the client request",
+        "cache_not_reported": "not reported by the provider",
+        "quota_not_reported": "quota not reported by the provider",
+        "not_called": "no cost: model not called",
+        "cost_unknown": "not known"
+      }
     },
     "breakdown": {
       "label": "Ranking by",
@@ -5053,7 +5114,7 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
+      "client_kept": "left as the client set it",
       "unsupported": "not supported by the model",
       "invalid": "invalid value",
       "tools_unsupported": "the model takes no effort with tools"
@@ -5070,8 +5131,7 @@
       "messages": "Messages",
       "thresholds": "Thresholds",
       "desired": "Configured",
-      "skipped": "skipped",
-      "none": "no settings",
+      "none": "No parameter changed",
       "yes": "yes",
       "no": "no",
       "policyStatus": {
