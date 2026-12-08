@@ -4499,7 +4499,7 @@
       "uncorrelatedHint": "Táto udalosť nemá ID záznamu, takže sa zobrazuje samostatne a nikdy sa nespojí s inou požiadavkou.",
       "unknownCost": "Náklad neznámy",
       "noRouter": "Žiadny router",
-      "cost": "Cost",
+      "cost": "Náklady",
       "gateway": "Brána",
       "anonymous": "Anonymný",
       "byUser": "Osobný token",
@@ -4533,6 +4533,17 @@
         "guardrail": "Kontrola guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Požiadavka",
+      "open": "Podrobnosti tejto požiadavky",
+      "callsSub": "Úspešné: {{succeeded}} · neúspešné: {{failed}} · zablokované: {{blocked}}",
+      "costSub": "Iba úspešné volania",
+      "unpriced": "Volania s neznámou cenou: {{count}}",
+      "duration": "Trvanie",
+      "durationSub": "Od prvého volania po posledné",
+      "models": "Modely",
+      "notFound": "Táto požiadavka nie je v histórii využitia."
     }
   },
   "playground": {

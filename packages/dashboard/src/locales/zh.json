@@ -4497,7 +4497,7 @@
       "uncorrelatedHint": "该事件没有跟踪ID，因此单独显示，且不会与其他请求合并。",
       "unknownCost": "成本未知",
       "noRouter": "无路由器",
-      "cost": "Cost",
+      "cost": "成本",
       "gateway": "网关",
       "anonymous": "匿名",
       "byUser": "个人令牌",
@@ -4531,6 +4531,17 @@
         "guardrail": "正在检查防护规则",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "请求",
+      "open": "此请求的详情",
+      "callsSub": "成功 {{succeeded}} · 失败 {{failed}} · 已拦截 {{blocked}}",
+      "costSub": "仅成功的调用",
+      "unpriced": "价格未知的调用：{{count}}",
+      "duration": "时长",
+      "durationSub": "从第一次调用到最后一次",
+      "models": "模型",
+      "notFound": "使用记录中没有此请求。"
     }
   },
   "playground": {

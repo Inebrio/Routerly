@@ -1483,6 +1483,8 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     expect(byTrace.record.id).toBe('b')
     expect(byTrace.events.map((e: { recordId?: string }) => e.recordId).sort()).toEqual(['b', 'b2'])
     expect(byTrace.record).toMatchObject({ cost: null })
+    // The recap of the whole request (ROUT-992).
+    expect(byTrace.timeline.summary).toMatchObject({ calls: 2, models: ['openai/gpt-4o-mini'] })
   })
 
   it('declares a call without trace and answers a clear error for an unknown id', async () => {

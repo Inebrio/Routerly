@@ -5,6 +5,7 @@
 
 import type { CacheSwitchStat, CallOutcome, RoutingPurpose, TraceEntry } from './config.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
+import type { TokenTotals } from './quota-consumption.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
 export type TimelineEventKind = 'attempt' | 'routing' | 'guardrail' | 'judge' | 'compaction' | 'rewrite' | 'mcp' | 'proxy';
@@ -115,6 +116,24 @@ export interface TimelineGroup {
   /** Sum of the known event costs; null when every cost is unknown */
   cost: number | null;
   events: TimelineEvent[];
+  /** Recap of the whole request (ROUT-992): only on GET /api/timeline/:id, never in the list. */
+  summary?: TimelineSummary;
+}
+
+/** Totals over the calls of one request (ROUT-992). Cost and duration are the group's own `cost` and `durationMs`. */
+export interface TimelineSummary {
+  /** Every event of the request: Routerly's own calls, attempts, MCP calls and proxy routes. */
+  calls: number;
+  succeeded: number;
+  /** Neither a success nor a block, as the error count of /api/usage. */
+  failed: number;
+  blocked: number;
+  /** Distinct models called, in the order they were first used. */
+  models: string[];
+  /** Tokens of every model call of the request, failed attempts and Routerly's own calls included. */
+  tokens: TokenTotals;
+  /** Successful calls left out of `cost` because their price is unknown. */
+  unpricedCalls: number;
 }
 
 /**

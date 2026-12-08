@@ -339,6 +339,16 @@ describe('GET /api/timeline/:id', () => {
     expect(res.body).not.toContain('SECRET')
   })
 
+  it('carries the recap of the whole request; the list does not (ROUT-992)', async () => {
+    setupData(fallbackUsage())
+    expect((await get('/api/timeline/tr1')).json().summary).toEqual({
+      calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['m1'],
+      tokens: { calls: 3, inputTokens: 300, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 150, unknownTokenCalls: 0 },
+      unpricedCalls: 0,
+    })
+    expect((await get('/api/timeline?period=all')).json().groups[0]).not.toHaveProperty('summary')
+  })
+
   it('resolves an uncorrelated record and an activity event by id', async () => {
     setupData(fallbackUsage(), [{ id: 'm1', timestamp: T('01'), kind: 'mcp', outcome: 'success', durationMs: 5, name: 'list_routers' }])
     expect((await get('/api/timeline/solo')).json()).toMatchObject({ id: 'solo', correlated: false })

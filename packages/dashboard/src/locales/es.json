@@ -4498,7 +4498,7 @@
       "uncorrelatedHint": "Este evento no tiene ID de traza, por lo que se muestra solo y nunca se combina con otra solicitud.",
       "unknownCost": "Costo desconocido",
       "noRouter": "Sin router",
-      "cost": "Cost",
+      "cost": "Coste",
       "gateway": "Pasarela",
       "anonymous": "Anónimo",
       "byUser": "Token personal",
@@ -4532,6 +4532,17 @@
         "guardrail": "Comprobando guardarraíles",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Solicitud",
+      "open": "Detalles de esta solicitud",
+      "callsSub": "{{succeeded}} correctas · {{failed}} con error · {{blocked}} bloqueadas",
+      "costSub": "Solo llamadas correctas",
+      "unpriced": "Llamadas con precio desconocido: {{count}}",
+      "duration": "Duración",
+      "durationSub": "De la primera llamada a la última",
+      "models": "Modelos",
+      "notFound": "Esta solicitud no está en el historial de uso."
     }
   },
   "playground": {

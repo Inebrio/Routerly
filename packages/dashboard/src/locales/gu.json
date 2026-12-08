@@ -4497,7 +4497,7 @@
       "uncorrelatedHint": "આ ઘટના પાસે ટ્રેસ આઈડી નથી, તેથી તે એકલી બતાવવામાં આવે છે અને કોઈ બીજી વિનંતિ સાથે મર્જ થતું નથી.",
       "unknownCost": "લાગત અજ્ઞાત",
       "noRouter": "કોઈ રાઉટર નથી",
-      "cost": "Cost",
+      "cost": "ખર્ચ",
       "gateway": "ગેટવે",
       "anonymous": "અનામી",
       "byUser": "વ્યક્તિગત ટોકન",
@@ -4531,6 +4531,17 @@
         "guardrail": "ગાર્ડરેલ્સ તપાસી રહ્યા છીએ",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "વિનંતી",
+      "open": "આ વિનંતીની વિગતો",
+      "callsSub": "સફળ: {{succeeded}} · નિષ્ફળ: {{failed}} · અવરોધિત: {{blocked}}",
+      "costSub": "ફક્ત સફળ કૉલ",
+      "unpriced": "અજ્ઞાત કિંમતવાળા કૉલ: {{count}}",
+      "duration": "અવધિ",
+      "durationSub": "પ્રથમ કૉલથી છેલ્લા સુધી",
+      "models": "મોડેલ",
+      "notFound": "આ વિનંતી વપરાશ ઇતિહાસમાં નથી."
     }
   },
   "playground": {

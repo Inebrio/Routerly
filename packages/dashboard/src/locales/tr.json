@@ -4497,7 +4497,7 @@
       "uncorrelatedHint": "Bu olayda iz kimliği yok, bu yüzden yalnız gösterilir ve başka bir istekle asla birleştirilmez.",
       "unknownCost": "Maliyet bilinmiyor",
       "noRouter": "Yönlendirici yok",
-      "cost": "Cost",
+      "cost": "Maliyet",
       "gateway": "Ağ geçidi",
       "anonymous": "Anonim",
       "byUser": "Kişisel belirteç",
@@ -4531,6 +4531,17 @@
         "guardrail": "Guardrail'ler kontrol ediliyor",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "İstek",
+      "open": "Bu isteğin ayrıntıları",
+      "callsSub": "Başarılı: {{succeeded}} · başarısız: {{failed}} · engellenen: {{blocked}}",
+      "costSub": "Yalnızca başarılı çağrılar",
+      "unpriced": "Fiyatı bilinmeyen çağrılar: {{count}}",
+      "duration": "Süre",
+      "durationSub": "İlk çağrıdan sonuncusuna",
+      "models": "Modeller",
+      "notFound": "Bu istek kullanım geçmişinde yok."
     }
   },
   "playground": {

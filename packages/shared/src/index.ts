@@ -301,7 +301,7 @@ export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 // Unified call timeline (ROUT-563)
 export { TIMELINE_EVENT_KINDS } from './types/timeline.js';
 export type {
-  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, InFlightRequest,
+  TimelineEventKind, ActivityKind, ActivityOutcome, ActivityRecord, TimelineEvent, TimelineGroup, TimelineSummary, InFlightRequest,
 } from './types/timeline.js';
 
 // Experiments: A/B tests that pick a whole router per request (T70)

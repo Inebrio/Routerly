@@ -4498,7 +4498,7 @@
       "uncorrelatedHint": "אירוע זה אינו מכיל מזהה עקבות, ולכן מוצג לבד ולעולם לא מאוחד עם בקשה אחרת.",
       "unknownCost": "עלות לא ידועה",
       "noRouter": "אין router",
-      "cost": "Cost",
+      "cost": "עלות",
       "gateway": "שער",
       "anonymous": "אנונימי",
       "byUser": "אסימון אישי",
@@ -4532,6 +4532,17 @@
         "guardrail": "בודק guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "בקשה",
+      "open": "פרטי הבקשה הזו",
+      "callsSub": "הצליחו: {{succeeded}} · נכשלו: {{failed}} · נחסמו: {{blocked}}",
+      "costSub": "קריאות מוצלחות בלבד",
+      "unpriced": "קריאות במחיר לא ידוע: {{count}}",
+      "duration": "משך",
+      "durationSub": "מהקריאה הראשונה ועד האחרונה",
+      "models": "מודלים",
+      "notFound": "הבקשה הזו אינה בהיסטוריית השימוש."
     }
   },
   "playground": {

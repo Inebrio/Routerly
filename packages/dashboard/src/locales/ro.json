@@ -4532,6 +4532,17 @@
         "guardrail": "Se verifică guardrail-urile",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Cerere",
+      "open": "Detaliile acestei cereri",
+      "callsSub": "Reușite: {{succeeded}} · eșuate: {{failed}} · blocate: {{blocked}}",
+      "costSub": "Doar apelurile reușite",
+      "unpriced": "Apeluri cu preț necunoscut: {{count}}",
+      "duration": "Durată",
+      "durationSub": "De la primul apel la ultimul",
+      "models": "Modele",
+      "notFound": "Această cerere nu este în istoricul de utilizare."
     }
   },
   "playground": {
