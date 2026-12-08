@@ -12,7 +12,7 @@ export const CONFIG_EXPORT_FORMAT = 'routerly-config';
 export const CONFIG_EXPORT_VERSION = 1;
 export const CONFIG_EXPORT_SECTIONS = ['connections', 'models', 'spendGroups', 'profiles', 'routers', 'experiments'] as const;
 export type ConfigExportSection = (typeof CONFIG_EXPORT_SECTIONS)[number];
-/** Shortest passphrase accepted to encrypt the secrets block. */
+/** Shortest passphrase accepted to encrypt the secrets block, in Unicode code points after NFC normalisation. */
 export const CONFIG_PASSPHRASE_MIN_LENGTH = 12;
 
 /** Body of `POST /api/config/export`. */
@@ -27,22 +27,22 @@ export interface ConfigExportRequest {
 
 export interface ConfigExportSecrets {
   /** What the encrypted payload holds. */
-  contents: Array<'tokens' | 'credentials'>;
+  contains: { tokens: boolean; credentials: boolean };
   kdf: { name: 'scrypt'; N: number; r: number; p: number; salt: string };
   cipher: { name: 'aes-256-gcm'; iv: string; tag: string };
   /** Base64 ciphertext of a `ConfigExportSecretPayload`. */
   data: string;
 }
 
-/** A router or experiment token as exported: the stored token without the fields derived from its use. */
-export type ExportedToken = Omit<RouterToken, 'tokenSnippet' | 'createdAt' | 'lastUsedAt' | 'revision'>;
+/** A router or experiment token as exported: the stored token without the fields that move with its use. */
+export type ExportedToken = Omit<RouterToken, 'lastUsedAt' | 'revision'>;
 
-/** Plain text of `secrets.data`. */
+/** Plain text of `secrets.data`, keyed by the id of the router, experiment or connection. */
 export interface ConfigExportSecretPayload {
-  routerTokens?: Array<{ routerId: string; tokens: ExportedToken[] }>;
-  experimentTokens?: Array<{ experimentId: string; tokens: ExportedToken[] }>;
+  routerTokens?: Record<string, ExportedToken[]>;
+  experimentTokens?: Record<string, ExportedToken[]>;
   /** Credentials in the input shape of `POST /api/connections` (instance-encrypted fields decrypted to `*Plain`). */
-  connectionCredentials?: Array<{ connectionId: string; credentials: Record<string, unknown> }>;
+  connectionCredentials?: Record<string, Record<string, unknown>>;
 }
 
 export interface ConfigExportDocument {
@@ -50,6 +50,8 @@ export interface ConfigExportDocument {
   version: typeof CONFIG_EXPORT_VERSION;
   exportedAt: string;
   routerlyVersion: string;
+  /** Sections present in the file; an empty section is `[]`, a section not asked for is absent. */
+  sections: ConfigExportSection[];
   connections?: Array<Partial<ProviderConnection>>;
   models?: Array<Partial<ModelInstance>>;
   spendGroups?: Array<Partial<SpendGroupConfig>>;

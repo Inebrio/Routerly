@@ -33,6 +33,8 @@ export const API_ERROR_CODES = [
   'account_suspended',
   'rate_limited',
   'sso_busy',
+  'config_transfer_busy',
+  'config_credential_unreadable',
   'sso_provider_exists',
   'sso_provider_not_found',
   'sso_identity_locked',

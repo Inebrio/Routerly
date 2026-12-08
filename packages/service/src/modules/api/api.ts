@@ -632,7 +632,7 @@ const DATA_LOSS_MSG = 'This retention is stricter than the current one: records 
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
 
 /** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
-function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
+export function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
   const ids = req.dashUser?.routerIds;
   return !ids || (!!routerId && ids.has(routerId));
 }

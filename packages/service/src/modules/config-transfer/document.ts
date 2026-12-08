@@ -2,7 +2,7 @@ import type {
   ConfigExportDocument, ConfigExportSecretPayload, ConfigExportSection, ExperimentConfig, ExportedToken, ModelInstance,
   Profile, ProviderConnection, RouterConfig, RouterToken, SpendGroupConfig,
 } from '@routerly/shared';
-import { SAFE_CRED_FIELDS } from '../api/connections.js';
+import { CREDENTIAL_PLAIN_TO_ENC, SAFE_CRED_FIELDS } from '../api/connections.js';
 import { decryptCredential } from '../../lib/crypto-cred.js';
 
 /**
@@ -21,8 +21,8 @@ export const CONNECTION_EXPORT_FIELDS: Record<keyof ProviderConnection, FieldUse
 export const MODEL_EXPORT_FIELDS: Record<keyof ModelInstance, FieldUse> = {
   id: 'export', connectionId: 'export', upstreamModelId: 'export', cost: 'export', contextWindow: 'export',
   timeout: 'export', limits: 'export', capabilities: 'export', fieldOverrides: 'export', privacy: 'export', enabled: 'export',
-  conformance: 'skip', catalogDefaults: 'skip', source: 'skip', isNew: 'skip', unavailable: 'skip', unavailableBy: 'skip',
-  autoDisabled: 'skip',
+  catalogDefaults: 'export', source: 'export',
+  conformance: 'skip', isNew: 'skip', unavailable: 'skip', unavailableBy: 'skip', autoDisabled: 'skip',
 };
 
 export const SPEND_GROUP_EXPORT_FIELDS: Record<keyof SpendGroupConfig, FieldUse> = {
@@ -60,8 +60,9 @@ export const EXPERIMENT_EXPORT_FIELDS: Record<keyof ExperimentConfig, FieldUse> 
 };
 
 export const TOKEN_EXPORT_FIELDS: Record<keyof RouterToken, FieldUse> = {
-  id: 'export', token: 'export', expiresAt: 'export', models: 'export', labels: 'export', scopes: 'export', tags: 'export',
-  tokenSnippet: 'skip', createdAt: 'skip', lastUsedAt: 'skip', revision: 'skip',
+  id: 'export', token: 'export', tokenSnippet: 'export', createdAt: 'export', expiresAt: 'export', models: 'export',
+  labels: 'export', scopes: 'export', tags: 'export',
+  lastUsedAt: 'skip', revision: 'skip',
 };
 
 /**
@@ -71,9 +72,9 @@ export const TOKEN_EXPORT_FIELDS: Record<keyof RouterToken, FieldUse> = {
 export const EXPORT_PUBLIC_CRED_FIELDS: readonly string[] = SAFE_CRED_FIELDS.filter(f => f !== 'awsAccessKeyId');
 
 /** Credentials stored encrypted with the instance key, exported decrypted under their `POST /api/connections` input name. */
-const ENC_TO_PLAIN: Record<string, string> = {
-  oauthEnc: 'oauthPlain', refreshEnc: 'refreshPlain', cookieEnc: 'cookiePlain', cfClearanceEnc: 'cfClearancePlain',
-};
+const ENC_TO_PLAIN: Record<string, string> = Object.fromEntries(
+  Object.values(CREDENTIAL_PLAIN_TO_ENC).flat().map(([plain, enc]) => [enc, plain]),
+);
 
 /** A connection whose stored credential this instance cannot decrypt (secret changed since it was saved). */
 export class CredentialUnreadableError extends Error {
@@ -98,11 +99,10 @@ export interface ExportState {
   experiments?: ExperimentConfig[];
 }
 
-/** `null`/`undefined` = every router (no assignment), as `inRouterScope` in api.ts. */
-export type RouterScope = Set<string> | null | undefined;
-const inScope = (scope: RouterScope, routerId: string) => !scope || scope.has(routerId);
+/** Whether the caller may reach a router: `inRouterScope` of api.ts, bound to the request. */
+export type RouterScope = (routerId: string) => boolean;
 /** An experiment's tokens reach every variant's router, so they need all of them in scope. */
-const experimentInScope = (scope: RouterScope, e: ExperimentConfig) => e.variants.every(v => inScope(scope, v.routerId));
+const experimentInScope = (inScope: RouterScope, e: ExperimentConfig) => e.variants.every(v => inScope(v.routerId));
 
 function publicConnection(c: ProviderConnection): Partial<ProviderConnection> {
   const out = pick(c, CONNECTION_EXPORT_FIELDS);
@@ -112,7 +112,7 @@ function publicConnection(c: ProviderConnection): Partial<ProviderConnection> {
 }
 
 /** The clear-text sections. Routers outside the caller's scope are left out; the rest mirrors what the GET routes show. */
-export function buildSections(state: ExportState, sections: readonly ConfigExportSection[], scope: RouterScope): Partial<ConfigExportDocument> {
+export function buildSections(state: ExportState, sections: readonly ConfigExportSection[], inScope: RouterScope): Partial<ConfigExportDocument> {
   const has = (s: ConfigExportSection) => sections.includes(s);
   return {
     ...(has('connections') ? { connections: (state.connections ?? []).map(publicConnection) } : {}),
@@ -120,7 +120,7 @@ export function buildSections(state: ExportState, sections: readonly ConfigExpor
     ...(has('spendGroups') ? { spendGroups: (state.spendGroups ?? []).map(g => pick(g, SPEND_GROUP_EXPORT_FIELDS)) } : {}),
     // Built-in presets are code on every instance: only the operator's own profiles travel.
     ...(has('profiles') ? { profiles: (state.profiles ?? []).filter(p => !p.builtin).map(p => pick(p, PROFILE_EXPORT_FIELDS)) } : {}),
-    ...(has('routers') ? { routers: (state.routers ?? []).filter(r => inScope(scope, r.id)).map(r => pick(r, ROUTER_EXPORT_FIELDS)) } : {}),
+    ...(has('routers') ? { routers: (state.routers ?? []).filter(r => inScope(r.id)).map(r => pick(r, ROUTER_EXPORT_FIELDS)) } : {}),
     ...(has('experiments') ? { experiments: (state.experiments ?? []).map(e => pick(e, EXPERIMENT_EXPORT_FIELDS)) } : {}),
   };
 }
@@ -151,17 +151,19 @@ export function buildSecretPayload(
   state: ExportState,
   sections: readonly ConfigExportSection[],
   want: { tokens: boolean; credentials: boolean },
-  scope: RouterScope,
+  inScope: RouterScope,
 ): ConfigExportSecretPayload {
   const out: ConfigExportSecretPayload = {};
   if (want.tokens && sections.includes('routers')) {
-    out.routerTokens = (state.routers ?? []).filter(r => inScope(scope, r.id)).map(r => ({ routerId: r.id, tokens: exportedTokens(r.tokens) }));
+    out.routerTokens = Object.fromEntries((state.routers ?? []).filter(r => inScope(r.id)).map(r => [r.id, exportedTokens(r.tokens)]));
   }
   if (want.tokens && sections.includes('experiments')) {
-    out.experimentTokens = (state.experiments ?? []).filter(e => experimentInScope(scope, e)).map(e => ({ experimentId: e.id, tokens: exportedTokens(e.tokens) }));
+    out.experimentTokens = Object.fromEntries((state.experiments ?? []).filter(e => experimentInScope(inScope, e)).map(e => [e.id, exportedTokens(e.tokens)]));
   }
   if (want.credentials && sections.includes('connections')) {
-    out.connectionCredentials = (state.connections ?? []).map(c => ({ connectionId: c.id, credentials: secretCredentials(c) }));
+    out.connectionCredentials = Object.fromEntries(
+      (state.connections ?? []).map(c => [c.id, secretCredentials(c)] as const).filter(([, creds]) => Object.keys(creds).length > 0),
+    );
   }
   return out;
 }

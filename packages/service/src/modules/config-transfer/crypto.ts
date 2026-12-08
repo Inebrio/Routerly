@@ -12,8 +12,9 @@ export const KDF = { name: 'scrypt', N: 2 ** 17, r: 8, p: 1 } as const;
 const MAXMEM = 256 * 1024 * 1024;
 const KEY_LEN = 32;
 
+/** NFC, so the same phrase typed on another system (composed or decomposed accents) opens the file. */
 function scrypt(passphrase: string, salt: Buffer, opts: ScryptOptions): Promise<Buffer> {
-  return new Promise((resolve, reject) => scryptCb(passphrase, salt, KEY_LEN, opts, (err, key) => (err ? reject(err) : resolve(key))));
+  return new Promise((resolve, reject) => scryptCb(passphrase.normalize('NFC'), salt, KEY_LEN, opts, (err, key) => (err ? reject(err) : resolve(key))));
 }
 
 /** Refused because another derivation held the slot for the whole wait. */
@@ -53,17 +54,20 @@ export async function inKdfSlot<T>(fn: () => Promise<T>, waitMs = 30_000): Promi
   }
 }
 
-type Header = Pick<ConfigExportDocument, 'format' | 'version' | 'exportedAt' | 'routerlyVersion'>;
+type Header = Pick<ConfigExportDocument, 'format' | 'version' | 'exportedAt' | 'routerlyVersion' | 'sections'>;
 
-/** Additional authenticated data: the file header plus every parameter of the block except the tag. */
+/** Additional authenticated data: the file header plus every parameter of the block except the tag (an output). */
 function aad(header: Header, s: Omit<ConfigExportSecrets, 'data' | 'cipher'> & { cipher: { name: string; iv: string } }): Buffer {
-  const { format, version, exportedAt, routerlyVersion } = header;
-  return Buffer.from(canonicalJson({ format, version, exportedAt, routerlyVersion, contents: s.contents, kdf: s.kdf, cipher: { name: s.cipher.name, iv: s.cipher.iv } }));
+  const { format, version, exportedAt, routerlyVersion, sections } = header;
+  return Buffer.from(canonicalJson({
+    format, version, exportedAt, routerlyVersion, sections,
+    secrets: { contains: s.contains, kdf: s.kdf, cipher: { name: s.cipher.name, iv: s.cipher.iv } },
+  }));
 }
 
 export async function sealSecrets(
   header: Header,
-  contents: ConfigExportSecrets['contents'],
+  contains: ConfigExportSecrets['contains'],
   payload: ConfigExportSecretPayload,
   passphrase: string,
   waitMs?: number,
@@ -73,10 +77,10 @@ export async function sealSecrets(
   const key = await inKdfSlot(() => scrypt(passphrase, salt, { N: KDF.N, r: KDF.r, p: KDF.p, maxmem: MAXMEM }), waitMs);
   const kdf = { ...KDF, salt: salt.toString('base64') };
   const cipher = createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(aad(header, { contents, kdf, cipher: { name: 'aes-256-gcm', iv: iv.toString('base64') } }));
+  cipher.setAAD(aad(header, { contains, kdf, cipher: { name: 'aes-256-gcm', iv: iv.toString('base64') } }));
   const data = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
   return {
-    contents,
+    contains,
     kdf,
     cipher: { name: 'aes-256-gcm', iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64') },
     data: data.toString('base64'),

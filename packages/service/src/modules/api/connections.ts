@@ -120,6 +120,12 @@ function redactConnection(connection: ProviderConnection): Omit<ProviderConnecti
   return Object.keys(safe).length > 0 ? { ...rest, credentials: safe } : rest;
 }
 
+/** Input name -> stored name of the credentials encrypted with the instance key, per provider support level. */
+export const CREDENTIAL_PLAIN_TO_ENC: Record<'oauth' | 'web', Array<[string, string]>> = {
+  oauth: [['oauthPlain', 'oauthEnc'], ['refreshPlain', 'refreshEnc']],
+  web: [['cookiePlain', 'cookieEnc'], ['cfClearancePlain', 'cfClearanceEnc']],
+};
+
 /**
  * Encrypts plaintext oauth/web credential fields before persistence, per provider
  * supportLevel. `native`/`compatible` providers (e.g. plaintext `apiKey`) pass through
@@ -140,11 +146,7 @@ export function encryptConnectionCredentials(
   if (supportLevel !== 'oauth' && supportLevel !== 'web') return credentials;
 
   const result: Record<string, unknown> = { ...credentials };
-  const plainToEnc: Array<[string, string]> = supportLevel === 'oauth'
-    ? [['oauthPlain', 'oauthEnc'], ['refreshPlain', 'refreshEnc']]
-    : [['cookiePlain', 'cookieEnc'], ['cfClearancePlain', 'cfClearanceEnc']];
-
-  for (const [plainKey, encKey] of plainToEnc) {
+  for (const [plainKey, encKey] of CREDENTIAL_PLAIN_TO_ENC[supportLevel]) {
     const plain = result[plainKey];
     if (typeof plain === 'string') {
       result[encKey] = encryptCredential(plain);

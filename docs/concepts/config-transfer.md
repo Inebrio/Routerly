@@ -22,6 +22,7 @@ in only when you ask for them, and then they are encrypted with a passphrase you
   "version": 1,
   "exportedAt": "2026-12-08T10:00:00.000Z",
   "routerlyVersion": "0.6.2",
+  "sections": ["connections", "models", "spendGroups", "profiles", "routers", "experiments"],
   "connections": [ … ],
   "models": [ … ],
   "spendGroups": [ … ],
@@ -35,7 +36,7 @@ in only when you ask for them, and then they are encrypted with a passphrase you
 | Section | Contents | Left out |
 |---------|----------|----------|
 | `connections` | Provider, label, endpoint, quota and privacy settings; of the credentials only the non-secret cloud fields (region, Azure resource and deployment, Vertex project and location) | Every key, token or cookie, `awsAccessKeyId`, the catalog sync state |
-| `models` | Connection, upstream model, cost, context window, limits, capabilities, privacy, enabled | Conformance results, catalog defaults and catalog sync flags |
+| `models` | Connection, upstream model, cost, context window, limits, capabilities, privacy, enabled, catalog origin and defaults | Conformance results, the new/unavailable/auto-disabled flags of the catalog sync and of the tests |
 | `spendGroups` | Name, parent, routers, limits | `createdAt` and consumption |
 | `profiles` | Your own profiles | The built-in presets, which every instance has |
 | `routers` | The whole router configuration, with its id and slug | Tokens, members, Playground presets, derived fields (`effectiveRouting`, `routingWarnings`, `revision`) |
@@ -59,13 +60,16 @@ Two separate choices put secrets in the file:
   keeps encrypted with its own key (OAuth tokens, session cookies) are decrypted in memory and encrypted again for the
   file, so they can be read on another instance.
 
-Both need the `config:secrets` permission, which only the Admin role has, and a passphrase of at least 12 characters.
+Both need the `config:secrets` permission, which only the Admin role has, and a passphrase of at least 12 characters
+(Unicode characters, normalised to NFC, so the same phrase typed on another system opens the file). If a stored
+credential cannot be decrypted with the instance key, the export stops with `config_credential_unreadable` instead of
+writing a file without it.
 
 The secrets are stored in one `secrets` block:
 
 ```json
 "secrets": {
-  "contents": ["tokens", "credentials"],
+  "contains": { "tokens": true, "credentials": true },
   "kdf": { "name": "scrypt", "N": 131072, "r": 8, "p": 1, "salt": "…" },
   "cipher": { "name": "aes-256-gcm", "iv": "…", "tag": "…" },
   "data": "…"
@@ -74,7 +78,7 @@ The secrets are stored in one `secrets` block:
 
 - The passphrase becomes a key with **scrypt** (N = 2^17, r = 8, p = 1, a random salt per file).
 - The secrets are encrypted with **AES-256-GCM**. The authenticated data is the file header (`format`, `version`,
-  `exportedAt`, `routerlyVersion`) and the block parameters: changing any of them, the ciphertext or the tag makes the
+  `exportedAt`, `routerlyVersion`, `sections`) and the block parameters: changing any of them, the ciphertext or the tag makes the
   decryption fail. A wrong passphrase fails the same way.
 - The passphrase is never stored, never written in a log or in the audit log, and never returned.
 

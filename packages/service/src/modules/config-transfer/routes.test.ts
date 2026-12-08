@@ -24,9 +24,13 @@ vi.mock('../auth/jwt.js', () => ({
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 vi.mock('../../lib/crypto-cred.js', () => ({
   encryptCredential: vi.fn((v: string) => `enc:${v}`),
-  decryptCredential: vi.fn((v: string) => `plain-${v}`),
+  decryptCredential: vi.fn((v: string) => { if (v === 'BROKEN') throw new Error('bad tag'); return `plain-${v}` }),
   loadCredentialKey: vi.fn(),
 }))
+vi.mock('../tokens/tokens.js', async (orig) => {
+  const real = await orig<typeof import('../tokens/tokens.js')>()
+  return { ...real, audienceOf: vi.fn(real.audienceOf), authenticateToken: vi.fn(real.authenticateToken), recordTokenUse: vi.fn() }
+})
 vi.mock('./crypto.js', async (orig) => {
   const real = await orig<typeof import('./crypto.js')>()
   return { ...real, sealSecrets: vi.fn(real.sealSecrets) }
@@ -37,6 +41,7 @@ import { verifyToken } from '../auth/jwt.js'
 import { logAudit } from '../audit/logger.js'
 import { KdfBusyError, openSecrets, sealSecrets } from './crypto.js'
 import { PASSPHRASE_LOG_REDACT } from './routes.js'
+import { audienceOf, authenticateToken } from '../tokens/tokens.js'
 
 const PASS = 'a-long-passphrase-123'
 const KNOWN = ['sk-openai-KNOWN', 'AKIA-KNOWN', 'aws-secret-KNOWN', 'sk-rt-r1-KNOWN', 'sk-rt-r2-KNOWN', 'sk-ex-KNOWN']
@@ -127,6 +132,7 @@ describe('sections the caller cannot read', () => {
     const r = await post(h, { sections: ['routers', 'connections'] })
     expect(r.status).toBe(403)
     expect(r.body.message).toBe('Required permission: connections:read')
+    expect(r.body.fields).toEqual([{ path: 'sections.connections', message: 'requires connections:read' }])
     expect((await post(h, { sections: ['routers'] })).status).toBe(200)
     // The default asks for every section, so the same caller is refused.
     expect((await post(h)).status).toBe(403)
@@ -138,7 +144,9 @@ describe('default export', () => {
     const r = await post(as('admin'))
     expect(r.body).toMatchObject({ format: 'routerly-config', version: 1 })
     expect(typeof r.body.routerlyVersion).toBe('string')
-    expect(Object.keys(r.body)).toEqual(['format', 'version', 'exportedAt', 'routerlyVersion', 'connections', 'models', 'spendGroups', 'profiles', 'routers', 'experiments'])
+    expect(Object.keys(r.body)).toEqual(['format', 'version', 'exportedAt', 'routerlyVersion', 'sections', 'connections', 'models', 'spendGroups', 'profiles', 'routers', 'experiments'])
+    expect(r.body.sections).toEqual(['connections', 'models', 'spendGroups', 'profiles', 'routers', 'experiments'])
+    expect(r.headers['content-disposition']).toMatch(/^attachment; filename="routerly-config-\d{4}-\d{2}-\d{2}\.json"$/)
     for (const v of KNOWN) expect(r.text).not.toContain(v)
     expect(r.body).not.toHaveProperty('secrets')
     expect(r.headers['cache-control']).toBe('no-store')
@@ -149,13 +157,13 @@ describe('export with secrets', () => {
   it('decrypts only with the right passphrase and holds the asked secrets', async () => {
     const r = await post(as('admin'), { includeTokens: true, includeCredentials: true, passphrase: PASS })
     for (const v of KNOWN) expect(r.text).not.toContain(v)
-    expect(r.body.secrets.contents).toEqual(['tokens', 'credentials'])
+    expect(r.body.secrets.contains).toEqual({ tokens: true, credentials: true })
     await expect(openSecrets(r.body, 'another-passphrase')).rejects.toThrow()
     await expect(openSecrets({ ...r.body, exportedAt: '2020-01-01T00:00:00.000Z' }, PASS)).rejects.toThrow()
     const p = await openSecrets(r.body, PASS)
-    expect(p.routerTokens!.flatMap(x => x.tokens.map(t => t.token))).toEqual(['sk-rt-r1-KNOWN', 'sk-rt-r2-KNOWN'])
-    expect(p.experimentTokens![0]!.tokens[0]!.token).toBe('sk-ex-KNOWN')
-    expect(p.connectionCredentials!.find(c => c.connectionId === 'c1')!.credentials).toEqual({ apiKey: 'sk-openai-KNOWN' })
+    expect(Object.values(p.routerTokens!).flat().map(t => t.token)).toEqual(['sk-rt-r1-KNOWN', 'sk-rt-r2-KNOWN'])
+    expect(p.experimentTokens!.e1![0]!.token).toBe('sk-ex-KNOWN')
+    expect(p.connectionCredentials!.c1).toEqual({ apiKey: 'sk-openai-KNOWN' })
   })
 
   it('scoped user with config:secrets gets no router or experiment token outside scope', async () => {
@@ -165,8 +173,8 @@ describe('export with secrets', () => {
     expect(r.status).toBe(200)
     expect(r.body.routers.map((x: any) => x.id)).toEqual(['r1'])
     const p = await openSecrets(r.body, PASS)
-    expect(p.routerTokens!.map(x => x.routerId)).toEqual(['r1'])
-    expect(p.experimentTokens).toEqual([])
+    expect(Object.keys(p.routerTokens!)).toEqual(['r1'])
+    expect(p.experimentTokens).toEqual({})
   })
 
   it('two exports with secrets at the same time: the second waits its turn', async () => {
@@ -189,11 +197,53 @@ describe('export with secrets', () => {
   })
 })
 
-describe('validation', () => {
-  it('a passphrase shorter than 12 characters is a 422', async () => {
-    const r = await post(as('admin'), { includeTokens: true, passphrase: 'short-11chr' })
+describe('unreadable credential', () => {
+  it('answers 422 config_credential_unreadable, no document, audited as error', async () => {
+    store.connections.push({ id: 'c3', providerId: 'openai-oauth', label: 'OAuth', enabled: true, credentials: { oauthEnc: 'BROKEN' } })
+    const r = await post(as('admin'), { includeCredentials: true, passphrase: PASS })
     expect(r.status).toBe(422)
-    expect(r.body.error).toBe('passphrase_too_short')
+    expect(r.body).toEqual({
+      error: 'config_credential_unreadable',
+      message: 'A stored credential cannot be decrypted on this instance',
+      fields: [{ path: 'connections.c3', message: 'credential unreadable' }],
+    })
+    expect(r.body).not.toHaveProperty('format')
+    expect(auditCalls().find(e => e.action === 'config:export')).toMatchObject({ result: 'error', details: { connectionId: 'c3', withSecrets: true } })
+  })
+})
+
+describe('personal access token', () => {
+  it('acts with scope ∩ role: without config:secrets in its scope, 200 without secrets and 403 with', async () => {
+    vi.mocked(audienceOf).mockReturnValueOnce('api' as any).mockReturnValueOnce('api' as any)
+    const pat = {
+      ok: true, user: { id: 'u', email: 'u@x.io', roleId: 'admin', routerIds: [] },
+      token: { id: 'pat1' }, permissions: ['config:export', 'connections:read'],
+    } as any
+    vi.mocked(authenticateToken).mockResolvedValueOnce(pat).mockResolvedValueOnce(pat)
+    const h = { authorization: 'Bearer pat-token' }
+    store.users = [{ id: 'u', email: 'u@x.io', roleId: 'admin', routerIds: [] }]
+    expect((await post(h, { sections: ['connections'] })).status).toBe(200)
+    const denied = await post(h, { sections: ['connections'], includeCredentials: true, passphrase: PASS })
+    expect(denied.status).toBe(403)
+    expect(denied.body.message).toBe('Required permission: config:secrets')
+  })
+})
+
+describe('validation', () => {
+  it('a passphrase shorter than 12 characters is a 400 on passphrase, counted in code points', async () => {
+    const r = await post(as('admin'), { includeTokens: true, passphrase: 'short-11chr' })
+    expect(r.status).toBe(400)
+    expect(r.body).toMatchObject({ error: 'validation_failed', fields: [{ path: 'passphrase' }] })
+    // An emoji is two UTF-16 units: with .length 6 of them would pass.
+    expect((await post(as('admin'), { includeTokens: true, passphrase: '🔐'.repeat(11) })).status).toBe(400)
+    expect((await post(as('admin'), { includeTokens: true, passphrase: '🔐'.repeat(12) })).status).toBe(200)
+  })
+
+  it('an empty section is present as [] and listed in sections', async () => {
+    store.spendGroups = []
+    const r = await post(as('admin'), { sections: ['spendGroups'] })
+    expect(r.body.sections).toEqual(['spendGroups'])
+    expect(r.body.spendGroups).toEqual([])
   })
 
   it('secrets without a passphrase, a passphrase without secrets, unknown fields and sections are 400', async () => {
@@ -222,7 +272,8 @@ describe('audit and logs', () => {
       [() => as('admin'), { includeTokens: true, passphrase: PASS }, 200],
       [() => ({}), { includeTokens: true, passphrase: PASS }, 401],
       [() => as('operator'), { includeTokens: true, passphrase: PASS }, 403],
-      [() => as('admin'), { includeTokens: true, passphrase: 'short-' + 'x'.repeat(4) }, 422],
+      [() => as('admin'), { includeTokens: true, passphrase: 'short-' + 'x'.repeat(4) }, 400],
+      [() => { store.connections.push({ id: 'cx', providerId: 'openai-oauth', label: 'X', enabled: true, credentials: { oauthEnc: 'BROKEN' } }); return as('admin') }, { includeCredentials: true, passphrase: PASS + '-422' }, 422],
       [() => ({ ...as('admin'), 'x-routerly-passphrase': PASS }), { includeTokens: true, passphrase: PASS }, 429],
     ]
     for (const [headers, body, status] of cases) {
