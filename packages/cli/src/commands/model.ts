@@ -21,7 +21,7 @@ const kindOfModel = (m: { id: string; upstreamModelId?: string; capabilities?: M
 /** Text of each kind an operator picks, for `model show`. */
 const KIND_TEXT: Record<string, string> = {
   chat: 'chat model (serves chat requests)',
-  embedding: 'embedding model (serves /v1/embeddings; never a chat candidate)',
+  embedding: 'embedding model (serves embedding requests; never a chat candidate)',
   decision: 'decision model (answers predefined questions; no chat). Request and response text is sent to the provider.',
 };
 
@@ -621,7 +621,7 @@ Examples:
     // ChatGPT browser session
     .option('--cf-clearance <value>', 'cf_clearance cookie for Cloudflare bypass (openai-web provider)')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it)')
-    .addOption(kindOption('What the model is for: chat, embedding (serves /v1/embeddings) or decision (answers routing questions). Omitted: from the catalog and the id; the catalog sync keeps a kind you set'))
+    .addOption(kindOption('What the model is for: chat, embedding (serves embedding requests, never chat) or decision (answers routing questions). Omitted: from the catalog and the id; the catalog sync keeps a kind you set'))
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000)')
     .option('--privacy <json|@file>', 'Privacy claims you declare for this model (retention, training, region; each with source, verifiedAt, optional expiresAt - default 365 days - and reference): inline JSON or @path. Overrides the connection per property; routers with privacy requirements use it')
     .action(async (opts: {
