@@ -964,3 +964,37 @@ describe('429 on the verbatim lanes (ROUT-1199)', async () => {
     })
   }
 })
+
+// ─── ROUT-1088 AC1: a successful OAuth answer records the unified windows (stream and non stream) ─
+describe('quota readings of a successful verbatim answer (ROUT-1088)', async () => {
+  const { clearProviderQuota } = await import('../../budget/provider-quota.js')
+  const { defaultQuotaSources, listQuotaWindows } = await import('../../budget/quota-source.js')
+  const A = 'anthropic-ratelimit-'
+  const resetSec = Math.floor(Date.now() / 1000) + 3600
+  const quotaHeaders = {
+    [`${A}unified-status`]: 'allowed',
+    [`${A}unified-5h-utilization`]: '0.42', [`${A}unified-5h-reset`]: String(resetSec),
+    [`${A}unified-7d-utilization`]: '0.13', [`${A}unified-7d-reset`]: String(resetSec + 86400),
+  }
+  const answers = {
+    json: () => new Response('{"type":"message","usage":{"input_tokens":3,"output_tokens":2}}', { status: 200, headers: { 'content-type': 'application/json', ...quotaHeaders } }),
+    stream: () => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('data: {"type":"message_stop"}\n\n')); c.close() } }),
+      { status: 200, headers: { 'content-type': 'text/event-stream', ...quotaHeaders } }),
+  }
+
+  for (const mode of ['json', 'stream'] as const) {
+    it(`${mode}: GET quota lists unified-5h and unified-7d with origin header, no pause`, async () => {
+      clearProviderQuota()
+      vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => answers[mode]()))
+      const app = await buildApp({ ...oauthModel, connectionId: 'c-ok' } as ModelConfig)
+      await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: `{"model":"x","messages":[],"stream":${mode === 'stream'}}` })
+      await app.close()
+      vi.unstubAllGlobals()
+      // Same pipeline as GET /api/connections/:id/quota (getConnectionQuotaWindows) for a connection without declared or measured windows.
+      const windows = listQuotaWindows(defaultQuotaSources([]), { connectionId: 'c-ok' }, new Date())
+      expect(windows.map(w => [w.window, w.origin, w.used])).toEqual([['unified-5h', 'header', 42], ['unified-7d', 'header', 13]])
+      const fault = mockHealth.mock.calls.at(-1)?.[2]
+      expect(fault?.category).not.toBe('rate-limit')
+    })
+  }
+})
