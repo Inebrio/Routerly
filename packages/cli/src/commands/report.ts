@@ -933,7 +933,9 @@ Examples:
         const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
         if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
-        for (const line of callSummaryLines(rec.summary)) console.log(line);
+        // The variant's router by name when the caller may read routers (ROUT-1304); the id otherwise.
+        const routers = rec.summary.experiment ? await routerNames() : new Map<string, string>();
+        for (const line of callSummaryLines(rec.summary, routers)) console.log(line);
         if (rec.errorStatus !== undefined) console.log(`HTTP status: ${rec.errorStatus}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));

@@ -50,6 +50,9 @@ describe('callSummaryLines', () => {
     const text = callSummaryLines(s).join('\n');
     expect(text).toMatch(/Experiment\n  Prompt A vs B: variant Arm A, router rt-a\n  Variant chosen: sticky, the caller keeps the variant it had\nDecision/);
     expect(callSummaryLines(summary()).join('\n')).not.toContain('Experiment');
+    expect(callSummaryLines(s, new Map([['rt-a', 'Router A']])).join('\n')).toContain('  Prompt A vs B: variant Arm A, router Router A');
+    s.experiment = { id: 'e1', name: 'Prompt A vs B', variantId: 'v-b', variantName: 'Router B', routerId: 'rt-b', pick: 'round_robin' };
+    expect(callSummaryLines(s, new Map([['rt-b', 'Router B']])).join('\n')).toContain('  Prompt A vs B: variant Router B\n');
   });
 
   it('words every pick, and says when it was not recorded (ROUT-1304)', () => {
