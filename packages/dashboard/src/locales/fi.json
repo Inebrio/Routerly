@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea"
+        "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea",
+        "quotaRateExceeded": "Budjetti – Kiintiön tahti ylitetty",
+        "cacheWritesExceeded": "Budjetti – Välimuistikirjoitukset ylitetty"
       },
       "removeChannelTooltip": "Poista kanava",
       "removeChannelConfirm": "Poistetaanko kanava?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "Tämän muuttamiseen tarvitaan käyttöoikeus ”{{permission}}”.",
         "inhibitCostlierModels": "Kalliimmat mallit",
         "inhibitCostlierModelsHint": "Päällä: asiakkaan pyytämää kalliimmat mallit jätetään pois, myös varamallit.",
-        "inhibitCostlierModelsToggle": "Estä kalliimman mallin tarjoaminen"
+        "inhibitCostlierModelsToggle": "Estä kalliimman mallin tarjoaminen",
+        "usageAlerts": {
+          "title": "Kulutushälytykset",
+          "hint": "Kiintiötokenhälytys laskee jokaisen UTC-tunnin; kaksi muuta seuraavat viimeisiä 60 minuuttia minuutin välein.",
+          "rateToggle": "Kiintiötokenit viimeisen 60 minuutin aikana",
+          "rateHint": "Painotetut tokenit kiintiömalleissa liukuvassa 60 minuutin ikkunassa.",
+          "cacheToggle": "Välimuistikirjoitukset viestiä kohden",
+          "cacheHint": "Keskimääräiset välimuistiin kirjoitetut tokenit pyyntöä kohden viimeisen 60 minuutin aikana.",
+          "rateTokens": "Kiintiötokenit 60 minuuttia kohden",
+          "rateTokensInvalid": "Anna kokonaisluku tokeneita, vähintään 1.",
+          "cacheTokens": "Välimuistiin kirjoitetut tokenit viestiä kohden",
+          "cacheTokensInvalid": "Anna kokonaisluku tokeneita viestiä kohden, vähintään 1."
+        }
       }
     },
     "orchestrator": {

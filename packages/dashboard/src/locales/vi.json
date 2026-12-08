@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao"
+        "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao",
+        "quotaRateExceeded": "Vượt nhịp hạn mức",
+        "cacheWritesExceeded": "Vượt mức ghi bộ nhớ đệm"
       },
       "removeChannelTooltip": "Xóa kênh",
       "removeChannelConfirm": "Xóa kênh?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
         "inhibitCostlierModels": "Mô hình đắt hơn",
         "inhibitCostlierModelsHint": "Bật: các mô hình đắt hơn mô hình client yêu cầu bị loại, kể cả dự phòng.",
-        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn"
+        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn",
+        "usageAlerts": {
+          "title": "Cảnh báo tiêu thụ",
+          "hint": "Cảnh báo token hạn mức đếm theo từng giờ UTC; hai cảnh báo còn lại theo dõi 60 phút gần nhất, kiểm tra mỗi phút.",
+          "rateToggle": "Token hạn mức trong 60 phút gần nhất",
+          "rateHint": "Token có trọng số trên các mô hình hạn mức trong cửa sổ trượt 60 phút.",
+          "cacheToggle": "Ghi bộ nhớ đệm mỗi tin nhắn",
+          "cacheHint": "Số token trung bình ghi vào bộ nhớ đệm mỗi yêu cầu trong 60 phút gần nhất.",
+          "rateTokens": "Token hạn mức mỗi 60 phút",
+          "rateTokensInvalid": "Nhập số nguyên token, tối thiểu 1.",
+          "cacheTokens": "Token ghi bộ nhớ đệm mỗi tin nhắn",
+          "cacheTokensInvalid": "Nhập số nguyên token mỗi tin nhắn, tối thiểu 1."
+        }
       }
     },
     "orchestrator": {

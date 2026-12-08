@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি"
+        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
+        "quotaRateExceeded": "কোটার হার ছাড়িয়েছে",
+        "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "এটি বদলাতে «{{permission}}» অনুমতি লাগবে।",
         "inhibitCostlierModels": "বেশি দামি মডেল",
         "inhibitCostlierModelsHint": "চালু: ক্লায়েন্টের চাওয়া মডেলের চেয়ে দামি মডেল, ফলব্যাকসহ, বাদ দেওয়া হয়।",
-        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন"
+        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন",
+        "usageAlerts": {
+          "title": "ব্যবহার সতর্কতা",
+          "hint": "কোটা টোকেন সতর্কতা প্রতিটি UTC ঘণ্টা গোনে; অন্য দুটি শেষ 60 মিনিট নজরে রাখে এবং প্রতি মিনিটে যাচাই হয়।",
+          "rateToggle": "শেষ 60 মিনিটে কোটা টোকেন",
+          "rateHint": "কোটা মডেলে 60 মিনিটের চলমান উইন্ডোতে ভারিত টোকেন।",
+          "cacheToggle": "প্রতি বার্তায় ক্যাশে লেখা",
+          "cacheHint": "শেষ 60 মিনিটে প্রতি অনুরোধে ক্যাশে লেখা গড় টোকেন।",
+          "rateTokens": "প্রতি 60 মিনিটে কোটা টোকেন",
+          "rateTokensInvalid": "টোকেনের একটি পূর্ণ সংখ্যা লিখুন, কমপক্ষে 1।",
+          "cacheTokens": "প্রতি বার্তায় ক্যাশে লেখা টোকেন",
+          "cacheTokensInvalid": "প্রতি বার্তায় টোকেনের একটি পূর্ণ সংখ্যা লিখুন, কমপক্ষে 1।"
+        }
       }
     },
     "orchestrator": {
