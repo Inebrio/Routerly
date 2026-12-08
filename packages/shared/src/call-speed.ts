@@ -1,6 +1,7 @@
 /**
  * Generation speed of one call (ROUT-1297): the one formula every surface uses (usage record, trace details,
- * call summary, models leaderboard). Output tokens only, over the time after the first output chunk.
+ * call summary, models leaderboard). Output tokens only (hidden reasoning left out), over the time after the first
+ * output chunk.
  * A value that was not measured is a reason, never a number.
  */
 
@@ -18,6 +19,8 @@ export type SpeedUnavailable = (typeof SPEED_UNAVAILABLE)[number];
 
 export interface CallSpeedInput {
   outputTokens: number;
+  /** Reasoning tokens counted in `outputTokens` that the provider did not stream (generated before the first output chunk). */
+  hiddenReasoningTokens?: number;
   latencyMs: number;
   /** From the provider call start to the first output chunk; absent when not streamed or not measured. */
   ttftMs?: number;
@@ -31,7 +34,9 @@ export interface CallSpeedInput {
 
 export function outputTokensPerSec(c: CallSpeedInput): { value: number } | { unavailable: SpeedUnavailable } {
   if (c.tokensUnknown) return { unavailable: 'tokens_unknown' };
-  if (c.outcome !== 'success' || c.outputTokens <= 0) return { unavailable: 'no_output' };
+  // Hidden reasoning was generated before the first output chunk: it is not part of the time measured after it.
+  const streamedTokens = c.outputTokens - (c.hiddenReasoningTokens ?? 0);
+  if (c.outcome !== 'success' || streamedTokens <= 0) return { unavailable: 'no_output' };
   if (c.ttftMs === undefined) return { unavailable: c.stream === false ? 'not_streamed' : 'not_measured' };
   if (c.outputChunks !== undefined) {
     if (c.outputChunks < 2 || c.ttftMs >= c.latencyMs) return { unavailable: 'single_chunk' };
@@ -39,7 +44,7 @@ export function outputTokensPerSec(c: CallSpeedInput): { value: number } | { una
     // Before 0.6.2 only execute.ts wrote ttftMs, and on non-streamed answers it wrote exactly latencyMs.
     return { unavailable: c.ttftMs >= c.latencyMs ? 'not_streamed' : 'not_recorded' };
   }
-  return { value: Math.round((c.outputTokens / ((c.latencyMs - c.ttftMs) / 1000)) * 10) / 10 };
+  return { value: Math.round((streamedTokens / ((c.latencyMs - c.ttftMs) / 1000)) * 10) / 10 };
 }
 
 /** A record's time to first token only when it was streamed: old non-streamed records stored `ttftMs = latencyMs`. */

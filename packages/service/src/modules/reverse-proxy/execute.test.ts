@@ -994,6 +994,22 @@ describe('llmStream — additional branches', () => {
       expect(success.tokensPerSec).toBeGreaterThan(0)
     })
 
+    it('hidden reasoning (reasoning_tokens without thinking chunks) is recorded and left out of the speed', async () => {
+      const { record, success } = await run(
+        { choices: [{ delta: { content: 'a' } }] }, { choices: [{ delta: { content: 'b' } }] },
+        { usage: { prompt_tokens: 13, completion_tokens: 218, completion_tokens_details: { reasoning_tokens: 192 } } })
+      expect(record.hiddenReasoningTokens).toBe(192)
+      const generationSec = (record.latencyMs - record.ttftMs!) / 1000
+      expect(success.tokensPerSec).toBe(Math.round((26 / generationSec) * 10) / 10)
+    })
+
+    it('reasoning streamed as thinking is not hidden', async () => {
+      const { record } = await run(
+        { choices: [{ delta: { thinking: 'hmm' } }] }, { choices: [{ delta: { content: 'b' } }] },
+        { usage: { prompt_tokens: 13, completion_tokens: 218, completion_tokens_details: { reasoning_tokens: 192 } } })
+      expect(record).not.toHaveProperty('hiddenReasoningTokens')
+    })
+
     it('one output chunk: ttft and outputChunks 1, no speed', async () => {
       const { record, success } = await run({ choices: [{ delta: { content: 'whole answer' } }] }, usage)
       expect(record.outputChunks).toBe(1)

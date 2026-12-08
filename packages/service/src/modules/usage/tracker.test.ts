@@ -178,6 +178,15 @@ describe('trackUsage', () => {
     expect(record.outputChunks).toBe(40)
   })
 
+  it('keeps hidden reasoning tokens and leaves them out of the speed (ROUT-1297)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any,
+      inputTokens: 13, outputTokens: 218, hiddenReasoningTokens: 192, latencyMs: 2804, ttftMs: 2722, outputChunks: 9, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.hiddenReasoningTokens).toBe(192)
+    expect(record.tokensPerSec).toBe(317.1)
+  })
+
   it('writes neither tokensPerSec nor ttftMs for a non-streamed call (case of 02/12, ROUT-1297)', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined,

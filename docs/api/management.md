@@ -3110,7 +3110,7 @@ All values are recomputed on every read from the raw fields of the record, so re
 - `providerMs`: the provider call, from just before the request leaves Routerly (after routing, optimizers and compactor) to the end of the answer.
 - `totalMs`: the whole request, from its arrival to the end of the answer (routing, optimizers, compactor and provider): the `durationMs` of the `trace:recap` stored with the record. `null` with `totalUnavailable`: `no_trace` (no stored recap: no trace, expired, or incomplete) or `own_call` (a call Routerly made for a client request: the total is on that request).
 - `ttftMs`: from the start of the provider call to the first **output chunk**. An output chunk carries part of the answer: text, thinking, or a tool call (its name or arguments). A role-only, usage-only or stop chunk is not output. On the chat lanes: a chunk whose `delta` has non-empty `content` or `thinking`, or `tool_calls`; on the native Anthropic lane: a `content_block_delta` of type `text_delta`, `thinking_delta` or `input_json_delta`, or a `content_block_start` of a `tool_use` block. Absent with `ttftUnavailable`: `not_streamed`, `not_measured` (the lane does not measure the first token) or `no_output` (the call failed before any output, or was not served).
-- `tokensPerSec`: generation speed, `outputTokens / ((latencyMs - ttftMs) / 1000)`, one decimal. Output tokens only, never input plus output. `null` with `tokensPerSecUnavailable`:
+- `tokensPerSec`: generation speed, `(outputTokens - hiddenReasoningTokens) / ((latencyMs - ttftMs) / 1000)`, one decimal. Output tokens only, never input plus output. `hiddenReasoningTokens` are the reasoning tokens the provider counted in `outputTokens` but did not stream (OpenAI `reasoning_tokens` with no thinking chunk, e.g. gpt-5 models): they were generated before the first output chunk, so they are left out of the time after it. `null` with `tokensPerSecUnavailable`:
 
 | Code | Meaning |
 |---|---|
@@ -3121,7 +3121,7 @@ All values are recomputed on every read from the raw fields of the record, so re
 | `single_chunk` | Streamed, but the output came in a single chunk (or the first chunk at the end): no measurable generation time |
 | `not_recorded` | A streamed record written before 0.6.2, which did not count its output chunks: its speed cannot be told apart from a single late chunk, so it is not recomputed |
 
-The usage record itself carries `ttftMs` and `outputChunks` (number of output chunks, same definition) only for streamed calls, and `tokensPerSec` only when it is measurable. Before 0.6.2 `tokensPerSec` was `(input + output) / latency` and non-streamed records stored `ttftMs` equal to `latencyMs`: those stored values are never read by any calculation.
+The usage record itself carries `ttftMs`, `outputChunks` (number of output chunks, same definition) and `hiddenReasoningTokens` only for streamed calls, and `tokensPerSec` only when it is measurable. Before 0.6.2 `tokensPerSec` was `(input + output) / latency` and non-streamed records stored `ttftMs` equal to `latencyMs`: those stored values are never read by any calculation.
 
 #### Total cost of the request {#call-request-total}
 

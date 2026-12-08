@@ -2564,6 +2564,11 @@ export interface UsageRecord {
   /** Output chunks of a streamed answer (text, thinking or tool call), same definition as `ttftMs`. Absent before 0.6.2. */
   outputChunks?: number;
   /**
+   * Streamed answers only: reasoning tokens the provider counted in `outputTokens` but did not stream (OpenAI
+   * `reasoning_tokens` with no thinking chunk). Generated before the first output chunk, so left out of the speed.
+   */
+  hiddenReasoningTokens?: number;
+  /**
    * Generation speed: outputTokens / ((latencyMs - ttftMs) / 1000), shared `outputTokensPerSec` (ROUT-1297).
    * Written only when measurable. Records written before 0.6.2 stored (input + output) / latency: never read it,
    * recompute from the raw fields.

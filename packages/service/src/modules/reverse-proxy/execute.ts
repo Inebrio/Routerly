@@ -864,6 +864,7 @@ export async function llmStream(
     // First output chunk and output chunk count, for the record's ttft and generation speed (ROUT-1297).
     let firstOutputAt: number | undefined;
     let outputChunks = 0;
+    let reasoningTokens = 0;
     const streamOutcome = new StreamCallOutcome();
 
     function processChunk(chunk: StreamChunk, at: number): void {
@@ -878,6 +879,7 @@ export async function llmStream(
         usageSeen = true;
         inputTokens = u.prompt_tokens ?? inputTokens;
         outputTokens = u.completion_tokens ?? outputTokens;
+        reasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? reasoningTokens;
         cache = { ...cache, ...readCacheUsage(u) };
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -950,7 +952,9 @@ export async function llmStream(
         outputTokens = estimateTokens(contentAccum + thinkingAccum);
       }
       const outputTtftMs = firstOutputAt !== undefined ? firstOutputAt - t0 : undefined;
-      const streamed = outputTtftMs !== undefined ? { ttftMs: outputTtftMs, outputChunks } : {};
+      // Reasoning the provider counted but did not stream as thinking came before the first output chunk.
+      const hiddenReasoningTokens = !thinkingAccum && reasoningTokens > 0 ? reasoningTokens : 0;
+      const streamed = outputTtftMs !== undefined ? { ttftMs: outputTtftMs, outputChunks, ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}) } : {};
       if (outcome === 'success') {
         const speed = outputTokensPerSec({ outputTokens, latencyMs, ...streamed, tokensUnknown, outcome });
 

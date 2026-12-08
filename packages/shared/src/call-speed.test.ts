@@ -72,6 +72,17 @@ describe('outputTokensPerSec', () => {
       .toEqual({ unavailable: 'no_output' });
   });
 
+  it('hidden reasoning (OpenAI reasoning_tokens not streamed) is left out: they were generated before the first output chunk', () => {
+    // gpt-5-nano seen on 08/12: 218 output tokens of which 192 hidden reasoning, 9 chunks in the last 82 ms.
+    expect(outputTokensPerSec({ ...ok, outputTokens: 218, hiddenReasoningTokens: 192, latencyMs: 2804, ttftMs: 2722, outputChunks: 9 }))
+      .toEqual({ value: 317.1 });
+  });
+
+  it('only hidden reasoning and nothing visible counted: no_output', () => {
+    expect(outputTokensPerSec({ ...ok, outputTokens: 192, hiddenReasoningTokens: 192, latencyMs: 2804, ttftMs: 2722, outputChunks: 2 }))
+      .toEqual({ unavailable: 'no_output' });
+  });
+
   it('never counts input tokens', () => {
     const r = outputTokensPerSec({ ...ok, outputTokens: 10, latencyMs: 2000, ttftMs: 1000, outputChunks: 5 });
     expect(r).toEqual({ value: 10 });
