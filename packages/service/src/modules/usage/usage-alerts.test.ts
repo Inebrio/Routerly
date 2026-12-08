@@ -87,7 +87,9 @@ describe('consumption alerts in the usage sweep (ROUT-1274)', () => {
   })
 
   it('quota rate: one event per crossing, re-armed when the 60-minute window falls back under', async () => {
-    await appendUsageRecords([call('r1', stamp('10:10:00'), 150)])
+    // Two cheap routing calls on another model: the main model is the one that answered.
+    const routing = { modelId: 'pay/router', callType: 'routing' } as Partial<UsageRecord>
+    await appendUsageRecords([call('r1', stamp('10:10:00'), 150), call('r1', stamp('10:10:00'), 0, routing), call('r1', stamp('10:10:00'), 0, routing)])
     await evaluateUsageAlerts(at('10:20:00'))
     await evaluateUsageAlerts(at('10:21:00'))
     expect(await notified('budget.quota_rate_exceeded')).toEqual([{

@@ -4,7 +4,7 @@
  * the CLI, MCP and the dashboard). One event when an alert crosses its threshold; it is re-armed when the value
  * is measured under it again. The state lives in memory: after a restart an alert still over notifies once more.
  */
-import type { CacheQuotaMetrics, RouterConfig, UsageAlertStatus, UsageRecord } from '@routerly/shared';
+import { isCompletionCall, type CacheQuotaMetrics, type RouterConfig, type UsageAlertStatus, type UsageRecord } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { cacheQuotaSummary } from './cache-metrics.js';
@@ -52,10 +52,10 @@ export function resetUsageAlertState(): void {
   over.clear();
 }
 
-/** The model that served most calls of the window, for the notification. */
+/** The model that answered most client calls of the window (decision models left out), for the notification. */
 function mainModel(records: UsageRecord[]): string | null {
   const counts = new Map<string, number>();
-  for (const r of records) if (r.modelId) counts.set(r.modelId, (counts.get(r.modelId) ?? 0) + 1);
+  for (const r of records) if (r.modelId && isCompletionCall(r.callType)) counts.set(r.modelId, (counts.get(r.modelId) ?? 0) + 1);
   let best: string | null = null;
   for (const [id, count] of counts) if (best === null || count > counts.get(best)!) best = id;
   return best;
