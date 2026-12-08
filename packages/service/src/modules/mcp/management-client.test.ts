@@ -446,6 +446,53 @@ describe('set_quota_weights (ROUT-1258)', () => {
   })
 })
 
+describe('set_connection_quota_alerts (ROUT-1295)', () => {
+  const stored = { declared: [{ window: 'unified-7d', unit: 'percent', used: 40, declaredAt: '2026-01-15T10:00:00Z' }], freeWindow: 'unified-7d', weights: { output: 5 } }
+  beforeEach(() => { (connections[0] as Record<string, unknown>)['quota'] = structuredClone(stored) })
+
+  it.each(['admin-conn', 'admin-conn-write-only'])('%s sets the thresholds by label keeping the rest of the quota, then clears them', async (name) => {
+    const set = await call(name, 'set_connection_quota_alerts', { connection: ' claude sub ', alertAt: [50, 80] })
+    expect(set.isError).toBe(false)
+    expect(JSON.parse(set.text)).toMatchObject({ id: 'c-sub', quotaAlertAt: [50, 80], quotaWeights: { output: 5 } })
+    expectNoSecrets(set.text, ['enc-secret-value', 'sk-provider-secret', 'private.example'])
+    expect(connections[0]).toMatchObject({ quota: { ...stored, alertAt: [50, 80] }, credentials: { oauthEnc: 'enc-secret-value' } })
+    expect(actions('connection:update')[0]).toMatchObject({ result: 'success' })
+    expect(actions('mcp:set_connection_quota_alerts')[0]).toMatchObject({ result: 'success' })
+
+    const cleared = await call(name, 'set_connection_quota_alerts', { connection: 'c-sub', clear: true })
+    expect(cleared.isError).toBe(false)
+    expect(JSON.parse(cleared.text)).not.toHaveProperty('quotaAlertAt')
+    expect((connections[0] as Record<string, any>)['quota']).toEqual(stored)
+  })
+
+  it('a quota left empty by clear is removed', async () => {
+    ;(connections[0] as Record<string, unknown>)['quota'] = { alertAt: [50] }
+    await call('admin-conn', 'set_connection_quota_alerts', { connection: 'c-sub', clear: true })
+    expect(connections[0]).not.toHaveProperty('quota')
+  })
+
+  it.each(['admin', 'operator', 'viewer', 'admin-read', 'viewer-conn'])('%s cannot set them: not listed, call refused, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_connection_quota_alerts')
+    const res = await call(name, 'set_connection_quota_alerts', { connection: 'c-sub', alertAt: [50] })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('connections:manage')
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+
+  it.each([
+    [{ connection: 'c-sub' }, 'or clear: true'],
+    [{ connection: 'c-sub', clear: true, alertAt: [50] }, 'or clear: true'],
+    [{ connection: 'c-sub', alertAt: [150] }, 'quota.alertAt[0]'],
+    [{ connection: 'ghost', clear: true }, 'Connection not found'],
+    [{ clear: true }, 'connection must be'],
+  ])('refuses %j and writes nothing', async (args, text) => {
+    const res = await call('admin-conn', 'set_connection_quota_alerts', args)
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain(text)
+    expect(writeConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+  })
+})
+
 describe('get_quota_consumption and set_router_quota_consumption_alert (ROUT-1062)', () => {
   const READ = 'get_quota_consumption'
   const SET = 'set_router_quota_consumption_alert'
