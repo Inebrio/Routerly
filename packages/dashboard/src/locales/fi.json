@@ -4402,7 +4402,7 @@
     "hitRateTokens": "Välimuistista palvellut syötetokenit",
     "noCacheData": "Yksikään kutsu ei raportoinut välimuistitietoja",
     "cacheWrites": "Välimuistikirjoitukset viestiä kohden",
-    "cacheWritesSub": "Välimuistitokenit kirjoitettuna pyyntöä kohden, joka kirjoitti jotakin",
+    "cacheWritesSub": "Keskiarvo pyynnöistä, jotka raportoivat välimuistikirjoitukset, nollat mukaan lukien",
     "switches": "Mallinvaihdot tehtävää kohden",
     "switchesSub": "Mallinvaihdot keskimäärin saman tehtävän kutsujen välillä",
     "routing": "Reitityskutsut pyyntöä kohden",

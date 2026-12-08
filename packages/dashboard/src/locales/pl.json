@@ -4404,7 +4404,7 @@
     "hitRateTokens": "Tokeny wejściowe obsłużone z pamięci podręcznej",
     "noCacheData": "Żadne wywołanie nie zgłosiło danych pamięci podręcznej",
     "cacheWrites": "Zapisy do pamięci podręcznej na wiadomość",
-    "cacheWritesSub": "Tokeny zapisane w pamięci podręcznej na żądanie, które coś zapisało",
+    "cacheWritesSub": "Średnia z żądań zgłaszających zapisy w pamięci podręcznej, łącznie z zerowymi",
     "switches": "Zmiany modelu na zadanie",
     "switchesSub": "Średnie zmiany modelu między wywołaniami zadania",
     "routing": "Wywołania routingu na żądanie",

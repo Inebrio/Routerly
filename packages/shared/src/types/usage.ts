@@ -202,8 +202,8 @@ export interface UsageSeries {
  * Unknown values stay unknown: a switch without a token count or a price is counted apart, never as zero.
  */
 export interface CacheSwitchSummary {
-  /** Input tokens the answered calls did not read from cache, over calls whose token counts the provider reported. */
-  uncachedInputTokens: number;
+  /** Input minus cache reads and writes over the answered calls that reported cache data (shared `cacheTotals`). Null when none did. */
+  uncachedInputTokens: number | null;
   /** Calls that moved their conversation to another model while its context was cached. */
   switches: number;
   /** Tokens those switches rewrote into cache, summed over the switches whose token counts are known. */

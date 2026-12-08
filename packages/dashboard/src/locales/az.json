@@ -4402,7 +4402,7 @@
     "hitRateTokens": "Keşdən verilmiş giriş tokenləri",
     "noCacheData": "Heç bir çağırış keş məlumatı bildirməyib",
     "cacheWrites": "Hər mesaj üçün keş yazıları",
-    "cacheWritesSub": "Yazı aparan hər sorğu üzrə keşə yazılmış tokenlər",
+    "cacheWritesSub": "Keşə yazma bildirən sorğular üzrə orta, sıfırlar daxil",
     "switches": "Hər tapşırıq üzrə model dəyişiklikləri",
     "switchesSub": "Bir tapşırığın çağırışları arasında orta model dəyişiklikləri",
     "routing": "Hər sorğu üzrə marşrutlaşdırma çağırışları",

@@ -4402,7 +4402,7 @@
     "hitRateTokens": "缓存提供的输入令牌",
     "noCacheData": "没有调用报告缓存数据",
     "cacheWrites": "每条消息的缓存写入",
-    "cacheWritesSub": "每个有写入的请求写入缓存的令牌数",
+    "cacheWritesSub": "报告缓存写入的请求的平均值（含 0）",
     "switches": "每个任务的模型切换次数",
     "switchesSub": "同一任务各次调用之间平均的模型切换次数",
     "routing": "每个请求的路由调用次数",
