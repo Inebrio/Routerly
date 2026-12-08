@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget - hoog quotumverbruik"
+        "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
+        "quotaRateExceeded": "Quotatempo overschreden",
+        "cacheWritesExceeded": "Cacheschrijfacties overschreden"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
         "inhibitCostlierModels": "Duurdere modellen",
         "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
-        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen"
+        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen",
+        "usageAlerts": {
+          "title": "Verbruiksmeldingen",
+          "hint": "De tokenmelding voor quota telt elk UTC-uur; de andere twee bekijken elke minuut de laatste 60 minuten.",
+          "rateToggle": "Quotatokens in de laatste 60 minuten",
+          "rateHint": "Gewogen tokens op quotamodellen in een glijdend venster van 60 minuten.",
+          "cacheToggle": "Cacheschrijfacties per bericht",
+          "cacheHint": "Gemiddeld aantal cache-schrijftokens per verzoek in de laatste 60 minuten.",
+          "rateTokens": "Quotatokens per 60 minuten",
+          "rateTokensInvalid": "Voer een geheel aantal tokens in, minimaal 1.",
+          "cacheTokens": "Cache-schrijftokens per bericht",
+          "cacheTokensInvalid": "Voer een geheel aantal tokens per bericht in, minimaal 1."
+        }
       }
     },
     "orchestrator": {
