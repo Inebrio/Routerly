@@ -362,3 +362,23 @@ describe('who can read the record (AC8)', () => {
     expect((await read('blind')).statusCode).toBe(403)
   })
 })
+
+// ROUT-947: a policy refusal by a candidate's model follows that candidate's "switch model on moderation refusal".
+describe('moderation refusal of a candidate through an orchestrator (ROUT-947)', () => {
+  it.each([false, true])('switch on=%s: the next candidate answers only when the switch is on', async (on) => {
+    const refusing = model('anthropic', { mode: 'mock-refuse' }); const good = model('anthropic')
+    const a = router([refusing], { moderationFallback: on }); const b = router([good]); const o = orchestratorOf([a, b])
+    await seed([a, b, o], [refusing, good])
+
+    const res = await call(o)
+
+    if (on) {
+      expect(res.statusCode).toBe(200)
+      expect((await records(2, a, b, o)).map((r) => [r.routerId, r.outcome])).toEqual([[a.id, 'error'], [b.id, 'success']])
+    } else {
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error.message).toContain('Content filtered by policy')
+      expect((await records(1, a, b, o)).map((r) => [r.routerId, r.outcome])).toEqual([[a.id, 'error']])
+    }
+  })
+})
