@@ -136,7 +136,9 @@ export async function chatDecide(
   } catch {
     throw new Error('Malformed response: the answer is not JSON');
   }
-  const answers = (parsed as { answers?: unknown } | null)?.answers;
+  // Some local models (qwen3.5 on Ollama) drop the "answers" envelope and send the answers map itself: read it
+  // the same way, every question is still checked below (ROUT-1017).
+  const answers = (parsed as { answers?: unknown } | null)?.answers ?? parsed;
   if (typeof answers !== 'object' || answers === null || Array.isArray(answers)) throw new Error('Malformed response: missing answers');
   const out: Record<string, DecisionAnswer> = {};
   for (const name of names) {
