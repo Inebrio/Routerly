@@ -3877,6 +3877,43 @@ Diagnostics print to stderr only; stdout is reserved for the MCP protocol
 stream. The process stays attached until the client disconnects; the CLI
 propagates the child process's exit code.
 
+### `routerly mcp connect`
+
+```
+routerly mcp connect [client] [--transport http|stdio] [--token <token>]
+```
+
+Prints the configuration snippet that connects a client to the Routerly MCP
+server — the same generator the dashboard uses, so the snippet always matches
+the product. Without `client`, list the MCP clients and exit. With one
+(`claude-code`, `claude-desktop`, `codex`, `chatgpt-desktop`, `opencode`,
+`openclaw`, `cursor`, `cline`, `zed`), print its snippet.
+
+| Option | Description |
+|--------|-------------|
+| `--transport <transport>` | `http` (default: the client connects to the `/mcp` endpoint) or `stdio` (the client spawns `routerly mcp serve` on the Routerly machine) |
+| `--token <token>` | Personal MCP token to embed; without it the snippet carries a placeholder |
+
+For `--transport http` the address comes from the service (`GET
+/api/clients`, the configured Public URL); with none set, the CLI falls back
+to the address it is logged in on. If the address is loopback or private, or
+plain `http`, the command prints a warning about reach and encryption before
+the snippet.
+
+The command never creates or reads tokens: it needs no permission beyond an
+active session (the same one `routerly auth login` establishes), and without
+`--token` it only shows `sk-rt-mcp-<IL_TUO_TOKEN>` as a placeholder. Create a
+token with [`routerly token create <name> --for mcp`](#routerly-token).
+
+```bash
+routerly mcp connect                 # list the MCP clients
+routerly mcp connect claude-code     # claude mcp add … with your address
+routerly mcp connect claude-desktop --transport stdio
+```
+
+See [Guides: Connect an MCP client](../guides/mcp-clients.md) for what each
+client expects.
+
 ### `routerly mcp token` (deprecated)
 
 Alias of [`routerly token`](#routerly-token) fixed to `--for mcp`, with
