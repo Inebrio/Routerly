@@ -9,16 +9,22 @@ export interface SegmentedOption<K extends string> {
 
 interface SegmentedChoiceProps<K extends string> {
   options: SegmentedOption<K>[];
-  value: K;
+  /** Omitted when nothing is chosen yet: no radio is checked, no preselection. */
+  value?: K;
   onChange: (key: K) => void;
-  /** Accessible name of the group (the visible label of the row). */
-  label: string;
+  /** Accessible name of the group (the visible label of the row). Omitted inside a FormField, which wires its own label. */
+  label?: string;
   disabled?: boolean | undefined;
   className?: string | undefined;
+  // Wiring injected by FormField (ROUT-1266): forwarded to the group so the label, hint and error reach it.
+  id?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean | undefined;
 }
 
 /** One choice among a few, as a segmented control: radio group with arrow-key navigation. */
-export function SegmentedChoice<K extends string>({ options, value, onChange, label, disabled, className }: SegmentedChoiceProps<K>) {
+export function SegmentedChoice<K extends string>({ options, value, onChange, label, disabled, className, id, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': ariaInvalid }: SegmentedChoiceProps<K>) {
   const activeIdx = options.findIndex(o => o.key === value);
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
@@ -30,7 +36,23 @@ export function SegmentedChoice<K extends string>({ options, value, onChange, la
     e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[idx]?.focus();
   }
   return (
-    <div className={`segmented${className ? ` ${className}` : ''}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    <div
+      className={`segmented${className ? ` ${className}` : ''}`}
+      role="radiogroup"
+      id={id}
+      aria-label={labelledBy ? undefined : label}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      aria-invalid={ariaInvalid}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      onFocus={(e) => {
+        // A FormField label click focuses the group (tabIndex -1): pass it to the chosen or the first segment.
+        if (e.target === e.currentTarget && !disabled) {
+          e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[activeIdx < 0 ? 0 : activeIdx]?.focus();
+        }
+      }}
+    >
       {options.map((o, i) => {
         const active = o.key === value;
         // With no choice yet the first one takes the Tab stop, so the group stays reachable by keyboard.
