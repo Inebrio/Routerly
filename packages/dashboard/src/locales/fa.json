@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است"
+        "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است",
+        "quotaRateExceeded": "بودجه – سرعت سهمیه بیش از حد شد",
+        "cacheWritesExceeded": "بودجه – نوشتن در حافظه نهان بیش از حد شد"
       },
       "removeChannelTooltip": "حذف کانال",
       "removeChannelConfirm": "کانال حذف شود؟",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "برای تغییر این مورد مجوز «{{permission}}» لازم است.",
         "inhibitCostlierModels": "مدل‌های گران‌تر",
         "inhibitCostlierModelsHint": "روشن: مدل‌های گران‌تر از مدل درخواستی کلاینت، از جمله جایگزین‌ها، کنار گذاشته می‌شوند.",
-        "inhibitCostlierModelsToggle": "جلوگیری از ارائهٔ مدل گران‌تر"
+        "inhibitCostlierModelsToggle": "جلوگیری از ارائهٔ مدل گران‌تر",
+        "usageAlerts": {
+          "title": "هشدارهای مصرف",
+          "hint": "هشدار توکن سهمیه هر ساعت UTC را می‌شمارد؛ دو هشدار دیگر ۶۰ دقیقه اخیر را هر دقیقه بررسی می‌کنند.",
+          "rateToggle": "توکن‌های سهمیه در ۶۰ دقیقه اخیر",
+          "rateHint": "توکن‌های وزن‌دار مدل‌های سهمیه‌ای در پنجره متحرک ۶۰ دقیقه‌ای.",
+          "cacheToggle": "نوشتن در حافظه نهان برای هر پیام",
+          "cacheHint": "میانگین توکن‌های نوشته‌شده در حافظه نهان برای هر درخواست در ۶۰ دقیقه اخیر.",
+          "rateTokens": "توکن‌های سهمیه در هر ۶۰ دقیقه",
+          "rateTokensInvalid": "یک عدد صحیح توکن وارد کنید، حداقل ۱.",
+          "cacheTokens": "توکن‌های نوشته‌شده در حافظه نهان برای هر پیام",
+          "cacheTokensInvalid": "یک عدد صحیح توکن برای هر پیام وارد کنید، حداقل ۱."
+        }
       }
     },
     "orchestrator": {

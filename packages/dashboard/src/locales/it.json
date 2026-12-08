@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Quota del modello vicina al limite",
         "quotaExhausted": "Budget – Quota del modello esaurita",
         "quotaReset": "Budget – Quota del modello azzerata",
-        "quotaConsumptionHigh": "Budget – Consumo di quota elevato"
+        "quotaConsumptionHigh": "Budget – Consumo di quota elevato",
+        "quotaRateExceeded": "Budget – Ritmo della quota superato",
+        "cacheWritesExceeded": "Budget – Scritture in cache superate"
       },
       "removeChannelTooltip": "Rimuovi canale",
       "removeChannelConfirm": "Rimuovere il canale?",
@@ -2304,7 +2306,19 @@
         "inhibitCacheRewritesNoPermission": "Per modificarlo serve il permesso «{{permission}}».",
         "inhibitCostlierModels": "Modelli più costosi",
         "inhibitCostlierModelsHint": "Acceso: i modelli più costosi di quello chiesto dal client sono esclusi, ripieghi compresi.",
-        "inhibitCostlierModelsToggle": "Inibisci di servire un modello più costoso"
+        "inhibitCostlierModelsToggle": "Inibisci di servire un modello più costoso",
+        "usageAlerts": {
+          "title": "Avvisi di consumo",
+          "hint": "L'avviso sui token a quota conta ogni ora UTC; gli altri due guardano gli ultimi 60 minuti, controllati ogni minuto.",
+          "rateToggle": "Token a quota negli ultimi 60 minuti",
+          "rateHint": "Token pesati sui modelli a quota in una finestra mobile di 60 minuti.",
+          "cacheToggle": "Scritture in cache per messaggio",
+          "cacheHint": "Token medi scritti in cache per richiesta negli ultimi 60 minuti.",
+          "rateTokens": "Token a quota ogni 60 minuti",
+          "rateTokensInvalid": "Inserisci un numero intero di token, almeno 1.",
+          "cacheTokens": "Token scritti in cache per messaggio",
+          "cacheTokensInvalid": "Inserisci un numero intero di token per messaggio, almeno 1."
+        }
       }
     },
     "orchestrator": {

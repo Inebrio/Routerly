@@ -1554,7 +1554,9 @@
         "quotaThresholdReached": "الميزانية – قرب حد حصة النموذج",
         "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
         "quotaReset": "الميزانية – إعادة ضبط حصة النموذج",
-        "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع"
+        "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع",
+        "quotaRateExceeded": "الميزانية – تم تجاوز وتيرة الحصة",
+        "cacheWritesExceeded": "الميزانية – تم تجاوز الكتابة في ذاكرة التخزين المؤقت"
       },
       "removeChannelTooltip": "إزالة القناة",
       "removeChannelConfirm": "إزالة القناة؟",
@@ -2269,7 +2271,19 @@
         "inhibitCacheRewritesNoPermission": "لتغيير هذا يلزم الإذن «{{permission}}».",
         "inhibitCostlierModels": "النماذج الأغلى",
         "inhibitCostlierModelsHint": "مفعّل: تُستبعد النماذج الأغلى من النموذج الذي طلبه العميل، بما فيها البدائل.",
-        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى"
+        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى",
+        "usageAlerts": {
+          "title": "تنبيهات الاستهلاك",
+          "hint": "تنبيه رموز الحصة يحسب كل ساعة UTC؛ والتنبيهان الآخران يراقبان آخر 60 دقيقة ويُفحصان كل دقيقة.",
+          "rateToggle": "رموز الحصة في آخر 60 دقيقة",
+          "rateHint": "رموز موزونة على النماذج ذات الحصة ضمن نافذة متحركة مدتها 60 دقيقة.",
+          "cacheToggle": "عمليات الكتابة في ذاكرة التخزين المؤقت لكل رسالة",
+          "cacheHint": "متوسط الرموز المكتوبة في ذاكرة التخزين المؤقت لكل طلب في آخر 60 دقيقة.",
+          "rateTokens": "رموز الحصة لكل 60 دقيقة",
+          "rateTokensInvalid": "أدخل عددًا صحيحًا من الرموز، 1 على الأقل.",
+          "cacheTokens": "الرموز المكتوبة في ذاكرة التخزين المؤقت لكل رسالة",
+          "cacheTokensInvalid": "أدخل عددًا صحيحًا من الرموز لكل رسالة، 1 على الأقل."
+        }
       }
     },
     "orchestrator": {

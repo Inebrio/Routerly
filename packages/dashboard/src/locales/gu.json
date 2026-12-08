@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ"
+        "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ",
+        "quotaRateExceeded": "બજેટ – ક્વોટા દર વટાવ્યો",
+        "cacheWritesExceeded": "બજેટ – કેશ લેખન મર્યાદા વટાવી"
       },
       "removeChannelTooltip": "ચેનલ દૂર કરો",
       "removeChannelConfirm": "ચેનલ દૂર કરો?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "આ બદલવા માટે «{{permission}}» પરવાનગી જોઈએ.",
         "inhibitCostlierModels": "મોંઘા મોડલ",
         "inhibitCostlierModelsHint": "ચાલુ: ક્લાયન્ટે માંગેલા મોડલ કરતાં મોંઘા મોડલ, ફોલબેક સહિત, બાકાત રખાય છે.",
-        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો"
+        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો",
+        "usageAlerts": {
+          "title": "વપરાશ ચેતવણીઓ",
+          "hint": "ક્વોટા ટોકન ચેતવણી દરેક UTC કલાક ગણે છે; બાકીની બે છેલ્લી 60 મિનિટ પર નજર રાખે છે અને દર મિનિટે તપાસાય છે.",
+          "rateToggle": "છેલ્લી 60 મિનિટમાં ક્વોટા ટોકન",
+          "rateHint": "ક્વોટા મોડેલ પર 60 મિનિટની સરકતી વિન્ડોમાં ભારિત ટોકન.",
+          "cacheToggle": "પ્રતિ સંદેશ કેશ લેખન",
+          "cacheHint": "છેલ્લી 60 મિનિટમાં પ્રતિ વિનંતી કેશમાં લખાયેલા સરેરાશ ટોકન.",
+          "rateTokens": "પ્રતિ 60 મિનિટ ક્વોટા ટોકન",
+          "rateTokensInvalid": "ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછું 1.",
+          "cacheTokens": "પ્રતિ સંદેશ કેશમાં લખાયેલા ટોકન",
+          "cacheTokensInvalid": "પ્રતિ સંદેશ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછું 1."
+        }
       }
     },
     "orchestrator": {

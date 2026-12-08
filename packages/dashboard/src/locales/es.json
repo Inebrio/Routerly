@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado"
+        "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado",
+        "quotaRateExceeded": "Presupuesto – Ritmo de cuota superado",
+        "cacheWritesExceeded": "Presupuesto – Escrituras en caché superadas"
       },
       "removeChannelTooltip": "Eliminar canal",
       "removeChannelConfirm": "¿Eliminar canal?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "Para cambiar esto necesitas el permiso «{{permission}}».",
         "inhibitCostlierModels": "Modelos más caros",
         "inhibitCostlierModelsHint": "Activado: se descartan los modelos más caros que el que pidió el cliente, incluidos los de respaldo.",
-        "inhibitCostlierModelsToggle": "Impedir servir un modelo más caro"
+        "inhibitCostlierModelsToggle": "Impedir servir un modelo más caro",
+        "usageAlerts": {
+          "title": "Alertas de consumo",
+          "hint": "La alerta de tokens de cuota cuenta cada hora UTC; las otras dos vigilan los últimos 60 minutos, comprobados cada minuto.",
+          "rateToggle": "Tokens de cuota en los últimos 60 minutos",
+          "rateHint": "Tokens ponderados en modelos con cuota en una ventana móvil de 60 minutos.",
+          "cacheToggle": "Escrituras en caché por mensaje",
+          "cacheHint": "Tokens medios escritos en caché por solicitud en los últimos 60 minutos.",
+          "rateTokens": "Tokens de cuota cada 60 minutos",
+          "rateTokensInvalid": "Introduce un número entero de tokens, al menos 1.",
+          "cacheTokens": "Tokens escritos en caché por mensaje",
+          "cacheTokensInvalid": "Introduce un número entero de tokens por mensaje, al menos 1."
+        }
       }
     },
     "orchestrator": {

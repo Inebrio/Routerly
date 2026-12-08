@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
+        "quotaRateExceeded": "予算 – クォータのペース超過",
+        "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
         "inhibitCostlierModels": "より高価なモデル",
         "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
-        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
+        "usageAlerts": {
+          "title": "消費アラート",
+          "hint": "クォータトークンアラートは UTC の 1 時間ごとに集計し、残りの 2 つは直近 60 分を毎分チェックします。",
+          "rateToggle": "直近 60 分のクォータトークン",
+          "rateHint": "クォータモデルの重み付きトークン(60 分のスライディングウィンドウ)。",
+          "cacheToggle": "メッセージあたりのキャッシュ書き込み",
+          "cacheHint": "直近 60 分のリクエストあたりの平均キャッシュ書き込みトークン。",
+          "rateTokens": "60 分あたりのクォータトークン",
+          "rateTokensInvalid": "1 以上の整数のトークン数を入力してください。",
+          "cacheTokens": "メッセージあたりのキャッシュ書き込みトークン",
+          "cacheTokensInvalid": "1 以上の整数のメッセージあたりトークン数を入力してください。"
+        }
       }
     },
     "orchestrator": {

@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त"
+        "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त",
+        "quotaRateExceeded": "बजेट – कोटा दर ओलांडला",
+        "cacheWritesExceeded": "बजेट – कॅशे लेखन मर्यादा ओलांडली"
       },
       "removeChannelTooltip": "चॅनल काढून टाका",
       "removeChannelConfirm": "चॅनल काढून टाकायचा?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "हे बदलण्यासाठी «{{permission}}» परवानगी हवी.",
         "inhibitCostlierModels": "महागडे मॉडेल",
         "inhibitCostlierModelsHint": "चालू: क्लायंटने मागितलेल्या मॉडेलपेक्षा महागडे मॉडेल, फॉलबॅकसह, वगळले जातात.",
-        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा"
+        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा",
+        "usageAlerts": {
+          "title": "वापर सूचना",
+          "hint": "कोटा टोकन सूचना प्रत्येक UTC तास मोजते; इतर दोन मागील 60 मिनिटांवर लक्ष ठेवतात आणि दर मिनिटाला तपासल्या जातात.",
+          "rateToggle": "मागील 60 मिनिटांतील कोटा टोकन",
+          "rateHint": "कोटा मॉडेल्सवरील 60 मिनिटांच्या सरकत्या खिडकीतील भारित टोकन.",
+          "cacheToggle": "प्रति संदेश कॅशे लेखन",
+          "cacheHint": "मागील 60 मिनिटांत प्रति विनंती कॅशेमध्ये लिहिलेले सरासरी टोकन.",
+          "rateTokens": "प्रति 60 मिनिटे कोटा टोकन",
+          "rateTokensInvalid": "टोकनची पूर्ण संख्या टाका, किमान 1.",
+          "cacheTokens": "प्रति संदेश कॅशेमध्ये लिहिलेले टोकन",
+          "cacheTokensInvalid": "प्रति संदेश टोकनची पूर्ण संख्या टाका, किमान 1."
+        }
       }
     },
     "orchestrator": {

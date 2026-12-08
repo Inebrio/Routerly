@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota"
+        "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota",
+        "quotaRateExceeded": "Budget – Lumampas ang bilis ng quota",
+        "cacheWritesExceeded": "Budget – Lumampas ang pagsulat sa cache"
       },
       "removeChannelTooltip": "Alisin ang channel",
       "removeChannelConfirm": "Alisin ang channel?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
         "inhibitCostlierModels": "Mas mahal na mga modelo",
         "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
-        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo"
+        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo",
+        "usageAlerts": {
+          "title": "Mga alerto sa konsumo",
+          "hint": "Binibilang ng alerto sa quota token ang bawat oras ng UTC; binabantayan ng dalawa pa ang huling 60 minuto, sinusuri bawat minuto.",
+          "rateToggle": "Mga quota token sa huling 60 minuto",
+          "rateHint": "May timbang na mga token sa mga quota model sa gumagalaw na 60-minutong window.",
+          "cacheToggle": "Mga pagsulat sa cache bawat mensahe",
+          "cacheHint": "Karaniwang token na isinulat sa cache bawat request sa huling 60 minuto.",
+          "rateTokens": "Mga quota token bawat 60 minuto",
+          "rateTokensInvalid": "Maglagay ng buong bilang ng token, hindi bababa sa 1.",
+          "cacheTokens": "Mga token na isinulat sa cache bawat mensahe",
+          "cacheTokensInvalid": "Maglagay ng buong bilang ng token bawat mensahe, hindi bababa sa 1."
+        }
       }
     },
     "orchestrator": {

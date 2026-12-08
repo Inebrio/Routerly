@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model Quota near Limit",
         "quotaExhausted": "Budget – Model Quota exhausted",
         "quotaReset": "Budget – Modellkontingent zurückgesetzt",
-        "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch"
+        "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch",
+        "quotaRateExceeded": "Budget – Kontingentrate überschritten",
+        "cacheWritesExceeded": "Budget – Cache-Schreibvorgänge überschritten"
       },
       "removeChannelTooltip": "Kanal entfernen",
       "removeChannelConfirm": "Kanal entfernen?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "Zum Ändern wird die Berechtigung „{{permission}}“ benötigt.",
         "inhibitCostlierModels": "Teurere Modelle",
         "inhibitCostlierModelsHint": "Ein: Modelle, die teurer sind als das vom Client angefragte, werden ausgeschlossen, Ausweichmodelle eingeschlossen.",
-        "inhibitCostlierModelsToggle": "Ausliefern eines teureren Modells unterbinden"
+        "inhibitCostlierModelsToggle": "Ausliefern eines teureren Modells unterbinden",
+        "usageAlerts": {
+          "title": "Verbrauchswarnungen",
+          "hint": "Die Token-Warnung zählt jede UTC-Stunde; die anderen beiden prüfen jede Minute die letzten 60 Minuten.",
+          "rateToggle": "Kontingent-Tokens der letzten 60 Minuten",
+          "rateHint": "Gewichtete Tokens auf Kontingentmodellen in einem gleitenden 60-Minuten-Fenster.",
+          "cacheToggle": "Cache-Schreibvorgänge pro Nachricht",
+          "cacheHint": "Durchschnittliche Cache-Schreib-Tokens pro Anfrage in den letzten 60 Minuten.",
+          "rateTokens": "Kontingent-Tokens pro 60 Minuten",
+          "rateTokensInvalid": "Geben Sie eine ganze Zahl an Tokens ein, mindestens 1.",
+          "cacheTokens": "Cache-Schreib-Tokens pro Nachricht",
+          "cacheTokensInvalid": "Geben Sie eine ganze Zahl an Tokens pro Nachricht ein, mindestens 1."
+        }
       }
     },
     "orchestrator": {

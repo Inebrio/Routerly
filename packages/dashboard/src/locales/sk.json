@@ -1552,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty"
+        "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty",
+        "quotaRateExceeded": "Rozpočet – Tempo kvóty prekročené",
+        "cacheWritesExceeded": "Rozpočet – Zápisy do vyrovnávacej pamäte prekročené"
       },
       "removeChannelTooltip": "Odstrániť kanál",
       "removeChannelConfirm": "Odstrániť kanál?",
@@ -2267,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Na zmenu je potrebné oprávnenie „{{permission}}“.",
         "inhibitCostlierModels": "Drahšie modely",
         "inhibitCostlierModelsHint": "Zapnuté: modely drahšie než ten, ktorý klient žiadal, sa vynechávajú vrátane záložných.",
-        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom"
+        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom",
+        "usageAlerts": {
+          "title": "Upozornenia na spotrebu",
+          "hint": "Upozornenie na tokeny kvóty počíta každú hodinu UTC; ďalšie dve sledujú posledných 60 minút, kontrolované každú minútu.",
+          "rateToggle": "Tokeny kvóty za posledných 60 minút",
+          "rateHint": "Vážené tokeny pri modeloch s kvótou v posuvnom 60-minútovom okne.",
+          "cacheToggle": "Zápisy do vyrovnávacej pamäte na správu",
+          "cacheHint": "Priemerné tokeny zapísané do vyrovnávacej pamäte na požiadavku za posledných 60 minút.",
+          "rateTokens": "Tokeny kvóty za 60 minút",
+          "rateTokensInvalid": "Zadajte celé číslo tokenov, aspoň 1.",
+          "cacheTokens": "Tokeny zapísané do vyrovnávacej pamäte na správu",
+          "cacheTokensInvalid": "Zadajte celé číslo tokenov na správu, aspoň 1."
+        }
       }
     },
     "orchestrator": {

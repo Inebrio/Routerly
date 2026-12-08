@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Quota consumption high"
+        "quotaConsumptionHigh": "Budget – Quota consumption high",
+        "quotaRateExceeded": "Budget – Quota rate exceeded",
+        "cacheWritesExceeded": "Budget – Cache writes exceeded"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -2265,7 +2267,19 @@
         "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
         "quotaAlertToggle": "Notify above the threshold",
         "quotaAlertTokens": "Tokens per hour",
-        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1."
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1.",
+        "usageAlerts": {
+          "title": "Consumption alerts",
+          "hint": "The quota token alert counts each UTC hour; the other two watch the last 60 minutes, checked every minute.",
+          "rateToggle": "Quota tokens in the last 60 minutes",
+          "rateHint": "Weighted tokens on quota models over a rolling 60-minute window.",
+          "cacheToggle": "Cache writes per message",
+          "cacheHint": "Average cache write tokens per request over the last 60 minutes.",
+          "rateTokens": "Quota tokens per 60 minutes",
+          "rateTokensInvalid": "Enter a whole number of tokens, at least 1.",
+          "cacheTokens": "Cache write tokens per message",
+          "cacheTokensInvalid": "Enter a whole number of tokens per message, at least 1."
+        }
       }
     },
     "orchestrator": {

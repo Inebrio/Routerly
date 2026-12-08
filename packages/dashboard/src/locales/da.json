@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Højt kvoteforbrug"
+        "quotaConsumptionHigh": "Budget – Højt kvoteforbrug",
+        "quotaRateExceeded": "Budget – Kvotetempo overskredet",
+        "cacheWritesExceeded": "Budget – Cacheskrivninger overskredet"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
         "inhibitCostlierModels": "Dyrere modeller",
         "inhibitCostlierModelsHint": "Til: modeller, der er dyrere end den, klienten bad om, udelades, også reservemodeller.",
-        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model"
+        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model",
+        "usageAlerts": {
+          "title": "Forbrugsadvarsler",
+          "hint": "Kvotetokenadvarslen tæller hver UTC-time; de to andre overvåger de seneste 60 minutter og tjekkes hvert minut.",
+          "rateToggle": "Kvotetokens de seneste 60 minutter",
+          "rateHint": "Vægtede tokens på kvotemodeller i et glidende 60-minutters vindue.",
+          "cacheToggle": "Cacheskrivninger pr. besked",
+          "cacheHint": "Gennemsnitlige cacheskrivningstokens pr. anmodning de seneste 60 minutter.",
+          "rateTokens": "Kvotetokens pr. 60 minutter",
+          "rateTokensInvalid": "Angiv et helt antal tokens, mindst 1.",
+          "cacheTokens": "Cacheskrivningstokens pr. besked",
+          "cacheTokensInvalid": "Angiv et helt antal tokens pr. besked, mindst 1."
+        }
       }
     },
     "orchestrator": {
