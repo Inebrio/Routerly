@@ -251,7 +251,7 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
  */
 const CANDIDATE_STATE_KEYS = [
   'piiMap', 'piiInput', 'piiOutput', 'piiRedacted', 'requestInjection', 'requestInjectionApplied', 'optimizerStats',
-  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'sentPrefix', 'phase', 'conversationTurn', 'toolLoop',
+  'guardrailTriggered', 'blockedBy', 'blockedRouter', 'compactorSnapshot', 'fallbackStrategy', 'sentPrefix', 'phase', 'conversationTurn', 'toolLoop',
 ] as const satisfies readonly (keyof ProxyContext)[];
 
 interface CandidateState {
@@ -386,6 +386,15 @@ export async function forwardToRouter(
   // The candidate whose answer is delivered (ROUT-944): set only on a successful result, never on a block.
   const delivered: { candidate?: RouterConfig } = {}; // filled by the loop callback (TS does not track closures)
 
+  /** A candidate after position `index` that the loop would actually try (ROUT-947): live, a plain router, within its orchestrator limits. */
+  const laterRouterAvailable = async (index: number): Promise<boolean> => {
+    for (const next of ordered.slice(index + 1)) {
+      const live = liveById.get(next.routerId);
+      if (live && (live.kind ?? 'router') === 'router' && await isOrchestratorCandidateAllowed(orchestrator.id, next)) return true;
+    }
+    return false;
+  };
+
   await runCandidateLoop(ordered, async (candidate) => {
     const target = liveById.get(candidate.routerId);
     if (!target || (target.kind ?? 'router') !== 'router') return false; // EC3: gone/repointed since scoring
@@ -396,7 +405,7 @@ export async function forwardToRouter(
     const phaseBefore = ctx.phase;
     const saved = saveCandidateState(ctx);
     // The candidate's own switches and bound profiles decide what it does (ROUT-924, ROUT-943).
-    const view = candidateView(ctx, await applyProfiles(target));
+    const view = candidateView(ctx, await applyProfiles(target), { laterRouterAvailable: () => laterRouterAvailable(ordered.indexOf(candidate)) });
     const inherited = { requestInjection: ctx.requestInjection, optimizerStats: ctx.optimizerStats };
     try {
       // Its own injection and statistics are merged with the orchestrator's after its preprocess; the
@@ -433,8 +442,9 @@ export async function forwardToRouter(
     }
 
     if (ctx.result?.kind === 'block') {
-      // A guardrail rule of the candidate blocked the request: that answer is final (content_filter to the client).
-      if (ctx.blockedBy && ctx.blockedBy !== 'budget') return true;
+      // A guardrail rule of the candidate blocked the request, or its model refused it with "switch model on
+      // moderation refusal" off (ROUT-947): that answer is final, the next candidate would get the same prompt.
+      if ((ctx.blockedBy && ctx.blockedBy !== 'budget') || ctx.refusalFinal) return true;
       // The candidate Router exhausted its own models, or its guardrail judge was over its limit: a per-candidate
       // failure from the Orchestrator's point of view, not a response to return. Try the next candidate.
       if (ctx.privacyBlocked) refusedForPrivacy++;

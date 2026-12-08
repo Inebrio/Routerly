@@ -442,3 +442,33 @@ describe('orchestrator and the rule for accessory requests (ROUT-1221)', () => {
     expect(ctx.toolLoop).toBe(loop)
   })
 })
+
+// ROUT-947: a moderation refusal of a candidate follows that candidate's "switch model on moderation refusal".
+describe('orchestrator candidate moderation refusal (chat/completions)', () => {
+  const refusal = () => Object.assign(new Error('400 The response was filtered'), {
+    status: 400, headers: {}, error: { message: 'The response was filtered', type: 'content_filter', code: 'content_filter' },
+  })
+
+  it.each([false, true])('switch %s on the refusing candidate: the next candidate is tried only when it is on', async (on) => {
+    const reg = await buildPipeline()
+    const m1 = model(`m-${randomUUID()}`); const m2 = model(`m-${randomUUID()}`)
+    await seed([m1, m2])
+    const a = candidate(`r-${randomUUID()}`, m1.id, { moderationFallback: on })
+    const b = candidate(`r-${randomUUID()}`, m2.id)
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    mockLlmChat.mockImplementation(async (_body, m) => { if (m.id === m1.id) throw refusal(); return response(m.id) })
+
+    const ctx = ctxFor(orch, 'hello')
+    await runOrchestrator(reg, orch, ctx)
+
+    const calledModels = mockLlmChat.mock.calls.map((c) => c[1].id)
+    if (on) {
+      expect(calledModels).toEqual([m1.id, m2.id])
+      expect(ctx.result).toMatchObject({ kind: 'json' })
+    } else {
+      expect(calledModels).toEqual([m1.id])
+      expect(ctx.result).toMatchObject({ kind: 'block', status: 400 })
+    }
+  })
+})
