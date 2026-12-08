@@ -3917,7 +3917,7 @@ the snippet.
 
 The command never creates or reads tokens: it needs no permission beyond an
 active session (the same one `routerly auth login` establishes), and without
-`--token` it only shows `sk-rt-mcp-<IL_TUO_TOKEN>` as a placeholder. Create a
+`--token` it only shows `sk-rt-mcp-YOUR_TOKEN` as a placeholder. Create a
 token with [`routerly token create <name> --for mcp`](#routerly-token).
 
 ```bash

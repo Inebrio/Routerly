@@ -270,7 +270,7 @@ Examples:
         console.error(`Supported MCP clients: ${mcpClients.map(c => c.id).join(', ')}`);
         process.exit(1);
       }
-      const token = opts.token ?? 'sk-rt-mcp-<IL_TUO_TOKEN>';
+      const token = opts.token ?? 'sk-rt-mcp-YOUR_TOKEN';
       let baseUrl = '';
       if (transport === 'http') {
         try {
@@ -283,7 +283,7 @@ Examples:
           }
           if (err instanceof ApiError) fail(err);
           const account = await getCurrentAccount().catch(() => null);
-          console.error(chalk.red(`Routerly non raggiungibile a ${account?.serverUrl ?? 'localhost'}.`));
+          console.error(chalk.red(`Routerly is not reachable at ${account?.serverUrl ?? 'localhost'}.`));
           process.exit(1);
         }
         if (!baseUrl) {
@@ -296,19 +296,19 @@ Examples:
         }
         try {
           const reach = mcpAddressReach(baseUrl);
-          if (reach === 'loopback') console.log(chalk.yellow('Attenzione: questo indirizzo funziona solo su questa macchina; imposta il public URL in `Settings > Gateway`.'));
-          else if (reach === 'private') console.log(chalk.yellow('Attenzione: questo indirizzo non è raggiungibile da altre macchine; i connettori remoti di claude.ai richiedono un indirizzo pubblico o un tunnel.'));
-          else if (reach === 'insecure') console.log(chalk.yellow('Attenzione: la connessione usa http in chiaro; il token viaggia senza cifratura. Considera un public URL https.'));
+          if (reach === 'loopback') console.log(chalk.yellow('Warning: this address only works on this machine; set the public URL in `Settings > Gateway`.'));
+          else if (reach === 'private') console.log(chalk.yellow('Warning: this address is not reachable from outside your network; claude.ai remote connectors need a public address or a tunnel.'));
+          else if (reach === 'insecure') console.log(chalk.yellow('Warning: the connection uses plain http, so the token travels unencrypted. Consider an https public URL.'));
         } catch {
           // An address the service stored that is not a valid http(s) URL: the
           // snippet still prints; the classification cannot warn.
         }
       }
       console.log(buildMcpSnippet(meta, baseUrl, token, transport));
-      if (transport === 'stdio') console.log(chalk.yellow('Nota: la configurazione stdio funziona solo sulla macchina dove gira Routerly.'));
-      if (meta.id === 'claude-desktop') console.log(chalk.gray('Se l\'app non trova il comando, sostituisci "command" con il percorso assoluto (which npx / which routerly; su Windows where npx.cmd).'));
-      if (!opts.token) console.log(chalk.gray('Sostituisci il segnaposto con un tuo token: routerly token create <name> --for mcp'));
-      console.log(chalk.gray('Guida completa per ogni client: docs/guides/mcp-clients.md'));
+      if (transport === 'stdio') console.log(chalk.yellow('Note: the stdio configuration only works on the machine where Routerly runs.'));
+      if (meta.id === 'claude-desktop') console.log(chalk.gray('If the app cannot find the command, replace "command" with its absolute path (which npx / which routerly; on Windows: where npx.cmd).'));
+      if (!opts.token) console.log(chalk.gray('Replace the placeholder with a token of your own: routerly token create <name> --for mcp'));
+      console.log(chalk.gray('Full guide for every client: docs/guides/mcp-clients.md'));
     });
 
   cmd.addCommand(makeTokenCommand(true));
