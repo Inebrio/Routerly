@@ -635,6 +635,31 @@ describe('report calls', () => {
     expect(mockApi).not.toHaveBeenCalled();
   });
 
+  it('adds a dimmed experiment line in the Router cell, named when /api/experiments answers (ROUT-1304)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234-5678', experimentVariantId: 'v-a' }, usageFixture.records[0]] };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? [{ id: 'exp-1234-5678', name: 'Prompt A vs B' }] : data));
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment Prompt A vs B');
+    expect(text.split('\n').filter((l) => l.includes('experiment '))).toHaveLength(1);
+  });
+
+  it('falls back to the experiment id without experiments:read, with nothing on stderr (ROUT-1304)', async () => {
+    const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234', experimentVariantId: 'v-a' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/experiments') throw new Error('403 Forbidden');
+      return data;
+    });
+    const { out, err } = await run('calls');
+    expect(stripAnsi(out.join('\n'))).toContain('experiment exp-1234');
+    expect(err).toEqual([]);
+  });
+
+  it('does not read /api/experiments when no call of the page came from an experiment (ROUT-1304)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/experiments');
+  });
+
   it('prints call records table', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('calls');
@@ -1761,6 +1786,19 @@ describe('report call (ROUT-1103)', () => {
     expect(text).toContain('Subscription: paid by quota');
     expect(text).toContain('Total 180 ms, provider 120 ms, first token 40 ms, generation 87.5 tok/s');
     expect(text).toContain('Request total: subscription quota only, over 1 calls');
+  });
+  it('names the router of the variant, the id without router:read, and reads routers only for an experiment call (ROUT-1304)', async () => {
+    const exp = { ...summary, experiment: { id: 'e1', variantId: 'v-a', routerId: 'rt-a', pick: 'round_robin' } };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/routers' ? [{ id: 'rt-a', name: 'Router A' }] : { summary: exp }));
+    expect(stripAnsi((await run('call', 'abc')).out.join('\n'))).toContain('  e1: variant v-a, router Router A\n  Variant chosen: round robin, its turn');
+    mockApi.mockImplementation(async (_m: string, url: string) => { if (url === '/api/routers') throw new Error('403'); return { summary: exp }; });
+    const denied = await run('call', 'abc');
+    expect(stripAnsi(denied.out.join('\n'))).toContain('router rt-a');
+    expect(denied.err).toEqual([]);
+    mockApi.mockReset();
+    mockApi.mockResolvedValue({ summary });
+    await run('call', 'abc');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/routers');
   });
   it('--json prints the summary as the service sent it', async () => {
     mockApi.mockResolvedValue({ summary });

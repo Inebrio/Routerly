@@ -4329,7 +4329,6 @@
         "auxiliary_request": "सहाय्यक विनंती, router च्या नियमाने AI रूटिंगशिवाय सेवा दिली",
         "cache_affinity": "संभाषण याच मॉडेलवर राहते (कॅश अ‍ॅफिनिटी)",
         "single_candidate": "उत्तर देऊ शकणारा एकमेव मॉडेल",
-        "experiment": "प्रयोगाने निवडला",
         "orchestrator": "ऑर्केस्ट्रेटरने निवडला",
         "ranking_decision_model": "निर्णय मॉडेलने निवडला",
         "policy": "{{policy}} धोरणाने ठरवले",

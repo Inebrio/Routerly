@@ -72,7 +72,7 @@ export interface TrackUsageParams {
   routingReserve?: number;
   /**
    * The token the call authenticated with (required, `undefined` when there is none). The tracker
-   * derives `tokenId`, `experimentId` and `experimentVariantId` from it: a new write point cannot
+   * derives `tokenId`, `experimentId`, `experimentVariantId` and `experimentPick` from it: a new write point cannot
    * forget the attribution, because it does not compile without this key.
    */
   token: RequestToken | undefined;
@@ -197,7 +197,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.piiRedacted && params.piiRedacted.length > 0 ? { piiRedacted: params.piiRedacted } : {}),
     ...(params.optimizerStats && params.optimizerStats.length > 0 ? { optimizers: params.optimizerStats } : {}),
     ...(params.compactor ? { compactor: params.compactor } : {}),
-    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId } : {}),
+    ...(params.token?.experiment ? { experimentId: params.token.experiment.id, experimentVariantId: params.token.experiment.variantId, ...(params.token.experiment.pick ? { experimentPick: params.token.experiment.pick } : {}) } : {}),
     ...(params.orchestratorId ? { orchestratorId: params.orchestratorId } : {}),
     ...(auxiliary ? { auxiliary } : {}),
     ...(params.routingReserve ? { routingReserve: params.routingReserve } : {}),

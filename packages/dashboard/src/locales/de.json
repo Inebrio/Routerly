@@ -4329,7 +4329,6 @@
         "auxiliary_request": "Nebenanfrage, von der Router-Regel ohne KI-Routing bedient",
         "cache_affinity": "Die Konversation bleibt bei diesem Modell (Cache-Affinität)",
         "single_candidate": "das einzige Modell, das antworten konnte",
-        "experiment": "von einem Experiment gewählt",
         "orchestrator": "von einem Orchestrator gewählt",
         "ranking_decision_model": "vom Entscheidungsmodell gewählt",
         "policy": "entschieden von der Policy {{policy}}",

@@ -307,6 +307,7 @@ export type {
 // Experiments: A/B tests that pick a whole router per request (T70)
 export {
   EXPERIMENT_ROTATIONS,
+  EXPERIMENT_PICK_REASONS,
   STICKY_KEYS,
   ROTATION_CATALOG,
   STICKY_KEY_CATALOG,
@@ -318,6 +319,7 @@ export {
 export type {
   ExperimentConfig,
   ExperimentRotation,
+  ExperimentPickReason,
   ExperimentRotationMeta,
   ExperimentStickyKey,
   ExperimentVariant,

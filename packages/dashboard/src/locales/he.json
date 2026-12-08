@@ -4330,7 +4330,6 @@
         "auxiliary_request": "בקשה נלווית, שורתה על ידי הכלל של ה-router ללא ניתוב AI",
         "cache_affinity": "השיחה נשארת על המודל הזה (זיקת מטמון)",
         "single_candidate": "המודל היחיד שיכול היה לענות",
-        "experiment": "נבחר על ידי ניסוי",
         "orchestrator": "נבחר על ידי מתזמר",
         "ranking_decision_model": "נבחר על ידי מודל ההחלטה",
         "policy": "הוחלט על ידי המדיניות {{policy}}",

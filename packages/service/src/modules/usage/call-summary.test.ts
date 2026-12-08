@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ModelConfig, TraceEntry, UsageRecord } from '@routerly/shared';
+import type { ExperimentConfig, ModelConfig, TraceEntry, UsageRecord } from '@routerly/shared';
 import { buildCallSummary } from './call-summary.js';
 
 const priced = (id: string, input: number, output: number): ModelConfig => ({ id, provider: 'openai', cost: { inputPerMillion: input, outputPerMillion: output } } as unknown as ModelConfig);
@@ -44,14 +44,13 @@ describe('buildCallSummary', () => {
     expect(s.cost.comparison).toEqual({ modelId: 'big', costUsd: 0.012, deltaUsd: 0.0108, deltaPercent: 90 });
   });
 
-  it('reason codes: exception, tool loop, single candidate, experiment, fallback, tie, ranking decision, orchestrator, none recorded', () => {
+  it('reason codes: exception, tool loop, single candidate, fallback, tie, ranking decision, orchestrator, none recorded', () => {
     const reason = (r: Partial<UsageRecord>, trace: TraceEntry[] = []) => buildCallSummary(rec({ ...r, trace }), [], models).decision?.reason;
     expect(reason({ routedBy: 'exception' }, [intake()])).toBe('exception');
     expect(reason({}, [te('router:result', { note: 'tool_loop_model_kept' })])).toBe('tool_loop_model_kept');
     expect(reason({}, [te('router:result', { note: 'single_candidate_bypass' })])).toBe('single_candidate');
     expect(reason({}, [te('router:result', { note: 'auxiliary_request', served: 'dedicated' })])).toBe('auxiliary_request');
     expect(reason({}, [te('router:result', { note: 'cache_affinity_kept' })])).toBe('cache_affinity');
-    expect(reason({ experimentId: 'e1' }, [])).toBe('experiment');
     expect(reason({}, [attempt('big'), attempt('cheap')])).toBe('fallback_after_error');
     expect(reason({}, [recap([], { tie: { count: 2, models: ['cheap', 'big'] } })])).toBe('tie');
     expect(reason({}, [recap([])])).toBe('selector');
@@ -270,5 +269,63 @@ describe('buildCallSummary: partial estimate (ROUT-1297)', () => {
     expect(est({ estimatePartial: true })).toBe(true);
     expect(est({ estimatePartial: false })).toBe(false);
     expect(est({})).toBeNull();
+  });
+});
+
+describe('buildCallSummary: experiment block (ROUT-1304)', () => {
+  const exp: ExperimentConfig = {
+    id: 'e1', name: 'Prompt A vs B', rotation: 'sticky', createdAt: '2026-12-01T00:00:00.000Z',
+    variants: [{ id: 'v-a', routerId: 'rt', name: 'Arm A' }, { id: 'v-b', routerId: 'rt-b' }],
+    tokens: [{ id: 'tok-e1', token: 't-e1', createdAt: '2026-12-01T00:00:00.000Z' }],
+  };
+  const routers = [{ id: 'rt', name: 'Router A' }, { id: 'rt-b', name: 'Router B' }];
+  const summary = (r: Partial<UsageRecord>, names = true, experiments: ExperimentConfig[] = [exp], trace: TraceEntry[] = []) =>
+    buildCallSummary(rec({ ...r, trace }), [], models, { experiments, routers, names });
+
+  it('the router keeps its own reason on an experiment call', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a' }, true, [exp], [recap([], { tie: { count: 2, models: ['cheap', 'big'] } })]).decision?.reason).toBe('tie');
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a' }).decision?.reason).toBe('not_recorded');
+    expect(summary({ experimentId: 'e1' }).decision).not.toHaveProperty('experimentId');
+  });
+
+  it('with experiments:read: ids, names, the variant router and the pick', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a', experimentPick: 'sticky_kept' }).experiment)
+      .toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-a', variantName: 'Arm A', routerId: 'rt', pick: 'sticky_kept' });
+  });
+
+  it('a variant without a name is named after its router', () => {
+    expect(summary({ routerId: 'rt-b', experimentId: 'e1', experimentVariantId: 'v-b', experimentPick: 'round_robin' }).experiment)
+      .toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-b', variantName: 'Router B', routerId: 'rt-b', pick: 'round_robin' });
+  });
+
+  it('without experiments:read: ids only, no names', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a', experimentPick: 'weighted_draw' }, false).experiment)
+      .toEqual({ id: 'e1', variantId: 'v-a', routerId: 'rt', pick: 'weighted_draw' });
+  });
+
+  it('the variant router is the orchestrator when the call went through one', () => {
+    expect(summary({ orchestratorId: 'orch', experimentId: 'e1', experimentVariantId: 'v-a' }, false).experiment?.routerId).toBe('orch');
+  });
+
+  it('a deleted experiment and a removed variant are flagged, ids kept', () => {
+    expect(summary({ experimentId: 'gone', experimentVariantId: 'v-x', experimentPick: 'only_variant' }).experiment)
+      .toEqual({ id: 'gone', deleted: true, variantId: 'v-x', variantDeleted: true, routerId: 'rt', pick: 'only_variant' });
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-x' }).experiment)
+      .toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-x', variantDeleted: true, routerId: 'rt' });
+  });
+
+  it('a record without experimentPick has no pick (not recorded)', () => {
+    expect(summary({ experimentId: 'e1', experimentVariantId: 'v-a' }).experiment).not.toHaveProperty('pick');
+  });
+
+  it('a record with only the experiment token (left by the attribution migration) is recognised, variant absent', () => {
+    expect(summary({ tokenId: 'tok-e1' }).experiment).toEqual({ id: 'e1', name: 'Prompt A vs B', routerId: 'rt' });
+    expect(summary({ tokenId: 'tok-other' }).experiment).toBeUndefined();
+  });
+
+  it('no block on a call outside any experiment, nor on own calls; ids only when no experiments are given', () => {
+    expect(summary({}).experiment).toBeUndefined();
+    expect(summary({ callType: 'routing', experimentId: 'e1', experimentVariantId: 'v-a' }).experiment).toBeUndefined();
+    expect(buildCallSummary(rec({ experimentId: 'e1', experimentVariantId: 'v-a' }), [], models).experiment).toEqual({ id: 'e1', variantId: 'v-a', routerId: 'rt' });
   });
 });

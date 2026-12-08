@@ -20,6 +20,17 @@ export const EXPERIMENT_ROTATIONS = ['sticky', 'weighted', 'round-robin'] as con
 export type ExperimentRotation = (typeof EXPERIMENT_ROTATIONS)[number];
 
 /**
+ * Why the rotation drew the variant a call ran on (ROUT-1304), stored on the usage record as `experimentPick`:
+ * `only_variant` one usable variant, nothing to draw; `round_robin` the cursor's turn; `weighted_draw` a draw by
+ * weight (`weighted`, or `sticky` with nothing to remember); `sticky_kept` the caller's remembered variant;
+ * `sticky_first_draw` the caller's first call, drawn by weight and now remembered; `sticky_no_key` the request
+ * carried nothing stable to key on, drawn by weight and not remembered.
+ */
+export const EXPERIMENT_PICK_REASONS = ['only_variant', 'round_robin', 'weighted_draw', 'sticky_kept', 'sticky_first_draw', 'sticky_no_key'] as const;
+
+export type ExperimentPickReason = (typeof EXPERIMENT_PICK_REASONS)[number];
+
+/**
  * What identifies "the same caller" for `sticky` rotation, without reading a
  * custom header or adding a payload field.
  *

@@ -3498,7 +3498,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const full = wantsContent && req.dashUser?.permissions.includes('trace:read') ? await withStoredTraceContent(record) : record;
     const trace = wantsContent ? traceForViewer(req, full.trace, record.id) : full.trace?.map(({ content: _content, ...e }) => e as typeof e);
     // Computed from the stored record, whatever the viewer may see of the trace: it carries no text (ROUT-1103).
-    const summary = buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled());
+    // Experiment names only for a viewer who may read experiments (ROUT-1304); ids and the pick for any report reader.
+    const summary = buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled(), {
+      experiments: await readConfig('experiments'), routers: await readConfig('routers'), names: req.dashUser?.permissions.includes('experiments:read') === true,
+    });
     return reply.send({ ...withUncachedInput(trace ? { ...full, trace } : full), summary });
   });
 

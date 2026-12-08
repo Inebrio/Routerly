@@ -426,7 +426,7 @@ describe('authPlugin — experiment tokens (T71)', () => {
     })
     expect(res.statusCode).toBe(200)
     expect(res.json().router).toBe('proj-1')
-    expect(res.json().experiment).toEqual({ id: 'exp-1', variantId: 'v-a' })
+    expect(res.json().experiment).toEqual({ id: 'exp-1', variantId: 'v-a', pick: 'round_robin' })
     await app.close()
   })
 

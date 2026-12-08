@@ -4329,7 +4329,6 @@
         "auxiliary_request": "辅助请求，由 router 规则处理，不经 AI 路由",
         "cache_affinity": "对话保持在此模型上（缓存亲和）",
         "single_candidate": "唯一能够应答的模型",
-        "experiment": "由实验选择",
         "orchestrator": "由编排器选择",
         "ranking_decision_model": "由决策模型选择",
         "policy": "由 {{policy}} 策略决定",

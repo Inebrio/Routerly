@@ -144,6 +144,17 @@ left as it was, and the startup log counts both. The usage file is backed up
 first (`data/usage.ndjson.bak-experiment-attribution-rout-1038-<timestamp>`,
 see [config files](../reference/config-files.md#datausagendjson)).
 
+Each record also stores `experimentPick`, why the rotation drew the variant:
+`only_variant` (one usable variant), `round_robin` (the cursor's turn), `weighted_draw` (drawn by weight), `sticky_kept` (the caller keeps the variant it had), `sticky_first_draw` (the caller's first call, drawn by weight and remembered), `sticky_no_key` (sticky rotation, but the request carried nothing to recognise the caller: drawn by weight, not remembered).
+Calls recorded before the reason was stored have none (not recorded).
+
+The detail of a call ([`GET /api/usage/:id`](../api/management.md#get-a-single-usage-record),
+MCP `get_call`, `routerly report call`) shows the experiment, the variant, the
+router of the variant and that reason in its own `experiment` block; the
+router's decision keeps the router's own reason (policy, tie, ...), because
+the experiment picks the router, not the model. Names appear only for a
+caller holding `experiments:read`; the others see the ids.
+
 Cost and usage stay attributed to the router that served the call. An
 experiment does not create a second billing entity; it labels the calls it
 routed.

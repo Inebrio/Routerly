@@ -1073,6 +1073,20 @@ describe('getCallTool (ROUT-1103)', () => {
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' })
   })
 
+  it('an experiment call carries the experiment block; names only with experiments:read (ROUT-1304)', async () => {
+    const exp = { id: 'e1', name: 'Prompt A vs B', rotation: 'round-robin', createdAt: call.timestamp, variants: [{ id: 'v-a', routerId: 'proj-1', name: 'Arm A' }], tokens: [] }
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'experiments' ? [exp] : []) as never)
+    mockReadUsageRecords.mockResolvedValue([{ ...call, experimentId: 'e1', experimentVariantId: 'v-a', experimentPick: 'round_robin' }] as never)
+    const canRead = mcpAuthContext({ permissions: ['report:read', 'experiments:read'] })
+    const withRead = JSON.parse((await getCallTool.handler({ id: 'c1' }, canRead, noApi)).content[0]!.text).summary
+    expect(withRead.experiment).toEqual({ id: 'e1', name: 'Prompt A vs B', variantId: 'v-a', variantName: 'Arm A', routerId: 'proj-1', pick: 'round_robin' })
+    expect(withRead.decision.reason).not.toBe('experiment')
+    const reportOnly = mcpAuthContext({ permissions: ['report:read'] })
+    const out = JSON.parse((await getCallTool.handler({ id: 'c1' }, reportOnly, noApi)).content[0]!.text).summary
+    expect(out.experiment).toEqual({ id: 'e1', variantId: 'v-a', routerId: 'proj-1', pick: 'round_robin' })
+    mockReadConfig.mockReset()
+  })
+
   it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
     mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
     expect((await run({ id: 'c1' })).isError).toBe(true)
