@@ -724,7 +724,7 @@ export const setSummaryFallbackModelsTool: McpToolEntry = {
 export const setModelKindTool: McpToolEntry = {
   name: 'set_model_kind',
   description:
-    "Set the kind of a configured model: chat (serves chat requests), embedding (serves /v1/embeddings) or decision (answers the routing decision questions). The catalog sync keeps the choice. A model in use by routers, profiles or experiments is still changed; warnings name them. A decision provider (TypeSafe) only accepts decision. Requires the 'model:write' permission.",
+    "Set the kind of a configured model: chat (serves chat requests), embedding (serves embedding requests, never chat) or decision (answers the routing decision questions). The catalog sync keeps the choice. A model in use by routers, profiles or experiments is still changed; warnings name them. A decision provider (TypeSafe) only accepts decision. Requires the 'model:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {

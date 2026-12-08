@@ -16,7 +16,7 @@
  *   mock-403      forbidden (Cloudflare challenge page for chatgpt.com)   mock-401  unauthorized
  *   mock-500      server error     mock-503  service unavailable (Retry-After: 30)
  *   mock-cut      stream interrupted after the first chunk
- *   mock-refuse   content-policy refusal as a 400 error (Azure/Vertex shape, code content_filter)
+ *   mock-refuse   content-policy refusal as a 400 error (Azure/Vertex shape, code content_filter; Anthropic Messages: same code in its error)
  *   mock-refusal  refusal as a 200 answer: finish_reason content_filter, no content (stream and non-stream)
  *   mock-refusal-late  stream only: one content chunk, then finish_reason content_filter
  * Anthropic Messages quota headers (ROUT-1277), stream and non-stream:
@@ -376,6 +376,8 @@ function anthropicMessages(req, res, body, promptCache) {
   if (m === '429') return err(429, 'rate_limit_error', 'Rate limit exceeded (provider-mock)', { 'retry-after': '30' });
   if (m === '500') return err(500, 'api_error', 'Internal error (provider-mock)');
   if (m === '503') return err(503, 'overloaded_error', 'Service unavailable (provider-mock)', { 'retry-after': '30' });
+  // A policy refusal as an error: the code is what the resilience classifier reads as content-safety (ROUT-947).
+  if (m === 'refuse') return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', code: 'content_filter', message: 'Content filtered by policy (provider-mock)' } });
   // Anthropic quota headers (ROUT-1277): subscription windows, a rejected 5h window, API-key requests/tokens.
   const nowS = Math.floor(Date.now() / 1000);
   if (cred.includes('mock-unified-429')) {

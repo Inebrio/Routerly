@@ -96,7 +96,7 @@ Capabilities control which models the **capability** routing policy will select.
 | `thinking` | Model exposes chain-of-thought (e.g. o1, o3, Claude with extended thinking) |
 | `vision` | Model can process image inputs |
 | `json` | Model reliably generates valid JSON with `response_format: {type: "json_object"}` |
-| `embedding` | Model is an embedding model: it serves embedding requests, not chat |
+| `embedding` | Model is an embedding model: it serves embedding requests, not chat; **Test** (dashboard, `routerly model test`, `POST /api/models/:id/test`) probes it with one embedding request (`/api/embed` on Ollama, `/embeddings` elsewhere), never with a chat ping |
 | `streaming` | Model supports streamed responses |
 | `audio` | Model accepts audio input |
 | `decision` | Decision model: answers the decision questions over chat and is never a chat candidate. Always on for TypeSafe AI (derived from the provider); on any other model only when declared (`decision=true`), off by default |
@@ -133,7 +133,7 @@ The kind is not a field of its own: it is read from the `embedding` and `decisio
 
 - CLI: `routerly model add|edit --kind chat|embedding|decision`, `routerly connections import <connection> <models...> --kind embedding`. `routerly model list --kind embedding` filters; the *Type* column and the *Kind* line of `model show` display it.
 - API: `kind` on `POST /api/models`, `PUT /api/models/:id`, `POST`/`PATCH /api/instances` and `POST /api/connections/:id/models/import` (one kind for every selected model). Details: [Management API](../api/management.md#model-kind).
-- MCP: `set_model_kind` (permission `model:write`); `list_models` and `get_model` answer `kind`.
+- MCP: `set_model_kind` (permission `model:write`); `list_models` and `get_model` answer `kind`; `test_model` (permission `model:read`) runs the same probe as **Test**, reports it and stores nothing.
 
 Rules:
 

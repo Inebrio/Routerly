@@ -160,8 +160,8 @@ export const compactorApply: Processor<ProxyContext> = {
       }
     }
 
-    const skip = (): { outcome: 'skipped' | 'unchecked'; reason: string } => {
-      if (!hasLaterCandidate(ctx)) return { outcome: 'unchecked', reason: 'last-candidate' }
+    const skip = async (): Promise<{ outcome: 'skipped' | 'unchecked'; reason: string }> => {
+      if (!(await hasLaterCandidate(ctx))) return { outcome: 'unchecked', reason: 'last-candidate' }
       ctx.skipAttempt = 'exceeds-context-window'
       return { outcome: 'skipped', reason: 'exceeds-context-window' }
     }
@@ -176,7 +176,7 @@ export const compactorApply: Processor<ProxyContext> = {
         if (cfg?.contextCheck === false) {
           outcome = 'target-missed'
           reason = 'over-window'
-        } else ({ outcome, reason } = skip())
+        } else ({ outcome, reason } = await skip())
       } else if (after > target!) {
         outcome = 'target-missed'
       } else {
@@ -189,7 +189,7 @@ export const compactorApply: Processor<ProxyContext> = {
       reason = 'no-context-window'
     } else if (estimatedTokens <= contextWindow) {
       outcome = 'fits'
-    } else ({ outcome, reason } = skip())
+    } else ({ outcome, reason } = await skip())
 
     // A skipped attempt sends nothing: no provider cache is rewritten.
     const cacheRewrite = applied && hasPromptCache && outcome !== 'skipped'
