@@ -49,6 +49,8 @@ The landing page of a saved router: what the routing achieved over a period you 
 
 Below the cards: input, output and prompt-cached token totals with the money the cache saved.
 
+Below the token totals, **Cache and quota** (ROUT-1137) shows the measures of the same period, with the same figures as Usage: the **cache hit rate** (the card also names the tokens and the money the cache saved), **cache writes per message**, **model changes per task**, **routing calls per request** and, when a model draws on a quota, the **quota tokens of the last hour** with the peak hour and the router's share of the connection quota. A table gives the same measures per model. A value with no data shows n/a and its reason, never 0%; a router that forwards answers without reading them shows one note instead of values. Reading needs `report:read`.
+
 **If everything had gone to one model** is the counterfactual table, one row per enabled target model of the router. Costs are the observed tokens repriced at that model's rates, so they are exact arithmetic on what actually happened. Times are estimated from that model's own throughput in the same period, so a target with no traffic in the window shows `no sample` instead of a fabricated number.
 
 **What the optimizers removed** appears once at least one optimizer changed a call in the period: one row per optimizer, with the calls it changed, the prompt tokens it removed, what those tokens would have cost, and how many of its results the safety gate rolled back. Unlike the counterfactual above it, these are measured on the calls as they were served, not repriced estimates. The section stays hidden when no optimizer ran, and on records written before 0.4.0, which never carry per-optimizer numbers. A high rollback count means that optimizer's threshold is set too aggressively for this router's traffic: tune it in the [Optimizer tab](#optimizer-tab).
@@ -126,9 +128,13 @@ router's own call configuration does not apply, only the profile's does. **Auto*
 has none, so a router on **Auto** runs no call configuration. Its saved settings
 come back with **Custom**.
 
-An **Orchestrator** orders its candidates with its own policies and ranking
-only; the assigned profile does not change that order, so **Auto** does not
-restore the default there.
+An **Orchestrator** has no **Profile** / **Custom** choice and no **Copy into
+custom**: a routing profile cannot be assigned to it. Its Routing tab shows the
+**Ranking algorithm**, the policies that rank its candidate routers (only
+**Health**, **Rate limit**, **Fairness**, **Performance** and **Budget
+remaining**) and the privacy requirements, saved with **Save routing
+configuration**. This is the only place to edit them; the **Orchestrator** tab
+holds the candidate list. Without `router:write` the tab is read-only.
 
 Choosing a profile or switching between **Profile** and **Custom** never
 changes what is stored: a notice shows the pending change and nothing is
@@ -175,10 +181,9 @@ In **Profile** mode the same field is shown disabled, with a `from profile`
 badge (like the call configuration), because the profile's value wins.
 Change it on the [Profiles](./profiles.md) page.
 
-On an Orchestrator, the same select sits above the candidate policies, with a
-description about ordering candidate routers, and **Save candidates**
-persists it. A routing profile does not apply to an Orchestrator. Without
-`router:write` the select is read-only.
+On an Orchestrator, the same select sits above its policies on this tab, with a
+description about ordering candidate routers. Without `router:write` the select
+is read-only.
 
 ### Adding models
 

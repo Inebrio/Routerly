@@ -2113,9 +2113,7 @@
       },
       "tokens": {
         "input": "Token input:",
-        "output": "Token output:",
-        "fromCache": "Dari cache:",
-        "cacheSaved": "({{amount}} disimpan)"
+        "output": "Token output:"
       },
       "oneModel": {
         "heading": "Jika semuanya pergi ke satu model",
@@ -2274,8 +2272,7 @@
     "orchestrator": {
       "notOrchestrator": "Router ini bukan orchestrator.",
       "candidateRouters": "Router kandidat",
-      "candidateRoutersHint": "Router yang diteruskan orchestrator ini permintaan ke. Bobot mempengaruhi seberapa sering setiap kandidat dipilih; hanya nama, id, bobot dan batas per-kandidat opsional ditampilkan di sini.",
-      "routingPolicies": "Kebijakan perutean",
+      "candidateRoutersHint": "Router tujuan orchestrator ini meneruskan permintaan. Urutan daftar ini memutuskan hasil seri; kebijakan yang memeringkat kandidat ada di tab $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Orchestrator menilai setiap router kandidat secara keseluruhan, sehingga hanya kebijakan berikut yang berlaku di sini: „$t(common.routingPolicies.labels.health)”, „$t(common.routingPolicies.labels.rate-limit)”, „$t(common.routingPolicies.labels.fairness)”, „$t(common.routingPolicies.labels.performance)” dan „$t(common.routingPolicies.labels.budget-remaining)”. Jenis kebijakan lain memilih di antara model milik router, yang tidak dimiliki orchestrator.",
       "router": "Router",
       "selectRouter": "Pilih router",
@@ -2927,7 +2924,24 @@
         },
         "freeWindow": "Jendela kuota gratis",
         "freeWindowHint": "Jendela koneksi ini yang berisi kuota gratis, dibaca oleh kebijakan „$t(common.routingPolicies.labels.quota-first)”. Kosong = tanpa kuota gratis.",
-        "freeWindowNone": "Tidak ada"
+        "freeWindowNone": "Tidak ada",
+        "weights": {
+          "title": "Bobot kuota",
+          "hint": "Seberapa berat satu token setiap jenis dalam kuota dibanding satu token input. Kosong = dari harga model.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Baca cache",
+          "cacheWrite": "Tulis cache",
+          "placeholder": "Dari harga model",
+          "effective": "Bobot efektif per model",
+          "model": "Model",
+          "unknown": "tidak tersedia",
+          "origin": {
+            "set": "Diatur pada koneksi ini",
+            "price": "Dari harga model",
+            "unknown": "Tidak ada harga dan tidak diatur"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integrasi tidak resmi: API Copilot tidak didokumentasikan secara publik. Pastikan paket Anda dan kebijakan organisasi mengizinkan penggunaan melalui gateway. Satu lisensi Copilot untuk satu orang.",
@@ -4336,6 +4350,36 @@
       "loadFailed": "Peringkat tidak dapat dibaca ({{error}}): nilainya tidak diketahui.",
       "empty": "Tidak ada panggilan pada periode ini.",
       "tokenRemoved": "Token dihapus"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache dan kuota",
+    "hint": "Diukur dari panggilan periode dan filter, dengan bobot kuota setiap koneksi. Tidak ada yang diperkirakan di sini.",
+    "noValue": "tidak tersedia",
+    "hitRate": "Tingkat hit cache",
+    "hitRateSaved": "{{tokens}} token input dari cache, {{saved}} dihemat",
+    "hitRateTokens": "Token input yang dilayani dari cache",
+    "noCacheData": "Tidak ada panggilan yang melaporkan data cache",
+    "cacheWrites": "Penulisan cache per pesan",
+    "cacheWritesSub": "Token yang ditulis ke cache per permintaan yang menulis sesuatu",
+    "switches": "Perpindahan model per tugas",
+    "switchesSub": "Rata-rata perpindahan model antara panggilan sebuah tugas",
+    "routing": "Panggilan routing per permintaan",
+    "routingSub": "Panggilan routing yang dikaitkan ke setiap permintaan melalui trace",
+    "quotaHour": "Token kuota, jam terakhir",
+    "peakHour": "Puncak {{tokens}} pada {{hour}} UTC",
+    "noPeakHour": "Tidak ada panggilan kuota dalam periode",
+    "share": "{{share}} kuota koneksi",
+    "excluded": "{{count}} panggilan di luar kuota: tanpa bobot, token tidak diketahui, atau model tidak diketahui",
+    "noQuota": "Tidak ada model yang memakai kuota dalam periode ini.",
+    "passthrough": "Router ini meneruskan jawaban tanpa membacanya: cache dan kuota tidak diukur.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Tingkat hit",
+      "cacheWrites": "Penulisan cache",
+      "switches": "Perpindahan model",
+      "routing": "Panggilan routing",
+      "quotaHour": "Token kuota (jam terakhir)"
     }
   },
   "timeline": {

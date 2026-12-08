@@ -13,6 +13,7 @@ import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { UsageBreakdownSection, type BreakdownView } from '../components/UsageBreakdownSection';
 import { QuotaConsumptionSection } from '../components/QuotaConsumptionSection';
+import { CacheQuotaSection } from '../components/CacheQuotaSection';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
@@ -177,6 +178,7 @@ export function UsagePage() {
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
       tag: tagFilter.trim(),
+      cacheQuota: true,
     })
       .then(data => {
         setStats(data);
@@ -738,6 +740,10 @@ export function UsagePage() {
                 resetKey={dateRange.label}
               />
             )}
+
+            {/* Cache and quota of the filtered window (ROUT-1259). Every router filtered and passthrough: nothing is measured. */}
+            {stats.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})}
+              {...(routerIds.length === 1 ? { routerId: routerIds[0]! } : {})} passthrough={routerIds.length > 0 && routerIds.every(id => routers.find(r => r.id === id)?.kind === 'passthrough')} />}
 
             {/* Ranking by model, token or router (ROUT-1101); the model view keeps the table with performance columns + Rank. */}
             <UsageBreakdownSection view={breakdownView} onView={setBreakdownView} compare={breakdownCompare} onCompare={setBreakdownCompare}

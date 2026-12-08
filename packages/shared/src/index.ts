@@ -235,7 +235,7 @@ export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildEx
 
 // Notification event taxonomy (runtime value + derived type)
 export {
-  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, QUOTA_RESERVE_DEFAULT_PERCENT, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, ORCHESTRATOR_POLICY_TYPES, supportsRoutingProfile, QUOTA_RESERVE_DEFAULT_PERCENT, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, isEmbeddingModel, hasPrice,
   isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, modelHasPromptCache, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS,
 } from './types/config.js';
@@ -351,7 +351,7 @@ export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
 export { USAGE_GROUP_BY } from './types/usage-aggregate.js';
 export type { UsageGroupBy, UsageAggregateFigures, UsageAggregateRow, UsageAggregateResponse } from './types/usage-aggregate.js';
-export type { QuotaConsumptionAlert, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
+export type { QuotaConsumptionAlert, UsageAlertsConfig, UsageAlertStatus, UsageAlertReadout, UsageAlertsReadout, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
 export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
 

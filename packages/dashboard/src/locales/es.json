@@ -2114,9 +2114,7 @@
       },
       "tokens": {
         "input": "Tokens de entrada:",
-        "output": "Tokens de salida:",
-        "fromCache": "Desde caché:",
-        "cacheSaved": "({{amount}} ahorrado)"
+        "output": "Tokens de salida:"
       },
       "oneModel": {
         "heading": "Si todo hubiera ido a un solo modelo",
@@ -2275,8 +2273,7 @@
     "orchestrator": {
       "notOrchestrator": "Este enrutador no es un orquestador.",
       "candidateRouters": "Enrutadores candidatos",
-      "candidateRoutersHint": "Los enrutadores a los que este orquestador reenvía las solicitudes. El peso influye en la frecuencia con la que se elige cada candidato; aquí solo se muestran su nombre, id, peso y límites opcionales por candidato.",
-      "routingPolicies": "Políticas de enrutamiento",
+      "candidateRoutersHint": "Los enrutadores a los que este orquestador reenvía las solicitudes. El orden de esta lista resuelve los empates; las políticas que ordenan los candidatos están en la pestaña $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Un orchestrator puntúa cada router candidato en su conjunto, por lo que aquí solo se aplican estas políticas: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» y «$t(common.routingPolicies.labels.budget-remaining)». Los demás tipos de política eligen entre los modelos propios de un router, que un orchestrator no tiene.",
       "router": "Enrutador",
       "selectRouter": "Seleccionar enrutador",
@@ -2928,7 +2925,24 @@
         },
         "freeWindow": "Ventana de la cuota gratuita",
         "freeWindowHint": "Ventana de esta conexión que contiene la cuota gratuita, leída por la política «$t(common.routingPolicies.labels.quota-first)». Vacío = sin cuota gratuita.",
-        "freeWindowNone": "Ninguna"
+        "freeWindowNone": "Ninguna",
+        "weights": {
+          "title": "Pesos de cuota",
+          "hint": "Cuánto pesa un token de cada tipo en la cuota, respecto a un token de entrada. Vacío = según el precio del modelo.",
+          "input": "Entrada",
+          "output": "Salida",
+          "cacheRead": "Lectura de caché",
+          "cacheWrite": "Escritura de caché",
+          "placeholder": "Según el precio del modelo",
+          "effective": "Pesos efectivos por modelo",
+          "model": "Modelo",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Definido en esta conexión",
+            "price": "Según el precio del modelo",
+            "unknown": "Sin precio y no definido"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integración no oficial: la API de Copilot no está documentada públicamente. Comprueba que tu plan y la política de tu organización permitan usarla a través de un gateway. Una licencia de Copilot es para una sola persona.",
@@ -4337,6 +4351,36 @@
       "loadFailed": "No se pudo leer la clasificación ({{error}}): los valores son desconocidos.",
       "empty": "Sin llamadas en este período.",
       "tokenRemoved": "Token eliminado"
+    }
+  },
+  "cacheQuota": {
+    "title": "Caché y cuota",
+    "hint": "Medido sobre las llamadas del periodo y de los filtros, con los pesos de cuota de cada conexión. Aquí no se estima nada.",
+    "noValue": "n/d",
+    "hitRate": "Tasa de aciertos de la caché",
+    "hitRateSaved": "{{tokens}} tokens de entrada desde la caché, {{saved}} ahorrados",
+    "hitRateTokens": "Tokens de entrada servidos desde la caché",
+    "noCacheData": "Ninguna llamada informó datos de caché",
+    "cacheWrites": "Escrituras en caché por mensaje",
+    "cacheWritesSub": "Tokens de caché escritos por petición que escribió alguno",
+    "switches": "Cambios de modelo por tarea",
+    "switchesSub": "Cambios de modelo de media entre las llamadas de una tarea",
+    "routing": "Llamadas de enrutado por petición",
+    "routingSub": "Llamadas de enrutado unidas a cada petición por traza",
+    "quotaHour": "Tokens de cuota, última hora",
+    "peakHour": "Pico de {{tokens}} a las {{hour}} UTC",
+    "noPeakHour": "Ninguna llamada de cuota en el periodo",
+    "share": "{{share}} de la cuota de la conexión",
+    "excluded": "{{count}} llamadas fuera de la cuota: sin peso, tokens desconocidos o modelo desconocido",
+    "noQuota": "Ningún modelo consumió cuota en este periodo.",
+    "passthrough": "Este router reenvía las respuestas sin leerlas: la caché y la cuota no se miden.",
+    "table": {
+      "model": "Modelo",
+      "hitRate": "Aciertos",
+      "cacheWrites": "Escrituras de caché",
+      "switches": "Cambios de modelo",
+      "routing": "Llamadas de enrutado",
+      "quotaHour": "Tokens de cuota (última hora)"
     }
   },
   "timeline": {

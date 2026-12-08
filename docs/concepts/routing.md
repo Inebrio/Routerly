@@ -562,8 +562,11 @@ Orchestrator has none of.
 
 An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
 `rankingDecision`) that orders its candidate routers from the per-candidate scores. It is
-always the Orchestrator's own value: a routing profile does not apply to an
-Orchestrator. Each request emits an `orchestrator:recap` trace entry with
+always the Orchestrator's own value. A routing profile cannot be assigned to an
+Orchestrator: the API answers `422 routing_profile_unsupported`, and a router
+turned into an Orchestrator loses its binding. Its policies and ranking algorithm
+are edited on its [Routing tab](../dashboard/routers.md#routing-tab) or with
+`routerly router routing`. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.
 
 ### Passthrough
@@ -620,6 +623,10 @@ and security profiles; see [Dashboard: Profiles](../dashboard/profiles.md)
 and [API: Profiles](../api/management.md#profiles) for how to manage and
 assign them. A routing profile also carries the Router's
 [ranking algorithm](#ranking-algorithm).
+
+Routing profiles apply to routers and passthrough routers. An
+[Orchestrator](#orchestrator) cannot take one: it orders candidate routers, not
+models, so it only has its own policies and ranking algorithm.
 
 ### Built-in profiles
 
@@ -796,6 +803,21 @@ The consumption compared with the threshold is **input plus output tokens** (cac
 | `ok` | The hour is at or under the threshold and every call was measured |
 
 The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
+
+### Consumption alerts {#consumption-alerts}
+
+A router of kind `router` can warn when its traffic of the **last 60 minutes** goes over a threshold: `usageAlerts`, with two alerts that work on their own. Both are off until someone saves them on, and they never block or reorder a request.
+
+| Alert | What is compared with the threshold | Notification |
+|---|---|---|
+| `quotaRate` (`maxTokensPerHour`) | Weighted [quota tokens](../reference/quota-sources.md#quota-tokens) of the router's calls on quota models in the last 60 minutes | [`budget.quota_rate_exceeded`](./notifications.md) |
+| `cacheWrites` (`maxTokensPerMessage`) | Cache write tokens per client request in the last 60 minutes, judged only once at least 5 requests reported cache writes (the first request of a session writes the whole context) | [`budget.cache_writes_exceeded`](./notifications.md) |
+
+Every minute Routerly judges each alert that is on: one notification when the value goes over the threshold, the next only after it was measured under it again. A minute where the value cannot be measured changes nothing. Turning an alert off keeps its threshold.
+
+Set them with `routerly router edit <router> --alert-quota-tokens-per-hour 200000 --alert-cache-writes-per-message 30000` (`off` turns one off), `PUT /api/routers/:id` with `usageAlerts`, or the MCP tool `set_usage_alerts`; all writes need `router:write` (admin, operator). Read the state, the same the minute check uses, in `cacheQuota.usageAlerts` of `GET /api/usage?cacheQuota=1`, in `routerly report usage` and in the MCP tool `get_usage_summary`, all with `report:read`.
+
+**Difference with the hourly alert.** The [hourly alert](#quota-consumption) `quotaConsumptionAlert` counts raw input plus output tokens on quota models in the **current UTC hour**, and starts again at every hour. `quotaRate` counts **weighted** quota tokens (cache reads and writes at their weight) over a **sliding** 60 minutes, so a burst across two UTC hours is seen whole. Both can be on together; neither replaces the other.
 
 ### Moderation fallback
 

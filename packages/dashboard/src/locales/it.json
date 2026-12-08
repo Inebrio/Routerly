@@ -2152,9 +2152,7 @@
       },
       "tokens": {
         "input": "Token in ingresso:",
-        "output": "Token in uscita:",
-        "fromCache": "Dalla cache:",
-        "cacheSaved": "({{amount}} risparmiati)"
+        "output": "Token in uscita:"
       },
       "oneModel": {
         "heading": "Se tutto fosse andato a un solo modello",
@@ -2313,8 +2311,7 @@
     "orchestrator": {
       "notOrchestrator": "Questo router non è un orchestrator.",
       "candidateRouters": "Router candidati",
-      "candidateRoutersHint": "I router a cui questo orchestrator instrada le richieste. Il peso influenza quanto spesso viene scelto ogni candidato; qui vengono mostrati solo nome, ID, peso e limiti opzionali specifici del candidato.",
-      "routingPolicies": "Criteri di routing",
+      "candidateRoutersHint": "I router a cui questo orchestrator instrada le richieste. L'ordine in questo elenco risolve i pareggi; le policy che ordinano i candidati sono nella scheda $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Un orchestrator valuta ogni router candidato nel suo insieme, quindi qui si applicano solo queste policy: «$t(common.routingPolicies.labels.health)», «$t(common.routingPolicies.labels.rate-limit)», «$t(common.routingPolicies.labels.fairness)», «$t(common.routingPolicies.labels.performance)» e «$t(common.routingPolicies.labels.budget-remaining)». Gli altri tipi di policy scelgono tra i modelli propri di un router, che un orchestrator non ha.",
       "router": "Router",
       "selectRouter": "Seleziona router",
@@ -2966,7 +2963,24 @@
         },
         "freeWindow": "Finestra della quota gratuita",
         "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla policy «$t(common.routingPolicies.labels.quota-first)». Vuoto = nessuna quota gratuita.",
-        "freeWindowNone": "Nessuna"
+        "freeWindowNone": "Nessuna",
+        "weights": {
+          "title": "Pesi di quota",
+          "hint": "Quanto pesa un token di ogni tipo sulla quota, rispetto a un token di input. Vuoto = dal prezzo del modello.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Lettura cache",
+          "cacheWrite": "Scrittura cache",
+          "placeholder": "Dal prezzo del modello",
+          "effective": "Pesi effettivi per modello",
+          "model": "Modello",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Impostato su questa connessione",
+            "price": "Dal prezzo del modello",
+            "unknown": "Nessun prezzo e non impostato"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integrazione non ufficiale: l'API di Copilot non è documentata pubblicamente. Verifica che il tuo piano e la policy della tua organizzazione consentano l'uso tramite gateway. Una licenza Copilot è di una sola persona.",
@@ -4375,6 +4389,36 @@
       "loadFailed": "Impossibile leggere la classifica ({{error}}): i valori sono sconosciuti.",
       "empty": "Nessuna chiamata in questo periodo.",
       "tokenRemoved": "Token rimosso"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache e quota",
+    "hint": "Misurato sulle chiamate del periodo e dei filtri, con i pesi di quota di ogni connessione. Qui nulla è stimato.",
+    "noValue": "n/d",
+    "hitRate": "Tasso di hit della cache",
+    "hitRateSaved": "{{tokens}} token di input dalla cache, {{saved}} risparmiati",
+    "hitRateTokens": "Token di input serviti dalla cache",
+    "noCacheData": "Nessuna chiamata ha riportato dati di cache",
+    "cacheWrites": "Scritture in cache per messaggio",
+    "cacheWritesSub": "Token scritti in cache per richiesta che ne ha scritti",
+    "switches": "Cambi di modello per compito",
+    "switchesSub": "Cambi di modello in media tra le chiamate di un compito",
+    "routing": "Chiamate di routing per richiesta",
+    "routingSub": "Chiamate di routing unite a ogni richiesta tramite trace",
+    "quotaHour": "Token di quota, ultima ora",
+    "peakHour": "Picco {{tokens}} alle {{hour}} UTC",
+    "noPeakHour": "Nessuna chiamata a quota nel periodo",
+    "share": "{{share}} della quota della connessione",
+    "excluded": "{{count}} chiamate escluse dalla quota: senza peso, token sconosciuti o modello sconosciuto",
+    "noQuota": "Nessun modello ha consumato quota in questo periodo.",
+    "passthrough": "Questo router inoltra le risposte senza leggerle: cache e quota non sono misurate.",
+    "table": {
+      "model": "Modello",
+      "hitRate": "Tasso di hit",
+      "cacheWrites": "Scritture cache",
+      "switches": "Cambi di modello",
+      "routing": "Chiamate di routing",
+      "quotaHour": "Token di quota (ultima ora)"
     }
   },
   "timeline": {

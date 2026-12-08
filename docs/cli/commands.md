@@ -740,6 +740,7 @@ routerly router create [options]
 | `--candidate-limit <spec>` | Usage limit for a candidate router (repeatable), format `<routerId>:<metric>:period\|rolling:...:<value>`. Requires a matching `--candidate`. |
 | `--quota-alert` / `--quota-alert-tokens <n>` | Create the router with the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) enabled, above `n` tokens an hour. Without them the router has no alert. Kind `router` only |
 | `--no-quota-alert` | With `--quota-alert-tokens`: save the threshold, disabled |
+| `--alert-quota-tokens-per-hour <n\|off>`, `--alert-cache-writes-per-message <n\|off>` | Create the router with the [consumption alerts](../concepts/routing.md#consumption-alerts) on, above `n`. Without them the router has none. Kind `router` only |
 | `--auxiliary-requests <mode>` / `--auxiliary-model <id>` | Create the router with the [auxiliary requests](#routerly-router-edit) setting (`client` or `models` with at least one repeated `--auxiliary-model`; `off` is the default and sends nothing). Kind `router` only; needs `router:write` |
 
 ```bash
@@ -783,6 +784,8 @@ routerly router edit <router> [options]
 | `--quota-alert` | Enable the [hourly token alert on quota models](../concepts/routing.md#quota-consumption) (off by default). Needs a threshold, saved or given with `--quota-alert-tokens`. Kind `router` only |
 | `--no-quota-alert` | Disable the alert; the saved threshold is kept. Both flags together are an error |
 | `--quota-alert-tokens <n>` | Threshold of the alert: input plus output tokens on quota models in one UTC hour, a whole number of at least 1. Alone it saves the threshold and leaves the alert as it is |
+| `--alert-quota-tokens-per-hour <n\|off>` | [Consumption alert](../concepts/routing.md#consumption-alerts) on the weighted quota tokens of the last 60 minutes: a whole number of at least 1 turns it on with that threshold, `off` turns it off and keeps the saved threshold. The other consumption alert is kept as saved. Kind `router` only; needs `router:write` (a viewer gets the `403` of the API) |
+| `--alert-cache-writes-per-message <n\|off>` | Consumption alert on the cache write tokens per message of the last 60 minutes, judged from 5 requests with cache writes. Same `n` / `off` rules. Any other value is refused before any call: `--alert-cache-writes-per-message must be a whole number of at least 1, or off.` |
 | `--optimizers` | Run the optimizer pipeline on this router (off by default). The saved optimizer configuration is kept either way |
 | `--no-optimizers` | Run no optimizer on this router; the saved optimizer configuration is kept. Both flags together are an error |
 | `--security` | Run guardrails and PII on this router (off by default). The saved configuration is kept either way |
@@ -807,7 +810,7 @@ Traces always carry metadata (models, policies, guardrail outcomes, tokens,
 timings). Prompts and answers are recorded only with `--trace-content`, and the
 setting applies to every surface that reads a trace: the dashboard, the
 Playground, and any integration exporting traces. A flag that is not passed
-leaves the stored value alone. `router show` prints the quota alert as `Quota token alert:` (`off (default)`, or the state and the threshold). To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
+leaves the stored value alone. `router show` prints the quota alert as `Quota token alert:` (`off (default)`, or the state and the threshold), and the consumption alerts as `Consumption alerts:` (`none`, or `quota per hour > 200,000 tokens (on) · cache writes per message > 30,000 tokens (off)`). To always serve the model the client names, use the routing policy: `routerly router routing policy enable <router> model-preference --config '{"required":true}'`. `routerly router show` prints the current state
 as `Traces: metadata only` or `Traces: metadata + content`. Its Routing section lists the bound routing and optimizer profiles (label, id, version) and the policies in force, marked `(from profile)` when they come from the profile. Its Security section prints what a request on the router runs, as the service resolves it (`POST /api/security/preview`): the profile (`none (no profile)`, `custom`, or label and id), the guardrail rules and the PII policies, `(none)` when empty. With `none (no profile)` both lists are empty even when Custom rules are saved.
 
 `router show` prints both inhibitions and what they hold back, read from
@@ -839,6 +842,10 @@ routerly router edit my-api --moderation-fallback
 
 # Warn when the router consumes more than 200000 tokens on quota models in one hour
 routerly router edit my-api --quota-alert --quota-alert-tokens 200000
+
+# Warn when the last 60 minutes go over 200000 quota tokens, or over 30000 cache write tokens per message
+routerly router edit my-api --alert-quota-tokens-per-hour 200000 --alert-cache-writes-per-message 30000
+routerly router edit my-api --alert-cache-writes-per-message off
 
 # Replace an orchestrator's candidates, in priority order (first = highest priority)
 routerly router edit my-api --candidate <router-id-1> --candidate <router-id-2>
@@ -2349,7 +2356,9 @@ Requires `profiles:manage` permission.
 routerly profiles set <router> <kind> [profileId | --none | --custom] [--json]
 ```
 
-Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`.
+Set the profile of one kind for a router. Provide exactly one of: `profileId` to assign it, `--none` for profile mode with no profile (optimizer and security: nothing is applied, the stored custom settings are kept but unused), or `--custom` to go back to the router's own inline configuration for that kind. The other two kinds are left untouched. Same meaning as the dashboard and `PUT /api/routers/:id/profiles`. Needs `router:write`.
+
+A routing profile applies to routers and passthrough routers. On an orchestrator `routing <profileId>` exits with an error and the message of the service (`422 routing_profile_unsupported`); `routing --custom` is accepted. Set what orders an orchestrator's candidates with `routerly router routing`.
 
 | Option | Description |
 |--------|-------------|
@@ -3778,6 +3787,8 @@ routerly mcp tools
 │ set_quota_weights                  │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_usage_alerts                   │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
 │ set_router_cache_settings          │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼────────
@@ -3928,7 +3939,7 @@ Types - Chat: 138  |  Embedding: 24
 
 `routing decisions` counts the model calls Routerly makes to decide routing (routing policies, ranking and call configuration), not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`.
 
-The command always asks [`GET /api/usage?cacheQuota=1`](../api/management.md) and ends with the **Cache and quota** block, the measures of `modules/usage/cache-metrics.ts` as the API returns them (no arithmetic in the CLI): a total line, then one table per router and one per model with hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, peak UTC hour, quota tokens of the period and share of the connection. A value with nothing to measure reads `n/d`, never 0; `(N excl.)` counts the calls the measure leaves out (no cache data, no trace or task id, no weight or token count). With no call in the period the total line still prints, all `n/d`. `--json` carries the `cacheQuota` object unchanged. Needs `report:read` (admin, operator, viewer, tokens that hold it); without it the API answers `403` and the command exits with code 1.
+The command always asks [`GET /api/usage?cacheQuota=1`](../api/management.md) and ends with the **Cache and quota** block, the measures of `modules/usage/cache-metrics.ts` as the API returns them (no arithmetic in the CLI): a total line, then one table per router and one per model with hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, peak UTC hour, quota tokens of the period and share of the connection. A value with nothing to measure reads `n/d`, never 0; `(N excl.)` counts the calls the measure leaves out (no cache data, no trace or task id, no weight or token count). With no call in the period the total line still prints, all `n/d`. After the tables, `Consumption alerts (last 60 minutes):` prints one line per saved [consumption alert](../concepts/routing.md#consumption-alerts) from `cacheQuota.usageAlerts`: router, alert, value / threshold, then `over`, `ok`, or `n/d` with the reason (`fewer than 5 requests with cache writes`, `calls without weights or token counts`), and `(off)` for an alert turned off. `--json` carries the `cacheQuota` object unchanged. Needs `report:read` (admin, operator, viewer, tokens that hold it); without it the API answers `403` and the command exits with code 1.
 
 ```
 Cache and quota — total: hit rate 42.5% (2 excl.)  |  cache writes/msg 1,200  |  model changes/task 0.5  |  routing calls/req 1  |  quota last hour 300  |  peak hour 2026-12-07 10:00 UTC: 4,000  |  quota period 5,000 (1 excl.)

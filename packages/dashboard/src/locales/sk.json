@@ -2115,9 +2115,7 @@
       },
       "tokens": {
         "input": "Vstupné tokeny:",
-        "output": "Výstupné tokeny:",
-        "fromCache": "Z cache:",
-        "cacheSaved": "({{amount}} ušetrené)"
+        "output": "Výstupné tokeny:"
       },
       "oneModel": {
         "heading": "Ak by všetko išlo na jeden model",
@@ -2276,8 +2274,7 @@
     "orchestrator": {
       "notOrchestrator": "Tento smerovací modul nie je orchestrátor.",
       "candidateRouters": "Kandidátni smerovacie moduly",
-      "candidateRoutersHint": "Smerovacie moduly, na ktoré tento orchestrátor presúva požiadavky. Váha vplýva na to, ako často je každý kandidát vybraný; iba jeho názov, ID, váha a voliteľné limity na kandidáta sú tu zobrazené.",
-      "routingPolicies": "Politiky smerovania",
+      "candidateRoutersHint": "Smerovače, na ktoré tento orchestrátor preposiela požiadavky. Pri zhode rozhoduje poradie v tomto zozname; zásady, ktoré zoraďujú kandidátov, sú na karte $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Orchestrator hodnotí každý kandidátsky smerovač ako celok, preto tu platia len tieto politiky: „$t(common.routingPolicies.labels.health)“, „$t(common.routingPolicies.labels.rate-limit)“, „$t(common.routingPolicies.labels.fairness)“, „$t(common.routingPolicies.labels.performance)“ a „$t(common.routingPolicies.labels.budget-remaining)“. Ostatné typy politík vyberajú spomedzi vlastných modelov smerovača, ktoré orchestrator nemá.",
       "router": "Smerovací modul",
       "selectRouter": "Vybrať smerovací modul",
@@ -2929,7 +2926,24 @@
         },
         "freeWindow": "Okno bezplatnej kvóty",
         "freeWindowHint": "Okno tohto pripojenia s bezplatnou kvótou, ktoré číta politika „$t(common.routingPolicies.labels.quota-first)“. Prázdne = žiadna bezplatná kvóta.",
-        "freeWindowNone": "Žiadne"
+        "freeWindowNone": "Žiadne",
+        "weights": {
+          "title": "Váhy kvóty",
+          "hint": "Koľko váži token každého druhu v kvóte oproti vstupnému tokenu. Prázdne = podľa ceny modelu.",
+          "input": "Vstup",
+          "output": "Výstup",
+          "cacheRead": "Čítanie z cache",
+          "cacheWrite": "Zápis do cache",
+          "placeholder": "Podľa ceny modelu",
+          "effective": "Účinné váhy podľa modelu",
+          "model": "Model",
+          "unknown": "nedost.",
+          "origin": {
+            "set": "Nastavené na tomto pripojení",
+            "price": "Podľa ceny modelu",
+            "unknown": "Bez ceny a nenastavené"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Neoficiálna integrácia: API služby Copilot nie je verejne zdokumentované. Overte, že váš plán a pravidlá organizácie dovoľujú použitie cez bránu. Licencia Copilot patrí jednej osobe.",
@@ -4338,6 +4352,36 @@
       "loadFailed": "Poradie sa nepodarilo načítať ({{error}}): hodnoty sú neznáme.",
       "empty": "V tomto období nie sú žiadne volania.",
       "tokenRemoved": "Odstránený token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache a kvóta",
+    "hint": "Merané na volaniach z obdobia a filtrov, s váhami kvóty každého pripojenia. Tu sa nič neodhaduje.",
+    "noValue": "nedost.",
+    "hitRate": "Úspešnosť cache",
+    "hitRateSaved": "{{tokens}} vstupných tokenov z cache, ušetrené {{saved}}",
+    "hitRateTokens": "Vstupné tokeny obslúžené cache",
+    "noCacheData": "Žiadne volanie nenahlásilo údaje cache",
+    "cacheWrites": "Zápisy do cache na správu",
+    "cacheWritesSub": "Tokeny zapísané do cache na požiadavku, ktorá nejaké zapísala",
+    "switches": "Zmeny modelu na úlohu",
+    "switchesSub": "Priemerné zmeny modelu medzi volaniami jednej úlohy",
+    "routing": "Smerovacie volania na požiadavku",
+    "routingSub": "Smerovacie volania priradené ku každej požiadavke cez trace",
+    "quotaHour": "Tokeny kvóty, posledná hodina",
+    "peakHour": "Špička {{tokens}} o {{hour}} UTC",
+    "noPeakHour": "V období žiadne volanie kvóty",
+    "share": "{{share}} kvóty pripojenia",
+    "excluded": "{{count}} volaní vyradených z kvóty: bez váhy, neznáme tokeny alebo neznámy model",
+    "noQuota": "V tomto období žiadny model nečerpal kvótu.",
+    "passthrough": "Tento smerovač odovzdáva odpovede bez ich čítania: cache a kvóta sa nemerajú.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Úspešnosť",
+      "cacheWrites": "Zápisy do cache",
+      "switches": "Zmeny modelu",
+      "routing": "Smerovacie volania",
+      "quotaHour": "Tokeny kvóty (posledná hodina)"
     }
   },
   "timeline": {
