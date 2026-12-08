@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Tryb",
+        "modePlaceholder": "Wybierz tryb",
         "modes": {
           "always": "Zawsze",
           "savings": "Oszczędność"
         },
         "modeHint": {
+          "none": "Wybierz, co zrobić z modelem, który obsłużył rozmowę.",
           "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
           "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
         },

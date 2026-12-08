@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "模式",
+        "modePlaceholder": "选择模式",
         "modes": {
           "always": "始终",
           "savings": "节省"
         },
         "modeHint": {
+          "none": "选择如何处理为该对话提供服务的模型。",
           "always": "在缓存有效期间，让对话保持在为其提供服务的模型上。",
           "savings": "仅当预期节省足以抵消重写上下文的成本时才切换模型。"
         },

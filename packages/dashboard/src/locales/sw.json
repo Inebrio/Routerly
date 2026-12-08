@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Hali",
+        "modePlaceholder": "Chagua hali",
         "modes": {
           "always": "Daima",
           "savings": "Akiba"
         },
         "modeHint": {
+          "none": "Chagua cha kufanya na modeli iliyohudumia mazungumzo.",
           "always": "Huweka mazungumzo kwenye modeli iliyoyahudumia muda wote akiba yake ni halali.",
           "savings": "Hubadilisha modeli tu wakati akiba inayotarajiwa inalipia kuandika upya muktadha."
         },

@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { DECISION_POLICY_MIN_CONFIDENCE, inertiaConfigIssues, inertiaPolicyIssues, windowPacingConfigIssues, type RouterProfileRef, type RoutingPolicy } from '@routerly/shared';
+import { DECISION_POLICY_MIN_CONFIDENCE, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, windowPacingConfigIssues, type RouterProfileRef, type RoutingPolicy } from '@routerly/shared';
 
 /** Intents of the decision policy (mode intents, ROUT-895): `supporto clienti (3 examples) -> a, b, c; sviluppo (2 examples) -> d, e`. */
 export function formatIntents(intents: Record<string, { examples?: unknown[]; candidate_models?: unknown[] }>): string {
@@ -10,7 +10,9 @@ export function formatIntents(intents: Record<string, { examples?: unknown[]; ca
 
 /** `key=value` list of a policy's settings, readable instead of raw JSON; `-` when it has none. One rendering for `profiles show` and `router show`. */
 export function formatPolicyConfig(config: unknown, type?: string): string {
-  if (!config || typeof config !== 'object') return '-';
+  // An inertia saved before the mode was required scores only (ROUT-1265): say so instead of a bare dash.
+  const noMode = type === 'inertia' && !inertiaModeOf(config) ? ['mode=none (scores only; choose always or savings)'] : [];
+  if (!config || typeof config !== 'object') return noMode[0] ?? '-';
   const parts = Object.entries(config as Record<string, unknown>)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => {
@@ -19,6 +21,7 @@ export function formatPolicyConfig(config: unknown, type?: string): string {
     });
   // The threshold decides when the policy abstains: show the one in force even when not set.
   if (type === 'decision' && !('minConfidence' in config)) parts.push(`minConfidence=${DECISION_POLICY_MIN_CONFIDENCE} (default)`);
+  parts.push(...noMode);
   return parts.length ? parts.join(', ') : '-';
 }
 

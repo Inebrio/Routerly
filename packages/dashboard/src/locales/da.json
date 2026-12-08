@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Tilstand",
+        "modePlaceholder": "Vælg en tilstand",
         "modes": {
           "always": "Altid",
           "savings": "Besparelse"
         },
         "modeHint": {
+          "none": "Vælg, hvad der skal ske med den model, der betjente samtalen.",
           "always": "Holder samtalen på den model, der betjente den, så længe dens cache er gyldig.",
           "savings": "Skifter kun model, når den forventede besparelse betaler for at genskrive konteksten."
         },

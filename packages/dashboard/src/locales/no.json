@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Velg en modus",
         "modes": {
           "always": "Alltid",
           "savings": "Besparelse"
         },
         "modeHint": {
+          "none": "Velg hva som skal skje med modellen som betjente samtalen.",
           "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
           "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
         },
