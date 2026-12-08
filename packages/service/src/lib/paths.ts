@@ -26,6 +26,7 @@ export const CONFIG_PATHS = {
   conversationCache: join(base, 'data', 'conversation-cache.json'),
   reasoningReplay: join(base, 'data', 'reasoning-replay.json'),
   quotaAlertState: join(base, 'data', 'quota-alert-state.json'),
+  providerLimits: join(base, 'data', 'provider-limits.json'),
   usage: join(base, 'data', 'usage.ndjson'),
   activity: join(base, 'data', 'activity.ndjson'),
   usageLegacyJson: join(base, 'data', 'usage.json'),

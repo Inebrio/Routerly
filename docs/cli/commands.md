@@ -2069,7 +2069,7 @@ routerly resilience reset [options]
 | `--level <level>` | Resilience level: `connection` or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
 
-Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
+Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). A pause the provider declared (term source `provider` or `retry-after`) is kept across restarts in [`data/provider-limits.json`](../reference/config-files.md#data-provider-limits); the reset removes it there too, so it does not come back after a restart. Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 
 Examples:
 

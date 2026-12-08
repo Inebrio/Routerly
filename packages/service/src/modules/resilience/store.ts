@@ -26,6 +26,16 @@ interface InternalEntry extends ResilienceEntry {
   backoffStep: number;
 }
 
+/** A pause whose end the provider declared (reset or retry-after): the only state that survives a restart (ROUT-1092). */
+export interface DeclaredPause {
+  key: ResilienceKey;
+  /** Epoch ms the pause ends */
+  until: number;
+  origin: 'provider' | 'retry-after';
+  window?: string;
+  fault: 'rate-limit' | 'quota';
+}
+
 function mapKey(key: ResilienceKey): string {
   return `${key.level}:${key.id}`;
 }
@@ -209,6 +219,30 @@ export class InMemoryResilienceStore implements ResilienceStore {
       entries: Array.from(this.entries.values()).map(toPublicEntry),
       generatedAt: Date.now(),
     };
+  }
+
+  /** Running pauses with a declared end; breakers, lockouts and doubling pauses stay in memory. */
+  declaredPauses(now = Date.now()): DeclaredPause[] {
+    const out: DeclaredPause[] = [];
+    for (const e of this.entries.values()) {
+      if (e.cooldownUntil === undefined || e.cooldownUntil <= now || (e.origin !== 'provider' && e.origin !== 'retry-after')) continue;
+      out.push({
+        key: { ...e.key }, until: e.cooldownUntil, origin: e.origin,
+        ...(e.window !== undefined ? { window: e.window } : {}),
+        fault: e.lastFault === 'quota' ? 'quota' : 'rate-limit',
+      });
+    }
+    return out;
+  }
+
+  /** Puts back a pause read from the limits file at start. */
+  restorePause(p: DeclaredPause): void {
+    const entry = this.getOrCreate(p.key);
+    entry.lastFault = p.fault;
+    entry.cooldownUntil = p.until;
+    entry.reason = 'provider-limit';
+    entry.origin = p.origin;
+    if (p.window !== undefined) entry.window = p.window; else delete entry.window;
   }
 
   reset(key?: ResilienceKey): void {
