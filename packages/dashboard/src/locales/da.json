@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i Models."
     },
     "clear": "Ryd",
+    "closePanel": "Luk panelet",
     "sortable": {
       "drag": "Træk for at omarrangere",
       "moveUp": "Flyt element {{n}} op",
@@ -1116,7 +1117,6 @@
       "tokens": "Adgangstokens"
     },
     "notifications": {
-      "close": "Luk",
       "refresh": "Opdater",
       "clear": "Ryd",
       "empty": "Ingen notifikationer fundet.",

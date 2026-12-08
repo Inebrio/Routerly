@@ -1006,6 +1006,7 @@
       "noDecisionModel": "没有可用的决策模型。请在“模型”中添加一个。"
     },
     "clear": "清除",
+    "closePanel": "关闭面板",
     "sortable": {
       "drag": "拖动以重新排序",
       "moveUp": "将项目 {{n}} 上移",
@@ -1116,7 +1117,6 @@
       "tokens": "访问令牌"
     },
     "notifications": {
-      "close": "关闭",
       "refresh": "刷新",
       "clear": "清除",
       "empty": "未找到通知。",

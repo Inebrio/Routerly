@@ -1006,6 +1006,7 @@
       "noDecisionModel": "कोणतेही निर्णय मॉडेल उपलब्ध नाही. Models मध्ये एक जोडा."
     },
     "clear": "साफ करा",
+    "closePanel": "पॅनेल बंद करा",
     "sortable": {
       "drag": "पुनः क्रमबद्ध करण्यासाठी खेचाः",
       "moveUp": "आयटम {{n}} वर नेा",
@@ -1116,7 +1117,6 @@
       "tokens": "अॅक्सेस टोकन्स"
     },
     "notifications": {
-      "close": "Close",
       "refresh": "Refresh",
       "clear": "Clear",
       "empty": "कोणतसही सूचना सापडला नाही.",

@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
+    "closePanel": "Panel bezárása",
     "sortable": {
       "drag": "Húzd az átrendezéshez",
       "moveUp": "Mozdítsd feljebb a(z) {{n}} elemet",
@@ -1116,7 +1117,6 @@
       "tokens": "Elérési tokenek"
     },
     "notifications": {
-      "close": "Bezárás",
       "refresh": "Frissítés",
       "clear": "Törlés",
       "empty": "Nincs találat értesítés.",

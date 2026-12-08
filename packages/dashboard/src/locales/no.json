@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Ingen beslutningsmodell tilgjengelig. Legg til en i Modeller."
     },
     "clear": "Tøm",
+    "closePanel": "Lukk panelet",
     "sortable": {
       "drag": "Dra for å omorganisere",
       "moveUp": "Flytt element {{n}} opp",
@@ -1116,7 +1117,6 @@
       "tokens": "Tilgangstokener"
     },
     "notifications": {
-      "close": "Lukk",
       "refresh": "Oppfrisk",
       "clear": "Slett",
       "empty": "Ingen varsler funnet.",

@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Ingen beslutsmodell tillgänglig. Lägg till en under Modeller."
     },
     "clear": "Rensa",
+    "closePanel": "Stäng panelen",
     "sortable": {
       "drag": "Dra för att ordna om",
       "moveUp": "Flytta objekt {{n}} uppåt",
@@ -1116,7 +1117,6 @@
       "tokens": "Åtkomsttoken"
     },
     "notifications": {
-      "close": "Stäng",
       "refresh": "Uppdatera",
       "clear": "Rensa",
       "empty": "Inga aviseringar funna.",

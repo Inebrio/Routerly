@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { UsagePage } from './UsagePage';
 
 // ponytail: mock api at module level; only stub what UsagePage calls
@@ -13,6 +13,7 @@ vi.mock('../api', () => ({
   getTimeline: vi.fn(),
   getTrace: vi.fn(),
   getUsageRecord: vi.fn(),
+  getTimelineGroup: vi.fn(),
   streamTraces: vi.fn(async () => () => {}),
 }));
 
@@ -38,7 +39,7 @@ vi.mock('../components/DateRangePicker', () => ({
 vi.mock('../components/MultiSelect', () => ({
   MultiSelect: () => <div data-testid="multi-select" />,
 }));
-import { getUsage, getRouters, getModels, getTimeline, getQuotaConsumption } from '../api';
+import { getUsage, getRouters, getModels, getTimeline, getQuotaConsumption, getUsageRecord, getTrace, getTimelineGroup } from '../api';
 
 // useFilterState mock must be after imports so hoisting works
 vi.mock('../hooks/useFilterState', async () => {
@@ -1745,6 +1746,81 @@ describe('UsagePage — one Calls list (ROUT-846)', () => {
     await waitFor(() => expect(getUsage).toHaveBeenCalled());
     expect(vi.mocked(getUsage).mock.calls[0]![4]).toBe(1);
     expect(vi.mocked(getUsage).mock.calls[0]![5]).toBe(1);
+  });
+});
+
+describe('UsagePage — call detail in a side panel (ROUT-991)', () => {
+  const http404 = () => Object.assign(new Error('HTTP 404'), { status: 404 });
+  const record = (id: string) => ({ id, timestamp: '2024-06-02T10:00:00Z', routerId: 'r1', modelId: `model-of-${id}`, inputTokens: 10, outputTokens: 5, cost: 0.001, latencyMs: 300, outcome: 'success' });
+  const timeline = {
+    groups: [{ id: 'tr1', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 1000, routerId: 'r1', outcome: 'success', attempts: 1, fallback: false, correlated: true, cost: 0.001,
+      events: [{ id: 'e1', timestamp: '2024-06-02T10:00:00Z', kind: 'attempt', attempt: 1, final: true, outcome: 'success', durationMs: 300, cost: 0.001, modelId: 'openai/gpt-4o', recordId: 'rec1' }] }],
+    inFlight: [], totals: { groups: 1, events: 1, cost: 0.001, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 1, totalPages: 1 },
+  };
+  let search = '';
+  function Probe() { search = useLocation().search; return null; }
+  function renderWithProbe(entry = '/dashboard/usage') {
+    return render(<MemoryRouter initialEntries={[entry]}><UsagePage /><Probe /></MemoryRouter>);
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.mocked(getTimeline).mockResolvedValue(timeline as never);
+    vi.mocked(getUsageRecord).mockImplementation(async (id: string) => record(id) as never);
+    vi.mocked(getTrace).mockRejectedValue(http404());
+    vi.mocked(getTimelineGroup).mockRejectedValue(http404());
+  });
+
+  it('Details opens the call over the list, which stays mounted; closing returns to the list as it was', async () => {
+    renderWithProbe('/dashboard/usage?page=1');
+    const link = await screen.findByRole('link', { name: 'Details' });
+    const listCalls = vi.mocked(getTimeline).mock.calls.length;
+    await userEvent.click(link);
+    const dialog = await screen.findByRole('dialog', { name: 'Call detail' });
+    await waitFor(() => expect(within(dialog).getByTestId('call-details').textContent).toContain('rec1'));
+    expect(search).toBe('?page=1&call=rec1');
+    expect(screen.getAllByTestId('timeline-group')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(search).toBe('?page=1');
+    // The list was not reloaded or remounted: its scroll and page are the ones the user left.
+    expect(vi.mocked(getTimeline).mock.calls.length).toBe(listCalls);
+    expect(screen.getAllByTestId('timeline-group')).toHaveLength(1);
+  });
+
+  it('an address with ?call= opens the panel, and Escape closes it', async () => {
+    renderWithProbe('/dashboard/usage?call=rec1');
+    await screen.findByRole('dialog', { name: 'Call detail' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(search).toBe('');
+  });
+
+  it('a finished request opened by its trace id moves the panel to the call that answered', async () => {
+    vi.mocked(getUsageRecord).mockImplementation(async (id: string) => { if (id === 'tr9') throw http404(); return record(id) as never; });
+    vi.mocked(getTimelineGroup).mockResolvedValue({ events: [{ id: 'e', kind: 'attempt', final: true, recordId: 'rec9' }] } as never);
+    renderWithProbe('/dashboard/usage?call=tr9');
+    const dialog = await screen.findByRole('dialog', { name: 'Call detail' });
+    await waitFor(() => expect(within(dialog).getByTestId('call-details').textContent).toContain('rec9'));
+    expect(search).toBe('?call=rec9');
+  });
+
+  it('without report:read the page is closed, so an address with ?call= reads nothing (ROUT-991)', async () => {
+    mockDenied = ['report:read'];
+    vi.mocked(getUsageRecord).mockClear();
+    try {
+      renderWithProbe('/dashboard/usage?call=rec1');
+      await screen.findByText('No permission to view usage data.');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(getUsageRecord).not.toHaveBeenCalled();
+    } finally { mockDenied = []; }
+  });
+
+  it('a call that does not exist says so in the panel', async () => {
+    vi.mocked(getUsageRecord).mockRejectedValue(http404());
+    renderWithProbe('/dashboard/usage?call=nope');
+    await screen.findByTestId('record-missing');
+    expect(screen.getByRole('dialog', { name: 'Call detail' }).textContent).toContain('Record not found');
   });
 });
 

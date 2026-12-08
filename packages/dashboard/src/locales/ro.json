@@ -1006,6 +1006,7 @@
       "noDecisionModel": "Nu există niciun model de decizie disponibil. Adaugă unul în Modele."
     },
     "clear": "Șterge",
+    "closePanel": "Închide panoul",
     "sortable": {
       "drag": "Trage pentru a rearanja",
       "moveUp": "Mută elementul {{n}} în sus",
@@ -1116,7 +1117,6 @@
       "tokens": "Tokenuri de acces"
     },
     "notifications": {
-      "close": "Închide",
       "refresh": "Reîmprospătează",
       "clear": "Șterge",
       "empty": "Nicio notificare găsită.",
