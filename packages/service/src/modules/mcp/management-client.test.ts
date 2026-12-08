@@ -1453,37 +1453,38 @@ describe('list_routers routingWarnings (ROUT-1112)', () => {
 })
 
 describe('test_model on MCP (ROUT-1019)', () => {
-  const missing = { ok: false, latencyMs: 12, code: 'model_not_offered', missing: true, detail: 'model "text-embedding-x" not found', error: 'x' }
+  const missing = { ok: false, latencyMs: 12, code: 'model_not_offered', missing: true, detail: 'model "text-embedding-x" not found' }
 
-  it('a reader runs the probe of an embedding model through POST /api/models/:id/test and nothing is stored', async () => {
+  it('a reader runs the probe of an embedding model through testModelConfig and gets its result', async () => {
     vi.mocked(testModelConfig).mockResolvedValue({ ok: true, latencyMs: 20, kind: 'embedding' } as never)
     const res = await call('viewer', 'test_model', { id: 'ds-emb' })
     expect(res.isError).toBe(false)
     expect(JSON.parse(res.text)).toEqual({ ok: true, latencyMs: 20, kind: 'embedding' })
-    expect(vi.mocked(testModelConfig).mock.calls[0]![0]).toMatchObject({ id: 'ds-emb' })
+    expect(vi.mocked(testModelConfig).mock.calls[0]![0]).toMatchObject({ id: 'ds-emb', capabilities: { embedding: true } })
   })
 
-  it('a reader whose probe proves the model missing sees the failure, the model stays as it was', async () => {
+  it.each(['viewer', 'admin-model'])('%s: a probe that proves the model missing is reported and nothing is stored', async (name) => {
     vi.mocked(testModelConfig).mockResolvedValue(missing as never)
-    const res = await call('viewer', 'test_model', { id: 'ds-emb' })
+    const res = await call(name, 'test_model', { id: 'ds-emb' })
     expect(JSON.parse(res.text)).toMatchObject({ ok: false, code: 'model_not_offered', missing: true })
-    expect(JSON.parse(res.text).marked).toBeUndefined()
     expect(instances[1]).not.toHaveProperty('unavailable')
+    expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
+    expect(vi.mocked(updateConfig).mock.calls.map((c) => c[0])).not.toContain('instances')
   })
 
-  it('a token with model:write also stores the verdict: marked, disabled, audited', async () => {
-    vi.mocked(testModelConfig).mockResolvedValue(missing as never)
-    const res = await call('admin-model', 'test_model', { id: 'ds-emb' })
-    expect(JSON.parse(res.text)).toMatchObject({ ok: false, marked: true })
-    expect(instances[1]).toMatchObject({ unavailable: 'not_offered', unavailableBy: 'test', enabled: false })
-    expect(actions('model:disable')[0]).toMatchObject({ details: expect.objectContaining({ source: 'test' }) })
+  it('a probe that throws is a failed test with a code, not a tool error', async () => {
+    vi.mocked(testModelConfig).mockRejectedValue(new Error('fetch failed'))
+    const res = await call('viewer', 'test_model', { id: 'ds-emb' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ ok: false, code: 'unreachable', detail: 'fetch failed' })
   })
 
-  it('an unknown model answers 404, an empty id is refused', async () => {
+  it('an unknown model and an empty id are tool errors, no probe is made', async () => {
     const res = await call('viewer', 'test_model', { id: 'nope/none' })
     expect(res.isError).toBe(true)
-    expect(res.text).toContain('404')
+    expect(res.text).toContain('Model not found')
     expect((await call('viewer', 'test_model', { id: ' ' })).isError).toBe(true)
+    expect(testModelConfig).not.toHaveBeenCalled()
   })
 
   it('without model:read the tool is not listed and the call is refused, no probe is made', async () => {

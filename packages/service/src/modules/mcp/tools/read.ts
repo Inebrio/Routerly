@@ -22,6 +22,8 @@ import { auxiliaryRuleOf } from '../../routing/auxiliary-request.js'
 import { scoreOrchestratorCandidates } from '../../routing/orchestrate.js'
 import { resolveRankingAlgorithm } from '../../routing/ranking/index.js'
 import { readConfig } from '../../config/loader.js'
+import { loadEffectiveModel } from '../../reverse-proxy/execute.js'
+import { testModelConfig, classifyTestError } from '../../provider/model-test.js'
 import { routerRevision } from '../../api/revision.js'
 import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
@@ -141,14 +143,15 @@ export const getModelInstanceTool: McpToolEntry = {
 }
 
 /**
- * test_model (ROUT-1019): the Test button of the dashboard as a tool, through POST /api/models/:id/test, so the probe
- * (a chat ping, an embeddings call for an embedding model, a yes/no question for a decision model), the error codes
- * and the rule that only a caller with model:write stores a verdict on the model are the route's own.
+ * test_model (ROUT-1019): the probe behind the Test button, as a read tool. It calls the same testModelConfig as
+ * POST /api/models/:id/test (a chat ping, an embeddings call for an embedding model, a yes/no question for a decision
+ * model), but never stores a verdict: a read tool sends no write, so marking a model unavailable stays with the
+ * dashboard, `routerly model test` and the API (callers with model:write).
  */
 export const testModelTool: McpToolEntry = {
   name: 'test_model',
   description:
-    "Test one configured model with a real call to its provider and say whether it answers: a chat model gets a short ping, an embedding model an embeddings call, a decision model one yes/no question. Returns { ok, kind, latencyMs, code?, detail? } (code: auth, rate limit, network, model_not_offered, ...). The call is a real upstream request. Only a token that also holds 'model:write' lets the test store its verdict (a model the provider proves missing is marked unavailable and disabled; a pass lifts a mark a test set), and then the answer has marked: true. Requires the 'model:read' permission.",
+    "Test one configured model with a real call to its provider and say whether it answers: a chat model gets a short ping, an embedding model an embeddings call, a decision model one yes/no question. Returns { ok, kind, latencyMs, code?, detail?, missing? } (code: model_not_offered, auth, rate limit, unreachable, not_testable, ...). The call is a real upstream request and the provider bills it. The result is only reported: unlike the dashboard Test, the model is never marked unavailable or disabled. Requires the 'model:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string', description: 'Model id (see list_models).' } },
@@ -158,11 +161,19 @@ export const testModelTool: McpToolEntry = {
   scope: 'read',
   permission: 'model:read',
   requires: CATALOG,
-  async handler(input, _authCtx, api) {
+  async handler(input) {
     const { id } = (input ?? {}) as { id?: unknown }
     if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
-    const res = await api.request('POST', `/api/models/${encodeURIComponent(id)}/test`, { body: {} })
-    return apiResult(res)
+    const t0 = Date.now()
+    try {
+      const model = await loadEffectiveModel(id)
+      if (!model) return errorResult(`Model not found: ${id}`)
+      return jsonResult(await testModelConfig(model))
+    } catch (err) {
+      // e.g. an oauth credential that cannot be resolved: a failed test, not a tool error (as the route reports it)
+      const detail = err instanceof Error ? err.message : String(err)
+      return jsonResult({ ok: false, latencyMs: Date.now() - t0, code: classifyTestError(err), detail })
+    }
   },
 }
 
