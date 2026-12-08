@@ -2576,6 +2576,7 @@ Query parameters:
 | `model` | string | Filter by model ID |
 | `modelIds` | string | Comma-separated model IDs to filter by |
 | `tokenIds` | string | Comma-separated router token IDs to filter by. Matches the token the call authenticated with, so a router's traffic can be narrowed to one client. Records written before 0.4.0 carry no `tokenId` and are excluded whenever this filter is set |
+| `experimentIds` | string | Comma-separated [experiment](../concepts/experiments.md) IDs: only the calls made with the token of these experiments, totals included. Calls outside any experiment are excluded whenever this filter is set. Requests still in flight carry no experiment, so `inFlight` is empty under this filter |
 | `callType` | string | Who made the call: `completion` (the client), `routing`, `guardrail`, `judge`, or `compaction`. `completion` also matches legacy records with no `callType` field |
 | `requestType` | string | What was asked for, from the endpoint the client hit: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio`. `chat` also matches records written before 0.4.0, which had no `requestType` field |
 | `auxiliary` | string | [Accessory requests](../concepts/routing.md#accessory-requests): `all` (default), `only` (every accessory kind), `exclude` (work only), `classifier`, `title`, `summary`, `other`. Any other value answers `400` `{ error: "validation_failed", message, fields: [{ path: "auxiliary", message }] }` |
@@ -2594,7 +2595,7 @@ Query parameters:
 
 A user scoped to specific routers (by `routerIds`; router membership does not scope) only gets records of those routers from `/api/usage`, `/api/sessions` and `/api/leaderboard`, only those routers from `GET /api/routers`, and `403` on `/api/routers/:id/...` for any other router. Users without a router scope are not restricted.
 
-All filters are applied server-side. `routerIds`, `modelIds` and `tokenIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
+All filters are applied server-side. `routerIds`, `modelIds`, `tokenIds` and `experimentIds` accept comma-separated values for multi-value filtering; they combine with (AND) the single-value `router` and `model` parameters when both are provided, narrowing the result to records that match every active filter.
 
 **Response summary object:**
 
@@ -2940,7 +2941,7 @@ Usage grouped into rows, with the same filters and windows as [`GET /api/usage`]
 | `period`, `from`, `to` | The window, as in `GET /api/usage` (`period` default `monthly`; `from`/`to` imply `custom`). It ends now at the latest: an open end (or one in the future) is now, and `window.to` says so |
 | `compare` | `previous`: the window just before, as long as this one. Not with `period=all` or no start (`400`) |
 | `compareFrom`, `compareTo` | An explicit comparison window; both or neither (`400`), not together with `compare` |
-| `routerId`, `routerIds`, `modelIds`, `tokenIds`, `callType`, `requestType`, `auxiliary`, `outcome`, `endUserId`, `sessionId`, `cacheSwitch`, `tag[key]` | The filters of `GET /api/usage`, one shared implementation |
+| `routerId`, `routerIds`, `modelIds`, `tokenIds`, `experimentIds`, `callType`, `requestType`, `auxiliary`, `outcome`, `endUserId`, `sessionId`, `cacheSwitch`, `tag[key]` | The filters of `GET /api/usage`, one shared implementation |
 
 The response has `groupBy`, `window`, `compareWindow` (with `compare`), `totals` and `rows`. Each row and `totals` carry `calls`, `errors` (neither success nor guardrail block), `inputTokens`, `outputTokens`, `cachedInputTokens` and `cacheCreationInputTokens` (`null` when no call reported them, with `unknownCacheCalls`), `unknownTokenCalls` (calls without a provider token count, left out of the sums), `latencyMedianMs` and `latencyP95Ms` (`null` without a sample), `cost` (USD of the successful calls with a known price; `null` when none is known, never 0) and `unpricedCalls`. Tokens count every call as `byModel` of `GET /api/usage` does, cost the successful ones as `summary.totalCost` does, so the totals are the same numbers. With a comparison each row also has `previous` (the same figures in the other window, zeros when the group had no call there) and `delta` (current minus previous, `null` where either side is unknown). Rows of `hour` and `day` are chronological and the comparison lines up the hours of the two windows by position; the other groups are sorted by calls. An unreadable usage file is a `500 usage_read_failed`, never a window of zeros.
 
@@ -2959,6 +2960,7 @@ Tokens consumed on [quota models](../concepts/routing.md#quota-consumption), per
 | `routerId` | string | One router ID |
 | `routerIds` | string | Comma-separated router IDs |
 | `tokenIds` | string | Comma-separated router token IDs. Narrows `rows`, `totals` and `unclassifiedCalls`; the state in `alerts` is always the one of the whole router |
+| `experimentIds` | string | Comma-separated experiment IDs: only the calls made with the token of these experiments. Narrows like `tokenIds` |
 
 Another value of `period`, or a `from` / `to` that is not a date, is `400 validation_failed`. When the records cannot be read the answer is `500 { "error": "usage_read_failed" }`, never a list of zeros.
 
@@ -3203,6 +3205,7 @@ Requires `report:read`. Newest request first. An unknown `kind` or `outcome` ans
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
 | `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
+| `experimentIds` | Comma-separated experiment ids: only requests made with the token of these experiments. Activity events and requests in flight carry no experiment, so they are left out |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
 | `modelIds` | Comma-separated model ids: keep entries where one record used one of them |

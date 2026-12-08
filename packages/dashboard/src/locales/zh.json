@@ -4053,6 +4053,8 @@
         "allRouters": "所有路由器",
         "allModels": "所有模型",
         "allTokens": "所有令牌",
+        "experiment": "实验",
+        "allExperiments": "所有实验",
         "resetFilters": "重置过滤器",
         "all": "全部",
         "success": "成功",

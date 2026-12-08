@@ -140,6 +140,15 @@ describe('GET /api/timeline', () => {
     }
   })
 
+  it('experimentIds keeps only the requests of that experiment and drops activity events (ROUT-1021)', async () => {
+    const usage = fallbackUsage().map((r: any) => (r.id === 'a1' || r.id === 'a2' ? { ...r, experimentId: 'e1' } : r))
+    setupData(usage, [{ id: 'ac', timestamp: T('05'), kind: 'mcp', outcome: 'success', durationMs: 3, name: 'x' }])
+    const t = (await get('/api/timeline?period=all&experimentIds=e1')).json()
+    expect(t.groups.map((g: any) => g.id)).toEqual(['tr1'])
+    expect(t.inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&experimentIds=nope')).json().groups).toEqual([])
+  })
+
   it('unknown cost is null, never 0 (AC4)', async () => {
     setupData(fallbackUsage())
     const g = (await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'solo')

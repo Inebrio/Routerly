@@ -4053,6 +4053,8 @@
         "allRouters": "모든 라우터",
         "allModels": "모든 모델",
         "allTokens": "모든 토큰",
+        "experiment": "실험",
+        "allExperiments": "모든 실험",
         "resetFilters": "필터 재설정",
         "all": "모두",
         "success": "성공",

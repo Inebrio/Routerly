@@ -4053,6 +4053,8 @@
         "allRouters": "Alla routrar",
         "allModels": "Alla modeller",
         "allTokens": "Alla tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alla experiment",
         "resetFilters": "Återställ filter",
         "all": "Alla",
         "success": "Framgång",

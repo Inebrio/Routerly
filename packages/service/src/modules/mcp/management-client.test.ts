@@ -1245,7 +1245,7 @@ describe('list_requests and get_request (ROUT-1097)', () => {
   })
   const usage = [
     rec('a', { timestamp: iso(9), traceId: 't-a', trace: TRACE, cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, sessionId: 's1', endUserId: 'u1' }),
-    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1' }),
+    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1', experimentId: 'e1', experimentVariantId: 'v1' }),
     rec('b2', { timestamp: iso(10, 31), traceId: 't-b', callType: 'routing', modelId: 'openai/gpt-4o-mini' }),
     rec('c', { timestamp: iso(11), routerId: 'research', requestType: 'embedding' }), // no trace, no traceId
     rec('d', { timestamp: iso(12) }),
@@ -1278,6 +1278,8 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     [{ routerId: 'research' }, ['c']],
     [{ routerId: 'support', modelIds: ['openai/gpt-4o-mini'] }, ['b2', 'b']],
     [{ tokenIds: ['rt1'] }, ['b']],
+    [{ experimentIds: ['e1'] }, ['b']],
+    [{ experimentIds: ['nope'] }, []],
     [{ callType: 'routing' }, ['b2']],
     [{ requestType: 'embedding' }, ['c']],
     [{ outcome: 'error' }, ['b']],

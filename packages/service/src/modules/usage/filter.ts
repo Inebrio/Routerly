@@ -45,6 +45,8 @@ export interface UsageFilter {
   routerIds?: string | undefined;
   modelIds?: string | undefined;
   tokenIds?: string | undefined;
+  /** Experiments whose token the call came in on (ROUT-1021). */
+  experimentIds?: string | undefined;
   callType?: string | undefined;
   requestType?: string | undefined;
   auxiliary?: string | undefined;
@@ -84,11 +86,13 @@ export function filterWindow(records: UsageRecord[], f: UsageFilter): UsageRecor
     });
 }
 
-/** Model, router token (which client the call came in on, T211) and outcome. */
+/** Model, router token (which client the call came in on, T211), experiment (ROUT-1021) and outcome. */
 export function filterModelTokenOutcome(records: UsageRecord[], f: UsageFilter): UsageRecord[] {
   const modelIdSet = csvSet(f.modelIds);
   const tokenIdSet = csvSet(f.tokenIds);
+  const experimentIdSet = csvSet(f.experimentIds);
   return records.filter(r => {
+    if (experimentIdSet && !(r.experimentId !== undefined && experimentIdSet.has(r.experimentId))) return false;
     if (modelIdSet && !modelIdSet.has(r.modelId)) return false;
     if (tokenIdSet && !(r.tokenId !== undefined && tokenIdSet.has(r.tokenId))) return false;
     if (!f.outcome || f.outcome === 'all') return true;

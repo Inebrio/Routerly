@@ -680,6 +680,12 @@ describe('usageSummaryTool', () => {
     expect((usageSummaryTool.inputSchema as { properties: object }).properties).toHaveProperty('compare')
   })
 
+  it('experimentIds alone is a view over GET /api/usage/aggregate (ROUT-1021)', async () => {
+    const request = vi.fn().mockResolvedValue({ status: 200, body: { groupBy: 'router', rows: [] } })
+    await usageSummaryTool.handler({ experimentIds: ['e1', 'e2'] }, authCtx, { request } as never)
+    expect(request).toHaveBeenCalledWith('GET', '/api/usage/aggregate', { query: expect.objectContaining({ groupBy: 'router', experimentIds: 'e1,e2' }) })
+  })
+
   it('defaults to a 24h window and leaks no secrets', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
 

@@ -840,6 +840,8 @@ export interface GetUsageOptions {
   routerIds?: string[];
   modelIds?: string[];
   tokenIds?: string[];
+  /** Experiments whose token the calls came in on (ROUT-1021). */
+  experimentIds?: string[];
   callType?: string;
   requestType?: string;
   auxiliary?: string;
@@ -863,6 +865,7 @@ function setUsageFilters(params: URLSearchParams, opts?: GetUsageOptions): void 
   if (opts?.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
   if (opts?.modelIds?.length)   params.set('modelIds',   opts.modelIds.join(','));
   if (opts?.tokenIds?.length)   params.set('tokenIds',   opts.tokenIds.join(','));
+  if (opts?.experimentIds?.length) params.set('experimentIds', opts.experimentIds.join(','));
   if (opts?.callType && opts.callType !== 'all') params.set('callType', opts.callType);
   if (opts?.requestType && opts.requestType !== 'all') params.set('requestType', opts.requestType);
   if (opts?.auxiliary && opts.auxiliary !== 'all') params.set('auxiliary', opts.auxiliary);
@@ -900,12 +903,13 @@ export const getUsageAggregate = (groupBy: UsageGroupBy, opts: GetUsageOptions &
 };
 
 /** Token consumption on quota models (ROUT-1062), the same window and router/token filters as the Usage page. */
-export const getQuotaConsumption = (opts: { from?: string; to?: string; routerIds?: string[]; tokenIds?: string[] }) => {
+export const getQuotaConsumption = (opts: { from?: string; to?: string; routerIds?: string[]; tokenIds?: string[]; experimentIds?: string[] }) => {
   const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : 'all' });
   if (opts.from) params.set('from', opts.from);
   if (opts.to) params.set('to', opts.to);
   if (opts.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
   if (opts.tokenIds?.length) params.set('tokenIds', opts.tokenIds.join(','));
+  if (opts.experimentIds?.length) params.set('experimentIds', opts.experimentIds.join(','));
   return request<QuotaConsumptionResponse>(`/usage/quota-consumption?${params.toString()}`);
 };
 
@@ -914,6 +918,7 @@ export interface TimelineFilters {
   to?: string;
   routerIds?: string[];
   tokenIds?: string[];
+  experimentIds?: string[];
   sessionId?: string;
   endUserId?: string;
   kind?: string;

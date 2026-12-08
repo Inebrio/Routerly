@@ -4053,6 +4053,8 @@
         "allRouters": "Semua router",
         "allModels": "Semua model",
         "allTokens": "Semua token",
+        "experiment": "Eksperimen",
+        "allExperiments": "Semua eksperimen",
         "resetFilters": "Reset filter",
         "all": "Semua",
         "success": "Sukses",

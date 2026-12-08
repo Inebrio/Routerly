@@ -61,6 +61,7 @@ change, not every two seconds.
 | **Router** | Filter to a specific router |
 | **Model** | Filter to specific model IDs |
 | **Token** | Filter to the traffic that came in on specific router tokens |
+| **Experiment** | Filter to the calls made with the token of one or more [experiments](../concepts/experiments.md): the cards, the rankings, quota consumption and the calls list then show only those. Shown when there is at least one experiment and the user holds `experiments:read` |
 | **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, the compactor (`Compaction`), or the response rewrite (`Rewrite`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | **Accessory requests** | `All`, `Work only`, `Accessory only`, or one kind: see [Accessory requests](../concepts/routing.md#accessory-requests) |
@@ -146,7 +147,7 @@ Above the table a switch chooses what is ranked: **Model** (the table above, wit
 
 ## Quota model consumption {#quota-consumption}
 
-Tokens served by [quota models](../concepts/routing.md#quota-consumption) (subscriptions and quota-based connections), below the model ranking. It follows the page's window, router and token filters; the model and call filters do not apply. It needs `report:read`, and a user limited to some routers sees only those. All figures come from [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), the same as `routerly report quota-consumption` and the MCP tool `get_quota_consumption`. All times are UTC.
+Tokens served by [quota models](../concepts/routing.md#quota-consumption) (subscriptions and quota-based connections), below the model ranking. It follows the page's window, router, token and experiment filters; the model and call filters do not apply. It needs `report:read`, and a user limited to some routers sees only those. All figures come from [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption), the same as `routerly report quota-consumption` and the MCP tool `get_quota_consumption`. All times are UTC.
 
 - **Totals of the window**: **Calls**, **Tokens** (input, output and the part read from the prompt cache) and **Cache write**.
 - **Alerts**: one card per router with a [quota token alert](routers.md#general-tab): tokens of the current UTC hour, state (**Under threshold**, **Over threshold**, **Unknown**, **Off**) and threshold. The card opens the router's General tab.
@@ -201,7 +202,7 @@ A call that moved its conversation to another model shows a **Model change** mar
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 
-The filters (Period, Router, Model, Token, Caller, Type, Accessory requests, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
+The filters (Period, Router, Model, Token, Experiment, Caller, Type, Accessory requests, Status, Session ID, End user, Tag) drive the list and the cards above it together. **Caller** filters requests holding a call of that kind; **Status** is the final outcome of the request: a request that failed on one attempt and was answered by a fallback is a success. Totals above the list count successful calls only, **—** included when no call has a known price. API: [Timeline](../api/management.md#timeline).
 
 The **Period** filter (date range picker) works independently of Live mode. You can change the displayed time window at any time, even while Live polling is active, without turning it off first.
 

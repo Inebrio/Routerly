@@ -4055,6 +4055,8 @@
         "allRouters": "Усі маршрутизатори",
         "allModels": "Усі моделі",
         "allTokens": "Усі токени",
+        "experiment": "Експеримент",
+        "allExperiments": "Усі експерименти",
         "resetFilters": "Скидання фільтрів",
         "all": "Усе",
         "success": "Успішна",

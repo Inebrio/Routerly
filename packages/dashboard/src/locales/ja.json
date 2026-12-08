@@ -4053,6 +4053,8 @@
         "allRouters": "すべてのルーター",
         "allModels": "すべてのモデル",
         "allTokens": "すべてのトークン",
+        "experiment": "実験",
+        "allExperiments": "すべての実験",
         "resetFilters": "フィルターをリセット",
         "all": "すべて",
         "success": "成功",

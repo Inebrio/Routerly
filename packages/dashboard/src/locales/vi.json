@@ -4053,6 +4053,8 @@
         "allRouters": "Tất cả bộ định tuyến",
         "allModels": "Tất cả mô hình",
         "allTokens": "Tất cả token",
+        "experiment": "Thử nghiệm",
+        "allExperiments": "Tất cả thử nghiệm",
         "resetFilters": "Đặt lại bộ lọc",
         "all": "Tất cả",
         "success": "Thành công",

@@ -4053,6 +4053,8 @@
         "allRouters": "Alle routers",
         "allModels": "Alle modellen",
         "allTokens": "Alle tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alle experimenten",
         "resetFilters": "Filters opnieuw instellen",
         "all": "Alles",
         "success": "Succes",

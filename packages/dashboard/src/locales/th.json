@@ -4053,6 +4053,8 @@
         "allRouters": "เราเตอร์ทั้งหมด",
         "allModels": "รุ่นทั้งหมด",
         "allTokens": "โทเค็นทั้งหมด",
+        "experiment": "การทดลอง",
+        "allExperiments": "การทดลองทั้งหมด",
         "resetFilters": "รีเซ็ตตัวกรอง",
         "all": "ทั้งหมด",
         "success": "สำเร็จ",

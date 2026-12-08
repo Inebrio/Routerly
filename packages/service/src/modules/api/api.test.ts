@@ -3156,6 +3156,44 @@ describe('GET /api/usage', () => {
     })
   })
 
+  describe('experimentIds filter (ROUT-1021)', () => {
+    const now = new Date().toISOString()
+    const base = { timestamp: now, routerId: 'p1', modelId: 'm1', inputTokens: 10, outputTokens: 5, cost: 0.1, outcome: 'success', latencyMs: 100 }
+    const records = [
+      { ...base, id: 'a', tokenId: 'x1', experimentId: 'e1', experimentVariantId: 'v1' },
+      { ...base, id: 'b', tokenId: 'x2', experimentId: 'e2', experimentVariantId: 'v2' },
+      { ...base, id: 'plain', tokenId: 't1' },
+    ]
+    const get = async (qs: string) => {
+      setupAdminAuth()
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [adminUser]
+        if (t === 'roles') return []
+        if (t === 'usage') return records
+        return []
+      })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: `/api/usage?${qs}`, headers: adminAuthHeaders() })
+      await app.close()
+      return JSON.parse(res.body)
+    }
+
+    it('keeps only the calls of the given experiment, totals included', async () => {
+      const b = await get('experimentIds=e1')
+      expect(b.records.map((r: any) => r.id)).toEqual(['a'])
+      expect(b.summary.totalCalls).toBe(1)
+    })
+
+    it('accepts several experiments and never matches calls outside an experiment', async () => {
+      const b = await get('experimentIds=e1,e2')
+      expect(b.records.map((r: any) => r.id).sort()).toEqual(['a', 'b'])
+    })
+
+    it('an unknown experiment returns no calls', async () => {
+      expect((await get('experimentIds=nope')).summary.totalCalls).toBe(0)
+    })
+  })
+
   describe('savings block (T61)', () => {
     const now = new Date().toISOString()
     // cheap: $1/$2 per 1M — expensive: $10/$20 per 1M

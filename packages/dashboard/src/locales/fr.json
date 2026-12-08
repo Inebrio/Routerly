@@ -4054,6 +4054,8 @@
         "allRouters": "Tous les routeurs",
         "allModels": "Tous les modèles",
         "allTokens": "Tous les jetons",
+        "experiment": "Expérience",
+        "allExperiments": "Toutes les expériences",
         "resetFilters": "Réinitialiser les filtres",
         "all": "Tous",
         "success": "Succès",

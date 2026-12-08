@@ -4054,6 +4054,8 @@
         "allRouters": "Todos os roteadores",
         "allModels": "Todos os modelos",
         "allTokens": "Todos os tokens",
+        "experiment": "Experimento",
+        "allExperiments": "Todos os experimentos",
         "resetFilters": "Redefinir filtros",
         "all": "Tudo",
         "success": "Sucesso",

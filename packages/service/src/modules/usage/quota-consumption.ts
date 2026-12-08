@@ -192,15 +192,18 @@ export interface QuotaConsumptionInput extends QuotaConfig {
   window: { since: Date; until: Date };
   /** Narrows rows and totals; the state of an alert is always the one of the whole router. */
   tokenIds: Set<string> | null;
+  /** Same as tokenIds, by the experiment whose token the call came in on (ROUT-1021); absent = all. */
+  experimentIds?: Set<string> | null;
   now: Date;
 }
 
 /** Body of GET /api/usage/quota-consumption. */
 export function quotaConsumption(input: QuotaConsumptionInput): QuotaConsumptionResponse {
-  const { window, tokenIds, visibleRouter, now } = input;
+  const { window, tokenIds, experimentIds, visibleRouter, now } = input;
   const visible = input.records.filter(r => visibleRouter(r.routerId));
   const all = classifyQuotaRecords(visible, input);
-  const ofToken = (r: UsageRecord) => !tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId));
+  const ofToken = (r: UsageRecord) => (!tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId)))
+    && (!experimentIds || (r.experimentId !== undefined && experimentIds.has(r.experimentId)));
   const asked = (r: UsageRecord) => {
     const at = new Date(r.timestamp);
     return at >= window.since && at <= window.until && ofToken(r);
