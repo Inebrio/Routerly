@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP-klient",
       "hints": {
         "claudeCode": "Kjør dette en gang, hvor som helst. Claude Code lagrer serveren i <code>~/.claude.json</code>.",
-        "claudeDesktop": "Legg dette i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), og start deretter appen på nytt. Den starter CLI-en, så <code>routerly</code> må være i PATH-en din.",
+        "claudeDesktop": "Legg dette inn i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) og start appen på nytt. Claude Desktop kan ikke nå en ekstern URL på egen hånd, så det starter <code>mcp-remote</code> opp som en lokal bro: Node.js må være installert. Hvis appen ikke finner <code>npx</code>, bytt ut <code>command</code> med den absolutte stien (<code>which npx</code>, eller <code>where npx.cmd</code> på Windows).",
         "codex": "Legg dette i <code>~/.codex/config.toml</code>. Codex leser tokenet fra miljøet, så eksporter det i skallet du starter Codex fra.",
         "opencode": "Legg dette i <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Kjør dette en gang. OpenClaw bruker som standard sse-transporten, som Routerly ikke betjener, så transporten er satt eksplisitt.",

@@ -73,7 +73,9 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
     // /passthrough/* authenticates nothing of its own (RTR-03): the client's own
     // upstream credential is forwarded byte-for-byte, never checked against a
     // Routerly-issued token.
-    if (url === '/' || url === '/health' || url === '/metrics' || url.startsWith('/dashboard') || url.startsWith('/api/') || url.startsWith('/mcp') || url.startsWith('/passthrough/')) return;
+    // The OAuth probe endpoints (mcpHttpRoutes) answer 404 mcp_oauth_unsupported
+    // themselves; proxy auth must not 401 them first (ROUT-1285).
+    if (url === '/' || url === '/health' || url === '/metrics' || url.startsWith('/dashboard') || url.startsWith('/api/') || url.startsWith('/mcp') || url.startsWith('/passthrough/') || url.startsWith('/.well-known/') || url === '/authorize' || url === '/token' || url === '/register') return;
 
     const incomingToken = extractRouterToken(request.headers);
     if (!incomingToken) {

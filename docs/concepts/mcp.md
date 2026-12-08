@@ -70,6 +70,12 @@ that token owner's identity. See
 [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp) and
 [Reference: Environment variables](../reference/environment-variables.md#mcp-server-variables).
 
+For any client, `routerly mcp connect <client>` (and the dashboard's token
+page) prints the exact configuration snippet with your service's address.
+Clients that speak only stdio but sit on another machine — Claude Desktop —
+bridge the HTTP endpoint through `mcp-remote`; see
+[Guides: Connect an MCP client](../guides/mcp-clients.md).
+
 Both transports run the exact same tool registry and the exact same
 permission checks, so a tool call behaves identically whichever transport it
 arrives on. One difference of note: HTTP resolves the token on every request,

@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP kliens",
       "hints": {
         "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
-        "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windows-on: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A CLI-t indítja, így a <code>routerly</code> debe an PATH-n van.",
+        "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windowson: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A Claude Desktop nem ér el távoli URL-t saját maga, ezért <code>mcp-remote</code>-ot indít helyi hídként: a Node.js-nek telepítve kell lennie. Ha az alkalmazás nem találja az <code>npx</code> parancsot, cserélje le a <code>command</code> értékét az abszolút útvonalra (<code>which npx</code>, Windowson <code>where npx.cmd</code>).",
         "codex": "Helyezze ezt a <code>~/.codex/config.toml</code> fájlba. A Codex beolvassa a tokent a környezetből, így exportálja azt a shell-ben, ahonnan elindítja a Codex-et.",
         "opencode": "Helyezze ezt a <code>~/.config/opencode/opencode.json</code> fájlba.",
         "openclaw": "Futtassa ezt egyszer. Az OpenClaw az sse szállítást akciózza alapértelmezésként, amely a Routerly nem szolgálja, így a szállító explicit módon van beállítva.",

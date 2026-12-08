@@ -564,7 +564,7 @@
       "clientAriaLabel": "ไคลเอนต์ MCP",
       "hints": {
         "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude Code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
-        "claudeDesktop": "ใส่สิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows ให้ใช้ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป มันเรียกใช้ CLI ดังนั้น <code>routerly</code> จะต้องอยู่บน PATH ของคุณ",
+        "claudeDesktop": "วางสิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows คือ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป Claude Desktop เข้าถึง URL ระยะไกลด้วยตัวเองไม่ได้ จึงเรียก <code>mcp-remote</code> เป็นบริดจ์ในเครื่อง: ต้องติดตั้ง Node.js หากแอปหา <code>npx</code> ไม่พบ ให้เปลี่ยน <code>command</code> เป็นพาธแบบเต็มของมัน (<code>which npx</code> หรือบน Windows คือ <code>where npx.cmd</code>)",
         "codex": "ใส่สิ่งนี้ใน <code>~/.codex/config.toml</code> Codex อ่านโทเค็นจากสิ่งแวดล้อม ดังนั้นให้ส่งออกไปในเชลล์ที่คุณเริ่มต้น Codex",
         "opencode": "ใส่สิ่งนี้ใน <code>~/.config/opencode/opencode.json</code>",
         "openclaw": "เรียกใช้สิ่งนี้ครั้งเดียว OpenClaw มาตรฐานเป็นการขนส่ง sse ซึ่ง Routerly ไม่เสิร์ฟ ดังนั้นการขนส่งจะถูกตั้งค่าอย่างชัดเจน",
