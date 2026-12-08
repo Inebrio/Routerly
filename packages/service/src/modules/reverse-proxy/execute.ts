@@ -106,7 +106,10 @@ export interface LLMCallContext {
   traceId?: string;
   /** Turn of the client request; set on client calls only and stored on their usage record. */
   taskId?: string;
-  /** Kind of the accessory request this call belongs to (ROUT-1110); only for calls made without a `traceId`. */
+  /**
+   * Kind of the accessory request this call belongs to (ROUT-1110). Needed on calls without a `traceId`, where the trace
+   * cannot tell; passed with a `traceId` too when the caller knows it (guardrail judges, ROUT-1297).
+   */
   auxiliary?: AuxiliaryKind;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;

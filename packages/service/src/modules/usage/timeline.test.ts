@@ -37,6 +37,16 @@ describe('groupTimeline', () => {
     expect(g.events[2]).toMatchObject({ ttftMs: 40, recordId: 'c' });
   });
 
+  it('a guardrail judge with the traceId joins the group of its request, auxiliary kind unchanged (ROUT-1297)', () => {
+    const groups = groupTimeline([
+      rec({ id: 'c', traceId: 't7', auxiliary: 'title' }),
+      rec({ id: 'g', traceId: 't7', callType: 'guardrail', auxiliary: 'title', timestamp: '2026-01-01T09:59:59.000Z' }),
+    ], []);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]!.events.map((e) => [e.recordId, e.kind])).toEqual([['g', 'guardrail'], ['c', 'attempt']]);
+    expect(groups[0]!.auxiliary).toBe('title');
+  });
+
   it('drops the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
     const [g] = groupTimeline([rec({ id: 'old', traceId: 't9', ttftMs: 100, latencyMs: 100 })], []);
     expect(g!.events[0]).not.toHaveProperty('ttftMs');
