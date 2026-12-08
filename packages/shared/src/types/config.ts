@@ -9,7 +9,7 @@ import type { PinReleaseReason } from './inertia.js';
 import type { ResilienceState } from './resilience.js';
 import { isReasoningModel, supportsVerbosity } from './openai-models.js';
 import { modelKind } from './model-kind.js';
-import type { QuotaConsumptionAlert } from './quota-consumption.js';
+import type { QuotaConsumptionAlert, UsageAlertsConfig } from './quota-consumption.js';
 
 /** Providers the service can talk to; single source for the type and the CLI help. */
 export const PROVIDERS = ['openai', 'anthropic', 'anthropic-oauth', 'openai-oauth', 'github-copilot', 'gemini', 'mistral', 'cohere', 'xai', 'ollama', 'ollama-cloud', 'custom', 'openai-web', 'anthropic-web', 'deepseek', 'groq', 'together', 'perplexity', 'azure-openai', 'bedrock', 'vertex', 'typesafe', 'fireworks', 'cerebras', 'zerogpu', 'deepinfra', 'omniroute', 'minimax'] as const;
@@ -1679,6 +1679,12 @@ export interface RouterConfig {
    */
   quotaConsumptionAlert?: QuotaConsumptionAlert;
   /**
+   * Consumption alerts over the last 60 minutes (ROUT-1138): quota tokens per hour and cache write tokens per
+   * message, notified as `budget.quota_rate_exceeded` / `budget.cache_writes_exceeded`. Absent = off; nothing
+   * sets it by default. Kind `router` only.
+   */
+  usageAlerts?: UsageAlertsConfig;
+  /**
    * When the request continues a tool-call loop (last message is a tool result), serve the model
    * chosen at the first round of the turn without scoring again. Off by default.
    */
@@ -2321,6 +2327,8 @@ export const NOTIFICATION_EVENTS = [
   'budget.quota_exhausted',
   'budget.quota_reset',
   'budget.quota_consumption_high',
+  'budget.quota_rate_exceeded',
+  'budget.cache_writes_exceeded',
   'system.startup',
   'system.shutdown',
   'system.update_available',

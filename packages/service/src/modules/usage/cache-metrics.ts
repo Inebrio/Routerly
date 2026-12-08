@@ -143,6 +143,7 @@ export function cacheQuotaSummary(input: CacheQuotaInput): CacheQuotaSummary {
       requests: requests.size,
       requestsWithoutTrace,
       cacheWriteTokensPerMessage: writes.length ? round(writes.reduce((s, v) => s + v, 0) / writes.length) : null,
+      requestsWithCacheWrites: writes.length,
       tasks: tasks.size,
       callsWithoutTask,
       modelSwitchesPerTask: ratio(switches, tasks.size),
