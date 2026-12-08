@@ -11,6 +11,7 @@ import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, 
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
 import { migrateClientModelOption } from './profiles/migrate-client-model.js'
+import { logInertiaWithoutMode } from './profiles/inertia-mode-report.js'
 import { addRoutingDecision, effortWriteFor, rememberToolLoopRound, toolLoopState, toolLoopTask, type RememberedCall, type ToolLoopState } from './routingMemoryStore.js'
 import { beginConversationTurn, attachConversationTurn } from './conversationCache.js'
 import { recordSentPrefix } from '../optimizers/cache-prefix.js'
@@ -361,6 +362,7 @@ export const routingModule: RouterlyModule = defineModule({
     // After migrateProfiles: it reads routingProfileId.
     const clientModel = await migrateClientModelOption()
     if (clientModel > 0) console.log(`[startup] moved the client-model option of ${clientModel} router(s) to the model-preference policy`)
+    await logInertiaWithoutMode()
   },
   register({ container }) {
     container.register(ROUTER, { routeRequest })
