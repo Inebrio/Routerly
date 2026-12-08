@@ -1,5 +1,6 @@
 import type { ModelConfig, ResilienceFault, ResilienceStore } from '@routerly/shared';
 import { resilienceKeys } from './keys.js';
+import { onProviderLimitPause } from '../budget/connection-quota-alerts.js';
 
 /**
  * Maps a classified fault to the resilience level it belongs to. This table is the SINGLE
@@ -35,4 +36,6 @@ export function recordFault(store: ResilienceStore | undefined, model: ModelConf
   // A family-window pause (ROUT-1199) belongs to the called model; the level then comes from the provider's window name, not the category.
   store?.record(keys[scope === 'model' ? 'model' : LEVEL[fault.category]], own);
   if (modelPause) store?.record(keys.model, modelPause);
+  // A pause the provider declared is an exhausted window for the connection's quota alerts (ROUT-1294), store or not.
+  onProviderLimitPause(model, fault);
 }
