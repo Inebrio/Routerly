@@ -31,6 +31,8 @@ interface InternalCall {
   revertOf?: string
   /** Value each field must still hold for the undo to apply (the `after` of the entry), checked under the write. */
   expect?: Record<string, unknown>
+  /** Set only by the configuration import (ROUT-1316): the creation routes keep the ids and tokens in the body. */
+  configImport?: true
 }
 
 const current = new AsyncLocalStorage<InternalCall>()
@@ -39,7 +41,7 @@ const current = new AsyncLocalStorage<InternalCall>()
  * Who the presented internal key stands for, or null. Valid only inside the very request it was
  * minted for (same method and url), and only once.
  */
-export function consumeInternalKey(key: string, method: string, url: string): { userId: string; tokenId?: string; via: InternalCall['via'] } | null {
+export function consumeInternalKey(key: string, method: string, url: string): { userId: string; tokenId?: string; via: InternalCall['via']; configImport?: true } | null {
   const call = current.getStore()
   if (!call || call.used) return null
   const given = Buffer.from(key)
@@ -47,7 +49,7 @@ export function consumeInternalKey(key: string, method: string, url: string): { 
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null
   if (call.method !== method || call.url !== url) return null
   call.used = true
-  return { userId: call.userId, ...(call.tokenId ? { tokenId: call.tokenId } : {}), via: call.via }
+  return { userId: call.userId, ...(call.tokenId ? { tokenId: call.tokenId } : {}), via: call.via, ...(call.configImport ? { configImport: true as const } : {}) }
 }
 
 /** The undo being applied by the current request, if any (read by the write routes and recordChange). */
@@ -74,6 +76,24 @@ export async function injectAsCaller(
       headers: { authorization: `Bearer ${key}` },
       ...(request.body ? { payload: request.body } : {}),
     }),
+  )
+}
+
+/**
+ * Calls a creation route in-process for the configuration import (ROUT-1316), as the importing
+ * user: same permissions, validation and audit, but the route keeps the `id` (and for routers and
+ * experiments the `tokens`) given in the body instead of generating them. Only the config-transfer
+ * module calls this; a request from outside never carries the mark.
+ */
+export async function injectForImport(
+  dispatch: McpDispatch,
+  caller: { userId: string; tokenId?: string; via: InternalCall['via'] },
+  request: { url: string; body: Record<string, unknown> },
+): Promise<{ statusCode: number; payload: string }> {
+  const key = `${INTERNAL_KEY_PREFIX}${randomBytes(32).toString('hex')}`
+  const call: InternalCall = { key, ...caller, method: 'POST', url: request.url, used: false, configImport: true }
+  return current.run(call, async () =>
+    dispatch({ method: 'POST', url: request.url, headers: { authorization: `Bearer ${key}` }, payload: request.body }),
   )
 }
 

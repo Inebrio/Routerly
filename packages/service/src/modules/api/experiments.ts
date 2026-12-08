@@ -8,6 +8,7 @@ import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from '../experiments/metrics.js';
+import { assertIdFree, assertTokensFree, importFields, importToken, isRefusal, queueTokenWrite } from './config-import.js';
 
 // ── Route-local auth helpers (mirrors api.ts/profiles.ts; no shared route-helper module exists) ──
 
@@ -23,7 +24,7 @@ function audit(req: FastifyRequest, action: string, result: AuditEntry['result']
 }
 
 /** updateConfig for experiments.json: an aborted update comes back as the value, so the route can reply with it. */
-async function editExperiments(mutate: (list: ExperimentConfig[]) => ExperimentConfig[]): Promise<ExperimentConfig[] | ConfigUpdateAbort> {
+async function editExperiments(mutate: (list: ExperimentConfig[]) => ExperimentConfig[] | Promise<ExperimentConfig[]>): Promise<ExperimentConfig[] | ConfigUpdateAbort> {
   try {
     return await updateConfig('experiments', mutate);
   } catch (err) {
@@ -150,6 +151,9 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
     const parsed = createSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: validationError(parsed.error) });
+    // The configuration import keeps the id and the tokens; without secrets the experiment has none (ROUT-1316).
+    const imp = importFields(req, { tokens: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
 
     const unknown = await unknownRouters(parsed.data.variants.map(v => v.routerId));
     if (unknown.length > 0) return reply.status(404).send({ error: 'router_not_found', routerIds: unknown });
@@ -157,29 +161,34 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     const notSelectable = await modelNotSelectableBody({ judge: parsed.data.judge });
     if (notSelectable) return reply.status(400).send(notSelectable);
 
-    const token = newToken();
+    const token = imp ? undefined : newToken();
     const experiment: ExperimentConfig = {
-      id: randomUUID(),
+      id: imp?.id ?? randomUUID(),
       name: parsed.data.name,
       ...(parsed.data.description ? { description: parsed.data.description } : {}),
       rotation: parsed.data.rotation,
       ...(parsed.data.stickyKey ? { stickyKey: parsed.data.stickyKey } : {}),
       variants: parsed.data.variants.map(toVariant),
-      tokens: [token],
+      tokens: imp ? imp.tokens : [token!],
       ...(parsed.data.judge ? { judge: parsed.data.judge } : {}),
       ...(parsed.data.minSamplesPerVariant ? { minSamplesPerVariant: parsed.data.minSamplesPerVariant } : {}),
       createdAt: new Date().toISOString(),
     };
-    const saved = await editExperiments((list) => {
+    const write = () => editExperiments(async (list) => {
       if (list.some(e => e.name.trim().toLowerCase() === parsed.data.name.toLowerCase())) {
         throw new ConfigUpdateAbort(409, { error: `An experiment named "${parsed.data.name}" already exists` });
       }
+      if (imp) {
+        assertIdFree(list, imp.id);
+        assertTokensFree(imp.tokens, await readConfig('routers'), list);
+      }
       return [...list, experiment];
     });
+    const saved = await (imp ? queueTokenWrite(write) : write());
     if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:create', 'success', { id: experiment.id });
     // The raw token is returned here and nowhere else, exactly like a router's first token.
-    return reply.status(201).send({ ...mask(experiment), token: token.token });
+    return reply.status(201).send({ ...mask(experiment), ...(token ? { token: token.token } : {}) });
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/experiments/:id', async (req, reply) => {
@@ -216,8 +225,15 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post<{ Params: { id: string } }>('/api/experiments/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
-    const token = newToken();
-    const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] })));
+    // The import adds a token with its own value and id to an existing experiment (ROUT-1316).
+    const imported = importToken(req);
+    if (isRefusal(imported)) return reply.status(imported.status).send(imported.body);
+    const token = imported ?? newToken();
+    const write = () => editExperiments(async (list) => {
+      if (imported) assertTokensFree([imported], await readConfig('routers'), list);
+      return changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] }));
+    });
+    const saved = await (imported ? queueTokenWrite(write) : write());
     if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
     audit(req, 'experiment:token:create', 'success', { id: req.params.id });
     return reply.send({ token: token.token, tokenInfo: { ...token, token: undefined } });
