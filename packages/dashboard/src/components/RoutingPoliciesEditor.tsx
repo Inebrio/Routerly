@@ -592,7 +592,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         </div>
                         <AdvancedSettings
                           testId={`inertia-advanced-${idx}`}
-                          forceOpen={problems.length > 0 || numKeys.some(k => cfg[k] !== undefined)}
+                          forceOpen={problems.some(pr => pr.path !== 'mode') || numKeys.some(k => cfg[k] !== undefined)}
                         >
                           <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
                             {numKeys.map(key => {

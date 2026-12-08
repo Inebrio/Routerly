@@ -449,6 +449,7 @@ describe('inertia card (ROUT-1263)', () => {
     const mode = screen.getByRole('combobox', { name: 'Mode' });
     expect(mode).not.toHaveTextContent('Score only');
     expect(screen.getByRole('alert')).toHaveTextContent('Choose a mode to turn the policy on.');
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
     expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.modeRequired');
     expect(policiesConfigError([{ type: 'inertia', enabled: false }])).toBeUndefined();
     fireEvent.click(mode);
