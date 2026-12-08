@@ -4193,10 +4193,7 @@
       },
       "sections": {
         "tokensUnknown": "n/d",
-        "traceLog": "Journal de trace",
-        "compactor": "Compactor",
-        "cacheSwitch": "Changement de modèle",
-        "details": "Détails"
+        "traceLog": "Journal de trace"
       },
       "fields": {
         "recordId": "ID d'enregistrement",
@@ -4212,7 +4209,6 @@
         "outputTokens": "Jetons de sortie",
         "totalTokens": "Jetons totaux",
         "costUsd": "Coût (USD)",
-        "costUnknown": "Inconnu",
         "latency": "Latence",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4242,7 +4238,6 @@
         "step": "Étape",
         "noSteps": "Aucune étape de compactage effectuée.",
         "summaryModel": "Modèle résumé",
-        "summaryCost": "Coût résumé",
         "summaryCached": "en cache"
       },
       "cacheSwitch": {
@@ -4305,28 +4300,16 @@
     },
     "summary": {
       "title": "Résumé de l'appel",
-      "rows": {
-        "request": "Requête",
-        "decision": "Décision",
-        "response": "Réponse",
-        "cost": "Coût et économie",
-        "parent": "Partie de"
-      },
       "notRecorded": "non enregistré",
-      "askedFor": "Demandé",
-      "askedNone": "Aucun modèle demandé",
       "auto": "le routeur a choisi le modèle",
       "messages": "Messages",
       "tools": "Outils",
       "maxOutput": "Sortie max.",
       "thinking": "Raisonnement",
       "inputProvider": "Jetons d'entrée (comptés par le fournisseur)",
-      "fromCache": "dont depuis le cache",
       "estimateBefore": "Estimation Routerly avant les optimizers",
       "estimateAfterOptimizers": "Estimation Routerly après les optimizers",
       "estimateAfterCompactor": "Estimation Routerly après le compactor",
-      "served": "Servi",
-      "differs": "Différent du modèle demandé ({{model}})",
       "reason": {
         "exception": "une règle d'exception a envoyé l'appel ici",
         "client_model_required": "le client a nommé ce modèle et le routeur l'exige",
@@ -4348,21 +4331,13 @@
       "applied": "Réglages de l'appel",
       "toolCalls": "Appels d'outils",
       "stopReason": "Motif d'arrêt",
-      "providerTime": "Temps du fournisseur",
       "routingTime": "Temps de routage (somme)",
-      "subscription": "Abonnement : payé par quota, pas de prix par appel",
-      "costUnknown": "Coût non disponible",
-      "routingCost": "routage {{cost}}",
-      "quotaAfter": "Quota après l'appel (compte entier)",
       "resets": "réinitialisation {{at}}",
       "optimizersSaved": "Économisé par les optimizers (estimation)",
       "optimizersCost": "Économie de coût des optimizers (estimation)",
       "tokens": "jetons",
       "compactorSaved": "Économisé par le compactor (estimation)",
-      "compactorWindow": "Fenêtre du compactor",
-      "compactorWindowOf": "{{model}}, {{window}} jetons",
       "compactorSummaryCost": "Coût du résumé du compactor",
-      "cacheRead": "Lus depuis le cache",
       "cacheSaved": "Économisé par le cache (estimation)",
       "comparisonTitle": "Comparaison avec le modèle demandé",
       "comparison": "Mêmes jetons au prix de {{model}} (estimation) : {{cost}}, {{delta}} ({{percent}} %)",
@@ -5030,7 +5005,6 @@
       "verbosity": "Verbosité"
     },
     "reason": {
-      "client_kept": "valeur du client conservée",
       "unsupported": "non pris en charge par le modèle",
       "invalid": "valeur invalide",
       "tools_unsupported": "le modèle n'accepte pas l'effort avec des outils"
@@ -5047,8 +5021,6 @@
       "messages": "Messages",
       "thresholds": "Seuils",
       "desired": "Configuré",
-      "skipped": "ignoré",
-      "none": "aucun paramètre",
       "yes": "oui",
       "no": "non",
       "policyStatus": {

@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "ไม่มีข้อมูล",
-        "traceLog": "บันทึกการติดตาม",
-        "compactor": "Compactor",
-        "cacheSwitch": "เปลี่ยนโมเดล",
-        "details": "รายละเอียด"
+        "traceLog": "บันทึกการติดตาม"
       },
       "fields": {
         "recordId": "เรกคอร์ด ID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "โทเค็นเอาต์พุต",
         "totalTokens": "โทเค็นทั้งหมด",
         "costUsd": "ต้นทุน (USD)",
-        "costUnknown": "ไม่รู้จัก",
         "latency": "ความล่าช้า",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4241,7 +4237,6 @@
         "step": "ขั้นตอน",
         "noSteps": "ไม่พบขั้นตอนการบีบอัดใดๆ",
         "summaryModel": "โมเดลสรุป",
-        "summaryCost": "ต้นทุนสรุป",
         "summaryCached": "แคชไว้"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "สรุปการเรียก",
-      "rows": {
-        "request": "คำขอ",
-        "decision": "การตัดสินใจ",
-        "response": "การตอบกลับ",
-        "cost": "ต้นทุนและการประหยัด",
-        "parent": "ส่วนหนึ่งของ"
-      },
       "notRecorded": "ไม่ได้บันทึก",
-      "askedFor": "ที่ขอ",
-      "askedNone": "ไม่ได้ขอโมเดล",
       "auto": "เราเตอร์เลือกโมเดล",
       "messages": "ข้อความ",
       "tools": "เครื่องมือ",
       "maxOutput": "เอาต์พุตสูงสุด",
       "thinking": "การให้เหตุผล",
       "inputProvider": "โทเค็นอินพุต (นับโดยผู้ให้บริการ)",
-      "fromCache": "ในจำนวนนี้มาจากแคช",
       "estimateBefore": "ค่าประมาณของ Routerly ก่อน optimizers",
       "estimateAfterOptimizers": "ค่าประมาณของ Routerly หลัง optimizers",
       "estimateAfterCompactor": "ค่าประมาณของ Routerly หลัง compactor",
-      "served": "ให้บริการแล้ว",
-      "differs": "แตกต่างจากโมเดลที่ขอ ({{model}})",
       "reason": {
         "exception": "กฎข้อยกเว้นส่งการเรียกนี้มาที่นี่",
         "client_model_required": "ไคลเอนต์ระบุโมเดลนี้และเราเตอร์บังคับใช้",
@@ -4347,21 +4330,13 @@
       "applied": "การตั้งค่าของการเรียก",
       "toolCalls": "การเรียกเครื่องมือ",
       "stopReason": "เหตุผลที่หยุด",
-      "providerTime": "เวลาของผู้ให้บริการ",
       "routingTime": "เวลากำหนดเส้นทาง (รวม)",
-      "subscription": "การสมัครสมาชิก: จ่ายด้วยโควตา ไม่มีราคาต่อการเรียก",
-      "costUnknown": "ไม่มีข้อมูลต้นทุน",
-      "routingCost": "การกำหนดเส้นทาง {{cost}}",
-      "quotaAfter": "โควตาหลังการเรียก (ทั้งบัญชี)",
       "resets": "รีเซ็ต {{at}}",
       "optimizersSaved": "ประหยัดโดย optimizers (ประมาณ)",
       "optimizersCost": "ต้นทุนที่ประหยัดโดย optimizers (ประมาณ)",
       "tokens": "โทเค็น",
       "compactorSaved": "ประหยัดโดย compactor (ประมาณ)",
-      "compactorWindow": "หน้าต่างของ compactor",
-      "compactorWindowOf": "{{model}}, {{window}} โทเค็น",
       "compactorSummaryCost": "ต้นทุนสรุปของ compactor",
-      "cacheRead": "อ่านจากแคช",
       "cacheSaved": "ประหยัดโดยแคช (ประมาณ)",
       "comparisonTitle": "เทียบกับโมเดลที่ขอ",
       "comparison": "โทเค็นเท่าเดิมในราคาของ {{model}} (ประมาณ): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "ความยาวคำตอบ"
     },
     "reason": {
-      "client_kept": "เก็บค่าของไคลเอนต์",
       "unsupported": "ไม่รองรับโดยโมเดล",
       "invalid": "ค่าที่ไม่ถูกต้อง",
       "tools_unsupported": "โมเดลไม่รับ effort เมื่อใช้เครื่องมือ"
@@ -5046,8 +5020,6 @@
       "messages": "ข้อความ",
       "thresholds": "ขีด",
       "desired": "ค่าที่ตั้งไว้",
-      "skipped": "ถูกข้าม",
-      "none": "ไม่มีการตั้งค่า",
       "yes": "ใช่",
       "no": "ไม่",
       "policyStatus": {

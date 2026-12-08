@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "n/a",
-        "traceLog": "Nyom napló",
-        "compactor": "Compactor",
-        "cacheSwitch": "Modellváltás",
-        "details": "Részletek"
+        "traceLog": "Nyom napló"
       },
       "fields": {
         "recordId": "Rekord azonosítója",
@@ -4211,7 +4208,6 @@
         "outputTokens": "Kimeneti tokenek",
         "totalTokens": "Összes token",
         "costUsd": "Költség (USD)",
-        "costUnknown": "Ismeretlen",
         "latency": "Latentu",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/mp",
@@ -4241,7 +4237,6 @@
         "step": "Lépés",
         "noSteps": "Nem történt tömörítés.",
         "summaryModel": "Összefoglaló modell",
-        "summaryCost": "Összefoglaló költség",
         "summaryCached": "gyorsítótárazott"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "A hívás összegzése",
-      "rows": {
-        "request": "Kérés",
-        "decision": "Döntés",
-        "response": "Válasz",
-        "cost": "Költség és megtakarítás",
-        "parent": "Része"
-      },
       "notRecorded": "nincs rögzítve",
-      "askedFor": "Kért",
-      "askedNone": "Nem kértek modellt",
       "auto": "a router választotta a modellt",
       "messages": "Üzenetek",
       "tools": "Eszközök",
       "maxOutput": "Max. kimenet",
       "thinking": "Gondolkodás",
       "inputProvider": "Bemeneti tokenek (a szolgáltató számolta)",
-      "fromCache": "ebből gyorsítótárból",
       "estimateBefore": "Routerly-becslés az optimizerek előtt",
       "estimateAfterOptimizers": "Routerly-becslés az optimizerek után",
       "estimateAfterCompactor": "Routerly-becslés a compactor után",
-      "served": "Kiszolgálva",
-      "differs": "Eltér a kért modelltől ({{model}})",
       "reason": {
         "exception": "egy kivételszabály ide irányította a hívást",
         "client_model_required": "a kliens ezt a modellt nevezte meg, és a router megköveteli",
@@ -4347,21 +4330,13 @@
       "applied": "A hívás beállításai",
       "toolCalls": "Eszközhívások",
       "stopReason": "Leállás oka",
-      "providerTime": "A szolgáltató ideje",
       "routingTime": "Útválasztási idő (összeg)",
-      "subscription": "Előfizetés: kvótából fizetve, hívásonként nincs ár",
-      "costUnknown": "A költség nem érhető el",
-      "routingCost": "útválasztás {{cost}}",
-      "quotaAfter": "Kvóta a hívás után (teljes fiók)",
       "resets": "visszaáll: {{at}}",
       "optimizersSaved": "Az optimizerek megtakarítása (becslés)",
       "optimizersCost": "Az optimizerek költségmegtakarítása (becslés)",
       "tokens": "token",
       "compactorSaved": "A compactor megtakarítása (becslés)",
-      "compactorWindow": "A compactor ablaka",
-      "compactorWindowOf": "{{model}}, {{window}} token",
       "compactorSummaryCost": "A compactor-összegzés költsége",
-      "cacheRead": "Gyorsítótárból olvasva",
       "cacheSaved": "A gyorsítótár megtakarítása (becslés)",
       "comparisonTitle": "Összevetés a kért modellel",
       "comparison": "Ugyanennyi token a(z) {{model}} áráért (becslés): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "Részletesség"
     },
     "reason": {
-      "client_kept": "kliens érték megtartva",
       "unsupported": "a modell nem támogatja",
       "invalid": "érvénytelen érték",
       "tools_unsupported": "a modell eszközökkel nem fogad el erőfeszítést"
@@ -5046,8 +5020,6 @@
       "messages": "Üzenetek",
       "thresholds": "Küszöbértékek",
       "desired": "Beállított",
-      "skipped": "kihagyva",
-      "none": "nincs beállítás",
       "yes": "igen",
       "no": "nem",
       "policyStatus": {

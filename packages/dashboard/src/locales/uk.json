@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "н/д",
-        "traceLog": "Журнал трасування",
-        "compactor": "Compactor",
-        "cacheSwitch": "Зміна моделі",
-        "details": "Деталі"
+        "traceLog": "Журнал трасування"
       },
       "fields": {
         "recordId": "ID запису",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Вихідні токени",
         "totalTokens": "Загальні токени",
         "costUsd": "Вартість (USD)",
-        "costUnknown": "Невідомо",
         "latency": "Затримка",
         "ttft": "TTFT",
         "tokensPerSec": "Токени/с",
@@ -4243,7 +4239,6 @@
         "step": "Крок",
         "noSteps": "Кроки компакції не виконувалися.",
         "summaryModel": "Модель резюме",
-        "summaryCost": "Вартість резюме",
         "summaryCached": "у кеші"
       },
       "cacheSwitch": {
@@ -4306,28 +4301,16 @@
     },
     "summary": {
       "title": "Підсумок виклику",
-      "rows": {
-        "request": "Запит",
-        "decision": "Рішення",
-        "response": "Відповідь",
-        "cost": "Вартість і заощадження",
-        "parent": "Частина запиту"
-      },
       "notRecorded": "не записано",
-      "askedFor": "Запитано",
-      "askedNone": "Модель не запитано",
       "auto": "модель обрав роутер",
       "messages": "Повідомлення",
       "tools": "Інструменти",
       "maxOutput": "Макс. вивід",
       "thinking": "Міркування",
       "inputProvider": "Вхідні токени (підрахував провайдер)",
-      "fromCache": "з них із кешу",
       "estimateBefore": "Оцінка Routerly до optimizers",
       "estimateAfterOptimizers": "Оцінка Routerly після optimizers",
       "estimateAfterCompactor": "Оцінка Routerly після compactor",
-      "served": "Обслуговано",
-      "differs": "Відрізняється від запитаної моделі ({{model}})",
       "reason": {
         "exception": "правило-виняток спрямувало виклик сюди",
         "client_model_required": "клієнт указав цю модель, і роутер її вимагає",
@@ -4349,21 +4332,13 @@
       "applied": "Налаштування виклику",
       "toolCalls": "Виклики інструментів",
       "stopReason": "Причина зупинки",
-      "providerTime": "Час провайдера",
       "routingTime": "Час маршрутизації (сума)",
-      "subscription": "Підписка: оплачується квотою, ціни за виклик немає",
-      "costUnknown": "Вартість недоступна",
-      "routingCost": "маршрутизація {{cost}}",
-      "quotaAfter": "Квота після виклику (увесь обліковий запис)",
       "resets": "скидання {{at}}",
       "optimizersSaved": "Заощаджено optimizers (оцінка)",
       "optimizersCost": "Вартість, заощаджена optimizers (оцінка)",
       "tokens": "токенів",
       "compactorSaved": "Заощаджено compactor (оцінка)",
-      "compactorWindow": "Вікно compactor",
-      "compactorWindowOf": "{{model}}, {{window}} токенів",
       "compactorSummaryCost": "Вартість підсумку compactor",
-      "cacheRead": "Прочитано з кешу",
       "cacheSaved": "Заощаджено кешем (оцінка)",
       "comparisonTitle": "Порівняння із запитаною моделлю",
       "comparison": "Ті самі токени за ціною {{model}} (оцінка): {{cost}}, {{delta}} ({{percent}} %)",
@@ -5031,7 +5006,6 @@
       "verbosity": "Деталізація"
     },
     "reason": {
-      "client_kept": "значення клієнта збережено",
       "unsupported": "не підтримується моделлю",
       "invalid": "недійсне значення",
       "tools_unsupported": "модель не приймає effort разом з інструментами"
@@ -5048,8 +5022,6 @@
       "messages": "Повідомлення",
       "thresholds": "Пороги",
       "desired": "Налаштовано",
-      "skipped": "пропущено",
-      "none": "жодних налаштувань",
       "yes": "так",
       "no": "ні",
       "policyStatus": {

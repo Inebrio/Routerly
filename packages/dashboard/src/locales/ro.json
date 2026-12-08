@@ -601,22 +601,22 @@
         "checks": "verificări",
         "rules": "reguli",
         "triggered": "declanșate",
+        "skipped": "omis",
         "injected": "injectate",
         "blockedBy": "blocată de",
         "request": "cerere",
         "response": "răspuns",
-        "status": {
-          "blocked": "Blocată",
-          "error": "Eroare",
-          "incomplete": "Incompletă",
-          "ok": "OK"
-        },
-        "unknown": "necunoscut",
-        "turn": "TURA #{{n}}",
-        "attempts": "încercări: {{n}}",
         "applied": "aplicat",
         "rolledBack": "anulat",
-        "skipped": "omis"
+        "turn": "TURA #{{n}}",
+        "attempts": "încercări: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Blocată",
+          "error": "Eroare",
+          "incomplete": "Incompletă"
+        },
+        "unknown": "necunoscut"
       },
       "systemPrompt": "instrucțiune de sistem",
       "responseText": "text răspuns",
@@ -870,24 +870,6 @@
         "failedError": "{{model}} a returnat o eroare.",
         "failedBudget": "{{model}} și-a depășit bugetul."
       },
-      "cacheAffinity": {
-        "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",
-        "keptSkipped": "Nu a fost întrebat, pentru a-l păstra: {{policies}}.",
-        "resultKept": "Conversația rămâne pe {{model}}: niciun model nu a fost solicitat să decidă.",
-        "released": {
-          "limit": "{{model}} a atins o limită, astfel că conversația este redirecționată din nou.",
-          "privacy": "{{model}} nu îndeplinește cerințele de confidențialitate, astfel că conversația este redirecționată din nou.",
-          "resilience": "{{model}} se află în perioada de răcire sau conexiunea sa are probleme, astfel că conversația este redirecționată din nou.",
-          "excluded_by_policy": "O politică a exclus {{model}}, astfel că conversația este redirecționată din nou.",
-          "model_unavailable": "{{model}} nu mai este disponibil pentru acest router, astfel că conversația este redirecționată din nou.",
-          "client_model": "Clientul a cerut un alt model decât {{model}}, astfel că conversația este redirecționată din nou.",
-          "demoted": "{{policies}} au mutat {{model}} la sfârșit, astfel că conversația este redirecționată din nou."
-        },
-        "notApplied": {
-          "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
-          "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
-        }
-      },
       "compat": {
         "title": "Raționamentul este dezactivat",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "Încape",
         "compacted": "Compactată",
         "target-missed": "Ținta nu a fost atinsă",
+        "skipped": "Omis",
         "unchecked": "Neverificată",
         "disabled": "Verificare oprită",
+        "applied": "Aplicat",
         "noop": "Nicio modificare",
         "skipped-class": "Omisă din cauza clasei",
-        "failed": "Eșuată",
-        "applied": "Aplicat",
-        "skipped": "Omis"
+        "failed": "Eșuată"
       },
       "compactorReason": {
         "last-candidate": "Nu mai rămâne niciun candidat după acesta, așa că cererea este trimisă așa cum este.",
@@ -986,6 +968,24 @@
         "summary-timeout": "Modelul de rezumare nu a răspuns la timp.",
         "empty-summary": "Modelul de rezumare a returnat un rezumat gol.",
         "no-valid-splice": "Rezumatul nu a putut fi introdus în conversație."
+      },
+      "cacheAffinity": {
+        "kept": "Conversația rămâne pe {{model}}, modelul care a servit rândul anterior.",
+        "keptSkipped": "Nu a fost întrebat, pentru a-l păstra: {{policies}}.",
+        "resultKept": "Conversația rămâne pe {{model}}: niciun model nu a fost solicitat să decidă.",
+        "released": {
+          "limit": "{{model}} a atins o limită, astfel că conversația este redirecționată din nou.",
+          "privacy": "{{model}} nu îndeplinește cerințele de confidențialitate, astfel că conversația este redirecționată din nou.",
+          "resilience": "{{model}} se află în perioada de răcire sau conexiunea sa are probleme, astfel că conversația este redirecționată din nou.",
+          "excluded_by_policy": "O politică a exclus {{model}}, astfel că conversația este redirecționată din nou.",
+          "model_unavailable": "{{model}} nu mai este disponibil pentru acest router, astfel că conversația este redirecționată din nou.",
+          "client_model": "Clientul a cerut un alt model decât {{model}}, astfel că conversația este redirecționată din nou.",
+          "demoted": "{{policies}} au mutat {{model}} la sfârșit, astfel că conversația este redirecționată din nou."
+        },
+        "notApplied": {
+          "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
+          "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1485,7 +1485,6 @@
         "usage": "Istoricul cererilor",
         "activity": "Activitate",
         "records_one": "{{formatted}} înregistrare",
-        "records_few": "{{formatted}} înregistrări",
         "records_other": "{{formatted}} de înregistrări",
         "since": "din {{date}}",
         "empty": "Gol, nicio înregistrare",
@@ -1497,7 +1496,8 @@
         "loadFailed": "Spațiul istoricului nu a putut fi citit.",
         "retry": "Reîncearcă",
         "dataLoss": "Noua păstrare este mai strictă decât cea actuală. Înregistrările peste noua limită sunt șterse la următoarea curățare, în cel mult un minut, iar anularea modificării nu le readuce.",
-        "dataLossConfirm": "Salvează și șterge înregistrările"
+        "dataLossConfirm": "Salvează și șterge înregistrările",
+        "records_few": "{{formatted}} înregistrări"
       }
     },
     "notifications": {
@@ -2264,6 +2264,13 @@
         "auxiliaryServeWithRequired": "Alege cine le servește pentru a salva.",
         "auxiliaryModelRequired": "Alege modelul care le servește pentru a salva.",
         "auxiliaryClassifierHint": "Modelul care le servește judecă și siguranța comenzilor Claude Code în modul auto: se recomandă un model Claude.",
+        "inhibitCacheRewrites": "Partea conversației din cache",
+        "inhibitCacheRewritesHint": "Pornit: optimizatorii și compactorul lasă neschimbat ceea ce a fost deja trimis. Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
+        "inhibitCacheRewritesToggle": "Împiedică rescrierea părții din cache",
+        "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
+        "inhibitCostlierModels": "Modele mai scumpe",
+        "inhibitCostlierModelsHint": "Pornit: modelele mai scumpe decât cel cerut de client sunt excluse, inclusiv cele de rezervă.",
+        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump",
         "notificationChannels": "Canale de notificare",
         "notificationChannelsHint": "Trimiteți evenimentele acestui router și către aceste canale, pe lângă cele care se potrivesc global.",
         "saveChanges": "Salvează modificări",
@@ -2281,13 +2288,6 @@
         "quotaAlertToggle": "Notifică peste prag",
         "quotaAlertTokens": "Tokeni pe oră",
         "quotaAlertTokensInvalid": "Introdu un număr întreg de tokeni pe oră, cel puțin 1.",
-        "inhibitCacheRewrites": "Partea conversației din cache",
-        "inhibitCacheRewritesHint": "Pornit: optimizatorii și compactorul lasă neschimbat ceea ce a fost deja trimis. Oprit: optimizatorii și compactorul pot rescrie ceea ce un furnizor cu cache de prompturi a primit deja; un cache pierdut se plătește din nou pe tot contextul la 1,25 ori prețul de intrare.",
-        "inhibitCacheRewritesToggle": "Împiedică rescrierea părții din cache",
-        "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
-        "inhibitCostlierModels": "Modele mai scumpe",
-        "inhibitCostlierModelsHint": "Pornit: modelele mai scumpe decât cel cerut de client sunt excluse, inclusiv cele de rezervă.",
-        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump",
         "usageAlerts": {
           "title": "Alerte de consum",
           "hint": "Alerta de tokeni de cotă numără fiecare oră UTC; celelalte două urmăresc ultimele 60 de minute, verificate în fiecare minut.",
@@ -4193,10 +4193,7 @@
       },
       "sections": {
         "tokensUnknown": "n/d",
-        "traceLog": "Jurnal trasă",
-        "compactor": "Compactor",
-        "cacheSwitch": "Schimbare de model",
-        "details": "Detalii"
+        "traceLog": "Jurnal trasă"
       },
       "fields": {
         "recordId": "ID înregistrare",
@@ -4212,7 +4209,6 @@
         "outputTokens": "Jetoane de ieșire",
         "totalTokens": "Jetoane totale",
         "costUsd": "Cost (USD)",
-        "costUnknown": "Necunoscut",
         "latency": "Latență",
         "ttft": "TTFT",
         "tokensPerSec": "Jet/s",
@@ -4242,7 +4238,6 @@
         "step": "Pas",
         "noSteps": "Nu a rulat nicio etapă de compactare.",
         "summaryModel": "Model rezumat",
-        "summaryCost": "Cost rezumat",
         "summaryCached": "în cache"
       },
       "cacheSwitch": {
@@ -4305,28 +4300,16 @@
     },
     "summary": {
       "title": "Rezumatul apelului",
-      "rows": {
-        "request": "Cerere",
-        "decision": "Decizie",
-        "response": "Răspuns",
-        "cost": "Cost și economie",
-        "parent": "Parte din"
-      },
       "notRecorded": "neînregistrat",
-      "askedFor": "A cerut",
-      "askedNone": "Niciun model cerut",
       "auto": "routerul a ales modelul",
       "messages": "Mesaje",
       "tools": "Instrumente",
       "maxOutput": "Ieșire maximă",
       "thinking": "Raționament",
       "inputProvider": "Tokeni de intrare (numărați de furnizor)",
-      "fromCache": "din care din cache",
       "estimateBefore": "Estimarea Routerly înainte de optimizers",
       "estimateAfterOptimizers": "Estimarea Routerly după optimizers",
       "estimateAfterCompactor": "Estimarea Routerly după compactor",
-      "served": "Servit",
-      "differs": "Diferit de modelul cerut ({{model}})",
       "reason": {
         "exception": "o regulă de excepție a trimis apelul aici",
         "client_model_required": "clientul a indicat acest model, iar routerul îl impune",
@@ -4348,21 +4331,13 @@
       "applied": "Setările apelului",
       "toolCalls": "Apeluri de instrumente",
       "stopReason": "Motivul opririi",
-      "providerTime": "Timpul furnizorului",
       "routingTime": "Timp de rutare (sumă)",
-      "subscription": "Abonament: plătit din cotă, fără preț per apel",
-      "costUnknown": "Cost indisponibil",
-      "routingCost": "rutare {{cost}}",
-      "quotaAfter": "Cota după apel (tot contul)",
       "resets": "se resetează {{at}}",
       "optimizersSaved": "Economisit de optimizers (estimare)",
       "optimizersCost": "Cost economisit de optimizers (estimare)",
       "tokens": "tokeni",
       "compactorSaved": "Economisit de compactor (estimare)",
-      "compactorWindow": "Fereastra compactorului",
-      "compactorWindowOf": "{{model}}, {{window}} tokeni",
       "compactorSummaryCost": "Costul rezumatului compactorului",
-      "cacheRead": "Citiți din cache",
       "cacheSaved": "Economisit de cache (estimare)",
       "comparisonTitle": "Comparație cu modelul cerut",
       "comparison": "Aceiași tokeni la prețul {{model}} (estimare): {{cost}}, {{delta}} ({{percent}}%)",
@@ -4398,6 +4373,80 @@
         "stop_sequence": "A atins o secvență de oprire"
       },
       "notServed": "Niciun model apelat: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "Cerere: ce a cerut clientul",
+        "decision": "Decizia routerului: ce model și de ce",
+        "provider": "Apel provider: cum a răspuns",
+        "optimizations": "Optimizări: ce a modificat Routerly în cerere",
+        "cost": "Cost: cât a costat",
+        "technical": "Date tehnice",
+        "parent": "Parte dintr-o cerere a clientului"
+      },
+      "summary": {
+        "model": "Model",
+        "noModelCalled": "Nu a fost apelat niciun model",
+        "chosenByRouter": "Ales de router",
+        "differs": "Diferit față de modelul solicitat",
+        "totalLatency": "Latență totală",
+        "totalLatencyHint": "De la sosirea cererii până la sfârșitul răspunsului: rutare, optimizatori, compactor și provider.",
+        "requestTotal": "Total cerere",
+        "requestTotalHint": "Fiecare apel al cererii: apelul servit, încercările eșuate, rutarea, compactarea și guardrail. Un abonament adaugă cotă, nu dolari.",
+        "callCost": "Costul acestui apel"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Motiv",
+        "effort": "Efort trimis",
+        "failedAttempts": "Încercări eșuate",
+        "routingCalls": "Apeluri de rutare",
+        "noRoutingCalls": "Fără apeluri de rutare: modelul a fost ales fără a apela vreun model."
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokeni",
+        "latency": "Latența providerului",
+        "latencyHint": "De la apelul către provider până la sfârșitul răspunsului; rutarea nu este inclusă.",
+        "ttftHint": "De la apelul către provider până la primul fragment al răspunsului.",
+        "speed": "Viteză de generare",
+        "speedHint": "Tokeni pe secundă, de la primul fragment până la sfârșitul răspunsului.",
+        "notCalled": "Fără apel la provider: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Estimare Routerly (aprox. 4 caractere pe token)",
+        "partial": "Parțial: imaginile și documentele nu sunt numărate.",
+        "none": "Nicio optimizare pentru această cerere."
+      },
+      "cost": {
+        "subscription": "Abonament",
+        "call": "Apel model",
+        "routing": "Apeluri de rutare ({{count}})",
+        "partial": {
+          "subscription": "Totalul exclude cota utilizată din abonament.",
+          "cost_unknown": "Parțial: unele costuri nu sunt cunoscute."
+        },
+        "cacheSwitch": "Rescrierea cache-ului după schimbarea modelului"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Nu este disponibil: providerul a raportat că nu există tokeni",
+        "no_output": "Nu este disponibil: nu există tokeni de ieșire",
+        "not_streamed": "Nu este disponibil: răspunsul nu a fost transmis în flux",
+        "not_measured": "Nu este disponibil: nu a fost măsurat pe această cale",
+        "single_chunk": "Nu este disponibil: răspunsul a venit într-un singur fragment",
+        "not_recorded": "Nu este disponibil: nu a fost înregistrat, apelul este anterior acestei versiuni",
+        "no_trace": "Nu este disponibil: traseul nu a fost înregistrat",
+        "own_call": "Nu este disponibil: totalul este în cererea clientului",
+        "cache_not_reported": "Nu a fost raportat de provider",
+        "quota_not_reported": "Cota nu a fost raportată de provider",
+        "not_called": "Fără cost: modelul nu a fost apelat",
+        "cost_unknown": "Necunoscut"
+      }
     },
     "breakdown": {
       "label": "Clasament după",
@@ -5030,7 +5079,7 @@
       "verbosity": "Verbositate"
     },
     "reason": {
-      "client_kept": "valoare client păstrată",
+      "client_kept": "Lăsat așa cum l-a setat clientul",
       "unsupported": "nu este acceptat de model",
       "invalid": "valoare nevalidă",
       "tools_unsupported": "modelul nu acceptă efortul cu instrumente"
@@ -5047,8 +5096,7 @@
       "messages": "Mesaje",
       "thresholds": "Praguri",
       "desired": "Configurat",
-      "skipped": "omise",
-      "none": "fără setări",
+      "none": "Niciun parametru modificat",
       "yes": "da",
       "no": "nu",
       "policyStatus": {

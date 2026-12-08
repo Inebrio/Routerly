@@ -4193,10 +4193,7 @@
       },
       "sections": {
         "tokensUnknown": "לא זמין",
-        "traceLog": "יומן עקבה",
-        "compactor": "Compactor",
-        "cacheSwitch": "החלפת מודל",
-        "details": "פרטים"
+        "traceLog": "יומן עקבה"
       },
       "fields": {
         "recordId": "מזהה רשומה",
@@ -4212,7 +4209,6 @@
         "outputTokens": "טוקני פלט",
         "totalTokens": "סך הטוקנים",
         "costUsd": "עלות (USD)",
-        "costUnknown": "לא ידוע",
         "latency": "זמן תגובה",
         "ttft": "TTFT",
         "tokensPerSec": "טוק/ש",
@@ -4242,7 +4238,6 @@
         "step": "שלב",
         "noSteps": "לא רצה שלב דחיסה.",
         "summaryModel": "מודל סיכום",
-        "summaryCost": "עלות סיכום",
         "summaryCached": "במטמון"
       },
       "cacheSwitch": {
@@ -4305,28 +4300,16 @@
     },
     "summary": {
       "title": "סיכום הקריאה",
-      "rows": {
-        "request": "בקשה",
-        "decision": "החלטה",
-        "response": "תגובה",
-        "cost": "עלות וחיסכון",
-        "parent": "חלק מ"
-      },
       "notRecorded": "לא נרשם",
-      "askedFor": "התבקש",
-      "askedNone": "לא התבקש מודל",
       "auto": "הנתב בחר את המודל",
       "messages": "הודעות",
       "tools": "כלים",
       "maxOutput": "פלט מרבי",
       "thinking": "היגיון",
       "inputProvider": "אסימוני קלט (נספרו על ידי הספק)",
-      "fromCache": "מתוכם מהמטמון",
       "estimateBefore": "הערכת Routerly לפני optimizers",
       "estimateAfterOptimizers": "הערכת Routerly אחרי optimizers",
       "estimateAfterCompactor": "הערכת Routerly אחרי compactor",
-      "served": "סופק",
-      "differs": "שונה מהמודל שהתבקש ({{model}})",
       "reason": {
         "exception": "כלל חריג שלח את הקריאה לכאן",
         "client_model_required": "הלקוח ציין מודל זה והנתב דורש אותו",
@@ -4348,21 +4331,13 @@
       "applied": "הגדרות הקריאה",
       "toolCalls": "קריאות לכלים",
       "stopReason": "סיבת העצירה",
-      "providerTime": "זמן הספק",
       "routingTime": "זמן ניתוב (סכום)",
-      "subscription": "מנוי: משולם ממכסה, ללא מחיר לקריאה",
-      "costUnknown": "העלות אינה זמינה",
-      "routingCost": "ניתוב {{cost}}",
-      "quotaAfter": "מכסה אחרי הקריאה (כל החשבון)",
       "resets": "מתאפס {{at}}",
       "optimizersSaved": "נחסך על ידי optimizers (הערכה)",
       "optimizersCost": "עלות שנחסכה על ידי optimizers (הערכה)",
       "tokens": "אסימונים",
       "compactorSaved": "נחסך על ידי compactor (הערכה)",
-      "compactorWindow": "חלון compactor",
-      "compactorWindowOf": "{{model}}, {{window}} אסימונים",
       "compactorSummaryCost": "עלות סיכום compactor",
-      "cacheRead": "נקרא מהמטמון",
       "cacheSaved": "נחסך על ידי המטמון (הערכה)",
       "comparisonTitle": "השוואה למודל שהתבקש",
       "comparison": "אותם אסימונים במחיר של {{model}} (הערכה): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5030,7 +5005,6 @@
       "verbosity": "רמת פירוט"
     },
     "reason": {
-      "client_kept": "ערך הלקוח נשמר",
       "unsupported": "לא נתמך על ידי המודל",
       "invalid": "ערך לא חוקי",
       "tools_unsupported": "המודל לא מקבל רמת מאמץ יחד עם כלים"
@@ -5047,8 +5021,6 @@
       "messages": "הודעות",
       "thresholds": "ספים",
       "desired": "מוגדר",
-      "skipped": "הושמט",
-      "none": "אין הגדרות",
       "yes": "כן",
       "no": "לא",
       "policyStatus": {

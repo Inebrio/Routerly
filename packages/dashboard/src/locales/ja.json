@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "なし",
-        "traceLog": "トレースログ",
-        "compactor": "Compactor",
-        "cacheSwitch": "モデル変更",
-        "details": "詳細"
+        "traceLog": "トレースログ"
       },
       "fields": {
         "recordId": "レコードID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "出力トークン",
         "totalTokens": "合計トークン",
         "costUsd": "コスト(USD)",
-        "costUnknown": "不明",
         "latency": "遅延",
         "ttft": "TTFT",
         "tokensPerSec": "トークン/秒",
@@ -4241,7 +4237,6 @@
         "step": "ステップ",
         "noSteps": "圧縮ステップは実行されませんでした。",
         "summaryModel": "要約モデル",
-        "summaryCost": "要約コスト",
         "summaryCached": "キャッシュ"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "呼び出しの概要",
-      "rows": {
-        "request": "リクエスト",
-        "decision": "判断",
-        "response": "レスポンス",
-        "cost": "コストと節約",
-        "parent": "所属"
-      },
       "notRecorded": "未記録",
-      "askedFor": "要求",
-      "askedNone": "モデルの指定なし",
       "auto": "ルーターがモデルを選択",
       "messages": "メッセージ",
       "tools": "ツール",
       "maxOutput": "最大出力",
       "thinking": "思考",
       "inputProvider": "入力トークン(プロバイダー計測)",
-      "fromCache": "うちキャッシュから",
       "estimateBefore": "optimizer 前の Routerly 推定",
       "estimateAfterOptimizers": "optimizer 後の Routerly 推定",
       "estimateAfterCompactor": "compactor 後の Routerly 推定",
-      "served": "提供",
-      "differs": "要求したモデル({{model}})と異なります",
       "reason": {
         "exception": "例外ルールによりこの呼び出しが振り分けられました",
         "client_model_required": "クライアントがこのモデルを指定し、ルーターがそれを必須としています",
@@ -4347,21 +4330,13 @@
       "applied": "呼び出し設定",
       "toolCalls": "ツール呼び出し",
       "stopReason": "停止理由",
-      "providerTime": "プロバイダー時間",
       "routingTime": "ルーティング時間(合計)",
-      "subscription": "サブスクリプション:クォータで支払い、呼び出しごとの価格なし",
-      "costUnknown": "コストは利用できません",
-      "routingCost": "ルーティング {{cost}}",
-      "quotaAfter": "呼び出し後のクォータ(アカウント全体)",
       "resets": "{{at}} にリセット",
       "optimizersSaved": "optimizer の節約(推定)",
       "optimizersCost": "optimizer のコスト節約(推定)",
       "tokens": "トークン",
       "compactorSaved": "compactor の節約(推定)",
-      "compactorWindow": "compactor のウィンドウ",
-      "compactorWindowOf": "{{model}}、{{window}} トークン",
       "compactorSummaryCost": "compactor 要約のコスト",
-      "cacheRead": "キャッシュから読み取り",
       "cacheSaved": "キャッシュの節約(推定)",
       "comparisonTitle": "要求したモデルとの比較",
       "comparison": "同じトークンを {{model}} の価格で(推定):{{cost}}、{{delta}}({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "詳細度"
     },
     "reason": {
-      "client_kept": "クライアントの値を維持",
       "unsupported": "モデルでサポートされていません",
       "invalid": "無効な値",
       "tools_unsupported": "このモデルはツール使用時に effort を受け付けません"
@@ -5046,8 +5020,6 @@
       "messages": "メッセージ",
       "thresholds": "閾値",
       "desired": "設定済み",
-      "skipped": "スキップ済み",
-      "none": "設定なし",
       "yes": "はい",
       "no": "いいえ",
       "policyStatus": {

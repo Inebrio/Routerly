@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "دستیاب نہیں",
-        "traceLog": "نشان لاگ",
-        "compactor": "Compactor",
-        "cacheSwitch": "ماڈل کی تبدیلی",
-        "details": "تفصیلات"
+        "traceLog": "نشان لاگ"
       },
       "fields": {
         "recordId": "ریکارڈ ID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "آؤٹ پٹ ٹوکنز",
         "totalTokens": "کل ٹوکنز",
         "costUsd": "لاگت (USD)",
-        "costUnknown": "نامعلوم",
         "latency": "لیٹنسی",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4241,7 +4237,6 @@
         "step": "مرحلہ",
         "noSteps": "کوئی کمپیکشن قدم نہیں چلایا گیا۔",
         "summaryModel": "خلاصہ ماڈل",
-        "summaryCost": "خلاصہ لاگت",
         "summaryCached": "کیش شدہ"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "کال کا خلاصہ",
-      "rows": {
-        "request": "درخواست",
-        "decision": "فیصلہ",
-        "response": "جواب",
-        "cost": "لاگت اور بچت",
-        "parent": "کا حصہ"
-      },
       "notRecorded": "درج نہیں",
-      "askedFor": "مانگا گیا",
-      "askedNone": "کوئی ماڈل نہیں مانگا گیا",
       "auto": "روٹر نے ماڈل منتخب کیا",
       "messages": "پیغامات",
       "tools": "ٹولز",
       "maxOutput": "زیادہ سے زیادہ آؤٹ پٹ",
       "thinking": "استدلال",
       "inputProvider": "ان پٹ ٹوکنز (فراہم کنندہ نے گنے)",
-      "fromCache": "جن میں سے کیش سے",
       "estimateBefore": "optimizers سے پہلے Routerly کا اندازہ",
       "estimateAfterOptimizers": "optimizers کے بعد Routerly کا اندازہ",
       "estimateAfterCompactor": "compactor کے بعد Routerly کا اندازہ",
-      "served": "فراہم کیا گیا",
-      "differs": "مانگے گئے ماڈل ({{model}}) سے مختلف",
       "reason": {
         "exception": "ایک استثنائی اصول نے کال یہاں بھیجی",
         "client_model_required": "کلائنٹ نے یہ ماڈل بتایا اور روٹر اسے لازمی کرتا ہے",
@@ -4347,21 +4330,13 @@
       "applied": "کال کی ترتیبات",
       "toolCalls": "ٹول کالز",
       "stopReason": "رکنے کی وجہ",
-      "providerTime": "فراہم کنندہ کا وقت",
       "routingTime": "روٹنگ کا وقت (مجموعہ)",
-      "subscription": "سبسکرپشن: کوٹے سے ادائیگی، فی کال کوئی قیمت نہیں",
-      "costUnknown": "لاگت دستیاب نہیں",
-      "routingCost": "روٹنگ {{cost}}",
-      "quotaAfter": "کال کے بعد کوٹہ (پورا اکاؤنٹ)",
       "resets": "{{at}} ری سیٹ ہوگا",
       "optimizersSaved": "optimizers کی بچت (اندازہ)",
       "optimizersCost": "optimizers کی لاگت کی بچت (اندازہ)",
       "tokens": "ٹوکنز",
       "compactorSaved": "compactor کی بچت (اندازہ)",
-      "compactorWindow": "compactor کی ونڈو",
-      "compactorWindowOf": "{{model}}، {{window}} ٹوکنز",
       "compactorSummaryCost": "compactor کے خلاصے کی لاگت",
-      "cacheRead": "کیش سے پڑھا گیا",
       "cacheSaved": "کیش کی بچت (اندازہ)",
       "comparisonTitle": "مانگے گئے ماڈل سے موازنہ",
       "comparison": "وہی ٹوکنز {{model}} کی قیمت پر (اندازہ): {{cost}}، {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "تفصیل"
     },
     "reason": {
-      "client_kept": "کلائنٹ کی قدر برقرار رکھی گئی",
       "unsupported": "ماڈل اس کی حمایت نہیں کرتا",
       "invalid": "غلط قدر",
       "tools_unsupported": "ماڈل ٹولز کے ساتھ effort قبول نہیں کرتا"
@@ -5046,8 +5020,6 @@
       "messages": "پیغامات",
       "thresholds": "حدیں",
       "desired": "مقرر شدہ",
-      "skipped": "چھوڑ دیا گیا",
-      "none": "کوئی ترتیب نہیں",
       "yes": "ہاں",
       "no": "نہیں",
       "policyStatus": {

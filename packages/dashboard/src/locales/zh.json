@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "不适用",
-        "traceLog": "跟踪日志",
-        "compactor": "Compactor",
-        "cacheSwitch": "模型切换",
-        "details": "详情"
+        "traceLog": "跟踪日志"
       },
       "fields": {
         "recordId": "记录ID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "输出令牌",
         "totalTokens": "总令牌",
         "costUsd": "成本(美元)",
-        "costUnknown": "未知",
         "latency": "延迟",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4241,7 +4237,6 @@
         "step": "步骤",
         "noSteps": "未运行任何压缩步骤。",
         "summaryModel": "摘要模型",
-        "summaryCost": "摘要成本",
         "summaryCached": "已缓存"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "调用摘要",
-      "rows": {
-        "request": "请求",
-        "decision": "决策",
-        "response": "响应",
-        "cost": "成本与节省",
-        "parent": "所属"
-      },
       "notRecorded": "未记录",
-      "askedFor": "请求的模型",
-      "askedNone": "未指定模型",
       "auto": "由路由器选择模型",
       "messages": "消息",
       "tools": "工具",
       "maxOutput": "最大输出",
       "thinking": "推理",
       "inputProvider": "输入令牌(由提供商统计)",
-      "fromCache": "其中来自缓存",
       "estimateBefore": "优化器之前的 Routerly 估算",
       "estimateAfterOptimizers": "优化器之后的 Routerly 估算",
       "estimateAfterCompactor": "压缩器之后的 Routerly 估算",
-      "served": "已服务",
-      "differs": "与请求的模型({{model}})不同",
       "reason": {
         "exception": "例外规则把调用发到了这里",
         "client_model_required": "客户端指定了此模型,路由器要求使用",
@@ -4347,21 +4330,13 @@
       "applied": "调用设置",
       "toolCalls": "工具调用",
       "stopReason": "停止原因",
-      "providerTime": "提供商耗时",
       "routingTime": "路由耗时(合计)",
-      "subscription": "订阅:按配额付费,无单次调用价格",
-      "costUnknown": "成本不可用",
-      "routingCost": "路由 {{cost}}",
-      "quotaAfter": "调用后的配额(整个账户)",
       "resets": "{{at}} 重置",
       "optimizersSaved": "优化器节省(估算)",
       "optimizersCost": "优化器节省的成本(估算)",
       "tokens": "令牌",
       "compactorSaved": "压缩器节省(估算)",
-      "compactorWindow": "压缩器窗口",
-      "compactorWindowOf": "{{model}},{{window}} 令牌",
       "compactorSummaryCost": "压缩器摘要成本",
-      "cacheRead": "从缓存读取",
       "cacheSaved": "缓存节省(估算)",
       "comparisonTitle": "与请求的模型比较",
       "comparison": "相同令牌按 {{model}} 的价格(估算):{{cost}},{{delta}}({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "详尽程度"
     },
     "reason": {
-      "client_kept": "保留客户端值",
       "unsupported": "模型不支持",
       "invalid": "无效值",
       "tools_unsupported": "该模型在使用工具时不接受 effort"
@@ -5046,8 +5020,6 @@
       "messages": "消息",
       "thresholds": "阈值",
       "desired": "已配置",
-      "skipped": "已跳过",
-      "none": "无设置",
       "yes": "是",
       "no": "否",
       "policyStatus": {

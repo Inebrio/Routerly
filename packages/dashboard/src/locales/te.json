@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "అందుబాటులో లేదు",
-        "traceLog": "ట్రేస్ లాగ్",
-        "compactor": "Compactor",
-        "cacheSwitch": "మోడల్ మార్పు",
-        "details": "వివరాలు"
+        "traceLog": "ట్రేస్ లాగ్"
       },
       "fields": {
         "recordId": "రికార్డ్ ID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "అవుట్‌పుట్ టోకెన్‌లు",
         "totalTokens": "మొత్తం టోకెన్‌లు",
         "costUsd": "ధర (USD)",
-        "costUnknown": "తెలియని",
         "latency": "లేటెన్సీ",
         "ttft": "TTFT",
         "tokensPerSec": "టోక్/సె",
@@ -4241,7 +4237,6 @@
         "step": "దశ",
         "noSteps": "ఏ సంకోచనం దశ నడిచలేదు.",
         "summaryModel": "సారాంశ మోడల్",
-        "summaryCost": "సారాంశ ఖర్చు",
         "summaryCached": "క్యాష్ చేయబడినవి"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "కాల్ సారాంశం",
-      "rows": {
-        "request": "అభ్యర్థన",
-        "decision": "నిర్ణయం",
-        "response": "ప్రతిస్పందన",
-        "cost": "ఖర్చు మరియు ఆదా",
-        "parent": "దీని భాగం"
-      },
       "notRecorded": "నమోదు కాలేదు",
-      "askedFor": "అడిగినది",
-      "askedNone": "మోడల్ అడగలేదు",
       "auto": "రూటర్ మోడల్‌ను ఎంచుకుంది",
       "messages": "సందేశాలు",
       "tools": "టూల్స్",
       "maxOutput": "గరిష్ట అవుట్‌పుట్",
       "thinking": "తర్కం",
       "inputProvider": "ఇన్‌పుట్ టోకెన్లు (ప్రొవైడర్ లెక్కించినవి)",
-      "fromCache": "వీటిలో కాష్ నుండి",
       "estimateBefore": "optimizers కంటే ముందు Routerly అంచనా",
       "estimateAfterOptimizers": "optimizers తర్వాత Routerly అంచనా",
       "estimateAfterCompactor": "compactor తర్వాత Routerly అంచనా",
-      "served": "సేవ అందించబడింది",
-      "differs": "అడిగిన మోడల్ ({{model}}) కంటే భిన్నమైనది",
       "reason": {
         "exception": "ఒక మినహాయింపు నియమం కాల్‌ను ఇక్కడికి పంపింది",
         "client_model_required": "క్లయింట్ ఈ మోడల్‌ను పేర్కొంది మరియు రూటర్ దాన్ని తప్పనిసరి చేస్తుంది",
@@ -4347,21 +4330,13 @@
       "applied": "కాల్ సెట్టింగ్‌లు",
       "toolCalls": "టూల్ కాల్స్",
       "stopReason": "ఆగిపోవడానికి కారణం",
-      "providerTime": "ప్రొవైడర్ సమయం",
       "routingTime": "రూటింగ్ సమయం (మొత్తం)",
-      "subscription": "సబ్‌స్క్రిప్షన్: కోటాతో చెల్లింపు, కాల్‌కు ధర లేదు",
-      "costUnknown": "ఖర్చు అందుబాటులో లేదు",
-      "routingCost": "రూటింగ్ {{cost}}",
-      "quotaAfter": "కాల్ తర్వాత కోటా (మొత్తం ఖాతా)",
       "resets": "{{at}} రీసెట్ అవుతుంది",
       "optimizersSaved": "optimizers ఆదా చేసింది (అంచనా)",
       "optimizersCost": "optimizers ఆదా చేసిన ఖర్చు (అంచనా)",
       "tokens": "టోకెన్లు",
       "compactorSaved": "compactor ఆదా చేసింది (అంచనా)",
-      "compactorWindow": "compactor విండో",
-      "compactorWindowOf": "{{model}}, {{window}} టోకెన్లు",
       "compactorSummaryCost": "compactor సారాంశం ఖర్చు",
-      "cacheRead": "కాష్ నుండి చదివింది",
       "cacheSaved": "కాష్ ఆదా చేసింది (అంచనా)",
       "comparisonTitle": "అడిగిన మోడల్‌తో పోలిక",
       "comparison": "అవే టోకెన్లు {{model}} ధరతో (అంచనా): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "వివరణాత్మకత"
     },
     "reason": {
-      "client_kept": "క్లయింట్ విలువు నిలుపబడింది",
       "unsupported": "మోడల్ మద్దతు చేయదు",
       "invalid": "చెల్లని విలువ",
       "tools_unsupported": "టూల్స్‌తో మోడల్ effort ను అంగీకరించదు"
@@ -5046,8 +5020,6 @@
       "messages": "సందేశాలు",
       "thresholds": "పరిమితులు",
       "desired": "కాన్ఫిగర్ చేయబడింది",
-      "skipped": "వదిలివేయబడింది",
-      "none": "సెటింగ్‌లు లేవు",
       "yes": "అవును",
       "no": "కాదు",
       "policyStatus": {

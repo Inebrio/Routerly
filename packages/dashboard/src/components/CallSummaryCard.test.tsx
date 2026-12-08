@@ -4,14 +4,15 @@ import { MemoryRouter } from 'react-router-dom';
 import type { CallSummary } from '@routerly/shared';
 import { CallSummaryCard } from './CallSummaryCard';
 
-const base = (over: Partial<CallSummary> = {}): CallSummary => ({
+type Over = { [K in keyof CallSummary]?: CallSummary[K] | undefined };
+const base = (over: Over = {}): CallSummary => ({
   recordId: 'r1', callType: 'completion',
   request: { model: 'gpt-4o', auto: false, messages: 3, tools: 2, inputTokens: 1200, cachedInputTokens: 200, cacheCreationInputTokens: null, estimate: { before: 1500, afterOptimizers: 1100, afterCompactor: null, partial: false }, effort: 'high', maxOutputTokens: 4096, stream: true },
   decision: { servedModel: 'gpt-4o', changed: false, reason: 'single_candidate', attempts: 1 },
   response: { outcome: 'success', outputTokens: 80, toolCalls: 1, stopReason: 'tool_use', providerMs: 3000, totalMs: 5750, tokensPerSec: null, routingMs: 500, modelId: 'gpt-4o' },
   cost: { billing: 'pay_per_use', costUsd: 0.0123, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.0123, requestTotalExcludes: [], requestTotalCalls: 1 },
   ...over,
-});
+} as CallSummary);
 const show = (s: CallSummary) => render(<MemoryRouter><CallSummaryCard summary={s} /></MemoryRouter>);
 const text = () => screen.getByTestId('call-summary').textContent ?? '';
 

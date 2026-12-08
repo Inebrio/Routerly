@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "t/a",
-        "traceLog": "Log jejak",
-        "compactor": "Compactor",
-        "cacheSwitch": "Perubahan model",
-        "details": "Butiran"
+        "traceLog": "Log jejak"
       },
       "fields": {
         "recordId": "ID catatan",
@@ -4211,7 +4208,6 @@
         "outputTokens": "Token keluaran",
         "totalTokens": "Total token",
         "costUsd": "Biaya (USD)",
-        "costUnknown": "Tidak diketahui",
         "latency": "Latensi",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/d",
@@ -4241,7 +4237,6 @@
         "step": "Langkah",
         "noSteps": "Tiada langkah pemampatan dijalankan.",
         "summaryModel": "Model ringkasan",
-        "summaryCost": "Kos ringkasan",
         "summaryCached": "cache"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "Ringkasan panggilan",
-      "rows": {
-        "request": "Permintaan",
-        "decision": "Keputusan",
-        "response": "Respons",
-        "cost": "Kos dan penjimatan",
-        "parent": "Sebahagian daripada"
-      },
       "notRecorded": "tidak direkodkan",
-      "askedFor": "Diminta",
-      "askedNone": "Tiada model diminta",
       "auto": "penghala memilih model",
       "messages": "Mesej",
       "tools": "Alat",
       "maxOutput": "Output maks.",
       "thinking": "Penaakulan",
       "inputProvider": "Token input (dikira oleh penyedia)",
-      "fromCache": "daripadanya dari cache",
       "estimateBefore": "Anggaran Routerly sebelum optimizer",
       "estimateAfterOptimizers": "Anggaran Routerly selepas optimizer",
       "estimateAfterCompactor": "Anggaran Routerly selepas compactor",
-      "served": "Dilayan",
-      "differs": "Berbeza daripada model yang diminta ({{model}})",
       "reason": {
         "exception": "peraturan pengecualian menghantar panggilan ke sini",
         "client_model_required": "klien menamakan model ini dan penghala mewajibkannya",
@@ -4347,21 +4330,13 @@
       "applied": "Tetapan panggilan",
       "toolCalls": "Panggilan alat",
       "stopReason": "Sebab berhenti",
-      "providerTime": "Masa penyedia",
       "routingTime": "Masa penghalaan (jumlah)",
-      "subscription": "Langganan: dibayar dengan kuota, tiada harga setiap panggilan",
-      "costUnknown": "Kos tidak tersedia",
-      "routingCost": "penghalaan {{cost}}",
-      "quotaAfter": "Kuota selepas panggilan (seluruh akaun)",
       "resets": "ditetapkan semula {{at}}",
       "optimizersSaved": "Dijimatkan oleh optimizer (anggaran)",
       "optimizersCost": "Kos dijimatkan oleh optimizer (anggaran)",
       "tokens": "token",
       "compactorSaved": "Dijimatkan oleh compactor (anggaran)",
-      "compactorWindow": "Tetingkap compactor",
-      "compactorWindowOf": "{{model}}, {{window}} token",
       "compactorSummaryCost": "Kos ringkasan compactor",
-      "cacheRead": "Dibaca dari cache",
       "cacheSaved": "Dijimatkan oleh cache (anggaran)",
       "comparisonTitle": "Perbandingan dengan model yang diminta",
       "comparison": "Token yang sama pada harga {{model}} (anggaran): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "Perincian"
     },
     "reason": {
-      "client_kept": "nilai klien dikekalkan",
       "unsupported": "tidak disokong oleh model",
       "invalid": "nilai tidak sah",
       "tools_unsupported": "model tidak menerima effort bersama alat"
@@ -5046,8 +5020,6 @@
       "messages": "Mesej",
       "thresholds": "Ambang",
       "desired": "Dikonfigurasi",
-      "skipped": "dilangkau",
-      "none": "tiada tetapan",
       "yes": "ya",
       "no": "tidak",
       "policyStatus": {

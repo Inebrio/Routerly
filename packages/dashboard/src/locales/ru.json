@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "н/д",
-        "traceLog": "Лог трассировки",
-        "compactor": "Compactor",
-        "cacheSwitch": "Смена модели",
-        "details": "Подробности"
+        "traceLog": "Лог трассировки"
       },
       "fields": {
         "recordId": "ID записи",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Выходные токены",
         "totalTokens": "Всего токенов",
         "costUsd": "Стоимость (USD)",
-        "costUnknown": "Неизвестно",
         "latency": "Задержка",
         "ttft": "TTFT",
         "tokensPerSec": "Тек/с",
@@ -4243,7 +4239,6 @@
         "step": "Шаг",
         "noSteps": "Шаги уплотнения не выполнялись.",
         "summaryModel": "Модель сводки",
-        "summaryCost": "Стоимость сводки",
         "summaryCached": "в кэше"
       },
       "cacheSwitch": {
@@ -4306,28 +4301,16 @@
     },
     "summary": {
       "title": "Сводка вызова",
-      "rows": {
-        "request": "Запрос",
-        "decision": "Решение",
-        "response": "Ответ",
-        "cost": "Стоимость и экономия",
-        "parent": "Часть запроса"
-      },
       "notRecorded": "не записано",
-      "askedFor": "Запрошена",
-      "askedNone": "Модель не запрошена",
       "auto": "модель выбрал роутер",
       "messages": "Сообщения",
       "tools": "Инструменты",
       "maxOutput": "Макс. вывод",
       "thinking": "Рассуждение",
       "inputProvider": "Входные токены (посчитал провайдер)",
-      "fromCache": "из них из кэша",
       "estimateBefore": "Оценка Routerly до optimizers",
       "estimateAfterOptimizers": "Оценка Routerly после optimizers",
       "estimateAfterCompactor": "Оценка Routerly после compactor",
-      "served": "Обслужено",
-      "differs": "Отличается от запрошенной модели ({{model}})",
       "reason": {
         "exception": "правило-исключение направило вызов сюда",
         "client_model_required": "клиент указал эту модель, и роутер её требует",
@@ -4349,21 +4332,13 @@
       "applied": "Настройки вызова",
       "toolCalls": "Вызовы инструментов",
       "stopReason": "Причина остановки",
-      "providerTime": "Время провайдера",
       "routingTime": "Время маршрутизации (сумма)",
-      "subscription": "Подписка: оплачивается квотой, цены за вызов нет",
-      "costUnknown": "Стоимость недоступна",
-      "routingCost": "маршрутизация {{cost}}",
-      "quotaAfter": "Квота после вызова (весь аккаунт)",
       "resets": "сброс {{at}}",
       "optimizersSaved": "Сэкономлено optimizers (оценка)",
       "optimizersCost": "Стоимость, сэкономленная optimizers (оценка)",
       "tokens": "токенов",
       "compactorSaved": "Сэкономлено compactor (оценка)",
-      "compactorWindow": "Окно compactor",
-      "compactorWindowOf": "{{model}}, {{window}} токенов",
       "compactorSummaryCost": "Стоимость сводки compactor",
-      "cacheRead": "Прочитано из кэша",
       "cacheSaved": "Сэкономлено кэшем (оценка)",
       "comparisonTitle": "Сравнение с запрошенной моделью",
       "comparison": "Те же токены по цене {{model}} (оценка): {{cost}}, {{delta}} ({{percent}} %)",
@@ -5031,7 +5006,6 @@
       "verbosity": "Подробность"
     },
     "reason": {
-      "client_kept": "значение клиента сохранено",
       "unsupported": "не поддерживается моделью",
       "invalid": "недопустимое значение",
       "tools_unsupported": "модель не принимает effort при использовании инструментов"
@@ -5048,8 +5022,6 @@
       "messages": "Сообщения",
       "thresholds": "Пороги",
       "desired": "Настроено",
-      "skipped": "пропущено",
-      "none": "нет настроек",
       "yes": "да",
       "no": "нет",
       "policyStatus": {

@@ -4194,10 +4194,7 @@
       },
       "sections": {
         "tokensUnknown": "n/a",
-        "traceLog": "Stopa záznam",
-        "compactor": "Compactor",
-        "cacheSwitch": "Zmena modelu",
-        "details": "Podrobnosti"
+        "traceLog": "Stopa záznam"
       },
       "fields": {
         "recordId": "ID záznamu",
@@ -4213,7 +4210,6 @@
         "outputTokens": "Výstupné tokeny",
         "totalTokens": "Celkové tokeny",
         "costUsd": "Náklady (USD)",
-        "costUnknown": "Neznáme",
         "latency": "Latencie",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4243,7 +4239,6 @@
         "step": "Krok",
         "noSteps": "Žiadny krok kompakcie neprebehol.",
         "summaryModel": "Súhrnný model",
-        "summaryCost": "Súhrnné náklady",
         "summaryCached": "v cache"
       },
       "cacheSwitch": {
@@ -4306,28 +4301,16 @@
     },
     "summary": {
       "title": "Súhrn volania",
-      "rows": {
-        "request": "Požiadavka",
-        "decision": "Rozhodnutie",
-        "response": "Odpoveď",
-        "cost": "Náklady a úspora",
-        "parent": "Súčasť"
-      },
       "notRecorded": "nezaznamenané",
-      "askedFor": "Požadované",
-      "askedNone": "Nebol požadovaný žiadny model",
       "auto": "router zvolil model",
       "messages": "Správy",
       "tools": "Nástroje",
       "maxOutput": "Max. výstup",
       "thinking": "Uvažovanie",
       "inputProvider": "Vstupné tokeny (spočítané poskytovateľom)",
-      "fromCache": "z toho z vyrovnávacej pamäte",
       "estimateBefore": "Odhad Routerly pred optimizermi",
       "estimateAfterOptimizers": "Odhad Routerly po optimizeroch",
       "estimateAfterCompactor": "Odhad Routerly po compactore",
-      "served": "Obslúžené",
-      "differs": "Iný ako požadovaný model ({{model}})",
       "reason": {
         "exception": "výnimočné pravidlo poslalo volanie sem",
         "client_model_required": "klient uviedol tento model a router ho vyžaduje",
@@ -4349,21 +4332,13 @@
       "applied": "Nastavenia volania",
       "toolCalls": "Volania nástrojov",
       "stopReason": "Dôvod zastavenia",
-      "providerTime": "Čas poskytovateľa",
       "routingTime": "Čas smerovania (súčet)",
-      "subscription": "Predplatné: platené z kvóty, žiadna cena za volanie",
-      "costUnknown": "Náklady nie sú k dispozícii",
-      "routingCost": "smerovanie {{cost}}",
-      "quotaAfter": "Kvóta po volaní (celý účet)",
       "resets": "obnoví sa {{at}}",
       "optimizersSaved": "Ušetrené optimizermi (odhad)",
       "optimizersCost": "Náklady ušetrené optimizermi (odhad)",
       "tokens": "tokenov",
       "compactorSaved": "Ušetrené compactorom (odhad)",
-      "compactorWindow": "Okno compactora",
-      "compactorWindowOf": "{{model}}, {{window}} tokenov",
       "compactorSummaryCost": "Náklady na súhrn compactora",
-      "cacheRead": "Načítané z vyrovnávacej pamäte",
       "cacheSaved": "Ušetrené vyrovnávacou pamäťou (odhad)",
       "comparisonTitle": "Porovnanie s požadovaným modelom",
       "comparison": "Rovnaké tokeny za cenu {{model}} (odhad): {{cost}}, {{delta}} ({{percent}} %)",
@@ -5031,7 +5006,6 @@
       "verbosity": "Verbóznosť"
     },
     "reason": {
-      "client_kept": "hodnota klienta ponechaná",
       "unsupported": "model to nepodporuje",
       "invalid": "neplatná hodnota",
       "tools_unsupported": "model s nástrojmi neprijíma úsilie"
@@ -5048,8 +5022,6 @@
       "messages": "Správy",
       "thresholds": "Prahy",
       "desired": "Konfigurované",
-      "skipped": "preskočené",
-      "none": "žiadne nastavenia",
       "yes": "áno",
       "no": "nie",
       "policyStatus": {

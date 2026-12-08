@@ -601,22 +601,22 @@
         "checks": "الفحوصات",
         "rules": "القواعد",
         "triggered": "المفعّلة",
+        "skipped": "مُتخطّى",
         "injected": "المُدرجة",
         "blockedBy": "محظور بواسطة",
         "request": "الطلب",
         "response": "الرد",
-        "status": {
-          "blocked": "محظور",
-          "error": "خطأ",
-          "incomplete": "غير مكتمل",
-          "ok": "OK"
-        },
-        "unknown": "غير معروف",
-        "turn": "الدور #{{n}}",
-        "attempts": "المحاولات: {{n}}",
         "applied": "مُطبّق",
         "rolledBack": "مُتراجع عنه",
-        "skipped": "مُتخطّى"
+        "turn": "الدور #{{n}}",
+        "attempts": "المحاولات: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "محظور",
+          "error": "خطأ",
+          "incomplete": "غير مكتمل"
+        },
+        "unknown": "غير معروف"
       },
       "systemPrompt": "مطالبة النظام",
       "responseText": "نص الاستجابة",
@@ -870,24 +870,6 @@
         "failedError": "أرجع {{model}} خطأ.",
         "failedBudget": "تجاوز {{model}} ميزانيته."
       },
-      "cacheAffinity": {
-        "kept": "تستمر المحادثة على {{model}}، النموذج الذي خدم الدور السابق.",
-        "keptSkipped": "لم يُطلب، للحفاظ عليه: {{policies}}.",
-        "resultKept": "تستمر المحادثة على {{model}}: لم يُطلب من أي نموذج أن يقرر.",
-        "released": {
-          "limit": "{{model}} بلغ حدًا، لذا تُوجَّه المحادثة مرة أخرى.",
-          "privacy": "{{model}} لا يستوفي متطلبات الخصوصية، لذا تُوجَّه المحادثة مرة أخرى.",
-          "resilience": "{{model}} في فترة تبريد أو يعاني من مشكلة اتصال، لذا تُوجَّه المحادثة مرة أخرى.",
-          "excluded_by_policy": "قامت سياسة باستبعاد {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
-          "model_unavailable": "{{model}} لم يعد متاحًا لهذا router، لذا تُوجَّه المحادثة مرة أخرى.",
-          "client_model": "طلب العميل نموذجًا آخر غير {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
-          "demoted": "تم نقل {{model}} إلى النهاية بواسطة {{policies}}، لذا تُوجَّه المحادثة مرة أخرى."
-        },
-        "notApplied": {
-          "no_identity": "لم يتم التعرف على أي محادثة: لم يتم الاحتفاظ بأي نموذج.",
-          "no_state": "لا يُتذكَّر أي دور سابق (الدور الأول، مرَّ أكثر من ساعة، أو تم ضغط السجل): لم يتم الاحتفاظ بأي نموذج."
-        }
-      },
       "compat": {
         "title": "تم إيقاف الاستدلال",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "يتّسع",
         "compacted": "مضغوط",
         "target-missed": "لم يتحقق الهدف",
+        "skipped": "مُتخطّى",
         "unchecked": "لم يُفحص",
         "disabled": "الفحص متوقف",
+        "applied": "مُطبّق",
         "noop": "لا تغيير",
         "skipped-class": "مُتخطّى بسبب الفئة",
-        "failed": "فشل",
-        "applied": "مُطبّق",
-        "skipped": "مُتخطّى"
+        "failed": "فشل"
       },
       "compactorReason": {
         "last-candidate": "لا يبقى مرشّح بعد هذا، لذا يُرسل الطلب كما هو.",
@@ -986,6 +968,24 @@
         "summary-timeout": "لم يرد نموذج التلخيص في الوقت المحدد.",
         "empty-summary": "أعاد نموذج التلخيص ملخصاً فارغاً.",
         "no-valid-splice": "تعذّر إدراج الملخص في المحادثة."
+      },
+      "cacheAffinity": {
+        "kept": "تستمر المحادثة على {{model}}، النموذج الذي خدم الدور السابق.",
+        "keptSkipped": "لم يُطلب، للحفاظ عليه: {{policies}}.",
+        "resultKept": "تستمر المحادثة على {{model}}: لم يُطلب من أي نموذج أن يقرر.",
+        "released": {
+          "limit": "{{model}} بلغ حدًا، لذا تُوجَّه المحادثة مرة أخرى.",
+          "privacy": "{{model}} لا يستوفي متطلبات الخصوصية، لذا تُوجَّه المحادثة مرة أخرى.",
+          "resilience": "{{model}} في فترة تبريد أو يعاني من مشكلة اتصال، لذا تُوجَّه المحادثة مرة أخرى.",
+          "excluded_by_policy": "قامت سياسة باستبعاد {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
+          "model_unavailable": "{{model}} لم يعد متاحًا لهذا router، لذا تُوجَّه المحادثة مرة أخرى.",
+          "client_model": "طلب العميل نموذجًا آخر غير {{model}}، لذا تُوجَّه المحادثة مرة أخرى.",
+          "demoted": "تم نقل {{model}} إلى النهاية بواسطة {{policies}}، لذا تُوجَّه المحادثة مرة أخرى."
+        },
+        "notApplied": {
+          "no_identity": "لم يتم التعرف على أي محادثة: لم يتم الاحتفاظ بأي نموذج.",
+          "no_state": "لا يُتذكَّر أي دور سابق (الدور الأول، مرَّ أكثر من ساعة، أو تم ضغط السجل): لم يتم الاحتفاظ بأي نموذج."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1484,11 +1484,7 @@
         "readOnly": "للقراءة فقط. حجم ملفات السجل ونتيجة التنظيف الدوري الذي يطبّق مدة الاحتفاظ.",
         "usage": "سجل الطلبات",
         "activity": "النشاط",
-        "records_zero": "{{formatted}} سجل",
         "records_one": "{{formatted}} سجل",
-        "records_two": "{{formatted}} سجل",
-        "records_few": "{{formatted}} سجلات",
-        "records_many": "{{formatted}} سجلًا",
         "records_other": "{{formatted}} سجل",
         "since": "منذ {{date}}",
         "empty": "فارغ، لا توجد سجلات",
@@ -1500,7 +1496,11 @@
         "loadFailed": "تعذّرت قراءة مساحة السجل.",
         "retry": "إعادة المحاولة",
         "dataLoss": "مدة الاحتفاظ الجديدة أكثر صرامة من الحالية. تُحذف السجلات التي تتجاوز الحد الجديد في جولة التنظيف التالية خلال دقيقة، والتراجع عن التغيير لا يعيدها.",
-        "dataLossConfirm": "حفظ وحذف السجلات"
+        "dataLossConfirm": "حفظ وحذف السجلات",
+        "records_zero": "{{formatted}} سجل",
+        "records_two": "{{formatted}} سجل",
+        "records_few": "{{formatted}} سجلات",
+        "records_many": "{{formatted}} سجلًا"
       }
     },
     "notifications": {
@@ -2267,6 +2267,13 @@
         "auxiliaryServeWithRequired": "اختر من يخدمها للحفظ.",
         "auxiliaryModelRequired": "اختر النموذج الذي يخدمها للحفظ.",
         "auxiliaryClassifierHint": "النموذج الذي يخدمها يحكم أيضًا على أمان أوامر Claude Code في الوضع التلقائي: يُنصح بنموذج Claude.",
+        "inhibitCacheRewrites": "الجزء المخزّن مؤقتاً من المحادثة",
+        "inhibitCacheRewritesHint": "مفعّل: يترك المحسّنات والضاغط ما سبق إرساله دون تغيير. متوقف: يمكن للمحسّنات والضاغط إعادة كتابة ما استلمه مزوّد يدعم تخزين المطالبات؛ ويُدفع ثمن الذاكرة المفقودة من جديد على السياق كله بمعدل 1.25 ضعف سعر الإدخال.",
+        "inhibitCacheRewritesToggle": "منع إعادة كتابة الجزء المخزّن مؤقتاً",
+        "inhibitCacheRewritesNoPermission": "لتغيير هذا يلزم الإذن «{{permission}}».",
+        "inhibitCostlierModels": "النماذج الأغلى",
+        "inhibitCostlierModelsHint": "مفعّل: تُستبعد النماذج الأغلى من النموذج الذي طلبه العميل، بما فيها البدائل.",
+        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى",
         "notificationChannels": "قنوات الإشعارات",
         "notificationChannelsHint": "أرسل أحداث هذا الموجّه أيضاً إلى هذه القنوات، إضافة إلى القنوات التي تتطابق مع الإعدادات العامة.",
         "saveChanges": "حفظ التغييرات",
@@ -2284,13 +2291,6 @@
         "quotaAlertToggle": "أرسل إشعارًا فوق الحد",
         "quotaAlertTokens": "رموز في الساعة",
         "quotaAlertTokensInvalid": "أدخل عددًا صحيحًا من الرموز في الساعة، 1 على الأقل.",
-        "inhibitCacheRewrites": "الجزء المخزّن مؤقتاً من المحادثة",
-        "inhibitCacheRewritesHint": "مفعّل: يترك المحسّنات والضاغط ما سبق إرساله دون تغيير. متوقف: يمكن للمحسّنات والضاغط إعادة كتابة ما استلمه مزوّد يدعم تخزين المطالبات؛ ويُدفع ثمن الذاكرة المفقودة من جديد على السياق كله بمعدل 1.25 ضعف سعر الإدخال.",
-        "inhibitCacheRewritesToggle": "منع إعادة كتابة الجزء المخزّن مؤقتاً",
-        "inhibitCacheRewritesNoPermission": "لتغيير هذا يلزم الإذن «{{permission}}».",
-        "inhibitCostlierModels": "النماذج الأغلى",
-        "inhibitCostlierModelsHint": "مفعّل: تُستبعد النماذج الأغلى من النموذج الذي طلبه العميل، بما فيها البدائل.",
-        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى",
         "usageAlerts": {
           "title": "تنبيهات الاستهلاك",
           "hint": "تنبيه رموز الحصة يحسب كل ساعة UTC؛ والتنبيهان الآخران يراقبان آخر 60 دقيقة ويُفحصان كل دقيقة.",
@@ -4196,10 +4196,7 @@
       },
       "sections": {
         "tokensUnknown": "غير متاح",
-        "traceLog": "سجل التتبّع",
-        "compactor": "Compactor",
-        "cacheSwitch": "تغيير النموذج",
-        "details": "التفاصيل"
+        "traceLog": "سجل التتبّع"
       },
       "fields": {
         "recordId": "معرّف السجل",
@@ -4215,7 +4212,6 @@
         "outputTokens": "رموز الإخراج",
         "totalTokens": "إجمالي الرموز",
         "costUsd": "التكلفة (دولار)",
-        "costUnknown": "غير معروف",
         "latency": "زمن الاستجابة",
         "ttft": "TTFT",
         "tokensPerSec": "رمز/ثانية",
@@ -4245,7 +4241,6 @@
         "step": "الخطوة",
         "noSteps": "لم يتم تشغيل أي خطوة ضغط.",
         "summaryModel": "نموذج الملخص",
-        "summaryCost": "تكلفة الملخص",
         "summaryCached": "المخزّنة مؤقتاً"
       },
       "cacheSwitch": {
@@ -4308,28 +4303,16 @@
     },
     "summary": {
       "title": "ملخص المكالمة",
-      "rows": {
-        "request": "الطلب",
-        "decision": "القرار",
-        "response": "الاستجابة",
-        "cost": "التكلفة والتوفير",
-        "parent": "جزء من"
-      },
       "notRecorded": "غير مسجّل",
-      "askedFor": "المطلوب",
-      "askedNone": "لم يُطلب أي نموذج",
       "auto": "اختار الموجّه النموذج",
       "messages": "الرسائل",
       "tools": "الأدوات",
       "maxOutput": "أقصى إخراج",
       "thinking": "الاستدلال",
       "inputProvider": "رموز الإدخال (حسبها المزوّد)",
-      "fromCache": "منها من الذاكرة المؤقتة",
       "estimateBefore": "تقدير Routerly قبل optimizers",
       "estimateAfterOptimizers": "تقدير Routerly بعد optimizers",
       "estimateAfterCompactor": "تقدير Routerly بعد compactor",
-      "served": "تمت الخدمة",
-      "differs": "يختلف عن النموذج المطلوب ({{model}})",
       "reason": {
         "exception": "قاعدة استثناء وجّهت المكالمة إلى هنا",
         "client_model_required": "حدّد العميل هذا النموذج ويشترطه الموجّه",
@@ -4351,21 +4334,13 @@
       "applied": "إعدادات المكالمة",
       "toolCalls": "استدعاءات الأدوات",
       "stopReason": "سبب التوقف",
-      "providerTime": "وقت المزوّد",
       "routingTime": "وقت التوجيه (المجموع)",
-      "subscription": "اشتراك: يُدفع بالحصة، بلا سعر لكل مكالمة",
-      "costUnknown": "التكلفة غير متاحة",
-      "routingCost": "التوجيه {{cost}}",
-      "quotaAfter": "الحصة بعد المكالمة (الحساب كاملاً)",
       "resets": "تُصفَّر {{at}}",
       "optimizersSaved": "وفّرته optimizers (تقدير)",
       "optimizersCost": "التكلفة التي وفّرتها optimizers (تقدير)",
       "tokens": "رموز",
       "compactorSaved": "وفّره compactor (تقدير)",
-      "compactorWindow": "نافذة compactor",
-      "compactorWindowOf": "{{model}}، {{window}} رمز",
       "compactorSummaryCost": "تكلفة ملخص compactor",
-      "cacheRead": "المقروء من الذاكرة المؤقتة",
       "cacheSaved": "وفّرته الذاكرة المؤقتة (تقدير)",
       "comparisonTitle": "مقارنة بالنموذج المطلوب",
       "comparison": "الرموز نفسها بسعر {{model}} (تقدير): {{cost}}، {{delta}} ({{percent}}٪)",
@@ -4401,6 +4376,80 @@
         "stop_sequence": "بلغ تسلسل التوقف"
       },
       "notServed": "لم يُستدعَ أي نموذج: {{cause}}"
+    },
+    "detail": {
+      "sections": {
+        "request": "الطلب: ما طلبه العميل",
+        "decision": "قرار الراوتر: أي نموذج ولماذا",
+        "provider": "استدعاء المزود: كيف أجاب",
+        "optimizations": "التحسينات: ما غيّره Routerly في الطلب",
+        "cost": "التكلفة: كم كلف",
+        "technical": "البيانات الفنية",
+        "parent": "جزء من طلب العميل"
+      },
+      "summary": {
+        "model": "النموذج",
+        "noModelCalled": "لم يتم استدعاء أي نموذج",
+        "chosenByRouter": "اختاره الراوتر",
+        "differs": "مختلف عن النموذج المطلوب",
+        "totalLatency": "الكمون الإجمالي",
+        "totalLatencyHint": "من وصول الطلب حتى نهاية الإجابة: التوجيه، المحسّنات، المضغّط والمزود.",
+        "requestTotal": "إجمالي الطلب",
+        "requestTotalHint": "كل استدعاء للطلب: الاستدعاء المخدوم، المحاولات الفاشلة، التوجيه، الضغط والضوابط. الاشتراك يضيف حصة، وليس دولارات.",
+        "callCost": "تكلفة هذا الاستدعاء"
+      },
+      "request": {
+        "stream": "بث"
+      },
+      "decision": {
+        "reason": "السبب",
+        "effort": "الجهد المرسل",
+        "failedAttempts": "محاولات فاشلة",
+        "routingCalls": "استدعاءات التوجيه",
+        "noRoutingCalls": "لا استدعاءات توجيه: تم اختيار النموذج دون استدعاء نموذج."
+      },
+      "provider": {
+        "name": "المزود",
+        "tokens": "توكنات",
+        "latency": "كمون المزود",
+        "latencyHint": "من الاستدعاء إلى المزود حتى نهاية إجابته؛ لا يشمل التوجيه.",
+        "ttftHint": "من استدعاء المزود حتى أول جزء من الإجابة.",
+        "speed": "سرعة التوليد",
+        "speedHint": "توكنات في الثانية، من الجزء الأول حتى نهاية الإجابة.",
+        "notCalled": "لا استدعاء للمزود: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "تقدير Routerly (حوالي 4 حروف لكل توكن)",
+        "partial": "جزئي: الصور والمستندات غير محسوبة.",
+        "none": "لا تحسينات على هذا الطلب."
+      },
+      "cost": {
+        "subscription": "اشتراك",
+        "call": "استدعاء النموذج",
+        "routing": "استدعاءات التوجيه ({{count}})",
+        "partial": {
+          "subscription": "الإجمالي لا يشمل حصة الاشتراك المستخدمة.",
+          "cost_unknown": "جزئي: بعض التكاليف غير معروفة."
+        },
+        "cacheSwitch": "إعادة كتابة الكاش بعد تغيير النموذج"
+      },
+      "technical": {
+        "traceId": "معرّف التتبع ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "غير متوفر: أبلغ المزود أنه لا توجد توكنات",
+        "no_output": "غير متوفر: لا توجد توكنات ناتجة",
+        "not_streamed": "غير متوفر: الرد لم يُبث",
+        "not_measured": "غير متوفر: لم يُقاس على هذا المسار",
+        "single_chunk": "غير متوفر: الإجابة جاءت في جزء واحد",
+        "not_recorded": "غير متوفر: غير مسجل، الاستدعاء يعود لفترة قبل هذا الإصدار",
+        "no_trace": "غير متوفر: التتبع غير مسجل",
+        "own_call": "غير متوفر: الإجمالي موجود في طلب العميل",
+        "cache_not_reported": "لم يتم الإبلاغ عنه من قبل المزود",
+        "quota_not_reported": "الحصة لم يتم الإبلاغ عنها من قبل المزود",
+        "not_called": "لا تكلفة: لم يتم استدعاء النموذج",
+        "cost_unknown": "غير معروف"
+      }
     },
     "breakdown": {
       "label": "الترتيب حسب",
@@ -5033,7 +5082,7 @@
       "verbosity": "التفصيل"
     },
     "reason": {
-      "client_kept": "تم الاحتفاظ بقيمة العميل",
+      "client_kept": "تركت كما ضبطها العميل",
       "unsupported": "غير مدعوم من النموذج",
       "invalid": "قيمة غير صالحة",
       "tools_unsupported": "النموذج لا يقبل مستوى الجهد مع الأدوات"
@@ -5050,8 +5099,7 @@
       "messages": "الرسائل",
       "thresholds": "العتبات",
       "desired": "مُكوَّن",
-      "skipped": "تم التخطي",
-      "none": "لا إعدادات",
+      "none": "لم يتم تغيير أي معلمة",
       "yes": "نعم",
       "no": "لا",
       "policyStatus": {

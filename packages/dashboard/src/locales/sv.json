@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "saknas",
-        "traceLog": "Spårlogg",
-        "compactor": "Compactor",
-        "cacheSwitch": "Modellbyte",
-        "details": "Detaljer"
+        "traceLog": "Spårlogg"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "Utmatningstoken",
         "totalTokens": "Total tokens",
         "costUsd": "Kostnad (USD)",
-        "costUnknown": "Okänd",
         "latency": "Latens",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4241,7 +4237,6 @@
         "step": "Steg",
         "noSteps": "Ingen kompakteringssteg kördes.",
         "summaryModel": "Sammanfattningsmodell",
-        "summaryCost": "Sammanfattningskostnad",
         "summaryCached": "cachad"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "Sammanfattning av anropet",
-      "rows": {
-        "request": "Begäran",
-        "decision": "Beslut",
-        "response": "Svar",
-        "cost": "Kostnad och besparing",
-        "parent": "Del av"
-      },
       "notRecorded": "inte registrerat",
-      "askedFor": "Begärde",
-      "askedNone": "Ingen modell begärd",
       "auto": "routern valde modellen",
       "messages": "Meddelanden",
       "tools": "Verktyg",
       "maxOutput": "Max utdata",
       "thinking": "Resonemang",
       "inputProvider": "Indatatokens (räknade av leverantören)",
-      "fromCache": "varav från cachen",
       "estimateBefore": "Routerly-uppskattning före optimizers",
       "estimateAfterOptimizers": "Routerly-uppskattning efter optimizers",
       "estimateAfterCompactor": "Routerly-uppskattning efter compactorn",
-      "served": "Levererad",
-      "differs": "Annan än den begärda modellen ({{model}})",
       "reason": {
         "exception": "en undantagsregel skickade anropet hit",
         "client_model_required": "klienten angav den här modellen och routern kräver den",
@@ -4347,21 +4330,13 @@
       "applied": "Anropsinställningar",
       "toolCalls": "Verktygsanrop",
       "stopReason": "Orsak till stopp",
-      "providerTime": "Leverantörens tid",
       "routingTime": "Routingtid (summa)",
-      "subscription": "Prenumeration: betalas via kvot, inget pris per anrop",
-      "costUnknown": "Kostnad inte tillgänglig",
-      "routingCost": "routing {{cost}}",
-      "quotaAfter": "Kvot efter anropet (hela kontot)",
       "resets": "återställs {{at}}",
       "optimizersSaved": "Sparat av optimizers (uppskattning)",
       "optimizersCost": "Kostnad sparad av optimizers (uppskattning)",
       "tokens": "tokens",
       "compactorSaved": "Sparat av compactorn (uppskattning)",
-      "compactorWindow": "Compactorns fönster",
-      "compactorWindowOf": "{{model}}, {{window}} tokens",
       "compactorSummaryCost": "Kostnad för compactorns sammanfattning",
-      "cacheRead": "Läst från cachen",
       "cacheSaved": "Sparat av cachen (uppskattning)",
       "comparisonTitle": "Jämförelse med den begärda modellen",
       "comparison": "Samma tokens till priset för {{model}} (uppskattning): {{cost}}, {{delta}} ({{percent}} %)",
@@ -5029,7 +5004,6 @@
       "verbosity": "Detaljnivå"
     },
     "reason": {
-      "client_kept": "klientvärdet behölls",
       "unsupported": "stöds inte av modellen",
       "invalid": "ogiltigt värde",
       "tools_unsupported": "modellen tar inget effort med verktyg"
@@ -5046,8 +5020,6 @@
       "messages": "Meddelanden",
       "thresholds": "Gränsvärden",
       "desired": "Konfigurerat",
-      "skipped": "hoppad över",
-      "none": "inga inställningar",
       "yes": "ja",
       "no": "nej",
       "policyStatus": {

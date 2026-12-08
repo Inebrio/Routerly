@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "கிடைக்கவில்லை",
-        "traceLog": "ट्रेस लॉग",
-        "compactor": "Compactor",
-        "cacheSwitch": "மாடல் மாற்றம்",
-        "details": "விவரங்கள்"
+        "traceLog": "ट्रेस लॉग"
       },
       "fields": {
         "recordId": "रिकॉर्ड आईडी",
@@ -4211,7 +4208,6 @@
         "outputTokens": "आउटपुट टोकन",
         "totalTokens": "कुल टोकन",
         "costUsd": "लागत (यूएसडी)",
-        "costUnknown": "अज्ञात",
         "latency": "विलंबता",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4241,7 +4237,6 @@
         "step": "படி",
         "noSteps": "எந்த அணிவகுப்பு படியும் இயக்கப்படவில்லை.",
         "summaryModel": "சுருக்க மாடல்",
-        "summaryCost": "சுருக்க செலவு",
         "summaryCached": "தேக்ககப்படுத்தப்பட்டது"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "அழைப்பின் சுருக்கம்",
-      "rows": {
-        "request": "கோரிக்கை",
-        "decision": "முடிவு",
-        "response": "பதில்",
-        "cost": "செலவு மற்றும் சேமிப்பு",
-        "parent": "இதன் பகுதி"
-      },
       "notRecorded": "பதிவு செய்யப்படவில்லை",
-      "askedFor": "கேட்கப்பட்டது",
-      "askedNone": "மாடல் கேட்கப்படவில்லை",
       "auto": "ரூட்டர் மாடலைத் தேர்ந்தெடுத்தது",
       "messages": "செய்திகள்",
       "tools": "கருவிகள்",
       "maxOutput": "அதிகபட்ச வெளியீடு",
       "thinking": "காரணம் காணுதல்",
       "inputProvider": "உள்ளீட்டு டோக்கன்கள் (வழங்குநர் எண்ணியது)",
-      "fromCache": "இவற்றில் கேச்சில் இருந்து",
       "estimateBefore": "optimizers-க்கு முன் Routerly மதிப்பீடு",
       "estimateAfterOptimizers": "optimizers-க்குப் பின் Routerly மதிப்பீடு",
       "estimateAfterCompactor": "compactor-க்குப் பின் Routerly மதிப்பீடு",
-      "served": "வழங்கப்பட்டது",
-      "differs": "கேட்கப்பட்ட மாடலிலிருந்து ({{model}}) வேறுபட்டது",
       "reason": {
         "exception": "ஒரு விதிவிலக்கு விதி அழைப்பை இங்கு அனுப்பியது",
         "client_model_required": "கிளையன்ட் இந்த மாடலைக் குறிப்பிட்டது, ரூட்டர் அதை வலியுறுத்துகிறது",
@@ -4347,21 +4330,13 @@
       "applied": "அழைப்பு அமைப்புகள்",
       "toolCalls": "கருவி அழைப்புகள்",
       "stopReason": "நிறுத்தக் காரணம்",
-      "providerTime": "வழங்குநர் நேரம்",
       "routingTime": "ரூட்டிங் நேரம் (கூட்டுத்தொகை)",
-      "subscription": "சந்தா: ஒதுக்கீட்டில் செலுத்தப்படும், ஒரு அழைப்புக்கு விலை இல்லை",
-      "costUnknown": "செலவு கிடைக்கவில்லை",
-      "routingCost": "ரூட்டிங் {{cost}}",
-      "quotaAfter": "அழைப்புக்குப் பின் ஒதுக்கீடு (முழு கணக்கு)",
       "resets": "{{at}} மீட்டமைக்கப்படும்",
       "optimizersSaved": "optimizers சேமித்தது (மதிப்பீடு)",
       "optimizersCost": "optimizers சேமித்த செலவு (மதிப்பீடு)",
       "tokens": "டோக்கன்கள்",
       "compactorSaved": "compactor சேமித்தது (மதிப்பீடு)",
-      "compactorWindow": "compactor சாளரம்",
-      "compactorWindowOf": "{{model}}, {{window}} டோக்கன்கள்",
       "compactorSummaryCost": "compactor சுருக்கத்தின் செலவு",
-      "cacheRead": "கேச்சில் இருந்து படிக்கப்பட்டது",
       "cacheSaved": "கேச் சேமித்தது (மதிப்பீடு)",
       "comparisonTitle": "கேட்கப்பட்ட மாடலுடன் ஒப்பீடு",
       "comparison": "அதே டோக்கன்கள் {{model}} விலையில் (மதிப்பீடு): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "விரிவுரை"
     },
     "reason": {
-      "client_kept": "வாடிக்கையாளர் மதிப்பு வைத்திருக்கப்பட்டது",
       "unsupported": "மாதிரியால் ஆதரிக்கப்படவில்லை",
       "invalid": "தவறான மதிப்பு",
       "tools_unsupported": "கருவிகளுடன் மாடல் effort ஏற்காது"
@@ -5046,8 +5020,6 @@
       "messages": "செய்திகள்",
       "thresholds": "வரம்புகள்",
       "desired": "அமைக்கப்பட்டது",
-      "skipped": "தவிர்க்கப்பட்டது",
-      "none": "அமைப்புகள் இல்லை",
       "yes": "ஆம்",
       "no": "இல்லை",
       "policyStatus": {

@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "yok",
-        "traceLog": "İzleme günlüğü",
-        "compactor": "Compactor",
-        "cacheSwitch": "Model değişikliği",
-        "details": "Ayrıntılar"
+        "traceLog": "İzleme günlüğü"
       },
       "fields": {
         "recordId": "Kayıt kimliği",
@@ -4211,7 +4208,6 @@
         "outputTokens": "Çıkış jetonları",
         "totalTokens": "Toplam jetonlar",
         "costUsd": "Maliyet (USD)",
-        "costUnknown": "Bilinmeyen",
         "latency": "Gecikme",
         "ttft": "TTFT",
         "tokensPerSec": "Jeton/sn",
@@ -4241,7 +4237,6 @@
         "step": "Adım",
         "noSteps": "Hiçbir sıkıştırma adımı çalıştırılmadı.",
         "summaryModel": "Özet modeli",
-        "summaryCost": "Özet maliyet",
         "summaryCached": "önbellekte"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "Çağrı özeti",
-      "rows": {
-        "request": "İstek",
-        "decision": "Karar",
-        "response": "Yanıt",
-        "cost": "Maliyet ve tasarruf",
-        "parent": "Parçası olduğu istek"
-      },
       "notRecorded": "kaydedilmedi",
-      "askedFor": "İstenen",
-      "askedNone": "Model istenmedi",
       "auto": "modeli yönlendirici seçti",
       "messages": "Mesajlar",
       "tools": "Araçlar",
       "maxOutput": "Maks. çıktı",
       "thinking": "Akıl yürütme",
       "inputProvider": "Giriş token'ları (sağlayıcı saydı)",
-      "fromCache": "bunun önbellekten gelen kısmı",
       "estimateBefore": "Optimizer'lardan önce Routerly tahmini",
       "estimateAfterOptimizers": "Optimizer'lardan sonra Routerly tahmini",
       "estimateAfterCompactor": "Compactor'dan sonra Routerly tahmini",
-      "served": "Sunulan",
-      "differs": "İstenen modelden farklı ({{model}})",
       "reason": {
         "exception": "bir istisna kuralı çağrıyı buraya yönlendirdi",
         "client_model_required": "istemci bu modeli belirtti ve yönlendirici bunu zorunlu tutuyor",
@@ -4347,21 +4330,13 @@
       "applied": "Çağrı ayarları",
       "toolCalls": "Araç çağrıları",
       "stopReason": "Durma nedeni",
-      "providerTime": "Sağlayıcı süresi",
       "routingTime": "Yönlendirme süresi (toplam)",
-      "subscription": "Abonelik: kota ile ödenir, çağrı başına fiyat yok",
-      "costUnknown": "Maliyet yok",
-      "routingCost": "yönlendirme {{cost}}",
-      "quotaAfter": "Çağrıdan sonra kota (tüm hesap)",
       "resets": "{{at}} sıfırlanır",
       "optimizersSaved": "Optimizer'ların tasarrufu (tahmin)",
       "optimizersCost": "Optimizer'ların maliyet tasarrufu (tahmin)",
       "tokens": "token",
       "compactorSaved": "Compactor'un tasarrufu (tahmin)",
-      "compactorWindow": "Compactor penceresi",
-      "compactorWindowOf": "{{model}}, {{window}} token",
       "compactorSummaryCost": "Compactor özetinin maliyeti",
-      "cacheRead": "Önbellekten okunan",
       "cacheSaved": "Önbelleğin tasarrufu (tahmin)",
       "comparisonTitle": "İstenen modelle karşılaştırma",
       "comparison": "Aynı token'lar {{model}} fiyatıyla (tahmin): {{cost}}, {{delta}} (%{{percent}})",
@@ -5029,7 +5004,6 @@
       "verbosity": "Ayrıntı düzeyi"
     },
     "reason": {
-      "client_kept": "istemci değeri korundu",
       "unsupported": "model tarafından desteklenmiyor",
       "invalid": "geçersiz değer",
       "tools_unsupported": "model araçlarla birlikte effort kabul etmez"
@@ -5046,8 +5020,6 @@
       "messages": "Mesajlar",
       "thresholds": "Eşikler",
       "desired": "Yapılandırılmış",
-      "skipped": "atlandı",
-      "none": "ayar yok",
       "yes": "evet",
       "no": "hayır",
       "policyStatus": {

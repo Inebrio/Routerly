@@ -4192,10 +4192,7 @@
       },
       "sections": {
         "tokensUnknown": "उपलब्ध नाही",
-        "traceLog": "ट्रेस लॉग",
-        "compactor": "Compactor",
-        "cacheSwitch": "मॉडेल बदल",
-        "details": "तपशील"
+        "traceLog": "ट्रेस लॉग"
       },
       "fields": {
         "recordId": "रेकॉर्ड ID",
@@ -4211,7 +4208,6 @@
         "outputTokens": "आउटपुट टोकन्स",
         "totalTokens": "एकूण टोकन्स",
         "costUsd": "खर्च (USD)",
-        "costUnknown": "Unknown",
         "latency": "Latency",
         "ttft": "TTFT",
         "tokensPerSec": "Tok/s",
@@ -4241,7 +4237,6 @@
         "step": "टप्पा",
         "noSteps": "कोणताही संकुचितरण टप्पा चालू झाला नाही.",
         "summaryModel": "सारांश मॉडेल",
-        "summaryCost": "सारांश किंमत",
         "summaryCached": "कॅश्ड"
       },
       "cacheSwitch": {
@@ -4304,28 +4299,16 @@
     },
     "summary": {
       "title": "कॉलचा सारांश",
-      "rows": {
-        "request": "विनंती",
-        "decision": "निर्णय",
-        "response": "प्रतिसाद",
-        "cost": "खर्च आणि बचत",
-        "parent": "याचा भाग"
-      },
       "notRecorded": "नोंदवलेले नाही",
-      "askedFor": "मागितलेले",
-      "askedNone": "कोणताही मॉडेल मागितला नाही",
       "auto": "राउटरने मॉडेल निवडला",
       "messages": "संदेश",
       "tools": "टूल्स",
       "maxOutput": "कमाल आउटपुट",
       "thinking": "तर्क",
       "inputProvider": "इनपुट टोकन (प्रदात्याने मोजलेले)",
-      "fromCache": "त्यापैकी कॅशमधून",
       "estimateBefore": "optimizers आधी Routerly चा अंदाज",
       "estimateAfterOptimizers": "optimizers नंतर Routerly चा अंदाज",
       "estimateAfterCompactor": "compactor नंतर Routerly चा अंदाज",
-      "served": "सेवा दिली",
-      "differs": "मागितलेल्या मॉडेलपेक्षा ({{model}}) वेगळा",
       "reason": {
         "exception": "अपवाद नियमाने कॉल येथे पाठवला",
         "client_model_required": "क्लायंटने हा मॉडेल सांगितला आणि राउटर तो आवश्यक करतो",
@@ -4347,21 +4330,13 @@
       "applied": "कॉलची सेटिंग्ज",
       "toolCalls": "टूल कॉल",
       "stopReason": "थांबण्याचे कारण",
-      "providerTime": "प्रदात्याचा वेळ",
       "routingTime": "रूटिंग वेळ (बेरीज)",
-      "subscription": "सदस्यता: कोट्यातून पैसे, प्रति कॉल किंमत नाही",
-      "costUnknown": "खर्च उपलब्ध नाही",
-      "routingCost": "रूटिंग {{cost}}",
-      "quotaAfter": "कॉलनंतर कोटा (संपूर्ण खाते)",
       "resets": "{{at}} रीसेट होईल",
       "optimizersSaved": "optimizers ची बचत (अंदाज)",
       "optimizersCost": "optimizers ने वाचवलेला खर्च (अंदाज)",
       "tokens": "टोकन",
       "compactorSaved": "compactor ची बचत (अंदाज)",
-      "compactorWindow": "compactor ची विंडो",
-      "compactorWindowOf": "{{model}}, {{window}} टोकन",
       "compactorSummaryCost": "compactor सारांशाचा खर्च",
-      "cacheRead": "कॅशमधून वाचले",
       "cacheSaved": "कॅशची बचत (अंदाज)",
       "comparisonTitle": "मागितलेल्या मॉडेलशी तुलना",
       "comparison": "तेच टोकन {{model}} च्या किमतीत (अंदाज): {{cost}}, {{delta}} ({{percent}}%)",
@@ -5029,7 +5004,6 @@
       "verbosity": "विस्तृतपणा"
     },
     "reason": {
-      "client_kept": "क्लायंटचे मूल्य ठेवले",
       "unsupported": "मॉडेलद्वारे समर्थित नाही",
       "invalid": "अवैध मूल्य",
       "tools_unsupported": "मॉडेल टूल्ससोबत effort स्वीकारत नाही"
@@ -5046,8 +5020,6 @@
       "messages": "संदेश",
       "thresholds": "थ्रेशहोल्ड",
       "desired": "कॉन्फिगर केलेले",
-      "skipped": "वगळले",
-      "none": "सेटिंग्ज नाहीत",
       "yes": "होय",
       "no": "नाही",
       "policyStatus": {

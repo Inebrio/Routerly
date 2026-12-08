@@ -8,14 +8,15 @@ import { UsageRecordDetail } from './UsageRecordDetail';
 vi.mock('./TraceLog', () => ({ TraceLog: () => <div data-testid="trace-log" /> }));
 
 // ── Fixtures (ROUT-1298): the cases the call detail must tell apart ────────────────────────────────────────────────────
-const summary = (over: Partial<CallSummary> = {}): CallSummary => ({
+type Over = { [K in keyof CallSummary]?: CallSummary[K] | undefined };
+const summary = (over: Over = {}): CallSummary => ({
   recordId: 'r1', traceId: 'tr-1', callType: 'completion',
   request: { model: 'gpt-5', auto: false, messages: 3, tools: 2, inputTokens: 1200, cachedInputTokens: 200, cacheCreationInputTokens: 0, estimate: { before: 1500, afterOptimizers: 1100, afterCompactor: null, partial: false }, effort: 'high', maxOutputTokens: 4096, stream: true },
   decision: { servedModel: 'gpt-5', changed: false, reason: 'single_candidate', attempts: 1 },
   response: { outcome: 'success', outputTokens: 80, toolCalls: 1, stopReason: 'tool_use', providerMs: 2030, totalMs: 5750, ttftMs: 410, tokensPerSec: 49.4, routingMs: 400, provider: 'openai', modelId: 'gpt-5' },
   cost: { billing: 'pay_per_use', costUsd: 0.0123, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.0123, requestTotalExcludes: [], requestTotalCalls: 1 },
   ...over,
-});
+} as CallSummary);
 const record = (over: Partial<UsageRecord> = {}, s: CallSummary | null = summary()): UsageRecord => ({
   id: 'r1', timestamp: '2026-12-08T10:00:00Z', routerId: 'rt1', modelId: 'gpt-5', inputTokens: 1200, outputTokens: 80, cachedInputTokens: 200, cacheCreationInputTokens: 0, cost: 0.0123, latencyMs: 2030, outcome: 'success',
   ...(s ? { summary: s } : {}), ...over,
@@ -188,7 +189,7 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
 
   it('subscription without a quota reading says the provider reported none', () => {
     const rec = FIXTURES['subscription-no-stream']!;
-    show({ ...rec, summary: { ...rec.summary!, cost: { ...rec.summary!.cost, quota: undefined } } });
+    show({ ...rec, summary: { ...rec.summary!, cost: { ...rec.summary!.cost, quota: undefined } as never } });
     expect(screen.getByTestId('call-cost').textContent).toContain('quota not reported by the provider');
   });
 
