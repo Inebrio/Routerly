@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది",
-        "quotaRateExceeded": "బడ్జెట్ – కోటా వేగం మించిపోయింది",
+        "quotaRateExceeded": "బడ్జెట్ – చివరి 60 నిమిషాల్లో కోటా టోకెన్లు",
         "cacheWritesExceeded": "బడ్జెట్ – కాష్ రాతలు మించిపోయాయి"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",

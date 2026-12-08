@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
-        "quotaRateExceeded": "Költségvetés – Kvótaütem túllépve",
+        "quotaRateExceeded": "Költségvetés – Kvótatokenek az utolsó 60 percben",
         "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
       },
       "removeChannelTooltip": "Csatorna eltávolítása",

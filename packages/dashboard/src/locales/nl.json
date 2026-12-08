@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
-        "quotaRateExceeded": "Quotatempo overschreden",
+        "quotaRateExceeded": "Quotatokens in de laatste 60 minuten",
         "cacheWritesExceeded": "Cacheschrijfacties overschreden"
       },
       "removeChannelTooltip": "Kanaal verwijderen",

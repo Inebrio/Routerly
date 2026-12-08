@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त",
-        "quotaRateExceeded": "बजेट – कोटा दर ओलांडला",
+        "quotaRateExceeded": "बजेट – मागील 60 मिनिटांतील कोटा टोकन",
         "cacheWritesExceeded": "बजेट – कॅशे लेखन मर्यादा ओलांडली"
       },
       "removeChannelTooltip": "चॅनल काढून टाका",

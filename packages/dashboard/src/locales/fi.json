@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea",
-        "quotaRateExceeded": "Budjetti – Kiintiön tahti ylitetty",
+        "quotaRateExceeded": "Budjetti – Kiintiötokenit viimeisen 60 minuutin aikana",
         "cacheWritesExceeded": "Budjetti – Välimuistikirjoitukset ylitetty"
       },
       "removeChannelTooltip": "Poista kanava",

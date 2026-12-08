@@ -1554,7 +1554,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty",
-        "quotaRateExceeded": "Rozpočet – Tempo kvóty překročeno",
+        "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledních 60 minut",
         "cacheWritesExceeded": "Rozpočet – Zápisy do mezipaměti překročeny"
       },
       "removeChannelTooltip": "Odstranit kanál",

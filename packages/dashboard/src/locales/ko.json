@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "예산 - 할당량 소비 높음",
-        "quotaRateExceeded": "할당량 속도 초과",
+        "quotaRateExceeded": "최근 60분 할당량 토큰",
         "cacheWritesExceeded": "캐시 쓰기 초과"
       },
       "removeChannelTooltip": "채널 제거",

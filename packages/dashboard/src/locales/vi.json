@@ -1552,7 +1552,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao",
-        "quotaRateExceeded": "Vượt nhịp hạn mức",
+        "quotaRateExceeded": "Token hạn mức trong 60 phút gần nhất",
         "cacheWritesExceeded": "Vượt mức ghi bộ nhớ đệm"
       },
       "removeChannelTooltip": "Xóa kênh",
