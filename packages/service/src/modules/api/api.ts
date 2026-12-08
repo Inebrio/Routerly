@@ -3236,9 +3236,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       cacheQuota = cacheQuotaSummary({ instances, connections, routers, records: filtered, context: windowed, lastHour, allInWindow });
       // Consumption alerts (ROUT-1275) judge the router's whole traffic of the last 60 minutes, like the sweep: only the
       // router filters and the caller's scope apply, never the period or the model, type and outcome filters.
-      const alertRecords = filterWindow(records, { window: { since: new Date(until.getTime() - HOUR_MS), until }, routerId, routerIds, tags: {} });
       const alertRouters = routers.filter(r => inRouterScope(req, r.id) && (!routerId || r.id === routerId) && (!routerIdSet || routerIdSet.has(r.id)));
-      cacheQuota.usageAlerts = usageAlertsReadout(alertRouters, alertRecords, { instances, connections, routers }, until);
+      cacheQuota.usageAlerts = usageAlertsReadout(alertRouters, records, { instances, connections, routers }, until);
     }
 
     // Aggregate by model. Latencies collected per model to derive avg + p95 (leaderboard metrics, #80).
