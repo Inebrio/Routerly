@@ -78,12 +78,15 @@ describe('provider limits file (ROUT-1092)', () => {
       pauses: [
         { level: 'connection', id: 'acct-1', until: Date.now() - 1000, origin: 'provider', window: 'unified-5h', fault: 'rate-limit' },
         { level: 'connection', id: 'acct-2', until: Date.now() + HOUR, origin: 'retry-after', fault: 'quota' },
+        { level: 'model', id: 'far', until: Date.now() + 400 * 86_400_000, origin: 'provider', fault: 'rate-limit' },
       ],
     }));
     const store = new InMemoryResilienceStore();
     startLimitsFile(store);
     expect(store.isAvailable(conn)).toBe(true);
-    expect(store.snapshot().entries.map(e => e.key.id)).toEqual(['acct-2']);
+    expect(store.snapshot().entries.map(e => e.key.id)).toEqual(['acct-2', 'far']);
+    // A far end (edited file) is bounded like a provider reset: at most 8 days.
+    expect(store.snapshot().entries[1]!.cooldownUntil!).toBeLessThanOrEqual(Date.now() + 8 * 86_400_000);
     await saveProviderLimits();
     expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
   });

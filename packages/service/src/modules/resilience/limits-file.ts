@@ -20,6 +20,8 @@ import type { DeclaredPause, InMemoryResilienceStore } from './store.js';
 const FILE = CONFIG_PATHS.providerLimits;
 const FILE_MODE = 0o600;
 const WRITE_DELAY_MS = 5_000;
+/** Same bound as a provider reset (`MAX_PAUSE_MS` in provider-quota.ts): an edited file never parks an account for good. */
+const MAX_PAUSE_MS = 8 * 86_400_000;
 const UNITS: readonly QuotaUnit[] = ['percent', 'requests', 'tokens', 'usd', 'units'];
 
 interface ReadingRow { unit: QuotaUnit; limit: number; used: number; resetsAt: number; readAt: number; modelId?: string }
@@ -90,7 +92,7 @@ function toPause(p: Partial<PauseRow> | null | undefined, now: number): Declared
   if (!p || (p.level !== 'connection' && p.level !== 'model') || !str(p.id) || !num(p.until) || p.until <= now) return undefined;
   if ((p.origin !== 'provider' && p.origin !== 'retry-after') || (p.fault !== 'rate-limit' && p.fault !== 'quota')) return undefined;
   if (p.window !== undefined && !str(p.window)) return undefined;
-  return { key: { level: p.level, id: p.id }, until: p.until, origin: p.origin, fault: p.fault, ...(p.window !== undefined ? { window: p.window } : {}) };
+  return { key: { level: p.level, id: p.id }, until: Math.min(p.until, now + MAX_PAUSE_MS), origin: p.origin, fault: p.fault, ...(p.window !== undefined ? { window: p.window } : {}) };
 }
 
 function load(target: InMemoryResilienceStore): void {
