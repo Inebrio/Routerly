@@ -3364,6 +3364,12 @@ describe('GET /api/usage', () => {
       expect(s.ttftP95Ms).toBe(90)
     })
 
+    it('leaves out the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', async () => {
+      const s = (await get('', [...records, { ...base, id: 'old', outcome: 'success', callType: 'completion', latencyMs: 2028, ttftMs: 2028 }])).summary
+      expect(s.ttftSamples).toBe(3)
+      expect(s.ttftP95Ms).toBe(90)
+    })
+
     it('follows the active filters', async () => {
       const s = (await get('outcome=error')).summary
       expect(s.latencyMedianMs).toBe(0) // the only match is a failed call
@@ -12738,8 +12744,44 @@ describe('GET /api/leaderboard', () => {
     expect(e.avgCostPer1kTokens).toBeCloseTo(0.015)
     expect(e.avgLatencyMs).toBe(1000)
     expect(e.p95LatencyMs).toBe(1000)
-    expect(e.tokensPerSec).toBeCloseTo(1000)
+    // Not streamed: no generation speed, null and never totalTokens / latency (ROUT-1297).
+    expect(e.tokensPerSec).toBeNull()
     expect(e.trend).toHaveLength(7)
+  })
+
+  describe('tokensPerSec: average generation speed of the measurable calls (ROUT-1297)', () => {
+    const lb = async (usage: any[]) => {
+      setupLb([{ id: 'm', name: 'M', provider: 'openai' }], usage)
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: '/api/leaderboard', headers: adminAuthHeaders() })
+      await app.close()
+      return res.json()[0]
+    }
+    // 192 output tokens over 3 s after the first output chunk = 64 tok/s.
+    const streamed = (o: Partial<any> = {}) => rec({ outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, ...o })
+
+    it('only non-streamed calls: null, not 0', async () => {
+      expect((await lb([rec({}), rec({ ttftMs: 1000 })])).tokensPerSec).toBeNull()
+    })
+
+    it('old streamed record in a single chunk (no outputChunks, inflated stored speed): excluded, null', async () => {
+      expect((await lb([rec({ outputTokens: 192, latencyMs: 2000, ttftMs: 1990, tokensPerSec: 19200 })])).tokensPerSec).toBeNull()
+    })
+
+    it('old + new: average of the new measurable calls only', async () => {
+      const e = await lb([
+        streamed(),
+        streamed({ outputTokens: 96 }), // 32 tok/s
+        rec({ outputTokens: 192, latencyMs: 2000, ttftMs: 1990, tokensPerSec: 19200 }),
+        rec({ tokensPerSec: 56837 }),
+      ])
+      expect(e.tokensPerSec).toBe(48)
+    })
+
+    it('failed and single-chunk calls do not count', async () => {
+      const e = await lb([streamed(), streamed({ outcome: 'error' }), streamed({ outputChunks: 1 })])
+      expect(e.tokensPerSec).toBe(64)
+    })
   })
 
   it('computes success rate from mixed outcomes', async () => {
@@ -12855,6 +12897,21 @@ describe('GET /api/leaderboard', () => {
     const res = await app.inject({ method: 'GET', url: '/api/leaderboard', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+
+  it('a viewer (report:read) reads it, tokensPerSec included (ROUT-1297)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'viewer-id', email: 'v@e.com', roleId: 'viewer', routerIds: ['p1'] }]
+      if (t === 'roles') return []
+      if (t === 'usage') return [rec({ outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40 })]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/leaderboard', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()[0].tokensPerSec).toBe(64)
   })
 
   it('returns 401 without auth', async () => {

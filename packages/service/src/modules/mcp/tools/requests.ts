@@ -1,4 +1,4 @@
-import { CALL_TYPES, REQUEST_TYPES } from '@routerly/shared'
+import { CALL_TYPES, REQUEST_TYPES, streamedTtftMs } from '@routerly/shared'
 import { USAGE_TRACKER } from '../../../core/tokens.js'
 import type { McpToolEntry } from '../registry.js'
 import { apiResult, errorResult, jsonResult, resolveRouter } from './context.js'
@@ -22,7 +22,8 @@ function requestView(r: Record<string, unknown>): Record<string, unknown> {
     traceId: r['traceId'] ?? null,
     cachedInputTokens: r['cachedInputTokens'] ?? null,
     cacheCreationInputTokens: r['cacheCreationInputTokens'] ?? null,
-    ttftMs: r['ttftMs'] ?? null,
+    // Old non-streamed records stored their whole latency as ttft (ROUT-1297).
+    ttftMs: streamedTtftMs(r as { ttftMs?: number; latencyMs: number }) ?? null,
     cost: r['cost'] ?? null,
   }
 }

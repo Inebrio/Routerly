@@ -37,6 +37,11 @@ describe('groupTimeline', () => {
     expect(g.events[2]).toMatchObject({ ttftMs: 40, recordId: 'c' });
   });
 
+  it('drops the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
+    const [g] = groupTimeline([rec({ id: 'old', traceId: 't9', ttftMs: 100, latencyMs: 100 })], []);
+    expect(g!.events[0]).not.toHaveProperty('ttftMs');
+  });
+
   it('routing + guardrail + judge calls become their own kinds and are not attempts', () => {
     const [g] = groupTimeline([
       rec({ traceId: 't', callType: 'routing' }), rec({ traceId: 't', callType: 'guardrail' }),
