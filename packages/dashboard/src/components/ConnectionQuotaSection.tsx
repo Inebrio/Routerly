@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import type { ConnectionPause, QuotaWindowStatus } from '@routerly/shared';
 import { getConnectionQuota, resetResilience } from '../api';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -10,6 +11,17 @@ import { localTime } from '../utils/localTime';
 /** Longest delay setTimeout accepts (about 24.8 days); a later end is only checked at render. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
 const MUTED = { fontSize: '0.8rem', color: 'var(--text-muted)' } as const;
+
+const MARK = '\u2063';
+/**
+ * A translated sentence with each value in its own <bdi>, so times, numbers and ids keep their order in RTL text.
+ * Values named in `ltr` (model ids, raw keys) are forced left-to-right; the others take their own direction.
+ */
+function isolated(t: TFunction, key: string, values: Record<string, string>, ltr: string[] = []) {
+  const marked = Object.fromEntries(Object.keys(values).map(k => [k, `${MARK}${k}${MARK}`]));
+  return t(key, marked).split(new RegExp(`${MARK}(\\w+)${MARK}`)).map((part, i) =>
+    i % 2 ? <bdi key={i} dir={ltr.includes(part) ? 'ltr' : undefined}>{values[part]}</bdi> : part);
+}
 
 /** The pause only while it runs: an end already past is no pause. */
 export const activePause = (p: ConnectionPause | null | undefined): ConnectionPause | null =>
@@ -78,11 +90,11 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
           <AlertTriangle size={15} style={{ flexShrink: 0 }} />
           <span style={{ flex: 1, minWidth: 220 }}>
             {running.scope === 'models'
-              ? t('connections.quota.pause.models', { time: localTime(running.until, lang), models: (running.modelIds ?? []).join(', ') })
-              : t('connections.quota.pause.connection', { time: localTime(running.until, lang) })}
+              ? isolated(t, 'connections.quota.pause.models', { time: localTime(running.until, lang), models: (running.modelIds ?? []).join(', ') }, ['models'])
+              : isolated(t, 'connections.quota.pause.connection', { time: localTime(running.until, lang) })}
             {' '}
-            {[running.window && t('connections.quota.pause.window', { window: quotaWindowLabel(t, running.window) }),
-              t('connections.quota.pause.source', { source: t(`resilience.trace.origins.${running.source}`) })].filter(Boolean).join(' · ')}
+            {running.window && <>{isolated(t, 'connections.quota.pause.window', { window: quotaWindowLabel(t, running.window) })}{' · '}</>}
+            {t('connections.quota.pause.source', { source: t(`resilience.trace.origins.${running.source}`) })}
           </span>
           {canResume && (
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setConfirm(true)}>
@@ -102,14 +114,16 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
             const pct = w.limit > 0 ? Math.min(100, Math.max(0, (w.used / w.limit) * 100)) : null;
             const unit = t(`connections.form.quota.live.unit_${w.unit}`);
             const usage = w.unit === 'percent'
-              ? t('connections.quota.usedPercent', { percent: num(w.used) })
+              ? isolated(t, 'connections.quota.usedPercent', { percent: num(w.used) })
               : pct === null
-                ? t('connections.quota.usedOnly', { used: num(w.used), unit })
-                : t('connections.quota.usedOf', { used: num(w.used), limit: num(w.limit), unit, percent: num(Math.round(pct)) });
+                ? isolated(t, 'connections.quota.usedOnly', { used: num(w.used), unit })
+                : isolated(t, 'connections.quota.usedOf', { used: num(w.used), limit: num(w.limit), unit, percent: num(Math.round(pct)) });
+            // Same signal as the other limit lists (LimitUsageList): no invented thresholds, a badge once nothing is left.
+            const reached = pct !== null && (w.remaining <= 0 || pct >= 100);
             const remaining = w.unit === 'percent' ? `${num(w.remaining)}%` : `${num(w.remaining)} ${unit}`;
             return (
               <div key={w.window} className="card" style={{ padding: 14 }}>
-                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{quotaWindowLabel(t, w.window)}</div>
+                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}><bdi>{quotaWindowLabel(t, w.window)}</bdi></div>
                 <div style={{ ...MUTED, marginTop: 2 }}>
                   {t(`connections.form.quota.live.origin_${w.origin}`)}
                   {w.stale && <span className="badge badge-warning" style={{ marginInlineStart: 6 }}>{t('connections.form.quota.live.stale')}</span>}
@@ -117,12 +131,15 @@ export function ConnectionQuotaSection({ connectionId, label, canResume, onResum
                 {pct !== null && (
                   <div role="progressbar" aria-label={quotaWindowLabel(t, w.window)} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}
                     style={{ height: 6, borderRadius: 3, background: 'var(--border)', overflow: 'hidden', margin: '10px 0 8px' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: pct >= 100 ? 'var(--danger)' : pct >= 80 ? 'var(--warning)' : 'var(--primary)' }} />
+                    <div style={{ width: `${pct}%`, height: '100%', background: 'var(--accent)' }} />
                   </div>
                 )}
-                <div style={{ fontSize: '0.82rem', marginTop: pct === null ? 8 : 0 }}>{usage}</div>
-                {pct !== null && <div style={{ ...MUTED, marginTop: 2 }}>{t('connections.quota.remaining', { value: remaining })}</div>}
-                {w.resetsAt && <div style={{ ...MUTED, marginTop: 2 }}>{t('connections.quota.resets', { time: localTime(w.resetsAt, lang) })}</div>}
+                <div style={{ fontSize: '0.82rem', marginTop: pct === null ? 8 : 0, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <span>{usage}</span>
+                  {reached && <span className="badge badge-error">{t('common.limitRows.reached')}</span>}
+                </div>
+                {pct !== null && <div style={{ ...MUTED, marginTop: 2 }}>{isolated(t, 'connections.quota.remaining', { value: remaining })}</div>}
+                {w.resetsAt && <div style={{ ...MUTED, marginTop: 2 }}>{isolated(t, 'connections.quota.resets', { time: localTime(w.resetsAt, lang) })}</div>}
               </div>
             );
           })}

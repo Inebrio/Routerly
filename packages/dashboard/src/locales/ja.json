@@ -2920,7 +2920,7 @@
           "loading": "読み取り中...",
           "error": "読み取りを取得できませんでした。",
           "source": "ソース",
-          "stale": "期限切れ",
+          "stale": "未更新",
           "unit_percent": "%",
           "unit_requests": "リクエスト",
           "unit_tokens": "トークン",

@@ -13,6 +13,9 @@ const win = (o: Partial<QuotaWindowStatus> = {}): QuotaWindowStatus => ({
   resetsAt: '2026-03-10T15:00:00.000Z', readAt: '2026-03-10T11:00:00.000Z', origin: 'header', stale: false, ...o,
 });
 const inMin = (m: number) => new Date(NOW.getTime() + m * 60_000).toISOString();
+/** Matches the innermost element whose whole text is `s`: values sit in their own <bdi>, so the sentence spans several nodes. */
+const whole = (s: string) => (_: string, el: Element | null) =>
+  el?.textContent === s && !Array.from(el.children).some(c => c.textContent === s);
 
 beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true }); vi.setSystemTime(NOW); });
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
@@ -34,9 +37,9 @@ describe('ConnectionQuotaSection', () => {
     expect(await screen.findByText('5-hour session')).toBeTruthy();
     const bar = screen.getByRole('progressbar');
     expect(bar.getAttribute('aria-valuenow')).toBe('42');
-    expect(screen.getByText(t('connections.quota.usedPercent', { percent: '42' }))).toBeTruthy();
-    expect(screen.getByText(t('connections.quota.remaining', { value: '58%' }))).toBeTruthy();
-    expect(screen.getByText(t('connections.quota.resets', { time: localTime('2026-03-10T15:00:00.000Z', 'en', NOW) }))).toBeTruthy();
+    expect(screen.getByText(whole(t('connections.quota.usedPercent', { percent: '42' })))).toBeTruthy();
+    expect(screen.getByText(whole(t('connections.quota.remaining', { value: '58%' })))).toBeTruthy();
+    expect(screen.getByText(whole(t('connections.quota.resets', { time: localTime('2026-03-10T15:00:00.000Z', 'en', NOW) })))).toBeTruthy();
     expect(screen.getByText(t('connections.form.quota.live.origin_header'))).toBeTruthy();
     expect(screen.queryByText(t('connections.form.quota.live.stale'))).toBeNull();
   });
@@ -48,9 +51,9 @@ describe('ConnectionQuotaSection', () => {
       (({ resetsAt: _noReset, ...w }) => w)(win({ window: 'monthly', unit: 'units', limit: 0, used: 7, remaining: 0 })),
     ], weights: [], pause: null });
     render(<ConnectionQuotaSection connectionId="c1" label="Claude" canResume={false} />);
-    expect(await screen.findByText(t('connections.quota.usedOf', { used: '10', limit: '50', unit: t('connections.form.quota.live.unit_requests'), percent: '20' }))).toBeTruthy();
-    expect(screen.getByText(t('connections.quota.usedOf', { used: (50000).toLocaleString('en'), limit: (200000).toLocaleString('en'), unit: t('connections.form.quota.live.unit_tokens'), percent: '25' }))).toBeTruthy();
-    expect(screen.getByText(t('connections.quota.usedOnly', { used: '7', unit: t('connections.form.quota.live.unit_units') }))).toBeTruthy();
+    expect(await screen.findByText(whole(t('connections.quota.usedOf', { used: '10', limit: '50', unit: t('connections.form.quota.live.unit_requests'), percent: '20' })))).toBeTruthy();
+    expect(screen.getByText(whole(t('connections.quota.usedOf', { used: (50000).toLocaleString('en'), limit: (200000).toLocaleString('en'), unit: t('connections.form.quota.live.unit_tokens'), percent: '25' })))).toBeTruthy();
+    expect(screen.getByText(whole(t('connections.quota.usedOnly', { used: '7', unit: t('connections.form.quota.live.unit_units') })))).toBeTruthy();
     expect(screen.getAllByRole('progressbar')).toHaveLength(2);
     expect(screen.getAllByText(t('connections.form.quota.live.stale'))).toHaveLength(1);
   });
@@ -135,5 +138,44 @@ describe('ConnectionQuotaSection', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Forbidden: resilience:manage');
     await waitFor(() => expect(q).toHaveBeenCalledTimes(2));
     expect((screen.getByRole('button', { name: t('connections.quota.pause.resume') }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('a used-up window says «Limit reached» next to the value; the bar keeps the accent colour', async () => {
+    vi.spyOn(api, 'getConnectionQuota').mockResolvedValue({ windows: [
+      win({ used: 100, remaining: 0 }),
+      win({ window: 'unified-7d' }),
+    ], weights: [], pause: null });
+    render(<ConnectionQuotaSection connectionId="c1" label="Claude" canResume={false} />);
+    expect(await screen.findAllByText(t('common.limitRows.reached'))).toHaveLength(1);
+    const [full, part] = screen.getAllByRole('progressbar');
+    expect(full!.closest('.card')!.textContent).toContain(t('common.limitRows.reached'));
+    expect(part!.closest('.card')!.textContent).not.toContain(t('common.limitRows.reached'));
+    for (const bar of [full!, part!]) expect((bar.firstElementChild as HTMLElement).style.background).toBe('var(--accent)');
+  });
+
+  it('a stale reading says «non aggiornata» in Italian, never «scaduto»', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      vi.spyOn(api, 'getConnectionQuota').mockResolvedValue({ windows: [win({ origin: 'declared', stale: true })], weights: [], pause: null });
+      render(<ConnectionQuotaSection connectionId="c1" label="Claude" canResume={false} />);
+      const badge = await screen.findByText('non aggiornata');
+      expect(badge.className).toContain('badge-warning');
+      expect(screen.queryByText(/scadut/)).toBeNull();
+    } finally { await i18n.changeLanguage('en'); }
+  });
+
+  it('RTL: model ids sit in a left-to-right <bdi>, the end time and the numbers in their own <bdi>', async () => {
+    const until = inMin(90);
+    vi.spyOn(api, 'getConnectionQuota').mockResolvedValue({ windows: [win({ window: 'requests', unit: 'requests', limit: 50, used: 10, remaining: 40 })], weights: [],
+      pause: { until, window: 'unified-7d_opus', source: 'provider', scope: 'models', modelIds: ['opus-a', 'opus-b'] } });
+    render(<ConnectionQuotaSection connectionId="c1" label="Claude" canResume={false} />);
+    const notice = await screen.findByTestId('connection-pause');
+    const isolated = Array.from(notice.querySelectorAll('bdi'));
+    expect(isolated.find(b => b.textContent === 'opus-a, opus-b')?.getAttribute('dir')).toBe('ltr');
+    expect(isolated.some(b => b.textContent === localTime(until, 'en', NOW))).toBe(true);
+    const usage = screen.getByText(whole(t('connections.quota.usedOf', { used: '10', limit: '50', unit: t('connections.form.quota.live.unit_requests'), percent: '20' })));
+    expect(Array.from(usage.querySelectorAll('bdi')).map(b => b.textContent)).toEqual(['10', '50', t('connections.form.quota.live.unit_requests'), '20']);
+    expect(screen.getByText(whole(t('connections.quota.remaining', { value: `40 ${t('connections.form.quota.live.unit_requests')}` }))).querySelector('bdi')?.textContent)
+      .toBe(`40 ${t('connections.form.quota.live.unit_requests')}`);
   });
 });

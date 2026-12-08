@@ -2920,7 +2920,7 @@
           "loading": "Memuat pembacaan...",
           "error": "Gagal memuat pembacaan.",
           "source": "Sumber",
-          "stale": "Kadaluarsa",
+          "stale": "tidak terbaru",
           "unit_percent": "%",
           "unit_requests": "permintaan",
           "unit_tokens": "token",

@@ -2959,7 +2959,7 @@
           "loading": "Caricamento delle letture...",
           "error": "Impossibile caricare le letture.",
           "source": "Sorgente",
-          "stale": "scaduto",
+          "stale": "non aggiornata",
           "unit_percent": "%",
           "unit_requests": "richieste",
           "unit_tokens": "token",
