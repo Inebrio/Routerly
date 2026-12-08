@@ -1560,9 +1560,9 @@
         "systemShutdown": "Sistema – Encerramento",
         "systemUpdateAvailable": "Sistema – Atualização disponível",
         "systemPermissionsUnsafe": "Sistema – Permissões de ficheiro inseguras",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Orçamento – Quota perto do limite",
+        "quotaExhausted": "Orçamento – Quota esgotada",
+        "quotaReset": "Orçamento – Quota reposta",
         "quotaConsumptionHigh": "Orçamento – Consumo de quota elevado",
         "quotaRateExceeded": "Orçamento – Tokens de quota nos últimos 60 minutos",
         "cacheWritesExceeded": "Orçamento – Escritas em cache excedidas"
@@ -2963,7 +2963,18 @@
             "unknown": "Sem preço e não definido"
           }
         },
-        "readingsMoved": "As leituras atuais e qualquer pausa pelo limite do fornecedor estão na <pageLink>página da ligação</pageLink>."
+        "readingsMoved": "As leituras atuais e qualquer pausa pelo limite do fornecedor estão na <pageLink>página da ligação</pageLink>.",
+        "alerts": {
+          "title": "Alertas de limiar",
+          "hint": "Avisa os canais subscritos nos eventos de quota, também quando se esgota e é reposta. Apenas janelas da subscrição (5 horas, 7 dias).",
+          "percent": "Percentagem",
+          "empty": "Sem alertas de limiar",
+          "add": "Adicionar limiar",
+          "remove": "Remover limiar",
+          "range": "Introduza um número inteiro de 1 a 100",
+          "duplicate": "Limiar já existente",
+          "invalid": "Verifique os alertas de limiar"
+        }
       },
       "copilot": {
         "termsNote": "Integração não oficial: a API do Copilot não está documentada publicamente. Confirme que o seu plano e a política da sua organização permitem a utilização através de um gateway. Uma licença do Copilot é para uma só pessoa.",

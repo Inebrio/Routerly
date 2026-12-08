@@ -1559,9 +1559,9 @@
         "systemShutdown": "Järjestelmä – Sammutus",
         "systemUpdateAvailable": "Järjestelmä – Päivitys saatavilla",
         "systemPermissionsUnsafe": "Järjestelmä – turvattomat tiedosto-oikeudet",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budjetti – Kiintiö lähellä rajaa",
+        "quotaExhausted": "Budjetti – Kiintiö loppu",
+        "quotaReset": "Budjetti – Kiintiö nollattu",
         "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea",
         "quotaRateExceeded": "Budjetti – Kiintiötokenit viimeisen 60 minuutin aikana",
         "cacheWritesExceeded": "Budjetti – Välimuistikirjoitukset ylitetty"
@@ -2962,7 +2962,18 @@
             "unknown": "Ei hintaa eikä asetettu"
           }
         },
-        "readingsMoved": "Nykyiset lukemat ja mahdollinen palveluntarjoajan rajan aiheuttama tauko ovat <pageLink>yhteyden sivulla</pageLink>."
+        "readingsMoved": "Nykyiset lukemat ja mahdollinen palveluntarjoajan rajan aiheuttama tauko ovat <pageLink>yhteyden sivulla</pageLink>.",
+        "alerts": {
+          "title": "Kynnysilmoitukset",
+          "hint": "Ilmoittaa kiintiötapahtumia tilaaville kanaville, myös kiintiön loppuessa ja nollautuessa. Vain tilauksen ikkunat (5 tuntia, 7 päivää).",
+          "percent": "Prosentti",
+          "empty": "Ei kynnysilmoituksia",
+          "add": "Lisää kynnys",
+          "remove": "Poista kynnys",
+          "range": "Anna kokonaisluku väliltä 1–100",
+          "duplicate": "Kynnys on jo olemassa",
+          "invalid": "Tarkista kynnysilmoitukset"
+        }
       },
       "copilot": {
         "termsNote": "Epävirallinen integraatio: Copilotin rajapintaa ei ole julkisesti dokumentoitu. Varmista, että tilauksesi ja organisaatiosi käytäntö sallivat käytön yhdyskäytävän kautta. Copilot-lisenssi on yhdelle henkilölle.",

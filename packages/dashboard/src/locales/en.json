@@ -1559,9 +1559,9 @@
         "systemShutdown": "System – Shutdown",
         "systemUpdateAvailable": "System – Update available",
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Quota near limit",
+        "quotaExhausted": "Budget – Quota exhausted",
+        "quotaReset": "Budget – Quota reset",
         "quotaConsumptionHigh": "Budget – Quota consumption high",
         "quotaRateExceeded": "Budget – Quota tokens in the last 60 minutes",
         "cacheWritesExceeded": "Budget – Cache writes exceeded"
@@ -2962,7 +2962,18 @@
             "unknown": "No price and not set"
           }
         },
-        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>."
+        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>.",
+        "alerts": {
+          "title": "Alert thresholds",
+          "hint": "Notifies the channels subscribed to quota events, also when the quota runs out and resets. Subscription windows only (5 hours, 7 days).",
+          "percent": "Percentage",
+          "empty": "No alert thresholds",
+          "add": "Add threshold",
+          "remove": "Remove threshold",
+          "range": "Enter a whole number from 1 to 100",
+          "duplicate": "Threshold already set",
+          "invalid": "Check the alert thresholds"
+        }
       },
       "copilot": {
         "termsNote": "Unofficial integration: the Copilot API is not publicly documented. Check that your plan and your organization's policy allow use through a gateway. A Copilot seat is for one person.",

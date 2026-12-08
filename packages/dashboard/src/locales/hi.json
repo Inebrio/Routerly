@@ -1559,9 +1559,9 @@
         "systemShutdown": "सिस्टम — शटडाउन",
         "systemUpdateAvailable": "सिस्टम — अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "बजट — कोटा सीमा के पास",
+        "quotaExhausted": "बजट — कोटा समाप्त",
+        "quotaReset": "बजट — कोटा रीसेट",
         "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक",
         "quotaRateExceeded": "पिछले 60 मिनट में कोटा टोकन",
         "cacheWritesExceeded": "कैश लेखन सीमा पार हुई"
@@ -2962,7 +2962,18 @@
             "unknown": "कोई कीमत नहीं और सेट नहीं"
           }
         },
-        "readingsMoved": "वर्तमान रीडिंग और प्रदाता सीमा के कारण कोई भी विराम <pageLink>कनेक्शन पेज</pageLink> पर है।"
+        "readingsMoved": "वर्तमान रीडिंग और प्रदाता सीमा के कारण कोई भी विराम <pageLink>कनेक्शन पेज</pageLink> पर है।",
+        "alerts": {
+          "title": "सीमा अलर्ट",
+          "hint": "कोटा इवेंट की सदस्यता वाले चैनलों को सूचित करता है, कोटा समाप्त होने और रीसेट होने पर भी। केवल सदस्यता विंडो (5 घंटे, 7 दिन)।",
+          "percent": "प्रतिशत",
+          "empty": "कोई सीमा अलर्ट नहीं",
+          "add": "सीमा जोड़ें",
+          "remove": "सीमा हटाएँ",
+          "range": "1 से 100 तक कोई पूर्ण संख्या दर्ज करें",
+          "duplicate": "यह सीमा पहले से मौजूद है",
+          "invalid": "सीमा अलर्ट जाँचें"
+        }
       },
       "copilot": {
         "termsNote": "अनौपचारिक एकीकरण: Copilot API सार्वजनिक रूप से प्रलेखित नहीं है। जाँचें कि आपका प्लान और संगठन की नीति गेटवे के माध्यम से उपयोग की अनुमति देते हैं। एक Copilot लाइसेंस एक व्यक्ति के लिए है।",

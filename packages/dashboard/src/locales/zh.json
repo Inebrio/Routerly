@@ -1559,9 +1559,9 @@
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "预算 - 配额接近上限",
+        "quotaExhausted": "预算 - 配额已耗尽",
+        "quotaReset": "预算 - 配额已重置",
         "quotaConsumptionHigh": "预算 - 配额消耗过高",
         "quotaRateExceeded": "最近 60 分钟的配额令牌",
         "cacheWritesExceeded": "缓存写入超限"
@@ -2962,7 +2962,18 @@
             "unknown": "无价格且未设置"
           }
         },
-        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。"
+        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。",
+        "alerts": {
+          "title": "阈值提醒",
+          "hint": "通知订阅了配额事件的渠道，配额耗尽和重置时也会通知。仅限订阅窗口（5 小时、7 天）。",
+          "percent": "百分比",
+          "empty": "没有阈值提醒",
+          "add": "添加阈值",
+          "remove": "移除阈值",
+          "range": "请输入 1 到 100 的整数",
+          "duplicate": "该阈值已存在",
+          "invalid": "请检查阈值提醒"
+        }
       },
       "copilot": {
         "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",

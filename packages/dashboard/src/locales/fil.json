@@ -1559,9 +1559,9 @@
         "systemShutdown": "Sistema – Pagsara",
         "systemUpdateAvailable": "System – Available ang update",
         "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga pahintulot ng file",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Malapit na sa limitasyon ang quota",
+        "quotaExhausted": "Budget – Naubos ang quota",
+        "quotaReset": "Budget – Na-reset ang quota",
         "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota",
         "quotaRateExceeded": "Budget – Mga quota token sa huling 60 minuto",
         "cacheWritesExceeded": "Budget – Lumampas ang pagsulat sa cache"
@@ -2962,7 +2962,18 @@
             "unknown": "Walang presyo at hindi nakatakda"
           }
         },
-        "readingsMoved": "Ang mga kasalukuyang reading at anumang pause dahil sa limit ng provider ay nasa <pageLink>pahina ng koneksyon</pageLink>."
+        "readingsMoved": "Ang mga kasalukuyang reading at anumang pause dahil sa limit ng provider ay nasa <pageLink>pahina ng koneksyon</pageLink>.",
+        "alerts": {
+          "title": "Mga alerto sa threshold",
+          "hint": "Inaabisuhan ang mga channel na naka-subscribe sa mga event ng quota, pati kapag naubos at na-reset ito. Mga window ng subscription lang (5 oras, 7 araw).",
+          "percent": "Porsyento",
+          "empty": "Walang alerto sa threshold",
+          "add": "Magdagdag ng threshold",
+          "remove": "Alisin ang threshold",
+          "range": "Maglagay ng buong numero mula 1 hanggang 100",
+          "duplicate": "Mayroon na ang threshold na ito",
+          "invalid": "Suriin ang mga alerto sa threshold"
+        }
       },
       "copilot": {
         "termsNote": "Hindi opisyal na integrasyon: walang pampublikong dokumentasyon ang Copilot API. Tiyaking pinapayagan ng iyong plan at patakaran ng organisasyon ang paggamit sa pamamagitan ng gateway. Ang isang Copilot license ay para sa isang tao.",

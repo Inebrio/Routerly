@@ -1559,9 +1559,9 @@
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
         "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "বাজেট - কোটা সীমার কাছাকাছি",
+        "quotaExhausted": "বাজেট - কোটা শেষ",
+        "quotaReset": "বাজেট - কোটা রিসেট",
         "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
         "quotaRateExceeded": "শেষ 60 মিনিটে কোটা টোকেন",
         "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
@@ -2962,7 +2962,18 @@
             "unknown": "কোনো দাম নেই ও সেট করা নেই"
           }
         },
-        "readingsMoved": "বর্তমান রিডিং এবং প্রদানকারীর সীমার কারণে যেকোনো বিরতি <pageLink>সংযোগ পৃষ্ঠায়</pageLink> আছে।"
+        "readingsMoved": "বর্তমান রিডিং এবং প্রদানকারীর সীমার কারণে যেকোনো বিরতি <pageLink>সংযোগ পৃষ্ঠায়</pageLink> আছে।",
+        "alerts": {
+          "title": "সীমা সতর্কতা",
+          "hint": "কোটা ইভেন্টে সাবস্ক্রাইব করা চ্যানেলগুলিকে জানায়, কোটা শেষ হলে ও রিসেট হলেও। কেবল সাবস্ক্রিপশন উইন্ডো (5 ঘণ্টা, 7 দিন)।",
+          "percent": "শতাংশ",
+          "empty": "কোনো সীমা সতর্কতা নেই",
+          "add": "সীমা যোগ করুন",
+          "remove": "সীমা সরান",
+          "range": "1 থেকে 100 পর্যন্ত একটি পূর্ণসংখ্যা লিখুন",
+          "duplicate": "এই সীমা আগে থেকেই আছে",
+          "invalid": "সীমা সতর্কতা পরীক্ষা করুন"
+        }
       },
       "copilot": {
         "termsNote": "অনানুষ্ঠানিক ইন্টিগ্রেশন: Copilot API প্রকাশ্যে নথিভুক্ত নয়। আপনার প্ল্যান ও প্রতিষ্ঠানের নীতি গেটওয়ের মাধ্যমে ব্যবহার অনুমোদন করে কিনা যাচাই করুন। একটি Copilot লাইসেন্স একজনের জন্য।",

@@ -1559,9 +1559,9 @@
         "systemShutdown": "Sistema – Arresto",
         "systemUpdateAvailable": "Sistema – Aggiornamento disponibile",
         "systemPermissionsUnsafe": "Sistema – Permessi file non sicuri",
-        "quotaThresholdReached": "Budget – Quota del modello vicina al limite",
-        "quotaExhausted": "Budget – Quota del modello esaurita",
-        "quotaReset": "Budget – Quota del modello azzerata",
+        "quotaThresholdReached": "Budget – Quota vicina al limite",
+        "quotaExhausted": "Budget – Quota esaurita",
+        "quotaReset": "Budget – Quota ripristinata",
         "quotaConsumptionHigh": "Budget – Consumo di quota elevato",
         "quotaRateExceeded": "Budget – Token a quota negli ultimi 60 minuti",
         "cacheWritesExceeded": "Budget – Scritture in cache superate"
@@ -3001,7 +3001,18 @@
             "unknown": "Nessun prezzo e non impostato"
           }
         },
-        "readingsMoved": "Le letture correnti e l'eventuale pausa per il limite del provider sono nella <pageLink>pagina della connessione</pageLink>."
+        "readingsMoved": "Le letture correnti e l'eventuale pausa per il limite del provider sono nella <pageLink>pagina della connessione</pageLink>.",
+        "alerts": {
+          "title": "Avvisi di soglia",
+          "hint": "Avvisa i canali iscritti agli eventi di quota, anche all'esaurimento e al ripristino. Solo finestre dell'abbonamento (5 ore, 7 giorni).",
+          "percent": "Percentuale",
+          "empty": "Nessun avviso di soglia",
+          "add": "Aggiungi soglia",
+          "remove": "Rimuovi soglia",
+          "range": "Inserisci un numero intero da 1 a 100",
+          "duplicate": "Soglia già presente",
+          "invalid": "Controlla gli avvisi di soglia"
+        }
       },
       "copilot": {
         "termsNote": "Integrazione non ufficiale: l'API di Copilot non è documentata pubblicamente. Verifica che il tuo piano e la policy della tua organizzazione consentano l'uso tramite gateway. Una licenza Copilot è di una sola persona.",

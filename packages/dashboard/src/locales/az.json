@@ -1559,9 +1559,9 @@
         "systemShutdown": "Sistem – Söndürmə",
         "systemUpdateAvailable": "Sistem – Yenilənmə mövcuddur",
         "systemPermissionsUnsafe": "Sistem – Təhlükəli fayl icazələri",
-        "quotaThresholdReached": "Büdcə – Model kvotası yaxınında",
-        "quotaExhausted": "Büdcə – Model kvotası tükəndi",
-        "quotaReset": "Büdcə – Model kvotası sıfırlandı",
+        "quotaThresholdReached": "Büdcə – Kvota limitə yaxındır",
+        "quotaExhausted": "Büdcə – Kvota tükəndi",
+        "quotaReset": "Büdcə – Kvota sıfırlandı",
         "quotaConsumptionHigh": "Büdcə – Kvota istehlakı yüksəkdir",
         "quotaRateExceeded": "Büdcə – Son 60 dəqiqədə kvota tokenləri",
         "cacheWritesExceeded": "Büdcə – Keş yazıları aşıldı"
@@ -2962,7 +2962,18 @@
             "unknown": "Qiymət yoxdur və təyin edilməyib"
           }
         },
-        "readingsMoved": "Cari oxunuşlar və provayder limitinə görə mümkün fasilə <pageLink>bağlantı səhifəsindədir</pageLink>."
+        "readingsMoved": "Cari oxunuşlar və provayder limitinə görə mümkün fasilə <pageLink>bağlantı səhifəsindədir</pageLink>.",
+        "alerts": {
+          "title": "Hədd xəbərdarlıqları",
+          "hint": "Kvota hadisələrinə abunə olan kanalları, kvota bitəndə və sıfırlananda da xəbərdar edir. Yalnız abunəlik pəncərələri (5 saat, 7 gün).",
+          "percent": "Faiz",
+          "empty": "Hədd xəbərdarlığı yoxdur",
+          "add": "Hədd əlavə et",
+          "remove": "Həddi sil",
+          "range": "1-dən 100-ə qədər tam ədəd daxil edin",
+          "duplicate": "Hədd artıq var",
+          "invalid": "Hədd xəbərdarlıqlarını yoxlayın"
+        }
       },
       "copilot": {
         "termsNote": "Qeyri-rəsmi inteqrasiya: Copilot API açıq sənədləşdirilməyib. Planınızın və təşkilatınızın siyasətinin şlüz vasitəsilə istifadəyə icazə verdiyini yoxlayın. Bir Copilot lisenziyası bir nəfər üçündür.",

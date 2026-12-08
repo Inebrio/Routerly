@@ -1559,9 +1559,9 @@
         "systemShutdown": "Rendszer – Leállítás",
         "systemUpdateAvailable": "Rendszer – Frissítés elérhető",
         "systemPermissionsUnsafe": "Rendszer – Nem biztonságos fájlengedélyek",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Költségvetés – Kvóta közel a határhoz",
+        "quotaExhausted": "Költségvetés – Kvóta elfogyott",
+        "quotaReset": "Költségvetés – Kvóta visszaállítva",
         "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
         "quotaRateExceeded": "Költségvetés – Kvótatokenek az utolsó 60 percben",
         "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
@@ -2962,7 +2962,18 @@
             "unknown": "Nincs ár, és nincs beállítva"
           }
         },
-        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók."
+        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók.",
+        "alerts": {
+          "title": "Küszöbértesítések",
+          "hint": "Értesíti a kvótaeseményekre feliratkozott csatornákat, a kvóta elfogyásakor és visszaállásakor is. Csak előfizetési ablakok (5 óra, 7 nap).",
+          "percent": "Százalék",
+          "empty": "Nincsenek küszöbértesítések",
+          "add": "Küszöb hozzáadása",
+          "remove": "Küszöb eltávolítása",
+          "range": "Adj meg egy egész számot 1 és 100 között",
+          "duplicate": "A küszöb már létezik",
+          "invalid": "Ellenőrizd a küszöbértesítéseket"
+        }
       },
       "copilot": {
         "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",

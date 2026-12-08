@@ -1559,9 +1559,9 @@
         "systemShutdown": "System – Nedlukning",
         "systemUpdateAvailable": "System – Opdatering tilgængelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Kvote nær grænsen",
+        "quotaExhausted": "Budget – Kvote opbrugt",
+        "quotaReset": "Budget – Kvote nulstillet",
         "quotaConsumptionHigh": "Budget – Højt kvoteforbrug",
         "quotaRateExceeded": "Budget – Kvotetokens de seneste 60 minutter",
         "cacheWritesExceeded": "Budget – Cacheskrivninger overskredet"
@@ -2962,7 +2962,18 @@
             "unknown": "Ingen pris og ikke sat"
           }
         },
-        "readingsMoved": "Aktuelle aflæsninger og en eventuel pause på grund af udbyderens grænse findes på <pageLink>forbindelsessiden</pageLink>."
+        "readingsMoved": "Aktuelle aflæsninger og en eventuel pause på grund af udbyderens grænse findes på <pageLink>forbindelsessiden</pageLink>.",
+        "alerts": {
+          "title": "Tærskeladvarsler",
+          "hint": "Giver besked til kanaler, der abonnerer på kvotehændelser, også når kvoten er opbrugt og nulstilles. Kun abonnementsvinduer (5 timer, 7 dage).",
+          "percent": "Procent",
+          "empty": "Ingen tærskeladvarsler",
+          "add": "Tilføj tærskel",
+          "remove": "Fjern tærskel",
+          "range": "Angiv et heltal fra 1 til 100",
+          "duplicate": "Tærsklen findes allerede",
+          "invalid": "Kontrollér tærskeladvarslerne"
+        }
       },
       "copilot": {
         "termsNote": "Uofficiel integration: Copilot-API'et er ikke offentligt dokumenteret. Kontrollér, at dit abonnement og din organisations politik tillader brug gennem en gateway. En Copilot-licens er til én person.",

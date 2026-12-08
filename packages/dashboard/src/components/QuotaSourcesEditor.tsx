@@ -5,6 +5,7 @@ import type { ConnectionQuota, DeclaredQuotaWindow, EffectiveQuotaWeights, Quota
 import { getConnectionQuota } from '../api';
 import { AdvancedSettings } from './AdvancedSettings';
 import { FormField } from './FormField';
+import { RowGrid } from './RowGrid';
 import { SearchableSelect } from './SearchableSelect';
 
 const WINDOWS = ['unified-5h', 'unified-7d', 'daily', 'monthly', 'requests', 'tokens', 'input-tokens'];
@@ -28,8 +29,27 @@ const ERR: React.CSSProperties = { fontSize: '0.72rem', color: 'var(--danger)', 
 
 /** True when the server would reject this quota. Parents use it to block save. */
 export function quotaSourcesInvalid(v: ConnectionQuota | undefined): boolean {
-  return (v?.declared ?? []).some(d => !d.window || d.used < 0 || (d.unit === 'units' && !(d.limit && d.limit > 0)));
+  return (v?.declared ?? []).some(d => !d.window || d.used < 0 || (d.unit === 'units' && !(d.limit && d.limit > 0)))
+    || quotaAlertsInvalid(v);
 }
+/** True when an alert threshold is wrong (ROUT-1296); the row says why. */
+export function quotaAlertsInvalid(v: ConnectionQuota | undefined): boolean {
+  const rows = v?.alertAt ?? [];
+  return alertErrors(rows).some(Boolean) || rows.filter(n => !Number.isNaN(n)).length > MAX_ALERTS;
+}
+
+const MAX_ALERTS = 10;
+/**
+ * Alert thresholds as edited (ROUT-1296): one entry per row, NaN = empty row (ignored on save), -1 = unreadable
+ * input. Returns the error key of each row: outside 1-100 or not whole, or a repeat of an earlier row.
+ */
+function alertErrors(rows: number[]): (null | 'range' | 'duplicate')[] {
+  return rows.map((n, i) => Number.isNaN(n) ? null
+    : !Number.isInteger(n) || n < 1 || n > 100 ? 'range'
+    : rows.indexOf(n) < i ? 'duplicate' : null);
+}
+/** The thresholds the server receives: set, whole, sorted, once each. */
+const alertsForSave = (rows: number[] | undefined) => [...new Set((rows ?? []).filter(n => !Number.isNaN(n)))].sort((a, b) => a - b);
 
 /** What to send: nothing set becomes null (clears on update, omitted on create). */
 export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | null {
@@ -41,6 +61,7 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
     // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
     // A weight left empty is not sent: it follows the model price again (ROUT-1258).
+    ...(alertsForSave(v.alertAt).length ? { alertAt: alertsForSave(v.alertAt) } : {}),
     ...(v.weights && Object.values(v.weights).some(n => n !== undefined) ? { weights: Object.fromEntries(Object.entries(v.weights).filter(([, n]) => n !== undefined)) } : {}),
   };
   return Object.keys(out).length ? out : null;
@@ -147,8 +168,69 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false, connecti
           {t('connections.form.quota.add')}
         </button>
       )}
+      <QuotaAlertFields alerts={q.alertAt ?? []} readOnly={readOnly} serverErrors={serverErrors}
+        onChange={a => { const { alertAt: _a, ...rest } = q; onChange(a.length ? { ...rest, alertAt: a } : rest); }} />
       <QuotaWeightFields weights={weights} onWeight={setWeight} readOnly={readOnly} serverErrors={serverErrors} connectionId={connectionId} />
     </div>
+  );
+}
+
+/**
+ * Alert thresholds of the connection (ROUT-1296): percentages of a subscription window at which the notification
+ * channels subscribed to quota events are told. Twin of QuotaWeightFields: under Advanced settings, open by itself
+ * when something is set or the server rejected it.
+ */
+function QuotaAlertFields({ alerts, onChange, readOnly, serverErrors }: {
+  alerts: number[];
+  onChange: (a: number[]) => void;
+  readOnly: boolean;
+  serverErrors: Record<string, string>;
+}) {
+  const { t } = useTranslation();
+  const local = alertErrors(alerts);
+  // The server indexes the array it received (sorted, once each): its message goes to the row holding that value.
+  const saved = alertsForSave(alerts);
+  const serverFor = (n: number) => {
+    const i = saved.indexOf(n);
+    return i >= 0 ? serverErrors[`quota.alertAt.${i}`] : undefined;
+  };
+  const listError = serverErrors['quota.alertAt'];
+  const invalid = !!listError || Object.keys(serverErrors).some(k => k.startsWith('quota.alertAt.'));
+  return (
+    <AdvancedSettings testId="advanced-settings-quota-alerts" forceOpen={alerts.length > 0 || invalid}>
+      <span className="form-label">{t('connections.form.quota.alerts.title')}</span>
+      <p className="form-hint" style={{ marginTop: 0, marginBottom: 12 }}>{t('connections.form.quota.alerts.hint')}</p>
+      <RowGrid
+        columns={[{ label: t('connections.form.quota.alerts.percent'), width: 'minmax(120px, 180px)' }]}
+        emptyTitle={t('connections.form.quota.alerts.empty')}
+        {...(readOnly ? {} : { removeLabel: t('connections.form.quota.alerts.remove') })}
+        rows={alerts.map((n, i) => {
+          const error = local[i] ? t(`connections.form.quota.alerts.${local[i]}`) : serverFor(n) && alerts.indexOf(n) === i ? serverFor(n) : undefined;
+          return {
+            key: i,
+            ...(readOnly ? {} : { onRemove: () => onChange(alerts.filter((_, j) => j !== i)) }),
+            cells: [
+              <div key="p">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input className="form-input" type="number" min={1} max={100} step={1} disabled={readOnly}
+                    aria-label={t('connections.form.quota.alerts.percent')} aria-invalid={error ? true : undefined}
+                    value={Number.isNaN(n) || n === -1 ? '' : n}
+                    onChange={e => onChange(alerts.map((x, j) => (j === i ? (e.target.validity?.badInput ? -1 : e.target.value === '' ? NaN : Number(e.target.value)) : x)))} />
+                  <span className="form-hint" style={{ margin: 0 }}>%</span>
+                </div>
+                {error && <p className="form-error" role="alert" style={{ marginTop: 8, marginBottom: 0 }}>{error}</p>}
+              </div>,
+            ],
+          };
+        })}
+      />
+      {listError && <p className="form-error" role="alert" style={{ marginTop: 8, marginBottom: 0 }}>{listError}</p>}
+      {!readOnly && alerts.length < MAX_ALERTS && (
+        <button type="button" className="btn btn-secondary" style={{ marginTop: 12 }} onClick={() => onChange([...alerts, NaN])}>
+          {t('connections.form.quota.alerts.add')}
+        </button>
+      )}
+    </AdvancedSettings>
   );
 }
 

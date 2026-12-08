@@ -1561,9 +1561,9 @@
         "systemShutdown": "Systém – Vypnutie",
         "systemUpdateAvailable": "Systém – Aktualizácia dostupná",
         "systemPermissionsUnsafe": "Systém – Nechránené povolenia súborov",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Rozpočet – Kvóta blízko limitu",
+        "quotaExhausted": "Rozpočet – Kvóta vyčerpaná",
+        "quotaReset": "Rozpočet – Kvóta obnovená",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty",
         "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledných 60 minút",
         "cacheWritesExceeded": "Rozpočet – Zápisy do vyrovnávacej pamäte prekročené"
@@ -2964,7 +2964,18 @@
             "unknown": "Bez ceny a nenastavené"
           }
         },
-        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>."
+        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>.",
+        "alerts": {
+          "title": "Upozornenia na prahy",
+          "hint": "Upozorní kanály prihlásené na udalosti kvóty, aj pri vyčerpaní a obnovení. Iba okná predplatného (5 hodín, 7 dní).",
+          "percent": "Percento",
+          "empty": "Žiadne upozornenia na prahy",
+          "add": "Pridať prah",
+          "remove": "Odstrániť prah",
+          "range": "Zadajte celé číslo od 1 do 100",
+          "duplicate": "Prah už existuje",
+          "invalid": "Skontrolujte upozornenia na prahy"
+        }
       },
       "copilot": {
         "termsNote": "Neoficiálna integrácia: API služby Copilot nie je verejne zdokumentované. Overte, že váš plán a pravidlá organizácie dovoľujú použitie cez bránu. Licencia Copilot patrí jednej osobe.",

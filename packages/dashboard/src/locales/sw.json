@@ -1559,9 +1559,9 @@
         "systemShutdown": "Mfumo – Kufunga",
         "systemUpdateAvailable": "Mfumo – Kuboreshwa kinapatikana",
         "systemPermissionsUnsafe": "Mfumo – Ruhusa hatari za faili",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Bajeti – Mgao karibu na kikomo",
+        "quotaExhausted": "Bajeti – Mgao umeisha",
+        "quotaReset": "Bajeti – Mgao umewekwa upya",
         "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa",
         "quotaRateExceeded": "Bajeti – Tokeni za mgao katika dakika 60 zilizopita",
         "cacheWritesExceeded": "Bajeti – Maandishi ya akiba yamezidi"
@@ -2962,7 +2962,18 @@
             "unknown": "Hakuna bei na haijawekwa"
           }
         },
-        "readingsMoved": "Usomaji wa sasa na usitishaji wowote kwa sababu ya kikomo cha mtoa huduma uko kwenye <pageLink>ukurasa wa muunganisho</pageLink>."
+        "readingsMoved": "Usomaji wa sasa na usitishaji wowote kwa sababu ya kikomo cha mtoa huduma uko kwenye <pageLink>ukurasa wa muunganisho</pageLink>.",
+        "alerts": {
+          "title": "Arifa za kizingiti",
+          "hint": "Huarifu chaneli zilizojisajili kwa matukio ya mgao, pia mgao unapoisha na kuwekwa upya. Madirisha ya usajili pekee (saa 5, siku 7).",
+          "percent": "Asilimia",
+          "empty": "Hakuna arifa za kizingiti",
+          "add": "Ongeza kizingiti",
+          "remove": "Ondoa kizingiti",
+          "range": "Weka nambari kamili kutoka 1 hadi 100",
+          "duplicate": "Kizingiti tayari kipo",
+          "invalid": "Kagua arifa za kizingiti"
+        }
       },
       "copilot": {
         "termsNote": "Muunganisho usio rasmi: API ya Copilot haijaandikwa hadharani. Hakikisha mpango wako na sera ya shirika lako zinaruhusu matumizi kupitia gateway. Leseni moja ya Copilot ni ya mtu mmoja.",

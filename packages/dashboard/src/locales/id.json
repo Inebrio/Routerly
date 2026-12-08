@@ -1559,9 +1559,9 @@
         "systemShutdown": "Sistem – Shutdown",
         "systemUpdateAvailable": "Sistem – Pembaruan tersedia",
         "systemPermissionsUnsafe": "Sistem – Izin file tidak aman",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Anggaran – Kuota mendekati batas",
+        "quotaExhausted": "Anggaran – Kuota habis",
+        "quotaReset": "Anggaran – Kuota direset",
         "quotaConsumptionHigh": "Anggaran – Konsumsi kuota tinggi",
         "quotaRateExceeded": "Anggaran – Token kuota dalam 60 menit terakhir",
         "cacheWritesExceeded": "Anggaran – Penulisan cache terlampaui"
@@ -2962,7 +2962,18 @@
             "unknown": "Tidak ada harga dan tidak diatur"
           }
         },
-        "readingsMoved": "Pembacaan saat ini dan jeda karena batas penyedia ada di <pageLink>halaman koneksi</pageLink>."
+        "readingsMoved": "Pembacaan saat ini dan jeda karena batas penyedia ada di <pageLink>halaman koneksi</pageLink>.",
+        "alerts": {
+          "title": "Peringatan ambang",
+          "hint": "Memberi tahu kanal yang berlangganan peristiwa kuota, juga saat kuota habis dan direset. Hanya jendela langganan (5 jam, 7 hari).",
+          "percent": "Persentase",
+          "empty": "Tidak ada peringatan ambang",
+          "add": "Tambah ambang",
+          "remove": "Hapus ambang",
+          "range": "Masukkan bilangan bulat dari 1 sampai 100",
+          "duplicate": "Ambang sudah ada",
+          "invalid": "Periksa peringatan ambang"
+        }
       },
       "copilot": {
         "termsNote": "Integrasi tidak resmi: API Copilot tidak didokumentasikan secara publik. Pastikan paket Anda dan kebijakan organisasi mengizinkan penggunaan melalui gateway. Satu lisensi Copilot untuk satu orang.",
