@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "मोड",
+        "modePlaceholder": "मोड निवडा",
         "modes": {
           "always": "नेहमी",
           "savings": "बचत"
         },
         "modeHint": {
+          "none": "संभाषण हाताळणाऱ्या मॉडेलचे काय करायचे ते निवडा.",
           "always": "कॅश वैध असेपर्यंत संभाषण ज्या मॉडेलने उत्तर दिले त्यावरच ठेवते.",
           "savings": "अपेक्षित बचत संदर्भ पुन्हा लिहिण्याचा खर्च भरून काढते तेव्हाच मॉडेल बदलते."
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP client",
       "hints": {
         "claudeCode": "हे एकदा कुठेही चलवा। Claude Code सर्व्हर <code>~/.claude.json</code> मध्ये संग्रहित करतो।",
-        "claudeDesktop": "हे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> मध्ये ठेवा (Windows वर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), नंतर अ‍ॅप पुनः सुरू करा। हे CLI स्पॉन करतो, म्हणून <code>routerly</code> आपल्या PATH वर असले पाहिजे।",
+        "claudeDesktop": "हे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> मध्ये ठेवा (Windows वर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) आणि नंतर अ‍ॅप पुन्हा सुरू करा. Claude Desktop स्वतः दूरच्या URL पर्यंत पोहोचू शकत नाही, म्हणून ते <code>mcp-remote</code> ला स्थानिक ब्रिज म्हणून चालवते: Node.js स्थापित असणे आवश्यक आहे. अ‍ॅपला <code>npx</code> सापडत नसेल, तर <code>command</code> च्या जागी त्याचा निरपेक्ष मार्ग वापरा (<code>which npx</code>, किंवा Windows वर <code>where npx.cmd</code>).",
         "codex": "हे <code>~/.codex/config.toml</code> मध्ये ठेवा। Codex वातावरणापासून टोकन वाचते, म्हणून आपण Codex सुरू करत असलेल्या शेलमध्ये ते निर्यात करा।",
         "opencode": "हे <code>~/.config/opencode/opencode.json</code> मध्ये ठेवा।",
         "openclaw": "हे एकदा चलवा। OpenClaw sse वाहक वर डिफॉल्ट आहे, जो Routerly प्रदान करत नाही, म्हणून वाहक स्पष्टपणे सेट केला आहे।",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "पर्यायाकडे वळण",
         "failedModel": "अयशस्वी मॉडेल",
+        "skippedModel": "मॉडेल वगळले (कॉल केले नाही)",
+        "pausedConnection": "कनेक्शन थांबवलेले",
+        "pausedUntil": "{{date}} पर्यंत",
         "decision": "पुढची पायरी",
         "strategy": "धोरण",
         "reason": "कारण",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "कोणतेही निर्णय मॉडेल उपलब्ध नाही. Models मध्ये एक जोडा."
     },
     "clear": "साफ करा",
+    "closePanel": "पॅनेल बंद करा",
     "sortable": {
       "drag": "पुनः क्रमबद्ध करण्यासाठी खेचाः",
       "moveUp": "आयटम {{n}} वर नेा",
@@ -1116,7 +1122,6 @@
       "tokens": "अॅक्सेस टोकन्स"
     },
     "notifications": {
-      "close": "Close",
       "refresh": "Refresh",
       "clear": "Clear",
       "empty": "कोणतसही सूचना सापडला नाही.",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "सिस्टम – बंद",
         "systemUpdateAvailable": "सिस्टम – अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "प्रणाली – असुरक्षित फाइल परवानग्या",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "बजेट – कोटा मर्यादेजवळ",
+        "quotaExhausted": "बजेट – कोटा संपला",
+        "quotaReset": "बजेट – कोटा रीसेट झाला",
         "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त",
         "quotaRateExceeded": "बजेट – मागील 60 मिनिटांतील कोटा टोकन",
         "cacheWritesExceeded": "बजेट – कॅशे लेखन मर्यादा ओलांडली"
@@ -2957,7 +2962,18 @@
             "unknown": "किंमत नाही आणि सेट नाही"
           }
         },
-        "readingsMoved": "सध्याची वाचने आणि प्रदात्याच्या मर्यादेमुळे असलेला कोणताही विराम <pageLink>कनेक्शन पृष्ठावर</pageLink> आहे."
+        "readingsMoved": "सध्याची वाचने आणि प्रदात्याच्या मर्यादेमुळे असलेला कोणताही विराम <pageLink>कनेक्शन पृष्ठावर</pageLink> आहे.",
+        "alerts": {
+          "title": "मर्यादा सूचना",
+          "hint": "कोटा घटनांची सदस्यता असलेल्या चॅनेलना कळवते, कोटा संपल्यावर आणि रीसेट झाल्यावरही. फक्त सदस्यता विंडो (5 तास, 7 दिवस).",
+          "percent": "टक्केवारी",
+          "empty": "कोणत्याही मर्यादा सूचना नाहीत",
+          "add": "मर्यादा जोडा",
+          "remove": "मर्यादा काढा",
+          "range": "1 ते 100 मधील पूर्णांक प्रविष्ट करा",
+          "duplicate": "ही मर्यादा आधीच आहे",
+          "invalid": "मर्यादा सूचना तपासा"
+        }
       },
       "copilot": {
         "termsNote": "अनधिकृत एकत्रीकरण: Copilot API सार्वजनिकरीत्या दस्तऐवजीकृत नाही. तुमचा प्लॅन आणि संस्थेचे धोरण गेटवेद्वारे वापराला परवानगी देतात का ते तपासा. एक Copilot परवाना एका व्यक्तीसाठी आहे.",
@@ -4075,6 +4091,8 @@
         "allRouters": "सर्व राउटर्स",
         "allModels": "सर्व मॉडेल्स",
         "allTokens": "सर्व टोकन्स",
+        "experiment": "प्रयोग",
+        "allExperiments": "सर्व प्रयोग",
         "resetFilters": "फिल्टर रिसेट करा",
         "all": "All",
         "success": "Success",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "कॅशमधून दिलेले इनपुट टोकन",
     "noCacheData": "कोणत्याही कॉलने कॅश डेटा कळवला नाही",
     "cacheWrites": "प्रति संदेश कॅशमधील लेखन",
-    "cacheWritesSub": "ज्या विनंतीने काही लिहिले त्या प्रत्येक विनंतीसाठी कॅशमध्ये लिहिलेले टोकन",
+    "cacheWritesSub": "कॅश लेखन नोंदवणाऱ्या विनंत्यांची सरासरी, शून्यासह",
     "switches": "प्रति कार्य मॉडेल बदल",
     "switchesSub": "एका कार्याच्या कॉलमधील सरासरी मॉडेल बदल",
     "routing": "प्रति विनंती राउटिंग कॉल",

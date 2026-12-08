@@ -277,6 +277,51 @@ export const resumeConnectionTool: McpToolEntry = {
   },
 }
 
+/**
+ * set_connection_quota_alerts: sets or clears the alert thresholds of a connection quota (ROUT-1295).
+ * `quota` is replaced whole by the PATCH: the stored quota is sent back with only `alertAt` changed,
+ * so validation, permission and audit are the route's own.
+ */
+export const setConnectionQuotaAlertsTool: McpToolEntry = {
+  name: 'set_connection_quota_alerts',
+  description:
+    "Set the consumption thresholds (integer percentages 1-100 of the quota window) at which a provider connection raises an alert, or remove them with clear: true. The thresholds given replace the saved ones; declared windows, free window and weights are kept. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      alertAt: { type: 'array', items: { type: 'integer', minimum: 1, maximum: 100 }, description: 'Percentages, e.g. [50, 80].' },
+      clear: { type: 'boolean' },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { connection, alertAt, clear } = (input ?? {}) as { connection?: unknown; alertAt?: unknown; clear?: unknown }
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const given = alertAt !== undefined
+    if (clear === true ? given : !given) {
+      return errorResult('Give alertAt, or clear: true to remove the alerts. Nothing was changed.')
+    }
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+
+    const { alertAt: _saved, ...rest } = found.quota ?? {}
+    const quota = clear === true ? rest : { ...rest, alertAt }
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quota: Object.keys(quota).length > 0 ? quota : null },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
 const WEIGHT_KEYS = ['input', 'output', 'cacheRead', 'cacheWrite'] as const
 
 /**

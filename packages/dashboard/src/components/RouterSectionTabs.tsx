@@ -4,8 +4,12 @@ import { SectionTabs } from './SectionTabs';
 
 export const ROUTERS_URL = '/dashboard/routers';
 export const PROFILES_URL = '/dashboard/routers/profiles';
+export const EXPERIMENTS_URL = '/dashboard/routers/experiments';
 
-/** Top-level tabs of the Router section: the routers themselves and the profiles they use. */
+/**
+ * Top-level tabs of the Router section: the routers themselves, the profiles they
+ * use, and the experiments that split traffic between them (ROUT-1024).
+ */
 export function RouterSectionTabs() {
   const { t } = useTranslation();
   const { can } = useAuth();
@@ -15,6 +19,7 @@ export function RouterSectionTabs() {
       tabs={[
         { to: ROUTERS_URL, end: true, label: t('app.nav.routers') },
         ...(can('profiles:read') ? [{ to: PROFILES_URL, label: t('app.nav.profiles') }] : []),
+        ...(can('experiments:read') ? [{ to: EXPERIMENTS_URL, label: t('app.nav.experiments') }] : []),
       ]}
     />
   );

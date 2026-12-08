@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "模式",
+        "modePlaceholder": "选择模式",
         "modes": {
           "always": "始终",
           "savings": "节省"
         },
         "modeHint": {
+          "none": "选择如何处理为该对话提供服务的模型。",
           "always": "在缓存有效期间，让对话保持在为其提供服务的模型上。",
           "savings": "仅当预期节省足以抵消重写上下文的成本时才切换模型。"
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP客户端",
       "hints": {
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
-        "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
+        "claudeDesktop": "将此内容放入 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows 上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。Claude Desktop 无法自行访问远程 URL，因此它会启动 <code>mcp-remote</code> 作为本地桥接：需要安装 Node.js。如果应用找不到 <code>npx</code>，请将 <code>command</code> 替换为其绝对路径(<code>which npx</code>，Windows 上为 <code>where npx.cmd</code>)。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "回退处理",
         "failedModel": "失败的模型",
+        "skippedModel": "已跳过模型（未调用）",
+        "pausedConnection": "连接已暂停",
+        "pausedUntil": "直至 {{date}}",
         "decision": "下一步",
         "strategy": "策略",
         "reason": "原因",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "没有可用的决策模型。请在“模型”中添加一个。"
     },
     "clear": "清除",
+    "closePanel": "关闭面板",
     "sortable": {
       "drag": "拖动以重新排序",
       "moveUp": "将项目 {{n}} 上移",
@@ -1116,7 +1122,6 @@
       "tokens": "访问令牌"
     },
     "notifications": {
-      "close": "关闭",
       "refresh": "刷新",
       "clear": "清除",
       "empty": "未找到通知。",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "预算 - 配额接近上限",
+        "quotaExhausted": "预算 - 配额已耗尽",
+        "quotaReset": "预算 - 配额已重置",
         "quotaConsumptionHigh": "预算 - 配额消耗过高",
         "quotaRateExceeded": "最近 60 分钟的配额令牌",
         "cacheWritesExceeded": "缓存写入超限"
@@ -2957,7 +2962,18 @@
             "unknown": "无价格且未设置"
           }
         },
-        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。"
+        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。",
+        "alerts": {
+          "title": "阈值提醒",
+          "hint": "通知订阅了配额事件的渠道，配额耗尽和重置时也会通知。仅限订阅窗口（5 小时、7 天）。",
+          "percent": "百分比",
+          "empty": "没有阈值提醒",
+          "add": "添加阈值",
+          "remove": "移除阈值",
+          "range": "请输入 1 到 100 的整数",
+          "duplicate": "该阈值已存在",
+          "invalid": "请检查阈值提醒"
+        }
       },
       "copilot": {
         "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",
@@ -4075,6 +4091,8 @@
         "allRouters": "所有路由器",
         "allModels": "所有模型",
         "allTokens": "所有令牌",
+        "experiment": "实验",
+        "allExperiments": "所有实验",
         "resetFilters": "重置过滤器",
         "all": "全部",
         "success": "成功",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "缓存提供的输入令牌",
     "noCacheData": "没有调用报告缓存数据",
     "cacheWrites": "每条消息的缓存写入",
-    "cacheWritesSub": "每个有写入的请求写入缓存的令牌数",
+    "cacheWritesSub": "报告缓存写入的请求的平均值（含 0）",
     "switches": "每个任务的模型切换次数",
     "switchesSub": "同一任务各次调用之间平均的模型切换次数",
     "routing": "每个请求的路由调用次数",

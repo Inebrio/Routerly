@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "মোড",
+        "modePlaceholder": "একটি মোড বেছে নিন",
         "modes": {
           "always": "সবসময়",
           "savings": "সাশ্রয়"
         },
         "modeHint": {
+          "none": "যে মডেল কথোপকথনটি পরিবেশন করেছে তার সাথে কী করবেন তা বেছে নিন।",
           "always": "ক্যাশ বৈধ থাকা পর্যন্ত কথোপকথনকে সেই মডেলেই রাখে যে এটির উত্তর দিয়েছে।",
           "savings": "প্রত্যাশিত সাশ্রয় প্রসঙ্গ আবার লেখার খরচ মেটালে তবেই মডেল বদলায়।"
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP ক্লায়েন্ট",
       "hints": {
         "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude Code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
-        "claudeDesktop": "<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> এ রাখুন (Windows-এ, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপ পুনরায় চালু করুন। এটি CLI স্পন্ন করে, তাই <code>routerly</code> আপনার PATH-এ থাকতে হবে।",
+        "claudeDesktop": "এটি <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>-এ রাখুন (Windows-এ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপটি রিস্টার্ট করুন। Claude Desktop নিজে দূরবর্তী একটি URL-এ পৌঁছাতে পারে না, তাই এটি <code>mcp-remote</code>-কে লোকাল ব্রিজ হিসেবে চালায়: Node.js ইনস্টল করা থাকতে হবে। অ্যাপ যদি <code>npx</code> না পায়, তাহলে <code>command</code>-এর জায়গায় তার পরম পথ ব্যবহার করুন (<code>which npx</code>, বা Windows-এ <code>where npx.cmd</code>)।",
         "codex": "<code>~/.codex/config.toml</code> এ রাখুন। Codex পরিবেশ থেকে টোকেন পড়ে, তাই এটি যে শেলে Codex শুরু করেন তাতে রপ্তানি করুন।",
         "opencode": "<code>~/.config/opencode/opencode.json</code> এ রাখুন।",
         "openclaw": "একবার চালান। OpenClaw sse ট্রান্সপোর্ট ডিফল্ট করে, যা Routerly পরিবেশন করে না, তাই ট্রান্সপোর্ট স্পষ্টভাবে সেট করা হয়।",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "বিকল্পে স্থানান্তর",
         "failedModel": "ব্যর্থ মডেল",
+        "skippedModel": "মডেল এড়ানো হয়েছে (কল করা হয়নি)",
+        "pausedConnection": "সংযোগ বিরতিতে",
+        "pausedUntil": "{{date}} পর্যন্ত",
         "decision": "পরবর্তী ধাপ",
         "strategy": "কৌশল",
         "reason": "কারণ",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "কোন সিদ্ধান্ত মডেল উপলব্ধ নেই। Models-এ একটি যোগ করুন।"
     },
     "clear": "মুছুন",
+    "closePanel": "প্যানেল বন্ধ করুন",
     "sortable": {
       "drag": "অর্ডার পরিবর্তনের জন্য টেনে আনুন",
       "moveUp": "আইটেম {{n}} উপরে নিন",
@@ -1116,7 +1122,6 @@
       "tokens": "অ্যাক্সেস টোকেন"
     },
     "notifications": {
-      "close": "বন্ধ করুন",
       "refresh": "রিফ্রেশ করুন",
       "clear": "মুছুন",
       "empty": "কোন বিজ্ঞপ্তি পাওয়া যায়নি।",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "সিস্টেম - শাটডাউন",
         "systemUpdateAvailable": "সিস্টেম - আপডেট উপলব্ধ",
         "systemPermissionsUnsafe": "সিস্টেম – অসুরক্ষিত ফাইল অনুমতি",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "বাজেট - কোটা সীমার কাছাকাছি",
+        "quotaExhausted": "বাজেট - কোটা শেষ",
+        "quotaReset": "বাজেট - কোটা রিসেট",
         "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
         "quotaRateExceeded": "শেষ 60 মিনিটে কোটা টোকেন",
         "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
@@ -2957,7 +2962,18 @@
             "unknown": "কোনো দাম নেই ও সেট করা নেই"
           }
         },
-        "readingsMoved": "বর্তমান রিডিং এবং প্রদানকারীর সীমার কারণে যেকোনো বিরতি <pageLink>সংযোগ পৃষ্ঠায়</pageLink> আছে।"
+        "readingsMoved": "বর্তমান রিডিং এবং প্রদানকারীর সীমার কারণে যেকোনো বিরতি <pageLink>সংযোগ পৃষ্ঠায়</pageLink> আছে।",
+        "alerts": {
+          "title": "সীমা সতর্কতা",
+          "hint": "কোটা ইভেন্টে সাবস্ক্রাইব করা চ্যানেলগুলিকে জানায়, কোটা শেষ হলে ও রিসেট হলেও। কেবল সাবস্ক্রিপশন উইন্ডো (5 ঘণ্টা, 7 দিন)।",
+          "percent": "শতাংশ",
+          "empty": "কোনো সীমা সতর্কতা নেই",
+          "add": "সীমা যোগ করুন",
+          "remove": "সীমা সরান",
+          "range": "1 থেকে 100 পর্যন্ত একটি পূর্ণসংখ্যা লিখুন",
+          "duplicate": "এই সীমা আগে থেকেই আছে",
+          "invalid": "সীমা সতর্কতা পরীক্ষা করুন"
+        }
       },
       "copilot": {
         "termsNote": "অনানুষ্ঠানিক ইন্টিগ্রেশন: Copilot API প্রকাশ্যে নথিভুক্ত নয়। আপনার প্ল্যান ও প্রতিষ্ঠানের নীতি গেটওয়ের মাধ্যমে ব্যবহার অনুমোদন করে কিনা যাচাই করুন। একটি Copilot লাইসেন্স একজনের জন্য।",
@@ -4075,6 +4091,8 @@
         "allRouters": "সমস্ত রাউটার",
         "allModels": "সমস্ত মডেল",
         "allTokens": "সমস্ত টোকেন",
+        "experiment": "পরীক্ষা",
+        "allExperiments": "সব পরীক্ষা",
         "resetFilters": "ফিল্টার রিসেট করুন",
         "all": "সব",
         "success": "সাফল্য",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "ক্যাশ থেকে পরিবেশিত ইনপুট টোকেন",
     "noCacheData": "কোনো কল ক্যাশ ডেটা জানায়নি",
     "cacheWrites": "প্রতি বার্তায় ক্যাশে লেখা",
-    "cacheWritesSub": "যে অনুরোধে কিছু লেখা হয়েছে সেখানে প্রতি অনুরোধে ক্যাশে লেখা টোকেন",
+    "cacheWritesSub": "ক্যাশে লেখা জানানো অনুরোধগুলোর গড়, শূন্যসহ",
     "switches": "প্রতি কাজে মডেল পরিবর্তন",
     "switchesSub": "একটি কাজের কলগুলোর মধ্যে গড় মডেল পরিবর্তন",
     "routing": "প্রতি অনুরোধে রাউটিং কল",

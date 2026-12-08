@@ -1,5 +1,5 @@
 import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
-import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
+import { SUBSCRIPTION_PROVIDERS, outputTokensPerSec } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
@@ -28,7 +28,12 @@ export interface TrackUsageParams {
   /** Turn of a client call (`turnTaskId`); absent on internal calls. */
   taskId?: string;
   latencyMs: number;
+  /** Streamed calls only: from the provider call start to the first output chunk (see UsageRecord.ttftMs). */
   ttftMs?: number;
+  /** Streamed calls only: output chunks received (see UsageRecord.outputChunks). */
+  outputChunks?: number;
+  /** Streamed calls only: reasoning tokens counted but not streamed (see UsageRecord.hiddenReasoningTokens). */
+  hiddenReasoningTokens?: number;
   outcome: UsageRecord['outcome'];
   errorMessage?: string;
   /** HTTP status of the failed attempt, when known (see UsageRecord.errorStatus, ROUT-1098). */
@@ -150,6 +155,8 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     });
   }
 
+  // Only a measured speed is written; the summary gives the reason when there is none (ROUT-1297).
+  const speed = outputTokensPerSec(params);
   const record: UsageRecord = {
     id: uuidv4(),
     timestamp: new Date().toISOString(),
@@ -164,7 +171,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     cost,
     latencyMs: params.latencyMs,
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
-    ...(params.latencyMs > 0 && !params.tokensUnknown ? { tokensPerSec: Math.round((params.inputTokens + params.outputTokens) / (params.latencyMs / 1000)) } : {}),
+    ...(params.outputChunks !== undefined ? { outputChunks: params.outputChunks } : {}),
+    ...(params.hiddenReasoningTokens ? { hiddenReasoningTokens: params.hiddenReasoningTokens } : {}),
+    ...('value' in speed ? { tokensPerSec: speed.value } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),
     ...(params.errorStatus !== undefined && params.outcome !== 'success' ? { errorStatus: params.errorStatus } : {}),

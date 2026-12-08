@@ -9,6 +9,8 @@ const rec = (over: Partial<UsageRecord> = {}): UsageRecord => ({
   id: 'r1', timestamp: '2026-12-06T10:00:00.000Z', routerId: 'rt', modelId: 'cheap', inputTokens: 1000, outputTokens: 100, cost: 0.0012,
   latencyMs: 800, outcome: 'success', callType: 'completion', traceId: 't1', ...over,
 });
+/** A record written without a traceId (old records, the native lane without a trace). */
+const untraced = (over: Partial<UsageRecord> = {}): UsageRecord => { const r = rec(over); delete r.traceId; return r; };
 const received = te('request:received', { messageCount: 4, toolCount: 0, stream: false, estimatedInputTokens: 900, effort: 'high', maxOutputTokens: 2000 }, 'request');
 const intake = (resolvedModels?: string[]) => te('router:intake', { model: 'big', messageCount: 4, ...(resolvedModels ? { resolvedModels } : {}) }, 'router-request');
 const attempt = (modelId: string) => te('model:request', { modelId, provider: 'openai' }, 'request');
@@ -19,7 +21,7 @@ describe('buildCallSummary', () => {
     const s = buildCallSummary(rec({ modelId: 'big', cost: 0.01, trace: [received, intake(['big']), attempt('big'), te('router:result', { note: 'client_model_required' })] }), [], models);
     expect(s.decision).toMatchObject({ servedModel: 'big', changed: false, reason: 'client_model_required', attempts: 1 });
     expect(s.request).toMatchObject({ auto: false, model: 'big', messages: 4, tools: 0, stream: false, effort: 'high', maxOutputTokens: 2000 });
-    expect(s.request?.estimate).toEqual({ before: 900, afterOptimizers: null, afterCompactor: null });
+    expect(s.request?.estimate).toEqual({ before: 900, afterOptimizers: null, afterCompactor: null, partial: null });
     expect(s.cost.comparison).toEqual({ gap: 'same_model' });
     expect(s.cost.optimizers).toBeUndefined();
   });
@@ -125,5 +127,143 @@ describe('buildCallSummary', () => {
   it('carries no prompt or response text', () => {
     const trace = [{ ...received, content: { prompt: 'SECRET-PROMPT' } }, intake()];
     expect(JSON.stringify(buildCallSummary(rec({ trace }), [], models))).not.toContain('SECRET-PROMPT');
+  });
+});
+
+describe('buildCallSummary: total latency, first token and generation speed (ROUT-1297)', () => {
+  const streamedIn = te('request:received', { messageCount: 4, stream: true, estimatedInputTokens: 900 }, 'request');
+  const done = (durationMs: number) => te('trace:recap', { outcome: 'ok', durationMs });
+  const streamed = (over: Partial<UsageRecord> = {}) => rec({ outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, trace: [streamedIn, done(5200)], ...over });
+
+  it('streaming with a stored recap: total from its durationMs (not 0), ttft and speed', () => {
+    const r = buildCallSummary(streamed(), [], models).response;
+    expect(r).toMatchObject({ totalMs: 5200, providerMs: 4000, ttftMs: 1000, tokensPerSec: 64 });
+    expect(r.totalUnavailable).toBeUndefined();
+    expect(r.ttftUnavailable).toBeUndefined();
+    expect(r.tokensPerSecUnavailable).toBeUndefined();
+  });
+
+  it('non streaming (case of 02/12): no ttft, no speed, both not_streamed, never 56837', () => {
+    const r = buildCallSummary(rec({ inputTokens: 115074, outputTokens: 192, latencyMs: 2028, trace: [received, done(2400)] }), [], models).response;
+    expect(r).toMatchObject({ totalMs: 2400, tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' });
+    expect(r.ttftMs).toBeUndefined();
+  });
+
+  it('web provider without token counts: tokens_unknown, ttft still shown', () => {
+    const r = buildCallSummary(streamed({ tokensUnknown: true, outputTokens: 0 }), [], models).response;
+    expect(r).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'tokens_unknown', ttftMs: 1000 });
+  });
+
+  it('error and blocked: no_output for both', () => {
+    for (const outcome of ['error', 'blocked'] as const) {
+      const r = buildCallSummary(rec({ outcome, trace: [streamedIn, done(30)] }), [], models).response;
+      expect(r).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'no_output', ttftUnavailable: 'no_output' });
+    }
+  });
+
+  it('error mid-stream: the ttft is shown, the speed is no_output', () => {
+    const r = buildCallSummary(streamed({ outcome: 'error' }), [], models).response;
+    expect(r).toMatchObject({ ttftMs: 1000, tokensPerSec: null, tokensPerSecUnavailable: 'no_output' });
+  });
+
+  it('zero output tokens: no_output', () => {
+    expect(buildCallSummary(streamed({ outputTokens: 0 }), [], models).response.tokensPerSecUnavailable).toBe('no_output');
+  });
+
+  it('ttft equal to the latency: an old record is not_streamed, a new one is single_chunk', () => {
+    const old = buildCallSummary(rec({ ttftMs: 800, trace: [received] }), [], models).response;
+    expect(old).toMatchObject({ tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' });
+    expect(old.ttftMs).toBeUndefined();
+    const single = buildCallSummary(streamed({ ttftMs: 4000, outputChunks: 3 }), [], models).response;
+    expect(single).toMatchObject({ tokensPerSecUnavailable: 'single_chunk', ttftMs: 4000 });
+    expect(single.ttftUnavailable).toBeUndefined();
+  });
+
+  it('lane that does not measure the first token: not_measured', () => {
+    const r = buildCallSummary(rec({ trace: [streamedIn, done(900)] }), [], models).response;
+    expect(r).toMatchObject({ tokensPerSecUnavailable: 'not_measured', ttftUnavailable: 'not_measured' });
+  });
+
+  it('old record without trace and with an inflated stored speed: total null (no_trace), speed recomputed, no error', () => {
+    const r = buildCallSummary(untraced({ inputTokens: 115074, outputTokens: 192, latencyMs: 2028, ttftMs: 2028, tokensPerSec: 56837 }), [], models).response;
+    expect(r).toMatchObject({ totalMs: null, totalUnavailable: 'no_trace', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed' });
+    expect(buildCallSummary(rec({ ttftMs: 700, tokensPerSec: 19200 }), [], models).response).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'not_recorded', ttftMs: 700 });
+  });
+
+  it('trace without trace:recap (incomplete): no_trace', () => {
+    expect(buildCallSummary(rec({ trace: [received] }), [], models).response).toMatchObject({ totalMs: null, totalUnavailable: 'no_trace' });
+  });
+
+  it("Routerly's own call: total on the client request (own_call), not streamed", () => {
+    const routing = rec({ id: 'rc', callType: 'routing', purpose: 'llm', trace: [received, done(5000)] });
+    expect(buildCallSummary(routing, [routing], models).response).toMatchObject({
+      totalMs: null, totalUnavailable: 'own_call', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed',
+    });
+  });
+});
+
+describe('buildCallSummary: total cost of the request (ROUT-1297)', () => {
+  const sub = (over: Partial<UsageRecord> = {}) => rec({ id: 'c', billing: 'subscription', cost: 0, ...over });
+  const routingRec = (id: string, cost: number | null) => rec({ id, callType: 'routing', purpose: 'llm', cost, timestamp: '2026-12-06T09:59:59.000Z' });
+  const total = (record: UsageRecord, others: UsageRecord[]) => {
+    const c = buildCallSummary(record, [record, ...others], models).cost;
+    return { usd: c.requestTotalUsd, excludes: c.requestTotalExcludes, calls: c.requestTotalCalls };
+  };
+
+  it('subscription + routing (case of 02/12): the routing cost, plus subscription quota', () => {
+    const t = total(sub(), [routingRec('a', 0.00002), routingRec('b', 0.00002), routingRec('c2', 0.00001855)]);
+    expect(t).toEqual({ usd: 0.00005855, excludes: ['subscription'], calls: 4 });
+  });
+
+  it('pay-per-use + routing: the sum', () => {
+    expect(total(rec({ cost: 0.01 }), [routingRec('a', 0.002)])).toEqual({ usd: 0.012, excludes: [], calls: 2 });
+  });
+
+  it('fallback with a failed attempt: both records summed once', () => {
+    expect(total(rec({ cost: 0.01 }), [rec({ id: 'failed', outcome: 'error', cost: 0.003 })])).toEqual({ usd: 0.013, excludes: [], calls: 2 });
+  });
+
+  it('call cost unknown: the known ones, cost_unknown', () => {
+    expect(total(rec({ cost: null }), [routingRec('a', 0.002)])).toEqual({ usd: 0.002, excludes: ['cost_unknown'], calls: 2 });
+  });
+
+  it('routing cost unknown: cost_unknown', () => {
+    expect(total(rec({ cost: 0.01 }), [routingRec('a', null)])).toEqual({ usd: 0.01, excludes: ['cost_unknown'], calls: 2 });
+  });
+
+  it('compactor: the compaction record is summed once, summaryCostUsd is not added again', () => {
+    const compactor = { modelId: 'cheap', contextWindow: 8000, target: 100, tokensBefore: 1500, tokensAfter: 1200, outcome: 'compacted', steps: [], summary: { costUsd: 0.004 } } as never;
+    const t = total(rec({ cost: 0.01, compactor }), [rec({ id: 'k', callType: 'compaction', cost: 0.004 })]);
+    expect(t).toEqual({ usd: 0.014, excludes: [], calls: 2 });
+  });
+
+  it('guardrail with the traceId: summed once', () => {
+    expect(total(rec({ cost: 0.01 }), [rec({ id: 'g', callType: 'guardrail', cost: 0.001 })])).toEqual({ usd: 0.011, excludes: [], calls: 2 });
+  });
+
+  it('no sibling: the call cost', () => {
+    expect(total(rec({ cost: 0.01 }), [])).toEqual({ usd: 0.01, excludes: [], calls: 1 });
+  });
+
+  it('everything unknown: null', () => {
+    expect(total(rec({ cost: null }), [routingRec('a', null)])).toEqual({ usd: null, excludes: ['cost_unknown'], calls: 2 });
+  });
+
+  it("Routerly's own call opened alone: its own cost, one call", () => {
+    const routing = routingRec('a', 0.002);
+    expect(total(routing, [rec({ cost: 0.01 })])).toEqual({ usd: 0.002, excludes: [], calls: 1 });
+  });
+
+  it('old record without traceId: only itself', () => {
+    expect(total(untraced({ cost: 0.01 }), [untraced({ id: 'x', cost: 5 })])).toEqual({ usd: 0.01, excludes: [], calls: 1 });
+  });
+});
+
+describe('buildCallSummary: partial estimate (ROUT-1297)', () => {
+  it('true or false from the trace, null on a trace that did not record it', () => {
+    const est = (d: Record<string, unknown>) => buildCallSummary(rec({ trace: [te('request:received', { messageCount: 1, ...d }, 'request')] }), [], models).request?.estimate.partial;
+    expect(est({ estimatePartial: true })).toBe(true);
+    expect(est({ estimatePartial: false })).toBe(false);
+    expect(est({})).toBeNull();
   });
 });

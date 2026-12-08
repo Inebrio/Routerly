@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Chế độ",
+        "modePlaceholder": "Chọn một chế độ",
         "modes": {
           "always": "Luôn luôn",
           "savings": "Tiết kiệm"
         },
         "modeHint": {
+          "none": "Chọn cách xử lý mô hình đã phục vụ cuộc trò chuyện.",
           "always": "Giữ cuộc hội thoại ở mô hình đã phục vụ nó khi bộ nhớ đệm còn hiệu lực.",
           "savings": "Chỉ đổi mô hình khi khoản tiết kiệm dự kiến bù được chi phí ghi lại ngữ cảnh."
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "Khách hàng MCP",
       "hints": {
         "claudeCode": "Chạy cái này một lần, ở bất kỳ đâu. Claude Code lưu trữ máy chủ trong <code>~/.claude.json</code>.",
-        "claudeDesktop": "Đặt điều này trong <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (trên Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sau đó khởi động lại ứng dụng. Nó sinh ra CLI, vì vậy <code>routerly</code> phải nằm trên PATH của bạn.",
+        "claudeDesktop": "Đặt nội dung này vào <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (trên Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sau đó khởi động lại ứng dụng. Claude Desktop không tự truy cập được một URL từ xa, nên nó chạy <code>mcp-remote</code> như một cầu nối cục bộ: Node.js phải được cài đặt. Nếu ứng dụng không tìm thấy <code>npx</code>, hãy thay <code>command</code> bằng đường dẫn tuyệt đối của nó (<code>which npx</code>, hoặc <code>where npx.cmd</code> trên Windows).",
         "codex": "Đặt điều này trong <code>~/.codex/config.toml</code>. Codex đọc token từ môi trường, vì vậy xuất nó trong shell bạn bắt đầu Codex.",
         "opencode": "Đặt điều này trong <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Chạy cái này một lần. OpenClaw mặc định là giao vận sse, mà Routerly không phục vụ, vì vậy giao vận được đặt rõ ràng.",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Chuyển sang dự phòng",
         "failedModel": "Mô hình bị lỗi",
+        "skippedModel": "Bỏ qua mô hình (không gọi)",
+        "pausedConnection": "Kết nối đang tạm dừng",
+        "pausedUntil": "đến {{date}}",
         "decision": "Bước tiếp theo",
         "strategy": "Chiến lược",
         "reason": "Lý do",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "Không có mô hình quyết định nào. Thêm một mô hình trong Models."
     },
     "clear": "Xóa",
+    "closePanel": "Đóng bảng",
     "sortable": {
       "drag": "Kéo để sắp xếp lại",
       "moveUp": "Di chuyển mục {{n}} lên trên",
@@ -1116,7 +1122,6 @@
       "tokens": "Token truy cập"
     },
     "notifications": {
-      "close": "Đóng",
       "refresh": "Làm mới",
       "clear": "Xóa",
       "empty": "Không tìm thấy thông báo nào.",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "Hệ thống - tắt",
         "systemUpdateAvailable": "Hệ thống - cập nhật có sẵn",
         "systemPermissionsUnsafe": "Hệ thống – Quyền tệp không an toàn",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Ngân sách - hạn mức gần giới hạn",
+        "quotaExhausted": "Ngân sách - hạn mức đã cạn",
+        "quotaReset": "Ngân sách - hạn mức đã đặt lại",
         "quotaConsumptionHigh": "Ngân sách - mức tiêu thụ hạn ngạch cao",
         "quotaRateExceeded": "Token hạn mức trong 60 phút gần nhất",
         "cacheWritesExceeded": "Vượt mức ghi bộ nhớ đệm"
@@ -2957,7 +2962,18 @@
             "unknown": "Không có giá và chưa đặt"
           }
         },
-        "readingsMoved": "Số đọc hiện tại và mọi lần tạm dừng do giới hạn của nhà cung cấp nằm trên <pageLink>trang kết nối</pageLink>."
+        "readingsMoved": "Số đọc hiện tại và mọi lần tạm dừng do giới hạn của nhà cung cấp nằm trên <pageLink>trang kết nối</pageLink>.",
+        "alerts": {
+          "title": "Cảnh báo ngưỡng",
+          "hint": "Thông báo cho các kênh đăng ký sự kiện hạn mức, cả khi hạn mức cạn và được đặt lại. Chỉ các khung thời gian của gói đăng ký (5 giờ, 7 ngày).",
+          "percent": "Phần trăm",
+          "empty": "Không có cảnh báo ngưỡng",
+          "add": "Thêm ngưỡng",
+          "remove": "Xóa ngưỡng",
+          "range": "Nhập số nguyên từ 1 đến 100",
+          "duplicate": "Ngưỡng đã tồn tại",
+          "invalid": "Kiểm tra các cảnh báo ngưỡng"
+        }
       },
       "copilot": {
         "termsNote": "Tích hợp không chính thức: API của Copilot không được công bố tài liệu. Hãy kiểm tra gói của bạn và chính sách tổ chức có cho phép dùng qua gateway không. Một giấy phép Copilot chỉ dành cho một người.",
@@ -4075,6 +4091,8 @@
         "allRouters": "Tất cả bộ định tuyến",
         "allModels": "Tất cả mô hình",
         "allTokens": "Tất cả token",
+        "experiment": "Thử nghiệm",
+        "allExperiments": "Tất cả thử nghiệm",
         "resetFilters": "Đặt lại bộ lọc",
         "all": "Tất cả",
         "success": "Thành công",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "Token đầu vào được phục vụ từ bộ nhớ đệm",
     "noCacheData": "Không có lần gọi nào báo cáo dữ liệu bộ nhớ đệm",
     "cacheWrites": "Lần ghi bộ nhớ đệm trên mỗi tin nhắn",
-    "cacheWritesSub": "Token được ghi vào bộ nhớ đệm trên mỗi yêu cầu có ghi dữ liệu",
+    "cacheWritesSub": "Trung bình trên các yêu cầu báo cáo ghi bộ nhớ đệm, kể cả bằng 0",
     "switches": "Số lần đổi mô hình trên mỗi tác vụ",
     "switchesSub": "Số lần đổi mô hình trung bình giữa các lần gọi của một tác vụ",
     "routing": "Lần gọi định tuyến trên mỗi yêu cầu",

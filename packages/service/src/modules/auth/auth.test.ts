@@ -97,6 +97,23 @@ describe('authPlugin', () => {
     await app.close()
   })
 
+  // ROUT-1285: the OAuth probe endpoints registered by mcpHttpRoutes answer
+  // 404 themselves; the proxy auth must not turn them into 401 first.
+  it.each([
+    ['GET', '/.well-known/oauth-protected-resource'],
+    ['GET', '/.well-known/oauth-authorization-server'],
+    ['GET', '/.well-known/openid-configuration'],
+    ['GET', '/authorize'],
+    ['POST', '/token'],
+    ['POST', '/register'],
+  ])('lets %s %s through without auth (not 401)', async (method, url) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: method as 'GET' | 'POST', url })
+    // Unregistered here, so Fastify's own 404 — the point is it is not 401.
+    expect(res.statusCode).toBe(404)
+    await app.close()
+  })
+
   it('returns 401 when Authorization header is missing', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/v1/chat/completions' })

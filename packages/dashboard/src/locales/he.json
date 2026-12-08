@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "מצב",
+        "modePlaceholder": "בחרו מצב",
         "modes": {
           "always": "תמיד",
           "savings": "חיסכון"
         },
         "modeHint": {
+          "none": "בחרו מה לעשות עם המודל ששירת את השיחה.",
           "always": "משאיר את השיחה על המודל ששירת אותה כל עוד המטמון שלו בתוקף.",
           "savings": "מחליף מודל רק כשהחיסכון הצפוי מכסה את כתיבת ההקשר מחדש."
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "לקוח MCP",
       "hints": {
         "claudeCode": "הפעל זאת פעם אחת, בכל מקום. Claude Code שומר את השרת ב-<code>~/.claude.json</code>.",
-        "claudeDesktop": "הצב זאת ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ואז הפעל מחדש את האפליקציה. היא מפעילה את ה-CLI, כך ש-<code>routerly</code> חייב להיות ב-PATH שלך.",
+        "claudeDesktop": "הנח את זה ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ואז הפעל מחדש את האפליקציה. Claude Desktop אינו יכול להגיע לכתובת URL מרוחקת בעצמו, ולכן הוא מפעיל את <code>mcp-remote</code> כגשר מקומי: Node.js חייב להיות מותקן. אם האפליקציה אינה מוצאת את <code>npx</code>, החלף את <code>command</code> בנתיב המוחלט שלו (<code>which npx</code>, או <code>where npx.cmd</code> ב-Windows).",
         "codex": "הצב זאת ב-<code>~/.codex/config.toml</code>. Codex קורא את הטוקן מהסביבה, כך שיש לייצא אותו בשל שממנו אתה מפעיל את Codex.",
         "opencode": "הצב זאת ב-<code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "הפעל זאת פעם אחת. OpenClaw מוגדר כברירת מחדל להעברת sse, ש-Routerly לא מגיש, כך שההעברה נקבעת במפורש.",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "מעבר לגיבוי",
         "failedModel": "המודל שנכשל",
+        "skippedModel": "מודל דולג (לא נקרא)",
+        "pausedConnection": "החיבור מושהה",
+        "pausedUntil": "עד {{date}}",
         "decision": "הצעד הבא",
         "strategy": "אסטרטגיה",
         "reason": "סיבה",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "אין מודל החלטה זמין. הוסף אחד בדגמים."
     },
     "clear": "נקה",
+    "closePanel": "סגירת החלונית",
     "sortable": {
       "drag": "גרור לסדר מחדש",
       "moveUp": "הזז פריט {{n}} מעלה",
@@ -1116,7 +1122,6 @@
       "tokens": "אסימוני גישה"
     },
     "notifications": {
-      "close": "סגור",
       "refresh": "רענן",
       "clear": "נקה",
       "empty": "לא נמצאו התראות.",
@@ -1555,9 +1560,9 @@
         "systemShutdown": "מערכת – כיבוי",
         "systemUpdateAvailable": "מערכת – עדכון זמין",
         "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "תקציב – מכסה קרובה למגבלה",
+        "quotaExhausted": "תקציב – המכסה נוצלה",
+        "quotaReset": "תקציב – המכסה אופסה",
         "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה",
         "quotaRateExceeded": "תקציב – אסימוני מכסה ב-60 הדקות האחרונות",
         "cacheWritesExceeded": "תקציב – כתיבות למטמון חורגות"
@@ -2958,7 +2963,18 @@
             "unknown": "אין מחיר ולא הוגדר"
           }
         },
-        "readingsMoved": "הקריאות הנוכחיות וכל השהיה בגלל מגבלת הספק מופיעות ב<pageLink>דף החיבור</pageLink>."
+        "readingsMoved": "הקריאות הנוכחיות וכל השהיה בגלל מגבלת הספק מופיעות ב<pageLink>דף החיבור</pageLink>.",
+        "alerts": {
+          "title": "התראות סף",
+          "hint": "מודיע לערוצים הרשומים לאירועי מכסה, גם כשהמכסה נגמרת ומתאפסת. חלונות מינוי בלבד (5 שעות, 7 ימים).",
+          "percent": "אחוז",
+          "empty": "אין התראות סף",
+          "add": "הוספת סף",
+          "remove": "הסרת סף",
+          "range": "יש להזין מספר שלם בין 1 ל-100",
+          "duplicate": "הסף כבר קיים",
+          "invalid": "יש לבדוק את התראות הסף"
+        }
       },
       "copilot": {
         "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
@@ -4076,6 +4092,8 @@
         "allRouters": "כל הנתבים",
         "allModels": "כל המודלים",
         "allTokens": "כל הטוקנים",
+        "experiment": "ניסוי",
+        "allExperiments": "כל הניסויים",
         "resetFilters": "אפס מסננים",
         "all": "הכל",
         "success": "הצלחה",
@@ -4403,7 +4421,7 @@
     "hitRateTokens": "טוקנים של קלט שהוגשו מהמטמון",
     "noCacheData": "שום קריאה לא דיווחה על נתוני מטמון",
     "cacheWrites": "כתיבות למטמון להודעה",
-    "cacheWritesSub": "טוקנים שנכתבו למטמון לכל בקשה שכתבה משהו",
+    "cacheWritesSub": "ממוצע על הבקשות שמדווחות על כתיבה למטמון, כולל אפסים",
     "switches": "החלפות מודל למשימה",
     "switchesSub": "החלפות מודל ממוצעות בין הקריאות של משימה",
     "routing": "קריאות ניתוב לכל בקשה",

@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Velg en modus",
         "modes": {
           "always": "Alltid",
           "savings": "Besparelse"
         },
         "modeHint": {
+          "none": "Velg hva som skal skje med modellen som betjente samtalen.",
           "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
           "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP-klient",
       "hints": {
         "claudeCode": "Kjør dette en gang, hvor som helst. Claude Code lagrer serveren i <code>~/.claude.json</code>.",
-        "claudeDesktop": "Legg dette i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), og start deretter appen på nytt. Den starter CLI-en, så <code>routerly</code> må være i PATH-en din.",
+        "claudeDesktop": "Legg dette inn i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) og start appen på nytt. Claude Desktop kan ikke nå en ekstern URL på egen hånd, så det starter <code>mcp-remote</code> opp som en lokal bro: Node.js må være installert. Hvis appen ikke finner <code>npx</code>, bytt ut <code>command</code> med den absolutte stien (<code>which npx</code>, eller <code>where npx.cmd</code> på Windows).",
         "codex": "Legg dette i <code>~/.codex/config.toml</code>. Codex leser tokenet fra miljøet, så eksporter det i skallet du starter Codex fra.",
         "opencode": "Legg dette i <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Kjør dette en gang. OpenClaw bruker som standard sse-transporten, som Routerly ikke betjener, så transporten er satt eksplisitt.",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Reservebytte",
         "failedModel": "Modellen som feilet",
+        "skippedModel": "Modell hoppet over (ikke kalt)",
+        "pausedConnection": "Tilkobling satt på pause",
+        "pausedUntil": "til {{date}}",
         "decision": "Neste steg",
         "strategy": "Strategi",
         "reason": "Årsak",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "Ingen beslutningsmodell tilgjengelig. Legg til en i Modeller."
     },
     "clear": "Tøm",
+    "closePanel": "Lukk panelet",
     "sortable": {
       "drag": "Dra for å omorganisere",
       "moveUp": "Flytt element {{n}} opp",
@@ -1116,7 +1122,6 @@
       "tokens": "Tilgangstokener"
     },
     "notifications": {
-      "close": "Lukk",
       "refresh": "Oppfrisk",
       "clear": "Slett",
       "empty": "Ingen varsler funnet.",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "System - avslutning",
         "systemUpdateAvailable": "System - oppdatering tilgjengelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheter",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budsjett - kvote nær grensen",
+        "quotaExhausted": "Budsjett - kvote brukt opp",
+        "quotaReset": "Budsjett - kvote tilbakestilt",
         "quotaConsumptionHigh": "Budsjett - høyt kvoteforbruk",
         "quotaRateExceeded": "Kvotetokens de siste 60 minuttene",
         "cacheWritesExceeded": "Cacheskrivinger overskredet"
@@ -2957,7 +2962,18 @@
             "unknown": "Ingen pris og ikke satt"
           }
         },
-        "readingsMoved": "Gjeldende avlesninger og en eventuell pause på grunn av leverandørens grense finnes på <pageLink>tilkoblingssiden</pageLink>."
+        "readingsMoved": "Gjeldende avlesninger og en eventuell pause på grunn av leverandørens grense finnes på <pageLink>tilkoblingssiden</pageLink>.",
+        "alerts": {
+          "title": "Terskelvarsler",
+          "hint": "Varsler kanalene som abonnerer på kvotehendelser, også når kvoten er brukt opp og tilbakestilles. Bare abonnementsvinduer (5 timer, 7 dager).",
+          "percent": "Prosent",
+          "empty": "Ingen terskelvarsler",
+          "add": "Legg til terskel",
+          "remove": "Fjern terskel",
+          "range": "Skriv inn et heltall fra 1 til 100",
+          "duplicate": "Terskelen finnes allerede",
+          "invalid": "Kontroller terskelvarslene"
+        }
       },
       "copilot": {
         "termsNote": "Uoffisiell integrasjon: Copilot-API-et er ikke offentlig dokumentert. Kontroller at abonnementet ditt og organisasjonens retningslinjer tillater bruk via en gateway. En Copilot-lisens er for én person.",
@@ -4075,6 +4091,8 @@
         "allRouters": "Alle rutere",
         "allModels": "Alle modeller",
         "allTokens": "Alle tokener",
+        "experiment": "Eksperiment",
+        "allExperiments": "Alle eksperimenter",
         "resetFilters": "Tilbakestill filtrer",
         "all": "Alle",
         "success": "Suksess",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "Inndatatokens levert fra cachen",
     "noCacheData": "Ingen anrop har rapportert cachedata",
     "cacheWrites": "Cacheskrivinger per melding",
-    "cacheWritesSub": "Cachetokens skrevet per forespørsel som skrev noen",
+    "cacheWritesSub": "Gjennomsnitt over forespørsler som rapporterer cacheskriving, nuller inkludert",
     "switches": "Modellbytter per oppgave",
     "switchesSub": "Gjennomsnittlige modellbytter mellom anropene i en oppgave",
     "routing": "Rutinganrop per forespørsel",

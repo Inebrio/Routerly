@@ -148,6 +148,7 @@ ${legacyMcp ? `  ${base} create agent --scope router:read,token:write\n` : '  ro
         console.log(chalk.yellow(created.token));
         console.log(chalk.gray(`  ID:      ${created.id}`));
         if (created.expiresAt) console.log(chalk.gray(`  Expires: ${fmt(created.expiresAt)}`));
+        if (audience === 'mcp') console.log(chalk.gray(`\nNext: configure your MCP clients with: routerly mcp connect`));
       } catch (err) {
         fail(err);
       }

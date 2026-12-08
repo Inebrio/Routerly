@@ -1587,6 +1587,23 @@ describe('TraceEntryRenderer — router:fallback (ROUT-1066)', () => {
     expect(text).toMatch(/Retry number\s*2/);
   });
 
+  it('names the paused connection, its reset date and limit; a skipped model reads as not called (ROUT-1034)', () => {
+    const until = Date.UTC(2026, 11, 9, 3, 0);
+    const pause = { connectionId: 'c1', connection: 'Anthropic Fabio', until, reason: 'provider-limit', window: 'unified-5h', origin: 'provider' };
+    const skipped = box({ action: 'next', model: 'sonnet', reason: 'cooldown', skipped: true, pause });
+    expect(skipped).toContain('Model skipped (not called)');
+    expect(skipped).not.toContain('Failed model');
+    expect(skipped).not.toContain('cooldown');
+    expect(skipped).toContain('Anthropic Fabio');
+    expect(skipped).toContain(`until ${new Date(until).toLocaleString()}`);
+    expect(skipped).toContain('Provider limit');
+    expect(skipped).not.toContain('common.trace');
+    cleanup();
+    const failed = box({ action: 'next', model: 'opus', reason: 'HTTP 429', pause });
+    expect(failed).toContain('HTTP 429');
+    expect(failed).toContain('Anthropic Fabio');
+  });
+
   it('values written by another version are shown as they are, never as a translation key', () => {
     const text = box({ action: 'teleport', strategy: 'coin-toss' });
     expect(text).toContain('teleport');

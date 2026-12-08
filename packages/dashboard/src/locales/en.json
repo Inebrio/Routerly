@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Choose a mode",
         "modes": {
           "always": "Always",
           "savings": "Savings"
         },
         "modeHint": {
+          "none": "Choose what to do with the model that served the conversation.",
           "always": "Keeps the conversation on the model that served it while its cache is valid.",
           "savings": "Switches model only when the expected saving pays for rewriting the context."
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP client",
       "hints": {
         "claudeCode": "Run this once, anywhere. Claude Code stores the server in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. It spawns the CLI, so <code>routerly</code> must be on your PATH.",
+        "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. Claude Desktop cannot reach a remote URL by itself, so it spawns <code>mcp-remote</code> as a local bridge: Node.js must be installed. If the app cannot find <code>npx</code>, replace <code>command</code> with its absolute path (<code>which npx</code>, or <code>where npx.cmd</code> on Windows).",
         "codex": "Put this in <code>~/.codex/config.toml</code>. Codex reads the token from the environment, so export it in the shell you start Codex from.",
         "opencode": "Put this in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Run this once. OpenClaw defaults to the sse transport, which Routerly does not serve, so the transport is set explicitly.",
@@ -919,6 +921,9 @@
       "fallback": {
         "title": "Fallback",
         "failedModel": "Failed model",
+        "skippedModel": "Model skipped (not called)",
+        "pausedConnection": "Connection paused",
+        "pausedUntil": "until {{date}}",
         "decision": "Next step",
         "strategy": "Strategy",
         "reason": "Reason",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "No decision model available. Add one in $t(app.nav.models)."
     },
     "clear": "Clear",
+    "closePanel": "Close panel",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -1116,7 +1122,6 @@
       "tokens": "Access tokens"
     },
     "notifications": {
-      "close": "Close",
       "refresh": "Refresh",
       "clear": "Clear",
       "empty": "No notifications found.",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "System – Shutdown",
         "systemUpdateAvailable": "System – Update available",
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Quota near limit",
+        "quotaExhausted": "Budget – Quota exhausted",
+        "quotaReset": "Budget – Quota reset",
         "quotaConsumptionHigh": "Budget – Quota consumption high",
         "quotaRateExceeded": "Budget – Quota tokens in the last 60 minutes",
         "cacheWritesExceeded": "Budget – Cache writes exceeded"
@@ -2957,7 +2962,18 @@
             "unknown": "No price and not set"
           }
         },
-        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>."
+        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>.",
+        "alerts": {
+          "title": "Alert thresholds",
+          "hint": "Notifies the channels subscribed to quota events, also when the quota runs out and resets. Subscription windows only (5 hours, 7 days).",
+          "percent": "Percentage",
+          "empty": "No alert thresholds",
+          "add": "Add threshold",
+          "remove": "Remove threshold",
+          "range": "Enter a whole number from 1 to 100",
+          "duplicate": "Threshold already set",
+          "invalid": "Check the alert thresholds"
+        }
       },
       "copilot": {
         "termsNote": "Unofficial integration: the Copilot API is not publicly documented. Check that your plan and your organization's policy allow use through a gateway. A Copilot seat is for one person.",
@@ -4075,6 +4091,8 @@
         "allRouters": "All routers",
         "allModels": "All models",
         "allTokens": "All tokens",
+        "experiment": "Experiment",
+        "allExperiments": "All experiments",
         "resetFilters": "Reset filters",
         "all": "All",
         "success": "Success",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "Input tokens served from the cache",
     "noCacheData": "No call reported cache data",
     "cacheWrites": "Cache writes per message",
-    "cacheWritesSub": "Cache tokens written per request that wrote some",
+    "cacheWritesSub": "Average over the requests that report cache writes, zeros included",
     "switches": "Model changes per task",
     "switchesSub": "Average model changes between the calls of a task",
     "routing": "Routing calls per request",

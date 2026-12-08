@@ -3156,6 +3156,57 @@ describe('GET /api/usage', () => {
     })
   })
 
+  describe('experimentIds filter (ROUT-1021)', () => {
+    const now = new Date().toISOString()
+    const base = { timestamp: now, routerId: 'p1', modelId: 'm1', inputTokens: 10, outputTokens: 5, cost: 0.1, outcome: 'success', latencyMs: 100 }
+    const records = [
+      { ...base, id: 'a', tokenId: 'x1', experimentId: 'e1', experimentVariantId: 'v1' },
+      { ...base, id: 'b', tokenId: 'x2', experimentId: 'e2', experimentVariantId: 'v2' },
+      { ...base, id: 'plain', tokenId: 't1' },
+      // On e1's token, left without experimentId by the attribution migration (variant not unique).
+      { ...base, id: 'legacy', tokenId: 'x1' },
+      // Experiment deleted since: its calls stay and are listed in deletedExperimentIds.
+      { ...base, id: 'gone', tokenId: 'x9', experimentId: 'old' },
+    ]
+    const experiments = [{ id: 'e1', name: 'E1', tokens: [{ id: 'x1' }] }, { id: 'e2', name: 'E2', tokens: [{ id: 'x2' }] }]
+    const get = async (qs: string) => {
+      setupAdminAuth()
+      mockReadConfig.mockImplementation(async (t: string) => {
+        if (t === 'users') return [adminUser]
+        if (t === 'roles') return []
+        if (t === 'usage') return records
+        if (t === 'experiments') return experiments
+        return []
+      })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: `/api/usage?${qs}`, headers: adminAuthHeaders() })
+      await app.close()
+      return JSON.parse(res.body)
+    }
+
+    it('keeps only the calls of the given experiment, totals included', async () => {
+      const b = await get('experimentIds=e1')
+      expect(b.records.map((r: any) => r.id).sort()).toEqual(['a', 'legacy'])
+      expect(b.summary.totalCalls).toBe(2)
+    })
+
+    it('accepts several experiments and never matches calls outside an experiment', async () => {
+      const b = await get('experimentIds=e1,e2')
+      expect(b.records.map((r: any) => r.id).sort()).toEqual(['a', 'b', 'legacy'])
+    })
+
+    it('a deleted experiment is listed in deletedExperimentIds and its calls stay filterable', async () => {
+      expect((await get('period=all')).deletedExperimentIds).toEqual(['old'])
+      const b = await get('experimentIds=old')
+      expect(b.records.map((r: any) => r.id)).toEqual(['gone'])
+      expect(b.deletedExperimentIds).toEqual(['old'])
+    })
+
+    it('an unknown experiment returns no calls', async () => {
+      expect((await get('experimentIds=nope')).summary.totalCalls).toBe(0)
+    })
+  })
+
   describe('savings block (T61)', () => {
     const now = new Date().toISOString()
     // cheap: $1/$2 per 1M — expensive: $10/$20 per 1M
@@ -3361,6 +3412,12 @@ describe('GET /api/usage', () => {
       const s = (await get('')).summary
       expect(s.ttftSamples).toBe(3) // a, b, c
       expect(s.ttftMedianMs).toBe(20)
+      expect(s.ttftP95Ms).toBe(90)
+    })
+
+    it('leaves out the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', async () => {
+      const s = (await get('', [...records, { ...base, id: 'old', outcome: 'success', callType: 'completion', latencyMs: 2028, ttftMs: 2028 }])).summary
+      expect(s.ttftSamples).toBe(3)
       expect(s.ttftP95Ms).toBe(90)
     })
 
@@ -12738,8 +12795,44 @@ describe('GET /api/leaderboard', () => {
     expect(e.avgCostPer1kTokens).toBeCloseTo(0.015)
     expect(e.avgLatencyMs).toBe(1000)
     expect(e.p95LatencyMs).toBe(1000)
-    expect(e.tokensPerSec).toBeCloseTo(1000)
+    // Not streamed: no generation speed, null and never totalTokens / latency (ROUT-1297).
+    expect(e.tokensPerSec).toBeNull()
     expect(e.trend).toHaveLength(7)
+  })
+
+  describe('tokensPerSec: average generation speed of the measurable calls (ROUT-1297)', () => {
+    const lb = async (usage: any[]) => {
+      setupLb([{ id: 'm', name: 'M', provider: 'openai' }], usage)
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: '/api/leaderboard', headers: adminAuthHeaders() })
+      await app.close()
+      return res.json()[0]
+    }
+    // 192 output tokens over 3 s after the first output chunk = 64 tok/s.
+    const streamed = (o: Partial<any> = {}) => rec({ outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, ...o })
+
+    it('only non-streamed calls: null, not 0', async () => {
+      expect((await lb([rec({}), rec({ ttftMs: 1000 })])).tokensPerSec).toBeNull()
+    })
+
+    it('old streamed record in a single chunk (no outputChunks, inflated stored speed): excluded, null', async () => {
+      expect((await lb([rec({ outputTokens: 192, latencyMs: 2000, ttftMs: 1990, tokensPerSec: 19200 })])).tokensPerSec).toBeNull()
+    })
+
+    it('old + new: average of the new measurable calls only', async () => {
+      const e = await lb([
+        streamed(),
+        streamed({ outputTokens: 96 }), // 32 tok/s
+        rec({ outputTokens: 192, latencyMs: 2000, ttftMs: 1990, tokensPerSec: 19200 }),
+        rec({ tokensPerSec: 56837 }),
+      ])
+      expect(e.tokensPerSec).toBe(48)
+    })
+
+    it('failed and single-chunk calls do not count', async () => {
+      const e = await lb([streamed(), streamed({ outcome: 'error' }), streamed({ outputChunks: 1 })])
+      expect(e.tokensPerSec).toBe(64)
+    })
   })
 
   it('computes success rate from mixed outcomes', async () => {
@@ -12855,6 +12948,21 @@ describe('GET /api/leaderboard', () => {
     const res = await app.inject({ method: 'GET', url: '/api/leaderboard', headers: adminAuthHeaders() })
     await app.close()
     expect(res.statusCode).toBe(403)
+  })
+
+  it('a viewer (report:read) reads it, tokensPerSec included (ROUT-1297)', async () => {
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [{ id: 'viewer-id', email: 'v@e.com', roleId: 'viewer', routerIds: ['p1'] }]
+      if (t === 'roles') return []
+      if (t === 'usage') return [rec({ outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40 })]
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/leaderboard', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()[0].tokensPerSec).toBe(64)
   })
 
   it('returns 401 without auth', async () => {

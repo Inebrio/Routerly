@@ -769,40 +769,20 @@ describe('llmChat — additional branches', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ inputTokens: 0, outputTokens: 0, outcome: 'success' }))
   })
 
-  it('emits tokensPerSec=0 when latencyMs=0 (covers latencyMs > 0 false branch)', async () => {
-    // Line 172: latencyMs > 0 ? ... : 0 — force latencyMs to 0 by making Date.now constant
+  it('writes no ttftMs and no tokensPerSec for a non-streamed chat call, trace and record (ROUT-1297)', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const emitted: any[] = []
-    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
-    const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
-    const now = Date.now()
-    const spy = vi.spyOn(Date, 'now').mockReturnValue(now)
-    try {
-      await llmChat({ messages: [] } as any, makeModel(), ctx)
-    } finally {
-      spy.mockRestore()
-    }
-    const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.tokensPerSec).toBe(0)
-  })
-
-  it('line 243: tokensPerSec > 0 when latencyMs > 0 in llmChat (true branch)', async () => {
-    mockIsAllowed.mockResolvedValue(true)
-    const emitted: any[] = []
-    const resp = { ...makeChatResponse(), usage: { prompt_tokens: 10, completion_tokens: 5 } }
+    const resp = { ...makeChatResponse(), usage: { prompt_tokens: 115074, completion_tokens: 192 } }
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(resp) } as any)
-    const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
-    let call = 0
-    const spy = vi.spyOn(Date, 'now').mockImplementation(() => call++ === 0 ? 1000 : 1100)
-    try {
-      await llmChat({ messages: [] } as any, makeModel(), ctx)
-    } finally {
-      spy.mockRestore()
-    }
-    const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.tokensPerSec).toBeGreaterThan(0)
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const success = emitted.find(e => e.message === 'model:success')
+    expect(success?.details).not.toHaveProperty('tokensPerSec')
+    expect(success?.details).not.toHaveProperty('ttftMs')
+    expect(success?.details?.latencyMs).toEqual(expect.any(Number))
+    const record = mockTrackUsage.mock.calls.at(-1)![0]
+    expect(record).not.toHaveProperty('ttftMs')
+    expect(record).not.toHaveProperty('outputChunks')
   })
-
   it('uses model.cost.cachePerMillion when set (covers cachePerMillion ?? inputPerMillion branch)', async () => {
     // Line 177: model.cost.cachePerMillion ?? model.cost.inputPerMillion
     mockIsAllowed.mockResolvedValue(true)
@@ -967,49 +947,89 @@ describe('llmStream — additional branches', () => {
     expect(successEntry?.details?.cachedInputTokens).toBeUndefined()
   })
 
-  it('emits tokensPerSec=0 when latencyMs=0 in stream (line 397 false branch)', async () => {
-    // latencyMs > 0 ? ... : 0 — force Date.now to be constant so latencyMs = 0
-    mockIsAllowed.mockResolvedValue(true)
-    const emitted: any[] = []
-    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'ok' } }] })) } as any)
-    const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
-    const now = Date.now()
-    const spy = vi.spyOn(Date, 'now').mockReturnValue(now)
-    try {
-      const result = await llmStream({ messages: [] } as any, makeModel(), ctx)
-      for await (const _ of result.chunks) { /* consume */ }
-    } finally {
-      spy.mockRestore()
+  describe('first output chunk and output chunks (ROUT-1297)', () => {
+    // A clock that moves 100 ms at every read: each received chunk is later than the previous one.
+    const ticking = () => { let t = 1000; return vi.spyOn(Date, 'now').mockImplementation(() => (t += 100)) }
+    async function run(...chunks: any[]) {
+      mockIsAllowed.mockResolvedValue(true)
+      const emitted: any[] = []
+      mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream(...chunks)) } as any)
+      const spy = ticking()
+      let returned: number
+      try {
+        const result = await llmStream({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+        returned = result.ttftMs
+        for await (const _ of result.chunks) { /* consume */ }
+      } finally {
+        spy.mockRestore()
+      }
+      return { returned, record: mockTrackUsage.mock.calls.at(-1)![0], success: emitted.find(e => e.message === 'model:success')?.details }
     }
-    const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.tokensPerSec).toBe(0)
-  })
+    const usage = { usage: { prompt_tokens: 115074, completion_tokens: 192 } }
 
-  it('line 487: tokensPerSec > 0 when latencyMs > 0 in llmStream (true branch)', async () => {
-    mockIsAllowed.mockResolvedValue(true)
-    const emitted: any[] = []
-    // Two chunks: content chunk + usage chunk at root level
-    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream(
-      { choices: [{ delta: { content: 'ok' } }] },
-      { usage: { prompt_tokens: 10, completion_tokens: 5 } },  // root-level usage
-    )) } as any)
-    const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
-    // First Date.now() call = t0 (1000), all subsequent = 1100 so latencyMs = 100
-    let firstCall = true
-    const spy = vi.spyOn(Date, 'now').mockImplementation(() => {
-      if (firstCall) { firstCall = false; return 1000 }
-      return 1100
+    it('text: ttft at the first text chunk, chunks counted, speed on output tokens only', async () => {
+      const { returned, record, success } = await run(
+        { choices: [{ delta: { content: 'a' } }] }, { choices: [{ delta: { content: 'b' } }] }, { choices: [{ delta: { content: 'c' } }] }, usage)
+      expect(record.ttftMs).toBe(returned)
+      expect(record.outputChunks).toBe(3)
+      expect(success.ttftMs).toBe(record.ttftMs)
+      expect(success.outputChunks).toBe(3)
+      const generationSec = (record.latencyMs - record.ttftMs!) / 1000
+      expect(success.tokensPerSec).toBe(Math.round((192 / generationSec) * 10) / 10)
     })
-    try {
-      const result = await llmStream({ messages: [] } as any, makeModel(), ctx)
-      for await (const _ of result.chunks) { /* consume */ }
-    } finally {
-      spy.mockRestore()
-    }
-    const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.tokensPerSec).toBeGreaterThan(0)
-  })
 
+    it('thinking + text: thinking chunks are output', async () => {
+      const { record } = await run(
+        { choices: [{ delta: { thinking: 'hmm' } }] }, { choices: [{ delta: { content: 'ok' } }] }, usage)
+      expect(record.outputChunks).toBe(2)
+      expect(record.ttftMs).toEqual(expect.any(Number))
+    })
+
+    it('tool call only: name and arguments chunks are output, speed computed', async () => {
+      const { record, success } = await run(
+        { choices: [{ delta: { tool_calls: [{ index: 0, id: 't1', function: { name: 'read_file', arguments: '' } }] } }] },
+        { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '{"path":' } }] } }] },
+        { choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '"a"}' } }] } }] }, usage)
+      expect(record.outputChunks).toBe(3)
+      expect(success.tokensPerSec).toBeGreaterThan(0)
+    })
+
+    it('hidden reasoning (reasoning_tokens without thinking chunks) is recorded and left out of the speed', async () => {
+      const { record, success } = await run(
+        { choices: [{ delta: { content: 'a' } }] }, { choices: [{ delta: { content: 'b' } }] },
+        { usage: { prompt_tokens: 13, completion_tokens: 218, completion_tokens_details: { reasoning_tokens: 192 } } })
+      expect(record.hiddenReasoningTokens).toBe(192)
+      const generationSec = (record.latencyMs - record.ttftMs!) / 1000
+      expect(success.tokensPerSec).toBe(Math.round((26 / generationSec) * 10) / 10)
+    })
+
+    it('reasoning streamed as thinking is not hidden', async () => {
+      const { record } = await run(
+        { choices: [{ delta: { thinking: 'hmm' } }] }, { choices: [{ delta: { content: 'b' } }] },
+        { usage: { prompt_tokens: 13, completion_tokens: 218, completion_tokens_details: { reasoning_tokens: 192 } } })
+      expect(record).not.toHaveProperty('hiddenReasoningTokens')
+    })
+
+    it('one output chunk: ttft and outputChunks 1, no speed', async () => {
+      const { record, success } = await run({ choices: [{ delta: { content: 'whole answer' } }] }, usage)
+      expect(record.outputChunks).toBe(1)
+      expect(record.ttftMs).toEqual(expect.any(Number))
+      expect(success).not.toHaveProperty('tokensPerSec')
+    })
+
+    it('role-only first chunk: ttft starts at the first chunk with content, not at the role chunk', async () => {
+      const { returned, record } = await run(
+        { choices: [{ delta: { role: 'assistant' } }] }, { choices: [{ delta: { content: 'a' } }] }, { choices: [{ delta: { content: 'b' } }] }, usage)
+      expect(record.ttftMs).toBeGreaterThan(returned)
+      expect(record.outputChunks).toBe(2)
+    })
+
+    it('no output chunk at all: no ttftMs, no outputChunks', async () => {
+      const { record } = await run({ choices: [{ delta: { role: 'assistant' } }] }, { choices: [{ delta: {}, finish_reason: 'stop' }] })
+      expect(record).not.toHaveProperty('ttftMs')
+      expect(record).not.toHaveProperty('outputChunks')
+    })
+  })
   it('includes endUserId, sessionId, tags in stream generator trackUsage (lines 522-524)', async () => {
     mockIsAllowed.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'ok' } }] })) } as any)
@@ -1097,23 +1117,16 @@ describe('llmMessages — additional branches', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ traceId: 'msg-budget-trace', errorMessage: 'budget_exceeded' }))
   })
 
-  it('emits tokensPerSec=0 when latencyMs=0 in messages (line 485 false branch)', async () => {
-    // Line 485: latencyMs > 0 ? ... : 0
+  it('writes no ttftMs and no tokensPerSec for a messages call, trace and record (ROUT-1297)', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const emitted: any[] = []
     mockGetProvider.mockReturnValue({ messages: vi.fn().mockResolvedValue(makeMessagesResponse()) } as any)
-    const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
-    const now = Date.now()
-    const spy = vi.spyOn(Date, 'now').mockReturnValue(now)
-    try {
-      await llmMessages({ messages: [] } as any, makeModel(), ctx)
-    } finally {
-      spy.mockRestore()
-    }
-    const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.tokensPerSec).toBe(0)
+    await llmMessages({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const success = emitted.find(e => e.message === 'model:success')
+    expect(success?.details).not.toHaveProperty('tokensPerSec')
+    expect(success?.details).not.toHaveProperty('ttftMs')
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).not.toHaveProperty('ttftMs')
   })
-
   it('keeps a reported cachedInputTokens of 0 in the messages success entry', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const emitted: any[] = []
@@ -1257,23 +1270,6 @@ describe('llmMessages', () => {
     await llmMessages({ messages: [] } as any, makeModel(), ctx)
     const successEntry = emitted.find(e => e.message === 'model:success')
     expect(successEntry?.details?.cachedInputTokens).toBe(30)
-  })
-
-  it('line 578: tokensPerSec > 0 when latencyMs > 0 (true branch)', async () => {
-    mockIsAllowed.mockResolvedValue(true)
-    const emitted: any[] = []
-    mockGetProvider.mockReturnValue({ messages: vi.fn().mockResolvedValue(makeMessagesResponse()) } as any)
-    const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
-    // Make Date.now return different values so latencyMs > 0
-    let call = 0
-    const spy = vi.spyOn(Date, 'now').mockImplementation(() => call++ === 0 ? 1000 : 1100)
-    try {
-      await llmMessages({ messages: [] } as any, makeModel(), ctx)
-    } finally {
-      spy.mockRestore()
-    }
-    const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.tokensPerSec).toBeGreaterThan(0)
   })
 
   it('includes endUserId, sessionId, tags, guardrailTriggered, piiRedacted in messages success trackUsage (lines 617-621)', async () => {

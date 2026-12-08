@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mód",
+        "modePlaceholder": "Válasszon módot",
         "modes": {
           "always": "Mindig",
           "savings": "Megtakarítás"
         },
         "modeHint": {
+          "none": "Válassza ki, mi történjen a beszélgetést kiszolgáló modellel.",
           "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
           "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP kliens",
       "hints": {
         "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
-        "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windows-on: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A CLI-t indítja, így a <code>routerly</code> debe an PATH-n van.",
+        "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windowson: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A Claude Desktop nem ér el távoli URL-t saját maga, ezért <code>mcp-remote</code>-ot indít helyi hídként: a Node.js-nek telepítve kell lennie. Ha az alkalmazás nem találja az <code>npx</code> parancsot, cserélje le a <code>command</code> értékét az abszolút útvonalra (<code>which npx</code>, Windowson <code>where npx.cmd</code>).",
         "codex": "Helyezze ezt a <code>~/.codex/config.toml</code> fájlba. A Codex beolvassa a tokent a környezetből, így exportálja azt a shell-ben, ahonnan elindítja a Codex-et.",
         "opencode": "Helyezze ezt a <code>~/.config/opencode/opencode.json</code> fájlba.",
         "openclaw": "Futtassa ezt egyszer. Az OpenClaw az sse szállítást akciózza alapértelmezésként, amely a Routerly nem szolgálja, így a szállító explicit módon van beállítva.",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Tartalékra váltás",
         "failedModel": "Hibázó modell",
+        "skippedModel": "Kihagyott modell (nem hívva)",
+        "pausedConnection": "Kapcsolat szüneteltetve",
+        "pausedUntil": "eddig: {{date}}",
         "decision": "Következő lépés",
         "strategy": "Stratégia",
         "reason": "Ok",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
+    "closePanel": "Panel bezárása",
     "sortable": {
       "drag": "Húzd az átrendezéshez",
       "moveUp": "Mozdítsd feljebb a(z) {{n}} elemet",
@@ -1116,7 +1122,6 @@
       "tokens": "Elérési tokenek"
     },
     "notifications": {
-      "close": "Bezárás",
       "refresh": "Frissítés",
       "clear": "Törlés",
       "empty": "Nincs találat értesítés.",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "Rendszer – Leállítás",
         "systemUpdateAvailable": "Rendszer – Frissítés elérhető",
         "systemPermissionsUnsafe": "Rendszer – Nem biztonságos fájlengedélyek",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Költségvetés – Kvóta közel a határhoz",
+        "quotaExhausted": "Költségvetés – Kvóta elfogyott",
+        "quotaReset": "Költségvetés – Kvóta visszaállítva",
         "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
         "quotaRateExceeded": "Költségvetés – Kvótatokenek az utolsó 60 percben",
         "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
@@ -2957,7 +2962,18 @@
             "unknown": "Nincs ár, és nincs beállítva"
           }
         },
-        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók."
+        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók.",
+        "alerts": {
+          "title": "Küszöbértesítések",
+          "hint": "Értesíti a kvótaeseményekre feliratkozott csatornákat, a kvóta elfogyásakor és visszaállásakor is. Csak előfizetési ablakok (5 óra, 7 nap).",
+          "percent": "Százalék",
+          "empty": "Nincsenek küszöbértesítések",
+          "add": "Küszöb hozzáadása",
+          "remove": "Küszöb eltávolítása",
+          "range": "Adj meg egy egész számot 1 és 100 között",
+          "duplicate": "A küszöb már létezik",
+          "invalid": "Ellenőrizd a küszöbértesítéseket"
+        }
       },
       "copilot": {
         "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",
@@ -4075,6 +4091,8 @@
         "allRouters": "Az összes útválasztó",
         "allModels": "Az összes modell",
         "allTokens": "Az összes token",
+        "experiment": "Kísérlet",
+        "allExperiments": "Minden kísérlet",
         "resetFilters": "Szűrők visszaállítása",
         "all": "Összes",
         "success": "Siker",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "A gyorsítótárból kiszolgált bemeneti tokenek",
     "noCacheData": "Egyetlen hívás sem jelentett gyorsítótár-adatot",
     "cacheWrites": "Gyorsítótár-írások üzenetenként",
-    "cacheWritesSub": "A gyorsítótárba írt tokenek azon kérésenként, amely írt valamit",
+    "cacheWritesSub": "Átlag a gyorsítótár-írást jelentő kérésekre, a nullákkal együtt",
     "switches": "Modellváltások feladatonként",
     "switchesSub": "Átlagos modellváltások egy feladat hívásai között",
     "routing": "Útválasztó hívások kérésenként",

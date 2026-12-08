@@ -68,7 +68,7 @@ function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
 
 /** Same shape as `summary.cacheSwitch` of GET /api/usage (ROUT-1108). */
 interface CacheSwitchFigures {
-  uncachedInputTokens: number;
+  uncachedInputTokens: number | null;
   switches: number;
   rewrittenTokens: number;
   unknownTokenSwitches: number;
@@ -470,10 +470,11 @@ Examples:
     .option('--session-id <id>', 'Filter by session ID')
     .option('--end-user <id>', 'Filter by end-user ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--experiment <id>', 'Filter by experiment ID: the calls made with its token (comma-separated for several)')
     .option('--tag <key=value>', 'Filter by tag (key=value)')
     .option('--cache-switch', 'Only calls that moved their conversation to another model and rewrote its cached context')
     .option('--json', 'Output as JSON')
-    .action(async (opts: { period: string; from?: string; to?: string; groupBy?: UsageGroupBy; compare?: boolean; router?: string; type?: string; auxiliary?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
+    .action(async (opts: { period: string; from?: string; to?: string; groupBy?: UsageGroupBy; compare?: boolean; router?: string; type?: string; auxiliary?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; experiment?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
       try {
         if (opts.compare && !opts.groupBy) throw new Error('--compare needs --group-by');
         const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : opts.period });
@@ -486,6 +487,7 @@ Examples:
         if (opts.sessionId) params.set('sessionId', opts.sessionId);
         if (opts.endUser) params.set('endUserId', opts.endUser);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.experiment) params.set('experimentIds', opts.experiment);
         if (opts.tag) {
           const [key, value] = opts.tag.split('=');
           if (key && value) params.set(`tag[${key}]`, value);
@@ -552,7 +554,7 @@ Examples:
         if (cs && (cs.switches > 0 || opts.cacheSwitch)) {
           // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/d.
           const tokens = (n: number, unknown: number) => `${n.toLocaleString('en-US')} tokens${unknown ? ` (${unknown} without count)` : ''}`;
-          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${cs.uncachedInputTokens.toLocaleString('en-US')} tokens`));
+          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${fmtCache(cs.uncachedInputTokens)} tokens`));
         }
 
         // What `--type` has to choose from in this window (T210): the flag takes
@@ -594,14 +596,16 @@ The alert of a router is set with \`routerly router edit <router> --quota-alert 
     .option('--to <date>', 'End date of a custom period (YYYY-MM-DD or ISO time)')
     .option('--router <name|id>', 'Filter by router name or ID')
     .option('--token <id>', 'Filter rows and totals by router token ID (comma-separated for several)')
+    .option('--experiment <id>', 'Filter by experiment ID: the calls made with its token (comma-separated for several)')
     .option('--json', 'Output as JSON')
-    .action(async (opts: { period: string; from?: string; to?: string; router?: string; token?: string; json?: boolean }) => {
+    .action(async (opts: { period: string; from?: string; to?: string; router?: string; token?: string; experiment?: string; json?: boolean }) => {
       try {
         const params = new URLSearchParams({ period: opts.period });
         if (opts.from) params.set('from', opts.from);
         if (opts.to) params.set('to', opts.to);
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.experiment) params.set('experimentIds', opts.experiment);
 
         const data = await api<QuotaConsumptionResponse>('GET', `/api/usage/quota-consumption?${params.toString()}`);
 
@@ -677,11 +681,12 @@ Examples:
     .option(...AUXILIARY_OPTION, parseAuxiliary)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--experiment <id>', 'Filter by experiment ID: the calls made with its token (comma-separated for several)')
     .option('--status <list>', 'Only failed calls with these HTTP statuses, comma-separated (e.g. 429,503); unknown = failed with no recorded status')
     .option('--from <iso>', 'Only calls from this instant, ISO 8601 (e.g. 2026-12-01T10:00:00Z; a date-time without zone is UTC)')
     .option('--to <iso>', 'Only calls up to this instant, ISO 8601')
     .option('--json', 'Output the records as JSON (includes callConfig)')
-    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; status?: string; from?: string; to?: string; json?: boolean }) => {
+    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; experiment?: string; status?: string; from?: string; to?: string; json?: boolean }) => {
       try {
         for (const [flag, value] of [['--from', opts.from], ['--to', opts.to]] as const) {
           if (value !== undefined && Number.isNaN(Date.parse(value))) throw new Error(`${flag} must be an ISO 8601 date or date-time, got: ${value}`);
@@ -694,6 +699,7 @@ Examples:
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);
         if (opts.caller) params.set('callType', opts.caller);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.experiment) params.set('experimentIds', opts.experiment);
         if (opts.status) params.set('status', opts.status);
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
@@ -1059,6 +1065,7 @@ Examples:
     .option('--router <name|id>', 'Filter by router name or ID')
     .option('--session-id <id>', 'Filter by session ID')
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--experiment <id>', 'Filter by experiment ID: the calls made with its token (comma-separated for several)')
     .option('--end-user <id>', 'Filter by end-user ID')
     .option('--model <id>', 'Only requests that used this model (comma-separated for several)')
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
@@ -1068,7 +1075,7 @@ Examples:
     .option('--outcome <outcome>', 'Filter by outcome: success | error | blocked | timeout | budget_exceeded')
     .option('--limit <n>', 'Number of requests to show', '20')
     .option('--json', 'Output as JSON')
-    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; endUser?: string; model?: string; type?: string; auxiliary?: string; tag?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
+    .action(async (id: string | undefined, opts: { period: string; router?: string; sessionId?: string; token?: string; experiment?: string; endUser?: string; model?: string; type?: string; auxiliary?: string; tag?: string; kind?: string; outcome?: string; limit: string; json?: boolean }) => {
       try {
         if (id) {
           const group = await api<TimelineGroup>('GET', `/api/timeline/${encodeURIComponent(id)}`);
@@ -1094,6 +1101,7 @@ Examples:
         if (opts.sessionId) params.set('sessionId', opts.sessionId);
         if (opts.endUser) params.set('endUserId', opts.endUser);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.experiment) params.set('experimentIds', opts.experiment);
         if (opts.model) params.set('modelIds', opts.model);
         if (opts.type) params.set('requestType', opts.type);
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);

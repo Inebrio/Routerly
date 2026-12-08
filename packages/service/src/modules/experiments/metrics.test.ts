@@ -121,10 +121,18 @@ describe('computeExperimentMetrics', () => {
   it('averages ttft over the streamed calls only', () => {
     const m = computeExperimentMetrics(experiment(), [
       record({ ttftMs: 100 }),
-      record({ ttftMs: 300 }),
+      record({ ttftMs: 300, latencyMs: 1000 }), // a ttft is always below the latency of its call
       record(),
     ]);
     expect(m.variants[0]!.avgTtftMs).toBe(200);
+  });
+
+  it('ignores the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ ttftMs: 100, latencyMs: 1000 }),
+      record({ ttftMs: 2028, latencyMs: 2028 }),
+    ]);
+    expect(m.variants[0]!.avgTtftMs).toBe(100);
   });
 
   it('turns the judge tally into an average', () => {

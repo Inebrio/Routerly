@@ -16,7 +16,7 @@ import {
 } from '../components/ConnectionCredentialsFields';
 import { OpenAILoginPanel } from '../components/OpenAILoginPanel';
 import { GithubCopilotAuth } from '../components/GithubCopilotAuth';
-import { QuotaSourcesEditor, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
+import { QuotaSourcesEditor, quotaAlertsInvalid, quotaForSave, quotaSourcesInvalid } from '../components/QuotaSourcesEditor';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
 import { TriStateToggle, type TriState } from '../components/TriStateToggle';
@@ -172,7 +172,7 @@ export function ConnectionFormPage() {
     // A token with a space inside is not sent: the field says why (ROUT-935).
     if (oauthTokenBlocksSave(providerId, values.apiKey)) return;
     fields.reset();
-    if (quotaSourcesInvalid(quota)) { setErr(t('connections.form.quota.limitRequired')); return; }
+    if (quotaSourcesInvalid(quota)) { setErr(t(quotaAlertsInvalid(quota) ? 'connections.form.quota.alerts.invalid' : 'connections.form.quota.limitRequired')); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); return; }
     const equivalent = readQuotaCost(quotaCost);
     if (Object.keys(equivalent.problems).length > 0) {

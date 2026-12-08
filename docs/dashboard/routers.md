@@ -21,6 +21,8 @@ Every save in a router tab (General, Orchestrator, Routing with its passthrough 
 
 ## Routers list
 
+The Routers section has three tabs, each with its own address: **Routers** (`/dashboard/routers`), **Profiles** (`/dashboard/routers/profiles`, shown with `profiles:read`) and **Experiments** (`/dashboard/routers/experiments`, shown with `experiments:read`; see [Experiments](experiments.md)). Old `/dashboard/profiles` and `/dashboard/experiments` links open the matching tab.
+
 ![Routers list showing router names, token count, routing policies and assigned models](../assets/screenshot-routers.png)
 
 The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.
@@ -49,7 +51,7 @@ The landing page of a saved router: what the routing achieved over a period you 
 
 Below the cards: input, output and prompt-cached token totals with the money the cache saved.
 
-Below the token totals, **Cache and quota** (ROUT-1137) shows the measures of the same period, with the same figures as Usage: the **cache hit rate** (the card also names the tokens and the money the cache saved), **cache writes per message**, **model changes per task**, **routing calls per request** and, when a model draws on a quota, the **quota tokens of the last hour** with the peak hour and the router's share of the connection quota. A table gives the same measures per model. A value with no data shows n/a and its reason, never 0%; a router that forwards answers without reading them shows one note instead of values. Reading needs `report:read`.
+Below the token totals, **Cache and quota** (ROUT-1137) shows the measures of the same period, with the same figures as Usage: the **cache hit rate** (the card also names the input tokens read from the cache, the `cachedInputTokens` of `GET /api/usage` and `routerly report usage`, and the money the cache saved on the calls that have a price), **cache writes per message** (cache write tokens averaged over the requests whose provider reported cache writes, those with 0 included), **model changes per task**, **routing calls per request** and, when a model draws on a quota, the **quota tokens of the last hour** with the peak hour and the router's share of the connection quota. A table gives the same measures per model. A value with no data shows n/a and its reason, never 0%; a router that forwards answers without reading them shows one note instead of values. Reading needs `report:read`.
 
 **If everything had gone to one model** is the counterfactual table, one row per enabled target model of the router. Costs are the observed tokens repriced at that model's rates, so they are exact arithmetic on what actually happened. Times are estimated from that model's own throughput in the same period, so a target with no traffic in the window shows `no sample` instead of a fabricated number.
 

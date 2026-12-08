@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "موڈ",
+        "modePlaceholder": "ایک موڈ منتخب کریں",
         "modes": {
           "always": "ہمیشہ",
           "savings": "بچت"
         },
         "modeHint": {
+          "none": "منتخب کریں کہ گفتگو کو جواب دینے والے ماڈل کے ساتھ کیا کرنا ہے۔",
           "always": "جب تک کیش درست ہے، گفتگو کو اسی ماڈل پر رکھتا ہے جس نے اسے جواب دیا۔",
           "savings": "ماڈل صرف تب بدلتا ہے جب متوقع بچت سیاق کو دوبارہ لکھنے کی لاگت پوری کرے۔"
         },
@@ -562,7 +564,7 @@
       "clientAriaLabel": "MCP کلائنٹ",
       "hints": {
         "claudeCode": "یہ ایک بار کہیں بھی چلائیں۔ Claude Code سرور کو <code>~/.claude.json</code> میں محفوظ کرتا ہے۔",
-        "claudeDesktop": "یہ <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں ڈالیں (Windows پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ کو دوبارہ شروع کریں۔ یہ CLI کو شروع کرتا ہے، لہذا <code>routerly</code> آپ کے PATH پر ہونا چاہیے۔",
+        "claudeDesktop": "اسے <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں رکھیں (ونڈوز پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ دوبارہ شروع کریں۔ Claude Desktop خود کسی ریموٹ URL تک نہیں پہنچ سکتا، اس لیے یہ <code>mcp-remote</code> کو مقامی پل کے طور پر چلاتا ہے: Node.js انسٹال ہونا چاہیے۔ اگر ایپ کو <code>npx</code> نہ ملے تو <code>command</code> کی جگہ اس کا مکمل پاتھ استعمال کریں (<code>which npx</code>، یا ونڈوز پر <code>where npx.cmd</code>)۔",
         "codex": "یہ <code>~/.codex/config.toml</code> میں ڈالیں۔ Codex ماحول سے ٹوکن پڑھتا ہے، لہذا جو شیل سے Codex شروع کریں اس سے export کریں۔",
         "opencode": "یہ <code>~/.config/opencode/opencode.json</code> میں ڈالیں۔",
         "openclaw": "یہ ایک بار چلائیں۔ OpenClaw sse ٹرانسپورٹ کو ترجیح دیتا ہے، جو Routerly نہیں دیتا، لہذا ٹرانسپورٹ واضح طور پر سیٹ کی جاتی ہے۔",
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "متبادل پر منتقلی",
         "failedModel": "ناکام ماڈل",
+        "skippedModel": "ماڈل چھوڑ دیا گیا (کال نہیں ہوا)",
+        "pausedConnection": "کنکشن موقوف ہے",
+        "pausedUntil": "{{date}} تک",
         "decision": "اگلا قدم",
         "strategy": "حکمتِ عملی",
         "reason": "وجہ",
@@ -1006,6 +1011,7 @@
       "noDecisionModel": "کوئی فیصلہ کرنے والا ماڈل دستیاب نہیں۔ ماڈلز میں ایک شامل کریں۔"
     },
     "clear": "صاف کریں",
+    "closePanel": "پینل بند کریں",
     "sortable": {
       "drag": "ترتیب دوبارہ کرنے کے لیے گھسیٹیں",
       "moveUp": "آئٹم {{n}} کو اوپر لے جائیں",
@@ -1116,7 +1122,6 @@
       "tokens": "رسائی کے ٹوکن"
     },
     "notifications": {
-      "close": "بند کریں",
       "refresh": "تازہ کریں",
       "clear": "صاف کریں",
       "empty": "کوئی اطلاع نہیں ملی۔",
@@ -1554,9 +1559,9 @@
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بجٹ – کوٹہ حد کے قریب",
+        "quotaExhausted": "بجٹ – کوٹہ ختم",
+        "quotaReset": "بجٹ – کوٹہ ری سیٹ",
         "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے",
         "quotaRateExceeded": "بجٹ – آخری 60 منٹ میں کوٹہ ٹوکن",
         "cacheWritesExceeded": "بجٹ – کیش لکھائی سے تجاوز"
@@ -2957,7 +2962,18 @@
             "unknown": "قیمت نہیں اور مقرر نہیں"
           }
         },
-        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔"
+        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔",
+        "alerts": {
+          "title": "حد کے انتباہات",
+          "hint": "کوٹہ واقعات کے سبسکرائب شدہ چینلز کو مطلع کرتا ہے، کوٹہ ختم ہونے اور ری سیٹ ہونے پر بھی۔ صرف سبسکرپشن ونڈوز (5 گھنٹے، 7 دن)۔",
+          "percent": "فیصد",
+          "empty": "کوئی حد کا انتباہ نہیں",
+          "add": "حد شامل کریں",
+          "remove": "حد ہٹائیں",
+          "range": "1 سے 100 تک ایک مکمل عدد درج کریں",
+          "duplicate": "یہ حد پہلے سے موجود ہے",
+          "invalid": "حد کے انتباہات چیک کریں"
+        }
       },
       "copilot": {
         "termsNote": "غیر سرکاری انضمام: Copilot API کی عوامی دستاویزات موجود نہیں۔ تصدیق کریں کہ آپ کا پلان اور ادارے کی پالیسی گیٹ وے کے ذریعے استعمال کی اجازت دیتے ہیں۔ ایک Copilot لائسنس ایک شخص کے لیے ہے۔",
@@ -4075,6 +4091,8 @@
         "allRouters": "تمام روٹرز",
         "allModels": "تمام ماڈلز",
         "allTokens": "تمام ٹوکنز",
+        "experiment": "تجربہ",
+        "allExperiments": "تمام تجربات",
         "resetFilters": "فلٹرز ری سیٹ کریں",
         "all": "تمام",
         "success": "کامیابی",
@@ -4402,7 +4420,7 @@
     "hitRateTokens": "کیش سے فراہم کیے گئے ان پٹ ٹوکن",
     "noCacheData": "کسی کال نے کیش کا ڈیٹا رپورٹ نہیں کیا",
     "cacheWrites": "فی پیغام کیش میں تحریریں",
-    "cacheWritesSub": "فی درخواست کیش میں لکھے گئے ٹوکن، جس نے کچھ لکھا",
+    "cacheWritesSub": "کیش میں لکھائی بتانے والی درخواستوں کی اوسط، صفر سمیت",
     "switches": "فی کام ماڈل کی تبدیلیاں",
     "switchesSub": "ایک کام کی کالز کے درمیان اوسط ماڈل تبدیلیاں",
     "routing": "فی درخواست روٹنگ کالز",
