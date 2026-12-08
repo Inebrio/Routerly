@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP క్లయింట్",
       "hints": {
         "claudeCode": "దీన్ని ఎక్కడైనా ఒకసారి నడుపండి. Claude Code సర్వర్‌ను <code>~/.claude.json</code>లో నిల్ము చేస్తుంది.",
-        "claudeDesktop": "దీన్ని <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows లో, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) లో ఉంచండి, ఆ అనువర్తనాన్ని పునరారంభించండి. ఇది CLI ను జన్మిస్తుంది, కాబట్టి <code>routerly</code> మీ PATH లో ఉండాలి.",
+        "claudeDesktop": "దీన్ని <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>లో ఉంచండి (Windowsలో, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ఆ తర్వాత యాప్‌ను రీస్టార్ట్ చేయండి. Claude Desktop ఒక రిమోట్ URL‌ను స్వయంగా చేరలేదు, కాబట్టి అది <code>mcp-remote</code>ను లోకల్ బ్రిడ్జ్‌గా నడుపుతుంది: Node.js ఇన్‌స్టాల్ చేయబడి ఉండాలి. యాప్ <code>npx</code>ను కనుగొనకపోతే, <code>command</code> బదులు దాని సంపూర్ణ మార్గం వాడండి (<code>which npx</code>, లేదా Windowsలో <code>where npx.cmd</code>).",
         "codex": "దీన్ని <code>~/.codex/config.toml</code> లో ఉంచండి. Codex పరిసరం నుండి టోకెన్‌ను చదువుతుంది, కాబట్టి మీరు Codex చేయిన షెల్‌లో దానిని ఎగుమతి చేయండి.",
         "opencode": "దీన్ని <code>~/.config/opencode/opencode.json</code> లో ఉంచండి.",
         "openclaw": "దీన్ని ఒకసారి నడుపండి. OpenClaw డిఫాల్ట్‌ను sse రవాణా, ఇది Routerly సేవలో కాదు, కాబట్టి రవాణా స్పష్టంగా సెట్ చేయబడ్డ.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "సిస్టమ్ – నిష్క్రియం చేసారు",
         "systemUpdateAvailable": "సిస్టమ్ – నవీకరణ అందుబాటులో ఉంది",
         "systemPermissionsUnsafe": "సిస్టమ్ – సురక్షితం కాని ఫైల్ అనుమతులు",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "బడ్జెట్ – కోటా పరిమితికి దగ్గరగా",
+        "quotaExhausted": "బడ్జెట్ – కోటా అయిపోయింది",
+        "quotaReset": "బడ్జెట్ – కోటా రీసెట్ అయింది",
         "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది",
         "quotaRateExceeded": "బడ్జెట్ – చివరి 60 నిమిషాల్లో కోటా టోకెన్లు",
         "cacheWritesExceeded": "బడ్జెట్ – కాష్ రాతలు మించిపోయాయి"
@@ -2962,7 +2962,18 @@
             "unknown": "ధర లేదు మరియు సెట్ చేయబడలేదు"
           }
         },
-        "readingsMoved": "ప్రస్తుత రీడింగ్‌లు మరియు ప్రొవైడర్ పరిమితి వల్ల ఏదైనా విరామం <pageLink>కనెక్షన్ పేజీలో</pageLink> ఉన్నాయి."
+        "readingsMoved": "ప్రస్తుత రీడింగ్‌లు మరియు ప్రొవైడర్ పరిమితి వల్ల ఏదైనా విరామం <pageLink>కనెక్షన్ పేజీలో</pageLink> ఉన్నాయి.",
+        "alerts": {
+          "title": "పరిమితి హెచ్చరికలు",
+          "hint": "కోటా ఈవెంట్‌లకు సభ్యత్వం ఉన్న ఛానెల్‌లకు తెలియజేస్తుంది, కోటా అయిపోయినప్పుడు మరియు రీసెట్ అయినప్పుడు కూడా. సభ్యత్వ విండోలు మాత్రమే (5 గంటలు, 7 రోజులు).",
+          "percent": "శాతం",
+          "empty": "పరిమితి హెచ్చరికలు లేవు",
+          "add": "పరిమితిని జోడించు",
+          "remove": "పరిమితిని తీసివేయి",
+          "range": "1 నుండి 100 వరకు పూర్ణ సంఖ్యను నమోదు చేయండి",
+          "duplicate": "ఈ పరిమితి ఇప్పటికే ఉంది",
+          "invalid": "పరిమితి హెచ్చరికలను తనిఖీ చేయండి"
+        }
       },
       "copilot": {
         "termsNote": "అనధికారిక అనుసంధానం: Copilot API బహిరంగంగా పత్రబద్ధం కాలేదు. మీ ప్లాన్, సంస్థ విధానం gateway ద్వారా వాడకాన్ని అనుమతిస్తాయో లేదో తనిఖీ చేయండి. ఒక Copilot లైసెన్స్ ఒక వ్యక్తికే.",

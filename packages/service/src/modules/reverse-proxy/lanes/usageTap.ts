@@ -22,6 +22,10 @@ export interface TappedUsage {
   stopReason?: string;
   /** `tool_use` blocks in the answer (ROUT-1102). Absent when the response was not an Anthropic message. */
   toolCalls?: number;
+  /** Streamed answers only: from `startedAt` to the first output event (see `isOutputEvent`, ROUT-1297). */
+  ttftMs?: number;
+  /** Streamed answers only: output events received, same definition. */
+  outputChunks?: number;
 }
 
 type RawUsage = Record<string, unknown> | undefined;
@@ -40,13 +44,22 @@ function merge(acc: Record<string, number>, u: RawUsage): void {
 }
 
 /** What the answer ended with and how many tool calls it made (ROUT-1102), folded from the same events as the usage. */
-interface AnswerFacts { stopReason?: string; toolCalls: number; answered: boolean }
+interface AnswerFacts { stopReason?: string; toolCalls: number; answered: boolean; firstOutputAt?: number; outputChunks: number }
+
+/**
+ * An output event carries part of the answer: a text, thinking or tool-input delta, or the start of a `tool_use`
+ * block (the tool name is already output). Same definition as `isOutputChunk` of the chat lane (ROUT-1297).
+ */
+export function isOutputEvent(o: { type?: unknown; delta?: { type?: unknown }; content_block?: { type?: unknown } }): boolean {
+  if (o.type === 'content_block_delta') return o.delta?.type === 'text_delta' || o.delta?.type === 'thinking_delta' || o.delta?.type === 'input_json_delta';
+  return o.type === 'content_block_start' && o.content_block?.type === 'tool_use';
+}
 
 function collect(acc: Record<string, number>, json: unknown, facts: AnswerFacts): void {
   if (!json || typeof json !== 'object') return;
   const o = json as {
     type?: unknown; usage?: RawUsage; message?: { usage?: RawUsage };
-    delta?: { stop_reason?: unknown }; stop_reason?: unknown;
+    delta?: { stop_reason?: unknown; type?: unknown }; stop_reason?: unknown;
     content_block?: { type?: unknown }; content?: unknown;
   };
   merge(acc, o.usage); // non-stream body and message_delta
@@ -55,6 +68,10 @@ function collect(acc: Record<string, number>, json: unknown, facts: AnswerFacts)
   if (typeof o.delta?.stop_reason === 'string') facts.stopReason = o.delta.stop_reason; // message_delta
   if (typeof o.stop_reason === 'string') facts.stopReason = o.stop_reason; // non-stream body
   if (o.type === 'content_block_start' && o.content_block?.type === 'tool_use') facts.toolCalls++;
+  if (isOutputEvent(o)) {
+    facts.outputChunks++;
+    facts.firstOutputAt ??= Date.now();
+  }
   if (Array.isArray(o.content)) {
     facts.answered = true; // non-stream body
     facts.toolCalls = o.content.filter(b => (b as { type?: unknown })?.type === 'tool_use').length;
@@ -86,7 +103,7 @@ function answerText(response: Record<string, unknown>): string {
 export function createUsageTap(contentType: string | null, onDone: (u: TappedUsage) => void, captureContent = false, startedAt = Date.now()): Transform {
   const sse = (contentType ?? '').toLowerCase().includes('text/event-stream');
   const acc: Record<string, number> = {};
-  const facts: AnswerFacts = { toolCalls: 0, answered: false };
+  const facts: AnswerFacts = { toolCalls: 0, answered: false, outputChunks: 0 };
   const assembly = captureContent ? createResponseAssembler() : undefined;
   const received = captureContent && sse ? createChunkRecorder(startedAt) : undefined;
   let pending = ''; // SSE: incomplete trailing line; JSON: whole body. ponytail: JSON body buffered whole, fine for non-stream responses.
@@ -113,11 +130,12 @@ export function createUsageTap(contentType: string | null, onDone: (u: TappedUsa
       ...(kept?.chunks.length ? kept : {}),
       ...(facts.stopReason !== undefined ? { stopReason: facts.stopReason } : {}),
       ...(facts.answered ? { toolCalls: facts.toolCalls } : {}),
+      ...(sse && facts.firstOutputAt !== undefined ? { ttftMs: facts.firstOutputAt - startedAt, outputChunks: facts.outputChunks } : {}),
     });
   };
   // Without capture only the lines that carry usage are parsed.
   const eat = (line: string): void => {
-    const wanted = assembly || line.includes('"usage"') || line.includes('"stop_reason"') || line.includes('"tool_use"');
+    const wanted = assembly || line.includes('"usage"') || line.includes('"stop_reason"') || line.includes('"tool_use"') || line.includes('"content_block_delta"');
     if (!line.startsWith('data:') || !wanted) return;
     const payload = line.slice(5).trim();
     if (payload && payload !== '[DONE]') received?.push(payload);

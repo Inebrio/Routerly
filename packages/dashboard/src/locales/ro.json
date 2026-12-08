@@ -564,7 +564,7 @@
       "clientAriaLabel": "Client MCP",
       "hints": {
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
-        "claudeDesktop": "Pune-o în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi repornește aplicația. Spawnează CLI-ul, deci <code>routerly</code> trebuie să fie pe PATH.",
+        "claudeDesktop": "Puneți acest lucru în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi reporniți aplicația. Claude Desktop nu poate ajunge singur la un URL la distanță, așa că rulează <code>mcp-remote</code> ca pod local: Node.js trebuie instalat. Dacă aplicația nu găsește <code>npx</code>, înlocuiți <code>command</code> cu calea sa absolută (<code>which npx</code>, sau <code>where npx.cmd</code> pe Windows).",
         "codex": "Pune-o în <code>~/.codex/config.toml</code>. Codex citește tokenul din mediu, deci exportă-l în shell-ul din care pornești Codex.",
         "opencode": "Pune-o în <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Rulează-o o dată. OpenClaw implicite la transport sse, pe care Routerly nu-l servește, deci transportul este setat în mod explicit.",
@@ -1560,9 +1560,9 @@
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Buget – Cotă aproape de limită",
+        "quotaExhausted": "Buget – Cotă epuizată",
+        "quotaReset": "Buget – Cotă resetată",
         "quotaConsumptionHigh": "Buget – Consum ridicat din cotă",
         "quotaRateExceeded": "Buget – Tokeni de cotă din ultimele 60 de minute",
         "cacheWritesExceeded": "Buget – Scrieri în cache depășite"
@@ -2963,7 +2963,18 @@
             "unknown": "Fără preț și nesetat"
           }
         },
-        "readingsMoved": "Citirile curente și eventuala pauză din cauza limitei furnizorului sunt pe <pageLink>pagina conexiunii</pageLink>."
+        "readingsMoved": "Citirile curente și eventuala pauză din cauza limitei furnizorului sunt pe <pageLink>pagina conexiunii</pageLink>.",
+        "alerts": {
+          "title": "Alerte de prag",
+          "hint": "Anunță canalele abonate la evenimentele de cotă, inclusiv la epuizare și resetare. Doar ferestrele abonamentului (5 ore, 7 zile).",
+          "percent": "Procent",
+          "empty": "Nicio alertă de prag",
+          "add": "Adaugă prag",
+          "remove": "Elimină pragul",
+          "range": "Introdu un număr întreg de la 1 la 100",
+          "duplicate": "Pragul există deja",
+          "invalid": "Verifică alertele de prag"
+        }
       },
       "copilot": {
         "termsNote": "Integrare neoficială: API-ul Copilot nu este documentat public. Verificați că planul și politica organizației permit utilizarea printr-un gateway. O licență Copilot este pentru o singură persoană.",

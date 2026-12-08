@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP-client",
       "hints": {
         "claudeCode": "Voer dit eenmaal uit, overal. Claude Code slaat de server op in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Zet dit in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (op Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), start vervolgens de app opnieuw op. Het spawnt de CLI, dus <code>routerly</code> moet in uw PATH staan.",
+        "claudeDesktop": "Zet dit in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (op Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) en start de app opnieuw op. Claude Desktop kan zelf geen externe URL bereiken en start daarom <code>mcp-remote</code> als lokale brug: Node.js moet geïnstalleerd zijn. Als de app <code>npx</code> niet vindt, vervang <code>command</code> dan door het absolute pad (<code>which npx</code>, of <code>where npx.cmd</code> op Windows).",
         "codex": "Zet dit in <code>~/.codex/config.toml</code>. Codex leest het token uit de omgeving, dus exporteer het in de shell waarmee u Codex start.",
         "opencode": "Zet dit in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Voer dit eenmaal uit. OpenClaw staat standaard op het sse-transport, dat Routerly niet bedient, dus het transport wordt expliciet ingesteld.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "Systeem - afsluiten",
         "systemUpdateAvailable": "Systeem - update beschikbaar",
         "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget - quotum bijna bereikt",
+        "quotaExhausted": "Budget - quotum op",
+        "quotaReset": "Budget - quotum gereset",
         "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
         "quotaRateExceeded": "Quotatokens in de laatste 60 minuten",
         "cacheWritesExceeded": "Cacheschrijfacties overschreden"
@@ -2962,7 +2962,18 @@
             "unknown": "Geen prijs en niet ingesteld"
           }
         },
-        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>."
+        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>.",
+        "alerts": {
+          "title": "Drempelmeldingen",
+          "hint": "Meldt het aan de kanalen die op quotumgebeurtenissen zijn geabonneerd, ook bij uitputting en reset. Alleen abonnementsvensters (5 uur, 7 dagen).",
+          "percent": "Percentage",
+          "empty": "Geen drempelmeldingen",
+          "add": "Drempel toevoegen",
+          "remove": "Drempel verwijderen",
+          "range": "Voer een geheel getal van 1 tot 100 in",
+          "duplicate": "Drempel bestaat al",
+          "invalid": "Controleer de drempelmeldingen"
+        }
       },
       "copilot": {
         "termsNote": "Onofficiële integratie: de Copilot-API is niet openbaar gedocumenteerd. Controleer of je abonnement en het beleid van je organisatie gebruik via een gateway toestaan. Een Copilot-licentie is voor één persoon.",

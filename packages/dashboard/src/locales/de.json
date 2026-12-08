@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP-Client",
       "hints": {
         "claudeCode": "Führe dies einmal aus, egal wo. Claude Code speichert den Server in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Füge dies in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> ein (unter Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) und starte die App neu. Sie startet die CLI, daher muss <code>routerly</code> im PATH sein.",
+        "claudeDesktop": "Trage dies in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> ein (unter Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) und starte die App neu. Claude Desktop kann selbst keine Remote-URL erreichen und startet deshalb <code>mcp-remote</code> als lokale Brücke: Node.js muss installiert sein. Wenn die App <code>npx</code> nicht findet, ersetze <code>command</code> durch den absoluten Pfad (<code>which npx</code>, unter Windows <code>where npx.cmd</code>).",
         "codex": "Füge dies in <code>~/.codex/config.toml</code> ein. Codex liest den Token aus der Umgebung, exportiere ihn also in der Shell, aus der du Codex startest.",
         "opencode": "Füge dies in <code>~/.config/opencode/opencode.json</code> ein.",
         "openclaw": "Führe dies einmal aus. OpenClaw verwendet standardmäßig den sse-Transport, den Routerly nicht bereitstellt, daher wird der Transport explizit gesetzt.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "System – Herunterfahren",
         "systemUpdateAvailable": "System – Update verfügbar",
         "systemPermissionsUnsafe": "System – Unsichere Dateiberechtigungen",
-        "quotaThresholdReached": "Budget – Model Quota near Limit",
-        "quotaExhausted": "Budget – Model Quota exhausted",
-        "quotaReset": "Budget – Modellkontingent zurückgesetzt",
+        "quotaThresholdReached": "Budget – Kontingent fast erreicht",
+        "quotaExhausted": "Budget – Kontingent erschöpft",
+        "quotaReset": "Budget – Kontingent zurückgesetzt",
         "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch",
         "quotaRateExceeded": "Budget – Kontingent-Tokens der letzten 60 Minuten",
         "cacheWritesExceeded": "Budget – Cache-Schreibvorgänge überschritten"
@@ -2962,7 +2962,18 @@
             "unknown": "Kein Preis und nicht gesetzt"
           }
         },
-        "readingsMoved": "Aktuelle Messwerte und eine eventuelle Pause wegen des Anbieterlimits stehen auf der <pageLink>Verbindungsseite</pageLink>."
+        "readingsMoved": "Aktuelle Messwerte und eine eventuelle Pause wegen des Anbieterlimits stehen auf der <pageLink>Verbindungsseite</pageLink>.",
+        "alerts": {
+          "title": "Schwellenwarnungen",
+          "hint": "Benachrichtigt die für Kontingentereignisse abonnierten Kanäle, auch bei Erschöpfung und Zurücksetzung. Nur Abonnementfenster (5 Stunden, 7 Tage).",
+          "percent": "Prozentsatz",
+          "empty": "Keine Schwellenwarnungen",
+          "add": "Schwelle hinzufügen",
+          "remove": "Schwelle entfernen",
+          "range": "Gib eine ganze Zahl von 1 bis 100 ein",
+          "duplicate": "Schwelle bereits vorhanden",
+          "invalid": "Prüfe die Schwellenwarnungen"
+        }
       },
       "copilot": {
         "termsNote": "Inoffizielle Integration: Die Copilot-API ist nicht öffentlich dokumentiert. Prüfen Sie, ob Ihr Tarif und die Richtlinie Ihrer Organisation die Nutzung über ein Gateway erlauben. Eine Copilot-Lizenz gilt für eine Person.",

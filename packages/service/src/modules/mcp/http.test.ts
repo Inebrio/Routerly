@@ -201,3 +201,48 @@ describe('mcpHttpRoutes JSON-RPC', () => {
     expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
   })
 })
+
+// ROUT-1285: recent MCP SDKs and mcp-remote probe OAuth discovery endpoints
+// after a 401 and open the browser when they get a live response. Routerly
+// serves none, so each endpoint answers 404 with a stable code immediately.
+const OAUTH_PROBE_ROUTES: Array<{ method: 'GET' | 'POST'; url: string }> = [
+  { method: 'GET', url: '/.well-known/oauth-protected-resource' },
+  { method: 'GET', url: '/.well-known/oauth-protected-resource/mcp' },
+  { method: 'GET', url: '/.well-known/oauth-authorization-server' },
+  { method: 'GET', url: '/.well-known/oauth-authorization-server/mcp' },
+  { method: 'GET', url: '/.well-known/openid-configuration' },
+  { method: 'GET', url: '/.well-known/openid-configuration/mcp' },
+  { method: 'GET', url: '/mcp/.well-known/openid-configuration' },
+  { method: 'GET', url: '/authorize' },
+  { method: 'POST', url: '/token' },
+  { method: 'POST', url: '/register' },
+]
+
+describe('mcpHttpRoutes explicit OAuth answers', () => {
+  it.each(OAUTH_PROBE_ROUTES)('$method $url answers 404 mcp_oauth_unsupported JSON', async ({ method, url }) => {
+    const container = await buildContainer()
+    const app = Fastify({ logger: false })
+    app.decorate('kernel', { container } as never)
+    // A marked not-found handler proves the answer comes from the explicit
+    // route, not from the global catch-all (passthroughHandler in the real app).
+    const notFound = vi.fn(async (_req: unknown, reply: any) => reply.status(404).send({ marker: 'not-found-handler' }))
+    app.setNotFoundHandler(notFound as never)
+    await app.register(mcpHttpRoutes)
+    await app.ready()
+
+    const res = await app.inject({ method, url })
+    expect(res.statusCode).toBe(404)
+    expect(res.headers['content-type']).toContain('application/json')
+    const body = JSON.parse(res.body)
+    expect(body.error).toBe('mcp_oauth_unsupported')
+    expect(body.message).toBeTruthy()
+    expect(notFound).not.toHaveBeenCalled()
+    await app.close()
+  })
+
+  it('keeps POST /mcp self-authentication unchanged (401 without token)', async () => {
+    const res = await post(null, rpc('tools/list'))
+    expect(res.statusCode).toBe(401)
+    expect(JSON.parse(res.body).error).toBe('unauthorized')
+  })
+})

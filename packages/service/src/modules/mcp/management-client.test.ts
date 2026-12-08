@@ -1348,7 +1348,7 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     rec('b2', { timestamp: iso(10, 31), traceId: 't-b', callType: 'routing', modelId: 'openai/gpt-4o-mini' }),
     rec('c', { timestamp: iso(11), routerId: 'research', requestType: 'embedding' }), // no trace, no traceId
     rec('d', { timestamp: iso(12) }),
-    rec('e', { timestamp: iso(13) }),
+    rec('e', { timestamp: iso(13), ttftMs: 50 }), // old non-streamed record: ttft = latency
   ]
   const DAY = { from: '2026-12-01', to: '2026-12-01' }
   const list = async (name: string, args: object = {}) => {
@@ -1369,6 +1369,7 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     const byId = Object.fromEntries(body.records.map((r: { id: string }) => [r.id, r]))
     expect(byId.a).toMatchObject({ cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, cost: 0.01, traceId: 't-a', uncachedInputTokens: 60 })
     expect(byId.b).toMatchObject({ cost: null, cachedInputTokens: null, cacheCreationInputTokens: null, ttftMs: null, outcome: 'error' })
+    expect(byId.e).toMatchObject({ ttftMs: null })
     expect(byId.c.traceId).toBeNull()
     expect(body.records[0]).not.toHaveProperty('trace')
   })

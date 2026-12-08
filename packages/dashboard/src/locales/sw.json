@@ -564,7 +564,7 @@
       "clientAriaLabel": "Mteja wa MCP",
       "hints": {
         "claudeCode": "Endesha hii mara moja, mahali popote. Claude Code kutengeneza mteja katika <code>~/.claude.json</code>.",
-        "claudeDesktop": "Ingiza hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha programu upya. Inafukuza CLI, kwa sababu <code>routerly</code> lazima iwe kwenye njia yako.",
+        "claudeDesktop": "Weka hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha upya programu. Claude Desktop haiwezi kufikia URL ya mbali yenyewe, hivyo inaendesha <code>mcp-remote</code> kama daraja la ndani: Node.js lazima iwe imesakinishwa. Ikipata programu haipati <code>npx</code>, badilisha <code>command</code> na njia yake kamili (<code>which npx</code>, au <code>where npx.cmd</code> kwenye Windows).",
         "codex": "Ingiza hii katika <code>~/.codex/config.toml</code>. Codex inasoma ishara kutoka kwa muktadha, kwa sababu kueneza katika shell unapoanzisha Codex.",
         "opencode": "Ingiza hii katika <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Endesha hii mara moja. OpenClaw chagua sse transport, ambayo Routerly haitoi huduma, kwa sababu transport inabadiliwa wazi.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "Mfumo – Kufunga",
         "systemUpdateAvailable": "Mfumo – Kuboreshwa kinapatikana",
         "systemPermissionsUnsafe": "Mfumo – Ruhusa hatari za faili",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Bajeti – Mgao karibu na kikomo",
+        "quotaExhausted": "Bajeti – Mgao umeisha",
+        "quotaReset": "Bajeti – Mgao umewekwa upya",
         "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa",
         "quotaRateExceeded": "Bajeti – Tokeni za mgao katika dakika 60 zilizopita",
         "cacheWritesExceeded": "Bajeti – Maandishi ya akiba yamezidi"
@@ -2962,7 +2962,18 @@
             "unknown": "Hakuna bei na haijawekwa"
           }
         },
-        "readingsMoved": "Usomaji wa sasa na usitishaji wowote kwa sababu ya kikomo cha mtoa huduma uko kwenye <pageLink>ukurasa wa muunganisho</pageLink>."
+        "readingsMoved": "Usomaji wa sasa na usitishaji wowote kwa sababu ya kikomo cha mtoa huduma uko kwenye <pageLink>ukurasa wa muunganisho</pageLink>.",
+        "alerts": {
+          "title": "Arifa za kizingiti",
+          "hint": "Huarifu chaneli zilizojisajili kwa matukio ya mgao, pia mgao unapoisha na kuwekwa upya. Madirisha ya usajili pekee (saa 5, siku 7).",
+          "percent": "Asilimia",
+          "empty": "Hakuna arifa za kizingiti",
+          "add": "Ongeza kizingiti",
+          "remove": "Ondoa kizingiti",
+          "range": "Weka nambari kamili kutoka 1 hadi 100",
+          "duplicate": "Kizingiti tayari kipo",
+          "invalid": "Kagua arifa za kizingiti"
+        }
       },
       "copilot": {
         "termsNote": "Muunganisho usio rasmi: API ya Copilot haijaandikwa hadharani. Hakikisha mpango wako na sera ya shirika lako zinaruhusu matumizi kupitia gateway. Leseni moja ya Copilot ni ya mtu mmoja.",

@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP клиент",
       "hints": {
         "claudeCode": "Запустите один раз, в любом месте. Claude Code сохраняет сервер в <code>~/.claude.json</code>.",
-        "claudeDesktop": "Поместите в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (на Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), затем перезагрузите приложение. Он запускает CLI, поэтому <code>routerly</code> должен быть в вашем PATH.",
+        "claudeDesktop": "Поместите это в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (в Windows — <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) и перезапустите приложение. Claude Desktop не может сам достичь удалённого URL, поэтому запускает <code>mcp-remote</code> как локальный мост: требуется Node.js. Если приложение не найдёт <code>npx</code>, замените <code>command</code> на абсолютный путь (<code>which npx</code>, в Windows — <code>where npx.cmd</code>).",
         "codex": "Поместите в <code>~/.codex/config.toml</code>. Codex читает токен из окружения, поэтому экспортируйте его в оболочке, из которой вы запускаете Codex.",
         "opencode": "Поместите в <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Запустите один раз. OpenClaw по умолчанию использует транспорт sse, который Routerly не обслуживает, поэтому транспорт установлен явно.",
@@ -1561,9 +1561,9 @@
         "systemShutdown": "Система – Выключение",
         "systemUpdateAvailable": "Система – Обновление доступно",
         "systemPermissionsUnsafe": "Система – небезопасные права на файлы",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Бюджет – Квота близка к лимиту",
+        "quotaExhausted": "Бюджет – Квота исчерпана",
+        "quotaReset": "Бюджет – Квота сброшена",
         "quotaConsumptionHigh": "Бюджет – Высокий расход квоты",
         "quotaRateExceeded": "Бюджет – Токены квоты за последние 60 минут",
         "cacheWritesExceeded": "Бюджет – Превышены записи в кеш"
@@ -2964,7 +2964,18 @@
             "unknown": "Нет цены и не задано"
           }
         },
-        "readingsMoved": "Текущие показания и возможная пауза из-за лимита провайдера находятся на <pageLink>странице подключения</pageLink>."
+        "readingsMoved": "Текущие показания и возможная пауза из-за лимита провайдера находятся на <pageLink>странице подключения</pageLink>.",
+        "alerts": {
+          "title": "Оповещения о порогах",
+          "hint": "Уведомляет каналы, подписанные на события квоты, в том числе при исчерпании и сбросе. Только окна подписки (5 часов, 7 дней).",
+          "percent": "Процент",
+          "empty": "Нет оповещений о порогах",
+          "add": "Добавить порог",
+          "remove": "Удалить порог",
+          "range": "Введите целое число от 1 до 100",
+          "duplicate": "Порог уже задан",
+          "invalid": "Проверьте оповещения о порогах"
+        }
       },
       "copilot": {
         "termsNote": "Неофициальная интеграция: API Copilot не имеет открытой документации. Убедитесь, что ваш тариф и политика организации разрешают использование через шлюз. Лицензия Copilot — на одного человека.",

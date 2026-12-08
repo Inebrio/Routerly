@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP istemcisi",
       "hints": {
         "claudeCode": "Bunu bir kez, herhangi bir yerde çalıştırın. Claude Code, sunucuyu <code>~/.claude.json</code> adresinde depolar.",
-        "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> adresine koyun (Windows'ta, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ardından uygulamayı yeniden başlatın. CLI'yi oluşturur, bu nedenle <code>routerly</code> PATH'inizde olmalıdır.",
+        "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> içine koyun (Windows'ta <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ve uygulamayı yeniden başlatın. Claude Desktop uzaktaki bir URL'ye tek başına ulaşamaz, bu yüzden <code>mcp-remote</code>'u yerel köprü olarak başlatır: Node.js kurulu olmalı. Uygulama <code>npx</code> komutunu bulamazsa <code>command</code> değerini mutlak yol ile değiştirin (<code>which npx</code>, Windows'ta <code>where npx.cmd</code>).",
         "codex": "Bunu <code>~/.codex/config.toml</code> adresine koyun. Codex, jetonu ortamdan okur, bu nedenle Codex'i başlattığınız kabuğunuza aktarın.",
         "opencode": "Bunu <code>~/.config/opencode/opencode.json</code> adresine koyun.",
         "openclaw": "Bunu bir kez çalıştırın. OpenClaw, Routerly'nin sunmadığı sse taşımasını varsayılan olarak ayarlar, bu nedenle taşıma açıkça ayarlanır.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "Sistem – Kapatma",
         "systemUpdateAvailable": "Sistem – Güncelleme mevcut",
         "systemPermissionsUnsafe": "Sistem – Güvensiz dosya izinleri",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Bütçe – Kota sınıra yakın",
+        "quotaExhausted": "Bütçe – Kota tükendi",
+        "quotaReset": "Bütçe – Kota sıfırlandı",
         "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek",
         "quotaRateExceeded": "Bütçe – Son 60 dakikadaki kota tokenları",
         "cacheWritesExceeded": "Bütçe – Önbellek yazmaları aşıldı"
@@ -2962,7 +2962,18 @@
             "unknown": "Fiyat yok ve ayarlı değil"
           }
         },
-        "readingsMoved": "Güncel okumalar ve sağlayıcı limiti nedeniyle olası duraklatma <pageLink>bağlantı sayfasında</pageLink>."
+        "readingsMoved": "Güncel okumalar ve sağlayıcı limiti nedeniyle olası duraklatma <pageLink>bağlantı sayfasında</pageLink>.",
+        "alerts": {
+          "title": "Eşik uyarıları",
+          "hint": "Kota olaylarına abone kanalları, kota tükendiğinde ve sıfırlandığında da bilgilendirir. Yalnızca abonelik pencereleri (5 saat, 7 gün).",
+          "percent": "Yüzde",
+          "empty": "Eşik uyarısı yok",
+          "add": "Eşik ekle",
+          "remove": "Eşiği kaldır",
+          "range": "1 ile 100 arasında bir tam sayı girin",
+          "duplicate": "Eşik zaten var",
+          "invalid": "Eşik uyarılarını kontrol edin"
+        }
       },
       "copilot": {
         "termsNote": "Resmi olmayan entegrasyon: Copilot API'si herkese açık olarak belgelenmemiştir. Planınızın ve kuruluşunuzun politikasının ağ geçidi üzerinden kullanıma izin verdiğini doğrulayın. Bir Copilot lisansı tek kişiliktir.",

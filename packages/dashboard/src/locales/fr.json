@@ -564,7 +564,7 @@
       "clientAriaLabel": "Client MCP",
       "hints": {
         "claudeCode": "Exécutez cela une fois, n'importe où. Claude Code stocke le serveur dans <code>~/.claude.json</code>.",
-        "claudeDesktop": "Mettez cela dans <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sur Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), puis redémarrez l'app. Il lance l'interface CLI, donc <code>routerly</code> doit être sur votre PATH.",
+        "claudeDesktop": "Mets ceci dans <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sous Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), puis redémarre l'app. Claude Desktop ne peut pas atteindre seul une URL distante, il lance donc <code>mcp-remote</code> comme pont local : Node.js doit être installé. Si l'app ne trouve pas <code>npx</code>, remplace <code>command</code> par son chemin absolu (<code>which npx</code>, ou <code>where npx.cmd</code> sous Windows).",
         "codex": "Mettez cela dans <code>~/.codex/config.toml</code>. Codex lit le jeton de l'environnement, donc exportez-le dans le shell d'où vous lancez Codex.",
         "opencode": "Mettez cela dans <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Exécutez cela une fois. OpenClaw utilise par défaut le transport sse, que Routerly ne sert pas, donc le transport est défini explicitement.",
@@ -1560,9 +1560,9 @@
         "systemShutdown": "Système - arrêt",
         "systemUpdateAvailable": "Système - mise à jour disponible",
         "systemPermissionsUnsafe": "Système – Permissions de fichiers non sécurisées",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget - quota proche de la limite",
+        "quotaExhausted": "Budget - quota épuisé",
+        "quotaReset": "Budget - quota réinitialisé",
         "quotaConsumptionHigh": "Budget - consommation de quota élevée",
         "quotaRateExceeded": "Jetons de quota des 60 dernières minutes",
         "cacheWritesExceeded": "Écritures en cache dépassées"
@@ -2963,7 +2963,18 @@
             "unknown": "Aucun prix et non défini"
           }
         },
-        "readingsMoved": "Les lectures actuelles et une éventuelle pause due à la limite du fournisseur sont sur la <pageLink>page de la connexion</pageLink>."
+        "readingsMoved": "Les lectures actuelles et une éventuelle pause due à la limite du fournisseur sont sur la <pageLink>page de la connexion</pageLink>.",
+        "alerts": {
+          "title": "Alertes de seuil",
+          "hint": "Prévient les canaux abonnés aux événements de quota, y compris à l'épuisement et à la réinitialisation. Fenêtres d'abonnement uniquement (5 heures, 7 jours).",
+          "percent": "Pourcentage",
+          "empty": "Aucune alerte de seuil",
+          "add": "Ajouter un seuil",
+          "remove": "Supprimer le seuil",
+          "range": "Saisissez un nombre entier de 1 à 100",
+          "duplicate": "Seuil déjà présent",
+          "invalid": "Vérifiez les alertes de seuil"
+        }
       },
       "copilot": {
         "termsNote": "Intégration non officielle : l'API Copilot n'est pas documentée publiquement. Vérifiez que votre offre et la politique de votre organisation autorisent l'usage via une passerelle. Une licence Copilot est réservée à une seule personne.",

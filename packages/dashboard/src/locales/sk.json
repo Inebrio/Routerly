@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP klient",
       "hints": {
         "claudeCode": "Spustite raz, kdekoľvek. Claude Code ukladá server v <code>~/.claude.json</code>.",
-        "claudeDesktop": "Umiestnite to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), potom aplikáciu reštartujte. Spúšťa CLI, takže <code>routerly</code> musí byť na vašej PATH.",
+        "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (vo Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) a reštartujte aplikáciu. Claude Desktop sám nedosiahne vzdialenú URL, preto spustí <code>mcp-remote</code> ako miestny most: musí byť nainštalovaný Node.js. Ak aplikácia nenájde <code>npx</code>, nahraďte <code>command</code> jeho absolútnou cestou (<code>which npx</code>, vo Windows <code>where npx.cmd</code>).",
         "codex": "Umiestnite to do <code>~/.codex/config.toml</code>. Codex čita token z prostredia, takže ho exportujte v shell, kde spúšťate Codex.",
         "opencode": "Umiestnite to do <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Spustite raz. OpenClaw sa predvolene používa transport sse, ktorý Routerly neponúka, takže je explicitne nastavený transport.",
@@ -1561,9 +1561,9 @@
         "systemShutdown": "Systém – Vypnutie",
         "systemUpdateAvailable": "Systém – Aktualizácia dostupná",
         "systemPermissionsUnsafe": "Systém – Nechránené povolenia súborov",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Rozpočet – Kvóta blízko limitu",
+        "quotaExhausted": "Rozpočet – Kvóta vyčerpaná",
+        "quotaReset": "Rozpočet – Kvóta obnovená",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty",
         "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledných 60 minút",
         "cacheWritesExceeded": "Rozpočet – Zápisy do vyrovnávacej pamäte prekročené"
@@ -2964,7 +2964,18 @@
             "unknown": "Bez ceny a nenastavené"
           }
         },
-        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>."
+        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>.",
+        "alerts": {
+          "title": "Upozornenia na prahy",
+          "hint": "Upozorní kanály prihlásené na udalosti kvóty, aj pri vyčerpaní a obnovení. Iba okná predplatného (5 hodín, 7 dní).",
+          "percent": "Percento",
+          "empty": "Žiadne upozornenia na prahy",
+          "add": "Pridať prah",
+          "remove": "Odstrániť prah",
+          "range": "Zadajte celé číslo od 1 do 100",
+          "duplicate": "Prah už existuje",
+          "invalid": "Skontrolujte upozornenia na prahy"
+        }
       },
       "copilot": {
         "termsNote": "Neoficiálna integrácia: API služby Copilot nie je verejne zdokumentované. Overte, že váš plán a pravidlá organizácie dovoľujú použitie cez bránu. Licencia Copilot patrí jednej osobe.",

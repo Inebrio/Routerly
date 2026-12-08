@@ -430,7 +430,7 @@ export async function* streamOpenAIOAuthChunks(
         message: 'model:success',
         details: {
           modelId: model.id, inputTokens, ...cache, outputTokens, latencyMs, totalCostUsd,
-          tokensPerSec: latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0,
+          // This lane does not measure the first token, so there is no generation speed (ROUT-1297, QUALITY-DEBT).
           ...(providerStop !== undefined ? { stopReason: providerStop } : {}),
           ...(providerToolCalls !== undefined ? { toolCalls: providerToolCalls } : {}),
         },

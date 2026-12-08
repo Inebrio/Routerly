@@ -564,7 +564,7 @@
       "clientAriaLabel": "Klient MCP",
       "hints": {
         "claudeCode": "Uruchom to raz, gdziekolwiek. Claude Code przechowuje serwer w <code>~/.claude.json</code>.",
-        "claudeDesktop": "Umieść to w <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), a następnie uruchom ponownie aplikację. Uruchamia interfejs CLI, więc <code>routerly</code> musi być na twojej PATH.",
+        "claudeDesktop": "Wstaw to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (w Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) i zrestartuj aplikację. Claude Desktop nie może sam dotrzeć do zdalnego URL, więc uruchamia <code>mcp-remote</code> jako lokalny mostek: Node.js musi być zainstalowany. Jeśli aplikacja nie znajdzie <code>npx</code>, zastąp <code>command</code> ścieżką bezwzględną (<code>which npx</code>, w Windows <code>where npx.cmd</code>).",
         "codex": "Umieść to w <code>~/.codex/config.toml</code>. Codex odczytuje token ze środowiska, więc wyeksportuj go w powłoce, z której uruchamiasz Codex.",
         "opencode": "Umieść to w <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Uruchom to raz. OpenClaw domyślnie używa transportu sse, który Routerly nie obsługuje, więc transport jest ustawiony jawnie.",
@@ -1561,9 +1561,9 @@
         "systemShutdown": "System – Zamknięcie",
         "systemUpdateAvailable": "System – Aktualizacja dostępna",
         "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budżet – Limit bliski wyczerpania",
+        "quotaExhausted": "Budżet – Limit wyczerpany",
+        "quotaReset": "Budżet – Limit odnowiony",
         "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu",
         "quotaRateExceeded": "Budżet – Tokeny limitu z ostatnich 60 minut",
         "cacheWritesExceeded": "Budżet – Przekroczono zapisy w pamięci podręcznej"
@@ -2964,7 +2964,18 @@
             "unknown": "Brak ceny i nieustawione"
           }
         },
-        "readingsMoved": "Bieżące odczyty i ewentualna pauza z powodu limitu dostawcy są na <pageLink>stronie połączenia</pageLink>."
+        "readingsMoved": "Bieżące odczyty i ewentualna pauza z powodu limitu dostawcy są na <pageLink>stronie połączenia</pageLink>.",
+        "alerts": {
+          "title": "Alerty progowe",
+          "hint": "Powiadamia kanały subskrybujące zdarzenia limitu, także po jego wyczerpaniu i odnowieniu. Tylko okna subskrypcji (5 godzin, 7 dni).",
+          "percent": "Procent",
+          "empty": "Brak alertów progowych",
+          "add": "Dodaj próg",
+          "remove": "Usuń próg",
+          "range": "Wpisz liczbę całkowitą od 1 do 100",
+          "duplicate": "Próg już istnieje",
+          "invalid": "Sprawdź alerty progowe"
+        }
       },
       "copilot": {
         "termsNote": "Nieoficjalna integracja: API usługi Copilot nie jest publicznie udokumentowane. Sprawdź, czy twój plan i zasady organizacji pozwalają na użycie przez bramę. Licencja Copilot jest dla jednej osoby.",

@@ -16,6 +16,8 @@ export const SENTENCE_CASE_ALLOWED = [
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
   // ROUT-921: official names of external standards, brands and HTTP header names
   'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'Retry-After', 'GitHub Copilot', 'Copilot', 'Microsoft 365 Copilot', 'Google Workspace', 'Google Cloud',
+  // ROUT-1285: the runtime the Claude Desktop bridge needs; a brand name in every language.
+  'Node.js',
   // ROUT-626: sign-in systems and the protocol they speak.
   'Active Directory', 'Base DN', 'Bind DN', 'Windows',
   'Company SSO', 'Keycloak', 'Okta', 'Microsoft Entra ID', 'Microsoft Entra', 'Entra', 'Microsoft', 'Cognito', 'OpenID Connect',

@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP ક્લાયંટ",
       "hints": {
         "claudeCode": "એક વાર ચલાવો, કોઈ પણ તર્ફે. Claude Code ~/.claude.json માં સર્વર સંગ્રહિત કરે છે.",
-        "claudeDesktop": "આને ~/Library/Application Support/Claude/claude_desktop_config.json (Windows પર, %APPDATA%\\Claude\\claude_desktop_config.json) માં મૂકો, પછી એપ પુનઃશરૂ કરો. તે CLI ચલાવે છે, તેથી <code>routerly</code> તમારા PATH પર હોવું જોઈએ.",
+        "claudeDesktop": "આને <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> માં મૂકો (Windows પર, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) અને પછી એપને રીસ્ટાર્ટ કરો. Claude Desktop પોતે દૂરના URL સુધી પહોંચી શકતું નથી, તેથી તે <code>mcp-remote</code> ને લોકલ બ્રિજ તરીકે ચલાવે છે: Node.js ઇન્સ્ટોલ હોવું જોઈએ. જો એપને <code>npx</code> ના મળે, તો <code>command</code> ના સ્થાને તેનો નિરપેક્ષ માર્ગ વાપરો (<code>which npx</code>, અથવા Windows પર <code>where npx.cmd</code>).",
         "codex": "આને ~/.codex/config.toml માં મૂકો. Codex પરિવેશ થી ટોકન વાંચે છે, તેથી તમે શેલમાં તેને એક્સપોર્ટ કરો તે જ્યાં તમે Codex શરૂ કરો.",
         "opencode": "આને ~/.config/opencode/opencode.json માં મૂકો.",
         "openclaw": "એક વાર ચલાવો. OpenClaw sse પરિવહન દ્વારા ડિફોલ્ટ કરે છે, જે Routerly સેવા આપતું નથી, તેથી પરિવહન સ્પષ્ટ સમૃદ્ધ કરાયું છે.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "સિસ્ટમ – શટડાઉન",
         "systemUpdateAvailable": "સિસ્ટમ – અપડેટ ઉપલબ્ધ",
         "systemPermissionsUnsafe": "સિસ્ટમ – અસુરક્ષિત ફાઈલ પરવાનગીઓ",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "બજેટ – ક્વોટા મર્યાદાની નજીક",
+        "quotaExhausted": "બજેટ – ક્વોટા ખતમ",
+        "quotaReset": "બજેટ – ક્વોટા રીસેટ",
         "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ",
         "quotaRateExceeded": "બજેટ – છેલ્લી 60 મિનિટમાં ક્વોટા ટોકન",
         "cacheWritesExceeded": "બજેટ – કેશ લેખન મર્યાદા વટાવી"
@@ -2962,7 +2962,18 @@
             "unknown": "કોઈ કિંમત નથી અને સેટ નથી"
           }
         },
-        "readingsMoved": "વર્તમાન રીડિંગ અને પ્રદાતાની મર્યાદાને કારણે કોઈપણ વિરામ <pageLink>કનેક્શન પેજ</pageLink> પર છે."
+        "readingsMoved": "વર્તમાન રીડિંગ અને પ્રદાતાની મર્યાદાને કારણે કોઈપણ વિરામ <pageLink>કનેક્શન પેજ</pageLink> પર છે.",
+        "alerts": {
+          "title": "મર્યાદા ચેતવણીઓ",
+          "hint": "ક્વોટા ઇવેન્ટ્સના સબ્સ્ક્રાઇબ ચેનલોને જાણ કરે છે, ક્વોટા ખતમ થાય અને રીસેટ થાય ત્યારે પણ. ફક્ત સબ્સ્ક્રિપ્શન વિન્ડો (5 કલાક, 7 દિવસ).",
+          "percent": "ટકાવારી",
+          "empty": "કોઈ મર્યાદા ચેતવણી નથી",
+          "add": "મર્યાદા ઉમેરો",
+          "remove": "મર્યાદા દૂર કરો",
+          "range": "1 થી 100 સુધીની પૂર્ણ સંખ્યા દાખલ કરો",
+          "duplicate": "આ મર્યાદા પહેલેથી છે",
+          "invalid": "મર્યાદા ચેતવણીઓ તપાસો"
+        }
       },
       "copilot": {
         "termsNote": "બિનસત્તાવાર ઇન્ટિગ્રેશન: Copilot API જાહેર રીતે દસ્તાવેજિત નથી. તમારો પ્લાન અને સંસ્થાની નીતિ ગેટવે દ્વારા ઉપયોગની છૂટ આપે છે કે નહીં તે તપાસો. એક Copilot લાઇસન્સ એક વ્યક્તિ માટે છે.",

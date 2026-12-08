@@ -1,4 +1,4 @@
-import { CALL_TYPES, REQUEST_TYPES } from '@routerly/shared'
+import { CALL_TYPES, REQUEST_TYPES, streamedTtftMs } from '@routerly/shared'
 import { USAGE_TRACKER } from '../../../core/tokens.js'
 import type { McpToolEntry } from '../registry.js'
 import { apiResult, errorResult, jsonResult, resolveRouter } from './context.js'
@@ -22,7 +22,8 @@ function requestView(r: Record<string, unknown>): Record<string, unknown> {
     traceId: r['traceId'] ?? null,
     cachedInputTokens: r['cachedInputTokens'] ?? null,
     cacheCreationInputTokens: r['cacheCreationInputTokens'] ?? null,
-    ttftMs: r['ttftMs'] ?? null,
+    // Old non-streamed records stored their whole latency as ttft (ROUT-1297).
+    ttftMs: streamedTtftMs(r as { ttftMs?: number; latencyMs: number; outputChunks?: number }) ?? null,
     cost: r['cost'] ?? null,
   }
 }
@@ -43,7 +44,7 @@ export const csv = (v: unknown) => (Array.isArray(v) ? (v.length > 0 ? v.map(Str
 export const listRequestsTool: McpToolEntry = {
   name: 'list_requests',
   description:
-    "List the requests (calls) Routerly recorded, newest first, one record per call: router, model, callType, requestType, outcome, errorStatus (HTTP status of a failed attempt, absent = unknown), input/output tokens, cachedInputTokens and cacheCreationInputTokens (null: not measured), latencyMs, ttftMs (null: not streamed), cost in USD (null: unknown, never 0), sessionId, endUserId, tokenId, experimentId and experimentVariantId (present when the call came in on an experiment token) and traceId. traceId null means no trace was captured for the call (e.g. the native Anthropic lane): get_request then returns the record alone. Filters: routerId, modelIds, tokenIds, experimentIds, callType (routing, guardrail, judge, compaction, rewrite are Routerly's own calls; completion is the client's), requestType, outcome, status, sessionId, endUserId, and the window: period (default monthly) or from/to as ISO 8601 (a date-time without zone is UTC, a bare date covers the whole day, server-local). pageSize max 200; a page past the last one is empty. Only routers this token can reach are read. Requires the 'report:read' permission.",
+    "List the requests (calls) Routerly recorded, newest first, one record per call: router, model, callType, requestType, outcome, errorStatus (HTTP status of a failed attempt, absent = unknown), input/output tokens, cachedInputTokens and cacheCreationInputTokens (null: not measured), latencyMs, ttftMs (time to the first output chunk; null: not streamed or not measured), cost in USD (null: unknown, never 0), sessionId, endUserId, tokenId, experimentId and experimentVariantId (present when the call came in on an experiment token) and traceId. traceId null means no trace was captured for the call (e.g. the native Anthropic lane): get_request then returns the record alone. Filters: routerId, modelIds, tokenIds, experimentIds, callType (routing, guardrail, judge, compaction, rewrite are Routerly's own calls; completion is the client's), requestType, outcome, status, sessionId, endUserId, and the window: period (default monthly) or from/to as ISO 8601 (a date-time without zone is UTC, a bare date covers the whole day, server-local). pageSize max 200; a page past the last one is empty. Only routers this token can reach are read. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {

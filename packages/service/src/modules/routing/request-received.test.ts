@@ -51,6 +51,10 @@ describe('requestReceivedDetails (ROUT-1102)', () => {
     })
     expect(JSON.stringify(d)).not.toContain('SECRET PROMPT TEXT')
   })
+  it('says whether the estimate is partial (ROUT-1297)', () => {
+    const d = requestReceivedDetails({ model: 'm', messages: [] }, 'anthropic', { messageCount: 1, stream: true, estimatedInputTokens: 9, estimatePartial: true })
+    expect(d.estimatePartial).toBe(true)
+  })
   it('no tools, no settings: tool count 0 and the optional fields absent', () => {
     const d = requestReceivedDetails({ model: 'm', messages: [] }, 'chat', { messageCount: 0, stream: false, estimatedInputTokens: 0 })
     expect(d).toEqual({ shape: 'chat', model: 'm', messageCount: 0, toolCount: 0, stream: false, estimatedInputTokens: 0 })

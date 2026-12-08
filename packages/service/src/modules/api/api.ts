@@ -17,7 +17,7 @@ import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
-import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -3289,10 +3289,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     // Latency and TTFT distribution over successful client calls. The average
     // alone hides the tail, so the router dashboard reads median and p95 (T62).
-    // ttftMs is optional on the record, hence its own sample count.
+    // ttftMs is optional on the record, hence its own sample count; streamed calls only (ROUT-1297).
     const clientCalls = filtered.filter(r => r.outcome === 'success' && isCompletionCall(r.callType));
     const latencySamples = clientCalls.map(r => r.latencyMs).filter((n): n is number => typeof n === 'number');
-    const ttftSamples = clientCalls.map(r => r.ttftMs).filter((n): n is number => typeof n === 'number');
+    const ttftSamples = clientCalls.map(streamedTtftMs).filter((n): n is number => typeof n === 'number');
 
     // Savings layer (T61) — opt-in: the usage page polls this route every 2s and
     // never shows savings, so only the pages that ask pay for the counterfactual.
@@ -4235,14 +4235,14 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     type Acc = {
       totalRequests: number; success: number; totalCost: number;
       totalTokens: number; latencies: number[]; totalLatencyMs: number;
-      trend: Record<string, number>;
+      speeds: number[]; trend: Record<string, number>;
     };
     const byModel = new Map<string, Acc>();
     for (const r of filtered) {
       if (r.outcome === 'blocked') continue;
       const a = byModel.get(r.modelId) ?? {
         totalRequests: 0, success: 0, totalCost: 0, totalTokens: 0,
-        latencies: [], totalLatencyMs: 0, trend: {},
+        latencies: [], totalLatencyMs: 0, speeds: [], trend: {},
       };
       a.totalRequests++;
       const ok = r.outcome === 'success';
@@ -4251,6 +4251,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         a.totalCost += r.cost ?? 0;
         a.totalTokens += r.inputTokens + r.outputTokens;
         if (typeof r.latencyMs === 'number') { a.latencies.push(r.latencyMs); a.totalLatencyMs += r.latencyMs; }
+        // Recomputed from the raw fields: the speed stored by records before 0.6.2 is never read (ROUT-1297).
+        const speed = outputTokensPerSec(r);
+        if ('value' in speed) a.speeds.push(speed.value);
         const day = r.timestamp.slice(0, 10);
         a.trend[day] = (a.trend[day] ?? 0) + (r.cost ?? 0);
       }
@@ -4263,8 +4266,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const avgLatencyMs = a.latencies.length > 0 ? a.totalLatencyMs / a.latencies.length : 0;
       const p95LatencyMs = p95(a.latencies);
       const avgCostPer1kTokens = a.totalTokens > 0 ? (a.totalCost / a.totalTokens) * 1000 : 0;
-      const totalLatencySec = a.totalLatencyMs / 1000;
-      const tokensPerSec = totalLatencySec > 0 ? a.totalTokens / totalLatencySec : 0;
+      const tokensPerSec = a.speeds.length > 0 ? Math.round((a.speeds.reduce((t, v) => t + v, 0) / a.speeds.length) * 10) / 10 : null;
       return {
         modelId,
         provider: providerByModel.get(modelId) ?? 'unknown',

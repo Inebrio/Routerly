@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCPクライアント",
       "hints": {
         "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
-        "claudeDesktop": "これを<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>に入れてください(Windowsでは<code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)。その後アプリを再起動します。CLIを起動するため、<code>routerly</code>がPATHにある必要があります。",
+        "claudeDesktop": "これを <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows の場合は <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)に入れ、アプリを再起動してください。Claude Desktop 単体ではリモート URL に到達できないため、<code>mcp-remote</code> をローカルブリッジとして起動します。Node.js が必要です。アプリが <code>npx</code> が見つからない場合は、<code>command</code> を絶対パスに置き換えてください(<code>which npx</code>、Windows では <code>where npx.cmd</code>)。",
         "codex": "これを<code>~/.codex/config.toml</code>に入れてください。Codexは環境からトークンを読み込むため、Codexを起動するシェルでそれをエクスポートしてください。",
         "opencode": "これを<code>~/.config/opencode/opencode.json</code>に入れてください。",
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "予算 – クォータが上限に近い",
+        "quotaExhausted": "予算 – クォータ枯渇",
+        "quotaReset": "予算 – クォータリセット",
         "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
         "quotaRateExceeded": "予算 – 直近 60 分のクォータトークン",
         "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
@@ -2962,7 +2962,18 @@
             "unknown": "価格がなく、設定もされていません"
           }
         },
-        "readingsMoved": "現在の読み取り値とプロバイダー制限による一時停止は<pageLink>接続ページ</pageLink>にあります。"
+        "readingsMoved": "現在の読み取り値とプロバイダー制限による一時停止は<pageLink>接続ページ</pageLink>にあります。",
+        "alerts": {
+          "title": "しきい値アラート",
+          "hint": "クォータイベントを購読しているチャネルに通知します。クォータの枯渇時とリセット時にも通知します。サブスクリプションのウィンドウのみ（5時間、7日間）。",
+          "percent": "パーセンテージ",
+          "empty": "しきい値アラートはありません",
+          "add": "しきい値を追加",
+          "remove": "しきい値を削除",
+          "range": "1～100の整数を入力してください",
+          "duplicate": "このしきい値は既にあります",
+          "invalid": "しきい値アラートを確認してください"
+        }
       },
       "copilot": {
         "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",

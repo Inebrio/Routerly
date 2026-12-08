@@ -564,7 +564,7 @@
       "clientAriaLabel": "کلاینت MCP",
       "hints": {
         "claudeCode": "این را یک‌بار، هر جا اجرا کنید. Claude Code سرور را در <code>~/.claude.json</code> ذخیره می‌کند.",
-        "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (در ویندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) قرار دهید، سپس برنامه را دوباره راه‌اندازی کنید. این CLI را اجرا می‌کند، بنابراین <code>routerly</code> باید در PATH شما باشد.",
+        "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> بگذارید (در ویندوز: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) و سپس برنامه را دوباره راه‌اندازی کنید. Claude Desktop نمی‌تواند خودش به یک URL از راه دور دسترسی داشته باشد، بنابراین <code>mcp-remote</code> را به‌عنوان یک پل محلی اجرا می‌کند: Node.js باید نصب باشد. اگر برنامه <code>npx</code> را پیدا نکرد، <code>command</code> را با مسیر مطلق آن جایگزین کنید (<code>which npx</code>، یا در ویندوز <code>where npx.cmd</code>).",
         "codex": "این را در <code>~/.codex/config.toml</code> قرار دهید. Codex توکن را از محیط می‌خواند، بنابراین آن را در شلی که Codex را از آن شروع می‌کنید صادر کنید.",
         "opencode": "این را در <code>~/.config/opencode/opencode.json</code> قرار دهید.",
         "openclaw": "این را یک‌بار اجرا کنید. OpenClaw به‌طور پیش‌فرض از انتقال sse استفاده می‌کند که روترلی آن را ارائه نمی‌دهد، بنابراین انتقال به‌صراحت تنظیم می‌شود.",
@@ -1559,9 +1559,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بودجه – سهمیه نزدیک به حد",
+        "quotaExhausted": "بودجه – سهمیه تمام شد",
+        "quotaReset": "بودجه – سهمیه بازنشانی شد",
         "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است",
         "quotaRateExceeded": "بودجه – توکن‌های سهمیه در ۶۰ دقیقه اخیر",
         "cacheWritesExceeded": "بودجه – نوشتن در حافظه نهان بیش از حد شد"
@@ -2962,7 +2962,18 @@
             "unknown": "بدون قیمت و تنظیم‌نشده"
           }
         },
-        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است."
+        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است.",
+        "alerts": {
+          "title": "هشدارهای آستانه",
+          "hint": "به کانال‌های مشترک رویدادهای سهمیه اطلاع می‌دهد، همچنین هنگام اتمام و بازنشانی سهمیه. فقط پنجره‌های اشتراک (۵ ساعت، ۷ روز).",
+          "percent": "درصد",
+          "empty": "هیچ هشدار آستانه‌ای نیست",
+          "add": "افزودن آستانه",
+          "remove": "حذف آستانه",
+          "range": "یک عدد صحیح از ۱ تا ۱۰۰ وارد کنید",
+          "duplicate": "این آستانه از قبل وجود دارد",
+          "invalid": "هشدارهای آستانه را بررسی کنید"
+        }
       },
       "copilot": {
         "termsNote": "یکپارچه‌سازی غیررسمی: API کوپایلت مستندسازی عمومی ندارد. بررسی کنید که طرح شما و سیاست سازمانتان استفاده از طریق درگاه را مجاز بداند. هر مجوز Copilot برای یک نفر است.",

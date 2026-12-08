@@ -1203,7 +1203,7 @@ Shows how the call configuration decided one call: the tier and its source, each
 routerly report call <id> [--json]
 ```
 
-Summarizes one call (record id or trace id; needs `report:read`) in four sections: **Request** (model asked or automatic, messages, tools, input tokens counted by the provider, Routerly's estimates before and after optimizers and compactor, effort and output limit asked), **Decision** (served model, whether the router changed it, the reason code and the deciding policy, tier, settings applied and skipped, and with fixed effort per task on where the effort came from, e.g. `effort kept from the task`), **Response** (outcome, output tokens, stop reason, tool calls, provider time, routing time) and **Cost** (cost, or `Subscription: paid by quota` with the quota readings, never `$0`; optimizer and compactor savings with their percentage; cache; comparison with the requested model, or why it is not available; the routing calls with purpose, model, tokens, cost and policy weight). A routing, guardrail, judge or compaction call describes only itself and names the client request it belongs to. Unknown values print `n/a` or `unknown`. `--json` prints the summary computed by the service, the same as `summary` in `GET /api/usage/:id`.
+Summarizes one call (record id or trace id; needs `report:read`) in four sections: **Request** (model asked or automatic, messages, tools, input tokens counted by the provider, Routerly's estimates before and after optimizers and compactor, effort and output limit asked), **Decision** (served model, whether the router changed it, the reason code and the deciding policy, tier, settings applied and skipped, and with fixed effort per task on where the effort came from, e.g. `effort kept from the task`), **Response** (outcome, output tokens, stop reason, tool calls, then one line `Total X ms, provider Y ms, first token Z ms, generation N tok/s, routing W ms (sum of its calls)`) and **Cost** (cost, or `Subscription: paid by quota` with the quota readings, never `$0`; optimizer and compactor savings with their percentage; cache; comparison with the requested model, or why it is not available; the routing calls with purpose, model, tokens, cost and policy weight; `Request total $X USD over N calls`, with `(plus subscription quota)` and `(partial: some costs unknown)` when they apply, or `Request total: subscription quota only` when nothing else was paid). A value that cannot be computed says why in words instead of a number: the total `not available: trace not recorded` (or, on Routerly's own calls, `the total is on the client request`), the first token `not streamed`, `not measured by this lane` or `no output`, the generation speed `not available: not streamed`, `tokens not reported by the provider`, `no output`, `first token not measured by this lane`, `the answer arrived in a single chunk` or `not recorded (call written before 0.6.2)`. The speed counts output tokens only, over the time after the first output chunk (see [Latency and speed of a call](../api/management.md#call-latency-speed)). The estimate line ends with `(partial: images, documents or redacted thinking not counted)` when the request carried content the estimate cannot count. A routing, guardrail, judge or compaction call describes only itself, with the same timing line, and names the client request it belongs to. Unknown values print `n/a` or `unknown`. `--json` prints the summary computed by the service, the same as `summary` in `GET /api/usage/:id`.
 
 #### `routerly report tool-loop <id>`
 
@@ -3891,6 +3891,43 @@ account.
 Diagnostics print to stderr only; stdout is reserved for the MCP protocol
 stream. The process stays attached until the client disconnects; the CLI
 propagates the child process's exit code.
+
+### `routerly mcp connect`
+
+```
+routerly mcp connect [client] [--transport http|stdio] [--token <token>]
+```
+
+Prints the configuration snippet that connects a client to the Routerly MCP
+server — the same generator the dashboard uses, so the snippet always matches
+the product. Without `client`, list the MCP clients and exit. With one
+(`claude-code`, `claude-desktop`, `codex`, `chatgpt-desktop`, `opencode`,
+`openclaw`, `cursor`, `cline`, `zed`), print its snippet.
+
+| Option | Description |
+|--------|-------------|
+| `--transport <transport>` | `http` (default: the client connects to the `/mcp` endpoint) or `stdio` (the client spawns `routerly mcp serve` on the Routerly machine) |
+| `--token <token>` | Personal MCP token to embed; without it the snippet carries a placeholder |
+
+For `--transport http` the address comes from the service (`GET
+/api/clients`, the configured Public URL); with none set, the CLI falls back
+to the address it is logged in on. If the address is loopback or private, or
+plain `http`, the command prints a warning about reach and encryption before
+the snippet.
+
+The command never creates or reads tokens: it needs no permission beyond an
+active session (the same one `routerly auth login` establishes), and without
+`--token` it only shows `sk-rt-mcp-YOUR_TOKEN` as a placeholder. Create a
+token with [`routerly token create <name> --for mcp`](#routerly-token).
+
+```bash
+routerly mcp connect                 # list the MCP clients
+routerly mcp connect claude-code     # claude mcp add … with your address
+routerly mcp connect claude-desktop --transport stdio
+```
+
+See [Guides: Connect an MCP client](../guides/mcp-clients.md) for what each
+client expects.
 
 ### `routerly mcp token` (deprecated)
 
