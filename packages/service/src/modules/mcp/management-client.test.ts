@@ -1560,8 +1560,9 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     const quota = await call(name, 'get_connection_quota', { id: 'c-key' })
     expect(quota.isError).toBe(false)
     const body = JSON.parse(quota.text)
-    // the route body (windows, weights, pause) passes through unchanged, plus liveState
-    expect(Object.keys(body).sort()).toEqual(['liveState', 'pause', 'weights', 'windows'])
+    // the route body (windows, weights, alertAt, pause) passes through unchanged, plus liveState
+    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'weights', 'windows'])
+    expect(body.alertAt).toEqual([]) // no thresholds on c-key (ROUT-1294)
     expect(body.liveState).toEqual({ available: true })
     expect(body.weights).toHaveLength(2)
     expect(body.pause).toEqual({ until: expect.any(String), scope: 'models', modelIds: ['ds-chat'], source: 'provider', window: 'unified-7d_opus' })
