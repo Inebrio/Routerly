@@ -4485,7 +4485,7 @@
       "uncorrelatedHint": "Tato událost nemá žádné ID sledování, takže je zobrazena samostatně a nikdy se neslučuje s jiným požadavkem.",
       "unknownCost": "Cena neznámá",
       "noRouter": "Žádný router",
-      "cost": "Cost",
+      "cost": "Náklady",
       "gateway": "Brána",
       "anonymous": "Anonymní",
       "byUser": "Osobní token",
@@ -4519,6 +4519,17 @@
         "guardrail": "Kontrola guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Požadavek",
+      "open": "Podrobnosti tohoto požadavku",
+      "callsSub": "Úspěšné: {{succeeded}} · neúspěšné: {{failed}} · blokované: {{blocked}}",
+      "costSub": "Pouze úspěšná volání",
+      "unpriced": "Volání s neznámou cenou: {{count}}",
+      "duration": "Doba trvání",
+      "durationSub": "Od prvního volání po poslední",
+      "models": "Modely",
+      "notFound": "Tento požadavek není v historii využití."
     }
   },
   "playground": {

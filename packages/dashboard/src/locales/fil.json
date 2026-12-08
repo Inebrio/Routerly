@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Ang event na ito ay walang trace id, kaya ipinapakita ito nang mag-isa at hindi kailanman hinahalo sa ibang kahilingan.",
       "unknownCost": "Hindi alam ang halaga",
       "noRouter": "Walang router",
-      "cost": "Cost",
+      "cost": "Gastos",
       "gateway": "Gateway",
       "anonymous": "Hindi kilala",
       "byUser": "Personal na token",
@@ -4517,6 +4517,17 @@
         "guardrail": "Sinusuri ang mga guardrail",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Kahilingan",
+      "open": "Mga detalye ng kahilingang ito",
+      "callsSub": "Nagtagumpay: {{succeeded}} · nabigo: {{failed}} · na-block: {{blocked}}",
+      "costSub": "Mga matagumpay na tawag lamang",
+      "unpriced": "Mga tawag na hindi alam ang presyo: {{count}}",
+      "duration": "Tagal",
+      "durationSub": "Mula sa unang tawag hanggang sa huli",
+      "models": "Mga modelo",
+      "notFound": "Wala ang kahilingang ito sa kasaysayan ng paggamit."
     }
   },
   "playground": {

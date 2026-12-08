@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "このイベントはトレースIDを持たないため、単独で表示され、他のリクエストと統合されません。",
       "unknownCost": "コスト不明",
       "noRouter": "ルーターなし",
-      "cost": "Cost",
+      "cost": "コスト",
       "gateway": "ゲートウェイ",
       "anonymous": "匿名",
       "byUser": "個人トークン",
@@ -4517,6 +4517,17 @@
         "guardrail": "ガードレールを確認中",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "リクエスト",
+      "open": "このリクエストの詳細",
+      "callsSub": "成功 {{succeeded}} · 失敗 {{failed}} · ブロック {{blocked}}",
+      "costSub": "成功した呼び出しのみ",
+      "unpriced": "価格不明の呼び出し: {{count}}",
+      "duration": "所要時間",
+      "durationSub": "最初の呼び出しから最後まで",
+      "models": "モデル",
+      "notFound": "このリクエストは使用履歴にありません。"
     }
   },
   "playground": {

@@ -4517,6 +4517,17 @@
         "guardrail": "Checking guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Request",
+      "open": "Details of this request",
+      "callsSub": "{{succeeded}} succeeded · {{failed}} failed · {{blocked}} blocked",
+      "costSub": "Successful calls only",
+      "unpriced": "Calls with unknown price: {{count}}",
+      "duration": "Duration",
+      "durationSub": "From the first call to the last",
+      "models": "Models",
+      "notFound": "This request is not in the usage history."
     }
   },
   "playground": {

@@ -4484,7 +4484,7 @@
       "uncorrelatedHint": "Este evento não tem trace id, então é exibido sozinho e nunca mesclado com outra requisição.",
       "unknownCost": "Custo desconhecido",
       "noRouter": "Sem router",
-      "cost": "Cost",
+      "cost": "Custo",
       "gateway": "Gateway",
       "anonymous": "Anônimo",
       "byUser": "Token pessoal",
@@ -4518,6 +4518,17 @@
         "guardrail": "Verificando guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Requisição",
+      "open": "Detalhes desta requisição",
+      "callsSub": "{{succeeded}} com sucesso · {{failed}} com erro · {{blocked}} bloqueadas",
+      "costSub": "Somente chamadas com sucesso",
+      "unpriced": "Chamadas com preço desconhecido: {{count}}",
+      "duration": "Duração",
+      "durationSub": "Da primeira chamada à última",
+      "models": "Modelos",
+      "notFound": "Esta requisição não está no histórico de uso."
     }
   },
   "playground": {

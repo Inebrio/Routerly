@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Denne hendelsen har ingen sporings-ID, så den vises alene og blir aldri slått sammen med en annen forespørsel.",
       "unknownCost": "Kostnad ukjent",
       "noRouter": "Ingen router",
-      "cost": "Cost",
+      "cost": "Kostnad",
       "gateway": "Gateway",
       "anonymous": "Anonym",
       "byUser": "Personlig token",
@@ -4517,6 +4517,17 @@
         "guardrail": "Sjekker guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Forespørsel",
+      "open": "Detaljer om denne forespørselen",
+      "callsSub": "{{succeeded}} vellykket · {{failed}} mislyktes · {{blocked}} blokkert",
+      "costSub": "Bare vellykkede kall",
+      "unpriced": "Kall med ukjent pris: {{count}}",
+      "duration": "Varighet",
+      "durationSub": "Fra det første kallet til det siste",
+      "models": "Modeller",
+      "notFound": "Denne forespørselen er ikke i bruksloggen."
     }
   },
   "playground": {

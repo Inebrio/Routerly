@@ -1870,6 +1870,101 @@ describe('UsagePage — call detail in a side panel (ROUT-991)', () => {
   });
 });
 
+describe('UsagePage — recap of a request in the side panel (ROUT-992)', () => {
+  const http404 = () => Object.assign(new Error('HTTP 404'), { status: 404 });
+  const events = [
+    { id: 'e0', timestamp: '2024-06-02T10:00:00Z', kind: 'routing', outcome: 'success', durationMs: 50, cost: 0.0001, modelId: 'openai/gpt-4o-mini', recordId: 'rec0' },
+    { id: 'e1', timestamp: '2024-06-02T10:00:01Z', kind: 'attempt', attempt: 1, outcome: 'error', durationMs: 300, cost: null, modelId: 'openai/gpt-4o', recordId: 'rec1', errorMessage: 'upstream 500' },
+    { id: 'e2', timestamp: '2024-06-02T10:00:02Z', kind: 'attempt', attempt: 2, final: true, outcome: 'success', durationMs: 900, cost: 0.004, modelId: 'anthropic/claude', recordId: 'rec2' },
+  ];
+  const group = { id: 'tr1', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:02Z', durationMs: 2050, routerId: 'r1', outcome: 'success', attempts: 2, fallback: true, correlated: true, cost: 0.0041, events };
+  const summary = { calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['openai/gpt-4o-mini', 'openai/gpt-4o', 'anthropic/claude'],
+    tokens: { calls: 3, inputTokens: 1500, cachedInputTokens: 400, cacheCreationInputTokens: 0, outputTokens: 600, unknownTokenCalls: 0 }, unpricedCalls: 0 };
+  const uncorrelated = { id: 'solo', startedAt: '2024-06-01T10:00:00Z', endedAt: '2024-06-01T10:00:00Z', durationMs: 5, outcome: 'success', attempts: 1, fallback: false, correlated: false, cost: 0.001,
+    events: [{ id: 'solo', timestamp: '2024-06-01T10:00:00Z', kind: 'attempt', outcome: 'success', durationMs: 5, cost: 0.001, modelId: 'm', recordId: 'solo' }] };
+  const timeline = { groups: [group, uncorrelated], inFlight: [], totals: { groups: 2, events: 4, cost: 0.0051, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 2, totalPages: 1 } };
+  let search = '';
+  function Probe() { search = useLocation().search; return null; }
+  const renderWithProbe = (entry = '/dashboard/usage') => render(<MemoryRouter initialEntries={[entry]}><UsagePage /><Probe /></MemoryRouter>);
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.mocked(getTimeline).mockResolvedValue(timeline as never);
+    vi.mocked(getTimelineGroup).mockResolvedValue({ ...group, summary } as never);
+    vi.mocked(getUsageRecord).mockImplementation(async (id: string) => ({ id, timestamp: '2024-06-02T10:00:00Z', routerId: 'r1', modelId: 'anthropic/claude', inputTokens: 10, outputTokens: 5, cost: 0.004, latencyMs: 900, outcome: 'success' }) as never);
+    vi.mocked(getTrace).mockRejectedValue(http404());
+  });
+
+  it('a request row has its own Details; an uncorrelated row (a single call) does not', async () => {
+    renderWithProbe();
+    const rows = await screen.findAllByTestId('timeline-group');
+    expect(within(rows[0]!).getByRole('link', { name: 'Details of this request' }).getAttribute('href')).toBe('/dashboard/usage?request=tr1');
+    expect(within(rows[1]!).queryByTestId('group-detail')).toBeNull();
+  });
+
+  it('opens the recap over the list: calls by outcome, tokens, cost, duration, models and the calls with outcome and cost', async () => {
+    renderWithProbe('/dashboard/usage?page=1');
+    await userEvent.click(await screen.findByRole('link', { name: 'Details of this request' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Request' });
+    await within(dialog).findByTestId('request-summary');
+    expect(search).toBe('?page=1&request=tr1');
+    expect(getTimelineGroup).toHaveBeenCalledWith('tr1');
+    expect(within(dialog).getByTestId('request-calls').textContent).toContain('2 succeeded · 1 failed · 0 blocked');
+    expect(within(dialog).getByTestId('request-cost').textContent).toContain('Successful calls only');
+    expect(within(dialog).getByTestId('request-duration').textContent).toContain('2,050 ms');
+    expect(within(dialog).getByTestId('request-models').textContent).toContain('openai/gpt-4o-mini, openai/gpt-4o, anthropic/claude');
+    expect(within(dialog).getByText('Tokens')).toBeTruthy();
+    const calls = within(within(dialog).getByTestId('request-calls-list')).getAllByTestId('timeline-event');
+    expect(calls).toHaveLength(3);
+    expect(calls[1]!.textContent).toContain('upstream 500');
+    expect(within(calls[2]!).getByTestId('event-cost').textContent).toBe('$0.004');
+    // The list behind stays mounted.
+    expect(screen.getAllByTestId('timeline-group')).toHaveLength(2);
+  });
+
+  it('a call of the recap switches the panel to that call; closing closes both', async () => {
+    renderWithProbe('/dashboard/usage?request=tr1');
+    const dialog = await screen.findByRole('dialog', { name: 'Request' });
+    const calls = await within(dialog).findAllByTestId('timeline-event');
+    await userEvent.click(within(calls[2]!).getByRole('link', { name: 'Details' }));
+    const call = await screen.findByRole('dialog', { name: 'Call detail' });
+    await waitFor(() => expect(within(call).getByTestId('call-details').textContent).toContain('rec2'));
+    expect(screen.queryByRole('dialog', { name: 'Request' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(search).toBe('');
+  });
+
+  it('says how many successful calls have no price, and when the request is gone', async () => {
+    vi.mocked(getTimelineGroup).mockResolvedValueOnce({ ...group, summary: { ...summary, unpricedCalls: 1 } } as never);
+    const { unmount } = renderWithProbe('/dashboard/usage?request=tr1');
+    expect((await screen.findByTestId('request-cost')).textContent).toContain('Calls with unknown price: 1');
+    unmount();
+    vi.mocked(getTimelineGroup).mockRejectedValueOnce(http404());
+    renderWithProbe('/dashboard/usage?request=gone');
+    expect((await screen.findByTestId('request-missing')).textContent).toContain('This request is not in the usage history.');
+  });
+
+  it('a load error offers a retry', async () => {
+    vi.mocked(getTimelineGroup).mockRejectedValueOnce(new Error('HTTP 500'));
+    renderWithProbe('/dashboard/usage?request=tr1');
+    await screen.findByTestId('request-error');
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByTestId('request-summary');
+  });
+
+  it('without report:read the page is closed, so an address with ?request= reads nothing', async () => {
+    mockDenied = ['report:read'];
+    vi.mocked(getTimelineGroup).mockClear();
+    try {
+      renderWithProbe('/dashboard/usage?request=tr1');
+      await screen.findByText('No permission to view usage data.');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(getTimelineGroup).not.toHaveBeenCalled();
+    } finally { mockDenied = []; }
+  });
+});
+
 describe('UsagePage — model change stat card (ROUT-1108)', () => {
   const figures = (extra: Record<string, number>) =>
     makeStats({ cacheSwitch: { uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 0, cost: 0.002, unpricedSwitches: 0, ...extra } });

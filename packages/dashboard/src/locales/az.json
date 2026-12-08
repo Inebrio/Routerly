@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Bu hadisənin heç bir iz ID-si yoxdur, buna görə tək göstərilir və heç bir sorğu ilə birləşdirilmir.",
       "unknownCost": "Maliyet məlum deyil",
       "noRouter": "Router yoxdur",
-      "cost": "Cost",
+      "cost": "Dəyər",
       "gateway": "Keçid",
       "anonymous": "Anonim",
       "byUser": "Şəxsi token",
@@ -4517,6 +4517,17 @@
         "guardrail": "Guardrail-lər yoxlanılır",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Sorğu",
+      "open": "Bu sorğunun təfərrüatları",
+      "callsSub": "Uğurlu: {{succeeded}} · uğursuz: {{failed}} · bloklanmış: {{blocked}}",
+      "costSub": "Yalnız uğurlu çağırışlar",
+      "unpriced": "Qiyməti məlum olmayan çağırışlar: {{count}}",
+      "duration": "Müddət",
+      "durationSub": "İlk çağırışdan sonuncuya qədər",
+      "models": "Modellər",
+      "notFound": "Bu sorğu istifadə tarixçəsində yoxdur."
     }
   },
   "playground": {

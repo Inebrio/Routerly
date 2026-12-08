@@ -4522,7 +4522,7 @@
       "uncorrelatedHint": "Questo evento non ha ID di traccia, quindi viene mostrato da solo e mai unito ad un’altra richiesta.",
       "unknownCost": "Costo sconosciuto",
       "noRouter": "Nessun router",
-      "cost": "Cost",
+      "cost": "Costo",
       "gateway": "Gateway",
       "anonymous": "Anonimo",
       "byUser": "Token personale",
@@ -4556,6 +4556,17 @@
         "guardrail": "Controllo guardrail",
         "working": "In elaborazione"
       }
+    },
+    "request": {
+      "title": "Richiesta",
+      "open": "Dettagli di questa richiesta",
+      "callsSub": "{{succeeded}} riuscite · {{failed}} non riuscite · {{blocked}} bloccate",
+      "costSub": "Solo le chiamate riuscite",
+      "unpriced": "Chiamate con prezzo sconosciuto: {{count}}",
+      "duration": "Durata",
+      "durationSub": "Dalla prima chiamata all'ultima",
+      "models": "Modelli",
+      "notFound": "Questa richiesta non è nella cronologia di utilizzo."
     }
   },
   "playground": {

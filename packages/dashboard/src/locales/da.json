@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Denne hændelse har ikke noget trace-id, så den vises alene og bliver aldrig slået sammen med en anden anmodning.",
       "unknownCost": "Omkostning ukendt",
       "noRouter": "Ingen router",
-      "cost": "Cost",
+      "cost": "Omkostning",
       "gateway": "Gateway",
       "anonymous": "Anonym",
       "byUser": "Personligt token",
@@ -4517,6 +4517,17 @@
         "guardrail": "Kontrollerer guardrails",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Anmodning",
+      "open": "Detaljer om denne anmodning",
+      "callsSub": "{{succeeded}} lykkedes · {{failed}} mislykkedes · {{blocked}} blokeret",
+      "costSub": "Kun vellykkede kald",
+      "unpriced": "Kald med ukendt pris: {{count}}",
+      "duration": "Varighed",
+      "durationSub": "Fra det første kald til det sidste",
+      "models": "Modeller",
+      "notFound": "Denne anmodning er ikke i forbrugshistorikken."
     }
   },
   "playground": {

@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Dieses Ereignis hat keine Trace-ID, daher wird es einzeln angezeigt und nie mit einer anderen Anfrage zusammengeführt.",
       "unknownCost": "Kosten unbekannt",
       "noRouter": "Kein Router",
-      "cost": "Cost",
+      "cost": "Kosten",
       "gateway": "Gateway",
       "anonymous": "Anonym",
       "byUser": "Persönliches Token",
@@ -4517,6 +4517,17 @@
         "guardrail": "Guardrails werden geprüft",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Anfrage",
+      "open": "Details dieser Anfrage",
+      "callsSub": "{{succeeded}} erfolgreich · {{failed}} fehlgeschlagen · {{blocked}} blockiert",
+      "costSub": "Nur erfolgreiche Aufrufe",
+      "unpriced": "Aufrufe mit unbekanntem Preis: {{count}}",
+      "duration": "Dauer",
+      "durationSub": "Vom ersten bis zum letzten Aufruf",
+      "models": "Modelle",
+      "notFound": "Diese Anfrage ist nicht im Nutzungsverlauf."
     }
   },
   "playground": {

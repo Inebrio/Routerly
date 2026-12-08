@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Dit evenement bevat geen trace id, dus wordt het alleen getoond en nooit samengevoegd met een andere aanvraag.",
       "unknownCost": "Kosten onbekend",
       "noRouter": "Geen router",
-      "cost": "Cost",
+      "cost": "Kosten",
       "gateway": "Gateway",
       "anonymous": "Anoniem",
       "byUser": "Persoonlijk token",
@@ -4517,6 +4517,17 @@
         "guardrail": "Guardrails controleren",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Verzoek",
+      "open": "Details van dit verzoek",
+      "callsSub": "{{succeeded}} geslaagd · {{failed}} mislukt · {{blocked}} geblokkeerd",
+      "costSub": "Alleen geslaagde aanroepen",
+      "unpriced": "Aanroepen met onbekende prijs: {{count}}",
+      "duration": "Duur",
+      "durationSub": "Van de eerste aanroep tot de laatste",
+      "models": "Modellen",
+      "notFound": "Dit verzoek staat niet in de gebruiksgeschiedenis."
     }
   },
   "playground": {

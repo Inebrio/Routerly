@@ -4485,7 +4485,7 @@
       "uncorrelatedHint": "To zdarzenie nie ma ID śladu, więc jest wyświetlane osobno i nigdy nie łączy się z innym żądaniem.",
       "unknownCost": "Koszt nieznany",
       "noRouter": "Brak routera",
-      "cost": "Cost",
+      "cost": "Koszt",
       "gateway": "Brama",
       "anonymous": "Anonimowy",
       "byUser": "Token osobisty",
@@ -4519,6 +4519,17 @@
         "guardrail": "Sprawdzanie guardrailów",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Żądanie",
+      "open": "Szczegóły tego żądania",
+      "callsSub": "Udane: {{succeeded}} · nieudane: {{failed}} · zablokowane: {{blocked}}",
+      "costSub": "Tylko udane wywołania",
+      "unpriced": "Wywołania o nieznanej cenie: {{count}}",
+      "duration": "Czas trwania",
+      "durationSub": "Od pierwszego wywołania do ostatniego",
+      "models": "Modele",
+      "notFound": "Tego żądania nie ma w historii użycia."
     }
   },
   "playground": {

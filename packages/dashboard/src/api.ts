@@ -964,7 +964,7 @@ export const getUsageRecord = (id: string) =>
 
 /** One client request (all its calls) by trace id; its events say which call was the final one (ROUT-563). */
 export const getTimelineGroup = (traceId: string) =>
-  request<TimelineGroup>(`/timeline/${traceId}`);
+  request<TimelineGroup>(`/timeline/${encodeURIComponent(traceId)}`);
 
 export const getTrace = (id: string) =>
   request<{ trace: TraceEntry[]; open?: boolean }>(`/traces/${id}`);

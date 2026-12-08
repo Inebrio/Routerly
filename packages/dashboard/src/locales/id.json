@@ -4483,7 +4483,7 @@
       "uncorrelatedHint": "Peristiwa ini tidak membawa trace id, jadi ditampilkan sendiri dan tidak pernah digabungkan dengan permintaan lain.",
       "unknownCost": "Biaya tidak diketahui",
       "noRouter": "Tidak ada router",
-      "cost": "Cost",
+      "cost": "Biaya",
       "gateway": "Gerbang",
       "anonymous": "Anonim",
       "byUser": "Token pribadi",
@@ -4517,6 +4517,17 @@
         "guardrail": "Memeriksa guardrail",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Permintaan",
+      "open": "Detail permintaan ini",
+      "callsSub": "Berhasil: {{succeeded}} · gagal: {{failed}} · diblokir: {{blocked}}",
+      "costSub": "Hanya panggilan yang berhasil",
+      "unpriced": "Panggilan dengan harga tidak diketahui: {{count}}",
+      "duration": "Durasi",
+      "durationSub": "Dari panggilan pertama hingga terakhir",
+      "models": "Model",
+      "notFound": "Permintaan ini tidak ada dalam riwayat penggunaan."
     }
   },
   "playground": {

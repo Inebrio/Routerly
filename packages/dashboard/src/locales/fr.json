@@ -4484,7 +4484,7 @@
       "uncorrelatedHint": "Cet événement n’a pas d’ID de trace, il est donc affiché seul et jamais fusionné avec une autre requête.",
       "unknownCost": "Coût inconnu",
       "noRouter": "Aucun router",
-      "cost": "Cost",
+      "cost": "Coût",
       "gateway": "Passerelle",
       "anonymous": "Anonyme",
       "byUser": "Jeton personnel",
@@ -4518,6 +4518,17 @@
         "guardrail": "Vérification des garde-fous",
         "working": "Working"
       }
+    },
+    "request": {
+      "title": "Requête",
+      "open": "Détails de cette requête",
+      "callsSub": "{{succeeded}} réussis · {{failed}} en échec · {{blocked}} bloqués",
+      "costSub": "Appels réussis uniquement",
+      "unpriced": "Appels au prix inconnu : {{count}}",
+      "duration": "Durée",
+      "durationSub": "Du premier appel au dernier",
+      "models": "Modèles",
+      "notFound": "Cette requête n'est pas dans l'historique d'utilisation."
     }
   },
   "playground": {
