@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
-import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary } from '@routerly/shared';
+import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { validationFailedBody } from './schemas.js';
@@ -24,6 +24,8 @@ import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialEr
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
 import { effectiveQuotaWeights } from '../routing/quota-price.js';
+import { getResilienceStore } from '../resilience/index.js';
+import { connectionPause } from '../resilience/pause.js';
 import {
   startCopilotDeviceFlow, pollCopilotDeviceFlow, exchangeCopilotToken,
   keepAuthorization, peekAuthorization, consumeAuthorization, CopilotAuthError,
@@ -89,6 +91,18 @@ function syncConnection(req: FastifyRequest, connectionId: string): Promise<Cata
 /** Endpoint the connection really talks to (its own, else its provider's default), for lists that show it. */
 function resolvedEndpoint(connection: ProviderConnection): string | undefined {
   return connectionEndpoint(connection) || (providersConf as Record<string, { endpoint?: string }>)[connection.providerId]?.endpoint || undefined;
+}
+
+/**
+ * `{ pause }` of a connection, derived from the resilience store at read time and never saved (ROUT-1277).
+ * Without a store (module off) the field is absent: the state is unknown, never "no pause".
+ */
+function connectionPauseReader(instances: ModelInstance[]): (connectionId: string) => { pause?: ConnectionPause | null } {
+  const snapshot = getResilienceStore()?.snapshot();
+  if (!snapshot) return () => ({});
+  return (connectionId) => ({
+    pause: connectionPause(snapshot, connectionId, instances.filter(m => m.connectionId === connectionId).map(m => m.id), Date.now()),
+  });
 }
 
 function redactConnection(connection: ProviderConnection): Omit<ProviderConnection, 'credentials'> & { credentials?: Record<string, unknown>; resolvedEndpoint?: string } {
@@ -429,10 +443,17 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // CONNECTIONS
   // ══════════════════════════════════════════════════════════════════════════
 
-  fastify.get('/api/connections', async (req, reply) => {
+  fastify.get<{ Querystring: { quota?: string } }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    const connections = await readConfig('connections');
-    return reply.send(connections.map(redactConnection));
+    const [connections, instances] = await Promise.all([readConfig('connections'), readConfig('instances')]);
+    const pauseOf = connectionPauseReader(instances);
+    const withQuota = req.query.quota === '1';
+    // shortcut: one measured-usage read per connection with windowed limits; merge them if lists grow large
+    return reply.send(await Promise.all(connections.map(async c => ({
+      ...redactConnection(c),
+      ...pauseOf(c.id),
+      ...(withQuota ? { windows: await getConnectionQuotaWindows(c.id) } : {}),
+    }))));
   });
 
   // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured),
@@ -445,6 +466,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({
       windows: await getConnectionQuotaWindows(req.params.id),
       weights: models.map(m => effectiveQuotaWeights(m, connection)),
+      ...connectionPauseReader(models)(connection.id),
     });
   });
 
