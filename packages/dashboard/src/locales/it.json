@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Le impostazioni dell'inerzia non sono valide.",
           "notAnInteger": "{{field}} deve essere un numero intero.",
-          "invalidMode": "Scegli una delle modalità elencate."
+          "invalidMode": "Scegli una delle modalità elencate.",
+          "modeRequired": "Scegli una modalità per attivare la policy."
         }
       }
     },

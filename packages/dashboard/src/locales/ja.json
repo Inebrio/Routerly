@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "慣性の設定が無効です。",
           "notAnInteger": "{{field}} は整数でなければなりません。",
-          "invalidMode": "一覧のモードから選んでください。"
+          "invalidMode": "一覧のモードから選んでください。",
+          "modeRequired": "ポリシーを有効にするにはモードを選択してください。"
         }
       }
     },

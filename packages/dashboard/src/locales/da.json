@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Inertiindstillingerne er ugyldige.",
           "notAnInteger": "{{field}} skal være et heltal.",
-          "invalidMode": "Vælg en af de viste tilstande."
+          "invalidMode": "Vælg en af de viste tilstande.",
+          "modeRequired": "Vælg en tilstand for at slå politikken til."
         }
       }
     },

@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Atalet ayarları geçerli değil.",
           "notAnInteger": "{{field}} bir tam sayı olmalıdır.",
-          "invalidMode": "Listelenen modlardan birini seçin."
+          "invalidMode": "Listelenen modlardan birini seçin.",
+          "modeRequired": "Politikayı açmak için bir mod seçin."
         }
       }
     },

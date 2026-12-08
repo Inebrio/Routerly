@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Treghetsinnstillingene er ugyldige.",
           "notAnInteger": "{{field}} må være et heltall.",
-          "invalidMode": "Velg en av modusene i listen."
+          "invalidMode": "Velg en av modusene i listen.",
+          "modeRequired": "Velg en modus for å slå på policyen."
         }
       }
     },

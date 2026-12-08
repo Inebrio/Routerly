@@ -2099,7 +2099,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const candidateError = validateOrchestratorCandidates({ kind, candidates, routers });
       if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
       const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-      if (policiesError) throw new ConfigUpdateAbort(400, { error: policiesError });
+      if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError.message, policiesError.indexes.map(i => `policies[${i}].type`), 'policy type not supported by orchestrators', 'validation_failed'));
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
       if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
       if (kind === 'passthrough') {
@@ -2371,7 +2371,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
         const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-        if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError, ['policies'], 'policy type not supported by orchestrators'));
+        if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError.message, policiesError.indexes.map(i => `policies[${i}].type`), 'policy type not supported by orchestrators', 'validation_failed'));
         const policyConfigBody = policyConfigErrorBody(req.body.policies);
         if (policyConfigBody) throw new ConfigUpdateAbort(400, policyConfigBody);
       }

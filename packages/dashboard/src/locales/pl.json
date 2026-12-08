@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Ustawienia bezwładności są nieprawidłowe.",
           "notAnInteger": "{{field}} musi być liczbą całkowitą.",
-          "invalidMode": "Wybierz jeden z wymienionych trybów."
+          "invalidMode": "Wybierz jeden z wymienionych trybów.",
+          "modeRequired": "Wybierz tryb, aby włączyć zasadę."
         }
       }
     },

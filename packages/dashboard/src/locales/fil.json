@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Hindi balido ang mga setting ng inertia.",
           "notAnInteger": "Dapat buong numero ang {{field}}.",
-          "invalidMode": "Pumili ng isa sa mga nakalistang mode."
+          "invalidMode": "Pumili ng isa sa mga nakalistang mode.",
+          "modeRequired": "Pumili ng mode para i-on ang patakaran."
         }
       }
     },

@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Pengaturan inersia tidak valid.",
           "notAnInteger": "{{field}} harus bilangan bulat.",
-          "invalidMode": "Pilih salah satu mode yang tercantum."
+          "invalidMode": "Pilih salah satu mode yang tercantum.",
+          "modeRequired": "Pilih mode untuk mengaktifkan kebijakan."
         }
       }
     },

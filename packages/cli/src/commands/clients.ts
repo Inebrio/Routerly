@@ -85,6 +85,39 @@ function printManualSteps(meta: ClientMeta, steps: string, header: string): void
   console.log(chalk.gray(`Docs: https://doc.routerly.ai/next/${meta.docSlug}`));
 }
 
+type GatewayBase = { url: string; source: 'publicUrl' | 'request' | 'account'; loopback: boolean };
+
+const isLoopbackUrl = (u: string): boolean => {
+  try {
+    const h = new URL(u).hostname;
+    return h === 'localhost' || h.startsWith('127.') || h === '[::1]';
+  } catch { return false; }
+};
+
+/** Gateway root as the service resolves it (publicUrl, else request origin); falls back to the login URL when the route is unavailable. */
+export async function gatewayBase(fallback: string): Promise<GatewayBase> {
+  try {
+    const res = await api<{ clients: { baseUrl: string }[]; baseUrlSource?: 'publicUrl' | 'request'; baseUrlLoopback?: boolean }>('GET', '/api/clients');
+    const url = res.clients[0]?.baseUrl;
+    if (url) {
+      const clean = url.replace(/\/$/, '');
+      return { url: clean, source: res.baseUrlSource ?? 'request', loopback: res.baseUrlLoopback ?? isLoopbackUrl(clean) };
+    }
+  } catch (err) {
+    // 401/403 are real session errors; 404, 5xx and network errors fall back.
+    if (err instanceof ApiError && (err.status === 401 || err.status === 403)) throw err;
+  }
+  const clean = fallback.replace(/\/$/, '');
+  return { url: clean, source: 'account', loopback: isLoopbackUrl(clean) };
+}
+
+export const LOOPBACK_HINT = 'is a loopback address: clients on other machines cannot reach it. Set a public address with `routerly service configure --public-url <url>`.';
+
+function warnGateway(base: GatewayBase): void {
+  if (base.source === 'account') console.error(chalk.yellow(`⚠ Could not read the gateway address from the service; using the login URL ${base.url}.`));
+  if (base.loopback) console.error(chalk.yellow(`⚠ ${base.url} ${LOOPBACK_HINT}`));
+}
+
 export function makeClientsCommand(): Command {
   const cmd = new Command('clients').description('Configure local AI coding clients (Claude Code, Claude Desktop, Codex, ChatGPT Desktop, OpenCode, OpenClaw, Continue, Cursor, Cline, Zed) to use Routerly');
 
@@ -277,11 +310,13 @@ Examples:
         }
 
         const token = await acquireToken({ routerId: router.id, ...(opts.token ? { explicitToken: opts.token } : {}) });
+        const base = await gatewayBase(account.serverUrl);
+        warnGateway(base);
 
         // Documented client: no file this CLI can back up, write and roll
         // back. The token is still minted, the user needs it for the steps.
         if (!isAutoConfigurable(integration)) {
-          const steps = buildSnippet(meta, account.serverUrl, token);
+          const steps = buildSnippet(meta, base.url, token);
           if (opts.json) {
             console.log(JSON.stringify({ id: meta.id, label: meta.label, manual: true, mode: 'llm', steps }, null, 2));
             return;
@@ -290,7 +325,7 @@ Examples:
           return;
         }
 
-        const target = { baseUrl: account.serverUrl, token, wireFormat: meta.wireFormat };
+        const target = { baseUrl: base.url, token, wireFormat: meta.wireFormat };
         const plan = await integration.plan(target);
         // Display-only copy: the real token is written to the file, never printed.
         const hide = (text: string): string => redactSecrets(text, [token]);

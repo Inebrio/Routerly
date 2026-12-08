@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Nastavení setrvačnosti nejsou platná.",
           "notAnInteger": "{{field}} musí být celé číslo.",
-          "invalidMode": "Vyberte jeden z uvedených režimů."
+          "invalidMode": "Vyberte jeden z uvedených režimů.",
+          "modeRequired": "Pro zapnutí zásady vyberte režim."
         }
       }
     },

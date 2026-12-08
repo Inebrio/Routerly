@@ -1,4 +1,4 @@
-import { inertiaConfigIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
+import { inertiaConfigIssues, inertiaPolicyIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import type { ApiError, RoutingPolicy } from '../api';
 
@@ -57,15 +57,17 @@ const IN = 'common.routingPolicies.inertia';
 // The generic messages (range, number, unknown key, object) are the window-pacing ones: same words, one translation.
 const INERTIA_CODE_KEY: Record<InertiaIssue['code'], string> = {
   out_of_range: `${WP}.errors.outOfRange`, not_a_number: `${WP}.errors.notANumber`, unknown_key: `${WP}.errors.unknownKey`, not_an_object: `${WP}.errors.notAnObject`,
-  not_an_integer: `${IN}.errors.notAnInteger`, invalid_value: `${IN}.errors.invalidMode`,
+  not_an_integer: `${IN}.errors.notAnInteger`, invalid_value: `${IN}.errors.invalidMode`, required: `${IN}.errors.modeRequired`,
 };
 
 /** An inertia problem ready to show, from the shared validator (same rules as the API and the CLI). */
 export function inertiaProblems(config: unknown): WindowPacingProblem[] {
-  return inertiaConfigIssues(config).map(i => {
-    const range = (INERTIA_RANGES as Record<string, { min: number; max: number }>)[i.path];
-    return { path: i.path, key: INERTIA_CODE_KEY[i.code], params: { field: i.path, key: i.path, ...(range ?? {}) } };
-  });
+  return inertiaConfigIssues(config).map(inertiaProblem);
+}
+
+function inertiaProblem(i: InertiaIssue): WindowPacingProblem {
+  const range = (INERTIA_RANGES as Record<string, { min: number; max: number }>)[i.path];
+  return { path: i.path, key: INERTIA_CODE_KEY[i.code], params: { field: i.path, key: i.path, ...(range ?? {}) } };
 }
 
 const DEC = 'common.routingPolicies.decision.errors';
@@ -95,12 +97,24 @@ export function decisionPolicyProblems(config: unknown): DecisionProblem[] {
   return out;
 }
 
-/** The service's 400 on a `decision` policy said in the user's language, field and reason; undefined for other errors. */
-export function decisionErrorText(t: TFunction, err: unknown): string | undefined {
+/**
+ * The service's 400 on a `decision` or `inertia` policy said in the user's language, field and reason; undefined for
+ * other errors. The index in the path picks the entry the page sent, so each error speaks of its own policy.
+ */
+export function policyErrorText(t: TFunction, err: unknown, policies: readonly { type: string; enabled?: boolean; config?: unknown }[]): string | undefined {
   const lines = ((err as ApiError | undefined)?.fields ?? []).flatMap(({ path }) => {
-    const m = /^policies\[\d+\]\.config\.(.+)$/.exec(path ?? '');
+    const m = /^policies\[(\d+)\]\.config\.(.+)$/.exec(path ?? '');
     if (!m) return [];
-    const rest = m[1]!;
+    const entry = policies[Number(m[1])];
+    const rest = m[2]!;
+    if (entry?.type === 'inertia') {
+      // Same shared rule as the service: the local issue on that field gives the precise reason.
+      const issue = inertiaPolicyIssues(entry).find(i => i.path === rest);
+      if (!issue) return [];
+      const p = inertiaProblem(issue);
+      return [`${t('common.routingPolicies.labels.inertia')}: ${t(p.key, p.params)}`];
+    }
+    if (entry?.type !== 'decision') return [];
     const intent = /^intents\.(.+)\.(examples|candidate_models)(\[\d+\])?$/.exec(rest);
     const p = intent
       ? decisionProblem(intent[2] === 'examples' ? 'examples' : 'models', { intent: intent[1]! })

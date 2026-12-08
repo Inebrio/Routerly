@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Tetapan inersia tidak sah.",
           "notAnInteger": "{{field}} mesti nombor bulat.",
-          "invalidMode": "Pilih salah satu mod yang disenaraikan."
+          "invalidMode": "Pilih salah satu mod yang disenaraikan.",
+          "modeRequired": "Pilih mod untuk menghidupkan dasar."
         }
       }
     },

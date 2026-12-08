@@ -310,7 +310,6 @@ Examples:
             ...(router.routingModelId !== undefined ? { routingModelId: router.routingModelId } : {}),
             ...(router.autoRouting !== undefined ? { autoRouting: router.autoRouting } : {}),
             ...(router.fallbackRoutingModelIds !== undefined ? { fallbackRoutingModelIds: router.fallbackRoutingModelIds } : {}),
-            ...(router.policies !== undefined ? { policies: router.policies } : {}),
             ...(router.timeoutMs !== undefined ? { timeoutMs: router.timeoutMs } : {}),
             optimizers: { steps: ordered },
           })
