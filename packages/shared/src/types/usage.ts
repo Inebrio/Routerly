@@ -7,6 +7,7 @@
  */
 
 import type { OptimizerId } from './optimizers.js';
+import type { UsageAlertsReadout } from './quota-consumption.js';
 
 export const REQUEST_TYPES = ['chat', 'completion', 'embedding', 'rerank', 'image', 'audio'] as const;
 
@@ -266,6 +267,8 @@ export interface CacheQuotaSummary {
   total: CacheQuotaMetrics;
   byRouter: Record<string, CacheQuotaMetrics>;
   byModel: Record<string, CacheQuotaMetrics>;
+  /** State of the routers' consumption alerts over the last 60 minutes (ROUT-1275); absent outside the API route. */
+  usageAlerts?: UsageAlertsReadout;
 }
 
 /**

@@ -201,6 +201,15 @@ export const quotaConsumptionAlertSchema = z.strictObject({
   enabled: z.boolean().default(false),
 });
 
+/**
+ * Router field `usageAlerts` (ROUT-1138): consumption alerts over the last 60 minutes. `enabled` is required, so an
+ * alert turned off keeps its threshold.
+ */
+export const usageAlertsSchema = z.strictObject({
+  quotaRate: z.strictObject({ enabled: z.boolean(), maxTokensPerHour: z.number().int().min(1) }).optional(),
+  cacheWrites: z.strictObject({ enabled: z.boolean(), maxTokensPerMessage: z.number().int().min(1) }).optional(),
+});
+
 const dateQuery = z.string().refine(v => !Number.isNaN(Date.parse(v)), 'expected a date');
 
 /** Query of `GET /api/usage/quota-consumption` (ROUT-1062): the periods of /api/usage. */
