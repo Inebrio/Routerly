@@ -848,6 +848,7 @@
       "noDecisionModel": "Aucun modèle de décision disponible. Ajoutez-en un dans Modèles."
     },
     "clear": "Effacer",
+    "closePanel": "Fermer le panneau",
     "sortable": {
       "drag": "Glisser pour réordonner",
       "moveUp": "Monter l'élément {{n}}",
@@ -927,7 +928,6 @@
       "tokens": "Jetons d'accès"
     },
     "notifications": {
-      "close": "Fermer",
       "refresh": "Rafraîchir",
       "clear": "Effacer",
       "empty": "Aucune notification trouvée.",

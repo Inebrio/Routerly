@@ -848,6 +848,7 @@
       "noDecisionModel": "Kullanılabilir bir karar modeli yok. Modeller bölümüne ekleyin."
     },
     "clear": "Temizle",
+    "closePanel": "Paneli kapat",
     "sortable": {
       "drag": "Sıralamayı değiştirmek için sürükle",
       "moveUp": "{{n}}. öğeyi yukarı taşı",
@@ -927,7 +928,6 @@
       "tokens": "Erişim tokenları"
     },
     "notifications": {
-      "close": "Kapat",
       "refresh": "Yenile",
       "clear": "Temizle",
       "empty": "Hiçbir bildirim bulunamadı.",

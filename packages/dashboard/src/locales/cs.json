@@ -848,6 +848,7 @@
       "noDecisionModel": "Žádný rozhodovací model není k dispozici. Přidejte jeden v Models."
     },
     "clear": "Vymazat",
+    "closePanel": "Zavřít panel",
     "sortable": {
       "drag": "Táhnout pro změnu pořadí",
       "moveUp": "Posunout položku {{n}} nahoru",
@@ -927,7 +928,6 @@
       "tokens": "Přístupové tokeny"
     },
     "notifications": {
-      "close": "Zavřít",
       "refresh": "Obnovit",
       "clear": "Vymazat",
       "empty": "Nebyla nalezena žádná oznámení.",

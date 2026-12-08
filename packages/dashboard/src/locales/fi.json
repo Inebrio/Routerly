@@ -848,6 +848,7 @@
       "noDecisionModel": "Päätösmallia ei ole saatavilla. Lisää yksi kohdassa Models."
     },
     "clear": "Tyhjennä",
+    "closePanel": "Sulje paneeli",
     "sortable": {
       "drag": "Vedä järjestyksen muuttamiseksi",
       "moveUp": "Siirrä kohdetta {{n}} ylös",
@@ -927,7 +928,6 @@
       "tokens": "Pääsytunnukset"
     },
     "notifications": {
-      "close": "Sulje",
       "refresh": "Päivitä",
       "clear": "Tyhjennä",
       "empty": "Ilmoituksia ei löytynyt.",

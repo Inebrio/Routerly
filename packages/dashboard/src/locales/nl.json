@@ -848,6 +848,7 @@
       "noDecisionModel": "Geen beslissingsmodel beschikbaar. Voeg er een toe in Models."
     },
     "clear": "Wissen",
+    "closePanel": "Paneel sluiten",
     "sortable": {
       "drag": "Sleep om te herschikken",
       "moveUp": "Verplaats item {{n}} omhoog",
@@ -927,7 +928,6 @@
       "tokens": "Toegangstokens"
     },
     "notifications": {
-      "close": "Sluiten",
       "refresh": "Vernieuwen",
       "clear": "Wissen",
       "empty": "Geen meldingen gevonden.",

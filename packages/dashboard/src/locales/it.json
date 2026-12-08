@@ -848,6 +848,7 @@
       "noDecisionModel": "Nessun modello decisionale disponibile. Aggiungine uno in $t(app.nav.models)."
     },
     "clear": "Cancella",
+    "closePanel": "Chiudi pannello",
     "sortable": {
       "drag": "Trascina per riordinare",
       "moveUp": "Sposta in alto l'elemento {{n}}",
@@ -927,7 +928,6 @@
       "tokens": "Token di accesso"
     },
     "notifications": {
-      "close": "Chiudi",
       "refresh": "Aggiorna",
       "clear": "Cancella",
       "empty": "Nessuna notifica trovata.",

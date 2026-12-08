@@ -848,6 +848,7 @@
       "noDecisionModel": "사용 가능한 결정 모델이 없습니다. 모델에서 하나 추가하세요."
     },
     "clear": "지우기",
+    "closePanel": "패널 닫기",
     "sortable": {
       "drag": "순서 변경을 위해 끌기",
       "moveUp": "항목 {{n}} 위로 이동",
@@ -927,7 +928,6 @@
       "tokens": "접근 토큰"
     },
     "notifications": {
-      "close": "닫기",
       "refresh": "새로고침",
       "clear": "지우기",
       "empty": "알림 없음.",

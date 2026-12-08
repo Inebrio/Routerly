@@ -848,6 +848,7 @@
       "noDecisionModel": "Hakuna mfano wa maamuzi upo. Ongeza moja kwenye Modeli."
     },
     "clear": "Futa",
+    "closePanel": "Funga paneli",
     "sortable": {
       "drag": "Vuta ili kuziweka upya",
       "moveUp": "Hamisha kipengee {{n}} juu",
@@ -927,7 +928,6 @@
       "tokens": "Viashiria vya ufikiaji"
     },
     "notifications": {
-      "close": "Funga",
       "refresh": "Kutengeneza upya",
       "clear": "Safisha",
       "empty": "Hakuna arifa iliyopatikana.",

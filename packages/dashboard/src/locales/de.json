@@ -848,6 +848,7 @@
       "noDecisionModel": "Kein Entscheidungsmodell verfügbar. Fügen Sie eines unter Modelle hinzu."
     },
     "clear": "Leeren",
+    "closePanel": "Bereich schließen",
     "sortable": {
       "drag": "Zum Umordnen ziehen",
       "moveUp": "Element {{n}} nach oben verschieben",
@@ -927,7 +928,6 @@
       "tokens": "Zugriffstoken"
     },
     "notifications": {
-      "close": "Schließen",
       "refresh": "Aktualisieren",
       "clear": "Löschen",
       "empty": "Keine Benachrichtigungen gefunden.",

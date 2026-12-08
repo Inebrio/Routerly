@@ -107,7 +107,7 @@ describe('CallsList', () => {
     expect(screen.getByTestId('group-aborted').textContent).toBe('Client disconnected');
   });
 
-  it('shows every request with its events and a Details link to the call page, nothing to open (ROUT-855)', async () => {
+  it('shows every request with its events and a Details link that opens the call in the side panel, nothing to open in the row (ROUT-855, ROUT-991)', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData() as never);
     renderPage();
     await waitFor(() => screen.getAllByTestId('timeline-group'));
@@ -121,8 +121,8 @@ describe('CallsList', () => {
     expect(within(events[0]!).getByTestId('event-cost').textContent).toBe('—');
     expect(within(events[1]!).getByTestId('event-cost').textContent).toBe('$0.002');
     expect(within(events[1]!).getByText(/TTFT 80 ms/)).toBeTruthy();
-    expect(within(events[0]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/dashboard/usage/rec1');
-    expect(within(events[1]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/dashboard/usage/rec2');
+    expect(within(events[0]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=rec1');
+    expect(within(events[1]!).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=rec2');
     expect(within(events[2]!).queryByRole('link', { name: 'Details' })).toBeNull();
     expect(screen.queryByText('Open usage record')).toBeNull();
     expect(screen.getByText(/Blocked by perm/)).toBeTruthy();
@@ -174,11 +174,11 @@ describe('CallsList', () => {
     expect(screen.getAllByTestId('timeline-group')).toHaveLength(2);
   });
 
-  it('a request in progress links to its own page by trace id, without reading the trace here', async () => {
+  it('a request in progress opens in the side panel by trace id, without reading the trace here', async () => {
     vi.mocked(getTimeline).mockResolvedValue({ ...makeData(), inFlight: [pending()] } as never);
     renderPage();
     const card = await screen.findByTestId('timeline-inflight');
-    expect(within(card).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/dashboard/usage/live1');
+    expect(within(card).getByRole('link', { name: 'Details' }).getAttribute('href')).toBe('/?call=live1');
     expect(document.querySelector('[aria-expanded]')).toBeNull();
   });
 
@@ -187,6 +187,8 @@ describe('CallsList', () => {
     const r = render(<MemoryRouter initialEntries={['/dashboard/usage?page=3']}><CallsList {...baseProps} /></MemoryRouter>);
     await screen.findAllByTestId('timeline-group');
     expect(vi.mocked(getTimeline).mock.calls[0]![0]).toMatchObject({ page: 3 });
+    // Opening a call keeps the list page in the address (ROUT-991).
+    expect(screen.getAllByRole('link', { name: 'Details' })[0]!.getAttribute('href')).toBe('/dashboard/usage?page=3&call=rec1');
     r.rerender(<MemoryRouter initialEntries={['/dashboard/usage?page=3']}><CallsList {...baseProps} outcome="error" /></MemoryRouter>);
     await waitFor(() => expect(vi.mocked(getTimeline).mock.calls[vi.mocked(getTimeline).mock.calls.length - 1]![0]).toMatchObject({ page: 1, outcome: 'error' }));
   });
