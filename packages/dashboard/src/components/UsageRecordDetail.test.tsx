@@ -169,7 +169,7 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     show(FIXTURES['error-before-provider']!);
     expect(screen.getByTestId('call-decision').textContent).toContain('No model called: Provider limit: connection paused');
     expect(screen.getByTestId('call-provider').textContent).toContain('No provider call: Provider limit: connection paused');
-    expect(screen.getByTestId('call-provider').textContent).toContain('not available: no output tokens');
+    expect(screen.getByTestId('call-provider').querySelectorAll('[data-fact]').length).toBe(0);
     expect(screen.getByTestId('call-cost').textContent).toContain('no cost: model not called');
   });
 
@@ -227,9 +227,12 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     expect(document.body.textContent!.split('rate limited upstream').length - 1).toBe(1);
   });
 
-  it('a request refused before any provider call shows no HTTP status in the provider call', () => {
+  it('a request refused before any provider call shows no HTTP status, tokens or timings in the provider call', () => {
     show({ ...FIXTURES['error-before-provider']!, errorStatus: 429 });
+    const p = screen.getByTestId('call-provider');
     expect(screen.queryByTestId('record-http-status')).toBeNull();
+    expect(p.querySelectorAll('[data-fact]').length).toBe(0);
+    expect(p.textContent).toContain('No provider call');
   });
 
   it('subscription without a quota reading says the provider reported none', () => {

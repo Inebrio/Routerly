@@ -200,7 +200,8 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
   if (!notCalled && (record.errorStatus !== undefined || (record.outcome !== 'success' && record.outcome !== 'blocked'))) {
     items.push([t('usage.record.fields.httpStatus'), record.errorStatus !== undefined ? <span className="mono" data-testid="record-http-status">{record.errorStatus}</span> : <span data-testid="record-http-status">{t('usage.record.fields.httpStatusUnknown')}</span>]);
   }
-  if (record.tokensUnknown) {
+  // No provider call: no tokens, cache or timings to tell; the sentence above says why.
+  if (notCalled) { /* nothing measured */ } else if (record.tokensUnknown) {
     items.push([t('usage.detail.provider.tokens'), <Unavailable key="u" code="tokens_unknown" />]);
   } else {
     items.push([t('usage.summary.inputProvider'), <Metric name="tokens.input">{record.inputTokens.toLocaleString()}</Metric>]);
@@ -219,13 +220,13 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
   if (r.toolCalls != null) items.push([t('usage.summary.toolCalls'), n(r.toolCalls)]);
   if (!notCalled) items.push([t('usage.detail.provider.latency'), <Metric name="latency.provider">{formatDuration(r.providerMs)}</Metric>, t('usage.detail.provider.latencyHint')]);
   if (r.routingMs != null) items.push([t('usage.summary.routingTime'), <Metric name="latency.routing">{formatDuration(r.routingMs)}</Metric>]);
-  items.push([t('usage.record.fields.ttft'), maybe(r.ttftUnavailable ?? (r.ttftMs == null ? 'not_measured' : undefined), <Metric name="ttft">{formatDuration(r.ttftMs ?? null)}</Metric>), t('usage.detail.provider.ttftHint')]);
-  items.push([t('usage.detail.provider.speed'), maybe(r.tokensPerSec == null ? (r.tokensPerSecUnavailable ?? 'not_measured') : undefined, <Metric name="speed">{`${Math.round((r.tokensPerSec ?? 0) * 10) / 10} tok/s`}</Metric>), t('usage.detail.provider.speedHint')]);
+  if (!notCalled) items.push([t('usage.record.fields.ttft'), maybe(r.ttftUnavailable ?? (r.ttftMs == null ? 'not_measured' : undefined), <Metric name="ttft">{formatDuration(r.ttftMs ?? null)}</Metric>), t('usage.detail.provider.ttftHint')]);
+  if (!notCalled) items.push([t('usage.detail.provider.speed'), maybe(r.tokensPerSec == null ? (r.tokensPerSecUnavailable ?? 'not_measured') : undefined, <Metric name="speed">{`${Math.round((r.tokensPerSec ?? 0) * 10) / 10} tok/s`}</Metric>), t('usage.detail.provider.speedHint')]);
   const failure = record.errorMessage ?? r.error;
   return (
     <Section id="call-provider" title={t('usage.detail.sections.provider')}>
       {notCalled && <Sentence>{t('usage.detail.provider.notCalled', { cause: failure ? errorCodeLabel(t, failure) : t('usage.summary.notRecorded') })}</Sentence>}
-      <Facts items={items} />
+      {items.length > 0 && <Facts items={items} />}
       {failure && !notCalled && (
         <div style={{ padding: '12px 16px', background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8 }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--danger)', marginBottom: 6 }}>{t('usage.record.errorMessage')}</div>
