@@ -96,7 +96,7 @@ Capabilities control which models the **capability** routing policy will select.
 | `thinking` | Model exposes chain-of-thought (e.g. o1, o3, Claude with extended thinking) |
 | `vision` | Model can process image inputs |
 | `json` | Model reliably generates valid JSON with `response_format: {type: "json_object"}` |
-| `embedding` | Model is an embedding model: it serves embedding requests, not chat; **Test** (dashboard, `routerly model test`, `POST /api/models/:id/test`) probes it with one embedding request (`/api/embed` on Ollama, `/embeddings` elsewhere), never with a chat ping. Routerly has no public `/v1/embeddings` endpoint: embedding models serve the routing policies |
+| `embedding` | Model is an embedding model: it serves embedding requests, not chat; **Test** (dashboard, `routerly model test`, `POST /api/models/:id/test`) probes it with one embedding request (`/api/embed` on Ollama, `/embeddings` elsewhere), never with a chat ping |
 | `streaming` | Model supports streamed responses |
 | `audio` | Model accepts audio input |
 | `decision` | Decision model: answers the decision questions over chat and is never a chat candidate. Always on for TypeSafe AI (derived from the provider); on any other model only when declared (`decision=true`), off by default |
