@@ -612,7 +612,6 @@
       },
       "systemPrompt": "prompt sistem",
       "responseText": "teks respons",
-      "responseJson": "respons JSON",
       "cacheEmbeddingCall": "PANGGILAN EMBEDDING CACHE",
       "fallbackAttempt": "sandaran #{{attempt}}",
       "embeddingModel": "Model embedding",
@@ -1064,6 +1063,25 @@
       "output-tokens": "Token output seminit",
       "input-tokens": "Token input seminit",
       "unified-7d": "Mingguan (7 hari)"
+    },
+    "responseView": {
+      "title": "Respons yang disusun semula",
+      "viewLabel": "Paparan respons",
+      "response": "Respons",
+      "chunks": "Cebisan ({{n}})",
+      "chunksLabel": "Cebisan strim seperti yang diterima",
+      "order": "No.",
+      "arrival": "Ketibaan",
+      "chunk": "Cebisan",
+      "total": "{{n}} cebisan",
+      "interrupted": "Strim berhenti sebelum tamat: inilah yang telah tiba.",
+      "streamError": "Strim melaporkan ralat: {{message}}",
+      "noResponse": "Tiada data respons diterima.",
+      "noText": "Respons tiada teks.",
+      "interruptedBadge": "Terganggu",
+      "connectionCut": "Sambungan ditutup sebelum respons lengkap.",
+      "chunksNotStored": "Disusun semula daripada strim. Cebisan asal tidak disimpan untuk panggilan ini.",
+      "chunksTruncated": "Jejak menyimpan {{kept}} cebisan pertama daripada {{n}}."
     },
     "cacheProtection": {
       "skippedSteps": "Langkah yang dilangkau pada model dengan cache prom untuk melindungi cache: {{count}}.",

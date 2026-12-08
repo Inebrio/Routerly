@@ -1,4 +1,6 @@
 import { Transform } from 'node:stream';
+import { StringDecoder } from 'node:string_decoder';
+import { createChunkRecorder, createResponseAssembler, type ReceivedStreamChunk } from '@routerly/shared';
 import { readCacheUsage } from '../../../lib/cache-usage.js';
 
 export interface TappedUsage {
@@ -10,6 +12,12 @@ export interface TappedUsage {
   cacheCreationInputTokens?: number;
   /** Assistant text seen in the response; only collected when the tap is asked to (trace content capture). */
   text?: string;
+  /** The whole answer recomposed as one `message` object (ROUT-892); same condition as `text`. */
+  response?: Record<string, unknown>;
+  /** The SSE `data:` payloads as received, capped; same condition as `text`. */
+  chunks?: ReceivedStreamChunk[];
+  /** How many there were, when more than `chunks` kept. */
+  chunksTotal?: number;
   /** The provider's `stop_reason` for the answer (ROUT-1102). Absent when the response did not carry one. */
   stopReason?: string;
   /** `tool_use` blocks in the answer (ROUT-1102). Absent when the response was not an Anthropic message. */
@@ -62,6 +70,12 @@ function toUsage(acc: Record<string, number>): TappedUsage {
   };
 }
 
+/** The text blocks of a recomposed Anthropic message, in order. */
+function answerText(response: Record<string, unknown>): string {
+  const content = Array.isArray(response['content']) ? response['content'] as Array<{ type?: string; text?: unknown }> : [];
+  return content.map((b) => (b?.type === 'text' && typeof b.text === 'string' ? b.text : '')).join('');
+}
+
 /**
  * Pass-through Transform: every chunk is forwarded untouched, while a side copy
  * is parsed for the Anthropic `usage` block (SSE `message_start`/`message_delta`
@@ -69,40 +83,50 @@ function toUsage(acc: Record<string, number>): TappedUsage {
  * is torn down, with whatever usage was seen. Parse errors are swallowed: the
  * client's bytes are never affected.
  */
-export function createUsageTap(contentType: string | null, onDone: (u: TappedUsage) => void, captureText = false): Transform {
+export function createUsageTap(contentType: string | null, onDone: (u: TappedUsage) => void, captureContent = false, startedAt = Date.now()): Transform {
   const sse = (contentType ?? '').toLowerCase().includes('text/event-stream');
   const acc: Record<string, number> = {};
   const facts: AnswerFacts = { toolCalls: 0, answered: false };
-  let text = '';
-  const gather = (json: unknown): void => {
-    const o = json as { delta?: { type?: string; text?: unknown }; content?: Array<{ type?: string; text?: unknown }> } | null;
-    if (typeof o?.delta?.text === 'string' && o.delta.type === 'text_delta') text += o.delta.text;
-    for (const b of Array.isArray(o?.content) ? o.content : []) if (b?.type === 'text' && typeof b.text === 'string') text += b.text;
-  };
+  const assembly = captureContent ? createResponseAssembler() : undefined;
+  const received = captureContent && sse ? createChunkRecorder(startedAt) : undefined;
   let pending = ''; // SSE: incomplete trailing line; JSON: whole body. ponytail: JSON body buffered whole, fine for non-stream responses.
+  const decoder = new StringDecoder('utf8'); // a chunk may end inside a multi-byte character
   let done = false;
+  const read = (json: string): void => {
+    const parsed: unknown = JSON.parse(json);
+    collect(acc, parsed, facts);
+    assembly?.push(parsed);
+  };
   const finish = (): void => {
     if (done) return;
     done = true;
     if (!sse && pending) {
-      try { const j = JSON.parse(pending); collect(acc, j, facts); if (captureText) gather(j); } catch { /* not JSON */ }
+      try { read(pending); } catch { /* not JSON */ }
     }
+    const response = assembly?.result().response;
+    const text = response ? answerText(response) : '';
+    const kept = received?.content();
     onDone({
       ...toUsage(acc),
-      ...(captureText && text ? { text } : {}),
+      ...(text ? { text } : {}),
+      ...(response ? { response } : {}),
+      ...(kept?.chunks.length ? kept : {}),
       ...(facts.stopReason !== undefined ? { stopReason: facts.stopReason } : {}),
       ...(facts.answered ? { toolCalls: facts.toolCalls } : {}),
     });
   };
+  // Without capture only the lines that carry usage are parsed.
   const eat = (line: string): void => {
-    const wanted = line.includes('"usage"') || line.includes('"stop_reason"') || line.includes('"tool_use"') || (captureText && line.includes('"text_delta"'));
+    const wanted = assembly || line.includes('"usage"') || line.includes('"stop_reason"') || line.includes('"tool_use"');
     if (!line.startsWith('data:') || !wanted) return;
-    try { const j = JSON.parse(line.slice(5)); collect(acc, j, facts); if (captureText) gather(j); } catch { /* ignore */ }
+    const payload = line.slice(5).trim();
+    if (payload && payload !== '[DONE]') received?.push(payload);
+    try { read(payload); } catch { /* ignore */ }
   };
   const t = new Transform({
     transform(chunk: Buffer, _enc, cb) {
       try {
-        pending += chunk.toString('utf8');
+        pending += decoder.write(chunk);
         if (sse) {
           const lines = pending.split('\n');
           pending = lines.pop() ?? '';
@@ -112,6 +136,7 @@ export function createUsageTap(contentType: string | null, onDone: (u: TappedUsa
       cb(null, chunk);
     },
     flush(cb) {
+      pending += decoder.end();
       if (sse) { eat(pending); pending = ''; }
       finish();
       cb();

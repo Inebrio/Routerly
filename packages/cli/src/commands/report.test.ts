@@ -1336,6 +1336,43 @@ describe('report trace-content', () => {
     expect(lines.find(l => l.includes('router: Fallback'))).toContain('(unchanged)');
   });
 
+  it('prints a streamed answer as one recomposed object and flags a cut stream (ROUT-892)', async () => {
+    const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 't', type: 'function', function: { name: 'weather', arguments: '{}' } }] }, finish_reason: 'tool_calls' }], usage: { total_tokens: 9 } };
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'response.postprocess', message: 'content:from-provider', details: { streamed: true }, content: { body } },
+      { phase: 'egress', message: 'content:returned', details: { streamed: true, interrupted: true }, content: { body } },
+    ] });
+    const lines = stripAnsi((await run('trace-content', 'u-1')).out.join('\n')).split('\n');
+    expect(lines.find(l => l.includes('content:from-provider'))).not.toContain('interrupted');
+    expect(lines.find(l => l.includes('content:returned'))).toContain('(stream interrupted: partial answer)');
+    expect(lines.filter(l => l.includes('"finish_reason": "tool_calls"'))).toHaveLength(2);
+    const json = (await run('trace-content', 'u-1', '--json')).out.join('\n');
+    expect(JSON.parse(json)[0].content.body).toEqual(body);
+  });
+
+  it('keeps the stream chunks out of the object, counts them, and lists them with --chunks (ROUT-892)', async () => {
+    const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'Ciao' }, finish_reason: 'stop' }] };
+    const chunks = [{ at: 120, data: '{"choices":[{"delta":{"content":"Ci"}}]}' }, { at: 135, data: '{"choices":[{"delta":{"content":"ao"}}]}' }];
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'response.postprocess', message: 'content:from-provider', details: { streamed: true }, content: { body, chunks: [chunks[0]] } },
+      { phase: 'egress', message: 'content:returned', details: { streamed: true }, content: { body, chunks, chunksTotal: 1500 } },
+    ] });
+    const plain = stripAnsi((await run('trace-content', 'u-1')).out.join('\n'));
+    expect(plain).not.toContain('"at": 120');
+    expect(plain).toContain('2 of 1500 stream chunks kept (--chunks to list them)');
+    expect(plain).not.toContain('changed since previous step'); // the same answer, chunk timings aside
+    const listed = stripAnsi((await run('trace-content', 'u-1', '--chunks')).out.join('\n'));
+    expect(listed).toContain('#2  +135 ms  {"choices":[{"delta":{"content":"ao"}}]}');
+    const json = JSON.parse((await run('trace-content', 'u-1', '--json')).out.join('\n'));
+    expect(json[1].content.chunks).toEqual(chunks);
+  });
+
+  it('surfaces a 403 on the record as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: report:read'));
+    const { err } = await run('trace-content', 'u-1');
+    expect(stripAnsi(err.join('\n'))).toContain('report:read');
+  });
+
   it('says so when no text is available (capture off or no permission)', async () => {
     mockApi.mockResolvedValue({ trace: [{ message: 'model:success' }] });
     const { out } = await run('trace-content', 'u-1');
