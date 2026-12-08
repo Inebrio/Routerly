@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Varasiirtymä",
         "failedModel": "Epäonnistunut malli",
+        "skippedModel": "Malli ohitettu (ei kutsuttu)",
+        "pausedConnection": "Yhteys keskeytetty",
+        "pausedUntil": "{{date}} asti",
         "decision": "Seuraava vaihe",
         "strategy": "Strategia",
         "reason": "Syy",

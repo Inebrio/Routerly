@@ -937,6 +937,9 @@
       "fallback": {
         "title": "回退处理",
         "failedModel": "失败的模型",
+        "skippedModel": "已跳过模型（未调用）",
+        "pausedConnection": "连接已暂停",
+        "pausedUntil": "直至 {{date}}",
         "decision": "下一步",
         "strategy": "策略",
         "reason": "原因",

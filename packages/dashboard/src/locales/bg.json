@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Резервно превключване",
         "failedModel": "Неуспешен модел",
+        "skippedModel": "Пропуснат модел (не е извикан)",
+        "pausedConnection": "Връзката е на пауза",
+        "pausedUntil": "до {{date}}",
         "decision": "Следваща стъпка",
         "strategy": "Стратегия",
         "reason": "Причина",

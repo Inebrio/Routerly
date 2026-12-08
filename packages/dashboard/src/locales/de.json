@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Modellwechsel",
         "failedModel": "Fehlgeschlagenes Modell",
+        "skippedModel": "Modell übersprungen (nicht aufgerufen)",
+        "pausedConnection": "Verbindung pausiert",
+        "pausedUntil": "bis {{date}}",
         "decision": "Nächster Schritt",
         "strategy": "Strategie",
         "reason": "Grund",

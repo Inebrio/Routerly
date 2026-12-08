@@ -937,6 +937,9 @@
       "fallback": {
         "title": "متبادل پر منتقلی",
         "failedModel": "ناکام ماڈل",
+        "skippedModel": "ماڈل چھوڑ دیا گیا (کال نہیں ہوا)",
+        "pausedConnection": "کنکشن موقوف ہے",
+        "pausedUntil": "{{date}} تک",
         "decision": "اگلا قدم",
         "strategy": "حکمتِ عملی",
         "reason": "وجہ",

@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Pengalihan cadangan",
         "failedModel": "Model yang gagal",
+        "skippedModel": "Model dilewati (tidak dipanggil)",
+        "pausedConnection": "Koneksi dijeda",
+        "pausedUntil": "hingga {{date}}",
         "decision": "Langkah berikutnya",
         "strategy": "Strategi",
         "reason": "Alasan",

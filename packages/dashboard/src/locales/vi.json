@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Chuyển sang dự phòng",
         "failedModel": "Mô hình bị lỗi",
+        "skippedModel": "Bỏ qua mô hình (không gọi)",
+        "pausedConnection": "Kết nối đang tạm dừng",
+        "pausedUntil": "đến {{date}}",
         "decision": "Bước tiếp theo",
         "strategy": "Chiến lược",
         "reason": "Lý do",

@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Przełączenie awaryjne",
         "failedModel": "Model, który zawiódł",
+        "skippedModel": "Pominięty model (nie wywołano)",
+        "pausedConnection": "Połączenie wstrzymane",
+        "pausedUntil": "do {{date}}",
         "decision": "Następny krok",
         "strategy": "Strategia",
         "reason": "Powód",

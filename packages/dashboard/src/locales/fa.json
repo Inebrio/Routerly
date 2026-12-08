@@ -937,6 +937,9 @@
       "fallback": {
         "title": "انتقال جایگزین",
         "failedModel": "مدل ناموفق",
+        "skippedModel": "مدل رد شد (فراخوانی نشد)",
+        "pausedConnection": "اتصال متوقف شده",
+        "pausedUntil": "تا {{date}}",
         "decision": "گام بعدی",
         "strategy": "راهبرد",
         "reason": "دلیل",

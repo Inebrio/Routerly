@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Kuhamia mbadala",
         "failedModel": "Modeli iliyoshindwa",
+        "skippedModel": "Modeli imerukwa (haikuitwa)",
+        "pausedConnection": "Muunganisho umesitishwa",
+        "pausedUntil": "hadi {{date}}",
         "decision": "Hatua inayofuata",
         "strategy": "Mkakati",
         "reason": "Sababu",

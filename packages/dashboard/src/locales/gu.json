@@ -937,6 +937,9 @@
       "fallback": {
         "title": "વૈકલ્પિક પર સ્થળાંતર",
         "failedModel": "નિષ્ફળ ગયેલું મોડલ",
+        "skippedModel": "મોડેલ છોડી દેવાયું (કૉલ થયો નથી)",
+        "pausedConnection": "કનેક્શન થોભાવેલું",
+        "pausedUntil": "{{date}} સુધી",
         "decision": "આગળનું પગલું",
         "strategy": "વ્યૂહરચના",
         "reason": "કારણ",

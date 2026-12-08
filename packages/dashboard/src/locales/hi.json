@@ -937,6 +937,9 @@
       "fallback": {
         "title": "वैकल्पिक पर स्विच",
         "failedModel": "विफल मॉडल",
+        "skippedModel": "मॉडल छोड़ा गया (कॉल नहीं हुआ)",
+        "pausedConnection": "कनेक्शन रुका हुआ",
+        "pausedUntil": "{{date}} तक",
         "decision": "अगला कदम",
         "strategy": "रणनीति",
         "reason": "कारण",

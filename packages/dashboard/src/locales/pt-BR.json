@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Troca de reserva",
         "failedModel": "Modelo que falhou",
+        "skippedModel": "Modelo ignorado (não chamado)",
+        "pausedConnection": "Conexão pausada",
+        "pausedUntil": "até {{date}}",
         "decision": "Próximo passo",
         "strategy": "Estratégia",
         "reason": "Motivo",

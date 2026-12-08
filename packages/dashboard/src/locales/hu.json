@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Tartalékra váltás",
         "failedModel": "Hibázó modell",
+        "skippedModel": "Kihagyott modell (nem hívva)",
+        "pausedConnection": "Kapcsolat szüneteltetve",
+        "pausedUntil": "eddig: {{date}}",
         "decision": "Következő lépés",
         "strategy": "Stratégia",
         "reason": "Ok",

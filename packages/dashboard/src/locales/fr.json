@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Repli",
         "failedModel": "Modèle en échec",
+        "skippedModel": "Modèle ignoré (non appelé)",
+        "pausedConnection": "Connexion en pause",
+        "pausedUntil": "jusqu’au {{date}}",
         "decision": "Étape suivante",
         "strategy": "Stratégie",
         "reason": "Motif",
