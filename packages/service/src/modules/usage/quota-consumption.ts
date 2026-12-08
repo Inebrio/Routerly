@@ -11,6 +11,7 @@ import { isQuotaModel } from '@routerly/shared';
 import { startOfPeriod } from '../budget/budget.js';
 import { bucketKey, seriesBucket, SERIES_MAX_POINTS } from './savings.js';
 import { addTokens, emptyTokenTotals, namesConfiguredModel } from './timeline.js';
+import { experimentFilter } from './filter.js';
 
 export const HOUR_MS = 3_600_000;
 
@@ -185,7 +186,7 @@ export function quotaAlertStatus(router: RouterWithAlert, hour: Date, records: C
 export interface QuotaConsumptionInput extends QuotaConfig {
   /** Records of the routers the caller may reach. */
   records: UsageRecord[];
-  /** Only read to tell whether a token still exists. */
+  /** Read to tell whether a token still exists and which tokens an experiment has (experimentIds). */
   experiments: ExperimentConfig[];
   /** Routers asked for (and reachable): rows, totals and alerts show only these. */
   visibleRouter: (routerId: string) => boolean;
@@ -202,8 +203,9 @@ export function quotaConsumption(input: QuotaConsumptionInput): QuotaConsumption
   const { window, tokenIds, experimentIds, visibleRouter, now } = input;
   const visible = input.records.filter(r => visibleRouter(r.routerId));
   const all = classifyQuotaRecords(visible, input);
+  const ofExperiment = experimentFilter(experimentIds, input.experiments);
   const ofToken = (r: UsageRecord) => (!tokenIds || (r.tokenId !== undefined && tokenIds.has(r.tokenId)))
-    && (!experimentIds || (r.experimentId !== undefined && experimentIds.has(r.experimentId)));
+    && (!ofExperiment || ofExperiment(r));
   const asked = (r: UsageRecord) => {
     const at = new Date(r.timestamp);
     return at >= window.since && at <= window.until && ofToken(r);

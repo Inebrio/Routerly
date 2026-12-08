@@ -308,12 +308,17 @@ export function UsagePage() {
     );
   }, [routers, routerIds]);
 
-  // Experiments run on their own tokens (ROUT-1021): picking one isolates its calls and totals. An id kept in the
-  // stored filter whose experiment was deleted stays listed by id, so the filter can still be removed.
+  // Experiments run on their own tokens (ROUT-1021): picking one isolates its calls and totals. A deleted experiment
+  // with calls in the window (deletedExperimentIds) is listed as "<id> (deleted)", like a deleted model; an id kept in
+  // the stored filter and known nowhere else stays listed by id, so the filter can still be removed.
   const experimentOptions = useMemo(() => {
+    // Same permission as the list of experiments: without experiments:read the filter is not offered at all.
+    const deleted = can('experiments:read') ? stats?.deletedExperimentIds ?? [] : [];
     const known = experiments.map(e => ({ value: e.id, label: e.name }));
-    return [...known, ...experimentIds.filter(id => !experiments.some(e => e.id === id)).map(id => ({ value: id, label: id }))];
-  }, [experiments, experimentIds]);
+    const gone = deleted.filter(id => !experiments.some(e => e.id === id)).map(id => ({ value: id, label: `${id} (${t('usage.page.table.deleted')})` }));
+    const stored = experimentIds.filter(id => !experiments.some(e => e.id === id) && !deleted.includes(id)).map(id => ({ value: id, label: id }));
+    return [...known, ...gone, ...stored];
+  }, [experiments, experimentIds, stats, t, can]);
 
 
   const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || experimentIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || statusFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';

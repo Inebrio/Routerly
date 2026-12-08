@@ -150,6 +150,18 @@ describe('UsagePage — experiment filter (ROUT-1021)', () => {
     await waitFor(() => expect(vi.mocked(getQuotaConsumption).mock.lastCall![0]).toMatchObject({ experimentIds: ['e1'] }));
   });
 
+  it('lists a deleted experiment with calls in the window as "<id> (deleted)", even when no experiment is left', async () => {
+    localStorage.clear();
+    vi.mocked(getExperiments).mockResolvedValue([] as never);
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), deletedExperimentIds: ['old-exp'] } as never);
+    renderPage();
+    const select = await screen.findByTitle('All experiments');
+    expect(select.getAttribute('data-options')).toBe('old-exp (deleted)');
+    fireEvent.click(select);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.lastCall![6]).toMatchObject({ experimentIds: ['old-exp'] }));
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+  });
+
   it('is not offered, nor are experiments read, without experiments:read', async () => {
     mockDenied = ['experiments:read'];
     vi.mocked(getExperiments).mockClear();

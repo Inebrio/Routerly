@@ -3163,13 +3163,19 @@ describe('GET /api/usage', () => {
       { ...base, id: 'a', tokenId: 'x1', experimentId: 'e1', experimentVariantId: 'v1' },
       { ...base, id: 'b', tokenId: 'x2', experimentId: 'e2', experimentVariantId: 'v2' },
       { ...base, id: 'plain', tokenId: 't1' },
+      // On e1's token, left without experimentId by the attribution migration (variant not unique).
+      { ...base, id: 'legacy', tokenId: 'x1' },
+      // Experiment deleted since: its calls stay and are listed in deletedExperimentIds.
+      { ...base, id: 'gone', tokenId: 'x9', experimentId: 'old' },
     ]
+    const experiments = [{ id: 'e1', name: 'E1', tokens: [{ id: 'x1' }] }, { id: 'e2', name: 'E2', tokens: [{ id: 'x2' }] }]
     const get = async (qs: string) => {
       setupAdminAuth()
       mockReadConfig.mockImplementation(async (t: string) => {
         if (t === 'users') return [adminUser]
         if (t === 'roles') return []
         if (t === 'usage') return records
+        if (t === 'experiments') return experiments
         return []
       })
       const app = await buildApp()
@@ -3180,13 +3186,20 @@ describe('GET /api/usage', () => {
 
     it('keeps only the calls of the given experiment, totals included', async () => {
       const b = await get('experimentIds=e1')
-      expect(b.records.map((r: any) => r.id)).toEqual(['a'])
-      expect(b.summary.totalCalls).toBe(1)
+      expect(b.records.map((r: any) => r.id).sort()).toEqual(['a', 'legacy'])
+      expect(b.summary.totalCalls).toBe(2)
     })
 
     it('accepts several experiments and never matches calls outside an experiment', async () => {
       const b = await get('experimentIds=e1,e2')
-      expect(b.records.map((r: any) => r.id).sort()).toEqual(['a', 'b'])
+      expect(b.records.map((r: any) => r.id).sort()).toEqual(['a', 'b', 'legacy'])
+    })
+
+    it('a deleted experiment is listed in deletedExperimentIds and its calls stay filterable', async () => {
+      expect((await get('period=all')).deletedExperimentIds).toEqual(['old'])
+      const b = await get('experimentIds=old')
+      expect(b.records.map((r: any) => r.id)).toEqual(['gone'])
+      expect(b.deletedExperimentIds).toEqual(['old'])
     })
 
     it('an unknown experiment returns no calls', async () => {

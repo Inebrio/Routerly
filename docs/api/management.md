@@ -2576,7 +2576,7 @@ Query parameters:
 | `model` | string | Filter by model ID |
 | `modelIds` | string | Comma-separated model IDs to filter by |
 | `tokenIds` | string | Comma-separated router token IDs to filter by. Matches the token the call authenticated with, so a router's traffic can be narrowed to one client. Records written before 0.4.0 carry no `tokenId` and are excluded whenever this filter is set |
-| `experimentIds` | string | Comma-separated [experiment](../concepts/experiments.md) IDs: only the calls made with the token of these experiments, totals included. Calls outside any experiment are excluded whenever this filter is set. Requests still in flight carry no experiment, so `inFlight` is empty under this filter |
+| `experimentIds` | string | Comma-separated [experiment](../concepts/experiments.md) IDs: only the calls made with the token of these experiments, totals included. A call matches when it carries one of these `experimentId`s or came in on a token of one of these experiments (records written before experiment attribution whose variant could not be recovered carry the token only). Calls outside any experiment are excluded whenever this filter is set. A deleted experiment no longer has tokens, so only its attributed calls match. Requests still in flight carry no experiment, so `inFlight` is empty under this filter |
 | `callType` | string | Who made the call: `completion` (the client), `routing`, `guardrail`, `judge`, or `compaction`. `completion` also matches legacy records with no `callType` field |
 | `requestType` | string | What was asked for, from the endpoint the client hit: `chat`, `completion`, `embedding`, `rerank`, `image`, `audio`. `chat` also matches records written before 0.4.0, which had no `requestType` field |
 | `auxiliary` | string | [Accessory requests](../concepts/routing.md#accessory-requests): `all` (default), `only` (every accessory kind), `exclude` (work only), `classifier`, `title`, `summary`, `other`. Any other value answers `400` `{ error: "validation_failed", message, fields: [{ path: "auxiliary", message }] }` |
@@ -2686,6 +2686,8 @@ Each `byModel` entry includes:
 | `p95LatencyMs` | 95th-percentile response time in milliseconds |
 
 Deleting a model never deletes its usage records: its calls and costs stay in `byModel` under the original model id for as long as the records are kept (see `usageRetention`). `deletedModelIds` lists the model ids that have records in the window (before the `modelIds` filter) but no longer exist in the configuration (only records priced against a model count, so passthrough client model names and records written before price snapshots are not listed), so a client can mark them and keep them in its filters. A model recreated with the same id is counted in the same `byModel` entry as before, and drops out of `deletedModelIds`.
+
+Deleting an experiment never deletes its calls either: `deletedExperimentIds` lists the experiment ids that have records in the window (before the `experimentIds` filter) but no longer exist in the configuration, so a client can keep offering them in its experiment filter.
 
 Every record in the `records` array carries `tokenId`, the router token the call authenticated with, taken from the bearer token that was presented and never from the payload. Records written before 0.4.0 have no such field. Internal calls that no client token stands behind, such as an experiment rotation firing on its own, are recorded without one.
 
@@ -2960,7 +2962,7 @@ Tokens consumed on [quota models](../concepts/routing.md#quota-consumption), per
 | `routerId` | string | One router ID |
 | `routerIds` | string | Comma-separated router IDs |
 | `tokenIds` | string | Comma-separated router token IDs. Narrows `rows`, `totals` and `unclassifiedCalls`; the state in `alerts` is always the one of the whole router |
-| `experimentIds` | string | Comma-separated experiment IDs: only the calls made with the token of these experiments. Narrows like `tokenIds` |
+| `experimentIds` | string | Comma-separated experiment IDs: only the calls made with the token of these experiments, with the same matching rule as `GET /api/usage`. Narrows like `tokenIds` |
 
 Another value of `period`, or a `from` / `to` that is not a date, is `400 validation_failed`. When the records cannot be read the answer is `500 { "error": "usage_read_failed" }`, never a list of zeros.
 
@@ -3205,7 +3207,7 @@ Requires `report:read`. Newest request first. An unknown `kind` or `outcome` ans
 | `period` | `daily`, `weekly`, `monthly` (default) or `all`; `from` / `to` (ISO dates) override it, as on [`/api/usage`](#usage) |
 | `routerId` / `routerIds`, `sessionId`, `endUserId` | Exact match; `routerIds` is a comma-separated list, as on `/api/usage`. Activity events carry no session or end user, so those two filters leave them out |
 | `tokenId` / `tokenIds` | One router token id, or a comma-separated list |
-| `experimentIds` | Comma-separated experiment ids: only requests made with the token of these experiments. Activity events and requests in flight carry no experiment, so they are left out |
+| `experimentIds` | Comma-separated experiment ids: only requests made with the token of these experiments, with the same matching rule as `GET /api/usage`. Activity events and requests in flight carry no experiment, so they are left out |
 | `kind` | Keep entries holding at least one event of this kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |
 | `outcome` | `success`, `error`, `blocked`, `timeout` or `budget_exceeded`, matched on the entry |
 | `modelIds` | Comma-separated model ids: keep entries where one record used one of them |

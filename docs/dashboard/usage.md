@@ -61,7 +61,7 @@ change, not every two seconds.
 | **Router** | Filter to a specific router |
 | **Model** | Filter to specific model IDs |
 | **Token** | Filter to the traffic that came in on specific router tokens |
-| **Experiment** | Filter to the calls made with the token of one or more [experiments](../concepts/experiments.md): the cards, the rankings, quota consumption and the calls list then show only those. Shown when there is at least one experiment and the user holds `experiments:read` |
+| **Experiment** | Filter to the calls made with the token of one or more [experiments](../concepts/experiments.md): the cards, the rankings, quota consumption and the calls list then show only those. Calls recorded before experiment attribution that carry only the experiment's token are included. A deleted experiment that still has calls in the window is listed as `<id> (deleted)`. Shown when there is at least one experiment (or a deleted one with calls) and the user holds `experiments:read` |
 | **Caller** | Who made the call: the client (`Completion`), the router, the guardrail pipeline, an experiment judge, the compactor (`Compaction`), or the response rewrite (`Rewrite`) |
 | **Type** | What the call asked for, taken from the endpoint the client hit: `Chat`, `Text completion`, `Embedding`, `Rerank`, `Image`, `Audio` |
 | **Accessory requests** | `All`, `Work only`, `Accessory only`, or one kind: see [Accessory requests](../concepts/routing.md#accessory-requests) |

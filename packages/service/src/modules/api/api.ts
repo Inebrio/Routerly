@@ -98,7 +98,7 @@ import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, 
 import { HOUR_MS, quotaConsumption } from '../usage/quota-consumption.js';
 import { cacheQuotaSummary } from '../usage/cache-metrics.js';
 import { usageAlertsReadout } from '../usage/usage-alerts.js';
-import { periodWindow, csvSet, tagFilters, filterWindow, filterModelTokenOutcome, filterTypes, filterUsage, type UsageFilter } from '../usage/filter.js';
+import { periodWindow, csvSet, tagFilters, filterWindow, filterModelTokenOutcome, filterTypes, filterUsage, experimentFilter, type UsageFilter } from '../usage/filter.js';
 import { aggregateUsage, median, p95 } from '../usage/aggregate.js';
 import { isClientConfiguratorEnabled } from '../clients/module.js';
 import {
@@ -3174,8 +3174,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if ('bad' in statusFilter) return reply.status(400).send(statusFilter.bad);
     const page = Math.max(1, parseInt(req.query.page ?? '1', 10) || 1);
     const pageSize = Math.min(200, Math.max(1, parseInt(req.query.pageSize ?? '100', 10) || 100));
+    const experiments = await readConfig('experiments');
     const filter: UsageFilter = {
-      window: periodWindow(period, from, to), routerId, routerIds, modelIds, tokenIds, experimentIds, callType, requestType, auxiliary, outcome,
+      window: periodWindow(period, from, to), routerId, routerIds, modelIds, tokenIds, experimentIds, experiments, callType, requestType, auxiliary, outcome,
       endUserId, sessionId, cacheSwitch: req.query.cacheSwitch, tags: tagFilters(req.query),
     };
     const tagCount = Object.keys(filter.tags).length;
@@ -3189,6 +3190,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Passthrough and unresolved-model records carry the client's own model string, which is never configured.
     const deletedModelIds = [...new Set(filtered.filter(namesConfiguredModel).map(r => r.modelId))]
       .filter(id => !configuredModelIds.has(id)).sort();
+    // Same for experiments (ROUT-1021): a deleted experiment keeps its calls, so the filter keeps listing it.
+    const configuredExperimentIds = new Set(experiments.map(e => e.id));
+    const deletedExperimentIds = [...new Set(filtered.flatMap(r => (r.experimentId !== undefined ? [r.experimentId] : [])))]
+      .filter(id => !configuredExperimentIds.has(id)).sort();
     const modelIdSet = csvSet(modelIds);
     // Which router token the call came in on: narrows a router's traffic down
     // to one client without the client sending anything (T211).
@@ -3366,6 +3371,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       },
       byModel,
       deletedModelIds,
+      deletedExperimentIds,
       byCallType,
       byRequestType,
       byAuxiliary,
@@ -3465,10 +3471,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       compareWindow = { since: new Date(window.since.getTime() - length), until: new Date(window.since.getTime() - 1) };
     }
     try {
-      const [records, routers] = await Promise.all([scopedUsage(req), readConfig('routers')]);
+      const [records, routers, experiments] = await Promise.all([scopedUsage(req), readConfig('routers'), readConfig('experiments')]);
+      const withExperiments = { ...filter, experiments };
       return reply.send(aggregateUsage({
-        records: filterUsage(records, filter), groupBy: q.groupBy, window, routers,
-        ...(compareWindow ? { previous: { records: filterUsage(records, { ...filter, window: compareWindow }), window: compareWindow } } : {}),
+        records: filterUsage(records, withExperiments), groupBy: q.groupBy, window, routers,
+        ...(compareWindow ? { previous: { records: filterUsage(records, { ...withExperiments, window: compareWindow }), window: compareWindow } } : {}),
       }));
     } catch (err) {
       // A read failure is an error, never a window of zeros.
@@ -3535,9 +3542,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       (!tokenIdSet || (r.tokenId !== undefined && tokenIdSet.has(r.tokenId)));
 
     const experimentIdSet = csvSet(experimentIds);
+    const ofExperiment = experimentFilter(experimentIdSet, experimentIdSet ? await readConfig('experiments') : []);
     const usage = (await scopedUsage(req)).filter(r =>
       matches(r) && (!sessionId || r.sessionId === sessionId) && (!endUserId || r.endUserId === endUserId)
-      && (!experimentIdSet || (r.experimentId !== undefined && experimentIdSet.has(r.experimentId))));
+      && (!ofExperiment || ofExperiment(r)));
     // Activity events carry no session, end user or experiment: those filters cannot match them.
     const activity = sessionId || endUserId || experimentIdSet ? [] : (await readActivity()).filter(a => inRouterScope(req, a.routerId) && matches(a));
 
