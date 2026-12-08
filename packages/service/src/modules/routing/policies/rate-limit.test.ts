@@ -84,6 +84,21 @@ describe('rateLimitPolicy', () => {
     expect(result.excludes).toContain('a')
   })
 
+  it('says when an excluded model leaves the window on its own (ROUT-1001)', async () => {
+    vi.useFakeTimers({ now: 1_800_000_000_000 })
+    try {
+      mockReadConfig.mockResolvedValue([makeRecord('a', 50), makeRecord('a', 10), makeRecord('a', 40), makeRecord('b', 5)])
+      const result = await rateLimitPolicy(makeInput([
+        { model: makeModel('a', true) }, { model: makeModel('b', true) },
+      ], { maxCallsPerWindow: 2 }))
+      expect(result.excludes).toEqual(['a'])
+      // The call 40 s ago must leave the 1-minute window for 'a' to be under 2 again.
+      expect(result.excludedUntil).toEqual({ a: Date.now() - 40_000 + 60_000 })
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('does not apply maxCallsPerWindow to models without calls limits', async () => {
     mockReadConfig.mockResolvedValue([
       makeRecord('a', 5), makeRecord('a', 10), makeRecord('a', 15), makeRecord('a', 20),
