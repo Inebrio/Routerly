@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
-import { contextPolicyError, decisionErrorText, decisionPolicyProblems, inertiaProblems, policiesConfigError } from './routingPolicyValidation';
+import { contextPolicyError, decisionPolicyProblems, inertiaProblems, policiesConfigError, policyErrorText } from './routingPolicyValidation';
 import { ReadOnlyFieldset } from './ProfileDraftControls';
 import { ORCHESTRATOR_POLICY_TYPES } from '../pages/router/RouterOrchestratorTab';
 import i18n from '../i18n';
@@ -353,8 +353,18 @@ describe('decision policy: what is missing, said where it is (ROUT-896)', () => 
       { path: 'policies[0].config.intents.refunds.candidate_models', message: 'x' },
       { path: 'policies[0].config.timeoutMs', message: 'x' },
     ] });
-    expect(decisionErrorText(i18n.t, err)).toBe('Decision policy: choose how the model judges (Models / Intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
-    expect(decisionErrorText(i18n.t, new Error('other'))).toBeUndefined();
+    const decision = [{ type: 'decision', enabled: true, config: {} }] as const;
+    expect(policyErrorText(i18n.t, err, decision)).toBe('Decision policy: choose how the model judges (Models / Intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
+    expect(policyErrorText(i18n.t, new Error('other'), decision)).toBeUndefined();
+  });
+
+  it('says the 400 on an inertia entry as inertia, never as the decision policy', () => {
+    const err = Object.assign(new Error('Invalid policy config'), { fields: [{ path: 'policies[1].config.mode', message: 'mode is required' }] });
+    const legacy = [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5 } }];
+    expect(policyErrorText(i18n.t, err, legacy)).toBe('Inertia policy: Choose a mode to turn the policy on.');
+    expect(policyErrorText(i18n.t, err, [legacy[0]!, { type: 'inertia', enabled: true, config: { mode: 'foo' } }])).toBe('Inertia policy: Choose one of the listed modes.');
+    // Another policy type at that index: the service message stays as it is.
+    expect(policyErrorText(i18n.t, err, [legacy[0]!, { type: 'health', enabled: true }])).toBeUndefined();
   });
 
   it('shows the errors next to the fields, and picks the intent models in the card on a profile', () => {

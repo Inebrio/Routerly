@@ -352,7 +352,8 @@ Examples:
           name: router.name,
           models: router.models,
           timeoutMs: router.timeoutMs,
-          policies: llm.policies,
+          // Only a changed list goes out (new array): resending an untouched one would be refused on an old entry.
+          ...(llm.policies !== router.policies ? { policies: llm.policies } : {}),
           autoRouting: opts.autoRouting !== undefined ? opts.autoRouting : router.autoRouting,
           routingModelId: llm.routingModelId,
           fallbackRoutingModelIds: llm.fallbackRoutingModelIds,
@@ -2696,7 +2697,7 @@ Units:    second | minute | hour | day | week | month
           autoRouting: router.autoRouting,
           routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies,
+          // No policies: the PUT keeps the stored list, so an old entry it would now refuse never blocks a rename.
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),

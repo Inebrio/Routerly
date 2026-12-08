@@ -5744,7 +5744,7 @@ describe('router rewrite', () => {
   });
 });
 
-describe('model commands do not send the policies they do not change (ROUT-1270)', () => {
+describe('router writes do not send the policies they do not change (ROUT-1270)', () => {
   // A router saved before inertia required a mode: sending its list back would be refused on an untouched policy.
   const legacy = { ...baseRouter, models: [{ modelId: 'openai/a' }, { modelId: 'openai/b' }], policies: [{ type: 'inertia' as const, enabled: true, config: { ttlMinutes: 10 } }] };
   beforeEach(() => {
@@ -5757,13 +5757,27 @@ describe('model commands do not send the policies they do not change (ROUT-1270)
     [['remove', 'my-api', 'openai/a']],
     [['set-prompt', 'my-api', 'openai/a', '--prompt', 'fast']],
     [['reorder', 'my-api', 'openai/b,openai/a']],
-  ])('model %j: the PUT body has no policies', async (args) => {
+    [['edit', 'my-api', '--name', 'Renamed']],
+    [['edit', 'my-api', '--timeout', '30000']],
+    [['routing', 'update', 'my-api', '--auto-routing']],
+    [['routing', 'update', 'my-api', '--ranking-algorithm', 'default']],
+  ])('%j: the PUT body has no policies', async (args) => {
     mockApi.mockReset();
     mockApi.mockImplementation(async (method: string, url: string) => (method === 'PUT' ? {} : url === '/api/models' ? [] : [legacy]));
-    await makeCmd().parseAsync(['node', 'router', 'model', ...args]);
+    await makeCmd().parseAsync(['node', 'router', ...(args[0] === 'edit' || args[0] === 'routing' ? [] : ['model']), ...args]);
     const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
     expect(put[2]).not.toHaveProperty('policies');
     expect(put[2]).toHaveProperty('models');
+    mockApi.mockReset();
+  });
+
+  it('routing update that changes the llm policy sends the list it changed', async () => {
+    const withLlm = { ...legacy, policies: [...legacy.policies, { type: 'llm' as const, enabled: true, config: {} }] };
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string) => (method === 'PUT' ? {} : [withLlm]));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--routing-model', 'openai/a']);
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { policies: unknown[] }).policies[1]).toEqual({ type: 'llm', enabled: true, config: { routingModelId: 'openai/a' } });
     mockApi.mockReset();
   });
 });
