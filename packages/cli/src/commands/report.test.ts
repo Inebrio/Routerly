@@ -1318,6 +1318,24 @@ describe('report timeline', () => {
     expect(finalRow).not.toContain("$0");
   });
 
+  it('recaps the whole request in the detail: calls by outcome, models, tokens, unpriced calls (ROUT-992)', async () => {
+    mockApi.mockResolvedValue({ ...timelineGroup, summary: {
+      calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['router-model', 'gpt-4o', 'claude-x'],
+      tokens: { calls: 3, inputTokens: 1200, cachedInputTokens: 300, cacheCreationInputTokens: 0, outputTokens: 450, unknownTokenCalls: 1 },
+      unpricedCalls: 1,
+    } });
+    const text = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(text).toContain('Calls:    3 (2 succeeded, 1 failed, 0 blocked)');
+    expect(text).toContain('Models:   router-model, gpt-4o, claude-x');
+    expect(text).toContain('Tokens:   input 1,200 (+1 n/a) · cached 300 · output 450 (+1 n/a)');
+    expect(text).toContain('(1 call with unknown price)');
+  });
+
+  it('a detail from a service without the recap prints no recap lines', async () => {
+    mockApi.mockResolvedValue(timelineGroup);
+    expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).not.toContain('Calls:');
+  });
+
   it('detail --json prints the group', async () => {
     mockApi.mockResolvedValue(timelineGroup);
     const { out } = await run('timeline', 'trace-1', '--json');

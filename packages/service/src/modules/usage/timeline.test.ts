@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, requestSummary } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -273,5 +273,33 @@ describe('quotaFallback (ROUT-1066)', () => {
       rec({ traceId: 'j', trace: [entry('model:success')] }),
     ], []);
     expect(g).not.toHaveProperty('quotaFallback');
+  });
+});
+
+describe('requestSummary (ROUT-992)', () => {
+  it('sums the calls of one request: outcomes, distinct models in order of use, tokens of every model call, unpriced successes', () => {
+    const records = [
+      rec({ id: 's1', traceId: 'ts', callType: 'routing', modelId: 'judge', inputTokens: 20, outputTokens: 2, cachedInputTokens: 5 }),
+      rec({ id: 's2', traceId: 'ts', modelId: 'm1', outcome: 'error', inputTokens: 0, outputTokens: 0 }),
+      rec({ id: 's3', traceId: 'ts', modelId: 'm2', outcome: 'blocked', inputTokens: 0, outputTokens: 0 }),
+      rec({ id: 's4', traceId: 'ts', modelId: 'm2', cost: null, inputTokens: 100, outputTokens: 40, cachedInputTokens: 60, cacheCreationInputTokens: 10 }),
+      rec({ id: 's5', traceId: 'ts', modelId: 'm1', tokensUnknown: true, cost: null, inputTokens: 0, outputTokens: 0 }),
+    ];
+    const group = groupTimeline(records, [])[0]!;
+    expect(requestSummary(group, records)).toEqual({
+      calls: 5, succeeded: 3, failed: 1, blocked: 1,
+      models: ['judge', 'm1', 'm2'],
+      tokens: { calls: 5, inputTokens: 120, cachedInputTokens: 65, cacheCreationInputTokens: 10, outputTokens: 42, unknownTokenCalls: 1 },
+      unpricedCalls: 1,
+    });
+  });
+
+  it('an activity event counts as a call with no model and no tokens', () => {
+    const group = groupTimeline([], [act({ outcome: 'error' })])[0]!;
+    expect(requestSummary(group, [])).toEqual({
+      calls: 1, succeeded: 0, failed: 1, blocked: 0, models: [],
+      tokens: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 },
+      unpricedCalls: 0,
+    });
   });
 });

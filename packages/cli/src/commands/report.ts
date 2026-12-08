@@ -1090,7 +1090,16 @@ Examples:
             if (value) console.log(chalk.gray(label) + value);
           }
           if (group.auxiliary) console.log(chalk.gray('Accessory:') + ` ${auxiliaryKindLabel(group.auxiliary)}`);
-          console.log(chalk.gray('Cost:     ') + fmtUsd(group.cost, 6));
+          const sum = group.summary;
+          console.log(chalk.gray('Cost:     ') + fmtUsd(group.cost, 6)
+            + (sum?.unpricedCalls ? chalk.yellow(`  (${sum.unpricedCalls} call${sum.unpricedCalls === 1 ? '' : 's'} with unknown price)`) : ''));
+          if (sum) {
+            console.log(chalk.gray('Calls:    ') + `${sum.calls} (${sum.succeeded} succeeded, ${sum.failed} failed, ${sum.blocked} blocked)`);
+            if (sum.models.length > 0) console.log(chalk.gray('Models:   ') + sum.models.join(', '));
+            if (sum.tokens.calls > 0) {
+              console.log(chalk.gray('Tokens:   ') + `input ${fmtTokens(sum.tokens.inputTokens, sum.tokens)} · cached ${sum.tokens.cachedInputTokens.toLocaleString()} · output ${fmtTokens(sum.tokens.outputTokens, sum.tokens)}`);
+            }
+          }
           console.log(printTimelineEvents(group.events));
           for (const line of requestTraceLines(group.events)) console.log(line);
           return;
