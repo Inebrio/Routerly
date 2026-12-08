@@ -50,6 +50,7 @@ describe.each([['openai', openaiAttempt], ['anthropic', anthropicAttempt]] as co
     await lane.run(ctx)
     expect(calls).toEqual(['a1'])
     expect(ctx.result).toMatchObject({ kind: 'block', status: 400 })
+    expect(ctx.refusalFinal).toBe(true) // an orchestrator does not try its next candidate either (ROUT-947)
     expect(logAudit).not.toHaveBeenCalled()
   })
 
@@ -87,6 +88,7 @@ describe.each([['openai', openaiAttempt], ['anthropic', anthropicAttempt]] as co
     expect(calls).toEqual(['a1', 'b1'])
     expect(ctx.result).toMatchObject({ kind: 'json', status: 200 })
     expect(logAudit).toHaveBeenCalledWith(expect.objectContaining({ action: 'proxy:moderation_fallback', result: 'success', details: expect.objectContaining({ from: 'a1', to: 'b1' }) }))
+    expect(ctx.refusalFinal).toBeUndefined()
   })
 
   it('setting on: at most two substitutes, then the FIRST refusal is returned', async () => {

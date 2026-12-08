@@ -38,6 +38,7 @@ Everything lives under the installing user's home directory.
     ├── tool-loop.json    # Models and efforts remembered per tool-call turn (keepModelInToolLoop, fixedEffortPerTask; one hour sliding)
     ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
     ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
+    ├── provider-limits.json # Provider quota readings and declared pauses per connection, kept across restarts (mode 0600)
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
 
@@ -73,6 +74,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
     ├── tool-loop.json
     ├── reasoning-replay.json
     ├── quota-alert-state.json
+    ├── provider-limits.json
     └── update-announcement.json
 ```
 
@@ -335,6 +337,34 @@ For each router, the start of the last UTC hour for which [`budget.quota_consump
 
 ```json
 { "7c0e2c1a-...": "2026-12-05T10:00:00.000Z" }
+```
+
+---
+
+## data/provider-limits.json {#data-provider-limits}
+
+What the providers declared about each connection, so a restart neither calls an account that is stopped on a limit nor forgets the last quota readings:
+
+- `readings`: per connection id and window key (`unified-5h`, `unified-7d`, `requests`, ...), the last [quota header reading](./quota-sources.md): `unit`, `limit`, `used`, `resetsAt` and `readAt` (epoch milliseconds), and `modelId` for a model-family window (`unified-7d_opus`).
+- `pauses`: the running pauses whose end the provider declared, with `origin` `provider` (the provider's reset) or `retry-after`: `level` (`connection` or `model`), `id`, `until` (epoch milliseconds), `window`, `fault` (`rate-limit` or `quota`). Circuit breakers, model lockouts and the doubling pauses without provider data (`backoff`) are held in memory only.
+
+Only numbers, ids, window keys and times: no header, no credential, no content. Written with mode 0600.
+
+- Read once at start; a pause whose end passed while the service was down is dropped. Written through a temporary file and a rename, at most every 5 seconds when something changed, right after a [resilience reset](../cli/commands.md#routerly-resilience-reset) or a deleted connection, and when the service receives `SIGTERM` or `SIGINT`.
+- A reset removes the pause (not the readings): after a restart the account is called again. Deleting a connection removes its readings, its pause and the pauses of the models deleted with it.
+- A missing file is a normal start; an unreadable or damaged one is a start without saved limits, with a warning in the log.
+- `routerly mcp serve` neither reads nor writes it.
+
+```json
+{
+  "version": 1,
+  "readings": {
+    "acct-1": { "unified-7d": { "unit": "percent", "limit": 100, "used": 100, "resetsAt": 1796472000000, "readAt": 1796468400000 } }
+  },
+  "pauses": [
+    { "level": "connection", "id": "acct-1", "until": 1796472000000, "origin": "provider", "window": "unified-7d", "fault": "rate-limit" }
+  ]
+}
 ```
 
 ---
