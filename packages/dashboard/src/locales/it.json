@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modalità",
+        "modePlaceholder": "Scegli una modalità",
         "modes": {
           "always": "Sempre",
           "savings": "Risparmio"
         },
         "modeHint": {
+          "none": "Scegli cosa fare del modello che ha servito la conversazione.",
           "always": "Tiene la conversazione sul modello che l'ha servita finché la sua cache è valida.",
           "savings": "Cambia modello solo quando il risparmio atteso ripaga la riscrittura del contesto."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Ripiego",
         "failedModel": "Modello fallito",
+        "skippedModel": "Modello saltato (non chiamato)",
+        "pausedConnection": "Connessione in pausa",
+        "pausedUntil": "fino al {{date}}",
         "decision": "Passo successivo",
         "strategy": "Strategia",
         "reason": "Motivo",
@@ -4114,6 +4119,8 @@
         "allRouters": "Tutti i router",
         "allModels": "Tutti i modelli",
         "allTokens": "Tutti i token",
+        "experiment": "Esperimento",
+        "allExperiments": "Tutti gli esperimenti",
         "resetFilters": "Reimposta filtri",
         "all": "Tutti",
         "success": "Successo",

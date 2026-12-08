@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modo",
+        "modePlaceholder": "Escolha um modo",
         "modes": {
           "always": "Sempre",
           "savings": "Economia"
         },
         "modeHint": {
+          "none": "Escolha o que fazer com o modelo que atendeu a conversa.",
           "always": "Mantém a conversa no modelo que a atendeu enquanto o cache dele for válido.",
           "savings": "Troca de modelo só quando a economia esperada paga a reescrita do contexto."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Troca de reserva",
         "failedModel": "Modelo que falhou",
+        "skippedModel": "Modelo ignorado (não chamado)",
+        "pausedConnection": "Conexão pausada",
+        "pausedUntil": "até {{date}}",
         "decision": "Próximo passo",
         "strategy": "Estratégia",
         "reason": "Motivo",
@@ -4076,6 +4081,8 @@
         "allRouters": "Todos os roteadores",
         "allModels": "Todos os modelos",
         "allTokens": "Todos os tokens",
+        "experiment": "Experimento",
+        "allExperiments": "Todos os experimentos",
         "resetFilters": "Redefinir filtros",
         "all": "Tudo",
         "success": "Sucesso",

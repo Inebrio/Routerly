@@ -1344,7 +1344,7 @@ describe('list_requests and get_request (ROUT-1097)', () => {
   })
   const usage = [
     rec('a', { timestamp: iso(9), traceId: 't-a', trace: TRACE, cachedInputTokens: 40, cacheCreationInputTokens: 0, ttftMs: 20, sessionId: 's1', endUserId: 'u1' }),
-    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1' }),
+    rec('b', { timestamp: iso(10, 30), traceId: 't-b', cost: null, outcome: 'error', modelId: 'openai/gpt-4o-mini', tokenId: 'rt1', experimentId: 'e1', experimentVariantId: 'v1' }),
     rec('b2', { timestamp: iso(10, 31), traceId: 't-b', callType: 'routing', modelId: 'openai/gpt-4o-mini' }),
     rec('c', { timestamp: iso(11), routerId: 'research', requestType: 'embedding' }), // no trace, no traceId
     rec('d', { timestamp: iso(12) }),
@@ -1378,6 +1378,8 @@ describe('list_requests and get_request (ROUT-1097)', () => {
     [{ routerId: 'research' }, ['c']],
     [{ routerId: 'support', modelIds: ['openai/gpt-4o-mini'] }, ['b2', 'b']],
     [{ tokenIds: ['rt1'] }, ['b']],
+    [{ experimentIds: ['e1'] }, ['b']],
+    [{ experimentIds: ['nope'] }, []],
     [{ callType: 'routing' }, ['b2']],
     [{ requestType: 'embedding' }, ['c']],
     [{ outcome: 'error' }, ['b']],
@@ -1561,8 +1563,9 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     const quota = await call(name, 'get_connection_quota', { id: 'c-key' })
     expect(quota.isError).toBe(false)
     const body = JSON.parse(quota.text)
-    // the route body (windows, weights, pause) passes through unchanged, plus liveState
-    expect(Object.keys(body).sort()).toEqual(['liveState', 'pause', 'weights', 'windows'])
+    // the route body (windows, weights, alertAt, pause) passes through unchanged, plus liveState
+    expect(Object.keys(body).sort()).toEqual(['alertAt', 'liveState', 'pause', 'weights', 'windows'])
+    expect(body.alertAt).toEqual([]) // no thresholds on c-key (ROUT-1294)
     expect(body.liveState).toEqual({ available: true })
     expect(body.weights).toHaveLength(2)
     expect(body.pause).toEqual({ until: expect.any(String), scope: 'models', modelIds: ['ds-chat'], source: 'provider', window: 'unified-7d_opus' })

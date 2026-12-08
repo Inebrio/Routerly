@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "מצב",
+        "modePlaceholder": "בחרו מצב",
         "modes": {
           "always": "תמיד",
           "savings": "חיסכון"
         },
         "modeHint": {
+          "none": "בחרו מה לעשות עם המודל ששירת את השיחה.",
           "always": "משאיר את השיחה על המודל ששירת אותה כל עוד המטמון שלו בתוקף.",
           "savings": "מחליף מודל רק כשהחיסכון הצפוי מכסה את כתיבת ההקשר מחדש."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "מעבר לגיבוי",
         "failedModel": "המודל שנכשל",
+        "skippedModel": "מודל דולג (לא נקרא)",
+        "pausedConnection": "החיבור מושהה",
+        "pausedUntil": "עד {{date}}",
         "decision": "הצעד הבא",
         "strategy": "אסטרטגיה",
         "reason": "סיבה",
@@ -4076,6 +4081,8 @@
         "allRouters": "כל הנתבים",
         "allModels": "כל המודלים",
         "allTokens": "כל הטוקנים",
+        "experiment": "ניסוי",
+        "allExperiments": "כל הניסויים",
         "resetFilters": "אפס מסננים",
         "all": "הכל",
         "success": "הצלחה",

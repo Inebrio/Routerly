@@ -78,12 +78,13 @@ function makeRecord(overrides: Record<string, any> = {}) {
 
 const T = (s: string) => `2024-01-01T10:00:${s}.000Z`
 
-function setupData(usage: any[], activity: any[] = []) {
+function setupData(usage: any[], activity: any[] = [], experiments: any[] = []) {
   setupAdminAuth()
   mockReadConfig.mockImplementation(async (t: string) => {
     if (t === 'users') return [adminUser]
     if (t === 'roles') return []
     if (t === 'usage') return usage
+    if (t === 'experiments') return experiments
     return []
   })
   mockReadActivity.mockResolvedValue(activity)
@@ -138,6 +139,24 @@ describe('GET /api/timeline', () => {
       const u = (await get(`/api/usage?${q}`)).json()
       expect(t.totals.cost).toBeCloseTo(u.summary.totalCost, 10)
     }
+  })
+
+  it('experimentIds keeps only the requests of that experiment and drops activity events (ROUT-1021)', async () => {
+    const usage = fallbackUsage().map((r: any) => (r.id === 'a1' || r.id === 'a2' ? { ...r, experimentId: 'e1' } : r))
+    setupData(usage, [{ id: 'ac', timestamp: T('05'), kind: 'mcp', outcome: 'success', durationMs: 3, name: 'x' }])
+    const t = (await get('/api/timeline?period=all&experimentIds=e1')).json()
+    expect(t.groups.map((g: any) => g.id)).toEqual(['tr1'])
+    expect(t.inFlight).toEqual([])
+    expect((await get('/api/timeline?period=all&experimentIds=nope')).json().groups).toEqual([])
+  })
+
+  it('experimentIds also keeps the calls on the experiment token left without experimentId (ROUT-1021)', async () => {
+    const usage = fallbackUsage().map((r: any) => (r.id === 'solo' ? { ...r, tokenId: 'xt1' } : r))
+    setupData(usage, [], [{ id: 'e1', name: 'E1', tokens: [{ id: 'xt1' }] }])
+    const t = (await get('/api/timeline?period=all&experimentIds=e1')).json()
+    expect(t.groups.map((g: any) => g.records?.[0]?.id ?? g.events?.[0]?.recordId)).toEqual(['solo'])
+    // tk1 is a router token: never part of an experiment.
+    expect((await get('/api/timeline?period=all&experimentIds=e1&tokenIds=tk1')).json().groups).toEqual([])
   })
 
   it('unknown cost is null, never 0 (AC4)', async () => {

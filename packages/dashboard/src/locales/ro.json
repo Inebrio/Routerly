@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mod",
+        "modePlaceholder": "Alegeți un mod",
         "modes": {
           "always": "Întotdeauna",
           "savings": "Economie"
         },
         "modeHint": {
+          "none": "Alegeți ce se întâmplă cu modelul care a servit conversația.",
           "always": "Ține conversația pe modelul care a servit-o cât timp cache-ul lui este valid.",
           "savings": "Schimbă modelul doar când economia așteptată plătește rescrierea contextului."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Comutare de rezervă",
         "failedModel": "Modelul care a eșuat",
+        "skippedModel": "Model omis (neapelat)",
+        "pausedConnection": "Conexiune în pauză",
+        "pausedUntil": "până la {{date}}",
         "decision": "Pasul următor",
         "strategy": "Strategie",
         "reason": "Motiv",
@@ -4076,6 +4081,8 @@
         "allRouters": "Toți ruterii",
         "allModels": "Toate modelele",
         "allTokens": "Toate tokenurile",
+        "experiment": "Experiment",
+        "allExperiments": "Toate experimentele",
         "resetFilters": "Resetează filtre",
         "all": "Toate",
         "success": "Succes",

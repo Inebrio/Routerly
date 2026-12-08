@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Modus wählen",
         "modes": {
           "always": "Immer",
           "savings": "Einsparung"
         },
         "modeHint": {
+          "none": "Wähle, was mit dem Modell geschehen soll, das die Unterhaltung bedient hat.",
           "always": "Hält die Unterhaltung beim Modell, das sie bedient hat, solange dessen Cache gültig ist.",
           "savings": "Wechselt das Modell nur, wenn die erwartete Einsparung das Neuschreiben des Kontexts bezahlt."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Modellwechsel",
         "failedModel": "Fehlgeschlagenes Modell",
+        "skippedModel": "Modell übersprungen (nicht aufgerufen)",
+        "pausedConnection": "Verbindung pausiert",
+        "pausedUntil": "bis {{date}}",
         "decision": "Nächster Schritt",
         "strategy": "Strategie",
         "reason": "Grund",
@@ -4075,6 +4080,8 @@
         "allRouters": "Alle Router",
         "allModels": "Alle Modelle",
         "allTokens": "Alle Tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alle Experimente",
         "resetFilters": "Filter zurücksetzen",
         "all": "Alle",
         "success": "Erfolg",

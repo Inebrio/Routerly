@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mód",
+        "modePlaceholder": "Válasszon módot",
         "modes": {
           "always": "Mindig",
           "savings": "Megtakarítás"
         },
         "modeHint": {
+          "none": "Válassza ki, mi történjen a beszélgetést kiszolgáló modellel.",
           "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
           "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Tartalékra váltás",
         "failedModel": "Hibázó modell",
+        "skippedModel": "Kihagyott modell (nem hívva)",
+        "pausedConnection": "Kapcsolat szüneteltetve",
+        "pausedUntil": "eddig: {{date}}",
         "decision": "Következő lépés",
         "strategy": "Stratégia",
         "reason": "Ok",
@@ -4075,6 +4080,8 @@
         "allRouters": "Az összes útválasztó",
         "allModels": "Az összes modell",
         "allTokens": "Az összes token",
+        "experiment": "Kísérlet",
+        "allExperiments": "Minden kísérlet",
         "resetFilters": "Szűrők visszaállítása",
         "all": "Összes",
         "success": "Siker",

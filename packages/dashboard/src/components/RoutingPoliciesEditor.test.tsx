@@ -448,6 +448,8 @@ describe('inertia card (ROUT-1263)', () => {
     render(<Harness initial={[inr()]} />);
     const mode = screen.getByRole('combobox', { name: 'Mode' });
     expect(mode).not.toHaveTextContent('Score only');
+    expect(mode).toHaveTextContent('Choose a mode');
+    expect(screen.getByText('Choose what to do with the model that served the conversation.')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Choose a mode to turn the policy on.');
     expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
     expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.modeRequired');
@@ -458,6 +460,7 @@ describe('inertia card (ROUT-1263)', () => {
     expect(latest[0]!.config).toEqual({ mode: 'savings' });
     expect(screen.getByText(/only when the expected saving pays/)).toBeInTheDocument();
     expect(policiesConfigError(latest)).toBeUndefined();
+    expect(screen.queryByText('Choose what to do with the model that served the conversation.')).toBeNull();
   });
 
   it('keeps the parameters in the closed Advanced settings; placeholders are the defaults', () => {

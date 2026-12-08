@@ -95,7 +95,7 @@ export const listConnectionsTool: McpToolEntry = {
 export const getConnectionQuotaTool: McpToolEntry = {
   name: 'get_connection_quota',
   description:
-    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: header, declared or measured; an empty list means no reading, never 0%), weights of its models, and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, header readings are missing. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
+    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: header, declared or measured; an empty list means no reading, never 0%), weights of its models, alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, header readings are missing. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
   inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',

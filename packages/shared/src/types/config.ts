@@ -193,6 +193,12 @@ export interface ConnectionQuota {
   freeWindow?: string;
   /** How much one token of each kind weighs on the quota, relative to an input token (ROUT-1258). A component left out = from the model price. */
   weights?: QuotaWeights;
+  /**
+   * Percentages (integers 1-100, at most 10, no repeats) at which the connection's subscription windows
+   * (`unified-5h`, `unified-7d`, `unified-7d_<family>`) raise `budget.quota_threshold_reached`; with them on,
+   * `budget.quota_exhausted` and `budget.quota_reset` follow too (ROUT-1294). Absent or empty = no alert from the connection.
+   */
+  alertAt?: number[];
 }
 
 /** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */

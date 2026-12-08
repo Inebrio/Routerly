@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Pumili ng mode",
         "modes": {
           "always": "Palagi",
           "savings": "Pagtitipid"
         },
         "modeHint": {
+          "none": "Piliin kung ano ang gagawin sa model na naghatid ng usapan.",
           "always": "Pinananatili ang usapan sa modelong sumagot dito habang balido pa ang cache nito.",
           "savings": "Nagpapalit lang ng modelo kapag ang inaasahang matitipid ay sapat sa muling pagsulat ng konteksto."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Paglipat sa reserba",
         "failedModel": "Modelong pumalya",
+        "skippedModel": "Nilaktawang modelo (hindi tinawag)",
+        "pausedConnection": "Naka-pause ang koneksyon",
+        "pausedUntil": "hanggang {{date}}",
         "decision": "Susunod na hakbang",
         "strategy": "Estratehiya",
         "reason": "Dahilan",
@@ -4075,6 +4080,8 @@
         "allRouters": "Lahat ng router",
         "allModels": "Lahat ng model",
         "allTokens": "Lahat ng token",
+        "experiment": "Eksperimento",
+        "allExperiments": "Lahat ng eksperimento",
         "resetFilters": "I-reset ang mga filter",
         "all": "Lahat",
         "success": "Tagumpay",

@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mod",
+        "modePlaceholder": "Pilih mod",
         "modes": {
           "always": "Sentiasa",
           "savings": "Penjimatan"
         },
         "modeHint": {
+          "none": "Pilih apa yang dilakukan dengan model yang melayani perbualan.",
           "always": "Mengekalkan perbualan pada model yang melayaninya selagi cache masih sah.",
           "savings": "Menukar model hanya apabila penjimatan dijangka menampung kos menulis semula konteks."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Peralihan sandaran",
         "failedModel": "Model yang gagal",
+        "skippedModel": "Model dilangkau (tidak dipanggil)",
+        "pausedConnection": "Sambungan dijeda",
+        "pausedUntil": "sehingga {{date}}",
         "decision": "Langkah seterusnya",
         "strategy": "Strategi",
         "reason": "Sebab",
@@ -4075,6 +4080,8 @@
         "allRouters": "Semua router",
         "allModels": "Semua model",
         "allTokens": "Semua token",
+        "experiment": "Eksperimen",
+        "allExperiments": "Semua eksperimen",
         "resetFilters": "Setel ulang filter",
         "all": "Semua",
         "success": "Berhasil",

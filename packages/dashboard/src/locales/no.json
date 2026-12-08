@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Velg en modus",
         "modes": {
           "always": "Alltid",
           "savings": "Besparelse"
         },
         "modeHint": {
+          "none": "Velg hva som skal skje med modellen som betjente samtalen.",
           "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
           "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Reservebytte",
         "failedModel": "Modellen som feilet",
+        "skippedModel": "Modell hoppet over (ikke kalt)",
+        "pausedConnection": "Tilkobling satt på pause",
+        "pausedUntil": "til {{date}}",
         "decision": "Neste steg",
         "strategy": "Strategi",
         "reason": "Årsak",
@@ -4075,6 +4080,8 @@
         "allRouters": "Alle rutere",
         "allModels": "Alle modeller",
         "allTokens": "Alle tokener",
+        "experiment": "Eksperiment",
+        "allExperiments": "Alle eksperimenter",
         "resetFilters": "Tilbakestill filtrer",
         "all": "Alle",
         "success": "Suksess",
