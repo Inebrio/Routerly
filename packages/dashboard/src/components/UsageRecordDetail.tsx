@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { policyWord, traceWord } from '../utils/traceWords';
 import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
+import { routingPurposeLabel } from './RoutingPoliciesEditor';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
 import type { Router, UsageRecord } from '../api';
@@ -65,7 +66,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
           {(record.errorStatus !== undefined || (record.outcome !== 'success' && record.outcome !== 'blocked')) && (
             <Field label={t('usage.record.fields.httpStatus')} value={record.errorStatus !== undefined ? <span className="mono" data-testid="record-http-status">{record.errorStatus}</span> : <span data-testid="record-http-status">{t('usage.record.fields.httpStatusUnknown')}</span>} />
           )}
-          <Field label={t('usage.record.fields.callType')} value={<span className={`badge ${isRouting ? 'badge-router' : 'badge-completion'}`}>{t(`usage.page.callerBadge.${record.callType ?? 'completion'}`)}</span>} />
+          <Field label={t('usage.record.fields.callType')} value={<><span className={`badge ${isRouting ? 'badge-router' : 'badge-completion'}`}>{t(`usage.page.callerBadge.${record.callType ?? 'completion'}`)}</span>{isRouting && record.purpose && <> <span className="badge badge-neutral" data-testid="record-routing-purpose">{routingPurposeLabel(t, record.purpose)}</span></>}</>} />
           {/* Records written before requestType existed were all chat calls. */}
           <Field label={t('usage.record.fields.requestType')} value={requestTypeLabel(record.requestType ?? 'chat')} />
           {record.auxiliary && <Field label={t('usage.record.fields.auxiliary')} value={<AuxiliaryBadge kind={record.auxiliary} />} />}

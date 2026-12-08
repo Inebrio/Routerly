@@ -405,6 +405,13 @@
         }
       }
     },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
+    },
     "securityRules": {
       "applyTo": "Gäller för",
       "streamingBufferSize": "Bufferstorlek för streaming (tecken)",

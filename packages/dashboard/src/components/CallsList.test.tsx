@@ -71,6 +71,18 @@ describe('CallsList', () => {
     expect(badges.map(b => b.textContent)).toEqual(['reserve 2']);
   });
 
+  it('tells apart two routing calls to the same model by what each decided for (ROUT-1000)', async () => {
+    const groups = [{
+      id: 'tr9', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',
+      outcome: 'success', attempts: 0, fallback: false, correlated: true, cost: 0.001,
+      events: [ev({ id: 'p1', kind: 'routing', modelId: 'deepseek/flash', purpose: 'llm', recordId: 'rec9' }), ev({ id: 'p2', kind: 'routing', modelId: 'deepseek/flash', purpose: 'call-config', recordId: 'rec10' }), ev({ id: 'p3', kind: 'routing', modelId: 'deepseek/flash', recordId: 'rec11' })],
+    }];
+    vi.mocked(getTimeline).mockResolvedValue(makeData(groups) as never);
+    renderPage();
+    const badges = await screen.findAllByTestId('event-routing-purpose');
+    expect(badges.map(b => b.textContent)).toEqual(['AI routing policy', 'Call configuration']);
+  });
+
   it('marks a call that moved its conversation to another model and asks the list for those only (ROUT-1108)', async () => {
     const groups = [{
       id: 'tr9', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 900, routerId: 'r1',

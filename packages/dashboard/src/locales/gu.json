@@ -405,6 +405,13 @@
         }
       }
     },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
+    },
     "securityRules": {
       "applyTo": "લાગુ કરવા માટે",
       "streamingBufferSize": "સ્ટ્રીમિંગ બફર કદ (અક્ષરો)",

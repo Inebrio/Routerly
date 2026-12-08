@@ -9,6 +9,7 @@ import { formatCallCost } from '../utils/traceUtils';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 import { Pagination } from './Pagination';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
+import { routingPurposeLabel } from './RoutingPoliciesEditor';
 
 const PAGE_SIZE = 25;
 
@@ -38,6 +39,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       {ev.final && <span className="badge badge-success">{t('timeline.event.final')}</span>}
       {ev.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="event-aborted">{t('timeline.list.clientAborted')}</span>}
       {ev.cacheSwitch && <span className="badge badge-warning" title={t('timeline.list.cacheSwitchHint', { model: ev.cacheSwitch.fromModel })} data-testid="event-cache-switch">{t('timeline.list.cacheSwitch')}</span>}
+      {ev.purpose && <span className="badge badge-neutral" data-testid="event-routing-purpose">{routingPurposeLabel(t, ev.purpose)}</span>}
       {ev.routingReserve && <span className="badge badge-neutral" data-testid="event-routing-reserve">{t('common.modelFallback.reserveLabel', { n: ev.routingReserve })}</span>}
       {what && <span className="mono" style={{ wordBreak: 'break-all' }}>{what}</span>}
       {ev.gatewayId && <span className="badge badge-neutral" data-testid="group-gateway" title={t('timeline.list.gateway')}>{ev.gatewayId}</span>}

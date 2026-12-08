@@ -28,6 +28,11 @@ export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
 }
 
+/** What a routing call decided for (ROUT-1000): the policy kind, or the call configuration and the decision-model ranking. */
+export function routingPurposeLabel(t: TFunction, purpose: string): string {
+  return t(`common.routingPurposes.${purpose}`, { defaultValue: purpose });
+}
+
 export function policyDescription(t: TFunction, type: string): string {
   return t(`common.routingPolicies.descriptions.${type}`, { defaultValue: '' });
 }
