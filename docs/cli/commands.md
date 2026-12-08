@@ -4032,7 +4032,7 @@ The **Token** column shows the head of the router token the call came in on, the
 
 When a passthrough exception rule picked the model, the **Model** cell reads `<model id> (exception)`.
 
-On a call that moved its conversation to another model while the context was cached ([model changes](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)), the **Model** cell also carries `model change from <model id>`, the tokens written again with their cost (`rewritten: 11,700 tok · cost: $0.035100`, `n/d` when unknown) and the reason; `--json` carries it as `cacheSwitch`.
+On a call that moved its conversation to another model while the context was cached ([model changes](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)), the **Model** cell also carries `model change from <model id>`, the tokens written again with their cost (`rewritten: 11,700 tok · cost: $0.035100`, `n/d` when unknown) and the reason; when the [cache affinity](../concepts/routing.md) hold had been released before the call, the cell also carries `hold released: <reason>` (`limit reached`, `privacy`, `provider cooling down or failing`, `excluded by policy`, `model no longer available`, `client asked for another model`, `demoted by policies`, `held model failed`; `n/d` for a reason not yet known); `--json` carries it as `cacheSwitch`.
 
 The **Call config** column shows the [call configuration](../concepts/call-configuration.md) the call was served with (`low: effort=low max-output-tokens=300`), or `-` when none applied. Compare it across calls to the same model to explain cost differences; `--json` carries the full `callConfig` (`tier`, `source`, `applied`, `skipped`).
 

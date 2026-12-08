@@ -55,6 +55,18 @@ interface UsageByModel extends Partial<CacheTotals> {
   errors: number;
 }
 
+/** ROUT-1266: plain words for why the inertia hold ended before the call (same meanings as the dashboard). Unknown reasons print as n/d. */
+const PIN_RELEASE_WORDS: Record<string, string> = {
+  limit: 'limit reached',
+  privacy: 'privacy',
+  resilience: 'provider cooling down or failing',
+  excluded_by_policy: 'excluded by policy',
+  model_unavailable: 'model no longer available',
+  client_model: 'client asked for another model',
+  demoted: 'demoted by policies',
+  upstream_failed: 'held model failed',
+};
+
 /** Under the model of a call that changed it: what the change cost (ROUT-1108). Unknown values print as n/d. */
 function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
   if (!s) return [];
@@ -63,6 +75,7 @@ function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
     chalk.dim(`rewritten: ${s.rewrittenTokens === null ? 'n/d' : `${s.rewrittenTokens.toLocaleString('en-US')} tok`} · cost: ${s.cost === null ? 'n/d' : fmtUsd(s.cost, 6)}`),
     // The one reason there is today: the conversation reached another model while the cache was warm.
     chalk.dim('reason: other model within cache TTL'),
+    ...(s.pinReleased ? [chalk.dim(`hold released: ${PIN_RELEASE_WORDS[s.pinReleased] ?? 'n/d'}`)] : []),
   ];
 }
 
