@@ -556,7 +556,7 @@
       "clientAriaLabel": "MCP客户端",
       "hints": {
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
-        "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
+        "claudeDesktop": "将此内容放入 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows 上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。Claude Desktop 无法自行访问远程 URL，因此它会启动 <code>mcp-remote</code> 作为本地桥接：需要安装 Node.js。如果应用找不到 <code>npx</code>，请将 <code>command</code> 替换为其绝对路径(<code>which npx</code>，Windows 上为 <code>where npx.cmd</code>)。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",

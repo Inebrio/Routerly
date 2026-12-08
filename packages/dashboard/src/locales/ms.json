@@ -556,7 +556,7 @@
       "clientAriaLabel": "Klien MCP",
       "hints": {
         "claudeCode": "Jalankan ini sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
-        "claudeDesktop": "Letakkan ini di <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu mulai ulang aplikasi. Ini menghasilkan CLI, jadi <code>routerly</code> harus di PATH anda.",
+        "claudeDesktop": "Masukkan ini ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kemudian mulakan semula aplikasi. Claude Desktop tidak boleh mencapai URL jauh sendiri, jadi ia menjalankan <code>mcp-remote</code> sebagai jambatan tempatan: Node.js mesti dipasang. Jika aplikasi tidak menemui <code>npx</code>, ganti <code>command</code> dengan laluan mutlaknya (<code>which npx</code>, atau <code>where npx.cmd</code> di Windows).",
         "codex": "Letakkan ini di <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor dalam shell tempat anda memulai Codex.",
         "opencode": "Letakkan ini di <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan ini sekali. OpenClaw default ke transportasi sse, yang tidak Routerly layani, jadi transportasi disetel secara eksplisit.",

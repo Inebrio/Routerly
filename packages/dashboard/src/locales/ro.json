@@ -556,7 +556,7 @@
       "clientAriaLabel": "Client MCP",
       "hints": {
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
-        "claudeDesktop": "Pune-o în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi repornește aplicația. Spawnează CLI-ul, deci <code>routerly</code> trebuie să fie pe PATH.",
+        "claudeDesktop": "Puneți acest lucru în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi reporniți aplicația. Claude Desktop nu poate ajunge singur la un URL la distanță, așa că rulează <code>mcp-remote</code> ca pod local: Node.js trebuie instalat. Dacă aplicația nu găsește <code>npx</code>, înlocuiți <code>command</code> cu calea sa absolută (<code>which npx</code>, sau <code>where npx.cmd</code> pe Windows).",
         "codex": "Pune-o în <code>~/.codex/config.toml</code>. Codex citește tokenul din mediu, deci exportă-l în shell-ul din care pornești Codex.",
         "opencode": "Pune-o în <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Rulează-o o dată. OpenClaw implicite la transport sse, pe care Routerly nu-l servește, deci transportul este setat în mod explicit.",

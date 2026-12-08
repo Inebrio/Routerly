@@ -556,7 +556,7 @@
       "clientAriaLabel": "MCP கிளையன்ட்",
       "hints": {
         "claudeCode": "இதை ஒருமுறை இயக்கவும், எங்கும். Claude Code மூலம் சேமிக்கிறது <code>~/.claude.json</code>.",
-        "claudeDesktop": "இதை வைக்கவும் <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code> ), பின்னர் விண்ணப்பம் மறுதொடக்கம் செய். இது CLI தொடங்குவது, <code>routerly</code> உங்கள் PATH பட்டியல் இருக்க வேண்டும்.",
+        "claudeDesktop": "இதை <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>-இல் வைக்கவும் (Windows-இல், <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), பிறகு ஆப்பை மறுதொடக்கம் செய்யவும். Claude Desktop ஒரு தூர URL-ஐ நேரடியாக அணுக முடியாது, எனவே <code>mcp-remote</code>-ஐ உள்ளூர் பாலமாக இயக்குகிறது: Node.js நிறுவப்பட வேண்டும். ஆப் <code>npx</code>-ஐ கண்டுபிடிக்கவில்லை எனில், <code>command</code>-க்கு பதிலாக அதன் முழு பாதையைப் பயன்படுத்தவும் (<code>which npx</code>, அல்லது Windows-இல் <code>where npx.cmd</code>).",
         "codex": "இதை வைக்கவும் <code>~/.codex/config.toml</code>. Codex சூழல் முதல் டோகன் வாசிக்கப்படுகிறது, அதனால் உங்கள் shell உள்ள ஏற்றுமதி Codex தொடங்குவது.",
         "opencode": "இதை வைக்கவும் <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "இதை ஒருமுறை இயக்கவும். OpenClaw sse போக்குவரத்து, யாவ் Routerly பெற்ற, முறப்பொருட்களையை நகாய் போக்குவரத்து அமைப்பு।",

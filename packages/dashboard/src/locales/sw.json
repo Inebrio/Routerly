@@ -556,7 +556,7 @@
       "clientAriaLabel": "Mteja wa MCP",
       "hints": {
         "claudeCode": "Endesha hii mara moja, mahali popote. Claude Code kutengeneza mteja katika <code>~/.claude.json</code>.",
-        "claudeDesktop": "Ingiza hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha programu upya. Inafukuza CLI, kwa sababu <code>routerly</code> lazima iwe kwenye njia yako.",
+        "claudeDesktop": "Weka hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha upya programu. Claude Desktop haiwezi kufikia URL ya mbali yenyewe, hivyo inaendesha <code>mcp-remote</code> kama daraja la ndani: Node.js lazima iwe imesakinishwa. Ikipata programu haipati <code>npx</code>, badilisha <code>command</code> na njia yake kamili (<code>which npx</code>, au <code>where npx.cmd</code> kwenye Windows).",
         "codex": "Ingiza hii katika <code>~/.codex/config.toml</code>. Codex inasoma ishara kutoka kwa muktadha, kwa sababu kueneza katika shell unapoanzisha Codex.",
         "opencode": "Ingiza hii katika <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Endesha hii mara moja. OpenClaw chagua sse transport, ambayo Routerly haitoi huduma, kwa sababu transport inabadiliwa wazi.",

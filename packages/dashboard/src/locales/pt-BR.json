@@ -556,7 +556,7 @@
       "clientAriaLabel": "Cliente MCP",
       "hints": {
         "claudeCode": "Execute uma vez, em qualquer lugar. Claude Code armazena o servidor em <code>~/.claude.json</code>.",
-        "claudeDesktop": "Coloque isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), depois reinicie o app. Ele abre o CLI, então <code>routerly</code> deve estar no seu PATH.",
+        "claudeDesktop": "Coloque isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) e reinicie o app. O Claude Desktop não consegue acessar sozinho uma URL remota, então executa <code>mcp-remote</code> como ponte local: o Node.js precisa estar instalado. Se o app não encontrar <code>npx</code>, substitua <code>command</code> pelo caminho absoluto (<code>which npx</code>, ou <code>where npx.cmd</code> no Windows).",
         "codex": "Coloque isto em <code>~/.codex/config.toml</code>. Codex lê o token do ambiente, então exporte-o no shell onde você inicia Codex.",
         "opencode": "Coloque isto em <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Execute uma vez. OpenClaw usa como padrão o transporte sse, que Routerly não oferece, então o transporte é definido explicitamente.",
