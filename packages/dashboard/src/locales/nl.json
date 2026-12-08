@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "Verbinding",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "provider-limiet"
+      },
+      "origins": {
+        "provider": "Herstel zoals opgegeven door de provider",
+        "retry-after": "Retry-After van de aanbieder",
+        "backoff": "Progressieve wachttijd"
       }
     }
   }

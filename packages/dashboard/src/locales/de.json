@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "Verbindung",
         "model": "Modell"
+      },
+      "reasons": {
+        "provider-limit": "Anbieter-Limit"
+      },
+      "origins": {
+        "provider": "Vom Anbieter deklarierter Ursprung",
+        "retry-after": "Retry-After vom Anbieter",
+        "backoff": "Schrittweise Wartezeit"
       }
     }
   }

@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "连接",
         "model": "模型"
+      },
+      "reasons": {
+        "provider-limit": "提供商限制"
+      },
+      "origins": {
+        "provider": "由提供商声明的来源",
+        "retry-after": "来自提供商的 Retry-After",
+        "backoff": "渐进式等待"
       }
     }
   }

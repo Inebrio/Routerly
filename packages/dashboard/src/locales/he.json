@@ -5756,6 +5756,14 @@
       "levels": {
         "connection": "חיבור",
         "model": "מודל"
+      },
+      "reasons": {
+        "provider-limit": "מגבלת הספק"
+      },
+      "origins": {
+        "provider": "שחזור שהוצהר על ידי הספק",
+        "retry-after": "Retry-After מהספק",
+        "backoff": "המתנה הדרגתית"
       }
     }
   }

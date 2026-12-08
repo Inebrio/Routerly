@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "Forbindelse",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Udbydergrænse"
+      },
+      "origins": {
+        "provider": "Gendannet af udbyderen",
+        "retry-after": "Retry-After fra udbyderen",
+        "backoff": "Progressiv ventetid"
       }
     }
   }

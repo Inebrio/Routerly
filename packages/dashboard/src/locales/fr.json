@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "Connexion",
         "model": "Modèle"
+      },
+      "reasons": {
+        "provider-limit": "Limite du fournisseur"
+      },
+      "origins": {
+        "provider": "Origines déclarées par le fournisseur",
+        "retry-after": "Retry-After du fournisseur",
+        "backoff": "Attente progressive"
       }
     }
   }

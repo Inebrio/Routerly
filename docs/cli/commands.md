@@ -2015,6 +2015,9 @@ routerly resilience status [options]
 - **Failures** - failure count contributing to the current state
 - **Opened at** - when the breaker left `closed`, or `-`
 - **Cooldown until** - connection cooldown / rate-limit expiry, or `-`
+- **Reason** - why the pause started: `provider-limit` when the provider declared the rejected limit, `-` when there is no reason recorded (ROUT-1200)
+- **Window** - the provider quota window the pause names (e.g. `unified-5h`, `unified-7d_opus`), or `-`
+- **Term source** - what set the end of the pause: `provider` (the provider's own reset), `retry-after` (the `Retry-After` header won) or `backoff` (no provider data: 30 s doubled on every consecutive fault up to 15 min), or `-`
 - **Lockout until** - model-instance lockout expiry, or `-`
 
 If no entries have been recorded yet, prints `No resilience entries recorded yet.` instead of an empty table.
@@ -2036,7 +2039,10 @@ routerly resilience status --json
       "lastFault": "rate-limit",
       "failureCount": 5,
       "openedAt": 1700000000000,
-      "cooldownUntil": 1700000060000
+      "cooldownUntil": 1700000060000,
+      "reason": "provider-limit",
+      "window": "unified-5h",
+      "origin": "provider"
     }
   ],
   "generatedAt": 1700000100000

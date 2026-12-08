@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "Kapcsolat",
         "model": "Modell"
+      },
+      "reasons": {
+        "provider-limit": "Szolgáltatói korlátozás"
+      },
+      "origins": {
+        "provider": "A szolgáltató által deklarált visszaállítás",
+        "retry-after": "A szolgáltató által küldött Retry-After",
+        "backoff": "Lépcsőzetes várakozás"
       }
     }
   }

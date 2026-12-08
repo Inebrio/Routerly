@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "اتصال",
         "model": "مدل"
+      },
+      "reasons": {
+        "provider-limit": "محدودیت ارائه‌دهنده"
+      },
+      "origins": {
+        "provider": "بازگردانی اعلام‌شده توسط ارائه‌دهنده",
+        "retry-after": "Retry-After از ارائه‌دهنده",
+        "backoff": "تاخیر تدریجی"
       }
     }
   }

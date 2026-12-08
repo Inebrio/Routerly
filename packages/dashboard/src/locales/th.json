@@ -5755,6 +5755,14 @@
       "levels": {
         "connection": "การเชื่อมต่อ",
         "model": "โมเดล"
+      },
+      "reasons": {
+        "provider-limit": "ขีดจำกัดของผู้ให้บริการ"
+      },
+      "origins": {
+        "provider": "การกู้คืนที่ประกาศโดยผู้ให้บริการ",
+        "retry-after": "Retry-After จากผู้ให้บริการ",
+        "backoff": "การรอแบบค่อยๆ เพิ่ม"
       }
     }
   }

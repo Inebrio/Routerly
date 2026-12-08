@@ -5757,6 +5757,14 @@
       "levels": {
         "connection": "Připojení",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Omezení poskytovatele"
+      },
+      "origins": {
+        "provider": "Obnovení deklarované poskytovatelem",
+        "retry-after": "Retry-After od poskytovatele",
+        "backoff": "Postupné čekání"
       }
     }
   }

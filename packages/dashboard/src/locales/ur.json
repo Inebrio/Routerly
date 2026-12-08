@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "کنکشن",
         "model": "ماڈل"
+      },
+      "reasons": {
+        "provider-limit": "پرووائیڈر حد"
+      },
+      "origins": {
+        "provider": "پرووائیڈر کی جانب سے اعلان کردہ بحالی",
+        "retry-after": "پرووائیڈر کی جانب سے Retry-After",
+        "backoff": "ترقی پذیر انتظار"
       }
     }
   }

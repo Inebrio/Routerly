@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "Bağlantı",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Sağlayıcı sınırı"
+      },
+      "origins": {
+        "provider": "Sağlayıcı tarafından beyan edilen geri yükleme",
+        "retry-after": "Sağlayıcıdan gelen Retry-After",
+        "backoff": "Kademeli bekleme"
       }
     }
   }

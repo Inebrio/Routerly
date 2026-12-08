@@ -5756,6 +5756,14 @@
       "levels": {
         "connection": "Подключение",
         "model": "Модель"
+      },
+      "reasons": {
+        "provider-limit": "Лимит провайдера"
+      },
+      "origins": {
+        "provider": "Восстановлено провайдером",
+        "retry-after": "Retry-After от провайдера",
+        "backoff": "Прогрессивная задержка"
       }
     }
   }

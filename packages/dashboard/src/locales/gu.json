@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "જોડાણ",
         "model": "મોડેલ"
+      },
+      "reasons": {
+        "provider-limit": "પ્રોવાઈડર મર્યાદા"
+      },
+      "origins": {
+        "provider": "પ્રોવાઈડર દ્વારા જાહેર કરેલ પુનઃસ્થાપન",
+        "retry-after": "પ્રોવાઈડર દ્વારા Retry-After",
+        "backoff": "પ્રગતિશીલ રાહ"
       }
     }
   }

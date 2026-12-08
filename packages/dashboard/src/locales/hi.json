@@ -5754,6 +5754,14 @@
       "levels": {
         "connection": "कनेक्शन",
         "model": "मॉडल"
+      },
+      "reasons": {
+        "provider-limit": "प्रदाता-सीमा"
+      },
+      "origins": {
+        "provider": "प्रदाता द्वारा घोषित को पुनर्स्थापित करें",
+        "retry-after": "प्रदाता से Retry-After",
+        "backoff": "क्रमागत प्रतीक्षा"
       }
     }
   }

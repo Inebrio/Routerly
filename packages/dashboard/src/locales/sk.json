@@ -5756,6 +5756,14 @@
       "levels": {
         "connection": "Pripojenie",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Limit poskytovateľa"
+      },
+      "origins": {
+        "provider": "Poskytovateľom deklarované",
+        "retry-after": "Retry-After od poskytovateľa",
+        "backoff": "Postupné čakanie"
       }
     }
   }
