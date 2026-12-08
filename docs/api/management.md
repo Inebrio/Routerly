@@ -4366,7 +4366,7 @@ POST /api/resilience/reset
 
 Requires `resilience:manage` (admin only among the built-in roles; operator, viewer and a token without the permission get `403`). Body `{}` resets every entry; `{ "level": "connection" | "model", "id": "<id>" }` resets one key (both or neither, else `400`). Answer `{ "ok": true }`.
 
-`includeModels: true` (only with `level: "connection"`, else `400`) also ends the provider-limit pauses of the models of that connection: only the pause of each model is removed, a lockout or breaker of another cause on the same model stays, and models of other connections are untouched. The answer is then `{ "ok": true, "modelIds": ["..."] }` with the models whose pause ended (sorted, `[]` when none), and the audit entry `resilience:reset` carries `modelIds`. Without `includeModels` the answer and the behaviour are unchanged (the model pauses stay). The MCP tool `resume_connection` sends `includeModels: true`.
+`includeModels: true` (only with `level: "connection"`, else `400`; every `400` is `{ "error": "validation_failed", "message", "fields": [{ "path", "message" }] }`, with `path` `includeModels` for this case) also ends the provider-limit pauses of the models of that connection: only the pause of each model is removed, a lockout or breaker of another cause on the same model stays, and models of other connections are untouched. The answer is then `{ "ok": true, "modelIds": ["..."] }` with the models whose pause ended (sorted, `[]` when none), and the audit entry `resilience:reset` carries `modelIds`. Without `includeModels` the answer and the behaviour are unchanged (the model pauses stay). The MCP tool `resume_connection` sends `includeModels: true`.
 
 ### Get provider health
 

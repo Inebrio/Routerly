@@ -6,6 +6,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { getResilienceStore } from './index.js';
 import { markHealthReset } from './health-reset.js';
 import { readConfig } from '../config/loader.js';
+import { validationFailedBody } from '../api/schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/connections.ts; no shared route-helper module exists) ──
 
@@ -63,7 +64,7 @@ export async function resetResilienceHandler(request: unknown, reply: unknown): 
   if (!requirePerm(req, 'resilience:manage', rep)) return;
 
   const parsed = resetBodySchema.safeParse(req.body);
-  if (!parsed.success) return rep.status(400).send({ error: 'Invalid resilience reset body', details: parsed.error.issues });
+  if (!parsed.success) return rep.status(400).send(validationFailedBody('Invalid resilience reset body', parsed.error));
 
   const store = getResilienceStore();
   if (!store) return rep.status(500).send({ error: 'resilience store unavailable' });

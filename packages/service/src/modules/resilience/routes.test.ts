@@ -273,7 +273,13 @@ describe('POST /api/resilience/reset with includeModels (ROUT-1277)', () => {
   it('includeModels with level model or without level is 400', async () => {
     const { app } = await buildApp()
     for (const payload of [{ level: 'model', id: 'opus', includeModels: true }, { includeModels: true }]) {
-      expect((await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: asAdmin(), payload })).statusCode).toBe(400)
+      const res = await app.inject({ method: 'POST', url: '/api/resilience/reset', headers: asAdmin(), payload })
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toEqual({
+        error: 'validation_failed',
+        message: 'Invalid resilience reset body',
+        fields: [{ path: 'includeModels', message: 'includeModels is only valid with level connection' }],
+      })
     }
     await app.close()
   })

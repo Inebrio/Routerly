@@ -972,7 +972,7 @@ describe('connections quota and list with the pause (ROUT-1277)', () => {
     expect(out).toContain('12 requests');
     expect(out).toContain('1500 tokens');
     expect(out).toContain(`Paused until ${local('2026-12-09T08:30:00Z')} · window unified-5h · source provider`);
-    expect(out).toContain('Resume now: routerly resilience reset --level connection --id c1 --include-models');
+    expect(out).toContain('Resume now: routerly resilience reset --level connection --id c1 --include-models (requires resilience:manage)');
   });
 
   it('quota: a models pause names the models; no pause prints no pause line; --json is the API body', async () => {

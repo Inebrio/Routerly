@@ -680,7 +680,7 @@ Reset times are in local time. A connection paused by a provider limit shows the
         }
         if (res.pause) {
           console.log(chalk.yellow(pauseLine(res.pause)));
-          console.log(`Resume now: routerly resilience reset --level connection --id ${conn.id} --include-models`);
+          console.log(`Resume now: routerly resilience reset --level connection --id ${conn.id} --include-models (requires resilience:manage)`);
         } else if (res.pause === undefined) {
           console.log(chalk.gray('Pause state unknown (the resilience module is off).'));
         }
