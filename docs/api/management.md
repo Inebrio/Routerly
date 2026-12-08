@@ -2667,7 +2667,7 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | `blockedCalls` | Requests blocked by a guardrail rule before reaching any model |
 | `errorCalls` | Failed calls -- does **not** include blocked calls |
 | `latencyMedianMs` / `latencyP95Ms` | Response time distribution over successful client calls. Routing and guardrail calls are excluded: they are gateway overhead, not client-visible time |
-| `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls |
+| `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls, streamed ones only. A record written before 0.6.2 stored its whole latency as `ttftMs` on a non-streamed answer: such a record (`ttftMs >= latencyMs`) is left out |
 | `ttftSamples` | Calls backing the TTFT figures. `ttftMs` is optional on the record, so this can be lower than `successCalls` |
 
 `totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
@@ -3074,6 +3074,14 @@ What the history files weigh, the retention in force and how the periodic retent
 
 The same data is in `routerly service status [--json]`.
 
+### Models leaderboard
+
+```
+GET /api/leaderboard?period=monthly&routerId=&from=&to=
+```
+
+Requires `report:read` (admin, operator, viewer, and a token with it); `403` without it. Ranks the models of the window by cost per 1k tokens over success rate. Each entry has `modelId`, `provider`, `totalRequests`, `successRate`, `errorRate`, `avgLatencyMs`, `p95LatencyMs`, `avgCostPer1kTokens`, `totalCost`, `totalTokens`, `tokensPerSec` and a 7-day cost `trend`. `tokensPerSec` is the average generation speed of the successful calls whose speed is measurable (the rule of [Latency and speed of a call](#call-latency-speed), recomputed from the raw fields), one decimal; `null` when the model has no such call in the window (only non-streamed calls, or only records written before 0.6.2), never `0` and never `totalTokens / latency`. Guardrail blocks are not counted.
+
 ### Get a single usage record
 
 ```
@@ -3088,12 +3096,38 @@ The response adds `summary` (ROUT-1103), computed by the service on every read f
 
 | Section | Content |
 |---|---|
-| `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, a different measure from `inputTokens`, never to be subtracted from it); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
+| `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, about 4 characters a token, text and thinking counted, a different measure from `inputTokens`, never to be subtracted from it; `partial`: `true` when the request carries content the estimate cannot count, images, documents, files or redacted thinking, `null` on traces written before 0.6.2); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
 | `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `cache_affinity`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`, `not_served`: Routerly refused the call before calling any model, e.g. `provider_limit_paused`, and `servedModel` is only the router model the row is filed under), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped`, `effortReason` (with [fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) on: `first_round`, `remembered`, `changed`, `not_remembered`; absent when the option is off) |
-| `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs`, `ttftMs`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId` |
-| `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`) |
+| `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs` (the provider call), `totalMs`, `totalUnavailable`, `ttftMs`, `ttftUnavailable`, `tokensPerSec`, `tokensPerSecUnavailable`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId`. See [Latency and speed of a call](#call-latency-speed) |
+| `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`), `requestTotalUsd`, `requestTotalExcludes`, `requestTotalCalls` (see [Total cost of the request](#call-request-total)) |
 
 A record that is not a client call (`callType` routing, guardrail, judge, compaction, rewrite) has `purpose` and `parent` (`traceId`, `recordId`) instead of `request` and `decision`, and describes only that call. The same summary is returned by the MCP tool `get_call` and printed by `routerly report call`.
+
+#### Latency and speed of a call {#call-latency-speed}
+
+All values are recomputed on every read from the raw fields of the record, so records written before 0.6.2 follow the same rules.
+
+- `providerMs`: the provider call, from just before the request leaves Routerly (after routing, optimizers and compactor) to the end of the answer.
+- `totalMs`: the whole request, from its arrival to the end of the answer (routing, optimizers, compactor and provider): the `durationMs` of the `trace:recap` stored with the record. `null` with `totalUnavailable`: `no_trace` (no stored recap: no trace, expired, or incomplete) or `own_call` (a call Routerly made for a client request: the total is on that request).
+- `ttftMs`: from the start of the provider call to the first **output chunk**. An output chunk carries part of the answer: text, thinking, or a tool call (its name or arguments). A role-only, usage-only or stop chunk is not output. On the chat lanes: a chunk whose `delta` has non-empty `content` or `thinking`, or `tool_calls`; on the native Anthropic lane: a `content_block_delta` of type `text_delta`, `thinking_delta` or `input_json_delta`, or a `content_block_start` of a `tool_use` block. Absent with `ttftUnavailable`: `not_streamed`, `not_measured` (the lane does not measure the first token) or `no_output` (the call failed before any output, or was not served).
+- `tokensPerSec`: generation speed, `outputTokens / ((latencyMs - ttftMs) / 1000)`, one decimal. Output tokens only, never input plus output. `null` with `tokensPerSecUnavailable`:
+
+| Code | Meaning |
+|---|---|
+| `tokens_unknown` | The provider reported no token counts (web providers) |
+| `no_output` | The call did not succeed, or produced no output token |
+| `not_streamed` | The answer came in one response: no generation time after the first token |
+| `not_measured` | Streamed (or unknown) but the lane does not measure the first token |
+| `single_chunk` | Streamed, but the output came in a single chunk (or the first chunk at the end): no measurable generation time |
+| `not_recorded` | A streamed record written before 0.6.2, which did not count its output chunks: its speed cannot be told apart from a single late chunk, so it is not recomputed |
+
+The usage record itself carries `ttftMs` and `outputChunks` (number of output chunks, same definition) only for streamed calls, and `tokensPerSec` only when it is measurable. Before 0.6.2 `tokensPerSec` was `(input + output) / latency` and non-streamed records stored `ttftMs` equal to `latencyMs`: those stored values are never read by any calculation.
+
+#### Total cost of the request {#call-request-total}
+
+`requestTotalUsd` sums the cost of every usage record with the same `traceId`: the served call, failed fallback attempts, routing, compaction, rewrite and guardrail calls, one record one addend (the compactor summary is the `compaction` record, not added again). Experiment judges are not included: they run after the answer on a sample and are a cost of the experiment. A record on subscription adds 0 and puts `subscription` in `requestTotalExcludes` (plus the quota); a record whose cost is unknown is left out and puts `cost_unknown` there (never counted as 0). `requestTotalUsd` is `null` when no record has a known cost and none is on subscription. `requestTotalCalls` is the number of records summed. A record without `traceId`, or a Routerly call opened on its own, totals itself.
+
+Guardrail judge calls carry the `traceId` of the request they checked (from 0.6.2), with the same `auxiliary` as before: they join the request's group in the usage list and in `GET /api/usage/:id` for that trace.
 
 The captured prompt and answer text of the trace leaves only for a holder of `trace:read`, and each view is audited (`trace:content-view`). `?includeContent=false` asks for the trace without the text even for such a caller: nothing is read from disk and nothing is audited. Absent or `true`, the behaviour is unchanged. The MCP tool [`get_request`](../concepts/mcp.md#read-tools) always sends it explicitly.
 
@@ -3117,7 +3151,7 @@ GET /api/traces/:id
 
 Returns the routing trace (`{ trace: [...], open }`) of a request still in the in-memory buffer (5 minutes). `open` is `true` while the request is still being served (entries can still arrive) and `false` once the trace is closed. All trace entries are stored out-of-band; the wire response sent to your API client is never modified. The durable copy is on the request's usage record.
 
-The trace says what the client asked before anything rewrote the request: the `request:received` entry (emitted at ingress, before the optimizers, the compactor and routing) carries `shape` (`chat`, `responses`, `anthropic`), `model` as requested, `messageCount`, `toolCount`, `stream`, `estimatedInputTokens`, and the settings the client sent when it sent them: `effort`, `maxOutputTokens`, `verbosity`, `thinking`. An absent field means the client did not send it. It never holds message text, so it is readable without `trace:read`. `model:success` carries `stopReason` and `toolCalls` when the lane has them (raw on the verbatim lanes, the chat `finish_reason` on the SDK lanes), and every routing call's `model:request` and `model:success` carry `purpose`.
+The trace says what the client asked before anything rewrote the request: the `request:received` entry (emitted at ingress, before the optimizers, the compactor and routing) carries `shape` (`chat`, `responses`, `anthropic`), `model` as requested, `messageCount`, `toolCount`, `stream`, `estimatedInputTokens`, `estimatePartial` (from 0.6.2: the estimate left out images, documents, files or redacted thinking), and the settings the client sent when it sent them: `effort`, `maxOutputTokens`, `verbosity`, `thinking`. An absent field means the client did not send it. It never holds message text, so it is readable without `trace:read`. `model:success` carries `ttftMs`, `outputChunks` and `tokensPerSec` only for a streamed answer whose speed is measurable (see [Latency and speed of a call](#call-latency-speed)), and `stopReason` and `toolCalls` when the lane has them (raw on the verbatim lanes, the chat `finish_reason` on the SDK lanes), and every routing call's `model:request` and `model:success` carry `purpose`.
 
 Every entry carries where it came from, so a consumer can group a request by phase or by module without knowing who produced it:
 
