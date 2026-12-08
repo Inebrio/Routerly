@@ -69,6 +69,7 @@ export const API_ERROR_CODES = [
   'data_loss_unconfirmed',
   'oauth_token_whitespace',
   'api_key_required',
+  'routing_profile_unsupported',
   'revision_conflict',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
