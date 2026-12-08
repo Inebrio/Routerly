@@ -67,6 +67,7 @@ import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { spendGroupsRoutes } from './spend-groups.js';
+import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
@@ -769,6 +770,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
+  await fastify.register(configTransferRoutes);
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpGatewaysRoutes);
   await fastify.register(mcpApiRoutes);

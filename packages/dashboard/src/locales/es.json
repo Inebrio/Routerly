@@ -1612,7 +1612,10 @@
         "mcpgwManage": "Servidores MCP – Gestionar",
         "mcpgwUse": "Pasarela MCP – Usar herramientas",
         "spendGroupsRead": "Grupos de gasto – Leer",
-        "spendGroupsManage": "Grupos de gasto – Administrar"
+        "spendGroupsManage": "Grupos de gasto – Administrar",
+        "configExport": "Configuración – Exportar",
+        "configSecrets": "Configuración – Exportar secretos",
+        "configImport": "Configuración – Importar"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, los destinatarios no cambian la entrega (el endpoint es fijo). Filtran qué eventos se registran en el historial de auditoría por destinatario.",
@@ -4860,7 +4863,10 @@
       "mcpgwManage": "Servidores MCP – Gestionar",
       "mcpgwUse": "Pasarela MCP – Usar herramientas",
       "spendGroupsRead": "Grupos de gasto – Leer",
-      "spendGroupsManage": "Grupos de gasto – Administrar"
+      "spendGroupsManage": "Grupos de gasto – Administrar",
+      "configExport": "Configuración – Exportar",
+      "configSecrets": "Configuración – Exportar secretos",
+      "configImport": "Configuración – Importar"
     },
     "errors": {
       "loadFailed": "No se pudieron cargar los roles",

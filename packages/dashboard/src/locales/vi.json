@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Máy chủ MCP – Quản lý",
         "mcpgwUse": "Cổng MCP – Sử dụng công cụ",
         "spendGroupsRead": "Nhóm chi tiêu – Xem",
-        "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
+        "spendGroupsManage": "Nhóm chi tiêu – Quản lý",
+        "configExport": "Cấu hình – Xuất",
+        "configSecrets": "Cấu hình – Xuất thông tin bí mật",
+        "configImport": "Cấu hình – Nhập"
       },
       "targetsHint": {
         "fixedEndpoint": "Đối với loại kênh này, các mục tiêu không thay đổi phân phối (điểm cuối được sửa). Chúng lọc các sự kiện nào được ghi trong dấu vết kiểm toán cho mỗi người nhận.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "Máy chủ MCP – Quản lý",
       "mcpgwUse": "Cổng MCP – Sử dụng công cụ",
       "spendGroupsRead": "Nhóm chi tiêu – Xem",
-      "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
+      "spendGroupsManage": "Nhóm chi tiêu – Quản lý",
+      "configExport": "Cấu hình – Xuất",
+      "configSecrets": "Cấu hình – Xuất thông tin bí mật",
+      "configImport": "Cấu hình – Nhập"
     },
     "errors": {
       "loadFailed": "Không thể tải vai trò",

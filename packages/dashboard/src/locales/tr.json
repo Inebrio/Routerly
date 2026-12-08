@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP sunucuları – Yönet",
         "mcpgwUse": "MCP gateway – Araçları kullanma",
         "spendGroupsRead": "Harcama grupları – Okuma",
-        "spendGroupsManage": "Harcama grupları – Yönetme"
+        "spendGroupsManage": "Harcama grupları – Yönetme",
+        "configExport": "Yapılandırma – Dışa aktarma",
+        "configSecrets": "Yapılandırma – Gizli bilgileri dışa aktarma",
+        "configImport": "Yapılandırma – İçe aktarma"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal türü için, hedefler teslimatı değiştirmez (uç nokta sabitlenmiştir). Bunlar, denetim izini başına alıcı başına yapılan olayları filtreler.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP sunucuları – Yönet",
       "mcpgwUse": "MCP gateway – Araçları kullanma",
       "spendGroupsRead": "Harcama grupları – Okuma",
-      "spendGroupsManage": "Harcama grupları – Yönetme"
+      "spendGroupsManage": "Harcama grupları – Yönetme",
+      "configExport": "Yapılandırma – Dışa aktarma",
+      "configSecrets": "Yapılandırma – Gizli bilgileri dışa aktarma",
+      "configImport": "Yapılandırma – İçe aktarma"
     },
     "errors": {
       "loadFailed": "Rolleri yüklemek başarısız oldu",

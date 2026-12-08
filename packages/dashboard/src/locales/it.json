@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Server MCP – Gestione",
         "mcpgwUse": "Gateway MCP – Uso strumenti",
         "spendGroupsRead": "Gruppi di spesa – Lettura",
-        "spendGroupsManage": "Gruppi di spesa – Gestione"
+        "spendGroupsManage": "Gruppi di spesa – Gestione",
+        "configExport": "Configurazione – Esportazione",
+        "configSecrets": "Configurazione – Esportazione dei segreti",
+        "configImport": "Configurazione – Importazione"
       },
       "targetsHint": {
         "fixedEndpoint": "Per questo tipo di canale, le destinazioni non cambiano la consegna (l'endpoint è fisso). Filtrano quali eventi vengono registrati per destinatario nel log di audit.",
@@ -4898,7 +4901,10 @@
       "mcpgwManage": "Server MCP – Gestione",
       "mcpgwUse": "Gateway MCP – Uso strumenti",
       "spendGroupsRead": "Gruppi di spesa – Lettura",
-      "spendGroupsManage": "Gruppi di spesa – Gestione"
+      "spendGroupsManage": "Gruppi di spesa – Gestione",
+      "configExport": "Configurazione – Esportazione",
+      "configSecrets": "Configurazione – Esportazione dei segreti",
+      "configImport": "Configurazione – Importazione"
     },
     "errors": {
       "loadFailed": "Impossibile caricare i ruoli",

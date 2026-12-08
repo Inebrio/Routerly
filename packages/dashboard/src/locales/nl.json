@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP-servers – Beheren",
         "mcpgwUse": "MCP-gateway – Tools gebruiken",
         "spendGroupsRead": "Uitgaven groepen – Lezen",
-        "spendGroupsManage": "Uitgaven groepen – Beheren"
+        "spendGroupsManage": "Uitgaven groepen – Beheren",
+        "configExport": "Configuratie – Exporteren",
+        "configSecrets": "Configuratie – Geheimen exporteren",
+        "configImport": "Configuratie – Importeren"
       },
       "targetsHint": {
         "fixedEndpoint": "Voor dit kanaaltype veranderen doelen niet de bezorging (het eindpunt is vast). Ze filteren welke gebeurtenissen in het audit-logboek per ontvanger worden geregistreerd.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP-servers – Beheren",
       "mcpgwUse": "MCP-gateway – Tools gebruiken",
       "spendGroupsRead": "Uitgaven groepen – Lezen",
-      "spendGroupsManage": "Uitgaven groepen – Beheren"
+      "spendGroupsManage": "Uitgaven groepen – Beheren",
+      "configExport": "Configuratie – Exporteren",
+      "configSecrets": "Configuratie – Geheimen exporteren",
+      "configImport": "Configuratie – Importeren"
     },
     "errors": {
       "loadFailed": "Kan rollen niet laden",

@@ -32,6 +32,7 @@ const sidebars: SidebarsConfig = {
         'concepts/experiments',
         'concepts/mcp',
         'concepts/mcp-gateway',
+        'concepts/config-transfer',
       ],
     },
     {

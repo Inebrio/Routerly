@@ -1613,7 +1613,10 @@
         "mcpgwManage": "MCP servery – Správa",
         "mcpgwUse": "MCP gateway – Používanie nástrojov",
         "spendGroupsRead": "Skupiny výdavkov – čítanie",
-        "spendGroupsManage": "Skupiny výdavkov – správa"
+        "spendGroupsManage": "Skupiny výdavkov – správa",
+        "configExport": "Konfigurácia – export",
+        "configSecrets": "Konfigurácia – export tajných údajov",
+        "configImport": "Konfigurácia – import"
       },
       "targetsHint": {
         "fixedEndpoint": "Pre tento typ kanála sa ciele nezmenia na doručovanie (koncový bod je pevný). Filtrujú, ktoré udalosti sú zaznamenané v auditnom zázname na príjemcu.",
@@ -4861,7 +4864,10 @@
       "mcpgwManage": "MCP servery – Správa",
       "mcpgwUse": "MCP gateway – Používanie nástrojov",
       "spendGroupsRead": "Skupiny výdavkov – čítanie",
-      "spendGroupsManage": "Skupiny výdavkov – správa"
+      "spendGroupsManage": "Skupiny výdavkov – správa",
+      "configExport": "Konfigurácia – export",
+      "configSecrets": "Konfigurácia – export tajných údajov",
+      "configImport": "Konfigurácia – import"
     },
     "errors": {
       "loadFailed": "Nepodarilo sa načítať role",

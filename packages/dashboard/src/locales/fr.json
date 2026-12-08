@@ -1612,7 +1612,10 @@
         "mcpgwManage": "Serveurs MCP – Gérer",
         "mcpgwUse": "Passerelle MCP – Utiliser les outils",
         "spendGroupsRead": "Groupes de dépense – Lecture",
-        "spendGroupsManage": "Groupes de dépense – Gestion"
+        "spendGroupsManage": "Groupes de dépense – Gestion",
+        "configExport": "Configuration – Export",
+        "configSecrets": "Configuration – Export des secrets",
+        "configImport": "Configuration – Import"
       },
       "targetsHint": {
         "fixedEndpoint": "Pour ce type de canal, les cibles ne changent pas la livraison (le point de terminaison est fixe). Elles filtrent les événements enregistrés dans la piste d'audit par destinataire.",
@@ -4860,7 +4863,10 @@
       "mcpgwManage": "Serveurs MCP – Gérer",
       "mcpgwUse": "Passerelle MCP – Utiliser les outils",
       "spendGroupsRead": "Groupes de dépense – Lecture",
-      "spendGroupsManage": "Groupes de dépense – Gestion"
+      "spendGroupsManage": "Groupes de dépense – Gestion",
+      "configExport": "Configuration – Export",
+      "configSecrets": "Configuration – Export des secrets",
+      "configImport": "Configuration – Import"
     },
     "errors": {
       "loadFailed": "Impossible de charger les rôles",

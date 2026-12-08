@@ -1376,6 +1376,69 @@ Audit actions: `spend-group:create`, `spend-group:update`, `spend-group:delete`.
 
 ---
 
+## Configuration export
+
+Writes the configuration the caller can read to one versioned JSON document. See
+[Configuration export](../concepts/config-transfer.md) for what each section holds and how secrets are encrypted.
+Errors follow the management API contract `{ "error", "message", "fields"? }`.
+
+```
+POST /api/config/export
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `config:export`; each section needs its read permission;
+`includeTokens` or `includeCredentials` also need `config:secrets`)
+
+```json
+{ "sections": ["routers", "experiments"], "includeTokens": true, "includeCredentials": false, "passphrase": "at least 12 characters" }
+```
+
+| Field | Meaning |
+|-------|---------|
+| `sections` | Any of `connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`. Absent = all six |
+| `includeTokens` | Router tokens (with `routers`) and experiment tokens (with `experiments`) in the encrypted `secrets` block |
+| `includeCredentials` | Full connection credentials (with `connections`) in the encrypted `secrets` block |
+| `passphrase` | Required with `includeTokens` or `includeCredentials`, refused without them. Never stored, logged or returned |
+
+| Section | Read permission |
+|---------|-----------------|
+| `connections`, `models` | `connections:read` |
+| `spendGroups` | `spend-groups:read` |
+| `profiles` | `profiles:read` |
+| `routers` | `router:read` (only the routers assigned to the caller) |
+| `experiments` | `experiments:read` |
+
+The response is the document (`Cache-Control: no-store`):
+
+```json
+{
+  "format": "routerly-config", "version": 1, "exportedAt": "2026-12-08T10:00:00.000Z", "routerlyVersion": "0.6.2",
+  "routers": [{ "id": "…", "name": "Support", "slug": "support", "models": […] }],
+  "experiments": [{ "id": "…", "name": "A/B", "rotation": "random", "variants": […] }],
+  "secrets": {
+    "contents": ["tokens"],
+    "kdf": { "name": "scrypt", "N": 131072, "r": 8, "p": 1, "salt": "…" },
+    "cipher": { "name": "aes-256-gcm", "iv": "…", "tag": "…" },
+    "data": "…"
+  }
+}
+```
+
+The decrypted `data` is `{ "routerTokens"?: [{ "routerId", "tokens": [...] }], "experimentTokens"?: [{ "experimentId", "tokens": [...] }], "connectionCredentials"?: [{ "connectionId", "credentials": {...} }] }`.
+Credentials are in the input shape of `POST /api/connections`.
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `validation_failed` | Unknown field or section, empty `sections`, secrets without `passphrase`, `passphrase` without secrets, `includeTokens` without `routers`/`experiments`, `includeCredentials` without `connections` |
+| 403 | `forbidden` | Missing `config:export`, a section's read permission, or `config:secrets` |
+| 422 | `passphrase_too_short` | Passphrase under 12 characters |
+| 422 | `credential_unreadable` | A connection's stored credential cannot be decrypted with this instance's key |
+| 429 | `config_transfer_busy` | Another export or import held the encryption slot for 30 seconds; retry after `Retry-After` seconds |
+
+Audit action: `config:export`, with `details` `{ sections, withSecrets, includeTokens, includeCredentials }`.
+
+---
+
 ## Experiments
 
 A/B tests that route each call to one of several routers. A variant is an

@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP server – Pamahalaan",
         "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
         "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
-        "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
+        "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan",
+        "configExport": "Configuration – I-export",
+        "configSecrets": "Configuration – I-export ang mga lihim",
+        "configImport": "Configuration – I-import"
       },
       "targetsHint": {
         "fixedEndpoint": "Para sa uring channel na ito, hindi binabago ng mga target ang paghahatid (naayos ang endpoint). Pinipilian lang nila kung aling mga kaganapan ang naitatala sa audit trail kada tatanggap.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP server – Pamahalaan",
       "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
       "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
-      "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
+      "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan",
+      "configExport": "Configuration – I-export",
+      "configSecrets": "Configuration – I-export ang mga lihim",
+      "configImport": "Configuration – I-import"
     },
     "errors": {
       "loadFailed": "Nabigong i-load ang mga role",

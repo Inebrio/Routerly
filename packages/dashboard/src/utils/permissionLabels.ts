@@ -36,5 +36,8 @@ export function permissionLabels(t: TFunction): Record<Permission, string> {
     'mcpgw:use':          t('roles.permissions.mcpgwUse'),
     'trace:capture':      t('roles.permissions.traceCapture'),
     'trace:read':         t('roles.permissions.traceRead'),
+    'config:export':      t('roles.permissions.configExport'),
+    'config:secrets':     t('roles.permissions.configSecrets'),
+    'config:import':      t('roles.permissions.configImport'),
   };
 }

@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Seva za MCP – Dhibiti",
         "mcpgwUse": "MCP gateway – Tumia zana",
         "spendGroupsRead": "Vikundi vya matumizi – Soma",
-        "spendGroupsManage": "Vikundi vya matumizi – Dhibiti"
+        "spendGroupsManage": "Vikundi vya matumizi – Dhibiti",
+        "configExport": "Usanidi – Hamisha nje",
+        "configSecrets": "Usanidi – Hamisha siri nje",
+        "configImport": "Usanidi – Leta ndani"
       },
       "targetsHint": {
         "fixedEndpoint": "Kwa aina hii ya njia, juhudi hazibadilishi utoaji (ncha imebadhi). Zinasala matukio anayoandikwa katika kuchukuza kwa mupokeaji.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "Seva za MCP – Dhibiti",
       "mcpgwUse": "MCP gateway – Tumia zana",
       "spendGroupsRead": "Vikundi vya matumizi – Soma",
-      "spendGroupsManage": "Vikundi vya matumizi – Dhibiti"
+      "spendGroupsManage": "Vikundi vya matumizi – Dhibiti",
+      "configExport": "Usanidi – Hamisha nje",
+      "configSecrets": "Usanidi – Hamisha siri nje",
+      "configImport": "Usanidi – Leta ndani"
     },
     "errors": {
       "loadFailed": "Kushindwa kupakia majukumu",

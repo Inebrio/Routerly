@@ -1869,7 +1869,13 @@ export type Permission =
   /** Enable/disable prompt+response capture per system and delete captured text. */
   | 'trace:capture'
   /** See captured prompt/response text. Without it the text is never returned. */
-  | 'trace:read';
+  | 'trace:read'
+  /** Export the configuration the caller can read, without secrets. */
+  | 'config:export'
+  /** Put router/experiment tokens and connection credentials in an export (encrypted with a passphrase). */
+  | 'config:secrets'
+  /** Import a configuration file. */
+  | 'config:import';
 
 // ─── Integration types ────────────────────────────────────────────────────────
 

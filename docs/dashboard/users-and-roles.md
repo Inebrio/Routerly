@@ -40,6 +40,9 @@ Routerly has a role-based access control (RBAC) system for the dashboard. Users 
 | `experiments:manage` | Create, edit, and delete experiments, manage their tokens |
 | `spend-groups:read` | View [spend groups](./spend-groups.md) and their usage |
 | `spend-groups:manage` | Create, edit, and delete spend groups |
+| `config:export` | [Export the configuration](../concepts/config-transfer.md) of the sections you can read, without secrets |
+| `config:secrets` | Add router and experiment tokens and connection credentials to an export, encrypted with a passphrase |
+| `config:import` | Import a configuration file |
 
 ---
 
@@ -48,7 +51,7 @@ Routerly has a role-based access control (RBAC) system for the dashboard. Users 
 | Role | Permissions |
 |------|-------------|
 | `admin` | All permissions |
-| `operator` | Everything except `user:write`, `role:write`, `settings:write`, `audit:read`, `resilience:*` |
+| `operator` | Everything except `user:write`, `role:write`, `settings:write`, `audit:read`, `resilience:*`, `trace:*`, `config:secrets` |
 | `viewer` | `router:read`, `model:read`, `report:read`, `settings:read`, `token:read`, `audit:read`, `modules:read`, `connections:read`, `profiles:read`, `optimizers:read`, `experiments:read` |
 
 ---

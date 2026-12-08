@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Server MCP – Kelola",
         "mcpgwUse": "Gateway MCP – Gunakan tools",
         "spendGroupsRead": "Grup pengeluaran – Baca",
-        "spendGroupsManage": "Grup pengeluaran – Kelola"
+        "spendGroupsManage": "Grup pengeluaran – Kelola",
+        "configExport": "Konfigurasi – Ekspor",
+        "configSecrets": "Konfigurasi – Ekspor rahasia",
+        "configImport": "Konfigurasi – Impor"
       },
       "targetsHint": {
         "fixedEndpoint": "Untuk jenis saluran ini, target tidak mengubah pengiriman (endpoint tetap). Mereka memfilter acara mana yang tercatat di jejak audit per penerima.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "Server MCP – Kelola",
       "mcpgwUse": "Gateway MCP – Gunakan tools",
       "spendGroupsRead": "Grup pengeluaran – Baca",
-      "spendGroupsManage": "Grup pengeluaran – Kelola"
+      "spendGroupsManage": "Grup pengeluaran – Kelola",
+      "configExport": "Konfigurasi – Ekspor",
+      "configSecrets": "Konfigurasi – Ekspor rahasia",
+      "configImport": "Konfigurasi – Impor"
     },
     "errors": {
       "loadFailed": "Gagal memuat peran",

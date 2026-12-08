@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Pelayan MCP – Urus",
         "mcpgwUse": "MCP gateway – Guna alat",
         "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
-        "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
+        "spendGroupsManage": "Kumpulan perbelanjaan – Urus",
+        "configExport": "Konfigurasi – Eksport",
+        "configSecrets": "Konfigurasi – Eksport rahsia",
+        "configImport": "Konfigurasi – Import"
       },
       "targetsHint": {
         "fixedEndpoint": "Untuk jenis saluran ini, target tidak mengubah pengiriman (endpoint tetap). Mereka memfilter peristiwa mana yang dicatat di jejak audit per penerima.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "Pelayan MCP – Urus",
       "mcpgwUse": "MCP gateway – Guna alat",
       "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
-      "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
+      "spendGroupsManage": "Kumpulan perbelanjaan – Urus",
+      "configExport": "Konfigurasi – Eksport",
+      "configSecrets": "Konfigurasi – Eksport rahsia",
+      "configImport": "Konfigurasi – Import"
     },
     "errors": {
       "loadFailed": "Gagal memuat peran",

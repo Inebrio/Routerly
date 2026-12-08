@@ -1612,7 +1612,10 @@
         "mcpgwManage": "Servere MCP – Administrare",
         "mcpgwUse": "MCP gateway – Utilizare unelte",
         "spendGroupsRead": "Grupuri de cheltuieli – Citire",
-        "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
+        "spendGroupsManage": "Grupuri de cheltuieli – Administrare",
+        "configExport": "Configurație – Export",
+        "configSecrets": "Configurație – Export secrete",
+        "configImport": "Configurație – Import"
       },
       "targetsHint": {
         "fixedEndpoint": "Pentru acest tip de canal, țintele nu schimbă livrarea (punct terminal este fix). Filtrează care evenimente sunt înregistrate în pista de audit per destinatar.",
@@ -4860,7 +4863,10 @@
       "mcpgwManage": "Servere MCP – Administrare",
       "mcpgwUse": "MCP gateway – Utilizare unelte",
       "spendGroupsRead": "Grupuri de cheltuieli – Citire",
-      "spendGroupsManage": "Grupuri de cheltuieli – Administrare"
+      "spendGroupsManage": "Grupuri de cheltuieli – Administrare",
+      "configExport": "Configurație – Export",
+      "configSecrets": "Configurație – Export secrete",
+      "configImport": "Configurație – Import"
     },
     "errors": {
       "loadFailed": "Nu s-a putut încărca roluri",

@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP-servrar – Hantera",
         "mcpgwUse": "MCP-gateway – Använd verktyg",
         "spendGroupsRead": "Utgiftsgrupper – Läs",
-        "spendGroupsManage": "Utgiftsgrupper – Hantera"
+        "spendGroupsManage": "Utgiftsgrupper – Hantera",
+        "configExport": "Konfiguration – Exportera",
+        "configSecrets": "Konfiguration – Exportera hemligheter",
+        "configImport": "Konfiguration – Importera"
       },
       "targetsHint": {
         "fixedEndpoint": "För denna kanaltyp ändrar mål inte leveransen (slutpunkten är fast). De filtrerar vilka händelser som loggas i granskningsspåret per mottagare.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP-servrar – Hantera",
       "mcpgwUse": "MCP-gateway – Använd verktyg",
       "spendGroupsRead": "Utgiftsgrupper – Läs",
-      "spendGroupsManage": "Utgiftsgrupper – Hantera"
+      "spendGroupsManage": "Utgiftsgrupper – Hantera",
+      "configExport": "Konfiguration – Exportera",
+      "configSecrets": "Konfiguration – Exportera hemligheter",
+      "configImport": "Konfiguration – Importera"
     },
     "errors": {
       "loadFailed": "Misslyckades att ladda roller",

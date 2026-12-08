@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP-palvelimet – Hallinta",
         "mcpgwUse": "MCP gateway – Käytä työkaluja",
         "spendGroupsRead": "Kulutusryhmät – Luku",
-        "spendGroupsManage": "Kulutusryhmät – Hallinta"
+        "spendGroupsManage": "Kulutusryhmät – Hallinta",
+        "configExport": "Määritykset – Vienti",
+        "configSecrets": "Määritykset – Salaisuuksien vienti",
+        "configImport": "Määritykset – Tuonti"
       },
       "targetsHint": {
         "fixedEndpoint": "Tälle kanavatyypille kohteet eivät vaikuta toimitukseen (päätepiste on kiinteä). Ne suodattavat, mitkä tapahtumat kirjataan auditointilokiin per vastaanottaja.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP-palvelimet – Hallinta",
       "mcpgwUse": "MCP gateway – Käytä työkaluja",
       "spendGroupsRead": "Kulutusryhmät – Luku",
-      "spendGroupsManage": "Kulutusryhmät – Hallinta"
+      "spendGroupsManage": "Kulutusryhmät – Hallinta",
+      "configExport": "Määritykset – Vienti",
+      "configSecrets": "Määritykset – Salaisuuksien vienti",
+      "configImport": "Määritykset – Tuonti"
     },
     "errors": {
       "loadFailed": "Roolien lataaminen epäonnistui",

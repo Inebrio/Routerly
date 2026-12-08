@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP servers – จัดการ",
         "mcpgwUse": "MCP gateway – ใช้เครื่องมือ",
         "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
-        "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
+        "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ",
+        "configExport": "การกำหนดค่า – ส่งออก",
+        "configSecrets": "การกำหนดค่า – ส่งออกข้อมูลลับ",
+        "configImport": "การกำหนดค่า – นำเข้า"
       },
       "targetsHint": {
         "fixedEndpoint": "สำหรับประเภทช่องนี้ เป้าหมายจะไม่เปลี่ยนการส่งมอบ (จุดสิ้นสุดได้รับการแก้ไข) พวกเขากรองเหตุการณ์ที่ถูกบันทึกในการติดตามสอบสวนต่อผู้รับ",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP servers – จัดการ",
       "mcpgwUse": "MCP gateway – ใช้เครื่องมือ",
       "spendGroupsRead": "กลุ่มการใช้จ่าย – อ่าน",
-      "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ"
+      "spendGroupsManage": "กลุ่มการใช้จ่าย – จัดการ",
+      "configExport": "การกำหนดค่า – ส่งออก",
+      "configSecrets": "การกำหนดค่า – ส่งออกข้อมูลลับ",
+      "configImport": "การกำหนดค่า – นำเข้า"
     },
     "errors": {
       "loadFailed": "ไม่สามารถโหลดบทบาท",

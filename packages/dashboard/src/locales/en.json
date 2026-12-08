@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP servers – Manage",
         "mcpgwUse": "MCP gateway – Use tools",
         "spendGroupsRead": "Spend groups – Read",
-        "spendGroupsManage": "Spend groups – Manage"
+        "spendGroupsManage": "Spend groups – Manage",
+        "configExport": "Configuration – Export",
+        "configSecrets": "Configuration – Export secrets",
+        "configImport": "Configuration – Import"
       },
       "targetsHint": {
         "fixedEndpoint": "For this channel type, targets do not change delivery (the endpoint is fixed). They filter which events are logged in the audit trail per recipient.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP servers – Manage",
       "mcpgwUse": "MCP gateway – Use tools",
       "spendGroupsRead": "Spend groups – Read",
-      "spendGroupsManage": "Spend groups – Manage"
+      "spendGroupsManage": "Spend groups – Manage",
+      "configExport": "Configuration – Export",
+      "configSecrets": "Configuration – Export secrets",
+      "configImport": "Configuration – Import"
     },
     "errors": {
       "loadFailed": "Failed to load roles",

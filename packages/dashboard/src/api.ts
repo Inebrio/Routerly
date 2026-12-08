@@ -702,6 +702,7 @@ export const ALL_PERMISSIONS = [
   'spend-groups:read', 'spend-groups:manage',
   'mcpgw:read', 'mcpgw:manage', 'mcpgw:use',
   'trace:capture', 'trace:read',
+  'config:export', 'config:secrets', 'config:import',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 

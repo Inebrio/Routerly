@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP சர்வர்கள் – மேலாண்மை",
         "mcpgwUse": "MCP gateway – கருவிகளைப் பயன்படுத்தவும்",
         "spendGroupsRead": "செலவு குழுக்கள் – படிக்க",
-        "spendGroupsManage": "செலவு குழுக்கள் – மேலாண்மை"
+        "spendGroupsManage": "செலவு குழுக்கள் – மேலாண்மை",
+        "configExport": "உள்ளமைவு – ஏற்றுமதி",
+        "configSecrets": "உள்ளமைவு – ரகசியங்களை ஏற்றுமதி",
+        "configImport": "உள்ளமைவு – இறக்குமதி"
       },
       "targetsHint": {
         "fixedEndpoint": "இந்த சிறை வகை, இலக்கங்கள் வழங்கல் மாற்றாக (endpoint நிலைநிறுத்தப்பட்ட). அவை பற்று என்ற நிகழ்வுகளை அள்ள சொல்ல ஒவ்வொரு பெறுநர் மாற்ற.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP சர்வர்கள் – மேலாண்மை",
       "mcpgwUse": "MCP gateway – கருவிகளைப் பயன்படுத்தவும்",
       "spendGroupsRead": "செலவு குழுக்கள் – படிக்க",
-      "spendGroupsManage": "செலவு குழுக்கள் – மேலாண்மை"
+      "spendGroupsManage": "செலவு குழுக்கள் – மேலாண்மை",
+      "configExport": "உள்ளமைவு – ஏற்றுமதி",
+      "configSecrets": "உள்ளமைவு – ரகசியங்களை ஏற்றுமதி",
+      "configImport": "உள்ளமைவு – இறக்குமதி"
     },
     "errors": {
       "loadFailed": "भूमिकाओं को लोड करने में विफल",
