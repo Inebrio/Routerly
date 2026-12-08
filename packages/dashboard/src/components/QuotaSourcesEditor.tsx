@@ -201,7 +201,7 @@ function QuotaAlertFields({ alerts, onChange, readOnly, serverErrors }: {
       <span className="form-label">{t('connections.form.quota.alerts.title')}</span>
       <p className="form-hint" style={{ marginTop: 0, marginBottom: 12 }}>{t('connections.form.quota.alerts.hint')}</p>
       <RowGrid
-        columns={[{ label: t('connections.form.quota.alerts.percent'), width: 'minmax(120px, 180px)' }]}
+        columns={[{ label: t('connections.form.quota.alerts.percent'), width: 'minmax(160px, 280px)' }]}
         emptyTitle={t('connections.form.quota.alerts.empty')}
         {...(readOnly ? {} : { removeLabel: t('connections.form.quota.alerts.remove') })}
         rows={alerts.map((n, i) => {
