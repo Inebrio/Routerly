@@ -88,10 +88,11 @@ function routingCall(c: UsageRecord, recap: Details | undefined): CallSummaryRou
 
 function comparison(r: UsageRecord, requested: string | undefined, models: ModelConfig[]): NonNullable<CallSummary['cost']['comparison']> {
   const gap = (g: CallSummaryGap) => ({ gap: g });
+  // A call nobody answered has nothing to compare, whatever was asked (ROUT-1298).
+  if (r.outcome !== 'success') return gap('not_answered');
   if (requested === undefined) return gap('auto');
   if (requested === r.modelId) return gap('same_model');
   if (r.billing === 'subscription') return gap('subscription');
-  if (r.outcome !== 'success') return gap('not_answered');
   if (r.tokensUnknown) return gap('tokens_unknown');
   if (r.cost === null) return gap('cost_unknown');
   const model = models.find((m) => m.id === requested);

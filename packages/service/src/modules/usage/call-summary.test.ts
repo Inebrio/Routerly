@@ -82,6 +82,11 @@ describe('buildCallSummary', () => {
     expect(buildCallSummary(rec({ outcome: 'error', errorMessage: 'boom', trace }), [], models).cost.comparison).toEqual({ gap: 'not_answered' });
   });
 
+  it('a call that got no answer says so even when it was the requested model (ROUT-1298)', () => {
+    const trace = [received, intake(['m'])];
+    expect(buildCallSummary(rec({ outcome: 'error', errorMessage: 'boom', trace }), [], models).cost.comparison).toEqual({ gap: 'not_answered' });
+  });
+
   it('a routing call describes itself and points to the client request', () => {
     const parent = rec({ id: 'p' });
     const routing = rec({ id: 'rc', callType: 'routing', purpose: 'llm', cost: 0.0001 });
