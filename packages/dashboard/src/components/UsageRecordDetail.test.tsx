@@ -49,6 +49,19 @@ const FIXTURES: Record<string, UsageRecord> = {
     trace: [{ panel: 'router', message: 'trace:recap', details: { errors: [{ model: 'gpt-5', error: 'upstream 500' }], durationMs: 5000 } }],
   }, summary({ decision: { servedModel: 'claude-x', changed: true, reason: 'fallback_after_error', attempts: 2 }, response: { outcome: 'success', outputTokens: 80, providerMs: 1500, totalMs: 6500, ttftMs: 300, tokensPerSec: 50, routingMs: null, modelId: 'claude-x' } })),
   'no-routing-calls': record({}, summary()),
+  // The box case of the ROUT-1011 return: one AI routing call, no optimizer applied, a compactor that changed nothing.
+  'one-routing-call': record({
+    trace: [{ panel: 'router', message: 'trace:recap', details: { compactor: { outcome: 'noop', tokensBefore: 15, tokensAfter: 15, steps: 0, applied: 0 }, durationMs: 12000 } }],
+  }, summary({
+    request: { model: 'gpt-5', auto: false, messages: 1, tools: null, inputTokens: 15, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: 15, afterOptimizers: 15, afterCompactor: 15, partial: false }, stream: true },
+    decision: { servedModel: 'gpt-5', changed: false, reason: 'policy', decisivePolicy: { type: 'llm', weight: 1, advantage: 1 }, attempts: 1 },
+    response: { outcome: 'success', outputTokens: 283, providerMs: 3946, totalMs: 12200, ttftMs: 517, tokensPerSec: 82.5, routingMs: 8210, provider: 'openai', modelId: 'gpt-5' },
+    cost: { billing: 'pay_per_use', costUsd: 0.0123, routing: { calls: [{ ...routingCall, latencyMs: 8210, costUsd: 0.000525 }], costUsd: 0.000525 }, requestTotalUsd: 0.012825, requestTotalExcludes: [], requestTotalCalls: 2 },
+  })),
+  'two-routing-calls': record({}, summary({
+    response: { outcome: 'success', outputTokens: 80, providerMs: 2030, totalMs: 5750, ttftMs: 410, tokensPerSec: 49.4, routingMs: 760, provider: 'openai', modelId: 'gpt-5' },
+    cost: { billing: 'pay_per_use', costUsd: 0.0123, routing: { calls: [routingCall, { ...routingCall, recordId: 'x2', purpose: 'call-config' as never }], costUsd: 0.0001 }, requestTotalUsd: 0.0124, requestTotalExcludes: [], requestTotalCalls: 3 },
+  })),
   'subscription-no-stream': record({ billing: 'subscription', cost: undefined as never }, summary({
     response: { outcome: 'success', outputTokens: 120, providerMs: 3000, totalMs: 3400, tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed', routingMs: null, provider: 'anthropic-oauth', modelId: 'claude-x' },
     cost: { billing: 'subscription', costUsd: null, quota: [{ window: 'unified-5h', unit: 'percent', used: 42, limit: 100, readAt: '2026-12-08T10:00:00Z' } as never], routing: { calls: [routingCall], costUsd: 0.00005855 }, requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription'], requestTotalCalls: 2 },
@@ -103,6 +116,14 @@ describe('UsageRecordDetail (ROUT-1298): one quantity, once, with its label', ()
         expect(container.querySelectorAll(EXCLUDED).length).toBe(0);
       });
 
+      it('repeats no figure of a routing call row outside the table, and the time only in the header (ROUT-1011)', () => {
+        const { container } = show(rec);
+        const cells = new Set([...container.querySelectorAll('[data-metric-scope="routing-call"] td')].map(td => td.textContent!.trim()));
+        const outside = [...container.querySelectorAll('[data-metric]')].filter(el => !el.closest('[data-metric-scope]')).map(el => el.textContent!.trim());
+        expect(outside.filter(v => /\d/.test(v) && cells.has(v))).toEqual([]);
+        expect(container.textContent).not.toContain(new Date(rec.timestamp).toISOString());
+      });
+
       it('ties every figure to a non-empty label', () => {
         const { container } = show(rec);
         const orphans = [...container.querySelectorAll('[data-metric]')].filter(el => {
@@ -142,7 +163,7 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     expect(screen.queryByTestId('summary-changed')).toBeNull();
     expect(within(screen.getByTestId('call-decision')).getByTestId('summary-routing-calls').textContent).toContain('m-small');
     expect(screen.getByTestId('call-provider').textContent).toContain('Provider latency');
-    expect(screen.getByTestId('call-cost').textContent).toContain('Routing calls (1)');
+    expect(screen.getByTestId('call-cost').textContent).not.toContain('Routing calls');
   });
 
   it('model-changed: a badge and the model change in the cost; comparison with the requested model', () => {
@@ -185,6 +206,31 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     const d = screen.getByTestId('call-decision');
     expect(d.textContent).toContain('Attempts');
     expect(within(d).getByTestId('decision-errors').textContent).toContain('upstream 500');
+  });
+
+  it('one-routing-call: time and cost only in the table row; the compactor and estimate token count once', () => {
+    show(FIXTURES['one-routing-call']!);
+    const text = document.body.textContent!;
+    expect(text.split('8.21s').length - 1).toBe(1);
+    expect(text.split('$0.000525').length - 1).toBe(1);
+    expect(screen.queryByTestId('opt-estimate')).toBeNull();
+    const comp = screen.getByTestId('compactor-block').textContent!;
+    expect(comp).not.toContain('→');
+    expect(comp.split('15').length - 1).toBe(1);
+  });
+
+  it('two-routing-calls: the sum of time and cost, in the decision and in the cost', () => {
+    show(FIXTURES['two-routing-calls']!);
+    expect(within(screen.getByTestId('call-decision')).getByText('760ms')).toBeTruthy();
+    expect(screen.getByTestId('call-provider').textContent).not.toContain('760ms');
+    expect(screen.getByTestId('call-cost').textContent).toContain('(2)');
+  });
+
+  it('estimates: a step that changed nothing is not repeated', () => {
+    show(record({}, summary({ request: { model: 'gpt-5', auto: false, messages: 1, tools: null, inputTokens: 10, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: 1500, afterOptimizers: 1500, afterCompactor: 900, partial: false }, stream: false } })));
+    const est = screen.getByTestId('opt-estimate').textContent!;
+    expect(est.split('1,500').length - 1).toBe(1);
+    expect(est).toContain('900');
   });
 
   it('no-routing-calls: says so, no table', () => {
@@ -273,6 +319,16 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     expect(screen.queryByTestId('compactor-block')).toBeNull();
   });
 
+  it('the compactor model is named only when it differs from the model that answered (ROUT-1011)', () => {
+    const recap = (modelId: string) => [{ panel: 'router', message: 'trace:recap', details: { compactor: { outcome: 'within', modelId, tokensBefore: 11, tokensAfter: 11, steps: 0, applied: 0 } } }];
+    show(record({ trace: recap('gpt-5') }));
+    expect(within(screen.getByTestId('compactor-block')).queryByText('gpt-5')).toBeNull();
+    show(record({ compactor: { modelId: 'gpt-5', contextWindow: 128000, target: 100000, tokensBefore: 11, tokensAfter: 11, outcome: 'within', steps: [] } as never }));
+    expect(within(screen.getAllByTestId('compactor-block').slice(-1)[0]!).queryByText('gpt-5')).toBeNull();
+    show(record({ trace: recap('claude-x') }));
+    expect(within(screen.getAllByTestId('compactor-block').slice(-1)[0]!).getByText('claude-x')).toBeTruthy();
+  });
+
   it('a value the client did not send is not shown: no effort label without effort', () => {
     show(FIXTURES['no-optimizations']!);
     expect(screen.getByTestId('call-request').textContent).not.toContain('Effort');
@@ -292,8 +348,8 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     expect(screen.getByTestId('call-decision').textContent).toContain('gpt-4: timeout');
     expect(screen.getByTestId('call-decision').textContent).toContain('Verbosity: not supported by the model');
     const tech = screen.getByTestId('call-details').textContent!;
-    for (const l of ['Record ID', 'Trace ID', 'Router', 'Main router', 'Call type', 'Request type', 'Accessory request', 'Timestamp', 'Session ID', 'sess-9', 'End user', 'user-7', 'Tags', 'team: a']) expect(tech).toContain(l);
-    for (const l of ['Compactor summary cost', 'Optimizers saved in cost (estimate)', 'Cache saved (estimate)', 'Routing calls (1)']) expect(screen.getByTestId('call-cost').textContent).toContain(l);
+    for (const l of ['Record ID', 'Trace ID', 'Router', 'Main router', 'Call type', 'Request type', 'Accessory request', 'Session ID', 'sess-9', 'End user', 'user-7', 'Tags', 'team: a']) expect(tech).toContain(l);
+    for (const l of ['Compactor summary cost', 'Optimizers saved in cost (estimate)', 'Cache saved (estimate)']) expect(screen.getByTestId('call-cost').textContent).toContain(l);
     // "Total tokens" is the sum of two figures already shown: the one field not carried over.
     expect(page).not.toContain('Total tokens');
   });
