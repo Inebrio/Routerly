@@ -269,7 +269,7 @@
         "quota-first": "Mengutamakan model yang sambungannya masih ada kuota percuma. Apabila habis, model mendapat skor asas atau hanya dicuba sebagai pilihan terakhir.",
         "decision": "Model keputusan menilai permintaan. Dalam mod $t(common.routingPolicies.settings.modeModels), ia menilai setiap calon; dalam mod $t(common.routingPolicies.settings.modeIntents), ia mengenal pasti kategori dan mengecualikan calon di luar kategori itu. Jika ia tidak pasti atau tidak menjawab, polisi tidak bertindak.",
         "quota-reserve": "Merizabkan bahagian terakhir kuota penyedia untuk router keutamaan. Di bawah rizab, router lain mencuba model pay-per-use dahulu dan hanya selepas itu model berasaskan kuota; model tidak pernah dikecualikan dan tiada permintaan disekat.",
-        "inertia": "Mengekalkan perbualan pada model yang masih menyimpan konteksnya dalam cache prompt, lebih kuat apabila konteks lebih panjang, dan berhenti menentang pertukaran apabila jangkaan penjimatan model lain melebihi kos menulis semula konteks. Tanpa cache yang sah, dasar ini tidak berbuat apa-apa."
+        "inertia": "Mengekalkan perbualan pada model yang masih menyimpan konteksnya dalam cache prompt. Dua mod: jangan sekali-kali menukar model semasa perbualan, atau tukar hanya apabila penjimatan dijangka model lain melebihi kos menulis semula konteks. Tanpa cache yang sah, ia tidak melakukan apa-apa."
       },
       "selectModel": "Pilih model",
       "context": {

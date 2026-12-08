@@ -269,7 +269,7 @@
         "quota-first": "Föredrar modeller vars anslutning fortfarande har gratis kvot. När den är slut får modellen baspoängen eller prövas bara som sista utväg.",
         "decision": "En beslutsmodell bedömer begäran. I läget $t(common.routingPolicies.settings.modeModels) poängsätter den varje kandidat; i läget $t(common.routingPolicies.settings.modeIntents) känner den igen kategorin och utesluter kandidaterna utanför den. Om den är osäker eller inte svarar agerar policyn inte.",
         "quota-reserve": "Reserverar den sista delen av en leverantörs kvot för de prioriterade routrarna. Under reserven provar de övriga routrarna pay-per-use-modellerna först och den kvotbaserade modellen efteråt; modellen utesluts aldrig och ingen förfrågan blockeras.",
-        "inertia": "Håller en konversation kvar på den modell som fortfarande har dess kontext i promptcachen, desto starkare ju längre kontexten är, och slutar motarbeta ett byte när en annan modells förväntade besparing överstiger kostnaden för att skriva om kontexten. Utan giltig cache gör den ingenting."
+        "inertia": "Håller kvar en konversation på modellen som fortfarande har dess kontext i promptcachen. Två lägen: byt aldrig modell under konversationen, eller byt bara när en annan modells förväntade besparing överstiger kostnaden för att skriva om kontexten. Utan giltig cache gör den ingenting."
       },
       "selectModel": "Välj modell",
       "context": {

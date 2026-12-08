@@ -269,7 +269,7 @@
         "quota-first": "Preferuje modele, których połączenie ma jeszcze darmowy limit. Po jego wyczerpaniu model dostaje wynik bazowy albo jest próbowany tylko w ostateczności.",
         "decision": "Model decyzyjny ocenia żądanie. W trybie $t(common.routingPolicies.settings.modeModels) ocenia każdego kandydata; w trybie $t(common.routingPolicies.settings.modeIntents) rozpoznaje kategorię i wyklucza kandydatów spoza niej. Jeśli nie jest pewien lub nie odpowiada, polityka nie działa.",
         "quota-reserve": "Rezerwuje ostatnią część kwoty dostawcy dla routerów priorytetowych. Poniżej rezerwy pozostałe routery najpierw próbują modeli pay-per-use, a dopiero po nich modelu z kwotą; model nigdy nie jest wykluczany i żadne żądanie nie jest blokowane.",
-        "inertia": "Utrzymuje rozmowę na modelu, który nadal ma jej kontekst w pamięci podręcznej promptów, tym mocniej, im dłuższy jest kontekst, i przestaje sprzeciwiać się zmianie, gdy oczekiwane oszczędności innego modelu przewyższają koszt ponownego zapisania kontekstu. Bez ważnej pamięci podręcznej nic nie robi."
+        "inertia": "Utrzymuje rozmowę na modelu, który nadal ma jej kontekst w pamięci podręcznej promptów. Dwa tryby: nigdy nie zmieniaj modelu w trakcie rozmowy albo zmieniaj tylko wtedy, gdy oczekiwana oszczędność innego modelu przewyższa koszt ponownego zapisu kontekstu. Bez ważnej pamięci podręcznej nic nie robi."
       },
       "selectModel": "Wybierz model",
       "context": {
