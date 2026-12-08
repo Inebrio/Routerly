@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Chế độ",
         "modes": {
-          "score": "Chỉ điểm số",
           "always": "Luôn luôn",
           "savings": "Tiết kiệm"
         },
         "modeHint": {
-          "score": "Ưu tiên mô hình đang có trong bộ nhớ đệm; trọng số là vị trí của chính sách trong danh sách.",
           "always": "Giữ cuộc hội thoại ở mô hình đã phục vụ nó khi bộ nhớ đệm còn hiệu lực.",
           "savings": "Chỉ đổi mô hình khi khoản tiết kiệm dự kiến bù được chi phí ghi lại ngữ cảnh."
         },

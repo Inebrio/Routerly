@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { DECISION_POLICY_MIN_CONFIDENCE, inertiaConfigIssues, windowPacingConfigIssues, type RouterProfileRef, type RoutingPolicy } from '@routerly/shared';
+import { DECISION_POLICY_MIN_CONFIDENCE, inertiaConfigIssues, inertiaPolicyIssues, windowPacingConfigIssues, type RouterProfileRef, type RoutingPolicy } from '@routerly/shared';
 
 /** Intents of the decision policy (mode intents, ROUT-895): `supporto clienti (3 examples) -> a, b, c; sviluppo (2 examples) -> d, e`. */
 export function formatIntents(intents: Record<string, { examples?: unknown[]; candidate_models?: unknown[] }>): string {
@@ -47,7 +47,7 @@ export function updatePolicyList(policies: RoutingPolicy[], type: string, enable
   if (!enabled) {
     if (index === -1) return undefined;
     next[index]!.enabled = false;
-    return next;
+    return checkInertia(next, type);
   }
   let parsedConfig: unknown;
   if (configJson) {
@@ -71,5 +71,18 @@ export function updatePolicyList(policies: RoutingPolicy[], type: string, enable
   } else {
     next.push({ type: type as RoutingPolicy['type'], enabled: true, ...(parsedConfig !== undefined ? { config: parsedConfig } : {}) });
   }
-  return next;
+  return checkInertia(next, type);
+}
+
+/** The API refuses the whole list when an enabled inertia entry has no mode (ROUT-1270): say so before the PUT. */
+function checkInertia(list: RoutingPolicy[], touched: string): RoutingPolicy[] {
+  const inertia = list.find(p => p.type === 'inertia');
+  const issues = inertia ? inertiaPolicyIssues(inertia) : [];
+  if (issues.length > 0) {
+    const prefix = touched === 'inertia' ? '' : 'inertia ';
+    console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${prefix}${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
+    console.error(`Set the inertia mode with --config '{"mode":"always"}' or '{"mode":"savings"}' on the inertia policy.`);
+    process.exit(1);
+  }
+  return list;
 }

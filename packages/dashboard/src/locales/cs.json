@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Režim",
         "modes": {
-          "score": "Jen skóre",
           "always": "Vždy",
           "savings": "Úspora"
         },
         "modeHint": {
-          "score": "Dává výhodu modelu v mezipaměti; její váha je pozice zásady v seznamu.",
           "always": "Drží konverzaci u modelu, který ji obsloužil, dokud je jeho mezipaměť platná.",
           "savings": "Mění model jen tehdy, když očekávaná úspora zaplatí přepsání kontextu."
         },

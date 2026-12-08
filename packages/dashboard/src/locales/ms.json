@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mod",
         "modes": {
-          "score": "Skor sahaja",
           "always": "Sentiasa",
           "savings": "Penjimatan"
         },
         "modeHint": {
-          "score": "Memberi kelebihan kepada model dalam cache; beratnya ialah kedudukan polisi dalam senarai.",
           "always": "Mengekalkan perbualan pada model yang melayaninya selagi cache masih sah.",
           "savings": "Menukar model hanya apabila penjimatan dijangka menampung kos menulis semula konteks."
         },

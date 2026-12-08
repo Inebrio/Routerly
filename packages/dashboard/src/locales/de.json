@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modus",
         "modes": {
-          "score": "Nur Bewertung",
           "always": "Immer",
           "savings": "Einsparung"
         },
         "modeHint": {
-          "score": "Gibt dem Modell im Cache einen Vorteil; sein Gewicht ist die Position der Richtlinie in der Liste.",
           "always": "Hält die Unterhaltung beim Modell, das sie bedient hat, solange dessen Cache gültig ist.",
           "savings": "Wechselt das Modell nur, wenn die erwartete Einsparung das Neuschreiben des Kontexts bezahlt."
         },

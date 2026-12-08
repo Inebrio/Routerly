@@ -382,7 +382,7 @@ Examples:
     .description('Enable a policy on a user routing profile (adds it if not present)')
     .option('--config <json>', 'Policy-specific configuration as JSON; inertia and window-pacing are checked field by field')
     .addHelpText('after', `
-inertia config (all optional): mode always|savings, ttlMinutes 1-60, fullStrengthTokens 1000-1000000, expectedCalls 1-100. Unknown keys are rejected.
+inertia config: mode always|savings (required), ttlMinutes 1-60, fullStrengthTokens 1000-1000000, expectedCalls 1-100. Unknown keys are rejected.
 window-pacing config (all optional): kinds, gain 0.1-10, nearReset 0-1, nearResetBoost 1-5, minElapsed 0-0.5. Unknown keys are rejected.
 The same validators as the API run before the write: an invalid config exits 1 with a per-field message.
 
@@ -390,6 +390,7 @@ Policy types: ${ROUTING_POLICY_TYPES.join(', ')}
 
 Examples:
   routerly profiles policy enable 8f2c1d64 inertia --config '{"mode":"always"}'
+  routerly profiles policy enable 8f2c1d64 inertia --config '{"mode":"savings","expectedCalls":3}'
   routerly profiles policy enable 8f2c1d64 llm --config '{"model":"team/judge"}'
   routerly profiles policy enable 8f2c1d64 health
   routerly profiles policy disable 8f2c1d64 llm

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Score only",
           "always": "Always",
           "savings": "Savings"
         },
         "modeHint": {
-          "score": "Adds an advantage to the cached model; its weight is the policy's position in the list.",
           "always": "Keeps the conversation on the model that served it while its cache is valid.",
           "savings": "Switches model only when the expected saving pays for rewriting the context."
         },

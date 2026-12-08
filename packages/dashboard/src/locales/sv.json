@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Läge",
         "modes": {
-          "score": "Endast poäng",
           "always": "Alltid",
           "savings": "Besparing"
         },
         "modeHint": {
-          "score": "Ger modellen i cachen en fördel; vikten är policyns position i listan.",
           "always": "Håller kvar konversationen på modellen som betjänade den så länge dess cache är giltig.",
           "savings": "Byter modell bara när den förväntade besparingen betalar för att skriva om kontexten."
         },

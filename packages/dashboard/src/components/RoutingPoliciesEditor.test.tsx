@@ -444,18 +444,20 @@ describe('inertia card (ROUT-1263)', () => {
     expect(addOptions().some(o => o.startsWith('Inertia'))).toBe(false);
   });
 
-  it('shows the mode in front: score only when absent, and score only removes the key (never savings, L12)', () => {
+  it('shows the mode in front with no preselection: no Score only option, Save blocked until a mode is picked (ROUT-1271, L12)', () => {
     render(<Harness initial={[inr()]} />);
     const mode = screen.getByRole('combobox', { name: 'Mode' });
-    expect(mode).toHaveTextContent('Score only');
+    expect(mode).not.toHaveTextContent('Score only');
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a mode to turn the policy on.');
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.modeRequired');
+    expect(policiesConfigError([{ type: 'inertia', enabled: false }])).toBeUndefined();
     fireEvent.click(mode);
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Score only', 'Always', 'Savings']);
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Always', 'Savings']);
     fireEvent.click(screen.getByRole('option', { name: 'Savings' }));
     expect(latest[0]!.config).toEqual({ mode: 'savings' });
     expect(screen.getByText(/only when the expected saving pays/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('combobox', { name: 'Mode' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Score only' }));
-    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({});
+    expect(policiesConfigError(latest)).toBeUndefined();
   });
 
   it('keeps the parameters in the closed Advanced settings; placeholders are the defaults', () => {
@@ -483,7 +485,7 @@ describe('inertia card (ROUT-1263)', () => {
   });
 
   it('ttlMinutes 0: translated error under the field, Save blocked; disabled policy not checked', () => {
-    render(<Harness initial={[inr({ ttlMinutes: 0 })]} />);
+    render(<Harness initial={[inr({ mode: 'always', ttlMinutes: 0 })]} />);
     const ttl = screen.getByRole('spinbutton', { name: /cache duration/i });
     expect(ttl).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent('Cache duration (minutes) must be between 1 and 60.');
@@ -504,7 +506,7 @@ describe('inertia card (ROUT-1263)', () => {
   });
 
   it('the shown problems come from the shared validator (same rule as API and CLI)', () => {
-    expect(inertiaProblems({ expectedCalls: 1.5, mode: 'x', tll: 1 }).map(p => p.key)).toEqual([
+    expect(inertiaProblems({ enabled: true, config: { expectedCalls: 1.5, mode: 'x', tll: 1 } }).map(p => p.key)).toEqual([
       'common.routingPolicies.windowPacing.errors.unknownKey', 'common.routingPolicies.inertia.errors.invalidMode', 'common.routingPolicies.inertia.errors.notAnInteger',
     ]);
   });

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modus",
         "modes": {
-          "score": "Alleen score",
           "always": "Altijd",
           "savings": "Besparing"
         },
         "modeHint": {
-          "score": "Geeft het model in de cache een voordeel; het gewicht is de positie van het beleid in de lijst.",
           "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
           "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
         },
