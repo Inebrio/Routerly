@@ -3,6 +3,20 @@ import chalk from 'chalk';
 import { api, ApiError, trySilentRefresh } from '../api.js';
 import { getCurrentAccount, getHomeInfo } from '../store.js';
 import type { Settings } from '@routerly/shared';
+import { LOOPBACK_HINT } from './clients.js';
+
+type ClientsRes = { clients: { baseUrl: string }[]; baseUrlSource?: 'publicUrl' | 'request'; baseUrlLoopback?: boolean };
+
+/** Effective gateway address as the service resolves it; null when the route does not answer. */
+async function gatewayOf() {
+  try {
+    const r = await api<ClientsRes>('GET', '/api/clients');
+    const url = r.clients[0]?.baseUrl;
+    return url ? { url: url.replace(/\/$/, ''), source: r.baseUrlSource ?? 'request', loopback: r.baseUrlLoopback ?? false } : null;
+  } catch {
+    return null;
+  }
+}
 
 export function formatUptime(seconds: number): string {
   const total = Math.floor(seconds);
@@ -62,11 +76,12 @@ Examples:
 
         if (!expired) {
           try {
-            const [info, settings, models, routers] = await Promise.all([
+            const [info, settings, models, routers, gw] = await Promise.all([
               api<SystemInfo>('GET', '/api/system/info').catch(() => null),
               api<Settings>('GET', '/api/settings').catch(() => null),
               api<unknown[]>('GET', '/api/models').catch(() => null),
               api<unknown[]>('GET', '/api/routers').catch(() => null),
+              gatewayOf(),
             ]);
 
             base.service = {
@@ -79,6 +94,9 @@ Examples:
               dashboardEnabled: settings?.dashboardEnabled ?? null,
               dashboardUrl: settings?.dashboardEnabled ? `${account.serverUrl}/dashboard/` : null,
               publicUrl: settings?.publicUrl ?? null,
+              gatewayUrl: gw?.url ?? null,
+              gatewayUrlSource: gw?.source ?? null,
+              gatewayUrlLoopback: gw?.loopback ?? null,
               logLevel: settings?.logLevel ?? null,
               modelCount: models?.length ?? null,
               routerCount: routers?.length ?? null,
@@ -121,11 +139,12 @@ Examples:
 
       // ── Server health + settings ────────────────────────────────────────
       try {
-        const [info, settings, models, routers] = await Promise.all([
+        const [info, settings, models, routers, gw] = await Promise.all([
           api<SystemInfo>('GET', '/api/system/info').catch(() => null),
           api<Settings>('GET', '/api/settings').catch(() => null),
           api<unknown[]>('GET', '/api/models').catch(() => null),
           api<unknown[]>('GET', '/api/routers').catch(() => null),
+          gatewayOf(),
         ]);
 
         // Connectivity
@@ -137,6 +156,8 @@ Examples:
           console.log(`  ${chalk.cyan('Uptime:')}        ${uptimeStr}`);
         }
 
+        console.log(`  ${chalk.cyan('Gateway URL:')}   ${gw ? `${gw.url} (${gw.source === 'publicUrl' ? 'configured' : 'detected'})` : chalk.gray('unknown')}`);
+        if (gw?.loopback) console.log(chalk.yellow(`  ⚠ ${gw.url} ${LOOPBACK_HINT}`));
         console.log(`  ${chalk.cyan('Listening:')}     ${info?.port ? `${info.host ?? '0.0.0.0'}:${info.port}` : '-'}`);
 
         if (settings) {
@@ -147,7 +168,6 @@ Examples:
             console.log(`  ${chalk.cyan('Dashboard:')}     ${chalk.gray('disabled')}`);
           }
 
-          if (settings.publicUrl) console.log(`  ${chalk.cyan('Public URL:')}    ${settings.publicUrl}`);
           console.log(`  ${chalk.cyan('Log level:')}     ${settings.logLevel}`);
         }
 
