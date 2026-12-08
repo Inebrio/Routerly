@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP istemcisi",
+      "transportAriaLabel": "Bağlantı",
+      "transport": {
+        "http": "Ağ (HTTP)",
+        "stdio": "Yerel (CLI)"
+      },
       "hints": {
         "claudeCode": "Bunu bir kez, herhangi bir yerde çalıştırın. Claude Code, sunucuyu <code>~/.claude.json</code> adresinde depolar.",
         "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> içine koyun (Windows'ta <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ve uygulamayı yeniden başlatın. Claude Desktop uzaktaki bir URL'ye tek başına ulaşamaz, bu yüzden <code>mcp-remote</code>'u yerel köprü olarak başlatır: Node.js kurulu olmalı. Uygulama <code>npx</code> komutunu bulamazsa <code>command</code> değerini mutlak yol ile değiştirin (<code>which npx</code>, Windows'ta <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "Bunu <code>~/.cursor/mcp.json</code> adresine koyun veya bir projeyi kapsamak için <code>.cursor/mcp.json</code> adresine koyun.",
         "cline": "Bunu <code>~/.cline/mcp.json</code> adresine koyun veya Cline panelinde MCP Sunucularını Yapılandır'a yapıştırın.",
         "zed": "Bunu Zed <code>settings.json</code> adresine diğer bağlam sunucusu ile birlikte koyun.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> dosyasını açın (veya bu değişken ayarlıysa <code>$CODEX_HOME/config.toml</code>), bu bloğu dosyanın sonuna yapıştırın ve ChatGPT Desktop'ı yeniden başlatın. Uygulama bu dosyayı Codex modunda okur; sohbet modu kapsam dışıdır."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> dosyasını açın (veya bu değişken ayarlıysa <code>$CODEX_HOME/config.toml</code>), bu bloğu dosyanın sonuna yapıştırın ve ChatGPT Desktop'ı yeniden başlatın. Uygulama bu dosyayı Codex modunda okur; sohbet modu kapsam dışıdır.",
+        "stdio": "Yalnızca Routerly'nin çalıştığı makinede çalışır: istemci, belirteci orada doğrulayan Routerly CLI'ını başlatır. İstemci <code>routerly</code> komutunu bulamazsa mutlak yolunu kullanın (<code>which routerly</code> veya Windows'ta <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Diğer cihazların bağlanabilmesi için <settingsLink>genel URL'yi</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
-      "loopbackNoticeNoAccess": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Bir yöneticiden genel URL'yi belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Bir yöneticiden genel URL'yi belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Bu adres yalnızca yerel ağınızda çalışır. Başka yerlerden bağlanmak için <settingsLink>genel URL'yi</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)) veya bir tünel kullanın; claude.ai uzak bağlayıcıları yerel ağ adreslerine ulaşamaz.",
+      "privateNoticeNoAccess": "Bu adres yalnızca yerel ağınızda çalışır ve claude.ai uzak bağlayıcıları ona ulaşamaz. Bir yöneticiden genel URL'yi belirlemesini ($t(settings.title) › $t(settings.tabs.general)) veya bir tünel kullanmasını isteyin.",
+      "insecureNotice": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. https ile bir <settingsLink>genel URL</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. Bir yöneticiden https ile bir genel URL belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "jetonlarınızdan biriyle. Bir jeton oluşturmak zaten içinde değer taşıyan aynı snippet'i gösterir.",
         "otherClient": "Herhangi bir başka istemci",
         "httpInstructionsPre": "HTTP üzerinden, bu uç noktaya işaret edin ve şu ile kimlik doğrulaması yapın:",
-        "httpInstructionsPost": ". Streamable HTTP üzerinde JSON-RPC 2.0'dır.",
-        "stdioInstructionsPre": "Stdio üzerinden, CLI onu köprüler ve jetonunuzu geçirir. Bunun yerine hizmeti doğrudan çalıştırıyor musunuz? Ayarla",
-        "stdioInstructionsAnd": "ve",
-        "stdioInstructionsPost": "kendiniz."
+        "httpInstructionsPost": ". Streamable HTTP üzerinde JSON-RPC 2.0'dır."
       },
       "newToken": {
         "backToMcp": "MCP'ye geri dön",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "İstemciyi bağla",
           "hint": "Yüklemekte olduğunuz istemciyi seçin. Snippet zaten bu jetonu taşır."
-        },
-        "bridgeSection": {
-          "title": "Veya yerel köprüyü kullan",
-          "hint": "Yalnızca stdio konuşan bir istemci için, CLI onu köprüler ve jetonunuzu geçirir."
         },
         "doneButton": "Bitti",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Bir istemci bağlayın",
           "hint": "Bağladığınız istemciyi seçin. Kod parçası zaten bu token'ı içeriyor."
-        },
-        "bridgeSection": {
-          "title": "stdio üzerinden köprü kur",
-          "hint": "Yalnızca stdio konuşan istemciler için CLI, servise köprü kurar ve token'ı geçirir."
         }
       }
     }

@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP kliens",
+      "transportAriaLabel": "Kapcsolat",
+      "transport": {
+        "http": "Hálózat (HTTP)",
+        "stdio": "Helyi (CLI)"
+      },
       "hints": {
         "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
         "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windowson: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A Claude Desktop nem ér el távoli URL-t saját maga, ezért <code>mcp-remote</code>-ot indít helyi hídként: a Node.js-nek telepítve kell lennie. Ha az alkalmazás nem találja az <code>npx</code> parancsot, cserélje le a <code>command</code> értékét az abszolút útvonalra (<code>which npx</code>, Windowson <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "Helyezze ezt a <code>~/.cursor/mcp.json</code> fájlba, vagy a <code>.cursor/mcp.json</code> fájlba, hogy egy projekthez korlátozza.",
         "cline": "Helyezze ezt a <code>~/.cline/mcp.json</code> fájlba, vagy illessze be a Configure MCP Servers-t a Cline panelbe.",
         "zed": "Helyezze ezt a Zed <code>settings.json</code> fájljába, más kontextusszerverek mellett.",
-        "chatgptDesktop": "Nyissa meg a <code>~/.codex/config.toml</code> fájlt (vagy a <code>$CODEX_HOME/config.toml</code> fájlt, ha ez a változó be van állítva), illessze be ezt a blokkot a fájl végére, majd indítsa újra a ChatGPT Desktop alkalmazást. Az alkalmazás ezt a fájlt a Codex módban olvassa; a csevegési mód nincs lefedve."
+        "chatgptDesktop": "Nyissa meg a <code>~/.codex/config.toml</code> fájlt (vagy a <code>$CODEX_HOME/config.toml</code> fájlt, ha ez a változó be van állítva), illessze be ezt a blokkot a fájl végére, majd indítsa újra a ChatGPT Desktop alkalmazást. Az alkalmazás ezt a fájlt a Codex módban olvassa; a csevegési mód nincs lefedve.",
+        "stdio": "Csak azon a gépen működik, amelyen a Routerly fut: a kliens elindítja a Routerly CLI-t, amely ott ellenőrzi a tokent. Ha a kliens nem találja a <code>routerly</code> parancsot, használja az abszolút elérési utat (<code>which routerly</code>, Windowson <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Ez a cím csak azon a gépen működik, amelyen a Routerly fut. Állítsa be a <settingsLink>nyilvános URL-t</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), hogy más eszközök is csatlakozhassanak.",
-      "loopbackNoticeNoAccess": "Ez a cím csak azon a gépen működik, amelyen a Routerly fut. Kérje meg a rendszergazdát, hogy állítsa be a nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Ez a cím csak azon a gépen működik, amelyen a Routerly fut. Kérje meg a rendszergazdát, hogy állítsa be a nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Ez a cím csak a helyi hálózaton működik. Ha máshonnan szeretne csatlakozni, állítsa be a <settingsLink>nyilvános URL-t</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), vagy használjon alagutat; a claude.ai távoli összekötői nem érnek el helyi hálózati címet.",
+      "privateNoticeNoAccess": "Ez a cím csak a helyi hálózaton működik, és a claude.ai távoli összekötői nem érik el. Kérje meg egy rendszergazdát, hogy állítsa be a nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general)), vagy használjon alagutat.",
+      "insecureNotice": "Ez a cím sima HTTP-t használ, így a token titkosítatlanul utazik. Állítson be https-es <settingsLink>nyilvános URL-t</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Ez a cím sima HTTP-t használ, így a token titkosítatlanul utazik. Kérje meg egy rendszergazdát, hogy állítson be https-es nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "az egyik tokenjére. A token létrehozása ugyanezt a részletet mutatja az értékkel már benne.",
         "otherClient": "Bármely más kliens",
         "httpInstructionsPre": "HTTP-n keresztül mutasson erre a végpontra és hitelesítsen",
-        "httpInstructionsPost": "-val. Ez JSON-RPC 2.0 Streamable HTTP-n keresztül.",
-        "stdioInstructionsPre": "Stdio-n keresztül a CLI-híd összeköti és átadja az tokent. Közvetlenül futtatja a szolgáltatást? Állítsa be",
-        "stdioInstructionsAnd": "és",
-        "stdioInstructionsPost": "magát."
+        "httpInstructionsPost": "-val. Ez JSON-RPC 2.0 Streamable HTTP-n keresztül."
       },
       "newToken": {
         "backToMcp": "Vissza az MCP-hez",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Kliens csatlakoztatása",
           "hint": "Válassza ki a vezetékelt klienst. A részlet már tartalmazza ezt a tokent."
-        },
-        "bridgeSection": {
-          "title": "Vagy használja a helyi hidat",
-          "hint": "A csak stdio-val beszélő kliensnél a CLI összeköti és átadja az tokent."
         },
         "doneButton": "Kész",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Csatlakoztass egy klienst",
           "hint": "Válaszd ki azt a klienst, amelyet csatlakoztatsz. Az idézet már tartalmazza ezt a tokent."
-        },
-        "bridgeSection": {
-          "title": "Híd stdio fölött",
-          "hint": "Olyan kliensekhez, amelyek csak stdio-t használnak, a CLI egy hidat képez a szolgáltatás felé, és továbbítja a tokent."
         }
       }
     }

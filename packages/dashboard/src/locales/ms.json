@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Klien MCP",
+      "transportAriaLabel": "Sambungan",
+      "transport": {
+        "http": "Rangkaian (HTTP)",
+        "stdio": "Setempat (CLI)"
+      },
       "hints": {
         "claudeCode": "Jalankan ini sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
         "claudeDesktop": "Masukkan ini ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kemudian mulakan semula aplikasi. Claude Desktop tidak boleh mencapai URL jauh sendiri, jadi ia menjalankan <code>mcp-remote</code> sebagai jambatan tempatan: Node.js mesti dipasang. Jika aplikasi tidak menemui <code>npx</code>, ganti <code>command</code> dengan laluan mutlaknya (<code>which npx</code>, atau <code>where npx.cmd</code> di Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Letakkan ini di <code>~/.cursor/mcp.json</code>, atau di <code>.cursor/mcp.json</code> untuk membatasi ke satu proyek.",
         "cline": "Letakkan ini di <code>~/.cline/mcp.json</code>, atau tempel ke Configure MCP Servers di panel Cline.",
         "zed": "Letakkan ini di <code>settings.json</code> Zed anda, bersama server konteks lainnya.",
-        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika pembolehubah itu ditetapkan), tampal blok ini di hujung fail, kemudian mulakan semula ChatGPT Desktop. Aplikasi membaca fail ini dalam mod Codex; mod sembang tidak dilindungi."
+        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika pembolehubah itu ditetapkan), tampal blok ini di hujung fail, kemudian mulakan semula ChatGPT Desktop. Aplikasi membaca fail ini dalam mod Codex; mod sembang tidak dilindungi.",
+        "stdio": "Hanya berfungsi pada mesin yang menjalankan Routerly: klien memulakan CLI Routerly, yang menyemak token di situ. Jika klien tidak menemui <code>routerly</code>, gunakan laluan mutlaknya (<code>which routerly</code>, atau <code>where routerly</code> pada Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Alamat ini hanya berfungsi pada mesin yang menjalankan Routerly. Tetapkan <settingsLink>URL publik</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) supaya peranti lain boleh menyambung.",
-      "loopbackNoticeNoAccess": "Alamat ini hanya berfungsi pada mesin yang menjalankan Routerly. Minta pentadbir menetapkan URL publik ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Alamat ini hanya berfungsi pada mesin yang menjalankan Routerly. Minta pentadbir menetapkan URL publik ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Alamat ini hanya berfungsi dalam rangkaian setempat anda. Untuk menyambung dari tempat lain, tetapkan <settingsLink>URL publik</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) atau gunakan terowong; penyambung jauh claude.ai tidak dapat mencapai alamat rangkaian setempat.",
+      "privateNoticeNoAccess": "Alamat ini hanya berfungsi dalam rangkaian setempat anda, dan penyambung jauh claude.ai tidak dapat mencapainya. Minta pentadbir menetapkan URL publik ($t(settings.title) › $t(settings.tabs.general)) atau menggunakan terowong.",
+      "insecureNotice": "Alamat ini menggunakan HTTP biasa, jadi token dihantar sebagai teks biasa. Tetapkan <settingsLink>URL publik</settingsLink> dengan https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Alamat ini menggunakan HTTP biasa, jadi token dihantar sebagai teks biasa. Minta pentadbir menetapkan URL publik dengan https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "dengan salah satu token anda. Membuat token menampilkan snippet yang sama dengan nilai sudah ada di dalamnya.",
         "otherClient": "Klien lain apa pun",
         "httpInstructionsPre": "Melalui HTTP, arahkan ke endpoint ini dan autentikasi dengan",
-        "httpInstructionsPost": ". Ini adalah JSON-RPC 2.0 melalui HTTP yang dapat dialirkan.",
-        "stdioInstructionsPre": "Melalui stdio, CLI menjembatani dan melewatkan token anda. Menjalankan layanan secara langsung? Atur",
-        "stdioInstructionsAnd": "dan",
-        "stdioInstructionsPost": "sendiri."
+        "httpInstructionsPost": ". Ini adalah JSON-RPC 2.0 melalui HTTP yang dapat dialirkan."
       },
       "newToken": {
         "backToMcp": "Kembali ke MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Hubungkan klien",
           "hint": "Pilih klien yang anda sambungkan. Snippet sudah membawa token ini."
-        },
-        "bridgeSection": {
-          "title": "Atau gunakan jembatan lokal",
-          "hint": "Untuk klien yang hanya berbicara stdio, CLI menjembatani dan melewatkan token anda."
         },
         "doneButton": "Selesai",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Sambungkan klien",
           "hint": "Pilih klien yang anda sambungkan. Snipet ini telah membawa token ini."
-        },
-        "bridgeSection": {
-          "title": "Jambatan melalui stdio",
-          "hint": "Untuk klien yang hanya menggunakan stdio, CLI menjambatani ke perkhidmatan dan melepaskan token tersebut."
         }
       }
     }

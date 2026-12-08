@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP klient",
+      "transportAriaLabel": "Pripojenie",
+      "transport": {
+        "http": "Sieť (HTTP)",
+        "stdio": "Lokálne (CLI)"
+      },
       "hints": {
         "claudeCode": "Spustite raz, kdekoľvek. Claude Code ukladá server v <code>~/.claude.json</code>.",
         "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (vo Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) a reštartujte aplikáciu. Claude Desktop sám nedosiahne vzdialenú URL, preto spustí <code>mcp-remote</code> ako miestny most: musí byť nainštalovaný Node.js. Ak aplikácia nenájde <code>npx</code>, nahraďte <code>command</code> jeho absolútnou cestou (<code>which npx</code>, vo Windows <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "Umiestnite to do <code>~/.cursor/mcp.json</code>, alebo do <code>.cursor/mcp.json</code>, aby ste ho vymedrili na jeden projekt.",
         "cline": "Umiestnite to do <code>~/.cline/mcp.json</code>, alebo ho vložte do Configure MCP Servers v paneli Cline.",
         "zed": "Umiestnite to do svojich Zed <code>settings.json</code>, popri akýchkoľvek iných kontextových serveroch.",
-        "chatgptDesktop": "Otvorte <code>~/.codex/config.toml</code> (alebo <code>$CODEX_HOME/config.toml</code>, ak je premenná nastavená), vložte tento blok na koniec súboru a reštartujte ChatGPT Desktop. Aplikácia tento súbor číta v režime Codex; režim chatu nie je pokrytý."
+        "chatgptDesktop": "Otvorte <code>~/.codex/config.toml</code> (alebo <code>$CODEX_HOME/config.toml</code>, ak je premenná nastavená), vložte tento blok na koniec súboru a reštartujte ChatGPT Desktop. Aplikácia tento súbor číta v režime Codex; režim chatu nie je pokrytý.",
+        "stdio": "Funguje len na počítači, na ktorom beží Routerly: klient spustí CLI Routerly, ktoré token overí priamo tam. Ak klient nenájde <code>routerly</code>, použite absolútnu cestu (<code>which routerly</code>, vo Windows <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Nastavte <settingsLink>verejnú adresu URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby sa mohli pripojiť aj iné zariadenia.",
-      "loopbackNoticeNoAccess": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Požiadajte správcu, aby nastavil verejnú adresu URL ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Požiadajte správcu, aby nastavil verejnú adresu URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Táto adresa funguje len vo vašej lokálnej sieti. Ak sa chcete pripojiť odinakiaľ, nastavte <settingsLink>verejnú adresu URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) alebo použite tunel; vzdialené konektory claude.ai adresu v lokálnej sieti nedosiahnu.",
+      "privateNoticeNoAccess": "Táto adresa funguje len vo vašej lokálnej sieti a vzdialené konektory claude.ai ju nedosiahnu. Požiadajte správcu, aby nastavil verejnú adresu URL ($t(settings.title) › $t(settings.tabs.general)) alebo použil tunel.",
+      "insecureNotice": "Táto adresa používa obyčajné HTTP, takže token putuje ako čitateľný text. Nastavte <settingsLink>verejnú adresu URL</settingsLink> s https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Táto adresa používa obyčajné HTTP, takže token putuje ako čitateľný text. Požiadajte správcu, aby nastavil verejnú adresu URL s https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "jedným z vašich tokenov. Vytvorenie tokenu zobrazí ten istý fragment s již existujúcou hodnotou.",
         "otherClient": "Akýkoľvek iný klient",
         "httpInstructionsPre": "Cez HTTP ho nasmerujte na tento koncový bod a overte si",
-        "httpInstructionsPost": ". Je to JSON-RPC 2.0 cez streamovateľný HTTP.",
-        "stdioInstructionsPre": "Cez stdio, CLI ho premostí a provedie váš token cez. Spúšťate službu priamo? Nastavte",
-        "stdioInstructionsAnd": "a",
-        "stdioInstructionsPost": "sami."
+        "httpInstructionsPost": ". Je to JSON-RPC 2.0 cez streamovateľný HTTP."
       },
       "newToken": {
         "backToMcp": "Späť na MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Pripojit klienta",
           "hint": "Vyberte klienta, ktorého drôtujete. Fragment už má tento token."
-        },
-        "bridgeSection": {
-          "title": "Alebo použite lokálny most",
-          "hint": "Pre klienta, ktorý hovorí len stdio, CLI ho premostí a provedie váš token."
         },
         "doneButton": "Hotovo",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Pripojte klienta",
           "hint": "Vyberte klienta, ktorého pripájate. Kód už obsahuje tento token."
-        },
-        "bridgeSection": {
-          "title": "Linka cez stdio",
-          "hint": "Pre klientov, ktorí používajú len stdio, CLI sprostredkuje službu a prenesie token ďalej."
         }
       }
     }

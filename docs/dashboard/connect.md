@@ -81,7 +81,7 @@ Selecting a tile opens that client's page.
 | **Header** | always | Support badge, wire format (`openai` or `anthropic`), connect modes, and a link to the client's full documentation page |
 | **Fastest: one command** | the client is auto-configurable | The `routerly clients configure <id>` command to copy and run on the machine where the client is installed |
 | **Or set it up by hand** | the client has a config file or environment setup | The config path and the exact block to paste. Titled **Set it up by hand** (or **Set up the config file**) when there is no CLI alternative. Clients that route LLM traffic close with the model line: `routerly/ada` or any model id, and, for OpenAI-format clients, the note that the same three values fit any client offering an "OpenAI compatible" provider |
-| **MCP server** | the client supports `mcp` | That client's own MCP configuration (`mcpServers`, `context_servers`, a TOML section, or a command) plus the command that mints an MCP token. Independent from the sections above |
+| **MCP server** | the client supports `mcp` | That client's own MCP configuration (`mcpServers`, `context_servers`, a TOML section, or a command) plus the command that mints an MCP token. **Connection** chooses **Network (HTTP)** (default: the `/mcp` endpoint, with a warning when the address works only on your local network or is plain `http` on a public one) or **Local (CLI)** (`routerly mcp serve`, only on the machine where Routerly runs). Same guide as **Profile → Access tokens**. Independent from the sections above |
 | **Check it worked** | always | `routerly clients doctor`, and a link to [Usage](./usage.md) where the first call shows up |
 
 Every code block has a Copy button.

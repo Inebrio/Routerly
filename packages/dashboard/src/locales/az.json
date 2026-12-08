@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP müştərisi",
+      "transportAriaLabel": "Bağlantı",
+      "transport": {
+        "http": "Şəbəkə (HTTP)",
+        "stdio": "Lokal (CLI)"
+      },
       "hints": {
         "claudeCode": "Bunu bir dəfə, istənilən yerdə işə salın. Claude Code serveri <code>~/.claude.json</code>-da saxlayır.",
         "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> faylına yerləşdirin (Windows-da <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) və tətbiqi yenidən başladın. Claude Desktop uzaq bir URL-ə özü çata bilmir, buna görə <code>mcp-remote</code>u yerli körpü kimi başladır: Node.js quraşdırılmalıdır. Tətbiq <code>npx</code> tap bilmirsə, <code>command</code> dəyərini onun mütləq yolu ilə dəyişdirin (<code>which npx</code>, Windows-da <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "Bunu <code>~/.cursor/mcp.json</code> faylına, yaxud bir layihəyə aid etmək üçün <code>.cursor/mcp.json</code> faylına yerləşdirin.",
         "cline": "Bunu <code>~/.cline/mcp.json</code> faylına yerləşdirin, ya da Cline panelindəki Configure MCP Servers bölməsinə yapıştırın.",
         "zed": "Bunu Zed <code>settings.json</code> faylınıza, digər kontekst serverlərinin yanına yerləşdirin.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> faylını açın (və ya bu dəyişən təyin olunubsa <code>$CODEX_HOME/config.toml</code>), bu bloku faylın sonuna yapışdırın və ChatGPT Desktop-u yenidən başladın. Tətbiq bu faylı Codex rejimində oxuyur; söhbət rejimi əhatə olunmur."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> faylını açın (və ya bu dəyişən təyin olunubsa <code>$CODEX_HOME/config.toml</code>), bu bloku faylın sonuna yapışdırın və ChatGPT Desktop-u yenidən başladın. Tətbiq bu faylı Codex rejimində oxuyur; söhbət rejimi əhatə olunmur.",
+        "stdio": "Yalnız Routerly işləyən maşında işləyir: klient tokeni orada yoxlayan Routerly CLI-ni işə salır. Klient <code>routerly</code> tapmırsa, onun mütləq yolunu istifadə edin (<code>which routerly</code> və ya Windows-da <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Bu ünvan yalnız Routerly işləyən maşında işləyir. Digər cihazların qoşula bilməsi üçün <settingsLink>açıq URL</settingsLink> təyin edin ($t(settings.title) › $t(settings.tabs.general)).",
-      "loopbackNoticeNoAccess": "Bu ünvan yalnız Routerly işləyən maşında işləyir. Administratordan açıq URL təyin etməsini xahiş edin ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Bu ünvan yalnız Routerly işləyən maşında işləyir. Administratordan açıq URL təyin etməsini xahiş edin ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Bu ünvan yalnız yerli şəbəkənizdə işləyir. Başqa yerdən qoşulmaq üçün <settingsLink>açıq URL</settingsLink> təyin edin ($t(settings.title) › $t(settings.tabs.general)) və ya tuneldən istifadə edin; claude.ai uzaq konnektorları yerli şəbəkə ünvanına çata bilmir.",
+      "privateNoticeNoAccess": "Bu ünvan yalnız yerli şəbəkənizdə işləyir və claude.ai uzaq konnektorları ona çata bilmir. Administratordan açıq URL təyin etməyi ($t(settings.title) › $t(settings.tabs.general)) və ya tuneldən istifadə etməyi xahiş edin.",
+      "insecureNotice": "Bu ünvan sadə HTTP istifadə edir, ona görə token açıq mətn kimi ötürülür. https ilə <settingsLink>açıq URL</settingsLink> təyin edin ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Bu ünvan sadə HTTP istifadə edir, ona görə token açıq mətn kimi ötürülür. Administratordan https ilə açıq URL təyin etməyi xahiş edin ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "əvəzinə tokenlərinizdən birini istifadə edin. Token yaradıldıqda eyni parça artıq dəyər ilə göstərilir.",
         "otherClient": "Digər hər hansı müştəri",
         "httpInstructionsPre": "HTTP üzərindən bu endpoint-ə müraciət edin və",
-        "httpInstructionsPost": "ilə doğrulama edin. Bu, Streamable HTTP üzərindən JSON-RPC 2.0-dır.",
-        "stdioInstructionsPre": "stdio üzərindən CLI onu körpüləyir və tokeninizi ötürür. Xidməti birbaşa özünüz işə salırsınız? Onda",
-        "stdioInstructionsAnd": "və",
-        "stdioInstructionsPost": "özünüz təyin edin."
+        "httpInstructionsPost": "ilə doğrulama edin. Bu, Streamable HTTP üzərindən JSON-RPC 2.0-dır."
       },
       "newToken": {
         "backToMcp": "MCP-yə qayıt",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Müştəri qoşun",
           "hint": "Qoşduğunuz müştərini seçin. Parça artıq bu tokeni daşıyır."
-        },
-        "bridgeSection": {
-          "title": "Ya da yerli körpüdən istifadə edin",
-          "hint": "Yalnız stdio dəstəkləyən müştəri üçün CLI onu körpüləyir və tokeninizi ötürür."
         },
         "doneButton": "Hazır",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Müştərini qoşun",
           "hint": "Qoşduğunuz müştərini seçin. Kodu artıq bu tokeni daşıyır."
-        },
-        "bridgeSection": {
-          "title": "stdio üzərindən körpü",
-          "hint": "Yalnız stdio ilə danışan müştərilər üçün CLI xidməti körpüləyir və tokeni ötürür."
         }
       }
     }

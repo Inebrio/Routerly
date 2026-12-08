@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP క్లయింట్",
+      "transportAriaLabel": "కనెక్షన్",
+      "transport": {
+        "http": "నెట్‌వర్క్ (HTTP)",
+        "stdio": "లోకల్ (CLI)"
+      },
       "hints": {
         "claudeCode": "దీన్ని ఎక్కడైనా ఒకసారి నడుపండి. Claude Code సర్వర్‌ను <code>~/.claude.json</code>లో నిల్ము చేస్తుంది.",
         "claudeDesktop": "దీన్ని <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>లో ఉంచండి (Windowsలో, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ఆ తర్వాత యాప్‌ను రీస్టార్ట్ చేయండి. Claude Desktop ఒక రిమోట్ URL‌ను స్వయంగా చేరలేదు, కాబట్టి అది <code>mcp-remote</code>ను లోకల్ బ్రిడ్జ్‌గా నడుపుతుంది: Node.js ఇన్‌స్టాల్ చేయబడి ఉండాలి. యాప్ <code>npx</code>ను కనుగొనకపోతే, <code>command</code> బదులు దాని సంపూర్ణ మార్గం వాడండి (<code>which npx</code>, లేదా Windowsలో <code>where npx.cmd</code>).",
@@ -571,7 +576,8 @@
         "cursor": "దీన్ని <code>~/.cursor/mcp.json</code> లో ఉంచండి, లేదా ఒక ప్రకల్పనకు దీనిని నిర్వీక్షణ చేయడానికి <code>.cursor/mcp.json</code> లో.",
         "cline": "దీన్ని <code>~/.cline/mcp.json</code> లో ఉంచండి, లేదా దానిని Cline ప్యానెల్‌లో MCP సర్వర్‌లను ఆకృతిపరిచే కోసం పేస్ట్ చేయండి.",
         "zed": "దీన్ని మీ Zed <code>settings.json</code>లో ఉంచండి, సందర్భం సర్వర్‌ల ఆకృతిపరచిన ఇతర అంతటా.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> ని తెరవండి (లేదా ఆ వేరియబుల్ సెట్ చేసి ఉంటే <code>$CODEX_HOME/config.toml</code>), ఈ బ్లాక్‌ను ఫైల్ చివరన అతికించి, ChatGPT Desktop ని మళ్లీ ప్రారంభించండి. యాప్ Codex మోడ్‌లో ఈ ఫైల్‌ను చదువుతుంది; చాట్ మోడ్ ఇందులో కవర్ కాదు."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> ని తెరవండి (లేదా ఆ వేరియబుల్ సెట్ చేసి ఉంటే <code>$CODEX_HOME/config.toml</code>), ఈ బ్లాక్‌ను ఫైల్ చివరన అతికించి, ChatGPT Desktop ని మళ్లీ ప్రారంభించండి. యాప్ Codex మోడ్‌లో ఈ ఫైల్‌ను చదువుతుంది; చాట్ మోడ్ ఇందులో కవర్ కాదు.",
+        "stdio": "Routerly నడుస్తున్న యంత్రంలో మాత్రమే పనిచేస్తుంది: క్లయింట్ Routerly CLI ని ప్రారంభిస్తుంది, అది అక్కడే టోకెన్‌ను తనిఖీ చేస్తుంది. క్లయింట్‌కు <code>routerly</code> దొరకకపోతే, దాని పూర్తి మార్గాన్ని ఉపయోగించండి (<code>which routerly</code>, లేదా Windows లో <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "ఈ చిరునామా Routerly నడుస్తున్న యంత్రంలో మాత్రమే పనిచేస్తుంది. ఇతర పరికరాలు కనెక్ట్ కావడానికి <settingsLink>పబ్లిక్ URL</settingsLink> సెట్ చేయండి ($t(settings.title) › $t(settings.tabs.general)).",
-      "loopbackNoticeNoAccess": "ఈ చిరునామా Routerly నడుస్తున్న యంత్రంలో మాత్రమే పనిచేస్తుంది. పబ్లిక్ URL సెట్ చేయమని నిర్వాహకుడిని అడగండి ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "ఈ చిరునామా Routerly నడుస్తున్న యంత్రంలో మాత్రమే పనిచేస్తుంది. పబ్లిక్ URL సెట్ చేయమని నిర్వాహకుడిని అడగండి ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "ఈ చిరునామా మీ లోకల్ నెట్‌వర్క్‌లో మాత్రమే పనిచేస్తుంది. వేరే చోటు నుండి కనెక్ట్ కావడానికి <settingsLink>పబ్లిక్ URL</settingsLink> సెట్ చేయండి ($t(settings.title) › $t(settings.tabs.general)) లేదా టన్నెల్ ఉపయోగించండి; claude.ai రిమోట్ కనెక్టర్లు లోకల్ నెట్‌వర్క్ చిరునామాను చేరుకోలేవు.",
+      "privateNoticeNoAccess": "ఈ చిరునామా మీ లోకల్ నెట్‌వర్క్‌లో మాత్రమే పనిచేస్తుంది, claude.ai రిమోట్ కనెక్టర్లు దీన్ని చేరుకోలేవు. పబ్లిక్ URL సెట్ చేయమని ($t(settings.title) › $t(settings.tabs.general)) లేదా టన్నెల్ ఉపయోగించమని నిర్వాహకుడిని అడగండి.",
+      "insecureNotice": "ఈ చిరునామా సాధారణ HTTP ని ఉపయోగిస్తుంది, కాబట్టి టోకెన్ స్పష్టమైన టెక్స్ట్‌గా ప్రయాణిస్తుంది. https తో <settingsLink>పబ్లిక్ URL</settingsLink> సెట్ చేయండి ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "ఈ చిరునామా సాధారణ HTTP ని ఉపయోగిస్తుంది, కాబట్టి టోకెన్ స్పష్టమైన టెక్స్ట్‌గా ప్రయాణిస్తుంది. https తో పబ్లిక్ URL సెట్ చేయమని నిర్వాహకుడిని అడగండి ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "మీ టోకెన్‌లలో ఒకటి నుండి. టోకెన్‌ను సృష్టించడం విలువ ఇప్పటికే ఆ స్నిప్‌లను చూపుతుంది.",
         "otherClient": "ఇతర క్లయింట్",
         "httpInstructionsPre": "HTTP ఫలితంగా, దీన్ని ఈ ఎండ్‌పాయింట్ పై ఉంచండి మరియు ఆర్డర చేయండి",
-        "httpInstructionsPost": ". ఇది JSON-RPC 2.0 స్ట్రీమేబుల్ HTTP ఫలితంగా.",
-        "stdioInstructionsPre": "stdio ఫలితంగా, CLI ఆ బ్రిడ్జ్ చేస్తుంది మరియు మీ టోకెన్‌ను ఆ దిశలో పంపుతుంది. సంస్థాను నేరుగా ఉపయోగిస్తున్నారా? సెట్ చేయండి",
-        "stdioInstructionsAnd": "మరియు",
-        "stdioInstructionsPost": "మీరు."
+        "httpInstructionsPost": ". ఇది JSON-RPC 2.0 స్ట్రీమేబుల్ HTTP ఫలితంగా."
       },
       "newToken": {
         "backToMcp": "MCP కు వెనుకకు",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "క్లయింట్‌ను కనెక్ట్ చేయండి",
           "hint": "మీరు వైర్ చేయిన క్లయింట్‌ను ఎంచుకోండి. స్నిప్ పటిష్టంగా ఈ టోకెన్‌ను కలిగి ఉంది."
-        },
-        "bridgeSection": {
-          "title": "లేదా స్థానిక సేతువను ఉపయోగించండి",
-          "hint": "stdio మాత్రమే చెప్పిన క్లయింట్ కోసం, CLI దానిని బ్రిడ్జ్ చేస్తుంది మరియు మీ టోకెన్‌ను ఆ దిశలో పంపుతుంది."
         },
         "doneButton": "సంపూర్ణం",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "క్లయింట్‌ను కనెక్ట్ చేయండి",
           "hint": "మీరు కనెక్ట్ చేసుకోవలసిన క్లయింట్‌ని ఎంచుకోండి. స్నిపెట్ ఇప్పటికే ఈ టోకెన్‌ను కలిగి ఉంది."
-        },
-        "bridgeSection": {
-          "title": "stdio ద్వారా బ్రిడ్జ್ చేయండి",
-          "hint": "stdio మాత్రమే మాట్లాడే క్లయింట్ల కోసం, CLI సేవకు బ్రిడ్జ్ చేస్తుంది మరియు టోకెన్‌ను పంపిస్తుంది."
         }
       }
     }

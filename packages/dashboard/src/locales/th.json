@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "ไคลเอนต์ MCP",
+      "transportAriaLabel": "การเชื่อมต่อ",
+      "transport": {
+        "http": "เครือข่าย (HTTP)",
+        "stdio": "ภายในเครื่อง (CLI)"
+      },
       "hints": {
         "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude Code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
         "claudeDesktop": "วางสิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows คือ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป Claude Desktop เข้าถึง URL ระยะไกลด้วยตัวเองไม่ได้ จึงเรียก <code>mcp-remote</code> เป็นบริดจ์ในเครื่อง: ต้องติดตั้ง Node.js หากแอปหา <code>npx</code> ไม่พบ ให้เปลี่ยน <code>command</code> เป็นพาธแบบเต็มของมัน (<code>which npx</code> หรือบน Windows คือ <code>where npx.cmd</code>)",
@@ -571,7 +576,8 @@
         "cursor": "ใส่สิ่งนี้ใน <code>~/.cursor/mcp.json</code> หรือใน <code>.cursor/mcp.json</code> เพื่อ scoping ให้กับโครงการเดียว",
         "cline": "ใส่สิ่งนี้ใน <code>~/.cline/mcp.json</code> หรือวางลงใน Configure MCP Servers ในแผงคลีนจนกว่า",
         "zed": "ใส่สิ่งนี้ใน Zed <code>settings.json</code> ของคุณ พร้อมกับเซิร์ฟเวอร์บริบทอื่น ๆ",
-        "chatgptDesktop": "เปิด <code>~/.codex/config.toml</code> (หรือ <code>$CODEX_HOME/config.toml</code> หากตั้งตัวแปรนี้ไว้) วางบล็อกนี้ที่ท้ายไฟล์ แล้วเริ่ม ChatGPT Desktop ใหม่ แอปอ่านไฟล์นี้ในโหมด Codex โหมดแชทไม่ได้ครอบคลุมด้วย"
+        "chatgptDesktop": "เปิด <code>~/.codex/config.toml</code> (หรือ <code>$CODEX_HOME/config.toml</code> หากตั้งตัวแปรนี้ไว้) วางบล็อกนี้ที่ท้ายไฟล์ แล้วเริ่ม ChatGPT Desktop ใหม่ แอปอ่านไฟล์นี้ในโหมด Codex โหมดแชทไม่ได้ครอบคลุมด้วย",
+        "stdio": "ใช้ได้เฉพาะบนเครื่องที่รัน Routerly: ไคลเอนต์จะเริ่ม CLI ของ Routerly ซึ่งตรวจสอบโทเค็นที่เครื่องนั้น หากไคลเอนต์หา <code>routerly</code> ไม่พบ ให้ใช้พาธแบบเต็ม (<code>which routerly</code> หรือ <code>where routerly</code> บน Windows)"
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "ที่อยู่นี้ใช้ได้เฉพาะบนเครื่องที่รัน Routerly เท่านั้น ตั้งค่า <settingsLink>URL สาธารณะ</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) เพื่อให้อุปกรณ์อื่นเชื่อมต่อได้",
-      "loopbackNoticeNoAccess": "ที่อยู่นี้ใช้ได้เฉพาะบนเครื่องที่รัน Routerly เท่านั้น ขอให้ผู้ดูแลระบบตั้งค่า URL สาธารณะ ($t(settings.title) › $t(settings.tabs.general))"
+      "loopbackNoticeNoAccess": "ที่อยู่นี้ใช้ได้เฉพาะบนเครื่องที่รัน Routerly เท่านั้น ขอให้ผู้ดูแลระบบตั้งค่า URL สาธารณะ ($t(settings.title) › $t(settings.tabs.general))",
+      "privateNotice": "ที่อยู่นี้ใช้ได้เฉพาะในเครือข่ายภายในของคุณ หากต้องการเชื่อมต่อจากที่อื่น ให้ตั้งค่า <settingsLink>URL สาธารณะ</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) หรือใช้ทันเนล ตัวเชื่อมต่อระยะไกลของ claude.ai เข้าถึงที่อยู่ในเครือข่ายภายในไม่ได้",
+      "privateNoticeNoAccess": "ที่อยู่นี้ใช้ได้เฉพาะในเครือข่ายภายในของคุณ และตัวเชื่อมต่อระยะไกลของ claude.ai เข้าถึงไม่ได้ ขอให้ผู้ดูแลระบบตั้งค่า URL สาธารณะ ($t(settings.title) › $t(settings.tabs.general)) หรือใช้ทันเนล",
+      "insecureNotice": "ที่อยู่นี้ใช้ HTTP ธรรมดา โทเค็นจึงถูกส่งเป็นข้อความที่อ่านได้ ตั้งค่า <settingsLink>URL สาธารณะ</settingsLink> แบบ https ($t(settings.title) › $t(settings.tabs.general))",
+      "insecureNoticeNoAccess": "ที่อยู่นี้ใช้ HTTP ธรรมดา โทเค็นจึงถูกส่งเป็นข้อความที่อ่านได้ ขอให้ผู้ดูแลระบบตั้งค่า URL สาธารณะแบบ https ($t(settings.title) › $t(settings.tabs.general))"
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "ด้วยหนึ่งในโทเค็นของคุณ การสร้างโทเค็นแสดงข้อมูลเดียวกันโดยมีค่าอยู่แล้ว",
         "otherClient": "ไคลเอนต์อื่น ๆ",
         "httpInstructionsPre": "ผ่าน HTTP ให้ชี้ไปที่จุดสิ้นสุดนี้และยืนยันตัวตนด้วย",
-        "httpInstructionsPost": " มันคือ JSON-RPC 2.0 ผ่าน Streamable HTTP",
-        "stdioInstructionsPre": "ผ่าน stdio CLI ของคุณทำให้สะพานและส่งผ่านโทเค็นของคุณ เรียกใช้บริการโดยตรงแทน? ตั้งค่า",
-        "stdioInstructionsAnd": "และ",
-        "stdioInstructionsPost": "ตัวคุณเอง"
+        "httpInstructionsPost": " มันคือ JSON-RPC 2.0 ผ่าน Streamable HTTP"
       },
       "newToken": {
         "backToMcp": "กลับไป MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "เชื่อมต่อไคลเอนต์",
           "hint": "เลือกไคลเอนต์ที่คุณกำลังเดินสาย ข้อมูลโค้ดนี้ถูกเรียกโทเค็นนี้อยู่แล้ว"
-        },
-        "bridgeSection": {
-          "title": "หรือใช้สะพานในพื้นที่",
-          "hint": "สำหรับไคลเอนต์ที่พูดเฉพาะ stdio CLI ของคุณทำให้สะพานและส่งผ่านโทเค็นของคุณ"
         },
         "doneButton": "เสร็จสิ้น",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "เชื่อมต่อกับไคลเอนต์",
           "hint": "เลือกไคลเอนต์ที่คุณกำลังเชื่อมต่อ ชิ้นส่วนโค้ดนี้ได้มีโทเค็นนี้แล้ว"
-        },
-        "bridgeSection": {
-          "title": "เชื่อมสะพานผ่าน stdio",
-          "hint": "สำหรับไคลเอนต์ที่สื่อสารได้แค่ stdio, CLI จะทำหน้าที่เป็นสะพานไปยังบริการและส่งโทเค็นผ่าน"
         }
       }
     }

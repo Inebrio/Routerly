@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP client",
+      "transportAriaLabel": "Koneksyon",
+      "transport": {
+        "http": "Network (HTTP)",
+        "stdio": "Lokal (CLI)"
+      },
       "hints": {
         "claudeCode": "Patakbuhin ito nang isang beses, kahit saan. Iniimbak ng Claude Code ang server sa <code>~/.claude.json</code>.",
         "claudeDesktop": "Ilagay ito sa <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sa Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pagkatapos ay i-restart ang app. Hindi kayang abutin ng Claude Desktop ang isang remote URL mag-isa, kaya nagpapatakbo ito ng <code>mcp-remote</code> bilang lokal na bridge: kailangang naka-install ang Node.js. Kung hindi mahanap ng app ang <code>npx</code>, palitan ang <code>command</code> ng absolute path nito (<code>which npx</code>, o <code>where npx.cmd</code> sa Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Ilagay ito sa <code>~/.cursor/mcp.json</code>, o sa <code>.cursor/mcp.json</code> upang limitahan sa isang proyekto.",
         "cline": "Ilagay ito sa <code>~/.cline/mcp.json</code>, o i-paste ito sa Configure MCP Servers sa Cline panel.",
         "zed": "Ilagay ito sa iyong Zed <code>settings.json</code>, kasama ng iba pang context server.",
-        "chatgptDesktop": "Buksan ang <code>~/.codex/config.toml</code> (o <code>$CODEX_HOME/config.toml</code> kung naka-set ang variable na ito), i-paste ang block na ito sa dulo ng file, at i-restart ang ChatGPT Desktop. Binabasa ng app ang file na ito sa Codex mode; hindi saklaw ang chat mode."
+        "chatgptDesktop": "Buksan ang <code>~/.codex/config.toml</code> (o <code>$CODEX_HOME/config.toml</code> kung naka-set ang variable na ito), i-paste ang block na ito sa dulo ng file, at i-restart ang ChatGPT Desktop. Binabasa ng app ang file na ito sa Codex mode; hindi saklaw ang chat mode.",
+        "stdio": "Gumagana lang sa makinang nagpapatakbo ng Routerly: sinisimulan ng client ang CLI ng Routerly, na sumusuri sa token doon. Kung hindi mahanap ng client ang <code>routerly</code>, gamitin ang absolute path nito (<code>which routerly</code>, o <code>where routerly</code> sa Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Gumagana lang ang address na ito sa makinang nagpapatakbo ng Routerly. Itakda ang <settingsLink>pampublikong URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) para makakonekta ang ibang device.",
-      "loopbackNoticeNoAccess": "Gumagana lang ang address na ito sa makinang nagpapatakbo ng Routerly. Hilingin sa isang administrator na itakda ang pampublikong URL ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Gumagana lang ang address na ito sa makinang nagpapatakbo ng Routerly. Hilingin sa isang administrator na itakda ang pampublikong URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Gumagana lang ang address na ito sa iyong lokal na network. Para kumonekta mula sa ibang lugar, itakda ang <settingsLink>pampublikong URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) o gumamit ng tunnel; hindi naaabot ng mga remote connector ng claude.ai ang address sa lokal na network.",
+      "privateNoticeNoAccess": "Gumagana lang ang address na ito sa iyong lokal na network, at hindi ito naaabot ng mga remote connector ng claude.ai. Hilingin sa isang administrator na itakda ang pampublikong URL ($t(settings.title) › $t(settings.tabs.general)) o gumamit ng tunnel.",
+      "insecureNotice": "Gumagamit ang address na ito ng simpleng HTTP, kaya bukas na teksto ang pagpapadala ng token. Magtakda ng <settingsLink>pampublikong URL</settingsLink> na https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Gumagamit ang address na ito ng simpleng HTTP, kaya bukas na teksto ang pagpapadala ng token. Hilingin sa isang administrator na magtakda ng pampublikong URL na https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "ng isa sa iyong mga token. Ang paggawa ng token ay nagpapakita ng parehong snippet na may halaga na na nailagay.",
         "otherClient": "Kahit anong ibang client",
         "httpInstructionsPre": "Sa HTTP, ituro ito sa endpoint na ito at mag-authenticate gamit ang",
-        "httpInstructionsPost": ". Ito ay JSON-RPC 2.0 sa ibabaw ng Streamable HTTP.",
-        "stdioInstructionsPre": "Sa stdio, ang CLI ang nagkokonekta at nagpapasa ng iyong token. Direktang pinapatakbo ang service sa halip? Itakda ang",
-        "stdioInstructionsAnd": "at",
-        "stdioInstructionsPost": "mismo."
+        "httpInstructionsPost": ". Ito ay JSON-RPC 2.0 sa ibabaw ng Streamable HTTP."
       },
       "newToken": {
         "backToMcp": "Bumalik sa MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Ikonekta ang isang client",
           "hint": "Piliin ang client na iyong ikonekonekta. Ang snippet ay dala na ang token na ito."
-        },
-        "bridgeSection": {
-          "title": "O gamitin ang local bridge",
-          "hint": "Para sa client na sumusuporta lamang sa stdio, ang CLI ang nagkokonekta at nagpapasa ng iyong token."
         },
         "doneButton": "Tapos",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Ikonekta ang isang kliyente",
           "hint": "Piliin ang kliyenteng iyong kokonektahin. Nakasama na sa snippet ang token na ito."
-        },
-        "bridgeSection": {
-          "title": "Bridge sa stdio",
-          "hint": "Para sa mga kliyenteng gumagamit lamang ng stdio, binubuo ng CLI ang tulay papunta sa serbisyo at ipinapasa ang token."
         }
       }
     }

@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP客户端",
+      "transportAriaLabel": "连接方式",
+      "transport": {
+        "http": "网络 (HTTP)",
+        "stdio": "本地 (CLI)"
+      },
       "hints": {
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
         "claudeDesktop": "将此内容放入 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows 上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。Claude Desktop 无法自行访问远程 URL，因此它会启动 <code>mcp-remote</code> 作为本地桥接：需要安装 Node.js。如果应用找不到 <code>npx</code>，请将 <code>command</code> 替换为其绝对路径(<code>which npx</code>，Windows 上为 <code>where npx.cmd</code>)。",
@@ -571,7 +576,8 @@
         "cursor": "放在 <code>~/.cursor/mcp.json</code> 中，或在 <code>.cursor/mcp.json</code> 中将其限制到一个项目。",
         "cline": "放在 <code>~/.cline/mcp.json</code> 中，或将其粘贴到Cline面板中的配置MCP服务器。",
         "zed": "放在您的Zed <code>settings.json</code> 中，与任何其他上下文服务器一起。",
-        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。"
+        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。",
+        "stdio": "仅在运行 Routerly 的计算机上有效：客户端会启动 Routerly 的 CLI，由它在本机验证令牌。如果客户端找不到 <code>routerly</code>，请使用其绝对路径（<code>which routerly</code>，Windows 上为 <code>where routerly</code>）。"
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "此地址仅在运行 Routerly 的计算机上有效。请填写<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)），以便其他设备连接。",
-      "loopbackNoticeNoAccess": "此地址仅在运行 Routerly 的计算机上有效。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）。"
+      "loopbackNoticeNoAccess": "此地址仅在运行 Routerly 的计算机上有效。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）。",
+      "privateNotice": "此地址仅在你的局域网内有效。要从其他地方连接，请填写<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)）或使用隧道；claude.ai 的远程连接器无法访问局域网地址。",
+      "privateNoticeNoAccess": "此地址仅在你的局域网内有效，claude.ai 的远程连接器无法访问它。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）或使用隧道。",
+      "insecureNotice": "此地址使用未加密的 HTTP，令牌会以明文传输。请填写 https 的<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)）。",
+      "insecureNoticeNoAccess": "此地址使用未加密的 HTTP，令牌会以明文传输。请让管理员填写 https 的公共URL（$t(settings.title) › $t(settings.tabs.general)）。"
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "使用您的一个令牌。创建令牌时显示相同的代码段，并已填入值。",
         "otherClient": "任何其他客户端",
         "httpInstructionsPre": "通过HTTP，将其指向此端点并使用身份验证",
-        "httpInstructionsPost": "。这是JSON-RPC 2.0通过可流式HTTP。",
-        "stdioInstructionsPre": "通过stdio，CLI桥接它并传递您的令牌。运行服务直接？设置",
-        "stdioInstructionsAnd": "和",
-        "stdioInstructionsPost": "您自己。"
+        "httpInstructionsPost": "。这是JSON-RPC 2.0通过可流式HTTP。"
       },
       "newToken": {
         "backToMcp": "返回MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "连接客户端",
           "hint": "选择您正在连接的客户端。代码段已包含此令牌。"
-        },
-        "bridgeSection": {
-          "title": "或使用本地桥接",
-          "hint": "对于仅支持stdio的客户端，CLI桥接它并传递您的令牌。"
         },
         "doneButton": "完成",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "连接客户端",
           "hint": "选择您正在连接的客户端。片段中已包含此令牌。"
-        },
-        "bridgeSection": {
-          "title": "通过 stdio 桥接",
-          "hint": "对于仅支持 stdio 的客户端，CLI 会桥接到服务并传递令牌。"
         }
       }
     }

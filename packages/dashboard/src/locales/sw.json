@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Mteja wa MCP",
+      "transportAriaLabel": "Muunganisho",
+      "transport": {
+        "http": "Mtandao (HTTP)",
+        "stdio": "Ndani (CLI)"
+      },
       "hints": {
         "claudeCode": "Endesha hii mara moja, mahali popote. Claude Code kutengeneza mteja katika <code>~/.claude.json</code>.",
         "claudeDesktop": "Weka hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha upya programu. Claude Desktop haiwezi kufikia URL ya mbali yenyewe, hivyo inaendesha <code>mcp-remote</code> kama daraja la ndani: Node.js lazima iwe imesakinishwa. Ikipata programu haipati <code>npx</code>, badilisha <code>command</code> na njia yake kamili (<code>which npx</code>, au <code>where npx.cmd</code> kwenye Windows).",
@@ -571,7 +576,8 @@
         "cursor": "Ingiza hii katika <code>~/.cursor/mcp.json</code>, au katika <code>.cursor/mcp.json</code> kuzuia kwa mradi mmoja.",
         "cline": "Ingiza hii katika <code>~/.cline/mcp.json</code>, au ingiza katika Seetings MCP kwa paneli ya Cline.",
         "zed": "Ingiza hii katika <code>settings.json</code> yako ya Zed, karibu na mteja mwingine yeyote wa muktadha.",
-        "chatgptDesktop": "Fungua <code>~/.codex/config.toml</code> (au <code>$CODEX_HOME/config.toml</code> ikiwa kigezo hiki kimewekwa), bandika kizuizi hiki mwishoni mwa faili, kisha anzisha upya ChatGPT Desktop. Programu husoma faili hili katika hali ya Codex; hali ya gumzo haijashughulikiwa."
+        "chatgptDesktop": "Fungua <code>~/.codex/config.toml</code> (au <code>$CODEX_HOME/config.toml</code> ikiwa kigezo hiki kimewekwa), bandika kizuizi hiki mwishoni mwa faili, kisha anzisha upya ChatGPT Desktop. Programu husoma faili hili katika hali ya Codex; hali ya gumzo haijashughulikiwa.",
+        "stdio": "Inafanya kazi tu kwenye mashine inayoendesha Routerly: mteja huanzisha CLI ya Routerly, ambayo hukagua tokeni hapo. Ikiwa mteja hawezi kupata <code>routerly</code>, tumia njia yake kamili (<code>which routerly</code>, au <code>where routerly</code> kwenye Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "Anwani hii inafanya kazi tu kwenye mashine inayoendesha Routerly. Weka <settingsLink>URL ya hadharani</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) ili vifaa vingine viweze kuunganisha.",
-      "loopbackNoticeNoAccess": "Anwani hii inafanya kazi tu kwenye mashine inayoendesha Routerly. Muombe msimamizi aweke URL ya hadharani ($t(settings.title) › $t(settings.tabs.general))."
+      "loopbackNoticeNoAccess": "Anwani hii inafanya kazi tu kwenye mashine inayoendesha Routerly. Muombe msimamizi aweke URL ya hadharani ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Anwani hii inafanya kazi tu kwenye mtandao wako wa ndani. Ili kuunganisha kutoka mahali pengine, weka <settingsLink>URL ya hadharani</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) au tumia handaki; viunganishi vya mbali vya claude.ai haviwezi kufikia anwani ya mtandao wa ndani.",
+      "privateNoticeNoAccess": "Anwani hii inafanya kazi tu kwenye mtandao wako wa ndani, na viunganishi vya mbali vya claude.ai haviwezi kuifikia. Mwombe msimamizi aweke URL ya hadharani ($t(settings.title) › $t(settings.tabs.general)) au atumie handaki.",
+      "insecureNotice": "Anwani hii inatumia HTTP ya kawaida, kwa hiyo tokeni husafiri kama maandishi wazi. Weka <settingsLink>URL ya hadharani</settingsLink> ya https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Anwani hii inatumia HTTP ya kawaida, kwa hiyo tokeni husafiri kama maandishi wazi. Mwombe msimamizi aweke URL ya hadharani ya https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "na moja ya ishara zako. Kutengeneza ishara inaonyesha sehemu sawa na thamani tayari ndani yake.",
         "otherClient": "Mteja mwingine yeyote",
         "httpInstructionsPre": "Kupitia HTTP, ikueleka ncha hii na uthibitishe na",
-        "httpInstructionsPost": ". Ni JSON-RPC 2.0 kupitia HTTP inayovumba.",
-        "stdioInstructionsPre": "Kupitia stdio, CLI inaingiza na kuota ishara yako kupitia. Endesha huduma moja kwa moja? Weka",
-        "stdioInstructionsAnd": "na",
-        "stdioInstructionsPost": "wewe."
+        "httpInstructionsPost": ". Ni JSON-RPC 2.0 kupitia HTTP inayovumba."
       },
       "newToken": {
         "backToMcp": "Kurudi kwenye MCP",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "Unganisha mteja",
           "hint": "Chagua mteja unayeweka juu. Sehemu tayari ina ishara hii."
-        },
-        "bridgeSection": {
-          "title": "Au tumia mtaji wa ndani",
-          "hint": "Kwa mteja anayezungumza stdio tu, CLI inaingiza na kuota ishara yako kupitia."
         },
         "doneButton": "Kumaalizia",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "Unganisha mteja",
           "hint": "Chagua mteja unayemuunganisha. Kipande cha msimbo tayari kina tokeni hii."
-        },
-        "bridgeSection": {
-          "title": "Kujenga daraja kupitia stdio",
-          "hint": "Kwa wateja wanaoongea tu stdio, CLI huunganisha na huduma na hupitisha tokeni."
         }
       }
     }

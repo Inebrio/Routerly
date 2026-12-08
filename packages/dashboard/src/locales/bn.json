@@ -562,6 +562,11 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP ক্লায়েন্ট",
+      "transportAriaLabel": "সংযোগ",
+      "transport": {
+        "http": "নেটওয়ার্ক (HTTP)",
+        "stdio": "লোকাল (CLI)"
+      },
       "hints": {
         "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude Code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
         "claudeDesktop": "এটি <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>-এ রাখুন (Windows-এ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপটি রিস্টার্ট করুন। Claude Desktop নিজে দূরবর্তী একটি URL-এ পৌঁছাতে পারে না, তাই এটি <code>mcp-remote</code>-কে লোকাল ব্রিজ হিসেবে চালায়: Node.js ইনস্টল করা থাকতে হবে। অ্যাপ যদি <code>npx</code> না পায়, তাহলে <code>command</code>-এর জায়গায় তার পরম পথ ব্যবহার করুন (<code>which npx</code>, বা Windows-এ <code>where npx.cmd</code>)।",
@@ -571,7 +576,8 @@
         "cursor": "<code>~/.cursor/mcp.json</code> এ রাখুন, বা একটি প্রকল্পে সুযোগী করতে <code>.cursor/mcp.json</code> এ রাখুন।",
         "cline": "<code>~/.cline/mcp.json</code> এ রাখুন, বা Cline প্যানেলে Configure MCP Servers-এ পেস্ট করুন।",
         "zed": "Zed <code>settings.json</code> এ অন্য কোন প্রসঙ্গ সার্ভারের সাথে রাখুন।",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> খুলুন (অথবা এই ভেরিয়েবল সেট থাকলে <code>$CODEX_HOME/config.toml</code>), এই ব্লকটি ফাইলের শেষে পেস্ট করুন, তারপর ChatGPT Desktop পুনরায় চালু করুন। অ্যাপটি Codex মোডে এই ফাইল পড়ে; চ্যাট মোড এতে অন্তর্ভুক্ত নয়।"
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> খুলুন (অথবা এই ভেরিয়েবল সেট থাকলে <code>$CODEX_HOME/config.toml</code>), এই ব্লকটি ফাইলের শেষে পেস্ট করুন, তারপর ChatGPT Desktop পুনরায় চালু করুন। অ্যাপটি Codex মোডে এই ফাইল পড়ে; চ্যাট মোড এতে অন্তর্ভুক্ত নয়।",
+        "stdio": "শুধু সেই মেশিনে কাজ করে যেখানে Routerly চলছে: ক্লায়েন্ট Routerly-র CLI চালু করে, যা সেখানেই টোকেন যাচাই করে। ক্লায়েন্ট <code>routerly</code> খুঁজে না পেলে এর পূর্ণ পাথ ব্যবহার করুন (<code>which routerly</code>, অথবা Windows-এ <code>where routerly</code>)।"
       }
     },
     "unsavedChanges": {
@@ -1110,7 +1116,11 @@
     },
     "gatewayUrl": {
       "loopbackNotice": "এই ঠিকানাটি শুধু সেই মেশিনে কাজ করে যেখানে Routerly চলছে। অন্য ডিভাইস যাতে সংযোগ করতে পারে, <settingsLink>সর্বজনীন URL</settingsLink> সেট করুন ($t(settings.title) › $t(settings.tabs.general))।",
-      "loopbackNoticeNoAccess": "এই ঠিকানাটি শুধু সেই মেশিনে কাজ করে যেখানে Routerly চলছে। সর্বজনীন URL সেট করতে একজন অ্যাডমিনিস্ট্রেটরকে বলুন ($t(settings.title) › $t(settings.tabs.general))।"
+      "loopbackNoticeNoAccess": "এই ঠিকানাটি শুধু সেই মেশিনে কাজ করে যেখানে Routerly চলছে। সর্বজনীন URL সেট করতে একজন অ্যাডমিনিস্ট্রেটরকে বলুন ($t(settings.title) › $t(settings.tabs.general))।",
+      "privateNotice": "এই ঠিকানাটি শুধু আপনার লোকাল নেটওয়ার্কে কাজ করে। অন্য জায়গা থেকে সংযোগ করতে <settingsLink>সর্বজনীন URL</settingsLink> সেট করুন ($t(settings.title) › $t(settings.tabs.general)) অথবা একটি টানেল ব্যবহার করুন; claude.ai-এর রিমোট কানেক্টর লোকাল নেটওয়ার্কের ঠিকানায় পৌঁছাতে পারে না।",
+      "privateNoticeNoAccess": "এই ঠিকানাটি শুধু আপনার লোকাল নেটওয়ার্কে কাজ করে এবং claude.ai-এর রিমোট কানেক্টর এতে পৌঁছাতে পারে না। একজন অ্যাডমিনিস্ট্রেটরকে সর্বজনীন URL সেট করতে ($t(settings.title) › $t(settings.tabs.general)) বা টানেল ব্যবহার করতে বলুন।",
+      "insecureNotice": "এই ঠিকানাটি সাধারণ HTTP ব্যবহার করে, তাই টোকেন খোলা টেক্সটে যায়। https সহ একটি <settingsLink>সর্বজনীন URL</settingsLink> সেট করুন ($t(settings.title) › $t(settings.tabs.general))।",
+      "insecureNoticeNoAccess": "এই ঠিকানাটি সাধারণ HTTP ব্যবহার করে, তাই টোকেন খোলা টেক্সটে যায়। একজন অ্যাডমিনিস্ট্রেটরকে https সহ একটি সর্বজনীন URL সেট করতে বলুন ($t(settings.title) › $t(settings.tabs.general))।"
     }
   },
   "profile": {
@@ -1278,10 +1288,7 @@
         "descriptionPost": "আপনার একটি টোকেন দিয়ে। একটি টোকেন তৈরি করা একই স্নিপেট দেখায় মূল্য ইতিমধ্যে তাতে থাকে।",
         "otherClient": "অন্য যেকোনো ক্লায়েন্ট",
         "httpInstructionsPre": "HTTP এর উপর, এই শেষ পয়েন্টে নির্দেশ করুন এবং সঙ্গে প্রমাণ করুন",
-        "httpInstructionsPost": ". এটি JSON-RPC 2.0 প্রবাহযোগ্য HTTP উপর।",
-        "stdioInstructionsPre": "stdio উপর, CLI ব্রিজ এটি এবং আপনার টোকেন পাস করে। সেবা সরাসরি চালনা পরিবর্তে? সেট করুন",
-        "stdioInstructionsAnd": "এবং",
-        "stdioInstructionsPost": "নিজেই।"
+        "httpInstructionsPost": ". এটি JSON-RPC 2.0 প্রবাহযোগ্য HTTP উপর।"
       },
       "newToken": {
         "backToMcp": "MCP ফিরিয়ে যান",
@@ -1306,10 +1313,6 @@
         "connectSection": {
           "title": "একটি ক্লায়েন্ট সংযোগ করুন",
           "hint": "যে ক্লায়েন্ট আপনি সেট আপ করছেন তা বেছে নিন। স্নিপেট ইতিমধ্যে এই টোকেন বহন করে।"
-        },
-        "bridgeSection": {
-          "title": "বা স্থানীয় ব্রিজ ব্যবহার করুন",
-          "hint": "একটি ক্লায়েন্ট যা শুধুমাত্র stdio কথা বলে, CLI ব্রিজ এটি এবং আপনার টোকেন পাস করে।"
         },
         "doneButton": "সম্পন্ন",
         "errors": {
@@ -1409,10 +1412,6 @@
         "connectSection": {
           "title": "একটি ক্লায়েন্ট সংযোগ করুন",
           "hint": "আপনি যে ক্লায়েন্ট যুক্ত করছেন তা নির্বাচন করুন। স্নিপেট ইতিমধ্যেই এই টোকেন বহন করে।"
-        },
-        "bridgeSection": {
-          "title": "stdio এর মাধ্যমে ব্রিজ করুন",
-          "hint": "যেসব ক্লায়েন্ট কেবল stdio ব্যবহার করে, CLI সেবার সাথে ব্রিজ তৈরি করে এবং টোকেনটি পরিবহন করে।"
         }
       }
     }
