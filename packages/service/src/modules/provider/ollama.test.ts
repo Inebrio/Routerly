@@ -68,6 +68,25 @@ describe('OllamaAdapter.chatCompletion', () => {
     expect(call.think).toBe(false) // thinking disabled by default
   })
 
+  it('asks reasoning_effort none when thinking is off: /v1 ignores think (ROUT-1017)', async () => {
+    mockCreate.mockResolvedValue({ choices: [{ message: { content: '{}' }, finish_reason: 'stop' }], usage: {} })
+    await adapter.chatCompletion({ model: 'auto', messages: [] }, makeModel('qwen3.5:9b'))
+    expect(mockCreate.mock.calls[0]![0].reasoning_effort).toBe('none')
+    await adapter.chatCompletion({ model: 'auto', messages: [], reasoning_effort: 'high' } as never, makeModel('qwen3.5:9b'))
+    expect(mockCreate.mock.calls[1]![0].reasoning_effort).toBe('high') // the caller's choice wins
+    await adapter.chatCompletion({ model: 'auto', messages: [] }, makeModel('qwen3.5:9b', { thinking: true }))
+    expect(mockCreate.mock.calls[2]![0].reasoning_effort).toBeUndefined()
+    await adapter.chatCompletion({ model: 'auto', messages: [] },
+      { ...makeModel('gpt-oss:120b'), provider: 'ollama-cloud', endpoint: 'https://ollama.com/v1', apiKey: 'k' })
+    expect(mockCreate.mock.calls[3]![0].reasoning_effort).toBeUndefined()
+  })
+
+  it('falls back to the /v1 reasoning field when content is empty and thinking is off', async () => {
+    mockCreate.mockResolvedValue({ choices: [{ message: { role: 'assistant', content: '', reasoning: 'thought' }, finish_reason: 'length' }], usage: {} })
+    const result = await adapter.chatCompletion({ model: 'auto', messages: [] }, makeModel('qwen3.5:9b'))
+    expect(result.choices[0]!.message.content).toBe('thought')
+  })
+
   it('strips model id prefix for upstream call', async () => {
     mockCreate.mockResolvedValue({
       choices: [{ message: { content: 'ok' }, finish_reason: 'stop' }],
@@ -140,6 +159,13 @@ describe('OllamaAdapter.streamCompletion', () => {
     }
     expect(received[0].choices[0].delta.content).toBe('Let me think')
     expect(received[0].choices[0].delta.thinking).toBeUndefined()
+  })
+
+  it('remaps a /v1 reasoning-only delta to content when thinking disabled (ROUT-1017)', async () => {
+    mockCreate.mockResolvedValue((async function* () { yield { choices: [{ delta: { reasoning: 'Hmm' } }] } })())
+    const received: any[] = []
+    for await (const chunk of adapter.streamCompletion({ model: 'auto', messages: [] }, makeModel('qwen3.5:9b'))) received.push(chunk)
+    expect(received[0].choices[0].delta).toEqual({ content: 'Hmm' })
   })
 
   it('does not remap thinking-only delta when thinking is enabled', async () => {
