@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Ripiego",
         "failedModel": "Modello fallito",
+        "skippedModel": "Modello saltato (non chiamato)",
+        "pausedConnection": "Connessione in pausa",
+        "pausedUntil": "fino al {{date}}",
         "decision": "Passo successivo",
         "strategy": "Strategia",
         "reason": "Motivo",

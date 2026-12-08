@@ -937,6 +937,9 @@
       "fallback": {
         "title": "التحويل البديل",
         "failedModel": "النموذج الذي فشل",
+        "skippedModel": "نموذج تم تخطيه (لم يُستدعَ)",
+        "pausedConnection": "الاتصال متوقف مؤقتًا",
+        "pausedUntil": "حتى {{date}}",
         "decision": "الخطوة التالية",
         "strategy": "الاستراتيجية",
         "reason": "السبب",

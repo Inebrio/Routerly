@@ -937,6 +937,9 @@
       "fallback": {
         "title": "மாற்றுக்கு நகர்வு",
         "failedModel": "தோல்வியடைந்த மாதிரி",
+        "skippedModel": "மாடல் தவிர்க்கப்பட்டது (அழைக்கப்படவில்லை)",
+        "pausedConnection": "இணைப்பு இடைநிறுத்தப்பட்டது",
+        "pausedUntil": "{{date}} வரை",
         "decision": "அடுத்த படி",
         "strategy": "உத்தி",
         "reason": "காரணம்",

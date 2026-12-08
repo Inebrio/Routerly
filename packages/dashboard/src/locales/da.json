@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Reserveskift",
         "failedModel": "Model, der fejlede",
+        "skippedModel": "Model sprunget over (ikke kaldt)",
+        "pausedConnection": "Forbindelse sat på pause",
+        "pausedUntil": "indtil {{date}}",
         "decision": "Næste trin",
         "strategy": "Strategi",
         "reason": "Årsag",

@@ -937,6 +937,9 @@
       "fallback": {
         "title": "대체 전환",
         "failedModel": "실패한 모델",
+        "skippedModel": "건너뛴 모델(호출 안 함)",
+        "pausedConnection": "연결 일시 중지됨",
+        "pausedUntil": "{{date}}까지",
         "decision": "다음 단계",
         "strategy": "전략",
         "reason": "사유",

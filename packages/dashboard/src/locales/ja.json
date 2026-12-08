@@ -937,6 +937,9 @@
       "fallback": {
         "title": "フォールバック処理",
         "failedModel": "失敗したモデル",
+        "skippedModel": "スキップされたモデル（呼び出しなし）",
+        "pausedConnection": "接続は一時停止中",
+        "pausedUntil": "{{date}} まで",
         "decision": "次の対応",
         "strategy": "方式",
         "reason": "理由",

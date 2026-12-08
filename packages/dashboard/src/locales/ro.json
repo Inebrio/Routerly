@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Comutare de rezervă",
         "failedModel": "Modelul care a eșuat",
+        "skippedModel": "Model omis (neapelat)",
+        "pausedConnection": "Conexiune în pauză",
+        "pausedUntil": "până la {{date}}",
         "decision": "Pasul următor",
         "strategy": "Strategie",
         "reason": "Motiv",

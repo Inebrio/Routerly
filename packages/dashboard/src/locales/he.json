@@ -937,6 +937,9 @@
       "fallback": {
         "title": "מעבר לגיבוי",
         "failedModel": "המודל שנכשל",
+        "skippedModel": "מודל דולג (לא נקרא)",
+        "pausedConnection": "החיבור מושהה",
+        "pausedUntil": "עד {{date}}",
         "decision": "הצעד הבא",
         "strategy": "אסטרטגיה",
         "reason": "סיבה",

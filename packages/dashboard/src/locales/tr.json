@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Yedeğe geçiş",
         "failedModel": "Başarısız olan model",
+        "skippedModel": "Atlanan model (çağrılmadı)",
+        "pausedConnection": "Bağlantı duraklatıldı",
+        "pausedUntil": "{{date}} tarihine kadar",
         "decision": "Sonraki adım",
         "strategy": "Strateji",
         "reason": "Neden",

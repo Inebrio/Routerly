@@ -1228,6 +1228,22 @@ describe('report timeline', () => {
     ]);
   });
 
+  it('says which connection is paused and until when, and that a skipped model was not called (ROUT-1034)', async () => {
+    const until = Date.UTC(2026, 11, 9, 3, 0);
+    const pause = { connectionId: 'c1', connection: 'Anthropic Fabio', until, reason: 'provider-limit', window: 'unified-5h', origin: 'provider' };
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'opus', reason: 'HTTP 429', pause } },
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sonnet', reason: 'cooldown', skipped: true, pause } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:/.test(l));
+    const at = new Date(until).toLocaleString('sv-SE');
+    expect(lines).toEqual([
+      `Fallback: opus failed (HTTP 429), moved to the next model [strategy next-best] - connection Anthropic Fabio paused until ${at} (provider limit, window unified-5h)`,
+      `Fallback: sonnet skipped without a call, connection Anthropic Fabio paused until ${at} (provider limit, window unified-5h), moved to the next model [strategy next-best]`,
+    ]);
+  });
+
   it('says when the compactor rewrote a cached prefix and which steps were skipped to keep the cache (ROUT-1071)', async () => {
     const trace = [
       { panel: 'request', message: 'optimizer:step', details: { id: 'relevance-filter', outcome: 'skipped', reason: 'prompt-cache' } },

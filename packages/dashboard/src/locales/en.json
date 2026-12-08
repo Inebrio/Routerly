@@ -919,6 +919,9 @@
       "fallback": {
         "title": "Fallback",
         "failedModel": "Failed model",
+        "skippedModel": "Model skipped (not called)",
+        "pausedConnection": "Connection paused",
+        "pausedUntil": "until {{date}}",
         "decision": "Next step",
         "strategy": "Strategy",
         "reason": "Reason",

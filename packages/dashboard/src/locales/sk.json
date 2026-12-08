@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Náhradná voľba",
         "failedModel": "Model, ktorý zlyhal",
+        "skippedModel": "Preskočený model (nevolaný)",
+        "pausedConnection": "Pripojenie pozastavené",
+        "pausedUntil": "do {{date}}",
         "decision": "Ďalší krok",
         "strategy": "Stratégia",
         "reason": "Dôvod",

@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Cambio de respaldo",
         "failedModel": "Modelo que falló",
+        "skippedModel": "Modelo omitido (no llamado)",
+        "pausedConnection": "Conexión en pausa",
+        "pausedUntil": "hasta el {{date}}",
         "decision": "Siguiente paso",
         "strategy": "Estrategia",
         "reason": "Motivo",

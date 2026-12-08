@@ -937,6 +937,9 @@
       "fallback": {
         "title": "ప్రత్యామ్నాయానికి మార్పు",
         "failedModel": "విఫలమైన మోడల్",
+        "skippedModel": "మోడల్ దాటవేయబడింది (కాల్ చేయలేదు)",
+        "pausedConnection": "కనెక్షన్ పాజ్‌లో ఉంది",
+        "pausedUntil": "{{date}} వరకు",
         "decision": "తదుపరి దశ",
         "strategy": "వ్యూహం",
         "reason": "కారణం",

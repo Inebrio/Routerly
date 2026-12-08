@@ -937,6 +937,9 @@
       "fallback": {
         "title": "বিকল্পে স্থানান্তর",
         "failedModel": "ব্যর্থ মডেল",
+        "skippedModel": "মডেল এড়ানো হয়েছে (কল করা হয়নি)",
+        "pausedConnection": "সংযোগ বিরতিতে",
+        "pausedUntil": "{{date}} পর্যন্ত",
         "decision": "পরবর্তী ধাপ",
         "strategy": "কৌশল",
         "reason": "কারণ",

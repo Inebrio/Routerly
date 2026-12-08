@@ -937,6 +937,9 @@
       "fallback": {
         "title": "การสลับไปตัวสำรอง",
         "failedModel": "รุ่นที่ล้มเหลว",
+        "skippedModel": "ข้ามโมเดล (ไม่ได้เรียก)",
+        "pausedConnection": "การเชื่อมต่อหยุดชั่วคราว",
+        "pausedUntil": "จนถึง {{date}}",
         "decision": "ขั้นตอนถัดไป",
         "strategy": "กลยุทธ์",
         "reason": "สาเหตุ",

@@ -937,6 +937,9 @@
       "fallback": {
         "title": "पर्यायाकडे वळण",
         "failedModel": "अयशस्वी मॉडेल",
+        "skippedModel": "मॉडेल वगळले (कॉल केले नाही)",
+        "pausedConnection": "कनेक्शन थांबवलेले",
+        "pausedUntil": "{{date}} पर्यंत",
         "decision": "पुढची पायरी",
         "strategy": "धोरण",
         "reason": "कारण",

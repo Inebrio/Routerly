@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Переключение на резерв",
         "failedModel": "Модель с ошибкой",
+        "skippedModel": "Модель пропущена (не вызывалась)",
+        "pausedConnection": "Подключение приостановлено",
+        "pausedUntil": "до {{date}}",
         "decision": "Следующий шаг",
         "strategy": "Стратегия",
         "reason": "Причина",

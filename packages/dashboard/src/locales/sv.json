@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Reservbyte",
         "failedModel": "Modell som misslyckades",
+        "skippedModel": "Modell överhoppad (inte anropad)",
+        "pausedConnection": "Anslutning pausad",
+        "pausedUntil": "till {{date}}",
         "decision": "Nästa steg",
         "strategy": "Strategi",
         "reason": "Orsak",

@@ -937,6 +937,9 @@
       "fallback": {
         "title": "Terugval",
         "failedModel": "Mislukt model",
+        "skippedModel": "Model overgeslagen (niet aangeroepen)",
+        "pausedConnection": "Verbinding gepauzeerd",
+        "pausedUntil": "tot {{date}}",
         "decision": "Volgende stap",
         "strategy": "Strategie",
         "reason": "Reden",
