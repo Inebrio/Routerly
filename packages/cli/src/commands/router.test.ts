@@ -5743,3 +5743,27 @@ describe('router rewrite', () => {
     expect(putBody()).toEqual({ name: 'my-api', models: [], rewrite: null });
   });
 });
+
+describe('model commands do not send the policies they do not change (ROUT-1270)', () => {
+  // A router saved before inertia required a mode: sending its list back would be refused on an untouched policy.
+  const legacy = { ...baseRouter, models: [{ modelId: 'openai/a' }, { modelId: 'openai/b' }], policies: [{ type: 'inertia' as const, enabled: true, config: { ttlMinutes: 10 } }] };
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it.each([
+    [['add', 'my-api', 'openai/c']],
+    [['remove', 'my-api', 'openai/a']],
+    [['set-prompt', 'my-api', 'openai/a', '--prompt', 'fast']],
+    [['reorder', 'my-api', 'openai/b,openai/a']],
+  ])('model %j: the PUT body has no policies', async (args) => {
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, url: string) => (method === 'PUT' ? {} : url === '/api/models' ? [] : [legacy]));
+    await makeCmd().parseAsync(['node', 'router', 'model', ...args]);
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect(put[2]).not.toHaveProperty('policies');
+    expect(put[2]).toHaveProperty('models');
+    mockApi.mockReset();
+  });
+});

@@ -23,12 +23,3 @@ export function validateOrchestratorPolicies(kind: RouterKind, policies: Routing
     indexes,
   };
 }
-
-/** 400 body (error contract) of a refused orchestrator policy list: `error` keeps the text old clients read, one `fields` entry per refused policy. */
-export function orchestratorPoliciesErrorBody(refused: { message: string; indexes: number[] }) {
-  return {
-    error: refused.message,
-    code: 'validation_failed' as const,
-    fields: refused.indexes.map(i => ({ path: `policies[${i}].type`, message: 'policy type not supported by orchestrators' })),
-  };
-}

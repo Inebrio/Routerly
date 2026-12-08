@@ -15715,6 +15715,30 @@ describe('Optimizers API', () => {
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
+  it('PUT without policies on a router holding a legacy enabled inertia without mode: 200, the entry stays as saved (ROUT-1270)', async () => {
+    const legacy = { ...router, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] }
+    mockVerifyToken.mockReturnValue({ sub: adminUser.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'routers' ? [legacy] : []))
+    mockWriteConfig.mockClear()
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [] }),
+    })
+    // The same list sent back (another policy changed) is refused on the old entry: the operator must choose a mode.
+    const withList = await app.inject({
+      method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'health', enabled: false }, { type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const written = mockWriteConfig.mock.calls.find(([k]) => k === 'routers')![1] as Array<{ policies: unknown }>
+    expect(written[0]!.policies).toEqual(legacy.policies)
+    expect(withList.statusCode).toBe(400)
+    expect(withList.json().fields).toEqual([{ path: 'policies[1].config.mode', message: 'mode is required when the policy is enabled: always or savings' }])
+  })
+
   it('POST/PUT orchestrator with a model policy: 400 validation_failed with one fields entry per policy, error text unchanged (ROUT-1270); health 200/201', async () => {
     authAs(adminUser)
     mockWriteConfig.mockResolvedValue(undefined)

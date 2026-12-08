@@ -18,7 +18,7 @@ import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterTok
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
-import { validateOrchestratorPolicies, orchestratorPoliciesErrorBody } from '../routing/validate-orchestrator-policies.js';
+import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
@@ -2083,7 +2083,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const candidateError = validateOrchestratorCandidates({ kind, candidates, routers });
       if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
       const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-      if (policiesError) throw new ConfigUpdateAbort(400, orchestratorPoliciesErrorBody(policiesError));
+      if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError.message, policiesError.indexes.map(i => `policies[${i}].type`), 'policy type not supported by orchestrators', 'validation_failed'));
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
       if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
       if (kind === 'passthrough') {
@@ -2349,7 +2349,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // saved before this validator existed must not block an unrelated update.
       if (req.body.policies !== undefined) {
         const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
-        if (policiesError) throw new ConfigUpdateAbort(400, orchestratorPoliciesErrorBody(policiesError));
+        if (policiesError) throw new ConfigUpdateAbort(400, withFields(policiesError.message, policiesError.indexes.map(i => `policies[${i}].type`), 'policy type not supported by orchestrators', 'validation_failed'));
         const policyConfigBody = policyConfigErrorBody(req.body.policies);
         if (policyConfigBody) throw new ConfigUpdateAbort(400, policyConfigBody);
       }

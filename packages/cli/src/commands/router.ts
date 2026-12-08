@@ -743,7 +743,7 @@ Examples:
         const res = await routerWrite<{ warnings?: string[] }>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
@@ -777,7 +777,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         console.log(chalk.green(`✓ Model "${modelId}" removed from router "${router.name}".`));
       } catch (err) {
@@ -816,7 +816,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         console.log(chalk.green(`✓ Prompt updated for "${modelId}" in "${router.name}".`));
       } catch (err) {
@@ -860,7 +860,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: reordered,
+          models: reordered,
         });
         console.log(chalk.green(`✓ Models reordered for "${router.name}".`));
         reordered.forEach((m, i) => console.log(chalk.gray(`  ${i + 1}. ${formatModelId(m.modelId)}`)));

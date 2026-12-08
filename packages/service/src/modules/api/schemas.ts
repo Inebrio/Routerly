@@ -294,4 +294,4 @@ export function validationFailedBody(message: string, error: z.ZodError, prefix?
 }
 
 /** ROUT-1235: an old sentence error of the router and profile routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
-export const withFields = (error: string, paths: string[], message: string) => ({ error, fields: paths.map(path => ({ path, message })) });
+export const withFields = (error: string, paths: string[], message: string, code?: 'validation_failed') => ({ error, ...(code ? { code } : {}), fields: paths.map(path => ({ path, message })) });

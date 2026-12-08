@@ -64,6 +64,7 @@ export function inertiaConfigIssues(config: unknown): InertiaIssue[] {
 export function inertiaPolicyIssues(p: { enabled?: boolean; config?: unknown }): InertiaIssue[] {
   const mode = p.config && typeof p.config === 'object' ? (p.config as Record<string, unknown>).mode : undefined;
   const issues = inertiaConfigIssues(p.config).filter(i => !(i.path === 'mode' && mode === null));
+  if (issues.some(i => i.code === 'not_an_object')) return issues;
   if (p.enabled === true && (mode === undefined || mode === null)) issues.push({ path: 'mode', code: 'required', message: 'mode is required when the policy is enabled: always or savings' });
   return issues;
 }

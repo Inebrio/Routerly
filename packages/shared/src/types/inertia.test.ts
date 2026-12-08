@@ -60,6 +60,11 @@ describe('inertiaPolicyIssues (ROUT-1270: mode required when the policy is enabl
     expect(inertiaPolicyIssues({ enabled: true, config: { mode: 'foo' } }).map(i => i.code)).toEqual(['invalid_value']);
     expect(inertiaPolicyIssues({ enabled: false, config: { mode: 'foo' } }).map(i => i.code)).toEqual(['invalid_value']);
   });
+  it('enabled absent is not enabled; a non-object config gets only not_an_object; other issues add to required', () => {
+    expect(inertiaPolicyIssues({ config: { ttlMinutes: 5 } })).toEqual([]);
+    expect(inertiaPolicyIssues({ enabled: true, config: 'x' }).map(i => i.code)).toEqual(['not_an_object']);
+    expect(inertiaPolicyIssues({ enabled: true, config: { ttlMinutes: 0 } }).map(i => i.code)).toEqual(['out_of_range', 'required']);
+  });
   it('accepts a valid mode', () => {
     expect(inertiaPolicyIssues({ enabled: true, config: { mode: 'always' } })).toEqual([]);
     expect(inertiaPolicyIssues({ enabled: true, config: { mode: 'savings', ttlMinutes: 10 } })).toEqual([]);

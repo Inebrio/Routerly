@@ -169,6 +169,20 @@ describe('inertia mode required on profiles (ROUT-1270)', () => {
   })
 })
 
+describe('legacy inertia without mode on profiles (ROUT-1270)', () => {
+  const legacy = { ...userProfile, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] }
+  it('PATCH without policies keeps the entry (200); PATCH changing another policy is 400 on the old entry mode', async () => {
+    const app = await buildApp()
+    const label = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [legacy] }), payload: { label: 'Renamed' } })
+    expect(label.statusCode).toBe(200)
+    expect(JSON.parse(label.body).policies).toEqual(legacy.policies)
+    const other = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [legacy] }), payload: { policies: [{ type: 'health', enabled: false }, legacy.policies[1]] } })
+    await app.close()
+    expect(other.statusCode).toBe(400)
+    expect(JSON.parse(other.body).fields).toEqual([{ path: 'policies[1].config.mode', message: 'mode is required when the policy is enabled: always or savings' }])
+  })
+})
+
 describe('context policy config on profiles (ROUT-757)', () => {
   const withCtx = (config: unknown) => ({ kind: 'routing', label: 'Ctx', policies: [{ type: 'context', enabled: true, config }] })
 
