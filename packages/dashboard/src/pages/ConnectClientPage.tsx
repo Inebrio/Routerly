@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Terminal } from 'lucide-react';
-import { buildSnippet, buildMcpSnippet } from '@routerly/shared';
+import { buildSnippet } from '@routerly/shared';
 import { getClients } from '../api';
 import { useAuth } from '../AuthContext';
 import type { ApiError, ClientListItem } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
+import { McpClientGuide } from '../components/McpClientGuide';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+import { gatewayInfoOf } from '../hooks/useGatewayUrl';
+import type { GatewayInfo } from '../hooks/useGatewayUrl';
 import {
   AUTO_MODEL, DOCS_BASE, MODE_HINT, PLACEHOLDER_MCP_TOKEN, PLACEHOLDER_TOKEN,
   SUPPORT_BADGE, SUPPORT_LABEL, isAutoConfigurable,
@@ -19,7 +23,7 @@ const SECTION_TITLE: React.CSSProperties = {
 };
 
 const SECTION_TEXT: React.CSSProperties = {
-  fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px', lineHeight: 1.55,
+  fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px', lineHeight: 1.55, overflowWrap: 'anywhere',
 };
 
 export function ConnectClientPage() {
@@ -28,13 +32,14 @@ export function ConnectClientPage() {
   const navigate = useNavigate();
   const canReport = useAuth().can('report:read');
   const [client, setClient] = useState<ClientListItem | null>(null);
+  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
     getClients()
-      .then(res => setClient(res.clients.find(c => c.id === id) ?? null))
+      .then(res => { setClient(res.clients.find(c => c.id === id) ?? null); setGateway(gatewayInfoOf(res)); })
       .catch((err: ApiError) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
@@ -73,9 +78,6 @@ export function ConnectClientPage() {
   }
 
   const snippet = buildSnippet(client, client.baseUrl, PLACEHOLDER_TOKEN);
-  const mcpSnippet = client.modes.includes('mcp')
-    ? buildMcpSnippet(client, client.baseUrl, PLACEHOLDER_MCP_TOKEN)
-    : '';
   const cliCommand = `routerly clients configure ${client.id}`;
   const autoConfigurable = isAutoConfigurable(client.supportState);
   // Only the app's Codex mode reads the config file; its chat never reaches the gateway.
@@ -111,6 +113,7 @@ export function ConnectClientPage() {
       </div>
 
       <div className="page-body" style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 900 }}>
+        <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginBottom: 0 }} />
         {codexModeOnly && (
           <div className="notice-info" role="note" style={{ marginBottom: 0 }}>{t('connectClient.chatgptDesktop.scope')}</div>
         )}
@@ -149,7 +152,7 @@ export function ConnectClientPage() {
           </section>
         )}
 
-        {mcpSnippet !== '' && (
+        {client.modes.includes('mcp') && (
           <section>
             <div style={SECTION_TITLE}>{t('connectClient.mcp.title')}</div>
             <p style={SECTION_TEXT}>
@@ -157,7 +160,7 @@ export function ConnectClientPage() {
               <code>routerly token create {client.id} --for mcp</code> {t('connectClient.mcp.orFromYour')}{' '}
               <Link to="/dashboard/profile/tokens">{t('connectClient.mcp.profileLink')}</Link>.
             </p>
-            <CopyBlock text={mcpSnippet} />
+            <McpClientGuide token={PLACEHOLDER_MCP_TOKEN} fixedClient={client.id} />
           </section>
         )}
 

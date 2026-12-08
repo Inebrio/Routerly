@@ -54,8 +54,8 @@ const existing = {
 
 const setExperiment = vi.fn();
 
-function setContext(experiment: unknown) {
-  mockUseExperiment.mockReturnValue({ experiment, setExperiment } as unknown as ReturnType<typeof useExperiment>);
+function setContext(experiment: unknown, cloneFrom: unknown = null) {
+  mockUseExperiment.mockReturnValue({ experiment, setExperiment, cloneFrom } as unknown as ReturnType<typeof useExperiment>);
 }
 
 function setAuth(perms: string[]) {
@@ -76,6 +76,24 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.clearAllMocks());
+
+describe('ExperimentConfigTab: clone (ROUT-1024)', () => {
+  it('creates a copy under its own name, with the source settings and new variants', async () => {
+    setContext(null, existing);
+    const user = userEvent.setup();
+    renderTab();
+    await waitFor(() => expect(screen.getByLabelText('Name')).toHaveValue('Cheap vs premium copy'));
+    await user.click(screen.getByRole('button', { name: /create experiment/i }));
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith({
+      name: 'Cheap vs premium copy',
+      rotation: 'sticky',
+      stickyKey: 'auto',
+      // No variant ids: the copy must not reuse the source's variants.
+      variants: [{ routerId: 'p1' }, { routerId: 'p2', name: 'Arm B' }],
+    }));
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
 
 describe('ExperimentConfigTab: create', () => {
   it('starts with two empty variant rows', async () => {

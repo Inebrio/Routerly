@@ -4,16 +4,20 @@ import Fastify from 'fastify'
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }))
 
 import authPlugin, { extractRouterToken } from './auth.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
+import { resetLastTouch } from '../config/touch-last-used.js'
 import type { RouterConfig } from '@routerly/shared'
 
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
 
-afterEach(() => { vi.clearAllMocks() })
+vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never)
+afterEach(() => { vi.clearAllMocks(); resetLastTouch() })
 
 const testRouter: RouterConfig = {
   id: 'proj-1',
@@ -32,7 +36,7 @@ async function buildApp() {
   const handler = async (req: any) => ({
     router: req.router.id,
     token: req.token.token,
-    ...(req.experiment ? { experiment: req.experiment } : {}),
+    experiment: req.token.experiment,
   })
   app.get('/v1/chat/completions', handler)
   app.post('/v1/chat/completions', handler)
@@ -90,6 +94,23 @@ describe('authPlugin', () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/models' })
     expect(res.statusCode).not.toBe(401)
+    await app.close()
+  })
+
+  // ROUT-1285: the OAuth probe endpoints registered by mcpHttpRoutes answer
+  // 404 themselves; the proxy auth must not turn them into 401 first.
+  it.each([
+    ['GET', '/.well-known/oauth-protected-resource'],
+    ['GET', '/.well-known/oauth-authorization-server'],
+    ['GET', '/.well-known/openid-configuration'],
+    ['GET', '/authorize'],
+    ['POST', '/token'],
+    ['POST', '/register'],
+  ])('lets %s %s through without auth (not 401)', async (method, url) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: method as 'GET' | 'POST', url })
+    // Unregistered here, so Fastify's own 404 — the point is it is not 401.
+    expect(res.statusCode).toBe(404)
     await app.close()
   })
 
@@ -405,7 +426,7 @@ describe('authPlugin — experiment tokens (T71)', () => {
     })
     expect(res.statusCode).toBe(200)
     expect(res.json().router).toBe('proj-1')
-    expect(res.json().experiment).toEqual({ id: 'exp-1', variantId: 'v-a' })
+    expect(res.json().experiment).toEqual({ id: 'exp-1', variantId: 'v-a', pick: 'round_robin' })
     await app.close()
   })
 

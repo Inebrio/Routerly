@@ -14,6 +14,7 @@ vi.mock('./policies/budget-remaining.js', () => ({ budgetRemainingPolicy: vi.fn(
 vi.mock('./policies/semantic-intent.js', () => ({ semanticIntentPolicy: vi.fn() }))
 
 import { routeRequest } from './router.js'
+import { openTrace, resetTraceStore, setTraceAuxiliary } from '../trace/store.js'
 import { RANKING_MAP } from './ranking/index.js'
 import { readConfig } from '../config/loader.js'
 import { isAllowed, getViolatedLimits } from '../budget/budget.js'
@@ -23,7 +24,11 @@ import { capabilityPolicy } from './policies/capability.js'
 import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
 import { healthPolicy } from './policies/health.js'
+import { rateLimitPolicy } from './policies/rate-limit.js'
+import { RoutingExhaustedError } from './exhausted.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
+import { ProviderLimitPausedError } from '../resilience/provider-pause.js'
+import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { PASSTHROUGH_MODEL_ID, type ModelConfig, type RouterConfig } from '@routerly/shared'
 
@@ -141,6 +146,52 @@ describe('routeRequest', () => {
     await expect(routeRequest(request, router)).rejects.toThrow('all_models_excluded_by_policies')
   })
 
+  describe('every candidate excluded: what the answer needs (ROUT-1001)', () => {
+    const mockContextPolicy = vi.mocked(contextPolicy)
+    const mockRateLimitPolicy = vi.mocked(rateLimitPolicy)
+    const routerOf = (policies: string[]) => makeRouter(['m1', 'm2', 'm3'], policies.map(type => ({ type, enabled: true })))
+    const cooled = () => {
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'quota', retryAfterMs: 600_000 })
+      return store
+    }
+    const run = (router: RouterConfig, store?: InMemoryResilienceStore) =>
+      routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store).catch(e => e)
+
+    it('carries the cooldown of the pre-filter and the excluding policies, nothing recoverable', async () => {
+      mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockContextPolicy.mockResolvedValue({ routing: [], excludes: ['m2', 'm3'] })
+      const err = await run(routerOf(['context']), cooled())
+      expect(err).toBeInstanceOf(RoutingExhaustedError)
+      expect(err.message).toBe('all_models_excluded_by_policies')
+      expect(err.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
+      expect(err.excludedBy).toEqual({ m2: ['context'], m3: ['context'] })
+      expect(err.recoverAt).toEqual([])
+    })
+
+    it('a model excluded only by rate-limit gives its recovery time', async () => {
+      const until = Date.now() + 30_000
+      mockModels([makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockContextPolicy.mockResolvedValue({ routing: [], excludes: ['m3'] })
+      mockRateLimitPolicy.mockResolvedValue({ routing: [], excludes: ['m2'], excludedUntil: { m2: until } })
+      const err = await run(makeRouter(['m2', 'm3'], [{ type: 'context', enabled: true }, { type: 'rate-limit', enabled: true }]))
+      expect(err).toBeInstanceOf(RoutingExhaustedError)
+      expect(err.recoverAt).toEqual([until])
+    })
+
+    it('a model excluded by rate-limit and by context does not recover with time', async () => {
+      mockModels([makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockContextPolicy.mockResolvedValue({ routing: [], excludes: ['m2', 'm3'] })
+      mockRateLimitPolicy.mockResolvedValue({ routing: [], excludes: ['m2'], excludedUntil: { m2: Date.now() + 30_000 } })
+      const err = await run(makeRouter(['m2', 'm3'], [{ type: 'context', enabled: true }, { type: 'rate-limit', enabled: true }]))
+      expect(err.recoverAt).toEqual([])
+      expect(err.excludedBy).toEqual({ m2: ['context', 'rate-limit'], m3: ['context'] })
+    })
+  })
+
   it('skips disabled policies', async () => {
     mockModels([makeModel('m1'), makeModel('m2')])
     mockIsAllowed.mockResolvedValue(true)
@@ -214,6 +265,13 @@ describe('routeRequest', () => {
       const result = await routeRequest(request, makeRouter(['emb', 'm1']))
       expect(result.models.map(m => m.model)).toEqual(['m1'])
     }
+  })
+
+  it('an embedding id without flag is not a chat candidate; with embedding:false it is (ROUT-1106)', async () => {
+    mockModels([makeModel('m1'), makeModel('text-embedding-3-small'), { ...makeModel('text-embedding-3-large'), capabilities: { embedding: false } }])
+    mockIsAllowed.mockResolvedValue(true)
+    const result = await routeRequest(request, makeRouter(['text-embedding-3-small', 'text-embedding-3-large', 'm1']))
+    expect(result.models.map(m => m.model).sort()).toEqual(['m1', 'text-embedding-3-large'])
   })
 
   it('gives a clear error when the router holds only embedding models (ROUT-834)', async () => {
@@ -853,6 +911,27 @@ describe('routeRequest', () => {
     await expect(routeRequest(request, router, undefined, emit)).resolves.toBeDefined()
   })
 
+  it('trace router:policies masks secrets but keeps numeric token settings (fullStrengthTokens)', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockCheapestPolicy.mockResolvedValue({
+      routing: [{ model: 'm1', point: 0.8 }, { model: 'm2', point: 0.4 }],
+    })
+
+    const router = makeRouter(['m1', 'm2'], [
+      { type: 'cheapest', enabled: true, config: { fullStrengthTokens: 100000, ttlMinutes: 30, apiToken: 'abc', apiKey: 'k', nested: { secret: 's' } } },
+    ])
+    const emit = vi.fn()
+    await routeRequest(request, router, undefined, emit)
+    const entry = emit.mock.calls.find((c: any) => c[0].message === 'router:policies')![0]
+    const cfg = entry.details.policies[0].config
+    expect(cfg.fullStrengthTokens).toBe(100000)
+    expect(cfg.ttlMinutes).toBe(30)
+    expect(cfg.apiToken).toBe('***')
+    expect(cfg.apiKey).toBe('***')
+    expect(cfg.nested.secret).toBe('***')
+  })
+
   it('same model excluded by two policies → excludeReasons has(id) already (line 237 if branch=1)', async () => {
     // m1 excluded by both cheapest and capability → second exclusion hits line 237 false branch
     mockModels([makeModel('m1'), makeModel('m2')])
@@ -907,6 +986,76 @@ describe('routeRequest', () => {
   })
 
   describe('resilience pre-filter', () => {
+    describe('a pause whose end the provider declared (ROUT-1089)', () => {
+      const pauseMax = (store: InMemoryResilienceStore, ms = 3_600_000) => {
+        for (const id of ['conn-m1', 'conn-m2']) store.record({ level: 'connection', id }, { category: 'quota', resetAt: Date.now() + ms, origin: 'provider', window: 'unified-7d', reason: 'provider-limit' })
+      }
+
+      it('throws provider_limit_paused with the connection label, the window and the reset when every model is paused, and traces resilience:exhausted', async () => {
+        mockModels([makeModel('m1', 'anthropic'), makeModel('m2', 'anthropic')])
+        mockIsAllowed.mockResolvedValue(true)
+        const store = new InMemoryResilienceStore()
+        pauseMax(store)
+        const emit = vi.fn()
+
+        const err = await routeRequest(request, makeRouter(['m1', 'm2']), undefined, emit, undefined, undefined, undefined, store).catch(e => e)
+
+        expect(err).toBeInstanceOf(ProviderLimitPausedError)
+        expect(err.message).toMatch(/^provider_limit_paused: Provider usage limit reached on connections "m1" \(window unified-7d, resets at .+Z\), "m2"/)
+        expect(err.paused.map((p: any) => [p.modelId, p.connection, p.window, p.origin])).toEqual([['m1', 'm1', 'unified-7d', 'provider'], ['m2', 'm2', 'unified-7d', 'provider']])
+        const entry = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:exhausted')
+        expect(entry?.details).toMatchObject({ code: 'provider_limit_paused', retryAfter: expect.any(Number) })
+        expect(entry?.details.paused).toHaveLength(2)
+        // No policy ran, no limit was checked: nothing is called for this request.
+        expect(mockIsAllowed).not.toHaveBeenCalled()
+      })
+
+      it('serves the model of another provider when one is free', async () => {
+        mockModels([makeModel('m1', 'anthropic'), makeModel('m3', 'openai')])
+        mockIsAllowed.mockResolvedValue(true)
+        const store = new InMemoryResilienceStore()
+        store.record({ level: 'connection', id: 'conn-m1' }, { category: 'quota', resetAt: Date.now() + 3_600_000, origin: 'provider', reason: 'provider-limit' })
+
+        const result = await routeRequest(request, makeRouter(['m1', 'm3']), undefined, undefined, undefined, undefined, undefined, store)
+        expect(result.models.map(m => m.model)).toEqual(['m3'])
+      })
+
+      it('model-preference required on the paused model: the cause is the provider limit, not the usage limit', async () => {
+        mockModels([makeModel('m1', 'anthropic'), makeModel('m3', 'openai')])
+        mockIsAllowed.mockResolvedValue(true)
+        const store = new InMemoryResilienceStore()
+        store.record({ level: 'connection', id: 'conn-m1' }, { category: 'quota', retryAfterMs: 600_000 })
+
+        const router = makeRouter(['m1', 'm3'], [{ type: 'model-preference', enabled: true, config: { required: true } }])
+        const err = await routeRequest({ ...request, model: 'm1' }, router, undefined, undefined, undefined, undefined, undefined, store).catch(e => e)
+        expect(err).toBeInstanceOf(ProviderLimitPausedError)
+        expect(err.message).not.toContain('all_models_limits_exceeded')
+        expect(err.paused[0]).toMatchObject({ modelId: 'm1', origin: 'retry-after' })
+      })
+
+      it('serves again by itself once the declared end has passed, and at once after a resilience reset', async () => {
+        vi.useFakeTimers()
+        try {
+          mockModels([makeModel('m1', 'anthropic'), makeModel('m2', 'anthropic')])
+          mockIsAllowed.mockResolvedValue(true)
+          const store = new InMemoryResilienceStore()
+          pauseMax(store, 60_000)
+          const router = makeRouter(['m1', 'm2'])
+          await expect(routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).rejects.toBeInstanceOf(ProviderLimitPausedError)
+
+          vi.advanceTimersByTime(60_001)
+          expect((await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).models.map(m => m.model).sort()).toEqual(['m1', 'm2'])
+
+          pauseMax(store)
+          await expect(routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).rejects.toBeInstanceOf(ProviderLimitPausedError)
+          store.reset()
+          expect((await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).models).toHaveLength(2)
+        } finally {
+          vi.useRealTimers()
+        }
+      })
+    })
+
     it('demotes (never removes) a candidate whose connection breaker is open: it goes last while another candidate is available', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)
@@ -948,6 +1097,59 @@ describe('routeRequest', () => {
       const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
 
       expect(result.models.map(m => m.model)).toEqual(['m2'])
+    })
+
+    it('reports the cooldown exclusions of the request to the caller, for the exhaustion decision (ROUT-1002)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
+    })
+
+    it('an exclusion during a provider-limit pause carries the limit into the resilience:excluded trace (ROUT-1200)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'rate-limit', resetAt: Date.now() + 600_000, window: 'unified-5h', origin: 'provider' })
+
+      const emit = vi.fn()
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, emit, undefined, undefined, undefined, store)
+
+      // m1 is paused by the provider limit; the request is served by m2 and the trace says why and until when.
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
+      const excluded = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:excluded')
+      expect(excluded?.details.excluded).toEqual([
+        {
+          modelId: 'm1',
+          level: 'connection',
+          reason: 'cooldown',
+          until: expect.any(Number),
+          limit: { reason: 'provider-limit', window: 'unified-5h', origin: 'provider' },
+        },
+      ])
+    })
+
+    it('an exclusion from a model lockout carries no limit (ROUT-1200)', async () => {
+      mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
+      mockIsAllowed.mockResolvedValue(true)
+
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'model', id: 'm1' }, { category: 'model-not-found' })
+
+      const router = makeRouter(['m1', 'm2'])
+      const result = await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)
+
+      expect(result.models.map(m => m.model)).toEqual(['m2'])
+      expect(result.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'lockout' })])
+      expect(result.resilienceExcluded?.[0]).not.toHaveProperty('limit')
     })
 
     it('does not filter or emit a resilience trace entry when no store is passed (backward compatible)', async () => {
@@ -1305,6 +1507,37 @@ describe('decision policy trace (ROUT-894)', () => {
   })
 })
 
+describe('returned trace of the llm and decision policies (shared emitDecision) carries no prompt text (ROUT-1118)', () => {
+  const CANARY = 'PROMPT-CANARY-1118'
+  const policyEmitting = (type: 'llm' | 'decision') => async (input: any) => {
+    input.emit?.({ panel: 'request', message: 'model:request', details: { callType: 'routing', model: 'judge' }, content: { system: `guide for ${CANARY}`, messages: [{ role: 'user', content: CANARY }] } })
+    input.emit?.({ panel: 'router-response', message: `${type}-policy:attempt`, details: { model: 'judge', outcome: 'ok' } })
+    return { routing: [{ model: 'a', point: 1 }, { model: 'b', point: 0.5 }] }
+  }
+
+  it('llm policy: entries reach the returned trace without content, the live stream keeps the whole entry', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockLlmPolicy.mockImplementation(policyEmitting('llm'))
+    const emit = vi.fn()
+    const result = await routeRequest(request, makeRouter(['a', 'b'], [{ type: 'llm', enabled: true }]), undefined, emit)
+    expect(result.trace.map(e => e.message)).toEqual(expect.arrayContaining(['model:request', 'llm-policy:attempt']))
+    expect(result.trace.some(e => 'content' in e)).toBe(false)
+    expect(JSON.stringify(result.trace)).not.toContain(CANARY)
+    // The live stream is gated by publishTrace (router opt-in), not here: it still receives the text.
+    expect(emit.mock.calls.find((c: any) => c[0].message === 'model:request')?.[0].content).toBeDefined()
+  })
+
+  it('without a live emit (route_preview) the returned trace still has no prompt text', async () => {
+    mockModels([makeModel('a'), makeModel('b')])
+    mockIsAllowed.mockResolvedValue(true)
+    mockLlmPolicy.mockImplementation(policyEmitting('llm'))
+    const result = await routeRequest({ ...request, messages: [{ role: 'user', content: CANARY }] }, makeRouter(['a', 'b'], [{ type: 'llm', enabled: true }]))
+    expect(result.trace.some(e => e.message === 'llm-policy:attempt')).toBe(true)
+    expect(JSON.stringify(result.trace)).not.toContain(CANARY)
+  })
+})
+
 describe('yielding excludes (ROUT-895)', () => {
   it('applies a yielding exclude while a candidate survives, and says so', async () => {
     mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
@@ -1335,5 +1568,135 @@ describe('yielding excludes (ROUT-895)', () => {
     const result = await routeRequest(request, makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }, { type: 'fairness', enabled: true }]))
     expect(result.models.map(m => m.model)).toEqual(['m2'])
     expect(result.trace.find(e => e.message === 'router:excludes-ignored')?.details).toMatchObject({ policy: 'fairness', models: ['m2'] })
+  })
+})
+
+describe('routeRequest — accessory requests (ROUT-1110)', () => {
+  it('tells the policies the request is accessory, from the mark on its trace', async () => {
+    mockModels([makeModel('m1'), makeModel('m2')])
+    mockIsAllowed.mockResolvedValue(true as never)
+    mockLlmPolicy.mockResolvedValue({ routing: [{ model: 'm1', point: 1 }, { model: 'm2', point: 0 }] })
+    openTrace('t-aux')
+    setTraceAuxiliary('t-aux', 'title')
+    openTrace('t-work')
+    const router = makeRouter(['m1', 'm2'], [{ type: 'llm', enabled: true, config: { routingModelId: 'm1' } }])
+    await routeRequest(request, router, undefined, undefined, undefined, 't-aux')
+    await routeRequest(request, router, undefined, undefined, undefined, 't-work')
+    expect(mockLlmPolicy.mock.calls.map(c => c[0].auxiliary)).toEqual(['title', undefined])
+    resetTraceStore()
+  })
+})
+
+describe('quota last resort (ROUT-1059)', () => {
+  const quotaRouter = (modelIds: string[], extra: Partial<RouterConfig> = {}, policies: any[] = []): RouterConfig => ({ ...makeRouter(modelIds, policies), ...extra })
+  // A deterministic score: the first model is the favourite (ties between models would be broken at random).
+  const favourFirst = (ids: string[]) => mockCheapestPolicy.mockResolvedValue({ routing: ids.map((model, i) => ({ model, point: 0.9 - i * 0.4 })) } as never)
+
+  it('a subscription model goes last while a pay-per-use model is available (Claude listed first)', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom'), makeModel('ollama', 'ollama')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'deepseek', 'ollama'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'deepseek', 'ollama'], { quotaLastResort: true }, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models.map(m => m.model)).toEqual(['deepseek', 'ollama', 'claude'])
+  })
+
+  it('weights decrease strictly over the merged list, so the candidate loop tries every kept model before a demoted one', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('copilot', 'github-copilot'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'copilot', 'deepseek'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'copilot', 'deepseek'], { quotaLastResort: true }, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models[0]!.model).toBe('deepseek')
+    const tried: string[] = []
+    await runCandidateLoop(result.models, async (c) => { tried.push(c.model); return false }, () => {})
+    expect(tried).toEqual(result.models.map(m => m.model))
+    expect(tried[0]).toBe('deepseek')
+  })
+
+  it('without the flag the order is unchanged (absent = false, existing routers do not move)', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    favourFirst(['claude', 'deepseek'])
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'deepseek'], {}, [{ type: 'cheapest', enabled: true }]))
+
+    expect(result.models.map(m => m.model)).toEqual(['claude', 'deepseek'])
+  })
+
+  it('a model the request names explicitly is not demoted, and wins when the policy prefers it', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'claude' }, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('claude')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
+  })
+
+  it('a quota model named by its upstream name (no connection prefix) is not demoted either (ROUT-1029)', async () => {
+    mockModels([{ ...makeModel('anthropic-oauth/claude-sonnet-5-5', 'anthropic-oauth'), upstreamModelId: 'claude-sonnet-5-5' }, makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'claude-sonnet-5-5' }, quotaRouter(['anthropic-oauth/claude-sonnet-5-5', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('anthropic-oauth/claude-sonnet-5-5')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')).toBeUndefined()
+  })
+
+  it('a quota model that the request does not name is still demoted under the same policy', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    const result = await routeRequest({ ...request, model: 'deepseek' }, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }, [{ type: 'model-preference', enabled: true }]), undefined, emit)
+
+    expect(result.models[0]!.model).toBe('deepseek')
+    expect(emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')?.details.model).toBe('claude')
+  })
+
+  it('when only quota models remain they are served, never removed', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('copilot', 'github-copilot')])
+    mockIsAllowed.mockResolvedValue(true)
+
+    const result = await routeRequest(request, quotaRouter(['claude', 'copilot'], { quotaLastResort: true }))
+
+    expect(result.models.map(m => m.model).sort()).toEqual(['claude', 'copilot'])
+  })
+
+  it('traces router:quota-model with the model, its connection and the reason', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const emit = vi.fn()
+
+    await routeRequest(request, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }), undefined, emit)
+
+    const entry = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:quota-model')
+    expect(entry?.details).toEqual({ model: 'claude', connection: 'conn-claude', reason: 'subscription' })
+    const demotes = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'router:demotes')
+    expect(demotes?.details.demoted).toEqual({ claude: ['quota-last-resort'] })
+  })
+
+  it('a connection with quotaBased false is pay-per-use even on a subscription provider', async () => {
+    mockModels([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockIsAllowed.mockResolvedValue(true)
+    const connections = [
+      { id: 'conn-claude', providerId: 'anthropic-oauth', label: 'c', credentials: {}, enabled: true, quotaBased: false },
+      { id: 'conn-deepseek', providerId: 'custom', label: 'd', credentials: {}, enabled: true },
+    ]
+    const { instances } = splitModelsIntoInstancesConnections([makeModel('claude', 'anthropic-oauth'), makeModel('deepseek', 'custom')])
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'connections' ? connections : key === 'instances' ? instances : []) as never)
+
+    const emit = vi.fn()
+    const result = await routeRequest(request, quotaRouter(['claude', 'deepseek'], { quotaLastResort: true }), undefined, emit)
+
+    const messages = emit.mock.calls.map((c: any) => c[0].message)
+    expect(messages).not.toContain('router:quota-model')
+    expect(messages).not.toContain('router:demotes')
+    expect(result.models.map(m => m.model).sort()).toEqual(['claude', 'deepseek'])
   })
 })

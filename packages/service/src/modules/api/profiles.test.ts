@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import Fastify from 'fastify'
 
-vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), getOrCreateSecret: vi.fn() }))
+vi.mock('../config/loader.js', async (importOriginal) => ({ ...(await importOriginal<typeof import('../config/loader.js')>()), readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(), getOrCreateSecret: vi.fn() }))
 vi.mock('../auth/jwt.js', () => ({
   createSessionToken: vi.fn(() => 'test-jwt'),
   verifyToken: vi.fn(),
@@ -10,11 +10,14 @@ vi.mock('../auth/jwt.js', () => ({
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
 
 import { apiRoutes } from './api.js'
-import { readConfig, writeConfig } from '../config/loader.js'
+import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
 import { verifyToken } from '../auth/jwt.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockWriteConfig = vi.mocked(writeConfig as (key: string, value: any) => Promise<void>)
+const mockUpdateConfig = vi.mocked(updateConfig as any)
+vi.mocked(updateConfig).mockImplementation(updateConfigVia(mockReadConfig, mockWriteConfig) as any)
 const mockVerifyToken = vi.mocked(verifyToken)
 
 afterEach(() => vi.clearAllMocks())
@@ -104,6 +107,79 @@ describe('window-pacing config on profiles (ROUT-572)', () => {
     expect(bad.statusCode).toBe(400)
     expect(bad.body).toContain('gain must be between 0.1 and 10')
     expect(bad.body).toContain('unknown setting \\"gian\\"')
+  })
+})
+
+describe('inertia config on profiles (ROUT-1201)', () => {
+  const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Inertia', policies: [{ type: 'inertia', enabled: true, config }] })
+  it('POST accepts a valid config (201), rejects an invalid one with the field (400) and without profiles:manage is 403', async () => {
+    const app = await buildApp()
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode: 'savings', ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 2 }) })
+    expect(ok.statusCode).toBe(201)
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode: 'savings', ttlMinutes: 0, expectedCalls: 1.5 }) })
+    const denied = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCfg({ mode: 'savings', ttlMinutes: 10 }) })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('ttlMinutes must be between 1 and 60')
+    expect(bad.body).toContain('expectedCalls must be a whole number')
+    expect(denied.statusCode).toBe(403)
+  })
+})
+
+describe('inertia mode on profiles (ROUT-1214)', () => {
+  const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Inertia mode', policies: [{ type: 'inertia', enabled: true, config }] })
+  it('POST accepts always and savings (201), an unknown mode is 400 on mode, a role without profiles:manage is 403', async () => {
+    const app = await buildApp()
+    for (const mode of ['always', 'savings']) {
+      const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode }) })
+      expect(ok.statusCode).toBe(201)
+      expect(JSON.parse(ok.body).policies[0].config).toEqual({ mode })
+    }
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode: 'bogus' }) })
+    const denied = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCfg({ mode: 'always' }) })
+    await app.close()
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('mode must be one of always, savings')
+    expect(denied.statusCode).toBe(403)
+  })
+})
+
+describe('inertia mode required on profiles (ROUT-1270)', () => {
+  const body = (policy: Record<string, unknown>) => ({ kind: 'routing', label: 'Inertia req', policies: [{ type: 'inertia', ...policy }] })
+  const missing = [{ enabled: true }, { enabled: true, config: { ttlMinutes: 10 } }, { enabled: true, config: { mode: null } }, { enabled: true, config: { mode: 'foo' } }]
+  it('POST and PATCH refuse an enabled inertia without a valid mode (400 on policies[0].config.mode), accept always and a disabled one, 403 without profiles:manage', async () => {
+    const app = await buildApp()
+    for (const policy of missing) {
+      const post = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: body(policy) })
+      expect(post.statusCode).toBe(400)
+      expect(JSON.parse(post.body)).toMatchObject({ error: 'validation_failed', fields: [{ path: 'policies[0].config.mode' }] })
+      const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies: [{ type: 'inertia', ...policy }] } })
+      expect(patch.statusCode).toBe(400)
+      expect(JSON.parse(patch.body)).toMatchObject({ error: 'validation_failed', fields: [{ path: 'policies[0].config.mode' }] })
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    for (const policy of [{ enabled: true, config: { mode: 'always' } }, { enabled: false }, { enabled: false, config: { mode: null } }]) {
+      expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: body(policy) })).statusCode).toBe(201)
+    }
+    const patchOk = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] } })
+    expect(patchOk.statusCode).toBe(200)
+    const denied = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:read', { profiles: [userProfile] }), payload: { policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] } })
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+  })
+})
+
+describe('legacy inertia without mode on profiles (ROUT-1270)', () => {
+  const legacy = { ...userProfile, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] }
+  it('PATCH without policies keeps the entry (200); PATCH changing another policy is 400 on the old entry mode', async () => {
+    const app = await buildApp()
+    const label = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [legacy] }), payload: { label: 'Renamed' } })
+    expect(label.statusCode).toBe(200)
+    expect(JSON.parse(label.body).policies).toEqual(legacy.policies)
+    const other = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [legacy] }), payload: { policies: [{ type: 'health', enabled: false }, legacy.policies[1]] } })
+    await app.close()
+    expect(other.statusCode).toBe(400)
+    expect(JSON.parse(other.body).fields).toEqual([{ path: 'policies[1].config.mode', message: 'mode is required when the policy is enabled: always or savings' }])
   })
 })
 
@@ -203,6 +279,82 @@ describe('POST /api/profiles', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(400)
+    // ROUT-1236: the sentence stays in error, the field is added.
+    expect(res.json()).toEqual({ error: expect.stringContaining('ghost'), fields: [{ path: 'policies', message: 'not in the model registry' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('PATCH with only removals (null) is applied: the undo of a first-time value (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [{ ...userProfile, rankingAlgorithm: 'default' }] }), payload: { rankingAlgorithm: null } })
+    const other = await app.inject({ method: 'PATCH', url: '/api/profiles/o1', headers: authWith('profiles:manage', { profiles: [optimizerProfile] }), payload: { rankingAlgorithm: null } })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect(res.json()).not.toHaveProperty('rankingAlgorithm')
+    expect(mockWriteConfig).toHaveBeenCalledWith('profiles', [expect.not.objectContaining({ rankingAlgorithm: expect.anything() })])
+    // A routing-only field on another kind is still refused.
+    expect(other.statusCode).toBe(400)
+  })
+
+  it('PATCH traceContent null on a capturing profile needs trace:capture like false (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const capturing = { ...userProfile, traceContent: true }
+    const no = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [capturing] }), payload: { traceContent: null } })
+    expect(no.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    const yes = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [capturing] }), payload: { traceContent: null } })
+    await app.close()
+    expect(yes.statusCode).toBe(200)
+    expect(yes.json()).not.toHaveProperty('traceContent')
+  })
+
+  it('PATCH errors that had no field now name it, and nothing is written (ROUT-1236)', async () => {
+    const app = await buildApp()
+    const send = (id: string, payload: object, profiles: object[]) =>
+      app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith('profiles:manage', { profiles }), payload })
+    const ranking = await send('u1', { rankingAlgorithm: 'decision-model' }, [userProfile])
+    const privacy = await send('o1', { label: 'X', privacyRequirements: { minTier: 'standard' } }, [optimizerProfile])
+    const guardrails = await send('s1', { guardrails: { rules: [{ type: 'topic', enabled: true, target: 'request', config: { modelId: 'ghost/judge', allowedTopics: 'a' } }] } }, [securityProfile])
+    await app.close()
+    expect(ranking.statusCode).toBe(400)
+    expect(ranking.json()).toEqual({ error: 'rankingDecision.model is required with the decision-model ranking algorithm', fields: [{ path: 'rankingDecision', message: 'rankingDecision.model is required with the decision-model ranking algorithm' }] })
+    expect(privacy.statusCode).toBe(400)
+    expect(privacy.json()).toEqual({ error: 'privacy_requirements_routing_only', fields: [{ path: 'privacyRequirements', message: 'applies to routing profiles only' }] })
+    expect(guardrails.statusCode).toBe(400)
+    expect(guardrails.json()).toEqual({ error: expect.stringContaining('ghost/judge'), fields: [{ path: 'guardrails', message: 'not in the model registry' }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['u1', { guardrails: { rules: [] } }, 'guardrails', 'field_not_in_kind'],
+    ['u1', { label: 'Kept', guardrails: { rules: [] } }, 'guardrails', 'field_not_in_kind'],
+    ['o1', { privacyRequirements: { minTier: 'standard' } }, 'privacyRequirements', 'privacy_requirements_routing_only'],
+    ['o1', { label: 'Kept', selector: 'argmax' }, 'selector', 'field_not_in_kind'],
+    ['s1', { optimizers: { steps: [] } }, 'optimizers', 'field_not_in_kind'],
+    ['s1', { traceContent: null }, 'traceContent', 'field_not_in_kind'],
+  ])('PATCH %s with %j: a field of another kind is a 400 naming it, nothing written (ROUT-1236)', async (id, payload, field, error) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: `/api/profiles/${id}`, headers: authWith(['profiles:manage', 'trace:capture'], { profiles: [userProfile, optimizerProfile, securityProfile] }), payload })
+    await app.close()
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({ error, fields: [{ path: field, message: expect.any(String) }] })
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it.each([100, 120001, 1500.5, '2000'])('rejects an llm policy timeoutMs of %s with the error contract, on create and update (ROUT-1118)', async (timeoutMs) => {
+    const app = await buildApp()
+    const policies = [{ type: 'llm', enabled: true, config: { timeoutMs } }]
+    const create = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: { kind: 'routing', label: 'Slow', policies } })
+    const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies } })
+    await app.close()
+    for (const res of [create, patch]) {
+      expect(res.statusCode).toBe(400)
+      const body = JSON.parse(res.body)
+      expect(body.error).toBe('validation_failed')
+      expect(body.fields).toEqual([{ path: 'policies[0].config.timeoutMs', message: expect.any(String) }])
+      expect(body.message).toContain('policies[0].config.timeoutMs')
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
   it('fills routing defaults when only kind and label are sent', async () => {
@@ -440,7 +592,7 @@ describe('PATCH /api/profiles/:id', () => {
     await app.close()
     for (const res of [patch, create]) {
       expect(res.statusCode).toBe(400)
-      expect(JSON.parse(res.body).error.fieldErrors.selector).toEqual([message])
+      expect(JSON.parse(res.body)).toEqual({ error: 'validation_failed', message: `Invalid profile: selector: ${message}`, fields: [{ path: 'selector', message }] })
     }
   })
 
@@ -532,6 +684,15 @@ describe('PUT /api/routers/:id/profiles', () => {
     await app.close()
     expect(res.statusCode).toBe(200)
     expect(JSON.parse(res.body).routingProfileId).toBe('u1')
+  })
+
+  it('forbids without router:write (403) and writes nothing', async () => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/routers/p1/profiles', headers: authWith('router:read', { routers: [router], profiles: [userProfile] }), payload: { routing: 'u1' } })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalledWith('routers', expect.anything())
+    expect(mockUpdateConfig).not.toHaveBeenCalled()
   })
 
   it('assigns all three kinds in one call', async () => {
@@ -740,6 +901,51 @@ describe('routing profile callConfig', () => {
     await app.close()
     expect(bad.statusCode).toBe(400)
     expect(forbidden.statusCode).toBe(403)
+  })
+})
+
+describe('routing profile callConfig.fixedEffortPerTask (ROUT-1132)', () => {
+  const CC = { enabled: true, fixedEffortPerTask: true, policies: [{ type: 'tokens', enabled: true }], tiers: { low: { effort: 'low' }, high: { effort: 'high' } } }
+  /** A user with a built-in role (no custom role stored). */
+  function authAs(roleId: string, data: Record<string, any[]> = {}) {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      return data[type] ?? []
+    })
+    return { authorization: 'Bearer valid-jwt-token' }
+  }
+  const patch = async (headers: Record<string, string>, payload: unknown) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers, payload: payload as object })
+    await app.close()
+    return res
+  }
+
+  it('is saved and read back; an absent field stays absent', async () => {
+    const saved = await patch(authAs('operator', { profiles: [structuredClone(userProfile)] }), { callConfig: CC })
+    expect(saved.statusCode).toBe(200)
+    expect(JSON.parse(saved.body).callConfig.fixedEffortPerTask).toBe(true)
+    const app = await buildApp()
+    const got = await app.inject({ method: 'GET', url: '/api/profiles/u1', headers: authAs('viewer', { profiles: [{ ...userProfile, callConfig: CC }] }) })
+    await app.close()
+    expect(JSON.parse(got.body).callConfig.fixedEffortPerTask).toBe(true)
+    const { fixedEffortPerTask: _f, ...off } = CC
+    const absent = await patch(authAs('admin', { profiles: [structuredClone(userProfile)] }), { callConfig: off })
+    expect(absent.statusCode).toBe(200)
+    expect('fixedEffortPerTask' in JSON.parse(absent.body).callConfig).toBe(false)
+  })
+
+  it('a value that is not a boolean is a 400 invalid_call_config on its path', async () => {
+    const res = await patch(authAs('admin', { profiles: [structuredClone(userProfile)] }), { callConfig: { ...CC, fixedEffortPerTask: 'yes' } })
+    expect(res.statusCode).toBe(400)
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'invalid_call_config', fields: [{ path: 'fixedEffortPerTask' }] })
+  })
+
+  it('needs profiles:manage: viewer 403, operator and admin 200', async () => {
+    for (const [role, status] of [['viewer', 403], ['operator', 200], ['admin', 200]] as const) {
+      expect((await patch(authAs(role, { profiles: [structuredClone(userProfile)] }), { callConfig: CC })).statusCode).toBe(status)
+    }
   })
 })
 

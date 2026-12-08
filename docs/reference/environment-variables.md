@@ -14,7 +14,7 @@ Environment variables override corresponding settings from `settings.json` and a
 | `ROUTERLY_HOME` | `~/.routerly` | Root directory for the **service** config and data (set automatically by the installer in the daemon unit). CLI auth tokens are always stored in `~/.routerly/cli/` regardless of this value. |
 | `ROUTERLY_PORT` | `3000` (or from `settings.json`) | TCP port the service listens on. Overrides `port` in settings |
 | `ROUTERLY_HOST` | `0.0.0.0` (or from `settings.json`) | Bind address. Overrides `host` in settings |
-| `ROUTERLY_PUBLIC_URL` | `http://localhost:3000` | Externally reachable URL. Overrides `publicUrl` in settings |
+| `ROUTERLY_PUBLIC_URL` | not set | Installer only: stored as `publicUrl` in a new `settings.json`, like `--public-url`. Without it no `publicUrl` is written and client addresses follow the address used to reach Routerly |
 | `ROUTERLY_LOG_LEVEL` | `info` | Log verbosity. Overrides `logLevel` in settings. Values: `error`, `warn`, `info`, `debug` |
 | `NODE_ENV` | `development` | Set to `production` for production deployments (affects error verbosity and logging format) |
 

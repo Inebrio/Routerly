@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
   'exception_not_found',
   'optimizer_runtime_unavailable',
   'timeline_entry_not_found',
+  'usage_read_failed',
   'connection_without_catalog',
   'authorization_expired',
   'github_unreachable',
@@ -21,6 +22,7 @@ export const API_ERROR_CODES = [
   'spend_group_router_taken',
   'spend_group_router_unsupported',
   'router_not_found',
+  'profile_not_found',
   'sso_disabled',
   'sso_failed',
   'sso_no_group',
@@ -64,8 +66,12 @@ export const API_ERROR_CODES = [
   'integration_not_found',
   'integration_exists',
   'security_disable_unconfirmed',
+  'data_loss_unconfirmed',
   'oauth_token_whitespace',
   'api_key_required',
+  'routing_profile_unsupported',
+  'revision_conflict',
+  'mcp_oauth_unsupported',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

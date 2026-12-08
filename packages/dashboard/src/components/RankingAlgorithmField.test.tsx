@@ -10,6 +10,11 @@ vi.mock('../api', () => ({
     { id: 'jev', name: 'Jev', provider: 'typesafe', capabilities: { decision: true } },
     { id: 'jev2', name: 'Jev 2', provider: 'typesafe', capabilities: { decision: true } },
     { id: 'gpt', name: 'GPT', provider: 'openai' },
+    { id: 'ollama/qwen', name: 'Qwen', provider: 'ollama', capabilities: { decision: true } },
+  ]),
+  getProviderDescriptors: vi.fn(async () => [
+    { id: 'typesafe', label: 'TypeSafe', nativeCapabilities: { decision: true } },
+    { id: 'ollama', label: 'Ollama', nativeCapabilities: {} },
   ]),
 }));
 
@@ -91,5 +96,31 @@ describe('RankingAlgorithmField — non routable decision models (ROUT-898)', ()
     expect(await screen.findByText(/could not load the models/i)).toBeInTheDocument();
     expect(screen.getByTitle('jev')).toBeInTheDocument();
     expect(screen.queryByText('Not found')).toBeNull();
+  });
+});
+
+describe('RankingAlgorithmField — data notice follows the chosen model (ROUT-1016)', () => {
+  const thirdParty = /shared with a third party/;
+  const viaChat = /answers through a chat provider/;
+  it('a local Ollama decision model gets the via-chat notice, not the third-party one', async () => {
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'ollama/qwen' }} onChange={vi.fn()} onDecisionChange={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText(viaChat)).toBeInTheDocument());
+    expect(screen.queryByText(thirdParty)).toBeNull();
+  });
+  it('a TypeSafe decision model keeps the third-party notice', async () => {
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev' }} onChange={vi.fn()} onDecisionChange={vi.fn()} />);
+    await screen.findByText(thirdParty);
+    await new Promise(r => setTimeout(r, 20));
+    expect(screen.queryByText(viaChat)).toBeNull();
+  });
+  it('a mixed list shows both notices', async () => {
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'jev', fallbackModelIds: ['ollama/qwen'] }} onChange={vi.fn()} onDecisionChange={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText(viaChat)).toBeInTheDocument());
+    expect(screen.getByText(thirdParty)).toBeInTheDocument();
+  });
+  it('read-only shows no data notice (unchanged)', async () => {
+    render(<RankingAlgorithmField value="decision-model" decision={{ model: 'ollama/qwen' }} readOnly source="profile" />);
+    await new Promise(r => setTimeout(r, 20));
+    expect(screen.queryByRole('note')).toBeNull();
   });
 });

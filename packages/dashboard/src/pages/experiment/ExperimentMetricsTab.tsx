@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { BarChart3 } from 'lucide-react';
 import {
   getExperimentMetrics, getRouters,
   type ExperimentMetrics, type ExperimentVariantMetrics, type Router,
 } from '../../api';
 import { DateRangePicker, PRESETS, type DateRange } from '../../components/DateRangePicker';
+import { EmptyState } from '../../components/EmptyState';
 import { useExperiment } from './ExperimentLayout';
 
 const fmtCost = (n: number) => `$${n < 0.01 && n > 0 ? n.toFixed(5) : n.toFixed(2)}`;
@@ -38,7 +40,8 @@ export function ExperimentMetricsTab() {
 
   // The same picker Overview and Usage carry, so a window means the same thing
   // everywhere; an experiment defaults to its whole history.
-  const [range, setRange] = useState<DateRange>(() => PRESETS.find(p => p.label === 'All time')!.range());
+  const allTime = () => PRESETS.find(p => p.label === 'All time')!.range();
+  const [range, setRange] = useState<DateRange>(allTime);
   const [metrics, setMetrics] = useState<ExperimentMetrics | null>(null);
   const [routers, setRouters] = useState<Router[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,6 +80,9 @@ export function ExperimentMetricsTab() {
   const cheapest = rowOf(bestCost);
   const fastest = rowOf(bestLatency);
   const topScore = rowOf(bestScore);
+  // "All time" is the window without bounds, as on the router Dashboard tab.
+  const periodIsAll = !range.from && !range.to;
+  const uncounted = metrics?.uncountedRecords ?? 0;
 
   return (
     <>
@@ -96,9 +102,20 @@ export function ExperimentMetricsTab() {
           <BarChart3 size={40} />
           <p>{t('experiments.metrics.empty')}</p>
         </div>
+      ) : metrics?.totalCalls === 0 ? (
+        <EmptyState
+          icon={<BarChart3 size={40} />}
+          title={t('experiments.metrics.emptyWindow.title')}
+          description={t('experiments.metrics.countingRule')}
+          note={uncounted > 0 ? t('experiments.metrics.emptyWindow.uncounted', { count: uncounted }) : undefined}
+          actions={periodIsAll
+            ? <Link className="btn btn-primary" to={`/dashboard/routers/experiments/${experiment.id}/token`}>{t('experiments.metrics.emptyWindow.openToken')}</Link>
+            : <button type="button" className="btn btn-primary" onClick={() => setRange(allTime())}>{t('common.emptyDashboard.showAll')}</button>}
+        />
       ) : (
         <>
           <p className="section-desc" style={{ marginTop: 0 }}>
+            {t('experiments.metrics.countingRule')}{' '}
             {metrics && !metrics.ready
               ? t('experiments.metrics.notConclusive', { minSamples: metrics.minSamplesPerVariant })
               : ''}
@@ -124,8 +141,10 @@ export function ExperimentMetricsTab() {
               </thead>
               <tbody>
                 {rows.map(r => {
-                  const costGap = r.variantId === bestCost ? null : gap(r.avgCostPerCall, cheapest?.avgCostPerCall);
-                  const latencyGap = r.variantId === bestLatency ? null : gap(r.avgLatencyMs, fastest?.avgLatencyMs);
+                  // No call in the window: nothing was measured, so a dash, not a zero that reads as a result.
+                  const none = r.calls === 0;
+                  const costGap = none || r.variantId === bestCost ? null : gap(r.avgCostPerCall, cheapest?.avgCostPerCall);
+                  const latencyGap = none || r.variantId === bestLatency ? null : gap(r.avgLatencyMs, fastest?.avgLatencyMs);
                   const scoreGap = r.variantId === bestScore ? null : gap(r.avgScore, topScore?.avgScore);
                   return (
                     <tr key={r.variantId}>
@@ -148,19 +167,19 @@ export function ExperimentMetricsTab() {
                       </td>
                       <td style={{ textAlign: 'right' }}>{r.errors > 0 ? `${r.errors} (${fmtPct(r.errorRate)})` : '0'}</td>
                       <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>
-                        {r.inputTokens.toLocaleString()} / {r.outputTokens.toLocaleString()}
+                        {none ? '—' : `${r.inputTokens.toLocaleString()} / ${r.outputTokens.toLocaleString()}`}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{fmtCost(r.cost)}</td>
+                      <td style={{ textAlign: 'right' }}>{none ? '—' : fmtCost(r.cost)}</td>
                       <td style={{ textAlign: 'right', fontWeight: bestCost === r.variantId ? 600 : 400, color: bestCost === r.variantId ? 'var(--primary)' : undefined }}>
-                        {fmtCost(r.avgCostPerCall)}
+                        {none ? '—' : fmtCost(r.avgCostPerCall)}
                         {costGap && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>{costGap}</div>}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: bestLatency === r.variantId ? 600 : 400, color: bestLatency === r.variantId ? 'var(--primary)' : undefined }}>
-                        {fmtMs(r.avgLatencyMs)}
+                        {fmtMs(none ? undefined : r.avgLatencyMs)}
                         {latencyGap && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', fontWeight: 400 }}>{latencyGap}</div>}
                       </td>
-                      <td style={{ textAlign: 'right' }}>{fmtMs(r.p95LatencyMs)}</td>
-                      <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{fmtMs(r.avgTtftMs)}</td>
+                      <td style={{ textAlign: 'right' }}>{fmtMs(none ? undefined : r.p95LatencyMs)}</td>
+                      <td style={{ textAlign: 'right', color: 'var(--text-secondary)' }}>{fmtMs(none ? undefined : r.avgTtftMs)}</td>
                       <td style={{ textAlign: 'right', fontWeight: bestScore === r.variantId ? 600 : 400, color: bestScore === r.variantId ? 'var(--primary)' : undefined }}>
                         {r.avgScore !== undefined ? `${r.avgScore.toFixed(1)} / 10` : '—'}
                         {r.judgedCalls > 0 && (

@@ -13,27 +13,32 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { chatOutcome, messagesOutcome, StreamCallOutcome } from '../usage/call-outcome.js';
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
+AuxiliaryKind,
   ChatCompletionRequest,
   ChatCompletionResponse,
   ModelConfig,
   EffectiveModel,
   RouterConfig,
-  RouterToken,
   StreamChunk,
   CallType,
+  RoutingPurpose,
   MessagesRequest,
   MessagesResponse,
   CompactorCallStat,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
+import { outputTokensPerSec } from '@routerly/shared';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
-import { recordProviderQuota } from '../budget/provider-quota.js';
-import { trackUsage } from '../usage/tracker.js';
+import { recordProviderQuota, withQuotaPause, pauseContext } from '../budget/provider-quota.js';
+import { trackUsage, type TrackUsageParams } from '../usage/tracker.js';
+import type { RequestToken } from '../auth/request-token.js';
+import { readCacheUsage, type CacheUsage } from '../../lib/cache-usage.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { readConfig } from '../config/loader.js';
@@ -50,8 +55,10 @@ import type { TracePanel } from '../trace/store.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { resilienceKeys } from '../resilience/keys.js';
 import type { CallOptions } from '../provider/passthrough.js';
+import type { ConversationTurn } from '../routing/conversationCache.js';
 import { recordFault } from '../resilience/record.js';
 import { classifyUpstreamError, type UpstreamResponse } from '../resilience/classifier.js';
+import { toolUsageFlags } from '../routing/request-content.js';
 
 // ─── Tipi ────────────────────────────────────────────────────────────────────
 
@@ -61,6 +68,30 @@ type Logger = {
   error: (obj: object, msg?: string) => void;
 };
 
+/** Caller fields of a usage record, read from the call context: the one source for every write point (ROUT-1121). */
+export type CallerUsageFields = Pick<TrackUsageParams, 'token' | 'callConfig' | 'endUserId' | 'sessionId' | 'tags' | 'guardrailTriggered' | 'piiRedacted' | 'optimizerStats' | 'compactor' | 'conversationTurn' | 'orchestratorId' | 'taskId' | 'auxiliary' | 'routingReserve' | 'routedBy' | 'purpose'>;
+
+export function callerUsageFields(ctx: LLMCallContext): CallerUsageFields {
+  return {
+    token: ctx.token,
+    ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
+    ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
+    ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
+    ...(ctx.tags ? { tags: ctx.tags } : {}),
+    ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
+    ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
+    ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
+    ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
+    ...(ctx.conversationTurn ? { conversationTurn: ctx.conversationTurn } : {}),
+    ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
+    ...(ctx.taskId ? { taskId: ctx.taskId } : {}),
+    ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
+    ...(ctx.routingReserve ? { routingReserve: ctx.routingReserve } : {}),
+    ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+    ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+  };
+}
+
 /**
  * Contesto condiviso per ogni chiamata LLM.
  * Deve essere popolato dal chiamante (route o policy).
@@ -69,11 +100,21 @@ export interface LLMCallContext {
   routerId: string;
   router: RouterConfig;
   /** Token associato alla richiesta, per la gerarchia token > router > global */
-  token?: RouterToken;
+  /** Token the request authenticated with (with its experiment attribution, if any). */
+  token?: RequestToken;
   callType: CallType;
   traceId?: string;
+  /** Turn of the client request; set on client calls only and stored on their usage record. */
+  taskId?: string;
+  /**
+   * Kind of the accessory request this call belongs to (ROUT-1110). Needed on calls without a `traceId`, where the trace
+   * cannot tell; passed with a `traceId` too when the caller knows it (guardrail judges, ROUT-1297).
+   */
+  auxiliary?: AuxiliaryKind;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
+  /** Reserve that made this routing call: 1 = the first reserve, 0/absent = the main model (ROUT-1118). */
+  routingReserve?: number;
   /** Aborts the non-streaming upstream call (call-config policy attempt that ran out of time). */
   signal?: AbortSignal;
   /** End-user id from the OpenAI `user` field (#96) */
@@ -90,14 +131,16 @@ export interface LLMCallContext {
   optimizerStats?: OptimizerCallStat[];
   /** What the compactor did to this attempt's request */
   compactor?: CompactorCallStat;
-  /** Experiment that routed this call, and the variant it drew (T71) */
-  experiment?: { id: string; variantId: string };
+  /** Conversation the request belongs to (ROUT-1108): settled by the usage record of the answered call. */
+  conversationTurn?: ConversationTurn;
   /** Set when this call was forwarded through an Orchestrator (RTR-02) — the Orchestrator's own id. */
   orchestratorId?: string;
   /** Privacy requirements that apply on top of the router's own (e.g. the effective set a routing policy was handed). */
   privacyExtra?: PrivacyRequirements;
   /** Set when a passthrough exception rule picked this model. */
   routedBy?: 'exception';
+  /** Kind of routing policy behind a routing call (ROUT-1102): written on its trace entries and its usage record. */
+  purpose?: RoutingPurpose;
   /** Client request headers to forward to the provider (OpenAI lane; already filtered). */
   forwardHeaders?: Record<string, string>;
   /** True once the client has dropped its connection; lets a stream's usage record say it was cut (ROUT-563). */
@@ -136,13 +179,20 @@ function routerTimeoutMs(model: ModelConfig, ctx: LLMCallContext): number | unde
   return ms && WEB_PROVIDERS.has(model.provider) ? Math.max(ms, WEB_PROVIDER_MIN_TTFT_MS) : ms;
 }
 
-function callOptions(ctx: LLMCallContext, connectionId: string | undefined, signal?: AbortSignal): CallOptions {
+function callOptions(ctx: LLMCallContext, model: ModelConfig, signal?: AbortSignal): CallOptions {
+  const connectionId = (model as { connectionId?: string }).connectionId;
   return {
     ...(signal ? { signal } : {}),
     ...(ctx.forwardHeaders ? { headers: ctx.forwardHeaders } : {}),
     // Quota headers are read on every call (provider-reported limits), then forwarded as before.
-    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h); ctx.onUpstreamHeaders?.(h); },
+    onResponseHeaders: (h) => { if (connectionId) recordProviderQuota(connectionId, h, model.id); ctx.onUpstreamHeaders?.(h); },
     ...(ctx.callSettings ? { callSettings: ctx.callSettings.applied } : {}),
+    // Compat decisions of the provider profile (ROUT-1057, ROUT-1127) land in this call's trace, on the request panel.
+    onCompat: ({ kind, ...details }) => ctx.emit?.({
+      panel: getPanels(ctx.callType).req,
+      message: `compat:${kind}`,
+      details,
+    }),
   };
 }
 
@@ -240,8 +290,31 @@ export function upstreamResponseFromError(err: unknown): UpstreamResponse | unde
     try { body = wireErrorBody(JSON.parse(msg.slice(msg.indexOf('{', m.index)))); } catch { body = { error: { message: msg } }; }
     return { status: Number(m[1]), body };
   }
-  const headers = e.headers && typeof e.headers === 'object' ? (e.headers as Record<string, string>) : undefined;
+  // SDK versions differ: a plain record (Anthropic 0.39) or a Headers object (newer ones).
+  const rawHeaders = e.headers;
+  const headers = rawHeaders instanceof Headers ? Object.fromEntries(rawHeaders.entries()) : rawHeaders && typeof rawHeaders === 'object' ? (rawHeaders as Record<string, string>) : undefined;
   return { status: e.status, ...(headers ? { headers } : {}), ...(e.error !== undefined ? { body: wireErrorBody(e.error) } : {}) };
+}
+
+/**
+ * The fault of a failed adapter call. The quota headers of the error answer are read like those of a success
+ * (a 429 carries the account's windows), and a rate-limit also gets the end of its pause as the provider
+ * declared it (ROUT-1199). `/passthrough` and `count_tokens` do not come through here: no model or no upstream call.
+ */
+export function faultFromError(model: ModelConfig, err: unknown): ResilienceFault {
+  const response = upstreamResponseFromError(err);
+  const connectionId = (model as { connectionId?: string }).connectionId;
+  if (connectionId && response?.headers) recordProviderQuota(connectionId, response.headers, model.id);
+  return withQuotaPause(classifyUpstreamError(err, response), response?.headers, pauseContext(model));
+}
+
+/**
+ * HTTP status an upstream error carries, for the usage record (ROUT-1098). Undefined when it carries none
+ * (dropped connection, SSE error event without status): the record then says "unknown", never a guess.
+ */
+export function errorStatusOf(err: unknown): { errorStatus: number } | Record<string, never> {
+  const status = upstreamResponseFromError(err)?.status;
+  return typeof status === 'number' ? { errorStatus: status } : {};
 }
 
 /**
@@ -411,6 +484,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       details: { modelId: model.id, reason },
     });
     await trackUsage({
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens: 0,
@@ -419,10 +493,7 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       outcome: 'error',
       errorMessage: 'budget_exceeded',
       callType,
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     budgetExceededKeys.add(budgetKey);
     emitEvent('budget.exceeded', 'critical', { routerId, modelId: model.id, reason, ...(traceId !== undefined ? { traceId } : {}) }, { ...(ctx.log ? { log: ctx.log } : {}) }).catch(() => {});
@@ -457,6 +528,20 @@ export async function checkBudget(model: ModelConfig, ctx: LLMCallContext): Prom
       }
     }).catch(() => {});
   }
+}
+
+/**
+ * Settles with `call`, or rejects as soon as `signal` aborts. Adapters cancel their own request on the
+ * signal; this holds the caller's time budget also for steps they cannot cancel (token exchange, web sessions).
+ */
+function abortable<T>(call: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
+  if (!signal) return call;
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = (): void => reject(signal.reason);
+    if (signal.aborted) onAbort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+    call.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
+  });
 }
 
 // ─── API pubblica ─────────────────────────────────────────────────────────────
@@ -504,6 +589,7 @@ export async function llmChat(
       ...(request.max_tokens != null ? { maxTokens: request.max_tokens } : {}),
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
     },
     // Prompt text: dropped by publishTrace unless the router opted in. Extra calls
     // (routing, guardrail, judge) carry their whole prompt; the main completion is
@@ -519,19 +605,20 @@ export async function llmChat(
   });
 
   // Non-streaming: first byte ≡ full response, so the router timeout bounds the whole attempt.
-  // ponytail: race only — the underlying fetch lives on until the SDK timeout; AbortSignal would cancel it.
+  // ponytail: the router timeout is a race only — the underlying fetch lives on until the SDK timeout.
   const chatTimeoutMs = routerTimeoutMs(model, ctx);
   let chatTimer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const call = adapter.chatCompletion(request, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, ctx.signal));
-    const response = chatTimeoutMs
-      ? await Promise.race([
+    const call = adapter.chatCompletion(request, model, callOptions(ctx, model, ctx.signal));
+    const bounded = chatTimeoutMs
+      ? Promise.race([
           call,
           new Promise<never>((_, reject) => {
             chatTimer = setTimeout(() => reject(new Error(`Response timeout after ${chatTimeoutMs}ms`)), chatTimeoutMs);
           }),
         ]).finally(() => clearTimeout(chatTimer))
-      : await call;
+      : call;
+    const response = await abortable(bounded, ctx.signal);
     const latencyMs = Date.now() - t0;
     const responseText = isExtraCall
       ? (response.choices?.[0]?.message?.content ?? undefined)
@@ -540,12 +627,11 @@ export async function llmChat(
 
     const inputTokens = response.usage?.prompt_tokens ?? 0;
     const outputTokens = response.usage?.completion_tokens ?? 0;
-    const cachedTokens = response.usage?.prompt_tokens_details?.cached_tokens ?? 0;
-    const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
-
+    // Only what the provider reported: an absent cache field stays absent (ROUT-1135).
+    const cache = readCacheUsage(response.usage);
+    const cachedTokens = cache.cachedInputTokens ?? 0;
     // Calculate costs
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-    const cacheCreationTokens = (response.usage as any)?.prompt_tokens_details?.cache_creation_tokens ?? 0;
+    const cacheCreationTokens = cache.cacheCreationInputTokens ?? 0;
     const plainInput = inputTokens - cachedTokens - cacheCreationTokens;
     // ponytail: input/output splits below are display-only for the trace panel; the
     // authoritative total is calculateCost (single cost implementation, cache-creation aware).
@@ -553,6 +639,7 @@ export async function llmChat(
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedTokens, cacheCreationTokens);
+    const outcome = chatOutcome(response);
 
     emit?.({
       panel: res,
@@ -560,12 +647,14 @@ export async function llmChat(
       details: {
         modelId: model.id,
         ...(isExtraCall ? { callType } : {}),
+        ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+        ...outcome,
         // No usage from the provider: the trace says "unknown", never a measured 0 (ROUT-663).
         ...(response.usage === undefined
           ? { tokensUnknown: true }
-          : { inputTokens, cachedInputTokens: cachedTokens, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
+          : { inputTokens, ...cache, outputTokens, inputCostUsd, outputCostUsd, totalCostUsd }),
+        // Not streamed: no first token and no generation speed (ROUT-1297).
         latencyMs,
-        ttftMs: latencyMs,  // non-streaming: tutta la latenza ≡ TTFT
         inputPerMillion: rates?.inputPerMillion,
         outputPerMillion: rates?.outputPerMillion,
       },
@@ -580,33 +669,20 @@ export async function llmChat(
         : {}),
     });
 
-    const cachedInputTokens = cachedTokens;
-    const cacheCreationInputTokens = cacheCreationTokens;
     await trackUsage({
+      ...toolUsageFlags(request),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens,
       outputTokens,
       ...(response.usage === undefined ? { tokensUnknown: true } : {}),
-      ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
-      ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
+      ...cache,
       latencyMs,
-      ttftMs: latencyMs,     // non-streaming: tutta la latenza ≡ TTFT
       outcome: 'success',
       callType,
-      ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+      ...outcome,
     }).catch(() => {});
 
     handleProviderResult(model, true, undefined, routerId, log);
@@ -618,15 +694,18 @@ export async function llmChat(
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    // A scoring (routing) failure says nothing about the model as a completion target: keep it out of the health store.
-    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
-    if (callType !== 'routing') handleProviderResult(model, false, fault, routerId, log);
+    // Every call records its outcome, routing included (ROUT-1086): a 429 on a routing call cools the connection down
+    // like a completion does. Our own deadline (the caller aborted the signal) says nothing about the provider: not recorded.
+    const fault = faultFromError(model, err);
+    if (ctx.signal?.aborted !== true) handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
+      ...toolUsageFlags(request, fault),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens: 0,
@@ -634,21 +713,10 @@ export async function llmChat(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...errorStatusOf(err),
       ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
-      ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
 
     throw err;
@@ -666,6 +734,19 @@ export interface StreamResult {
    * del generator garantisce comunque il tracciamento usage.
    */
   chunks: AsyncGenerator<StreamChunk>;
+}
+
+/**
+ * An output chunk carries part of the answer: text, thinking, or a tool call (name or arguments). A role-only,
+ * usage-only or stop chunk is not output. Same definition as `isOutputEvent` of the native Anthropic lane (ROUT-1297).
+ */
+export function isOutputChunk(chunk: StreamChunk): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const delta = (chunk as any)?.choices?.[0]?.delta as any;
+  if (!delta) return false;
+  return (typeof delta.content === 'string' && delta.content !== '')
+    || (typeof delta.thinking === 'string' && delta.thinking !== '')
+    || (Array.isArray(delta.tool_calls) && delta.tool_calls.some((t: any) => t?.function?.name || t?.function?.arguments)); // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 /**
@@ -707,6 +788,7 @@ export async function llmStream(
       ...(request.max_tokens != null ? { maxTokens: request.max_tokens } : {}),
       ...(request.temperature != null ? { temperature: request.temperature } : {}),
       ...callSettingsDetail(ctx),
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
     },
   });
 
@@ -718,7 +800,7 @@ export async function llmStream(
 
   // Aborted when the client drops mid-stream, so the upstream stops generating (ROUT-809).
   const upstream = new AbortController();
-  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, (model as { connectionId?: string }).connectionId, upstream.signal))[Symbol.asyncIterator]();
+  const iter = adapter.streamCompletion(streamRequest, model, callOptions(ctx, model, upstream.signal))[Symbol.asyncIterator]();
 
   // Web providers run a multi-request handshake (sentinel/PoW, org + conversation setup) before
   // the first chunk (~4 s), so the router default would always time out. 0 stays "disabled".
@@ -745,22 +827,21 @@ export async function llmStream(
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
     log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-    const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+    const fault = faultFromError(model, err);
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
+      ...toolUsageFlags(request, fault),
+      ...callerUsageFields(ctx),
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
       outcome: isTtftTimeout || isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...errorStatusOf(err),
       ...(fault.category === 'content-safety' ? { moderationRefusal: true as const } : {}),
       callType,
-      ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     throw err;
   }
@@ -771,25 +852,35 @@ export async function llmStream(
   async function* makeGenerator(): AsyncGenerator<StreamChunk> {
     let inputTokens = 0;
     let outputTokens = 0;
-    let cachedInputTokens = 0;
-    let cacheCreationInputTokens = 0;
+    let cache: CacheUsage = {};
     let thinkingAccum = '';
     let thinkingEmitted = false;
     let contentAccum = '';
     let usageSeen = false;
     let outcome: 'success' | 'error' = 'success';
+    let streamErrorStatus: { errorStatus?: number } = {};
     let errorMessage: string | undefined;
     let moderationRefusal = false;
+    // First output chunk and output chunk count, for the record's ttft and generation speed (ROUT-1297).
+    let firstOutputAt: number | undefined;
+    let outputChunks = 0;
+    let reasoningTokens = 0;
+    const streamOutcome = new StreamCallOutcome();
 
-    function processChunk(chunk: StreamChunk): void {
+    function processChunk(chunk: StreamChunk, at: number): void {
+      streamOutcome.observe(chunk);
+      if (isOutputChunk(chunk)) {
+        outputChunks++;
+        firstOutputAt ??= at;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const u = (chunk as any).usage;
       if (u) {
         usageSeen = true;
         inputTokens = u.prompt_tokens ?? inputTokens;
         outputTokens = u.completion_tokens ?? outputTokens;
-        cachedInputTokens = u.prompt_tokens_details?.cached_tokens ?? cachedInputTokens;
-        cacheCreationInputTokens = u.prompt_tokens_details?.cache_creation_tokens ?? cacheCreationInputTokens;
+        reasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? reasoningTokens;
+        cache = { ...cache, ...readCacheUsage(u) };
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const delta = (chunk as any)?.choices?.[0]?.delta as any;
@@ -812,12 +903,12 @@ export async function llmStream(
 
     try {
       if (!firstChunk.done) {
-        processChunk(firstChunk.value);
+        processChunk(firstChunk.value, t0 + ttftMs);
         yield firstChunk.value;
 
         let next = await iter.next();
         while (!next.done) {
-          processChunk(next.value);
+          processChunk(next.value, Date.now());
           yield next.value;
           next = await iter.next();
         }
@@ -841,11 +932,12 @@ export async function llmStream(
       emit?.({
         panel: res,
         message: 'model:error',
-        details: { modelId: model.id, error: errorMessage, latencyMs: Date.now() - t0 },
+        details: { modelId: model.id, error: errorMessage, latencyMs: Date.now() - t0, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) },
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
-      const fault = classifyUpstreamError(err, upstreamResponseFromError(err));
+      const fault = faultFromError(model, err);
+      streamErrorStatus = errorStatusOf(err);
       if (fault.category === 'content-safety') moderationRefusal = true;
       handleProviderResult(model, false, fault, routerId, log);
       throw err;
@@ -859,34 +951,40 @@ export async function llmStream(
         inputTokens = estimateTokens(JSON.stringify(request.messages ?? []));
         outputTokens = estimateTokens(contentAccum + thinkingAccum);
       }
+      const outputTtftMs = firstOutputAt !== undefined ? firstOutputAt - t0 : undefined;
+      // Reasoning the provider counted but did not stream as thinking came before the first output chunk.
+      const hiddenReasoningTokens = !thinkingAccum && reasoningTokens > 0 ? reasoningTokens : 0;
+      const streamed = outputTtftMs !== undefined ? { ttftMs: outputTtftMs, outputChunks, ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}) } : {};
       if (outcome === 'success') {
-        const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
+        const speed = outputTokensPerSec({ outputTokens, latencyMs, ...streamed, tokensUnknown, outcome });
 
         // Calculate costs
-        const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
+        const plainInput = inputTokens - (cache.cachedInputTokens ?? 0) - (cache.cacheCreationInputTokens ?? 0);
         const rates = model.cost && ratesFor(model.cost, inputTokens);
         const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
         const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
+        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
 
         emit?.({
           panel: res,
           message: 'model:success',
           details: {
             modelId: model.id,
+            ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+            ...streamOutcome.facts(),
             ...(tokensUnknown
               ? { tokensUnknown: true }
               : {
                   inputTokens,
-                  cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
+                  ...cache,
                   outputTokens,
-                  tokensPerSec,
+                  ...('value' in speed ? { tokensPerSec: speed.value } : {}),
                   inputCostUsd,
                   outputCostUsd,
                   totalCostUsd,
                 }),
             latencyMs,
-            ttftMs,
+            ...streamed,
             inputPerMillion: rates?.inputPerMillion,
             outputPerMillion: rates?.outputPerMillion,
           },
@@ -897,24 +995,19 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
-        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
+        ...toolUsageFlags(request),
+        ...callerUsageFields(ctx),
+        routerId, model, inputTokens, outputTokens, latencyMs, ...streamed,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
-        ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
+        ...cache,
         outcome,
         ...(errorMessage !== undefined ? { errorMessage } : {}),
+        ...streamErrorStatus,
         ...(moderationRefusal ? { moderationRefusal: true as const } : {}),
         ...(ctx.clientGone?.() ? { clientAborted: true as const } : {}),
         callType,
-        ...(ctx.callSettings ? { callConfig: ctx.callSettings } : {}),
         ...(traceId !== undefined ? { traceId } : {}),
-        ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-        ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-        ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-        ...(ctx.tags ? { tags: ctx.tags } : {}),
-        ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-        ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-        ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+        ...(outcome === 'success' ? streamOutcome.facts() : {}),
       }).catch(() => {});
       if (outcome === 'success') checkModelQuotaAlerts(model, log).catch(() => {});
     }
@@ -964,32 +1057,35 @@ export async function llmMessages(
   });
 
   try {
-    const response = await adapter.messages(request, model);
+    const response = await adapter.messages(request, model, callOptions(ctx, model));
     const latencyMs = Date.now() - t0;
 
-    const inputTokens = response.usage.input_tokens;
+    const cache = readCacheUsage(response.usage);
+    const cachedInputTokens = cache.cachedInputTokens ?? 0;
+    const cacheCreationInputTokens = cache.cacheCreationInputTokens ?? 0;
+    // The Anthropic shape reports the input outside the cache: the record counts all of it.
+    const inputTokens = response.usage.input_tokens + cachedInputTokens + cacheCreationInputTokens;
     const outputTokens = response.usage.output_tokens;
-    const cachedInputTokens = response.usage.cache_read_input_tokens ?? 0;
-    const cacheCreationInputTokens = response.usage.cache_creation_input_tokens ?? 0;
-    const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
 
     const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
     const rates = model.cost && ratesFor(model.cost, inputTokens);
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
+    const outcome = messagesOutcome(response);
 
     emit?.({
       panel: res,
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
+        ...outcome,
         inputTokens,
-        cachedInputTokens: cachedInputTokens > 0 ? cachedInputTokens : undefined,
+        ...cache,
         outputTokens,
+        // Not streamed: no first token and no generation speed (ROUT-1297).
         latencyMs,
-        ttftMs: latencyMs,
-        tokensPerSec,
         inputCostUsd,
         outputCostUsd,
         totalCostUsd,
@@ -999,28 +1095,19 @@ export async function llmMessages(
     });
 
     await trackUsage({
+      ...toolUsageFlags(request),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens,
       outputTokens,
-      ...(cachedInputTokens > 0 ? { cachedInputTokens } : {}),
-      ...(cacheCreationInputTokens > 0 ? { cacheCreationInputTokens } : {}),
+      ...cache,
       latencyMs,
-      ttftMs: latencyMs,
       outcome: 'success',
       callType,
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
+      ...outcome,
     }).catch(() => {});
 
     // llmMessages never called handleProviderResult before Task 7 (no provider.degraded/.recovered
@@ -1036,8 +1123,10 @@ export async function llmMessages(
     redactErrorInPlace(err, [model.apiKey]);
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     await trackUsage({
+      ...toolUsageFlags(request, faultFromError(model, err)),
+      ...callerUsageFields(ctx),
       routerId,
       model,
       inputTokens: 0,
@@ -1045,19 +1134,10 @@ export async function llmMessages(
       latencyMs,
       outcome: isUpstreamTimeout(err) ? 'timeout' : 'error',
       errorMessage: msg,
+      ...errorStatusOf(err),
       callType,
+      ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
       ...(traceId !== undefined ? { traceId } : {}),
-      ...(ctx.endUserId ? { endUserId: ctx.endUserId } : {}),
-      ...(ctx.token?.id ? { tokenId: ctx.token.id } : {}),
-      ...(ctx.sessionId ? { sessionId: ctx.sessionId } : {}),
-      ...(ctx.tags ? { tags: ctx.tags } : {}),
-      ...(ctx.guardrailTriggered ? { guardrailTriggered: ctx.guardrailTriggered } : {}),
-      ...(ctx.piiRedacted && ctx.piiRedacted.length > 0 ? { piiRedacted: ctx.piiRedacted } : {}),
-      ...(ctx.optimizerStats ? { optimizerStats: ctx.optimizerStats } : {}),
-      ...(ctx.compactor ? { compactor: ctx.compactor } : {}),
-      ...(ctx.experiment ? { experimentId: ctx.experiment.id, experimentVariantId: ctx.experiment.variantId } : {}),
-      ...(ctx.orchestratorId ? { orchestratorId: ctx.orchestratorId } : {}),
-      ...(ctx.routedBy ? { routedBy: ctx.routedBy } : {}),
     }).catch(() => {});
     throw err;
   }

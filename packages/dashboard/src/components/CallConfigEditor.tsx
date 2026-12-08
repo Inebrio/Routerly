@@ -14,7 +14,13 @@ import { Toggle } from './Toggle';
 import { FeatureSwitch } from './FeatureSwitch';
 import { useModelList } from '../hooks/useModelList';
 import { ModelListNotice } from './BlockedModelNotice';
+import { DecisionEgressNoticeFor } from './DecisionEgressNotice';
 import { modelOptions } from '../utils/models';
+import { DOCS_BASE } from '../pages/connectShared';
+
+const FIXED_EFFORT_DOCS = `${DOCS_BASE}concepts/call-configuration#fixed-effort-per-task`;
+/** Lines under the fixed-effort switch start where its label starts: track (34px) plus the toggle gap (10px). */
+const FIXED_EFFORT_NOTE: React.CSSProperties = { marginInlineStart: 44, marginBottom: 0 };
 
 /** The stored list, completed with the types not listed yet (switched off, after the others) so all three are always visible and orderable. */
 function allPolicies(cfg: CallConfig): CallPolicy[] {
@@ -44,13 +50,13 @@ export function CallSettingsText({ settings }: { settings: CallSettings }) {
   return <span>{parts.length ? parts.join(' · ') : t('callConfig.trace.none')}</span>;
 }
 
-/** Skipped settings with the reason, e.g. "effort: unsupported". Renders nothing when empty. */
+/** Skipped settings as phrases, "<setting>: <reason>" (ROUT-1298). Renders nothing when empty. */
 export function CallSkippedText({ skipped }: { skipped?: CallSettingSkip[] | undefined }) {
   const { t } = useTranslation();
   if (!skipped || skipped.length === 0) return null;
   return (
     <span className="text-muted">
-      {t('callConfig.trace.skipped')}: {skipped.map(s => `${t(`callConfig.setting.${s.setting}`)} (${t(`callConfig.reason.${s.reason}`)})`).join(', ')}
+      {skipped.map(s => `${t(`callConfig.setting.${s.setting}`)}: ${t(`callConfig.reason.${s.reason}`)}`).join(', ')}
     </span>
   );
 }
@@ -73,6 +79,8 @@ interface Props {
   profileHref?: string;
   /** Usage page filtered on the router that owns this configuration: the evidence that it works. */
   usageHref?: string;
+  /** The router keeps the model in tool loops: the fixed-effort switch says pinned rounds already keep their effort. */
+  keepModelInToolLoop?: boolean;
 }
 
 const DEFAULT_CAP = { min: 256, max: 4096 };
@@ -91,7 +99,7 @@ function policyModelIds(p: CallPolicy): string[] {
   return [p.config?.model ?? '', ...(p.config?.fallbackModelIds ?? [])];
 }
 
-export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = false, source = 'router', profileHref, usageHref }: Props) {
+export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = false, source = 'router', profileHref, usageHref, keepModelInToolLoop = false }: Props) {
   const { t } = useTranslation();
   const cfg: CallConfig = value ?? { enabled: false, tiers: {} };
   const errMsg = callConfigErrorMessage(t, value);
@@ -129,6 +137,15 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
     setPolicies(policies.map((p, j) => (j === i ? next : p)));
   }
 
+  // Absence is off (L12): only a configuration the operator creates now starts with it on, and only Save stores it.
+  function setEnabled(enabled: boolean) {
+    onChange(value === undefined && enabled ? { ...cfg, enabled, fixedEffortPerTask: true } : { ...cfg, enabled });
+  }
+  function setFixedEffort(on: boolean) {
+    const { fixedEffortPerTask: _drop, ...rest } = cfg;
+    onChange(on ? { ...cfg, fixedEffortPerTask: true } : rest);
+  }
+  const effortManaged = CALL_TIERS.some(tier => cfg.tiers[tier]?.effort !== undefined) || cfg.clientValues?.effort === 'override';
   function setSimple(next: CallSimple) { onChange({ ...cfg, tiers: callSettingsFromSimple(next) }); }
   // Keeping the client's value is the default and is stored as absence.
   function setOverride(s: CallSettingId, override: boolean) {
@@ -194,7 +211,7 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
         label={t('callConfig.enable')}
         checked={cfg.enabled}
         disabled={readOnly}
-        onChange={enabled => onChange({ ...cfg, enabled })}
+        onChange={setEnabled}
         offNote={t('callConfig.disabled')}
       />
 
@@ -229,8 +246,9 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
                         disabled={readOnly}
                         options={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat', policyModelIds(p).slice(0, 1))}
                       />
-                      <ModelListNotice state={modelsState} empty={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').length === 0} />
+                      <ModelListNotice state={modelsState} empty={modelOptions(models, p.type === 'decision' ? 'decision' : 'chat').every(o => o.blocked)} />
                       {!p.config?.model && <div className="form-error" role="alert">{t('callConfig.error.policy_model_required')}</div>}
+                      {p.type === 'decision' && !readOnly && <div style={{ marginTop: 8 }}><DecisionEgressNoticeFor models={models} ids={policyModelIds(p)} /></div>}
                     </div>
                   )}
                 </div>
@@ -249,6 +267,17 @@ export function CallConfigEditor({ value, onChange: onChangeProp, readOnly = fal
               </div>
             )}
             {applyToggle('effort', simple !== 'custom' && simple.effort, on => simple !== 'custom' && setSimple({ ...simple, effort: on }))}
+            <div data-testid="call-config-fixed-effort" style={{ marginBottom: 12 }}>
+              <Toggle
+                checked={cfg.fixedEffortPerTask === true}
+                disabled={readOnly}
+                label={t('callConfig.fixedEffort.label')}
+                hint={<>{t('callConfig.fixedEffort.hint')}{' '}<a href={FIXED_EFFORT_DOCS} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)', textDecoration: 'none' }}>{t('help.docs.openLink')}</a></>}
+                onChange={setFixedEffort}
+              />
+              {!effortManaged && <p className="call-config-note" style={FIXED_EFFORT_NOTE} data-testid="call-config-fixed-effort-unused">{t('callConfig.fixedEffort.unused')}</p>}
+              {keepModelInToolLoop && <p className="call-config-note" style={FIXED_EFFORT_NOTE} data-testid="call-config-fixed-effort-pinned">{t('callConfig.fixedEffort.pinned', { option: t('routers.general.form.keepModelInToolLoop') })}</p>}
+            </div>
             {applyToggle('maxOutputTokens', capOn, on => simple !== 'custom' && setSimple({ ...simple, maxOutputTokens: on ? DEFAULT_CAP : null }))}
             {capOn && <div className="call-config-warning" style={{ margin: '4px 0 12px' }} role="note" data-testid="call-config-hardcap">{t('callConfig.hardCapWarning')}</div>}
             {applyToggle('verbosity', simple !== 'custom' && simple.verbosity, on => simple !== 'custom' && setSimple({ ...simple, verbosity: on }))}

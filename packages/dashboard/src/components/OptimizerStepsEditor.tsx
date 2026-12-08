@@ -295,6 +295,7 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
   return (
     <ReadOnlyContext.Provider value={!editable}>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, ...(editable ? {} : { pointerEvents: 'none', opacity: 0.6 }) }}>
+      <div className="form-hint">{t('common.optimizerSteps.cacheHint')}</div>
       {rows.map((row, idx) => {
         const meta = OPTIMIZER_CATALOG[row.id];
         const spec = meta?.threshold;
@@ -327,6 +328,7 @@ export function OptimizerStepsEditor({ rows, setRows, disabled = false }: Optimi
                 label={meta?.label ?? row.id}
               />
               {meta && <span className="badge badge-neutral">{t(`routers.compactor.class.${meta.klass}`)}</span>}
+              {meta && <span className="badge badge-neutral">{t(`common.optimizerSteps.cacheSafety.${meta.cacheSafety}`)}</span>}
             </div>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 2, lineHeight: 1.45 }}>
               {meta?.description}

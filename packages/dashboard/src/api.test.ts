@@ -749,8 +749,9 @@ describe('updateRouter', () => {
   it('PUT /routers/:id', async () => {
     const { updateRouter } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { id: 'p1' }));
-    await updateRouter('p1', { name: 'P', models: [] });
+    await updateRouter('p1', { revision: 'r1', name: 'P', models: [] });
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string).revision).toBe('r1');
   });
 });
 
@@ -793,14 +794,15 @@ describe('updateRouterToken', () => {
   it('PUT /routers/:id/tokens/:tokenId', async () => {
     const { updateRouterToken } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, {}));
-    await updateRouterToken('p1', 'tk1');
+    await updateRouterToken('p1', 'tk1', 'tr1');
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![0]).toContain('/routers/p1/tokens/tk1');
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string).revision).toBe('tr1');
   });
 
   it('includes tags in body when provided', async () => {
     const { updateRouterToken } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, {}));
-    await updateRouterToken('p1', 'tk1', undefined, undefined, { env: 'prod' });
+    await updateRouterToken('p1', 'tk1', 'tr1', undefined, undefined, { env: 'prod' });
     const body = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string);
     expect(body.tags).toEqual({ env: 'prod' });
   });
@@ -808,7 +810,7 @@ describe('updateRouterToken', () => {
   it('omits tags when undefined', async () => {
     const { updateRouterToken } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, {}));
-    await updateRouterToken('p1', 'tk1', undefined, undefined, undefined);
+    await updateRouterToken('p1', 'tk1', 'tr1', undefined, undefined, undefined);
     const body = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string);
     expect('tags' in body).toBe(false);
   });
@@ -834,8 +836,9 @@ describe('router members', () => {
   it('updateRouterMember PUT /routers/:id/members/:userId', async () => {
     const { updateRouterMember } = await api();
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { userId: 'u1', role: 'admin' }));
-    await updateRouterMember('p1', 'u1', 'admin');
+    await updateRouterMember('p1', 'u1', 'admin', 'mr1');
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
+    expect(JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string)).toEqual({ role: 'admin', revision: 'mr1' });
   });
 
   it('removeRouterMember DELETE /routers/:id/members/:userId', async () => {
@@ -1086,6 +1089,22 @@ describe('updateSettings', () => {
     (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(200, { port: 4000, host: 'localhost' }));
     await updateSettings({ port: 4000 });
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].method).toBe('PUT');
+  });
+
+  it('ROUT-1245 sends confirmDataLoss only when confirmed; getUsageStorage and the undo carry their confirmations', async () => {
+    const { updateSettings, getUsageStorage, revertAuditEntry } = await api();
+    const f = fetch as ReturnType<typeof vi.fn>;
+    f.mockResolvedValue(mockRes(200, {}));
+    await updateSettings({ logLevel: 'info' });
+    await updateSettings({ logLevel: 'info' }, true);
+    await getUsageStorage();
+    await revertAuditEntry('e1', false, true);
+    await revertAuditEntry('e2', true);
+    expect(JSON.parse(f.mock.calls[0]![1].body)).toEqual({ logLevel: 'info' });
+    expect(JSON.parse(f.mock.calls[1]![1].body)).toEqual({ logLevel: 'info', confirmDataLoss: true });
+    expect(f.mock.calls[2]![0]).toContain('/usage/storage');
+    expect(JSON.parse(f.mock.calls[3]![1].body)).toEqual({ confirmDataLoss: true });
+    expect(JSON.parse(f.mock.calls[4]![1].body)).toEqual({ confirmDisableSecurity: true });
   });
 });
 
@@ -1536,7 +1555,7 @@ describe('connection, token and profile API contracts', () => {
       { run: () => a.cloneProfile('base', 'Copy'), path: '/profiles/clone', method: 'POST', body: { baseId: 'base', label: 'Copy' } },
       { run: () => a.updateProfile('a/b', { label: 'Edited' }), path: '/profiles/a%2Fb', method: 'PATCH', body: { label: 'Edited' } },
       { run: () => a.deleteProfile('a/b'), path: '/profiles/a%2Fb', method: 'DELETE' },
-      { run: () => a.assignRouterProfiles('a/b', { routing: null }), path: '/routers/a%2Fb/profiles', method: 'PUT', body: { routing: null } },
+      { run: () => a.assignRouterProfiles('a/b', { revision: 'r1', routing: null }), path: '/routers/a%2Fb/profiles', method: 'PUT', body: { revision: 'r1', routing: null } },
       { run: () => a.getExperiments(), path: '/experiments' },
       { run: () => a.getExperiment('a/b'), path: '/experiments/a%2Fb' },
       { run: () => a.getExperimentMetrics('a/b', { from: 'start', to: 'end' }), path: '/experiments/a%2Fb/metrics?from=start&to=end' },

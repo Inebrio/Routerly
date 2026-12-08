@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('./gateway/migrate.js', () => ({ migrateMcpGateway: vi.fn() }))
-vi.mock('./stdio.js', () => ({ startStdioServer: vi.fn(async () => {}) }))
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn(),
@@ -16,13 +15,12 @@ import {
   BUDGET,
   OBSERVABILITY,
   CONFIG_STORE,
+  RESILIENCE_STORE,
 } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
 import { mcpModule } from './index.js'
-import { startStdioServer } from './stdio.js'
 import { PRODUCT_VERSION } from '../../core/version.js'
 
-const mockStartStdioServer = vi.mocked(startStdioServer)
 const mockReadConfig = vi.mocked(readConfig)
 const mockWriteConfig = vi.mocked(writeConfig)
 
@@ -37,8 +35,6 @@ function present(rt: ReturnType<typeof runtime>, ...tokens: Token<unknown>[]) {
 }
 
 afterEach(() => {
-  delete process.env['ROUTERLY_MCP_STDIO']
-  mockStartStdioServer.mockClear()
   mockReadConfig.mockReset()
   mockWriteConfig.mockReset()
 })
@@ -80,7 +76,7 @@ describe('mcp module', () => {
   it('start() contributes every built-in tool when all required tokens are present', async () => {
     const rt = runtime()
     await mcpModule.register(rt)
-    present(rt, CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE)
+    present(rt, CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE, RESILIENCE_STORE)
     await mcpModule.start?.(rt)
 
     const registry = rt.container.resolve(MCP_TOOLS)
@@ -89,30 +85,54 @@ describe('mcp module', () => {
       [
         'list_models',
         'get_model',
+        'test_model',
         'route_preview',
         'get_usage_summary',
+        'get_call',
         'get_budget_status',
         'get_metrics_snapshot',
+        'get_model_health',
         'list_routers',
+        'get_router',
+        'get_router_config',
+        'list_profiles',
+        'get_profile',
         'create_router_token',
-        'toggle_model',
+        'reorder_router_models',
+        'set_router_quota_last_resort',
+        'set_router_fixed_effort',
+        'list_connections',
+        'get_connection_quota',
+        'set_connection_quota_cost',
+        'set_connection_quota_alerts',
+        'resume_connection',
+        'set_quota_weights',
+        'set_model_kind',
+        'set_profile_policy',
+        'get_quota_consumption',
+        'list_requests',
+        'list_errors',
+        'get_request',
+        'set_router_quota_consumption_alert',
+        'set_usage_alerts',
+        'get_router_cache_settings',
+        'set_router_cache_settings',
+        'set_auxiliary_requests',
+        'get_router_routing',
+        'set_routing_models',
+        'set_summary_fallback_models',
+        'set_inertia_policy',
+        'update_router_config',
+        'set_router_profiles',
+        'update_profile',
+        'list_config_changes',
+        'revert_config_change',
+        'get_settings',
+        'update_settings',
+        'list_experiments',
+        'get_experiment_metrics',
       ].sort(),
     )
-  })
-
-  it('does not open the stdio transport when ROUTERLY_MCP_STDIO is unset', async () => {
-    const rt = runtime()
-    await mcpModule.register(rt)
-    await mcpModule.start?.(rt)
-    expect(mockStartStdioServer).not.toHaveBeenCalled()
-  })
-
-  it('opens the stdio transport when ROUTERLY_MCP_STDIO is 1', async () => {
-    process.env['ROUTERLY_MCP_STDIO'] = '1'
-    const rt = runtime()
-    await mcpModule.register(rt)
-    await mcpModule.start?.(rt)
-    expect(mockStartStdioServer).toHaveBeenCalledOnce()
   })
 
   it('migrate() strips the retired mcp permissions from stored custom roles', async () => {

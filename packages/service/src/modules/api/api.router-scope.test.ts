@@ -18,12 +18,14 @@ vi.mock('../telemetry/telemetry.js', () => ({ pingTelemetry: vi.fn() }))
 vi.mock('bcrypt', () => ({ default: { hash: vi.fn(), compare: vi.fn() } }))
 
 import { apiRoutes } from './api.js'
-import { readConfig, updateConfig } from '../config/loader.js'
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js'
+import { updateConfigVia } from '../../test-support/update-config.js'
 import { verifyToken } from '../auth/jwt.js'
 import { getTrace, getTraceRouterId } from '../trace/store.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
 const mockUpdateConfig = vi.mocked(updateConfig as any)
+const mockWriteConfig = vi.mocked(writeConfig as any)
 const mockVerifyToken = vi.mocked(verifyToken)
 afterEach(() => vi.clearAllMocks())
 
@@ -41,7 +43,7 @@ async function app(user: any) {
   mockVerifyToken.mockReturnValue({ sub: user.id } as any)
   mockReadConfig.mockImplementation(async (t: string) =>
     t === 'users' ? [user] : t === 'roles' ? roles : t === 'routers' ? routers : t === 'usage' ? usage : [])
-  mockUpdateConfig.mockResolvedValue(undefined)
+  mockUpdateConfig.mockImplementation(updateConfigVia(mockReadConfig, mockWriteConfig))
   const a = Fastify({ logger: false })
   await a.register(apiRoutes)
   await a.ready()

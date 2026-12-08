@@ -28,22 +28,22 @@ describe('pickVariant', () => {
   it('always returns the only variant, whatever the rotation', () => {
     const single = [{ id: 'v-a', routerId: 'proj-a' }];
     for (const rotation of ['sticky', 'weighted', 'round-robin'] as const) {
-      expect(pickVariant(experiment({ rotation, variants: single }), {})!.id).toBe('v-a');
+      expect(pickVariant(experiment({ rotation, variants: single }), {})!.variant.id).toBe('v-a');
     }
   });
 
   it('round-robin alternates in declaration order and wraps', () => {
     const exp = experiment({ rotation: 'round-robin' });
-    const seen = [0, 1, 2, 3].map(() => pickVariant(exp, {})!.id);
+    const seen = [0, 1, 2, 3].map(() => pickVariant(exp, {})!.variant.id);
     expect(seen).toEqual(['v-a', 'v-b', 'v-a', 'v-b']);
   });
 
   it('round-robin keeps one cursor per experiment', () => {
     const a = experiment({ rotation: 'round-robin' });
     const b = experiment({ id: 'exp-2', rotation: 'round-robin' });
-    expect(pickVariant(a, {})!.id).toBe('v-a');
-    expect(pickVariant(b, {})!.id).toBe('v-a');
-    expect(pickVariant(a, {})!.id).toBe('v-b');
+    expect(pickVariant(a, {})!.variant.id).toBe('v-a');
+    expect(pickVariant(b, {})!.variant.id).toBe('v-a');
+    expect(pickVariant(a, {})!.variant.id).toBe('v-b');
   });
 
   it('weighted honours the declared shares', () => {
@@ -55,33 +55,73 @@ describe('pickVariant', () => {
       ],
     });
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    expect(pickVariant(exp, {})!.id).toBe('v-a');
+    expect(pickVariant(exp, {})!.variant.id).toBe('v-a');
     vi.spyOn(Math, 'random').mockReturnValue(0.95);
-    expect(pickVariant(exp, {})!.id).toBe('v-b');
+    expect(pickVariant(exp, {})!.variant.id).toBe('v-b');
   });
 
   it('sticky keeps the same caller on the same variant', () => {
     const exp = experiment({ rotation: 'sticky' });
-    const first = pickVariant(exp, { endUserId: 'alice' })!.id;
+    const first = pickVariant(exp, { endUserId: 'alice' })!.variant.id;
     for (let i = 0; i < 20; i++) {
-      expect(pickVariant(exp, { endUserId: 'alice' })!.id).toBe(first);
+      expect(pickVariant(exp, { endUserId: 'alice' })!.variant.id).toBe(first);
     }
   });
 
   it('sticky re-draws when the remembered variant left the experiment', () => {
     const exp = experiment({ rotation: 'sticky' });
     vi.spyOn(Math, 'random').mockReturnValue(0.9); // pins alice to v-b
-    expect(pickVariant(exp, { endUserId: 'alice' })!.id).toBe('v-b');
+    expect(pickVariant(exp, { endUserId: 'alice' })!.variant.id).toBe('v-b');
     const shrunk = experiment({
       rotation: 'sticky',
       variants: [{ id: 'v-a', routerId: 'proj-a' }, { id: 'v-c', routerId: 'proj-c' }],
     });
-    expect(pickVariant(shrunk, { endUserId: 'alice' })!.id).toBe('v-c');
+    expect(pickVariant(shrunk, { endUserId: 'alice' })!.variant.id).toBe('v-c');
   });
 
   it('sticky still serves a request that carries nothing stable to key on', () => {
     const exp = experiment({ rotation: 'sticky', stickyKey: 'end-user' });
     expect(pickVariant(exp, {})).not.toBeNull();
+  });
+});
+
+describe('pickVariant reason (ROUT-1304)', () => {
+  it('only_variant when one variant is usable, whatever the rotation', () => {
+    const single = [{ id: 'v-a', routerId: 'proj-a' }];
+    for (const rotation of ['sticky', 'weighted', 'round-robin'] as const) {
+      expect(pickVariant(experiment({ rotation, variants: single }), { endUserId: 'alice' })!.pick).toBe('only_variant');
+    }
+  });
+
+  it('round_robin for the round-robin cursor', () => {
+    expect(pickVariant(experiment({ rotation: 'round-robin' }), {})!.pick).toBe('round_robin');
+  });
+
+  it('weighted_draw for a weighted draw, also when only one variant has weight', () => {
+    expect(pickVariant(experiment({ rotation: 'weighted' }), {})!.pick).toBe('weighted_draw');
+    const lopsided = experiment({ rotation: 'weighted', variants: [{ id: 'v-a', routerId: 'proj-a', weight: 1 }, { id: 'v-b', routerId: 'proj-b', weight: 0 }] });
+    for (let i = 0; i < 10; i++) expect(pickVariant(lopsided, {})).toEqual({ variant: lopsided.variants[0], pick: 'weighted_draw' });
+  });
+
+  it('sticky_first_draw on the first call, sticky_kept afterwards', () => {
+    const exp = experiment({ rotation: 'sticky' });
+    const first = pickVariant(exp, { endUserId: 'alice' })!;
+    expect(first.pick).toBe('sticky_first_draw');
+    const again = pickVariant(exp, { endUserId: 'alice' })!;
+    expect(again).toEqual({ variant: first.variant, pick: 'sticky_kept' });
+  });
+
+  it('sticky_first_draw again when the remembered variant left the experiment', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.9);
+    pickVariant(experiment({ rotation: 'sticky' }), { endUserId: 'alice' });
+    const shrunk = experiment({ rotation: 'sticky', variants: [{ id: 'v-a', routerId: 'proj-a' }, { id: 'v-c', routerId: 'proj-c' }] });
+    expect(pickVariant(shrunk, { endUserId: 'alice' })!.pick).toBe('sticky_first_draw');
+  });
+
+  it('sticky_no_key when the request carries nothing to key on, and nothing is remembered', () => {
+    const exp = experiment({ rotation: 'sticky', stickyKey: 'end-user' });
+    expect(pickVariant(exp, {})!.pick).toBe('sticky_no_key');
+    expect(pickVariant(exp, {})!.pick).toBe('sticky_no_key');
   });
 });
 
@@ -118,9 +158,9 @@ describe('stickyKeyFor', () => {
     const key = stickyKeyFor(experiment({ stickyKey: 'client' }), { ip: '1.2.3.4' });
     expect(key).toBe(stickyKeyFor(experiment({ id: 'exp-2', stickyKey: 'client' }), { ip: '1.2.3.4' }));
     // same key, but pickVariant namespaces the assignment map by experiment id
-    const a = pickVariant(experiment({ id: 'exp-1', rotation: 'sticky' }), { ip: '1.2.3.4' })!.id;
+    const a = pickVariant(experiment({ id: 'exp-1', rotation: 'sticky' }), { ip: '1.2.3.4' })!.variant.id;
     vi.spyOn(Math, 'random').mockReturnValue(a === 'v-a' ? 0.9 : 0.1);
-    const b = pickVariant(experiment({ id: 'exp-2', rotation: 'sticky' }), { ip: '1.2.3.4' })!.id;
+    const b = pickVariant(experiment({ id: 'exp-2', rotation: 'sticky' }), { ip: '1.2.3.4' })!.variant.id;
     expect(b).not.toBe(a);
   });
 });

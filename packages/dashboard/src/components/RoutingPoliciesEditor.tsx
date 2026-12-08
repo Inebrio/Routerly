@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
-import { Plus, Trash2, GripVertical, X } from 'lucide-react';
+import React, { useContext, useState } from 'react';
+import { Trash2, GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { CONTEXT_POLICY_DEFAULTS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
+import { CONTEXT_POLICY_DEFAULTS, INERTIA_DEFAULTS, INERTIA_RANGES, inertiaModeOf, WINDOW_PACING_DEFAULTS, llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_KINDS, WINDOW_PACING_RANGES, QUOTA_RESERVE_DEFAULT_PERCENT, type ContextPolicyConfig, type DecisionPolicyConfig } from '@routerly/shared';
 import type { Model, RoutingPolicy } from '../api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModelFallbackList } from './ModelFallbackList';
 import { AdvancedSettings } from './AdvancedSettings';
-import { isModelRoutable } from '@routerly/shared';
 import type { ModelsState } from '../hooks/useModelList';
 import { modelOptions } from '../utils/models';
-import { contextPolicyError, windowPacingProblems } from './routingPolicyValidation';
+import { contextPolicyError, inertiaProblems, llmTimeoutError, windowPacingProblems } from './routingPolicyValidation';
+import { InertiaCurve } from './InertiaCurve';
 import { MultiSelect } from './MultiSelect';
 import { Toggle } from './Toggle';
 import { FormField } from './FormField';
+import { SegmentedChoice } from './SegmentedChoice';
+import { ReadOnlyContext } from './readOnlyContext';
 import { EmptyState } from './EmptyState';
 import { IntentsEditor, type IntentsMap } from './IntentsEditor';
 import { DecisionPolicyFields } from './DecisionPolicyFields';
@@ -22,10 +24,15 @@ export type PolicyItem = RoutingPolicy & {
   internalId: string;
 };
 
-export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision'] as const;
+export const ALL_POLICY_TYPES = ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision'] as const;
 
 export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
+}
+
+/** What a routing call decided for (ROUT-1000): the policy kind, or the call configuration and the decision-model ranking. */
+export function routingPurposeLabel(t: TFunction, purpose: string): string {
+  return t(`common.routingPurposes.${purpose}`, { defaultValue: purpose });
 }
 
 export function policyDescription(t: TFunction, type: string): string {
@@ -42,7 +49,7 @@ interface RoutingPoliciesEditorProps {
   /** The whole model list (`useModelList`): the policy configs pick their routing and embedding models from it. */
   models: Model[] | undefined;
   modelsState: ModelsState;
-  /** Seeds a freshly added AI Routing policy. Routers pass their own routing model. */
+  /** The router's own routing model and reserves: what an AI Routing policy with none of its own inherits. */
   llmDefaults?: { routingModelId?: string; fallbackModelIds?: string[] };
   /** Restricts which types can be added. Defaults to every type (plain routers/profiles). */
   allowedTypes?: readonly string[];
@@ -59,6 +66,8 @@ interface RoutingPoliciesEditorProps {
  */
 export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsState, llmDefaults, allowedTypes = ALL_POLICY_TYPES, kind = 'router', pickIntentModels = false }: RoutingPoliciesEditorProps) {
   const { t } = useTranslation();
+  // Read-only viewers see the saved choice but cannot change it (ROUT-1266).
+  const readOnly = useContext(ReadOnlyContext);
   // Drag state
   const [draggedPolicyIdx, setDraggedPolicyIdx] = useState<number | null>(null);
 
@@ -101,13 +110,16 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
   }
 
   // --- LLM Routing Model Helpers ---
+  // The list shown is the list that runs: the one precedence of the service (shared), policy first, router as default.
+  // Nothing is written until the operator edits the list, so the router's values are never replaced behind their back.
+  const routerLlm = { routingModelId: llmDefaults?.routingModelId ?? '', fallbackRoutingModelIds: llmDefaults?.fallbackModelIds ?? [] };
   function getLlmModelIds(policy: PolicyItem): string[] {
-    const primary = policy.config?.routingModelId;
-    /* v8 ignore next */
-    const fallbacks: string[] = policy.config?.fallbackModelIds ?? [];
-    const ids = primary ? [primary, ...fallbacks] : fallbacks;
+    const { model, fallbackModelIds } = llmRoutingModels(policy.config, routerLlm);
+    const ids = model ? [model, ...fallbackModelIds] : fallbackModelIds;
     return ids.length === 0 ? [''] : ids;
   }
+  const llmInherits = (policy: PolicyItem) => (!policy.config?.routingModelId && !!llmDefaults?.routingModelId)
+    || (!Array.isArray(policy.config?.fallbackModelIds) && !!llmDefaults?.fallbackModelIds?.length);
 
   function setLlmModelIds(policyIdx: number, newIds: string[]) {
     updatePolicyConfig(policyIdx, {
@@ -150,12 +162,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
   function addPolicy(type: string) {
     let config: Record<string, unknown> | undefined;
     if (type === 'semantic-intent') config = { embedding_provider: 'openai', embedding_model: '', intents: {} };
-    else if (type === 'llm') {
-      // A new policy is a new choice: defaults that receive no traffic are left out.
-      const selectable = new Set((models ?? []).filter(isModelRoutable).map(m => m.id));
-      const [first, ...rest] = [llmDefaults?.routingModelId, ...(llmDefaults?.fallbackModelIds ?? [])].filter((id): id is string => !!id && selectable.has(id));
-      config = { routingModelId: first ?? '', fallbackModelIds: rest, autoRouting: true };
-    }
+    // A new AI routing policy names no model: it inherits the router's until the operator picks its own (L12).
+    else if (type === 'llm') config = { autoRouting: true };
     setPolicies(prev => [...prev, { internalId: mkPolicyId(), type: type as PolicyItem['type'], enabled: true, ...(config ? { config } : {}) }]);
   }
 
@@ -164,8 +172,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
   }
 
   // A small label + number input; the label is wired to the input (and its hint) by FormField.
-  const numberField = (label: string, input: React.ReactElement, hint?: string) => (
-    <div className="field-max"><FormField label={label} hint={hint}>{input}</FormField></div>
+  const numberField = (label: string, input: React.ReactElement, hint?: string, error?: string) => (
+    <div className="field-max"><FormField label={label} hint={hint} error={error}>{input}</FormField></div>
   );
 
   return (
@@ -225,7 +233,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     <div className="stack" style={{ paddingLeft: 30, gap: 16 }}>
                       <div>
                         <label className="form-label">{t('common.routingPolicies.routingModels')}</label>
-                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" />
+                        <ModelFallbackList ids={getLlmModelIds(policy)} onChange={ids => setLlmModelIds(idx, ids)} options={modelOptions(models, 'chat', getLlmModelIds(policy))} modelsState={modelsState} ariaLabel={t('common.routingPolicies.routingModels')} keepOne testId="llm-fallback" rowIdPrefix="llm-model-row" hint={t('common.routingPolicies.llmReservesHint')} />
+                        {llmInherits(policy) && <p className="field-hint" data-testid="llm-inherited" style={{ margin: '8px 0 0' }}>{t('common.routingPolicies.llmInherited')}</p>}
                       </div>
 
                       <div>
@@ -254,7 +263,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                         )}
                       </div>
 
-                      <AdvancedSettings testId={`policy-advanced-${idx}`}>
+                      <AdvancedSettings testId={`policy-advanced-${idx}`} forceOpen={policy.config?.timeoutMs !== undefined}>
                         <div className="stack" style={{ gap: 16 }}>
                           <div>
                             <Toggle
@@ -329,6 +338,20 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                               onMouseDown={e => e.stopPropagation()}
                             />,
                             t('common.routingPolicies.maxPromptCharsHint'))}
+                          {numberField(t('common.routingPolicies.settings.timeoutMs'),
+                            <input
+                              type="number"
+                              className="form-input"
+                              data-testid="llm-timeout"
+                              min={500}
+                              max={120000}
+                              step={100}
+                              value={policy.config?.timeoutMs ?? ''}
+                              onChange={e => updatePolicyConfig(idx, { timeoutMs: e.target.value === '' ? undefined : Number(e.target.value) })}
+                              onMouseDown={e => e.stopPropagation()}
+                            />,
+                            t('callConfig.policies.timeoutHint'),
+                            llmTimeoutError(policy.config) ? t('common.routingPolicies.llmTimeoutRange') : undefined)}
                         </div>
                       </AdvancedSettings>
                     </div>
@@ -553,6 +576,78 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                       </div>
                     );
                   })()}
+                  {policy.type === 'inertia' && policy.enabled && (() => {
+                    // Mode in front (L13); the parameters and the curve in the closed Advanced settings, open by themselves with a custom value or an error.
+                    const cfg = (policy.config ?? {}) as Record<string, unknown>;
+                    const problems = inertiaProblems(policy);
+                    const mode = inertiaModeOf(cfg);
+                    const fieldLabel = (f: string) => t(`common.routingPolicies.inertia.${f}`);
+                    const errorOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f) })).join(' ') || undefined;
+                    // The shown parameters follow the mode: `always` keeps the model anyway, the saving parameters matter only for `savings`.
+                    const shownKeys = mode === 'savings'
+                      ? (['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const)
+                      : mode === 'always'
+                        ? (['ttlMinutes'] as const)
+                        : ([] as const);
+                    const full = cfg.fullStrengthTokens;
+                    const { min: fMin, max: fMax } = INERTIA_RANGES.fullStrengthTokens;
+                    const curveFull = Number.isInteger(full) && (full as number) >= fMin && (full as number) <= fMax ? (full as number) : INERTIA_DEFAULTS.fullStrengthTokens;
+                    return (
+                      <div style={{ paddingLeft: 30 }}>
+                        <div className="field-max">
+                          <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode ?? 'none'}`)} error={errorOf('mode')}>
+                            <SegmentedChoice
+                              // No preselected mode (L12): the operator picks one, saving is blocked until then.
+                              value={mode}
+                              onChange={m => updatePolicyConfig(idx, { mode: m })}
+                              options={(['always', 'savings'] as const).map(m => ({ key: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                              disabled={readOnly}
+                            />
+                          </FormField>
+                        </div>
+                        {mode && (
+                          <AdvancedSettings
+                            testId={`inertia-advanced-${idx}`}
+                            // Any problem opens it, also one about a hidden parameter: the row below then names the field.
+                            forceOpen={problems.length > 0 || shownKeys.some(k => cfg[k] !== undefined)}
+                          >
+                            <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
+                              {shownKeys.map(key => {
+                                const { min, max } = INERTIA_RANGES[key];
+                                return (
+                                  <div className="field-max" key={key}>
+                                    <FormField
+                                      label={fieldLabel(key)}
+                                      hint={key === 'ttlMinutes' ? t(`common.routingPolicies.inertia.ttlMinutesHint.${mode}`) : undefined}
+                                      error={errorOf(key)}
+                                    >
+                                      <input
+                                        type="number" min={min} max={max} step={1}
+                                        className="form-input"
+                                        placeholder={String(INERTIA_DEFAULTS[key])}
+                                        value={cfg[key] === undefined ? '' : String(cfg[key])}
+                                        onChange={e => updatePolicyConfig(idx, { [key]: e.target.value === '' ? undefined : Number(e.target.value) })}
+                                        onMouseDown={e => e.stopPropagation()}
+                                      />
+                                    </FormField>
+                                  </div>
+                                );
+                              })}
+                              {mode === 'savings' && (
+                                <div className="field-max">
+                                  <InertiaCurve fullStrengthTokens={curveFull} testId={`inertia-curve-${idx}`} />
+                                </div>
+                              )}
+                              {/* Problems about hidden parameters still block Save: shown with the field name so the cause is visible (L3). */}
+                              {problems.filter(pr => pr.path !== 'mode' && !(shownKeys as readonly string[]).includes(String(pr.path))).map((pr, k) => (
+                                <p key={k} className="form-error" role="alert" style={{ margin: 0 }}>{t(pr.key, { ...pr.params, ...(pr.path ? { field: fieldLabel(String(pr.path)) } : {}) })}</p>
+                              ))}
+                            </div>
+                          </AdvancedSettings>
+                        )}
+                      </div>
+                    );
+                  })()}
                   {policy.type === 'quota-first' && policy.enabled && (
                     <div style={{ paddingLeft: 30 }}>
                       <div className="field-max">
@@ -650,7 +745,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                 onChange={addPolicy}
                 placeholder={t('common.routingPolicies.addPolicyPlaceholder')}
                 ariaLabel={t('common.routingPolicies.addPolicyPlaceholder')}
-                disabled={allowedTypes.every(pt => policies.some(p => p.type === pt))}
+                disabled={readOnly || allowedTypes.every(pt => policies.some(p => p.type === pt))}
               />
             </div>
           </div>

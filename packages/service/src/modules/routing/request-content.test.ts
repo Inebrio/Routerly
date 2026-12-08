@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateInputTokens, hasImage, imageCount, requestDigest, lastUserText, systemText, textOfContent } from './request-content.js';
+import { estimateInputTokens, estimateIsPartial, hasImage, imageCount, requestDigest, lastUserText, systemText, textOfContent } from './request-content.js';
 
 const big = 'x'.repeat(4000);
 
@@ -36,6 +36,25 @@ describe('request-content (chat e Anthropic)', () => {
   });
 });
 
+describe('estimate: thinking counted, uncounted content marks it partial (ROUT-1297)', () => {
+  const big = 'x'.repeat(4000);
+  it('counts the text of thinking blocks', () => {
+    expect(estimateInputTokens({ messages: [{ content: [{ type: 'thinking', thinking: big, signature: 'sig' }] }] })).toBe(1000);
+    expect(estimateInputTokens({ messages: [{ content: [{ type: 'thinking', thinking: big }, { type: 'text', text: big }] }] })).toBe(2000);
+  });
+  it('a text-only request is not partial', () => {
+    expect(estimateIsPartial({ messages: [{ content: 'hi' }, { content: [{ type: 'text', text: 'a' }, { type: 'thinking', thinking: 'b' }] }], system: 'sys' })).toBe(false);
+  });
+  it('an image, a document, a file or redacted thinking make it partial, also inside a tool_result or the system', () => {
+    expect(estimateIsPartial({ messages: [{ content: [{ type: 'image', source: {} }] }] })).toBe(true);
+    expect(estimateIsPartial({ messages: [{ content: [{ type: 'image_url', image_url: { url: 'x' } }] }] })).toBe(true);
+    expect(estimateIsPartial({ messages: [{ content: [{ type: 'document', source: {} }] }] })).toBe(true);
+    expect(estimateIsPartial({ messages: [{ content: [{ type: 'redacted_thinking', data: 'x' }] }] })).toBe(true);
+    expect(estimateIsPartial({ messages: [{ content: [{ type: 'tool_result', content: [{ type: 'image', source: {} }] }] }] })).toBe(true);
+    expect(estimateIsPartial({ messages: [], system: [{ type: 'document', source: {} }] })).toBe(true);
+  });
+});
+
 describe('requestDigest', () => {
   const text = { messages: [{ role: 'user', content: '<system-reminder>x</system-reminder>ciao' }], tools: [{}] };
   const images = { messages: [{ role: 'user', content: [{ type: 'text', text: 'ciao' }, { type: 'image_url' }, { type: 'image' }] }], tools: [{}] };
@@ -54,3 +73,13 @@ describe('requestDigest', () => {
     expect([hasImage(text), hasImage(images)]).toEqual([false, true]);
   });
 });
+
+describe('hasTools (ROUT-1128)', () => {
+  it('is true only for a non-empty tools array', async () => {
+    const { hasTools } = await import('./request-content.js')
+    expect(hasTools({ tools: [{ type: 'function' }] })).toBe(true)
+    expect(hasTools({ tools: [] })).toBe(false)
+    expect(hasTools({ tools: undefined })).toBe(false)
+    expect(hasTools({})).toBe(false)
+  })
+})

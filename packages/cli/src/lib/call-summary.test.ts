@@ -1,0 +1,134 @@
+import { describe, it, expect } from 'vitest';
+import type { CallSummary } from '@routerly/shared';
+import { callSummaryLines } from './call-summary.js';
+
+const summary = (over: Partial<CallSummary['cost']> = {}): CallSummary => ({
+  recordId: 'r1', callType: 'completion',
+  request: { auto: false, model: 'big', messages: 4, tools: 0, inputTokens: 1000, cachedInputTokens: 600, cacheCreationInputTokens: null, estimate: { before: 900, afterOptimizers: 700, afterCompactor: null, partial: false }, effort: 'high', stream: false },
+  decision: { servedModel: 'cheap', changed: true, reason: 'policy', decisivePolicy: { type: 'cheapest', weight: 0.6, advantage: 0.36 }, attempts: 1, tier: 'low' },
+  response: { outcome: 'success', outputTokens: 100, stopReason: 'end_turn', providerMs: 800, totalMs: 1200, ttftUnavailable: 'not_streamed', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', routingMs: null, modelId: 'cheap' },
+  cost: { billing: 'pay_per_use', costUsd: 0.0012, comparison: { modelId: 'big', costUsd: 0.012, deltaUsd: 0.0108, deltaPercent: 90 }, routing: { calls: [], costUsd: 0 }, requestTotalUsd: 0.0012, requestTotalExcludes: [], requestTotalCalls: 1, ...over },
+});
+
+describe('callSummaryLines', () => {
+  it('words the four sections and labels estimates apart from the provider count', () => {
+    const text = callSummaryLines(summary()).join('\n');
+    expect(text).toMatch(/Request[\s\S]*Decision[\s\S]*Response[\s\S]*Cost/);
+    expect(text).toContain('changed by the router');
+    expect(text).toContain('reason: policy (cheapest');
+    expect(text).toContain('Input tokens (provider): 1,000');
+    expect(text).toContain('Estimate (Routerly): 900 before, 700 after optimizers');
+    expect(text).toContain('Against big');
+  });
+
+  it('a subscription never shows $0 and a missing comparison says why', () => {
+    const text = callSummaryLines(summary({ billing: 'subscription', costUsd: null, comparison: { gap: 'subscription' } })).join('\n');
+    expect(text).toContain('Subscription: paid by quota');
+    expect(text.split('\n').find((l) => l.includes('Subscription'))).not.toMatch(/USD/);
+    expect(text).toContain('not available (subscription)');
+  });
+
+  it('the decision line says where the effort came from under fixed effort per task, and nothing when off (ROUT-1251)', () => {
+    const on = summary();
+    on.decision = { ...on.decision!, applied: { effort: 'high' }, effortReason: 'changed' };
+    expect(callSummaryLines(on).join('\n')).toContain('Attempts 1, tier low, applied effort high, effort decided again: configuration changed');
+    expect(callSummaryLines(summary()).join('\n')).not.toMatch(/effort (kept|decided|first|not remembered|reason)/);
+  });
+
+  it('a call refused before any model was called is not "served by" (ROUT-1089)', () => {
+    const s = summary();
+    s.decision = { servedModel: 'cheap', changed: false, reason: 'not_served', attempts: 0 };
+    s.response = { ...s.response, outcome: 'error', error: 'provider_limit_paused' };
+    const text = callSummaryLines(s).join('\n');
+    expect(text).toContain('Not served: Routerly refused the call before calling any model (provider_limit_paused)');
+    expect(text).not.toContain('Served by');
+  });
+
+  it('an experiment call has an Experiment section before Decision, with the variant, its router and the pick in words (ROUT-1304)', () => {
+    const s = summary();
+    s.experiment = { id: 'e1', name: 'Prompt A vs B', variantId: 'v-a', variantName: 'Arm A', routerId: 'rt-a', pick: 'sticky_kept' };
+    const text = callSummaryLines(s).join('\n');
+    expect(text).toMatch(/Experiment\n  Prompt A vs B: variant Arm A, router rt-a\n  Variant chosen: sticky, the caller keeps the variant it had\nDecision/);
+    expect(callSummaryLines(summary()).join('\n')).not.toContain('Experiment');
+    expect(callSummaryLines(s, new Map([['rt-a', 'Router A']])).join('\n')).toContain('  Prompt A vs B: variant Arm A, router Router A');
+    s.experiment = { id: 'e1', name: 'Prompt A vs B', variantId: 'v-b', variantName: 'Router B', routerId: 'rt-b', pick: 'round_robin' };
+    expect(callSummaryLines(s, new Map([['rt-b', 'Router B']])).join('\n')).toContain('  Prompt A vs B: variant Router B\n');
+  });
+
+  it('words every pick, and says when it was not recorded (ROUT-1304)', () => {
+    const words = { only_variant: 'the only usable variant', round_robin: 'round robin, its turn', weighted_draw: 'drawn by weight',
+      sticky_kept: 'sticky, the caller keeps the variant it had', sticky_first_draw: 'sticky, first call of the caller: drawn by weight and remembered',
+      sticky_no_key: 'sticky, but the request carried nothing to recognise the caller: drawn by weight' } as const;
+    for (const [pick, text] of Object.entries(words)) {
+      const s = summary();
+      s.experiment = { id: 'e1', variantId: 'v-a', routerId: 'rt', pick: pick as keyof typeof words };
+      expect(callSummaryLines(s).join('\n')).toContain(`Variant chosen: ${text}`);
+    }
+    const old = summary();
+    old.experiment = { id: 'e1', variantId: 'v-a', routerId: 'rt' };
+    expect(callSummaryLines(old).join('\n')).toContain('Variant chosen: not recorded (call made before the reason was recorded)');
+  });
+
+  it('ids without names, deleted experiment and variant, variant not recorded (ROUT-1304)', () => {
+    const s = summary();
+    s.experiment = { id: 'e1', deleted: true, variantId: 'v-x', variantDeleted: true, routerId: 'rt' };
+    expect(callSummaryLines(s).join('\n')).toContain('  e1 (deleted): variant v-x (removed), router rt');
+    s.experiment = { id: 'e1', routerId: 'rt' };
+    expect(callSummaryLines(s).join('\n')).toContain('  e1: variant not recorded, router rt');
+  });
+
+  it('an own call points to its client request', () => {
+    const own: CallSummary = { recordId: 'k', callType: 'routing', purpose: 'llm', parent: { traceId: 't', recordId: 'p' }, response: { outcome: 'success', outputTokens: 5, providerMs: 10, totalMs: null, totalUnavailable: 'own_call', ttftUnavailable: 'not_streamed', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', routingMs: null, modelId: 'small' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.001, requestTotalExcludes: [], requestTotalCalls: 1 } };
+    expect(callSummaryLines(own).join('\n')).toContain('Belongs to the client request p');
+  });
+
+  describe('total latency, first token, generation speed and request total (ROUT-1297)', () => {
+    const responseLine = (s: CallSummary) => callSummaryLines(s).find((l) => l.includes('provider ') && l.includes('ms'))!;
+
+    it('streamed: every value with its label', () => {
+      const s = summary();
+      s.response = { ...s.response, totalMs: 5200, providerMs: 4000, ttftMs: 1000, tokensPerSec: 64, routingMs: 300 };
+      delete s.response.ttftUnavailable; delete s.response.tokensPerSecUnavailable;
+      expect(responseLine(s)).toBe('  Total 5200 ms, provider 4000 ms, first token 1000 ms, generation 64 tok/s, routing 300 ms (sum of its calls)');
+    });
+
+    it('not streamed (case of 02/12): reasons in words, never a number', () => {
+      expect(responseLine(summary())).toBe('  Total 1200 ms, provider 800 ms, first token not streamed, generation not available: not streamed');
+    });
+
+    it.each([
+      ['tokens_unknown', 'tokens not reported by the provider'],
+      ['no_output', 'no output'],
+      ['not_measured', 'first token not measured by this lane'],
+      ['single_chunk', 'the answer arrived in a single chunk'],
+      ['not_recorded', 'not recorded (call written before 0.6.2)'],
+    ] as const)('speed reason %s', (code, words) => {
+      const s = summary();
+      s.response = { ...s.response, tokensPerSecUnavailable: code };
+      expect(responseLine(s)).toContain(`generation not available: ${words}`);
+    });
+
+    it('no trace: the total says why', () => {
+      const s = summary();
+      s.response = { ...s.response, totalMs: null, totalUnavailable: 'no_trace', ttftUnavailable: 'not_measured' };
+      expect(responseLine(s)).toContain('Total not available: trace not recorded, provider 800 ms, first token not measured by this lane');
+    });
+
+    it('a partial estimate is labelled', () => {
+      const s = summary();
+      s.request = { ...s.request!, estimate: { ...s.request!.estimate, partial: true } };
+      expect(callSummaryLines(s).join('\n')).toContain('Estimate (Routerly): 900 before, 700 after optimizers (partial: images, documents or redacted thinking not counted)');
+    });
+
+    it('request total: subscription quota and unknown costs are said, never folded into the sum', () => {
+      const text = callSummaryLines(summary({ billing: 'subscription', costUsd: null, requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription', 'cost_unknown'], requestTotalCalls: 4 })).join('\n');
+      expect(text).toContain('Request total $0.000059 USD over 4 calls (plus subscription quota) (partial: some costs unknown)');
+      expect(callSummaryLines(summary({ requestTotalUsd: null, requestTotalExcludes: ['cost_unknown'], requestTotalCalls: 2 })).join('\n')).toContain('Request total unknown over 2 calls');
+    });
+
+    it("an own call says the total latency is on the client request", () => {
+      const own: CallSummary = { recordId: 'k', callType: 'routing', purpose: 'llm', parent: { traceId: 't', recordId: 'p' }, response: { outcome: 'success', outputTokens: 5, providerMs: 10, totalMs: null, totalUnavailable: 'own_call', ttftUnavailable: 'not_streamed', tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', routingMs: null, modelId: 'small' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null }, requestTotalUsd: 0.001, requestTotalExcludes: [], requestTotalCalls: 1 } };
+      expect(callSummaryLines(own).join('\n')).toContain("Total not available: Routerly's own call, the total is on the client request, provider 10 ms");
+    });
+  });
+});

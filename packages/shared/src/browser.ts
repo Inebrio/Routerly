@@ -11,16 +11,23 @@ export const mcpCatalog = mcpCatalogConf as unknown as import('./types/mcp-gatew
 
 // Static notification event list and secret-field map (safe for browser — plain data)
 export {
-  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, QUOTA_RESERVE_DEFAULT_PERCENT, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
+  RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DECISION_POLICY_MIN_CONFIDENCE, DECISION_POLICY_MODES, ROUTING_POLICY_TYPES, ORCHESTRATOR_POLICY_TYPES, supportsRoutingProfile, QUOTA_RESERVE_DEFAULT_PERCENT, DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, NOTIFICATION_EVENTS, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, DEFAULT_ROUTER_TIMEOUT_MS, LOCAL_SLOW_PROVIDERS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TYPES, CALL_SETTINGS, CALL_TIERS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, CALL_DEFAULT_THRESHOLDS, validateCallConfig, CALL_POLICY_TYPES, ROUTING_PURPOSES, CALL_POLICY_DEFAULT_TIMEOUT_MS, effectiveCallPolicies, callConfigInactiveReason, callPolicyWeights, effectiveCallThresholds, callTierFor, callConfigWarnings, CALL_POLICY_MODES, CALL_MODEL_POLICY_TYPES, CALL_LEVEL_RANK, callLevelOf, callValueRanges, callSettingsFromSimple, simpleFromCallSettings, customCallSettings, normalizeProposedValue, combineCallValues, requestedOutputTokens, callSettingSupport, defaultCallSettingSupport, isCompletionCall, blocksResponseStreaming,
   suggestConnectionLabel, isConnectionLabelTaken, suggestRouterSlug, CAPABILITY_KEYS, normalizeCapabilities, isDecisionModel, isEmbeddingModel, hasPrice,
-  isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS,
+  isModelRoutable, modelStatus, MODEL_STATUSES, routerUsesModel, modelHasPromptCache, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS,
   UPDATE_CHANNELS, normalizeUpdateChannel,
   isValidUpdateChannel, UPDATE_CHANNEL_ERROR, LOG_LEVELS,
 } from './types/config.js';
+// The one definition of a quota model (ROUT-1059): pure, so the dashboard asks the same question as the service.
+export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
+export type { QuotaModelReason } from './quota-model.js';
+// The gateway address rule (ROUT-1282): pure, so the dashboard judges loopback the same way as the service.
+export { resolveGatewayUrl, isLoopbackUrl } from './gateway-url.js';
+export type { GatewayUrl } from './gateway-url.js';
+export type { QuotaCost } from './types/config.js';
 export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, ModelUsage, ModelStatus } from './types/config.js';
 
-export { MODEL_KINDS, MODEL_TEST_CODES, isUsableKind, kindFromId, modelKind } from './types/model-kind.js';
-export type { ModelKind, ModelTestCode, ModelTestResult } from './types/model-kind.js';
+export { MODEL_KINDS, MODEL_TEST_CODES, SELECTABLE_KINDS, isUsableKind, kindFromId, modelKind, servingKind, kindConflict, capabilitiesForKind, classifyById } from './types/model-kind.js';
+export type { ModelKind, ModelTestCode, ModelTestResult, SelectableKind } from './types/model-kind.js';
 
 // Readable catalog for those events (T51) — plain data plus pure functions
 export {
@@ -35,9 +42,9 @@ export type { NotificationCategory, NotificationEventMeta } from './types/notifi
 // Usage request types (T60) — plain data plus pure functions
 export { ACCESS_TOKEN_PREFIX, API_TOKEN_MAX_DAYS, ACCESS_TOKEN_WARN_DAYS, TOKEN_ERROR_CODES, SCOPE_PRESETS, permissionArea, scopeFromPreset } from './types/access-tokens.js';
 export type { TokenAudience, TokenErrorCode, ScopePreset } from './types/access-tokens.js';
-export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel } from './types/usage.js';
+export { REQUEST_TYPES, requestTypeFromPath, requestTypeLabel, AUXILIARY_KINDS, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary, auxiliaryKindLabel } from './types/usage.js';
 export type {
-  RequestType, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint,
+  RequestType, AuxiliaryKind, AuxiliaryFilter, SavingsBaseline, SavingsOptimizerEntry, SavingsSummary, UsageSeries, UsageSeriesPoint, CacheQuotaMetrics, CacheQuotaSummary,
 } from './types/usage.js';
 
 // Unified call timeline (ROUT-563) — plain data plus types
@@ -49,6 +56,7 @@ export type {
 // Experiments (T70) — plain data plus pure functions
 export {
   EXPERIMENT_ROTATIONS,
+  EXPERIMENT_PICK_REASONS,
   STICKY_KEYS,
   ROTATION_CATALOG,
   STICKY_KEY_CATALOG,
@@ -60,6 +68,7 @@ export {
 export type {
   ExperimentConfig,
   ExperimentRotation,
+  ExperimentPickReason,
   ExperimentRotationMeta,
   ExperimentStickyKey,
   ExperimentVariant,
@@ -77,6 +86,8 @@ export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js'
 export {
   OPTIMIZER_CATALOG,
   optimizerLabel,
+  optimizerCacheMode,
+  optimizerSkippedByCache,
   optimizerThreshold,
   LLMLINGUA_CHECKPOINTS,
   DEFAULT_LLMLINGUA_CHECKPOINT,
@@ -84,6 +95,10 @@ export {
 } from './types/optimizers.js';
 export type {
   OptimizerClass,
+  OptimizerCacheSafety,
+  OptimizerCacheMode,
+  OptimizerCachePreview,
+  RouterCacheSettings,
   OptimizerId,
   OptimizerResult,
   OptimizerStep,
@@ -95,9 +110,14 @@ export type {
 } from './types/optimizers.js';
 
 // Compactor contract (ROUT-729) — plain data
+export { CALL_DECISION_REASONS } from './types/call-summary.js';
+export type { CallSummary, CallDecisionReason, CallSummaryGap, CallSummaryRoutingCall } from './types/call-summary.js';
 export { REWRITE_VERSION, REWRITE_BACKENDS, REWRITE_INTENSITIES, REWRITE_DEFAULTS, REWRITE_SKIP_REASONS, REWRITE_FALLBACK_REASONS } from './types/rewrite.js';
 export type { RewriteConfig, RewriteBackendId, RewriteIntensity, RewriteSkipReason, RewriteFallbackReason } from './types/rewrite.js';
-export { COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor } from './types/compactor.js';
+export {
+  COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, CONTEXT_POLICY_DEFAULTS, activeCompactor,
+  COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT, compactorTriggerTokens, compactorCacheTriggerPercent,
+} from './types/compactor.js';
 export type {
   CompactorMode,
   CompactorPolicyId,
@@ -113,7 +133,8 @@ export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 // Client registry: plain data plus pure string builders, no Node.js APIs.
-export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, CLAUDE_CODE_ENV, buildSnippet, buildMcpSnippet, mcpAddressReach, needsAllowHttp } from './clients/index.js';
+export type { AddressReach } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
@@ -147,6 +168,8 @@ export type {
   CallOutcome,
   UsageRecord,
   UsageByModelEntry,
+  UsageQuotaReading,
+  RoutingPurpose,
   // Notification channel types (U5)
   EmailProvider,
   NativeProvider,
@@ -219,6 +242,8 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
+export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
@@ -226,3 +251,16 @@ export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
 // Single sign-on catalogue (ROUT-626)
 export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, ssoIdentityKeys, ssoPlaceholderEmail, isSsoPlaceholderEmail, isSsoAccount, ssoProviderIdOf, parseDomains, SSO_SESSION_MAX_HOURS_DEFAULT, SSO_MAX_HOURS_RANGE, SSO_EMAIL } from './types/sso.js';
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
+
+// Recomposition of a streamed answer into one object (ROUT-892)
+export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT } from './response-assembly.js';
+export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from './response-assembly.js';
+export type { PromotionGuardTrace } from './types/config.js';
+
+// Prompt-cache accounting of usage records (ROUT-1135)
+export { hasCacheData, uncachedInputTokens, cacheTotals, mergeCacheTotals, emptyCacheTotals } from './types/cache-usage.js';
+export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
+
+// The one precedence of the AI routing policy, read by the dashboard editor too (ROUT-1120)
+export { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from './llm-routing-models.js';
+export type { LlmRoutingModels } from './llm-routing-models.js';

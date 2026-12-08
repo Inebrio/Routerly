@@ -65,6 +65,14 @@ describe('token list', () => {
     expect(lines.join('\n')).toContain('laptop');
   });
 
+  it('says an unscoped mcp token only reads, and what it keeps from before the upgrade', async () => {
+    mockApi.mockResolvedValueOnce([mcpRow, { ...mcpRow, id: 'tok-3', name: 'old', legacyWriteTools: ['create_router_token'] }]);
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'token', 'list', '--for', 'mcp']);
+    expect(lines.join('\n')).toContain('all yours, read tools only');
+    expect(lines.join('\n')).toContain('(+ create_router_token kept)');
+  });
+
   it('marks tokens close to expiry with text, not only color', async () => {
     mockApi.mockResolvedValueOnce([{ ...row, expiresAt: new Date(Date.now() + 2 * 86_400_000).toISOString() }]);
     const lines = captureLog();
@@ -151,5 +159,22 @@ describe('token revoke', () => {
     await expect(makeCmd().parseAsync(['node', 'token', 'revoke', 'x'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     exitSpy.mockRestore();
+  });
+});
+
+describe('token create --for mcp suggestion', () => {
+  it('suggests routerly mcp connect after creating an mcp token', async () => {
+    mockApi.mockResolvedValueOnce({ ...mcpRow, token: 'sk-rt-mcp-raw' });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'token', 'create', 'laptop', '--for', 'mcp']);
+    expect(lines.join('\n')).toContain('routerly mcp connect');
+  });
+
+  it('does not suggest it for an api token', async () => {
+    mockApi.mockResolvedValueOnce({ permissions: ['model:read'] });
+    mockApi.mockResolvedValueOnce({ ...row, token: 'sk-rt-api-raw' });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'token', 'create', 'ci', '--scope', 'read-only']);
+    expect(lines.join('\n')).not.toContain('routerly mcp connect');
   });
 });

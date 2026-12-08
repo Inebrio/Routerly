@@ -5,6 +5,7 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }));
 vi.mock('../budget/budget.js', () => ({ getLimitUsageSnapshot: vi.fn() }));
 
 import { metricsRoutes } from './metrics.js';
+import { recordFallback, resetFallbackCounts } from './fallback-counter.js';
 import { readConfig } from '../config/loader.js';
 import { getLimitUsageSnapshot } from '../budget/budget.js';
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js';
@@ -38,6 +39,19 @@ function setup(config: Record<string, any>): void {
 }
 
 describe('GET /metrics', () => {
+  it('exports routerly_fallbacks_total with the quota label (ROUT-1063)', async () => {
+    resetFallbackCounts();
+    recordFallback({ routerId: 'p1', fallbackModelId: 'claude-oauth', quota: true });
+    mockSnapshot.mockResolvedValue([]);
+    setup({ routers, models, usage: [] });
+    const app = await buildApp();
+    const res = await app.inject({ method: 'GET', url: '/metrics' });
+    expect(res.body).toContain('# TYPE routerly_fallbacks_total counter');
+    expect(res.body).toContain('routerly_fallbacks_total{router="proj1",model="claude-oauth",quota="true"} 1');
+    await app.close();
+    resetFallbackCounts();
+  });
+
   it('returns Prometheus text format with all metric families', async () => {
     setup({
       settings: {},

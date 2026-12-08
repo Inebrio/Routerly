@@ -38,7 +38,7 @@ describe('GeminiAdapter.chatCompletion', () => {
     }, makeModel())
 
     expect(result.choices[0]!.message.content).toBe('Hello from Gemini')
-    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ stream: false }))
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ stream: false }), undefined)
   })
 
   it('strips stream field from request', async () => {

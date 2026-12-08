@@ -60,4 +60,8 @@ describe('EffectiveProfiles', () => {
     rerender(<EffectiveProfiles eff={base} />);
     expect(container).toBeEmptyDOMElement();
   });
+  it('says which models the AI routing policy really asks, as the service reports them (ROUT-1120)', () => {
+    render(<EffectiveProfiles eff={{ ...base, llmRouting: { model: 'a/main', fallbackModelIds: ['b/one', 'c/two'], timeoutMs: 8000, source: 'router' } }} />);
+    expect(screen.getByText('a/main → b/one → c/two · Wait at most (ms): 8000')).toBeInTheDocument();
+  });
 });

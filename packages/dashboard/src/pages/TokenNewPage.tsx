@@ -7,6 +7,9 @@ import { createMyAccessToken, getMe, type ApiError } from '../api';
 import { CopyBlock } from '../components/CopyBlock';
 import { McpClientGuide } from '../components/McpClientGuide';
 import { PermissionPicker } from '../components/PermissionPicker';
+import { useGatewayInfo } from '../hooks/useGatewayUrl';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+
 
 const SECTION_TITLE: React.CSSProperties = {
   fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em',
@@ -22,7 +25,7 @@ const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * 86_400
  * inside the tab: the value is shown exactly once, and the wiring that follows
  * only makes sense while it is on screen. One page for both uses: an `api`
  * token (management API and CLI) has a mandatory expiry and a permission scope;
- * an `mcp` token has an optional expiry and, by default, all the owner's permissions.
+ * an `mcp` token has an optional expiry and, without a scope, only reads.
  */
 export function TokenNewPage() {
   const { t } = useTranslation();
@@ -37,6 +40,7 @@ export function TokenNewPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [revealed, setRevealed] = useState('');
+  const gateway = useGatewayInfo();
 
   useEffect(() => {
     getMe().then(me => setHeld(me.permissions ?? [])).catch(e => { setHeld([]); setError(errorText(e)); });
@@ -143,7 +147,7 @@ export function TokenNewPage() {
                 : noPermissions
                   ? <p style={HINT}>{t('profile.tokens.new.noPermissions')}</p>
                   : <PermissionPicker available={held} value={scope} onChange={setScope} presets />)}
-              <p style={HINT}>{scoped ? t('profile.tokens.new.scopeHint') : t('profile.tokens.new.scopeAllHint')}</p>
+              <p style={HINT}>{scoped ? t('profile.tokens.new.scopeHint') : t('profile.tokens.new.scopeMcpReadOnlyHint')}</p>
             </fieldset>
 
             <div style={{ display: 'flex', gap: 10 }}>
@@ -171,25 +175,19 @@ export function TokenNewPage() {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
                   {t('profile.tokens.new.usageSection.hint')}
                 </p>
-                <CopyBlock text={`routerly auth login --url ${window.location.origin} --token ${revealed}`} />
+                {gateway === null
+                  ? <div className="spinner" />
+                  : <CopyBlock text={`routerly auth login --url ${gateway.url} --token ${revealed}`} />}
+                <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginTop: 8 }} />
               </section>
             ) : (
-              <>
-                <section>
-                  <div style={SECTION_TITLE}>{t('profile.tokens.new.connectSection.title')}</div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 12px' }}>
-                    {t('profile.tokens.new.connectSection.hint')}
-                  </p>
-                  <McpClientGuide token={revealed} />
-                </section>
-                <section>
-                  <div style={SECTION_TITLE}>{t('profile.tokens.new.bridgeSection.title')}</div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
-                    {t('profile.tokens.new.bridgeSection.hint')}
-                  </p>
-                  <CopyBlock text="routerly mcp serve" />
-                </section>
-              </>
+              <section>
+                <div style={SECTION_TITLE}>{t('profile.tokens.new.connectSection.title')}</div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 12px' }}>
+                  {t('profile.tokens.new.connectSection.hint')}
+                </p>
+                <McpClientGuide token={revealed} />
+              </section>
             )}
 
             <div>

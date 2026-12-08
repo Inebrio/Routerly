@@ -2240,10 +2240,13 @@ describe('RouterSecurityTab — PII outputBufferSize onChange', () => {
 const assignedRouter = { ...mockRouter, securityProfileId: 'security-standard' };
 
 /** Like renderTab, but keeps the router in state so setRouter re-renders the tab. */
-function renderStatefulTab(initial: Record<string, unknown>) {
+// Mirrors RouterLayout: reloadRouter swaps in the stored router and remounts the tab.
+function renderStatefulTab(initial: Record<string, unknown>, fresh: Record<string, unknown> = initial) {
   function LayoutWrapper() {
     const [router, setRouter] = React.useState(initial);
-    return <Outlet context={{ router, setRouter }} />;
+    const [key, setKey] = React.useState(0);
+    const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+    return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/security']}>
@@ -2366,6 +2369,52 @@ describe('RouterSecurityTab — security profile assignment', () => {
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { security: 'custom-sec' }));
   });
 
+  it('multi-step save chains the revision: rules, then profile, each with the previous answer (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, revision: 'r3' });
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(await screen.findByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r2', security: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1' });
+  });
+
+  it('a conflict on the first step shows the notice, saves nothing; Reload and the next save send the stored revision (ROUT-1256)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' }, { ...assignedRouter, revision: 'r9' });
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(await screen.findByRole('button', { name: /save security settings/i }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    // The remounted tab shows the stored state (profile assigned): the draft is gone.
+    await user.click(await screen.findByRole('button', { name: 'Custom' }));
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r10' });
+    await user.click(await screen.findByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r9' });
+  });
+
+  it('a conflict on the profile step shows the partial notice; the retry sends the revision of the saved rules (ROUT-1256)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(() => expect(screen.getByLabelText('Security profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(await screen.findByRole('button', { name: /save security settings/i }));
+    expect(await screen.findByText(/part of the changes was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r2', security: { mode: 'custom' } });
+    await user.click(await screen.findByRole('button', { name: /save security settings/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
   it('switching to Custom keeps the stored rules, not the profile copy, and clears the profile on Save', async () => {
     const user = userEvent.setup();
     mockAssignProfile.mockResolvedValue({ ...mockRouter });
@@ -2471,6 +2520,18 @@ describe('RouterSecurityTab — security switch (ROUT-924)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Turn security off' }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
     expect(mockUpdateRouter).toHaveBeenCalledWith('proj-s', { name: 'Sec', models: [], securityEnabled: false, confirmDisableSecurity: true });
+  });
+
+  it('a conflict on the confirmed turn-off does not turn security off and shows the notice (ROUT-1256)', async () => {
+    mockPreviewSecurity.mockResolvedValueOnce(stopsPreview);
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderTab(onRouter);
+    await userEvent.click(sw());
+    await userEvent.click(saveButton()!);
+    await userEvent.click(await screen.findByRole('button', { name: 'Turn security off' }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockUpdateRouter).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.form-error')).toBeNull();
   });
 
   it('cancelling the confirmation writes nothing and leaves the switch off, unsaved', async () => {

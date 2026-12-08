@@ -8,6 +8,7 @@ import { useAuth } from '../../AuthContext';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
 import { EmptyPeriodState } from '../../components/EmptyPeriodState';
 import { EmptyState } from '../../components/EmptyState';
+import { CacheQuotaSection } from '../../components/CacheQuotaSection';
 import { useAllTimeActivity } from '../../hooks/useAllTimeActivity';
 import { useFilterState } from '../../hooks/useFilterState';
 import { useRouter } from './RouterLayout';
@@ -55,7 +56,7 @@ export function RouterDashboardTab() {
     }
     const period = from || to ? 'custom' : 'all';
     // pageSize 1: this tab reads aggregates only, the record list belongs to Logs.
-    return getUsage(period, routerId, from, to, 1, 1, { savings: true })
+    return getUsage(period, routerId, from, to, 1, 1, { savings: true, cacheQuota: true })
       .then(data => { setStats(data); setErr(''); })
       .catch(e => setErr(e.message));
   }, [routerId, dateRange, canReport, t]);
@@ -181,16 +182,10 @@ export function RouterDashboardTab() {
             <span>{t('routers.dashboard.tokens.input')} <strong style={{ color: 'var(--text-secondary)' }}>{tokensIn.toLocaleString()}</strong></span>
             <span>&middot;</span>
             <span>{t('routers.dashboard.tokens.output')} <strong style={{ color: 'var(--text-secondary)' }}>{tokensOut.toLocaleString()}</strong></span>
-            {savings && savings.cache.inputTokens > 0 && (
-              <>
-                <span>&middot;</span>
-                <span>
-                  {t('routers.dashboard.tokens.fromCache')} <strong style={{ color: 'var(--text-secondary)' }}>{savings.cache.inputTokens.toLocaleString()}</strong>
-                  {' '}{t('routers.dashboard.tokens.cacheSaved', { amount: usd(savings.cache.cost) })}
-                </span>
-              </>
-            )}
           </div>}
+
+          {/* Cache and quota of the same window (ROUT-1259): the cache saving sits on the hit rate card */}
+          {stats?.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} cachedInputTokens={stats.summary.cachedInputTokens} {...(savings ? { savings } : {})} {...(routerId ? { routerId } : {})} passthrough={isPassthrough} />}
 
           {/* Counterfactual against the router targets (does not apply to the passthrough lane) */}
           {!isPassthrough && <>
@@ -271,10 +266,10 @@ export function RouterDashboardTab() {
 
           {/* What the compactor did (ROUT-729). Older services omit the key: treated as zeros. */}
           {/* Only the plain router has a compactor; shown when it is on (enabled) or has data in the period. */}
-          {savings && kind === 'router' && (activeCompactor(router?.compactor) !== undefined || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0) && (
+          {savings && kind === 'router' && (activeCompactor(router?.compactor) !== undefined || (savings.compactor?.calls ?? 0) > 0 || (savings.compactor?.summaryCostUsd ?? 0) > 0 || (savings.compactor?.cacheRewrites ?? 0) > 0) && (
             <>
               <h3 className="section-title">{t('routers.dashboard.compactor.heading')}</h3>
-              {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 ? (
+              {(savings.compactor?.calls ?? 0) === 0 && (savings.compactor?.summaryCostUsd ?? 0) === 0 && (savings.compactor?.cacheRewrites ?? 0) === 0 ? (
                 <p className="empty-state-note">{t('routers.dashboard.compactor.empty')}</p>
               ) : (
                 <>
@@ -285,6 +280,7 @@ export function RouterDashboardTab() {
                           <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.calls')}</th>
                           <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.tokensSaved')}</th>
                           <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.summaryCost')}</th>
+                          <th style={{ textAlign: 'right' }}>{t('routers.dashboard.compactor.columns.cacheRewrites')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -292,6 +288,7 @@ export function RouterDashboardTab() {
                           <td style={{ textAlign: 'right' }}>{(savings.compactor?.calls ?? 0).toLocaleString()}</td>
                           <td style={{ textAlign: 'right' }}>{(savings.compactor?.tokensSaved ?? 0).toLocaleString()}</td>
                           <td style={{ textAlign: 'right' }}>{usd(savings.compactor?.summaryCostUsd ?? 0)}</td>
+                          <td style={{ textAlign: 'right' }}>{(savings.compactor?.cacheRewrites ?? 0).toLocaleString()}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -358,7 +355,6 @@ export function RouterDashboardTab() {
 function NeverUsed({ router, base }: { router: RouterT; base: string }) {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const { id: routerId } = useParams<{ id: string }>();
   const kind = router?.kind ?? 'router';
   const canWrite = can('router:write');
   const canToken = can('token:write') || can('router:write');
@@ -385,8 +381,7 @@ function NeverUsed({ router, base }: { router: RouterT; base: string }) {
         )}
         {step === 'token' && canToken && <Link className="btn btn-primary" to={`${base}/token`}>{t('routers.dashboard.emptyState.createToken')}</Link>}
         {step === 'ready' && <>
-          <Link className="btn btn-primary" to={`/dashboard/test?router=${routerId}`}>{t('common.emptyDashboard.sendTest')}</Link>
-          <Link className="btn btn-secondary" to={`${base}/connect`}>{t('common.emptyDashboard.connectClient')}</Link>
+          <Link className="btn btn-primary" to={`${base}/connect`}>{t('common.emptyDashboard.connectClient')}</Link>
         </>}
       </>}
     />

@@ -60,7 +60,8 @@ describe('filterAvailable', () => {
     const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m2']);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', until: expect.any(Number) }]);
+    // ROUT-1200: a rate-limit pause names its limit (the store tags rate-limit faults with the reason).
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', reason: 'cooldown', until: expect.any(Number), limit: { reason: 'provider-limit', origin: 'retry-after', window: undefined } }]);
   });
 
   it('excludes a candidate blocked by a model lockout (404)', () => {
@@ -69,7 +70,7 @@ describe('filterAvailable', () => {
     const result = filterAvailable([candidate('m1'), candidate('m2')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m2']);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'model', until: expect.any(Number) }]);
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'model', reason: 'lockout', until: expect.any(Number) }]);
   });
 
   it('does not demote a candidate whose connection has both an open breaker and a cooldown: cooldown wins and no probe is spent', () => {
@@ -82,7 +83,8 @@ describe('filterAvailable', () => {
     const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m2']);
-    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', until: expect.any(Number) }]);
+    // ROUT-1200: a rate-limit pause names its limit (the store tags rate-limit faults with the reason).
+    expect(result.excluded).toEqual([{ modelId: 'm1', level: 'connection', reason: 'cooldown', until: expect.any(Number), limit: { reason: 'provider-limit', origin: 'retry-after', window: undefined } }]);
     expect(probeSpy).not.toHaveBeenCalled();
   });
 
@@ -104,13 +106,55 @@ describe('filterAvailable', () => {
 
   it('falls back to the excluded candidate closest to recovery when nothing is passable', () => {
     const store = new InMemoryResilienceStore();
-    store.record({ level: 'connection', id: 'openai' }, { category: 'quota', retryAfterMs: 5_000 });
-    store.record({ level: 'connection', id: 'anthropic' }, { category: 'quota', retryAfterMs: 60_000 });
+    // Progressive waits (no end declared by the provider): the last-resort fallback still applies.
+    store.record({ level: 'connection', id: 'openai' }, { category: 'rate-limit' });
+    vi.advanceTimersByTime(500);
+    store.record({ level: 'connection', id: 'anthropic' }, { category: 'rate-limit' });
 
     const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
 
     expect(result.available.map(c => c.model.id)).toEqual(['m1']);
     expect(result.excluded.map(e => e.modelId).sort()).toEqual(['m1', 'm2']);
+  });
+
+  it('never uses a pause whose end the provider declared (Retry-After) as a last resort (ROUT-1089)', () => {
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'openai' }, { category: 'quota', retryAfterMs: 5_000 });
+    store.record({ level: 'connection', id: 'anthropic' }, { category: 'quota', retryAfterMs: 60_000 });
+
+    const result = filterAvailable([candidate('m1'), candidate('m2', 'anthropic')], store);
+
+    expect(result.available).toEqual([]);
+    expect(result.excluded.map(e => [e.modelId, e.limit?.origin])).toEqual([['m1', 'retry-after'], ['m2', 'retry-after']]);
+  });
+
+  it('never uses a quota window declared by the provider as a last resort, even when it is the closest (ROUT-1089)', () => {
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'c-max' }, { category: 'quota', resetAt: Date.now() + 1_000, origin: 'provider', window: 'unified-7d' });
+    store.record({ level: 'connection', id: 'c-api' }, { category: 'rate-limit' }); // progressive wait, ends later
+
+    const result = filterAvailable([candidate('m1', 'anthropic', 'c-max'), candidate('m2', 'anthropic', 'c-api')], store);
+
+    expect(result.available.map(c => c.model.id)).toEqual(['m2']);
+    expect(result.excluded.find(e => e.modelId === 'm1')?.limit).toEqual({ reason: 'provider-limit', window: 'unified-7d', origin: 'provider' });
+  });
+
+  it('keeps the last-resort fallback for a cooldown saved without a reason (before ROUT-1199): absent is not declared (L12)', () => {
+    const key: ResilienceKey = { level: 'connection', id: 'openai' };
+    const until = Date.now() + 60_000;
+    const legacy = {
+      snapshot: () => ({ entries: [{ key, state: 'closed' as const, failureCount: 0, cooldownUntil: until }] }),
+      isAvailable: () => false,
+      tryProbe: () => false,
+      record: () => {},
+      recordSuccess: () => {},
+      reset: () => {},
+    };
+
+    const result = filterAvailable([candidate('m1')], legacy as never);
+
+    expect(result.available.map(c => c.model.id)).toEqual(['m1']);
+    expect(result.excluded[0]?.limit).toBeUndefined();
   });
 
   it('keeps two models of the same connection together: both demoted when the connection breaker is open', () => {

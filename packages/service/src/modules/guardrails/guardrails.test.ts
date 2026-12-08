@@ -174,6 +174,21 @@ describe('checkGuardrails — judge call usage attribution (BUG-4)', () => {
     expect(ctxArg.callType).toBe('guardrail'); // distinct sub-activity, counted once (BUG-5)
   });
 
+  it('the judge call carries the traceId of the request and keeps its auxiliary kind; only a privacy refusal reaches the trace (ROUT-1297)', async () => {
+    mockModels([judgeModel]);
+    mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9}' } }] } as any);
+    const emitted: unknown[] = [];
+    await checkGuardrails('request', 'hi', baseConfig([topicRule()]), { ...pctx, traceId: 't-req', auxiliary: 'title', emit: (e) => emitted.push(e) });
+    const ctxArg = mockLlmChat.mock.calls[0]![2];
+    expect(ctxArg.traceId).toBe('t-req');
+    expect(ctxArg.auxiliary).toBe('title');
+    ctxArg.emit!({ panel: 'response', message: 'model:success', details: {} });
+    expect(emitted).toEqual([]);
+    mockLlmChat.mockClear();
+    await checkGuardrails('request', 'hi', baseConfig([topicRule()]), pctx);
+    expect(mockLlmChat.mock.calls[0]![2]).not.toHaveProperty('traceId');
+  });
+
   it('judge body: temperature 0 + 300 tokens for gpt-4o-mini, no temperature + large budget for gpt-5-nano (ROUT-666)', async () => {
     mockLlmChat.mockResolvedValue({ choices: [{ message: { content: '{"score":9}' } }] } as any);
     for (const rule of [topicRule(), moderationRule()]) {

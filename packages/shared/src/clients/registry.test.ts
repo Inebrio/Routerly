@@ -68,6 +68,7 @@ describe('buildSnippet', () => {
 
     expect(parsed.env.ANTHROPIC_BASE_URL).toBe(BASE_URL);
     expect(parsed.env.ANTHROPIC_AUTH_TOKEN).toBe(TOKEN);
+    expect(parsed.env.CLAUDE_CODE_GATEWAY_HINT_HEADERS).toBe('1');
 
     // Regression guards: the old fabricated shape and wrong auth var must never come back.
     expect(parsed).not.toHaveProperty('claude_code');
@@ -207,11 +208,24 @@ describe('buildMcpSnippet', () => {
     expect(snippet).toContain(`Authorization: Bearer ${MCP_TOKEN}`);
   });
 
-  it('claude-desktop: mcpServers entry spawning the CLI stdio bridge', () => {
-    const parsed = JSON.parse(buildMcpSnippet(meta('claude-desktop'), BASE_URL, MCP_TOKEN));
-    expect(parsed.mcpServers.routerly.command).toBe('routerly');
-    expect(parsed.mcpServers.routerly.args).toEqual(['mcp', 'serve']);
-    expect(parsed.mcpServers.routerly.env.ROUTERLY_MCP_TOKEN).toBe(MCP_TOKEN);
+  it('claude-desktop: default is the npx mcp-remote bridge, token only in env, no PATH', () => {
+    const snippet = buildMcpSnippet(meta('claude-desktop'), BASE_URL, MCP_TOKEN);
+    const parsed = JSON.parse(snippet);
+    const entry = parsed.mcpServers.routerly;
+    expect(entry.command).toBe('npx');
+    expect(entry.args).toEqual([
+      '-y',
+      'mcp-remote',
+      `${BASE_URL}/mcp`,
+      '--header',
+      'Authorization:${ROUTERLY_MCP_AUTH}',
+    ]);
+    expect(entry.env.ROUTERLY_MCP_AUTH).toBe(`Bearer ${MCP_TOKEN}`);
+    // The token never goes in args, and a fixed PATH would break Windows/Linux.
+    expect(JSON.stringify(entry.args)).not.toContain(MCP_TOKEN);
+    expect(entry.env).not.toHaveProperty('PATH');
+    // https to a public host: no --allow-http.
+    expect(entry.args).not.toContain('--allow-http');
   });
 
   it('chatgpt-desktop: same config.toml as codex, static Bearer header in http_headers', () => {
@@ -262,5 +276,116 @@ describe('buildMcpSnippet', () => {
     const parsed = JSON.parse(buildMcpSnippet(meta('zed'), BASE_URL, MCP_TOKEN));
     expect(parsed.context_servers.routerly.url).toBe(`${BASE_URL}/mcp`);
     expect(parsed.context_servers.routerly.headers.Authorization).toBe(`Bearer ${MCP_TOKEN}`);
+  });
+});
+
+describe('buildMcpSnippet transports', () => {
+  const MCP_CLIENTS = ['claude-code', 'claude-desktop', 'codex', 'chatgpt-desktop', 'opencode', 'openclaw', 'cursor', 'cline', 'zed'] as const;
+
+  it('the transport parameter defaults to http: dashboard callers keep the current snippets', () => {
+    for (const id of MCP_CLIENTS) {
+      expect(buildMcpSnippet(meta(id), BASE_URL, MCP_TOKEN, 'http')).toBe(buildMcpSnippet(meta(id), BASE_URL, MCP_TOKEN));
+    }
+  });
+
+  it('claude-desktop bridge: --allow-http before --header exactly where mcp-remote requires it', () => {
+    for (const url of ['http://192.168.1.10', 'http://0.0.0.0:3000', 'http://127.0.0.2', 'http://routerly.local', 'http://routerly.example.com']) {
+      const args = JSON.parse(buildMcpSnippet(meta('claude-desktop'), url, MCP_TOKEN)).mcpServers.routerly.args;
+      expect(args, url).toContain('--allow-http');
+      expect(args.indexOf('--allow-http'), url).toBeLessThan(args.indexOf('--header'));
+    }
+    for (const url of ['http://localhost', 'http://localhost:3000', 'http://127.0.0.1:3000', 'http://[::1]:3000']) {
+      const args = JSON.parse(buildMcpSnippet(meta('claude-desktop'), url, MCP_TOKEN)).mcpServers.routerly.args;
+      expect(args, url).not.toContain('--allow-http');
+    }
+  });
+
+  it('bridge args carry no spaces (the header value expands from env at run time)', () => {
+    const args = JSON.parse(buildMcpSnippet(meta('claude-desktop'), 'http://192.168.1.10', MCP_TOKEN)).mcpServers.routerly.args;
+    for (const arg of args) expect(arg).not.toContain(' ');
+  });
+
+  it('claude-code stdio: the CLI one-liner spawning the local server', () => {
+    expect(buildMcpSnippet(meta('claude-code'), BASE_URL, MCP_TOKEN, 'stdio')).toBe(
+      `claude mcp add --transport stdio routerly --env ROUTERLY_MCP_TOKEN=${MCP_TOKEN} -- routerly mcp serve`
+    );
+  });
+
+  it('claude-desktop stdio: the local mcpServers entry, token from env', () => {
+    const parsed = JSON.parse(buildMcpSnippet(meta('claude-desktop'), BASE_URL, MCP_TOKEN, 'stdio'));
+    expect(parsed.mcpServers.routerly).toEqual({
+      command: 'routerly',
+      args: ['mcp', 'serve'],
+      env: { ROUTERLY_MCP_TOKEN: MCP_TOKEN },
+    });
+  });
+
+  it('codex stdio: the CLI one-liner spawning the local server', () => {
+    expect(buildMcpSnippet(meta('codex'), BASE_URL, MCP_TOKEN, 'stdio')).toBe(
+      `codex mcp add routerly --env ROUTERLY_MCP_TOKEN=${MCP_TOKEN} -- routerly mcp serve`
+    );
+  });
+
+  it('chatgpt-desktop stdio: TOML command entry (the app has no shell variables)', () => {
+    const lines = buildMcpSnippet(meta('chatgpt-desktop'), BASE_URL, MCP_TOKEN, 'stdio').split('\n');
+    expect(lines).toContain('[mcp_servers.routerly]');
+    expect(lines).toContain('command = "routerly"');
+    expect(lines).toContain('args = ["mcp", "serve"]');
+    expect(lines).toContain('[mcp_servers.routerly.env]');
+    expect(lines).toContain(`ROUTERLY_MCP_TOKEN = "${MCP_TOKEN}"`);
+  });
+
+  it('opencode stdio: local mcp entry with a command array', () => {
+    const parsed = JSON.parse(buildMcpSnippet(meta('opencode'), BASE_URL, MCP_TOKEN, 'stdio'));
+    expect(parsed.mcp.routerly).toEqual({
+      type: 'local',
+      command: ['routerly', 'mcp', 'serve'],
+      enabled: true,
+      environment: { ROUTERLY_MCP_TOKEN: MCP_TOKEN },
+    });
+  });
+
+  it('openclaw stdio: the CLI one-liner with one arg per token', () => {
+    expect(buildMcpSnippet(meta('openclaw'), BASE_URL, MCP_TOKEN, 'stdio')).toBe(
+      `openclaw mcp add routerly --command routerly --arg mcp --arg serve --env ROUTERLY_MCP_TOKEN=${MCP_TOKEN}`
+    );
+  });
+
+  it('cursor stdio: mcpServers entry spawning the local server', () => {
+    const parsed = JSON.parse(buildMcpSnippet(meta('cursor'), BASE_URL, MCP_TOKEN, 'stdio'));
+    expect(parsed.mcpServers.routerly).toEqual({
+      command: 'routerly',
+      args: ['mcp', 'serve'],
+      env: { ROUTERLY_MCP_TOKEN: MCP_TOKEN },
+    });
+  });
+
+  it('cline stdio: like cursor, with the explicit stdio fields', () => {
+    const parsed = JSON.parse(buildMcpSnippet(meta('cline'), BASE_URL, MCP_TOKEN, 'stdio'));
+    expect(parsed.mcpServers.routerly).toEqual({
+      type: 'stdio',
+      command: 'routerly',
+      args: ['mcp', 'serve'],
+      env: { ROUTERLY_MCP_TOKEN: MCP_TOKEN },
+      disabled: false,
+      autoApprove: [],
+    });
+  });
+
+  it('zed stdio: context server with the nested command object', () => {
+    const parsed = JSON.parse(buildMcpSnippet(meta('zed'), BASE_URL, MCP_TOKEN, 'stdio'));
+    expect(parsed.context_servers.routerly).toEqual({
+      command: { path: 'routerly', args: ['mcp', 'serve'], env: { ROUTERLY_MCP_TOKEN: MCP_TOKEN } },
+    });
+  });
+
+  it('stdio snippets work with any base URL: the local server does not need one', () => {
+    // The address is still part of the signature for symmetry, but the stdio
+    // output must not depend on it.
+    for (const id of MCP_CLIENTS) {
+      expect(buildMcpSnippet(meta(id), BASE_URL, MCP_TOKEN, 'stdio')).toBe(
+        buildMcpSnippet(meta(id), 'http://192.168.9.9:4400', MCP_TOKEN, 'stdio')
+      );
+    }
   });
 });

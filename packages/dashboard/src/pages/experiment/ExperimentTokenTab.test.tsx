@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('../../api', () => ({
+  getClients: vi.fn(async () => ({ enabled: true, clients: [{ baseUrl: 'http://192.168.1.37:3000' }], advertisedAddresses: [], baseUrlSource: 'request', baseUrlLoopback: false })),
   createExperimentToken: vi.fn(),
   deleteExperimentToken: vi.fn(),
 }));
@@ -72,6 +73,11 @@ describe('ExperimentTokenTab', () => {
     expect(screen.getByText('sk-rt-abc')).toBeInTheDocument();
     expect(screen.getByText('Created')).toBeInTheDocument();
     expect(screen.getByText('Last used')).toBeInTheDocument();
+  });
+
+  it('the base URL is the gateway address of the dashboard (ROUT-1283)', async () => {
+    render(<ExperimentTokenTab />);
+    expect(await screen.findByText('http://192.168.1.37:3000/v1')).toBeInTheDocument();
   });
 
   it('shows a dash for a token nobody has used', () => {

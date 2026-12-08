@@ -18,7 +18,7 @@ A source that has a value that is no longer valid is skipped and the answer is m
 A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid, with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The header and declared sources are built in; a provider source, once a channel is verified, goes in front of them without touching the rest.
 
 Read it:
-- API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...] }`, one entry per window with the fields above plus `stale`. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
+- API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...], weights: [...] }`: one `windows` entry per window with the fields above plus `stale`, and the [effective quota weights](#quota-weights) of each model of the connection. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
 - CLI `routerly connections quota <connection> [--json]`.
 - Dashboard: connection form, "Current readings" under the quota sources (saved connections only).
 - Policies in code: `getConnectionQuotaWindows(connectionId)` in `modules/budget`. Consumer: the [`quota-reserve`](../concepts/routing.md#quota-reserve) policy, which counts only windows of kind session, daily, weekly and monthly as quota (not the `rolling` rate-limit ones).
@@ -40,7 +40,70 @@ Read it:
 
 `freeWindow` (optional) names the window that is this connection's free allowance, read by the `quota-first` routing policy (see [Routing](../concepts/routing.md#quota-first)). Example: `"freeWindow": "requests"`. Without it the policy treats the connection as having no free quota.
 
+`--clear-quota` (or `"quota": null`) removes the whole object, quota weights included.
+
 No source performs an extra call to the provider, so there is no read cache or read frequency to configure; `headerMaxAgeSec` and `ttlSec` bound how old a value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
+
+## Quota weights
+
+`quota.weights` says how much one token of each kind weighs on the quota of the connection, relative to one input token: `{ "input": 1, "output": 5, "cacheRead": 0.1, "cacheWrite": 1.25 }`. Each component is optional, a number >= 0 (0 is valid: the token kind does not count). A negative or non-numeric value, or an unknown key, is a `400 validation_failed` with `fields` (`quota.weights.input`, ...). Weights never make a connection quota-based: that stays the [`isQuotaModel`](../concepts/routing.md#quota-models-last-quotalastresort) rule (subscription provider, explicit flag, declared non-rolling window). On a pay-per-use connection they are saved and shown as not used.
+
+Effective weight of each model, per component, with its origin:
+
+1. `set`: the value in `quota.weights`.
+2. `price`: the ratio of the model base price to its input price (`input` = 1, `output` = output / input, `cacheRead` = cache read / input, `cacheWrite` = cache write / input; price tiers are not used). The price is the model's own when its input price is above 0, otherwise the list price of the pay-per-use twin of the same upstream id (`anthropic-oauth` → `anthropic`, `openai-oauth` → `openai`, from the catalog in memory or the bundled provider list), the same chain as the equivalent price of the `cheapest` policy; then `priceProvider` names the twin.
+3. `unknown` (`value: null`, shown as `n/d`): no input price anywhere, or no price for that component. A missing cache price is never replaced by the input price (1:1 is not assumed).
+
+Each component is resolved on its own: a `price` weight is always the ratio to the input price, even when `input` is set. Setting `input: 2` doubles the weight of input tokens only; set the other components too when they should scale with it.
+
+Set them:
+- API `PATCH /api/connections/{id}` with the whole `quota` object (`connections:manage`): `quota` is replaced as a whole, so send the declared windows and `freeWindow` with the weights.
+- CLI `routerly connections edit <connection> --quota-weights '{"output":5,"cacheRead":0.1}'` replaces only the weights and keeps the rest of the saved quota; `--clear-quota-weights` removes only the weights (a quota left empty is removed). `--quota` on `add|edit` accepts `weights` too.
+- MCP `set_quota_weights` (`connections:manage`): same as the CLI, for a connection that serves a model of the resolved router.
+- The dashboard connection form keeps the saved weights when it saves; it does not edit them yet.
+
+Read them: `GET /api/connections/{id}/quota` (`weights`, one entry per model: `{ modelId, input, output, cacheRead, cacheWrite }`, each `{ value, origin, priceProvider? }`), `routerly connections show <connection>` (`input 1 (price, anthropic)  output 5 (set)  cache write n/d`), `routerly connections quota <connection> --json`, MCP `list_connections` (`quotaWeights`, the saved values).
+
+### Quota tokens
+
+`GET /api/usage?cacheQuota=1` ([cache and quota block](../api/management.md#cache-and-quota-block)) turns the tokens of every call served by a quota model into quota tokens with the effective weights above: `uncached input × input + cache reads × cacheRead + cache writes × cacheWrite + output × output`, or `input × input + output × output` on a call whose provider reported no cache data. A component without tokens needs no weight. Left out, and counted:
+- `unweightedCalls`: a component with tokens has an `unknown` weight (no weight set and no price), never counted as 1:1 or 0;
+- `unknownTokenCalls`: a failed call with no token counts;
+- `unclassifiedCalls`: the model or its connection was deleted.
+
+Pay-per-use models never enter quota tokens. The figure is computed when read with the weights in force: changing or removing a weight changes past periods too, and nothing is migrated. Web connections without token counts have no quota tokens.
+
+Weights describe the provider's quota rules as the operator understands them; Routerly counts only the traffic that goes through it. Usage of the same account outside Routerly (the provider's own app, another client) is not counted.
+
+Without a `revision` on connections, two writes of the same connection's quota at the same moment keep the last one (see QUALITY-DEBT.md).
+
+## Quota alerts
+
+`quota.alertAt` is the list of percentages at which the connection's subscription windows raise a notification: `{ "alertAt": [50, 80, 95] }`. Whole numbers from 1 to 100, at most 10, no repeats; anything else is a `400 validation_failed` with `fields` (`quota.alertAt[0]`, ..., the index in the list as sent). They are stored in ascending order, whatever order they come in. Absent or `[]` means no alert from the connection at all, not even exhaustion or reset: nothing is on until the operator sets thresholds, and existing connections need no migration. With `quota.header: false` the connection raises none of the three events either, even with thresholds saved: its limit headers are the only source of the windows' percentages (ROUT-1091).
+
+Only the subscription windows read in percent count: `unified-5h` (5-hour session), `unified-7d` (7 days), and the family windows `unified-7d_<family>` (7 days of one model family). The per-minute API limits (`requests`, `tokens`, ...) refill all the time and never alert.
+
+With thresholds set, the connection raises the same three events as the [model limits](../concepts/budgets-and-limits.md#notifications):
+
+- `budget.quota_threshold_reached` (warning) when a reading crosses a threshold: the previous reading of the same period was below it and the new one is at or above it. The previous reading is the one of the same period (reset within 60 s), else 0, so the first reading of a period at 55% crosses 50. Each threshold fires once per period; a reading that crosses several sends one alert with the highest. The previous reading survives a restart (`data/provider-limits.json`), so a restart repeats nothing. A threshold added while the window is already past it fires from the next period.
+- `budget.quota_exhausted` (critical) when a pause starts because the provider declared the window rejected (see [Pause after a 429](#pause-after-a-429-rate-limit)): once per window and period, however many 429s arrive together. A 429 without provider data (30 s doubling) is not an exhausted quota.
+- `budget.quota_reset` (info) once, after a period that had an alert (a threshold, or exhaustion): at the reset time the provider gave, or at the first reading of the next period if that comes first. A period without an alert sent gets no reset, also when thresholds were added while the window was already past them. After a restart, the saved reading of the period in progress counts as announced for the thresholds it had reached: when it was at or above the lowest threshold, the period's reset is still announced, at the reset time once a reading of that period arrived, or at the first reading of the next period, also with readings of the same period in between; which resets were already announced is kept in memory, so a restart between the reset time and the next reading can announce it a second time.
+
+Details: `connectionId`, `connectionLabel`, `providerId`, `window`, `pct`, `threshold` (threshold only), `resetsAt`, `source: "provider"`, and `modelId` only for a family window. Numbers, ids and the label: no content, no credential. Delivery goes through the [notification channels](../concepts/notifications.md) subscribed to these events.
+
+Set them with the whole `quota` object on `POST`/`PATCH /api/connections` (`connections:manage`: admin, operator); read them in `GET /api/connections/{id}/quota` (`alertAt`, `[]` when none; `connections:read`, viewer included). MCP reads them with `get_connection_quota` (same body, `connections:read`).
+
+## Pause after a 429 (rate limit)
+
+The quota headers of an **error** answer are read like those of a success, on every path that uses a connection's credential (adapter and verbatim OAuth/API-key lanes). `/passthrough` (the client's own credential) and `count_tokens` (local estimate) are excluded.
+
+After a 429 the connection, or the called model, is not called again until the provider restores the limit. The end of the pause is the longest of: the window the provider declared rejected (`anthropic-ratelimit-unified-<w>-status: rejected` with its `-reset`, or the overall `unified-status`/`unified-reset`; `representative-claim` only names the window), `Retry-After`, and the last reading of the connection at 100% with a reset still ahead. A reset in the past or unreadable is ignored; a reset beyond 8 days is cut to 8 days. Without any of these data, the pause is 30 s, doubled on every consecutive 429 up to 15 minutes; a success resets the step, and a 429 without data during a running pause neither extends nor shortens it. A successful answer never starts a pause.
+
+The level follows the window name: `unified-5h`, `unified-7d` and the overall status stop the connection; a family window such as `unified-7d_opus` stops only the model that was called (the other models of the connection keep answering). With several rejected windows at one level, the farthest reset wins. `GET /api/resilience` reports `reason` (`provider-limit`), `window` and `origin` (`provider | retry-after | backoff`) with `cooldownUntil`. Per connection, `GET /api/connections` and `GET /api/connections/{id}/quota` report the derived [connection pause](../api/management.md#connection-pause) (`routerly connections list/quota`, MCP `list_connections`, `get_connection_quota`); `routerly resilience reset --level connection --id <id> --include-models` or MCP `resume_connection` end it at once. With `quota.header: false` the unified headers and the saved readings do not count for the pause (the readings are still recorded); `Retry-After` and the doubling stay. Family windows are read from the headers only: they are not accepted as `providerWindow` of a limit.
+
+A pause whose end the provider declared (`origin` `provider` or `retry-after`) is never used as the last resort: when every candidate of a request is excluded, Routerly may still call the one closest to recovery, but only among pauses it chose itself (`backoff`), lockouts and open breakers. If every candidate is paused by a declared limit, nothing is called and the client gets `429` with `retry-after` until the first reset, naming each connection and its reset (see [Provider limit](../service/endpoints.md#provider-limit-every-model-paused-rout-1089)). An orchestrator whose child routers are all paused answers the same `429`; when a child also failed with a real transient error, the client waits the shorter of the two.
+
+The header names above are the ones the parser reads (`modules/budget/provider-quota.ts`). Verification against real Anthropic responses on the test box: **not verified** (08/12/2026): the test OAuth token is revoked (401 `OAuth access token has been revoked`), so a valid Anthropic subscription is needed. Human verification is tracked in ROUT-1268 (RETRO-004): a minimal `/v1/messages` call, with date and version recorded here.
 
 ## Catalog of sources by provider
 

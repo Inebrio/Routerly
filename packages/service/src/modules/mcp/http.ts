@@ -1,4 +1,4 @@
-import type { FastifyPluginAsync } from 'fastify'
+import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { AuthInfo } from '@modelcontextprotocol/sdk/server/auth/types.js'
 import { extractRouterToken } from '../auth/auth.js'
@@ -36,7 +36,9 @@ export const mcpHttpRoutes: FastifyPluginAsync = async (fastify) => {
 
     const container = fastify.kernel.container
     const registry = container.resolve(MCP_TOOLS)
-    const server = buildMcpServer(registry, container)
+    // Internal API calls carry this request's origin, so addresses they compute (detectedUrl, gateway endpoints) are the client's.
+    const origin = Object.fromEntries(['host', 'x-forwarded-proto', 'x-forwarded-host'].flatMap((h) => (typeof request.headers[h] === 'string' ? [[h, request.headers[h] as string]] : [])))
+    const server = buildMcpServer(registry, (options) => fastify.inject({ ...options, headers: { ...origin, ...options.headers } }))
     const transport = new StreamableHTTPServerTransport({
       // Omitting sessionIdGenerator selects stateless mode (no session tracking).
       // enableJsonResponse returns a plain JSON HTTP response instead of an SSE
@@ -61,4 +63,25 @@ export const mcpHttpRoutes: FastifyPluginAsync = async (fastify) => {
     await server.connect(transport as Parameters<typeof server.connect>[0])
     await transport.handleRequest(request.raw, reply.raw, request.body)
   })
+
+  // Explicit "no OAuth here" answers (ROUT-1285). Recent MCP SDKs and
+  // mcp-remote probe these discovery endpoints after a 401 and open the
+  // browser when they get a live response; Routerly serves none, so each
+  // answers 404 with a stable code immediately. Registered before the global
+  // catch-all (passthroughHandler), which would answer HTML 404 instead.
+  const oauthUnsupported = (_request: FastifyRequest, reply: FastifyReply) =>
+    reply.status(404).send({
+      error: 'mcp_oauth_unsupported',
+      message: 'Routerly does not offer an OAuth flow for the MCP server. Authenticate with a personal MCP token in the Authorization header.',
+    })
+  fastify.get('/.well-known/oauth-protected-resource', oauthUnsupported)
+  fastify.get('/.well-known/oauth-protected-resource/mcp', oauthUnsupported)
+  fastify.get('/.well-known/oauth-authorization-server', oauthUnsupported)
+  fastify.get('/.well-known/oauth-authorization-server/mcp', oauthUnsupported)
+  fastify.get('/.well-known/openid-configuration', oauthUnsupported)
+  fastify.get('/.well-known/openid-configuration/mcp', oauthUnsupported)
+  fastify.get('/mcp/.well-known/openid-configuration', oauthUnsupported)
+  fastify.get('/authorize', oauthUnsupported)
+  fastify.post('/token', oauthUnsupported)
+  fastify.post('/register', oauthUnsupported)
 }

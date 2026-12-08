@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
-vi.mock('../api', () => ({ getMcpGateway: vi.fn(), createMcpGatewaySecret: vi.fn(), updateMcpGatewaySecret: vi.fn() }));
+vi.mock('../api', () => ({ getClients: vi.fn(async () => ({ enabled: true, clients: [{ baseUrl: 'http://192.168.1.37:3000' }], advertisedAddresses: [], baseUrlSource: 'request', baseUrlLoopback: false })), getMcpGateway: vi.fn(), createMcpGatewaySecret: vi.fn(), updateMcpGatewaySecret: vi.fn() }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { McpSecretNewPage } from './McpSecretNewPage';
@@ -44,6 +44,7 @@ describe('McpSecretNewPage', () => {
     expect(body).toMatchObject({ name: 'Cursor', scope: { demo: ['echo'] } });
     expect(body['expiresAt']).toBeTruthy();
     expect(screen.getAllByText(/sk-rt-mcpgw-THEVALUE/).length).toBeGreaterThan(1);
+    expect(screen.getAllByText(/http:\/\/192\.168\.1\.37:3000\/mcp\/gateways\/main/).length).toBeGreaterThan(0);
   });
 
   it('narrowing without picking a tool keeps the button off', async () => {

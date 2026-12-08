@@ -1,4 +1,4 @@
-import type { ChatCompletionRequest, BudgetThresholds, ModelConfig, PrivacyRequirements, RouterToken } from '@routerly/shared';
+import type { AuxiliaryKind, ChatCompletionRequest, BudgetThresholds, ModelConfig, PrivacyRequirements, RouterToken, RoutingPolicyType } from '@routerly/shared';
 import type { TraceEntry } from '@routerly/shared';
 
 /** Rappresenta un modello candidato con il peso accumulato durante la pipeline */
@@ -49,8 +49,12 @@ export interface PolicyInput {
   token?: RouterToken;
   /** ID della traccia corrente, da propagare alle chiamate LLM interne alla policy */
   traceId?: string;
+  /** Kind of an accessory request (ROUT-1110): a policy that asks a model must not send it the request's text. */
+  auxiliary?: AuxiliaryKind;
   /** ID della conversazione (da header x-routerly-conversation-id), usato per recuperare le decisioni di routing precedenti */
   conversationId?: string;
+  /** Present only when the effective profile has an enabled `inertia` policy: its config. The llm policy then tells its routing model what the conversation holds in cache (ROUT-1202). */
+  inertia?: { config: unknown };
   /** Effective privacy requirements of the call (router + profile + orchestrator); present only when active. Policies that send content to a model must honour them. */
   privacy?: PrivacyRequirements;
 }
@@ -69,7 +73,20 @@ export interface PolicyOutput {
    * policies' excludes, the engine ignores them and says so (`router:excludes-ignored`), never failing the request.
    */
   yieldingExcludes?: boolean;
+  /** Epoch ms at which an exclusion ends on its own (ROUT-1001), per excluded model; absent when it does not end with time. */
+  excludedUntil?: Record<string, number>;
 }
 
 /** Interfaccia che ogni policy deve implementare */
 export type PolicyFn = (input: PolicyInput) => Promise<PolicyOutput>;
+
+/**
+ * Whether a policy answers from local data or asks a model (or an embedding) to decide. `inertia` in `always` mode runs only the local
+ * ones while it holds a model (ROUT-1214). A `Record`, so a policy added to `ROUTING_POLICY_TYPES` does not compile until it is classified.
+ */
+export const POLICY_KIND: Record<RoutingPolicyType, 'local' | 'remote'> = {
+  context: 'local', cheapest: 'local', health: 'local', performance: 'local', capability: 'local', 'rate-limit': 'local', fairness: 'local',
+  'budget-remaining': 'local', 'window-pacing': 'local', 'model-preference': 'local', 'quota-first': 'local', 'quota-reserve': 'local', inertia: 'local',
+  llm: 'remote', decision: 'remote', 'semantic-intent': 'remote',
+};
+export const REMOTE_POLICY_TYPES: readonly string[] = Object.entries(POLICY_KIND).filter(([, k]) => k === 'remote').map(([t]) => t);

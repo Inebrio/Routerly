@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import i18n from '../i18n';
-import { TraceEntryRenderer } from './TraceEntryRenderer';
+import { TraceEntryRenderer, errorCodeLabel } from './TraceEntryRenderer';
 
 // ponytail: test only the new guardrail/PII rendering paths added in BUG-1
 
@@ -361,12 +361,13 @@ describe('TraceEntryRenderer — optimizer:step', () => {
       <TraceEntryRenderer entry={{
         message: 'optimizer:step',
         panel: 'request',
-        details: { id: 'caveman', outcome: 'applied', klass: 'compression', tokensBefore: 900, tokensAfter: 600, saved: 300, ms: 12 },
+        details: { id: 'caveman', outcome: 'applied', klass: 'lossy', tokensBefore: 900, tokensAfter: 600, saved: 300, ms: 12 },
       }} />
     );
-    expect(screen.getByText('OPTIMIZER caveman')).toBeTruthy();
-    expect(screen.getByText('applied')).toBeTruthy();
-    expect(screen.getByText('compression')).toBeTruthy();
+    // ROUT-1071: catalog name, outcome and class in words, never the raw codes.
+    expect(screen.getByText('OPTIMIZER Caveman')).toBeTruthy();
+    expect(screen.getByText('Applied')).toBeTruthy();
+    expect(screen.getByText('Lossy')).toBeTruthy();
     expect(screen.getByText('900 → 600')).toBeTruthy();
     expect(screen.getByText('300 tok')).toBeTruthy();
   });
@@ -379,7 +380,7 @@ describe('TraceEntryRenderer — optimizer:step', () => {
         details: { id: 'caveman', outcome: 'rolled-back', reason: 'output longer than input' },
       }} />
     );
-    expect(screen.getByText('rolled-back')).toBeTruthy();
+    expect(screen.getByText('Rolled back')).toBeTruthy();
     expect(screen.getByText(/output longer than input/)).toBeTruthy();
   });
 });
@@ -667,6 +668,24 @@ describe('TraceEntryRenderer — router:intake', () => {
     expect(screen.queryByText('proj-1')).toBeNull();
   });
 
+  it('shows the resolved connection model next to the name the client sent (ROUT-1029)', () => {
+    cleanup();
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'router:intake',
+        details: {
+          model: 'claude-sonnet-5-5',
+          resolvedModels: ['anthropic-oauth/claude-sonnet-5-5'],
+          messageCount: 1,
+          routerId: 'proj-1',
+        },
+      }} />
+    );
+    expect(screen.getByText('Resolved to')).toBeTruthy();
+    expect(screen.getByText('anthropic-oauth/claude-sonnet-5-5')).toBeTruthy();
+    expect(screen.getByText('claude-sonnet-5-5')).toBeTruthy();
+  });
+
   it('renders EXCLUDED BY LIMITS section when excludedByLimits is non-empty (lines 234-250)', () => {
     render(
       <TraceEntryRenderer entry={{
@@ -807,7 +826,7 @@ describe('TraceEntryRenderer — other entry types', () => {
     expect(screen.getByText('Be helpful.')).toBeTruthy();
     expect(screen.getByText('response text')).toBeTruthy();
     expect(screen.getByText('Hello!')).toBeTruthy();
-    expect(screen.getByText('response JSON')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"chatcmpl-1"');
   });
 
   it('renders prompts and answers from the gated content field', () => {
@@ -820,7 +839,7 @@ describe('TraceEntryRenderer — other entry types', () => {
     );
     expect(screen.getByText('Be helpful.')).toBeTruthy();
     expect(screen.getByText('Hello!')).toBeTruthy();
-    expect(screen.getByText('response JSON')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"chatcmpl-1"');
   });
 
   it('renders model:thinking text from the content field', () => {
@@ -970,7 +989,7 @@ describe('TraceEntryRenderer — other entry types', () => {
     expect(screen.getByText('Input tokens')).toBeTruthy();
     expect(screen.queryByText('system prompt')).toBeNull();
     expect(screen.queryByText('response text')).toBeNull();
-    expect(screen.queryByText('response JSON')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Recomposed response' })).toBeNull();
   });
 
   it('renders a model:success without token count as "Total tokens: n/a", not a raw flag (ROUT-663)', () => {
@@ -1277,6 +1296,18 @@ describe('TraceEntryRenderer — router:call-config', () => {
     expect(container.querySelectorAll('details').length).toBe(0);
   });
 
+  it('says where the effort came from under fixed effort per task, and nothing when the option is off (ROUT-1251)', () => {
+    const entry = (extra: object) => ({ message: 'router:call-config', details: { tier: 'low', source: 'router', desired: { effort: 'low' }, ...extra } });
+    const { rerender } = render(<TraceEntryRenderer entry={entry({ effortReason: 'remembered' })} />);
+    expect(screen.getByText('Fixed effort')).toBeTruthy();
+    expect(screen.getByText('kept from the task')).toBeTruthy();
+    rerender(<TraceEntryRenderer entry={entry({ effortReason: 'from_the_future' })} />);
+    expect(screen.getByText('reason not recognized')).toBeTruthy();
+    expect(screen.queryByText(/from_the_future/)).toBeNull();
+    rerender(<TraceEntryRenderer entry={entry({})} />);
+    expect(screen.queryByText('Fixed effort')).toBeNull();
+  });
+
   it('tier mode keeps the "Configured" label and shows no proposal', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:call-config', details: { tier: 'low', source: 'router', policies: [{ type: 'llm', weight: 1, status: 'ok', tier: 'low' }], desired: { effort: 'low' } } }} />);
     expect(screen.queryByTestId('call-config-trace-proposal')).toBeNull();
@@ -1353,6 +1384,19 @@ describe('TraceEntryRenderer — captured text (ROUT-439)', () => {
     expect(screen.getByText('judge me')).toBeTruthy();
   });
 
+  it('collapses each captured text by default and expands one block independently', () => {
+    const long = 'x'.repeat(400);
+    render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {}, content: { messages: [{ role: 'system', content: long }, { role: 'user', content: 'second ' + long }] } }} />);
+    const [first, second] = screen.getAllByRole('button') as [HTMLElement, HTMLElement];
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText(long)).toBeNull();
+    fireEvent.click(first);
+    expect(screen.getByText(long)).toBeTruthy();
+    expect(second.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(first);
+    expect(screen.queryByText(long)).toBeNull();
+  });
+
   it('shows no captured text block when the entry carries no content', () => {
     render(<TraceEntryRenderer entry={{ message: 'content:received', panel: 'request', details: {} }} />);
     expect(screen.queryByText('Captured text')).toBeNull();
@@ -1366,9 +1410,19 @@ describe('TraceEntryRenderer — compactor', () => {
       details: { outcome: 'compacted', modelId: 'openai/gpt-4o', contextWindow: 8000, target: 6400, estimatedTokens: 9000, tokensBefore: 9000, tokensAfter: 5000, summary: { modelId: 'openai/mini', costUsd: 0.0002, cached: false } },
     }} />);
     expect(screen.getByText('COMPACTOR CHECK')).toBeTruthy();
-    expect(screen.getByText('compacted')).toBeTruthy();
+    expect(screen.getByText('Compacted')).toBeTruthy();
     expect(screen.getByText('9000 → 5000')).toBeTruthy();
     expect(screen.getByText('openai/mini')).toBeTruthy();
+  });
+
+  it('renders the prompt cache rows of compactor:check (ROUT-1069)', () => {
+    render(<TraceEntryRenderer entry={{
+      message: 'compactor:check', panel: 'request',
+      details: { outcome: 'compacted', modelId: 'm', estimatedTokens: 950, tokensBefore: 950, tokensAfter: 300, promptCache: 'protected', triggerTokens: 900, reusedMessages: 7, cacheRewrite: true },
+    }} />);
+    for (const label of ['Prompt cache', 'Prefix kept', 'runs over (tokens)', '900', 'Messages sent as before', '7', 'cache rewrite', 'yes']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
   });
 
   it('renders compactor:check without tokensBefore or summary', () => {
@@ -1376,7 +1430,7 @@ describe('TraceEntryRenderer — compactor', () => {
       message: 'compactor:check', panel: 'request',
       details: { outcome: 'fits', modelId: 'm', estimatedTokens: 100 },
     }} />);
-    expect(screen.getByText('fits')).toBeTruthy();
+    expect(screen.getByText('Fits')).toBeTruthy();
     expect(screen.getByText('100')).toBeTruthy();
     expect(screen.queryByText('summary model')).toBeNull();
   });
@@ -1387,9 +1441,38 @@ describe('TraceEntryRenderer — compactor', () => {
       details: { id: 'summarize', outcome: 'failed', tokensBefore: 10, tokensAfter: 10, cached: true, reason: 'timeout' },
     }} />);
     expect(screen.getByText('COMPACTOR summarize')).toBeTruthy();
-    expect(screen.getByText('failed')).toBeTruthy();
+    expect(screen.getByText('Failed')).toBeTruthy();
     expect(screen.getByText('timeout')).toBeTruthy();
     expect(screen.getByText('cached')).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — trace codes read in words (ROUT-1071)', () => {
+  const draw = (message: string, details: Record<string, unknown>) => render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+
+  it('names the compactor policy and translates a skipped check', () => {
+    const { unmount } = draw('compactor:step', { id: 'llm-summary', outcome: 'noop', tokensBefore: 10, tokensAfter: 10, reason: 'no-gain' });
+    expect(screen.getByText('COMPACTOR LLM summary')).toBeTruthy();
+    expect(screen.getByText('No change')).toBeTruthy();
+    expect(screen.getByText('The result was not shorter, so it was discarded.')).toBeTruthy();
+    expect(screen.queryByText('no-gain')).toBeNull();
+    unmount();
+    draw('compactor:check', { outcome: 'skipped', modelId: 'm', estimatedTokens: 9000, reason: 'exceeds-context-window' });
+    expect(screen.getByText('Skipped')).toBeTruthy();
+    expect(screen.getByText(/does not fit the context window of this model/)).toBeTruthy();
+    expect(screen.queryByText('exceeds-context-window')).toBeNull();
+  });
+
+  it('says nothing about a cache rewrite when the check carries none', () => {
+    draw('compactor:check', { outcome: 'compacted', modelId: 'm', estimatedTokens: 950, promptCache: 'protected' });
+    expect(screen.queryByText('cache rewrite')).toBeNull();
+  });
+
+  it('shows an error message and values with no words as they are', () => {
+    draw('compactor:step', { id: 'newer-policy', outcome: 'brand-new', tokensBefore: 1, tokensAfter: 1, reason: 'Request failed: 500 common.trace' });
+    expect(screen.getByText('COMPACTOR newer-policy')).toBeTruthy();
+    expect(screen.getByText('brand-new')).toBeTruthy();
+    expect(screen.getByText('Request failed: 500 common.trace')).toBeTruthy();
   });
 });
 
@@ -1411,7 +1494,7 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
 
   it('renders no <details> and no toggle for any entry type', () => {
     const { container } = render(<>{entries.map((e, i) => <TraceEntryRenderer key={i} entry={e} />)}</>);
-    expect(container.querySelector('details, summary, [aria-expanded]')).toBeNull();
+    expect(container.querySelector('details, summary, [aria-expanded]:not([data-captured-toggle])')).toBeNull();
   });
 
   it('shows the full long text and the labelled values', () => {
@@ -1419,7 +1502,7 @@ describe('TraceEntryRenderer — nothing folded (ROUT-855)', () => {
     expect(screen.getAllByLabelText(/model:prompt|model:thinking/).every(el => el.textContent === long)).toBe(true);
     expect(screen.getByText('inject me')).toBeTruthy();
     expect(screen.getByText('Price per million'.replace('Price per million', 'Input price per million'))).toBeTruthy();
-    expect(screen.getByText('Cached tokens')).toBeTruthy();
+    expect(screen.getByText('Cache read tokens')).toBeTruthy();
     expect(screen.getByText('{"nested":true}')).toBeTruthy();
   });
 
@@ -1462,6 +1545,160 @@ describe('TraceEntryRenderer — quota-reserve (ROUT-573)', () => {
     render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { m: ['quota-reserve'] } } }} />);
     expect(screen.getByText('Models moved last')).toBeTruthy();
     expect(screen.getByText(/Quota reserve policy/)).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — router:fallback (ROUT-1066)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'router:fallback', details });
+  const base = { strategy: 'next-best', model: 'anthropic/claude-sonnet', reason: 'HTTP 429' };
+  const box = (details: Record<string, unknown>) => {
+    const { container } = render(<TraceEntryRenderer entry={entry({ ...base, ...details })} />);
+    return container.textContent ?? '';
+  };
+  afterEach(() => cleanup());
+
+  it.each([
+    ['next', 'Try the next model'],
+    ['abort', 'Stop here'],
+    ['exhausted', 'No other model to try'],
+    ['retry', 'Retry the same model'],
+  ])('says in words what happens after the failure (%s), with no raw key', (action, words) => {
+    const text = box({ action });
+    expect(text).toContain(words);
+    expect(text).toContain('anthropic/claude-sonnet');
+    expect(text).toContain('HTTP 429');
+    expect(text).toContain('Next best model');
+    expect(text).not.toMatch(/router:fallback|quotaModel|next-best|common\.trace|profiles\.form/);
+  });
+
+  it('the quota badge appears only when the trace says the next model draws on a quota', () => {
+    expect(box({ action: 'next', quotaModel: true })).toContain('Fallback onto a quota model');
+    cleanup();
+    expect(box({ action: 'next', quotaModel: false })).not.toContain('quota');
+    cleanup();
+    expect(box({ action: 'next' })).not.toContain('quota');
+  });
+
+  it('a retry shows its number and wait; a reason with no detail reads «not specified»', () => {
+    const text = box({ action: 'retry', strategy: 'retry-after-cooldown', retry: 2, waitMs: 2000, reason: 'error' });
+    expect(text).toContain('Retry after cooldown');
+    expect(text).toContain('2000 ms');
+    expect(text).toContain('not specified');
+    expect(text).toMatch(/Retry number\s*2/);
+  });
+
+  it('names the paused connection, its reset date and limit; a skipped model reads as not called (ROUT-1034)', () => {
+    const until = Date.UTC(2026, 11, 9, 3, 0);
+    const pause = { connectionId: 'c1', connection: 'Anthropic Fabio', until, reason: 'provider-limit', window: 'unified-5h', origin: 'provider' };
+    const skipped = box({ action: 'next', model: 'sonnet', reason: 'cooldown', skipped: true, pause });
+    expect(skipped).toContain('Model skipped (not called)');
+    expect(skipped).not.toContain('Failed model');
+    expect(skipped).not.toContain('cooldown');
+    expect(skipped).toContain('Anthropic Fabio');
+    expect(skipped).toContain(`until ${new Date(until).toLocaleString()}`);
+    expect(skipped).toContain('Provider limit');
+    expect(skipped).not.toContain('common.trace');
+    cleanup();
+    const failed = box({ action: 'next', model: 'opus', reason: 'HTTP 429', pause });
+    expect(failed).toContain('HTTP 429');
+    expect(failed).toContain('Anthropic Fabio');
+  });
+
+  it('values written by another version are shown as they are, never as a translation key', () => {
+    const text = box({ action: 'teleport', strategy: 'coin-toss' });
+    expect(text).toContain('teleport');
+    expect(text).toContain('coin-toss');
+    expect(text).not.toContain('common.trace');
+  });
+
+  it('is translated, quota badge included', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      const text = box({ action: 'next', quotaModel: true });
+      expect(text).toContain('Ripiego su modello a quota');
+      expect(text).toContain('Passa al modello successivo');
+      expect(text).toContain('Modello migliore successivo');
+    } finally { cleanup(); await i18n.changeLanguage('en'); }
+  });
+});
+
+describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
+  it('names the reason in words, never the raw key, and does not repeat a generic header', () => {
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'upstream_400_retry' } }} />);
+    expect(screen.getByText('Reasoning turned off')).toBeTruthy();
+    expect(screen.getByText(/retried once with the reasoning mode off/)).toBeTruthy();
+    expect(screen.queryByText('compat:thinking-disabled')).toBeNull();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'missing_reasoning' } }} />);
+    expect(screen.getByText(/has no reasoning to send back/)).toBeTruthy();
+  });
+
+  it('names the model, and shows an unknown reason as it is rather than a key (ROUT-1066)', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'compat:thinking-disabled', details: { modelId: 'deepseek/m', reason: 'from_the_future' } }} />);
+    expect(container.textContent).toContain('deepseek/m');
+    expect(container.textContent).toContain('from_the_future');
+    expect(container.textContent).not.toContain('common.trace');
+  });
+});
+
+describe('TraceEntryRenderer — compat effort adjusted (ROUT-1129)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', ...details } });
+
+  it('shows model, asked and sent effort and the reason for tools_unsupported', () => {
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'tools_unsupported', requested: 'high', sent: 'none' })} />);
+    expect(screen.getByText('Effort adjusted')).toBeTruthy();
+    expect(container.textContent).toContain('openai/gpt-6-luna');
+    expect(container.textContent).toContain('high');
+    expect(screen.getByText(/takes no reasoning effort in a request with tools/)).toBeTruthy();
+    expect(screen.queryByText('compat:effort-adjusted')).toBeNull();
+    expect(container.textContent).not.toContain('common.trace');
+  });
+
+  it('names the upstream_400_retry reason and shows a removed field in words', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'upstream_400_retry', requested: 'medium' })} />);
+    expect(screen.getByText(/retried once with effort none/)).toBeTruthy();
+    expect(container.textContent).toContain('field removed');
+    expect(container.textContent).not.toContain('common.trace');
+  });
+
+  it('shows an unknown reason as it is, and renders nothing compat for a call without the entry', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ reason: 'from_the_future' })} />);
+    expect(container.textContent).toContain('from_the_future');
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'model:request', details: { modelId: 'a/b' } }} />);
+    expect(screen.queryByText('Effort adjusted')).toBeNull();
+    expect(screen.queryByText('Reasoning turned off')).toBeNull();
+  });
+});
+
+describe('TraceEntryRenderer — quota models last (ROUT-1059)', () => {
+  it('shows the model, its reason, and the demotion by quota models last', () => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-model', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription' } }} />);
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'router:demotes', details: { demoted: { claude: ['quota-last-resort'] } } }} />);
+    expect(screen.getByText(/quota models last/)).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — quota model chosen (ROUT-1049)', () => {
+  it.each([
+    ['requested', 'the client named it'],
+    ['tool-loop', 'kept for the tool steps of the task'],
+    ['only-candidate', 'only model able to serve the request'],
+    ['no-alternative', 'no other model available ahead of it'],
+    ['ranked', 'ranked first by the router, “quota models last” is off'],
+  ])('shows the model, the quota it draws on and the cause %s', (cause, text) => {
+    render(<TraceEntryRenderer entry={{ message: 'router:quota-selected', details: { model: 'claude', connection: 'conn-claude', reason: 'subscription', cause } }} />);
+    expect(screen.getByText('Quota model chosen')).toBeTruthy();
+    expect(screen.getByText('claude')).toBeTruthy();
+    expect(screen.getByText('Draws on a quota: subscription')).toBeTruthy();
+    expect(screen.getByText(`Chosen because: ${text}`)).toBeTruthy();
+    cleanup();
   });
 });
 
@@ -1548,7 +1785,8 @@ describe('TraceEntryRenderer — policy:result (ROUT-572)', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('exhausted');
     expect(text).toContain('Response header');
-    expect(text).toContain('demotes');
+    expect(text).toContain('Models moved last');
+    expect(text).not.toContain('demotes');
     expect(text).not.toContain('contribution');
   });
 });
@@ -1588,6 +1826,34 @@ describe('TraceEntryRenderer — decision model call entries (ROUT-299)', () => 
     expect(document.body.textContent).toContain('420');
     expect(screen.queryByTestId('trace-decision-error')).toBeNull();
     cleanup();
+  });
+});
+
+// Two routing calls to the same model in one request (ROUT-1000): each says what it decided for, in words, in every language.
+describe('TraceEntryRenderer — routing call purpose (ROUT-1000)', () => {
+  it('model:request names the purpose with its label, not the raw key', () => {
+    render(<TraceEntryRenderer entry={{ message: 'model:request', details: { model: 'small', callType: 'routing', maxTokens: 40, purpose: 'call-config' } }} />);
+    expect(document.body.textContent).toContain('Routing call');
+    expect(document.body.textContent).toContain('Call configuration');
+    expect(document.body.textContent).not.toContain('call-config');
+    cleanup();
+  });
+
+  it('decision:ok names the purpose of the decision call', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:ok', details: { model: 'typesafe/jev-latest', latencyMs: 183, inputTokens: 420, outputTokens: 40, purpose: 'ranking' } }} />);
+    expect(document.body.textContent).toContain('Decision-model ranking');
+    cleanup();
+  });
+
+  it('in Italian every purpose is translated', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      for (const [purpose, label] of [['llm', 'Routing AI'], ['decision', 'Decisione'], ['call-config', 'Configurazione della chiamata'], ['ranking', 'Classifica con modello decisionale']]) {
+        render(<TraceEntryRenderer entry={{ message: 'model:success', details: { model: 'small', purpose } }} />);
+        expect(document.body.textContent).toContain(`Chiamata di routing ${label}`);
+        cleanup();
+      }
+    } finally { cleanup(); await i18n.changeLanguage('en'); }
   });
 });
 
@@ -1665,6 +1931,16 @@ describe('TraceEntryRenderer — decision-policy:result (ROUT-896)', () => {
     expect(screen.getAllByText('customer_support')).toHaveLength(2);
     expect(screen.getByText('openai/gpt-4o')).toBeTruthy();
     expect(screen.queryByText(/"confidence"/)).toBeNull();
+  });
+
+  it('an abstained decision lists every candidate as not scored, with the abstention reason in words and no point', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:decision', panel: 'response', details: { type: 'decision', weight: 1, routing: [], unscored: [{ model: 'a', reason: 'no_intent' }, { model: 'b', reason: 'uncertain' }] } }} />);
+    const un = screen.getByTestId('policy-result-unscored');
+    expect(un.textContent).toContain('Not scored by this policy');
+    expect(un.textContent).toContain('The request fits no intent.');
+    expect(un.textContent).toContain('Too uncertain: the policy did not act.');
+    expect(un.textContent).not.toContain('no_intent');
+    expect(screen.queryByTestId('policy-result-row')).toBeNull();
   });
 
   it('labels score and confidence of a decision row, confidence as a percentage', () => {
@@ -1855,19 +2131,487 @@ describe('TraceEntryRenderer — decision:ok cost (ROUT-246)', () => {
   });
 });
 
-describe('TraceEntryRenderer — router:result tool_loop_model_kept (ROUT-1030)', () => {
-  it('says the turn kept the first round model, in a sentence instead of the raw note and list', () => {
-    const { container } = render(
-      <TraceEntryRenderer entry={{
-        message: 'router:result',
-        panel: 'router-response',
-        details: { note: 'tool_loop_model_kept', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] },
-      }} />
-    );
-    const line = screen.getByTestId('trace-tool-loop-kept');
-    expect(line.textContent).toContain('openai/c');
-    expect(line.textContent).not.toContain('openai/a');
+describe('TraceEntryRenderer — tool loop events (ROUT-1030, ROUT-1075)', () => {
+  const task = 'a1b2c3d4e5f6';
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('says the task kept its model, in a sentence with the fingerprint instead of the raw note and list', () => {
+    const { container } = show('router:result', { note: 'tool_loop_model_kept', task, final: [{ model: 'openai/c', weight: 1, hasPrompt: false }, { model: 'openai/a', weight: 0.5, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-tool-loop').textContent).toBe('The step stays on openai/c.');
+    expect(container.textContent).toContain('Same model during tool use');
+    expect(container.textContent).toContain(`Task fingerprint ${task}`);
+    expect(container.textContent).not.toContain('openai/a');
     expect(container.textContent).not.toContain('tool_loop_model_kept');
     cleanup();
+  });
+
+  it.each([
+    [{ note: 'released', reason: 'no_memory', task }, 'No model remembered for the task (nothing saved, or unused for over 1 hour): routed again.'],
+    [{ note: 'released', reason: 'not_eligible', model: 'openai/b', task }, 'openai/b cannot serve (removed, or excluded by privacy, resilience, limits or the price ceiling): routed again.'],
+    [{ note: 'released', reason: 'no_anchor' }, 'The user message that opens the task is missing: nothing is remembered.'],
+    [{ note: 'fallback', reason: 'error', pinned: 'openai/a', served: 'openai/c', task }, 'openai/a failed; openai/c answered and keeps the task.'],
+    [{ note: 'pinned_failed', reason: 'error', pinned: 'openai/a', task }, 'openai/a returned an error.'],
+    [{ note: 'pinned_failed', reason: 'budget', pinned: 'openai/a', task }, 'openai/a is over its budget.'],
+  ])('router:tool-loop %j reads as a sentence, without the event name or raw keys', (details, sentence) => {
+    const { container } = show('router:tool-loop', details);
+    expect(screen.getByTestId('trace-tool-loop').textContent).toBe(sentence);
+    expect(container.textContent).not.toMatch(/router:tool-loop|no_memory|not_eligible|no_anchor|pinned_failed/);
+    expect(container.textContent?.includes('Task fingerprint')).toBe('task' in details);
+    cleanup();
+  });
+
+  it('a note or reason with no words yet keeps the generic facts', () => {
+    const { container } = show('router:tool-loop', { note: 'released', reason: 'brand_new' });
+    expect(screen.queryByTestId('trace-tool-loop')).toBeNull();
+    expect(container.textContent).toContain('router:tool-loop');
+    expect(container.textContent).toContain('brand_new');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  it('says the conversation stays on its model, and which policies were not asked', () => {
+    const { container } = show('router:cache-affinity', { note: 'kept', model: 'anthropic/a', skippedPolicies: ['llm', 'decision'] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a, the model that served the previous turn. Not asked, to keep it: AI routing policy, Decision policy.');
+    expect(container.textContent).not.toMatch(/router:cache-affinity|skippedPolicies|kept/);
+    cleanup();
+  });
+
+  it('no policy to skip: only the first sentence', () => {
+    show('router:cache-affinity', { note: 'kept', model: 'anthropic/a', skippedPolicies: [] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a, the model that served the previous turn.');
+    cleanup();
+  });
+
+  it('the result entry says no model was asked to decide, instead of the raw note', () => {
+    const { container } = show('router:result', { note: 'cache_affinity_kept', final: [{ model: 'anthropic/a', weight: 2 }, { model: 'anthropic/b', weight: 1 }] });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe('The conversation stays on anthropic/a: no model was asked to decide.');
+    expect(container.textContent).not.toContain('cache_affinity_kept');
+    cleanup();
+  });
+
+  it.each([
+    ['limit', {}, 'anthropic/a has reached a limit, so the conversation is routed again.'],
+    ['privacy', {}, 'anthropic/a does not meet the privacy requirements, so the conversation is routed again.'],
+    ['resilience', {}, 'anthropic/a is cooling down or its connection is failing, so the conversation is routed again.'],
+    ['excluded_by_policy', {}, 'A policy excluded anthropic/a, so the conversation is routed again.'],
+    ['model_unavailable', {}, 'anthropic/a is no longer available to this router, so the conversation is routed again.'],
+    ['client_model', {}, 'The client asked for another model than anthropic/a, so the conversation is routed again.'],
+    ['demoted', { policies: ['health'] }, 'Health policy moved anthropic/a to the end, so the conversation is routed again.'],
+  ])('released for %s reads as a sentence', (reason, extra, sentence) => {
+    const { container } = show('router:cache-affinity', { note: 'released', reason, model: 'anthropic/a', ...extra });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe(sentence);
+    expect(container.textContent).not.toMatch(/excluded_by_policy|model_unavailable|client_model|released/);
+    cleanup();
+  });
+
+  it.each([
+    ['no_identity', 'No conversation could be recognised: no model is kept.'],
+    ['no_state', 'No previous turn is remembered (first turn, over 1 hour, or compacted history): no model is kept.'],
+  ])('not applied for %s', (reason, sentence) => {
+    show('router:cache-affinity', { note: 'not_applied', reason });
+    expect(screen.getByTestId('trace-cache-affinity').textContent).toBe(sentence);
+    cleanup();
+  });
+
+  it('a reason with no words yet keeps the generic facts', () => {
+    const { container } = show('router:cache-affinity', { note: 'released', reason: 'brand_new', model: 'x' });
+    expect(screen.queryByTestId('trace-cache-affinity')).toBeNull();
+    expect(container.textContent).toContain('brand_new');
+    cleanup();
+  });
+
+  it('the inertia policy result says why it abstained instead of the raw reason', () => {
+    const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'anthropic/a', point: 0.5, contribution: 0.5, detail: { reason: 'no_cache' } }] });
+    expect(container.textContent).toContain('Prompt cache');
+    expect(container.textContent).toContain('No valid cache: the policy abstained');
+    expect(container.textContent).not.toContain('no_cache');
+    cleanup();
+  });
+
+  it('labels every fact of the inertia detail (ROUT-1263): no raw key left', () => {
+    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, unpaidRewrite: 0.25, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
+    const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'openai/b', point: 0.2, contribution: 0.2, detail }], demotes: ['openai/b'] });
+    const text = container.textContent ?? '';
+    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Rewrite not repaid', '25%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
+      expect(text).toContain(label);
+    }
+    for (const raw of [...Object.keys(detail), 'demotes']) expect(text).not.toContain(raw);
+    expect(text).toContain('Models moved last');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — accessory requests (ROUT-1110)', () => {
+  it.each([
+    ['header', 'The client declared it with its request class header.'],
+    ['signature', 'Recognised by the opening of its system prompt.'],
+  ])('says the kind and how it was recognised (%s), without raw details', (via, text) => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={{ panel: 'router-request', message: 'request:auxiliary', details: { kind: 'classifier', via } }} />);
+    expect(screen.getByTestId('trace-auxiliary').textContent).toBe(text);
+    expect(container.textContent).toContain('Classifier');
+    expect(container.textContent).not.toContain('"via"');
+  });
+
+  it('says why semantic intent stayed out', () => {
+    cleanup();
+    render(<TraceEntryRenderer entry={{ panel: 'router-response', message: 'policy:semantic-intent:abstained', details: { reason: 'accessory_request', kind: 'title' } }} />);
+    expect(screen.getByTestId('trace-auxiliary-abstained').textContent).toContain('is not sent to a model');
+  });
+});
+
+describe('TraceEntryRenderer — prompt cache (ROUT-1068)', () => {
+  const draw = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'request', details }} />);
+
+  it('shows how many messages went out as before', () => {
+    draw('optimizer:cache', { mode: 'protected', reusedMessages: 6, newMessages: 2 });
+    expect(screen.getByText('Prefix kept')).toBeTruthy();
+    expect(screen.getByText('6')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    cleanup();
+  });
+
+  it('warns that the cache may be lost when rewrites are allowed', () => {
+    draw('optimizer:cache', { mode: 'rewrite' });
+    expect(screen.getByText('Rewrites allowed')).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toMatch(/cached prefix may be lost/i);
+    cleanup();
+  });
+
+  it.each([
+    ['prompt-cache', /rewrites the start of the conversation/i],
+    ['no-new-messages', /everything had already been sent/i],
+  ])('explains a step skipped for %s', (reason, text) => {
+    draw('optimizer:step', { id: 'ccr', outcome: 'skipped', reason });
+    // One sentence, no code next to it (ROUT-1071).
+    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.getAllByText(text)).toHaveLength(1);
+    cleanup();
+  });
+
+  it('states the cache risk once, in the cache box, not again on every applied step', () => {
+    draw('optimizer:step', { id: 'ccr', outcome: 'applied', cacheMayBeLost: true });
+    expect(screen.queryByRole('note')).toBeNull();
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — router:promotion-guard (ROUT-1067)', () => {
+  const entry = (details: Record<string, unknown>) => ({ message: 'router:promotion-guard', panel: 'router-request', details });
+
+  it('shows the requested model, the ceiling, who was left out and who could not be compared, with nothing folded', () => {
+    cleanup();
+    const { container } = render(<TraceEntryRenderer entry={entry({ requested: 'claude-sonnet', matched: ['anthropic/claude-sonnet'], ceiling: 3, excluded: [{ model: 'anthropic/claude-opus', price: 15 }], priceUnknown: ['local/llama'] })} />);
+    expect(screen.getByText('No promotion')).toBeTruthy();
+    expect(screen.getByText('claude-sonnet')).toBeTruthy();
+    expect(screen.getByText('anthropic/claude-sonnet')).toBeTruthy();
+    expect(screen.getByText('$3.00 per 1M tokens')).toBeTruthy();
+    expect(screen.getByTestId('promotion-guard-excluded').textContent).toBe('anthropic/claude-opus$15.00 per 1M tokens');
+    expect(screen.getByTestId('promotion-guard-unknown').textContent).toContain('local/llama');
+    expect(container.querySelector('details')).toBeNull();
+    expect(screen.queryByText('router:promotion-guard')).toBeNull();
+  });
+
+  it('says that an unpriced requested model sets no ceiling', () => {
+    cleanup();
+    render(<TraceEntryRenderer entry={entry({ requested: 'local/llama', matched: ['local/llama'], ceiling: null, excluded: [], priceUnknown: ['local/llama'] })} />);
+    expect(screen.getByText('Price unknown')).toBeTruthy();
+    expect(screen.getByText('The requested model has no price: no model was left out.')).toBeTruthy();
+    expect(screen.queryByTestId('promotion-guard-excluded')).toBeNull();
+    expect(screen.queryByText('Model of this router')).toBeNull();
+  });
+
+  it('is translated', async () => {
+    cleanup();
+    await i18n.changeLanguage('it');
+    render(<TraceEntryRenderer entry={entry({ requested: 'a', matched: ['a'], ceiling: 1, excluded: [{ model: 'b', price: 2 }], priceUnknown: [] })} />);
+    expect(screen.getByText('Nessuna promozione')).toBeTruthy();
+    expect(screen.getByText('Esclusi perché costano di più')).toBeTruthy();
+    await i18n.changeLanguage('en');
+  });
+});
+
+describe('TraceEntryRenderer — resilience (ROUT-1086)', () => {
+  it('resilience:blocked draws the blocked box with the model, the scope and the end of the cooldown', () => {
+    const until = Date.parse('2026-12-04T10:01:00Z');
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.blockedTitle'))).toBeTruthy();
+    expect(screen.getByText('anthropic/haiku')).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.levels.connection'))).toBeTruthy();
+    expect(screen.getByText(new Date(until).toLocaleTimeString())).toBeTruthy();
+  });
+
+  it('resilience:excluded lists each excluded model with its scope', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:excluded',
+        panel: 'router-request',
+        details: { excluded: [{ modelId: 'anthropic/opus', level: 'connection', until: Date.parse('2026-12-04T10:01:00Z') }, { modelId: 'openai/mini', level: 'model' }] },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.excludedTitle'))).toBeTruthy();
+    expect(screen.getByText('anthropic/opus')).toBeTruthy();
+    expect(screen.getByText('openai/mini')).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.levels.model'))).toBeTruthy();
+  });
+});
+
+describe('TraceEntryRenderer — provider limit of the pause (ROUT-1200)', () => {
+  const until = Date.parse('2026-12-04T10:01:00Z');
+
+  it('resilience:blocked shows the reason, the window and the term source as pills', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until, limit: { reason: 'provider-limit', window: 'unified-5h', origin: 'provider' } },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.reasons.provider-limit'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('common.quotaWindows.unified-5h'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.origins.provider'))).toBeTruthy();
+  });
+
+  it('resilience:blocked without a limit draws no limit pills (absent stays absent, L12)', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until },
+      }} />
+    );
+    expect(screen.queryByText(i18n.t('resilience.trace.reasons.provider-limit'))).toBeNull();
+    expect(screen.queryByText(i18n.t('resilience.trace.origins.provider'))).toBeNull();
+  });
+
+  it('an excluded model during a provider-limit pause carries the limit, family window included', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:excluded',
+        panel: 'router-request',
+        details: { excluded: [{ modelId: 'anthropic/opus', level: 'connection', until, limit: { reason: 'provider-limit', window: 'unified-7d_opus', origin: 'retry-after' } }] },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.reasons.provider-limit'))).toBeTruthy();
+    expect(screen.getByText(`${i18n.t('common.quotaWindows.unified-7d')} · opus`)).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.origins.retry-after'))).toBeTruthy();
+  });
+
+  it('shows an unknown window as its raw key and hides an unknown origin or reason', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:blocked',
+        panel: 'router-response',
+        details: { modelId: 'anthropic/haiku', callType: 'routing', level: 'connection', until, limit: { reason: 'provider-limit', window: 'unified-9x', origin: 'telepathy' } },
+      }} />
+    );
+    expect(screen.getByText('unified-9x')).toBeTruthy();
+    expect(screen.queryByText('telepathy')).toBeNull();
+  });
+});
+
+describe('policy:result:cheapest on quota models (ROUT-1061)', () => {
+  const row = (model: string, detail?: Record<string, unknown>) => ({ model, point: 0.5, contribution: 0.5, ...(detail ? { detail } : {}) });
+
+  it('shows the price compared and its origin in words, never the raw keys', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:cheapest', details: { type: 'cheapest', weight: 1, routing: [
+      row('a', { costFrom: 'quotaCost', pricePerMillion: 100 }),
+      row('b', { costFrom: 'model', pricePerMillion: 9, priceProvider: 'anthropic' }),
+      row('c', { costFrom: 'model', pricePerMillion: 2 }),
+      row('d'),
+    ] } }} />);
+    const rows = screen.getAllByTestId('policy-result-row').map(r => r.textContent ?? '');
+    expect(rows[0]).toContain('Price compared');
+    expect(rows[0]).toContain('$100');
+    expect(rows[0]).toContain('equivalent cost of the connection');
+    expect(rows[1]).toContain('public price at anthropic');
+    expect(rows[2]).toContain('model price');
+    expect(rows[3]).not.toContain('Price compared');
+    expect(rows.join()).not.toMatch(/costFrom|pricePerMillion|priceProvider/);
+  });
+});
+
+
+describe('TraceEntryRenderer — llm-policy verdict (ROUT-1120)', () => {
+  it('names the reserve that decided and every model tried, with the cause in words', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'deepseek/flash', reserve: 1, attempts: [{ model: 'anthropic/haiku', status: 'failed', code: 'upstream_error', reason: '429 rate limit' }, { model: 'deepseek/flash', status: 'ok' }] } }} />);
+    expect(screen.getByText('deepseek/flash')).toBeTruthy();
+    expect(screen.getByText('reserve 1')).toBeTruthy();
+    const attempts = screen.getByTestId('trace-llm-policy-attempts').textContent!;
+    expect(attempts).toContain('anthropic/haiku (failed: the provider answered with an error)');
+    expect(attempts).toContain('deepseek/flash (answered)');
+    expect(attempts).not.toContain('429');
+  });
+
+  it('the main model deciding reads main', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'a', reserve: 0, attempts: [{ model: 'a', status: 'ok' }] } }} />);
+    expect(screen.getByText('main')).toBeTruthy();
+  });
+
+  it('all models failed reads in words, with each attempt', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:unavailable', details: { attempts: [{ model: 'a', status: 'timeout', code: 'timeout' }, { model: 'b', status: 'failed', code: 'unusable_answer' }] } }} />);
+    expect(screen.getByTestId('trace-llm-policy-failed').textContent).toContain('No routing model gave a usable answer');
+    expect(screen.getByTestId('trace-llm-policy-attempts').textContent).toBe('a (too slow) → b (failed: the answer could not be used)');
+  });
+
+  it('an older verdict with no attempts still renders', () => {
+    render(<TraceEntryRenderer entry={{ message: 'llm-policy:result', details: { model: 'a' } }} />);
+    expect(screen.getByText('a')).toBeTruthy();
+    expect(screen.queryByTestId('trace-llm-policy-attempts')).toBeNull();
+  });
+});
+
+describe('TraceEntryRenderer — accessory requests rule (ROUT-1222)', () => {
+  const show = (message: string, details: Record<string, unknown>) =>
+    render(<TraceEntryRenderer entry={{ message, panel: 'router-response', details }} />);
+
+  // ROUT-1111: router:result is the order decided before the call; the first model may fail and a reserve answer.
+  it('router:result with a preferred model first lists the reserves and never claims who served', () => {
+    const { container } = show('router:result', { note: 'auxiliary_request', auxiliary: 'classifier', mode: 'models', served: 'dedicated', final: [{ model: 'anthropic/claude-haiku-4-5', weight: 1, hasPrompt: false }, { model: 'openai/b', weight: 0.5, hasPrompt: false }] });
+    expect(screen.queryByTestId('trace-auxiliary-rule')).toBeNull();
+    expect(container.textContent).toContain('Accessory requests without AI routing');
+    expect(container.textContent).toContain('Accessory request Classifier');
+    expect(container.textContent).toContain('Who serves them Dedicated model');
+    expect(container.textContent).toContain('Reserve models openai/b');
+    expect(container.textContent).not.toMatch(/serves the request|Served by/);
+    expect(container.textContent).not.toContain('auxiliary_request');
+    cleanup();
+  });
+
+  it('router:result ordered by the router itself says so', () => {
+    show('router:result', { note: 'auxiliary_request', auxiliary: 'title', mode: 'client-model', served: 'router', final: [{ model: 'openai/c', weight: 1, hasPrompt: false }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe("No preferred model could serve: the router's policies that do not call a model chose openai/c, without AI routing.");
+    cleanup();
+  });
+
+  it('router:auxiliary with no valid model names the reason and each model left out', () => {
+    const { container } = show('router:auxiliary', { kind: 'classifier', mode: 'models', preferred: ['openai/a', 'openai/old'], reason: 'not_valid', notValid: [{ model: 'openai/a', reason: 'limit' }, { model: 'openai/old', reason: 'brand_new' }] });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe("No preferred model can serve now: the router's policies that do not call a model order its models.");
+    expect(container.textContent).toContain('Preferred models openai/a, openai/old');
+    expect(container.textContent).toContain('openai/a (over a limit)');
+    expect(container.textContent).toContain('openai/old (brand_new)');
+    cleanup();
+  });
+
+  it('router:auxiliary with a first model says it is tried first', () => {
+    show('router:auxiliary', { kind: 'summary', mode: 'client-model', preferred: ['openai/a'], first: 'openai/a' });
+    expect(screen.getByTestId('trace-auxiliary-rule').textContent).toBe('openai/a is tried first; no model decides the order.');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — recomposed answer of a snapshot (ROUT-892)', () => {
+  const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'line one\nline two' }, finish_reason: 'stop' }] };
+
+  it('a streamed snapshot stored without its chunks shows the text, one object and says the chunks were not kept', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { body } }} />);
+    const object = screen.getByRole('region', { name: 'Recomposed response' });
+    expect(object.textContent).toContain('"finish_reason": "stop"');
+    expect(screen.getByText('Recomposed from the stream. The original chunks were not kept for this call.')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Response view' })).toBeNull();
+    cleanup();
+  });
+
+  it('an interrupted snapshot says so; a non-streamed one carries no note', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true, interrupted: true }, content: { body } }} />);
+    expect(screen.getByRole('status').textContent).toContain('stopped before the end');
+    cleanup();
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { status: 200 }, content: { body } }} />);
+    expect(screen.queryByText(/were not kept/)).toBeNull();
+    cleanup();
+  });
+
+  it('a snapshot stored before the recomposed object shows its text as text', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { responseText: 'old answer' } }} />);
+    expect(screen.getByText('old answer')).toBeTruthy();
+    expect(screen.queryByText(/"responseText"/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Recomposed response' })).toBeNull();
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — answer made of tool calls only (ROUT-892)', () => {
+  it('shows no empty text box, only the recomposed object', () => {
+    render(<TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: '', responseJSON: { type: 'message', content: [{ type: 'tool_use', name: 'weather' }] } } }} />);
+    expect(screen.queryByText('response text')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Recomposed response' }).textContent).toContain('"tool_use"');
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — stream chunks kept in the trace (ROUT-892 AC2)', () => {
+  const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'Ciao' }, finish_reason: 'stop' }] };
+  const chunks = [{ at: 120, data: '{"choices":[{"delta":{"content":"Ci"}}]}' }, { at: 135, data: '{"choices":[{"delta":{"content":"ao"}}]}' }];
+
+  it('a streamed snapshot opens on the object; the chunks are one explicit click away, numbered and timed', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:from-provider', panel: 'response', details: { streamed: true }, content: { body, chunks } }} />);
+    expect(screen.getByRole('region', { name: 'Recomposed response' })).toBeTruthy();
+    expect(screen.queryByText(/were not kept/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Chunks (2)' }));
+    const table = screen.getByLabelText('Stream chunks as received');
+    expect(table.textContent).toContain('+135 ms');
+    expect(table.textContent).toContain('{"choices":[{"delta":{"content":"ao"}}]}');
+    cleanup();
+  });
+
+  it('a capped stream says how many chunks there were', () => {
+    render(<TraceEntryRenderer entry={{ message: 'content:returned', panel: 'response', details: { streamed: true }, content: { body, chunks, chunksTotal: 1500 } }} />);
+    expect(screen.getByText('The trace keeps the first 2 of 1500 chunks.')).toBeTruthy();
+    cleanup();
+  });
+
+  it('a verbatim forward shows its chunks next to the object, not as detail fields', () => {
+    render(<TraceEntryRenderer entry={{ message: 'model:success', panel: 'response', details: { modelId: 'm' }, content: { responseText: 'Ciao', responseJSON: { type: 'message', content: [{ type: 'text', text: 'Ciao' }] }, chunks } }} />);
+    expect(screen.getByRole('button', { name: 'Chunks (2)' })).toBeTruthy();
+    expect(screen.queryByText(/"at": 120/)).toBeNull();
+    cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — no model while the provider limit lasts (ROUT-1089)', () => {
+  const until = Date.parse('2026-12-10T08:00:00Z');
+
+  it('resilience:exhausted names the connection, the model, the reset date, the limit and the Retry-After', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:exhausted',
+        panel: 'router-response',
+        details: {
+          code: 'provider_limit_paused',
+          paused: [{ modelId: 'anthropic-oauth/claude-opus', connection: 'Claude Max', until, window: 'unified-7d', origin: 'provider' }],
+          retryAfter: 3600,
+          message: 'Provider usage limit reached on connection "Claude Max"',
+        },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.exhaustedTitle'))).toBeTruthy();
+    expect(screen.getByText('Claude Max')).toBeTruthy();
+    expect(screen.getByText('anthropic-oauth/claude-opus')).toBeTruthy();
+    expect(screen.getByText(new Date(until).toLocaleString())).toBeTruthy();
+    expect(screen.getByText(i18n.t('common.quotaWindows.unified-7d'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.retryAfter', { seconds: '3600' }))).toBeTruthy();
+    expect(screen.queryByText('resilience:exhausted')).toBeNull();
+  });
+});
+
+describe('errorCodeLabel (ROUT-1089)', () => {
+  it('puts a Routerly error code in words and leaves an unknown code or a provider text as it is', () => {
+    expect(errorCodeLabel(i18n.t, 'provider_limit_paused')).toBe(i18n.t('usage.errorCodes.provider_limit_paused'));
+    expect(errorCodeLabel(i18n.t, 'provider_limit_paused')).not.toBe('provider_limit_paused');
+    expect(errorCodeLabel(i18n.t, 'some_new_code')).toBe('some_new_code');
+    expect(errorCodeLabel(i18n.t, '429 Too many requests')).toBe('429 Too many requests');
   });
 });

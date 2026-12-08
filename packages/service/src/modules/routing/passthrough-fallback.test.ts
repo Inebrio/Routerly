@@ -208,3 +208,18 @@ describe('usage.finalize does not double-record usage on the fallback path (PR-E
     expect(trackUsageMock).not.toHaveBeenCalled()
   })
 })
+
+describe('routing.prepare — passthrough router, every real model paused by a declared provider limit (ROUT-1089)', () => {
+  it('answers the provider-limit 429 and never falls back to a raw forward', async () => {
+    const { ProviderLimitPausedError } = await import('../resilience/provider-pause.js')
+    routeRequestMock.mockRejectedValue(new ProviderLimitPausedError([{ modelId: 'max/opus', connection: 'Claude Max', until: Date.now() + 60_000, origin: 'provider' }]))
+    const proc = await getPrepareProcessor()
+    const ctx = baseCtx({
+      router: { id: 'pt1', kind: 'passthrough', policies: [], models: [{ modelId: 'max/opus' }, { modelId: PASSTHROUGH_MODEL_ID }] } as any,
+    })
+    await proc.run(ctx)
+    expect(forwardPassthroughRawMock).not.toHaveBeenCalled()
+    expect(ctx.result).toMatchObject({ kind: 'block', status: 429, headers: { 'retry-after': expect.any(String) } })
+    expect(ctx.noModelsError).toBe('provider_limit_paused')
+  })
+})

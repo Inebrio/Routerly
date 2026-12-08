@@ -45,9 +45,13 @@ export const NOTIFICATION_EVENT_CATALOG: Record<NotificationEvent, NotificationE
   'budget.threshold_reached': { category: 'budget',   title: 'Budget threshold reached' },
   'budget.exceeded':          { category: 'budget',   title: 'Budget exhausted' },
   'budget.reset':             { category: 'budget',   title: 'Budget period reset' },
-  'budget.quota_threshold_reached': { category: 'budget', title: 'Model quota near its limit' },
-  'budget.quota_exhausted':   { category: 'budget',   title: 'Model quota exhausted' },
-  'budget.quota_reset':       { category: 'budget',   title: 'Model quota reset' },
+  // Neutral: a model limit and a connection's subscription window (ROUT-1294) raise the same three events.
+  'budget.quota_threshold_reached': { category: 'budget', title: 'Quota near its limit' },
+  'budget.quota_exhausted':   { category: 'budget',   title: 'Quota exhausted' },
+  'budget.quota_reset':       { category: 'budget',   title: 'Quota reset' },
+  'budget.quota_consumption_high': { category: 'budget', title: 'Quota consumption high' },
+  'budget.quota_rate_exceeded': { category: 'budget', title: 'Quota tokens in the last 60 minutes over the alert threshold' },
+  'budget.cache_writes_exceeded': { category: 'budget', title: 'Cache writes per message over the alert threshold' },
   'system.startup':           { category: 'system',   title: 'Service started' },
   'system.shutdown':          { category: 'system',   title: 'Service stopped' },
   'system.update_available':  { category: 'system',   title: 'A newer release is available' },
@@ -94,11 +98,49 @@ export function notificationCategory(event: string): NotificationCategory {
 }
 
 /**
+ * A subscription window key in words: `unified-5h` -> 5-hour session, `unified-7d_opus` -> 7-day window of
+ * the opus family. Also the representative claim an overall rejection is named after (`five_hour`, `seven_day_opus`).
+ */
+function windowWords(window: string): string {
+  if (window === 'unified') return 'subscription';
+  const claim = /^(five_hour|seven_day)(?:_(.+))?$/.exec(window);
+  const m = claim ? [window, claim[1] === 'five_hour' ? '5' : '7', claim[1] === 'five_hour' ? 'h' : 'd', claim[2]] : /^unified-(\d+)([hd])(?:_(.+))?$/.exec(window);
+  if (!m) return window ? `${window} window` : '';
+  const span = m[2] === 'h' ? `${m[1]}-hour session` : `${m[1]}-day window`;
+  return m[3] ? `${span} of the ${m[3]} family` : span;
+}
+
+const CONNECTION_QUOTA_EVENTS = new Set(['budget.quota_threshold_reached', 'budget.quota_exhausted', 'budget.quota_reset']);
+
+/** ISO instant as `2026-12-08 15:00 UTC`; empty when not a date. */
+function utc(value: unknown): string {
+  const t = Date.parse(text(value));
+  return Number.isNaN(t) ? '' : `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+}
+
+/** Cause of a quota alert raised by a connection's subscription window (ROUT-1294): connection, window, percentage, threshold, reset. */
+function connectionQuotaCause(event: string, details: Record<string, unknown>): string {
+  const parts = [text(details['connectionLabel']) || text(details['connectionId']), windowWords(text(details['window']))];
+  const pct = num(details['pct']);
+  const threshold = num(details['threshold']);
+  const resetsAt = utc(details['resetsAt']);
+  if (event === 'budget.quota_reset') {
+    if (resetsAt) parts.push(`reset at ${resetsAt}`);
+    if (pct !== undefined) parts.push(`now ${pct}% used`);
+  } else {
+    if (pct !== undefined) parts.push(threshold !== undefined ? `${pct}% used, threshold ${threshold}%` : `${pct}% used`);
+    if (resetsAt) parts.push(`resets ${resetsAt}`);
+  }
+  return parts.filter(Boolean).join(' · ');
+}
+
+/**
  * One line explaining why the event fired, built from its details: what was
  * involved, then the provider's own error message when there is one. Empty
  * string when the details carry nothing worth showing.
  */
 export function notificationCause(event: string, details: Record<string, unknown> = {}): string {
+  if (CONNECTION_QUOTA_EVENTS.has(event) && text(details['connectionId'])) return connectionQuotaCause(event, details);
   const parts: string[] = [];
   const model = text(details['modelId']);
   const provider = text(details['provider']);
@@ -115,6 +157,7 @@ export function notificationCause(event: string, details: Record<string, unknown
       const primary = text(details['primaryModelId']);
       const fallback = text(details['fallbackModelId']);
       if (primary && fallback) parts.push(`${primary} replaced by ${fallback}`);
+      if (details['quotaFallback'] === true) parts.push('quota model');
       break;
     }
     case 'provider.degraded': {
@@ -127,6 +170,26 @@ export function notificationCause(event: string, details: Record<string, unknown
       const metric = text(details['metric']);
       const window = text(details['window']);
       if (pct !== undefined) parts.push(`${pct}% of the ${metric || 'budget'} limit${window ? ` per ${window}` : ''}`);
+      break;
+    }
+    case 'budget.quota_consumption_high': {
+      const tokens = num(details['tokens']);
+      const threshold = num(details['tokensPerHour']);
+      const hour = text(details['hour']);
+      if (tokens !== undefined && threshold !== undefined) parts.push(`${tokens} tokens on quota models, threshold ${threshold} per hour`);
+      if (hour) parts.push(`hour from ${hour.slice(0, 16).replace('T', ' ')} UTC`);
+      break;
+    }
+    case 'budget.quota_rate_exceeded':
+    case 'budget.cache_writes_exceeded': {
+      const value = num(details['value']);
+      const threshold = num(details['threshold']);
+      const minutes = num(details['windowMinutes']);
+      const what = event === 'budget.quota_rate_exceeded' ? 'quota tokens' : 'cache write tokens per message';
+      if (value !== undefined && threshold !== undefined) parts.push(`${value} ${what}, threshold ${threshold}`);
+      if (minutes !== undefined) parts.push(`last ${minutes} minutes`);
+      const main = text(details['mainModelId']);
+      if (main) parts.push(`mostly ${main}`);
       break;
     }
     case 'auth.login_failed': {

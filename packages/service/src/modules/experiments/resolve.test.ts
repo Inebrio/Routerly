@@ -4,11 +4,14 @@ import type { ExperimentConfig, RouterConfig } from '@routerly/shared';
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn().mockResolvedValue(undefined),
+  updateConfig: vi.fn(),
 }));
 
 import { resolveExperimentByToken, resolveExperimentRequest } from './resolve.js';
 import { resetRotationState } from './rotation.js';
-import { readConfig, writeConfig } from '../config/loader.js';
+import { readConfig, updateConfig, writeConfig } from '../config/loader.js';
+import { updateConfigVia } from '../../test-support/update-config.js';
+import { resetLastTouch } from '../config/touch-last-used.js';
 
 const mockReadConfig = vi.mocked(readConfig);
 const mockWriteConfig = vi.mocked(writeConfig);
@@ -41,6 +44,8 @@ function stub(experiments: ExperimentConfig[], allRouters: RouterConfig[] = rout
 beforeEach(() => {
   vi.clearAllMocks();
   resetRotationState();
+  resetLastTouch();
+  vi.mocked(updateConfig).mockImplementation(updateConfigVia(readConfig as never, writeConfig as never) as never);
 });
 
 describe('resolveExperimentByToken', () => {

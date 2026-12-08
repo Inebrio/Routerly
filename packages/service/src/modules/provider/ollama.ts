@@ -8,6 +8,7 @@ import type {
   MessagesResponse,
 } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
+import type { CallOptions } from './passthrough.js';
 import { anthropicToOpenAIMessages, openAIToAnthropicResponse } from './messages-compat.js';
 
 /**
@@ -31,8 +32,8 @@ export class OllamaAdapter implements ProviderAdapter {
 
   // Ollama's OpenAI-compat endpoint uses max_tokens (maps to num_predict).
   // It does NOT recognize max_completion_tokens, so we normalize here.
-  // Also, Qwen3 and other thinking-capable models on Ollama generate reasoning
-  // tokens by default; passing think:false disables it for routing calls.
+  // Also, Qwen3 and other thinking-capable models on Ollama generate reasoning tokens by default. The /v1 endpoint
+  // ignores `think` (ROUT-1017, verified on qwen3.5:9b): only `reasoning_effort: "none"` turns it off there.
   private normalizeRequest(req: ChatCompletionRequest, model: ModelConfig): Record<string, unknown> {
     const { stream: _stream, max_completion_tokens, max_tokens, ...rest } = req;
     const resolved = max_tokens ?? max_completion_tokens;
@@ -42,19 +43,20 @@ export class OllamaAdapter implements ProviderAdapter {
       ...(resolved != null ? { max_tokens: resolved } : {}),
       // Disable built-in thinking unless explicitly enabled via model capability (local Ollama only: the cloud
       // endpoint does not document `think`).
-      ...(!thinkingEnabled && model.provider === 'ollama' ? { think: false } : {}),
+      ...(!thinkingEnabled && model.provider === 'ollama' ? { think: false, ...('reasoning_effort' in rest ? {} : { reasoning_effort: 'none' }) } : {}),
     };
   }
 
   async chatCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): Promise<ChatCompletionResponse> {
     const client = this.getClient(model);
     const normalized = this.normalizeRequest(request, model);
     const upstreamModel = this.getUpstreamModelId(model);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const response = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: false } as any) as any;
+    const response = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: false } as any, opts?.signal ? { signal: opts.signal } : undefined) as any;
     // Some Qwen3 variants on Ollama (thinking models) put all content in `message.thinking`
     // even when think:false is requested, leaving `message.content` empty.
     // Fall back to thinking content so callers always receive a non-empty response.
@@ -62,9 +64,12 @@ export class OllamaAdapter implements ProviderAdapter {
     if (!thinkingEnabled && model.provider === 'ollama') {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
       const msg = response?.choices?.[0]?.message as any;
-      if (msg && !msg.content && msg.thinking) {
-        msg.content = msg.thinking;
+      // /v1 names the field `reasoning`; the native API names it `thinking`.
+      const thought = msg?.thinking ?? msg?.reasoning;
+      if (msg && !msg.content && thought) {
+        msg.content = thought;
         delete msg.thinking;
+        delete msg.reasoning;
       }
     }
     return response as unknown as ChatCompletionResponse;
@@ -86,10 +91,11 @@ export class OllamaAdapter implements ProviderAdapter {
       if (!thinkingEnabled && model.provider === 'ollama') {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
         const delta = (chunk as any)?.choices?.[0]?.delta as any;
-        if (delta?.thinking && !delta.content) {
-          const { thinking, ...deltaRest } = delta;
+        const thought = delta?.thinking ?? delta?.reasoning;
+        if (thought && !delta.content) {
+          const { thinking: _t, reasoning: _r, ...deltaRest } = delta;
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-          yield { ...(chunk as any), choices: [{ ...(chunk as any).choices[0], delta: { ...deltaRest, content: thinking } }, ...(chunk as any).choices.slice(1)] } as unknown as StreamChunk;
+          yield { ...(chunk as any), choices: [{ ...(chunk as any).choices[0], delta: { ...deltaRest, content: thought } }, ...(chunk as any).choices.slice(1)] } as unknown as StreamChunk;
           continue;
         }
       }

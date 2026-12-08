@@ -41,6 +41,15 @@ the grid below:
 | **API key** | A router token, sent as `Authorization: Bearer` or `x-api-key`. Links to [Routers](./routers.md) to create one |
 | **Model** | `routerly/ada` hands the choice to the router; any model id from [Models](./models.md) works too |
 
+`<gateway>` is the same address on every page of the dashboard that shows one
+(Connect, each client page, a router's **How to connect**, new access tokens,
+MCP snippets, MCP gateways, experiment tokens): the **Public URL** from
+[Settings](./settings.md#runtime-settings) when set, otherwise the address the
+browser used to reach Routerly. When that address only works on the machine
+running Routerly (`localhost`, `127.x`, `::1`), a warning says so and links to
+the Public URL setting (users without `settings:read` are told to ask an
+administrator).
+
 Nothing else changes on the client side: requests and responses cross
 Routerly as they are. The same four values are printed by [`routerly clients
 endpoints`](../cli/commands.md#routerly-clients-endpoints), which also lists
@@ -72,7 +81,7 @@ Selecting a tile opens that client's page.
 | **Header** | always | Support badge, wire format (`openai` or `anthropic`), connect modes, and a link to the client's full documentation page |
 | **Fastest: one command** | the client is auto-configurable | The `routerly clients configure <id>` command to copy and run on the machine where the client is installed |
 | **Or set it up by hand** | the client has a config file or environment setup | The config path and the exact block to paste. Titled **Set it up by hand** (or **Set up the config file**) when there is no CLI alternative. Clients that route LLM traffic close with the model line: `routerly/ada` or any model id, and, for OpenAI-format clients, the note that the same three values fit any client offering an "OpenAI compatible" provider |
-| **MCP server** | the client supports `mcp` | That client's own MCP configuration (`mcpServers`, `context_servers`, a TOML section, or a command) plus the command that mints an MCP token. Independent from the sections above |
+| **MCP server** | the client supports `mcp` | That client's own MCP configuration (`mcpServers`, `context_servers`, a TOML section, or a command) plus the command that mints an MCP token. **Connection** chooses **Network (HTTP)** (default: the `/mcp` endpoint, with a warning when the address works only on your local network or is plain `http` on a public one) or **Local (CLI)** (`routerly mcp serve`, only on the machine where Routerly runs). Same guide as **Profile → Access tokens**. Independent from the sections above |
 | **Check it worked** | always | `routerly clients doctor`, and a link to [Usage](./usage.md) where the first call shows up |
 
 Every code block has a Copy button.
