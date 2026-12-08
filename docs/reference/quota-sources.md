@@ -79,7 +79,7 @@ Without a `revision` on connections, two writes of the same connection's quota a
 
 ## Quota alerts
 
-`quota.alertAt` is the list of percentages at which the connection's subscription windows raise a notification: `{ "alertAt": [50, 80, 95] }`. Whole numbers from 1 to 100, at most 10, no repeats; anything else is a `400 validation_failed` with `fields` (`quota.alertAt[0]`, ...). Absent or `[]` means no alert from the connection at all, not even exhaustion or reset: nothing is on until the operator sets thresholds, and existing connections need no migration. With `quota.header: false` the connection raises none of the three events either, even with thresholds saved: its limit headers are the only source of the windows' percentages (ROUT-1091).
+`quota.alertAt` is the list of percentages at which the connection's subscription windows raise a notification: `{ "alertAt": [50, 80, 95] }`. Whole numbers from 1 to 100, at most 10, no repeats; anything else is a `400 validation_failed` with `fields` (`quota.alertAt[0]`, ..., the index in the list as sent). They are stored in ascending order, whatever order they come in. Absent or `[]` means no alert from the connection at all, not even exhaustion or reset: nothing is on until the operator sets thresholds, and existing connections need no migration. With `quota.header: false` the connection raises none of the three events either, even with thresholds saved: its limit headers are the only source of the windows' percentages (ROUT-1091).
 
 Only the subscription windows read in percent count: `unified-5h` (5-hour session), `unified-7d` (7 days), and the family windows `unified-7d_<family>` (7 days of one model family). The per-minute API limits (`requests`, `tokens`, ...) refill all the time and never alert.
 
