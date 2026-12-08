@@ -1552,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Бюджет – Висока витрата квоти"
+        "quotaConsumptionHigh": "Бюджет – Висока витрата квоти",
+        "quotaRateExceeded": "Перевищено темп квоти",
+        "cacheWritesExceeded": "Перевищено записи в кеш"
       },
       "removeChannelTooltip": "Видалити канал",
       "removeChannelConfirm": "Видалити канал?",
@@ -2267,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Щоб змінити це, потрібен дозвіл «{{permission}}».",
         "inhibitCostlierModels": "Дорожчі моделі",
         "inhibitCostlierModelsHint": "Увімкнено: моделі, дорожчі за запитану клієнтом, виключаються, зокрема резервні.",
-        "inhibitCostlierModelsToggle": "Заборонити відповідь дорожчою моделлю"
+        "inhibitCostlierModelsToggle": "Заборонити відповідь дорожчою моделлю",
+        "usageAlerts": {
+          "title": "Сповіщення про витрати",
+          "hint": "Сповіщення про токени квоти рахує кожну годину UTC; два інші стежать за останніми 60 хвилинами і перевіряються щохвилини.",
+          "rateToggle": "Токени квоти за останні 60 хвилин",
+          "rateHint": "Зважені токени моделей із квотою в ковзному вікні 60 хвилин.",
+          "cacheToggle": "Записи в кеш на повідомлення",
+          "cacheHint": "Середня кількість токенів, записаних у кеш, на запит за останні 60 хвилин.",
+          "rateTokens": "Токени квоти за 60 хвилин",
+          "rateTokensInvalid": "Введіть ціле число токенів, щонайменше 1.",
+          "cacheTokens": "Токени запису в кеш на повідомлення",
+          "cacheTokensInvalid": "Введіть ціле число токенів на повідомлення, щонайменше 1."
+        }
       }
     },
     "orchestrator": {

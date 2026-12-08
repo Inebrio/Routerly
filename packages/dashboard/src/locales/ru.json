@@ -1552,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Бюджет – Высокий расход квоты"
+        "quotaConsumptionHigh": "Бюджет – Высокий расход квоты",
+        "quotaRateExceeded": "Бюджет – Превышен темп квоты",
+        "cacheWritesExceeded": "Бюджет – Превышены записи в кеш"
       },
       "removeChannelTooltip": "Удалить канал",
       "removeChannelConfirm": "Удалить канал?",
@@ -2267,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Чтобы изменить это, нужно разрешение «{{permission}}».",
         "inhibitCostlierModels": "Более дорогие модели",
         "inhibitCostlierModelsHint": "Включено: модели дороже запрошенной клиентом исключаются, включая резервные.",
-        "inhibitCostlierModelsToggle": "Запретить ответ более дорогой моделью"
+        "inhibitCostlierModelsToggle": "Запретить ответ более дорогой моделью",
+        "usageAlerts": {
+          "title": "Оповещения о расходе",
+          "hint": "Оповещение о токенах квоты считает каждый час UTC; два других следят за последними 60 минутами и проверяются каждую минуту.",
+          "rateToggle": "Токены квоты за последние 60 минут",
+          "rateHint": "Взвешенные токены моделей с квотой в скользящем окне 60 минут.",
+          "cacheToggle": "Записи в кеш на сообщение",
+          "cacheHint": "Среднее число токенов, записанных в кеш, на запрос за последние 60 минут.",
+          "rateTokens": "Токены квоты за 60 минут",
+          "rateTokensInvalid": "Введите целое число токенов, не меньше 1.",
+          "cacheTokens": "Токены записи в кеш на сообщение",
+          "cacheTokensInvalid": "Введите целое число токенов на сообщение, не меньше 1."
+        }
       }
     },
     "orchestrator": {

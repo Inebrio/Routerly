@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Бюджет – Висока консумация на квотата"
+        "quotaConsumptionHigh": "Бюджет – Висока консумация на квотата",
+        "quotaRateExceeded": "Бюджет – Превишен темп на квотата",
+        "cacheWritesExceeded": "Бюджет – Превишени записи в кеша"
       },
       "removeChannelTooltip": "Премахване на канал",
       "removeChannelConfirm": "Премахване на канала?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "За промяна е нужно разрешението „{{permission}}“.",
         "inhibitCostlierModels": "По-скъпи модели",
         "inhibitCostlierModelsHint": "Включено: модели, по-скъпи от поискания от клиента, се изключват, включително резервните.",
-        "inhibitCostlierModelsToggle": "Забрани обслужването с по-скъп модел"
+        "inhibitCostlierModelsToggle": "Забрани обслужването с по-скъп модел",
+        "usageAlerts": {
+          "title": "Сигнали за потребление",
+          "hint": "Сигналът за токени от квота брои всеки час UTC; другите два следят последните 60 минути, проверявани всяка минута.",
+          "rateToggle": "Токени от квота за последните 60 минути",
+          "rateHint": "Претеглени токени на модели с квота в плъзгащ се 60-минутен прозорец.",
+          "cacheToggle": "Записи в кеша на съобщение",
+          "cacheHint": "Среден брой токени, записани в кеша на заявка за последните 60 минути.",
+          "rateTokens": "Токени от квота на 60 минути",
+          "rateTokensInvalid": "Въведете цяло число токени, поне 1.",
+          "cacheTokens": "Токени, записани в кеша на съобщение",
+          "cacheTokensInvalid": "Въведете цяло число токени на съобщение, поне 1."
+        }
       }
     },
     "orchestrator": {

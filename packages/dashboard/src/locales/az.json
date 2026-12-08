@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Büdcə – Model kvotası yaxınında",
         "quotaExhausted": "Büdcə – Model kvotası tükəndi",
         "quotaReset": "Büdcə – Model kvotası sıfırlandı",
-        "quotaConsumptionHigh": "Büdcə – Kvota istehlakı yüksəkdir"
+        "quotaConsumptionHigh": "Büdcə – Kvota istehlakı yüksəkdir",
+        "quotaRateExceeded": "Büdcə – Kvota tempi aşıldı",
+        "cacheWritesExceeded": "Büdcə – Keş yazıları aşıldı"
       },
       "removeChannelTooltip": "Kanalı sil",
       "removeChannelConfirm": "Kanal silinsin?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "Bunu dəyişmək üçün «{{permission}}» icazəsi lazımdır.",
         "inhibitCostlierModels": "Daha bahalı modellər",
         "inhibitCostlierModelsHint": "Yandırılıb: müştərinin istədiyindən bahalı modellər, ehtiyatlar daxil olmaqla, kənarda qalır.",
-        "inhibitCostlierModelsToggle": "Daha bahalı modelin verilməsini qadağan et"
+        "inhibitCostlierModelsToggle": "Daha bahalı modelin verilməsini qadağan et",
+        "usageAlerts": {
+          "title": "İstehlak xəbərdarlıqları",
+          "hint": "Kvota token xəbərdarlığı hər UTC saatını sayır; digər ikisi son 60 dəqiqəni hər dəqiqə yoxlayaraq izləyir.",
+          "rateToggle": "Son 60 dəqiqədə kvota tokenləri",
+          "rateHint": "Kvotalı modellərdə 60 dəqiqəlik sürüşən pəncərədə çəkili tokenlər.",
+          "cacheToggle": "Mesaj başına keş yazıları",
+          "cacheHint": "Son 60 dəqiqədə sorğu başına keşə yazılan orta token sayı.",
+          "rateTokens": "60 dəqiqəyə kvota tokenləri",
+          "rateTokensInvalid": "Tam ədəd token daxil edin, ən azı 1.",
+          "cacheTokens": "Mesaj başına keşə yazılan tokenlər",
+          "cacheTokensInvalid": "Mesaj başına tam ədəd token daxil edin, ən azı 1."
+        }
       }
     },
     "orchestrator": {

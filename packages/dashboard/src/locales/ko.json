@@ -1550,7 +1550,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "예산 - 할당량 소비 높음"
+        "quotaConsumptionHigh": "예산 - 할당량 소비 높음",
+        "quotaRateExceeded": "할당량 속도 초과",
+        "cacheWritesExceeded": "캐시 쓰기 초과"
       },
       "removeChannelTooltip": "채널 제거",
       "removeChannelConfirm": "채널을 제거하시겠어요?",
@@ -2265,7 +2267,19 @@
         "inhibitCacheRewritesNoPermission": "변경하려면 «{{permission}}» 권한이 필요합니다.",
         "inhibitCostlierModels": "더 비싼 모델",
         "inhibitCostlierModelsHint": "켬: 클라이언트가 요청한 모델보다 비싼 모델은 대체 모델을 포함해 제외됩니다.",
-        "inhibitCostlierModelsToggle": "더 비싼 모델 제공 금지"
+        "inhibitCostlierModelsToggle": "더 비싼 모델 제공 금지",
+        "usageAlerts": {
+          "title": "사용량 알림",
+          "hint": "할당량 토큰 알림은 UTC 1시간 단위로 집계하고, 나머지 두 알림은 최근 60분을 매분 확인합니다.",
+          "rateToggle": "최근 60분 할당량 토큰",
+          "rateHint": "할당량 모델의 가중 토큰(60분 이동 구간).",
+          "cacheToggle": "메시지당 캐시 쓰기",
+          "cacheHint": "최근 60분 동안 요청당 평균 캐시 쓰기 토큰.",
+          "rateTokens": "60분당 할당량 토큰",
+          "rateTokensInvalid": "1 이상의 정수 토큰 수를 입력하세요.",
+          "cacheTokens": "메시지당 캐시 쓰기 토큰",
+          "cacheTokensInvalid": "1 이상의 정수 메시지당 토큰 수를 입력하세요."
+        }
       }
     },
     "orchestrator": {
