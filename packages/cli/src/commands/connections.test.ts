@@ -37,7 +37,7 @@ describe('connections list', () => {
     mockApi.mockResolvedValueOnce([{ id: 'c1', providerId: 'openai', label: 'Main', enabled: true }]);
     const cmd = makeConnectionsCommand();
     await cmd.parseAsync(['node', 'routerly', 'list', '--json']);
-    expect(mockApi).toHaveBeenCalledWith('GET', '/api/connections');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/connections?quota=1');
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining('"c1"'));
   });
 
@@ -860,7 +860,9 @@ describe('connections quota', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
     mockWithList([{ id: 'c1', label: 'Main' }], () => ({ windows: [] }));
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
-    expect(String(log.mock.calls[0]![0])).toContain('No quota window known');
+    const out = log.mock.calls.map(c => String(c[0])).join('\n');
+    expect(out).toContain('No quota window known');
+    expect(out).toContain('Pause state unknown'); // no pause field: unknown, never 'not paused'
   });
 });
 
@@ -942,5 +944,85 @@ describe('connections login / test', () => {
     await makeConnectionsCommand().parseAsync(['node', 'routerly', 'test', 'c1']);
     expect(exit).toHaveBeenCalledWith(1);
     exit.mockRestore();
+  });
+});
+
+// ── pause and quota (ROUT-1277) ────────────────────────────────────────────────
+
+describe('connections quota and list with the pause (ROUT-1277)', () => {
+  const TZ = process.env.TZ;
+  beforeEach(() => { process.env.TZ = 'Europe/Rome'; });
+  afterEach(() => { if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ; });
+  const local = (iso: string) => new Date(iso).toLocaleString();
+  const pct = { window: 'unified-5h', kind: 'session', unit: 'percent', limit: 100, used: 42, remaining: 58, resetsAt: '2026-12-08T15:00:00Z', readAt: '2026-12-08T12:00:00Z', origin: 'header', stale: false };
+  const req = { window: 'requests', kind: 'rolling', unit: 'requests', limit: 50, used: 12, remaining: 38, resetsAt: '2026-12-08T12:01:00Z', readAt: '2026-12-08T12:00:00Z', origin: 'header', stale: false };
+  const tok = { ...req, window: 'tokens', unit: 'tokens', limit: 40000, used: 1500, remaining: 38500 };
+  const connPause = { until: '2026-12-09T08:30:00Z', window: 'unified-5h', source: 'provider', scope: 'connection' };
+  const modelPause = { until: '2026-12-09T08:30:00Z', window: 'unified-7d_opus', source: 'provider', scope: 'models', modelIds: ['opus', 'sonnet'] };
+  const lines = () => vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n');
+  beforeEach(() => { vi.spyOn(console, 'log').mockImplementation(() => {}); vi.spyOn(console, 'error').mockImplementation(() => {}); });
+
+  it('quota: local reset time in the fixed TZ, units shown, connection pause with the resume command', async () => {
+    mockWithList([{ id: 'c1', label: 'Main' }], () => ({ windows: [pct, req, tok], weights: [], pause: connPause }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
+    const out = lines();
+    expect(new Date('2026-12-08T15:00:00Z').getHours()).toBe(16); // 15:00 UTC = 16:00 in Rome: the zone is applied
+    expect(out).toContain(local('2026-12-08T15:00:00Z'));
+    expect(out).not.toContain('2026-12-08T15:00:00Z');
+    expect(out).toContain('12 requests');
+    expect(out).toContain('1500 tokens');
+    expect(out).toContain(`Paused until ${local('2026-12-09T08:30:00Z')} · window unified-5h · source provider`);
+    expect(out).toContain('Resume now: routerly resilience reset --level connection --id c1 --include-models');
+  });
+
+  it('quota: a models pause names the models; no pause prints no pause line; --json is the API body', async () => {
+    const body = { windows: [pct], weights: [], pause: modelPause };
+    mockWithList([{ id: 'c1', label: 'Main' }], () => body);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
+    expect(lines()).toContain('· models: opus, sonnet');
+    vi.mocked(console.log).mockClear();
+    mockWithList([{ id: 'c1', label: 'Main' }], () => ({ ...body, pause: null }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
+    expect(lines()).not.toContain('Paused');
+    vi.mocked(console.log).mockClear();
+    mockWithList([{ id: 'c1', label: 'Main' }], () => body);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1', '--json']);
+    expect(JSON.parse(lines())).toEqual(body);
+  });
+
+  it('quota: no window and no pause says no reading, never 0%', async () => {
+    mockWithList([{ id: 'c1', label: 'Main' }], () => ({ windows: [], weights: [], pause: connPause }));
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'quota', 'c1']);
+    expect(lines()).toContain('No quota window known');
+    expect(lines()).toContain('Paused until');
+    expect(lines()).not.toContain('0%');
+  });
+
+  it('list: Quota and Paused until columns; no reading, models count, unknown', async () => {
+    mockApi.mockResolvedValueOnce([
+      { id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, windows: [pct], pause: connPause },
+      { id: 'c2', providerId: 'anthropic', label: 'Key', enabled: true, windows: [req, tok], pause: modelPause },
+      { id: 'c3', providerId: 'openai', label: 'Plain', enabled: true, windows: [], pause: null },
+      { id: 'c4', providerId: 'openai', label: 'Off', enabled: true, windows: [] },
+    ]);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'list']);
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/connections?quota=1');
+    const out = lines();
+    expect(out).toContain('Quota');
+    expect(out).toContain('Paused until');
+    expect(out).toContain('unified-5h 42%');
+    expect(out).toContain('12/50 requests');
+    expect(out).toContain('1500/40000 tokens');
+    expect(out).toContain('no reading');
+    expect(out).toContain('(models: 2)');
+    expect(out).toContain('unknown');
+    expect(out).not.toContain('0%');
+  });
+
+  it('list --json: the API array with windows and pause, credentials removed', async () => {
+    const row = { id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true, windows: [pct], pause: connPause };
+    mockApi.mockResolvedValueOnce([{ ...row, credentials: { oauthToken: 'secret' } }]);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'list', '--json']);
+    expect(JSON.parse(lines())).toEqual([row]);
   });
 });

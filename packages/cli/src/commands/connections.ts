@@ -2,9 +2,30 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus, type QuotaWeights, type EffectiveQuotaWeight, type EffectiveQuotaWeights } from '@routerly/shared';
+import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type ConnectionPause, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus, type QuotaWeights, type EffectiveQuotaWeight, type EffectiveQuotaWeights } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
+import { fmtTime } from './resilience.js';
+
+const localTime = (iso: string): string => fmtTime(Date.parse(iso));
+
+/** Used part of a window in its own unit: percent, or used/limit with the unit (requests, tokens...). */
+function windowAmount(w: QuotaWindowStatus): string {
+  return w.unit === 'percent' ? `${+w.used.toFixed(1)}%` : `${+w.used.toFixed(4)}/${w.limit} ${w.unit}`;
+}
+
+/** `Paused until <local> · window <w> · source <s>[ · models: a, b]` (ROUT-1277). */
+function pauseLine(p: ConnectionPause): string {
+  return [`Paused until ${localTime(p.until)}`, p.window && `window ${p.window}`, `source ${p.source}`, p.modelIds && `models: ${p.modelIds.join(', ')}`]
+    .filter(Boolean).join(' · ');
+}
+
+/** Paused-until cell: absent field = state unknown (resilience module off), never "not paused". */
+function pauseCell(p: ConnectionPause | null | undefined): string {
+  if (p === undefined) return chalk.gray('unknown');
+  if (p === null) return chalk.gray('-');
+  return chalk.yellow(localTime(p.until) + (p.scope === 'models' ? ` (models: ${p.modelIds?.length ?? 0})` : ''));
+}
 
 /** Endpoint the connection uses: its own, else the provider default the server resolved. */
 function endpointOf(c: { endpoint?: string; resolvedEndpoint?: string }): string {
@@ -144,7 +165,8 @@ Examples:
 `)
     .action(async (opts: { json?: boolean }) => {
       try {
-        const connections = await api<ProviderConnection[]>('GET', '/api/connections');
+        type Listed = ProviderConnection & { windows?: QuotaWindowStatus[]; pause?: ConnectionPause | null };
+        const connections = await api<Listed[]>('GET', '/api/connections?quota=1');
         if (opts.json) {
           // ponytail: server already redacts credentials, but strip client-side too so
           // "credentials never printed" is a CLI-level guarantee, not just server trust.
@@ -157,7 +179,7 @@ Examples:
           return;
         }
         const table = new Table({
-          head: ['ID', 'Provider', 'Label', 'Endpoint', 'Enabled', 'Catalog sync'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Label', 'Endpoint', 'Enabled', 'Catalog sync', 'Quota', 'Paused until'].map(h => chalk.cyan(h)),
         });
         for (const c of connections) {
           table.push([
@@ -167,6 +189,8 @@ Examples:
             endpointOf(c),
             c.enabled ? chalk.green('yes') : chalk.gray('no'),
             catalogSyncLabel(c),
+            c.windows?.length ? c.windows.map(w => `${w.window} ${windowAmount(w)}${w.resetsAt ? ` · reset ${localTime(w.resetsAt)}` : ''}`).join('\n') : chalk.gray('no reading'),
+            pauseCell(c.pause),
           ]);
         }
         console.log(table.toString());
@@ -644,14 +668,21 @@ Examples:
   routerly connections quota c1
   routerly connections quota c1 --json
 Sources are tried in order: header, declared, measured. A value past its validity is skipped (stale).
+Reset times are in local time. A connection paused by a provider limit shows the end of the pause and the command to resume it.
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
         const conn = await resolveConnection(idOrLabel);
-        const res = await api<{ windows: QuotaWindowStatus[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
+        const res = await api<{ windows: QuotaWindowStatus[]; pause?: ConnectionPause | null }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
         if (opts.json) {
           console.log(JSON.stringify(res, null, 2));
           return;
+        }
+        if (res.pause) {
+          console.log(chalk.yellow(pauseLine(res.pause)));
+          console.log(`Resume now: routerly resilience reset --level connection --id ${conn.id} --include-models`);
+        } else if (res.pause === undefined) {
+          console.log(chalk.gray('Pause state unknown (the resilience module is off).'));
         }
         if (res.windows.length === 0) {
           console.log(chalk.yellow(`No quota window known for "${conn.label ?? idOrLabel}" (no header seen, nothing declared, no model limit with a provider window).`));
@@ -659,7 +690,7 @@ Sources are tried in order: header, declared, measured. A value past its validit
         }
         const table = new Table({ head: ['Window', 'Kind', 'Used', 'Limit', 'Remaining', 'Resets', 'Source', 'Read'].map(h => chalk.cyan(h)) });
         for (const w of res.windows) {
-          table.push([w.window, w.kind, `${+w.used.toFixed(4)} ${w.unit}`, `${w.limit}`, `${+w.remaining.toFixed(4)}`, w.resetsAt ?? chalk.gray('-'),
+          table.push([w.window, w.kind, `${+w.used.toFixed(4)} ${w.unit}`, `${w.limit}`, `${+w.remaining.toFixed(4)}`, w.resetsAt ? localTime(w.resetsAt) : chalk.gray('-'),
             w.stale ? `${w.origin} ${chalk.yellow('(stale)')}` : w.origin, w.readAt]);
         }
         console.log(table.toString());
