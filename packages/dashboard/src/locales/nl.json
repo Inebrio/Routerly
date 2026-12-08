@@ -269,7 +269,7 @@
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
         "decision": "Een beslissingsmodel beoordeelt het verzoek. In de modus $t(common.routingPolicies.settings.modeModels) scoort het elke kandidaat; in de modus $t(common.routingPolicies.settings.modeIntents) herkent het de categorie en sluit het de kandidaten daarbuiten uit. Als het onzeker is of niet antwoordt, treedt het beleid niet op.",
         "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd.",
-        "inertia": "Houdt een gesprek bij het model dat de context nog in de promptcache heeft, sterker naarmate de context langer is, en verzet zich niet meer tegen een wissel wanneer de verwachte besparing van een ander model groter is dan de kosten om de context opnieuw te schrijven. Zonder geldige cache doet het niets."
+        "inertia": "Houdt een gesprek bij het model dat de context nog in de promptcache heeft. Twee modi: nooit van model wisselen tijdens het gesprek, of alleen wisselen wanneer de verwachte besparing van een ander model groter is dan de kosten van het opnieuw schrijven van de context. Zonder geldige cache doet het niets."
       },
       "selectModel": "Model selecteren",
       "context": {

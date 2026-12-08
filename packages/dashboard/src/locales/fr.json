@@ -269,7 +269,7 @@
         "quota-first": "Privilégie les modèles dont la connexion a encore du quota gratuit. Une fois épuisé, le modèle reçoit le score de base ou n'est essayé qu'en dernier recours.",
         "decision": "Un modèle de décision évalue la requête. En mode $t(common.routingPolicies.settings.modeModels), il note chaque candidat ; en mode $t(common.routingPolicies.settings.modeIntents), il reconnaît la catégorie et exclut les candidats hors de celle-ci. S'il est incertain ou ne répond pas, la politique n'agit pas.",
         "quota-reserve": "Réserve la dernière partie du quota du fournisseur aux routeurs prioritaires. Sous la réserve, les autres routeurs essaient d'abord les modèles pay-per-use et seulement ensuite le modèle à quota ; le modèle n'est jamais exclu et aucune requête n'est bloquée.",
-        "inertia": "Garde une conversation sur le modèle qui a encore son contexte dans le cache de prompts, d'autant plus fortement que le contexte est long, et cesse de s'opposer à un changement quand l'économie attendue d'un autre modèle dépasse le coût de réécriture du contexte. Sans cache valide, elle ne fait rien."
+        "inertia": "Garde une conversation sur le modèle qui détient encore son contexte dans le cache des prompts. Deux modes : ne jamais changer de modèle pendant la conversation, ou ne changer que lorsque l'économie attendue d'un autre modèle dépasse le coût de réécriture du contexte. Sans cache valide, elle ne fait rien."
       },
       "selectModel": "Sélectionner un modèle",
       "context": {

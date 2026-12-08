@@ -293,7 +293,7 @@ The hold is **released**, and the turn is scored normally with every policy, whe
 
 When the held model fails upstream, the router tries the reserves in order; the one that answers becomes the model of the conversation, so the next turns stay on it. A call that failed leaves the memory as it was. If another model answers instead of the held one, the call's `cacheSwitch` carries `pinReleased`: the reason above when the router released the hold, or `upstream_failed` when the held model was tried and failed (`GET /api/usage`, the call's detail and the timeline). It is set only when the previous model's cache was still valid, because it belongs to `cacheSwitch`. Two parallel requests of one conversation do not lock each other: the last one to finish decides what the next turn holds.
 
-`route_preview` and the simulation read the memory and never write it. Since they have no router token, they find only the conversations of a request without a token; for a real conversation they show the `not_applied` entry. Writing the policy needs `router:write` (routers) or `profiles:manage` (profiles); `inertia` is not allowed on an orchestrator.
+`route_preview` and the simulation read the memory and never write it. Without a router token they find only the conversations of a request without a token, so for a real conversation they show the `not_applied` entry; `route_preview` with `tokenId` (the id of a token of this router, plus the optional `conversationId`) reads the memory that token's calls wrote and shows the held model as `kept` (see [MCP](./mcp.md)). The simulation has no token. Writing the policy needs `router:write` (routers) or `profiles:manage` (profiles); `inertia` is not allowed on an orchestrator.
 
 #### Mode `savings` {#inertia-mode-savings}
 

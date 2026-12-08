@@ -557,6 +557,8 @@ describe('inertia card (ROUT-1263)', () => {
     expect(inputs).toHaveLength(3);
     for (const i of inputs) expect(i).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Remove policy' })).toBeDisabled();
+    // The add-policy picker is not a native control, so the read-only fieldset does not reach it (ROUT-1215).
+    expect(screen.getByRole('combobox', { name: /add a policy/i })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('the shown problems come from the shared validator (same rule as API and CLI)', () => {

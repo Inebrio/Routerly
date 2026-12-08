@@ -745,7 +745,7 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                 onChange={addPolicy}
                 placeholder={t('common.routingPolicies.addPolicyPlaceholder')}
                 ariaLabel={t('common.routingPolicies.addPolicyPlaceholder')}
-                disabled={allowedTypes.every(pt => policies.some(p => p.type === pt))}
+                disabled={readOnly || allowedTypes.every(pt => policies.some(p => p.type === pt))}
               />
             </div>
           </div>
