@@ -613,7 +613,7 @@ describe('usageSummaryTool', () => {
       cacheCreationInputTokens: null,
       uncachedInputTokens: 36,
       unknownCacheCalls: 1,
-      cacheSwitch: { uncachedInputTokens: 86, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
+      cacheSwitch: { uncachedInputTokens: 36, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
       cacheQuota: CQ,
     })
   })
@@ -628,7 +628,7 @@ describe('usageSummaryTool', () => {
     ] as unknown as Awaited<ReturnType<typeof readUsageRecords>>)
     const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, cqApi)
     expect(JSON.parse(res.content[0]!.text).cacheSwitch).toEqual({
-      uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0,
+      uncachedInputTokens: 800, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0,
     })
   })
 

@@ -8,6 +8,7 @@ import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
 import { ProviderLimitPausedError, providerPauseAnswer } from '../resilience/provider-pause.js'
 import { COSTLIER_EXCLUDED } from './promotion-guard.js'
+import { RoutingExhaustedError } from './exhausted.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
 import { migrateProfiles } from './profiles/migrate.js'
@@ -84,6 +85,28 @@ function blockForProviderPause(ctx: ProxyContext, err: ProviderLimitPausedError)
   exhaustionOf(ctx).recordPauses(err.paused)
   ctx.result = providerPauseAnswer(ctx.protocol === 'anthropic' ? 'anthropic' : 'openai', err.paused)
   return shortCircuit(ctx.result)
+}
+
+// Remembered upstream statuses that describe the model or its credentials, not the request that got them (ROUT-1001).
+const RECALLED_STATUS = [401, 403, 404]
+
+/**
+ * Why no model of the router can take the request, by category (ROUT-1001). Never model ids: the text goes to
+ * the router token's client. `recoverable` says whether something ends with time ("currently available").
+ */
+function unavailableText(refused: RoutingExhaustedError | undefined, withinPrice: string, recoverable: boolean): string {
+  const head = `No model of this router${withinPrice} ${recoverable ? 'is currently available' : 'can serve this request'}`
+  if (!refused) return `${head}.`
+  const byPolicy = Object.keys(refused.excludedBy)
+  const timed = (reason: 'cooldown' | 'lockout') =>
+    new Set(refused.resilienceExcluded.filter((e) => e.reason === reason && !(e.modelId in refused.excludedBy)).map((e) => e.modelId)).size
+  const types = [...new Set(Object.values(refused.excludedBy).flat())].sort()
+  const parts = [
+    ...(timed('cooldown') > 0 ? [`${timed('cooldown')} in cooldown`] : []),
+    ...(timed('lockout') > 0 ? [`${timed('lockout')} locked out after repeated errors`] : []),
+    ...(byPolicy.length > 0 ? [`${byPolicy.length} excluded by the polic${types.length > 1 ? 'ies' : 'y'} ${types.join(', ')}`] : []),
+  ]
+  return parts.length > 0 ? `${head}: ${parts.join(', ')}.` : `${head}.`
 }
 
 /** No destination satisfies the privacy requirements: the lane's own 503 shape, never a substitution. */
@@ -221,23 +244,34 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         const withinPrice = message.includes(COSTLIER_EXCLUDED) ? ' that costs no more than the requested model' : ''
         const noModels = message.startsWith('no_models_available')
         if (noModels || message.startsWith('all_models_excluded_by_policies')) {
-          // Every model is out (e.g. circuit open after an upstream auth failure) or the router has none: a provider-shaped 503, not a bare 500.
           ctx.noModelsError = noModels ? 'no_models_available' : 'all_models_excluded_by_policies' // usage.finalize records it (ROUT-794)
-          const lastErr = noModels ? undefined : recallUpstreamError(ctx.router.id)
-          ctx.noModelsStatus = lastErr?.status ?? 503
-          if (lastErr) {
-            const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
+          const protocol = ctx.protocol === 'anthropic' ? 'anthropic' : 'openai'
+          const refused = err instanceof RoutingExhaustedError ? err : undefined
+          // A remembered provider error describes the model only when a model is locked out for it, and only an
+          // auth or not-found status: a 400/413/422 was about another request's shape (ROUT-1001).
+          const lastErr = refused?.resilienceExcluded.some((e) => e.reason === 'lockout') ? recallUpstreamError(ctx.router.id) : undefined
+          if (lastErr && RECALLED_STATUS.includes(lastErr.status)) {
+            ctx.noModelsStatus = lastErr.status
             ctx.result = { kind: 'block', status: lastErr.status, body: upstreamErrorBody(protocol, lastErr.status, lastErr.body), ...(lastErr.headers ? { headers: lastErr.headers } : {}) }
             return shortCircuit(ctx.result)
           }
+          // The same decision as exhausted candidates (ROUT-1002): a cooldown or a time-bound exclusion gives 429 with
+          // Retry-After; nothing that ends with time gives a 503 the client must not retry.
+          const log = exhaustionOf(ctx)
+          if (refused) {
+            log.recordCooldowns(refused.resilienceExcluded)
+            log.recordRecoveries(refused.recoverAt)
+          }
+          const recoverable = !!refused && (refused.recoverAt.length > 0 || refused.resilienceExcluded.some((e) => e.reason === 'cooldown'))
+          if (!recoverable) log.markUnroutable()
           // An embedding-only router (see routing/router.ts) gets an actionable message instead of the generic one.
           const text = noModels && message.includes('only embedding models')
             ? 'This router has only embedding models: add a chat model to serve chat requests.'
-            : `No model of this router${withinPrice} is currently available.`
-          ctx.result = ctx.protocol === 'anthropic'
-            ? { kind: 'block', status: 503, body: { type: 'error', error: { type: 'overloaded_error', message: text } } }
-            : { kind: 'block', status: 503, body: { error: { message: text, type: 'server_error' } } }
-          return shortCircuit(ctx.result)
+            : unavailableText(refused, withinPrice, recoverable)
+          const answer = log.decide(protocol, text)
+          ctx.result = answer
+          ctx.noModelsStatus = answer.status
+          return shortCircuit(answer)
         }
         if (!message.startsWith('all_models_limits_exceeded')) throw err
         // Same 429 shapes as the guardrails over-limit block (guardrails/index.ts).

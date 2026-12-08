@@ -4404,7 +4404,7 @@
     "hitRateTokens": "Vstupní tokeny obsloužené cache",
     "noCacheData": "Žádné volání nenahlásilo data cache",
     "cacheWrites": "Zápisy do cache na zprávu",
-    "cacheWritesSub": "Tokeny zapsané do cache na požadavek, který nějaké zapsal",
+    "cacheWritesSub": "Průměr přes požadavky, které hlásí zápisy do cache, včetně nulových",
     "switches": "Změny modelu na úlohu",
     "switchesSub": "Průměrné změny modelu mezi voláními jedné úlohy",
     "routing": "Směrovací volání na požadavek",

@@ -24,6 +24,8 @@ import { capabilityPolicy } from './policies/capability.js'
 import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
 import { healthPolicy } from './policies/health.js'
+import { rateLimitPolicy } from './policies/rate-limit.js'
+import { RoutingExhaustedError } from './exhausted.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { ProviderLimitPausedError } from '../resilience/provider-pause.js'
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js'
@@ -142,6 +144,52 @@ describe('routeRequest', () => {
 
     const router = makeRouter(['m1', 'm2'], [{ type: 'capability', enabled: true }])
     await expect(routeRequest(request, router)).rejects.toThrow('all_models_excluded_by_policies')
+  })
+
+  describe('every candidate excluded: what the answer needs (ROUT-1001)', () => {
+    const mockContextPolicy = vi.mocked(contextPolicy)
+    const mockRateLimitPolicy = vi.mocked(rateLimitPolicy)
+    const routerOf = (policies: string[]) => makeRouter(['m1', 'm2', 'm3'], policies.map(type => ({ type, enabled: true })))
+    const cooled = () => {
+      const store = new InMemoryResilienceStore()
+      store.record({ level: 'connection', id: 'conn-m1' }, { category: 'quota', retryAfterMs: 600_000 })
+      return store
+    }
+    const run = (router: RouterConfig, store?: InMemoryResilienceStore) =>
+      routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store).catch(e => e)
+
+    it('carries the cooldown of the pre-filter and the excluding policies, nothing recoverable', async () => {
+      mockModels([makeModel('m1'), makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockContextPolicy.mockResolvedValue({ routing: [], excludes: ['m2', 'm3'] })
+      const err = await run(routerOf(['context']), cooled())
+      expect(err).toBeInstanceOf(RoutingExhaustedError)
+      expect(err.message).toBe('all_models_excluded_by_policies')
+      expect(err.resilienceExcluded).toEqual([expect.objectContaining({ modelId: 'm1', reason: 'cooldown' })])
+      expect(err.excludedBy).toEqual({ m2: ['context'], m3: ['context'] })
+      expect(err.recoverAt).toEqual([])
+    })
+
+    it('a model excluded only by rate-limit gives its recovery time', async () => {
+      const until = Date.now() + 30_000
+      mockModels([makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockContextPolicy.mockResolvedValue({ routing: [], excludes: ['m3'] })
+      mockRateLimitPolicy.mockResolvedValue({ routing: [], excludes: ['m2'], excludedUntil: { m2: until } })
+      const err = await run(makeRouter(['m2', 'm3'], [{ type: 'context', enabled: true }, { type: 'rate-limit', enabled: true }]))
+      expect(err).toBeInstanceOf(RoutingExhaustedError)
+      expect(err.recoverAt).toEqual([until])
+    })
+
+    it('a model excluded by rate-limit and by context does not recover with time', async () => {
+      mockModels([makeModel('m2'), makeModel('m3')])
+      mockIsAllowed.mockResolvedValue(true)
+      mockContextPolicy.mockResolvedValue({ routing: [], excludes: ['m2', 'm3'] })
+      mockRateLimitPolicy.mockResolvedValue({ routing: [], excludes: ['m2'], excludedUntil: { m2: Date.now() + 30_000 } })
+      const err = await run(makeRouter(['m2', 'm3'], [{ type: 'context', enabled: true }, { type: 'rate-limit', enabled: true }]))
+      expect(err.recoverAt).toEqual([])
+      expect(err.excludedBy).toEqual({ m2: ['context', 'rate-limit'], m3: ['context'] })
+    })
   })
 
   it('skips disabled policies', async () => {

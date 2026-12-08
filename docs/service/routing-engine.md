@@ -202,6 +202,8 @@ Only models that have a `calls` limit configured are scored by this policy; mode
 | `windowMinutes` | `1` | Look-back window |
 | `maxCallsPerWindow` | — | Hard threshold — models over this are excluded |
 
+An exclusion by `maxCallsPerWindow` ends on its own when enough calls leave the window: the policy returns that time (`excludedUntil`), so when it leaves no candidate the client gets `429` with `Retry-After` instead of a non-retriable `503` (ROUT-1001, see [Errors](../api/overview.md)).
+
 **Use when:** you have multiple routers sharing a provider API key with a strict RPM limit.
 
 ---

@@ -73,6 +73,8 @@ export interface PolicyOutput {
    * policies' excludes, the engine ignores them and says so (`router:excludes-ignored`), never failing the request.
    */
   yieldingExcludes?: boolean;
+  /** Epoch ms at which an exclusion ends on its own (ROUT-1001), per excluded model; absent when it does not end with time. */
+  excludedUntil?: Record<string, number>;
 }
 
 /** Interfaccia che ogni policy deve implementare */

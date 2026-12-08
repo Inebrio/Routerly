@@ -59,6 +59,7 @@ const DEFAULTS: Record<string, unknown> = {
   instances: [] as ModelInstance[],
   usage: [] as UsageRecord[],
   quotaAlertState: {} as Record<string, string>,
+  usageAlertState: {} as Record<string, true>,
   notifications: [] as NotificationInboxItem[],
   audit: [] as AuditEntry[],
   updateAnnouncement: {} as Partial<UpdateAnnouncement>,
@@ -87,6 +88,8 @@ type StoredTypeMap = {
   usage: UsageRecord[];
   /** Router id → last UTC hour for which the quota consumption alert was notified (ROUT-1062). */
   quotaAlertState: Record<string, string>;
+  /** `routerId:alert` → true while a consumption alert is over and already notified (ROUT-1138, ROUT-1056). */
+  usageAlertState: Record<string, true>;
   notifications: NotificationInboxItem[];
   audit: AuditEntry[];
   updateAnnouncement: Partial<UpdateAnnouncement>;

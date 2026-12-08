@@ -1,4 +1,4 @@
-import type { CacheSwitchSummary, UsageRecord } from '@routerly/shared';
+import { cacheTotals, type CacheSwitchSummary, type UsageRecord } from '@routerly/shared';
 import { knownCost } from './timeline.js';
 import { bucketKey } from './savings.js';
 
@@ -11,9 +11,7 @@ export function cacheSwitchSummary(records: readonly UsageRecord[]): CacheSwitch
   const switches = answered.filter(r => r.cacheSwitch !== undefined);
   const known = switches.filter(r => r.cacheSwitch!.rewrittenTokens !== null);
   return {
-    uncachedInputTokens: answered
-      .filter(r => !r.tokensUnknown)
-      .reduce((sum, r) => sum + Math.max(0, r.inputTokens - (r.cachedInputTokens ?? 0)), 0),
+    uncachedInputTokens: cacheTotals(answered).uncachedInputTokens,
     switches: switches.length,
     rewrittenTokens: known.reduce((sum, r) => sum + (r.cacheSwitch!.rewrittenTokens ?? 0), 0),
     unknownTokenSwitches: switches.length - known.length,

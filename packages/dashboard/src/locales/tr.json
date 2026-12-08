@@ -4402,7 +4402,7 @@
     "hitRateTokens": "Önbellekten sunulan girdi tokenleri",
     "noCacheData": "Hiçbir çağrı önbellek verisi bildirmedi",
     "cacheWrites": "Mesaj başına önbellek yazmaları",
-    "cacheWritesSub": "Yazma yapan istek başına önbelleğe yazılan tokenler",
+    "cacheWritesSub": "Önbellek yazması bildiren isteklerin ortalaması, sıfırlar dahil",
     "switches": "Görev başına model değişiklikleri",
     "switchesSub": "Bir görevin çağrıları arasındaki ortalama model değişiklikleri",
     "routing": "İstek başına yönlendirme çağrıları",

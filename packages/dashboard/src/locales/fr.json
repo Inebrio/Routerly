@@ -4403,7 +4403,7 @@
     "hitRateTokens": "Jetons d'entrée servis par le cache",
     "noCacheData": "Aucun appel n'a signalé de données de cache",
     "cacheWrites": "Écritures de cache par message",
-    "cacheWritesSub": "Jetons de cache écrits par requête qui en a écrit",
+    "cacheWritesSub": "Moyenne sur les requêtes qui signalent des écritures en cache, zéros compris",
     "switches": "Changements de modèle par tâche",
     "switchesSub": "Changements de modèle en moyenne entre les appels d'une tâche",
     "routing": "Appels de routage par requête",

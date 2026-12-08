@@ -4441,7 +4441,7 @@
     "hitRateTokens": "Token di input serviti dalla cache",
     "noCacheData": "Nessuna chiamata ha riportato dati di cache",
     "cacheWrites": "Scritture in cache per messaggio",
-    "cacheWritesSub": "Token scritti in cache per richiesta che ne ha scritti",
+    "cacheWritesSub": "Media sulle richieste che riportano scritture in cache, comprese quelle a 0",
     "switches": "Cambi di modello per compito",
     "switchesSub": "Cambi di modello in media tra le chiamate di un compito",
     "routing": "Chiamate di routing per richiesta",
