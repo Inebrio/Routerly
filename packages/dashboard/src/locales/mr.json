@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "प्रकार",
+        "variantNotRecorded": "नोंदवलेले नाही",
         "variantRouter": "प्रकार राउटर",
         "model": "परिणामी मॉडेल",
         "pick": {

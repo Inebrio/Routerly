@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Variant",
+        "variantNotRecorded": "qeyd olunmayıb",
         "variantRouter": "Variant yönlendirici",
         "model": "Nəticə modeli",
         "pick": {

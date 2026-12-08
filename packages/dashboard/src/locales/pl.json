@@ -4476,6 +4476,7 @@
       },
       "experiment": {
         "variant": "Wariant",
+        "variantNotRecorded": "nie zapisano",
         "variantRouter": "Wariant router",
         "model": "Model wynikowy",
         "pick": {

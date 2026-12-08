@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Varian",
+        "variantNotRecorded": "tidak direkodkan",
         "variantRouter": "Router varian",
         "model": "Model yang dihasilkan",
         "pick": {

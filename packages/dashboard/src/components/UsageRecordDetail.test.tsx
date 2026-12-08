@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import i18n from 'i18next';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { CacheSwitchStat, CallSummary } from '@routerly/shared';
@@ -428,6 +429,14 @@ describe('UsageRecordDetail (ROUT-1305): the experiment section', () => {
     show(exp({ variantId: undefined, variantName: undefined, pick: undefined }));
     expect(fact('call-experiment', 'Variant')).toContain('not recorded');
     expect(fact('call-experiment', 'Reason')).toContain('not recorded');
+  });
+
+  it('in Italian the unrecorded variant agrees in gender (non registrata)', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      show(exp({ variantId: undefined, variantName: undefined }));
+      expect(fact('call-experiment', 'Variante')).toContain('non registrata');
+    } finally { await i18n.changeLanguage('en'); }
   });
 
   it('a deleted variant is its id, said deleted', () => {

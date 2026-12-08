@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "バリアント",
+        "variantNotRecorded": "未記録",
         "variantRouter": "バリアントルーター",
         "model": "結果モデル",
         "pick": {

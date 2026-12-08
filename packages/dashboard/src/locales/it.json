@@ -4513,6 +4513,7 @@
       },
       "experiment": {
         "variant": "Variante",
+        "variantNotRecorded": "non registrata",
         "variantRouter": "Router della variante",
         "model": "Modello risultante",
         "pick": {

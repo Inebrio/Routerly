@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Variant",
+        "variantNotRecorded": "hindi naitala",
         "variantRouter": "Variant router",
         "model": "Nabubuong modelo",
         "pick": {

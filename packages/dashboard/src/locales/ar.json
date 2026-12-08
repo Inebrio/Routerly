@@ -4478,6 +4478,7 @@
       },
       "experiment": {
         "variant": "المتغير",
+        "variantNotRecorded": "غير مسجّل",
         "variantRouter": "موجه المتغير",
         "model": "نموذج الناتج",
         "pick": {

@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Variáns",
+        "variantNotRecorded": "nincs rögzítve",
         "variantRouter": "Variáns router",
         "model": "Eredmény modell",
         "pick": {

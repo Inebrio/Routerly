@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Varyant",
+        "variantNotRecorded": "kaydedilmedi",
         "variantRouter": "Varyant router",
         "model": "Sonuç modeli",
         "pick": {

@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Biến thể",
+        "variantNotRecorded": "chưa ghi nhận",
         "variantRouter": "Router biến thể",
         "model": "Mô hình kết quả",
         "pick": {

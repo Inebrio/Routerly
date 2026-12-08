@@ -4475,6 +4475,7 @@
       },
       "experiment": {
         "variant": "גרסה",
+        "variantNotRecorded": "לא נרשמה",
         "variantRouter": "נתב גרסה",
         "model": "מודל תוצאתי",
         "pick": {

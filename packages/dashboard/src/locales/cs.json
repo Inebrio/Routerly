@@ -4476,6 +4476,7 @@
       },
       "experiment": {
         "variant": "Varianta",
+        "variantNotRecorded": "nezaznamenána",
         "variantRouter": "Varianta routeru",
         "model": "Výsledný model",
         "pick": {

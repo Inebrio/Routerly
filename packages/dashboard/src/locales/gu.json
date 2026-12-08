@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "વિવિધતા",
+        "variantNotRecorded": "નોંધાયેલ નથી",
         "variantRouter": "વિવિધતા રાઉટર",
         "model": "પરિણામ રૂપ મોડેલ",
         "pick": {

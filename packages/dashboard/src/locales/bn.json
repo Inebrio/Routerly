@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "বৈচিত্র্য",
+        "variantNotRecorded": "নথিভুক্ত নয়",
         "variantRouter": "বৈচিত্র্য রাউটার",
         "model": "ফলস্বরূপ মডেল",
         "pick": {

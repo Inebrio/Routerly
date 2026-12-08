@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "ตัวแปร",
+        "variantNotRecorded": "ไม่ได้บันทึก",
         "variantRouter": "ตัวแปร router",
         "model": "โมเดลที่ได้ผลลัพธ์",
         "pick": {

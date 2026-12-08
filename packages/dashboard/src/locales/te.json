@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "వేరియంట్",
+        "variantNotRecorded": "నమోదు కాలేదు",
         "variantRouter": "వేరియంట్ రౌటర్",
         "model": "అవుట్ వచ్చిన మోడల్",
         "pick": {

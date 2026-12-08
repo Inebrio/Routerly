@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Toleo",
+        "variantNotRecorded": "haijarekodiwa",
         "variantRouter": "Toleo router",
         "model": "Mfano unaotokana",
         "pick": {

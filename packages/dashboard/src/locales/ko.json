@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "변형",
+        "variantNotRecorded": "기록되지 않음",
         "variantRouter": "변형 라우터",
         "model": "결과 모델",
         "pick": {

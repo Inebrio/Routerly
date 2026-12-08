@@ -4473,7 +4473,8 @@
         "no_permission": "не е налично: не можете да четете експерименти"
       },
       "experiment": {
-        "variant": "Модификация",
+        "variant": "Вариант",
+        "variantNotRecorded": "не е записан",
         "variantRouter": "Рутер за модификации",
         "model": "Резултативен модел",
         "pick": {

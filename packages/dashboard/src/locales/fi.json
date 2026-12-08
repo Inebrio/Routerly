@@ -4474,6 +4474,7 @@
       },
       "experiment": {
         "variant": "Variantti",
+        "variantNotRecorded": "ei tallennettu",
         "variantRouter": "Variantti reititin",
         "model": "Tuloksena oleva malli",
         "pick": {
