@@ -4336,7 +4336,8 @@
         "content_filter": "Зупинено фільтром вмісту",
         "refusal": "Відмовлено",
         "stop_sequence": "Досягнуто стоп-послідовність"
-      }
+      },
+      "notServed": "Жодну модель не викликано: {{cause}}"
     },
     "breakdown": {
       "label": "Рейтинг за",
@@ -4351,6 +4352,11 @@
       "loadFailed": "Не вдалося прочитати рейтинг ({{error}}): значення невідомі.",
       "empty": "У цьому періоді немає викликів.",
       "tokenRemoved": "Видалений токен"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Ліміт постачальника: з'єднання призупинено",
+      "no_models_available": "Немає доступної моделі",
+      "all_models_excluded_by_policies": "Усі моделі виключено політиками"
     }
   },
   "cacheQuota": {
@@ -5827,7 +5833,11 @@
         "provider": "Відновлено провайдером",
         "retry-after": "Retry-After від провайдера",
         "backoff": "Поступова затримка"
-      }
+      },
+      "exhaustedTitle": "Немає доступної моделі: ліміт постачальника",
+      "resetsAt": "Скидання о",
+      "retryAfter": "Retry-After, надісланий клієнту: {{seconds}} с",
+      "clientMessage": "Повідомлення клієнту"
     }
   }
 }

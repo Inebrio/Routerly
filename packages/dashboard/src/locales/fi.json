@@ -4334,7 +4334,8 @@
         "content_filter": "Sisältösuodatin pysäytti",
         "refusal": "Hylätty",
         "stop_sequence": "Saavutti pysäytysjonon"
-      }
+      },
+      "notServed": "Mallia ei kutsuttu: {{cause}}"
     },
     "breakdown": {
       "label": "Sijoitus kohteittain",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Sijoitusta ei voitu lukea ({{error}}): arvot ovat tuntemattomia.",
       "empty": "Ei kutsuja tällä jaksolla.",
       "tokenRemoved": "Poistettu token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Palveluntarjoajan raja: yhteys tauolla",
+      "no_models_available": "Mallia ei saatavilla",
+      "all_models_excluded_by_policies": "Käytännöt sulkivat pois kaikki mallit"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Palveluntarjoajan ilmoittama palautus",
         "retry-after": "Retry-After palveluntarjoajalta",
         "backoff": "Kasvava odotus"
-      }
+      },
+      "exhaustedTitle": "Mallia ei saatavilla: palveluntarjoajan raja",
+      "resetsAt": "Nollautuu klo",
+      "retryAfter": "Asiakkaalle lähetetty Retry-After: {{seconds}} s",
+      "clientMessage": "Viesti asiakkaalle"
     }
   }
 }

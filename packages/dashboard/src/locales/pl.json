@@ -4336,7 +4336,8 @@
         "content_filter": "Zatrzymano filtrem treści",
         "refusal": "Odmówiono",
         "stop_sequence": "Osiągnięto sekwencję zatrzymania"
-      }
+      },
+      "notServed": "Nie wywołano żadnego modelu: {{cause}}"
     },
     "breakdown": {
       "label": "Ranking według",
@@ -4351,6 +4352,11 @@
       "loadFailed": "Nie udało się odczytać rankingu ({{error}}): wartości są nieznane.",
       "empty": "Brak wywołań w tym okresie.",
       "tokenRemoved": "Usunięty token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit dostawcy: połączenie wstrzymane",
+      "no_models_available": "Brak dostępnego modelu",
+      "all_models_excluded_by_policies": "Wszystkie modele wykluczone przez zasady"
     }
   },
   "cacheQuota": {
@@ -5827,7 +5833,11 @@
         "provider": "Przywrócenie zadeklarowane przez dostawcę",
         "retry-after": "Retry-After od dostawcy",
         "backoff": "Stopniowe oczekiwanie"
-      }
+      },
+      "exhaustedTitle": "Brak dostępnego modelu: limit dostawcy",
+      "resetsAt": "Reset o",
+      "retryAfter": "Retry-After wysłany do klienta: {{seconds}} s",
+      "clientMessage": "Wiadomość do klienta"
     }
   }
 }

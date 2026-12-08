@@ -4335,7 +4335,8 @@
         "content_filter": "Oprit de un filtru de conținut",
         "refusal": "Refuzat",
         "stop_sequence": "A atins o secvență de oprire"
-      }
+      },
+      "notServed": "Niciun model apelat: {{cause}}"
     },
     "breakdown": {
       "label": "Clasament după",
@@ -4350,6 +4351,11 @@
       "loadFailed": "Clasamentul nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
       "empty": "Niciun apel în această perioadă.",
       "tokenRemoved": "Token eliminat"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limita furnizorului: conexiune în pauză",
+      "no_models_available": "Niciun model disponibil",
+      "all_models_excluded_by_policies": "Toate modelele excluse de politici"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5831,11 @@
         "provider": "Restabilire declarată de furnizor",
         "retry-after": "Retry-After de la furnizor",
         "backoff": "Așteptare progresivă"
-      }
+      },
+      "exhaustedTitle": "Niciun model disponibil: limita furnizorului",
+      "resetsAt": "Resetare la",
+      "retryAfter": "Retry-After trimis clientului: {{seconds}} s",
+      "clientMessage": "Mesaj către client"
     }
   }
 }

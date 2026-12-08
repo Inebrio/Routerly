@@ -4334,7 +4334,8 @@
         "content_filter": "ตัวกรองเนื้อหาหยุดไว้",
         "refusal": "ถูกปฏิเสธ",
         "stop_sequence": "ถึงลำดับหยุด"
-      }
+      },
+      "notServed": "ไม่ได้เรียกโมเดลใด: {{cause}}"
     },
     "breakdown": {
       "label": "จัดอันดับตาม",
@@ -4349,6 +4350,11 @@
       "loadFailed": "อ่านอันดับไม่ได้ ({{error}}): ไม่ทราบค่า",
       "empty": "ไม่มีการเรียกในช่วงนี้",
       "tokenRemoved": "โทเคนที่ถูกลบ"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "ขีดจำกัดของผู้ให้บริการ: การเชื่อมต่อหยุดชั่วคราว",
+      "no_models_available": "ไม่มีโมเดลที่ใช้ได้",
+      "all_models_excluded_by_policies": "นโยบายตัดโมเดลทั้งหมดออก"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5831,11 @@
         "provider": "การกู้คืนที่ประกาศโดยผู้ให้บริการ",
         "retry-after": "Retry-After จากผู้ให้บริการ",
         "backoff": "การรอแบบค่อยๆ เพิ่ม"
-      }
+      },
+      "exhaustedTitle": "ไม่มีโมเดลที่ใช้ได้: ขีดจำกัดของผู้ให้บริการ",
+      "resetsAt": "รีเซ็ตเวลา",
+      "retryAfter": "Retry-After ที่ส่งให้ไคลเอนต์: {{seconds}} วินาที",
+      "clientMessage": "ข้อความถึงไคลเอนต์"
     }
   }
 }

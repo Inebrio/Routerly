@@ -4334,7 +4334,8 @@
         "content_filter": "Von einem Inhaltsfilter gestoppt",
         "refusal": "Abgelehnt",
         "stop_sequence": "Stoppsequenz erreicht"
-      }
+      },
+      "notServed": "Kein Modell aufgerufen: {{cause}}"
     },
     "breakdown": {
       "label": "Rangliste nach",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Die Rangliste konnte nicht gelesen werden ({{error}}): die Werte sind unbekannt.",
       "empty": "Keine Aufrufe in diesem Zeitraum.",
       "tokenRemoved": "Entfernter Token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Anbieterlimit: Verbindung pausiert",
+      "no_models_available": "Kein Modell verfügbar",
+      "all_models_excluded_by_policies": "Alle Modelle durch die Richtlinien ausgeschlossen"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Vom Anbieter deklarierter Ursprung",
         "retry-after": "Retry-After vom Anbieter",
         "backoff": "Schrittweise Wartezeit"
-      }
+      },
+      "exhaustedTitle": "Kein Modell verfügbar: Anbieterlimit",
+      "resetsAt": "Zurückgesetzt um",
+      "retryAfter": "An den Client gesendetes Retry-After: {{seconds}} s",
+      "clientMessage": "Nachricht an den Client"
     }
   }
 }

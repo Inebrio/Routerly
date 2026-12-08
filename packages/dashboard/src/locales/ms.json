@@ -4334,7 +4334,8 @@
         "content_filter": "Dihentikan oleh penapis kandungan",
         "refusal": "Ditolak",
         "stop_sequence": "Mencapai jujukan henti"
-      }
+      },
+      "notServed": "Tiada model dipanggil: {{cause}}"
     },
     "breakdown": {
       "label": "Kedudukan mengikut",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Kedudukan tidak dapat dibaca ({{error}}): nilai tidak diketahui.",
       "empty": "Tiada panggilan dalam tempoh ini.",
       "tokenRemoved": "Token dibuang"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Had pembekal: sambungan dijeda",
+      "no_models_available": "Tiada model tersedia",
+      "all_models_excluded_by_policies": "Semua model dikecualikan oleh dasar"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Pemulihan dinyatakan oleh penyedia",
         "retry-after": "Retry-After daripada penyedia",
         "backoff": "Penundaan berperingkat"
-      }
+      },
+      "exhaustedTitle": "Tiada model tersedia: had pembekal",
+      "resetsAt": "Ditetapkan semula pada",
+      "retryAfter": "Retry-After dihantar kepada klien: {{seconds}} s",
+      "clientMessage": "Mesej kepada klien"
     }
   }
 }

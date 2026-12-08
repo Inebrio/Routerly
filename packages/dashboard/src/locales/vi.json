@@ -4334,7 +4334,8 @@
         "content_filter": "Bị bộ lọc nội dung dừng",
         "refusal": "Bị từ chối",
         "stop_sequence": "Đạt chuỗi dừng"
-      }
+      },
+      "notServed": "Không gọi mô hình nào: {{cause}}"
     },
     "breakdown": {
       "label": "Xếp hạng theo",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Không đọc được bảng xếp hạng ({{error}}): các giá trị chưa xác định.",
       "empty": "Không có lệnh gọi nào trong kỳ này.",
       "tokenRemoved": "Token đã gỡ"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Giới hạn của nhà cung cấp: kết nối tạm dừng",
+      "no_models_available": "Không có mô hình khả dụng",
+      "all_models_excluded_by_policies": "Mọi mô hình bị chính sách loại trừ"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Khôi phục được khai báo bởi nhà cung cấp",
         "retry-after": "Retry-After từ nhà cung cấp",
         "backoff": "Đợi tăng dần"
-      }
+      },
+      "exhaustedTitle": "Không có mô hình khả dụng: giới hạn của nhà cung cấp",
+      "resetsAt": "Đặt lại lúc",
+      "retryAfter": "Retry-After gửi cho client: {{seconds}} giây",
+      "clientMessage": "Thông báo cho client"
     }
   }
 }

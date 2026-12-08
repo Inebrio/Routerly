@@ -4335,7 +4335,8 @@
         "content_filter": "נעצר על ידי מסנן תוכן",
         "refusal": "נדחה",
         "stop_sequence": "הגיע לרצף עצירה"
-      }
+      },
+      "notServed": "לא נקרא אף מודל: {{cause}}"
     },
     "breakdown": {
       "label": "דירוג לפי",
@@ -4350,6 +4351,11 @@
       "loadFailed": "לא ניתן לקרוא את הדירוג ({{error}}): הערכים לא ידועים.",
       "empty": "אין קריאות בתקופה זו.",
       "tokenRemoved": "טוקן שהוסר"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "מגבלת הספק: החיבור מושהה",
+      "no_models_available": "אין מודל זמין",
+      "all_models_excluded_by_policies": "כל המודלים הוחרגו על ידי המדיניות"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5832,11 @@
         "provider": "שחזור שהוצהר על ידי הספק",
         "retry-after": "Retry-After מהספק",
         "backoff": "המתנה הדרגתית"
-      }
+      },
+      "exhaustedTitle": "אין מודל זמין: מגבלת הספק",
+      "resetsAt": "איפוס בשעה",
+      "retryAfter": "Retry-After שנשלח ללקוח: {{seconds}} ש׳",
+      "clientMessage": "הודעה ללקוח"
     }
   }
 }

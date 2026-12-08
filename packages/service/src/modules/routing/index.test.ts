@@ -13,6 +13,7 @@ const { routeRequest } = await import('./router.js')
 const { routingModule } = await import('./index.js')
 const { runProxy } = await import('../reverse-proxy/run.js')
 const { rememberUpstreamError, forgetUpstreamError } = await import('../reverse-proxy/last-upstream-error.js')
+const { ProviderLimitPausedError } = await import('../resilience/provider-pause.js')
 
 function harness() {
   const container = new ServiceContainer()
@@ -111,6 +112,30 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol, router: { id: 'p-guard', policies: [] } as any })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status, body })
+    })
+  })
+
+  describe('every model paused by a declared provider limit (ROUT-1089)', () => {
+    const until = Date.now() + 120_000
+    const paused = [{ modelId: 'max/opus', connection: 'Claude Max', until, window: 'unified-7d', origin: 'provider' as const }]
+    it.each(['openai', 'anthropic'] as const)('answers 429 for %s with retry-after, the connection and the ISO reset, and records the code', async (protocol) => {
+      routeRequestMock.mockRejectedValue(new ProviderLimitPausedError(paused))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol })
+      await proc.run(ctx)
+      const result = ctx.result as { status: number; body: any; headers: Record<string, string> }
+      expect(result.status).toBe(429)
+      expect(Number(result.headers['retry-after'])).toBeGreaterThanOrEqual(119)
+      const message = result.body.error.message as string
+      expect(message).toContain('"Claude Max"')
+      expect(message).toContain(new Date(until).toISOString().replace(/\.\d{3}Z$/, 'Z'))
+      expect(message).not.toContain('Usage limit exceeded')
+      if (protocol === 'anthropic') expect(result.body).toMatchObject({ type: 'error', error: { type: 'rate_limit_error' } })
+      else expect(result.body.error).toMatchObject({ type: 'rate_limit_error', code: 'provider_limit_paused' })
+      expect(ctx.noModelsError).toBe('provider_limit_paused')
+      expect(ctx.noModelsStatus).toBe(429)
     })
   })
 

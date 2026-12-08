@@ -4335,7 +4335,8 @@
         "content_filter": "Arrêté par un filtre de contenu",
         "refusal": "Refusé",
         "stop_sequence": "Séquence d'arrêt atteinte"
-      }
+      },
+      "notServed": "Aucun modèle appelé : {{cause}}"
     },
     "breakdown": {
       "label": "Classement par",
@@ -4350,6 +4351,11 @@
       "loadFailed": "Le classement n'a pas pu être lu ({{error}}) : les valeurs sont inconnues.",
       "empty": "Aucun appel dans cette période.",
       "tokenRemoved": "Token supprimé"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite du fournisseur : connexion en pause",
+      "no_models_available": "Aucun modèle disponible",
+      "all_models_excluded_by_policies": "Tous les modèles exclus par les politiques"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5831,11 @@
         "provider": "Origines déclarées par le fournisseur",
         "retry-after": "Retry-After du fournisseur",
         "backoff": "Attente progressive"
-      }
+      },
+      "exhaustedTitle": "Aucun modèle disponible : limite du fournisseur",
+      "resetsAt": "Réinitialisation à",
+      "retryAfter": "Retry-After envoyé au client : {{seconds}} s",
+      "clientMessage": "Message au client"
     }
   }
 }

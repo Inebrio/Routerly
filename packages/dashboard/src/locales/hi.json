@@ -4334,7 +4334,8 @@
         "content_filter": "कंटेंट फ़िल्टर ने रोका",
         "refusal": "अस्वीकृत",
         "stop_sequence": "स्टॉप सीक्वेंस पर पहुँचा"
-      }
+      },
+      "notServed": "कोई मॉडल कॉल नहीं हुआ: {{cause}}"
     },
     "breakdown": {
       "label": "इसके अनुसार रैंकिंग",
@@ -4349,6 +4350,11 @@
       "loadFailed": "रैंकिंग पढ़ी नहीं जा सकी ({{error}}): मान अज्ञात हैं।",
       "empty": "इस अवधि में कोई कॉल नहीं।",
       "tokenRemoved": "हटाया गया टोकन"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "प्रदाता की सीमा: कनेक्शन रुका हुआ",
+      "no_models_available": "कोई मॉडल उपलब्ध नहीं",
+      "all_models_excluded_by_policies": "नीतियों ने सभी मॉडल बाहर किए"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "प्रदाता द्वारा घोषित को पुनर्स्थापित करें",
         "retry-after": "प्रदाता से Retry-After",
         "backoff": "क्रमागत प्रतीक्षा"
-      }
+      },
+      "exhaustedTitle": "कोई मॉडल उपलब्ध नहीं: प्रदाता की सीमा",
+      "resetsAt": "रीसेट का समय",
+      "retryAfter": "क्लाइंट को भेजा गया Retry-After: {{seconds}} से",
+      "clientMessage": "क्लाइंट के लिए संदेश"
     }
   }
 }

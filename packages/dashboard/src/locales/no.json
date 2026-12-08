@@ -4334,7 +4334,8 @@
         "content_filter": "Stoppet av et innholdsfilter",
         "refusal": "Avvist",
         "stop_sequence": "Nådde en stoppsekvens"
-      }
+      },
+      "notServed": "Ingen modell kalt: {{cause}}"
     },
     "breakdown": {
       "label": "Rangering etter",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Rangeringen kunne ikke leses ({{error}}): verdiene er ukjente.",
       "empty": "Ingen kall i denne perioden.",
       "tokenRemoved": "Fjernet token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Leverandørens grense: tilkoblingen satt på pause",
+      "no_models_available": "Ingen modell tilgjengelig",
+      "all_models_excluded_by_policies": "Alle modeller utelukket av policyene"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Gjenoppretting angitt av leverandøren",
         "retry-after": "Prøv igjen etter leverandøren",
         "backoff": "Gradvis ventetid"
-      }
+      },
+      "exhaustedTitle": "Ingen modell tilgjengelig: leverandørens grense",
+      "resetsAt": "Tilbakestilles kl.",
+      "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
+      "clientMessage": "Melding til klienten"
     }
   }
 }

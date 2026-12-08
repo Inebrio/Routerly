@@ -4334,7 +4334,8 @@
         "content_filter": "Dihentikan oleh filter konten",
         "refusal": "Ditolak",
         "stop_sequence": "Mencapai urutan henti"
-      }
+      },
+      "notServed": "Tidak ada model yang dipanggil: {{cause}}"
     },
     "breakdown": {
       "label": "Peringkat menurut",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Peringkat tidak dapat dibaca ({{error}}): nilainya tidak diketahui.",
       "empty": "Tidak ada panggilan pada periode ini.",
       "tokenRemoved": "Token dihapus"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Batas penyedia: koneksi dijeda",
+      "no_models_available": "Tidak ada model tersedia",
+      "all_models_excluded_by_policies": "Semua model dikecualikan oleh kebijakan"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Pemulihan yang dinyatakan oleh penyedia",
         "retry-after": "Retry-After dari penyedia",
         "backoff": "Penundaan bertahap"
-      }
+      },
+      "exhaustedTitle": "Tidak ada model tersedia: batas penyedia",
+      "resetsAt": "Direset pada",
+      "retryAfter": "Retry-After yang dikirim ke klien: {{seconds}} dtk",
+      "clientMessage": "Pesan ke klien"
     }
   }
 }

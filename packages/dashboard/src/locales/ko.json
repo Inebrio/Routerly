@@ -4334,7 +4334,8 @@
         "content_filter": "콘텐츠 필터로 중지됨",
         "refusal": "거부됨",
         "stop_sequence": "중지 시퀀스에 도달"
-      }
+      },
+      "notServed": "호출된 모델 없음: {{cause}}"
     },
     "breakdown": {
       "label": "순위 기준",
@@ -4349,6 +4350,11 @@
       "loadFailed": "순위를 읽지 못했습니다 ({{error}}): 값을 알 수 없습니다.",
       "empty": "이 기간에는 호출이 없습니다.",
       "tokenRemoved": "삭제된 토큰"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "공급자 한도: 연결 일시 중지",
+      "no_models_available": "사용 가능한 모델 없음",
+      "all_models_excluded_by_policies": "정책이 모든 모델을 제외함"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "제공자에 의해 선언된 복원",
         "retry-after": "공급자의 Retry-After",
         "backoff": "점진적 대기"
-      }
+      },
+      "exhaustedTitle": "사용 가능한 모델 없음: 공급자 한도",
+      "resetsAt": "재설정 시각",
+      "retryAfter": "클라이언트에 보낸 Retry-After: {{seconds}}초",
+      "clientMessage": "클라이언트에 보낸 메시지"
     }
   }
 }

@@ -4334,7 +4334,8 @@
         "content_filter": "Məzmun filtri dayandırdı",
         "refusal": "Rədd edildi",
         "stop_sequence": "Dayanma ardıcıllığına çatdı"
-      }
+      },
+      "notServed": "Heç bir model çağırılmadı: {{cause}}"
     },
     "breakdown": {
       "label": "Sıralama:",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Sıralamanı oxumaq mümkün olmadı ({{error}}): dəyərlər məlum deyil.",
       "empty": "Bu dövrdə çağırış yoxdur.",
       "tokenRemoved": "Silinmiş token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Provayder limiti: bağlantı fasilədədir",
+      "no_models_available": "Əlçatan model yoxdur",
+      "all_models_excluded_by_policies": "Bütün modellər siyasətlərlə istisna edildi"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Provayder tərəfindən bəyan olunan bərpa",
         "retry-after": "Provayderdən gələn Retry-After",
         "backoff": "Artımlı gözləmə"
-      }
+      },
+      "exhaustedTitle": "Əlçatan model yoxdur: provayder limiti",
+      "resetsAt": "Sıfırlanma vaxtı",
+      "retryAfter": "Müştəriyə göndərilən Retry-After: {{seconds}} san",
+      "clientMessage": "Müştəriyə mesaj"
     }
   }
 }

@@ -35,6 +35,15 @@ describe('callSummaryLines', () => {
     expect(callSummaryLines(summary()).join('\n')).not.toMatch(/effort (kept|decided|first|not remembered|reason)/);
   });
 
+  it('a call refused before any model was called is not "served by" (ROUT-1089)', () => {
+    const s = summary();
+    s.decision = { servedModel: 'cheap', changed: false, reason: 'not_served', attempts: 0 };
+    s.response = { ...s.response, outcome: 'error', error: 'provider_limit_paused' };
+    const text = callSummaryLines(s).join('\n');
+    expect(text).toContain('Not served: Routerly refused the call before calling any model (provider_limit_paused)');
+    expect(text).not.toContain('Served by');
+  });
+
   it('an own call points to its client request', () => {
     const own: CallSummary = { recordId: 'k', callType: 'routing', purpose: 'llm', parent: { traceId: 't', recordId: 'p' }, response: { outcome: 'success', outputTokens: 5, providerMs: 10, routingMs: null, modelId: 'small' }, cost: { billing: 'pay_per_use', costUsd: 0.001, routing: { calls: [], costUsd: null } } };
     expect(callSummaryLines(own).join('\n')).toContain('Belongs to the client request p');

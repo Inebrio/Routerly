@@ -4334,7 +4334,8 @@
         "content_filter": "Ilisimamishwa na kichujio cha maudhui",
         "refusal": "Imekataliwa",
         "stop_sequence": "Imefikia mfuatano wa kusimama"
-      }
+      },
+      "notServed": "Hakuna modeli iliyoitwa: {{cause}}"
     },
     "breakdown": {
       "label": "Orodha kwa",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Orodha haikuweza kusomwa ({{error}}): thamani hazijulikani.",
       "empty": "Hakuna miito katika kipindi hiki.",
       "tokenRemoved": "Tokeni iliyoondolewa"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Kikomo cha mtoa huduma: muunganisho umesitishwa",
+      "no_models_available": "Hakuna modeli inayopatikana",
+      "all_models_excluded_by_policies": "Sera zimeondoa modeli zote"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Urejeshaji uliotajwa na mtoa huduma",
         "retry-after": "Rudia baada ya muda kutoka kwa mtoa huduma",
         "backoff": "Muda wa kusubiri unaoongezeka"
-      }
+      },
+      "exhaustedTitle": "Hakuna modeli inayopatikana: kikomo cha mtoa huduma",
+      "resetsAt": "Inawekwa upya saa",
+      "retryAfter": "Retry-After iliyotumwa kwa mteja: sekunde {{seconds}}",
+      "clientMessage": "Ujumbe kwa mteja"
     }
   }
 }

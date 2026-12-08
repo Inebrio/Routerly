@@ -4334,7 +4334,8 @@
         "content_filter": "مواد کے فلٹر نے روکا",
         "refusal": "مسترد",
         "stop_sequence": "اسٹاپ سیکوئنس تک پہنچا"
-      }
+      },
+      "notServed": "کوئی ماڈل کال نہیں ہوا: {{cause}}"
     },
     "breakdown": {
       "label": "درجہ بندی بلحاظ",
@@ -4349,6 +4350,11 @@
       "loadFailed": "درجہ بندی نہیں پڑھی جا سکی ({{error}}): قدریں نامعلوم ہیں۔",
       "empty": "اس مدت میں کوئی کال نہیں۔",
       "tokenRemoved": "ہٹایا گیا ٹوکن"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "فراہم کنندہ کی حد: کنکشن موقوف",
+      "no_models_available": "کوئی ماڈل دستیاب نہیں",
+      "all_models_excluded_by_policies": "پالیسیوں نے تمام ماڈلز خارج کر دیے"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "پرووائیڈر کی جانب سے اعلان کردہ بحالی",
         "retry-after": "پرووائیڈر کی جانب سے Retry-After",
         "backoff": "ترقی پذیر انتظار"
-      }
+      },
+      "exhaustedTitle": "کوئی ماڈل دستیاب نہیں: فراہم کنندہ کی حد",
+      "resetsAt": "دوبارہ ترتیب کا وقت",
+      "retryAfter": "کلائنٹ کو بھیجا گیا Retry-After: {{seconds}} سیکنڈ",
+      "clientMessage": "کلائنٹ کے لیے پیغام"
     }
   }
 }
