@@ -2096,9 +2096,7 @@
       },
       "tokens": {
         "input": "Vstupní tokeny:",
-        "output": "Výstupní tokeny:",
-        "fromCache": "Z mezipaměti:",
-        "cacheSaved": "(ušetřeno {{amount}})"
+        "output": "Výstupní tokeny:"
       },
       "oneModel": {
         "heading": "Kdyby vše šlo do jednoho modelu",
@@ -2908,7 +2906,24 @@
         },
         "freeWindow": "Okno bezplatné kvóty",
         "freeWindowHint": "Okno tohoto připojení s bezplatnou kvótou, které čte politika „$t(common.routingPolicies.labels.quota-first)“. Prázdné = žádná bezplatná kvóta.",
-        "freeWindowNone": "Žádné"
+        "freeWindowNone": "Žádné",
+        "weights": {
+          "title": "Váhy kvóty",
+          "hint": "Jak moc token každého druhu váží v kvótě oproti vstupnímu tokenu. Prázdné = podle ceny modelu.",
+          "input": "Vstup",
+          "output": "Výstup",
+          "cacheRead": "Čtení z cache",
+          "cacheWrite": "Zápis do cache",
+          "placeholder": "Podle ceny modelu",
+          "effective": "Účinné váhy podle modelu",
+          "model": "Model",
+          "unknown": "nedost.",
+          "origin": {
+            "set": "Nastaveno na tomto připojení",
+            "price": "Podle ceny modelu",
+            "unknown": "Bez ceny a nenastaveno"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Neoficiální integrace: API služby Copilot není veřejně zdokumentováno. Ověřte, že váš tarif a zásady vaší organizace dovolují použití přes bránu. Licence Copilot patří jedné osobě.",
@@ -4317,6 +4332,36 @@
       "loadFailed": "Pořadí se nepodařilo načíst ({{error}}): hodnoty jsou neznámé.",
       "empty": "V tomto období nejsou žádná volání.",
       "tokenRemoved": "Odstraněný token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache a kvóta",
+    "hint": "Měřeno na voláních z období a filtrů, s váhami kvóty každého připojení. Nic se zde neodhaduje.",
+    "noValue": "nedost.",
+    "hitRate": "Úspěšnost cache",
+    "hitRateSaved": "{{tokens}} vstupních tokenů z cache, ušetřeno {{saved}}",
+    "hitRateTokens": "Vstupní tokeny obsloužené cache",
+    "noCacheData": "Žádné volání nenahlásilo data cache",
+    "cacheWrites": "Zápisy do cache na zprávu",
+    "cacheWritesSub": "Tokeny zapsané do cache na požadavek, který nějaké zapsal",
+    "switches": "Změny modelu na úlohu",
+    "switchesSub": "Průměrné změny modelu mezi voláními jedné úlohy",
+    "routing": "Směrovací volání na požadavek",
+    "routingSub": "Směrovací volání přiřazená ke každému požadavku přes trace",
+    "quotaHour": "Tokeny kvóty, poslední hodina",
+    "peakHour": "Špička {{tokens}} v {{hour}} UTC",
+    "noPeakHour": "V období žádné volání kvóty",
+    "share": "{{share}} kvóty připojení",
+    "excluded": "{{count}} volání vyřazeno z kvóty: bez váhy, neznámé tokeny nebo neznámý model",
+    "noQuota": "V tomto období žádný model nečerpal kvótu.",
+    "passthrough": "Tento router předává odpovědi bez jejich čtení: cache a kvóta se neměří.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Úspěšnost",
+      "cacheWrites": "Zápisy do cache",
+      "switches": "Změny modelu",
+      "routing": "Směrovací volání",
+      "quotaHour": "Tokeny kvóty (poslední hodina)"
     }
   },
   "timeline": {

@@ -2094,9 +2094,7 @@
       },
       "tokens": {
         "input": "Bemeneti tokenek:",
-        "output": "Kimeneti tokenek:",
-        "fromCache": "Gyorsítótárból:",
-        "cacheSaved": "({{amount}} megtakarított)"
+        "output": "Kimeneti tokenek:"
       },
       "oneModel": {
         "heading": "Ha minden egy modellhez ment volna",
@@ -2906,7 +2904,24 @@
         },
         "freeWindow": "Ingyenes keret ablaka",
         "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a „$t(common.routingPolicies.labels.quota-first)” politika olvas. Üres = nincs ingyenes keret.",
-        "freeWindowNone": "Nincs"
+        "freeWindowNone": "Nincs",
+        "weights": {
+          "title": "Kvótasúlyok",
+          "hint": "Mennyit nyom egy-egy token a kvótában egy bemeneti tokenhez képest. Üres = a modell árából.",
+          "input": "Bemenet",
+          "output": "Kimenet",
+          "cacheRead": "Gyorsítótár-olvasás",
+          "cacheWrite": "Gyorsítótár-írás",
+          "placeholder": "A modell árából",
+          "effective": "Tényleges súlyok modellenként",
+          "model": "Modell",
+          "unknown": "n. a.",
+          "origin": {
+            "set": "Ezen a kapcsolaton beállítva",
+            "price": "A modell árából",
+            "unknown": "Nincs ár, és nincs beállítva"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",
@@ -4315,6 +4330,36 @@
       "loadFailed": "A rangsor nem olvasható ({{error}}): az értékek ismeretlenek.",
       "empty": "Ebben az időszakban nincs hívás.",
       "tokenRemoved": "Eltávolított token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Gyorsítótár és kvóta",
+    "hint": "A időszak és a szűrők hívásain mérve, minden kapcsolat kvótasúlyaival. Itt semmi sem becsült.",
+    "noValue": "n. a.",
+    "hitRate": "A gyorsítótár találati aránya",
+    "hitRateSaved": "{{tokens}} bemeneti token a gyorsítótárból, {{saved}} megtakarítva",
+    "hitRateTokens": "A gyorsítótárból kiszolgált bemeneti tokenek",
+    "noCacheData": "Egyetlen hívás sem jelentett gyorsítótár-adatot",
+    "cacheWrites": "Gyorsítótár-írások üzenetenként",
+    "cacheWritesSub": "A gyorsítótárba írt tokenek azon kérésenként, amely írt valamit",
+    "switches": "Modellváltások feladatonként",
+    "switchesSub": "Átlagos modellváltások egy feladat hívásai között",
+    "routing": "Útválasztó hívások kérésenként",
+    "routingSub": "A kérésekhez nyomkövetéssel rendelt útválasztó hívások",
+    "quotaHour": "Kvótatokenek, az utolsó óra",
+    "peakHour": "Csúcs {{tokens}} {{hour}} UTC-kor",
+    "noPeakHour": "Nincs kvótahívás az időszakban",
+    "share": "A kapcsolat kvótájának {{share}}-a",
+    "excluded": "{{count}} hívás kimarad a kvótából: nincs súly, ismeretlen tokenek vagy ismeretlen modell",
+    "noQuota": "Egyetlen modell sem fogyasztott kvótát ebben az időszakban.",
+    "passthrough": "Ez az útválasztó olvasás nélkül továbbítja a válaszokat: a gyorsítótár és a kvóta nincs mérve.",
+    "table": {
+      "model": "Modell",
+      "hitRate": "Találati arány",
+      "cacheWrites": "Gyorsítótár-írások",
+      "switches": "Modellváltások",
+      "routing": "Útválasztó hívások",
+      "quotaHour": "Kvótatokenek (utolsó óra)"
     }
   },
   "timeline": {

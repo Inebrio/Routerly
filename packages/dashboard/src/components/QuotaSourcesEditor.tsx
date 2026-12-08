@@ -1,8 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { ConnectionQuota, DeclaredQuotaWindow, QuotaWindowStatus } from '@routerly/shared';
+import type { ConnectionQuota, DeclaredQuotaWindow, EffectiveQuotaWeights, QuotaWeights, QuotaWindowStatus } from '@routerly/shared';
 import { getConnectionQuota } from '../api';
+import { AdvancedSettings } from './AdvancedSettings';
+import { FormField } from './FormField';
 import { SearchableSelect } from './SearchableSelect';
 
 const WINDOWS = ['unified-5h', 'unified-7d', 'daily', 'monthly', 'requests', 'tokens', 'input-tokens'];
@@ -28,21 +30,39 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.declared?.length ? { declared: v.declared } : {}),
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
     // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
-    ...(v.weights ? { weights: v.weights } : {}),
+    // A weight left empty is not sent: it follows the model price again (ROUT-1258).
+    ...(v.weights && Object.values(v.weights).some(n => n !== undefined) ? { weights: Object.fromEntries(Object.entries(v.weights).filter(([, n]) => n !== undefined)) } : {}),
   };
   return Object.keys(out).length ? out : null;
 }
 
 const toLocal = (iso?: string) => (iso ? new Date(iso).toISOString().slice(0, 16) : '');
 
-/** Real-quota sources of a connection: provider headers and operator-declared readings (ROUT-570). */
-export function QuotaSourcesEditor({ value, onChange, readOnly = false }: { value: ConnectionQuota | undefined; onChange: (v: ConnectionQuota) => void; readOnly?: boolean }) {
+/** Real-quota sources of a connection: provider headers, operator-declared readings (ROUT-570) and token weights (ROUT-1258). */
+export function QuotaSourcesEditor({ value, onChange, readOnly = false, connectionId, serverErrors = {} }: {
+  value: ConnectionQuota | undefined;
+  onChange: (v: ConnectionQuota) => void;
+  readOnly?: boolean;
+  /** A saved connection: its effective weights per model are shown. */
+  connectionId?: string;
+  /** Server messages by field path (`quota.weights.input`), shown under their field. */
+  serverErrors?: Record<string, string>;
+}) {
   const { t } = useTranslation();
   const q = value ?? {};
   const declared = q.declared ?? [];
   const setDeclared = (d: DeclaredQuotaWindow[]) => onChange({ ...q, declared: d });
   const patch = (i: number, p: Partial<DeclaredQuotaWindow>) =>
     setDeclared(declared.map((d, j) => (j === i ? { ...d, ...p, declaredAt: new Date().toISOString() } : d)));
+  const weights: QuotaWeights = q.weights ?? {};
+  const setWeight = (key: keyof QuotaWeights, raw: string) => {
+    const { weights: _w, ...rest } = q;
+    const text = raw.trim();
+    const next: QuotaWeights = { ...weights };
+    if (text === '') delete next[key];
+    else next[key] = Number(text);
+    onChange(Object.keys(next).length ? { ...rest, weights: next } : rest);
+  };
 
   return (
     <div>
@@ -117,7 +137,80 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false }: { valu
           {t('connections.form.quota.add')}
         </button>
       )}
+      <QuotaWeightFields weights={weights} onWeight={setWeight} readOnly={readOnly} serverErrors={serverErrors} connectionId={connectionId} />
     </div>
+  );
+}
+
+const WEIGHT_FIELDS = ['input', 'output', 'cacheRead', 'cacheWrite'] as const;
+
+/**
+ * Quota weight per token kind (ROUT-1258): four optional numbers, empty = from the model price. Under Advanced
+ * settings, like the equivalent cost. A saved connection also shows the effective weights of each model and
+ * where each one comes from.
+ */
+function QuotaWeightFields({ weights, onWeight, readOnly, serverErrors, connectionId }: {
+  weights: QuotaWeights;
+  onWeight: (key: keyof QuotaWeights, raw: string) => void;
+  readOnly: boolean;
+  serverErrors: Record<string, string>;
+  connectionId: string | undefined;
+}) {
+  const { t, i18n } = useTranslation();
+  const [effective, setEffective] = React.useState<EffectiveQuotaWeights[] | null>(null);
+  const [failed, setFailed] = React.useState(false);
+  React.useEffect(() => {
+    if (!connectionId) return;
+    let live = true;
+    getConnectionQuota(connectionId).then(r => { if (live) setEffective(r.weights); }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [connectionId]);
+  const weighted = WEIGHT_FIELDS.some(k => weights[k] !== undefined);
+  const invalid = WEIGHT_FIELDS.some(k => serverErrors[`quota.weights.${k}`]);
+  return (
+    <AdvancedSettings testId="advanced-settings-quota-weights" forceOpen={weighted || invalid}>
+      <span className="form-label">{t('connections.form.quota.weights.title')}</span>
+      <p className="form-hint" style={{ marginTop: 0, marginBottom: 12 }}>{t('connections.form.quota.weights.hint')}</p>
+      <div className="form-row">
+        {WEIGHT_FIELDS.map(key => (
+          <FormField key={key} label={t(`connections.form.quota.weights.${key}`)} error={serverErrors[`quota.weights.${key}`]}>
+            <input className="form-input" type="number" min={0} step="any" disabled={readOnly}
+              placeholder={t('connections.form.quota.weights.placeholder')}
+              value={weights[key] ?? ''} onChange={e => onWeight(key, e.target.value)} />
+          </FormField>
+        ))}
+      </div>
+      {failed && <div role="alert" style={ERR}>{t('connections.form.quota.live.error')}</div>}
+      {effective && effective.length > 0 && (
+        <div style={{ marginTop: 16 }} data-testid="quota-weights-effective">
+          <div className="form-label" style={{ marginBottom: 4 }}>{t('connections.form.quota.weights.effective')}</div>
+          <div className="table-wrap"><table>
+            <thead>
+              <tr>
+                <th>{t('connections.form.quota.weights.model')}</th>
+                {WEIGHT_FIELDS.map(key => <th key={key} style={{ textAlign: 'right' }}>{t(`connections.form.quota.weights.${key}`)}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {effective.map(row => (
+                <tr key={row.modelId}>
+                  <td><span className="mono">{row.modelId}</span></td>
+                  {WEIGHT_FIELDS.map(key => {
+                    const w = row[key];
+                    return (
+                      <td key={key} style={{ textAlign: 'right' }}>
+                        {w.value === null ? t('connections.form.quota.weights.unknown') : w.value.toLocaleString(i18n.language, { maximumFractionDigits: 6 })}
+                        <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>{t(`connections.form.quota.weights.origin.${w.origin}`)}</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table></div>
+        </div>
+      )}
+    </AdvancedSettings>
   );
 }
 

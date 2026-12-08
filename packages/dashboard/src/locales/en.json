@@ -2094,9 +2094,7 @@
       },
       "tokens": {
         "input": "Input tokens:",
-        "output": "Output tokens:",
-        "fromCache": "From cache:",
-        "cacheSaved": "({{amount}} saved)"
+        "output": "Output tokens:"
       },
       "oneModel": {
         "heading": "If everything had gone to one model",
@@ -2906,7 +2904,24 @@
         },
         "freeWindow": "Free quota window",
         "freeWindowHint": "Window of this connection that holds the free quota, read by \"$t(common.routingPolicies.labels.quota-first)\". Empty = no free quota.",
-        "freeWindowNone": "None"
+        "freeWindowNone": "None",
+        "weights": {
+          "title": "Quota weights",
+          "hint": "How much one token of each kind weighs on the quota, relative to an input token. Empty = from the model price.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Cache read",
+          "cacheWrite": "Cache write",
+          "placeholder": "From the model price",
+          "effective": "Effective weights per model",
+          "model": "Model",
+          "unknown": "n/a",
+          "origin": {
+            "set": "Set on this connection",
+            "price": "From the model price",
+            "unknown": "No price and not set"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Unofficial integration: the Copilot API is not publicly documented. Check that your plan and your organization's policy allow use through a gateway. A Copilot seat is for one person.",
@@ -4315,6 +4330,36 @@
       "loadFailed": "The ranking could not be read ({{error}}): the figures are unknown.",
       "empty": "No calls in this window.",
       "tokenRemoved": "Removed token"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache and quota",
+    "hint": "Measured on the calls of the period and filters, with the quota weights of each connection. Nothing is estimated here.",
+    "noValue": "n/a",
+    "hitRate": "Cache hit rate",
+    "hitRateSaved": "{{tokens}} input tokens from cache, {{saved}} saved",
+    "hitRateTokens": "Input tokens served from the cache",
+    "noCacheData": "No call reported cache data",
+    "cacheWrites": "Cache writes per message",
+    "cacheWritesSub": "Cache tokens written per request that wrote some",
+    "switches": "Model changes per task",
+    "switchesSub": "Average model changes between the calls of a task",
+    "routing": "Routing calls per request",
+    "routingSub": "Routing calls joined to each request by trace",
+    "quotaHour": "Quota tokens, last hour",
+    "peakHour": "Peak {{tokens}} at {{hour}} UTC",
+    "noPeakHour": "No quota call in the period",
+    "share": "{{share}} of the connection's quota",
+    "excluded": "{{count}} calls left out of the quota: no weight, unknown tokens or unknown model",
+    "noQuota": "No model drew on a quota in this period.",
+    "passthrough": "This router forwards answers without reading them: cache and quota are not measured.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Hit rate",
+      "cacheWrites": "Cache writes",
+      "switches": "Model changes",
+      "routing": "Routing calls",
+      "quotaHour": "Quota tokens (last hour)"
     }
   },
   "timeline": {

@@ -1774,3 +1774,29 @@ describe('UsagePage — model change stat card (ROUT-1108)', () => {
     expect((await screen.findByTestId('cache-switch-card')).textContent).not.toContain('without a token count');
   });
 });
+
+describe('UsagePage — cache and quota (ROUT-1137)', () => {
+  const total = {
+    hitRate: 0.5, callsWithoutCacheData: 0, requests: 4, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+    tasks: 1, callsWithoutTask: 0, modelSwitchesPerTask: 0, routingCallsPerRequest: null, routingCallsWithoutTrace: 0,
+    quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
+    unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0,
+  };
+
+  it('asks for the cache and quota block with the same filters and shows the section', async () => {
+    localStorage.clear();
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), cacheQuota: { total, byRouter: {}, byModel: {} } } as never);
+    renderPage();
+    expect(await screen.findByTestId('cache-quota')).toBeInTheDocument();
+    expect(vi.mocked(getUsage).mock.calls.some(c => (c[6] as { cacheQuota?: boolean } | undefined)?.cacheQuota === true)).toBe(true);
+  });
+
+  it('a filter on passthrough routers only says nothing is measured', async () => {
+    localStorage.clear();
+    vi.mocked(getRouters).mockResolvedValue([{ id: 'r-pt', name: 'Pass', kind: 'passthrough', models: [], tokens: [] } as never]);
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), cacheQuota: { total, byRouter: {}, byModel: {} } } as never);
+    renderPage('/dashboard/usage?router=r-pt');
+    expect(await screen.findByText('This router forwards answers without reading them: cache and quota are not measured.')).toBeInTheDocument();
+    expect(screen.queryByTestId('cache-quota-cards')).toBeNull();
+  });
+});
