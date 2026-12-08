@@ -813,7 +813,7 @@ A router of kind `router` can warn when its traffic of the **last 60 minutes** g
 | `quotaRate` (`maxTokensPerHour`) | Weighted [quota tokens](../reference/quota-sources.md#quota-tokens) of the router's calls on quota models in the last 60 minutes | [`budget.quota_rate_exceeded`](./notifications.md) |
 | `cacheWrites` (`maxTokensPerMessage`) | Cache write tokens per client request in the last 60 minutes, judged only once at least 5 requests reported cache writes (the first request of a session writes the whole context) | [`budget.cache_writes_exceeded`](./notifications.md) |
 
-Every minute Routerly judges each alert that is on: one notification when the value goes over the threshold, the next only after it was measured under it again. A minute where the value cannot be measured changes nothing. Turning an alert off keeps its threshold.
+Every minute Routerly judges each alert that is on: one notification when the value goes over the threshold, the next only after it was measured under it again. A minute where the value cannot be measured changes nothing. Turning an alert off keeps its threshold. The alerts already raised and still over are kept in [`data/usage-alert-state.json`](../reference/config-files.md#data-usage-alert-state), so a restart does not raise them again.
 
 Set them with `routerly router edit <router> --alert-quota-tokens-per-hour 200000 --alert-cache-writes-per-message 30000` (`off` turns one off), `PUT /api/routers/:id` with `usageAlerts`, or the MCP tool `set_usage_alerts`; all writes need `router:write` (admin, operator). Read the state, the same the minute check uses, in `cacheQuota.usageAlerts` of `GET /api/usage?cacheQuota=1`, in `routerly report usage` and in the MCP tool `get_usage_summary`, all with `report:read`.
 
