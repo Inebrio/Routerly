@@ -37,6 +37,7 @@ Format: **area — defect — what good looks like — where (file or screen) �
 - Unsaved-changes guard missing on several forms.
 - Style — many inline styles, unclassed buttons, labels and checkboxes, literal colors, a non-existent `--error` token, duplicated local helpers and formatters.
 - Modules that can be disabled are handled only for Experiments. Status: obsolete since ROUT-1024 (08/12/2026): every module is always on (see "Modules always on" below) and the dashboard no longer probes `GET /api/experiments`; the Experiments tab of Routers is shown by `experiments:read`.
+- Experiment form — the rotation and sticky-key labels and hints («Sticky per session», «Automatic», their help lines) come in English from `packages/shared/src/types/experiments.ts` and are shown untranslated in every language (seen on the Italian dashboard, ROUT-1024, 08/12/2026) — translate them through dashboard locale keys. Status: open.
 - Routing tab of an Orchestrator — the Profile / Custom switch and an assigned profile were shown, but the orchestrator ordered its candidates with its own `policies` only. Status: resolved by ROUT-937 (04/12/2026): a routing profile cannot be assigned to an orchestrator (`422 routing_profile_unsupported`), assigned ones are removed at startup, and the tab edits only the orchestrator's own ranking, policies and privacy requirements (one editor: the Orchestrator tab holds the candidates).
 
 ## Service, API, CLI, data
