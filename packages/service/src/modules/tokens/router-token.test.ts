@@ -50,6 +50,11 @@ describe('sameToken / findByToken', () => {
     expect(findByToken(entries, 'sk-rt-x')).toBeUndefined()
     expect(cryptoSpy.timingSafeEqual).toHaveBeenCalledTimes(4)
   })
+
+  it('skips a malformed stored entry without a string value instead of throwing', () => {
+    const entries = [{ token: undefined as unknown as string }, { token: 'sk-rt-2' }]
+    expect(findByToken(entries, 'sk-rt-2')).toBe(entries[1])
+  })
 })
 
 describe('tokenTaken', () => {

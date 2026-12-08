@@ -221,7 +221,7 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Params: { id: string }; Body: unknown }>('/api/experiments/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
     const parsed = createTokenSchema.safeParse(req.body ?? {});
-    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token', parsed.error));
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token request', parsed.error));
     const issued = await issueRouterToken(parsed.data.token, async (raw) => {
       const token = newToken(raw);
       return { token, saved: await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] }))) };

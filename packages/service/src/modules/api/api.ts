@@ -2761,7 +2761,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     const parsed = createTokenBodySchema.safeParse(req.body ?? {});
-    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token', parsed.error));
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token request', parsed.error));
 
     const issued = await issueRouterToken(parsed.data.token, async (rawToken) => {
       const newToken: RouterToken = {

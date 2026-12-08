@@ -11,7 +11,7 @@ export const ROUTER_TOKEN_PREFIX = 'sk-rt-';
 /** Per-request keys the MCP tools use to call the management API in-process (service `management-client.ts`). */
 export const INTERNAL_KEY_PREFIX = 'sk-rt-int-';
 /** The prefix decides how a bearer is authenticated, so a router token may not start with another credential's. */
-export const ROUTER_TOKEN_RESERVED_PREFIXES = [ACCESS_TOKEN_PREFIX.mcp, ACCESS_TOKEN_PREFIX.api, MCP_GATEWAY_SECRET_PREFIX, INTERNAL_KEY_PREFIX] as const;
+export const ROUTER_TOKEN_RESERVED_PREFIXES: readonly string[] = [...Object.values(ACCESS_TOKEN_PREFIX), MCP_GATEWAY_SECRET_PREFIX, INTERNAL_KEY_PREFIX];
 export const ROUTER_TOKEN_MIN_BODY = 32;
 export const ROUTER_TOKEN_MAX_LENGTH = 128;
 export const ROUTER_TOKEN_MIN_ENTROPY_BITS = 96;

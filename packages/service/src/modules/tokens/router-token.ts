@@ -25,7 +25,8 @@ export function sameToken(a: string, b: string): boolean {
 /** The entry holding `value`, comparing against every entry with no early exit, so the time does not tell where (or whether) it matched. */
 export function findByToken<T extends { token: string }>(entries: readonly T[], value: string): T | undefined {
   let found: T | undefined
-  for (const e of entries) if (sameToken(e.token, value) && !found) found = e
+  // A malformed stored entry (no string value, e.g. a hand-edited file) is skipped, as `===` did, instead of failing every request.
+  for (const e of entries) if (typeof e.token === 'string' && sameToken(e.token, value) && !found) found = e
   return found
 }
 
