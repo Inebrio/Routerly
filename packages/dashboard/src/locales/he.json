@@ -755,6 +755,7 @@
         "cacheTtl": "משך המטמון",
         "contextTokens": "הקשר במטמון (טוקנים)",
         "strength": "עוצמה",
+        "unpaidRewrite": "כתיבה מחדש שלא הוחזרה",
         "rewriteCost": "עלות כתיבת ההקשר מחדש",
         "expectedSaving": "חיסכון צפוי",
         "switchWorthwhile": "ההחלפה משתלמת"
@@ -1558,7 +1559,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה"
+        "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה",
+        "quotaRateExceeded": "תקציב – קצב המכסה חורג",
+        "cacheWritesExceeded": "תקציב – כתיבות למטמון חורגות"
       },
       "removeChannelTooltip": "הסר ערוץ",
       "removeChannelConfirm": "להסיר את הערוץ?",
@@ -2120,9 +2123,7 @@
       },
       "tokens": {
         "input": "טוקני קלט:",
-        "output": "טוקני פלט:",
-        "fromCache": "מהמטמון:",
-        "cacheSaved": "(נחסכו {{amount}})"
+        "output": "טוקני פלט:"
       },
       "oneModel": {
         "heading": "אם הכל היה הולך למודל אחד",
@@ -2275,7 +2276,19 @@
         "inhibitCacheRewritesNoPermission": "כדי לשנות זאת נדרשת ההרשאה „{{permission}}”.",
         "inhibitCostlierModels": "מודלים יקרים יותר",
         "inhibitCostlierModelsHint": "פעיל: מודלים יקרים מהמודל שהלקוח ביקש מוחרגים, כולל מודלי גיבוי.",
-        "inhibitCostlierModelsToggle": "מניעת הגשה ממודל יקר יותר"
+        "inhibitCostlierModelsToggle": "מניעת הגשה ממודל יקר יותר",
+        "usageAlerts": {
+          "title": "התראות צריכה",
+          "hint": "התראת אסימוני המכסה סופרת כל שעת UTC; שתי האחרות עוקבות אחר 60 הדקות האחרונות ונבדקות בכל דקה.",
+          "rateToggle": "אסימוני מכסה ב-60 הדקות האחרונות",
+          "rateHint": "אסימונים משוקללים במודלים עם מכסה בחלון נע של 60 דקות.",
+          "cacheToggle": "כתיבות למטמון לכל הודעה",
+          "cacheHint": "ממוצע האסימונים שנכתבו למטמון לכל בקשה ב-60 הדקות האחרונות.",
+          "rateTokens": "אסימוני מכסה לכל 60 דקות",
+          "rateTokensInvalid": "הזינו מספר שלם של אסימונים, לפחות 1.",
+          "cacheTokens": "אסימונים שנכתבו למטמון לכל הודעה",
+          "cacheTokensInvalid": "הזינו מספר שלם של אסימונים לכל הודעה, לפחות 1."
+        }
       }
     },
     "orchestrator": {
@@ -2933,7 +2946,24 @@
         },
         "freeWindow": "חלון המכסה החינמית",
         "freeWindowHint": "החלון של חיבור זה שמחזיק את המכסה החינמית, נקרא על ידי מדיניות \"$t(common.routingPolicies.labels.quota-first)\". ריק = אין מכסה חינמית.",
-        "freeWindowNone": "ללא"
+        "freeWindowNone": "ללא",
+        "weights": {
+          "title": "משקלי מכסה",
+          "hint": "כמה טוקן מכל סוג שוקל במכסה, ביחס לטוקן קלט אחד. ריק = ממחיר המודל.",
+          "input": "קלט",
+          "output": "פלט",
+          "cacheRead": "קריאה מהמטמון",
+          "cacheWrite": "כתיבה למטמון",
+          "placeholder": "ממחיר המודל",
+          "effective": "משקלים בפועל לפי מודל",
+          "model": "מודל",
+          "unknown": "לא זמין",
+          "origin": {
+            "set": "מוגדר בחיבור הזה",
+            "price": "ממחיר המודל",
+            "unknown": "אין מחיר ולא הוגדר"
+          }
+        }
       },
       "copilot": {
         "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
@@ -4327,7 +4357,8 @@
         "content_filter": "נעצר על ידי מסנן תוכן",
         "refusal": "נדחה",
         "stop_sequence": "הגיע לרצף עצירה"
-      }
+      },
+      "notServed": "לא נקרא אף מודל: {{cause}}"
     },
     "breakdown": {
       "label": "דירוג לפי",
@@ -4342,6 +4373,41 @@
       "loadFailed": "לא ניתן לקרוא את הדירוג ({{error}}): הערכים לא ידועים.",
       "empty": "אין קריאות בתקופה זו.",
       "tokenRemoved": "טוקן שהוסר"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "מגבלת הספק: החיבור מושהה",
+      "no_models_available": "אין מודל זמין",
+      "all_models_excluded_by_policies": "כל המודלים הוחרגו על ידי המדיניות"
+    }
+  },
+  "cacheQuota": {
+    "title": "מטמון ומכסה",
+    "hint": "נמדד על קריאות התקופה והמסננים, עם משקלי המכסה של כל חיבור. כאן שום דבר אינו מוערך.",
+    "noValue": "לא זמין",
+    "hitRate": "שיעור פגיעות המטמון",
+    "hitRateSaved": "{{tokens}} טוקנים של קלט מהמטמון, נחסכו {{saved}}",
+    "hitRateTokens": "טוקנים של קלט שהוגשו מהמטמון",
+    "noCacheData": "שום קריאה לא דיווחה על נתוני מטמון",
+    "cacheWrites": "כתיבות למטמון להודעה",
+    "cacheWritesSub": "טוקנים שנכתבו למטמון לכל בקשה שכתבה משהו",
+    "switches": "החלפות מודל למשימה",
+    "switchesSub": "החלפות מודל ממוצעות בין הקריאות של משימה",
+    "routing": "קריאות ניתוב לכל בקשה",
+    "routingSub": "קריאות ניתוב המשויכות לכל בקשה דרך העקבה",
+    "quotaHour": "טוקנים של מכסה, השעה האחרונה",
+    "peakHour": "שיא של {{tokens}} ב-{{hour}} UTC",
+    "noPeakHour": "אין קריאות מכסה בתקופה",
+    "share": "{{share}} מהמכסה של החיבור",
+    "excluded": "{{count}} קריאות שנשארו מחוץ למכסה: בלי משקל, טוקנים לא ידועים או מודל לא ידוע",
+    "noQuota": "אף מודל לא צרך מכסה בתקופה זו.",
+    "passthrough": "הנתב הזה מעביר תשובות בלי לקרוא אותן: המטמון והמכסה אינם נמדדים.",
+    "table": {
+      "model": "מודל",
+      "hitRate": "שיעור פגיעות",
+      "cacheWrites": "כתיבות למטמון",
+      "switches": "החלפות מודל",
+      "routing": "קריאות ניתוב",
+      "quotaHour": "טוקנים של מכסה (השעה האחרונה)"
     }
   },
   "timeline": {
@@ -5788,7 +5854,11 @@
         "provider": "שחזור שהוצהר על ידי הספק",
         "retry-after": "Retry-After מהספק",
         "backoff": "המתנה הדרגתית"
-      }
+      },
+      "exhaustedTitle": "אין מודל זמין: מגבלת הספק",
+      "resetsAt": "איפוס בשעה",
+      "retryAfter": "Retry-After שנשלח ללקוח: {{seconds}} ש׳",
+      "clientMessage": "הודעה ללקוח"
     }
   }
 }

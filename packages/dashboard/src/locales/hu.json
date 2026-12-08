@@ -755,6 +755,7 @@
         "cacheTtl": "Gyorsítótár időtartama",
         "contextTokens": "Gyorsítótárban lévő kontextus (token)",
         "strength": "Erő",
+        "unpaidRewrite": "Meg nem térülő újraírás",
         "rewriteCost": "A kontextus újraírásának költsége",
         "expectedSaving": "Várt megtakarítás",
         "switchWorthwhile": "Megéri váltani"
@@ -1557,7 +1558,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás"
+        "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
+        "quotaRateExceeded": "Költségvetés – Kvótaütem túllépve",
+        "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
       },
       "removeChannelTooltip": "Csatorna eltávolítása",
       "removeChannelConfirm": "Csatorna eltávolítása?",
@@ -2119,9 +2122,7 @@
       },
       "tokens": {
         "input": "Bemeneti tokenek:",
-        "output": "Kimeneti tokenek:",
-        "fromCache": "Gyorsítótárból:",
-        "cacheSaved": "({{amount}} megtakarított)"
+        "output": "Kimeneti tokenek:"
       },
       "oneModel": {
         "heading": "Ha minden egy modellhez ment volna",
@@ -2274,7 +2275,19 @@
         "inhibitCacheRewritesNoPermission": "A módosításhoz a(z) „{{permission}}” jogosultság szükséges.",
         "inhibitCostlierModels": "Drágább modellek",
         "inhibitCostlierModelsHint": "Be: a kliens által kértnél drágább modellek kimaradnak, a tartalékok is.",
-        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása"
+        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása",
+        "usageAlerts": {
+          "title": "Fogyasztási riasztások",
+          "hint": "A kvótatoken-riasztás minden UTC-órát számol; a másik kettő az utolsó 60 percet figyeli, percenként ellenőrizve.",
+          "rateToggle": "Kvótatokenek az utolsó 60 percben",
+          "rateHint": "Súlyozott tokenek kvótás modelleken, 60 perces csúszó ablakban.",
+          "cacheToggle": "Gyorsítótár-írások üzenetenként",
+          "cacheHint": "Kérésenként átlagosan gyorsítótárba írt tokenek az utolsó 60 percben.",
+          "rateTokens": "Kvótatokenek 60 percenként",
+          "rateTokensInvalid": "Adjon meg egész számú tokent, legalább 1-et.",
+          "cacheTokens": "Gyorsítótárba írt tokenek üzenetenként",
+          "cacheTokensInvalid": "Adjon meg egész számú tokent üzenetenként, legalább 1-et."
+        }
       }
     },
     "orchestrator": {
@@ -2932,7 +2945,24 @@
         },
         "freeWindow": "Ingyenes keret ablaka",
         "freeWindowHint": "A kapcsolat ingyenes keretet tartalmazó ablaka, amelyet a „$t(common.routingPolicies.labels.quota-first)” politika olvas. Üres = nincs ingyenes keret.",
-        "freeWindowNone": "Nincs"
+        "freeWindowNone": "Nincs",
+        "weights": {
+          "title": "Kvótasúlyok",
+          "hint": "Mennyit nyom egy-egy token a kvótában egy bemeneti tokenhez képest. Üres = a modell árából.",
+          "input": "Bemenet",
+          "output": "Kimenet",
+          "cacheRead": "Gyorsítótár-olvasás",
+          "cacheWrite": "Gyorsítótár-írás",
+          "placeholder": "A modell árából",
+          "effective": "Tényleges súlyok modellenként",
+          "model": "Modell",
+          "unknown": "n. a.",
+          "origin": {
+            "set": "Ezen a kapcsolaton beállítva",
+            "price": "A modell árából",
+            "unknown": "Nincs ár, és nincs beállítva"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",
@@ -4326,7 +4356,8 @@
         "content_filter": "Tartalomszűrő leállította",
         "refusal": "Elutasítva",
         "stop_sequence": "Leállító sorozatot ért el"
-      }
+      },
+      "notServed": "Egy modell sem lett meghívva: {{cause}}"
     },
     "breakdown": {
       "label": "Rangsor eszerint:",
@@ -4341,6 +4372,41 @@
       "loadFailed": "A rangsor nem olvasható ({{error}}): az értékek ismeretlenek.",
       "empty": "Ebben az időszakban nincs hívás.",
       "tokenRemoved": "Eltávolított token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Szolgáltatói korlát: kapcsolat szüneteltetve",
+      "no_models_available": "Nincs elérhető modell",
+      "all_models_excluded_by_policies": "Minden modellt kizártak a szabályok"
+    }
+  },
+  "cacheQuota": {
+    "title": "Gyorsítótár és kvóta",
+    "hint": "A időszak és a szűrők hívásain mérve, minden kapcsolat kvótasúlyaival. Itt semmi sem becsült.",
+    "noValue": "n. a.",
+    "hitRate": "A gyorsítótár találati aránya",
+    "hitRateSaved": "{{tokens}} bemeneti token a gyorsítótárból, {{saved}} megtakarítva",
+    "hitRateTokens": "A gyorsítótárból kiszolgált bemeneti tokenek",
+    "noCacheData": "Egyetlen hívás sem jelentett gyorsítótár-adatot",
+    "cacheWrites": "Gyorsítótár-írások üzenetenként",
+    "cacheWritesSub": "A gyorsítótárba írt tokenek azon kérésenként, amely írt valamit",
+    "switches": "Modellváltások feladatonként",
+    "switchesSub": "Átlagos modellváltások egy feladat hívásai között",
+    "routing": "Útválasztó hívások kérésenként",
+    "routingSub": "A kérésekhez nyomkövetéssel rendelt útválasztó hívások",
+    "quotaHour": "Kvótatokenek, az utolsó óra",
+    "peakHour": "Csúcs {{tokens}} {{hour}} UTC-kor",
+    "noPeakHour": "Nincs kvótahívás az időszakban",
+    "share": "A kapcsolat kvótájának {{share}}-a",
+    "excluded": "{{count}} hívás kimarad a kvótából: nincs súly, ismeretlen tokenek vagy ismeretlen modell",
+    "noQuota": "Egyetlen modell sem fogyasztott kvótát ebben az időszakban.",
+    "passthrough": "Ez az útválasztó olvasás nélkül továbbítja a válaszokat: a gyorsítótár és a kvóta nincs mérve.",
+    "table": {
+      "model": "Modell",
+      "hitRate": "Találati arány",
+      "cacheWrites": "Gyorsítótár-írások",
+      "switches": "Modellváltások",
+      "routing": "Útválasztó hívások",
+      "quotaHour": "Kvótatokenek (utolsó óra)"
     }
   },
   "timeline": {
@@ -5786,7 +5852,11 @@
         "provider": "A szolgáltató által deklarált visszaállítás",
         "retry-after": "A szolgáltató által küldött Retry-After",
         "backoff": "Lépcsőzetes várakozás"
-      }
+      },
+      "exhaustedTitle": "Nincs elérhető modell: szolgáltatói korlát",
+      "resetsAt": "Visszaállás ekkor",
+      "retryAfter": "Az ügyfélnek küldött Retry-After: {{seconds}} s",
+      "clientMessage": "Üzenet az ügyfélnek"
     }
   }
 }

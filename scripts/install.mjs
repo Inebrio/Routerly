@@ -851,7 +851,9 @@ if (!fs.existsSync(settingsPath)) {
     host,
     dashboardEnabled: installDashboard,
     logLevel: 'info',
-    publicUrl,
+    // Only an explicit --public-url / ROUTERLY_PUBLIC_URL is stored: without one, client addresses follow
+    // the address used to reach Routerly (ROUT-1282). The derived URL above is only for the summary.
+    ...(FLAG_URL ? { publicUrl: FLAG_URL } : {}),
     // pinned installs: 'custom' is not a valid channel (update check 404); follow 'latest' after the pinned install
     channel: INSTALL_PINNED ? 'latest' : INSTALL_CHANNEL,
     // Bounded usage history on a fresh install (ROUT-1005); 366 days keeps yearly spend limits whole.

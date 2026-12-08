@@ -5,7 +5,7 @@
  * data/quota-alert-state.json before emitting, so a restart in the same hour does not repeat it.
  * An hour with missing data under the threshold is `unknown`: nothing is notified and nothing is claimed.
  */
-import type { QuotaAlertStatus } from '@routerly/shared';
+import type { QuotaAlertStatus, UsageRecord } from '@routerly/shared';
 import { readConfig, updateConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { classifyQuotaRecords, HOUR_MS, hourOf, quotaAlertStatus, routersWithAlert, type RouterWithAlert } from './quota-consumption.js';
@@ -25,10 +25,10 @@ async function claimHour(routerId: string, hour: string, routerIds: Set<string>)
   return claimed;
 }
 
-async function readStatuses(routers: RouterWithAlert[], hours: Date[]): Promise<QuotaAlertStatus[]> {
+async function readStatuses(routers: RouterWithAlert[], hours: Date[], readUsage: () => Promise<UsageRecord[]>): Promise<QuotaAlertStatus[]> {
   try {
     const [records, instances, connections, allRouters] = await Promise.all([
-      readConfig('usage'), readConfig('instances'), readConfig('connections'), readConfig('routers'),
+      readUsage(), readConfig('instances'), readConfig('connections'), readConfig('routers'),
     ]);
     const since = hours[0]!.getTime();
     const classified = classifyQuotaRecords(records.filter(r => Date.parse(r.timestamp) >= since), { instances, connections, routers: allRouters });
@@ -42,8 +42,14 @@ async function readStatuses(routers: RouterWithAlert[], hours: Date[]): Promise<
   }
 }
 
-/** One round: judges the current hour (and the previous one just after the turn of the hour) and notifies. */
-export async function evaluateQuotaAlerts(now: Date = new Date()): Promise<QuotaAlertStatus[]> {
+/**
+ * One round: judges the current hour (and the previous one just after the turn of the hour) and notifies.
+ * `readUsage` is shared with the other alerts of the sweep, so a round reads the usage history once.
+ */
+export async function evaluateQuotaAlerts(
+  now: Date = new Date(),
+  readUsage: () => Promise<UsageRecord[]> = () => readConfig('usage'),
+): Promise<QuotaAlertStatus[]> {
   const allRouters = await readConfig('routers');
   const routers = routersWithAlert(allRouters).filter(r => r.quotaConsumptionAlert.enabled === true);
   // Nothing enabled: the usage history is not even read.
@@ -51,7 +57,7 @@ export async function evaluateQuotaAlerts(now: Date = new Date()): Promise<Quota
   const current = hourOf(now);
   // Oldest first, so claiming the current hour never hides an unnotified previous one.
   const hours = now.getTime() - current.getTime() < CATCH_UP_MS ? [new Date(current.getTime() - HOUR_MS), current] : [current];
-  const statuses = await readStatuses(routers, hours);
+  const statuses = await readStatuses(routers, hours, readUsage);
   const routerIds = new Set(allRouters.map(r => r.id));
   for (const s of statuses.filter(status => status.state === 'high')) {
     try {
@@ -71,11 +77,11 @@ export async function evaluateQuotaAlerts(now: Date = new Date()): Promise<Quota
 let running = false;
 
 /** The periodic entry point: never overlaps itself and never throws. */
-export async function runQuotaAlerts(): Promise<void> {
+export async function runQuotaAlerts(readUsage?: () => Promise<UsageRecord[]>): Promise<void> {
   if (running) return;
   running = true;
   try {
-    await evaluateQuotaAlerts();
+    await evaluateQuotaAlerts(new Date(), readUsage);
   } catch (err) {
     console.error('[usage] quota consumption alert failed:', err);
   } finally {

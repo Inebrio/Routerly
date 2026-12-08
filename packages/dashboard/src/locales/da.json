@@ -755,6 +755,7 @@
         "cacheTtl": "Cachens varighed",
         "contextTokens": "Kontekst i cachen (tokens)",
         "strength": "Styrke",
+        "unpaidRewrite": "Genskrivning, der ikke tjenes ind",
         "rewriteCost": "Omkostning ved at genskrive konteksten",
         "expectedSaving": "Forventet besparelse",
         "switchWorthwhile": "Skift kan betale sig"
@@ -1557,7 +1558,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Højt kvoteforbrug"
+        "quotaConsumptionHigh": "Budget – Højt kvoteforbrug",
+        "quotaRateExceeded": "Budget – Kvotetempo overskredet",
+        "cacheWritesExceeded": "Budget – Cacheskrivninger overskredet"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -2119,9 +2122,7 @@
       },
       "tokens": {
         "input": "Input-tokens:",
-        "output": "Output-tokens:",
-        "fromCache": "Fra cache:",
-        "cacheSaved": "({{amount}} sparet)"
+        "output": "Output-tokens:"
       },
       "oneModel": {
         "heading": "Hvis alt var gået til én model",
@@ -2274,7 +2275,19 @@
         "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
         "inhibitCostlierModels": "Dyrere modeller",
         "inhibitCostlierModelsHint": "Til: modeller, der er dyrere end den, klienten bad om, udelades, også reservemodeller.",
-        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model"
+        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model",
+        "usageAlerts": {
+          "title": "Forbrugsadvarsler",
+          "hint": "Kvotetokenadvarslen tæller hver UTC-time; de to andre overvåger de seneste 60 minutter og tjekkes hvert minut.",
+          "rateToggle": "Kvotetokens de seneste 60 minutter",
+          "rateHint": "Vægtede tokens på kvotemodeller i et glidende 60-minutters vindue.",
+          "cacheToggle": "Cacheskrivninger pr. besked",
+          "cacheHint": "Gennemsnitlige cacheskrivningstokens pr. anmodning de seneste 60 minutter.",
+          "rateTokens": "Kvotetokens pr. 60 minutter",
+          "rateTokensInvalid": "Angiv et helt antal tokens, mindst 1.",
+          "cacheTokens": "Cacheskrivningstokens pr. besked",
+          "cacheTokensInvalid": "Angiv et helt antal tokens pr. besked, mindst 1."
+        }
       }
     },
     "orchestrator": {
@@ -2932,7 +2945,24 @@
         },
         "freeWindow": "Vindue for gratis kvote",
         "freeWindowHint": "Vindue på denne forbindelse med den gratis kvote, læst af politikken „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvote.",
-        "freeWindowNone": "Ingen"
+        "freeWindowNone": "Ingen",
+        "weights": {
+          "title": "Kvotevægte",
+          "hint": "Hvor meget ét token af hver type vejer i kvoten, i forhold til ét input-token. Tomt = fra modelprisen.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Cachelæsning",
+          "cacheWrite": "Cacheskrivning",
+          "placeholder": "Fra modelprisen",
+          "effective": "Effektive vægte pr. model",
+          "model": "Model",
+          "unknown": "ikke tilg.",
+          "origin": {
+            "set": "Sat på denne forbindelse",
+            "price": "Fra modelprisen",
+            "unknown": "Ingen pris og ikke sat"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Uofficiel integration: Copilot-API'et er ikke offentligt dokumenteret. Kontrollér, at dit abonnement og din organisations politik tillader brug gennem en gateway. En Copilot-licens er til én person.",
@@ -4326,7 +4356,8 @@
         "content_filter": "Stoppet af et indholdsfilter",
         "refusal": "Afvist",
         "stop_sequence": "Nåede en stopsekvens"
-      }
+      },
+      "notServed": "Ingen model kaldt: {{cause}}"
     },
     "breakdown": {
       "label": "Rangering efter",
@@ -4341,6 +4372,41 @@
       "loadFailed": "Rangeringen kunne ikke læses ({{error}}): værdierne er ukendte.",
       "empty": "Ingen kald i denne periode.",
       "tokenRemoved": "Fjernet token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Udbyderens grænse: forbindelse sat på pause",
+      "no_models_available": "Ingen model tilgængelig",
+      "all_models_excluded_by_policies": "Alle modeller udelukket af politikkerne"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache og kvote",
+    "hint": "Målt på kaldene i perioden og filtrene, med kvotevægtene for hver forbindelse. Intet estimeres her.",
+    "noValue": "ikke tilg.",
+    "hitRate": "Trefprocent for cachen",
+    "hitRateSaved": "{{tokens}} input-tokens fra cachen, {{saved}} sparet",
+    "hitRateTokens": "Input-tokens leveret af cachen",
+    "noCacheData": "Ingen kald har rapporteret cachedata",
+    "cacheWrites": "Cacheskrivninger pr. besked",
+    "cacheWritesSub": "Cache-tokens skrevet pr. forespørgsel, der skrev nogen",
+    "switches": "Modelskift pr. opgave",
+    "switchesSub": "Gennemsnitlige modelskift mellem kaldene i en opgave",
+    "routing": "Routingkald pr. forespørgsel",
+    "routingSub": "Routingkald knyttet til hver forespørgsel via sporingen",
+    "quotaHour": "Kvote-tokens, sidste time",
+    "peakHour": "Top på {{tokens}} kl. {{hour}} UTC",
+    "noPeakHour": "Ingen kvotekald i perioden",
+    "share": "{{share}} af forbindelsens kvote",
+    "excluded": "{{count}} kald uden for kvoten: uden vægt, ukendte tokens eller ukendt model",
+    "noQuota": "Ingen model brugte kvote i perioden.",
+    "passthrough": "Denne router videresender svar uden at læse dem: cache og kvote måles ikke.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Trefprocent",
+      "cacheWrites": "Cacheskrivninger",
+      "switches": "Modelskift",
+      "routing": "Routingkald",
+      "quotaHour": "Kvote-tokens (sidste time)"
     }
   },
   "timeline": {
@@ -5786,7 +5852,11 @@
         "provider": "Gendannet af udbyderen",
         "retry-after": "Retry-After fra udbyderen",
         "backoff": "Progressiv ventetid"
-      }
+      },
+      "exhaustedTitle": "Ingen model tilgængelig: udbyderens grænse",
+      "resetsAt": "Nulstilles kl.",
+      "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
+      "clientMessage": "Besked til klienten"
     }
   }
 }

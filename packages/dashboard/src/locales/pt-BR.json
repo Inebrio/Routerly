@@ -755,6 +755,7 @@
         "cacheTtl": "Duração do cache",
         "contextTokens": "Contexto em cache (tokens)",
         "strength": "Força",
+        "unpaidRewrite": "Reescrita não compensada",
         "rewriteCost": "Custo de reescrever o contexto",
         "expectedSaving": "Economia esperada",
         "switchWorthwhile": "Troca compensa"
@@ -1558,7 +1559,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Orçamento - consumo de cota alto"
+        "quotaConsumptionHigh": "Orçamento - consumo de cota alto",
+        "quotaRateExceeded": "Ritmo da cota excedido",
+        "cacheWritesExceeded": "Gravações em cache excedidas"
       },
       "removeChannelTooltip": "Remover canal",
       "removeChannelConfirm": "Remover canal?",
@@ -2120,9 +2123,7 @@
       },
       "tokens": {
         "input": "Tokens de entrada:",
-        "output": "Tokens de saída:",
-        "fromCache": "Do cache:",
-        "cacheSaved": "({{amount}} economizado)"
+        "output": "Tokens de saída:"
       },
       "oneModel": {
         "heading": "Se tudo tivesse ido para um modelo",
@@ -2275,7 +2276,19 @@
         "inhibitCacheRewritesNoPermission": "Para alterar isto é preciso a permissão «{{permission}}».",
         "inhibitCostlierModels": "Modelos mais caros",
         "inhibitCostlierModelsHint": "Ligado: modelos mais caros que o pedido pelo cliente são excluídos, inclusive as alternativas.",
-        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro"
+        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro",
+        "usageAlerts": {
+          "title": "Alertas de consumo",
+          "hint": "O alerta de tokens de cota conta cada hora UTC; os outros dois observam os últimos 60 minutos, verificados a cada minuto.",
+          "rateToggle": "Tokens de cota nos últimos 60 minutos",
+          "rateHint": "Tokens ponderados em modelos com cota em uma janela móvel de 60 minutos.",
+          "cacheToggle": "Gravações em cache por mensagem",
+          "cacheHint": "Média de tokens gravados em cache por requisição nos últimos 60 minutos.",
+          "rateTokens": "Tokens de cota a cada 60 minutos",
+          "rateTokensInvalid": "Digite um número inteiro de tokens, no mínimo 1.",
+          "cacheTokens": "Tokens gravados em cache por mensagem",
+          "cacheTokensInvalid": "Digite um número inteiro de tokens por mensagem, no mínimo 1."
+        }
       }
     },
     "orchestrator": {
@@ -2933,7 +2946,24 @@
         },
         "freeWindow": "Janela da cota gratuita",
         "freeWindowHint": "Janela desta conexão que contém a cota gratuita, lida pela política «$t(common.routingPolicies.labels.quota-first)». Vazio = sem cota gratuita.",
-        "freeWindowNone": "Nenhuma"
+        "freeWindowNone": "Nenhuma",
+        "weights": {
+          "title": "Pesos de cota",
+          "hint": "Quanto pesa um token de cada tipo na cota, em relação a um token de entrada. Vazio = pelo preço do modelo.",
+          "input": "Entrada",
+          "output": "Saída",
+          "cacheRead": "Leitura do cache",
+          "cacheWrite": "Escrita no cache",
+          "placeholder": "Pelo preço do modelo",
+          "effective": "Pesos efetivos por modelo",
+          "model": "Modelo",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Definido nesta conexão",
+            "price": "Pelo preço do modelo",
+            "unknown": "Sem preço e não definido"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integração não oficial: a API do Copilot não é documentada publicamente. Verifique se seu plano e a política da sua organização permitem o uso por um gateway. Uma licença do Copilot é de uma só pessoa.",
@@ -4327,7 +4357,8 @@
         "content_filter": "Interrompido por um filtro de conteúdo",
         "refusal": "Recusado",
         "stop_sequence": "Atingiu uma sequência de parada"
-      }
+      },
+      "notServed": "Nenhum modelo chamado: {{cause}}"
     },
     "breakdown": {
       "label": "Classificação por",
@@ -4342,6 +4373,41 @@
       "loadFailed": "Não foi possível ler a classificação ({{error}}): os valores são desconhecidos.",
       "empty": "Sem chamadas neste período.",
       "tokenRemoved": "Token removido"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite do provedor: conexão pausada",
+      "no_models_available": "Nenhum modelo disponível",
+      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache e cota",
+    "hint": "Medido nas chamadas do período e dos filtros, com os pesos de cota de cada conexão. Nada é estimado aqui.",
+    "noValue": "n/d",
+    "hitRate": "Taxa de acerto do cache",
+    "hitRateSaved": "{{tokens}} tokens de entrada vindos do cache, {{saved}} economizados",
+    "hitRateTokens": "Tokens de entrada atendidos pelo cache",
+    "noCacheData": "Nenhuma chamada informou dados de cache",
+    "cacheWrites": "Escritas no cache por mensagem",
+    "cacheWritesSub": "Tokens de cache escritos por requisição que escreveu algum",
+    "switches": "Trocas de modelo por tarefa",
+    "switchesSub": "Trocas de modelo em média entre as chamadas de uma tarefa",
+    "routing": "Chamadas de roteamento por requisição",
+    "routingSub": "Chamadas de roteamento vinculadas a cada requisição pelo trace",
+    "quotaHour": "Tokens de cota, última hora",
+    "peakHour": "Pico de {{tokens}} às {{hour}} UTC",
+    "noPeakHour": "Nenhuma chamada de cota no período",
+    "share": "{{share}} da cota da conexão",
+    "excluded": "{{count}} chamadas fora da cota: sem peso, tokens desconhecidos ou modelo desconhecido",
+    "noQuota": "Nenhum modelo consumiu cota neste período.",
+    "passthrough": "Este roteador repassa as respostas sem lê-las: cache e cota não são medidos.",
+    "table": {
+      "model": "Modelo",
+      "hitRate": "Taxa de acerto",
+      "cacheWrites": "Escritas no cache",
+      "switches": "Trocas de modelo",
+      "routing": "Chamadas de roteamento",
+      "quotaHour": "Tokens de cota (última hora)"
     }
   },
   "timeline": {
@@ -5787,7 +5853,11 @@
         "provider": "Restauração declarada pelo provedor",
         "retry-after": "Retry-After do provedor",
         "backoff": "Espera progressiva"
-      }
+      },
+      "exhaustedTitle": "Nenhum modelo disponível: limite do provedor",
+      "resetsAt": "Redefine às",
+      "retryAfter": "Retry-After enviado ao cliente: {{seconds}} s",
+      "clientMessage": "Mensagem ao cliente"
     }
   }
 }

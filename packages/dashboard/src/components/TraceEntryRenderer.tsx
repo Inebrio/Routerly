@@ -39,6 +39,11 @@ export function localizeRuleText(t: TFunction, text: string): string {
     `${lead}${type === 'injection' ? t('common.trace.promptInjection') : ruleTypeName(t, type)}: `);
 }
 
+/** Routerly's own error code of a usage row (e.g. `provider_limit_paused`) in words; an unknown code or a provider's text stays as it is. */
+export function errorCodeLabel(t: TFunction, text: string): string {
+  return /^[a-z_]+$/.test(text) ? t(`usage.errorCodes.${text}`, { defaultValue: text }) : text;
+}
+
 /** The side a rule covers (Request, Response, both), with the Security tab's words. Empty for an unknown target. */
 function ruleSide(t: TFunction, target: unknown): string {
   return ruleSideText((k, d) => t(k, { defaultValue: d }), { target } as GuardrailRule);
@@ -278,7 +283,7 @@ function FallbackBox({ details: d }: { details: any }) {
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
 const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider',
-  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
+  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'unpaidRewrite', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -304,6 +309,8 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.ttlSeconds != null) items.push([d('cacheTtl'), formatDuration(Number(detail.ttlSeconds) * 1000)]);
   if (detail.contextTokens != null) items.push([d('contextTokens'), Number(detail.contextTokens).toLocaleString(i18n.language)]);
   if (detail.strength != null) items.push([d('strength'), PCT(detail.strength)]);
+  // Share of the rewrite the saving leaves unpaid (ROUT-1053): with the strength it gives the point.
+  if (detail.unpaidRewrite != null) items.push([d('unpaidRewrite'), PCT(detail.unpaidRewrite)]);
   if (detail.rewriteCost != null) items.push([d('rewriteCost'), formatBudgetUsd(Number(detail.rewriteCost))]);
   if (detail.expectedSaving != null) items.push([d('expectedSaving'), formatBudgetUsd(Number(detail.expectedSaving))]);
   if (detail.switchWorthwhile != null) items.push([d('switchWorthwhile'), t(`common.routingPolicies.settings.${detail.switchWorthwhile === true ? 'yes' : 'no'}`)]);
@@ -497,6 +504,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   // Resilience (ROUT-1086): a routing call not made because the model is cooling down, and the candidates a cooldown excluded.
   const isResilienceBlocked = e.message === 'resilience:blocked';
   const isResilienceExcluded = e.message === 'resilience:excluded';
+  // ROUT-1089: every candidate paused by a limit its provider declared, nothing called, 429 to the client.
+  const isResilienceExhausted = e.message === 'resilience:exhausted';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isPromotionGuard = e.message === 'router:promotion-guard';
@@ -521,7 +530,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isResilienceBlocked || isResilienceExcluded
+    || isResilienceBlocked || isResilienceExcluded || isResilienceExhausted
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
     || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule;
 
@@ -1286,6 +1295,27 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <LimitPills limit={x.limit} />
             </div>
           ))}
+        </Box>
+
+      ) : isResilienceExhausted ? (
+        <Box color="#ef4444" title={t('resilience.trace.exhaustedTitle')}>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- trace details are untyped */}
+          {Array.isArray(e.details?.paused) && (e.details.paused as any[]).map((p: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={String(p.connection)} color="#ef4444" />
+              <Pill text={String(p.modelId)} color="#94a3b8" />
+              {typeof p.until === 'number' && (
+                <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.resetsAt')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{new Date(p.until).toLocaleString()}</span></span>
+              )}
+              <LimitPills limit={{ window: p.window, origin: p.origin }} />
+            </div>
+          ))}
+          {typeof e.details?.retryAfter === 'number' && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('resilience.trace.retryAfter', { seconds: String(e.details.retryAfter) })}</div>
+          )}
+          {typeof e.details?.message === 'string' && (
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('resilience.trace.clientMessage')}: <span className="mono">{e.details.message}</span></div>
+          )}
         </Box>
 
       ) : isPromotionGuard ? (

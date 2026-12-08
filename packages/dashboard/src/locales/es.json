@@ -755,6 +755,7 @@
         "cacheTtl": "Duración de la caché",
         "contextTokens": "Contexto en caché (tokens)",
         "strength": "Fuerza",
+        "unpaidRewrite": "Reescritura no amortizada",
         "rewriteCost": "Coste de reescribir el contexto",
         "expectedSaving": "Ahorro esperado",
         "switchWorthwhile": "Cambio rentable"
@@ -1558,7 +1559,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado"
+        "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado",
+        "quotaRateExceeded": "Presupuesto – Ritmo de cuota superado",
+        "cacheWritesExceeded": "Presupuesto – Escrituras en caché superadas"
       },
       "removeChannelTooltip": "Eliminar canal",
       "removeChannelConfirm": "¿Eliminar canal?",
@@ -2120,9 +2123,7 @@
       },
       "tokens": {
         "input": "Tokens de entrada:",
-        "output": "Tokens de salida:",
-        "fromCache": "Desde caché:",
-        "cacheSaved": "({{amount}} ahorrado)"
+        "output": "Tokens de salida:"
       },
       "oneModel": {
         "heading": "Si todo hubiera ido a un solo modelo",
@@ -2275,7 +2276,19 @@
         "inhibitCacheRewritesNoPermission": "Para cambiar esto necesitas el permiso «{{permission}}».",
         "inhibitCostlierModels": "Modelos más caros",
         "inhibitCostlierModelsHint": "Activado: se descartan los modelos más caros que el que pidió el cliente, incluidos los de respaldo.",
-        "inhibitCostlierModelsToggle": "Impedir servir un modelo más caro"
+        "inhibitCostlierModelsToggle": "Impedir servir un modelo más caro",
+        "usageAlerts": {
+          "title": "Alertas de consumo",
+          "hint": "La alerta de tokens de cuota cuenta cada hora UTC; las otras dos vigilan los últimos 60 minutos, comprobados cada minuto.",
+          "rateToggle": "Tokens de cuota en los últimos 60 minutos",
+          "rateHint": "Tokens ponderados en modelos con cuota en una ventana móvil de 60 minutos.",
+          "cacheToggle": "Escrituras en caché por mensaje",
+          "cacheHint": "Tokens medios escritos en caché por solicitud en los últimos 60 minutos.",
+          "rateTokens": "Tokens de cuota cada 60 minutos",
+          "rateTokensInvalid": "Introduce un número entero de tokens, al menos 1.",
+          "cacheTokens": "Tokens escritos en caché por mensaje",
+          "cacheTokensInvalid": "Introduce un número entero de tokens por mensaje, al menos 1."
+        }
       }
     },
     "orchestrator": {
@@ -2933,7 +2946,24 @@
         },
         "freeWindow": "Ventana de la cuota gratuita",
         "freeWindowHint": "Ventana de esta conexión que contiene la cuota gratuita, leída por la política «$t(common.routingPolicies.labels.quota-first)». Vacío = sin cuota gratuita.",
-        "freeWindowNone": "Ninguna"
+        "freeWindowNone": "Ninguna",
+        "weights": {
+          "title": "Pesos de cuota",
+          "hint": "Cuánto pesa un token de cada tipo en la cuota, respecto a un token de entrada. Vacío = según el precio del modelo.",
+          "input": "Entrada",
+          "output": "Salida",
+          "cacheRead": "Lectura de caché",
+          "cacheWrite": "Escritura de caché",
+          "placeholder": "Según el precio del modelo",
+          "effective": "Pesos efectivos por modelo",
+          "model": "Modelo",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Definido en esta conexión",
+            "price": "Según el precio del modelo",
+            "unknown": "Sin precio y no definido"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integración no oficial: la API de Copilot no está documentada públicamente. Comprueba que tu plan y la política de tu organización permitan usarla a través de un gateway. Una licencia de Copilot es para una sola persona.",
@@ -4327,7 +4357,8 @@
         "content_filter": "Detenido por un filtro de contenido",
         "refusal": "Rechazado",
         "stop_sequence": "Alcanzó una secuencia de parada"
-      }
+      },
+      "notServed": "Ningún modelo llamado: {{cause}}"
     },
     "breakdown": {
       "label": "Clasificación por",
@@ -4342,6 +4373,41 @@
       "loadFailed": "No se pudo leer la clasificación ({{error}}): los valores son desconocidos.",
       "empty": "Sin llamadas en este período.",
       "tokenRemoved": "Token eliminado"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Límite del proveedor: conexión en pausa",
+      "no_models_available": "Ningún modelo disponible",
+      "all_models_excluded_by_policies": "Todos los modelos excluidos por las políticas"
+    }
+  },
+  "cacheQuota": {
+    "title": "Caché y cuota",
+    "hint": "Medido sobre las llamadas del periodo y de los filtros, con los pesos de cuota de cada conexión. Aquí no se estima nada.",
+    "noValue": "n/d",
+    "hitRate": "Tasa de aciertos de la caché",
+    "hitRateSaved": "{{tokens}} tokens de entrada desde la caché, {{saved}} ahorrados",
+    "hitRateTokens": "Tokens de entrada servidos desde la caché",
+    "noCacheData": "Ninguna llamada informó datos de caché",
+    "cacheWrites": "Escrituras en caché por mensaje",
+    "cacheWritesSub": "Tokens de caché escritos por petición que escribió alguno",
+    "switches": "Cambios de modelo por tarea",
+    "switchesSub": "Cambios de modelo de media entre las llamadas de una tarea",
+    "routing": "Llamadas de enrutado por petición",
+    "routingSub": "Llamadas de enrutado unidas a cada petición por traza",
+    "quotaHour": "Tokens de cuota, última hora",
+    "peakHour": "Pico de {{tokens}} a las {{hour}} UTC",
+    "noPeakHour": "Ninguna llamada de cuota en el periodo",
+    "share": "{{share}} de la cuota de la conexión",
+    "excluded": "{{count}} llamadas fuera de la cuota: sin peso, tokens desconocidos o modelo desconocido",
+    "noQuota": "Ningún modelo consumió cuota en este periodo.",
+    "passthrough": "Este router reenvía las respuestas sin leerlas: la caché y la cuota no se miden.",
+    "table": {
+      "model": "Modelo",
+      "hitRate": "Aciertos",
+      "cacheWrites": "Escrituras de caché",
+      "switches": "Cambios de modelo",
+      "routing": "Llamadas de enrutado",
+      "quotaHour": "Tokens de cuota (última hora)"
     }
   },
   "timeline": {
@@ -5787,7 +5853,11 @@
         "provider": "Restaurar declarado por el proveedor",
         "retry-after": "Retry-After del proveedor",
         "backoff": "Espera progresiva"
-      }
+      },
+      "exhaustedTitle": "Ningún modelo disponible: límite del proveedor",
+      "resetsAt": "Se restablece a las",
+      "retryAfter": "Retry-After enviado al cliente: {{seconds}} s",
+      "clientMessage": "Mensaje al cliente"
     }
   }
 }

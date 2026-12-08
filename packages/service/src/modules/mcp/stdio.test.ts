@@ -83,7 +83,7 @@ describe('startStdioServer', () => {
     await client.connect(clientSide)
 
     const names = (await client.listTools()).tools.map((t) => t.name)
-    expect(names).toEqual(['list_models', 'get_model'])
+    expect(names).toEqual(['list_models', 'get_model', 'test_model'])
 
     await client.close()
   })

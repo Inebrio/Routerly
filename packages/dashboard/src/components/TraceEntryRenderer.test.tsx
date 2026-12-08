@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import i18n from '../i18n';
-import { TraceEntryRenderer } from './TraceEntryRenderer';
+import { TraceEntryRenderer, errorCodeLabel } from './TraceEntryRenderer';
 
 // ponytail: test only the new guardrail/PII rendering paths added in BUG-1
 
@@ -2217,10 +2217,10 @@ describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
   });
 
   it('labels every fact of the inertia detail (ROUT-1263): no raw key left', () => {
-    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
+    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, unpaidRewrite: 0.25, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
     const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'openai/b', point: 0.2, contribution: 0.2, detail }], demotes: ['openai/b'] });
     const text = container.textContent ?? '';
-    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
+    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Rewrite not repaid', '25%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
       expect(text).toContain(label);
     }
     for (const raw of [...Object.keys(detail), 'demotes']) expect(text).not.toContain(raw);
@@ -2561,5 +2561,40 @@ describe('TraceEntryRenderer — stream chunks kept in the trace (ROUT-892 AC2)'
     expect(screen.getByRole('button', { name: 'Chunks (2)' })).toBeTruthy();
     expect(screen.queryByText(/"at": 120/)).toBeNull();
     cleanup();
+  });
+});
+
+describe('TraceEntryRenderer — no model while the provider limit lasts (ROUT-1089)', () => {
+  const until = Date.parse('2026-12-10T08:00:00Z');
+
+  it('resilience:exhausted names the connection, the model, the reset date, the limit and the Retry-After', () => {
+    render(
+      <TraceEntryRenderer entry={{
+        message: 'resilience:exhausted',
+        panel: 'router-response',
+        details: {
+          code: 'provider_limit_paused',
+          paused: [{ modelId: 'anthropic-oauth/claude-opus', connection: 'Claude Max', until, window: 'unified-7d', origin: 'provider' }],
+          retryAfter: 3600,
+          message: 'Provider usage limit reached on connection "Claude Max"',
+        },
+      }} />
+    );
+    expect(screen.getByText(i18n.t('resilience.trace.exhaustedTitle'))).toBeTruthy();
+    expect(screen.getByText('Claude Max')).toBeTruthy();
+    expect(screen.getByText('anthropic-oauth/claude-opus')).toBeTruthy();
+    expect(screen.getByText(new Date(until).toLocaleString())).toBeTruthy();
+    expect(screen.getByText(i18n.t('common.quotaWindows.unified-7d'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('resilience.trace.retryAfter', { seconds: '3600' }))).toBeTruthy();
+    expect(screen.queryByText('resilience:exhausted')).toBeNull();
+  });
+});
+
+describe('errorCodeLabel (ROUT-1089)', () => {
+  it('puts a Routerly error code in words and leaves an unknown code or a provider text as it is', () => {
+    expect(errorCodeLabel(i18n.t, 'provider_limit_paused')).toBe(i18n.t('usage.errorCodes.provider_limit_paused'));
+    expect(errorCodeLabel(i18n.t, 'provider_limit_paused')).not.toBe('provider_limit_paused');
+    expect(errorCodeLabel(i18n.t, 'some_new_code')).toBe('some_new_code');
+    expect(errorCodeLabel(i18n.t, '429 Too many requests')).toBe('429 Too many requests');
   });
 });

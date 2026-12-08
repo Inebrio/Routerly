@@ -1787,6 +1787,7 @@ unchanged, send `null` to clear it, or send an object to replace it.
 | `quotaPriority` | boolean | Default `false`. Priority router for the `quota-reserve` routing policy: it keeps using a quota-based model below the policy's `reservePercent`, while the other routers try the pay-per-use models first. Accepted by `POST` and `PUT /api/routers`; a non-boolean value is a `400` `validation_failed` with `fields: [{ path: "quotaPriority", ... }]`. Only routers of kind `router` run routing policies: `true` on a `passthrough` or `orchestrator` router is a `400` `validation_failed` (`false` is accepted), and a `PUT` that moves a router away from kind `router` drops the stored value. A `quota-reserve` policy `config.reservePercent` outside 0-100 or not an integer is a `400`. Requires `router:write`. |
 | `quotaLastResort` | boolean | Kind `router` only. Quota models (subscriptions, connections with `quotaBased: true`, declared non-rolling windows) go after the other candidates, as demoted models: never removed, and a model the request names explicitly is not moved. Absent on routers saved before ROUT-1059 = `false`; `POST /api/routers` writes `true` when the field is omitted. Accepted by `POST` and `PUT /api/routers` (`router:write`); a non-boolean is `400 validation_failed` (`fields: [{ path: "quotaLastResort" }]`), `true` on a passthrough or orchestrator router is `400` too. Trace: `router:quota-model` per model moved, `router:quota-selected` when the chosen model is a quota model. See [Quota models last](../concepts/routing.md#quota-models-last-quotalastresort). |
 | `quotaConsumptionAlert` | object | Kind `router` only. `{ "tokensPerHour": integer >= 1, "enabled": boolean }`: the hourly [token alert on quota models](../concepts/routing.md#quota-consumption). `enabled` absent = `false`; no router has an alert until one is saved. Accepted by `POST` and `PUT /api/routers` (`router:write`: admin and operator; a viewer gets `403`). On `PUT`, omit the field to keep the stored alert, send `null` to remove it, or an object to replace it. Anything else, an unknown key included, is `400 validation_failed` (`fields: [{ path: "quotaConsumptionAlert.tokensPerHour", ... }]`); `enabled: true` on a passthrough or orchestrator router is `400` too, and a `PUT` that moves a router away from kind `router` drops the stored alert. Returned by `GET /api/routers` only when saved. |
+| `usageAlerts` | object | Kind `router` only. The [consumption alerts](../concepts/routing.md#consumption-alerts) over the last 60 minutes: `{ "quotaRate": { "enabled": boolean, "maxTokensPerHour": integer >= 1 }, "cacheWrites": { "enabled": boolean, "maxTokensPerMessage": integer >= 1 } }`, each alert optional, `enabled` required (an alert turned off keeps its threshold). No router has one until one is saved. Accepted by `POST` and `PUT /api/routers` (`router:write`: admin and operator; a viewer gets `403`). On `POST`, absent, `null` and `{}` all mean no alerts. On `PUT`, omit the field to keep the stored alerts, send `null` or `{}` to remove them, or an object to replace them all. Anything else (an unknown key, a threshold of 0, negative, decimal or not a number, `enabled` missing) is `400 validation_failed` with `fields`, for example `[{ "path": "usageAlerts.quotaRate.maxTokensPerHour", ... }]`. An enabled alert on a passthrough or orchestrator router is `400` (`path: "usageAlerts"`, "usageAlerts only applies to routers of kind router"); alerts turned off are not saved on those kinds, and a `PUT` that moves a router away from kind `router` drops them. Returned by `GET /api/routers` and `GET /api/routers/:id` only when saved; their state is in [`cacheQuota.usageAlerts`](#cache-and-quota-block) of `GET /api/usage`. |
 | `keepModelInToolLoop` | boolean | Default `false`. Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again. Used by routers of kind `router`. Changing it needs `router:write` (admin and operator among the built-in roles; a viewer gets `403`). Accepted by `PUT` only. Non-boolean: `400 validation_failed`. Every response (`GET`, `POST`, `PUT`) states it as `true` or `false`; a router stored without the field reads `false`. See [Same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop). |
 | `auxiliaryRequests` | object or `null` | Kind `router` only. Which model serves the auxiliary requests of a client (title, summary and the like). `{ "enabled": boolean, "serveWith": "client-model" \| "models", "modelIds": string[] }`. `serveWith` is required when `enabled` is `true`: `client-model` serves them with the model the client asked for (no `modelIds`), `models` with `modelIds`, chat models in order (the rest are reserves; at least one, no repeats; each must exist, be a chat model and be selectable; it need not be one of the router's models). Absent = off, nothing is decided for them; `null` on `PUT` removes it; an absent field on `PUT` leaves it as it is. Refused with `400` and the failing field in `fields` on a model of another type, an unknown or disabled model, or a router of kind `passthrough` or `orchestrator`. Read with `router:read` (admin, operator, viewer), written with `router:write` (admin, operator); a viewer gets `403` on `POST` and `PUT`. Deleting a model listed in `modelIds` follows the usual rule (`409 model_in_use`, or removed with `cascade=true`; when it was the last of `modelIds` the whole setting is removed, so it is off); disabling it changes nothing in the router. |
 | `inhibitCacheRewrites` | boolean | Default `false`: nothing is inhibited. When `true`, the optimizers send the part of the conversation already sent to a provider with prompt cache as before and skip the steps that would move it ([Concepts: Prompt cache](../concepts/optimizers.md#prompt-cache)). When `false`, the optimizers and the compactor may rewrite that part; the rewrite drops the cache, so the next request pays full price for it. Accepted by `POST` and `PUT /api/routers`; on `PUT`, omit it to keep the stored value. Changing it needs `optimizers:manage` **in addition to** `router:write`: admin and operator among the built-in roles; a viewer or a role with `router:write` alone gets `403`. Non-boolean: `400 validation_failed`. Every response states it as `true` or `false`. |
@@ -2826,7 +2827,7 @@ Add `cacheQuota=1` to `GET /api/usage` to get a `cacheQuota` object (ROUT-1259):
 "cacheQuota": {
   "total": {
     "hitRate": 0.3, "callsWithoutCacheData": 1,
-    "requests": 2, "requestsWithoutTrace": 1, "cacheWriteTokensPerMessage": 400,
+    "requests": 2, "requestsWithoutTrace": 1, "cacheWriteTokensPerMessage": 400, "requestsWithCacheWrites": 1,
     "tasks": 2, "callsWithoutTask": 0, "modelSwitchesPerTask": 1,
     "routingCallsPerRequest": 1.5, "routingCallsWithoutTrace": 1,
     "quotaCalls": 2, "quotaTokens": 835, "quotaTokensLastHour": 585,
@@ -2843,7 +2844,7 @@ A client call below is an answered call of the client (`outcome: success`, `call
 | Field | Meaning |
 |-------|---------|
 | `hitRate` | Cache reads / input tokens over the client calls whose provider reported cache data. `callsWithoutCacheData` counts the others |
-| `cacheWriteTokensPerMessage` | Cache write tokens / requests in which the provider reported writes (0 included). Client calls without a `traceId` (records written before it existed) are counted in `requestsWithoutTrace` and left out |
+| `cacheWriteTokensPerMessage` | Cache write tokens / requests in which the provider reported writes (0 included). Client calls without a `traceId` (records written before it existed) are counted in `requestsWithoutTrace` and left out. `requestsWithCacheWrites` is the number of requests it divides by |
 | `modelSwitchesPerTask` | Model changes between consecutive client calls of the same `taskId` (ordered by time), divided by the tasks. A task with one call has 0 changes. Per model: the changes that landed on that model / the tasks it served. `callsWithoutTask` counts the client calls without a `taskId` |
 | `routingCallsPerRequest` | Calls with `callType: routing` (the decision models) / requests, joined on the `traceId`; per model, over the requests that model served. `routingCallsWithoutTrace` counts routing calls without a `traceId`: they belong to their router and the total, never to a model |
 | `quotaTokens` | Weighted quota tokens of the period, on the calls served by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort), every caller and outcome included: see [Quota tokens](../reference/quota-sources.md#quota-tokens). `quotaCalls` counts those calls |
@@ -2853,6 +2854,25 @@ A client call below is an answered call of the client (`outcome: success`, `call
 | `unweightedCalls`, `unknownTokenCalls`, `unclassifiedCalls` | Quota calls left out: a component with tokens has no weight and no price; the provider reported no token counts (a failed call); the model or its connection no longer exists |
 
 The routing and task measures read the window before the `modelIds`, `tokenIds`, `outcome`, `status` and type filters, so that filtering on one model still counts the routing calls and the model changes of its requests and tasks. Everything is computed when read with the current quota weights: changing a weight changes the past periods too.
+
+**Consumption alerts.** `cacheQuota.usageAlerts` (ROUT-1275) states each saved [consumption alert](../concepts/routing.md#consumption-alerts), per router id, with the same measures and comparison as the minute sweep that sends the notifications:
+
+```json
+"usageAlerts": {
+  "support": {
+    "quotaRate": { "enabled": true, "threshold": 500, "value": 585, "exceeded": true },
+    "cacheWrites": { "enabled": false, "threshold": 100, "value": null, "measuredRequests": 1, "minRequests": 5, "exceeded": null }
+  }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `enabled`, `threshold` | As saved in the router's `usageAlerts`. An alert turned off is judged too, to show what it would say once on |
+| `value` | `quotaRate`: weighted quota tokens of the last 60 minutes. `cacheWrites`: cache write tokens per request, `null` below `minRequests` (5) requests with cache writes; `measuredRequests` counts them |
+| `exceeded` | `true` over the threshold, `false` under it (a router with no call in the hour included), `null` when it cannot be measured: too few requests with cache writes, or quota calls without weights, token counts or a known model under the threshold |
+
+Only routers of kind `router` with saved alerts appear, within the caller's scope and the `routerId` / `routerIds` filters. The window is always the last 60 minutes of the router's whole traffic: `period`, `from`, `to` and the model, token, type, outcome and status filters do not change it.
 
 ### Savings series
 
@@ -3052,7 +3072,7 @@ The response adds `summary` (ROUT-1103), computed by the service on every read f
 | Section | Content |
 |---|---|
 | `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, a different measure from `inputTokens`, never to be subtracted from it); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
-| `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `cache_affinity`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped`, `effortReason` (with [fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) on: `first_round`, `remembered`, `changed`, `not_remembered`; absent when the option is off) |
+| `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `cache_affinity`, `single_candidate`, `experiment`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`, `not_served`: Routerly refused the call before calling any model, e.g. `provider_limit_paused`, and `servedModel` is only the router model the row is filed under), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped`, `effortReason` (with [fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) on: `first_round`, `remembered`, `changed`, `not_remembered`; absent when the option is off) |
 | `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs`, `ttftMs`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId` |
 | `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `not_answered`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`) |
 
@@ -3225,6 +3245,7 @@ GET /api/settings
   "requireMfa": false,
   "listeningAddresses": ["http://127.0.0.1:3000", "http://192.168.1.116:3000"],
   "localAddresses": ["192.168.1.116"],
+  "detectedUrl": "http://192.168.1.116:3000",
   "providerRepos": [
     {
       "url": "https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/",
@@ -3236,6 +3257,10 @@ GET /api/settings
 ```
 
 `listeningAddresses` and `localAddresses` are derived at runtime from the bind host and are not stored in `settings.json`: a wildcard bind expands to every IPv4 interface, any other host resolves to that single address. They are read-only and ignored on `PUT`.
+
+`detectedUrl` is the address this request reached Routerly on: `X-Forwarded-Proto`/`X-Forwarded-Host` from a reverse proxy when well formed (first value; protocol `http`/`https`, host without path), else the request protocol and `Host`. It is returned also when `publicUrl` is set (the value to suggest for it), on `GET` and `PUT`, is not stored and is ignored on `PUT`. Requires `settings:read` like the rest of the response.
+
+`GET /api/clients` (any signed-in user, no permission; `404` when the client configurator is off) returns `{ enabled, clients, advertisedAddresses, baseUrlSource, baseUrlLoopback }`: every client carries `baseUrl`, the configured `publicUrl` (`baseUrlSource: "publicUrl"`) or, when it is not set, the address of the request computed as `detectedUrl` (`baseUrlSource: "request"`). `baseUrlLoopback` is `true` when that address only works on the Routerly machine (`localhost`, `127.x`, `::1`). The response is sent with `Cache-Control: no-store`.
 
 ### Update settings
 
@@ -3877,7 +3902,7 @@ The view of a local server has `transport: "stdio"` and `stdio: { command, args,
 
 ### The gateway endpoint
 
-`POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
+`POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). The `endpoint` field of a gateway is absolute: the configured `publicUrl`, or when it is not set the address the API request reached Routerly on (same rule as `detectedUrl`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
 
 Audit actions: `mcp-server:create|update|delete|discover|test|tool|oauth-start|oauth-connect|oauth-disconnect|oauth-reauth-required`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 

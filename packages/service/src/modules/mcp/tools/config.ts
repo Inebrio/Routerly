@@ -255,7 +255,7 @@ const retentionView = (s: { usageRetention?: unknown; traceContentRetentionHours
 export const getSettingsTool: McpToolEntry = {
   name: 'get_settings',
   description:
-    "Read the history retention in force and the storage it governs. Returns { usageRetention, traceContentRetentionHours, storage }: usageRetention is { maxAgeDays?, maxSizeMb? } or null (no limit, records are kept forever); traceContentRetentionHours is how long captured prompt/response text is kept (0 = never stored, 24 when not set). storage has usage and activity ({ bytes, records, oldestAt }) and sweep, the last retention sweep of the service (null before the first round since start; { status: 'unavailable', reason } on the stdio transport, which runs in another process). Change the retention with update_settings. Requires the 'settings:read' permission.",
+    "Read the gateway address and the history retention in force with the storage it governs. Returns { publicUrl, detectedUrl, usageRetention, traceContentRetentionHours, storage }: publicUrl is the configured address clients use (null when not set: clients then get the address they used to reach Routerly); detectedUrl is the address this MCP request reached Routerly on, honouring a reverse proxy's x-forwarded-proto/host (null on the stdio transport); usageRetention is { maxAgeDays?, maxSizeMb? } or null (no limit, records are kept forever); traceContentRetentionHours is how long captured prompt/response text is kept (0 = never stored, 24 when not set). storage has usage and activity ({ bytes, records, oldestAt }) and sweep, the last retention sweep of the service (null before the first round since start; { status: 'unavailable', reason } on the stdio transport, which runs in another process). Change the retention with update_settings. Requires the 'settings:read' permission.",
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   scope: 'read',
   permission: 'settings:read',
@@ -263,9 +263,14 @@ export const getSettingsTool: McpToolEntry = {
   async handler(_input, authCtx, api) {
     const res = await api.request('GET', '/api/usage/storage')
     if (res.status >= 400) return apiResult(res)
+    const settings = await api.request('GET', '/api/settings')
+    if (settings.status >= 400) return apiResult(settings)
     const { usage, activity, retention, sweep } = res.body as { usage: unknown; activity: unknown; retention: Record<string, unknown>; sweep: unknown }
+    const { publicUrl, detectedUrl } = settings.body as { publicUrl?: string; detectedUrl: string }
+    const stdio = authCtx.transport === 'stdio'
     const stdioSweep = { status: 'unavailable', reason: 'stdio: separate process, the retention sweep runs in the Routerly service; use the HTTP transport or routerly service status' }
-    return jsonResult({ ...retentionView(retention), storage: { usage, activity, sweep: authCtx.transport === 'stdio' ? stdioSweep : sweep } })
+    // stdio has no network request, so there is no address to detect.
+    return jsonResult({ publicUrl: publicUrl ?? null, detectedUrl: stdio ? null : detectedUrl, ...retentionView(retention), storage: { usage, activity, sweep: stdio ? stdioSweep : sweep } })
   },
 }
 

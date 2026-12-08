@@ -70,7 +70,7 @@ describe('GET /api/usage?cacheQuota=1 (ROUT-1259)', () => {
     expect(res.statusCode).toBe(200)
     const { total, byRouter, byModel } = res.json().cacheQuota
     expect(total).toMatchObject({
-      hitRate: 0.3, callsWithoutCacheData: 1, requests: 2, requestsWithoutTrace: 1, cacheWriteTokensPerMessage: 300,
+      hitRate: 0.3, callsWithoutCacheData: 1, requests: 2, requestsWithoutTrace: 1, cacheWriteTokensPerMessage: 300, requestsWithCacheWrites: 1,
       tasks: 1, modelSwitchesPerTask: 1, routingCallsPerRequest: 0.5, routingCallsWithoutTrace: 0,
       quotaCalls: 2, quotaTokens: 1000, quotaTokensLastHour: 1000, quotaShare: null, unweightedCalls: 0,
     })

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,6 +16,8 @@ import { beginConversationTurn, resetConversationCache, settleConversationTurn, 
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 import type { ModelConfig, RouterConfig } from '@routerly/shared'
+import { InMemoryResilienceStore } from '../../resilience/store.js'
+import { setResilienceStore } from '../../resilience/index.js'
 
 const cost = { inputPerMillion: 3, outputPerMillion: 15, cachePerMillion: 0.3, cacheWritePerMillion: 3.75 }
 const model = (id: string, f: number): ModelConfig => ({ id, name: id, provider: 'anthropic', endpoint: 'https://api.anthropic.com/v1', cost: Object.fromEntries(Object.entries(cost).map(([k, v]) => [k, v * f])) as never, contextWindow: 200_000 })
@@ -105,5 +107,34 @@ describe('route_preview and inertia always (ROUT-1214)', () => {
       expect(toolAccess(routePreviewTool as never, mcpAuthContext()).status).toBe('ok')
       expect(toolAccess(routePreviewTool as never, mcpAuthContext({ permissions: ['model:read'] as never })).status).toBe('no_permission')
     })
+  })
+})
+
+describe('route_preview and a declared provider pause (ROUT-1089)', () => {
+  const plain: RouterConfig = { ...router, policies: [{ type: 'cheapest', enabled: true }] }
+  afterEach(() => setResilienceStore(undefined))
+
+  it('refuses with the provider limit when every model is paused, and spends no probe', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    for (const id of ['conn-a', 'conn-b']) store.record({ level: 'connection', id }, { category: 'quota', resetAt: Date.now() + 3_600_000, origin: 'provider', window: 'unified-7d', reason: 'provider-limit' })
+    const before = JSON.stringify(store.snapshot().entries)
+
+    const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [plain] }), noApi)
+    const out = JSON.parse(res.content[0]!.text) as { models: unknown[]; refused: string; providerLimitPaused: { retryAfter: number; paused: { connection: string; window?: string }[] } }
+    expect(out.models).toEqual([])
+    expect(out.refused).toMatch(/^Provider usage limit reached on connections "a" \(window unified-7d, resets at .+Z\), "b"/)
+    expect(out.providerLimitPaused.paused.map(p => p.connection)).toEqual(['a', 'b'])
+    expect(out.providerLimitPaused.retryAfter).toBeGreaterThan(3500)
+    expect(JSON.stringify(store.snapshot().entries)).toBe(before)
+  })
+
+  it('previews the model of the other connection when one connection is paused', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    store.record({ level: 'connection', id: 'conn-b' }, { category: 'quota', retryAfterMs: 60_000 })
+    const res = await routePreviewTool.handler({ messages }, mcpAuthContext({ routers: [plain] }), noApi)
+    const out = JSON.parse(res.content[0]!.text) as { models: { model: string }[] }
+    expect(out.models.map(m => m.model)).toEqual(['a'])
   })
 })

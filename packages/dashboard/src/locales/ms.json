@@ -755,6 +755,7 @@
         "cacheTtl": "Tempoh cache",
         "contextTokens": "Konteks dalam cache (token)",
         "strength": "Kekuatan",
+        "unpaidRewrite": "Penulisan semula yang belum ditebus",
         "rewriteCost": "Kos menulis semula konteks",
         "expectedSaving": "Penjimatan dijangka",
         "switchWorthwhile": "Berbaloi ditukar"
@@ -1557,7 +1558,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi"
+        "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi",
+        "quotaRateExceeded": "Anggaran – Kadar kuota melebihi had",
+        "cacheWritesExceeded": "Anggaran – Tulisan cache melebihi had"
       },
       "removeChannelTooltip": "Hapus saluran",
       "removeChannelConfirm": "Hapus saluran?",
@@ -2119,9 +2122,7 @@
       },
       "tokens": {
         "input": "Token masukan:",
-        "output": "Token keluaran:",
-        "fromCache": "Dari cache:",
-        "cacheSaved": "({{amount}} disimpan)"
+        "output": "Token keluaran:"
       },
       "oneModel": {
         "heading": "Jika semuanya pergi ke satu model",
@@ -2274,7 +2275,19 @@
         "inhibitCacheRewritesNoPermission": "Untuk mengubahnya kebenaran «{{permission}}» diperlukan.",
         "inhibitCostlierModels": "Model yang lebih mahal",
         "inhibitCostlierModelsHint": "Hidup: model yang lebih mahal daripada yang diminta klien dikecualikan, termasuk sandaran.",
-        "inhibitCostlierModelsToggle": "Halang penyajian model yang lebih mahal"
+        "inhibitCostlierModelsToggle": "Halang penyajian model yang lebih mahal",
+        "usageAlerts": {
+          "title": "Amaran penggunaan",
+          "hint": "Amaran token kuota mengira setiap jam UTC; dua lagi memantau 60 minit terakhir, disemak setiap minit.",
+          "rateToggle": "Token kuota dalam 60 minit terakhir",
+          "rateHint": "Token berwajaran pada model berkuota dalam tetingkap gelongsor 60 minit.",
+          "cacheToggle": "Tulisan cache setiap mesej",
+          "cacheHint": "Purata token yang ditulis ke cache setiap permintaan dalam 60 minit terakhir.",
+          "rateTokens": "Token kuota setiap 60 minit",
+          "rateTokensInvalid": "Masukkan bilangan token nombor bulat, sekurang-kurangnya 1.",
+          "cacheTokens": "Token yang ditulis ke cache setiap mesej",
+          "cacheTokensInvalid": "Masukkan bilangan token setiap mesej nombor bulat, sekurang-kurangnya 1."
+        }
       }
     },
     "orchestrator": {
@@ -2932,7 +2945,24 @@
         },
         "freeWindow": "Tetingkap kuota percuma",
         "freeWindowHint": "Tetingkap sambungan ini yang memegang kuota percuma, dibaca oleh dasar \"$t(common.routingPolicies.labels.quota-first)\". Kosong = tiada kuota percuma.",
-        "freeWindowNone": "Tiada"
+        "freeWindowNone": "Tiada",
+        "weights": {
+          "title": "Pemberat kuota",
+          "hint": "Berat satu token setiap jenis dalam kuota berbanding satu token input. Kosong = daripada harga model.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Bacaan cache",
+          "cacheWrite": "Tulisan cache",
+          "placeholder": "Daripada harga model",
+          "effective": "Pemberat berkesan setiap model",
+          "model": "Model",
+          "unknown": "tidak tersedia",
+          "origin": {
+            "set": "Ditetapkan pada sambungan ini",
+            "price": "Daripada harga model",
+            "unknown": "Tiada harga dan tidak ditetapkan"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integrasi tidak rasmi: API Copilot tidak didokumenkan secara umum. Pastikan pelan anda dan dasar organisasi membenarkan penggunaan melalui gateway. Satu lesen Copilot untuk seorang sahaja.",
@@ -4326,7 +4356,8 @@
         "content_filter": "Dihentikan oleh penapis kandungan",
         "refusal": "Ditolak",
         "stop_sequence": "Mencapai jujukan henti"
-      }
+      },
+      "notServed": "Tiada model dipanggil: {{cause}}"
     },
     "breakdown": {
       "label": "Kedudukan mengikut",
@@ -4341,6 +4372,41 @@
       "loadFailed": "Kedudukan tidak dapat dibaca ({{error}}): nilai tidak diketahui.",
       "empty": "Tiada panggilan dalam tempoh ini.",
       "tokenRemoved": "Token dibuang"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Had pembekal: sambungan dijeda",
+      "no_models_available": "Tiada model tersedia",
+      "all_models_excluded_by_policies": "Semua model dikecualikan oleh dasar"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache dan kuota",
+    "hint": "Diukur daripada panggilan tempoh dan penapis, dengan pemberat kuota setiap sambungan. Tiada apa yang dianggarkan di sini.",
+    "noValue": "tidak tersedia",
+    "hitRate": "Kadar hit cache",
+    "hitRateSaved": "{{tokens}} token input daripada cache, {{saved}} dijimatkan",
+    "hitRateTokens": "Token input yang dibekalkan daripada cache",
+    "noCacheData": "Tiada panggilan yang melaporkan data cache",
+    "cacheWrites": "Tulisan cache setiap mesej",
+    "cacheWritesSub": "Token yang ditulis ke cache setiap permintaan yang menulis sesuatu",
+    "switches": "Pertukaran model setiap tugas",
+    "switchesSub": "Purata pertukaran model antara panggilan satu tugas",
+    "routing": "Panggilan penghalaan setiap permintaan",
+    "routingSub": "Panggilan penghalaan yang dikaitkan dengan setiap permintaan melalui jejak",
+    "quotaHour": "Token kuota, jam terakhir",
+    "peakHour": "Puncak {{tokens}} pada {{hour}} UTC",
+    "noPeakHour": "Tiada panggilan kuota dalam tempoh",
+    "share": "{{share}} kuota sambungan",
+    "excluded": "{{count}} panggilan tidak termasuk dalam kuota: tiada pemberat, token tidak diketahui atau model tidak diketahui",
+    "noQuota": "Tiada model yang menggunakan kuota dalam tempoh ini.",
+    "passthrough": "Penghala ini menghantar jawapan tanpa membacanya: cache dan kuota tidak diukur.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Kadar hit",
+      "cacheWrites": "Tulisan cache",
+      "switches": "Pertukaran model",
+      "routing": "Panggilan penghalaan",
+      "quotaHour": "Token kuota (jam terakhir)"
     }
   },
   "timeline": {
@@ -5786,7 +5852,11 @@
         "provider": "Pemulihan dinyatakan oleh penyedia",
         "retry-after": "Retry-After daripada penyedia",
         "backoff": "Penundaan berperingkat"
-      }
+      },
+      "exhaustedTitle": "Tiada model tersedia: had pembekal",
+      "resetsAt": "Ditetapkan semula pada",
+      "retryAfter": "Retry-After dihantar kepada klien: {{seconds}} s",
+      "clientMessage": "Mesej kepada klien"
     }
   }
 }

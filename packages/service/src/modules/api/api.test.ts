@@ -3859,6 +3859,64 @@ describe('GET /api/settings', () => {
   })
 })
 
+describe('gateway address (ROUT-1282)', () => {
+  afterEach(() => setClientConfiguratorEnabled(false))
+  const noSettingsUser = { id: 'dev-id', email: 'dev@example.com', passwordHash: 'x', roleId: 'dev', routerIds: [] }
+  const as = (user: any, settings: Record<string, unknown>, roles: any[] = []) => {
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [user] : t === 'roles' ? roles : t === 'settings' ? settings : []))
+  }
+  const get = async (url: string, headers: Record<string, string>) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url, headers: { ...adminAuthHeaders(), ...headers } })
+    await app.close()
+    return res
+  }
+
+  it('/api/clients without publicUrl answers the address of the request, not loopback, uncached', async () => {
+    setClientConfiguratorEnabled(true)
+    as(adminUser, { logLevel: 'info' })
+    const res = await get('/api/clients', { host: '192.168.1.37:3000' })
+    expect(res.headers['cache-control']).toBe('no-store')
+    expect(res.json()).toMatchObject({ baseUrlSource: 'request', baseUrlLoopback: false })
+    for (const c of res.json().clients) expect(c.baseUrl).toBe('http://192.168.1.37:3000')
+  })
+
+  it('/api/clients flags a loopback address and names publicUrl as the source when it is set', async () => {
+    setClientConfiguratorEnabled(true)
+    as(adminUser, {})
+    expect((await get('/api/clients', { host: 'localhost:3000' })).json()).toMatchObject({ baseUrlSource: 'request', baseUrlLoopback: true })
+    as(adminUser, { publicUrl: 'https://gw.example.test' })
+    const body = (await get('/api/clients', { host: 'localhost:3000' })).json()
+    expect(body).toMatchObject({ baseUrlSource: 'publicUrl', baseUrlLoopback: false })
+    expect(body.clients[0].baseUrl).toBe('https://gw.example.test')
+  })
+
+  it('/api/clients ignores malformed x-forwarded-host', async () => {
+    setClientConfiguratorEnabled(true)
+    as(adminUser, {})
+    const body = (await get('/api/clients', { host: '192.168.1.37:3000', 'x-forwarded-host': 'evil.test/phish?' })).json()
+    expect(body.clients[0].baseUrl).toBe('http://192.168.1.37:3000')
+  })
+
+  it('/api/settings answers detectedUrl, the request origin even when publicUrl is set', async () => {
+    as(adminUser, { publicUrl: 'https://gw.example.test' })
+    const body = (await get('/api/settings', { host: 'internal:3000', 'x-forwarded-proto': 'https', 'x-forwarded-host': 'routerly.example.com' })).json()
+    expect(body.detectedUrl).toBe('https://routerly.example.com')
+    expect(body.publicUrl).toBe('https://gw.example.test')
+  })
+
+  it('a role without settings:read gets 403 on /api/settings and 200 on /api/clients', async () => {
+    setClientConfiguratorEnabled(true)
+    const roles = [{ id: 'dev', name: 'Developer', permissions: ['router:read'] }]
+    as(noSettingsUser, {}, roles)
+    expect((await get('/api/settings', { host: '192.168.1.37:3000' })).statusCode).toBe(403)
+    const clients = await get('/api/clients', { host: '192.168.1.37:3000' })
+    expect(clients.statusCode).toBe(200)
+    expect(clients.json().clients[0].baseUrl).toBe('http://192.168.1.37:3000')
+  })
+})
+
 describe('settings secret redaction (ROUT-236)', () => {
   const stored = {
     logLevel: 'info',

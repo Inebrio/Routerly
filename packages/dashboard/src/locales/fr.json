@@ -755,6 +755,7 @@
         "cacheTtl": "Durée du cache",
         "contextTokens": "Contexte en cache (tokens)",
         "strength": "Force",
+        "unpaidRewrite": "Réécriture non amortie",
         "rewriteCost": "Coût de réécriture du contexte",
         "expectedSaving": "Économie attendue",
         "switchWorthwhile": "Changement rentable"
@@ -1558,7 +1559,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget - consommation de quota élevée"
+        "quotaConsumptionHigh": "Budget - consommation de quota élevée",
+        "quotaRateExceeded": "Rythme de quota dépassé",
+        "cacheWritesExceeded": "Écritures en cache dépassées"
       },
       "removeChannelTooltip": "Supprimer le canal",
       "removeChannelConfirm": "Supprimer le canal ?",
@@ -2120,9 +2123,7 @@
       },
       "tokens": {
         "input": "Jetons d'entrée :",
-        "output": "Jetons de sortie :",
-        "fromCache": "Du cache :",
-        "cacheSaved": "({{amount}} économisé)"
+        "output": "Jetons de sortie :"
       },
       "oneModel": {
         "heading": "Si tout était allé à un modèle",
@@ -2275,7 +2276,19 @@
         "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
         "inhibitCostlierModels": "Modèles plus chers",
         "inhibitCostlierModelsHint": "Activé : les modèles plus chers que celui demandé par le client sont écartés, replis compris.",
-        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher"
+        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher",
+        "usageAlerts": {
+          "title": "Alertes de consommation",
+          "hint": "L'alerte de jetons de quota compte chaque heure UTC ; les deux autres surveillent les 60 dernières minutes, vérifiées chaque minute.",
+          "rateToggle": "Jetons de quota des 60 dernières minutes",
+          "rateHint": "Jetons pondérés sur les modèles à quota, sur une fenêtre glissante de 60 minutes.",
+          "cacheToggle": "Écritures en cache par message",
+          "cacheHint": "Jetons moyens écrits en cache par requête sur les 60 dernières minutes.",
+          "rateTokens": "Jetons de quota par 60 minutes",
+          "rateTokensInvalid": "Saisissez un nombre entier de jetons, au moins 1.",
+          "cacheTokens": "Jetons écrits en cache par message",
+          "cacheTokensInvalid": "Saisissez un nombre entier de jetons par message, au moins 1."
+        }
       }
     },
     "orchestrator": {
@@ -2933,7 +2946,24 @@
         },
         "freeWindow": "Fenêtre du quota gratuit",
         "freeWindowHint": "Fenêtre de cette connexion qui contient le quota gratuit, lue par la politique « $t(common.routingPolicies.labels.quota-first) ». Vide = pas de quota gratuit.",
-        "freeWindowNone": "Aucune"
+        "freeWindowNone": "Aucune",
+        "weights": {
+          "title": "Poids de quota",
+          "hint": "Le poids d'un jeton de chaque type dans le quota, par rapport à un jeton d'entrée. Vide = d'après le prix du modèle.",
+          "input": "Entrée",
+          "output": "Sortie",
+          "cacheRead": "Lecture du cache",
+          "cacheWrite": "Écriture du cache",
+          "placeholder": "D'après le prix du modèle",
+          "effective": "Poids effectifs par modèle",
+          "model": "Modèle",
+          "unknown": "n.d.",
+          "origin": {
+            "set": "Défini sur cette connexion",
+            "price": "D'après le prix du modèle",
+            "unknown": "Aucun prix et non défini"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Intégration non officielle : l'API Copilot n'est pas documentée publiquement. Vérifiez que votre offre et la politique de votre organisation autorisent l'usage via une passerelle. Une licence Copilot est réservée à une seule personne.",
@@ -4327,7 +4357,8 @@
         "content_filter": "Arrêté par un filtre de contenu",
         "refusal": "Refusé",
         "stop_sequence": "Séquence d'arrêt atteinte"
-      }
+      },
+      "notServed": "Aucun modèle appelé : {{cause}}"
     },
     "breakdown": {
       "label": "Classement par",
@@ -4342,6 +4373,41 @@
       "loadFailed": "Le classement n'a pas pu être lu ({{error}}) : les valeurs sont inconnues.",
       "empty": "Aucun appel dans cette période.",
       "tokenRemoved": "Token supprimé"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite du fournisseur : connexion en pause",
+      "no_models_available": "Aucun modèle disponible",
+      "all_models_excluded_by_policies": "Tous les modèles exclus par les politiques"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache et quota",
+    "hint": "Mesuré sur les appels de la période et des filtres, avec les poids de quota de chaque connexion. Rien n'est estimé ici.",
+    "noValue": "n.d.",
+    "hitRate": "Taux de réussite du cache",
+    "hitRateSaved": "{{tokens}} jetons d'entrée depuis le cache, {{saved}} économisés",
+    "hitRateTokens": "Jetons d'entrée servis par le cache",
+    "noCacheData": "Aucun appel n'a signalé de données de cache",
+    "cacheWrites": "Écritures de cache par message",
+    "cacheWritesSub": "Jetons de cache écrits par requête qui en a écrit",
+    "switches": "Changements de modèle par tâche",
+    "switchesSub": "Changements de modèle en moyenne entre les appels d'une tâche",
+    "routing": "Appels de routage par requête",
+    "routingSub": "Appels de routage rattachés à chaque requête par trace",
+    "quotaHour": "Jetons de quota, dernière heure",
+    "peakHour": "Pic de {{tokens}} à {{hour}} UTC",
+    "noPeakHour": "Aucun appel au quota sur la période",
+    "share": "{{share}} du quota de la connexion",
+    "excluded": "{{count}} appels exclus du quota : sans poids, jetons inconnus ou modèle inconnu",
+    "noQuota": "Aucun modèle n'a consommé de quota sur cette période.",
+    "passthrough": "Ce routeur transmet les réponses sans les lire : le cache et le quota ne sont pas mesurés.",
+    "table": {
+      "model": "Modèle",
+      "hitRate": "Taux de réussite",
+      "cacheWrites": "Écritures de cache",
+      "switches": "Changements de modèle",
+      "routing": "Appels de routage",
+      "quotaHour": "Jetons de quota (dernière heure)"
     }
   },
   "timeline": {
@@ -5787,7 +5853,11 @@
         "provider": "Origines déclarées par le fournisseur",
         "retry-after": "Retry-After du fournisseur",
         "backoff": "Attente progressive"
-      }
+      },
+      "exhaustedTitle": "Aucun modèle disponible : limite du fournisseur",
+      "resetsAt": "Réinitialisation à",
+      "retryAfter": "Retry-After envoyé au client : {{seconds}} s",
+      "clientMessage": "Message au client"
     }
   }
 }

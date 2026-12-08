@@ -4,7 +4,10 @@ import type { ProxyContext } from '../reverse-proxy/context.js'
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js'
 import { TRACE_COMPLETED_TOPIC, type TraceCompletedEvent } from '../trace/publish.js'
 import { flushTrace } from './pending.js'
+import { readConfig } from '../config/loader.js'
+import type { UsageRecord } from '@routerly/shared'
 import { runQuotaAlerts } from './quota-consumption-alert.js'
+import { runUsageAlerts } from './usage-alerts.js'
 import { runRetentionSweep } from './sweep-status.js'
 import { trackUsage } from './tracker.js'
 
@@ -96,8 +99,13 @@ export const usageModule: RouterlyModule = defineModule({
     void runRetentionSweep()
     // ponytail: unref'd — the listening socket is what keeps the process alive.
     sweepTimer ??= setInterval(() => { void runRetentionSweep() }, 60_000).unref()
-    // Hourly token alert on quota models (ROUT-1062): reads nothing while no router has it enabled.
-    quotaAlertTimer ??= setInterval(() => { void runQuotaAlerts() }, 60_000).unref()
+    // Hourly token alert on quota models (ROUT-1062) and consumption alerts (ROUT-1274): they read nothing
+    // while no router has one enabled, and share one read of the usage history per round.
+    quotaAlertTimer ??= setInterval(() => {
+      let usage: Promise<UsageRecord[]> | undefined
+      const readUsage = () => (usage ??= readConfig('usage'))
+      void runQuotaAlerts(readUsage).then(() => runUsageAlerts(readUsage))
+    }, 60_000).unref()
   },
 
   stop() {

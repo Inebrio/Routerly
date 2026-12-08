@@ -36,7 +36,6 @@ const DEFAULTS: Record<string, unknown> = {
     host: '0.0.0.0',
     dashboardEnabled: true,
     logLevel: 'info',
-    publicUrl: 'http://localhost:3000',
     channel: 'latest',
     // Written only when settings.json is created (a fresh install), so the
     // history of an existing install is never trimmed by a new default. Explicit,

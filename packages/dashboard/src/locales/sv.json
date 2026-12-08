@@ -755,6 +755,7 @@
         "cacheTtl": "Cachens varaktighet",
         "contextTokens": "Kontext i cachen (tokens)",
         "strength": "Styrka",
+        "unpaidRewrite": "Omskrivning som inte tjänas in",
         "rewriteCost": "Kostnad för att skriva om kontexten",
         "expectedSaving": "Förväntad besparing",
         "switchWorthwhile": "Byte lönar sig"
@@ -1557,7 +1558,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Hög kvotförbrukning"
+        "quotaConsumptionHigh": "Budget – Hög kvotförbrukning",
+        "quotaRateExceeded": "Budget – Kvottakt överskriden",
+        "cacheWritesExceeded": "Budget – Cacheskrivningar överskridna"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -2119,9 +2122,7 @@
       },
       "tokens": {
         "input": "Inmatningstoken:",
-        "output": "Utmatningstoken:",
-        "fromCache": "Från cache:",
-        "cacheSaved": "({{amount}} sparad)"
+        "output": "Utmatningstoken:"
       },
       "oneModel": {
         "heading": "Om allt hade gått till en modell",
@@ -2274,7 +2275,19 @@
         "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
         "inhibitCostlierModels": "Dyrare modeller",
         "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
-        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används"
+        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används",
+        "usageAlerts": {
+          "title": "Förbrukningsaviseringar",
+          "hint": "Kvottokenaviseringen räknar varje UTC-timme; de andra två bevakar de senaste 60 minuterna och kontrolleras varje minut.",
+          "rateToggle": "Kvottokens de senaste 60 minuterna",
+          "rateHint": "Viktade tokens på kvotmodeller i ett rullande 60-minutersfönster.",
+          "cacheToggle": "Cacheskrivningar per meddelande",
+          "cacheHint": "Genomsnittliga cacheskrivningstokens per begäran de senaste 60 minuterna.",
+          "rateTokens": "Kvottokens per 60 minuter",
+          "rateTokensInvalid": "Ange ett heltal tokens, minst 1.",
+          "cacheTokens": "Cacheskrivningstokens per meddelande",
+          "cacheTokensInvalid": "Ange ett heltal tokens per meddelande, minst 1."
+        }
       }
     },
     "orchestrator": {
@@ -2932,7 +2945,24 @@
         },
         "freeWindow": "Fönster för gratis kvot",
         "freeWindowHint": "Fönster på denna anslutning med den gratis kvoten, läst av policyn „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvot.",
-        "freeWindowNone": "Ingen"
+        "freeWindowNone": "Ingen",
+        "weights": {
+          "title": "Kvotvikter",
+          "hint": "Hur mycket en token av varje slag väger i kvoten, jämfört med en indatatoken. Tomt = från modellpriset.",
+          "input": "Indata",
+          "output": "Utdata",
+          "cacheRead": "Cachelästning",
+          "cacheWrite": "Cacheskrivning",
+          "placeholder": "Från modellpriset",
+          "effective": "Verkliga vikter per modell",
+          "model": "Modell",
+          "unknown": "ej tillg.",
+          "origin": {
+            "set": "Satt på den här anslutningen",
+            "price": "Från modellpriset",
+            "unknown": "Inget pris och inte satt"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Inofficiell integration: Copilots API är inte offentligt dokumenterat. Kontrollera att din plan och organisationens policy tillåter användning via en gateway. En Copilot-licens gäller en person.",
@@ -4326,7 +4356,8 @@
         "content_filter": "Stoppad av ett innehållsfilter",
         "refusal": "Avvisad",
         "stop_sequence": "Nådde en stoppsekvens"
-      }
+      },
+      "notServed": "Ingen modell anropad: {{cause}}"
     },
     "breakdown": {
       "label": "Rangordning efter",
@@ -4341,6 +4372,41 @@
       "loadFailed": "Rangordningen kunde inte läsas ({{error}}): värdena är okända.",
       "empty": "Inga anrop i den här perioden.",
       "tokenRemoved": "Borttagen token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Leverantörens gräns: anslutningen pausad",
+      "no_models_available": "Ingen modell tillgänglig",
+      "all_models_excluded_by_policies": "Alla modeller uteslutna av policyerna"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache och kvot",
+    "hint": "Mäts på anropen i perioden och filtren, med kvotvikterna för varje anslutning. Inget uppskattas här.",
+    "noValue": "ej tillg.",
+    "hitRate": "Träffrad för cachen",
+    "hitRateSaved": "{{tokens}} indatatokens från cachen, {{saved}} sparade",
+    "hitRateTokens": "Indatatokens som levererats från cachen",
+    "noCacheData": "Inget anrop har rapporterat cachedata",
+    "cacheWrites": "Cacheskrivningar per meddelande",
+    "cacheWritesSub": "Cachetokens skrivna per förfrågan som skrev några",
+    "switches": "Modellbyten per uppgift",
+    "switchesSub": "Genomsnittliga modellbyten mellan anropen i en uppgift",
+    "routing": "Routinganrop per förfrågan",
+    "routingSub": "Routinganrop kopplade till varje förfrågan via spårningen",
+    "quotaHour": "Kvottokens, senaste timmen",
+    "peakHour": "Topp på {{tokens}} kl. {{hour}} UTC",
+    "noPeakHour": "Inga kvotanrop i perioden",
+    "share": "{{share}} av anslutningens kvot",
+    "excluded": "{{count}} anrop utanför kvoten: utan vikt, okända tokens eller okänd modell",
+    "noQuota": "Ingen modell förbrukade kvot under perioden.",
+    "passthrough": "Den här routern vidarebefordrar svar utan att läsa dem: cache och kvot mäts inte.",
+    "table": {
+      "model": "Modell",
+      "hitRate": "Träffrad",
+      "cacheWrites": "Cacheskrivningar",
+      "switches": "Modellbyten",
+      "routing": "Routinganrop",
+      "quotaHour": "Kvottokens (senaste timmen)"
     }
   },
   "timeline": {
@@ -5786,7 +5852,11 @@
         "provider": "Återställs enligt leverantören",
         "retry-after": "Retry-After från leverantören",
         "backoff": "Progressiv väntan"
-      }
+      },
+      "exhaustedTitle": "Ingen modell tillgänglig: leverantörens gräns",
+      "resetsAt": "Återställs kl.",
+      "retryAfter": "Retry-After skickat till klienten: {{seconds}} s",
+      "clientMessage": "Meddelande till klienten"
     }
   }
 }
