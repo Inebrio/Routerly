@@ -4,6 +4,7 @@
  * (API, MCP, CLI, dashboard) words them in its own language. An unknown value is absent or `null`, never 0.
  */
 import type { CallEffortReason, CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
+import type { SpeedUnavailable } from '../call-speed.js';
 
 /**
  * Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2;
@@ -54,8 +55,12 @@ export interface CallSummary {
     inputTokens: number | null;
     cachedInputTokens: number | null;
     cacheCreationInputTokens: number | null;
-    /** Routerly's own estimate (about 4 characters a token), not the provider's count: never subtract it from `inputTokens`. */
-    estimate: { before: number | null; afterOptimizers: number | null; afterCompactor: number | null };
+    /**
+     * Routerly's own estimate (about 4 characters a token), not the provider's count: never subtract it from `inputTokens`.
+     * `partial`: true when the request carries content the estimate cannot count (images, documents, redacted thinking);
+     * null on traces written before 0.6.2, which did not record it.
+     */
+    estimate: { before: number | null; afterOptimizers: number | null; afterCompactor: number | null; partial: boolean | null };
     effort?: string;
     verbosity?: string;
     maxOutputTokens?: number;
@@ -86,7 +91,19 @@ export interface CallSummary {
     toolCalls?: number;
     /** Provider call, in ms. */
     providerMs: number;
+    /**
+     * Whole request, in ms: from its arrival to the end of the answer (routing, optimizers, compactor and provider), the
+     * `durationMs` of the stored `trace:recap`. Null with `totalUnavailable`.
+     */
+    totalMs: number | null;
+    /** `no_trace`: no stored recap (no trace, expired or incomplete); `own_call`: Routerly's own call, the total is on the client request. */
+    totalUnavailable?: 'no_trace' | 'own_call';
+    /** From the provider call start to the first output chunk; absent with `ttftUnavailable`. */
     ttftMs?: number;
+    ttftUnavailable?: 'not_streamed' | 'not_measured' | 'no_output';
+    /** Generation speed (shared `outputTokensPerSec`), recomputed on read; null with `tokensPerSecUnavailable`. */
+    tokensPerSec: number | null;
+    tokensPerSecUnavailable?: SpeedUnavailable;
     /** Routing calls, in ms, summed: policies may run in parallel, so it is not a wall-clock share. Null when there were none. */
     routingMs: number | null;
     provider?: string;
@@ -104,5 +121,15 @@ export interface CallSummary {
     /** Same call repriced on the requested model, as in the savings report. `gap` says why it is missing. */
     comparison?: { modelId: string; costUsd: number; deltaUsd: number; deltaPercent: number } | { gap: CallSummaryGap };
     routing: { calls: CallSummaryRoutingCall[]; costUsd: number | null };
+    /**
+     * Cost of the whole request: every record sharing the traceId (served call, failed fallback attempts, routing,
+     * compaction, rewrite, guardrail), one record one addend; experiment judges excluded. Known costs only: a subscription
+     * record adds 0 and `subscription`, an unknown cost adds `cost_unknown`. Null when no record has a known cost and
+     * none is on subscription.
+     */
+    requestTotalUsd: number | null;
+    requestTotalExcludes: Array<'subscription' | 'cost_unknown'>;
+    /** Records summed into `requestTotalUsd`. */
+    requestTotalCalls: number;
   };
 }

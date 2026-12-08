@@ -230,7 +230,8 @@ export type {
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
-export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet, CLAUDE_CODE_ENV } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, buildSnippet, buildMcpSnippet, CLAUDE_CODE_ENV, mcpAddressReach, needsAllowHttp } from './clients/index.js';
+export type { AddressReach } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 
@@ -368,3 +369,5 @@ export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from '
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
 export * from './llm-routing-models.js';
+export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE } from './call-speed.js';
+export type { SpeedUnavailable, CallSpeedInput } from './call-speed.js';

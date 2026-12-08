@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP client",
+      "transportAriaLabel": "Connection",
+      "transport": {
+        "http": "Network (HTTP)",
+        "stdio": "Local (CLI)"
+      },
       "hints": {
         "claudeCode": "Run this once, anywhere. Claude Code stores the server in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. It spawns the CLI, so <code>routerly</code> must be on your PATH.",
+        "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. Claude Desktop cannot reach a remote URL by itself, so it spawns <code>mcp-remote</code> as a local bridge: Node.js must be installed. If the app cannot find <code>npx</code>, replace <code>command</code> with its absolute path (<code>which npx</code>, or <code>where npx.cmd</code> on Windows).",
         "codex": "Put this in <code>~/.codex/config.toml</code>. Codex reads the token from the environment, so export it in the shell you start Codex from.",
         "opencode": "Put this in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Run this once. OpenClaw defaults to the sse transport, which Routerly does not serve, so the transport is set explicitly.",
         "cursor": "Put this in <code>~/.cursor/mcp.json</code>, or in <code>.cursor/mcp.json</code> to scope it to one project.",
         "cline": "Put this in <code>~/.cline/mcp.json</code>, or paste it into Configure MCP Servers in the Cline panel.",
         "zed": "Put this in your Zed <code>settings.json</code>, alongside any other context server.",
-        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered."
+        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (or <code>$CODEX_HOME/config.toml</code> if that variable is set), paste this block at the end of the file, then restart ChatGPT Desktop. The app reads this file in its Codex mode; the chat mode is not covered.",
+        "stdio": "Works only on the machine where Routerly runs: the client starts the Routerly CLI, which checks the token there. If the client cannot find <code>routerly</code>, use its absolute path (<code>which routerly</code>, or <code>where routerly</code> on Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Reloading discards the unsaved changes.",
       "reload": "Reload current data",
       "reloadFailed": "The current data could not be read. Try again."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "This address only works on the machine running Routerly. Set the <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) so other devices can connect.",
+      "loopbackNoticeNoAccess": "This address only works on the machine running Routerly. Ask an administrator to set the public URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "This address only works on your local network. To connect from elsewhere, set the <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) or use a tunnel; claude.ai remote connectors cannot reach a local network address.",
+      "privateNoticeNoAccess": "This address only works on your local network, and claude.ai remote connectors cannot reach it. Ask an administrator to set the public URL ($t(settings.title) › $t(settings.tabs.general)) or use a tunnel.",
+      "insecureNotice": "This address uses plain HTTP, so the token travels in clear text. Set an https <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "This address uses plain HTTP, so the token travels in clear text. Ask an administrator to set an https public URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "with one of your tokens. Creating a token shows the same snippet with the value already in it.",
         "otherClient": "Any other client",
         "httpInstructionsPre": "Over HTTP, point it at this endpoint and authenticate with",
-        "httpInstructionsPost": ". It is JSON-RPC 2.0 over Streamable HTTP.",
-        "stdioInstructionsPre": "Over stdio, the CLI bridges it and passes your token through. Running the service directly instead? Set",
-        "stdioInstructionsAnd": "and",
-        "stdioInstructionsPost": "yourself."
+        "httpInstructionsPost": ". It is JSON-RPC 2.0 over Streamable HTTP."
       },
       "newToken": {
         "backToMcp": "Back to MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Connect a client",
           "hint": "Pick the client you are wiring up. The snippet already carries this token."
-        },
-        "bridgeSection": {
-          "title": "Or use the local bridge",
-          "hint": "For a client that only speaks stdio, the CLI bridges it and passes your token through."
         },
         "doneButton": "Done",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Connect a client",
           "hint": "Pick the client you are wiring up. The snippet already carries this token."
-        },
-        "bridgeSection": {
-          "title": "Bridge over stdio",
-          "hint": "For clients that only speak stdio, the CLI bridges to the service and passes the token through."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Copy",
         "hostAndPort": "Host and port",
         "version": "Version",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Address you are browsing from"
       },
       "runtime": {
         "heading": "Runtime settings",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Max size (MB)",
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit.",
         "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute."
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "useDetectedUrl": "Use this address",
+        "detectedUrlLoopback": "You are browsing from this machine, so there is no network address to suggest: open the dashboard from another device, or type the address."
       },
       "internationalization": {
         "heading": "Internationalization",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "System – Shutdown",
         "systemUpdateAvailable": "System – Update available",
         "systemPermissionsUnsafe": "System – Unsafe file permissions",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Quota near limit",
+        "quotaExhausted": "Budget – Quota exhausted",
+        "quotaReset": "Budget – Quota reset",
         "quotaConsumptionHigh": "Budget – Quota consumption high",
         "quotaRateExceeded": "Budget – Quota tokens in the last 60 minutes",
         "cacheWritesExceeded": "Budget – Cache writes exceeded"
@@ -2965,7 +2971,18 @@
             "unknown": "No price and not set"
           }
         },
-        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>."
+        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>.",
+        "alerts": {
+          "title": "Alert thresholds",
+          "hint": "Notifies the channels subscribed to quota events, also when the quota runs out and resets. Subscription windows only (5 hours, 7 days).",
+          "percent": "Percentage",
+          "empty": "No alert thresholds",
+          "add": "Add threshold",
+          "remove": "Remove threshold",
+          "range": "Enter a whole number from 1 to 100",
+          "duplicate": "Threshold already set",
+          "invalid": "Check the alert thresholds"
+        }
       },
       "copilot": {
         "termsNote": "Unofficial integration: the Copilot API is not publicly documented. Check that your plan and your organization's policy allow use through a gateway. A Copilot seat is for one person.",
@@ -4083,6 +4100,8 @@
         "allRouters": "All routers",
         "allModels": "All models",
         "allTokens": "All tokens",
+        "experiment": "Experiment",
+        "allExperiments": "All experiments",
         "resetFilters": "Reset filters",
         "all": "All",
         "success": "Success",

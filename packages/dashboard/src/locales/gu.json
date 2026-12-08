@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP ક્લાયંટ",
+      "transportAriaLabel": "કનેક્શન",
+      "transport": {
+        "http": "નેટવર્ક (HTTP)",
+        "stdio": "સ્થાનિક (CLI)"
+      },
       "hints": {
         "claudeCode": "એક વાર ચલાવો, કોઈ પણ તર્ફે. Claude Code ~/.claude.json માં સર્વર સંગ્રહિત કરે છે.",
-        "claudeDesktop": "આને ~/Library/Application Support/Claude/claude_desktop_config.json (Windows પર, %APPDATA%\\Claude\\claude_desktop_config.json) માં મૂકો, પછી એપ પુનઃશરૂ કરો. તે CLI ચલાવે છે, તેથી <code>routerly</code> તમારા PATH પર હોવું જોઈએ.",
+        "claudeDesktop": "આને <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> માં મૂકો (Windows પર, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) અને પછી એપને રીસ્ટાર્ટ કરો. Claude Desktop પોતે દૂરના URL સુધી પહોંચી શકતું નથી, તેથી તે <code>mcp-remote</code> ને લોકલ બ્રિજ તરીકે ચલાવે છે: Node.js ઇન્સ્ટોલ હોવું જોઈએ. જો એપને <code>npx</code> ના મળે, તો <code>command</code> ના સ્થાને તેનો નિરપેક્ષ માર્ગ વાપરો (<code>which npx</code>, અથવા Windows પર <code>where npx.cmd</code>).",
         "codex": "આને ~/.codex/config.toml માં મૂકો. Codex પરિવેશ થી ટોકન વાંચે છે, તેથી તમે શેલમાં તેને એક્સપોર્ટ કરો તે જ્યાં તમે Codex શરૂ કરો.",
         "opencode": "આને ~/.config/opencode/opencode.json માં મૂકો.",
         "openclaw": "એક વાર ચલાવો. OpenClaw sse પરિવહન દ્વારા ડિફોલ્ટ કરે છે, જે Routerly સેવા આપતું નથી, તેથી પરિવહન સ્પષ્ટ સમૃદ્ધ કરાયું છે.",
         "cursor": "આને ~/.cursor/mcp.json માં મૂકો, અથવા તેને એક પ્રોજેક્ટમાં સ્કોપ કરવા માટે .cursor/mcp.json માં મૂકો.",
         "cline": "આને ~/.cline/mcp.json માં મૂકો, અથવા Cline પેનલમાં MCP સર્વર કોફીગર કરો માટે પેસ્ટ કરો.",
         "zed": "તમારા Zed <code>settings.json</code> માં મૂકો, કોઈ અન્ય સંદર્ભ સર્વર સાથે બાજુમાં.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> ખોલો (અથવા જો આ વેરિયેબલ સેટ હોય તો <code>$CODEX_HOME/config.toml</code>), આ બ્લોક ફાઇલના અંતે પેસ્ટ કરો, પછી ChatGPT Desktop ફરીથી શરૂ કરો. એપ આ ફાઇલ Codex મોડમાં વાંચે છે; ચેટ મોડ આવરી લેવામાં આવ્યો નથી."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> ખોલો (અથવા જો આ વેરિયેબલ સેટ હોય તો <code>$CODEX_HOME/config.toml</code>), આ બ્લોક ફાઇલના અંતે પેસ્ટ કરો, પછી ChatGPT Desktop ફરીથી શરૂ કરો. એપ આ ફાઇલ Codex મોડમાં વાંચે છે; ચેટ મોડ આવરી લેવામાં આવ્યો નથી.",
+        "stdio": "ફક્ત તે મશીન પર જ કામ કરે છે જ્યાં Routerly ચાલે છે: ક્લાયન્ટ Routerly નું CLI શરૂ કરે છે, જે ત્યાં જ ટોકન તપાસે છે. જો ક્લાયન્ટને <code>routerly</code> ન મળે, તો તેનો સંપૂર્ણ પાથ વાપરો (<code>which routerly</code>, અથવા Windows પર <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "ફરીથી લોડ કરવાથી ન સાચવેલા ફેરફારો કાઢી નાખવામાં આવે છે.",
       "reload": "વર્તમાન ડેટા ફરીથી લોડ કરો",
       "reloadFailed": "વર્તમાન ડેટા વાંચી શકાયો નથી. ફરી પ્રયાસ કરો."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "આ સરનામું ફક્ત તે મશીન પર જ કામ કરે છે જ્યાં Routerly ચાલે છે. બીજા ઉપકરણો જોડાઈ શકે તે માટે <settingsLink>જાહેર URL</settingsLink> સેટ કરો ($t(settings.title) › $t(settings.tabs.general)).",
+      "loopbackNoticeNoAccess": "આ સરનામું ફક્ત તે મશીન પર જ કામ કરે છે જ્યાં Routerly ચાલે છે. જાહેર URL સેટ કરવા માટે એડમિનિસ્ટ્રેટરને કહો ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "આ સરનામું ફક્ત તમારા સ્થાનિક નેટવર્ક પર જ કામ કરે છે. બીજેથી જોડાવા માટે <settingsLink>જાહેર URL</settingsLink> સેટ કરો ($t(settings.title) › $t(settings.tabs.general)) અથવા ટનલ વાપરો; claude.ai ના રિમોટ કનેક્ટર સ્થાનિક નેટવર્કના સરનામા સુધી પહોંચી શકતા નથી.",
+      "privateNoticeNoAccess": "આ સરનામું ફક્ત તમારા સ્થાનિક નેટવર્ક પર જ કામ કરે છે અને claude.ai ના રિમોટ કનેક્ટર તેના સુધી પહોંચી શકતા નથી. કોઈ એડમિનિસ્ટ્રેટરને જાહેર URL સેટ કરવા ($t(settings.title) › $t(settings.tabs.general)) અથવા ટનલ વાપરવા કહો.",
+      "insecureNotice": "આ સરનામું સાદું HTTP વાપરે છે, તેથી ટોકન ખુલ્લા લખાણમાં જાય છે. https વાળું <settingsLink>જાહેર URL</settingsLink> સેટ કરો ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "આ સરનામું સાદું HTTP વાપરે છે, તેથી ટોકન ખુલ્લા લખાણમાં જાય છે. કોઈ એડમિનિસ્ટ્રેટરને https વાળું જાહેર URL સેટ કરવા કહો ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "તમારી એક ટોકન સાથે. ટોકન બનાવતા મૂલ્ય તેમાં પહેલાથી છે તે બરાબર પસંદ બતાવે છે.",
         "otherClient": "અન્ય કોઈ પણ ક્લાયંટ",
         "httpInstructionsPre": "HTTP પર, તેને આ એન્ડપોઇંટ તર્ફે નિર્દેશ કરો અને સાથે પ્રમાણીકરણ કરો",
-        "httpInstructionsPost": ". તે JSON-RPC 2.0 વહનક્ષમ HTTP ઉપર છે.",
-        "stdioInstructionsPre": "stdio ઉપર, CLI તેને પુલ કરે છે અને તમારો ટોકન પાસ કરે છે. બદલે સેવા સીધા ચલાવી રહ્યા છો? સમૃદ્ધ",
-        "stdioInstructionsAnd": "અને",
-        "stdioInstructionsPost": "તમે પોતે."
+        "httpInstructionsPost": ". તે JSON-RPC 2.0 વહનક્ષમ HTTP ઉપર છે."
       },
       "newToken": {
         "backToMcp": "MCP પર પાછલું",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "ક્લાયંટ કનેક્ટ કરો",
           "hint": "તમે વાયર કર્યું તે ક્લાયંટ પસંદ કરો. અધિક તે પહેલાથી આ ટોકન હોય."
-        },
-        "bridgeSection": {
-          "title": "અથવા સ્થાનીય પુલ વાપરો",
-          "hint": "ક્લાયંટ માટે જે ફક્ત stdio બોલે, CLI તેને પુલ કરે છે અને તમારો ટોકન પાસ કરે છે."
         },
         "doneButton": "સંપન્ન",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "ગ્રાહક સાથે કનેક્ટ કરો",
           "hint": "તમે જોડાવા માટે જે ક્લાયંટ પસંદ કરો. સ્નિપેટમાં આ ટોકેન પહેલેથી જ રહેલું છે."
-        },
-        "bridgeSection": {
-          "title": "stdio પર બ્રિજ બનાવો",
-          "hint": "जे ગ્રાહકો માત્ર stdio બોલાવે છે, CLI સેવા સુધી બ્રિજ કરે છે અને ટોકેન પસાર કરે છે."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "કોપી કરો",
         "hostAndPort": "હોસ્ટ અને પોર્ટ",
         "version": "સંસ્કરણ",
-        "uptime": "અપટાઇમ"
+        "uptime": "અપટાઇમ",
+        "browsingFrom": "તમે જે સરનામેથી બ્રાઉઝ કરી રહ્યા છો"
       },
       "runtime": {
         "heading": "રનટાઇમ સેટિંગ્સ",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "મહત્તમ કદ (MB)",
         "retentionHint": "ઉપયોગ/બિલિંગ ઈતિહાસ આ બીજો વધુ જૂનું, અથવા આ કદ અતિક્રમણ, સક્રિય લોગ થી ડ્રોપ છે. બંને ખાલી ધરણ મર્યાદા છોડો.",
         "traceContentRetention": "કૅપ્ચર કરેલ લખાણ સંરક્ષણ (કલાક)",
-        "traceContentRetentionHint": "ટ્રેસમાં કૅપ્ચર કરેલ પ્રોમ્પ્ટ અને જવાબ લખાણ કયા સુધી રાખવામાં આવે તે પહેલાં આપમેળે ડિલિટ થાય. ડિફોલ્ટ 24. 0 = ક્યારેય સાચવવામાં નથી આવતું. જ્યારે તમે ઘટાડો કરો છો, તો જૂનું લખાણ એક મિનિટમાં ડિલિટ થાય."
+        "traceContentRetentionHint": "ટ્રેસમાં કૅપ્ચર કરેલ પ્રોમ્પ્ટ અને જવાબ લખાણ કયા સુધી રાખવામાં આવે તે પહેલાં આપમેળે ડિલિટ થાય. ડિફોલ્ટ 24. 0 = ક્યારેય સાચવવામાં નથી આવતું. જ્યારે તમે ઘટાડો કરો છો, તો જૂનું લખાણ એક મિનિટમાં ડિલિટ થાય.",
+        "useDetectedUrl": "આ સરનામું વાપરો",
+        "detectedUrlLoopback": "તમે આ મશીન પરથી બ્રાઉઝ કરી રહ્યા છો, તેથી સૂચવવા માટે કોઈ નેટવર્ક સરનામું નથી: બીજા ઉપકરણથી ડેશબોર્ડ ખોલો અથવા સરનામું લખો."
       },
       "internationalization": {
         "heading": "આંતરરાષ્ટ્રીયકરણ",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "સિસ્ટમ – શટડાઉન",
         "systemUpdateAvailable": "સિસ્ટમ – અપડેટ ઉપલબ્ધ",
         "systemPermissionsUnsafe": "સિસ્ટમ – અસુરક્ષિત ફાઈલ પરવાનગીઓ",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "બજેટ – ક્વોટા મર્યાદાની નજીક",
+        "quotaExhausted": "બજેટ – ક્વોટા ખતમ",
+        "quotaReset": "બજેટ – ક્વોટા રીસેટ",
         "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ",
         "quotaRateExceeded": "બજેટ – છેલ્લી 60 મિનિટમાં ક્વોટા ટોકન",
         "cacheWritesExceeded": "બજેટ – કેશ લેખન મર્યાદા વટાવી"
@@ -2965,7 +2971,18 @@
             "unknown": "કોઈ કિંમત નથી અને સેટ નથી"
           }
         },
-        "readingsMoved": "વર્તમાન રીડિંગ અને પ્રદાતાની મર્યાદાને કારણે કોઈપણ વિરામ <pageLink>કનેક્શન પેજ</pageLink> પર છે."
+        "readingsMoved": "વર્તમાન રીડિંગ અને પ્રદાતાની મર્યાદાને કારણે કોઈપણ વિરામ <pageLink>કનેક્શન પેજ</pageLink> પર છે.",
+        "alerts": {
+          "title": "મર્યાદા ચેતવણીઓ",
+          "hint": "ક્વોટા ઇવેન્ટ્સના સબ્સ્ક્રાઇબ ચેનલોને જાણ કરે છે, ક્વોટા ખતમ થાય અને રીસેટ થાય ત્યારે પણ. ફક્ત સબ્સ્ક્રિપ્શન વિન્ડો (5 કલાક, 7 દિવસ).",
+          "percent": "ટકાવારી",
+          "empty": "કોઈ મર્યાદા ચેતવણી નથી",
+          "add": "મર્યાદા ઉમેરો",
+          "remove": "મર્યાદા દૂર કરો",
+          "range": "1 થી 100 સુધીની પૂર્ણ સંખ્યા દાખલ કરો",
+          "duplicate": "આ મર્યાદા પહેલેથી છે",
+          "invalid": "મર્યાદા ચેતવણીઓ તપાસો"
+        }
       },
       "copilot": {
         "termsNote": "બિનસત્તાવાર ઇન્ટિગ્રેશન: Copilot API જાહેર રીતે દસ્તાવેજિત નથી. તમારો પ્લાન અને સંસ્થાની નીતિ ગેટવે દ્વારા ઉપયોગની છૂટ આપે છે કે નહીં તે તપાસો. એક Copilot લાઇસન્સ એક વ્યક્તિ માટે છે.",
@@ -4083,6 +4100,8 @@
         "allRouters": "બધા રાઉટર્સ",
         "allModels": "બધા મોડલ્સ",
         "allTokens": "બધા ટોકન્સ",
+        "experiment": "પ્રયોગ",
+        "allExperiments": "બધા પ્રયોગો",
         "resetFilters": "ફિલ્ટર્સ રીસેટ કરો",
         "all": "બધા",
         "success": "સફલતા",

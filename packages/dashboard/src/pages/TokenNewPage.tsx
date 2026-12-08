@@ -7,7 +7,9 @@ import { createMyAccessToken, getMe, type ApiError } from '../api';
 import { CopyBlock } from '../components/CopyBlock';
 import { McpClientGuide } from '../components/McpClientGuide';
 import { PermissionPicker } from '../components/PermissionPicker';
-import { useGatewayUrl } from '../hooks/useGatewayUrl';
+import { useGatewayInfo } from '../hooks/useGatewayUrl';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+
 
 const SECTION_TITLE: React.CSSProperties = {
   fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em',
@@ -38,7 +40,7 @@ export function TokenNewPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [revealed, setRevealed] = useState('');
-  const gatewayUrl = useGatewayUrl();
+  const gateway = useGatewayInfo();
 
   useEffect(() => {
     getMe().then(me => setHeld(me.permissions ?? [])).catch(e => { setHeld([]); setError(errorText(e)); });
@@ -173,27 +175,19 @@ export function TokenNewPage() {
                 <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
                   {t('profile.tokens.new.usageSection.hint')}
                 </p>
-                {gatewayUrl === null
+                {gateway === null
                   ? <div className="spinner" />
-                  : <CopyBlock text={`routerly auth login --url ${gatewayUrl} --token ${revealed}`} />}
+                  : <CopyBlock text={`routerly auth login --url ${gateway.url} --token ${revealed}`} />}
+                <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginTop: 8 }} />
               </section>
             ) : (
-              <>
-                <section>
-                  <div style={SECTION_TITLE}>{t('profile.tokens.new.connectSection.title')}</div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 12px' }}>
-                    {t('profile.tokens.new.connectSection.hint')}
-                  </p>
-                  <McpClientGuide token={revealed} />
-                </section>
-                <section>
-                  <div style={SECTION_TITLE}>{t('profile.tokens.new.bridgeSection.title')}</div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 10px' }}>
-                    {t('profile.tokens.new.bridgeSection.hint')}
-                  </p>
-                  <CopyBlock text="routerly mcp serve" />
-                </section>
-              </>
+              <section>
+                <div style={SECTION_TITLE}>{t('profile.tokens.new.connectSection.title')}</div>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0 0 12px' }}>
+                  {t('profile.tokens.new.connectSection.hint')}
+                </p>
+                <McpClientGuide token={revealed} />
+              </section>
             )}
 
             <div>

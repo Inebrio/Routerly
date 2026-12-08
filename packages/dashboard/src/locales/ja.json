@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCPクライアント",
+      "transportAriaLabel": "接続方法",
+      "transport": {
+        "http": "ネットワーク (HTTP)",
+        "stdio": "ローカル (CLI)"
+      },
       "hints": {
         "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
-        "claudeDesktop": "これを<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>に入れてください(Windowsでは<code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)。その後アプリを再起動します。CLIを起動するため、<code>routerly</code>がPATHにある必要があります。",
+        "claudeDesktop": "これを <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows の場合は <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)に入れ、アプリを再起動してください。Claude Desktop 単体ではリモート URL に到達できないため、<code>mcp-remote</code> をローカルブリッジとして起動します。Node.js が必要です。アプリが <code>npx</code> が見つからない場合は、<code>command</code> を絶対パスに置き換えてください(<code>which npx</code>、Windows では <code>where npx.cmd</code>)。",
         "codex": "これを<code>~/.codex/config.toml</code>に入れてください。Codexは環境からトークンを読み込むため、Codexを起動するシェルでそれをエクスポートしてください。",
         "opencode": "これを<code>~/.config/opencode/opencode.json</code>に入れてください。",
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",
         "cursor": "これを<code>~/.cursor/mcp.json</code>またはプロジェクト単位で<code>.cursor/mcp.json</code>に入れてください。",
         "cline": "これを<code>~/.cline/mcp.json</code>に入れるか、Clineパネルの「MCPサーバーを構成」に貼り付けてください。",
         "zed": "これをZedの<code>settings.json</code>に入れてください。他のコンテキストサーバーと共に。",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。"
+        "chatgptDesktop": "<code>~/.codex/config.toml</code>（この変数が設定されている場合は <code>$CODEX_HOME/config.toml</code>）を開き、このブロックをファイル末尾に貼り付けてから ChatGPT Desktop を再起動してください。アプリはこのファイルを Codex モードで読みます。チャットモードは対象外です。",
+        "stdio": "Routerly が動作しているマシンでのみ使えます。クライアントは Routerly の CLI を起動し、CLI がそのマシンでトークンを確認します。クライアントが <code>routerly</code> を見つけられない場合は、絶対パスを指定してください（<code>which routerly</code>、Windows では <code>where routerly</code>）。"
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "再読み込みすると、保存されていない変更は破棄されます。",
       "reload": "現在のデータを再読み込み",
       "reloadFailed": "現在のデータを読み込めませんでした。もう一度お試しください。"
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "このアドレスは Routerly が動作しているマシンでのみ使えます。他のデバイスから接続できるよう、<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "loopbackNoticeNoAccess": "このアドレスは Routerly が動作しているマシンでのみ使えます。公開URLを設定するよう管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "privateNotice": "このアドレスはローカルネットワーク内でのみ使えます。外部から接続するには<settingsLink>公開URL</settingsLink>を設定する（$t(settings.title) › $t(settings.tabs.general)）か、トンネルを使ってください。claude.ai のリモートコネクタはローカルネットワークのアドレスに到達できません。",
+      "privateNoticeNoAccess": "このアドレスはローカルネットワーク内でのみ使え、claude.ai のリモートコネクタからは到達できません。公開URLの設定（$t(settings.title) › $t(settings.tabs.general)）またはトンネルの利用を管理者に依頼してください。",
+      "insecureNotice": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "insecureNoticeNoAccess": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の公開URLの設定を管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "をいずれかのトークンと置き換えます。トークンを作成すると、値が既に入っているのと同じスニペットが表示されます。",
         "otherClient": "その他のクライアント",
         "httpInstructionsPre": "HTTPの場合、このエンドポイントをポイントして",
-        "httpInstructionsPost": "で認証します。JSON-RPC 2.0ストリーム可能HTTP上です。",
-        "stdioInstructionsPre": "stdioの場合、CLIがこれをブリッジしてトークンを通します。代わりにサービスを直接実行しますか?設定",
-        "stdioInstructionsAnd": "と",
-        "stdioInstructionsPost": "を自分で。"
+        "httpInstructionsPost": "で認証します。JSON-RPC 2.0ストリーム可能HTTP上です。"
       },
       "newToken": {
         "backToMcp": "MCPに戻る",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "クライアントを接続",
           "hint": "配線しているクライアントを選びます。スニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "またはローカルブリッジを使用",
-          "hint": "stdioのみでしゃべるクライアントの場合、CLIがブリッジしてトークンを通します。"
         },
         "doneButton": "完了",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "クライアントを接続する",
           "hint": "接続するクライアントを選択してください。このスニペットには既にこのトークンが含まれています。"
-        },
-        "bridgeSection": {
-          "title": "stdio経由のブリッジ",
-          "hint": "stdioのみで通信するクライアント向けに、CLIがサービスにブリッジしトークンを中継します。"
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "コピー",
         "hostAndPort": "ホストとポート",
         "version": "バージョン",
-        "uptime": "稼働時間"
+        "uptime": "稼働時間",
+        "browsingFrom": "現在アクセスしているアドレス"
       },
       "runtime": {
         "heading": "ランタイム設定",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "最大サイズ(MB)",
         "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
         "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
-        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。",
+        "useDetectedUrl": "このアドレスを使用",
+        "detectedUrlLoopback": "このマシンからアクセスしているため、提案できるネットワークアドレスがありません。別のデバイスからダッシュボードを開くか、アドレスを入力してください。"
       },
       "internationalization": {
         "heading": "国際化",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "システム – シャットダウン",
         "systemUpdateAvailable": "システム – 更新利用可能",
         "systemPermissionsUnsafe": "システム – 安全でないファイル権限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "予算 – クォータが上限に近い",
+        "quotaExhausted": "予算 – クォータ枯渇",
+        "quotaReset": "予算 – クォータリセット",
         "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
         "quotaRateExceeded": "予算 – 直近 60 分のクォータトークン",
         "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
@@ -2965,7 +2971,18 @@
             "unknown": "価格がなく、設定もされていません"
           }
         },
-        "readingsMoved": "現在の読み取り値とプロバイダー制限による一時停止は<pageLink>接続ページ</pageLink>にあります。"
+        "readingsMoved": "現在の読み取り値とプロバイダー制限による一時停止は<pageLink>接続ページ</pageLink>にあります。",
+        "alerts": {
+          "title": "しきい値アラート",
+          "hint": "クォータイベントを購読しているチャネルに通知します。クォータの枯渇時とリセット時にも通知します。サブスクリプションのウィンドウのみ（5時間、7日間）。",
+          "percent": "パーセンテージ",
+          "empty": "しきい値アラートはありません",
+          "add": "しきい値を追加",
+          "remove": "しきい値を削除",
+          "range": "1～100の整数を入力してください",
+          "duplicate": "このしきい値は既にあります",
+          "invalid": "しきい値アラートを確認してください"
+        }
       },
       "copilot": {
         "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
@@ -4083,6 +4100,8 @@
         "allRouters": "すべてのルーター",
         "allModels": "すべてのモデル",
         "allTokens": "すべてのトークン",
+        "experiment": "実験",
+        "allExperiments": "すべての実験",
         "resetFilters": "フィルターをリセット",
         "all": "すべて",
         "success": "成功",

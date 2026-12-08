@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "عميل MCP",
+      "transportAriaLabel": "الاتصال",
+      "transport": {
+        "http": "الشبكة (HTTP)",
+        "stdio": "محلي (CLI)"
+      },
       "hints": {
         "claudeCode": "شغّل هذا مرة واحدة، من أي مكان. يخزّن Claude Code الخادم في <code>~/.claude.json</code>.",
-        "claudeDesktop": "ضع هذا في <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (على ويندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، ثم أعد تشغيل التطبيق. يشغّل الأمر CLI، لذا يجب أن يكون <code>routerly</code> ضمن PATH.",
+        "claudeDesktop": "ضع هذا في <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(على Windows: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، ثم أعد تشغيل التطبيق. لا يستطيع Claude Desktop الوصول إلى عنوان URL بعيد بنفسه، لذلك يشغّل <code>mcp-remote</code> كجسر محلي: يجب تثبيت Node.js. إذا لم يجد التطبيق الأمر <code>npx</code>، استبدل <code>command</code> بالمسار المطلق له (<code>which npx</code>)، أو <code>where npx.cmd</code> على Windows.",
         "codex": "ضع هذا في <code>~/.codex/config.toml</code>. يقرأ Codex الرمز من البيئة، لذا صدّره في الصدفة التي تبدأ منها Codex.",
         "opencode": "ضع هذا في <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "شغّل هذا مرة واحدة. يستخدم OpenClaw افتراضيًا نقل sse، وهو ما لا يقدمه Routerly، لذا يتم تحديد النقل صراحةً.",
         "cursor": "ضع هذا في <code>~/.cursor/mcp.json</code>، أو في <code>.cursor/mcp.json</code> لتخصيصه بمشروع واحد.",
         "cline": "ضع هذا في <code>~/.cline/mcp.json</code>، أو ألصقه في Configure MCP Servers ضمن لوحة Cline.",
         "zed": "ضع هذا في ملف <code>settings.json</code> الخاص بـ Zed، بجانب أي context server آخر.",
-        "chatgptDesktop": "افتح <code>~/.codex/config.toml</code> (أو <code>$CODEX_HOME/config.toml</code> إذا كان المتغير معيّنًا)، والصق هذه الكتلة في نهاية الملف، ثم أعد تشغيل ChatGPT Desktop. يقرأ التطبيق هذا الملف في وضع Codex؛ وضع الدردشة غير مشمول."
+        "chatgptDesktop": "افتح <code>~/.codex/config.toml</code> (أو <code>$CODEX_HOME/config.toml</code> إذا كان المتغير معيّنًا)، والصق هذه الكتلة في نهاية الملف، ثم أعد تشغيل ChatGPT Desktop. يقرأ التطبيق هذا الملف في وضع Codex؛ وضع الدردشة غير مشمول.",
+        "stdio": "يعمل فقط على الجهاز الذي يشغّل Routerly: يشغّل العميل واجهة CLI الخاصة بـ Routerly، التي تتحقق من الرمز هناك. إذا لم يجد العميل <code>routerly</code>، فاستخدم مساره المطلق (<code>which routerly</code>، أو <code>where routerly</code> على Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "تؤدي إعادة التحميل إلى تجاهل التغييرات غير المحفوظة.",
       "reload": "إعادة تحميل البيانات الحالية",
       "reloadFailed": "تعذّرت قراءة البيانات الحالية. حاول مرة أخرى."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "هذا العنوان يعمل فقط على الجهاز الذي يشغّل Routerly. عيّن <settingsLink>عنوان URL العام</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) حتى تتمكن الأجهزة الأخرى من الاتصال.",
+      "loopbackNoticeNoAccess": "هذا العنوان يعمل فقط على الجهاز الذي يشغّل Routerly. اطلب من المسؤول تعيين عنوان URL العام ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "هذا العنوان يعمل فقط على شبكتك المحلية. للاتصال من مكان آخر، عيّن <settingsLink>عنوان URL العام</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) أو استخدم نفقًا؛ لا تستطيع الموصلات البعيدة في claude.ai الوصول إلى عنوان في شبكة محلية.",
+      "privateNoticeNoAccess": "هذا العنوان يعمل فقط على شبكتك المحلية، ولا تستطيع الموصلات البعيدة في claude.ai الوصول إليه. اطلب من مسؤول تعيين عنوان URL العام ($t(settings.title) › $t(settings.tabs.general)) أو استخدام نفق.",
+      "insecureNotice": "هذا العنوان يستخدم HTTP غير المشفّر، لذا ينتقل الرمز كنص واضح. عيّن <settingsLink>عنوان URL عامًا</settingsLink> بـ https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "هذا العنوان يستخدم HTTP غير المشفّر، لذا ينتقل الرمز كنص واضح. اطلب من مسؤول تعيين عنوان URL عام بـ https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "بأحد رموزك. إنشاء رمز جديد يعرض المقتطف نفسه مع القيمة مضمّنة مسبقًا.",
         "otherClient": "أي عميل آخر",
         "httpInstructionsPre": "عبر HTTP، وجّه إلى هذه النقطة النهائية وصادِق باستخدام",
-        "httpInstructionsPost": ". إنه بروتوكول JSON-RPC 2.0 عبر Streamable HTTP.",
-        "stdioInstructionsPre": "عبر stdio، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا. تشغّل الخدمة مباشرةً بدلًا من ذلك؟ اضبط",
-        "stdioInstructionsAnd": "و",
-        "stdioInstructionsPost": "بنفسك."
+        "httpInstructionsPost": ". إنه بروتوكول JSON-RPC 2.0 عبر Streamable HTTP."
       },
       "newToken": {
         "backToMcp": "العودة إلى MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "ربط عميل",
           "hint": "اختر العميل الذي تقوم بإعداده. المقتطف يتضمن هذا الرمز مسبقًا."
-        },
-        "bridgeSection": {
-          "title": "أو استخدم الجسر المحلي",
-          "hint": "لعميل يتحدث stdio فقط، تتولى واجهة سطر الأوامر ربط الرمز تلقائيًا."
         },
         "doneButton": "تم",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "اتصال عميل",
           "hint": "اختر العميل الذي تربطه. الشفرة تحتوي بالفعل على هذا الرمز."
-        },
-        "bridgeSection": {
-          "title": "جسر عبر stdio",
-          "hint": "للعملاء الذين يتحدثون stdio فقط، يقوم CLI بعمل جسر إلى الخدمة ويمرر الرمز."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "نسخ",
         "hostAndPort": "المضيف والمنفذ",
         "version": "الإصدار",
-        "uptime": "مدة التشغيل"
+        "uptime": "مدة التشغيل",
+        "browsingFrom": "العنوان الذي تتصفح منه"
       },
       "runtime": {
         "heading": "إعدادات وقت التشغيل",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "أقصى حجم (ميغابايت)",
         "retentionHint": "يُحذف سجل الاستخدام/الفوترة الأقدم من هذا العدد من الأيام، أو الذي يتجاوز هذا الحجم، من السجل النشط. اترك الحقلين فارغين لعدم تطبيق أي حد للاحتفاظ.",
         "traceContentRetention": "مدة احتفاظ بالنص الملتقط (ساعات)",
-        "traceContentRetentionHint": "مدة احتفاظ النص الملتقط من الموجه والاستجابة في التتبع قبل حذفه تلقائيًا. الافتراضي 24. 0 = لا يتم التخزين أبدًا. عند التخفيض، يتم حذف النص الأقدم خلال دقيقة."
+        "traceContentRetentionHint": "مدة احتفاظ النص الملتقط من الموجه والاستجابة في التتبع قبل حذفه تلقائيًا. الافتراضي 24. 0 = لا يتم التخزين أبدًا. عند التخفيض، يتم حذف النص الأقدم خلال دقيقة.",
+        "useDetectedUrl": "استخدم هذا العنوان",
+        "detectedUrlLoopback": "أنت تتصفح من هذا الجهاز، لذلك لا يوجد عنوان شبكة لاقتراحه: افتح لوحة التحكم من جهاز آخر أو اكتب العنوان."
       },
       "internationalization": {
         "heading": "التدويل",
@@ -1566,9 +1572,9 @@
         "systemShutdown": "النظام – إيقاف التشغيل",
         "systemUpdateAvailable": "النظام – تحديث متاح",
         "systemPermissionsUnsafe": "النظام – أذونات الملفات غير الآمنة",
-        "quotaThresholdReached": "الميزانية – قرب حد حصة النموذج",
-        "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
-        "quotaReset": "الميزانية – إعادة ضبط حصة النموذج",
+        "quotaThresholdReached": "الميزانية – الحصة قريبة من الحد",
+        "quotaExhausted": "الميزانية – نفاد الحصة",
+        "quotaReset": "الميزانية – إعادة ضبط الحصة",
         "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع",
         "quotaRateExceeded": "الميزانية – رموز الحصة في آخر 60 دقيقة",
         "cacheWritesExceeded": "الميزانية – تم تجاوز الكتابة في ذاكرة التخزين المؤقت"
@@ -2969,7 +2975,18 @@
             "unknown": "لا سعر ولا قيمة مضبوطة"
           }
         },
-        "readingsMoved": "القراءات الحالية وأي إيقاف مؤقت بسبب حدّ المزوّد موجودة في <pageLink>صفحة الاتصال</pageLink>."
+        "readingsMoved": "القراءات الحالية وأي إيقاف مؤقت بسبب حدّ المزوّد موجودة في <pageLink>صفحة الاتصال</pageLink>.",
+        "alerts": {
+          "title": "تنبيهات العتبة",
+          "hint": "ينبّه القنوات المشتركة في أحداث الحصة، وأيضًا عند نفادها وإعادة ضبطها. نوافذ الاشتراك فقط (5 ساعات، 7 أيام).",
+          "percent": "النسبة المئوية",
+          "empty": "لا توجد تنبيهات عتبة",
+          "add": "إضافة عتبة",
+          "remove": "إزالة العتبة",
+          "range": "أدخل عددًا صحيحًا من 1 إلى 100",
+          "duplicate": "العتبة موجودة بالفعل",
+          "invalid": "تحقق من تنبيهات العتبة"
+        }
       },
       "copilot": {
         "termsNote": "تكامل غير رسمي: واجهة Copilot البرمجية غير موثقة للعموم. تأكد من أن خطتك وسياسة مؤسستك تسمحان بالاستخدام عبر بوابة. ترخيص Copilot مخصص لشخص واحد.",
@@ -4087,6 +4104,8 @@
         "allRouters": "كل الموجّهات",
         "allModels": "كل النماذج",
         "allTokens": "كل الرموز",
+        "experiment": "التجربة",
+        "allExperiments": "كل التجارب",
         "resetFilters": "إعادة تعيين المرشحات",
         "all": "الكل",
         "success": "نجاح",

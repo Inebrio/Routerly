@@ -77,6 +77,22 @@ Weights describe the provider's quota rules as the operator understands them; Ro
 
 Without a `revision` on connections, two writes of the same connection's quota at the same moment keep the last one (see QUALITY-DEBT.md).
 
+## Quota alerts
+
+`quota.alertAt` is the list of percentages at which the connection's subscription windows raise a notification: `{ "alertAt": [50, 80, 95] }`. Whole numbers from 1 to 100, at most 10, no repeats; anything else is a `400 validation_failed` with `fields` (`quota.alertAt[0]`, ..., the index in the list as sent). They are stored in ascending order, whatever order they come in. Absent or `[]` means no alert from the connection at all, not even exhaustion or reset: nothing is on until the operator sets thresholds, and existing connections need no migration. With `quota.header: false` the connection raises none of the three events either, even with thresholds saved: its limit headers are the only source of the windows' percentages (ROUT-1091).
+
+Only the subscription windows read in percent count: `unified-5h` (5-hour session), `unified-7d` (7 days), and the family windows `unified-7d_<family>` (7 days of one model family). The per-minute API limits (`requests`, `tokens`, ...) refill all the time and never alert.
+
+With thresholds set, the connection raises the same three events as the [model limits](../concepts/budgets-and-limits.md#notifications):
+
+- `budget.quota_threshold_reached` (warning) when a reading crosses a threshold: the previous reading of the same period was below it and the new one is at or above it. The previous reading is the one of the same period (reset within 60 s), else 0, so the first reading of a period at 55% crosses 50. Each threshold fires once per period; a reading that crosses several sends one alert with the highest. The previous reading survives a restart (`data/provider-limits.json`), so a restart repeats nothing. A threshold added while the window is already past it fires from the next period.
+- `budget.quota_exhausted` (critical) when a pause starts because the provider declared the window rejected (see [Pause after a 429](#pause-after-a-429-rate-limit)): once per window and period, however many 429s arrive together. A 429 without provider data (30 s doubling) is not an exhausted quota.
+- `budget.quota_reset` (info) once, after a period that had an alert (a threshold, or exhaustion): at the reset time the provider gave, or at the first reading of the next period if that comes first. A period without an alert sent gets no reset, also when thresholds were added while the window was already past them. After a restart, the saved reading of the period in progress counts as announced for the thresholds it had reached: when it was at or above the lowest threshold, the period's reset is still announced, at the reset time once a reading of that period arrived, or at the first reading of the next period, also with readings of the same period in between; which resets were already announced is kept in memory, so a restart between the reset time and the next reading can announce it a second time.
+
+Details: `connectionId`, `connectionLabel`, `providerId`, `window`, `pct`, `threshold` (threshold only), `resetsAt`, `source: "provider"`, and `modelId` only for a family window. Numbers, ids and the label: no content, no credential. Delivery goes through the [notification channels](../concepts/notifications.md) subscribed to these events.
+
+Set them with the whole `quota` object on `POST`/`PATCH /api/connections` (`connections:manage`: admin, operator); read them in `GET /api/connections/{id}/quota` (`alertAt`, `[]` when none; `connections:read`, viewer included). MCP reads them with `get_connection_quota` (same body, `connections:read`).
+
 ## Pause after a 429 (rate limit)
 
 The quota headers of an **error** answer are read like those of a success, on every path that uses a connection's credential (adapter and verbatim OAuth/API-key lanes). `/passthrough` (the client's own credential) and `count_tokens` (local estimate) are excluded.

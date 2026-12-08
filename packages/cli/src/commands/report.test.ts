@@ -253,6 +253,12 @@ describe('report usage', () => {
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('tokenIds=tok-1%2Ctok-2'));
   });
 
+  it('appends --experiment filter as experimentIds (ROUT-1021)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('usage', '--experiment', 'e1,e2');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('experimentIds=e1%2Ce2'));
+  });
+
   describe('cache and quota block (ROUT-1260)', () => {
     const m = (over: Record<string, unknown> = {}) => ({
       hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null, requestsWithCacheWrites: 0,
@@ -769,6 +775,12 @@ describe('report calls', () => {
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('tokenIds=tok-1'));
   });
 
+  it('appends --experiment filter as experimentIds (ROUT-1021)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls', '--experiment', 'e1');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('experimentIds=e1'));
+  });
+
   it('prints the token column, dashed on records written before it was tracked', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
@@ -1191,11 +1203,11 @@ describe('report timeline', () => {
 
   it('maps the filters to query parameters', async () => {
     mockWithRouters(timelineFixture);
-    await run('timeline', '--router', 'my-proj', '--session-id', 's1', '--end-user', 'eu', '--token', 'tk1,tk2', '--kind', 'mcp', '--outcome', 'error', '--period', 'all', '--limit', '5');
+    await run('timeline', '--router', 'my-proj', '--session-id', 's1', '--end-user', 'eu', '--token', 'tk1,tk2', '--experiment', 'e1', '--kind', 'mcp', '--outcome', 'error', '--period', 'all', '--limit', '5');
     const url = mockApi.mock.calls.map(c => c[1] as string).find(u => u.startsWith('/api/timeline'))!;
     const q = new URLSearchParams(url.split('?')[1]);
     expect(Object.fromEntries(q)).toEqual({
-      period: 'all', pageSize: '5', routerId: 'r-id-1', sessionId: 's1', endUserId: 'eu', tokenIds: 'tk1,tk2', kind: 'mcp', outcome: 'error',
+      period: 'all', pageSize: '5', routerId: 'r-id-1', sessionId: 's1', endUserId: 'eu', tokenIds: 'tk1,tk2', experimentIds: 'e1', kind: 'mcp', outcome: 'error',
     });
   });
 
@@ -1637,8 +1649,8 @@ describe('report quota-consumption (ROUT-1062)', () => {
 
   it('sends router, token and range filters and prints the body with --json', async () => {
     mockWithRouters(body);
-    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--json');
-    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1');
+    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--experiment', 'e1', '--json');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1&experimentIds=e1');
     expect(JSON.parse(out.join('\n'))).toEqual(body);
   });
 
@@ -1716,10 +1728,10 @@ describe('report: prompt cache', () => {
 describe('report call (ROUT-1103)', () => {
   const summary = {
     recordId: 'r1', callType: 'completion',
-    request: { auto: true, messages: 2, tools: 1, inputTokens: 500, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null }, stream: true },
+    request: { auto: true, messages: 2, tools: 1, inputTokens: 500, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null, partial: null }, stream: true },
     decision: { servedModel: 'm1', changed: false, reason: 'single_candidate', attempts: 1 },
-    response: { outcome: 'success', outputTokens: 7, providerMs: 120, routingMs: null, modelId: 'm1' },
-    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 } },
+    response: { outcome: 'success', outputTokens: 7, providerMs: 120, totalMs: 180, ttftMs: 40, tokensPerSec: 87.5, routingMs: null, modelId: 'm1' },
+    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 }, requestTotalUsd: 0, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 },
   };
   it('prints the summary computed by the service, with the id URL-encoded', async () => {
     mockApi.mockResolvedValue({ summary });
@@ -1729,10 +1741,13 @@ describe('report call (ROUT-1103)', () => {
     expect(text).toContain('Model asked: automatic');
     expect(text).toContain('reason: single_candidate');
     expect(text).toContain('Subscription: paid by quota');
+    expect(text).toContain('Total 180 ms, provider 120 ms, first token 40 ms, generation 87.5 tok/s');
+    expect(text).toContain('Request total: subscription quota only, over 1 calls');
   });
   it('--json prints the summary as the service sent it', async () => {
     mockApi.mockResolvedValue({ summary });
     const { out } = await run('call', 'abc', '--json');
     expect(JSON.parse(out.join('\n'))).toEqual(summary);
+    expect(JSON.parse(out.join('\n')).response).toMatchObject({ totalMs: 180, ttftMs: 40, tokensPerSec: 87.5 });
   });
 });

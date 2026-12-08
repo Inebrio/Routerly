@@ -680,6 +680,12 @@ describe('usageSummaryTool', () => {
     expect((usageSummaryTool.inputSchema as { properties: object }).properties).toHaveProperty('compare')
   })
 
+  it('experimentIds alone is a view over GET /api/usage/aggregate (ROUT-1021)', async () => {
+    const request = vi.fn().mockResolvedValue({ status: 200, body: { groupBy: 'router', rows: [] } })
+    await usageSummaryTool.handler({ experimentIds: ['e1', 'e2'] }, authCtx, { request } as never)
+    expect(request).toHaveBeenCalledWith('GET', '/api/usage/aggregate', { query: expect.objectContaining({ groupBy: 'router', experimentIds: 'e1,e2' }) })
+  })
+
   it('defaults to a 24h window and leaks no secrets', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
 
@@ -1052,6 +1058,19 @@ describe('getCallTool (ROUT-1103)', () => {
     // A call that made no model change carries no cacheSwitch at all.
     mockReadUsageRecords.mockResolvedValue([call] as never)
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).record).not.toHaveProperty('cacheSwitch')
+  })
+
+  it('the summary carries total latency, ttft, generation speed with its reason and the request total (ROUT-1297)', async () => {
+    const streamed = { ...call, outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, billing: 'subscription', cost: 0,
+      trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, stream: true, estimatePartial: false } }, { panel: 'router-response', message: 'trace:recap', details: { durationMs: 5200 } }] }
+    const routing = { ...call, id: 'c2', callType: 'routing', purpose: 'llm', cost: 0.00005855, trace: [] }
+    mockReadUsageRecords.mockResolvedValue([streamed, routing] as never)
+    const out = JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary
+    expect(out.response).toMatchObject({ totalMs: 5200, ttftMs: 1000, tokensPerSec: 64 })
+    expect(out.request.estimate.partial).toBe(false)
+    expect(out.cost).toMatchObject({ requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription'], requestTotalCalls: 2 })
+    mockReadUsageRecords.mockResolvedValue([{ ...call, outputTokens: 192, latencyMs: 2028, ttftMs: 2028, tokensPerSec: 56837 }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' })
   })
 
   it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {

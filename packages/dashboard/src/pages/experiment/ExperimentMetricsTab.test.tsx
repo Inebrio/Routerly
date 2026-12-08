@@ -144,7 +144,7 @@ describe('ExperimentMetricsTab', () => {
       expect(document.querySelector('.empty-state-note')).toBeNull();
       // The whole history is already shown: nothing wider to look at, so the step is the token.
       expect(screen.queryByRole('button', { name: 'Show all time' })).toBeNull();
-      expect(screen.getByRole('link', { name: 'Open the experiment token' })).toHaveAttribute('href', '/dashboard/experiments/exp-1/token');
+      expect(screen.getByRole('link', { name: 'Open the experiment token' })).toHaveAttribute('href', '/dashboard/routers/experiments/exp-1/token');
     });
 
     it('counts the records the comparison leaves out, as the API reports them', async () => {

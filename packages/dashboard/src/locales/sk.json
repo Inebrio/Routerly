@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP klient",
+      "transportAriaLabel": "Pripojenie",
+      "transport": {
+        "http": "Sieť (HTTP)",
+        "stdio": "Lokálne (CLI)"
+      },
       "hints": {
         "claudeCode": "Spustite raz, kdekoľvek. Claude Code ukladá server v <code>~/.claude.json</code>.",
-        "claudeDesktop": "Umiestnite to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), potom aplikáciu reštartujte. Spúšťa CLI, takže <code>routerly</code> musí byť na vašej PATH.",
+        "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (vo Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) a reštartujte aplikáciu. Claude Desktop sám nedosiahne vzdialenú URL, preto spustí <code>mcp-remote</code> ako miestny most: musí byť nainštalovaný Node.js. Ak aplikácia nenájde <code>npx</code>, nahraďte <code>command</code> jeho absolútnou cestou (<code>which npx</code>, vo Windows <code>where npx.cmd</code>).",
         "codex": "Umiestnite to do <code>~/.codex/config.toml</code>. Codex čita token z prostredia, takže ho exportujte v shell, kde spúšťate Codex.",
         "opencode": "Umiestnite to do <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Spustite raz. OpenClaw sa predvolene používa transport sse, ktorý Routerly neponúka, takže je explicitne nastavený transport.",
         "cursor": "Umiestnite to do <code>~/.cursor/mcp.json</code>, alebo do <code>.cursor/mcp.json</code>, aby ste ho vymedrili na jeden projekt.",
         "cline": "Umiestnite to do <code>~/.cline/mcp.json</code>, alebo ho vložte do Configure MCP Servers v paneli Cline.",
         "zed": "Umiestnite to do svojich Zed <code>settings.json</code>, popri akýchkoľvek iných kontextových serveroch.",
-        "chatgptDesktop": "Otvorte <code>~/.codex/config.toml</code> (alebo <code>$CODEX_HOME/config.toml</code>, ak je premenná nastavená), vložte tento blok na koniec súboru a reštartujte ChatGPT Desktop. Aplikácia tento súbor číta v režime Codex; režim chatu nie je pokrytý."
+        "chatgptDesktop": "Otvorte <code>~/.codex/config.toml</code> (alebo <code>$CODEX_HOME/config.toml</code>, ak je premenná nastavená), vložte tento blok na koniec súboru a reštartujte ChatGPT Desktop. Aplikácia tento súbor číta v režime Codex; režim chatu nie je pokrytý.",
+        "stdio": "Funguje len na počítači, na ktorom beží Routerly: klient spustí CLI Routerly, ktoré token overí priamo tam. Ak klient nenájde <code>routerly</code>, použite absolútnu cestu (<code>which routerly</code>, vo Windows <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Opätovné načítanie zahodí neuložené zmeny.",
       "reload": "Znova načítať aktuálne údaje",
       "reloadFailed": "Aktuálne údaje sa nepodarilo načítať. Skúste to znova."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Nastavte <settingsLink>verejnú adresu URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby sa mohli pripojiť aj iné zariadenia.",
+      "loopbackNoticeNoAccess": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Požiadajte správcu, aby nastavil verejnú adresu URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Táto adresa funguje len vo vašej lokálnej sieti. Ak sa chcete pripojiť odinakiaľ, nastavte <settingsLink>verejnú adresu URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) alebo použite tunel; vzdialené konektory claude.ai adresu v lokálnej sieti nedosiahnu.",
+      "privateNoticeNoAccess": "Táto adresa funguje len vo vašej lokálnej sieti a vzdialené konektory claude.ai ju nedosiahnu. Požiadajte správcu, aby nastavil verejnú adresu URL ($t(settings.title) › $t(settings.tabs.general)) alebo použil tunel.",
+      "insecureNotice": "Táto adresa používa obyčajné HTTP, takže token putuje ako čitateľný text. Nastavte <settingsLink>verejnú adresu URL</settingsLink> s https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Táto adresa používa obyčajné HTTP, takže token putuje ako čitateľný text. Požiadajte správcu, aby nastavil verejnú adresu URL s https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "jedným z vašich tokenov. Vytvorenie tokenu zobrazí ten istý fragment s již existujúcou hodnotou.",
         "otherClient": "Akýkoľvek iný klient",
         "httpInstructionsPre": "Cez HTTP ho nasmerujte na tento koncový bod a overte si",
-        "httpInstructionsPost": ". Je to JSON-RPC 2.0 cez streamovateľný HTTP.",
-        "stdioInstructionsPre": "Cez stdio, CLI ho premostí a provedie váš token cez. Spúšťate službu priamo? Nastavte",
-        "stdioInstructionsAnd": "a",
-        "stdioInstructionsPost": "sami."
+        "httpInstructionsPost": ". Je to JSON-RPC 2.0 cez streamovateľný HTTP."
       },
       "newToken": {
         "backToMcp": "Späť na MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Pripojit klienta",
           "hint": "Vyberte klienta, ktorého drôtujete. Fragment už má tento token."
-        },
-        "bridgeSection": {
-          "title": "Alebo použite lokálny most",
-          "hint": "Pre klienta, ktorý hovorí len stdio, CLI ho premostí a provedie váš token."
         },
         "doneButton": "Hotovo",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Pripojte klienta",
           "hint": "Vyberte klienta, ktorého pripájate. Kód už obsahuje tento token."
-        },
-        "bridgeSection": {
-          "title": "Linka cez stdio",
-          "hint": "Pre klientov, ktorí používajú len stdio, CLI sprostredkuje službu a prenesie token ďalej."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Kopírovať",
         "hostAndPort": "Hostiteľ a port",
         "version": "Verzia",
-        "uptime": "Doba prevádzky"
+        "uptime": "Doba prevádzky",
+        "browsingFrom": "Adresa, z ktorej prehliadate"
       },
       "runtime": {
         "heading": "Nastavenia bežasu",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Maximálna veľkosť (MB)",
         "retentionHint": "História používania/fakturácie staršia ako tento počet dní alebo presahujúca túto veľkosť sa vypúšťa z aktívneho záznam. Nechajte obe prázdne bez limitu uchovania.",
         "traceContentRetention": "Ukladanie zachyteného textu (hodiny)",
-        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty."
+        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty.",
+        "useDetectedUrl": "Použiť túto adresu",
+        "detectedUrlLoopback": "Prehliadate z tohto počítača, takže nie je čo navrhnúť ako sieťovú adresu: otvorte panel z iného zariadenia alebo adresu zadajte."
       },
       "internationalization": {
         "heading": "Internacionalizácia",
@@ -1564,9 +1570,9 @@
         "systemShutdown": "Systém – Vypnutie",
         "systemUpdateAvailable": "Systém – Aktualizácia dostupná",
         "systemPermissionsUnsafe": "Systém – Nechránené povolenia súborov",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Rozpočet – Kvóta blízko limitu",
+        "quotaExhausted": "Rozpočet – Kvóta vyčerpaná",
+        "quotaReset": "Rozpočet – Kvóta obnovená",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty",
         "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledných 60 minút",
         "cacheWritesExceeded": "Rozpočet – Zápisy do vyrovnávacej pamäte prekročené"
@@ -2967,7 +2973,18 @@
             "unknown": "Bez ceny a nenastavené"
           }
         },
-        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>."
+        "readingsMoved": "Aktuálne údaje a prípadná pauza pre limit poskytovateľa sú na <pageLink>stránke pripojenia</pageLink>.",
+        "alerts": {
+          "title": "Upozornenia na prahy",
+          "hint": "Upozorní kanály prihlásené na udalosti kvóty, aj pri vyčerpaní a obnovení. Iba okná predplatného (5 hodín, 7 dní).",
+          "percent": "Percento",
+          "empty": "Žiadne upozornenia na prahy",
+          "add": "Pridať prah",
+          "remove": "Odstrániť prah",
+          "range": "Zadajte celé číslo od 1 do 100",
+          "duplicate": "Prah už existuje",
+          "invalid": "Skontrolujte upozornenia na prahy"
+        }
       },
       "copilot": {
         "termsNote": "Neoficiálna integrácia: API služby Copilot nie je verejne zdokumentované. Overte, že váš plán a pravidlá organizácie dovoľujú použitie cez bránu. Licencia Copilot patrí jednej osobe.",
@@ -4085,6 +4102,8 @@
         "allRouters": "Všetky smerovacie moduly",
         "allModels": "Všetky modely",
         "allTokens": "Všetky tokeny",
+        "experiment": "Experiment",
+        "allExperiments": "Všetky experimenty",
         "resetFilters": "Resetovať filtre",
         "all": "Všetky",
         "success": "Úspech",

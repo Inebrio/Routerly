@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP istemcisi",
+      "transportAriaLabel": "Bağlantı",
+      "transport": {
+        "http": "Ağ (HTTP)",
+        "stdio": "Yerel (CLI)"
+      },
       "hints": {
         "claudeCode": "Bunu bir kez, herhangi bir yerde çalıştırın. Claude Code, sunucuyu <code>~/.claude.json</code> adresinde depolar.",
-        "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> adresine koyun (Windows'ta, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ardından uygulamayı yeniden başlatın. CLI'yi oluşturur, bu nedenle <code>routerly</code> PATH'inizde olmalıdır.",
+        "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> içine koyun (Windows'ta <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ve uygulamayı yeniden başlatın. Claude Desktop uzaktaki bir URL'ye tek başına ulaşamaz, bu yüzden <code>mcp-remote</code>'u yerel köprü olarak başlatır: Node.js kurulu olmalı. Uygulama <code>npx</code> komutunu bulamazsa <code>command</code> değerini mutlak yol ile değiştirin (<code>which npx</code>, Windows'ta <code>where npx.cmd</code>).",
         "codex": "Bunu <code>~/.codex/config.toml</code> adresine koyun. Codex, jetonu ortamdan okur, bu nedenle Codex'i başlattığınız kabuğunuza aktarın.",
         "opencode": "Bunu <code>~/.config/opencode/opencode.json</code> adresine koyun.",
         "openclaw": "Bunu bir kez çalıştırın. OpenClaw, Routerly'nin sunmadığı sse taşımasını varsayılan olarak ayarlar, bu nedenle taşıma açıkça ayarlanır.",
         "cursor": "Bunu <code>~/.cursor/mcp.json</code> adresine koyun veya bir projeyi kapsamak için <code>.cursor/mcp.json</code> adresine koyun.",
         "cline": "Bunu <code>~/.cline/mcp.json</code> adresine koyun veya Cline panelinde MCP Sunucularını Yapılandır'a yapıştırın.",
         "zed": "Bunu Zed <code>settings.json</code> adresine diğer bağlam sunucusu ile birlikte koyun.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> dosyasını açın (veya bu değişken ayarlıysa <code>$CODEX_HOME/config.toml</code>), bu bloğu dosyanın sonuna yapıştırın ve ChatGPT Desktop'ı yeniden başlatın. Uygulama bu dosyayı Codex modunda okur; sohbet modu kapsam dışıdır."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> dosyasını açın (veya bu değişken ayarlıysa <code>$CODEX_HOME/config.toml</code>), bu bloğu dosyanın sonuna yapıştırın ve ChatGPT Desktop'ı yeniden başlatın. Uygulama bu dosyayı Codex modunda okur; sohbet modu kapsam dışıdır.",
+        "stdio": "Yalnızca Routerly'nin çalıştığı makinede çalışır: istemci, belirteci orada doğrulayan Routerly CLI'ını başlatır. İstemci <code>routerly</code> komutunu bulamazsa mutlak yolunu kullanın (<code>which routerly</code> veya Windows'ta <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Yeniden yükleme kaydedilmemiş değişiklikleri atar.",
       "reload": "Güncel verileri yeniden yükle",
       "reloadFailed": "Güncel veriler okunamadı. Tekrar deneyin."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Diğer cihazların bağlanabilmesi için <settingsLink>genel URL'yi</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
+      "loopbackNoticeNoAccess": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Bir yöneticiden genel URL'yi belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Bu adres yalnızca yerel ağınızda çalışır. Başka yerlerden bağlanmak için <settingsLink>genel URL'yi</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)) veya bir tünel kullanın; claude.ai uzak bağlayıcıları yerel ağ adreslerine ulaşamaz.",
+      "privateNoticeNoAccess": "Bu adres yalnızca yerel ağınızda çalışır ve claude.ai uzak bağlayıcıları ona ulaşamaz. Bir yöneticiden genel URL'yi belirlemesini ($t(settings.title) › $t(settings.tabs.general)) veya bir tünel kullanmasını isteyin.",
+      "insecureNotice": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. https ile bir <settingsLink>genel URL</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. Bir yöneticiden https ile bir genel URL belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "jetonlarınızdan biriyle. Bir jeton oluşturmak zaten içinde değer taşıyan aynı snippet'i gösterir.",
         "otherClient": "Herhangi bir başka istemci",
         "httpInstructionsPre": "HTTP üzerinden, bu uç noktaya işaret edin ve şu ile kimlik doğrulaması yapın:",
-        "httpInstructionsPost": ". Streamable HTTP üzerinde JSON-RPC 2.0'dır.",
-        "stdioInstructionsPre": "Stdio üzerinden, CLI onu köprüler ve jetonunuzu geçirir. Bunun yerine hizmeti doğrudan çalıştırıyor musunuz? Ayarla",
-        "stdioInstructionsAnd": "ve",
-        "stdioInstructionsPost": "kendiniz."
+        "httpInstructionsPost": ". Streamable HTTP üzerinde JSON-RPC 2.0'dır."
       },
       "newToken": {
         "backToMcp": "MCP'ye geri dön",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "İstemciyi bağla",
           "hint": "Yüklemekte olduğunuz istemciyi seçin. Snippet zaten bu jetonu taşır."
-        },
-        "bridgeSection": {
-          "title": "Veya yerel köprüyü kullan",
-          "hint": "Yalnızca stdio konuşan bir istemci için, CLI onu köprüler ve jetonunuzu geçirir."
         },
         "doneButton": "Bitti",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Bir istemci bağlayın",
           "hint": "Bağladığınız istemciyi seçin. Kod parçası zaten bu token'ı içeriyor."
-        },
-        "bridgeSection": {
-          "title": "stdio üzerinden köprü kur",
-          "hint": "Yalnızca stdio konuşan istemciler için CLI, servise köprü kurar ve token'ı geçirir."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Kopyala",
         "hostAndPort": "Ana bilgisayar ve bağlantı noktası",
         "version": "Sürüm",
-        "uptime": "Çalışma süresi"
+        "uptime": "Çalışma süresi",
+        "browsingFrom": "Gezindiğiniz adres"
       },
       "runtime": {
         "heading": "Çalışma zamanı ayarları",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Maksimum boyut (MB)",
         "retentionHint": "Bu kadar gün eski olan veya bu boyutu aşan kullanım/faturalandırma geçmişi etkin günlükten bırakılır. Her ikisini de boş bırakmak için saklama sınırı yok.",
         "traceContentRetention": "Yakalanan metin saklama süresi (saat)",
-        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir."
+        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir.",
+        "useDetectedUrl": "Bu adresi kullan",
+        "detectedUrlLoopback": "Bu makineden geziniyorsunuz, bu yüzden önerilecek bir ağ adresi yok: paneli başka bir cihazdan açın veya adresi yazın."
       },
       "internationalization": {
         "heading": "Uluslararasılaştırma",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "Sistem – Kapatma",
         "systemUpdateAvailable": "Sistem – Güncelleme mevcut",
         "systemPermissionsUnsafe": "Sistem – Güvensiz dosya izinleri",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Bütçe – Kota sınıra yakın",
+        "quotaExhausted": "Bütçe – Kota tükendi",
+        "quotaReset": "Bütçe – Kota sıfırlandı",
         "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek",
         "quotaRateExceeded": "Bütçe – Son 60 dakikadaki kota tokenları",
         "cacheWritesExceeded": "Bütçe – Önbellek yazmaları aşıldı"
@@ -2965,7 +2971,18 @@
             "unknown": "Fiyat yok ve ayarlı değil"
           }
         },
-        "readingsMoved": "Güncel okumalar ve sağlayıcı limiti nedeniyle olası duraklatma <pageLink>bağlantı sayfasında</pageLink>."
+        "readingsMoved": "Güncel okumalar ve sağlayıcı limiti nedeniyle olası duraklatma <pageLink>bağlantı sayfasında</pageLink>.",
+        "alerts": {
+          "title": "Eşik uyarıları",
+          "hint": "Kota olaylarına abone kanalları, kota tükendiğinde ve sıfırlandığında da bilgilendirir. Yalnızca abonelik pencereleri (5 saat, 7 gün).",
+          "percent": "Yüzde",
+          "empty": "Eşik uyarısı yok",
+          "add": "Eşik ekle",
+          "remove": "Eşiği kaldır",
+          "range": "1 ile 100 arasında bir tam sayı girin",
+          "duplicate": "Eşik zaten var",
+          "invalid": "Eşik uyarılarını kontrol edin"
+        }
       },
       "copilot": {
         "termsNote": "Resmi olmayan entegrasyon: Copilot API'si herkese açık olarak belgelenmemiştir. Planınızın ve kuruluşunuzun politikasının ağ geçidi üzerinden kullanıma izin verdiğini doğrulayın. Bir Copilot lisansı tek kişiliktir.",
@@ -4083,6 +4100,8 @@
         "allRouters": "Tüm yönlendiriciler",
         "allModels": "Tüm modeller",
         "allTokens": "Tüm jetonlar",
+        "experiment": "Deney",
+        "allExperiments": "Tüm deneyler",
         "resetFilters": "Filtreleri sıfırla",
         "all": "Tümü",
         "success": "Başarı",

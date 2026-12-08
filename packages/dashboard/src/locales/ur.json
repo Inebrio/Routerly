@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP کلائنٹ",
+      "transportAriaLabel": "کنکشن",
+      "transport": {
+        "http": "نیٹ ورک (HTTP)",
+        "stdio": "مقامی (CLI)"
+      },
       "hints": {
         "claudeCode": "یہ ایک بار کہیں بھی چلائیں۔ Claude Code سرور کو <code>~/.claude.json</code> میں محفوظ کرتا ہے۔",
-        "claudeDesktop": "یہ <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں ڈالیں (Windows پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ کو دوبارہ شروع کریں۔ یہ CLI کو شروع کرتا ہے، لہذا <code>routerly</code> آپ کے PATH پر ہونا چاہیے۔",
+        "claudeDesktop": "اسے <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں رکھیں (ونڈوز پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ دوبارہ شروع کریں۔ Claude Desktop خود کسی ریموٹ URL تک نہیں پہنچ سکتا، اس لیے یہ <code>mcp-remote</code> کو مقامی پل کے طور پر چلاتا ہے: Node.js انسٹال ہونا چاہیے۔ اگر ایپ کو <code>npx</code> نہ ملے تو <code>command</code> کی جگہ اس کا مکمل پاتھ استعمال کریں (<code>which npx</code>، یا ونڈوز پر <code>where npx.cmd</code>)۔",
         "codex": "یہ <code>~/.codex/config.toml</code> میں ڈالیں۔ Codex ماحول سے ٹوکن پڑھتا ہے، لہذا جو شیل سے Codex شروع کریں اس سے export کریں۔",
         "opencode": "یہ <code>~/.config/opencode/opencode.json</code> میں ڈالیں۔",
         "openclaw": "یہ ایک بار چلائیں۔ OpenClaw sse ٹرانسپورٹ کو ترجیح دیتا ہے، جو Routerly نہیں دیتا، لہذا ٹرانسپورٹ واضح طور پر سیٹ کی جاتی ہے۔",
         "cursor": "یہ <code>~/.cursor/mcp.json</code> میں ڈالیں، یا <code>.cursor/mcp.json</code> میں اگر ایک پروجیکٹ تک محدود کریں۔",
         "cline": "یہ <code>~/.cline/mcp.json</code> میں ڈالیں، یا Cline پینل میں Configure MCP Servers میں پیسٹ کریں۔",
         "zed": "یہ آپ کے Zed <code>settings.json</code> میں ڈالیں، کسی دوسری سیاق و سباق سرور کے ساتھ۔",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> کھولیں (یا اگر یہ ویری ایبل سیٹ ہو تو <code>$CODEX_HOME/config.toml</code>)، یہ بلاک فائل کے آخر میں چسپاں کریں، پھر ChatGPT Desktop دوبارہ شروع کریں۔ ایپ یہ فائل Codex موڈ میں پڑھتی ہے؛ چیٹ موڈ شامل نہیں ہے۔"
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> کھولیں (یا اگر یہ ویری ایبل سیٹ ہو تو <code>$CODEX_HOME/config.toml</code>)، یہ بلاک فائل کے آخر میں چسپاں کریں، پھر ChatGPT Desktop دوبارہ شروع کریں۔ ایپ یہ فائل Codex موڈ میں پڑھتی ہے؛ چیٹ موڈ شامل نہیں ہے۔",
+        "stdio": "صرف اسی مشین پر کام کرتا ہے جہاں Routerly چل رہا ہے: کلائنٹ Routerly کا CLI چلاتا ہے جو وہیں ٹوکن کی جانچ کرتا ہے۔ اگر کلائنٹ کو <code>routerly</code> نہ ملے تو اس کا مکمل راستہ استعمال کریں (<code>which routerly</code>، یا Windows پر <code>where routerly</code>)۔"
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "دوبارہ لوڈ کرنے سے غیر محفوظ تبدیلیاں ختم ہو جاتی ہیں۔",
       "reload": "موجودہ ڈیٹا دوبارہ لوڈ کریں",
       "reloadFailed": "موجودہ ڈیٹا پڑھا نہیں جا سکا۔ دوبارہ کوشش کریں۔"
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "یہ پتہ صرف اسی مشین پر کام کرتا ہے جہاں Routerly چل رہا ہے۔ دوسرے آلات کو جوڑنے کے لیے <settingsLink>عوامی URL</settingsLink> سیٹ کریں ($t(settings.title) › $t(settings.tabs.general))۔",
+      "loopbackNoticeNoAccess": "یہ پتہ صرف اسی مشین پر کام کرتا ہے جہاں Routerly چل رہا ہے۔ کسی منتظم سے عوامی URL سیٹ کرنے کو کہیں ($t(settings.title) › $t(settings.tabs.general))۔",
+      "privateNotice": "یہ پتہ صرف آپ کے مقامی نیٹ ورک پر کام کرتا ہے۔ کہیں اور سے جڑنے کے لیے <settingsLink>عوامی URL</settingsLink> سیٹ کریں ($t(settings.title) › $t(settings.tabs.general)) یا ٹنل استعمال کریں؛ claude.ai کے ریموٹ کنیکٹر مقامی نیٹ ورک کے پتے تک نہیں پہنچ سکتے۔",
+      "privateNoticeNoAccess": "یہ پتہ صرف آپ کے مقامی نیٹ ورک پر کام کرتا ہے اور claude.ai کے ریموٹ کنیکٹر اس تک نہیں پہنچ سکتے۔ کسی منتظم سے عوامی URL سیٹ کرنے ($t(settings.title) › $t(settings.tabs.general)) یا ٹنل استعمال کرنے کو کہیں۔",
+      "insecureNotice": "یہ پتہ سادہ HTTP استعمال کرتا ہے، اس لیے ٹوکن کھلے متن میں جاتا ہے۔ https والا <settingsLink>عوامی URL</settingsLink> سیٹ کریں ($t(settings.title) › $t(settings.tabs.general))۔",
+      "insecureNoticeNoAccess": "یہ پتہ سادہ HTTP استعمال کرتا ہے، اس لیے ٹوکن کھلے متن میں جاتا ہے۔ کسی منتظم سے https والا عوامی URL سیٹ کرنے کو کہیں ($t(settings.title) › $t(settings.tabs.general))۔"
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "آپ کے ٹوکنز میں سے ایک کے ساتھ۔ ٹوکن بنانا پہلے سے قیمت کے ساتھ ایک ہی snipper دکھاتا ہے۔",
         "otherClient": "کوئی دوسرا کلائنٹ",
         "httpInstructionsPre": "HTTP پر، اسے اس اختتام پر اشارہ کریں اور توثیق کریں",
-        "httpInstructionsPost": "۔ یہ JSON-RPC 2.0 بھی ہے Streamable HTTP۔",
-        "stdioInstructionsPre": "Stdio پر، CLI یہ پل کرتا ہے اور آپ کے ٹوکن کو پاس کرتا ہے۔ براہ راست سروس چلا رہے ہیں؟ سیٹ کریں",
-        "stdioInstructionsAnd": "اور",
-        "stdioInstructionsPost": "خود۔"
+        "httpInstructionsPost": "۔ یہ JSON-RPC 2.0 بھی ہے Streamable HTTP۔"
       },
       "newToken": {
         "backToMcp": "MCP پر واپس",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "کلائنٹ منسلک کریں",
           "hint": "آپ جو کلائنٹ تار کر رہے ہیں منتخب کریں۔ Snippet پہلے سے اس ٹوکن کے ساتھ ہے۔"
-        },
-        "bridgeSection": {
-          "title": "یا مقامی پل استعمال کریں",
-          "hint": "جو کلائنٹ صرف stdio بولتا ہے، CLI یہ پل کرتا ہے اور آپ کے ٹوکن کو پاس کرتا ہے۔"
         },
         "doneButton": "ہو گیا",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "کلائنٹ سے رابطہ کریں",
           "hint": "وہ کلائنٹ منتخب کریں جسے آپ کنیکٹ کر رہے ہیں۔ اس اسنیپٹ میں یہ ٹوکن پہلے سے موجود ہے۔"
-        },
-        "bridgeSection": {
-          "title": "stdio پر پل",
-          "hint": "ان کلائنٹس کے لیے جو صرف stdio بولتے ہیں، CLI سروس سے پل کا کام کرتا ہے اور ٹوکن پاس کرتا ہے۔"
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "کاپی کریں",
         "hostAndPort": "میزبان اور پورٹ",
         "version": "ورژن",
-        "uptime": "اپ ٹائم"
+        "uptime": "اپ ٹائم",
+        "browsingFrom": "وہ پتہ جہاں سے آپ براؤز کر رہے ہیں"
       },
       "runtime": {
         "heading": "رن ٹائم سیٹنگز",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "زیادہ سے زیادہ سائز (MB)",
         "retentionHint": "استعمال/بلنگ کی تاریخ اس سے پرانے ہے یا یہ سائز سے زیادہ ہے، فعال لاگ سے ڈاؤن ہو جاتے ہیں۔ دونوں کو خالی چھوڑیں برقرار رکھنے کے لیے کوئی حد نہیں۔",
         "traceContentRetention": "قید شدہ متن کی محفوظ کاری (گھنٹے)",
-        "traceContentRetentionHint": "ٹریز میں کیپچر کیے گئے پرامپٹ اور ردعمل کا متن خودکار طور پر حذف ہونے سے پہلے کتنے عرصے تک رکھا جائے۔ ڈیفالٹ 24۔ 0 = کبھی محفوظ نہ کریں۔ اگر آپ اسے کم کرتے ہیں تو پرانا متن ایک منٹ کے اندر حذف ہو جائے گا۔"
+        "traceContentRetentionHint": "ٹریز میں کیپچر کیے گئے پرامپٹ اور ردعمل کا متن خودکار طور پر حذف ہونے سے پہلے کتنے عرصے تک رکھا جائے۔ ڈیفالٹ 24۔ 0 = کبھی محفوظ نہ کریں۔ اگر آپ اسے کم کرتے ہیں تو پرانا متن ایک منٹ کے اندر حذف ہو جائے گا۔",
+        "useDetectedUrl": "یہ پتہ استعمال کریں",
+        "detectedUrlLoopback": "آپ اسی مشین سے براؤز کر رہے ہیں، اس لیے تجویز کرنے کو کوئی نیٹ ورک پتہ نہیں: ڈیش بورڈ کسی دوسرے آلے سے کھولیں یا پتہ لکھیں۔"
       },
       "internationalization": {
         "heading": "بین الاقوامی کاری",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بجٹ – کوٹہ حد کے قریب",
+        "quotaExhausted": "بجٹ – کوٹہ ختم",
+        "quotaReset": "بجٹ – کوٹہ ری سیٹ",
         "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے",
         "quotaRateExceeded": "بجٹ – آخری 60 منٹ میں کوٹہ ٹوکن",
         "cacheWritesExceeded": "بجٹ – کیش لکھائی سے تجاوز"
@@ -2965,7 +2971,18 @@
             "unknown": "قیمت نہیں اور مقرر نہیں"
           }
         },
-        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔"
+        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔",
+        "alerts": {
+          "title": "حد کے انتباہات",
+          "hint": "کوٹہ واقعات کے سبسکرائب شدہ چینلز کو مطلع کرتا ہے، کوٹہ ختم ہونے اور ری سیٹ ہونے پر بھی۔ صرف سبسکرپشن ونڈوز (5 گھنٹے، 7 دن)۔",
+          "percent": "فیصد",
+          "empty": "کوئی حد کا انتباہ نہیں",
+          "add": "حد شامل کریں",
+          "remove": "حد ہٹائیں",
+          "range": "1 سے 100 تک ایک مکمل عدد درج کریں",
+          "duplicate": "یہ حد پہلے سے موجود ہے",
+          "invalid": "حد کے انتباہات چیک کریں"
+        }
       },
       "copilot": {
         "termsNote": "غیر سرکاری انضمام: Copilot API کی عوامی دستاویزات موجود نہیں۔ تصدیق کریں کہ آپ کا پلان اور ادارے کی پالیسی گیٹ وے کے ذریعے استعمال کی اجازت دیتے ہیں۔ ایک Copilot لائسنس ایک شخص کے لیے ہے۔",
@@ -4083,6 +4100,8 @@
         "allRouters": "تمام روٹرز",
         "allModels": "تمام ماڈلز",
         "allTokens": "تمام ٹوکنز",
+        "experiment": "تجربہ",
+        "allExperiments": "تمام تجربات",
         "resetFilters": "فلٹرز ری سیٹ کریں",
         "all": "تمام",
         "success": "کامیابی",

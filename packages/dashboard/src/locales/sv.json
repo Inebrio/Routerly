@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP-klient",
+      "transportAriaLabel": "Anslutning",
+      "transport": {
+        "http": "Nätverk (HTTP)",
+        "stdio": "Lokal (CLI)"
+      },
       "hints": {
         "claudeCode": "Kör detta en gång, var som helst. Claude Code lagrar servern i <code>~/.claude.json</code>.",
-        "claudeDesktop": "Sätt detta i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), starta sedan om appen. Den startar CLI, så <code>routerly</code> måste finnas på din PATH.",
+        "claudeDesktop": "Lägg in detta i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) och starta om appen. Claude Desktop kan inte nå en extern URL på egen hand, så det startar <code>mcp-remote</code> som en lokal brygga: Node.js måste vara installerat. Om appen inte hittar <code>npx</code>, ersätt <code>command</code> med dess absoluta sökväg (<code>which npx</code>, eller <code>where npx.cmd</code> på Windows).",
         "codex": "Sätt detta i <code>~/.codex/config.toml</code>. Codex läser denna token från miljön, så exportera den i skalet du startar Codex från.",
         "opencode": "Sätt detta i <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Kör detta en gång. OpenClaw blir standard till sse-transporten, vilket Routerly inte serverar, så transporten är inställd explicit.",
         "cursor": "Sätt detta i <code>~/.cursor/mcp.json</code>, eller i <code>.cursor/mcp.json</code> för att begränsa det till ett projekt.",
         "cline": "Sätt detta i <code>~/.cline/mcp.json</code>, eller klistra in det i Konfigurera MCP-servrar i Cline-panelen.",
         "zed": "Sätt detta i dina Zed <code>settings.json</code>, tillsammans med alla andra kontextservrar.",
-        "chatgptDesktop": "Öppna <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code> om variabeln är satt), klistra in det här blocket i slutet av filen och starta om ChatGPT Desktop. Appen läser filen i Codex-läget; chattläget omfattas inte."
+        "chatgptDesktop": "Öppna <code>~/.codex/config.toml</code> (eller <code>$CODEX_HOME/config.toml</code> om variabeln är satt), klistra in det här blocket i slutet av filen och starta om ChatGPT Desktop. Appen läser filen i Codex-läget; chattläget omfattas inte.",
+        "stdio": "Fungerar bara på datorn där Routerly körs: klienten startar Routerlys CLI, som kontrollerar token där. Om klienten inte hittar <code>routerly</code>, använd den absoluta sökvägen (<code>which routerly</code>, eller <code>where routerly</code> i Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Att läsa in igen kastar de osparade ändringarna.",
       "reload": "Läs in aktuella data igen",
       "reloadFailed": "Det gick inte att läsa aktuella data. Försök igen."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Den här adressen fungerar bara på datorn där Routerly körs. Ange den <settingsLink>offentliga URL:en</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) så att andra enheter kan ansluta.",
+      "loopbackNoticeNoAccess": "Den här adressen fungerar bara på datorn där Routerly körs. Be en administratör att ange den offentliga URL:en ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Den här adressen fungerar bara i ditt lokala nätverk. För att ansluta från andra platser, ange den <settingsLink>offentliga URL:en</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) eller använd en tunnel; fjärranslutningar i claude.ai når inte en adress i ett lokalt nätverk.",
+      "privateNoticeNoAccess": "Den här adressen fungerar bara i ditt lokala nätverk, och fjärranslutningar i claude.ai når den inte. Be en administratör att ange den offentliga URL:en ($t(settings.title) › $t(settings.tabs.general)) eller använda en tunnel.",
+      "insecureNotice": "Den här adressen använder vanlig HTTP, så token skickas i klartext. Ange en <settingsLink>offentlig URL</settingsLink> med https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Den här adressen använder vanlig HTTP, så token skickas i klartext. Be en administratör att ange en offentlig URL med https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "med en av dina tokens. Att skapa en token visar samma snippet med värdet redan inmatat.",
         "otherClient": "Vilken annan klient som helst",
         "httpInstructionsPre": "Över HTTP pekar du denna slutpunkt och autentiserar med",
-        "httpInstructionsPost": ". Det är JSON-RPC 2.0 över strömbar HTTP.",
-        "stdioInstructionsPre": "Över stdio binder CLI den och överför din token. Kör tjänsten direkt istället? Ställ in",
-        "stdioInstructionsAnd": "och",
-        "stdioInstructionsPost": "själv."
+        "httpInstructionsPost": ". Det är JSON-RPC 2.0 över strömbar HTTP."
       },
       "newToken": {
         "backToMcp": "Tillbaka till MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Anslut en klient",
           "hint": "Välj klienten du kopplar upp. Snippeten bär redan denna token."
-        },
-        "bridgeSection": {
-          "title": "Eller använd den lokala bron",
-          "hint": "För en klient som bara talar stdio binder CLI den och överför din token."
         },
         "doneButton": "Färdig",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Anslut en klient",
           "hint": "Välj den klient du kopplar in. Koden innehåller redan denna token."
-        },
-        "bridgeSection": {
-          "title": "Brygga över stdio",
-          "hint": "För klienter som endast kommunicerar via stdio fungerar CLI som brygga till tjänsten och skickar token vidare."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Kopiera",
         "hostAndPort": "Värd och port",
         "version": "Version",
-        "uptime": "Drifttid"
+        "uptime": "Drifttid",
+        "browsingFrom": "Adressen du surfar från"
       },
       "runtime": {
         "heading": "Runtime-inställningar",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Maximal storlek (MB)",
         "retentionHint": "Användnings-/faktureringshistorik som är äldre än denna tid eller överskrider denna storlek, tas bort från den aktiva loggen. Lämna båda tomma för ingen bevarandebegränsning.",
         "traceContentRetention": "Behållningstid för insamlad text (timmar)",
-        "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut."
+        "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut.",
+        "useDetectedUrl": "Använd den här adressen",
+        "detectedUrlLoopback": "Du surfar från den här datorn, så det finns ingen nätverksadress att föreslå: öppna instrumentpanelen från en annan enhet eller skriv adressen."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "System – Avstängning",
         "systemUpdateAvailable": "System – Uppdatering tillgänglig",
         "systemPermissionsUnsafe": "System – Osäkra filrättigheter",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Kvot nära gränsen",
+        "quotaExhausted": "Budget – Kvot slut",
+        "quotaReset": "Budget – Kvot återställd",
         "quotaConsumptionHigh": "Budget – Hög kvotförbrukning",
         "quotaRateExceeded": "Budget – Kvottokens de senaste 60 minuterna",
         "cacheWritesExceeded": "Budget – Cacheskrivningar överskridna"
@@ -2965,7 +2971,18 @@
             "unknown": "Inget pris och inte satt"
           }
         },
-        "readingsMoved": "Aktuella avläsningar och eventuell paus på grund av leverantörens gräns finns på <pageLink>anslutningssidan</pageLink>."
+        "readingsMoved": "Aktuella avläsningar och eventuell paus på grund av leverantörens gräns finns på <pageLink>anslutningssidan</pageLink>.",
+        "alerts": {
+          "title": "Tröskelvarningar",
+          "hint": "Meddelar kanalerna som prenumererar på kvothändelser, även när kvoten tar slut och återställs. Endast abonnemangsfönster (5 timmar, 7 dagar).",
+          "percent": "Procent",
+          "empty": "Inga tröskelvarningar",
+          "add": "Lägg till tröskel",
+          "remove": "Ta bort tröskel",
+          "range": "Ange ett heltal från 1 till 100",
+          "duplicate": "Tröskeln finns redan",
+          "invalid": "Kontrollera tröskelvarningarna"
+        }
       },
       "copilot": {
         "termsNote": "Inofficiell integration: Copilots API är inte offentligt dokumenterat. Kontrollera att din plan och organisationens policy tillåter användning via en gateway. En Copilot-licens gäller en person.",
@@ -4083,6 +4100,8 @@
         "allRouters": "Alla routrar",
         "allModels": "Alla modeller",
         "allTokens": "Alla tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alla experiment",
         "resetFilters": "Återställ filter",
         "all": "Alla",
         "success": "Framgång",

@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "کلاینت MCP",
+      "transportAriaLabel": "اتصال",
+      "transport": {
+        "http": "شبکه (HTTP)",
+        "stdio": "محلی (CLI)"
+      },
       "hints": {
         "claudeCode": "این را یک‌بار، هر جا اجرا کنید. Claude Code سرور را در <code>~/.claude.json</code> ذخیره می‌کند.",
-        "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (در ویندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) قرار دهید، سپس برنامه را دوباره راه‌اندازی کنید. این CLI را اجرا می‌کند، بنابراین <code>routerly</code> باید در PATH شما باشد.",
+        "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> بگذارید (در ویندوز: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) و سپس برنامه را دوباره راه‌اندازی کنید. Claude Desktop نمی‌تواند خودش به یک URL از راه دور دسترسی داشته باشد، بنابراین <code>mcp-remote</code> را به‌عنوان یک پل محلی اجرا می‌کند: Node.js باید نصب باشد. اگر برنامه <code>npx</code> را پیدا نکرد، <code>command</code> را با مسیر مطلق آن جایگزین کنید (<code>which npx</code>، یا در ویندوز <code>where npx.cmd</code>).",
         "codex": "این را در <code>~/.codex/config.toml</code> قرار دهید. Codex توکن را از محیط می‌خواند، بنابراین آن را در شلی که Codex را از آن شروع می‌کنید صادر کنید.",
         "opencode": "این را در <code>~/.config/opencode/opencode.json</code> قرار دهید.",
         "openclaw": "این را یک‌بار اجرا کنید. OpenClaw به‌طور پیش‌فرض از انتقال sse استفاده می‌کند که روترلی آن را ارائه نمی‌دهد، بنابراین انتقال به‌صراحت تنظیم می‌شود.",
         "cursor": "این را در <code>~/.cursor/mcp.json</code>، یا در <code>.cursor/mcp.json</code> برای محدود کردن به یک پروژه قرار دهید.",
         "cline": "این را در <code>~/.cline/mcp.json</code> قرار دهید، یا آن را در Configure MCP Servers در پنل Cline جای‌گذاری کنید.",
         "zed": "این را در <code>settings.json</code> زد خود، در کنار هر سرور زمینه دیگر قرار دهید.",
-        "chatgptDesktop": "<code>~/.codex/config.toml</code> را باز کنید (یا <code>$CODEX_HOME/config.toml</code> اگر این متغیر تنظیم شده باشد)، این بلوک را به انتهای فایل بچسبانید و ChatGPT Desktop را دوباره راه‌اندازی کنید. برنامه این فایل را در حالت Codex می‌خواند؛ حالت گفتگو پوشش داده نمی‌شود."
+        "chatgptDesktop": "<code>~/.codex/config.toml</code> را باز کنید (یا <code>$CODEX_HOME/config.toml</code> اگر این متغیر تنظیم شده باشد)، این بلوک را به انتهای فایل بچسبانید و ChatGPT Desktop را دوباره راه‌اندازی کنید. برنامه این فایل را در حالت Codex می‌خواند؛ حالت گفتگو پوشش داده نمی‌شود.",
+        "stdio": "فقط روی دستگاهی کار می‌کند که Routerly روی آن اجرا می‌شود: کلاینت CLI مربوط به Routerly را اجرا می‌کند که توکن را همان‌جا بررسی می‌کند. اگر کلاینت <code>routerly</code> را پیدا نکرد، از مسیر کامل آن استفاده کنید (<code>which routerly</code>، یا <code>where routerly</code> در Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "بارگیری دوباره تغییرات ذخیره‌نشده را کنار می‌گذارد.",
       "reload": "بارگیری دوبارهٔ داده‌های فعلی",
       "reloadFailed": "داده‌های فعلی خوانده نشد. دوباره تلاش کنید."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "این نشانی فقط روی دستگاهی کار می‌کند که Routerly روی آن اجرا می‌شود. <settingsLink>نشانی عمومی</settingsLink> را تعیین کنید ($t(settings.title) › $t(settings.tabs.general)) تا دستگاه‌های دیگر بتوانند متصل شوند.",
+      "loopbackNoticeNoAccess": "این نشانی فقط روی دستگاهی کار می‌کند که Routerly روی آن اجرا می‌شود. از یک مدیر بخواهید نشانی عمومی را تعیین کند ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "این نشانی فقط در شبکهٔ محلی شما کار می‌کند. برای اتصال از جای دیگر، <settingsLink>نشانی عمومی</settingsLink> را تعیین کنید ($t(settings.title) › $t(settings.tabs.general)) یا از تونل استفاده کنید؛ رابط‌های راه دور claude.ai به نشانی شبکهٔ محلی نمی‌رسند.",
+      "privateNoticeNoAccess": "این نشانی فقط در شبکهٔ محلی شما کار می‌کند و رابط‌های راه دور claude.ai به آن نمی‌رسند. از یک مدیر بخواهید نشانی عمومی را تعیین کند ($t(settings.title) › $t(settings.tabs.general)) یا از تونل استفاده کند.",
+      "insecureNotice": "این نشانی از HTTP ساده استفاده می‌کند، پس توکن به‌صورت متن آشکار منتقل می‌شود. یک <settingsLink>نشانی عمومی</settingsLink> با https تعیین کنید ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "این نشانی از HTTP ساده استفاده می‌کند، پس توکن به‌صورت متن آشکار منتقل می‌شود. از یک مدیر بخواهید یک نشانی عمومی با https تعیین کند ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "را با یکی از توکن‌های خود جایگزین کنید. ایجاد یک توکن همان قطعه کد را با مقدار از پیش وارد‌شده نشان می‌دهد.",
         "otherClient": "هر کلاینت دیگر",
         "httpInstructionsPre": "از طریق HTTP، آن را به این نقطه پایانی اشاره دهید و با",
-        "httpInstructionsPost": "احراز هویت کنید. این JSON-RPC 2.0 روی Streamable HTTP است.",
-        "stdioInstructionsPre": "از طریق stdio، CLI آن را پل می‌زند و توکن شما را عبور می‌دهد. آیا سرویس را مستقیماً اجرا می‌کنید؟",
-        "stdioInstructionsAnd": "و",
-        "stdioInstructionsPost": "را خود تنظیم کنید."
+        "httpInstructionsPost": "احراز هویت کنید. این JSON-RPC 2.0 روی Streamable HTTP است."
       },
       "newToken": {
         "backToMcp": "بازگشت به MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "اتصال یک کلاینت",
           "hint": "کلاینتی که در حال سیم‌کشی آن هستید را انتخاب کنید. قطعه کد از قبل این توکن را دارد."
-        },
-        "bridgeSection": {
-          "title": "یا از پل محلی استفاده کنید",
-          "hint": "برای کلاینتی که فقط stdio را می‌فهمد، CLI آن را پل می‌زند و توکن شما را عبور می‌دهد."
         },
         "doneButton": "پایان",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "اتصال یک کلاینت",
           "hint": "کلاینتی را که در حال راه‌اندازی هستید انتخاب کنید. قطعه کد قبلاً این توکن را دارد."
-        },
-        "bridgeSection": {
-          "title": "پل زدن از طریق stdio",
-          "hint": "برای کلاینت‌هایی که فقط stdio دارند، CLI به سرویس پل می‌زند و توکن را منتقل می‌کند."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "کپی",
         "hostAndPort": "میزبان و درگاه",
         "version": "نسخه",
-        "uptime": "زمان فعالیت"
+        "uptime": "زمان فعالیت",
+        "browsingFrom": "نشانی‌ای که از آن مرور می‌کنید"
       },
       "runtime": {
         "heading": "تنظیمات زمان اجرا",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "حداکثر اندازه (مگابایت)",
         "retentionHint": "تاریخچه مصرف/صورت‌حساب قدیمی‌تر از این تعداد روز، یا بیشتر از این اندازه، از گزارش فعال حذف می‌شود. برای عدم محدودیت نگهداری، هر دو را خالی بگذارید.",
         "traceContentRetention": "مدت نگهداری متن ضبط‌شده (ساعت)",
-        "traceContentRetentionHint": "مدت زمانی که متن درخواست و پاسخ ضبط‌شده در ردپاها نگهداری می‌شود تا به طور خودکار حذف شود. پیش‌فرض ۲۴ ساعت است. ۰ = هرگز ذخیره نمی‌شود. وقتی این مقدار را کاهش می‌دهید، متن‌های قدیمی‌تر ظرف یک دقیقه حذف می‌شوند."
+        "traceContentRetentionHint": "مدت زمانی که متن درخواست و پاسخ ضبط‌شده در ردپاها نگهداری می‌شود تا به طور خودکار حذف شود. پیش‌فرض ۲۴ ساعت است. ۰ = هرگز ذخیره نمی‌شود. وقتی این مقدار را کاهش می‌دهید، متن‌های قدیمی‌تر ظرف یک دقیقه حذف می‌شوند.",
+        "useDetectedUrl": "استفاده از این نشانی",
+        "detectedUrlLoopback": "شما از همین دستگاه مرور می‌کنید، پس نشانی شبکه‌ای برای پیشنهاد وجود ندارد: داشبورد را از دستگاه دیگری باز کنید یا نشانی را بنویسید."
       },
       "internationalization": {
         "heading": "بین‌المللی‌سازی",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بودجه – سهمیه نزدیک به حد",
+        "quotaExhausted": "بودجه – سهمیه تمام شد",
+        "quotaReset": "بودجه – سهمیه بازنشانی شد",
         "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است",
         "quotaRateExceeded": "بودجه – توکن‌های سهمیه در ۶۰ دقیقه اخیر",
         "cacheWritesExceeded": "بودجه – نوشتن در حافظه نهان بیش از حد شد"
@@ -2965,7 +2971,18 @@
             "unknown": "بدون قیمت و تنظیم‌نشده"
           }
         },
-        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است."
+        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است.",
+        "alerts": {
+          "title": "هشدارهای آستانه",
+          "hint": "به کانال‌های مشترک رویدادهای سهمیه اطلاع می‌دهد، همچنین هنگام اتمام و بازنشانی سهمیه. فقط پنجره‌های اشتراک (۵ ساعت، ۷ روز).",
+          "percent": "درصد",
+          "empty": "هیچ هشدار آستانه‌ای نیست",
+          "add": "افزودن آستانه",
+          "remove": "حذف آستانه",
+          "range": "یک عدد صحیح از ۱ تا ۱۰۰ وارد کنید",
+          "duplicate": "این آستانه از قبل وجود دارد",
+          "invalid": "هشدارهای آستانه را بررسی کنید"
+        }
       },
       "copilot": {
         "termsNote": "یکپارچه‌سازی غیررسمی: API کوپایلت مستندسازی عمومی ندارد. بررسی کنید که طرح شما و سیاست سازمانتان استفاده از طریق درگاه را مجاز بداند. هر مجوز Copilot برای یک نفر است.",
@@ -4083,6 +4100,8 @@
         "allRouters": "همه روترها",
         "allModels": "همه مدل‌ها",
         "allTokens": "همه توکن‌ها",
+        "experiment": "آزمایش",
+        "allExperiments": "همه آزمایش‌ها",
         "resetFilters": "بازنشانی فیلترها",
         "all": "همه",
         "success": "موفق",

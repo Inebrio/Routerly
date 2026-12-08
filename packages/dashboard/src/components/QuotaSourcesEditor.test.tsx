@@ -121,11 +121,74 @@ describe('quota weights (ROUT-1258, ROUT-1137)', () => {
       cacheWrite: { value: 1.25, origin: 'price' },
     }] });
     render(<QuotaSourcesEditor value={{}} onChange={vi.fn()} connectionId="conn-1" />);
-    fireEvent.click(screen.getByText(t('common.advancedSettings')));
+    fireEvent.click(within(screen.getByTestId('advanced-settings-quota-weights')).getByText(t('common.advancedSettings')));
     const table = await screen.findByTestId('quota-weights-effective');
     expect(within(table).getByText('gpt-x')).toBeTruthy();
     expect(within(table).getByText(t('connections.form.quota.weights.origin.set'))).toBeTruthy();
     expect(within(table).getAllByText(t('connections.form.quota.weights.origin.price'))).toHaveLength(2);
     expect(within(table).getByText(t('connections.form.quota.weights.origin.unknown'))).toBeTruthy();
+  });
+});
+
+describe('quota alert thresholds (ROUT-1296)', () => {
+  const field = (i: number) => screen.getAllByLabelText(t('connections.form.quota.alerts.percent'))[i] as HTMLInputElement;
+  it('saves the set percentages sorted, without empties or repeats; none set = not sent', () => {
+    expect(quotaForSave({ alertAt: [80, NaN, 50] })).toEqual({ alertAt: [50, 80] });
+    expect(quotaForSave({ alertAt: [NaN] })).toBeNull();
+    expect(quotaForSave({ alertAt: [] })).toBeNull();
+    expect(quotaForSave({ freeWindow: 'daily', alertAt: [90] })).toEqual({ freeWindow: 'daily', alertAt: [90] });
+  });
+  it('blocks save for a value outside 1-100, not whole, repeated, unreadable or past 10', () => {
+    for (const bad of [[0], [101], [50.5], [50, 50], [-1], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]]) expect(quotaSourcesInvalid({ alertAt: bad })).toBe(true);
+    expect(quotaSourcesInvalid({ alertAt: [50, 80, NaN] })).toBe(false);
+  });
+  it('adds and removes thresholds; removing the last one drops alertAt', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<QuotaSourcesEditor value={{ freeWindow: 'daily' }} onChange={onChange} />);
+    fireEvent.click(within(screen.getByTestId('advanced-settings-quota-alerts')).getByText(t('common.advancedSettings')));
+    expect(screen.getByText(t('connections.form.quota.alerts.empty'))).toBeTruthy();
+    fireEvent.click(screen.getByText(t('connections.form.quota.alerts.add')));
+    expect(onChange).toHaveBeenLastCalledWith({ freeWindow: 'daily', alertAt: [NaN] });
+    rerender(<QuotaSourcesEditor value={{ freeWindow: 'daily', alertAt: [NaN] }} onChange={onChange} />);
+    fireEvent.change(field(0), { target: { value: '50' } });
+    expect(onChange).toHaveBeenLastCalledWith({ freeWindow: 'daily', alertAt: [50] });
+    rerender(<QuotaSourcesEditor value={{ freeWindow: 'daily', alertAt: [50] }} onChange={onChange} />);
+    fireEvent.click(screen.getByLabelText(t('connections.form.quota.alerts.remove')));
+    expect(onChange).toHaveBeenLastCalledWith({ freeWindow: 'daily' });
+  });
+  it('opens by itself with saved thresholds and shows the error under the wrong field', () => {
+    render(<QuotaSourcesEditor value={{ alertAt: [50, 0, 50] }} onChange={vi.fn()} />);
+    expect(field(0).value).toBe('50');
+    const alerts = screen.getAllByRole('alert').map(a => a.textContent);
+    expect(alerts).toEqual([t('connections.form.quota.alerts.range'), t('connections.form.quota.alerts.duplicate')]);
+  });
+  it('with the limit headers off the thresholds are kept but locked, like the header max age (ROUT-1091)', () => {
+    render(<QuotaSourcesEditor value={{ header: false, alertAt: [50] }} onChange={vi.fn()} />);
+    expect(field(0).disabled).toBe(true);
+    expect(screen.queryByText(t('connections.form.quota.alerts.add'))).toBeNull();
+    expect(screen.queryByLabelText(t('connections.form.quota.alerts.remove'))).toBeNull();
+  });
+  it('an unreadable entry is kept as invalid, not dropped', () => {
+    const onChange = vi.fn();
+    render(<QuotaSourcesEditor value={{ alertAt: [50] }} onChange={onChange} />);
+    const input = field(0);
+    Object.defineProperty(input, 'validity', { value: { badInput: true } });
+    fireEvent.change(input, { target: { value: '' } });
+    expect(onChange).toHaveBeenLastCalledWith({ alertAt: [-1] });
+  });
+  it('a server message on an index shows under the row holding that saved value', () => {
+    render(<QuotaSourcesEditor value={{ alertAt: [80, 50] }} onChange={vi.fn()} serverErrors={{ 'quota.alertAt.1': 'Too high' }} />);
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(within(rows[0]!).getByRole('alert').textContent).toBe('Too high');
+  });
+  it('hides Add at 10 rows', () => {
+    render(<QuotaSourcesEditor value={{ alertAt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }} onChange={vi.fn()} />);
+    expect(screen.queryByText(t('connections.form.quota.alerts.add'))).toBeNull();
+  });
+  it('read-only (no connections:manage): no add or remove, fields locked', () => {
+    render(<QuotaSourcesEditor value={{ alertAt: [50] }} onChange={vi.fn()} readOnly />);
+    expect(field(0).disabled).toBe(true);
+    expect(screen.queryByText(t('connections.form.quota.alerts.add'))).toBeNull();
+    expect(screen.queryByLabelText(t('connections.form.quota.alerts.remove'))).toBeNull();
   });
 });

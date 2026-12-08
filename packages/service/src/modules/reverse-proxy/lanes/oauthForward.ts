@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
+import { outputTokensPerSec } from '@routerly/shared';
 import { protocolError, retryAfterHeaders, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
@@ -57,6 +58,8 @@ export interface PassthroughOptions {
   onAccepted?: (() => void) | undefined;
 }
 
+/** First output event and output events of a streamed answer, as the tap measured them (ROUT-1297). */
+const streamedOf = (u: TappedUsage) => (u.ttftMs !== undefined ? { ttftMs: u.ttftMs, outputChunks: u.outputChunks ?? 0 } : {});
 const cacheOf = (u: TappedUsage) => readCacheUsage({ cache_read_input_tokens: u.cachedInputTokens, cache_creation_input_tokens: u.cacheCreationInputTokens });
 
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
@@ -68,12 +71,15 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
   }
   const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, u.cachedInputTokens, u.cacheCreationInputTokens);
   const rates = model.cost && ratesFor(model.cost, u.inputTokens);
+  const speed = outputTokensPerSec({ ...u, latencyMs, outcome: 'success' });
   trace.emit({
     panel: 'response',
     message: 'model:success',
     details: {
       modelId: model.id, inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
+      ...streamedOf(u),
+      ...('value' in speed ? { tokensPerSec: speed.value } : {}),
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
     },
@@ -296,6 +302,7 @@ export async function forwardAnthropicOAuth(
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
+      ...streamedOf(u),
     }).catch(() => {});
   };
 
@@ -408,6 +415,7 @@ export async function forwardAnthropicApiKey(
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
+      ...streamedOf(u),
     }).catch(() => {});
   };
 

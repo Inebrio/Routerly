@@ -77,6 +77,13 @@ describe('guardrails module', () => {
     expect(pipeline.orderedFor('response.postprocess').map((p) => p.id)).toContain('guardrail.response')
   })
 
+  it('passes the traceId of the request to the guardrail checks, auxiliary kept (ROUT-1297)', async () => {
+    checkGuardrailsMock.mockResolvedValue({ evaluated: [], triggered: undefined })
+    const p = await requestProcessor()
+    await p.run(baseCtx({ router: { id: 'p1', guardrails: { rules: [{ type: 'topic' }] } } as any, auxiliary: 'title' } as any))
+    expect(checkGuardrailsMock.mock.calls[0]![3]).toMatchObject({ traceId: 't1', auxiliary: 'title' })
+  })
+
   it('hard-blocks a non-streaming request without touching the response headers', async () => {
     checkGuardrailsMock.mockResolvedValue({ evaluated: [], triggered: 'rule1', block: true, log: false })
     const proc = await requestProcessor()

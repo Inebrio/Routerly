@@ -290,7 +290,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`header | declared | measured`) and a `(stale)` marker; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `pause`). See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights, `alertAt`: percentages 1-100 that raise an alert, e.g. `--quota '{"declared":[...],"alertAt":[50,80]}'`; `edit --quota` replaces the whole quota, so a field left out is removed) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section with `Alerts at: 50%, 80%` or `Alerts: off`; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`header | declared | measured`) and a `(stale)` marker; it first prints the same `Alerts at: …` / `Alerts: off` line; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `alertAt`, `pause`). See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -1203,7 +1203,7 @@ Shows how the call configuration decided one call: the tier and its source, each
 routerly report call <id> [--json]
 ```
 
-Summarizes one call (record id or trace id; needs `report:read`) in four sections: **Request** (model asked or automatic, messages, tools, input tokens counted by the provider, Routerly's estimates before and after optimizers and compactor, effort and output limit asked), **Decision** (served model, whether the router changed it, the reason code and the deciding policy, tier, settings applied and skipped, and with fixed effort per task on where the effort came from, e.g. `effort kept from the task`), **Response** (outcome, output tokens, stop reason, tool calls, provider time, routing time) and **Cost** (cost, or `Subscription: paid by quota` with the quota readings, never `$0`; optimizer and compactor savings with their percentage; cache; comparison with the requested model, or why it is not available; the routing calls with purpose, model, tokens, cost and policy weight). A routing, guardrail, judge or compaction call describes only itself and names the client request it belongs to. Unknown values print `n/a` or `unknown`. `--json` prints the summary computed by the service, the same as `summary` in `GET /api/usage/:id`.
+Summarizes one call (record id or trace id; needs `report:read`) in four sections: **Request** (model asked or automatic, messages, tools, input tokens counted by the provider, Routerly's estimates before and after optimizers and compactor, effort and output limit asked), **Decision** (served model, whether the router changed it, the reason code and the deciding policy, tier, settings applied and skipped, and with fixed effort per task on where the effort came from, e.g. `effort kept from the task`), **Response** (outcome, output tokens, stop reason, tool calls, then one line `Total X ms, provider Y ms, first token Z ms, generation N tok/s, routing W ms (sum of its calls)`) and **Cost** (cost, or `Subscription: paid by quota` with the quota readings, never `$0`; optimizer and compactor savings with their percentage; cache; comparison with the requested model, or why it is not available; the routing calls with purpose, model, tokens, cost and policy weight; `Request total $X USD over N calls`, with `(plus subscription quota)` and `(partial: some costs unknown)` when they apply, or `Request total: subscription quota only` when nothing else was paid). A value that cannot be computed says why in words instead of a number: the total `not available: trace not recorded` (or, on Routerly's own calls, `the total is on the client request`), the first token `not streamed`, `not measured by this lane` or `no output`, the generation speed `not available: not streamed`, `tokens not reported by the provider`, `no output`, `first token not measured by this lane`, `the answer arrived in a single chunk` or `not recorded (call written before 0.6.2)`. The speed counts output tokens only, over the time after the first output chunk (see [Latency and speed of a call](../api/management.md#call-latency-speed)). The estimate line ends with `(partial: images, documents or redacted thinking not counted)` when the request carried content the estimate cannot count. A routing, guardrail, judge or compaction call describes only itself, with the same timing line, and names the client request it belongs to. Unknown values print `n/a` or `unknown`. `--json` prints the summary computed by the service, the same as `summary` in `GET /api/usage/:id`.
 
 #### `routerly report tool-loop <id>`
 
@@ -3801,6 +3801,8 @@ routerly mcp tools
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_connection_quota_cost          │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ set_connection_quota_alerts        │ write │ config.store           │ connections:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_quota_weights                  │ write │ config.store           │ connections:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ set_router_quota_consumption_alert │ write │ config.store           │ router:write       │ scoped only │
@@ -3892,6 +3894,43 @@ Diagnostics print to stderr only; stdout is reserved for the MCP protocol
 stream. The process stays attached until the client disconnects; the CLI
 propagates the child process's exit code.
 
+### `routerly mcp connect`
+
+```
+routerly mcp connect [client] [--transport http|stdio] [--token <token>]
+```
+
+Prints the configuration snippet that connects a client to the Routerly MCP
+server — the same generator the dashboard uses, so the snippet always matches
+the product. Without `client`, list the MCP clients and exit. With one
+(`claude-code`, `claude-desktop`, `codex`, `chatgpt-desktop`, `opencode`,
+`openclaw`, `cursor`, `cline`, `zed`), print its snippet.
+
+| Option | Description |
+|--------|-------------|
+| `--transport <transport>` | `http` (default: the client connects to the `/mcp` endpoint) or `stdio` (the client spawns `routerly mcp serve` on the Routerly machine) |
+| `--token <token>` | Personal MCP token to embed; without it the snippet carries a placeholder |
+
+For `--transport http` the address comes from the service (`GET
+/api/clients`, the configured Public URL); with none set, the CLI falls back
+to the address it is logged in on. If the address is loopback or private, or
+plain `http`, the command prints a warning about reach and encryption before
+the snippet.
+
+The command never creates or reads tokens: it needs no permission beyond an
+active session (the same one `routerly auth login` establishes), and without
+`--token` it only shows `sk-rt-mcp-YOUR_TOKEN` as a placeholder. Create a
+token with [`routerly token create <name> --for mcp`](#routerly-token).
+
+```bash
+routerly mcp connect                 # list the MCP clients
+routerly mcp connect claude-code     # claude mcp add … with your address
+routerly mcp connect claude-desktop --transport stdio
+```
+
+See [Guides: Connect an MCP client](../guides/mcp-clients.md) for what each
+client expects.
+
 ### `routerly mcp token` (deprecated)
 
 Alias of [`routerly token`](#routerly-token) fixed to `--for mcp`, with
@@ -3927,6 +3966,7 @@ routerly report usage [options]
 | `--session-id <id>` | Filter by session ID |
 | `--end-user <id>` | Filter by end-user ID |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--tag <key=value>` | Filter by tag |
 | `--cache-switch` | Only calls that moved their conversation to another model while its context was cached. Adds a line with the tokens rewritten and their cost (`n/d` when unknown) |
 | `--json` | JSON output |
@@ -3974,7 +4014,7 @@ The `--json` output includes these fields in `summary`:
 | `guardrailCost` | number | USD cost of guardrail judge calls |
 | `blockedCalls` | number | Requests blocked before reaching a model (zero cost) |
 
-Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
+Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Experiments deleted from the configuration that still have calls in the window are listed in `deletedExperimentIds` of the `--json` output, and `--experiment <id>` still filters their calls. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
 
 ### `routerly report quota-consumption`
 
@@ -3990,6 +4030,7 @@ routerly report quota-consumption [options]
 | `--from <date>` / `--to <date>` | Range of `--period custom` |
 | `--router <name\|id>` | Filter to one router (an unknown router exits with an error) |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--json` | The response of [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption) |
 
 Columns: hour (UTC), router, token, calls, input tokens, cache read, cache write, output tokens, followed by a total. The two cache columns are part of the input. A removed router or token is marked `(deleted)`. A window with only calls of deleted models or connections says that the consumption is unknown. The series over time of the response is shown by `--json`. A row whose calls report no token counts shows `n/a`, and a note says how many calls the sums leave out or could not be classified. **Alerts (current hour)** lists every router that has an alert: threshold, consumption and state. Routers are shown by id to a role without `router:read`. Requires `report:read`.
@@ -4015,6 +4056,7 @@ routerly report calls [options]
 | `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--status <list>` | Only failed calls with these HTTP statuses, comma-separated (`429,503`); `unknown` selects failed calls with no recorded status. An invalid value exits with the service's error |
 | `--from <iso>` | Only calls from this instant, ISO 8601 (`2026-12-01T10:00:00Z`); a date-time without a zone is UTC, a bare date starts that day |
 | `--to <iso>` | Only calls up to this instant, ISO 8601; a bare date ends that day |
@@ -4188,6 +4230,7 @@ routerly report timeline [id] [options]
 | `--period <p>` | `daily`, `weekly`, `monthly` (default) or `all` |
 | `--router <name\|id>` | Filter by router |
 | `--session-id <id>` / `--end-user <id>` / `--token <id>` | Filter by session, end user or router token |
+| `--experiment <id>` | Only requests made with the token of these experiments, comma-separated for several |
 | `--model <id>` / `--type <type>` / `--tag <key=value>` | Only requests that used this model (comma-separated for several), asked for this request type, or carry this tag |
 | `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--kind <kind>` | Only requests holding this event kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |

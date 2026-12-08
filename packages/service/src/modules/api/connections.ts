@@ -345,6 +345,10 @@ export const connectionQuotaSchema = z.object({
     cacheRead: z.number().finite().min(0).optional(),
     cacheWrite: z.number().finite().min(0).optional(),
   }).strict().optional(),
+  // Alert thresholds of the subscription windows (ROUT-1294): whole percentages, at most 10, no repeats. Absent or [] = no alert.
+  alertAt: z.array(z.number().int().min(1).max(100)).max(10).superRefine((list, ctx) => {
+    list.forEach((v, i) => { if (list.indexOf(v) !== i) ctx.addIssue({ code: 'custom', path: [i], message: `${v} is already in the list` }); });
+  }).transform(list => [...list].sort((a, b) => a - b)).optional(), // stored ascending: one order on every surface (ROUT-1091)
 });
 
 const usdPerMillion = z.number().finite().min(0);
@@ -458,7 +462,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   });
 
   // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured),
-  // and the effective quota weights of each of its models (ROUT-1258).
+  // the effective quota weights of each of its models (ROUT-1258) and the alert thresholds, [] = no alert (ROUT-1294).
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
     const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
@@ -467,6 +471,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send({
       windows: await getConnectionQuotaWindows(req.params.id),
       weights: models.map(m => effectiveQuotaWeights(m, connection)),
+      alertAt: connection.quota?.alertAt ?? [],
       ...connectionPauseReader(models)(connection.id),
     });
   });

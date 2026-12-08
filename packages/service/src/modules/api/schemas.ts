@@ -220,6 +220,7 @@ export const quotaConsumptionQuerySchema = z.object({
   routerId: z.string().optional(),
   routerIds: z.string().optional(),
   tokenIds: z.string().optional(),
+  experimentIds: z.string().optional(),
 });
 
 /** Query of `GET /api/usage/aggregate` (ROUT-1100): the filters and periods of /api/usage, plus the grouping and the comparison window. */
@@ -235,6 +236,7 @@ export const usageAggregateQuerySchema = z.object({
   routerIds: z.string().optional(),
   modelIds: z.string().optional(),
   tokenIds: z.string().optional(),
+  experimentIds: z.string().optional(),
   callType: z.string().optional(),
   requestType: z.string().optional(),
   auxiliary: z.string().optional(),

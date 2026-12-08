@@ -21,6 +21,8 @@ Every save in a router tab (General, Orchestrator, Routing with its passthrough 
 
 ## Routers list
 
+The Routers section has three tabs, each with its own address: **Routers** (`/dashboard/routers`), **Profiles** (`/dashboard/routers/profiles`, shown with `profiles:read`) and **Experiments** (`/dashboard/routers/experiments`, shown with `experiments:read`; see [Experiments](experiments.md)). Old `/dashboard/profiles` and `/dashboard/experiments` links open the matching tab.
+
 ![Routers list showing router names, token count, routing policies and assigned models](../assets/screenshot-routers.png)
 
 The list has four columns: name, number of tokens, routing policies, and assigned target models. The Policies column shows the policies actually in force with their translated names (disabled ones are marked «Disabled»), and, when the router uses a routing profile, the profile's name underneath. It needs no access to Profiles.
@@ -89,7 +91,7 @@ Shows and lets you edit:
 
 Connect is the first tab of a router, ahead of Dashboard: it is the first step of the flow (point a client at the router, then watch the traffic).
 
-**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. When the server has no public URL set, a selector lists the local addresses. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
+**How to connect**: the base URL of this router and ready-to-copy snippets for the OpenAI SDK, the Anthropic SDK and curl (a passthrough router shows its own `/passthrough/<slug>` base URL). The token in the snippets is a placeholder: create a real one in the Token tab. The address is the gateway address of the whole dashboard (see [Connect](./connect.md)): the Public URL when set, otherwise the address in the browser, with a warning when it only works on this machine. It is also one click from the plug button on each row of the Routers list and from the router links on the Connect app page. CLI equivalent: `routerly clients endpoints`.
 
 ---
 

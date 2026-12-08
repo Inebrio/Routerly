@@ -31,6 +31,7 @@ AuxiliaryKind,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
+import { outputTokensPerSec } from '@routerly/shared';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
@@ -105,7 +106,10 @@ export interface LLMCallContext {
   traceId?: string;
   /** Turn of the client request; set on client calls only and stored on their usage record. */
   taskId?: string;
-  /** Kind of the accessory request this call belongs to (ROUT-1110); only for calls made without a `traceId`. */
+  /**
+   * Kind of the accessory request this call belongs to (ROUT-1110). Needed on calls without a `traceId`, where the trace
+   * cannot tell; passed with a `traceId` too when the caller knows it (guardrail judges, ROUT-1297).
+   */
   auxiliary?: AuxiliaryKind;
   emit?: (entry: TraceEntry) => void;
   log?: Logger;
@@ -626,8 +630,6 @@ export async function llmChat(
     // Only what the provider reported: an absent cache field stays absent (ROUT-1135).
     const cache = readCacheUsage(response.usage);
     const cachedTokens = cache.cachedInputTokens ?? 0;
-    const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
-
     // Calculate costs
     const cacheCreationTokens = cache.cacheCreationInputTokens ?? 0;
     const plainInput = inputTokens - cachedTokens - cacheCreationTokens;
@@ -650,9 +652,9 @@ export async function llmChat(
         // No usage from the provider: the trace says "unknown", never a measured 0 (ROUT-663).
         ...(response.usage === undefined
           ? { tokensUnknown: true }
-          : { inputTokens, ...cache, outputTokens, tokensPerSec, inputCostUsd, outputCostUsd, totalCostUsd }),
+          : { inputTokens, ...cache, outputTokens, inputCostUsd, outputCostUsd, totalCostUsd }),
+        // Not streamed: no first token and no generation speed (ROUT-1297).
         latencyMs,
-        ttftMs: latencyMs,  // non-streaming: tutta la latenza ≡ TTFT
         inputPerMillion: rates?.inputPerMillion,
         outputPerMillion: rates?.outputPerMillion,
       },
@@ -677,7 +679,6 @@ export async function llmChat(
       ...(response.usage === undefined ? { tokensUnknown: true } : {}),
       ...cache,
       latencyMs,
-      ttftMs: latencyMs,     // non-streaming: tutta la latenza ≡ TTFT
       outcome: 'success',
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
@@ -733,6 +734,19 @@ export interface StreamResult {
    * del generator garantisce comunque il tracciamento usage.
    */
   chunks: AsyncGenerator<StreamChunk>;
+}
+
+/**
+ * An output chunk carries part of the answer: text, thinking, or a tool call (name or arguments). A role-only,
+ * usage-only or stop chunk is not output. Same definition as `isOutputEvent` of the native Anthropic lane (ROUT-1297).
+ */
+export function isOutputChunk(chunk: StreamChunk): boolean {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const delta = (chunk as any)?.choices?.[0]?.delta as any;
+  if (!delta) return false;
+  return (typeof delta.content === 'string' && delta.content !== '')
+    || (typeof delta.thinking === 'string' && delta.thinking !== '')
+    || (Array.isArray(delta.tool_calls) && delta.tool_calls.some((t: any) => t?.function?.name || t?.function?.arguments)); // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 /**
@@ -847,16 +861,25 @@ export async function llmStream(
     let streamErrorStatus: { errorStatus?: number } = {};
     let errorMessage: string | undefined;
     let moderationRefusal = false;
+    // First output chunk and output chunk count, for the record's ttft and generation speed (ROUT-1297).
+    let firstOutputAt: number | undefined;
+    let outputChunks = 0;
+    let reasoningTokens = 0;
     const streamOutcome = new StreamCallOutcome();
 
-    function processChunk(chunk: StreamChunk): void {
+    function processChunk(chunk: StreamChunk, at: number): void {
       streamOutcome.observe(chunk);
+      if (isOutputChunk(chunk)) {
+        outputChunks++;
+        firstOutputAt ??= at;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const u = (chunk as any).usage;
       if (u) {
         usageSeen = true;
         inputTokens = u.prompt_tokens ?? inputTokens;
         outputTokens = u.completion_tokens ?? outputTokens;
+        reasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? reasoningTokens;
         cache = { ...cache, ...readCacheUsage(u) };
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -880,12 +903,12 @@ export async function llmStream(
 
     try {
       if (!firstChunk.done) {
-        processChunk(firstChunk.value);
+        processChunk(firstChunk.value, t0 + ttftMs);
         yield firstChunk.value;
 
         let next = await iter.next();
         while (!next.done) {
-          processChunk(next.value);
+          processChunk(next.value, Date.now());
           yield next.value;
           next = await iter.next();
         }
@@ -928,8 +951,12 @@ export async function llmStream(
         inputTokens = estimateTokens(JSON.stringify(request.messages ?? []));
         outputTokens = estimateTokens(contentAccum + thinkingAccum);
       }
+      const outputTtftMs = firstOutputAt !== undefined ? firstOutputAt - t0 : undefined;
+      // Reasoning the provider counted but did not stream as thinking came before the first output chunk.
+      const hiddenReasoningTokens = !thinkingAccum && reasoningTokens > 0 ? reasoningTokens : 0;
+      const streamed = outputTtftMs !== undefined ? { ttftMs: outputTtftMs, outputChunks, ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}) } : {};
       if (outcome === 'success') {
-        const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
+        const speed = outputTokensPerSec({ outputTokens, latencyMs, ...streamed, tokensUnknown, outcome });
 
         // Calculate costs
         const plainInput = inputTokens - (cache.cachedInputTokens ?? 0) - (cache.cacheCreationInputTokens ?? 0);
@@ -951,13 +978,13 @@ export async function llmStream(
                   inputTokens,
                   ...cache,
                   outputTokens,
-                  tokensPerSec,
+                  ...('value' in speed ? { tokensPerSec: speed.value } : {}),
                   inputCostUsd,
                   outputCostUsd,
                   totalCostUsd,
                 }),
             latencyMs,
-            ttftMs,
+            ...streamed,
             inputPerMillion: rates?.inputPerMillion,
             outputPerMillion: rates?.outputPerMillion,
           },
@@ -970,7 +997,7 @@ export async function llmStream(
       await trackUsage({
         ...toolUsageFlags(request),
         ...callerUsageFields(ctx),
-        routerId, model, inputTokens, outputTokens, latencyMs, ttftMs,
+        routerId, model, inputTokens, outputTokens, latencyMs, ...streamed,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
         ...cache,
         outcome,
@@ -1039,7 +1066,6 @@ export async function llmMessages(
     // The Anthropic shape reports the input outside the cache: the record counts all of it.
     const inputTokens = response.usage.input_tokens + cachedInputTokens + cacheCreationInputTokens;
     const outputTokens = response.usage.output_tokens;
-    const tokensPerSec = latencyMs > 0 ? Math.round((inputTokens + outputTokens) / (latencyMs / 1000)) : 0;
 
     const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
     const rates = model.cost && ratesFor(model.cost, inputTokens);
@@ -1058,9 +1084,8 @@ export async function llmMessages(
         inputTokens,
         ...cache,
         outputTokens,
+        // Not streamed: no first token and no generation speed (ROUT-1297).
         latencyMs,
-        ttftMs: latencyMs,
-        tokensPerSec,
         inputCostUsd,
         outputCostUsd,
         totalCostUsd,
@@ -1078,7 +1103,6 @@ export async function llmMessages(
       outputTokens,
       ...cache,
       latencyMs,
-      ttftMs: latencyMs,
       outcome: 'success',
       callType,
       ...(ctx.purpose ? { purpose: ctx.purpose } : {}),

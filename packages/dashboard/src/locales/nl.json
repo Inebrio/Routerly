@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP-client",
+      "transportAriaLabel": "Verbinding",
+      "transport": {
+        "http": "Netwerk (HTTP)",
+        "stdio": "Lokaal (CLI)"
+      },
       "hints": {
         "claudeCode": "Voer dit eenmaal uit, overal. Claude Code slaat de server op in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Zet dit in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (op Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), start vervolgens de app opnieuw op. Het spawnt de CLI, dus <code>routerly</code> moet in uw PATH staan.",
+        "claudeDesktop": "Zet dit in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (op Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) en start de app opnieuw op. Claude Desktop kan zelf geen externe URL bereiken en start daarom <code>mcp-remote</code> als lokale brug: Node.js moet geïnstalleerd zijn. Als de app <code>npx</code> niet vindt, vervang <code>command</code> dan door het absolute pad (<code>which npx</code>, of <code>where npx.cmd</code> op Windows).",
         "codex": "Zet dit in <code>~/.codex/config.toml</code>. Codex leest het token uit de omgeving, dus exporteer het in de shell waarmee u Codex start.",
         "opencode": "Zet dit in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Voer dit eenmaal uit. OpenClaw staat standaard op het sse-transport, dat Routerly niet bedient, dus het transport wordt expliciet ingesteld.",
         "cursor": "Zet dit in <code>~/.cursor/mcp.json</code>, of in <code>.cursor/mcp.json</code> om het op een project in te perken.",
         "cline": "Zet dit in <code>~/.cline/mcp.json</code>, of plak het in Configure MCP-servers in het Cline-paneel.",
         "zed": "Zet dit in uw Zed <code>settings.json</code>, naast andere contextservers.",
-        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (of <code>$CODEX_HOME/config.toml</code> als die variabele is ingesteld), plak dit blok onderaan het bestand en start ChatGPT Desktop opnieuw. De app leest dit bestand in de Codex-modus; de chatmodus valt er niet onder."
+        "chatgptDesktop": "Open <code>~/.codex/config.toml</code> (of <code>$CODEX_HOME/config.toml</code> als die variabele is ingesteld), plak dit blok onderaan het bestand en start ChatGPT Desktop opnieuw. De app leest dit bestand in de Codex-modus; de chatmodus valt er niet onder.",
+        "stdio": "Werkt alleen op de machine waarop Routerly draait: de client start de Routerly-CLI, die het token daar controleert. Vindt de client <code>routerly</code> niet, gebruik dan het absolute pad (<code>which routerly</code>, of <code>where routerly</code> op Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Opnieuw laden verwijdert de niet-opgeslagen wijzigingen.",
       "reload": "Huidige gegevens opnieuw laden",
       "reloadFailed": "De huidige gegevens konden niet worden gelezen. Probeer het opnieuw."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Dit adres werkt alleen op de machine waarop Routerly draait. Stel de <settingsLink>openbare URL</settingsLink> in ($t(settings.title) › $t(settings.tabs.general)) zodat andere apparaten verbinding kunnen maken.",
+      "loopbackNoticeNoAccess": "Dit adres werkt alleen op de machine waarop Routerly draait. Vraag een beheerder de openbare URL in te stellen ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Dit adres werkt alleen in je lokale netwerk. Stel de <settingsLink>openbare URL</settingsLink> in ($t(settings.title) › $t(settings.tabs.general)) of gebruik een tunnel om van elders verbinding te maken; externe connectors van claude.ai kunnen geen adres in een lokaal netwerk bereiken.",
+      "privateNoticeNoAccess": "Dit adres werkt alleen in je lokale netwerk en externe connectors van claude.ai kunnen het niet bereiken. Vraag een beheerder de openbare URL in te stellen ($t(settings.title) › $t(settings.tabs.general)) of een tunnel te gebruiken.",
+      "insecureNotice": "Dit adres gebruikt gewoon HTTP, dus het token gaat onversleuteld over het netwerk. Stel een https-<settingsLink>openbare URL</settingsLink> in ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Dit adres gebruikt gewoon HTTP, dus het token gaat onversleuteld over het netwerk. Vraag een beheerder een openbare https-URL in te stellen ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "met een van uw tokens. Een token maken toont het snippet met de waarde al erin.",
         "otherClient": "Andere client",
         "httpInstructionsPre": "Via HTTP, wijs het naar dit eindpunt en verifieer met",
-        "httpInstructionsPost": ". Het is JSON-RPC 2.0 via stroombare HTTP.",
-        "stdioInstructionsPre": "Via stdio, overbrugt de CLI het en geeft uw token door. Voert u de service rechtstreeks uit? Set",
-        "stdioInstructionsAnd": "en",
-        "stdioInstructionsPost": "jezelf."
+        "httpInstructionsPost": ". Het is JSON-RPC 2.0 via stroombare HTTP."
       },
       "newToken": {
         "backToMcp": "Terug naar MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Een client verbinden",
           "hint": "Kies de client die u instelt. Het snippet bevat al dit token."
-        },
-        "bridgeSection": {
-          "title": "Of gebruik de lokale brug",
-          "hint": "Voor een client die alleen stdio spreekt, overbrugt de CLI deze en geeft uw token door."
         },
         "doneButton": "Klaar",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Verbind een client",
           "hint": "Kies de client die je aansluit. De snippet bevat dit token al."
-        },
-        "bridgeSection": {
-          "title": "Bridge via stdio",
-          "hint": "Voor clients die alleen stdio spreken, verbind de CLI met de service en geeft het token door."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Kopiëren",
         "hostAndPort": "Host en poort",
         "version": "Versie",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Adres waarvandaan u surft"
       },
       "runtime": {
         "heading": "Runtime-instellingen",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Max grootte (MB)",
         "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet.",
         "traceContentRetention": "Bewaring van vastgelegde tekst (uren)",
-        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd."
+        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd.",
+        "useDetectedUrl": "Dit adres gebruiken",
+        "detectedUrlLoopback": "U surft vanaf deze machine, dus er is geen netwerkadres om voor te stellen: open het dashboard vanaf een ander apparaat of typ het adres."
       },
       "internationalization": {
         "heading": "Internationalisering",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "Systeem - afsluiten",
         "systemUpdateAvailable": "Systeem - update beschikbaar",
         "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget - quotum bijna bereikt",
+        "quotaExhausted": "Budget - quotum op",
+        "quotaReset": "Budget - quotum gereset",
         "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
         "quotaRateExceeded": "Quotatokens in de laatste 60 minuten",
         "cacheWritesExceeded": "Cacheschrijfacties overschreden"
@@ -2965,7 +2971,18 @@
             "unknown": "Geen prijs en niet ingesteld"
           }
         },
-        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>."
+        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>.",
+        "alerts": {
+          "title": "Drempelmeldingen",
+          "hint": "Meldt het aan de kanalen die op quotumgebeurtenissen zijn geabonneerd, ook bij uitputting en reset. Alleen abonnementsvensters (5 uur, 7 dagen).",
+          "percent": "Percentage",
+          "empty": "Geen drempelmeldingen",
+          "add": "Drempel toevoegen",
+          "remove": "Drempel verwijderen",
+          "range": "Voer een geheel getal van 1 tot 100 in",
+          "duplicate": "Drempel bestaat al",
+          "invalid": "Controleer de drempelmeldingen"
+        }
       },
       "copilot": {
         "termsNote": "Onofficiële integratie: de Copilot-API is niet openbaar gedocumenteerd. Controleer of je abonnement en het beleid van je organisatie gebruik via een gateway toestaan. Een Copilot-licentie is voor één persoon.",
@@ -4083,6 +4100,8 @@
         "allRouters": "Alle routers",
         "allModels": "Alle modellen",
         "allTokens": "Alle tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alle experimenten",
         "resetFilters": "Filters opnieuw instellen",
         "all": "Alles",
         "success": "Succes",

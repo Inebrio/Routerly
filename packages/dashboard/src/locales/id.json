@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Klien MCP",
+      "transportAriaLabel": "Koneksi",
+      "transport": {
+        "http": "Jaringan (HTTP)",
+        "stdio": "Lokal (CLI)"
+      },
       "hints": {
         "claudeCode": "Jalankan sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
-        "claudeDesktop": "Masukkan ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu restart aplikasi. Itu meluncurkan CLI, jadi <code>routerly</code> harus ada di PATH Anda.",
+        "claudeDesktop": "Masukkan ini ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu mulai ulang aplikasinya. Claude Desktop tidak dapat menjangkau URL jarak jauh sendiri, jadi ia menjalankan <code>mcp-remote</code> sebagai jembatan lokal: Node.js harus terpasang. Jika aplikasi tidak menemukan <code>npx</code>, ganti <code>command</code> dengan jalur mutlaknya (<code>which npx</code>, atau <code>where npx.cmd</code> di Windows).",
         "codex": "Masukkan ke <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor ke shell tempat Anda memulai Codex.",
         "opencode": "Masukkan ke <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan sekali. OpenClaw defaults ke transport sse, yang tidak dilayani Routerly, jadi transport diatur secara eksplisit.",
         "cursor": "Masukkan ke <code>~/.cursor/mcp.json</code>, atau ke <code>.cursor/mcp.json</code> untuk menjangkaunya ke satu proyek.",
         "cline": "Masukkan ke <code>~/.cline/mcp.json</code>, atau tempel ke Configure MCP Servers di panel Cline.",
         "zed": "Masukkan ke <code>settings.json</code> Zed Anda, bersama server konteks lainnya.",
-        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika variabel itu diatur), tempel blok ini di akhir file, lalu mulai ulang ChatGPT Desktop. Aplikasi membaca file ini dalam mode Codex; mode chat tidak tercakup."
+        "chatgptDesktop": "Buka <code>~/.codex/config.toml</code> (atau <code>$CODEX_HOME/config.toml</code> jika variabel itu diatur), tempel blok ini di akhir file, lalu mulai ulang ChatGPT Desktop. Aplikasi membaca file ini dalam mode Codex; mode chat tidak tercakup.",
+        "stdio": "Hanya berfungsi di mesin yang menjalankan Routerly: klien menjalankan CLI Routerly, yang memeriksa token di sana. Jika klien tidak menemukan <code>routerly</code>, gunakan jalur absolutnya (<code>which routerly</code>, atau <code>where routerly</code> di Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Memuat ulang akan membuang perubahan yang belum disimpan.",
       "reload": "Muat ulang data terkini",
       "reloadFailed": "Data terkini tidak dapat dibaca. Coba lagi."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Alamat ini hanya berfungsi di mesin yang menjalankan Routerly. Atur <settingsLink>URL publik</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) agar perangkat lain dapat terhubung.",
+      "loopbackNoticeNoAccess": "Alamat ini hanya berfungsi di mesin yang menjalankan Routerly. Minta administrator untuk mengatur URL publik ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Alamat ini hanya berfungsi di jaringan lokal Anda. Untuk terhubung dari tempat lain, atur <settingsLink>URL publik</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) atau gunakan tunnel; konektor jarak jauh claude.ai tidak dapat menjangkau alamat jaringan lokal.",
+      "privateNoticeNoAccess": "Alamat ini hanya berfungsi di jaringan lokal Anda, dan konektor jarak jauh claude.ai tidak dapat menjangkaunya. Minta administrator untuk mengatur URL publik ($t(settings.title) › $t(settings.tabs.general)) atau menggunakan tunnel.",
+      "insecureNotice": "Alamat ini memakai HTTP biasa, jadi token dikirim sebagai teks biasa. Atur <settingsLink>URL publik</settingsLink> dengan https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Alamat ini memakai HTTP biasa, jadi token dikirim sebagai teks biasa. Minta administrator untuk mengatur URL publik dengan https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "dengan salah satu token Anda. Membuat token menunjukkan cuplikan yang sama dengan nilai sudah ada.",
         "otherClient": "Klien lain apa pun",
         "httpInstructionsPre": "Melalui HTTP, arahkan ke endpoint ini dan autentikasi dengan",
-        "httpInstructionsPost": ". Ini adalah JSON-RPC 2.0 melalui HTTP yang dapat dialirkan.",
-        "stdioInstructionsPre": "Melalui stdio, CLI menjembatani dan melewatkan token Anda. Menjalankan layanan secara langsung sebaliknya? Tetapkan",
-        "stdioInstructionsAnd": "dan",
-        "stdioInstructionsPost": "sendiri."
+        "httpInstructionsPost": ". Ini adalah JSON-RPC 2.0 melalui HTTP yang dapat dialirkan."
       },
       "newToken": {
         "backToMcp": "Kembali ke MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Hubungkan klien",
           "hint": "Pilih klien yang Anda sambungkan. Cuplikan sudah membawa token ini."
-        },
-        "bridgeSection": {
-          "title": "Atau gunakan jembatan lokal",
-          "hint": "Untuk klien yang hanya berbicara stdio, CLI menjembatani dan melewatkan token Anda."
         },
         "doneButton": "Selesai",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Hubungkan klien",
           "hint": "Pilih klien yang sedang Anda sambungkan. Cuplikan sudah membawa token ini."
-        },
-        "bridgeSection": {
-          "title": "Jembatani melalui stdio",
-          "hint": "Untuk klien yang hanya menggunakan stdio, CLI menjembatani ke layanan dan meneruskan token."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Salin",
         "hostAndPort": "Host dan port",
         "version": "Versi",
-        "uptime": "Waktu aktif"
+        "uptime": "Waktu aktif",
+        "browsingFrom": "Alamat yang Anda gunakan untuk menjelajah"
       },
       "runtime": {
         "heading": "Pengaturan runtime",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Ukuran maksimal (MB)",
         "retentionHint": "Sejarah penggunaan/penagihan yang lebih tua dari hari ini, atau melebihi ukuran ini, dijatuhkan dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi.",
         "traceContentRetention": "Penyimpanan teks yang diambil (jam)",
-        "traceContentRetentionHint": "Berapa lama teks prompt dan respons yang diambil disimpan di jejak sebelum dihapus otomatis. Default 24. 0 = tidak pernah disimpan. Saat Anda menurunkannya, teks lama dihapus dalam satu menit."
+        "traceContentRetentionHint": "Berapa lama teks prompt dan respons yang diambil disimpan di jejak sebelum dihapus otomatis. Default 24. 0 = tidak pernah disimpan. Saat Anda menurunkannya, teks lama dihapus dalam satu menit.",
+        "useDetectedUrl": "Gunakan alamat ini",
+        "detectedUrlLoopback": "Anda menjelajah dari mesin ini, jadi tidak ada alamat jaringan untuk disarankan: buka dasbor dari perangkat lain, atau ketik alamatnya."
       },
       "internationalization": {
         "heading": "Internasionalisasi",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "Sistem – Shutdown",
         "systemUpdateAvailable": "Sistem – Pembaruan tersedia",
         "systemPermissionsUnsafe": "Sistem – Izin file tidak aman",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Anggaran – Kuota mendekati batas",
+        "quotaExhausted": "Anggaran – Kuota habis",
+        "quotaReset": "Anggaran – Kuota direset",
         "quotaConsumptionHigh": "Anggaran – Konsumsi kuota tinggi",
         "quotaRateExceeded": "Anggaran – Token kuota dalam 60 menit terakhir",
         "cacheWritesExceeded": "Anggaran – Penulisan cache terlampaui"
@@ -2965,7 +2971,18 @@
             "unknown": "Tidak ada harga dan tidak diatur"
           }
         },
-        "readingsMoved": "Pembacaan saat ini dan jeda karena batas penyedia ada di <pageLink>halaman koneksi</pageLink>."
+        "readingsMoved": "Pembacaan saat ini dan jeda karena batas penyedia ada di <pageLink>halaman koneksi</pageLink>.",
+        "alerts": {
+          "title": "Peringatan ambang",
+          "hint": "Memberi tahu kanal yang berlangganan peristiwa kuota, juga saat kuota habis dan direset. Hanya jendela langganan (5 jam, 7 hari).",
+          "percent": "Persentase",
+          "empty": "Tidak ada peringatan ambang",
+          "add": "Tambah ambang",
+          "remove": "Hapus ambang",
+          "range": "Masukkan bilangan bulat dari 1 sampai 100",
+          "duplicate": "Ambang sudah ada",
+          "invalid": "Periksa peringatan ambang"
+        }
       },
       "copilot": {
         "termsNote": "Integrasi tidak resmi: API Copilot tidak didokumentasikan secara publik. Pastikan paket Anda dan kebijakan organisasi mengizinkan penggunaan melalui gateway. Satu lisensi Copilot untuk satu orang.",
@@ -4083,6 +4100,8 @@
         "allRouters": "Semua router",
         "allModels": "Semua model",
         "allTokens": "Semua token",
+        "experiment": "Eksperimen",
+        "allExperiments": "Semua eksperimen",
         "resetFilters": "Reset filter",
         "all": "Semua",
         "success": "Sukses",

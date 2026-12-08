@@ -2255,3 +2255,79 @@ describe('connection pause on the connection reads (ROUT-1277)', () => {
     await app.close()
   })
 })
+
+describe('connection quota alertAt (ROUT-1294)', () => {
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+  const stored = [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', credentials: { oauthEnc: 'x' }, enabled: true, quota: { header: true, alertAt: [80] } }]
+  // Built-in roles (admin, operator, viewer) resolved by roleId, as the server does.
+  async function send(roleId: string, method: 'POST' | 'PATCH' | 'GET', url: string, payload?: object) {
+    const app = await buildApp()
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      if (type === 'connections') return structuredClone(stored)
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockWriteConfig.mockClear()
+    const res = await app.inject({ method, url, headers, ...(payload ? { payload } : {}) })
+    await app.close()
+    return res
+  }
+  const written = () => mockWriteConfig.mock.calls.find(c => c[0] === 'connections')?.[1] as Array<Record<string, any>> | undefined
+  const create = (role: string, quota: unknown) =>
+    send(role, 'POST', '/api/connections', { providerId: 'openai', label: 'New', credentials: { apiKey: 'sk' }, enabled: true, catalogSync: false, quota })
+  const patch = (role: string, quota: unknown) => send(role, 'PATCH', '/api/connections/c1', { quota })
+
+  it.each([
+    [[0], 'quota.alertAt[0]'],
+    [[101], 'quota.alertAt[0]'],
+    [[50.5], 'quota.alertAt[0]'],
+    [[50, 50], 'quota.alertAt[1]'],
+    [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'quota.alertAt'],
+    ['80', 'quota.alertAt'],
+  ])('alertAt %j is a 400 validation_failed naming %s, on POST and PATCH; nothing written', async (alertAt, path) => {
+    for (const res of [await create('admin', { alertAt }), await patch('admin', { alertAt })]) {
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path }] })
+      expect(written()).toBeUndefined()
+    }
+  })
+
+  it('operator and admin set it on POST (201) and PATCH (200); [] is kept as no alert', async () => {
+    for (const role of ['admin', 'operator']) {
+      const created = await create(role, { alertAt: [50, 80, 95] })
+      expect(created.statusCode).toBe(201)
+      expect(written()!.at(-1)!['quota']).toEqual({ alertAt: [50, 80, 95] })
+      const patched = await patch(role, { header: true, alertAt: [] })
+      expect(patched.statusCode).toBe(200)
+      expect(written()![0]!['quota']).toEqual({ header: true, alertAt: [] })
+    }
+  })
+
+  it('viewer gets 403 on POST and PATCH, nothing written', async () => {
+    expect((await create('viewer', { alertAt: [80] })).statusCode).toBe(403)
+    expect(written()).toBeUndefined()
+    expect((await patch('viewer', { alertAt: [80] })).statusCode).toBe(403)
+    expect(written()).toBeUndefined()
+  })
+
+  it('GET quota shows alertAt to a viewer; a connection without it reads an empty list', async () => {
+    const res = await send('viewer', 'GET', '/api/connections/c1/quota')
+    expect(res.statusCode).toBe(200)
+    expect(res.json().alertAt).toEqual([80])
+    const prev = stored[0]!.quota
+    delete (stored[0] as { quota?: unknown }).quota
+    try {
+      expect((await send('viewer', 'GET', '/api/connections/c1/quota')).json().alertAt).toEqual([])
+    } finally {
+      stored[0]!.quota = prev
+    }
+  })
+
+  it('thresholds are stored in ascending order whatever order they come in, so every surface shows them alike (ROUT-1091)', async () => {
+    expect((await create('operator', { alertAt: [95, 50, 80] })).statusCode).toBe(201)
+    expect(written()!.at(-1)!['quota']).toEqual({ alertAt: [50, 80, 95] })
+    expect((await patch('operator', { header: true, alertAt: [80, 50] })).statusCode).toBe(200)
+    expect(written()![0]!['quota']).toEqual({ header: true, alertAt: [50, 80] })
+  })
+})

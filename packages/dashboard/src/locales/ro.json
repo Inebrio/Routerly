@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Client MCP",
+      "transportAriaLabel": "Conexiune",
+      "transport": {
+        "http": "Rețea (HTTP)",
+        "stdio": "Local (CLI)"
+      },
       "hints": {
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
-        "claudeDesktop": "Pune-o în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi repornește aplicația. Spawnează CLI-ul, deci <code>routerly</code> trebuie să fie pe PATH.",
+        "claudeDesktop": "Puneți acest lucru în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi reporniți aplicația. Claude Desktop nu poate ajunge singur la un URL la distanță, așa că rulează <code>mcp-remote</code> ca pod local: Node.js trebuie instalat. Dacă aplicația nu găsește <code>npx</code>, înlocuiți <code>command</code> cu calea sa absolută (<code>which npx</code>, sau <code>where npx.cmd</code> pe Windows).",
         "codex": "Pune-o în <code>~/.codex/config.toml</code>. Codex citește tokenul din mediu, deci exportă-l în shell-ul din care pornești Codex.",
         "opencode": "Pune-o în <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Rulează-o o dată. OpenClaw implicite la transport sse, pe care Routerly nu-l servește, deci transportul este setat în mod explicit.",
         "cursor": "Pune-o în <code>~/.cursor/mcp.json</code>, sau în <code>.cursor/mcp.json</code> pentru a-l rescopi la un singur proiect.",
         "cline": "Pune-o în <code>~/.cline/mcp.json</code>, sau lipește-o în Configure MCP Servers din panoul Cline.",
         "zed": "Pune-o în <code>settings.json</code> din Zed, alături de orice alt server de context.",
-        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit."
+        "chatgptDesktop": "Deschideți <code>~/.codex/config.toml</code> (sau <code>$CODEX_HOME/config.toml</code>, dacă variabila este setată), lipiți acest bloc la sfârșitul fișierului și reporniți ChatGPT Desktop. Aplicația citește fișierul în modul Codex; modul chat nu este acoperit.",
+        "stdio": "Funcționează doar pe mașina pe care rulează Routerly: clientul pornește CLI-ul Routerly, care verifică tokenul acolo. Dacă clientul nu găsește <code>routerly</code>, folosiți calea absolută (<code>which routerly</code> sau <code>where routerly</code> pe Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Reîncărcarea renunță la modificările nesalvate.",
       "reload": "Reîncarcă datele actuale",
       "reloadFailed": "Datele actuale nu au putut fi citite. Încearcă din nou."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Setați <settingsLink>URL-ul public</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) pentru ca alte dispozitive să se poată conecta.",
+      "loopbackNoticeNoAccess": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Această adresă funcționează doar în rețeaua dvs. locală. Pentru a vă conecta din altă parte, setați <settingsLink>URL-ul public</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) sau folosiți un tunel; conectorii la distanță ai claude.ai nu pot ajunge la o adresă din rețeaua locală.",
+      "privateNoticeNoAccess": "Această adresă funcționează doar în rețeaua dvs. locală, iar conectorii la distanță ai claude.ai nu pot ajunge la ea. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general)) sau să folosească un tunel.",
+      "insecureNotice": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Setați un <settingsLink>URL public</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Cereți unui administrator să seteze un URL public https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "cu unul dintre tokenurile tale. Crearea unui token arată același fragment cu valoarea deja în el.",
         "otherClient": "Orice alt client",
         "httpInstructionsPre": "Pe HTTP, redirecționează-l la acest punct terminal și autentifică-te cu",
-        "httpInstructionsPost": ". Este JSON-RPC 2.0 peste HTTP transmisibil.",
-        "stdioInstructionsPre": "Pe stdio, CLI-ul îl conectează și trece tokenul tău prin. Rulezi serviciul direct? Setează",
-        "stdioInstructionsAnd": "și",
-        "stdioInstructionsPost": "singur."
+        "httpInstructionsPost": ". Este JSON-RPC 2.0 peste HTTP transmisibil."
       },
       "newToken": {
         "backToMcp": "Înapoi la MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Conectează un client",
           "hint": "Alege clientul pe care-l firezi. Fragmentul deja poartă acest token."
-        },
-        "bridgeSection": {
-          "title": "Sau folosește puntea locală",
-          "hint": "Pentru un client care vorbește doar stdio, CLI-ul îl conectează și trece tokenul tău prin."
         },
         "doneButton": "Gata",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Conectează un client",
           "hint": "Alege clientul pe care îl configurezi. Fragmentul de cod conține deja acest token."
-        },
-        "bridgeSection": {
-          "title": "Pod prin stdio",
-          "hint": "Pentru clienții care comunică doar prin stdio, CLI face legătura cu serviciul și transmite tokenul mai departe."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Copiază",
         "hostAndPort": "Gazdă și port",
         "version": "Versiune",
-        "uptime": "Timp de funcționare"
+        "uptime": "Timp de funcționare",
+        "browsingFrom": "Adresa de pe care navigați"
       },
       "runtime": {
         "heading": "Setări de runtime",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Dimensiune maximă (MB)",
         "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție.",
         "traceContentRetention": "Păstrare text capturat (ore)",
-        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut."
+        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut.",
+        "useDetectedUrl": "Folosește această adresă",
+        "detectedUrlLoopback": "Navigați de pe această mașină, deci nu există o adresă de rețea de sugerat: deschideți panoul de pe alt dispozitiv sau introduceți adresa."
       },
       "internationalization": {
         "heading": "Internaționalizare",
@@ -1563,9 +1569,9 @@
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Buget – Cotă aproape de limită",
+        "quotaExhausted": "Buget – Cotă epuizată",
+        "quotaReset": "Buget – Cotă resetată",
         "quotaConsumptionHigh": "Buget – Consum ridicat din cotă",
         "quotaRateExceeded": "Buget – Tokeni de cotă din ultimele 60 de minute",
         "cacheWritesExceeded": "Buget – Scrieri în cache depășite"
@@ -2966,7 +2972,18 @@
             "unknown": "Fără preț și nesetat"
           }
         },
-        "readingsMoved": "Citirile curente și eventuala pauză din cauza limitei furnizorului sunt pe <pageLink>pagina conexiunii</pageLink>."
+        "readingsMoved": "Citirile curente și eventuala pauză din cauza limitei furnizorului sunt pe <pageLink>pagina conexiunii</pageLink>.",
+        "alerts": {
+          "title": "Alerte de prag",
+          "hint": "Anunță canalele abonate la evenimentele de cotă, inclusiv la epuizare și resetare. Doar ferestrele abonamentului (5 ore, 7 zile).",
+          "percent": "Procent",
+          "empty": "Nicio alertă de prag",
+          "add": "Adaugă prag",
+          "remove": "Elimină pragul",
+          "range": "Introdu un număr întreg de la 1 la 100",
+          "duplicate": "Pragul există deja",
+          "invalid": "Verifică alertele de prag"
+        }
       },
       "copilot": {
         "termsNote": "Integrare neoficială: API-ul Copilot nu este documentat public. Verificați că planul și politica organizației permit utilizarea printr-un gateway. O licență Copilot este pentru o singură persoană.",
@@ -4084,6 +4101,8 @@
         "allRouters": "Toți ruterii",
         "allModels": "Toate modelele",
         "allTokens": "Toate tokenurile",
+        "experiment": "Experiment",
+        "allExperiments": "Toate experimentele",
         "resetFilters": "Resetează filtre",
         "all": "Toate",
         "success": "Succes",

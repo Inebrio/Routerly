@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "Клієнт MCP",
+      "transportAriaLabel": "Підключення",
+      "transport": {
+        "http": "Мережа (HTTP)",
+        "stdio": "Локально (CLI)"
+      },
       "hints": {
         "claudeCode": "Запустіть один раз, у будь-якому місці. Claude Code зберігає сервер у <code>~/.claude.json</code>.",
-        "claudeDesktop": "Поставте це у <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (у Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), потім перезавантажте програму. Це запускає CLI, тому <code>routerly</code> має бути у вашому PATH.",
+        "claudeDesktop": "Помістіть це до <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (у Windows — <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) і перезапустіть застосунок. Claude Desktop не може сам дістатися віддаленої URL, тому запускає <code>mcp-remote</code> як локальний міст: потрібен Node.js. Якщо застосунок не знайде <code>npx</code>, замініть <code>command</code> на абсолютний шлях (<code>which npx</code>, у Windows — <code>where npx.cmd</code>).",
         "codex": "Поставте це у <code>~/.codex/config.toml</code>. Codex читає токен із навколишнього середовища, тому експортуйте його у shell, з якої ви запускаєте Codex.",
         "opencode": "Поставте це у <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Запустіть один раз. OpenClaw за замовчуванням використовує транспорт sse, який Routerly не обслуговує, тому транспорт встановлений явно.",
         "cursor": "Поставте це у <code>~/.cursor/mcp.json</code>, або у <code>.cursor/mcp.json</code>, щоб обмежити його одним проектом.",
         "cline": "Поставте це у <code>~/.cline/mcp.json</code>, або вставте його у Configure MCP Servers на панелі Cline.",
         "zed": "Поставте це у ваш <code>settings.json</code> Zed, поряд з будь-якими іншими серверами контексту.",
-        "chatgptDesktop": "Відкрийте <code>~/.codex/config.toml</code> (або <code>$CODEX_HOME/config.toml</code>, якщо ця змінна задана), вставте цей блок у кінець файлу та перезапустіть ChatGPT Desktop. Застосунок читає файл у режимі Codex; режим чату не охоплено."
+        "chatgptDesktop": "Відкрийте <code>~/.codex/config.toml</code> (або <code>$CODEX_HOME/config.toml</code>, якщо ця змінна задана), вставте цей блок у кінець файлу та перезапустіть ChatGPT Desktop. Застосунок читає файл у режимі Codex; режим чату не охоплено.",
+        "stdio": "Працює лише на комп'ютері, де запущено Routerly: клієнт запускає CLI Routerly, який перевіряє токен там. Якщо клієнт не знаходить <code>routerly</code>, вкажіть абсолютний шлях (<code>which routerly</code> або <code>where routerly</code> у Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Під час перезавантаження незбережені зміни буде відкинуто.",
       "reload": "Перезавантажити поточні дані",
       "reloadFailed": "Не вдалося прочитати поточні дані. Спробуйте ще раз."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Ця адреса працює лише на комп'ютері, де запущено Routerly. Вкажіть <settingsLink>публічний URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), щоб інші пристрої могли під'єднатися.",
+      "loopbackNoticeNoAccess": "Ця адреса працює лише на комп'ютері, де запущено Routerly. Попросіть адміністратора вказати публічний URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Ця адреса працює лише у вашій локальній мережі. Щоб під'єднуватися звідусіль, вкажіть <settingsLink>публічний URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) або скористайтеся тунелем; віддалені конектори claude.ai не досягають адрес локальної мережі.",
+      "privateNoticeNoAccess": "Ця адреса працює лише у вашій локальній мережі, і віддалені конектори claude.ai її не досягають. Попросіть адміністратора вказати публічний URL ($t(settings.title) › $t(settings.tabs.general)) або скористатися тунелем.",
+      "insecureNotice": "Ця адреса використовує звичайний HTTP, тож токен передається відкритим текстом. Вкажіть <settingsLink>публічний URL</settingsLink> з https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Ця адреса використовує звичайний HTTP, тож токен передається відкритим текстом. Попросіть адміністратора вказати публічний URL з https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "одним із своїх токенів. Створення токена показує той же фрагмент з уже вставленим значенням.",
         "otherClient": "Будь-який інший клієнт",
         "httpInstructionsPre": "По HTTP, вкажіть це на цю кінцеву точку та аутентифікуйтеся за допомогою",
-        "httpInstructionsPost": ". Це JSON-RPC 2.0 через потокову HTTP.",
-        "stdioInstructionsPre": "По stdio, CLI з'єднує це і передає ваш токен. Запускаєте сервіс безпосередньо? Встановіть",
-        "stdioInstructionsAnd": "та",
-        "stdioInstructionsPost": "самі."
+        "httpInstructionsPost": ". Це JSON-RPC 2.0 через потокову HTTP."
       },
       "newToken": {
         "backToMcp": "Назад до MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Підключити клієнт",
           "hint": "Виберіть клієнт, який ви підключаєте. Фрагмент вже несе цей токен."
-        },
-        "bridgeSection": {
-          "title": "Або використовуйте локальний міст",
-          "hint": "Для клієнта, який говорить тільки stdio, CLI з'єднує це і передає ваш токен."
         },
         "doneButton": "Готово",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Підключити клієнта",
           "hint": "Обирайте клієнта, до якого підключаєтесь. Фрагмент коду вже містить цей токен."
-        },
-        "bridgeSection": {
-          "title": "Міст через stdio",
-          "hint": "Для клієнтів, які працюють лише через stdio, CLI створює міст до сервісу і передає токен."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Копіювати",
         "hostAndPort": "Хост та порт",
         "version": "Версія",
-        "uptime": "Час роботи"
+        "uptime": "Час роботи",
+        "browsingFrom": "Адреса, з якої ви переглядаєте"
       },
       "runtime": {
         "heading": "Параметри виконання",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Макс. розмір (МБ)",
         "retentionHint": "Історія використання/виставлення рахунків старше такої кількості днів або розміри, що перевищують цей розмір, видаляються з активного журналу. Залиште обидва порожніми для без обмежень на збереження.",
         "traceContentRetention": "Час зберігання захопленого тексту (години)",
-        "traceContentRetentionHint": "Як довго збережений текст запиту та відповіді зберігається у трасах перед автоматичним видаленням. За замовчуванням 24. 0 = ніколи не зберігається. При зниженні значення старий текст буде видалений протягом хвилини."
+        "traceContentRetentionHint": "Як довго збережений текст запиту та відповіді зберігається у трасах перед автоматичним видаленням. За замовчуванням 24. 0 = ніколи не зберігається. При зниженні значення старий текст буде видалений протягом хвилини.",
+        "useDetectedUrl": "Використати цю адресу",
+        "detectedUrlLoopback": "Ви переглядаєте з цього комп'ютера, тому немає мережевої адреси для пропозиції: відкрийте панель з іншого пристрою або введіть адресу."
       },
       "internationalization": {
         "heading": "Інтернаціоналізація",
@@ -1564,9 +1570,9 @@
         "systemShutdown": "Система вимикання",
         "systemUpdateAvailable": "Система оновлення доступно",
         "systemPermissionsUnsafe": "Система – Небезпечні дозволи на файли",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Бюджет – Квота близька до ліміту",
+        "quotaExhausted": "Бюджет – Квоту вичерпано",
+        "quotaReset": "Бюджет – Квоту скинуто",
         "quotaConsumptionHigh": "Бюджет – Висока витрата квоти",
         "quotaRateExceeded": "Токени квоти за останні 60 хвилин",
         "cacheWritesExceeded": "Перевищено записи в кеш"
@@ -2967,7 +2973,18 @@
             "unknown": "Немає ціни і не задано"
           }
         },
-        "readingsMoved": "Поточні показники та можлива пауза через ліміт провайдера — на <pageLink>сторінці підключення</pageLink>."
+        "readingsMoved": "Поточні показники та можлива пауза через ліміт провайдера — на <pageLink>сторінці підключення</pageLink>.",
+        "alerts": {
+          "title": "Сповіщення про пороги",
+          "hint": "Сповіщає канали, підписані на події квоти, також при вичерпанні та скиданні. Лише вікна підписки (5 годин, 7 днів).",
+          "percent": "Відсоток",
+          "empty": "Немає сповіщень про пороги",
+          "add": "Додати поріг",
+          "remove": "Видалити поріг",
+          "range": "Введіть ціле число від 1 до 100",
+          "duplicate": "Поріг уже задано",
+          "invalid": "Перевірте сповіщення про пороги"
+        }
       },
       "copilot": {
         "termsNote": "Неофіційна інтеграція: API Copilot не має відкритої документації. Переконайтеся, що ваш план і політика організації дозволяють використання через шлюз. Ліцензія Copilot — на одну людину.",
@@ -4085,6 +4102,8 @@
         "allRouters": "Усі маршрутизатори",
         "allModels": "Усі моделі",
         "allTokens": "Усі токени",
+        "experiment": "Експеримент",
+        "allExperiments": "Усі експерименти",
         "resetFilters": "Скидання фільтрів",
         "all": "Усе",
         "success": "Успішна",

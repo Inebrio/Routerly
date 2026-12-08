@@ -147,11 +147,16 @@ function InFlightCard({ f, routerName }: { f: InFlightRequest; routerName: strin
 }
 
 /** Filters are owned by the Usage page: the Calls and Timeline tabs read the same window. */
+/** Stable default: a new [] on every render would reload the list in a loop. */
+const NO_IDS: string[] = [];
+
 export interface CallsListProps {
   dateRange: DateRange;
   routerIds: string[];
   modelIds: string[];
   tokenIds: string[];
+  /** Experiments whose token the calls came in on (ROUT-1021). */
+  experimentIds?: string[];
   sessionId: string;
   endUserId: string;
   requestType: string;
@@ -170,7 +175,7 @@ export interface CallsListProps {
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experimentIds = NO_IDS, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
   // The page is in the URL, so a call's own page (opened from outside) and a reload come back to the same page.
@@ -189,13 +194,13 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
     if (recent) { const fresh = recent.range(); from = fresh.from; to = fresh.to; }
     return getTimeline({
       ...(from ? { from } : {}), ...(to ? { to } : {}),
-      routerIds, modelIds, tokenIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, auxiliary, tag: tag.trim(), kind, outcome, status,
+      routerIds, modelIds, tokenIds, experimentIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, auxiliary, tag: tag.trim(), kind, outcome, status,
       ...(cacheSwitch ? { cacheSwitch: 'true' } : {}),
       page, pageSize: PAGE_SIZE,
     })
       .then(d => { setData(d); setError(null); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status, page]);
+  }, [dateRange, routerIds, modelIds, tokenIds, experimentIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status, page]);
 
   useEffect(() => {
     setLoading(true);
@@ -204,7 +209,7 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
 
   // A changed filter starts from page 1; the first run keeps the page the URL came with.
   // Keyed on the filter values: setSearchParams changes identity with every page change, so it must not trigger the reset.
-  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status]);
+  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, experimentIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status]);
   const lastFilterKey = useRef(filterKey);
   useEffect(() => {
     if (lastFilterKey.current === filterKey) return;

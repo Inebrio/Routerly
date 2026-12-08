@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "לקוח MCP",
+      "transportAriaLabel": "חיבור",
+      "transport": {
+        "http": "רשת (HTTP)",
+        "stdio": "מקומי (CLI)"
+      },
       "hints": {
         "claudeCode": "הפעל זאת פעם אחת, בכל מקום. Claude Code שומר את השרת ב-<code>~/.claude.json</code>.",
-        "claudeDesktop": "הצב זאת ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ואז הפעל מחדש את האפליקציה. היא מפעילה את ה-CLI, כך ש-<code>routerly</code> חייב להיות ב-PATH שלך.",
+        "claudeDesktop": "הנח את זה ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ואז הפעל מחדש את האפליקציה. Claude Desktop אינו יכול להגיע לכתובת URL מרוחקת בעצמו, ולכן הוא מפעיל את <code>mcp-remote</code> כגשר מקומי: Node.js חייב להיות מותקן. אם האפליקציה אינה מוצאת את <code>npx</code>, החלף את <code>command</code> בנתיב המוחלט שלו (<code>which npx</code>, או <code>where npx.cmd</code> ב-Windows).",
         "codex": "הצב זאת ב-<code>~/.codex/config.toml</code>. Codex קורא את הטוקן מהסביבה, כך שיש לייצא אותו בשל שממנו אתה מפעיל את Codex.",
         "opencode": "הצב זאת ב-<code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "הפעל זאת פעם אחת. OpenClaw מוגדר כברירת מחדל להעברת sse, ש-Routerly לא מגיש, כך שההעברה נקבעת במפורש.",
         "cursor": "הצב זאת ב-<code>~/.cursor/mcp.json</code>, או ב-<code>.cursor/mcp.json</code> להגבלה לפרויקט בודד.",
         "cline": "הצב זאת ב-<code>~/.cline/mcp.json</code>, או הדבק בתוך Configure MCP Servers בפאנל של Cline.",
         "zed": "הצב זאת ב-<code>settings.json</code> של Zed שלך, לצד כל שרת הקשר אחר.",
-        "chatgptDesktop": "פתח את <code>~/.codex/config.toml</code> (או <code>$CODEX_HOME/config.toml</code> אם המשתנה הזה מוגדר), הדבק את הבלוק הזה בסוף הקובץ והפעל מחדש את ChatGPT Desktop. האפליקציה קוראת את הקובץ במצב Codex; מצב הצ'אט אינו מכוסה."
+        "chatgptDesktop": "פתח את <code>~/.codex/config.toml</code> (או <code>$CODEX_HOME/config.toml</code> אם המשתנה הזה מוגדר), הדבק את הבלוק הזה בסוף הקובץ והפעל מחדש את ChatGPT Desktop. האפליקציה קוראת את הקובץ במצב Codex; מצב הצ'אט אינו מכוסה.",
+        "stdio": "פועל רק במחשב שבו Routerly רץ: הלקוח מפעיל את ה-CLI של Routerly, שבודק את האסימון שם. אם הלקוח לא מוצא את <code>routerly</code>, השתמשו בנתיב המלא (<code>which routerly</code>, או <code>where routerly</code> ב-Windows)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "טעינה מחדש מבטלת את השינויים שלא נשמרו.",
       "reload": "טען מחדש את הנתונים הנוכחיים",
       "reloadFailed": "לא ניתן היה לקרוא את הנתונים הנוכחיים. נסה שוב."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "כתובת זו פועלת רק במחשב שבו Routerly רץ. הגדירו את <settingsLink>כתובת ה-URL הציבורית</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) כדי שמכשירים אחרים יוכלו להתחבר.",
+      "loopbackNoticeNoAccess": "כתובת זו פועלת רק במחשב שבו Routerly רץ. בקשו ממנהל להגדיר את כתובת ה-URL הציבורית ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "כתובת זו פועלת רק ברשת המקומית שלכם. כדי להתחבר ממקום אחר, הגדירו את <settingsLink>כתובת ה-URL הציבורית</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) או השתמשו במנהרה; מחברים מרוחקים של claude.ai אינם מגיעים לכתובת ברשת מקומית.",
+      "privateNoticeNoAccess": "כתובת זו פועלת רק ברשת המקומית שלכם, ומחברים מרוחקים של claude.ai אינם מגיעים אליה. בקשו ממנהל להגדיר את כתובת ה-URL הציבורית ($t(settings.title) › $t(settings.tabs.general)) או להשתמש במנהרה.",
+      "insecureNotice": "כתובת זו משתמשת ב-HTTP רגיל, ולכן האסימון עובר כטקסט גלוי. הגדירו <settingsLink>כתובת URL ציבורית</settingsLink> עם https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "כתובת זו משתמשת ב-HTTP רגיל, ולכן האסימון עובר כטקסט גלוי. בקשו ממנהל להגדיר כתובת URL ציבורית עם https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "עם אחד הטוקנים שלך. יצירת טוקן מציגה את אותו הקוד עם הערך כבר מוזן.",
         "otherClient": "כל לקוח אחר",
         "httpInstructionsPre": "מעל HTTP, הפנה אותו לנקודת קצה זו והתאמת עם",
-        "httpInstructionsPost": ". זהו JSON-RPC 2.0 מעל Streamable HTTP.",
-        "stdioInstructionsPre": "מעל stdio, ה-CLI מגשר ומעביר את הטוקן שלך. מפעיל את השירות באופן ישיר במקום? הגדר",
-        "stdioInstructionsAnd": "וגם",
-        "stdioInstructionsPost": "בעצמך."
+        "httpInstructionsPost": ". זהו JSON-RPC 2.0 מעל Streamable HTTP."
       },
       "newToken": {
         "backToMcp": "חזרה ל-MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "חבר לקוח",
           "hint": "בחר את הלקוח שאתה מחבר. הקוד כבר נושא את הטוקן הזה."
-        },
-        "bridgeSection": {
-          "title": "או השתמש בגשר המקומי",
-          "hint": "בלקוח שדובר stdio בלבד, ה-CLI מגשר ומעביר את הטוקן שלך."
         },
         "doneButton": "סיום",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "חבר לקוח",
           "hint": "בחר את הלקוח שאתה מחבר. הקוד המוקלד כבר נושא את הטוקן הזה."
-        },
-        "bridgeSection": {
-          "title": "גשר דרך stdio",
-          "hint": "ללקוחות שמדברים רק stdio, ה-CLI מחבר לשירות ומעביר את הטוקן."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "העתק",
         "hostAndPort": "מארח ופורט",
         "version": "גרסה",
-        "uptime": "זמן פעולה"
+        "uptime": "זמן פעולה",
+        "browsingFrom": "הכתובת שממנה אתם גולשים"
       },
       "runtime": {
         "heading": "הגדרות זמן ריצה",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "גודל מקסימלי (MB)",
         "retentionHint": "היסטוריית שימוש/חיוב ישנה יותר ממספר הימים הזה, או שחורגת מגודל זה, נמחקת מהיומן הפעיל. השאר את שניהם ריקים ללא מגבלת שמירה.",
         "traceContentRetention": "שמירת טקסט מהודגם (בשעות)",
-        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה."
+        "traceContentRetentionHint": "משך הזמן טקסט ההנחיה והתגובה שנלכדו נשמרים במעקבים לפני שנמחקים אוטומטית. ברירת מחדל 24. 0 = לא נשמר כלל. בהנמכה, טקסט ישן נמחק תוך דקה.",
+        "useDetectedUrl": "השתמש בכתובת זו",
+        "detectedUrlLoopback": "אתם גולשים מהמחשב הזה, ולכן אין כתובת רשת להציע: פתחו את לוח הבקרה ממכשיר אחר או הקלידו את הכתובת."
       },
       "internationalization": {
         "heading": "בינלאומיות",
@@ -1563,9 +1569,9 @@
         "systemShutdown": "מערכת – כיבוי",
         "systemUpdateAvailable": "מערכת – עדכון זמין",
         "systemPermissionsUnsafe": "מערכת – הרשאות קבצים לא בטוחות",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "תקציב – מכסה קרובה למגבלה",
+        "quotaExhausted": "תקציב – המכסה נוצלה",
+        "quotaReset": "תקציב – המכסה אופסה",
         "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה",
         "quotaRateExceeded": "תקציב – אסימוני מכסה ב-60 הדקות האחרונות",
         "cacheWritesExceeded": "תקציב – כתיבות למטמון חורגות"
@@ -2966,7 +2972,18 @@
             "unknown": "אין מחיר ולא הוגדר"
           }
         },
-        "readingsMoved": "הקריאות הנוכחיות וכל השהיה בגלל מגבלת הספק מופיעות ב<pageLink>דף החיבור</pageLink>."
+        "readingsMoved": "הקריאות הנוכחיות וכל השהיה בגלל מגבלת הספק מופיעות ב<pageLink>דף החיבור</pageLink>.",
+        "alerts": {
+          "title": "התראות סף",
+          "hint": "מודיע לערוצים הרשומים לאירועי מכסה, גם כשהמכסה נגמרת ומתאפסת. חלונות מינוי בלבד (5 שעות, 7 ימים).",
+          "percent": "אחוז",
+          "empty": "אין התראות סף",
+          "add": "הוספת סף",
+          "remove": "הסרת סף",
+          "range": "יש להזין מספר שלם בין 1 ל-100",
+          "duplicate": "הסף כבר קיים",
+          "invalid": "יש לבדוק את התראות הסף"
+        }
       },
       "copilot": {
         "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
@@ -4084,6 +4101,8 @@
         "allRouters": "כל הנתבים",
         "allModels": "כל המודלים",
         "allTokens": "כל הטוקנים",
+        "experiment": "ניסוי",
+        "allExperiments": "כל הניסויים",
         "resetFilters": "אפס מסננים",
         "all": "הכל",
         "success": "הצלחה",

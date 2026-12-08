@@ -340,7 +340,7 @@ async function readCacheQuota(api: McpManagementApi, routerIds: string[], from: 
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
+    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -351,6 +351,7 @@ export const usageSummaryTool: McpToolEntry = {
       auxiliary: { type: 'string', enum: [...AUXILIARY_FILTERS] },
       groupBy: { type: 'string', enum: [...USAGE_GROUP_BY], description: 'One row per UTC hour, UTC day, model, router token (calls without a token in a group of their own, key null) or router.' },
       tokenIds: { type: 'array', items: { type: 'string' }, description: 'Only the calls that came in on these router tokens.' },
+      experimentIds: { type: 'array', items: { type: 'string' }, description: 'Only the calls made with the token of these experiments (list_experiments gives the ids).' },
       compare: { type: 'string', enum: ['previous'], description: 'Add the window just before this one (same length) and the difference per row.' },
     },
     additionalProperties: false,
@@ -379,13 +380,14 @@ export const usageSummaryTool: McpToolEntry = {
     const owned = { routerId: routerIds.length === 1 ? { routerId: routerIds[0] } : { routerIds } }
 
     const tokenIds = csv(a['tokenIds'])
-    if (a['groupBy'] !== undefined || a['compare'] !== undefined || tokenIds !== undefined) {
+    const experimentIds = csv(a['experimentIds'])
+    if (a['groupBy'] !== undefined || a['compare'] !== undefined || tokenIds !== undefined || experimentIds !== undefined) {
       const windowed = from !== undefined || to !== undefined
       const res = await api.request('GET', '/api/usage/aggregate', {
         query: {
           groupBy: String(a['groupBy'] ?? 'router'), compare: a['compare'] === undefined ? undefined : String(a['compare']),
           routerId: routerIds.length === 1 ? routerIds[0] : undefined, routerIds: routerIds.length > 1 ? routerIds.join(',') : undefined,
-          tokenIds, auxiliary,
+          tokenIds, experimentIds, auxiliary,
           period: 'custom', from: windowed ? from : new Date(Date.now() - windowHours * 3_600_000).toISOString(), to,
         },
       })
@@ -428,7 +430,7 @@ export const usageSummaryTool: McpToolEntry = {
 export const getCallTool: McpToolEntry = {
   name: 'get_call',
   description:
-    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls, cacheSwitch when the call moved its conversation to another model: previous model, tokens rewritten, cost and pinReleased, why the cache affinity hold ended) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
+    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, routing calls, cacheSwitch when the call moved its conversation to another model: previous model, tokens rewritten, cost and pinReleased, why the cache affinity hold ended; totalMs = whole request from arrival to the end of the answer, null with totalUnavailable no_trace or own_call; providerMs; ttftMs = first output chunk, absent with ttftUnavailable not_streamed, not_measured or no_output; tokensPerSec = output tokens over the time after the first output chunk, null with tokensPerSecUnavailable tokens_unknown, no_output, not_streamed, not_measured, single_chunk or not_recorded) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost; requestTotalUsd = known costs of every call of the request summed once, with requestTotalExcludes subscription or cost_unknown and requestTotalCalls). request.estimate.partial is true when the estimate could not count images, documents or redacted thinking, null on older traces. Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string', description: 'Usage record id or trace id.' } },

@@ -109,7 +109,7 @@ export function ExperimentMetricsTab() {
           description={t('experiments.metrics.countingRule')}
           note={uncounted > 0 ? t('experiments.metrics.emptyWindow.uncounted', { count: uncounted }) : undefined}
           actions={periodIsAll
-            ? <Link className="btn btn-primary" to={`/dashboard/experiments/${experiment.id}/token`}>{t('experiments.metrics.emptyWindow.openToken')}</Link>
+            ? <Link className="btn btn-primary" to={`/dashboard/routers/experiments/${experiment.id}/token`}>{t('experiments.metrics.emptyWindow.openToken')}</Link>
             : <button type="button" className="btn btn-primary" onClick={() => setRange(allTime())}>{t('common.emptyDashboard.showAll')}</button>}
         />
       ) : (

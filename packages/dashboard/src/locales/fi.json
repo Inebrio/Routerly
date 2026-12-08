@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP-asiakas",
+      "transportAriaLabel": "Yhteys",
+      "transport": {
+        "http": "Verkko (HTTP)",
+        "stdio": "Paikallinen (CLI)"
+      },
       "hints": {
         "claudeCode": "Suorita tämä kerran, missä tahansa. Claude Code tallentaa palvelimen tiedostoon <code>~/.claude.json</code>.",
-        "claudeDesktop": "Lisää tämä tiedostoon <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windowsissa <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ja käynnistä sovellus uudelleen. Se käynnistää CLI:n, joten <code>routerly</code>-komennon on oltava PATH-muuttujassa.",
+        "claudeDesktop": "Lisää tämä tiedostoon <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windowsissa: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ja käynnistä sovellus uudelleen. Claude Desktop ei pysty saavuttamaan etäistä URL-osoitetta itse, joten se käyttää <code>mcp-remote</code>:ta paikallisena silta: Node.js on asennettava. Jos sovellus ei löydä komentoa <code>npx</code>, korvaa <code>command</code> sen absoluuttisella polulla (<code>which npx</code> tai Windowsissa <code>where npx.cmd</code>).",
         "codex": "Lisää tämä tiedostoon <code>~/.codex/config.toml</code>. Codex lukee tokenin ympäristöstä, vie se siis kuoressa, jossa käynnistät Codexin.",
         "opencode": "Lisää tämä tiedostoon <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Suorita tämä kerran. OpenClaw käyttää oletuksena sse-siirtoa, jota Routerly ei tarjoa, joten siirtotapa asetetaan erikseen.",
         "cursor": "Lisää tämä tiedostoon <code>~/.cursor/mcp.json</code>, tai tiedostoon <code>.cursor/mcp.json</code> rajataksesi sen yhteen projektiin.",
         "cline": "Lisää tämä tiedostoon <code>~/.cline/mcp.json</code>, tai liitä se Cline-paneelin Configure MCP Servers -osioon.",
         "zed": "Lisää tämä Zedin <code>settings.json</code>-tiedostoon, muiden kontekstipalvelimien joukkoon.",
-        "chatgptDesktop": "Avaa <code>~/.codex/config.toml</code> (tai <code>$CODEX_HOME/config.toml</code>, jos muuttuja on asetettu), liitä tämä lohko tiedoston loppuun ja käynnistä ChatGPT Desktop uudelleen. Sovellus lukee tiedoston Codex-tilassa; keskustelutilaa ei kata."
+        "chatgptDesktop": "Avaa <code>~/.codex/config.toml</code> (tai <code>$CODEX_HOME/config.toml</code>, jos muuttuja on asetettu), liitä tämä lohko tiedoston loppuun ja käynnistä ChatGPT Desktop uudelleen. Sovellus lukee tiedoston Codex-tilassa; keskustelutilaa ei kata.",
+        "stdio": "Toimii vain koneella, jossa Routerly on käynnissä: asiakas käynnistää Routerlyn CLI:n, joka tarkistaa tunnuksen siellä. Jos asiakas ei löydä komentoa <code>routerly</code>, käytä sen absoluuttista polkua (<code>which routerly</code>, tai Windowsissa <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Uudelleenlataus hylkää tallentamattomat muutokset.",
       "reload": "Lataa nykyiset tiedot uudelleen",
       "reloadFailed": "Nykyisiä tietoja ei voitu lukea. Yritä uudelleen."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Tämä osoite toimii vain koneella, jossa Routerly on käynnissä. Aseta <settingsLink>julkinen URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), jotta muut laitteet voivat muodostaa yhteyden.",
+      "loopbackNoticeNoAccess": "Tämä osoite toimii vain koneella, jossa Routerly on käynnissä. Pyydä ylläpitäjää asettamaan julkinen URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Tämä osoite toimii vain lähiverkossasi. Jotta voit muodostaa yhteyden muualta, aseta <settingsLink>julkinen URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) tai käytä tunnelia; claude.ai:n etäliittimet eivät tavoita lähiverkon osoitetta.",
+      "privateNoticeNoAccess": "Tämä osoite toimii vain lähiverkossasi, eivätkä claude.ai:n etäliittimet tavoita sitä. Pyydä ylläpitäjää asettamaan julkinen URL ($t(settings.title) › $t(settings.tabs.general)) tai käyttämään tunnelia.",
+      "insecureNotice": "Tämä osoite käyttää salaamatonta HTTP:tä, joten tunnus kulkee selväkielisenä. Aseta https-muotoinen <settingsLink>julkinen URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Tämä osoite käyttää salaamatonta HTTP:tä, joten tunnus kulkee selväkielisenä. Pyydä ylläpitäjää asettamaan https-muotoinen julkinen URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "yhdellä tokeneistasi. Tokenin luominen näyttää samaisen katkelman valmiiksi täytetyllä arvolla.",
         "otherClient": "Mikä tahansa muu asiakas",
         "httpInstructionsPre": "HTTP:n yli osoita se tähän päätepisteeseen ja tunnistaudu",
-        "httpInstructionsPost": ":llä. Se on JSON-RPC 2.0 Streamable HTTP:n yli.",
-        "stdioInstructionsPre": "stdio:n yli CLI toimii välittäjänä ja välittää tokenisi läpi. Suoritatko palvelua itse suoraan? Aseta",
-        "stdioInstructionsAnd": "ja",
-        "stdioInstructionsPost": "itse."
+        "httpInstructionsPost": ":llä. Se on JSON-RPC 2.0 Streamable HTTP:n yli."
       },
       "newToken": {
         "backToMcp": "Takaisin MCP:hen",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Yhdistä asiakas",
           "hint": "Valitse yhdistettävä asiakas. Katkelmassa on jo tämä token."
-        },
-        "bridgeSection": {
-          "title": "Tai käytä paikallista siltaa",
-          "hint": "Asiakkaalle, joka tukee vain stdio:ta, CLI toimii siltana ja välittää tokenisi läpi."
         },
         "doneButton": "Valmis",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Yhdistä asiakas",
           "hint": "Valitse asiakas, johon yhdistät. Koodinpätkä sisältää jo tämän tokenin."
-        },
-        "bridgeSection": {
-          "title": "Yhdistä stdion kautta",
-          "hint": "Asiakkaille, jotka käyttävät vain stdioa, CLI yhdistää palveluun ja välittää tokenin."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Kopioi",
         "hostAndPort": "Isäntä ja portti",
         "version": "Versio",
-        "uptime": "Käyntiaika"
+        "uptime": "Käyntiaika",
+        "browsingFrom": "Osoite, josta selaat"
       },
       "runtime": {
         "heading": "Ajonaikaiset asetukset",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Enimmäiskoko (MB)",
         "retentionHint": "Tätä päivämäärää vanhempi tai tämän koon ylittävä käyttö-/laskutushistoria poistetaan aktiivisesta lokista. Jätä molemmat tyhjäksi, jos säilytysrajaa ei haluta.",
         "traceContentRetention": "Tallennetun tekstin säilytysaika (tunteina)",
-        "traceContentRetentionHint": "Kuinka kauan kaapatut kehotteet ja vastaukset säilytetään jäljityksissä ennen kuin ne poistetaan automaattisesti. Oletus 24. 0 = ei koskaan tallenneta. Kun alennat arvoa, vanhat tekstit poistetaan minuutin sisällä."
+        "traceContentRetentionHint": "Kuinka kauan kaapatut kehotteet ja vastaukset säilytetään jäljityksissä ennen kuin ne poistetaan automaattisesti. Oletus 24. 0 = ei koskaan tallenneta. Kun alennat arvoa, vanhat tekstit poistetaan minuutin sisällä.",
+        "useDetectedUrl": "Käytä tätä osoitetta",
+        "detectedUrlLoopback": "Selaat tältä koneelta, joten ehdotettavaa verkko-osoitetta ei ole: avaa hallintapaneeli toiselta laitteelta tai kirjoita osoite."
       },
       "internationalization": {
         "heading": "Kansainvälistäminen",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "Järjestelmä – Sammutus",
         "systemUpdateAvailable": "Järjestelmä – Päivitys saatavilla",
         "systemPermissionsUnsafe": "Järjestelmä – turvattomat tiedosto-oikeudet",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budjetti – Kiintiö lähellä rajaa",
+        "quotaExhausted": "Budjetti – Kiintiö loppu",
+        "quotaReset": "Budjetti – Kiintiö nollattu",
         "quotaConsumptionHigh": "Budjetti – Kiintiön kulutus korkea",
         "quotaRateExceeded": "Budjetti – Kiintiötokenit viimeisen 60 minuutin aikana",
         "cacheWritesExceeded": "Budjetti – Välimuistikirjoitukset ylitetty"
@@ -2965,7 +2971,18 @@
             "unknown": "Ei hintaa eikä asetettu"
           }
         },
-        "readingsMoved": "Nykyiset lukemat ja mahdollinen palveluntarjoajan rajan aiheuttama tauko ovat <pageLink>yhteyden sivulla</pageLink>."
+        "readingsMoved": "Nykyiset lukemat ja mahdollinen palveluntarjoajan rajan aiheuttama tauko ovat <pageLink>yhteyden sivulla</pageLink>.",
+        "alerts": {
+          "title": "Kynnysilmoitukset",
+          "hint": "Ilmoittaa kiintiötapahtumia tilaaville kanaville, myös kiintiön loppuessa ja nollautuessa. Vain tilauksen ikkunat (5 tuntia, 7 päivää).",
+          "percent": "Prosentti",
+          "empty": "Ei kynnysilmoituksia",
+          "add": "Lisää kynnys",
+          "remove": "Poista kynnys",
+          "range": "Anna kokonaisluku väliltä 1–100",
+          "duplicate": "Kynnys on jo olemassa",
+          "invalid": "Tarkista kynnysilmoitukset"
+        }
       },
       "copilot": {
         "termsNote": "Epävirallinen integraatio: Copilotin rajapintaa ei ole julkisesti dokumentoitu. Varmista, että tilauksesi ja organisaatiosi käytäntö sallivat käytön yhdyskäytävän kautta. Copilot-lisenssi on yhdelle henkilölle.",
@@ -4083,6 +4100,8 @@
         "allRouters": "Kaikki reitittimet",
         "allModels": "Kaikki mallit",
         "allTokens": "Kaikki tokenit",
+        "experiment": "Kokeilu",
+        "allExperiments": "Kaikki kokeilut",
         "resetFilters": "Nollaa suodattimet",
         "all": "Kaikki",
         "success": "Onnistui",

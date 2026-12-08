@@ -144,6 +144,17 @@ describe('quotaConsumption', () => {
     expect(out.alerts.find(a => a.routerId === 'r2')).toMatchObject({ enabled: false, state: 'off' })
   })
 
+  it('an experiment filter narrows rows and totals like the token filter (ROUT-1021)', () => {
+    const records = [...input.records, rec({ tokenId: 'x1', experimentId: 'e1', inputTokens: 50 })]
+    const out = quotaConsumption({ ...input, records, experimentIds: new Set(['e1']) })
+    expect(out.rows).toHaveLength(1)
+    expect(out.totals).toMatchObject({ calls: 1, inputTokens: 50 })
+    // A call on the experiment token left without experimentId (attribution migration, variant not unique) counts too.
+    const legacy = [...records, rec({ tokenId: 'x1', inputTokens: 7 })]
+    const withToken = quotaConsumption({ ...input, records: legacy, experiments: [{ id: 'e1', tokens: [{ id: 'x1' }] }] as never, experimentIds: new Set(['e1']) })
+    expect(withToken.totals).toMatchObject({ calls: 2, inputTokens: 57 })
+  })
+
   it('marks the routers and tokens that no longer exist, an experiment token and an unseen router token included (ROUT-1064)', () => {
     const out = quotaConsumption({
       ...input,

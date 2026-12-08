@@ -8,6 +8,9 @@ import type { ApiError, ClientListItem, Router } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
 import { IntegrationExamples } from '../components/IntegrationExamples';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+import { gatewayInfoOf } from '../hooks/useGatewayUrl';
+import type { GatewayInfo } from '../hooks/useGatewayUrl';
 import { AUTO_MODEL, MODE_HINT, SUPPORT_BADGE, SUPPORT_LABEL, isAutoConfigurable, gatewayRoot } from './connectShared';
 
 /**
@@ -79,9 +82,9 @@ function EndpointRow({ label, children }: { label: string; children: ReactNode }
  * and model are all a client needs, because Routerly speaks the two SDK wire
  * formats as they are.
  */
-function EndpointCard({ baseUrl, routers }: { baseUrl: string; routers: Router[] }) {
+function EndpointCard({ gateway, routers }: { gateway: GatewayInfo; routers: Router[] }) {
   const { t } = useTranslation();
-  const root = gatewayRoot(baseUrl);
+  const root = gatewayRoot(gateway.url);
   const note: CSSProperties = { fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 };
 
   return (
@@ -92,6 +95,7 @@ function EndpointCard({ baseUrl, routers }: { baseUrl: string; routers: Router[]
           {t('connect.endpoint.description')}
         </p>
       </div>
+      <GatewayUrlNotice loopback={gateway.loopback} />
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(140px, max-content) 1fr', gap: '10px 16px', alignItems: 'start' }}>
         <EndpointRow label={t('connect.endpoint.openaiBaseUrl')}><CopyBlock text={`${root}/v1`} /></EndpointRow>
         <EndpointRow label={t('connect.endpoint.anthropicBaseUrl')}><CopyBlock text={root} /></EndpointRow>
@@ -136,6 +140,7 @@ function ClientGroup({ title, hint, clients }: { title: string; hint: string; cl
 export function ConnectPage() {
   const { t } = useTranslation();
   const [clients, setClients] = useState<ClientListItem[] | null>(null);
+  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
   const [routers, setRouters] = useState<Router[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -145,7 +150,7 @@ export function ConnectPage() {
     getRouters().then(setRouters).catch(() => {});
     setLoading(true);
     getClients()
-      .then(res => setClients(res.clients))
+      .then(res => { setClients(res.clients); setGateway(res.clients[0] ? gatewayInfoOf(res) : null); })
       .catch((err: ApiError) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -168,8 +173,8 @@ export function ConnectPage() {
           <div className="form-error">{t('connect.errors.loadFailed', { error })}</div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-            {clients?.[0] && <EndpointCard baseUrl={clients[0].baseUrl} routers={routers} />}
-            {clients?.[0] && <IntegrationExamples baseUrl={clients[0].baseUrl} routers={routers} />}
+            {gateway && <EndpointCard gateway={gateway} routers={routers} />}
+            {gateway && <IntegrationExamples baseUrl={gateway.url} routers={routers} />}
             <ClientGroup
               title={t('connect.oneCommand.title')}
               hint={t('connect.oneCommand.hint')}

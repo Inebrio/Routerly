@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP客户端",
+      "transportAriaLabel": "连接方式",
+      "transport": {
+        "http": "网络 (HTTP)",
+        "stdio": "本地 (CLI)"
+      },
       "hints": {
         "claudeCode": "在任何地方运行一次。Claude Code将服务器存储在 <code>~/.claude.json</code> 中。",
-        "claudeDesktop": "放在 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。它生成CLI，所以 <code>routerly</code> 必须在您的PATH中。",
+        "claudeDesktop": "将此内容放入 <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows 上为 <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)，然后重启应用。Claude Desktop 无法自行访问远程 URL，因此它会启动 <code>mcp-remote</code> 作为本地桥接：需要安装 Node.js。如果应用找不到 <code>npx</code>，请将 <code>command</code> 替换为其绝对路径(<code>which npx</code>，Windows 上为 <code>where npx.cmd</code>)。",
         "codex": "放在 <code>~/.codex/config.toml</code> 中。Codex从环境读取令牌，所以在启动Codex的shell中导出它。",
         "opencode": "放在 <code>~/.config/opencode/opencode.json</code> 中。",
         "openclaw": "运行一次。OpenClaw默认为sse传输，Routerly不提供该传输，所以传输已显式设置。",
         "cursor": "放在 <code>~/.cursor/mcp.json</code> 中，或在 <code>.cursor/mcp.json</code> 中将其限制到一个项目。",
         "cline": "放在 <code>~/.cline/mcp.json</code> 中，或将其粘贴到Cline面板中的配置MCP服务器。",
         "zed": "放在您的Zed <code>settings.json</code> 中，与任何其他上下文服务器一起。",
-        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。"
+        "chatgptDesktop": "打开 <code>~/.codex/config.toml</code>（如果设置了该环境变量，则打开 <code>$CODEX_HOME/config.toml</code>），将此代码块粘贴到文件末尾，然后重启 ChatGPT Desktop。应用在 Codex 模式下读取此文件；聊天模式不在此范围内。",
+        "stdio": "仅在运行 Routerly 的计算机上有效：客户端会启动 Routerly 的 CLI，由它在本机验证令牌。如果客户端找不到 <code>routerly</code>，请使用其绝对路径（<code>which routerly</code>，Windows 上为 <code>where routerly</code>）。"
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "重新加载会丢弃未保存的更改。",
       "reload": "重新加载当前数据",
       "reloadFailed": "无法读取当前数据。请重试。"
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "此地址仅在运行 Routerly 的计算机上有效。请填写<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)），以便其他设备连接。",
+      "loopbackNoticeNoAccess": "此地址仅在运行 Routerly 的计算机上有效。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）。",
+      "privateNotice": "此地址仅在你的局域网内有效。要从其他地方连接，请填写<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)）或使用隧道；claude.ai 的远程连接器无法访问局域网地址。",
+      "privateNoticeNoAccess": "此地址仅在你的局域网内有效，claude.ai 的远程连接器无法访问它。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）或使用隧道。",
+      "insecureNotice": "此地址使用未加密的 HTTP，令牌会以明文传输。请填写 https 的<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)）。",
+      "insecureNoticeNoAccess": "此地址使用未加密的 HTTP，令牌会以明文传输。请让管理员填写 https 的公共URL（$t(settings.title) › $t(settings.tabs.general)）。"
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "使用您的一个令牌。创建令牌时显示相同的代码段，并已填入值。",
         "otherClient": "任何其他客户端",
         "httpInstructionsPre": "通过HTTP，将其指向此端点并使用身份验证",
-        "httpInstructionsPost": "。这是JSON-RPC 2.0通过可流式HTTP。",
-        "stdioInstructionsPre": "通过stdio，CLI桥接它并传递您的令牌。运行服务直接？设置",
-        "stdioInstructionsAnd": "和",
-        "stdioInstructionsPost": "您自己。"
+        "httpInstructionsPost": "。这是JSON-RPC 2.0通过可流式HTTP。"
       },
       "newToken": {
         "backToMcp": "返回MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "连接客户端",
           "hint": "选择您正在连接的客户端。代码段已包含此令牌。"
-        },
-        "bridgeSection": {
-          "title": "或使用本地桥接",
-          "hint": "对于仅支持stdio的客户端，CLI桥接它并传递您的令牌。"
         },
         "doneButton": "完成",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "连接客户端",
           "hint": "选择您正在连接的客户端。片段中已包含此令牌。"
-        },
-        "bridgeSection": {
-          "title": "通过 stdio 桥接",
-          "hint": "对于仅支持 stdio 的客户端，CLI 会桥接到服务并传递令牌。"
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "复制",
         "hostAndPort": "主机和端口",
         "version": "版本",
-        "uptime": "运行时间"
+        "uptime": "运行时间",
+        "browsingFrom": "您当前访问的地址"
       },
       "runtime": {
         "heading": "运行时设置",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "最大大小(MB)",
         "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。",
         "traceContentRetention": "捕获文本保留时间（小时）",
-        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。"
+        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。",
+        "useDetectedUrl": "使用此地址",
+        "detectedUrlLoopback": "您正在本机访问，因此没有可建议的网络地址：请从其他设备打开控制台，或手动填写地址。"
       },
       "internationalization": {
         "heading": "国际化",
@@ -1562,9 +1568,9 @@
         "systemShutdown": "系统 - 关闭",
         "systemUpdateAvailable": "系统 - 更新可用",
         "systemPermissionsUnsafe": "系统 – 不安全的文件权限",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "预算 - 配额接近上限",
+        "quotaExhausted": "预算 - 配额已耗尽",
+        "quotaReset": "预算 - 配额已重置",
         "quotaConsumptionHigh": "预算 - 配额消耗过高",
         "quotaRateExceeded": "最近 60 分钟的配额令牌",
         "cacheWritesExceeded": "缓存写入超限"
@@ -2965,7 +2971,18 @@
             "unknown": "无价格且未设置"
           }
         },
-        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。"
+        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。",
+        "alerts": {
+          "title": "阈值提醒",
+          "hint": "通知订阅了配额事件的渠道，配额耗尽和重置时也会通知。仅限订阅窗口（5 小时、7 天）。",
+          "percent": "百分比",
+          "empty": "没有阈值提醒",
+          "add": "添加阈值",
+          "remove": "移除阈值",
+          "range": "请输入 1 到 100 的整数",
+          "duplicate": "该阈值已存在",
+          "invalid": "请检查阈值提醒"
+        }
       },
       "copilot": {
         "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",
@@ -4083,6 +4100,8 @@
         "allRouters": "所有路由器",
         "allModels": "所有模型",
         "allTokens": "所有令牌",
+        "experiment": "实验",
+        "allExperiments": "所有实验",
         "resetFilters": "重置过滤器",
         "all": "全部",
         "success": "成功",

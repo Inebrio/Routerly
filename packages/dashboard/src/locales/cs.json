@@ -565,16 +565,22 @@
     },
     "mcpClientGuide": {
       "clientAriaLabel": "MCP klient",
+      "transportAriaLabel": "Připojení",
+      "transport": {
+        "http": "Síť (HTTP)",
+        "stdio": "Místně (CLI)"
+      },
       "hints": {
         "claudeCode": "Spusťte to jednou, kdekoli. Claude Code uloží server do <code>~/.claude.json</code>.",
-        "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows do <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pak aplikaci restartujte. Spouští CLI, takže <code>routerly</code> musí být ve vaší PATH.",
+        "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ve Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) a restartujte aplikaci. Claude Desktop nemůže sám dosáhnout vzdálené URL, proto spustí <code>mcp-remote</code> jako místní most: musí být nainstalovaný Node.js. Pokud aplikace nenajde <code>npx</code>, nahraďte <code>command</code> jeho absolutní cestou (<code>which npx</code>, ve Windows <code>where npx.cmd</code>).",
         "codex": "Vložte to do <code>~/.codex/config.toml</code>. Codex čte token z prostředí, takže jej exportujte v shellu, ze kterého Codex spouštíte.",
         "opencode": "Vložte to do <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Spusťte to jednou. OpenClaw standardně používá transport sse, který Routerly neposkytuje, proto je transport nastaven explicitně.",
         "cursor": "Vložte to do <code>~/.cursor/mcp.json</code>, nebo do <code>.cursor/mcp.json</code>, aby to platilo jen pro jeden projekt.",
         "cline": "Vložte to do <code>~/.cline/mcp.json</code>, nebo to vložte do Configure MCP Servers v panelu Cline.",
         "zed": "Vložte to do svého <code>settings.json</code> pro Zed, vedle jiných context serverů.",
-        "chatgptDesktop": "Otevřete <code>~/.codex/config.toml</code> (nebo <code>$CODEX_HOME/config.toml</code>, je-li nastavena tato proměnná), vložte tento blok na konec souboru a restartujte ChatGPT Desktop. Aplikace tento soubor čte v režimu Codex; režim chatu není pokryt."
+        "chatgptDesktop": "Otevřete <code>~/.codex/config.toml</code> (nebo <code>$CODEX_HOME/config.toml</code>, je-li nastavena tato proměnná), vložte tento blok na konec souboru a restartujte ChatGPT Desktop. Aplikace tento soubor čte v režimu Codex; režim chatu není pokryt.",
+        "stdio": "Funguje jen na počítači, kde běží Routerly: klient spustí CLI Routerly, které token ověří přímo tam. Pokud klient nenajde <code>routerly</code>, použijte absolutní cestu (<code>which routerly</code>, ve Windows <code>where routerly</code>)."
       }
     },
     "unsavedChanges": {
@@ -1110,6 +1116,14 @@
       "discard": "Opětovné načtení zahodí neuložené změny.",
       "reload": "Znovu načíst aktuální data",
       "reloadFailed": "Aktuální data se nepodařilo načíst. Zkuste to znovu."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Tato adresa funguje jen na počítači, kde běží Routerly. Nastavte <settingsLink>veřejnou URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby se mohla připojit i jiná zařízení.",
+      "loopbackNoticeNoAccess": "Tato adresa funguje jen na počítači, kde běží Routerly. Požádejte správce, aby nastavil veřejnou URL ($t(settings.title) › $t(settings.tabs.general)).",
+      "privateNotice": "Tato adresa funguje jen ve vaší místní síti. Chcete-li se připojit odjinud, nastavte <settingsLink>veřejnou URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) nebo použijte tunel; vzdálené konektory claude.ai adresu v místní síti nedosáhnou.",
+      "privateNoticeNoAccess": "Tato adresa funguje jen ve vaší místní síti a vzdálené konektory claude.ai ji nedosáhnou. Požádejte správce, aby nastavil veřejnou URL ($t(settings.title) › $t(settings.tabs.general)) nebo použil tunel.",
+      "insecureNotice": "Tato adresa používá prosté HTTP, takže token putuje jako čitelný text. Nastavte <settingsLink>veřejnou URL</settingsLink> s https ($t(settings.title) › $t(settings.tabs.general)).",
+      "insecureNoticeNoAccess": "Tato adresa používá prosté HTTP, takže token putuje jako čitelný text. Požádejte správce, aby nastavil veřejnou URL s https ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1277,10 +1291,7 @@
         "descriptionPost": "jedním ze svých tokenů. Vytvoření tokenu zobrazí stejný úryvek s hodnotou, která je do něj už vložena.",
         "otherClient": "Jakýkoli jiný klient",
         "httpInstructionsPre": "Přes HTTP jej směrujte na tento koncový bod a autentizujte se pomocí",
-        "httpInstructionsPost": ". Je to JSON-RPC 2.0 přes Streamable HTTP.",
-        "stdioInstructionsPre": "Přes stdio jej propojuje CLI a přeposílá váš token dál. Spouštíte službu přímo? Nastavte",
-        "stdioInstructionsAnd": "a",
-        "stdioInstructionsPost": "sami."
+        "httpInstructionsPost": ". Je to JSON-RPC 2.0 přes Streamable HTTP."
       },
       "newToken": {
         "backToMcp": "Zpět na MCP",
@@ -1305,10 +1316,6 @@
         "connectSection": {
           "title": "Připojit klienta",
           "hint": "Vyberte klienta, který zapojujete. Úryvek už tento token obsahuje."
-        },
-        "bridgeSection": {
-          "title": "Nebo použijte lokální propojku",
-          "hint": "Pro klienta, který podporuje pouze stdio, jej propojuje CLI a přeposílá váš token dál."
         },
         "doneButton": "Hotovo",
         "errors": {
@@ -1408,10 +1415,6 @@
         "connectSection": {
           "title": "Připojit klienta",
           "hint": "Vyberte klienta, kterého nastavujete. Kódová ukázka již obsahuje tento token."
-        },
-        "bridgeSection": {
-          "title": "Propojovat přes stdio",
-          "hint": "Pro klienty, kteří komunikují pouze přes stdio, CLI funguje jako most k službě a předává token dál."
         }
       }
     }
@@ -1440,7 +1443,8 @@
         "copy": "Kopírovat",
         "hostAndPort": "Host a port",
         "version": "Verze",
-        "uptime": "Doba běhu"
+        "uptime": "Doba běhu",
+        "browsingFrom": "Adresa, ze které prohlížíte"
       },
       "runtime": {
         "heading": "Nastavení běhu",
@@ -1454,7 +1458,9 @@
         "maxSizeMb": "Max. velikost (MB)",
         "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání.",
         "traceContentRetention": "Doba uchování zachyceného textu (hodiny)",
-        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty."
+        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty.",
+        "useDetectedUrl": "Použít tuto adresu",
+        "detectedUrlLoopback": "Prohlížíte z tohoto počítače, takže není co navrhnout jako síťovou adresu: otevřete panel z jiného zařízení nebo adresu zadejte."
       },
       "internationalization": {
         "heading": "Internacionalizace",
@@ -1564,9 +1570,9 @@
         "systemShutdown": "Systém – Vypnutí",
         "systemUpdateAvailable": "Systém – Dostupná aktualizace",
         "systemPermissionsUnsafe": "Systém – Nebezpečná oprávnění souborů",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Rozpočet – Kvóta blízko limitu",
+        "quotaExhausted": "Rozpočet – Kvóta vyčerpána",
+        "quotaReset": "Rozpočet – Kvóta obnovena",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty",
         "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledních 60 minut",
         "cacheWritesExceeded": "Rozpočet – Zápisy do mezipaměti překročeny"
@@ -2967,7 +2973,18 @@
             "unknown": "Bez ceny a nenastaveno"
           }
         },
-        "readingsMoved": "Aktuální údaje a případná pauza kvůli limitu poskytovatele jsou na <pageLink>stránce připojení</pageLink>."
+        "readingsMoved": "Aktuální údaje a případná pauza kvůli limitu poskytovatele jsou na <pageLink>stránce připojení</pageLink>.",
+        "alerts": {
+          "title": "Upozornění na prahy",
+          "hint": "Upozorní kanály přihlášené k událostem kvóty, také při vyčerpání a obnovení. Pouze okna předplatného (5 hodin, 7 dní).",
+          "percent": "Procento",
+          "empty": "Žádná upozornění na prahy",
+          "add": "Přidat práh",
+          "remove": "Odebrat práh",
+          "range": "Zadejte celé číslo od 1 do 100",
+          "duplicate": "Práh již existuje",
+          "invalid": "Zkontrolujte upozornění na prahy"
+        }
       },
       "copilot": {
         "termsNote": "Neoficiální integrace: API služby Copilot není veřejně zdokumentováno. Ověřte, že váš tarif a zásady vaší organizace dovolují použití přes bránu. Licence Copilot patří jedné osobě.",
@@ -4085,6 +4102,8 @@
         "allRouters": "Všechny routery",
         "allModels": "Všechny modely",
         "allTokens": "Všechny tokeny",
+        "experiment": "Experiment",
+        "allExperiments": "Všechny experimenty",
         "resetFilters": "Reset filtrů",
         "all": "Vše",
         "success": "Úspěch",

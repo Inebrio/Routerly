@@ -102,7 +102,27 @@ The token (`sk-rt-mcp-…`) is shown once. You can also create it from
 ## Configure
 
 Open the config file from the app (**Settings → Developer → Edit Config**)
-and add the `routerly` entry:
+and add the `routerly` entry. The app speaks only stdio, so a remote URL
+needs a bridge: the recommended entry spawns `mcp-remote` (Node.js required)
+against the `/mcp` endpoint, with the token in the environment:
+
+```json
+{
+  "mcpServers": {
+    "routerly": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:3000/mcp", "--header", "Authorization:${ROUTERLY_MCP_AUTH}"],
+      "env": {
+        "ROUTERLY_MCP_AUTH": "Bearer sk-rt-mcp-YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+On the Routerly machine, the stdio entry works instead — the app spawns
+`routerly mcp serve`, which reads the token from `ROUTERLY_MCP_TOKEN`, so no
+CLI login is needed:
 
 ```json
 {
@@ -118,9 +138,9 @@ and add the `routerly` entry:
 }
 ```
 
-`routerly mcp serve` reads the token from `ROUTERLY_MCP_TOKEN`, so the app
-needs no CLI login of its own. If the app cannot find the binary, use the
-absolute path from `which routerly` as `command`.
+If the app cannot find the command, use its absolute path (`which npx` /
+`which routerly`; `where npx.cmd` / `where routerly` on Windows).
+`routerly mcp connect claude-desktop` prints either entry with your address.
 
 Restart Claude Desktop. The tools appear under **Connectors**, filtered by
 the permissions of the user who owns the token.

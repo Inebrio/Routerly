@@ -5,7 +5,7 @@ import { Outlet } from 'react-router-dom';
 import { SectionTabs } from '../components/SectionTabs';
 import { getSettings, updateSettings, getUsageStorage, getSystemInfo, checkForUpdates, triggerUpdate, getAvailableReleases, refreshCatalog, getCatalogStatus, probeRepo, getPermissionStatus, fixPermissions } from '../api';
 import { deleteTraceContent } from '../api';
-import { CATALOG_ERROR_CODES, isValidUpdateChannel } from '@routerly/shared';
+import { CATALOG_ERROR_CODES, isValidUpdateChannel, isLoopbackUrl } from '@routerly/shared';
 import type { CatalogErrorCause } from '@routerly/shared';
 import type { ApiError, Settings, SystemInfo, UsageStorage, UpdateInfo, AvailableReleases, ProviderRepo, RepoStatus, UsageRetentionConfig, PermissionCheckStatus } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -223,6 +223,8 @@ export function SettingsGeneralTab() {
     ? settings.listeningAddresses
     : [`http://${settings.host}:${port}`];
 
+  const detectedLoopback = !!settings.detectedUrl && isLoopbackUrl(settings.detectedUrl);
+
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 560 }}>
 
@@ -259,6 +261,7 @@ export function SettingsGeneralTab() {
         ))}
 
         <div style={{ marginTop: 14 }}>
+          {settings.detectedUrl && <InfoRow label={t('settings.general.serverInfo.browsingFrom')} value={settings.detectedUrl} mono />}
           <InfoRow label={t('settings.general.serverInfo.hostAndPort')} value={`${settings.host}:${port}`} mono />
           {info && <InfoRow label={t('settings.general.serverInfo.version')} value={info.version} mono />}
           {info && <InfoRow label={t('settings.general.serverInfo.uptime')} value={formatUptime(info.uptimeSeconds)} />}
@@ -288,17 +291,36 @@ export function SettingsGeneralTab() {
 
         <div className="form-group">
           <label className="form-label" htmlFor="s-publicurl">{t('settings.general.runtime.publicUrl')}</label>
-          <input
-            id="s-publicurl"
-            className="form-input"
-            type="url"
-            placeholder={`http://${settings?.host === '0.0.0.0' ? '<your-ip>' : (settings?.host ?? 'localhost')}:${port}`}
-            value={form.publicUrl ?? ''}
-            onChange={e => field('publicUrl', e.target.value)}
-            disabled={!can('settings:write')}
-            {...invalid('publicUrl')}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input
+              id="s-publicurl"
+              className="form-input"
+              type="url"
+              placeholder={`http://${settings?.host === '0.0.0.0' ? '<your-ip>' : (settings?.host ?? 'localhost')}:${port}`}
+              value={form.publicUrl ?? ''}
+              onChange={e => field('publicUrl', e.target.value)}
+              disabled={!can('settings:write')}
+              {...invalid('publicUrl')}
+            />
+            {settings.detectedUrl && !detectedLoopback && form.publicUrl !== settings.detectedUrl && (
+              // Fills the field only: the operator still reviews and saves (ROUT-1283).
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ flexShrink: 0 }}
+                onClick={() => field('publicUrl', settings.detectedUrl ?? '')}
+                disabled={!can('settings:write')}
+                title={can('settings:write') ? settings.detectedUrl : 'Required permission: settings:write'}
+              >
+                {t('settings.general.runtime.useDetectedUrl')}
+              </button>
+            )}
+          </div>
           {fieldError('publicUrl')}
+          {detectedLoopback && (
+            // A loopback address is the mistake this field exists to avoid: no button, say why.
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('settings.general.runtime.detectedUrlLoopback')}</p>
+          )}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             <Trans
               i18nKey="settings.general.runtime.publicUrlHint"

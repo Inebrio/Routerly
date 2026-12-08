@@ -275,7 +275,7 @@ export function clientSentSettings(original: unknown, shape: CallShape): ClientS
 export function requestReceivedDetails(
   original: unknown,
   shape: CallShape,
-  facts: { messageCount: number; stream: boolean; estimatedInputTokens: number },
+  facts: { messageCount: number; stream: boolean; estimatedInputTokens: number; estimatePartial?: boolean },
 ): Record<string, unknown> {
   const b = obj(original) ?? {};
   const thinking = obj(b.thinking)?.type;
@@ -286,6 +286,8 @@ export function requestReceivedDetails(
     toolCount: Array.isArray(b.tools) ? b.tools.length : 0,
     stream: facts.stream,
     estimatedInputTokens: facts.estimatedInputTokens,
+    // True when the estimate left content out (images, documents, redacted thinking), ROUT-1297.
+    ...(facts.estimatePartial !== undefined ? { estimatePartial: facts.estimatePartial } : {}),
     ...clientRequestSettings(original, shape),
     ...(typeof thinking === 'string' ? { thinking } : {}),
   };
