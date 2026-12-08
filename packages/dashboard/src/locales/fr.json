@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Les paramètres d'inertie ne sont pas valides.",
           "notAnInteger": "{{field}} doit être un nombre entier.",
-          "invalidMode": "Choisissez l'un des modes proposés."
+          "invalidMode": "Choisissez l'un des modes proposés.",
+          "modeRequired": "Choisissez un mode pour activer la politique."
         }
       }
     },

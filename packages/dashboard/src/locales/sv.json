@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Tröghetsinställningarna är ogiltiga.",
           "notAnInteger": "{{field}} måste vara ett heltal.",
-          "invalidMode": "Välj ett av de listade lägena."
+          "invalidMode": "Välj ett av de listade lägena.",
+          "modeRequired": "Välj ett läge för att slå på policyn."
         }
       }
     },

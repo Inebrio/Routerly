@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "The inertia settings are not valid.",
           "notAnInteger": "{{field}} must be a whole number.",
-          "invalidMode": "Choose one of the listed modes."
+          "invalidMode": "Choose one of the listed modes.",
+          "modeRequired": "Choose a mode to turn the policy on."
         }
       }
     },

@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "De traagheidsinstellingen zijn ongeldig.",
           "notAnInteger": "{{field}} moet een geheel getal zijn.",
-          "invalidMode": "Kies een van de vermelde modi."
+          "invalidMode": "Kies een van de vermelde modi.",
+          "modeRequired": "Kies een modus om het beleid in te schakelen."
         }
       }
     },

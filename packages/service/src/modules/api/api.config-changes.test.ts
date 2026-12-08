@@ -190,6 +190,6 @@ describe('PUT /api/routers/:id errors name the field (ROUT-1235)', () => {
     store['routers'][0].kind = 'orchestrator'
     const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers: h, payload: { policies: [{ type: 'cheapest', enabled: true }] } })
     expect(r.statusCode).toBe(400)
-    expect(r.json()).toMatchObject({ error: expect.stringContaining('Orchestrators only support'), fields: [{ path: 'policies' }] })
+    expect(r.json()).toMatchObject({ error: expect.stringContaining('Orchestrators only support'), code: 'validation_failed', fields: [{ path: 'policies[0].type' }] })
   })
 })

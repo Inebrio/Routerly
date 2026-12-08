@@ -57,7 +57,7 @@ const IN = 'common.routingPolicies.inertia';
 // The generic messages (range, number, unknown key, object) are the window-pacing ones: same words, one translation.
 const INERTIA_CODE_KEY: Record<InertiaIssue['code'], string> = {
   out_of_range: `${WP}.errors.outOfRange`, not_a_number: `${WP}.errors.notANumber`, unknown_key: `${WP}.errors.unknownKey`, not_an_object: `${WP}.errors.notAnObject`,
-  not_an_integer: `${IN}.errors.notAnInteger`, invalid_value: `${IN}.errors.invalidMode`,
+  not_an_integer: `${IN}.errors.notAnInteger`, invalid_value: `${IN}.errors.invalidMode`, required: `${IN}.errors.modeRequired`,
 };
 
 /** An inertia problem ready to show, from the shared validator (same rules as the API and the CLI). */

@@ -15643,9 +15643,8 @@ describe('Optimizers API', () => {
       method: 'PUT', url: '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
       payload: JSON.stringify({ name: 'Test', models: [], policies: [{ type: 'inertia', enabled: true, ...(config === undefined ? {} : { config }) }] }),
     })
-    expect((await put({ ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 3 })).statusCode).toBe(200)
-    expect((await put(undefined)).statusCode).toBe(200)
-    const bad = await put({ ttlMinutes: 61, expectedCalls: 0.5, ttl: 1 })
+    expect((await put({ mode: 'savings', ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 3 })).statusCode).toBe(200)
+    const bad = await put({ mode: 'savings', ttlMinutes: 61, expectedCalls: 0.5, ttl: 1 })
     expect(bad.statusCode).toBe(400)
     expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: expect.arrayContaining([
       expect.objectContaining({ path: 'policies[0].config.ttlMinutes' }),
@@ -15655,7 +15654,7 @@ describe('Optimizers API', () => {
     mockWriteConfig.mockClear()
     mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
-    const denied = await put({ ttlMinutes: 10 })
+    const denied = await put({ mode: 'savings', ttlMinutes: 10 })
     await app.close()
     expect(denied.statusCode).toBe(403)
     expect(mockWriteConfig).not.toHaveBeenCalled()
@@ -15685,6 +15684,58 @@ describe('Optimizers API', () => {
     await app.close()
     expect(denied.statusCode).toBe(403)
     expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('POST/PUT /api/routers require the inertia mode when the policy is enabled (ROUT-1270): 400 on mode, always 200/201, disabled without mode 200, read-only 403', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const send = (method: 'POST' | 'PUT', policy: Record<string, unknown>) => app.inject({
+      method, url: method === 'POST' ? '/api/routers' : '/api/routers/p1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: method === 'POST' ? 'Fresh' : 'Test', models: [], policies: [{ type: 'inertia', ...policy }] }),
+    })
+    for (const method of ['POST', 'PUT'] as const) {
+      for (const policy of [{ enabled: true }, { enabled: true, config: { ttlMinutes: 10 } }, { enabled: true, config: { mode: null } }, { enabled: true, config: { mode: 'foo' } }]) {
+        const bad = await send(method, policy)
+        expect(bad.statusCode).toBe(400)
+        expect(bad.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'policies[0].config.mode' }] })
+      }
+      expect((await send(method, { enabled: false })).statusCode).toBe(method === 'POST' ? 201 : 200)
+      expect((await send(method, { enabled: false, config: { mode: null } })).statusCode).toBe(method === 'POST' ? 201 : 200)
+    }
+    expect((await send('PUT', { enabled: true, config: { mode: 'always' } })).statusCode).toBe(200)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))
+    expect((await send('POST', { enabled: true, config: { mode: 'always' } })).statusCode).toBe(201)
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = [await send('POST', { enabled: true, config: { mode: 'always' } }), await send('PUT', { enabled: true, config: { mode: 'always' } })]
+    await app.close()
+    expect(denied.map(r => r.statusCode)).toEqual([403, 403])
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
+  it('POST/PUT orchestrator with a model policy: 400 validation_failed with one fields entry per policy, error text unchanged (ROUT-1270); health 200/201', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const orc = { id: 'o1', name: 'Orc', kind: 'orchestrator', models: [], candidates: [], policies: [] }
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'routers' ? [orc] : []))
+    const app = await buildApp()
+    const send = (method: 'POST' | 'PUT', policies: unknown[]) => app.inject({
+      method, url: method === 'POST' ? '/api/routers' : '/api/routers/o1', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ name: method === 'POST' ? 'Orc2' : 'Orc', kind: 'orchestrator', policies }),
+    })
+    for (const method of ['POST', 'PUT'] as const) {
+      const bad = await send(method, [{ type: 'inertia', enabled: true, config: { mode: 'always' } }, { type: 'health', enabled: true }, { type: 'cheapest', enabled: true }])
+      expect(bad.statusCode).toBe(400)
+      expect(bad.json()).toEqual({
+        error: 'Orchestrators only support these policy types: health, rate-limit, fairness, performance, budget-remaining (got: inertia, cheapest)',
+        code: 'validation_failed',
+        fields: [{ path: 'policies[0].type', message: 'policy type not supported by orchestrators' }, { path: 'policies[2].type', message: 'policy type not supported by orchestrators' }],
+      })
+      expect((await send(method, [{ type: 'health', enabled: true }])).statusCode).toBe(method === 'POST' ? 201 : 200)
+    }
+    await app.close()
   })
 
   it('POST /api/routers validates the context policy config (201 valid, 400 invalid)', async () => {

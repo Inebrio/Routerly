@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaStrength } from './inertia.js';
+import { INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './inertia.js';
 
 describe('inertia mode (ROUT-1214)', () => {
   it('accepts always and savings, and an absent mode', () => {
@@ -38,5 +38,30 @@ describe('inertiaStrength (ROUT-1263: one formula for the engine and the dashboa
     expect(inertiaStrength(50_000, 100_000)).toBe(0.5);
     expect(inertiaStrength(100_000, 100_000)).toBe(1);
     expect(inertiaStrength(250_000, 100_000)).toBe(1);
+  });
+});
+
+describe('inertiaPolicyIssues (ROUT-1270: mode required when the policy is enabled)', () => {
+  const required = { path: 'mode', code: 'required', message: 'mode is required when the policy is enabled: always or savings' };
+  it('refuses an enabled policy without mode, with or without config', () => {
+    expect(inertiaPolicyIssues({ enabled: true, config: { ttlMinutes: 5 } })).toEqual([required]);
+    expect(inertiaPolicyIssues({ enabled: true })).toEqual([required]);
+    expect(inertiaPolicyIssues({ enabled: true, config: null })).toEqual([required]);
+  });
+  it('an enabled policy with mode null gets only required', () => {
+    expect(inertiaPolicyIssues({ enabled: true, config: { mode: null } })).toEqual([required]);
+  });
+  it('accepts a disabled policy without mode or with mode null', () => {
+    expect(inertiaPolicyIssues({ enabled: false })).toEqual([]);
+    expect(inertiaPolicyIssues({ enabled: false, config: { ttlMinutes: 5 } })).toEqual([]);
+    expect(inertiaPolicyIssues({ enabled: false, config: { mode: null } })).toEqual([]);
+  });
+  it('refuses an unknown mode as invalid_value, enabled or not', () => {
+    expect(inertiaPolicyIssues({ enabled: true, config: { mode: 'foo' } }).map(i => i.code)).toEqual(['invalid_value']);
+    expect(inertiaPolicyIssues({ enabled: false, config: { mode: 'foo' } }).map(i => i.code)).toEqual(['invalid_value']);
+  });
+  it('accepts a valid mode', () => {
+    expect(inertiaPolicyIssues({ enabled: true, config: { mode: 'always' } })).toEqual([]);
+    expect(inertiaPolicyIssues({ enabled: true, config: { mode: 'savings', ttlMinutes: 10 } })).toEqual([]);
   });
 });

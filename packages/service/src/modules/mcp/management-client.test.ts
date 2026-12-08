@@ -812,6 +812,29 @@ describe('set_inertia_policy (ROUT-1262)', () => {
     expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false })
   })
 
+  it('mode always: writes, and get_router_config reads it back (ROUT-1270)', async () => {
+    const res = await call('admin-write', SET, { routerId: 'sticky', mode: 'always' })
+    expect(res.isError).toBe(false)
+    const back = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text)
+    expect(back.policies).toContainEqual({ type: 'inertia', enabled: true, config: { mode: 'always', ttlMinutes: 10 } })
+  })
+
+  it('refuses an enabled policy left without mode and writes nothing, revision unchanged (ROUT-1270)', async () => {
+    const before = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text).revision
+    for (const args of [{ routerId: 'sticky', mode: null }, { routerId: 'research', enabled: true }, { routerId: 'research', enabled: true, ttlMinutes: 5 }]) {
+      const res = await call('admin-write', SET, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('config.mode: mode is required when the policy is enabled: always or savings')
+      expect(res.text).toContain('Nothing was changed')
+    }
+    untouched()
+    expect(JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text).revision).toBe(before)
+    // Off, a policy may lose its mode; switching it back on without one is refused.
+    expect((await call('admin-write', SET, { routerId: 'sticky', enabled: false, mode: null })).isError).toBe(false)
+    expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false, config: { ttlMinutes: 10 } })
+    expect((await call('admin-write', SET, { routerId: 'sticky', enabled: true })).text).toContain('mode is required')
+  })
+
   it('adds the policy at the end only when enabled is true', async () => {
     const res = await call('admin-write', SET, { routerId: 'research', enabled: true, mode: 'always' })
     expect(res.isError).toBe(false)
@@ -885,6 +908,31 @@ describe('set_profile_policy (ROUT-1216)', () => {
     expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
   })
 
+  it('refuses an enabled inertia left without mode, config mode null included, and writes nothing (ROUT-1270)', async () => {
+    const cases = [
+      { profileId: 'prof-1', type: 'inertia', enabled: true },
+      { profileId: 'prof-1', type: 'inertia', enabled: true, config: { ttlMinutes: 5 } },
+      { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: null } },
+    ]
+    for (const args of cases) {
+      const res = await call('admin-profiles', SET, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('config.mode: mode is required when the policy is enabled: always or savings')
+      expect(res.text).toContain('Nothing was changed')
+    }
+    untouched()
+    expect(stored().version).toBe(1)
+  })
+
+  it('a stored inertia without mode can be disabled, not re-enabled without a mode (ROUT-1270)', async () => {
+    profiles[0]!.policies = [{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }]
+    expect((await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true })).text).toContain('mode is required')
+    untouched()
+    const ok = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'savings' } })
+    expect(ok.isError).toBe(false)
+    expect(stored().policies).toEqual([{ type: 'inertia', enabled: true, config: { mode: 'savings' } }])
+  })
+
   it('disables a policy and keeps its config', async () => {
     await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'always' } })
     const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: false })
@@ -949,7 +997,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['set_router_cache_settings', { inhibitCostlierModels: true }],
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
     ['set_routing_models', { timeoutMs: 4000 }],
-    ['set_inertia_policy', { enabled: true }],
+    ['set_inertia_policy', { enabled: true, mode: 'always' }],
   ]
 
   it('list_routers and get_router carry the revision GET /api/routers answers', async () => {

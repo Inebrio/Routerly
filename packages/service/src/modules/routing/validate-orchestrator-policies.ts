@@ -11,12 +11,24 @@ export const ORCHESTRATOR_POLICY_TYPES: RoutingPolicy['type'][] = ['health', 'ra
 
 /**
  * Validates a router's `policies` array at write time. Returns the 400 error
- * message to send, or `null` when valid (or `kind !== 'orchestrator'`, where
- * every policy type is allowed, same as today).
+ * message and the indexes of the refused entries, or `null` when valid (or
+ * `kind !== 'orchestrator'`, where every policy type is allowed, same as today).
  */
-export function validateOrchestratorPolicies(kind: RouterKind, policies: RoutingPolicy[] | undefined): string | null {
+export function validateOrchestratorPolicies(kind: RouterKind, policies: RoutingPolicy[] | undefined): { message: string; indexes: number[] } | null {
   if (kind !== 'orchestrator' || !policies) return null;
-  const unsupported = policies.filter(p => !ORCHESTRATOR_POLICY_TYPES.includes(p.type)).map(p => p.type);
-  if (unsupported.length === 0) return null;
-  return `Orchestrators only support these policy types: ${ORCHESTRATOR_POLICY_TYPES.join(', ')} (got: ${unsupported.join(', ')})`;
+  const indexes = policies.flatMap((p, i) => (ORCHESTRATOR_POLICY_TYPES.includes(p.type) ? [] : [i]));
+  if (indexes.length === 0) return null;
+  return {
+    message: `Orchestrators only support these policy types: ${ORCHESTRATOR_POLICY_TYPES.join(', ')} (got: ${indexes.map(i => policies[i]!.type).join(', ')})`,
+    indexes,
+  };
+}
+
+/** 400 body (error contract) of a refused orchestrator policy list: `error` keeps the text old clients read, one `fields` entry per refused policy. */
+export function orchestratorPoliciesErrorBody(refused: { message: string; indexes: number[] }) {
+  return {
+    error: refused.message,
+    code: 'validation_failed' as const,
+    fields: refused.indexes.map(i => ({ path: `policies[${i}].type`, message: 'policy type not supported by orchestrators' })),
+  };
 }

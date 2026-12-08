@@ -28,7 +28,7 @@ export const INERTIA_RANGES = {
   expectedCalls: { min: 1, max: 100 },
 } as const;
 
-export type InertiaIssueCode = 'out_of_range' | 'not_a_number' | 'not_an_integer' | 'unknown_key' | 'invalid_value' | 'not_an_object';
+export type InertiaIssueCode = 'out_of_range' | 'not_a_number' | 'not_an_integer' | 'unknown_key' | 'invalid_value' | 'not_an_object' | 'required';
 
 export interface InertiaIssue {
   /** Path inside the config, e.g. `ttlMinutes`. */
@@ -54,6 +54,17 @@ export function inertiaConfigIssues(config: unknown): InertiaIssue[] {
     else if (!Number.isInteger(v)) issues.push({ path: key, code: 'not_an_integer', message: `${key} must be a whole number` });
     else if (v < min || v > max) issues.push({ path: key, code: 'out_of_range', message: `${key} must be between ${min} and ${max}` });
   }
+  return issues;
+}
+
+/**
+ * Problems of a whole `inertia` policy entry (ROUT-1270): the config issues plus `mode` required when the policy is
+ * enabled. A disabled policy may keep `mode: null`; an enabled one with an absent or null mode gets only `required`.
+ */
+export function inertiaPolicyIssues(p: { enabled?: boolean; config?: unknown }): InertiaIssue[] {
+  const mode = p.config && typeof p.config === 'object' ? (p.config as Record<string, unknown>).mode : undefined;
+  const issues = inertiaConfigIssues(p.config).filter(i => !(i.path === 'mode' && mode === null));
+  if (p.enabled === true && (mode === undefined || mode === null)) issues.push({ path: 'mode', code: 'required', message: 'mode is required when the policy is enabled: always or savings' });
   return issues;
 }
 

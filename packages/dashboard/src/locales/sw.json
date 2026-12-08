@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Mipangilio ya hali tuli si sahihi.",
           "notAnInteger": "{{field}} lazima iwe namba kamili.",
-          "invalidMode": "Chagua mojawapo ya hali zilizoorodheshwa."
+          "invalidMode": "Chagua mojawapo ya hali zilizoorodheshwa.",
+          "modeRequired": "Chagua hali ili kuwasha sera."
         }
       }
     },

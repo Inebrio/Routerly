@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "La configuración de inercia no es válida.",
           "notAnInteger": "{{field}} debe ser un número entero.",
-          "invalidMode": "Elige uno de los modos de la lista."
+          "invalidMode": "Elige uno de los modos de la lista.",
+          "modeRequired": "Elige un modo para activar la política."
         }
       }
     },

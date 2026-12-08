@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "惯性设置无效。",
           "notAnInteger": "{{field}} 必须是整数。",
-          "invalidMode": "请从列出的模式中选择一个。"
+          "invalidMode": "请从列出的模式中选择一个。",
+          "modeRequired": "请选择一种模式以启用该策略。"
         }
       }
     },

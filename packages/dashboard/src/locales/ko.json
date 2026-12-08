@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "관성 설정이 올바르지 않습니다.",
           "notAnInteger": "{{field}}은(는) 정수여야 합니다.",
-          "invalidMode": "목록의 모드 중 하나를 선택하세요."
+          "invalidMode": "목록의 모드 중 하나를 선택하세요.",
+          "modeRequired": "정책을 켜려면 모드를 선택하세요."
         }
       }
     },

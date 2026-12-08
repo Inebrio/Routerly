@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Inertia-asetukset eivät ole kelvollisia.",
           "notAnInteger": "Kentän {{field}} on oltava kokonaisluku.",
-          "invalidMode": "Valitse jokin luetelluista tiloista."
+          "invalidMode": "Valitse jokin luetelluista tiloista.",
+          "modeRequired": "Valitse tila ottaaksesi käytännön käyttöön."
         }
       }
     },
