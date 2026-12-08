@@ -1,4 +1,4 @@
-import type { ResilienceKey, ResilienceLevel, ResilienceStore } from '@routerly/shared';
+import type { ResilienceKey, ResilienceLevel, ResilienceLimitInfo, ResilienceStore } from '@routerly/shared';
 import type { CandidateModel } from '../routing/policies/types.js';
 import { resilienceKeys } from './keys.js';
 import { timedBlock } from './routing.js';
@@ -9,6 +9,8 @@ export interface ResilienceExclusion {
   /** `cooldown`: a rate limit or quota window; `lockout`: a model locked after repeated faults. */
   reason: 'cooldown' | 'lockout';
   until?: number;
+  /** The cooldown's provider limit, when the pause names one (ROUT-1200); absent otherwise. */
+  limit?: ResilienceLimitInfo;
 }
 
 export interface FilterAvailableResult {
@@ -47,7 +49,7 @@ export function filterAvailable(candidates: CandidateModel[], store: ResilienceS
     // candidate that stays excluded (it would wedge the breaker half-open).
     const timed = timedBlock(store, candidate.model);
     if (timed) {
-      excluded.push({ modelId: candidate.model.id, level: timed.level, reason: timed.reason, until: timed.until });
+      excluded.push({ modelId: candidate.model.id, level: timed.level, reason: timed.reason, until: timed.until, ...(timed.limit ? { limit: timed.limit } : {}) });
       excludedCandidates.set(candidate.model.id, candidate);
       continue;
     }

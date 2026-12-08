@@ -1,5 +1,6 @@
 /**
  * ROUT-998: function tools that chat completions refuses go to `/v1/responses`.
+ * ROUT-1127: with tools the effort is adjusted by the compat seam; a refusal is retried with `none`.
  * Real OpenAI SDK against a local fake upstream.
  */
 import { readFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { ChatCompletionRequest, MessagesRequest, ModelConfig, StreamChunk } from '@routerly/shared';
 import { getProviderAdapter } from './registry.js';
 import { anthropicToChatRequest } from './messages-compat.js';
+import { responsesToChatRequest } from './responses-compat.js';
 import { chatToResponsesPayload } from './responses-compat.js';
 
 type Body = Record<string, any>;
@@ -76,6 +78,9 @@ const stream = async (m: ModelConfig, r = req()) => {
   for await (const c of getProviderAdapter(m).streamCompletion({ ...r, stream: true }, m)) out.push(c);
   return out;
 };
+let seq = 0;
+/** A model name never used before: what chat refused is remembered per model. */
+const fresh = (name: string) => `${name}-t${++seq}`;
 const paths = () => calls.map((c) => c.path.replace('/v1/', ''));
 const ok = { id: 'c', object: 'chat.completion', model: 'm', choices: [{ index: 0, message: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }] };
 
@@ -123,7 +128,7 @@ describe('OpenAI function tools: fallback to /v1/responses (ROUT-998)', () => {
 
   it('router effort alone is asked on responses', async () => {
     await chat(model('gpt-6.1-terra'), req(), { callSettings: { effort: 'high' } });
-    expect(calls[0]!.body.reasoning_effort).toBe('high');
+    expect(calls[0]!.body.reasoning_effort).toBe('none');
     expect(calls[1]!.body.reasoning).toEqual({ effort: 'high' });
   });
 
@@ -143,13 +148,14 @@ describe('OpenAI function tools: fallback to /v1/responses (ROUT-998)', () => {
     expect(paths()).toEqual(['chat/completions']);
   });
 
-  it('gpt-5.5: no effort stays on chat untouched, with an effort it falls back', async () => {
+  it('gpt-5.5: the effort is removed and the call stays on chat', async () => {
     chatReply = (b) => (b.reasoning_effort ? { status: 400, json: REFUSAL(b.model) } : { status: 200, json: ok });
     const m = model('gpt-5.5');
     await chat(m);
     expect(calls[0]!.body).not.toHaveProperty('reasoning_effort');
-    await chat(m, req({ reasoning_effort: 'low' }));
-    expect(paths()).toEqual(['chat/completions', 'chat/completions', 'responses']);
+    await chat(m, req({ reasoning_effort: 'low' }), { callSettings: { effort: 'high' } });
+    expect(paths()).toEqual(['chat/completions', 'chat/completions']);
+    expect(calls[1]!.body).not.toHaveProperty('reasoning_effort');
   });
 
   it.each([
@@ -163,10 +169,10 @@ describe('OpenAI function tools: fallback to /v1/responses (ROUT-998)', () => {
     expect(paths()).toEqual(['chat/completions']);
   });
 
-  it.each(['azure-openai', 'openai-oauth'])('%s keeps chat only', async (provider) => {
+  it.each(['azure-openai', 'openai-oauth'])('%s keeps chat only: refused with an effort, retried once with none (ROUT-1127)', async (provider) => {
     await expect(chat(model('gpt-6-other', {}, provider), req({ reasoning_effort: 'low' }))).rejects.toBeDefined();
-    expect(paths().filter((p) => p === 'responses')).toEqual([]);
-    expect(calls.every((c) => c.body.reasoning_effort !== 'none')).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(calls.map((c) => c.body.reasoning_effort)).toEqual(['low', 'none']);
   });
 
   it('an unrelated 400 is not retried', async () => {
@@ -234,23 +240,129 @@ describe('OpenAI function tools: fallback to /v1/responses (ROUT-998)', () => {
   });
 });
 
-describe('tools default on chat (ROUT-669)', () => {
-  const effortSent = async (name: string, extra: Body = {}, over: Partial<ModelConfig> = {}) => {
+describe('tools effort on chat (ROUT-669, ROUT-1127)', () => {
+  const effortSent = async (name: string, extra: Body = {}, over: Partial<ModelConfig> = {}, o?: Parameters<typeof chat>[2]) => {
     chatReply = () => ({ status: 200, json: ok });
     calls = [];
-    await chat(model(name, over), req(extra));
-    return calls[0]!.body.reasoning_effort;
+    await chat(model(fresh(name), over), req(extra), o);
+    return calls[0]!.body;
   };
   it('gpt-5.6+/gpt-6+ with tools and no effort get none', async () => {
-    for (const name of ['gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-6-sol', 'gpt-6.1-sol']) expect(await effortSent(name)).toBe('none');
-    for (const name of ['gpt-5.2', 'gpt-5.5', 'gpt-5', 'gpt-4o', 'o3']) expect(await effortSent(name)).toBeUndefined();
+    for (const name of ['gpt-5.6-terra', 'gpt-5.6-luna', 'gpt-6-sol', 'gpt-6.1-sol']) expect((await effortSent(name)).reasoning_effort).toBe('none');
+    for (const name of ['gpt-5.2', 'gpt-5.5', 'gpt-5', 'gpt-4o', 'o3']) expect(await effortSent(name)).not.toHaveProperty('reasoning_effort');
   });
-  it('client effort, missing tools, upstreamModelId, catalog strip and declared capability are honoured', async () => {
-    expect(await effortSent('gpt-5.6-terra', { reasoning_effort: 'low' })).toBe('low');
-    expect(await effortSent('gpt-5.6-terra', { tools: undefined })).toBeUndefined();
-    expect(await effortSent('alias', {}, { upstreamModelId: 'gpt-5.6-terra' })).toBe('none');
-    expect(await effortSent('gpt-6-sol', {}, { catalogDefaults: { stripParams: ['reasoning_effort'] } } as Partial<ModelConfig>)).toBeUndefined();
-    expect(await effortSent('gpt-6-sol', {}, { capabilities: { reasoningEffort: false } } as Partial<ModelConfig>)).toBeUndefined();
+  it('gpt-6 always gets none: client effort, router effort, reasoning object and summary are replaced', async () => {
+    expect((await effortSent('gpt-5.6-terra', { reasoning_effort: 'low' })).reasoning_effort).toBe('none');
+    expect((await effortSent('gpt-6-sol', { reasoning_effort: 'high' }, {}, { callSettings: { effort: 'high' } })).reasoning_effort).toBe('none');
+    const b = await effortSent('gpt-6-luna', { reasoning: { effort: 'high', summary: 'auto' }, reasoning_summary: 'auto' });
+    expect(b.reasoning_effort).toBe('none');
+    expect(b).not.toHaveProperty('reasoning');
+    expect(b).not.toHaveProperty('reasoning_summary');
+  });
+  it('without tools the effort arrives unchanged; gpt-5.2 with tools is unchanged', async () => {
+    expect((await effortSent('gpt-6-sol', { tools: undefined, reasoning_effort: 'high' })).reasoning_effort).toBe('high');
+    expect((await effortSent('gpt-6-sol', { tools: [], reasoning_effort: 'high' })).reasoning_effort).toBe('high');
+    expect((await effortSent('gpt-5.2', { reasoning_effort: 'high' })).reasoning_effort).toBe('high');
+    expect((await effortSent('gpt-6-sol', { tools: undefined }, {}, { callSettings: { effort: 'medium' } })).reasoning_effort).toBe('medium');
+  });
+  it('gpt-5.5 keeps none and loses any other effort', async () => {
+    expect((await effortSent('gpt-5.5', { reasoning_effort: 'none' })).reasoning_effort).toBe('none');
+    expect(await effortSent('gpt-5.5', { reasoning_effort: 'medium' })).not.toHaveProperty('reasoning_effort');
+    expect(await effortSent('gpt-5.5', {}, {}, { callSettings: { effort: 'high' } })).not.toHaveProperty('reasoning_effort');
+  });
+  it('upstreamModelId and the catalog strip are honoured; a model declared without effort still gets none', async () => {
+    expect((await effortSent('alias', {}, { upstreamModelId: 'gpt-5.6-terra' })).reasoning_effort).toBe('none');
+    expect(await effortSent('gpt-6-sol', {}, { catalogDefaults: { stripParams: ['reasoning_effort'] } } as Partial<ModelConfig>)).not.toHaveProperty('reasoning_effort');
+    expect((await effortSent('gpt-6-sol', {}, { capabilities: { reasoningEffort: false } } as Partial<ModelConfig>)).reasoning_effort).toBe('none');
+    expect((await effortSent('gpt-6-sol', { reasoning_effort: 'high' }, { capabilities: { reasoningEffort: false } } as Partial<ModelConfig>)).reasoning_effort).toBe('none');
+  });
+  it('a custom connection to api.openai.com gets the same rule', async () => {
+    const { applyToolsEffort } = await import('./compat/tools-effort.js');
+    const m = model('gpt-6-luna', { endpoint: 'https://api.openai.com/v1' }, 'custom');
+    const out = applyToolsEffort(req({ reasoning_effort: 'high' }), m, undefined);
+    expect(out.request.reasoning_effort).toBe('none');
+    const other = applyToolsEffort(req({ reasoning_effort: 'high' }), model('gpt-6-luna', { endpoint: 'https://example.com/v1' }, 'custom'), undefined);
+    expect(other.request.reasoning_effort).toBe('high');
+  });
+  it('the adjustment is reported once, with what was asked and what was sent', async () => {
+    const events: any[] = [];
+    await effortSent('gpt-6-luna', { reasoning_effort: 'high' }, {}, { onCompat: (e) => events.push(e) });
+    await effortSent('gpt-6-luna', {}, {}, { onCompat: (e) => events.push(e) });
+    await effortSent('gpt-6-luna', { reasoning_effort: 'none' }, {}, { onCompat: (e) => events.push(e) });
+    await effortSent('gpt-5.5', { reasoning_effort: 'low' }, {}, { onCompat: (e) => events.push(e) });
+    await effortSent('gpt-5.2', { reasoning_effort: 'low' }, {}, { onCompat: (e) => events.push(e) });
+    expect(events).toEqual([
+      { kind: 'effort-adjusted', reason: 'tools_unsupported', modelId: expect.stringMatching(/^openai\/gpt-6-luna-t/), requested: 'high', sent: 'none' },
+      { kind: 'effort-adjusted', reason: 'tools_unsupported', modelId: expect.stringMatching(/^openai\/gpt-6-luna-t/), sent: 'none' },
+      { kind: 'effort-adjusted', reason: 'tools_unsupported', modelId: expect.stringMatching(/^openai\/gpt-5\.5-t/), requested: 'low' },
+    ]);
+  });
+});
+
+describe('Anthropic Messages and Responses requests with tools on gpt-6 (ROUT-1127)', () => {
+  const anthropic = (extra: Body = {}) => ({
+    model: 'x', max_tokens: 100, messages: [{ role: 'user', content: 'hi' }], output_config: { effort: 'medium' },
+    tools: [{ name: 'get_weather', description: 'w', input_schema: { type: 'object', properties: { city: { type: 'string' } } } }], ...extra,
+  }) as unknown as MessagesRequest;
+  const run = async (name: string, request: ChatCompletionRequest, streaming: boolean) => {
+    chatReply = () => ({ status: 200, json: ok });
+    calls = [];
+    if (streaming) await stream(model(fresh(name)), request);
+    else await chat(model(fresh(name)), request);
+    return calls[0]!.body;
+  };
+  it.each(['gpt-6-luna', 'gpt-6-sol'])('%s: effort medium becomes none on messages, stream and not, and on responses', async (name) => {
+    for (const streaming of [false, true]) {
+      const b = await run(name, anthropicToChatRequest(anthropic()), streaming);
+      expect(b.reasoning_effort).toBe('none');
+      expect(b).not.toHaveProperty('reasoning');
+      const r = await run(name, responsesToChatRequest({ model: 'x', input: 'hi', reasoning: { effort: 'medium', summary: 'auto' }, tools: [{ type: 'function', name: 'get_weather', parameters: { type: 'object' } }] } as any), streaming);
+      expect(r.reasoning_effort).toBe('none');
+      expect(r).not.toHaveProperty('reasoning');
+    }
+  });
+});
+
+describe('refusal about function tools with an effort (ROUT-1127)', () => {
+  const refuse = (b: Body) => ({ status: 400, json: REFUSAL(b.model) });
+  const OTHER = { status: 400, json: { error: { message: 'bad image', param: 'messages' } } };
+
+  it('one new attempt with none, for every provider that speaks the OpenAI protocol', async () => {
+    for (const provider of ['openai-oauth', 'azure-openai', 'custom']) {
+      calls = [];
+      chatReply = (b) => (b.reasoning_effort === 'none' ? { status: 200, json: ok } : refuse(b));
+      await chat(model(`gpt-6-x-${provider}`, {}, provider), req({ reasoning_effort: 'low', reasoning: { effort: 'low' } }));
+      expect(calls.map((c) => c.body.reasoning_effort)).toEqual(['low', 'none']);
+      expect(calls[1]!.body).not.toHaveProperty('reasoning');
+    }
+  });
+  it('the retry is reported with the effort asked and none sent', async () => {
+    const events: any[] = [];
+    chatReply = (b) => (b.reasoning_effort === 'none' ? { status: 200, json: ok } : refuse(b));
+    await chat(model('gpt-6-x-event', {}, 'azure-openai'), req({ reasoning_effort: 'high' }), { onCompat: (e) => events.push(e) });
+    expect(events).toEqual([{ kind: 'effort-adjusted', reason: 'upstream_400_retry', modelId: 'azure-openai/gpt-6-x-event', requested: 'high', sent: 'none' }]);
+  });
+  it('another 400 is not retried', async () => {
+    chatReply = () => OTHER;
+    await expect(chat(model('gpt-6-x-other', {}, 'azure-openai'), req({ reasoning_effort: 'low' }))).rejects.toMatchObject({ status: 400 });
+    expect(calls).toHaveLength(1);
+  });
+  it('a second refusal is returned: the candidate loop moves on', async () => {
+    chatReply = refuse;
+    await expect(chat(model('gpt-6-x-twice', {}, 'azure-openai'), req({ reasoning_effort: 'low' }))).rejects.toMatchObject({ status: 400 });
+    expect(calls.map((c) => c.body.reasoning_effort)).toEqual(['low', 'none']);
+  });
+  it('without tools or without an effort there is no retry', async () => {
+    chatReply = refuse;
+    await expect(chat(model('gpt-6-x-nt', {}, 'azure-openai'), req({ reasoning_effort: 'low', tools: undefined }))).rejects.toBeDefined();
+    await expect(chat(model('gpt-6-x-ne', {}, 'azure-openai'), req())).rejects.toBeDefined();
+    expect(calls).toHaveLength(2);
+  });
+  it('a stream refused before the first chunk is retried with none', async () => {
+    chatReply = (b) => (b.reasoning_effort === 'none' ? { status: 200, json: { id: 'c', object: 'chat.completion.chunk', model: 'm', choices: [{ index: 0, delta: { content: 'ok' }, finish_reason: null }] } } : refuse(b));
+    const chunks = await stream(model('gpt-6-x-stream', {}, 'azure-openai'), req({ reasoning_effort: 'low' }));
+    expect(calls.map((c) => c.body.reasoning_effort)).toEqual(['low', 'none']);
+    expect(chunks).toHaveLength(1);
   });
 });
 

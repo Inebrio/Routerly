@@ -5,10 +5,12 @@ import type { ReactNode } from 'react';
  * next step as a direct action. Actions are visible buttons or links (`btn`), the
  * primary one first. Built on the shared `.empty-state` surface.
  */
-export function EmptyState({ icon, title, description, actions, compact }: {
+export function EmptyState({ icon, title, description, note, actions, compact }: {
   icon?: ReactNode;
   title: string;
   description?: string;
+  /** A secondary fact under the description, in the muted one-line note style. */
+  note?: string | undefined;
   actions?: ReactNode;
   /** One-line variant inside a card or editor: no icon. */
   compact?: boolean;
@@ -18,6 +20,7 @@ export function EmptyState({ icon, title, description, actions, compact }: {
       {!compact && icon}
       <h3 className="empty-state-title">{title}</h3>
       {description && <p className="empty-state-desc">{description}</p>}
+      {note && <p className="empty-state-note">{note}</p>}
       {actions && <div className="empty-state-actions">{actions}</div>}
     </div>
   );

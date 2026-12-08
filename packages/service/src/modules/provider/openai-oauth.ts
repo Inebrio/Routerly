@@ -20,7 +20,7 @@ interface OpenAIOAuthTokens {
 }
 
 /** Decodes the `exp` (seconds) claim of a JWT access token, in milliseconds. Returns 0 if unparseable. */
-function jwtExpMs(token: string): number {
+export function jwtExpMs(token: string): number {
   try {
     const raw = Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf-8');
     const exp = (JSON.parse(raw) as Record<string, unknown>)['exp'];
@@ -42,7 +42,11 @@ export async function refreshOpenAIOAuthToken(refreshToken: string): Promise<Ope
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body.toString(),
   });
-  if (!res.ok) throw new Error(`openai oauth refresh failed: HTTP ${res.status}`);
+  if (!res.ok) {
+    // 400/401 = refresh token revoked, expired or already rotated: only a new login helps.
+    const hint = res.status === 400 || res.status === 401 ? ' — the stored login is no longer valid, reconnect the OpenAI account' : '';
+    throw new Error(`openai oauth refresh failed: HTTP ${res.status}${hint}`);
+  }
   const data = (await res.json()) as Record<string, unknown>;
   const accessToken = data['access_token'] as string;
   const newRefreshToken = (data['refresh_token'] as string | undefined) ?? refreshToken;
@@ -71,22 +75,42 @@ export async function resolveOpenAIOAuthCredential(connection: ProviderConnectio
     return accessToken;
   }
 
-  const refreshed = await refreshOpenAIOAuthToken(decryptCredential(creds.refreshEnc));
+  return withRefreshLock(connection.id, async () => {
+    // Another caller may have refreshed while we waited: re-read and reuse a fresh token.
+    const connections = (await readConfig('connections')) ?? [];
+    const index = connections.findIndex((c) => c.id === connection.id);
+    const cur = (index !== -1 ? connections[index]!.credentials : creds) as typeof creds;
+    if (cur.oauthEnc && typeof cur.expiresAt === 'number' && Date.now() < cur.expiresAt - REFRESH_BUFFER_MS) {
+      return decryptCredential(cur.oauthEnc);
+    }
+    const refreshed = await refreshOpenAIOAuthToken(decryptCredential((cur.refreshEnc ?? creds.refreshEnc)!));
+    if (index !== -1) {
+      connections[index] = {
+        ...connections[index]!,
+        credentials: {
+          ...connections[index]!.credentials,
+          oauthEnc: encryptCredential(refreshed.accessToken),
+          refreshEnc: encryptCredential(refreshed.refreshToken),
+          expiresAt: refreshed.expiresAt,
+        },
+      };
+      await writeConfig('connections', connections);
+    }
+    return refreshed.accessToken;
+  });
+}
 
-  const connections = (await readConfig('connections')) ?? [];
-  const index = connections.findIndex((c) => c.id === connection.id);
-  if (index !== -1) {
-    connections[index] = {
-      ...connections[index]!,
-      credentials: {
-        ...connections[index]!.credentials,
-        oauthEnc: encryptCredential(refreshed.accessToken),
-        refreshEnc: encryptCredential(refreshed.refreshToken),
-        expiresAt: refreshed.expiresAt,
-      },
-    };
-    await writeConfig('connections', connections);
+const refreshLocks = new Map<string, Promise<unknown>>();
+
+/** Serialises work per key so concurrent requests never refresh (and rotate) the same token twice. */
+export async function withRefreshLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const prev = refreshLocks.get(key) ?? Promise.resolve();
+  const run = prev.catch(() => undefined).then(fn);
+  const tail = run.catch(() => undefined);
+  refreshLocks.set(key, tail);
+  try {
+    return await run;
+  } finally {
+    if (refreshLocks.get(key) === tail) refreshLocks.delete(key);
   }
-
-  return refreshed.accessToken;
 }

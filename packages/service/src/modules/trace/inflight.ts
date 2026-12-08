@@ -32,7 +32,7 @@ function summaryCachedOf(entries: TraceEntry[]): boolean | undefined {
 
 export function listInFlight(now = Date.now()): InFlightRequest[] {
   return listOpenTraces()
-    .map(({ traceId, routerId, startedAt, entries, caller }) => {
+    .map(({ traceId, routerId, startedAt, entries, caller, auxiliary }) => {
       const attempts = entries.filter((e) => e.message === 'model:request' && e.panel === 'request')
       const routing = routingOf(entries)
       const exception = entries.find((e) => e.message === 'router:exception')
@@ -42,6 +42,7 @@ export function listInFlight(now = Date.now()): InFlightRequest[] {
       return {
         traceId,
         ...(routerId ? { routerId } : {}),
+        ...(auxiliary ? { auxiliary } : {}),
         timestamp: new Date(startedAt).toISOString(),
         elapsedMs: Math.max(0, now - startedAt),
         ...(modelId ? { modelId } : {}),

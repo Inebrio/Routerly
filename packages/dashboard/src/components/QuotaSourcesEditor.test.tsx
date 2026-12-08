@@ -15,6 +15,15 @@ describe('quotaWindowLabel', () => {
     expect(quotaWindowLabel(i18n.getFixedT('it'), 'unified-5h')).toBe('Sessione di 5 ore');
     expect(quotaWindowLabel(t, 'x-custom')).toBe('x-custom');
   });
+
+  it('labels a family window with the base label and the family name (ROUT-1200)', () => {
+    expect(quotaWindowLabel(t, 'unified-7d_opus')).toBe('Weekly (7 days) · opus');
+    expect(quotaWindowLabel(i18n.getFixedT('it'), 'unified-7d_opus')).toBe('Settimanale (7 giorni) · opus');
+  });
+
+  it('keeps a fully unknown key, family or not, as is', () => {
+    expect(quotaWindowLabel(t, 'unified-9x_zz')).toBe('unified-9x_zz');
+  });
 });
 
 describe('freeWindow', () => {
@@ -30,6 +39,10 @@ describe('quotaForSave / quotaSourcesInvalid', () => {
   });
   it('keeps only what differs from the default', () => {
     expect(quotaForSave({ header: false, headerMaxAgeSec: 60, declared: [decl] })).toEqual({ header: false, headerMaxAgeSec: 60, declared: [decl] });
+  });
+  it('keeps the quota weights set elsewhere (CLI, API, MCP), so saving the form never drops them (ROUT-1258)', () => {
+    expect(quotaForSave({ weights: { output: 5, cacheRead: 0 } })).toEqual({ weights: { output: 5, cacheRead: 0 } });
+    expect(quotaForSave({ declared: [decl], weights: { input: 1 } })).toEqual({ declared: [decl], weights: { input: 1 } });
   });
   it('a units window without limit is invalid', () => {
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units' }] })).toBe(true);

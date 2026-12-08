@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} calls zonder prijs niet inbegrepen",
       "tokensUnknown_one": "{{count}} aanroep zonder tokenaantal niet meegeteld",
       "tokensUnknown_other": "{{count}} aanroepen zonder tokenaantal niet meegeteld",
+      "cacheLine": "Cache: {{read}} gelezen · {{written}} geschreven · {{uncached}} erbuiten",
+      "cacheUnknown_one": "{{count}} aanroep zonder cachegegevens",
+      "cacheUnknown_other": "{{count}} aanroepen zonder cachegegevens",
       "unknownCost": "Geen prijs bekend voor deze calls",
       "savedVsAlways": "{{value}} bespaard ({{percent}}%) vs altijd {{model}}",
       "tokens": "Tokens",
@@ -202,7 +205,7 @@
         "tail-only": "Alleen nieuwe berichten",
         "moves-prefix": "Verschuift het voorvoegsel"
       },
-      "cacheHint": "Bij modellen met promptcache worden stappen die het voorvoegsel verschuiven overgeslagen, tenzij de router herschrijven van de cache toestaat."
+      "cacheHint": "Bij modellen met promptcache worden stappen die het voorvoegsel verschuiven overgeslagen wanneer de router het herschrijven van de cache verhindert."
     },
     "routingPolicies": {
       "title": "Routeringsbeleid",
@@ -212,6 +215,9 @@
       "removeIntent": "Intentie verwijderen",
       "removeExample": "Voorbeeld verwijderen",
       "routingModels": "Routeringsmodellen",
+      "llmReservesHint": "Het eerste model is het hoofdmodel. De overige zijn reserves, die op volgorde worden geprobeerd als het hoofdmodel faalt, iets onbruikbaars antwoordt of te traag is.",
+      "llmInherited": "Model en reserves komen van de router. Wijzig de lijst hier om ze op dit beleid in te stellen.",
+      "llmTimeoutRange": "Voer een geheel aantal milliseconden in tussen 500 en 120000.",
       "embeddingModels": "Insluitingsmodellen",
       "maxCompletionTokens": "Max voltooi tokens",
       "maxPromptChars": "Max prompttekens",
@@ -244,7 +250,8 @@
         "model-preference": "Model voorkeurbeleid",
         "quota-first": "Quota-first-beleid",
         "decision": "Beslissingsmodel",
-        "quota-reserve": "Quotareservebeleid"
+        "quota-reserve": "Quotareservebeleid",
+        "inertia": "Traagheidsbeleid"
       },
       "descriptions": {
         "context": "Scores modellen op basis van beschikbare contextvenster. Wijst 0 toe aan modellen waarvan het contextvenster kleiner is dan de geschatte aanvraaglengte, waardoor truncatiefouten worden voorkomen.",
@@ -261,7 +268,8 @@
         "model-preference": "Wanneer de client een specifiek model aanvraagt (niet routerly/ada), geeft een configureerbare bonuspunten aan dat model. Wanneer geen voorkeur wordt uitgedrukt, onthouden het beleid zich. De positie in de lijst bepaalt hoeveel de voorkeur weegt tegen ander beleid.",
         "quota-first": "Geeft voorrang aan modellen waarvan de verbinding nog gratis tegoed heeft. Is dat op, dan krijgt het model de basisscore of wordt het alleen als laatste redmiddel geprobeerd.",
         "decision": "Een beslissingsmodel beoordeelt het verzoek. In de modus $t(common.routingPolicies.settings.modeModels) scoort het elke kandidaat; in de modus $t(common.routingPolicies.settings.modeIntents) herkent het de categorie en sluit het de kandidaten daarbuiten uit. Als het onzeker is of niet antwoordt, treedt het beleid niet op.",
-        "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd."
+        "quota-reserve": "Reserveert het laatste deel van een providerquota voor de prioriteitsrouters. Onder de reserve proberen de andere routers eerst de pay-per-use-modellen en pas daarna het quotagebaseerde model; het model wordt nooit uitgesloten en geen enkel verzoek wordt geblokkeerd.",
+        "inertia": "Houdt een gesprek bij het model dat de context nog in de promptcache heeft, sterker naarmate de context langer is, en verzet zich niet meer tegen een wissel wanneer de verwachte besparing van een ander model groter is dan de kosten om de context opnieuw te schrijven. Zonder geldige cache doet het niets."
       },
       "selectModel": "Model selecteren",
       "context": {
@@ -370,6 +378,30 @@
           "examples": "Intentie {{intent}}: voeg minstens één voorbeeld toe.",
           "models": "Intentie {{intent}}: kies minstens één kandidaatmodel.",
           "other": "$t(common.routingPolicies.labels.decision): de waarde van {{field}} is niet geldig."
+        }
+      },
+      "inertia": {
+        "mode": "Modus",
+        "modes": {
+          "score": "Alleen score",
+          "always": "Altijd",
+          "savings": "Besparing"
+        },
+        "modeHint": {
+          "score": "Geeft het model in de cache een voordeel; het gewicht is de positie van het beleid in de lijst.",
+          "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
+          "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
+        },
+        "ttlMinutes": "Cacheduur (minuten)",
+        "fullStrengthTokens": "Context bij volle sterkte (tokens)",
+        "expectedCalls": "Verwachte aanroepen",
+        "curve": "Voordeelcurve",
+        "curveCaption": "Het voordeel groeit met de context in de cache en is vol vanaf {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "De traagheidsinstellingen zijn ongeldig.",
+          "notAnInteger": "{{field}} moet een geheel getal zijn.",
+          "invalidMode": "Kies een van de vermelde modi."
         }
       }
     },
@@ -487,15 +519,15 @@
         "oauthTokenLabel": "Abonnement OAuth-token",
         "authFilePathLabel": "Auth-bestandspad",
         "oauthTokenPlaceholder": "sk-ant-oat01-...",
-        "authFilePathPlaceholder": "~/.codex/auth.json (standaard)",
+        "authFilePathPlaceholder": "/pad/naar/auth.json",
         "anthropicTitle": "Gebruik uw Claude Pro/Max-abonnement.",
         "anthropicRunCommandStep": "Voer deze opdracht uit en kopieer het token dat u afdrukt:",
         "anthropicPasteTokenStep": "Plak het token in het veld <em>abonnement OAuth-token</em> hieronder.",
         "termsNote": "Regenereer wanneer het verloopt. Abonnementsgebruik via een gateway kan tegen de gebruiksvoorwaarden van de provider zijn.",
         "openaiTitle": "Gebruik uw ChatGPT Plus/Pro-abonnement via de Codex-app.",
         "openaiLoginStep": "Meld u aan bij de Codex-desktopapp met uw ChatGPT Plus/Pro-account.",
-        "openaiAutoRefreshStep": "Routerly leest uw toegangstoken uit <code>~/.codex/auth.json</code> en vernieuwt het automatisch. Geen handmatig kopiëren en plakken nodig.",
-        "openaiAuthFilePathStep": "Laat het veld <em>auth-bestandspad</em> leeg om de standaardwaarde te gebruiken, of voer een aangepast pad in als uw Codex-app verificatie elders opslaat.",
+        "openaiAutoRefreshStep": "Koppel je account via de pagina verbindingen: Routerly bewaart de inlog in de eigen datamap en vernieuwt die automatisch. Of importeer een Codex-<code>auth.json</code> via het pad.",
+        "openaiAuthFilePathStep": "Voer het <em>auth-bestandspad</em> in van een bestaand Codex-inlogbestand op de Routerly-host om het te importeren.",
         "openaiTermsNote": "Abonnementsgebruik via een gateway kan tegen de gebruiksvoorwaarden van de provider zijn.",
         "tokenWhitespace": "Het token bevat spaties of regeleinden. Plak het volledige token opnieuw, zonder die."
       },
@@ -558,11 +590,28 @@
         "model": "model",
         "steps": "stappen",
         "saved": "bespaard",
-        "checks": "controles"
+        "checks": "controles",
+        "rules": "regels",
+        "triggered": "geactiveerd",
+        "injected": "ingevoegd",
+        "blockedBy": "geblokkeerd door",
+        "request": "verzoek",
+        "response": "antwoord",
+        "status": {
+          "blocked": "Geblokkeerd",
+          "error": "Fout",
+          "incomplete": "Onvolledig",
+          "ok": "OK"
+        },
+        "unknown": "onbekend",
+        "turn": "BEURT #{{n}}",
+        "attempts": "pogingen: {{n}}",
+        "applied": "toegepast",
+        "rolledBack": "teruggedraaid",
+        "skipped": "overgeslagen"
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
-      "responseJson": "antwoord JSON",
       "cacheEmbeddingCall": "CACHE INSLUITINGSOPROEP",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Insluitingsmodel",
@@ -573,22 +622,11 @@
       "cacheHit": "CACHE HIT",
       "ttlExtended": "TTL verlengd",
       "model": "Model",
-      "resolvedModel": "Opgelost naar",
       "similarity": "Gelijkenis",
       "embedding": "Insluiting",
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UITGESLOTEN DOOR LIMIETEN",
       "finalRanking": "UITEINDELIJKE RANGSCHIKKING",
-      "toolLoop": {
-        "task": "Vingerafdruk van de taak",
-        "kept": "De stap blijft bij {{model}}.",
-        "releasedNoMemory": "Geen model onthouden voor de taak (niets opgeslagen, of meer dan 1 uur ongebruikt): opnieuw gerouteerd.",
-        "releasedNotEligible": "{{model}} kan niet bedienen (verwijderd, of uitgesloten door privacy, veerkracht, limieten of het prijsplafond): opnieuw gerouteerd.",
-        "releasedNoAnchor": "Het gebruikersbericht dat de taak opent ontbreekt: er wordt niets onthouden.",
-        "fallback": "{{pinned}} is mislukt; {{served}} antwoordde en houdt de taak.",
-        "failedError": "{{model}} gaf een fout terug.",
-        "failedBudget": "{{model}} heeft zijn budget overschreden."
-      },
       "noRankingData": "Geen rangschikkingsgegevens (record kan beschadigd zijn of van oudere versie)",
       "policyScores": "BELEIDSSCORES",
       "weight": "gewicht {{value}}",
@@ -641,15 +679,15 @@
         "check": "COMPACTOR-CHECK",
         "step": "COMPACTOR {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "venster",
+        "target": "doel",
+        "estimated": "geschat",
         "triggerTokens": "draait boven (tokens)",
         "cacheRewrite": "cache herschreven",
         "thinkingStripped": "denkt gestript",
         "summaryModel": "samenvattingsmodel",
         "summaryCost": "samenvattingskosten",
-        "cached": "cached"
+        "cached": "in cache"
       },
       "piiMasked": "PII GEMASKEERD (omkeerbaar)",
       "rewrite": {
@@ -665,7 +703,6 @@
         "messages": "Berichten",
         "maxTokens": "Max. tokens",
         "temperature": "Temperatuur",
-        "cachedTokens": "Gecachete tokens",
         "inputCost": "Invoerkosten",
         "outputCost": "Uitvoerkosten",
         "inputPerMillion": "Invoerprijs per miljoen",
@@ -703,7 +740,17 @@
         "priceFrom": "Herkomst van de prijs",
         "fromQuotaCost": "equivalente kosten van de verbinding",
         "fromModel": "prijs van het model",
-        "fromProvider": "openbare prijs bij {{provider}}"
+        "fromProvider": "openbare prijs bij {{provider}}",
+        "cache": "Promptcache",
+        "noCache": "Geen geldige cache: het beleid heeft zich onthouden.",
+        "cachedModel": "Model in cache",
+        "cacheAge": "Leeftijd van de cache",
+        "cacheTtl": "Cacheduur",
+        "contextTokens": "Context in cache (tokens)",
+        "strength": "Sterkte",
+        "rewriteCost": "Kosten van het herschrijven van de context",
+        "expectedSaving": "Verwachte besparing",
+        "switchWorthwhile": "Wisselen loont"
       },
       "decisionCode": {
         "no_model": "geen beslissingsmodel geconfigureerd",
@@ -721,13 +768,6 @@
         "cooldown": "model is in pauze"
       },
       "providerError": "Antwoord van de provider",
-      "compat": {
-        "title": "Redenering uitgeschakeld",
-        "reason": {
-          "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
-          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
-        }
-      },
       "quota": {
         "sourceMeasured": "Gemeten door Routerly",
         "demotesTitle": "Modellen verplaatst als laatste",
@@ -776,11 +816,86 @@
           "no_candidate": "Geen model van de herkende intentie is actief op deze router."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "Besloten door",
+        "unavailable": "Geen routeringsmodel gaf een bruikbaar antwoord: het beleid greep niet in."
+      },
       "panel": {
         "routerRequest": "Router-verzoek",
         "routerResponse": "Router-antwoord",
         "modelRequest": "Modelverzoek",
         "modelResponse": "Modelantwoord"
+      },
+      "auxiliary": {
+        "title": "Bijkomend verzoek",
+        "byHeader": "Door de client aangegeven met de header voor de verzoekklasse.",
+        "bySignature": "Herkend aan het begin van de systeemprompt.",
+        "semanticSkipped": "Niet uitgevoerd: de tekst van een bijkomend verzoek wordt niet naar een model gestuurd.",
+        "first": "{{model}} wordt eerst geprobeerd; geen model bepaalt de volgorde.",
+        "reason": {
+          "no_match": "Het model dat de client vraagt, hoort niet bij de modellen van de router: het beleid van de router dat geen model aanroept, ordent ze.",
+          "not_valid": "Geen voorkeursmodel kan nu bedienen: het beleid van de router dat geen model aanroept, ordent zijn modellen."
+        },
+        "served": {
+          "router": "Geen voorkeursmodel kon bedienen: het beleid van de router dat geen model aanroept, koos {{model}}, zonder AI-routering."
+        },
+        "preferred": "Voorkeursmodellen",
+        "leftOut": "Uitgesloten",
+        "notValid": {
+          "unavailable": "niet beschikbaar",
+          "not_chat": "geen chatmodel",
+          "costlier": "duurder dan het gevraagde model",
+          "privacy": "uitgesloten door privacy",
+          "resilience": "circuit geopend",
+          "limit": "boven een limiet"
+        }
+      },
+      "resolvedModel": "Opgelost naar",
+      "toolLoop": {
+        "task": "Vingerafdruk van de taak",
+        "kept": "De stap blijft bij {{model}}.",
+        "releasedNoMemory": "Geen model onthouden voor de taak (niets opgeslagen, of meer dan 1 uur ongebruikt): opnieuw gerouteerd.",
+        "releasedNotEligible": "{{model}} kan niet bedienen (verwijderd, of uitgesloten door privacy, veerkracht, limieten of het prijsplafond): opnieuw gerouteerd.",
+        "releasedNoAnchor": "Het gebruikersbericht dat de taak opent ontbreekt: er wordt niets onthouden.",
+        "fallback": "{{pinned}} is mislukt; {{served}} antwoordde en houdt de taak.",
+        "failedError": "{{model}} gaf een fout terug.",
+        "failedBudget": "{{model}} heeft zijn budget overschreden."
+      },
+      "cacheAffinity": {
+        "kept": "Het gesprek blijft bij {{model}}, het model dat de vorige beurt heeft bediend.",
+        "keptSkipped": "Niet gevraagd, om het te behouden: {{policies}}.",
+        "resultKept": "Het gesprek blijft bij {{model}}: er is geen model gevraagd om te beslissen.",
+        "released": {
+          "limit": "{{model}} heeft een limiet bereikt, dus het gesprek wordt opnieuw gerouteerd.",
+          "privacy": "{{model}} voldoet niet aan de privacy-eisen, dus het gesprek wordt opnieuw gerouteerd.",
+          "resilience": "{{model}} koelt af of de verbinding faalt, dus het gesprek wordt opnieuw gerouteerd.",
+          "excluded_by_policy": "Een beleid sloot {{model}} uit, dus het gesprek wordt opnieuw gerouteerd.",
+          "model_unavailable": "{{model}} is niet langer beschikbaar voor deze router, dus het gesprek wordt opnieuw gerouteerd.",
+          "client_model": "De client vroeg om een ander model dan {{model}}, dus het gesprek wordt opnieuw gerouteerd.",
+          "demoted": "{{policies}} verplaatsten {{model}} naar het einde, dus het gesprek wordt opnieuw gerouteerd."
+        },
+        "notApplied": {
+          "no_identity": "Er kon geen gesprek worden herkend: er wordt geen model aangehouden.",
+          "no_state": "Er is geen vorige beurt onthouden (eerste beurt, langer dan 1 uur, of gecomprimeerde geschiedenis): er wordt geen model aangehouden."
+        }
+      },
+      "compat": {
+        "title": "Redenering uitgeschakeld",
+        "reason": {
+          "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
+          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+        },
+        "effort": {
+          "title": "Inspanning aangepast",
+          "requested": "Gevraagde inspanning",
+          "sent": "Verzonden inspanning",
+          "none": "geen gevraagd",
+          "removed": "geen (veld verwijderd)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Het model accepteert geen redeneerinspanning in een verzoek met tools.",
+          "upstream_400_retry": "De provider weigerde tools met een redeneerinspanning: de aanroep is één keer herhaald met inspanning none."
+        }
       },
       "optimizerCache": {
         "title": "Promptcache",
@@ -790,11 +905,16 @@
         },
         "reused": "Berichten verzonden zoals eerder",
         "fresh": "Nieuwe berichten",
-        "mayBeLost": "Deze router staat herschrijven van de cache toe: het gecachete voorvoegsel kan verloren gaan."
+        "mayBeLost": "Deze router verhindert het herschrijven van de cache niet: het gecachete voorvoegsel kan verloren gaan."
       },
       "optimizerReason": {
         "prompt-cache": "Overgeslagen om de promptcache te behouden: deze stap herschrijft het begin van het gesprek.",
-        "no-new-messages": "Geen nieuwe berichten: alles was al verzonden."
+        "no-new-messages": "Geen nieuwe berichten: alles was al verzonden.",
+        "disabled": "Stap uitgeschakeld.",
+        "not-registered": "Deze optimizer is niet beschikbaar in deze versie.",
+        "unsupported-request": "Dit verzoek bevat niets waar de stap mee kan werken.",
+        "safety-gate": "Het resultaat verwijderde te veel, dus het origineel is behouden.",
+        "invalid-result": "Het resultaat was ongeldig, dus het origineel is behouden."
       },
       "promotionGuard": {
         "title": "Geen opwaardering",
@@ -823,6 +943,37 @@
           "abort": "Hier stoppen",
           "exhausted": "Geen ander model om te proberen"
         }
+      },
+      "optimizerOutcome": {
+        "applied": "Toegepast",
+        "unchanged": "Ongewijzigd",
+        "skipped": "Overgeslagen",
+        "rolled-back": "Teruggedraaid"
+      },
+      "compactorOutcome": {
+        "fits": "Past",
+        "compacted": "Gecomprimeerd",
+        "target-missed": "Doel niet gehaald",
+        "unchecked": "Niet gecontroleerd",
+        "disabled": "Controle uit",
+        "noop": "Geen wijziging",
+        "skipped-class": "Overgeslagen op klasse",
+        "failed": "Mislukt",
+        "applied": "Toegepast",
+        "skipped": "Overgeslagen"
+      },
+      "compactorReason": {
+        "last-candidate": "Na deze is er geen kandidaat meer, dus het verzoek wordt ongewijzigd verzonden.",
+        "exceeds-context-window": "Het verzoek past niet in het contextvenster van dit model, dus de volgende kandidaat wordt geprobeerd.",
+        "no-context-window": "Het contextvenster van dit model is niet opgegeven.",
+        "over-window": "Na compressie nog steeds boven het contextvenster.",
+        "disabled": "Beleid uitgeschakeld.",
+        "not-implemented": "Dit beleid is niet beschikbaar in deze versie.",
+        "no-gain": "Het resultaat was niet korter, dus het is weggegooid.",
+        "summary-model-not-configured": "Er is geen samenvattingsmodel gekozen.",
+        "summary-timeout": "Het samenvattingsmodel antwoordde niet op tijd.",
+        "empty-summary": "Het samenvattingsmodel gaf een lege samenvatting terug.",
+        "no-valid-splice": "De samenvatting kon niet in het gesprek worden geplaatst."
       }
     },
     "rankingAlgorithm": {
@@ -912,6 +1063,37 @@
       "output-tokens": "Uitvoertokens per minuut",
       "input-tokens": "Invoertokens per minuut",
       "unified-7d": "Wekelijks (7 dagen)"
+    },
+    "responseView": {
+      "title": "Samengesteld antwoord",
+      "viewLabel": "Weergave van het antwoord",
+      "response": "Antwoord",
+      "chunks": "Fragmenten ({{n}})",
+      "chunksLabel": "Fragmenten van de stream zoals ontvangen",
+      "order": "Nr.",
+      "arrival": "Aankomst",
+      "chunk": "Fragment",
+      "total": "{{n}} fragmenten",
+      "interrupted": "De stream stopte vóór het einde: dit is wat was aangekomen.",
+      "streamError": "De stream meldde een fout: {{message}}",
+      "noResponse": "Er zijn geen antwoordgegevens ontvangen.",
+      "noText": "Het antwoord bevat geen tekst.",
+      "interruptedBadge": "Onderbroken",
+      "connectionCut": "De verbinding werd gesloten voordat het antwoord compleet was.",
+      "chunksNotStored": "Opnieuw samengesteld uit de stream. De oorspronkelijke chunks zijn voor deze aanroep niet bewaard.",
+      "chunksTruncated": "De trace bewaart de eerste {{kept}} van {{n}} chunks."
+    },
+    "cacheProtection": {
+      "skippedSteps": "Overgeslagen stappen op modellen met promptcache om de cache te beschermen: {{count}}.",
+      "unavailable": "Status van de cachebescherming niet beschikbaar.",
+      "settingsLink": "Cache-instellingen van de router"
+    },
+    "revisionConflict": {
+      "title": "De router is gewijzigd nadat deze pagina werd geopend: er is niets opgeslagen",
+      "partial": "De router is gewijzigd nadat deze pagina werd geopend: een deel van de wijzigingen is opgeslagen, de rest niet",
+      "discard": "Opnieuw laden verwijdert de niet-opgeslagen wijzigingen.",
+      "reload": "Huidige gegevens opnieuw laden",
+      "reloadFailed": "De huidige gegevens konden niet worden gelezen. Probeer het opnieuw."
     }
   },
   "profile": {
@@ -1277,7 +1459,26 @@
         "enable": "Inschakelen",
         "disable": "Uitschakelen"
       },
-      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken."
+      "noPermission": "Je hebt geen toestemming om de instellingen te bekijken.",
+      "storage": {
+        "heading": "Opslag van de geschiedenis",
+        "readOnly": "Alleen lezen. Grootte van de geschiedenisbestanden en resultaat van de periodieke opschoning die de bewaartermijn toepast.",
+        "usage": "Aanvraaggeschiedenis",
+        "activity": "Activiteit",
+        "records_one": "{{formatted}} record",
+        "records_other": "{{formatted}} records",
+        "since": "sinds {{date}}",
+        "empty": "Leeg, geen records",
+        "lastSweep": "Laatste opschoning",
+        "never": "Niet uitgevoerd sinds de start van de service",
+        "running": "Bezig",
+        "removed": "{{date}} · verwijderd: {{records}}",
+        "lastError": "Laatste fout",
+        "loadFailed": "De opslag van de geschiedenis kon niet worden gelezen.",
+        "retry": "Opnieuw proberen",
+        "dataLoss": "De nieuwe bewaartermijn is strenger dan de huidige. Records buiten de nieuwe limiet worden bij de volgende opschoning binnen een minuut verwijderd, en de wijziging ongedaan maken brengt ze niet terug.",
+        "dataLossConfirm": "Opslaan en records verwijderen"
+      }
     },
     "notifications": {
       "providers": {
@@ -2034,13 +2235,15 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
-        "allowCacheRewrites": "Toestaan dat het gecachte deel van het gesprek wordt herschreven",
-        "allowCacheRewritesHint": "Optimizers en de compactor mogen het deel van het gesprek herschrijven dat al met prompt-cache naar een provider is gestuurd. Herschrijven breekt de cache, dus het volgende verzoek betaalt voor dat deel de volle prijs. Uit: dat deel wordt nooit herschreven. Vereist de optimizers-rechten.",
-        "allowCacheRewritesToggle": "Herschrijven van het gecachte deel toestaan",
-        "allowCacheRewritesNoPermission": "Je hebt het recht optimizers:manage nodig om dit te wijzigen.",
-        "allowCostlierModels": "Een duurder model toestaan",
-        "allowCostlierModelsHint": "De router mag een duurder model leveren dan het model dat de client vroeg. Uit: er wordt nooit een duurder model geleverd dan gevraagd.",
-        "allowCostlierModelsToggle": "Leveren van een duurder model toestaan",
+        "auxiliaryRequests": "Bijkomende verzoeken zonder AI-routering",
+        "auxiliaryRequestsHint": "Titels, samenvattingen en commandocontroles die een programmeerclient naast het werk stuurt, gaan naar het hier gekozen model, zonder dat een model beslist. Uit: ze worden gerouteerd zoals elk verzoek.",
+        "auxiliaryRequestsToggle": "Ze bedienen zonder AI-routering",
+        "auxiliaryServeWith": "Wie ze bedient",
+        "auxiliaryServeWithClient": "Model gevraagd door de client",
+        "auxiliaryServeWithModels": "Toegewezen model",
+        "auxiliaryServeWithRequired": "Kies wie ze bedient om op te slaan.",
+        "auxiliaryModelRequired": "Kies het model dat ze bedient om op te slaan.",
+        "auxiliaryClassifierHint": "Het model dat ze bedient, beoordeelt ook de veiligheid van de opdrachten van Claude Code in automodus: een Claude-model wordt aanbevolen.",
         "notificationChannels": "Notificatiekanalen",
         "notificationChannelsHint": "Stuur ook de gebeurtenissen van deze router naar deze kanalen, naast de kanalen die globaal overeenkomen.",
         "saveChanges": "Wijzigingen opslaan",
@@ -2057,14 +2260,20 @@
         "quotaAlertHint": "Meldt één keer per UTC-uur wanneer de tokens op quotamodellen de drempel overschrijden.",
         "quotaAlertToggle": "Melden boven de drempel",
         "quotaAlertTokens": "Tokens per uur",
-        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1."
+        "quotaAlertTokensInvalid": "Voer een geheel aantal tokens per uur in, minstens 1.",
+        "inhibitCacheRewrites": "Deel van het gesprek in de cache",
+        "inhibitCacheRewritesHint": "Aan: optimizers en de compactor laten wat al is verzonden ongewijzigd. Uit: optimizers en de compactor mogen herschrijven wat een aanbieder met promptcache al heeft ontvangen; een verloren cache wordt opnieuw betaald over de hele context tegen 1,25 keer de invoerprijs.",
+        "inhibitCacheRewritesToggle": "Herschrijven van het gecachete deel verhinderen",
+        "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
+        "inhibitCostlierModels": "Duurdere modellen",
+        "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
+        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen"
       }
     },
     "orchestrator": {
       "notOrchestrator": "Deze router is geen orchestrator.",
       "candidateRouters": "Kandidaat-routers",
-      "candidateRoutersHint": "De routers waar deze orchestrator verzoeken naar stuurt. Gewicht beïnvloedt hoe vaak elke kandidaat wordt gekozen; alleen de naam, ID, gewicht en optionele per-kandidaat limieten worden hier weergegeven.",
-      "routingPolicies": "Routeringsbeleid",
+      "candidateRoutersHint": "De routers waarnaar deze orchestrator verzoeken doorstuurt. Bij een gelijke stand beslist de volgorde van deze lijst; de beleidsregels die de kandidaten rangschikken staan op het tabblad $t(routers.layout.tabs.routing).",
       "routingPoliciesHint": "Een orchestrator beoordeelt elke kandidaat-router als geheel, dus hier gelden alleen deze beleidsregels: \"$t(common.routingPolicies.labels.health)\", \"$t(common.routingPolicies.labels.rate-limit)\", \"$t(common.routingPolicies.labels.fairness)\", \"$t(common.routingPolicies.labels.performance)\" en \"$t(common.routingPolicies.labels.budget-remaining)\". De andere beleidstypen kiezen uit de eigen modellen van een router, die een orchestrator niet heeft.",
       "router": "Router",
       "selectRouter": "Router selecteren",
@@ -2147,6 +2356,17 @@
         "empty": "Geen embedding-modellen voor clients.",
         "add": "Embedding-model toevoegen",
         "remove": "Embedding-model verwijderen"
+      },
+      "warnings": {
+        "title": "Over de opgeslagen configuratie",
+        "sharesLlm": "Het model dat de route kiest, draait op hetzelfde {{provider}}-abonnement als enkele modellen van deze router. Is het abonnement op, dan vallen kiezen en antwoorden samen uit.",
+        "sharesCall": "Het model van de oproepconfiguratie draait op hetzelfde {{provider}}-abonnement als enkele modellen van deze router. Is het abonnement op, dan vallen beide samen uit.",
+        "noReserveNone": "Het model dat de route kiest, staat op een {{provider}}-abonnement en heeft geen reservemodel. Is het abonnement op, dan stopt de routering.",
+        "noReserveSame": "Het model dat de route kiest, staat op een {{provider}}-abonnement en al zijn reservemodellen gebruiken dezelfde verbinding. Is het abonnement op, dan stopt de routering.",
+        "single": "Alle modellen van deze router staan op één {{provider}}-abonnement. Is het op, dan blijft er niets over om te antwoorden.",
+        "models": "Modellen",
+        "suggested": "Reserve die je bij een andere provider kunt toevoegen",
+        "profile": "Het beleid komt uit het toegewezen profiel: wijzig het in het profiel."
       }
     },
     "optimizer": {
@@ -2427,6 +2647,8 @@
       },
       "target": "Doel (% van het venster van het gekozen model)",
       "summaryModel": "Samenvattingsmodel",
+      "summaryFallbacks": "Reservemodellen voor de samenvatting",
+      "summaryFallbacksHint": "Worden op volgorde geprobeerd wanneer het samenvattingsmodel faalt, een time-out optreedt of niet antwoordt.",
       "noSummaryModel": "Geen samenvattingsmodel",
       "class": {
         "lossless": "Verliesvrij",
@@ -2635,7 +2857,19 @@
       "oauth": {
         "unknown": "onbekend",
         "accountExpires": "Account: {{account}} - verloopt {{expires}}",
-        "unknownError": "Onbekende fout"
+        "unknownError": "Onbekende fout",
+        "connectTitle": "Koppel je OpenAI-account",
+        "connectDesc": "Meld je aan met het ChatGPT-account waarvan het abonnement Routerly moet gebruiken. De inloggegevens worden opgeslagen in de datamap van Routerly en automatisch vernieuwd. Het gebruik telt mee in het quotum van het ChatGPT-abonnement, niet in de OpenAI-API.",
+        "connectButton": "Account koppelen",
+        "reconnectButton": "Account opnieuw koppelen",
+        "openUrl": "Open deze pagina en voer de code in:",
+        "waiting": "Wachten op autorisatie…",
+        "connected": "Account gekoppeld.",
+        "cancelLogin": "Annuleren",
+        "retry": "Opnieuw proberen",
+        "failed": "Inloggen {{status}}",
+        "importTitle": "Een bestaand Codex-auth.json importeren (geavanceerd)",
+        "importDesc": "Gebruik een Codex-inlogbestand dat al op de Routerly-host staat. Het bestand wordt ter plekke gelezen en bijgewerkt, dus het Routerly-proces moet het kunnen lezen en schrijven; Routerly vernieuwt het token erin, wat de Codex-app die hetzelfde bestand gebruikt kan uitloggen."
       },
       "errors": {
         "notFound": "Verbinding niet gevonden",
@@ -2778,7 +3012,6 @@
         },
         "show": "Tonen",
         "configured": "Geconfigureerd",
-        "embedding": "Insluiting",
         "resetFilters": "Filters opnieuw instellen"
       },
       "empty": {
@@ -2796,9 +3029,7 @@
       },
       "badges": {
         "configured": "Geconfigureerd",
-        "embedding": "insluiting",
-        "runsLocally": "Werkt lokaal",
-        "decision": "Decision"
+        "runsLocally": "Werkt lokaal"
       },
       "pagination": {
         "prev": "Vorige",
@@ -2828,7 +3059,9 @@
         "present": "Al geïmporteerd",
         "enableNow": "Direct inschakelen",
         "goToModels": "Ga naar de modellen van deze verbinding",
-        "readOnly": "Alleen-lezen: importeren vereist toestemming om verbindingen te beheren en modellen te schrijven."
+        "readOnly": "Alleen-lezen: importeren vereist toestemming om verbindingen te beheren en modellen te schrijven.",
+        "importAs": "Importeren als",
+        "asCatalog": "Zoals in de catalogus"
       }
     },
     "form": {
@@ -2912,10 +3145,6 @@
         "legendYes": "het model kan het",
         "legendNo": "verzoeken die het nodig hebben slaan dit model over",
         "items": {
-          "decision": {
-            "label": "Beslismodel",
-            "hint": "Beantwoordt routeringsbeslissingen via chat, zonder chatverzoeken te bedienen"
-          },
           "tools": {
             "label": "Tool-aanroepen",
             "hint": "Functie- en tool-aanroepen"
@@ -2931,10 +3160,6 @@
           "json": {
             "label": "JSON-uitvoer",
             "hint": "Gestructureerde JSON-antwoorden"
-          },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vector-embeddings in plaats van chat"
           },
           "streaming": {
             "label": "Streaming",
@@ -3016,7 +3241,29 @@
       },
       "saveChanges": "Wijzigingen opslaan",
       "createClone": "Kloon aanmaken",
-      "createModel": "Model aanmaken"
+      "createModel": "Model aanmaken",
+      "kind": {
+        "label": "Modeltype",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Beslissing"
+        },
+        "hints": {
+          "chat": "Beantwoordt chatverzoeken. Geef hieronder aan wat het ondersteunt.",
+          "embedding": "Genereert vector-embeddings, geen chatresponses.",
+          "decision": "Beantwoordt vragen met vooraf gedefinieerde opties. Het kan geen chatverzoeken afhandelen."
+        },
+        "lockedProvider": "Deze provider bedient alleen beslissingsmodellen, dus het type kan niet worden gewijzigd.",
+        "errors": {
+          "kind_conflict": "Het type conflicteert met de mogelijkheden die voor dit model zijn opgegeven.",
+          "kind_not_supported": "Deze provider bedient alleen beslissingsmodellen."
+        },
+        "inUse": {
+          "message": "Dit model wordt op deze plekken gebruikt. Het wijzigen van het type heeft invloed erop:",
+          "confirm": "Type wijzigen"
+        }
+      }
     },
     "page": {
       "title": "Modellen",
@@ -3339,6 +3586,13 @@
       "callsMeasured": "{{count}} oproep gemeten",
       "callsMeasured_other": "{{count}} oproepen gemeten",
       "empty": "Nog geen oproepen in dit venster. Wijs een client naar het experimenttoken om de vergelijking te starten.",
+      "countingRule": "Alleen completion-aanroepen met het token van het experiment worden geteld; aanroepen met het token van een router, ook van een van zijn varianten, tellen niet mee.",
+      "emptyWindow": {
+        "title": "Geen completion-aanroepen gemeten in deze periode",
+        "uncounted": "{{count}} record van dit experiment is niet geteld: het is geen completion-aanroep van de client (bijvoorbeeld embeddings, audio, afbeeldingen, rerank of interne routing- en guardrail-aanroepen) of heeft geen toegewezen variant.",
+        "uncounted_other": "{{count}} records van dit experiment zijn niet geteld: het zijn geen completion-aanroepen van de client (bijvoorbeeld embeddings, audio, afbeeldingen, rerank of interne routing- en guardrail-aanroepen) of ze hebben geen toegewezen variant.",
+        "openToken": "Token van het experiment openen"
+      },
       "notConclusive": "Nog niet overtuigend: elke variant heeft minstens {{minSamples}} oproepen in dit venster nodig. ",
       "explanation": "De betere figuur van elk paar wordt gemarkeerd: goedkoper per oproep, sneller, hogere beoordelingsscore. Het percentage onder een waarde is de afstand tot de beste arm. De beoordelingsscore is een lopend gemiddelde over het hele leven van het experiment, dus het is de ene figuur die het venster niet versmalt.",
       "lowSample": "Lage steekproef",
@@ -3525,7 +3779,8 @@
         "forbidden": "Verboden",
         "error": "Fout"
       },
-      "refresh": "Vernieuwen"
+      "refresh": "Vernieuwen",
+      "withChanges": "Alleen configuratiewijzigingen"
     },
     "columns": {
       "timestamp": "Tijdstempel",
@@ -3541,7 +3796,201 @@
       "page": "Pagina {{page}} van {{totalPages}}",
       "total": "({{count}} totaal)"
     },
-    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken."
+    "noPermission": "Je hebt geen toestemming om het auditlogboek te bekijken.",
+    "summary": {
+      "changed": "Gewijzigd: {{fields}}",
+      "changedMore": "Gewijzigd: {{fields}} en nog {{count}}",
+      "noChanges": "Opgeslagen, niets gewijzigd"
+    },
+    "actions": {
+      "router_update": "Router gewijzigd",
+      "router_profiles_update": "Routerprofielen gewijzigd",
+      "profile_update": "Profiel gewijzigd",
+      "settings_update": "Instellingen gewijzigd"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API-token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Auditvermelding",
+      "back": "Terug naar auditlog",
+      "notFoundTitle": "Vermelding niet gevonden",
+      "errorTitle": "Auditvermelding kan niet worden geladen",
+      "notFoundBody": "Er is geen auditvermelding {{id}}, of deze valt buiten de routers die je kunt zien.",
+      "sections": {
+        "details": "Details",
+        "changes": "Wat is gewijzigd"
+      },
+      "fields": {
+        "when": "Wanneer",
+        "via": "Van",
+        "object": "Object",
+        "revertOf": "Herstelt",
+        "revertedBy": "Hersteld door"
+      },
+      "openEntry": "Open de herstelde vermelding",
+      "settingsObject": "Instellingen",
+      "noChanges": "Deze opslag wijzigde niets, er is dus niets om te vergelijken."
+    },
+    "changes": {
+      "field": "Veld",
+      "before": "Voor",
+      "after": "Na",
+      "none": "Geen wijzigingen"
+    },
+    "value": {
+      "notSet": "Niet ingesteld",
+      "notRecorded": "Waarde niet geregistreerd",
+      "removed": "(verwijderd)",
+      "yes": "Ja",
+      "no": "Nee",
+      "none": "Geen",
+      "complex": "Gewijzigd"
+    },
+    "values": {
+      "mode": {
+        "redact": "Redigeren",
+        "reversible": "Omkeerbaar"
+      },
+      "logLevel": {
+        "debug": "Debug",
+        "info": "Info",
+        "warn": "Waarschuwing",
+        "error": "Fout"
+      },
+      "serveWith": {
+        "client-model": "Het model waar de client om vroeg",
+        "models": "Een lijst met modellen"
+      },
+      "fallbackStrategy": {
+        "next-best": "Volgende beste model",
+        "retry-after-cooldown": "Opnieuw proberen na afkoeltijd",
+        "abort": "Stoppen"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Naam",
+        "description": "Beschrijving",
+        "kind": "Soort",
+        "candidates": "Kandidaat-routers",
+        "models": "Modellen",
+        "notifications": "Meldingskanalen",
+        "routingProfileId": "Routeringsprofiel",
+        "optimizerProfileId": "Optimizer-profiel",
+        "securityProfileId": "Beveiligingsprofiel",
+        "profileId": "Profiel",
+        "securityEnabled": "Beveiliging",
+        "optimizersEnabled": "Optimizers"
+      },
+      "profile": {
+        "label": "Naam"
+      },
+      "settings": {
+        "notifications": "Meldingen",
+        "integrations": "Integraties",
+        "prometheusAuthToken": "Toegangstoken voor statistieken",
+        "sso": "Single sign-on",
+        "port": "Poort",
+        "host": "Host",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Logniveau",
+        "publicUrl": "Publieke URL",
+        "channel": "Update-kanaal",
+        "metricsEnabled": "Statistieken",
+        "telemetry": "Telemetrie",
+        "requireMfa": "Tweefactorauthenticatie verplichten",
+        "defaultLanguage": "Standaardtaal",
+        "providerRepos": "Bronnen van providercatalogus",
+        "usageRetention": "Bewaring van gebruik",
+        "traceContentRetentionHours": "Bewaring van trace-inhoud in uren",
+        "localLogin": "Lokale aanmelding"
+      },
+      "sub": {
+        "routingModelId": "Routeringsmodel",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback-routeringsmodellen",
+        "policies": "Beleidsregels",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Ranking van beslissingsmodel",
+        "timeoutMs": "Timeout",
+        "guardrails": "Beveiligingsregels",
+        "pii": "PII-bescherming",
+        "optimizers": "Optimizeringsmethoden",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Trace-inhoud",
+        "moderationFallback": "Fallback voor moderatie",
+        "quotaPriority": "Quota-modellen eerst",
+        "quotaLastResort": "Quota-modellen als laatste redmiddel",
+        "quotaConsumptionAlert": "Waarschuwing bij quotagebruik",
+        "keepModelInToolLoop": "Model in hulpprogrammalus houden",
+        "auxiliaryRequests": "Hulprequests",
+        "inhibitCacheRewrites": "Vermijd overschrijven van cache",
+        "inhibitCostlierModels": "Vermijd duurdere modellen",
+        "callConfig": "Oproepinstellingen",
+        "privacyRequirements": "Privacyvereisten",
+        "exceptions": "Uitzonderingen",
+        "selector": "Selector",
+        "fallbackStrategy": "Fallbackstrategie",
+        "label": "Naam",
+        "enabled": "Ingeschakeld",
+        "config": "Instellingen",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modellen",
+        "fallbackModelIds": "Fallback-modellen",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Limieten",
+        "limitsMode": "Limietenmodus",
+        "minConfidence": "Minimale vertrouwen",
+        "serveWith": "Geserveerd met",
+        "channels": "Kanalen",
+        "detectInjection": "Detecteer promptinvoeging",
+        "rules": "Regels",
+        "mode": "Modus",
+        "zeroRetention": "Geen bewaaring",
+        "noTraining": "Geen training",
+        "regions": "Regio's",
+        "verifiedOnly": "Alleen geverifieerde claims",
+        "id": "ID",
+        "name": "Naam",
+        "action": "Actie",
+        "pattern": "Patroon",
+        "entities": "Entiteiten",
+        "policiesEnabled": "Beleid ingeschakeld"
+      }
+    },
+    "undo": {
+      "button": "Wijziging ongedaan maken",
+      "confirm": "Deze wijziging ongedaan maken? De velden hieronder krijgen weer de waarde van daarvoor, en een nieuwe auditregel legt het ongedaan maken vast.",
+      "confirmButton": "Ongedaan maken",
+      "confirmSecurityButton": "Ongedaan maken en beveiliging uitschakelen",
+      "goBack": "Terug naar de vorige waarde:",
+      "stay": "Blijven zoals ze zijn:",
+      "skipped": {
+        "redacted": "niet vastgelegd",
+        "not_revertible": "kan niet ongedaan worden gemaakt"
+      },
+      "securityOff": "Dit ongedaan maken schakelt de beveiliging van deze router uit: guardrails en PII-bescherming stoppen.",
+      "needsPermission": "Om deze wijziging ongedaan te maken heb je nodig: {{permissions}}.",
+      "notRevertible": "Deze wijziging kan niet ongedaan worden gemaakt.",
+      "done": "Wijziging ongedaan gemaakt.",
+      "openNew": "Nieuwe regel openen",
+      "conflict": "De configuratie is na deze regel gewijzigd, dus er is niets ongedaan gemaakt. Wijzig haar vanuit de huidige stand.",
+      "conflictRemoved": "Het object van deze wijziging bestaat niet meer, dus er is niets ongedaan gemaakt.",
+      "expected": "Verwacht",
+      "current": "Huidig",
+      "forbidden": "Je hebt geen toestemming om deze wijziging ongedaan te maken.",
+      "invalid": "De vorige configuratie wordt niet meer geaccepteerd: {{code}}",
+      "securityUnconfirmed": "Dit ongedaan maken schakelt de beveiliging van de router uit en is niet bevestigd. Er is niets gewijzigd.",
+      "failed": "Ongedaan maken mislukt. Probeer het opnieuw.",
+      "confirmDataLossButton": "Ongedaan maken en records verwijderen"
+    }
   },
   "usage": {
     "page": {
@@ -3585,7 +4034,14 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Elke sessie",
         "endUserPlaceholder": "Elke eindgebruiker",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Bijkomende verzoeken",
+        "workOnly": "Alleen werk",
+        "accessoryOnly": "Alleen bijkomende",
+        "cacheSwitch": "Modelwijziging",
+        "cacheSwitchOn": "Alleen modelwijzigingen",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Onbekend"
       },
       "caller": {
         "all": "Alles",
@@ -3616,7 +4072,9 @@
         "routerCallsHint": "Modelaanroepen die Routerly doet om de routering te bepalen, niet de doorgestuurde verzoeken",
         "guardrailCalls": "Garantieoproepen",
         "blockedCalls": "Geblokkeerde oproepen",
-        "errors": "Fouten"
+        "errors": "Fouten",
+        "cacheSwitch": "Modelwijzigingen",
+        "cacheSwitchRewritten": "{{tokens}} tokens opnieuw geschreven in de cache"
       },
       "table": {
         "rank": "Rang",
@@ -3647,6 +4105,89 @@
         "totalRecords": "({{count}} totale records)"
       },
       "mcpNote": "MCP-aanroepen hebben geen tokens of kosten: totalen en grafieken omvatten alleen modelaanroepen."
+    },
+    "record": {
+      "back": "Terug",
+      "title": "Oproepdetail",
+      "notFoundTitle": "Record niet gevonden",
+      "notFoundBody": "Gebruiksrecord {{id}} kon niet worden geladen.",
+      "errors": {
+        "loadFailed": "Kan record niet laden"
+      },
+      "sections": {
+        "tokensUnknown": "n.v.t.",
+        "traceLog": "Tracelogboek",
+        "compactor": "Compactor",
+        "cacheSwitch": "Modelwijziging",
+        "details": "Details"
+      },
+      "fields": {
+        "recordId": "Record-ID",
+        "router": "Router",
+        "token": "Token",
+        "model": "Model",
+        "callType": "Oproeptype",
+        "requestType": "Verzoektype",
+        "inputTokens": "Invoertokens",
+        "cacheRead": "Uit de cache gelezen tokens",
+        "cacheWrite": "Naar de cache geschreven tokens",
+        "uncachedInput": "Invoertokens buiten de cache",
+        "outputTokens": "Uitvoertokens",
+        "totalTokens": "Totale tokens",
+        "costUsd": "Kosten (USD)",
+        "costUnknown": "Onbekend",
+        "latency": "Latentie",
+        "ttft": "TTFT",
+        "tokensPerSec": "Tok/s",
+        "outcome": "Uitkomst",
+        "timestamp": "Tijdstempel",
+        "guardrailTriggered": "Garantie geactiveerd",
+        "blockedBy": "Geblokkeerd door",
+        "piiRedacted": "PII geredigeerd",
+        "sessionId": "Sessie-ID",
+        "endUser": "Eindgebruiker",
+        "tags": "Tags",
+        "auxiliary": "Bijkomend verzoek",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Onbekend"
+      },
+      "errorMessage": "Foutbericht",
+      "eventCount": "{{count}} gebeurtenis",
+      "eventCount_other": "{{count}} gebeurtenissen",
+      "noTrace": "Geen trace beschikbaar. Tracegegevens worden vastgelegd voor nieuwe oproepen.",
+      "compactor": {
+        "outcome": "Resultaat",
+        "model": "Model",
+        "window": "Contextvenster",
+        "target": "Doel",
+        "tokens": "Tokens voor → na",
+        "cacheRewrite": "Cache herschreven",
+        "step": "Stap",
+        "noSteps": "Er is geen compactiestap uitgevoerd.",
+        "summaryModel": "Samenvattingsmodel",
+        "summaryCost": "Samenvattingskosten",
+        "summaryCached": "in cache"
+      },
+      "cacheSwitch": {
+        "from": "Vorig model",
+        "context": "Eerder gecachte context",
+        "rewritten": "Opnieuw geschreven tokens",
+        "cost": "Kosten van de wijziging",
+        "reason": "Reden",
+        "reasonModelChange": "Het gesprek ging binnen de levensduur van de cache naar een ander model.",
+        "unknown": "n.v.t."
+      },
+      "noPermission": "Je hebt geen toestemming om aanroepen te bekijken."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Classificator",
+        "title": "Titel",
+        "summary": "Samenvatting",
+        "other": "Overig"
+      },
+      "badge": "Bijkomend: {{kind}}",
+      "badgeHint": "Huishoudelijke taken die een programmeerclient naast je werk verstuurt"
     },
     "quota": {
       "title": "Verbruik van quotamodellen",
@@ -3685,65 +4226,114 @@
       },
       "onlyUnclassified": "Verbruik onbekend. Aanroepen met een verwijderd model of een verwijderde verbinding: {{count}}."
     },
-    "record": {
-      "back": "Terug",
-      "title": "Oproepdetail",
-      "notFoundTitle": "Record niet gevonden",
-      "notFoundBody": "Gebruiksrecord {{id}} kon niet worden geladen.",
-      "errors": {
-        "loadFailed": "Kan record niet laden"
+    "summary": {
+      "title": "Samenvatting van de aanroep",
+      "rows": {
+        "request": "Verzoek",
+        "decision": "Beslissing",
+        "response": "Antwoord",
+        "cost": "Kosten en besparing",
+        "parent": "Onderdeel van"
       },
-      "sections": {
-        "identity": "Identiteit",
-        "tokensUnknown": "n.v.t.",
-        "tokensAndCost": "Tokens & kosten",
-        "performanceAndOutcome": "Prestatie & uitkomst",
-        "traceLog": "Tracelogboek",
-        "compactor": "Compactor"
+      "notRecorded": "niet vastgelegd",
+      "askedFor": "Gevraagd",
+      "askedNone": "Geen model gevraagd",
+      "auto": "de router koos het model",
+      "messages": "Berichten",
+      "tools": "Tools",
+      "maxOutput": "Max. uitvoer",
+      "thinking": "Redeneren",
+      "inputProvider": "Invoertokens (geteld door de provider)",
+      "fromCache": "waarvan uit de cache",
+      "estimateBefore": "Routerly-schatting vóór de optimizers",
+      "estimateAfterOptimizers": "Routerly-schatting na de optimizers",
+      "estimateAfterCompactor": "Routerly-schatting na de compactor",
+      "served": "Geleverd",
+      "differs": "Anders dan het gevraagde model ({{model}})",
+      "reason": {
+        "exception": "een uitzonderingsregel stuurde de aanroep hierheen",
+        "client_model_required": "de client noemde dit model en de router eist het",
+        "tool_loop_model_kept": "model van de lopende toollus behouden",
+        "auxiliary_request": "bijkomend verzoek, bediend door de regel van de router zonder AI-routering",
+        "cache_affinity": "het gesprek blijft op dit model (cache-affiniteit)",
+        "single_candidate": "het enige model dat kon antwoorden",
+        "experiment": "gekozen door een experiment",
+        "orchestrator": "gekozen door een orchestrator",
+        "ranking_decision_model": "gekozen door het beslismodel",
+        "policy": "beslist door de policy {{policy}}",
+        "tie": "gelijkspel tussen policies, beslecht door de router",
+        "selector": "gekozen door de modelkiezer",
+        "fallback_after_error": "terugval na een fout van het vorige model",
+        "not_recorded": "beslissing niet vastgelegd (aanroep geschreven vóór de routeringstraces)"
       },
-      "fields": {
-        "recordId": "Record-ID",
-        "router": "Router",
-        "token": "Token",
-        "model": "Model",
-        "callType": "Oproeptype",
-        "requestType": "Verzoektype",
-        "inputTokens": "Invoertokens",
-        "outputTokens": "Uitvoertokens",
-        "totalTokens": "Totale tokens",
-        "costUsd": "Kosten (USD)",
-        "costUnknown": "Onbekend",
-        "latency": "Latentie",
-        "ttft": "TTFT",
-        "tokensPerSec": "Tok/s",
-        "outcome": "Uitkomst",
-        "timestamp": "Tijdstempel",
-        "guardrailTriggered": "Garantie geactiveerd",
-        "blockedBy": "Geblokkeerd door",
-        "piiRedacted": "PII geredigeerd",
-        "sessionId": "Sessie-ID",
-        "endUser": "Eindgebruiker",
-        "tags": "Tags",
-        "routedBy": "Gerouteerd door"
+      "attempts": "Pogingen",
+      "tie": "Modellen met gelijke stand",
+      "applied": "Aanroepinstellingen",
+      "toolCalls": "Toolaanroepen",
+      "stopReason": "Reden van stoppen",
+      "providerTime": "Tijd van de provider",
+      "routingTime": "Routeringstijd (som)",
+      "subscription": "Abonnement: betaald via quotum, geen prijs per aanroep",
+      "costUnknown": "Kosten niet beschikbaar",
+      "routingCost": "routering {{cost}}",
+      "quotaAfter": "Quotum na de aanroep (hele account)",
+      "resets": "reset {{at}}",
+      "optimizersSaved": "Bespaard door de optimizers (schatting)",
+      "optimizersCost": "Kostenbesparing door de optimizers (schatting)",
+      "tokens": "tokens",
+      "compactorSaved": "Bespaard door de compactor (schatting)",
+      "compactorWindow": "Venster van de compactor",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Kosten van de samenvatting van de compactor",
+      "cacheRead": "Uit de cache gelezen",
+      "cacheSaved": "Bespaard door de cache (schatting)",
+      "comparisonTitle": "Vergelijking met het gevraagde model",
+      "comparison": "Dezelfde tokens tegen de prijs van {{model}} (schatting): {{cost}}, {{delta}} ({{percent}}%)",
+      "cheaper": "minder",
+      "dearer": "meer",
+      "gap": {
+        "auto": "de router koos het model, niets te vergelijken",
+        "same_model": "het gevraagde model heeft geantwoord",
+        "subscription": "abonnementsaanroepen hebben geen prijs om te vergelijken",
+        "cost_unknown": "de kosten van deze aanroep zijn onbekend",
+        "tokens_unknown": "de provider gaf geen tokenaantallen",
+        "not_answered": "de aanroep kreeg geen antwoord",
+        "requested_model_unknown": "het gevraagde model staat niet in de catalogus",
+        "requested_model_unpriced": "het gevraagde model heeft geen prijs",
+        "not_comparable": "de twee modellen zijn niet vergelijkbaar"
       },
-      "errorMessage": "Foutbericht",
-      "eventCount": "{{count}} gebeurtenis",
-      "eventCount_other": "{{count}} gebeurtenissen",
-      "noTrace": "Geen trace beschikbaar. Tracegegevens worden vastgelegd voor nieuwe oproepen.",
-      "routedByException": "Passthrough-uitzondering",
-      "compactor": {
-        "outcome": "Outcome",
-        "model": "Model",
-        "window": "Contextvenster",
-        "target": "Target",
-        "tokens": "Tokens voor → na",
-        "cacheRewrite": "Cache herschreven",
-        "step": "Step",
-        "noSteps": "Er is geen compactiestap uitgevoerd.",
-        "summaryModel": "Samenvattingsmodel",
-        "summaryCost": "Samenvattingskosten",
-        "summaryCached": "cached"
+      "ownCall": "Een aanroep die Routerly zelf deed voor een verzoek van de client.",
+      "openRequest": "Verzoek openen",
+      "routingCalls": {
+        "purpose": "Routeringsaanroep",
+        "tokens": "Tokens in / uit",
+        "cost": "Kosten"
+      },
+      "stopReasons": {
+        "stop": "Voltooid",
+        "end_turn": "Voltooid",
+        "tool_calls": "Tools aangeroepen",
+        "tool_use": "Tools aangeroepen",
+        "max_tokens": "Uitvoerlimiet bereikt",
+        "length": "Uitvoerlimiet bereikt",
+        "content_filter": "Gestopt door een inhoudsfilter",
+        "refusal": "Geweigerd",
+        "stop_sequence": "Stopreeks bereikt"
       }
+    },
+    "breakdown": {
+      "label": "Ranglijst per",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Vergelijken met de vorige periode",
+      "compareNeedsWindow": "Kies een periode met een startdatum om te vergelijken.",
+      "previousEmpty": "Geen aanroepen in de vorige periode: wijzigingen worden als n.v.t. getoond.",
+      "loadFailed": "De ranglijst kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
+      "empty": "Geen aanroepen in deze periode.",
+      "tokenRemoved": "Verwijderde token"
     }
   },
   "timeline": {
@@ -3772,7 +4362,7 @@
       "title": "Requests",
       "empty": "Geen aanvragen die aan deze filters voldoen.",
       "loadFailedPrefix": "Fout bij het laden van de tijdlijn:",
-      "retry": "Retry",
+      "retry": "Opnieuw proberen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3786,6 +4376,8 @@
       "gateway": "Gateway",
       "anonymous": "Anoniem",
       "byUser": "Persoonlijk token",
+      "cacheSwitch": "Modelwijziging",
+      "cacheSwitchHint": "Deze aanroep verplaatste het gesprek naar een ander model: de context in de cache van {{model}} is opnieuw geschreven.",
       "quotaFallback": "Terugval op quota"
     },
     "event": {
@@ -4327,7 +4919,8 @@
     "reason": {
       "client_kept": "waarde van de client behouden",
       "unsupported": "niet door het model ondersteund",
-      "invalid": "ongeldige waarde"
+      "invalid": "ongeldige waarde",
+      "tools_unsupported": "het model accepteert geen effort met tools"
     },
     "trace": {
       "title": "OPROEPCONFIGURATIE",
@@ -4347,7 +4940,8 @@
       "no": "nee",
       "policyStatus": {
         "failed": "mislukt",
-        "timeout": "time-out"
+        "timeout": "time-out",
+        "skipped": "overgeslagen (bijkomend verzoek)"
       },
       "policyWeight": "gewicht {{weight}}",
       "fallback": "Geen beleid heeft geantwoord: het niveau op basis van invoertokens is gebruikt.",
@@ -4373,7 +4967,8 @@
       "attempts": "Geprobeerde modellen",
       "inactive": {
         "no_policy": "Oproepconfiguratie staat aan maar er is geen beleid ingeschakeld: verzoek niet gewijzigd."
-      }
+      },
+      "fixedEffort": "Vaste inspanning"
     },
     "editProfile": "Profiel bewerken",
     "error": {
@@ -4458,6 +5053,19 @@
       "thresholds": "Tokendrempels",
       "output": "Limiet uitvoertokens",
       "client": "Waarden die de client al heeft verzonden"
+    },
+    "effortReason": {
+      "first_round": "eerste stap van de taak",
+      "remembered": "behouden van de taak",
+      "changed": "opnieuw bepaald: configuratie gewijzigd",
+      "not_remembered": "niet onthouden, normaal bepaald",
+      "unknown": "reden niet herkend"
+    },
+    "fixedEffort": {
+      "label": "Vaste inspanning per taak",
+      "hint": "De toolstappen van een taak behouden de inspanning van de eerste ronde; uitvoerlimiet en uitgebreidheid volgen elke ronde.",
+      "unused": "Geen kolom bepaalt de inspanning: de optie geldt zodra je er een instelt.",
+      "pinned": "{{option}} staat aan: rondes die aan het model zijn vastgezet behouden hun inspanning al; deze optie behoudt die ook als het model wisselt."
     }
   },
   "privacy": {
@@ -4559,7 +5167,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Oproepconfiguratie",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Rangschikking met beslissingsmodel"
+        "ranking-decision": "Rangschikking met beslissingsmodel",
+        "auxiliary-requests": "Hulpverzoeken"
       },
       "passthrough": "Passthrough-vooruitzending komt nooit in aanmerking terwijl privacyvereisten actief zijn: het gebruikt de eigen referentie van de cliënt, dus Routerly kan het plan, de regio of retentie niet kennen. Alleen de eigen modellen van deze router komen in aanmerking.",
       "intro": "Elke bestemming wordt gecontroleerd aan de hand van de bovenstaande vereisten met de privacyclaims die op de verbinding of het model zijn gedeclareerd. Onbekende claims voldoen nooit aan een vereiste.",
@@ -4619,7 +5228,8 @@
     "deleteAll": "Verwijder alle gecapte tekst"
   },
   "decision": {
-    "egressNotice": "Deze provider beantwoordt vragen over content, dus de tekst van verzoeken en antwoorden die een functie naar deze provider stuurt, wordt gedeeld met die derde partij. Gebruik het alleen als je databeleid dit toestaat."
+    "egressNotice": "Deze provider beantwoordt vragen over content, dus de tekst van verzoeken en antwoorden die een functie naar deze provider stuurt, wordt gedeeld met die derde partij. Gebruik het alleen als je databeleid dit toestaat.",
+    "egressNoticeViaChat": "Dit model antwoordt via een chatprovider: de tekst van verzoeken en antwoorden wordt ernaartoe gestuurd, en de zekerheid wordt door het model zelf opgegeven, niet gemeten. Gebruik het alleen als uw databeleid dat toestaat."
   },
   "mcpServers": {
     "title": "MCP servers",
@@ -4935,7 +5545,8 @@
     "model_not_selectable": "Deze modellen kunnen geen verkeer ontvangen: {{models}}. Schakel ze in bij Modellen of kies andere.",
     "api_key_required": "Ollama Cloud heeft een API-sleutel nodig. Maak er een aan op ollama.com/settings/keys",
     "authorization_expired": "De GitHub-autorisatie is verlopen of ingetrokken. Autoriseer opnieuw.",
-    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw."
+    "github_unreachable": "GitHub is niet bereikbaar. Probeer het opnieuw.",
+    "revision_conflict": "Dit is gewijzigd nadat de pagina werd geopend: er is niets opgeslagen. Laad de pagina opnieuw om de huidige gegevens te zien."
   },
   "access": {
     "title": "Toegang",
@@ -5160,6 +5771,14 @@
       "levels": {
         "connection": "Verbinding",
         "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "provider-limiet"
+      },
+      "origins": {
+        "provider": "Herstel zoals opgegeven door de provider",
+        "retry-after": "Retry-After van de aanbieder",
+        "backoff": "Progressieve wachttijd"
       }
     }
   }

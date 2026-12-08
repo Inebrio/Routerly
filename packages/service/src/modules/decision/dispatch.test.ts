@@ -69,6 +69,14 @@ describe('decisionTraceEntry', () => {
     const ok = decisionTraceEntry(model, { ok: true, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } });
     expect(ok).toMatchObject({ message: 'decision:ok', details: { latencyMs: 90, inputTokens: 5 } });
   });
+
+  it('carries the purpose of the caller, decision when not given (ROUT-1102)', () => {
+    const ok = { ok: true as const, result: { model: 'jev', answers: {}, inputTokens: 5, outputTokens: 0, latencyMs: 90 } };
+    const bad = { ok: false as const, error: 'x', latencyMs: 1, timedOut: false };
+    expect(decisionTraceEntry(model, ok).details['purpose']).toBe('decision');
+    expect(decisionTraceEntry(model, ok, 'ranking').details['purpose']).toBe('ranking');
+    expect(decisionTraceEntry(model, bad, 'call-config').details['purpose']).toBe('call-config');
+  });
 });
 
 describe('decisionTraceEntry cost (ROUT-893)', () => {
@@ -81,6 +89,8 @@ describe('decisionTraceEntry cost (ROUT-893)', () => {
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'x', latencyMs: 1, timedOut: true }).details.totalCostUsd).toBe(0);
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'The operation was aborted due to timeout', latencyMs: 1, timedOut: true }).details.code).toBe('timeout');
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'fetch failed', latencyMs: 1, timedOut: false }).details.code).toBe('unreachable');
+    // A chat decision model (e.g. Ollama) fails through the provider SDK, which says "Connection error." (ROUT-1016).
+    expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: 'Connection error.', latencyMs: 1, timedOut: false }).details.code).toBe('unreachable');
     expect(decisionTraceEntry(untracked as ModelConfig, { ok: false, error: '401 invalid key', latencyMs: 1, timedOut: false }).details.code).toBe('upstream_error');
   });
 });

@@ -219,6 +219,6 @@ describe('OptimizerStepsEditor prompt cache (ROUT-1068)', () => {
     render(<OptimizerStepsEditor rows={[{ id: 'ccr', enabled: true }, { id: 'rtk', enabled: true }]} setRows={vi.fn()} />);
     expect(document.querySelector('[data-testid="optimizer-row-body-ccr"]')).toHaveTextContent('Moves the prefix');
     expect(document.querySelector('[data-testid="optimizer-row-body-rtk"]')).toHaveTextContent('New messages only');
-    expect(screen.getByText(/steps that move the prefix are skipped unless the router allows cache rewrites/i)).toBeInTheDocument();
+    expect(screen.getByText(/steps that move the prefix are skipped when the router inhibits cache rewrites/i)).toBeInTheDocument();
   });
 });

@@ -6,6 +6,7 @@ import {
   responsesToolChoiceToChat,
   chatToResponsesObject,
   openAIChunksToResponsesSSE,
+  createResponsesEventMapper,
 } from './responses-compat.js';
 
 /** Collects the generator output and parses each frame into { event, data }. */
@@ -344,5 +345,20 @@ describe('additional_tools / custom tools (Codex)', () => {
     ));
     expect(frames.map((f) => f.event)).toContain('response.custom_tool_call_input.done');
     expect(frames.at(-1)!.data.response.output[0]).toMatchObject({ type: 'custom_tool_call', input: 'PATCH' });
+  });
+});
+
+describe('createResponsesEventMapper tool-call count (ROUT-1102)', () => {
+  const chunk = (delta: unknown) => ({ id: 'x', object: 'chat.completion.chunk', created: 0, model: 'm', choices: [{ index: 0, delta, finish_reason: null }] }) as unknown as StreamChunk;
+  it('counts the function calls of the stream, 0 for text only', () => {
+    const text = createResponsesEventMapper(chunk, t => t, 'fail');
+    text.handle('response.output_text.delta', { delta: 'hi' });
+    expect(text.toolCalls()).toBe(0);
+    const tools = createResponsesEventMapper(chunk, t => t, 'fail');
+    tools.handle('response.output_item.added', { item: { type: 'function_call', id: 'a', name: 'f' } });
+    tools.handle('response.output_item.added', { item: { type: 'message', id: 'b' } });
+    tools.handle('response.output_item.added', { item: { type: 'function_call', id: 'c', name: 'g' } });
+    expect(tools.toolCalls()).toBe(2);
+    expect(tools.sawTool()).toBe(true);
   });
 });

@@ -151,6 +151,7 @@ export async function judgeExperimentCall(ctx: ProxyContext): Promise<void> {
       routerId: ctx.router.id,
       router: ctx.router,
       callType: 'judge',
+      ...(ctx.auxiliary ? { auxiliary: ctx.auxiliary } : {}),
       ...(ctx.token ? { token: ctx.token } : {}),
       ...(ctx.log ? { log: ctx.log } : {}),
     },

@@ -13,6 +13,7 @@ import {
   type OptimizerClass,
 } from '@routerly/shared';
 import { updateRouter } from '../../api';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import { modelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
 import { ModelListNotice } from '../../components/BlockedModelNotice';
@@ -21,8 +22,11 @@ import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { SortableList } from '../../components/SortableList';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
+import { ModelFallbackList } from '../../components/ModelFallbackList';
 import { Toggle } from '../../components/Toggle';
 import { FeatureSwitch } from '../../components/FeatureSwitch';
+import { CacheProtectionNotice } from '../../components/CacheProtectionNotice';
+import { useRouterCacheSettings } from '../../hooks/useRouterCacheSettings';
 
 const MODES: CompactorMode[] = ['never', 'if-needed', 'over-threshold', 'always'];
 
@@ -43,7 +47,9 @@ const hint = { fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4, li
 
 export function RouterCompactorTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const { can } = useAuth();
   const canRead = can('optimizers:read');
   // A compactor write is a router update that carries `compactor`: it needs both permissions.
@@ -51,6 +57,7 @@ export function RouterCompactorTab() {
   const canReadModels = canRead && can('model:read');
   const { models, state: modelsState } = useModelList(canReadModels);
   const loading = canReadModels && modelsState === 'loading';
+  const cache = useRouterCacheSettings(canRead ? router : null);
 
   const stored = router?.compactor ?? null;
   const [enabled, setEnabled] = useState(stored?.enabled === true);
@@ -58,6 +65,7 @@ export function RouterCompactorTab() {
   const [mode, setMode] = useState<CompactorMode>('if-needed');
   const [target, setTarget] = useState(String(COMPACTOR_DEFAULT_TARGET_PERCENT));
   const [summaryModelId, setSummaryModelId] = useState('');
+  const [summaryFallbackIds, setSummaryFallbackIds] = useState<string[]>([]);
   const [policies, setPolicies] = useState<CompactorPolicyStep[]>([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -77,6 +85,7 @@ export function RouterCompactorTab() {
     setMode(c?.mode ?? 'if-needed');
     setTarget(String(c?.targetPercent ?? COMPACTOR_DEFAULT_TARGET_PERCENT));
     setSummaryModelId(c?.summaryModelId ?? '');
+    setSummaryFallbackIds(c?.summaryFallbackModelIds ?? []);
     setPolicies(allPolicies(c?.policies ?? STARTER_POLICIES));
   }, [router?.compactor]);
 
@@ -102,10 +111,12 @@ export function RouterCompactorTab() {
   const targetValid = Number.isInteger(targetNum) && targetNum >= 10 && targetNum <= 100;
   const summaryMissing = summaryOn && summaryModelId === '';
   // ROUT-1069: on a router that inhibits cache rewrites these two modes wait for the context limit.
-  const waitsForLimit = router?.inhibitCacheRewrites === true && (mode === 'always' || mode === 'over-threshold');
+  // Said unless the service tells that no model of the router has prompt cache; a failed read keeps the (conditional) sentence.
+  const cacheMayApply = cache.state === 'error' || cache.data?.models.some(m => m.hasPromptCache !== false) === true;
+  const waitsForLimit = cacheMayApply && (mode === 'always' || mode === 'over-threshold');
   const cacheTriggerPercent = Math.max(targetValid ? targetNum : COMPACTOR_DEFAULT_TARGET_PERCENT, COMPACTOR_CACHE_TRIGGER_PERCENT);
   // A custom value must be visible: the advanced section opens by itself (no hidden state).
-  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== COMPACTOR_DEFAULT_TARGET_PERCENT || policies.some(p => p.keep !== undefined);
+  const advancedNeedsAttention = !targetValid || !contextCheck || targetNum !== COMPACTOR_DEFAULT_TARGET_PERCENT || policies.some(p => p.keep !== undefined) || summaryFallbackIds.length > 0;
   const disabled = !canManage;
 
   const patchPolicy = (idx: number, patch: Partial<CompactorPolicyStep>) =>
@@ -131,16 +142,19 @@ export function RouterCompactorTab() {
           mode,
           targetPercent: targetNum,
           ...(summaryModelId ? { summaryModelId } : {}),
+          ...(summaryFallbackIds.length ? { summaryFallbackModelIds: summaryFallbackIds } : {}),
           policies,
         }
       : stored && { ...stored, enabled: false };
     setSaving(true);
     try {
-      const updated = await updateRouter(router.id, { name: router.name, models: router.models, compactor });
+      const updated = await updateRouter(router.id, { revision: router.revision, name: router.name, models: router.models, compactor });
       setRouter(updated);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
+      // The form stays as typed; the notice offers the reload (remounts this tab from the stored router).
+      if (isRevisionConflict(e)) { setConflict(true); return; }
       setErr(e instanceof Error ? e.message : t('routers.compactor.errors.saveFailed'));
     } finally {
       setSaving(false);
@@ -158,7 +172,9 @@ export function RouterCompactorTab() {
 
   return (
     <form onSubmit={e => { e.preventDefault(); void save(); }} style={{ maxWidth: 800 }}>
-      {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+      {conflict
+        ? <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />
+        : err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
       <FeatureSwitch
         testId="compactor-master"
@@ -184,8 +200,12 @@ export function RouterCompactorTab() {
                 options={modeOptions}
               />
               <div style={hint}>{t(`routers.compactor.modeHints.${mode}`)} {t('routers.compactor.modeDefault')}</div>
-              {waitsForLimit && (
-                <div style={hint} data-testid="compactor-cache-hint">{t('routers.compactor.cacheHint', { value: cacheTriggerPercent })}</div>
+              {waitsForLimit && router && (
+                <div style={{ marginTop: 8 }}>
+                  <CacheProtectionNotice routerId={router.id} testId="compactor-cache-hint">
+                    {t('routers.compactor.cacheHint', { value: cacheTriggerPercent })}
+                  </CacheProtectionNotice>
+                </div>
               )}
             </div>
           </div>
@@ -228,7 +248,7 @@ export function RouterCompactorTab() {
                           disabled={disabled || !p.enabled}
                           options={summaryOptions}
                         />
-                        <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').length === 0} />
+                        <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').every(o => o.blocked)} />
                         {summaryMissing && <div style={{ ...hint, color: 'var(--danger)' }}>{t('routers.compactor.errors.summaryModelRequired')}</div>}
                       </div>
                     )}
@@ -286,6 +306,22 @@ export function RouterCompactorTab() {
                   />
                 </div>
               ))}
+            </div>
+            <div data-testid="compactor-summary-reserves" style={{ marginTop: 16, maxWidth: 420 }}>
+              <span style={fieldLabel}>{t('routers.compactor.summaryFallbacks')}</span>
+              <div style={hint}>{t('routers.compactor.summaryFallbacksHint')}</div>
+              <ModelFallbackList
+                ids={summaryFallbackIds}
+                onChange={setSummaryFallbackIds}
+                options={modelOptions(models, 'chat', summaryFallbackIds)}
+                taken={summaryModelId ? [summaryModelId] : []}
+                modelsState={modelsState}
+                ariaLabel={t('routers.compactor.summaryFallbacks')}
+                disabled={disabled || !summaryOn}
+                keepOne={false}
+                reservesOnly
+                testId="compactor-summary-fallback"
+              />
             </div>
           </AdvancedSettings>
         </>

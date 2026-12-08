@@ -87,7 +87,9 @@ export function aggregate(
 
     bump(tokens, { router, model, type: 'input' }, r.inputTokens);
     bump(tokens, { router, model, type: 'output' }, r.outputTokens);
-    if (r.cachedInputTokens) bump(tokens, { router, model, type: 'cached' }, r.cachedInputTokens);
+    // Cache series only where the provider reported the value (a reported 0 is a series at 0).
+    if (r.cachedInputTokens !== undefined) bump(tokens, { router, model, type: 'cached' }, r.cachedInputTokens);
+    if (r.cacheCreationInputTokens !== undefined) bump(tokens, { router, model, type: 'cache_write' }, r.cacheCreationInputTokens);
 
     bump(cost, { router, model }, r.cost ?? 0);
 

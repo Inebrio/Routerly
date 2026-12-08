@@ -35,6 +35,7 @@ import type {
   ToolDefinition,
   UsageInfo,
 } from '@routerly/shared';
+import { promptTokensDetails, readCacheUsage } from '../../lib/cache-usage.js';
 
 /** A single item of the Responses `input` list. Free-form: the API keeps adding item types. */
 export type ResponsesInputItem = Record<string, unknown>;
@@ -748,7 +749,7 @@ export function createResponsesEventMapper(
   chunk: ChunkFactory,
   transformText: (text: string) => string,
   failureMessage: string,
-): { handle: (type: string, data: unknown) => StreamChunk[]; sawTool: () => boolean } {
+): { handle: (type: string, data: unknown) => StreamChunk[]; sawTool: () => boolean; toolCalls: () => number } {
   // Responses streams one item per output; `slotByItem` maps its id onto the
   // tool_call index OpenAI chunks are keyed by.
   const slotByItem = new Map<string, number>();
@@ -811,7 +812,7 @@ export function createResponsesEventMapper(
     }
   };
 
-  return { handle, sawTool: () => nextSlot > 0 };
+  return { handle, sawTool: () => nextSlot > 0, toolCalls: () => nextSlot };
 }
 
 /**
@@ -865,7 +866,7 @@ export async function* responsesEventsToChatChunks(
         prompt_tokens: u.input_tokens ?? 0,
         completion_tokens: u.output_tokens ?? 0,
         total_tokens: u.total_tokens ?? (u.input_tokens ?? 0) + (u.output_tokens ?? 0),
-        prompt_tokens_details: { cached_tokens: u.input_tokens_details?.cached_tokens ?? 0 },
+        ...promptTokensDetails(readCacheUsage(u)),
         completion_tokens_details: { reasoning_tokens: u.output_tokens_details?.reasoning_tokens ?? 0 },
       } : undefined;
       yield chunk({}, finish, includeUsage ? undefined : usage);

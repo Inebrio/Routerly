@@ -1,4 +1,4 @@
-import { isDecisionModel, type ModelConfig, type PrivacyRequirements, type RouterConfig, type RouterToken, type TraceEntry } from '@routerly/shared';
+import { isDecisionModel, type ModelConfig, type PrivacyRequirements, type RouterConfig, type RouterToken, type RoutingPurpose, type TraceEntry } from '@routerly/shared';
 import { BudgetExceededError, checkBudget } from '../reverse-proxy/execute.js';
 import { listEffectiveModels } from '../provider/list-effective.js';
 import { evaluatePrivacy, isActive, mergeRequirements, PrivacyIneligibleError, resolvePrivacyRequirements } from '../routing/privacy.js';
@@ -25,6 +25,8 @@ export interface DecisionCallEnv {
   token?: RouterToken | undefined;
   traceId?: string | undefined;
   orchestratorId?: string | undefined;
+  /** What the decision is for (`decision` when not given): the ranking and the call configuration share this path. */
+  purpose?: RoutingPurpose | undefined;
 }
 
 /**
@@ -43,6 +45,7 @@ export async function trackDecisionCall(model: ModelConfig, outcome: SafeDecisio
       outcome: outcome.ok ? 'success' : 'error',
       ...(outcome.ok ? {} : { errorMessage: outcome.error }),
       callType: 'routing',
+      purpose: env.purpose ?? 'decision',
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
       token: env.token,
       ...(env.orchestratorId ? { orchestratorId: env.orchestratorId } : {}),
@@ -75,6 +78,8 @@ export interface DecideReservesEnv<T> {
   traceId?: string | undefined;
   privacy?: PrivacyRequirements | undefined;
   orchestratorId?: string | undefined;
+  /** Recorded on trace and usage record; `decision` when not given. */
+  purpose?: RoutingPurpose | undefined;
   /** Total wait for all the models together. */
   timeoutMs: number;
   emit?: ((entry: TraceEntry) => void) | undefined;
@@ -174,8 +179,8 @@ export async function decideWithReserves<T>(
       // Each attempt gets an equal share of what is left, so the client never waits longer than the whole budget.
       const attemptMs = Math.min(remaining, Math.max(500, Math.floor(remaining / (models.length - i))));
       const outcome = await decide(model, state, questions, { timeoutMs: attemptMs });
-      env.emit?.(decisionTraceEntry(model, outcome));
-      void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, orchestratorId: env.orchestratorId }, env.deps?.track);
+      env.emit?.(decisionTraceEntry(model, outcome, env.purpose));
+      void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, orchestratorId: env.orchestratorId, purpose: env.purpose }, env.deps?.track);
       recordDecisionOutcome(model, outcome, env.router.id);
       if (!outcome.ok) {
         lastMessage = outcome.error;

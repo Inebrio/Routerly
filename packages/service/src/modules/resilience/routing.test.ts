@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import type { ModelConfig } from '@routerly/shared';
+import type { ModelConfig, ResilienceEntry, ResilienceStore } from '@routerly/shared';
 import { InMemoryResilienceStore } from './store.js';
 import { routingChain, timedBlock } from './routing.js';
 
@@ -25,7 +25,13 @@ describe('timedBlock', () => {
   it('a running cooldown on the connection blocks, with its end', () => {
     const store = new InMemoryResilienceStore();
     store.record({ level: 'connection', id: 'c' }, { category: 'rate-limit', retryAfterMs: 60_000 });
-    expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'connection', reason: 'cooldown', until: NOW + 60_000 });
+    expect(timedBlock(store, model('m', 'c'))).toEqual({
+      level: 'connection',
+      reason: 'cooldown',
+      until: NOW + 60_000,
+      // ROUT-1200: every rate-limit pause names itself (the store tags rate-limit faults with the reason).
+      limit: { reason: 'provider-limit', origin: 'retry-after', window: undefined },
+    });
   });
 
   it('an open breaker alone is not a timed block (it is demoted, not excluded)', () => {
@@ -47,6 +53,70 @@ describe('timedBlock', () => {
     store.record({ level: 'model', id: 'm' }, { category: 'model-not-found' });
     vi.setSystemTime(NOW + 10_000);
     expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'model', reason: 'lockout', until: NOW + 300_000 });
+  });
+});
+
+// ROUT-1200: a pause that names a provider limit (reason + window + origin) travels with the block,
+// so trace and CLI can show why the model is paused and when the provider ends it.
+describe('timedBlock limit (ROUT-1200)', () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a connection cooldown that names a provider limit carries the limit', () => {
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'c' }, { category: 'rate-limit', resetAt: NOW + 60_000, window: 'unified-5h', origin: 'provider' });
+    expect(timedBlock(store, model('m', 'c'))).toEqual({
+      level: 'connection',
+      reason: 'cooldown',
+      until: NOW + 60_000,
+      limit: { reason: 'provider-limit', window: 'unified-5h', origin: 'provider' },
+    });
+  });
+
+  it('a block decided by an entry that names no reason carries no limit, even when the model has one', () => {
+    // A pre-ROUT-1199 cooldown (no reason) on the connection decides the level; the running model
+    // provider limit must not leak its limit onto a block it does not describe (L12: absent stays absent).
+    const fake: ResilienceStore = {
+      record: () => {},
+      recordSuccess: () => {},
+      snapshot: () => ({
+        entries: [
+          { key: { level: 'connection', id: 'c' }, state: 'open', failureCount: 5, cooldownUntil: NOW + 60_000 },
+          { key: { level: 'model', id: 'm' }, state: 'closed', failureCount: 0, cooldownUntil: NOW + 300_000, reason: 'provider-limit', window: 'unified-5h', origin: 'provider' },
+        ] satisfies ResilienceEntry[],
+        generatedAt: NOW,
+      }),
+      isAvailable: () => true,
+      tryProbe: () => true,
+      reset: () => {},
+    };
+    expect(timedBlock(fake, model('m', 'c'))).toEqual({ level: 'connection', reason: 'cooldown', until: NOW + 60_000 });
+  });
+
+  it('a model cooldown naming a family window carries the limit at model level', () => {
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'model', id: 'm' }, { category: 'quota', resetAt: NOW + 7 * 86_400_000, window: 'unified-7d_opus', origin: 'provider' });
+    expect(timedBlock(store, model('m', 'c'))).toEqual({
+      level: 'model',
+      reason: 'cooldown',
+      until: NOW + 7 * 86_400_000,
+      limit: { reason: 'provider-limit', window: 'unified-7d_opus', origin: 'provider' },
+    });
+  });
+
+  it('an expired provider-limit cooldown does not attach a limit to the running lockout', () => {
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'c' }, { category: 'rate-limit', retryAfterMs: 1_000 });
+    store.record({ level: 'model', id: 'm' }, { category: 'model-not-found' });
+    vi.setSystemTime(NOW + 10_000);
+    expect(timedBlock(store, model('m', 'c'))).toEqual({ level: 'model', reason: 'lockout', until: NOW + 300_000 });
+  });
+
+  it('when every cooldown and lockout has expired, nothing blocks and no limit is invented', () => {
+    const store = new InMemoryResilienceStore();
+    store.record({ level: 'connection', id: 'c' }, { category: 'rate-limit', resetAt: NOW + 1_000, window: 'unified-5h', origin: 'provider' });
+    vi.setSystemTime(NOW + 10_000);
+    expect(timedBlock(store, model('m', 'c'))).toBeUndefined();
   });
 });
 

@@ -78,7 +78,7 @@ describe('resolveCodexToken', () => {
     vi.mocked(fs.readFile).mockRejectedValue(enoent)
     const err = await resolveCodexToken('/srv/secret/.codex/auth.json', makeLog()).catch((e) => e)
     expect(err.name).toBe('OpenAIOAuthCredentialError')
-    expect(err.message).toContain('Ricollega la connessione')
+    expect(err.message).toContain('Reconnect the account')
     expect(err.message).not.toContain('/srv')
     const { classifyUpstreamError } = await import('../../resilience/classifier.js')
     expect(classifyUpstreamError(err, undefined).category).toBe('auth')
@@ -935,6 +935,28 @@ describe('streamOpenAIOAuthChunks — trace entries', () => {
     expect(entries.map((e) => `${e.panel}:${e.message}`)).toEqual(['request:model:request', 'response:model:success'])
     expect(entries[1].details).toMatchObject({ inputTokens: 20, outputTokens: 9 })
     expect(mockHealth).toHaveBeenCalledWith(oauthModel, true, undefined, 'r', expect.anything())
+  })
+
+  it('a truncated answer (response.incomplete) reports stopReason, toolCalls, usage and finish_reason length (ROUT-1102)', async () => {
+    const sse = [
+      'event: response.output_text.delta',
+      'data: {"type":"response.output_text.delta","delta":"ok","output_index":0,"content_index":0}',
+      '',
+      'event: response.incomplete',
+      'data: {"type":"response.incomplete","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"},"usage":{"input_tokens":20,"output_tokens":9}}}',
+      '',
+    ].join('\n')
+    vi.mocked(fs.readFile).mockResolvedValue(FAKE_AUTH_JSON as any)
+    mockFetch.mockResolvedValue({ ok: true, status: 200, body: makeReadableStream(sse) })
+    const emit = vi.fn()
+    const chunks: any[] = []
+    for await (const c of streamOpenAIOAuthChunks({ messages: [] }, oauthModel, makeLog(), { traceId: 't', attribution: { routerId: 'r', token: undefined }, emit })) chunks.push(c)
+    expect(chunks.at(-1)).toMatchObject({ choices: [{ finish_reason: 'length' }], usage: { prompt_tokens: 20, completion_tokens: 9 } })
+    expect(emit.mock.calls.at(-1)![0]).toMatchObject({ message: 'model:success', details: { stopReason: 'max_output_tokens', toolCalls: 0, inputTokens: 20, outputTokens: 9 } })
+
+    // Non-stream answer is built from the same chunks.
+    const full = await chunksToChatResponse((async function* () { yield* chunks })(), 'conn/gpt-5')
+    expect(full).toMatchObject({ choices: [{ finish_reason: 'length' }], usage: { prompt_tokens: 20, completion_tokens: 9 } })
   })
 
   it('carries the prompt on model:request (dropped by publishTrace unless traceContent)', async () => {

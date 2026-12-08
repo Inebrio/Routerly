@@ -7,6 +7,7 @@ import { traceModule } from './index.js'
 import { publishTrace } from './publish.js'
 import { makeTraceStreamHandler } from './routes.js'
 import { contentSnapshots } from './snapshots.js'
+import { TRACE_CHUNK_LIMIT } from '@routerly/shared'
 
 vi.mock('../config/loader.js', () => ({
   readConfig: vi.fn(async (k: string) => (k === 'profiles' ? [{ id: 'p-on', kind: 'routing', traceContent: true }, { id: 'p-off', kind: 'routing' }] : k === 'settings' ? settings : {})),
@@ -145,8 +146,10 @@ describe('content capture (ROUT-439)', () => {
       const reply: any = { status: () => reply, send: () => {}, hijack: () => {}, raw: { setHeader() {}, flushHeaders() {}, write: (c: string) => written.push(c) } }
       await makeTraceStreamHandler(events)({ dashUser: { permissions: perms }, query: {}, raw: { on() {} } }, reply)
       events.publish('trace/x/y/z', { traceId: 't', entry: { panel: 'request', message: 'content:received', details: {}, content: { m: 'secret' } } })
+      events.publish('trace/x/y/z', { traceId: 't', entry: { panel: 'response', message: 'content:returned', details: { streamed: true }, content: { body: { choices: [{ message: { content: 'secret answer' } }] } } } })
       expect(written.join('')).toContain('content:received')
       expect(written.join('').includes('secret')).toBe(expectText)
+      expect(written.join('').includes('secret answer')).toBe(expectText)
     }
   })
 
@@ -170,9 +173,66 @@ describe('content capture (ROUT-439)', () => {
     expect(raw[1]!.choices[0]!.delta.content).toBe('dave@example.com')
     const t = getTrace('t')!
     expect(t.map((e) => e.message)).toEqual(['content:from-provider', 'content:postprocessed', 'content:returned'])
-    expect((t[0]!.content as any).responseText).toBe('contact dave@example.com')
-    expect((t[1]!.content as any).responseText).toBe('contact [EMAIL]')
-    expect((t[2]!.content as any).responseText).toBe('contact [EMAIL]')
+    const said = (i: number) => (t[i]!.content as any).body.choices[0].message.content
+    expect(said(0)).toBe('contact dave@example.com')
+    expect(said(1)).toBe('contact [EMAIL]')
+    expect(said(2)).toBe('contact [EMAIL]')
+    expect(t[0]!.details).toEqual({ streamed: true })
+  })
+
+  it('streamed answer: the snapshot is one chat.completion with tool calls, finish reason and usage (ROUT-892)', async () => {
+    const { pipe } = await pipeline()
+    const head = { id: 'c', object: 'chat.completion.chunk', created: 1, model: 'm' }
+    async function* src() {
+      yield { ...head, choices: [{ index: 0, delta: { role: 'assistant', tool_calls: [{ index: 0, id: 'tc', type: 'function', function: { name: 'weather', arguments: '{"city"' } }] }, finish_reason: null }] }
+      yield { ...head, choices: [{ index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: ':"Roma"}' } }] }, finish_reason: 'tool_calls' }] }
+      yield { ...head, choices: [], usage: { prompt_tokens: 4, completion_tokens: 6, total_tokens: 10 } }
+    }
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true }, result: { kind: 'stream', body: src() } })
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots.find((p) => p.id === 'trace.content.from-provider')!.run(ctx)
+    for await (const _ of ctx.result!.body as AsyncIterable<unknown>) { /* the lane writes the chunks */ }
+    const { chunks, ...content } = getTrace('t')![0]!.content as any
+    // The chunks as received, in order, with their arrival time (ROUT-892 AC2).
+    expect(chunks.map((c: { data: string }) => { const ch = JSON.parse(c.data).choices[0]; return ch ? ch.finish_reason : 'usage' })).toEqual([null, 'tool_calls', 'usage'])
+    expect(chunks.every((c: { at: number }) => typeof c.at === 'number' && c.at >= 0)).toBe(true)
+    expect(content).toEqual({
+      body: {
+        id: 'c', object: 'chat.completion', created: 1, model: 'm',
+        choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 'tc', type: 'function', function: { name: 'weather', arguments: '{"city":"Roma"}' } }] }, finish_reason: 'tool_calls' }],
+        usage: { prompt_tokens: 4, completion_tokens: 6, total_tokens: 10 },
+      },
+    })
+  })
+
+  it('a stream cut mid-way keeps the partial answer and says so; one cut before any chunk has no text (ROUT-892)', async () => {
+    const { pipe } = await pipeline()
+    async function* cut() { yield { choices: [{ delta: { content: 'half' } }] }; throw new Error('upstream died') }
+    async function* dead() { throw new Error('upstream died') }
+    for (const [traceId, body] of [['cut', cut()], ['dead', dead()]] as const) {
+      const ctx = ctxOf({ traceId, router: { id: 'r', traceContent: true }, result: { kind: 'stream', body } })
+      await ingressOf(pipe).run(ctx)
+      await contentSnapshots.find((p) => p.id === 'trace.content.from-provider')!.run(ctx)
+      await expect((async () => { for await (const _ of ctx.result!.body as AsyncIterable<unknown>) { /* drain */ } })()).rejects.toThrow('upstream died')
+    }
+    expect(getTrace('cut')![0]!.details).toEqual({ streamed: true, interrupted: true })
+    expect((getTrace('cut')![0]!.content as any).body.choices[0].message.content).toBe('half')
+    expect((getTrace('cut')![0]!.content as any).chunks).toHaveLength(1)
+    expect(getTrace('dead')![0]!.details).toEqual({ streamed: true, interrupted: true })
+    expect(getTrace('dead')![0]!.content).toBeUndefined()
+  })
+
+  it('a long stream keeps the first chunks and says how many there were (ROUT-892)', async () => {
+    const { pipe } = await pipeline()
+    async function* src() { for (let i = 0; i < TRACE_CHUNK_LIMIT + 5; i++) yield { choices: [{ delta: { content: 'x' } }] } }
+    const ctx = ctxOf({ router: { id: 'r', traceContent: true }, result: { kind: 'stream', body: src() } })
+    await ingressOf(pipe).run(ctx)
+    await contentSnapshots.find((p) => p.id === 'trace.content.from-provider')!.run(ctx)
+    for await (const _ of ctx.result!.body as AsyncIterable<unknown>) { /* drain */ }
+    const content = getTrace('t')![0]!.content as any
+    expect(content.chunks).toHaveLength(TRACE_CHUNK_LIMIT)
+    expect(content.chunksTotal).toBe(TRACE_CHUNK_LIMIT + 5)
+    expect(content.body.choices[0].message.content).toHaveLength(TRACE_CHUNK_LIMIT + 5) // the answer stays whole
   })
 
   it('streamed answer with capture off: no tap, no text (AC1)', async () => {

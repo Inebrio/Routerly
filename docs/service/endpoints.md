@@ -202,6 +202,7 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `POST` | `/api/routers` | Create a router |
 | `GET` | `/api/profiles[/:id]` | List profiles, or read one |
 | `GET` | `/api/usage` | Query usage records |
+| `GET` | `/api/usage/storage` | Size of `usage.ndjson` and `activity.ndjson`, the retention in force and the state of the retention sweep (`settings:read`) |
 | `GET` | `/api/usage/:id` | Read one usage record by record id or trace id |
 | `GET` | `/api/settings` | Read service settings |
 | `PUT` | `/api/settings` | Update service settings |
@@ -363,6 +364,8 @@ GET /api/traces/stream?correlationId=my-request-42
 The id is consumed by Routerly: it is not forwarded upstream and changes neither
 the request nor the response payload. Once the request is done, its trace is on
 the usage record, and the dashboard shows it in Usage and in the Playground.
+
+The record and its trace also say what the client asked (`request:received`: shape, model as requested, counts, the effort, output cap and verbosity the client sent, when it sent them), how the answer ended (`stopReason`, `toolCalls`), the routing `purpose` of a routing call, and, on a subscription connection, `billing` and the quota the provider reported on that call. Counts and settings only, never prompt or answer text. Fields are additive; see [Management API](../api/management.md).
 
 ---
 
