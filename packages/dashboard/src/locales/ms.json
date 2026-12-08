@@ -1008,6 +1008,7 @@
       "noDecisionModel": "Tiada model keputusan tersedia. Tambah satu di Models."
     },
     "clear": "Kosongkan",
+    "closePanel": "Tutup panel",
     "sortable": {
       "drag": "Seret untuk susun semula",
       "moveUp": "Gerakkan item {{n}} ke atas",
@@ -1118,7 +1119,6 @@
       "tokens": "Token akses"
     },
     "notifications": {
-      "close": "Tutup",
       "refresh": "Segarkan",
       "clear": "Hapus",
       "empty": "Tidak ada notifikasi yang ditemukan.",

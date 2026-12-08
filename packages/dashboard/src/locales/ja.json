@@ -1008,6 +1008,7 @@
       "noDecisionModel": "意思決定モデルがありません。モデルで追加してください。"
     },
     "clear": "クリア",
+    "closePanel": "パネルを閉じる",
     "sortable": {
       "drag": "ドラッグして並べ替え",
       "moveUp": "アイテム{{n}}を上に移動",
@@ -1118,7 +1119,6 @@
       "tokens": "アクセストークン"
     },
     "notifications": {
-      "close": "閉じる",
       "refresh": "更新",
       "clear": "削除",
       "empty": "通知が見つかりません。",

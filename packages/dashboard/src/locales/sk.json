@@ -1008,6 +1008,7 @@
       "noDecisionModel": "Nie je k dispozícii žiadny rozhodovací model. Pridajte jeden v Models."
     },
     "clear": "Vymazať",
+    "closePanel": "Zavrieť panel",
     "sortable": {
       "drag": "Pretiahnite na preusporiadanie",
       "moveUp": "Posuňte položku {{n}} hore",
@@ -1118,7 +1119,6 @@
       "tokens": "Prístupové tokeny"
     },
     "notifications": {
-      "close": "Zavrieť",
       "refresh": "Osviežiť",
       "clear": "Vyčistiť",
       "empty": "Žiadne notifikácie nenájdené.",

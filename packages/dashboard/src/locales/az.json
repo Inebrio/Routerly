@@ -1008,6 +1008,7 @@
       "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini Modellər bölməsinə əlavə edin."
     },
     "clear": "Təmizlə",
+    "closePanel": "Paneli bağla",
     "sortable": {
       "drag": "Yerləşdirmə üçün sürükləyin",
       "moveUp": "{{n}} maddəni yuxarı hərəkət etdir",
@@ -1118,7 +1119,6 @@
       "tokens": "Giriş tokenləri"
     },
     "notifications": {
-      "close": "Bağla",
       "refresh": "Yenilə",
       "clear": "Təmizlə",
       "empty": "Bildiriş tapılmadı.",

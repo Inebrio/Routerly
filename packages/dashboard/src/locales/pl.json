@@ -1008,6 +1008,7 @@
       "noDecisionModel": "Brak dostępnego modelu decyzyjnego. Dodaj go w sekcji Modele."
     },
     "clear": "Wyczyść",
+    "closePanel": "Zamknij panel",
     "sortable": {
       "drag": "Przeciągnij, aby zmienić kolejność",
       "moveUp": "Przenieś element {{n}} wyżej",
@@ -1118,7 +1119,6 @@
       "tokens": "Tokeny dostępu"
     },
     "notifications": {
-      "close": "Zamknij",
       "refresh": "Odśwież",
       "clear": "Wyczyść",
       "empty": "Nie znaleziono powiadomień.",

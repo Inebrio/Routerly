@@ -1008,6 +1008,7 @@
       "noDecisionModel": "Không có mô hình quyết định nào. Thêm một mô hình trong Models."
     },
     "clear": "Xóa",
+    "closePanel": "Đóng bảng",
     "sortable": {
       "drag": "Kéo để sắp xếp lại",
       "moveUp": "Di chuyển mục {{n}} lên trên",
@@ -1118,7 +1119,6 @@
       "tokens": "Token truy cập"
     },
     "notifications": {
-      "close": "Đóng",
       "refresh": "Làm mới",
       "clear": "Xóa",
       "empty": "Không tìm thấy thông báo nào.",

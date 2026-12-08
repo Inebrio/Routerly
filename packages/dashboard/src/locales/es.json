@@ -1008,6 +1008,7 @@
       "noDecisionModel": "No hay modelo de decisión disponible. Añade uno en Modelos."
     },
     "clear": "Borrar",
+    "closePanel": "Cerrar panel",
     "sortable": {
       "drag": "Arrastrar para reordenar",
       "moveUp": "Mover elemento {{n}} hacia arriba",
@@ -1118,7 +1119,6 @@
       "tokens": "Tokens de acceso"
     },
     "notifications": {
-      "close": "Cerrar",
       "refresh": "Actualizar",
       "clear": "Borrar",
       "empty": "No se encontraron notificaciones.",

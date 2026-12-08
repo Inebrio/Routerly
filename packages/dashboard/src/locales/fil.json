@@ -1008,6 +1008,7 @@
       "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga Modelo."
     },
     "clear": "I-clear",
+    "closePanel": "Isara ang panel",
     "sortable": {
       "drag": "I-drag upang baguhin ang ayos",
       "moveUp": "Ilipat pataas ang item {{n}}",
@@ -1118,7 +1119,6 @@
       "tokens": "Mga access token"
     },
     "notifications": {
-      "close": "Isara",
       "refresh": "I-refresh",
       "clear": "Alisin",
       "empty": "Walang nahanap na notipikasyon.",

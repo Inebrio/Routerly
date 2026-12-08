@@ -1008,6 +1008,7 @@
       "noDecisionModel": "No decision model available. Add one in $t(app.nav.models)."
     },
     "clear": "Clear",
+    "closePanel": "Close panel",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -1118,7 +1119,6 @@
       "tokens": "Access tokens"
     },
     "notifications": {
-      "close": "Close",
       "refresh": "Refresh",
       "clear": "Clear",
       "empty": "No notifications found.",
