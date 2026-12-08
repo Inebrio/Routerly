@@ -131,7 +131,8 @@ export { OPTIMIZER_FIXTURES, optimizerFixture } from './optimizer-fixtures.js';
 export type { OptimizerFixture } from './optimizer-fixtures.js';
 
 // Client registry: plain data plus pure string builders, no Node.js APIs.
-export { AUTO_MODEL, CLIENT_REGISTRY, CLAUDE_CODE_ENV, buildSnippet, buildMcpSnippet } from './clients/index.js';
+export { AUTO_MODEL, CLIENT_REGISTRY, CLAUDE_CODE_ENV, buildSnippet, buildMcpSnippet, mcpAddressReach, needsAllowHttp } from './clients/index.js';
+export type { AddressReach } from './clients/index.js';
 export type { ExampleLanguage, ExampleVariant, ExampleOptions } from './clients/index.js';
 export { EXAMPLE_LANGUAGES, EXAMPLE_VARIANTS, EXAMPLE_PLACEHOLDER_TOKEN, buildExample } from './clients/index.js';
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
@@ -239,7 +240,7 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
-export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaStrength } from './types/inertia.js';
+export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
 export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
 export { formatBudgetUsd } from './money.js';

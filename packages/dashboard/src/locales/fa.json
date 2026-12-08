@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "حالت",
+        "modePlaceholder": "یک حالت انتخاب کنید",
         "modes": {
-          "score": "فقط امتیاز",
           "always": "همیشه",
           "savings": "صرفه‌جویی"
         },
         "modeHint": {
-          "score": "به مدل موجود در حافظهٔ نهان برتری می‌دهد؛ وزن آن جایگاه سیاست در فهرست است.",
+          "none": "انتخاب کنید با مدلی که به گفتگو پاسخ داده چه شود.",
           "always": "تا وقتی حافظهٔ نهان معتبر است، گفتگو را روی مدلی که به آن پاسخ داده نگه می‌دارد.",
           "savings": "فقط وقتی مدل را عوض می‌کند که صرفه‌جویی مورد انتظار هزینهٔ بازنویسی زمینه را بپوشاند."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "تنظیمات اینرسی معتبر نیست.",
           "notAnInteger": "{{field}} باید عدد صحیح باشد.",
-          "invalidMode": "یکی از حالت‌های فهرست را انتخاب کنید."
+          "invalidMode": "یکی از حالت‌های فهرست را انتخاب کنید.",
+          "modeRequired": "برای روشن کردن سیاست، یک حالت انتخاب کنید."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "اعمال بر",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "کلاینت MCP",
       "hints": {
         "claudeCode": "این را یک‌بار، هر جا اجرا کنید. Claude Code سرور را در <code>~/.claude.json</code> ذخیره می‌کند.",
-        "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (در ویندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) قرار دهید، سپس برنامه را دوباره راه‌اندازی کنید. این CLI را اجرا می‌کند، بنابراین <code>routerly</code> باید در PATH شما باشد.",
+        "claudeDesktop": "این را در <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> بگذارید (در ویندوز: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) و سپس برنامه را دوباره راه‌اندازی کنید. Claude Desktop نمی‌تواند خودش به یک URL از راه دور دسترسی داشته باشد، بنابراین <code>mcp-remote</code> را به‌عنوان یک پل محلی اجرا می‌کند: Node.js باید نصب باشد. اگر برنامه <code>npx</code> را پیدا نکرد، <code>command</code> را با مسیر مطلق آن جایگزین کنید (<code>which npx</code>، یا در ویندوز <code>where npx.cmd</code>).",
         "codex": "این را در <code>~/.codex/config.toml</code> قرار دهید. Codex توکن را از محیط می‌خواند، بنابراین آن را در شلی که Codex را از آن شروع می‌کنید صادر کنید.",
         "opencode": "این را در <code>~/.config/opencode/opencode.json</code> قرار دهید.",
         "openclaw": "این را یک‌بار اجرا کنید. OpenClaw به‌طور پیش‌فرض از انتقال sse استفاده می‌کند که روترلی آن را ارائه نمی‌دهد، بنابراین انتقال به‌صراحت تنظیم می‌شود.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "انتقال جایگزین",
         "failedModel": "مدل ناموفق",
+        "skippedModel": "مدل رد شد (فراخوانی نشد)",
+        "pausedConnection": "اتصال متوقف شده",
+        "pausedUntil": "تا {{date}}",
         "decision": "گام بعدی",
         "strategy": "راهبرد",
         "reason": "دلیل",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "هیچ مدل تصمیم‌گیری در دسترس نیست. یکی را در بخش مدل‌ها اضافه کنید."
     },
     "clear": "پاک کردن",
+    "closePanel": "بستن پنل",
     "sortable": {
       "drag": "کشیدن برای مرتب‌سازی",
       "moveUp": "جابجایی مورد {{n}} به بالا",
@@ -1114,7 +1126,6 @@
       "tokens": "توکن‌های دسترسی"
     },
     "notifications": {
-      "close": "بستن",
       "refresh": "بازخوانی",
       "clear": "پاک‌سازی",
       "empty": "اعلانی یافت نشد.",
@@ -1555,9 +1566,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بودجه – سهمیه نزدیک به حد",
+        "quotaExhausted": "بودجه – سهمیه تمام شد",
+        "quotaReset": "بودجه – سهمیه بازنشانی شد",
         "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است",
         "quotaRateExceeded": "بودجه – توکن‌های سهمیه در ۶۰ دقیقه اخیر",
         "cacheWritesExceeded": "بودجه – نوشتن در حافظه نهان بیش از حد شد"
@@ -2808,7 +2819,9 @@
       },
       "status": {
         "enabled": "فعال",
-        "disabled": "غیرفعال"
+        "disabled": "غیرفعال",
+        "paused": "متوقف تا {{time}}",
+        "modelsPaused": "مدل‌ها متوقف تا {{time}}"
       },
       "actions": {
         "models": "مدل‌ها",
@@ -2922,15 +2935,8 @@
         "remove": "حذف",
         "add": "افزودن پنجره",
         "live": {
-          "title": "قرائت‌های فعلی",
-          "desc": "آنچه Routerly اکنون برای هر پنجره استفاده می‌کند، پس از منابع بالا است. مقدار منسوخ به این معنی است که منبع ترجیحی منقضی شده و منبع بعدی پاسخ داده است.",
           "loading": "در حال بارگذاری قرائت‌ها...",
           "error": "بارگذاری قرائت‌ها امکان‌پذیر نبود.",
-          "empty": "هنوز هیچ پنجره‌ای شناخته نشده است: هیچ هدر محدودیت مشاهده نشده، چیزی اعلام نشده و محدودیت مدل با پنجره ارائه‌دهنده وجود ندارد.",
-          "window": "پنجره",
-          "usage": "استفاده / محدودیت",
-          "remaining": "باقی‌مانده",
-          "resets": "بازنشانی‌ها",
           "source": "منبع",
           "stale": "منسوخ",
           "unit_percent": "%",
@@ -2962,6 +2968,18 @@
             "price": "از قیمت مدل",
             "unknown": "بدون قیمت و تنظیم‌نشده"
           }
+        },
+        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است.",
+        "alerts": {
+          "title": "هشدارهای آستانه",
+          "hint": "به کانال‌های مشترک رویدادهای سهمیه اطلاع می‌دهد، همچنین هنگام اتمام و بازنشانی سهمیه. فقط پنجره‌های اشتراک (۵ ساعت، ۷ روز).",
+          "percent": "درصد",
+          "empty": "هیچ هشدار آستانه‌ای نیست",
+          "add": "افزودن آستانه",
+          "remove": "حذف آستانه",
+          "range": "یک عدد صحیح از ۱ تا ۱۰۰ وارد کنید",
+          "duplicate": "این آستانه از قبل وجود دارد",
+          "invalid": "هشدارهای آستانه را بررسی کنید"
         }
       },
       "copilot": {
@@ -3013,6 +3031,25 @@
     },
     "detail": {
       "notFound": "اتصال پیدا نشد."
+    },
+    "quota": {
+      "title": "سهمیه",
+      "desc": "آنچه Routerly هم‌اکنون برای هر پنجرهٔ ارائه‌دهندهٔ این اتصال می‌خواند.",
+      "empty": "خوانشی نیست: هنوز سرآیند محدودیتی دریافت نشده و چیزی اعلام نشده است.",
+      "usedPercent": "{{percent}}٪ مصرف شده",
+      "usedOf": "{{used}} از {{limit}} {{unit}} ({{percent}}٪)",
+      "usedOnly": "{{used}} {{unit}} مصرف شده",
+      "remaining": "{{value}} باقی‌مانده",
+      "resets": "بازنشانی در {{time}}",
+      "pause": {
+        "connection": "به‌دلیل محدودیت ارائه‌دهنده تا {{time}} متوقف است.",
+        "models": "مدل‌ها به‌دلیل محدودیت ارائه‌دهنده تا {{time}} متوقف‌اند: {{models}}.",
+        "window": "پنجره: {{window}}",
+        "source": "منبع: {{source}}",
+        "resume": "ازسرگیری اکنون",
+        "confirm": "توقف {{label}} اکنون پایان یابد؟ اگر محدودیت ارائه‌دهنده هنوز پر باشد، فراخوانی بعدی رد می‌شود و توقف دوباره آغاز می‌شود.",
+        "resumeFailed": "ازسرگیری اتصال ممکن نشد."
+      }
     }
   },
   "models": {
@@ -4061,6 +4098,8 @@
         "allRouters": "همه روترها",
         "allModels": "همه مدل‌ها",
         "allTokens": "همه توکن‌ها",
+        "experiment": "آزمایش",
+        "allExperiments": "همه آزمایش‌ها",
         "resetFilters": "بازنشانی فیلترها",
         "all": "همه",
         "success": "موفق",
@@ -4388,7 +4427,7 @@
     "hitRateTokens": "توکن‌های ورودی ارائه‌شده از حافظه نهان",
     "noCacheData": "هیچ فراخوانی داده حافظه نهان گزارش نکرد",
     "cacheWrites": "نوشتن در حافظه نهان به ازای هر پیام",
-    "cacheWritesSub": "توکن‌های نوشته‌شده در حافظه نهان برای هر درخواستی که چیزی نوشت",
+    "cacheWritesSub": "میانگین روی درخواست‌هایی که نوشتن در حافظه نهان را گزارش می‌کنند، با احتساب صفرها",
     "switches": "تغییر مدل به ازای هر وظیفه",
     "switchesSub": "میانگین تغییر مدل بین فراخوانی‌های یک وظیفه",
     "routing": "فراخوانی‌های مسیریابی به ازای هر درخواست",

@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Mod",
+        "modePlaceholder": "Pilih mod",
         "modes": {
-          "score": "Skor sahaja",
           "always": "Sentiasa",
           "savings": "Penjimatan"
         },
         "modeHint": {
-          "score": "Memberi kelebihan kepada model dalam cache; beratnya ialah kedudukan polisi dalam senarai.",
+          "none": "Pilih apa yang dilakukan dengan model yang melayani perbualan.",
           "always": "Mengekalkan perbualan pada model yang melayaninya selagi cache masih sah.",
           "savings": "Menukar model hanya apabila penjimatan dijangka menampung kos menulis semula konteks."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Tetapan inersia tidak sah.",
           "notAnInteger": "{{field}} mesti nombor bulat.",
-          "invalidMode": "Pilih salah satu mod yang disenaraikan."
+          "invalidMode": "Pilih salah satu mod yang disenaraikan.",
+          "modeRequired": "Pilih mod untuk menghidupkan dasar."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Klien MCP",
       "hints": {
         "claudeCode": "Jalankan ini sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
-        "claudeDesktop": "Letakkan ini di <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu mulai ulang aplikasi. Ini menghasilkan CLI, jadi <code>routerly</code> harus di PATH anda.",
+        "claudeDesktop": "Masukkan ini ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kemudian mulakan semula aplikasi. Claude Desktop tidak boleh mencapai URL jauh sendiri, jadi ia menjalankan <code>mcp-remote</code> sebagai jambatan tempatan: Node.js mesti dipasang. Jika aplikasi tidak menemui <code>npx</code>, ganti <code>command</code> dengan laluan mutlaknya (<code>which npx</code>, atau <code>where npx.cmd</code> di Windows).",
         "codex": "Letakkan ini di <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor dalam shell tempat anda memulai Codex.",
         "opencode": "Letakkan ini di <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan ini sekali. OpenClaw default ke transportasi sse, yang tidak Routerly layani, jadi transportasi disetel secara eksplisit.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Peralihan sandaran",
         "failedModel": "Model yang gagal",
+        "skippedModel": "Model dilangkau (tidak dipanggil)",
+        "pausedConnection": "Sambungan dijeda",
+        "pausedUntil": "sehingga {{date}}",
         "decision": "Langkah seterusnya",
         "strategy": "Strategi",
         "reason": "Sebab",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Tiada model keputusan tersedia. Tambah satu di Models."
     },
     "clear": "Kosongkan",
+    "closePanel": "Tutup panel",
     "sortable": {
       "drag": "Seret untuk susun semula",
       "moveUp": "Gerakkan item {{n}} ke atas",
@@ -1114,7 +1126,6 @@
       "tokens": "Token akses"
     },
     "notifications": {
-      "close": "Tutup",
       "refresh": "Segarkan",
       "clear": "Hapus",
       "empty": "Tidak ada notifikasi yang ditemukan.",
@@ -1555,9 +1566,9 @@
         "systemShutdown": "Sistem – Shutdown",
         "systemUpdateAvailable": "Sistem – Update tersedia",
         "systemPermissionsUnsafe": "Sistem – Kebenaran fail tidak selamat",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Anggaran – Kuota hampir had",
+        "quotaExhausted": "Anggaran – Kuota habis",
+        "quotaReset": "Anggaran – Kuota ditetapkan semula",
         "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi",
         "quotaRateExceeded": "Anggaran – Token kuota dalam 60 minit terakhir",
         "cacheWritesExceeded": "Anggaran – Tulisan cache melebihi had"
@@ -2808,7 +2819,9 @@
       },
       "status": {
         "enabled": "Diaktifkan",
-        "disabled": "Dinonaktifkan"
+        "disabled": "Dinonaktifkan",
+        "paused": "Dijeda sehingga {{time}}",
+        "modelsPaused": "Model dijeda sehingga {{time}}"
       },
       "actions": {
         "models": "Model",
@@ -2922,15 +2935,8 @@
         "remove": "Hapus",
         "add": "Tambahkan jendela",
         "live": {
-          "title": "Bacaan semasa",
-          "desc": "Apa yang digunakan Routerly sekarang untuk setiap jendela, selepas sumber di atas. Nilai usang bermakna sumber pilihan telah tamat tempoh dan sumber seterusnya menjawab.",
           "loading": "Memuat bacaan...",
           "error": "Gagal memuatkan bacaan.",
-          "empty": "Tiada jendela dikenali setakat ini: tiada had header dilihat, tiada yang dinyatakan dan tiada had model dengan jendela pembekal.",
-          "window": "Jendela",
-          "usage": "Digunakan / had",
-          "remaining": "Baki",
-          "resets": "Set semula",
           "source": "Sumber",
           "stale": "usang",
           "unit_percent": "%",
@@ -2962,6 +2968,18 @@
             "price": "Daripada harga model",
             "unknown": "Tiada harga dan tidak ditetapkan"
           }
+        },
+        "readingsMoved": "Bacaan semasa dan sebarang jeda kerana had pembekal ada di <pageLink>halaman sambungan</pageLink>.",
+        "alerts": {
+          "title": "Amaran ambang",
+          "hint": "Memaklumkan saluran yang melanggan peristiwa kuota, juga apabila kuota habis dan ditetapkan semula. Tetingkap langganan sahaja (5 jam, 7 hari).",
+          "percent": "Peratus",
+          "empty": "Tiada amaran ambang",
+          "add": "Tambah ambang",
+          "remove": "Buang ambang",
+          "range": "Masukkan nombor bulat dari 1 hingga 100",
+          "duplicate": "Ambang sudah wujud",
+          "invalid": "Semak amaran ambang"
         }
       },
       "copilot": {
@@ -3013,6 +3031,25 @@
     },
     "detail": {
       "notFound": "Sambungan tidak ditemui."
+    },
+    "quota": {
+      "title": "Kuota",
+      "desc": "Apa yang dibaca Routerly sekarang untuk setiap tetingkap pembekal sambungan ini.",
+      "empty": "Tiada bacaan: belum ada pengepala had diterima dan tiada apa-apa diisytiharkan.",
+      "usedPercent": "{{percent}}% digunakan",
+      "usedOf": "{{used}} daripada {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} digunakan",
+      "remaining": "Baki {{value}}",
+      "resets": "Ditetapkan semula pada {{time}}",
+      "pause": {
+        "connection": "Dijeda oleh had pembekal sehingga {{time}}.",
+        "models": "Model dijeda oleh had pembekal sehingga {{time}}: {{models}}.",
+        "window": "Tetingkap: {{window}}",
+        "source": "Sumber: {{source}}",
+        "resume": "Sambung semula sekarang",
+        "confirm": "Tamatkan jeda {{label}} sekarang? Jika had pembekal masih dicapai, panggilan seterusnya ditolak dan jeda bermula semula.",
+        "resumeFailed": "Tidak dapat menyambung semula sambungan."
+      }
     }
   },
   "models": {
@@ -4061,6 +4098,8 @@
         "allRouters": "Semua router",
         "allModels": "Semua model",
         "allTokens": "Semua token",
+        "experiment": "Eksperimen",
+        "allExperiments": "Semua eksperimen",
         "resetFilters": "Setel ulang filter",
         "all": "Semua",
         "success": "Berhasil",
@@ -4388,7 +4427,7 @@
     "hitRateTokens": "Token input yang dibekalkan daripada cache",
     "noCacheData": "Tiada panggilan yang melaporkan data cache",
     "cacheWrites": "Tulisan cache setiap mesej",
-    "cacheWritesSub": "Token yang ditulis ke cache setiap permintaan yang menulis sesuatu",
+    "cacheWritesSub": "Purata bagi permintaan yang melaporkan penulisan cache, termasuk sifar",
     "switches": "Pertukaran model setiap tugas",
     "switchesSub": "Purata pertukaran model antara panggilan satu tugas",
     "routing": "Panggilan penghalaan setiap permintaan",

@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Modo",
+        "modePlaceholder": "Escolha um modo",
         "modes": {
-          "score": "Só pontuação",
           "always": "Sempre",
           "savings": "Economia"
         },
         "modeHint": {
-          "score": "Dá uma vantagem ao modelo em cache; o peso dele é a posição da política na lista.",
+          "none": "Escolha o que fazer com o modelo que atendeu a conversa.",
           "always": "Mantém a conversa no modelo que a atendeu enquanto o cache dele for válido.",
           "savings": "Troca de modelo só quando a economia esperada paga a reescrita do contexto."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "As configurações de inércia não são válidas.",
           "notAnInteger": "{{field}} deve ser um número inteiro.",
-          "invalidMode": "Escolha um dos modos da lista."
+          "invalidMode": "Escolha um dos modos da lista.",
+          "modeRequired": "Escolha um modo para ativar a política."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Cliente MCP",
       "hints": {
         "claudeCode": "Execute uma vez, em qualquer lugar. Claude Code armazena o servidor em <code>~/.claude.json</code>.",
-        "claudeDesktop": "Coloque isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), depois reinicie o app. Ele abre o CLI, então <code>routerly</code> deve estar no seu PATH.",
+        "claudeDesktop": "Coloque isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) e reinicie o app. O Claude Desktop não consegue acessar sozinho uma URL remota, então executa <code>mcp-remote</code> como ponte local: o Node.js precisa estar instalado. Se o app não encontrar <code>npx</code>, substitua <code>command</code> pelo caminho absoluto (<code>which npx</code>, ou <code>where npx.cmd</code> no Windows).",
         "codex": "Coloque isto em <code>~/.codex/config.toml</code>. Codex lê o token do ambiente, então exporte-o no shell onde você inicia Codex.",
         "opencode": "Coloque isto em <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Execute uma vez. OpenClaw usa como padrão o transporte sse, que Routerly não oferece, então o transporte é definido explicitamente.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Troca de reserva",
         "failedModel": "Modelo que falhou",
+        "skippedModel": "Modelo ignorado (não chamado)",
+        "pausedConnection": "Conexão pausada",
+        "pausedUntil": "até {{date}}",
         "decision": "Próximo passo",
         "strategy": "Estratégia",
         "reason": "Motivo",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em Modelos."
     },
     "clear": "Limpar",
+    "closePanel": "Fechar painel",
     "sortable": {
       "drag": "Arraste para reordenar",
       "moveUp": "Mover item {{n}} para cima",
@@ -1114,7 +1126,6 @@
       "tokens": "Tokens de acesso"
     },
     "notifications": {
-      "close": "Fechar",
       "refresh": "Atualizar",
       "clear": "Limpar",
       "empty": "Nenhuma notificação encontrada.",
@@ -1556,9 +1567,9 @@
         "systemShutdown": "Sistema - encerramento",
         "systemUpdateAvailable": "Sistema - atualização disponível",
         "systemPermissionsUnsafe": "Sistema – Permissões de arquivo não seguras",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Orçamento - cota perto do limite",
+        "quotaExhausted": "Orçamento - cota esgotada",
+        "quotaReset": "Orçamento - cota redefinida",
         "quotaConsumptionHigh": "Orçamento - consumo de cota alto",
         "quotaRateExceeded": "Tokens de cota nos últimos 60 minutos",
         "cacheWritesExceeded": "Gravações em cache excedidas"
@@ -2809,7 +2820,9 @@
       },
       "status": {
         "enabled": "Habilitado",
-        "disabled": "Desabilitado"
+        "disabled": "Desabilitado",
+        "paused": "Pausada até {{time}}",
+        "modelsPaused": "Modelos pausados até {{time}}"
       },
       "actions": {
         "models": "Modelos",
@@ -2923,15 +2936,8 @@
         "remove": "Remover",
         "add": "Adicionar janela",
         "live": {
-          "title": "Leituras atuais",
-          "desc": "O que o Routerly usa no momento para cada janela, após as fontes acima. Um valor desatualizado significa que uma fonte preferencial expirou e a próxima respondeu.",
           "loading": "Carregando leituras...",
           "error": "Não foi possível carregar as leituras.",
-          "empty": "Nenhuma janela conhecida ainda: não foi visto cabeçalho de limite, nada declarado e nenhum limite do modelo com uma janela do provedor.",
-          "window": "Janela",
-          "usage": "Usado / limite",
-          "remaining": "Restante",
-          "resets": "Redefinições",
           "source": "Fonte",
           "stale": "desatualizado",
           "unit_percent": "%",
@@ -2963,6 +2969,18 @@
             "price": "Pelo preço do modelo",
             "unknown": "Sem preço e não definido"
           }
+        },
+        "readingsMoved": "As leituras atuais e qualquer pausa pelo limite do provedor estão na <pageLink>página da conexão</pageLink>.",
+        "alerts": {
+          "title": "Alertas de limite",
+          "hint": "Avisa os canais inscritos nos eventos de cota, também quando ela se esgota e é redefinida. Somente janelas da assinatura (5 horas, 7 dias).",
+          "percent": "Porcentagem",
+          "empty": "Nenhum alerta de limite",
+          "add": "Adicionar limite",
+          "remove": "Remover limite",
+          "range": "Digite um número inteiro de 1 a 100",
+          "duplicate": "Limite já existe",
+          "invalid": "Verifique os alertas de limite"
         }
       },
       "copilot": {
@@ -3014,6 +3032,25 @@
     },
     "detail": {
       "notFound": "Conexão não encontrada."
+    },
+    "quota": {
+      "title": "Cota",
+      "desc": "O que o Routerly lê agora para cada janela do provedor desta conexão.",
+      "empty": "Sem leituras: nenhum cabeçalho de limite recebido e nada declarado.",
+      "usedPercent": "{{percent}}% usado",
+      "usedOf": "{{used}} de {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} usados",
+      "remaining": "Restam {{value}}",
+      "resets": "Redefine às {{time}}",
+      "pause": {
+        "connection": "Pausada pelo limite do provedor até {{time}}.",
+        "models": "Modelos pausados pelo limite do provedor até {{time}}: {{models}}.",
+        "window": "Janela: {{window}}",
+        "source": "Origem: {{source}}",
+        "resume": "Retomar agora",
+        "confirm": "Encerrar agora a pausa de {{label}}? Se o limite do provedor ainda estiver atingido, a próxima chamada será recusada e a pausa recomeça.",
+        "resumeFailed": "Não foi possível retomar a conexão."
+      }
     }
   },
   "models": {
@@ -4062,6 +4099,8 @@
         "allRouters": "Todos os roteadores",
         "allModels": "Todos os modelos",
         "allTokens": "Todos os tokens",
+        "experiment": "Experimento",
+        "allExperiments": "Todos os experimentos",
         "resetFilters": "Redefinir filtros",
         "all": "Tudo",
         "success": "Sucesso",
@@ -4389,7 +4428,7 @@
     "hitRateTokens": "Tokens de entrada atendidos pelo cache",
     "noCacheData": "Nenhuma chamada informou dados de cache",
     "cacheWrites": "Escritas no cache por mensagem",
-    "cacheWritesSub": "Tokens de cache escritos por requisição que escreveu algum",
+    "cacheWritesSub": "Média sobre as requisições que informam escritas em cache, incluindo as de 0",
     "switches": "Trocas de modelo por tarefa",
     "switchesSub": "Trocas de modelo em média entre as chamadas de uma tarefa",
     "routing": "Chamadas de roteamento por requisição",

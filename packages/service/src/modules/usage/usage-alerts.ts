@@ -2,10 +2,11 @@
  * Consumption alerts of a router (ROUT-1138): quota tokens of the last 60 minutes and cache write tokens per
  * message, judged every minute by the usage sweep on the measures of cache-metrics (one definition for the API,
  * the CLI, MCP and the dashboard). One event when an alert crosses its threshold; it is re-armed when the value
- * is measured under it again. The state lives in memory: after a restart an alert still over notifies once more.
+ * is measured under it again. The state is saved in data/usage-alert-state.json before notifying, so a restart
+ * with an alert still over does not notify it again.
  */
 import { isCompletionCall, type CacheQuotaMetrics, type RouterConfig, type UsageAlertStatus, type UsageAlertsReadout, type UsageRecord } from '@routerly/shared';
-import { readConfig } from '../config/loader.js';
+import { readConfig, updateConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { cacheQuotaSummary } from './cache-metrics.js';
 import type { QuotaConfig } from './quota-consumption.js';
@@ -98,12 +99,26 @@ export function usageAlertsReadout(routers: RouterConfig[], usage: UsageRecord[]
   return out;
 }
 
-/** `routerId:alert` -> true while the alert is over and already notified. */
-const over = new Map<string, boolean>();
+type Judged = { router: RouterConfig; status: UsageAlertStatus; records: UsageRecord[] };
 
-/** Test hook: forgets the in-memory state, as a restart would. */
-export function resetUsageAlertState(): void {
-  over.clear();
+/**
+ * Saves the outcome of a round in data/usage-alert-state.json and returns the crossings to notify, each claimed
+ * on file before it is notified. Keys of alerts no longer on (turned off, router deleted) are dropped, so the
+ * alert starts armed if turned on again; ok re-arms; unknown changes nothing.
+ */
+async function claimCrossings(live: Set<string>, judged: Map<string, Judged>): Promise<Judged[]> {
+  let crossings: Judged[] = [];
+  await updateConfig('usageAlertState', (state) => {
+    crossings = [];
+    const next = Object.fromEntries(Object.entries(state).filter(([key]) => live.has(key))) as Record<string, true>;
+    for (const [key, j] of judged) {
+      if (j.status.state === 'ok') delete next[key];
+      else if (j.status.state === 'over' && next[key] !== true) { next[key] = true; crossings.push(j); }
+    }
+    const same = Object.keys(next).length === Object.keys(state).length && Object.keys(next).every(k => state[k] === true);
+    return same ? state : next;
+  });
+  return crossings;
 }
 
 /** The model that answered most client calls of the window (decision models left out), for the notification. */
@@ -124,9 +139,12 @@ export async function evaluateUsageAlerts(
   const routers = allRouters.filter(hasAlert);
   // Alerts turned off or of deleted routers start armed if turned on again.
   const live = new Set(routers.flatMap(r => usageAlertStatus(r, undefined).map(s => `${r.id}:${s.alert}`)));
-  for (const key of over.keys()) if (!live.has(key)) over.delete(key);
-  // Nothing enabled: the usage history is not even read.
-  if (routers.length === 0) return [];
+  const judged = new Map<string, Judged>();
+  // Nothing enabled: the usage history is not even read, only the state of alerts turned off is dropped.
+  if (routers.length === 0) {
+    await claimCrossings(live, judged).catch(err => console.error('[usage] the consumption alert state could not be saved:', err));
+    return [];
+  }
 
   let usage: UsageRecord[];
   let quotaConfig: QuotaConfig;
@@ -148,15 +166,26 @@ export async function evaluateUsageAlerts(
     try {
       for (const s of usageAlertStatus(router, m.metrics)) {
         statuses.push(s);
-        const key = `${router.id}:${s.alert}`;
-        if (s.state === 'ok') over.set(key, false);
-        if (s.state !== 'over' || over.get(key)) continue;
-        over.set(key, true);
-        await emitEvent(EVENTS[s.alert], 'warning', {
-          routerId: router.id, routerName: router.name, value: s.value, threshold: s.threshold,
-          windowMinutes: WINDOW_MINUTES, requests: s.requests, mainModelId: mainModel(m.records),
-        }, { routerId: router.id });
+        judged.set(`${router.id}:${s.alert}`, { router, status: s, records: m.records });
       }
+    } catch (err) {
+      console.error(`[usage] consumption alerts of router ${router.id} failed:`, err);
+    }
+  }
+
+  let crossings: Judged[];
+  try {
+    crossings = await claimCrossings(live, judged);
+  } catch (err) {
+    console.error('[usage] the consumption alert state could not be saved, nothing notified:', err);
+    return statuses;
+  }
+  for (const { router, status: s, records } of crossings) {
+    try {
+      await emitEvent(EVENTS[s.alert], 'warning', {
+        routerId: router.id, routerName: router.name, value: s.value, threshold: s.threshold,
+        windowMinutes: WINDOW_MINUTES, requests: s.requests, mainModelId: mainModel(records),
+      }, { routerId: router.id });
     } catch (err) {
       console.error(`[usage] consumption alerts of router ${router.id} failed:`, err);
     }

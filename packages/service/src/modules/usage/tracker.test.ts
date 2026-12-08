@@ -160,18 +160,55 @@ describe('trackUsage', () => {
     expect(record.cost).toBeCloseTo(7.8, 9)
   })
 
-  it('includes tokensPerSec when latency > 0', async () => {
+  it('writes the generation speed of a streamed call: output tokens after the first output chunk (ROUT-1297)', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined,
       routerId: 'p',
       model: makeModel() as any,
-      inputTokens: 1000,
-      outputTokens: 500,
-      latencyMs: 1000,
+      inputTokens: 115074,
+      outputTokens: 192,
+      latencyMs: 4000,
+      ttftMs: 1000,
+      outputChunks: 40,
       outcome: 'success',
     })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
-    expect(record.tokensPerSec).toBe(1500) // (1000+500)/1
+    expect(record.tokensPerSec).toBe(64) // 192 / 3s, never (input + output) / latency
+    expect(record.ttftMs).toBe(1000)
+    expect(record.outputChunks).toBe(40)
+  })
+
+  it('keeps hidden reasoning tokens and leaves them out of the speed (ROUT-1297)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any,
+      inputTokens: 13, outputTokens: 218, hiddenReasoningTokens: 192, latencyMs: 2804, ttftMs: 2722, outputChunks: 9, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.hiddenReasoningTokens).toBe(192)
+    expect(record.tokensPerSec).toBe(317.1)
+  })
+
+  it('writes neither tokensPerSec nor ttftMs for a non-streamed call (case of 02/12, ROUT-1297)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined,
+      routerId: 'p', model: makeModel() as any,
+      inputTokens: 115074, outputTokens: 192, latencyMs: 2028, outcome: 'success',
+    })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.tokensPerSec).toBeUndefined()
+    expect(record.ttftMs).toBeUndefined()
+    expect(record.outputChunks).toBeUndefined()
+  })
+
+  it('writes no tokensPerSec for a stream that came in a single output chunk (ROUT-1297)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined,
+      routerId: 'p', model: makeModel() as any,
+      inputTokens: 10, outputTokens: 192, latencyMs: 2000, ttftMs: 1990, outputChunks: 1, outcome: 'success',
+    })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.tokensPerSec).toBeUndefined()
+    expect(record.ttftMs).toBe(1990)
+    expect(record.outputChunks).toBe(1)
   })
 
   it('does not include tokensPerSec when latency is 0', async () => {
@@ -275,10 +312,11 @@ describe('trackUsage', () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined,
       routerId: 'p', model: makeModel() as any,
-      inputTokens: 10, outputTokens: 5, latencyMs: 200, ttftMs: 50, outcome: 'success',
+      inputTokens: 10, outputTokens: 5, latencyMs: 200, ttftMs: 50, outputChunks: 3, outcome: 'success',
     })
     const record = mockAppendUsageRecord.mock.calls[0]![0]
     expect(record.ttftMs).toBe(50)
+    expect(record.tokensPerSec).toBe(33.3)
   })
 
   it('uses empty trace array when getTrace returns null (line 65 ?? [] branch)', async () => {

@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "मोड",
+        "modePlaceholder": "एक मोड चुनें",
         "modes": {
-          "score": "केवल स्कोर",
           "always": "हमेशा",
           "savings": "बचत"
         },
         "modeHint": {
-          "score": "कैश में मौजूद मॉडल को बढ़त देता है; इसका भार सूची में नीति का स्थान है।",
+          "none": "चुनें कि बातचीत को सेवा देने वाले मॉडल के साथ क्या करना है।",
           "always": "जब तक कैश वैध है, बातचीत को उसी मॉडल पर रखता है जिसने उसे जवाब दिया।",
           "savings": "मॉडल तभी बदलता है जब अपेक्षित बचत संदर्भ को दोबारा लिखने की लागत निकाल दे।"
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "जड़त्व की सेटिंग्स मान्य नहीं हैं।",
           "notAnInteger": "{{field}} एक पूर्ण संख्या होनी चाहिए।",
-          "invalidMode": "सूची में से कोई एक मोड चुनें।"
+          "invalidMode": "सूची में से कोई एक मोड चुनें।",
+          "modeRequired": "नीति चालू करने के लिए एक मोड चुनें।"
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "लागू करें",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP क्लाइंट",
       "hints": {
         "claudeCode": "कहीं भी एक बार चलाएं। Claude Code सर्वर को <code>~/.claude.json</code> में संग्रहीत करता है।",
-        "claudeDesktop": "इसे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> में डालें (Windows पर, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), फिर ऐप को पुनरारंभ करें। यह CLI को पुन: उत्पन्न करता है, इसलिए <code>routerly</code> आपके PATH पर होना चाहिए।",
+        "claudeDesktop": "इसे <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> में डालें (Windows पर <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), फिर ऐप को पुनः आरंभ करें। Claude Desktop स्वयं किसी दूरस्थ URL तक नहीं पहुँच सकता, इसलिए यह <code>mcp-remote</code> को स्थानीय ब्रिज के रूप में चलाता है: Node.js इंस्टॉल होना चाहिए। यदि ऐप को <code>npx</code> नहीं मिलता, तो <code>command</code> को उसके निरपेक्ष पथ से बदलें (<code>which npx</code>, या Windows पर <code>where npx.cmd</code>)।",
         "codex": "इसे <code>~/.codex/config.toml</code> में डालें। Codex पर्यावरण से टोकन पढ़ता है, इसलिए इसे शेल में निर्यात करें जहां आप Codex शुरू करते हैं।",
         "opencode": "इसे <code>~/.config/opencode/opencode.json</code> में डालें।",
         "openclaw": "एक बार चलाएं। OpenClaw डिफ़ॉल्ट रूप से sse परिवहन के लिए, जो Routerly परोसता नहीं है, इसलिए परिवहन स्पष्ट रूप से सेट किया गया है।",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "वैकल्पिक पर स्विच",
         "failedModel": "विफल मॉडल",
+        "skippedModel": "मॉडल छोड़ा गया (कॉल नहीं हुआ)",
+        "pausedConnection": "कनेक्शन रुका हुआ",
+        "pausedUntil": "{{date}} तक",
         "decision": "अगला कदम",
         "strategy": "रणनीति",
         "reason": "कारण",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "कोई निर्णय मॉडल उपलब्ध नहीं है। मॉडल्स में एक जोड़ें।"
     },
     "clear": "साफ़ करें",
+    "closePanel": "पैनल बंद करें",
     "sortable": {
       "drag": "पुन: क्रमबद्ध करने के लिए खींचें",
       "moveUp": "आइटम {{n}} को ऊपर ले जाएं",
@@ -1114,7 +1126,6 @@
       "tokens": "एक्सेस टोकन"
     },
     "notifications": {
-      "close": "बंद करें",
       "refresh": "ताज़ा करें",
       "clear": "साफ़ करें",
       "empty": "कोई सूचना नहीं मिली।",
@@ -1555,9 +1566,9 @@
         "systemShutdown": "सिस्टम — शटडाउन",
         "systemUpdateAvailable": "सिस्टम — अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "सिस्टम – असुरक्षित फ़ाइल अनुमतियाँ",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "बजट — कोटा सीमा के पास",
+        "quotaExhausted": "बजट — कोटा समाप्त",
+        "quotaReset": "बजट — कोटा रीसेट",
         "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक",
         "quotaRateExceeded": "पिछले 60 मिनट में कोटा टोकन",
         "cacheWritesExceeded": "कैश लेखन सीमा पार हुई"
@@ -2808,7 +2819,9 @@
       },
       "status": {
         "enabled": "सक्षम",
-        "disabled": "अक्षम"
+        "disabled": "अक्षम",
+        "paused": "{{time}} तक रुका हुआ",
+        "modelsPaused": "मॉडल {{time}} तक रुके हुए"
       },
       "actions": {
         "models": "मॉडल",
@@ -2922,15 +2935,8 @@
         "remove": "हटाएं",
         "add": "एक विंडो जोड़ें",
         "live": {
-          "title": "वर्तमान पठन",
-          "desc": "Routerly अभी प्रत्येक विंडो के लिए जो मान उपयोग कर रहा है, ऊपर के स्रोतों के बाद। एक पुराना मान का मतलब है कि प्राथमिक स्रोत समाप्त हो गया था और अगला उत्तर दे दिया।",
           "loading": "पढ़तें लोड हो रहे हैं...",
           "error": "पढ़तें लोड नहीं हो सके।",
-          "empty": "अभी तक कोई विंडो ज्ञात नहीं है: कोई limit header नहीं देखा गया, कोई घोषित नहीं किया गया और प्रदाता विंडो के साथ कोई मॉडल सीमा नहीं है।",
-          "window": "विंडो",
-          "usage": "उपयोग / सीमा",
-          "remaining": "शेष",
-          "resets": "रीसेट",
           "source": "स्रोत",
           "stale": "पुराना",
           "unit_percent": "%",
@@ -2962,6 +2968,18 @@
             "price": "मॉडल की कीमत से",
             "unknown": "कोई कीमत नहीं और सेट नहीं"
           }
+        },
+        "readingsMoved": "वर्तमान रीडिंग और प्रदाता सीमा के कारण कोई भी विराम <pageLink>कनेक्शन पेज</pageLink> पर है।",
+        "alerts": {
+          "title": "सीमा अलर्ट",
+          "hint": "कोटा इवेंट की सदस्यता वाले चैनलों को सूचित करता है, कोटा समाप्त होने और रीसेट होने पर भी। केवल सदस्यता विंडो (5 घंटे, 7 दिन)।",
+          "percent": "प्रतिशत",
+          "empty": "कोई सीमा अलर्ट नहीं",
+          "add": "सीमा जोड़ें",
+          "remove": "सीमा हटाएँ",
+          "range": "1 से 100 तक कोई पूर्ण संख्या दर्ज करें",
+          "duplicate": "यह सीमा पहले से मौजूद है",
+          "invalid": "सीमा अलर्ट जाँचें"
         }
       },
       "copilot": {
@@ -3013,6 +3031,25 @@
     },
     "detail": {
       "notFound": "कनेक्शन नहीं मिला।"
+    },
+    "quota": {
+      "title": "कोटा",
+      "desc": "Routerly इस कनेक्शन की हर प्रदाता विंडो के लिए अभी क्या पढ़ रहा है।",
+      "empty": "कोई रीडिंग नहीं: अभी तक कोई सीमा हेडर नहीं मिला और कुछ घोषित नहीं किया गया।",
+      "usedPercent": "{{percent}}% उपयोग हुआ",
+      "usedOf": "{{limit}} में से {{used}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} उपयोग हुए",
+      "remaining": "{{value}} शेष",
+      "resets": "{{time}} पर रीसेट",
+      "pause": {
+        "connection": "प्रदाता की सीमा के कारण {{time}} तक रुका हुआ।",
+        "models": "प्रदाता की सीमा के कारण मॉडल {{time}} तक रुके हुए: {{models}}।",
+        "window": "विंडो: {{window}}",
+        "source": "स्रोत: {{source}}",
+        "resume": "अभी फिर से शुरू करें",
+        "confirm": "{{label}} का विराम अभी समाप्त करें? यदि प्रदाता की सीमा अब भी पूरी है, तो अगली कॉल अस्वीकार होगी और विराम फिर से शुरू होगा।",
+        "resumeFailed": "कनेक्शन फिर से शुरू नहीं हो सका।"
+      }
     }
   },
   "models": {
@@ -4061,6 +4098,8 @@
         "allRouters": "सभी राउटर",
         "allModels": "सभी मॉडल",
         "allTokens": "सभी टोकन",
+        "experiment": "प्रयोग",
+        "allExperiments": "सभी प्रयोग",
         "resetFilters": "फ़िल्टर रीसेट करें",
         "all": "सभी",
         "success": "सफलता",
@@ -4388,7 +4427,7 @@
     "hitRateTokens": "कैश से दिए गए इनपुट टोकन",
     "noCacheData": "किसी कॉल ने कैश डेटा नहीं बताया",
     "cacheWrites": "प्रति संदेश कैश में लिखने की संख्या",
-    "cacheWritesSub": "हर उस अनुरोध के लिए कैश में लिखे गए टोकन जिसने कुछ लिखा",
+    "cacheWritesSub": "कैश में लिखाई बताने वाले अनुरोधों का औसत, शून्य सहित",
     "switches": "प्रति कार्य मॉडल बदलाव",
     "switchesSub": "एक कार्य की कॉल के बीच औसत मॉडल बदलाव",
     "routing": "प्रति अनुरोध रूटिंग कॉल",

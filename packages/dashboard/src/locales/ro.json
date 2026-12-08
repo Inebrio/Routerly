@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Mod",
+        "modePlaceholder": "Alegeți un mod",
         "modes": {
-          "score": "Doar scor",
           "always": "Întotdeauna",
           "savings": "Economie"
         },
         "modeHint": {
-          "score": "Oferă un avantaj modelului din cache; ponderea lui este poziția politicii în listă.",
+          "none": "Alegeți ce se întâmplă cu modelul care a servit conversația.",
           "always": "Ține conversația pe modelul care a servit-o cât timp cache-ul lui este valid.",
           "savings": "Schimbă modelul doar când economia așteptată plătește rescrierea contextului."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Setările de inerție nu sunt valide.",
           "notAnInteger": "{{field}} trebuie să fie un număr întreg.",
-          "invalidMode": "Alege unul dintre modurile din listă."
+          "invalidMode": "Alege unul dintre modurile din listă.",
+          "modeRequired": "Alegeți un mod pentru a activa politica."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Aplică la",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Client MCP",
       "hints": {
         "claudeCode": "Rulează-o o dată, oriunde. Claude Code stochează serverul în <code>~/.claude.json</code>.",
-        "claudeDesktop": "Pune-o în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi repornește aplicația. Spawnează CLI-ul, deci <code>routerly</code> trebuie să fie pe PATH.",
+        "claudeDesktop": "Puneți acest lucru în <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (pe Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), apoi reporniți aplicația. Claude Desktop nu poate ajunge singur la un URL la distanță, așa că rulează <code>mcp-remote</code> ca pod local: Node.js trebuie instalat. Dacă aplicația nu găsește <code>npx</code>, înlocuiți <code>command</code> cu calea sa absolută (<code>which npx</code>, sau <code>where npx.cmd</code> pe Windows).",
         "codex": "Pune-o în <code>~/.codex/config.toml</code>. Codex citește tokenul din mediu, deci exportă-l în shell-ul din care pornești Codex.",
         "opencode": "Pune-o în <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Rulează-o o dată. OpenClaw implicite la transport sse, pe care Routerly nu-l servește, deci transportul este setat în mod explicit.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Comutare de rezervă",
         "failedModel": "Modelul care a eșuat",
+        "skippedModel": "Model omis (neapelat)",
+        "pausedConnection": "Conexiune în pauză",
+        "pausedUntil": "până la {{date}}",
         "decision": "Pasul următor",
         "strategy": "Strategie",
         "reason": "Motiv",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Nu există niciun model de decizie disponibil. Adaugă unul în Modele."
     },
     "clear": "Șterge",
+    "closePanel": "Închide panoul",
     "sortable": {
       "drag": "Trage pentru a rearanja",
       "moveUp": "Mută elementul {{n}} în sus",
@@ -1114,7 +1126,6 @@
       "tokens": "Tokenuri de acces"
     },
     "notifications": {
-      "close": "Închide",
       "refresh": "Reîmprospătează",
       "clear": "Șterge",
       "empty": "Nicio notificare găsită.",
@@ -1556,9 +1567,9 @@
         "systemShutdown": "Sistem – Oprire",
         "systemUpdateAvailable": "Sistem – Actualizare disponibilă",
         "systemPermissionsUnsafe": "Sistem – Permisiuni fișier nesigure",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Buget – Cotă aproape de limită",
+        "quotaExhausted": "Buget – Cotă epuizată",
+        "quotaReset": "Buget – Cotă resetată",
         "quotaConsumptionHigh": "Buget – Consum ridicat din cotă",
         "quotaRateExceeded": "Buget – Tokeni de cotă din ultimele 60 de minute",
         "cacheWritesExceeded": "Buget – Scrieri în cache depășite"
@@ -2809,7 +2820,9 @@
       },
       "status": {
         "enabled": "Activat",
-        "disabled": "Dezactivat"
+        "disabled": "Dezactivat",
+        "paused": "În pauză până la {{time}}",
+        "modelsPaused": "Modele în pauză până la {{time}}"
       },
       "actions": {
         "models": "Modele",
@@ -2923,15 +2936,8 @@
         "remove": "Elimină",
         "add": "Adaugă o fereastră",
         "live": {
-          "title": "Citiri curente",
-          "desc": "Ceea ce Routerly folosește în prezent pentru fiecare fereastră, după sursele de mai sus. O valoare învechită înseamnă că o sursă preferată a expirat, iar următoarea a răspuns.",
           "loading": "Se încarcă citirile...",
           "error": "Nu s-au putut încărca citirile.",
-          "empty": "Încă nu există nicio fereastră cunoscută: nu s-a detectat niciun antet de limită, nimic declarat și nici o limită de model cu o fereastră de la furnizor.",
-          "window": "Fereastră",
-          "usage": "Utilizat / limită",
-          "remaining": "Rămas",
-          "resets": "Resete",
           "source": "Sursă",
           "stale": "învechit",
           "unit_percent": "%",
@@ -2963,6 +2969,18 @@
             "price": "Din prețul modelului",
             "unknown": "Fără preț și nesetat"
           }
+        },
+        "readingsMoved": "Citirile curente și eventuala pauză din cauza limitei furnizorului sunt pe <pageLink>pagina conexiunii</pageLink>.",
+        "alerts": {
+          "title": "Alerte de prag",
+          "hint": "Anunță canalele abonate la evenimentele de cotă, inclusiv la epuizare și resetare. Doar ferestrele abonamentului (5 ore, 7 zile).",
+          "percent": "Procent",
+          "empty": "Nicio alertă de prag",
+          "add": "Adaugă prag",
+          "remove": "Elimină pragul",
+          "range": "Introdu un număr întreg de la 1 la 100",
+          "duplicate": "Pragul există deja",
+          "invalid": "Verifică alertele de prag"
         }
       },
       "copilot": {
@@ -3014,6 +3032,25 @@
     },
     "detail": {
       "notFound": "Conexiunea nu a fost găsită."
+    },
+    "quota": {
+      "title": "Cotă",
+      "desc": "Ce citește Routerly acum pentru fiecare fereastră a furnizorului acestei conexiuni.",
+      "empty": "Nicio citire: nu s-a primit niciun antet de limită și nu este nimic declarat.",
+      "usedPercent": "{{percent}}% folosit",
+      "usedOf": "{{used}} din {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} folosite",
+      "remaining": "Rămân {{value}}",
+      "resets": "Se resetează la {{time}}",
+      "pause": {
+        "connection": "În pauză din cauza limitei furnizorului până la {{time}}.",
+        "models": "Modele în pauză din cauza limitei furnizorului până la {{time}}: {{models}}.",
+        "window": "Fereastră: {{window}}",
+        "source": "Sursă: {{source}}",
+        "resume": "Reia acum",
+        "confirm": "Închei acum pauza pentru {{label}}? Dacă limita furnizorului este încă atinsă, următorul apel este refuzat și pauza reîncepe.",
+        "resumeFailed": "Conexiunea nu a putut fi reluată."
+      }
     }
   },
   "models": {
@@ -4062,6 +4099,8 @@
         "allRouters": "Toți ruterii",
         "allModels": "Toate modelele",
         "allTokens": "Toate tokenurile",
+        "experiment": "Experiment",
+        "allExperiments": "Toate experimentele",
         "resetFilters": "Resetează filtre",
         "all": "Toate",
         "success": "Succes",
@@ -4389,7 +4428,7 @@
     "hitRateTokens": "Tokeni de intrare serviți din cache",
     "noCacheData": "Niciun apel nu a raportat date de cache",
     "cacheWrites": "Scrieri în cache pe mesaj",
-    "cacheWritesSub": "Tokeni scriși în cache per cerere care a scris ceva",
+    "cacheWritesSub": "Medie pe cererile care raportează scrieri în cache, inclusiv cele cu 0",
     "switches": "Schimbări de model pe sarcină",
     "switchesSub": "Schimbări medii de model între apelurile unei sarcini",
     "routing": "Apeluri de rutare per cerere",

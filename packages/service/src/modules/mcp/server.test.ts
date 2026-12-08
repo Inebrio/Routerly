@@ -190,6 +190,8 @@ describe('buildMcpServer tools/call', () => {
     const refused = await request(['router:read'], 'tools/call', { name: 'get_call', arguments: { id: 'x' } })
     expect(refused.result.isError).toBe(true)
     expect(refused.result.content[0].text).toContain('report:read')
+    // The refusal carries no field of the summary (ROUT-1297).
+    expect(JSON.stringify(refused.result)).not.toMatch(/totalMs|tokensPerSec|requestTotalUsd/)
   })
 
   it('returns an isError result for an unknown tool, not a thrown rejection', async () => {

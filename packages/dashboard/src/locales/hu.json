@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Mód",
+        "modePlaceholder": "Válasszon módot",
         "modes": {
-          "score": "Csak pontszám",
           "always": "Mindig",
           "savings": "Megtakarítás"
         },
         "modeHint": {
-          "score": "Előnyt ad a gyorsítótárban lévő modellnek; súlya a szabály helye a listában.",
+          "none": "Válassza ki, mi történjen a beszélgetést kiszolgáló modellel.",
           "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
           "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "A tehetetlenségi beállítások érvénytelenek.",
           "notAnInteger": "{{field}} csak egész szám lehet.",
-          "invalidMode": "Válasszon a felsorolt módok közül."
+          "invalidMode": "Válasszon a felsorolt módok közül.",
+          "modeRequired": "Válasszon módot a szabály bekapcsolásához."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Alkalmazása erre",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP kliens",
       "hints": {
         "claudeCode": "Futtassa ezt egyszer, bárhol. A Claude Code a szervert a <code>~/.claude.json</code> fájlban tárolja.",
-        "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windows-on: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A CLI-t indítja, így a <code>routerly</code> debe an PATH-n van.",
+        "claudeDesktop": "Helyezze ezt a <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> fájlba (Windowson: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), majd indítsa újra az alkalmazást. A Claude Desktop nem ér el távoli URL-t saját maga, ezért <code>mcp-remote</code>-ot indít helyi hídként: a Node.js-nek telepítve kell lennie. Ha az alkalmazás nem találja az <code>npx</code> parancsot, cserélje le a <code>command</code> értékét az abszolút útvonalra (<code>which npx</code>, Windowson <code>where npx.cmd</code>).",
         "codex": "Helyezze ezt a <code>~/.codex/config.toml</code> fájlba. A Codex beolvassa a tokent a környezetből, így exportálja azt a shell-ben, ahonnan elindítja a Codex-et.",
         "opencode": "Helyezze ezt a <code>~/.config/opencode/opencode.json</code> fájlba.",
         "openclaw": "Futtassa ezt egyszer. Az OpenClaw az sse szállítást akciózza alapértelmezésként, amely a Routerly nem szolgálja, így a szállító explicit módon van beállítva.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Tartalékra váltás",
         "failedModel": "Hibázó modell",
+        "skippedModel": "Kihagyott modell (nem hívva)",
+        "pausedConnection": "Kapcsolat szüneteltetve",
+        "pausedUntil": "eddig: {{date}}",
         "decision": "Következő lépés",
         "strategy": "Stratégia",
         "reason": "Ok",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Nincs elérhető döntési modell. Hozz létre egyet a Modellek oldalon."
     },
     "clear": "Törlés",
+    "closePanel": "Panel bezárása",
     "sortable": {
       "drag": "Húzd az átrendezéshez",
       "moveUp": "Mozdítsd feljebb a(z) {{n}} elemet",
@@ -1114,7 +1126,6 @@
       "tokens": "Elérési tokenek"
     },
     "notifications": {
-      "close": "Bezárás",
       "refresh": "Frissítés",
       "clear": "Törlés",
       "empty": "Nincs találat értesítés.",
@@ -1555,9 +1566,9 @@
         "systemShutdown": "Rendszer – Leállítás",
         "systemUpdateAvailable": "Rendszer – Frissítés elérhető",
         "systemPermissionsUnsafe": "Rendszer – Nem biztonságos fájlengedélyek",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Költségvetés – Kvóta közel a határhoz",
+        "quotaExhausted": "Költségvetés – Kvóta elfogyott",
+        "quotaReset": "Költségvetés – Kvóta visszaállítva",
         "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
         "quotaRateExceeded": "Költségvetés – Kvótatokenek az utolsó 60 percben",
         "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
@@ -2808,7 +2819,9 @@
       },
       "status": {
         "enabled": "Engedélyezve",
-        "disabled": "Letiltva"
+        "disabled": "Letiltva",
+        "paused": "Szüneteltetve eddig: {{time}}",
+        "modelsPaused": "Modellek szüneteltetve eddig: {{time}}"
       },
       "actions": {
         "models": "Modellek",
@@ -2922,15 +2935,8 @@
         "remove": "Törlés",
         "add": "Adj időablakot",
         "live": {
-          "title": "Aktuális mérések",
-          "desc": "Jelenleg a Routerly minden ablakhoz a fenti források után használja a mért értékeket. Egy elavult érték azt jelenti, hogy egy előnyben részes forrás lejárt, és a következő válasz érkezett.",
           "loading": "Olvasások betöltése...",
           "error": "Nem sikerült betölteni az olvasásokat.",
-          "empty": "Még nincs ismert ablak: nem látott korlátozó fejlécet, semmit sem deklaráltak, és nincs modellkorlátozás szolgáltatói ablak mellett.",
-          "window": "Ablak",
-          "usage": "Használt / korlát",
-          "remaining": "Hátralévő",
-          "resets": "Újraállítások",
           "source": "Forrás",
           "stale": "elavult",
           "unit_percent": "%",
@@ -2962,6 +2968,18 @@
             "price": "A modell árából",
             "unknown": "Nincs ár, és nincs beállítva"
           }
+        },
+        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók.",
+        "alerts": {
+          "title": "Küszöbértesítések",
+          "hint": "Értesíti a kvótaeseményekre feliratkozott csatornákat, a kvóta elfogyásakor és visszaállásakor is. Csak előfizetési ablakok (5 óra, 7 nap).",
+          "percent": "Százalék",
+          "empty": "Nincsenek küszöbértesítések",
+          "add": "Küszöb hozzáadása",
+          "remove": "Küszöb eltávolítása",
+          "range": "Adj meg egy egész számot 1 és 100 között",
+          "duplicate": "A küszöb már létezik",
+          "invalid": "Ellenőrizd a küszöbértesítéseket"
         }
       },
       "copilot": {
@@ -3013,6 +3031,25 @@
     },
     "detail": {
       "notFound": "A kapcsolat nem található."
+    },
+    "quota": {
+      "title": "Kvóta",
+      "desc": "Amit a Routerly éppen most olvas a kapcsolat minden szolgáltatói ablakára.",
+      "empty": "Nincs adat: még nem érkezett korlátfejléc, és semmi sincs megadva.",
+      "usedPercent": "{{percent}}% felhasználva",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} felhasználva",
+      "remaining": "{{value}} maradt",
+      "resets": "Visszaáll: {{time}}",
+      "pause": {
+        "connection": "A szolgáltatói korlát miatt szüneteltetve eddig: {{time}}.",
+        "models": "Modellek a szolgáltatói korlát miatt szüneteltetve eddig: {{time}}: {{models}}.",
+        "window": "Ablak: {{window}}",
+        "source": "Forrás: {{source}}",
+        "resume": "Folytatás most",
+        "confirm": "Befejezed most a(z) {{label}} szünetét? Ha a szolgáltatói korlát még mindig elérve, a következő hívást elutasítják, és a szünet újraindul.",
+        "resumeFailed": "Nem sikerült folytatni a kapcsolatot."
+      }
     }
   },
   "models": {
@@ -4061,6 +4098,8 @@
         "allRouters": "Az összes útválasztó",
         "allModels": "Az összes modell",
         "allTokens": "Az összes token",
+        "experiment": "Kísérlet",
+        "allExperiments": "Minden kísérlet",
         "resetFilters": "Szűrők visszaállítása",
         "all": "Összes",
         "success": "Siker",
@@ -4388,7 +4427,7 @@
     "hitRateTokens": "A gyorsítótárból kiszolgált bemeneti tokenek",
     "noCacheData": "Egyetlen hívás sem jelentett gyorsítótár-adatot",
     "cacheWrites": "Gyorsítótár-írások üzenetenként",
-    "cacheWritesSub": "A gyorsítótárba írt tokenek azon kérésenként, amely írt valamit",
+    "cacheWritesSub": "Átlag a gyorsítótár-írást jelentő kérésekre, a nullákkal együtt",
     "switches": "Modellváltások feladatonként",
     "switchesSub": "Átlagos modellváltások egy feladat hívásai között",
     "routing": "Útválasztó hívások kérésenként",

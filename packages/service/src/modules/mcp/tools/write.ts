@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
-import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaConfigIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -274,6 +274,51 @@ export const resumeConnectionTool: McpToolEntry = {
     if (authCtx.transport === 'stdio') return errorResult('resume_connection is not available on stdio: the pause lives in the gateway, use the HTTP transport. Nothing was changed.')
     if (typeof id !== 'string' || !(await readConfig('connections')).some((c) => c.id === id)) return errorResult(`Connection not found: ${String(id)}`)
     return apiResult(await api.request('POST', '/api/resilience/reset', { body: { level: 'connection', id, includeModels: true } }))
+  },
+}
+
+/**
+ * set_connection_quota_alerts: sets or clears the alert thresholds of a connection quota (ROUT-1295).
+ * `quota` is replaced whole by the PATCH: the stored quota is sent back with only `alertAt` changed,
+ * so validation, permission and audit are the route's own.
+ */
+export const setConnectionQuotaAlertsTool: McpToolEntry = {
+  name: 'set_connection_quota_alerts',
+  description:
+    "Set the consumption thresholds (integer percentages 1-100 of the quota window) at which a provider connection raises an alert, or remove them with clear: true. The thresholds given replace the saved ones; declared windows, free window and weights are kept. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      alertAt: { type: 'array', items: { type: 'integer', minimum: 1, maximum: 100 }, description: 'Percentages, e.g. [50, 80].' },
+      clear: { type: 'boolean' },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { connection, alertAt, clear } = (input ?? {}) as { connection?: unknown; alertAt?: unknown; clear?: unknown }
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const given = alertAt !== undefined
+    if (clear === true ? given : !given) {
+      return errorResult('Give alertAt, or clear: true to remove the alerts. Nothing was changed.')
+    }
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+
+    const { alertAt: _saved, ...rest } = found.quota ?? {}
+    const quota = clear === true ? rest : { ...rest, alertAt }
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quota: Object.keys(quota).length > 0 ? quota : null },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult(connectionView(res.body as ProviderConnection))
   },
 }
 
@@ -604,12 +649,12 @@ const INERTIA_NUMBER_FIELDS = ['ttlMinutes', 'fullStrengthTokens', 'expectedCall
 /**
  * set_inertia_policy (ROUT-1262): the router's own `inertia` routing policy through PUT /api/routers/:id, so validation,
  * permission, revision and audit are the route's. A value not given is kept; the merged config is checked with the
- * shared inertiaConfigIssues before any write. Profiles have set_profile_policy.
+ * shared inertiaPolicyIssues (the entry as it will be written, mode required when enabled) before any write. Profiles have set_profile_policy.
  */
 export const setInertiaPolicyTool: McpToolEntry = {
   name: 'set_inertia_policy',
   description:
-    "Set the inertia routing policy of a router (keeps the model that served the conversation, so its prompt cache is reused): enabled (true switches it on, false off keeping its settings), mode (always: keep the model; savings: switch only when the saving pays the cache rewrite; null removes the mode), ttlMinutes (1-60), fullStrengthTokens (1000-1000000), expectedCalls (1-100); null removes a number (the default applies). A value not given is kept. A router without the policy gets it added only with enabled true. Refused for a router linked to a routing profile (use set_profile_policy on the profile) and for an orchestrator. Answers the policy and the new revision. Requires the 'router:write' permission.",
+    "Set the inertia routing policy of a router (keeps the model that served the conversation, so its prompt cache is reused): enabled (true switches it on, false off keeping its settings), mode (always: keep the model; savings: switch only when the saving pays the cache rewrite; required while the policy is enabled; null removes it, allowed only on a disabled policy), ttlMinutes (1-60), fullStrengthTokens (1000-1000000), expectedCalls (1-100); null removes a number (the default applies). A value not given is kept. A router without the policy gets it added only with enabled true. Refused for a router linked to a routing profile (use set_profile_policy on the profile) and for an orchestrator. Answers the policy and the new revision. Requires the 'router:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -655,7 +700,8 @@ export const setInertiaPolicyTool: McpToolEntry = {
       if (args[f] === null) delete config[f]
       else if (args[f] !== undefined) config[f] = args[f]
     }
-    const issues = inertiaConfigIssues(config)
+    // The entry as it will be written: an enabled policy needs its mode (ROUT-1270).
+    const issues = inertiaPolicyIssues({ enabled: (enabled as boolean | undefined) ?? policy.enabled, config })
     if (issues.length > 0) {
       return errorResult(`Invalid inertia config: ${issues.map((i) => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
     }
@@ -845,14 +891,14 @@ export const updateRouterConfigTool: McpToolEntry = {
 export const setProfilePolicyTool: McpToolEntry = {
   name: 'set_profile_policy',
   description:
-    "Enable or disable one routing policy of a routing profile: type (the policy), enabled (true switches it on, false off), config (optional settings, checked with the same validators as the API for inertia and window-pacing; replaces the stored config when given). Enabling adds the policy when missing or turns it on keeping its config when no config is given; disabling keeps the stored config. Built-in profiles cannot be changed: clone one first (CLI: routerly profiles clone). Refused without changes for an unknown policy type, a profile that is not a routing profile, or a policy that is not configured (when disabling). Requires the 'profiles:manage' permission.",
+    "Enable or disable one routing policy of a routing profile: type (the policy), enabled (true switches it on, false off), config (optional settings, checked with the same validators as the API for inertia and window-pacing; replaces the stored config when given). An enabled inertia policy needs config.mode (always or savings), checked on the entry as it will be written: enabling a stored inertia without mode needs a config with the mode. Enabling adds the policy when missing or turns it on keeping its config when no config is given; disabling keeps the stored config. Built-in profiles cannot be changed: clone one first (CLI: routerly profiles clone). Refused without changes for an unknown policy type, a profile that is not a routing profile, or a policy that is not configured (when disabling). Requires the 'profiles:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       profileId: { type: 'string', description: 'Profile id (see list_profiles).' },
       type: { type: 'string', enum: [...ROUTING_POLICY_TYPES], description: 'Policy type.' },
       enabled: { type: 'boolean', description: 'true to enable the policy, false to disable it.' },
-      config: { type: 'object', description: 'Optional policy settings (inertia: mode; window-pacing: gain, nearReset, nearResetBoost, minElapsed, kinds). Replaces the stored config when given.' },
+      config: { type: 'object', description: 'Optional policy settings (inertia: mode, required when enabled; window-pacing: gain, nearReset, nearResetBoost, minElapsed, kinds). Replaces the stored config when given.' },
     },
     required: ['profileId', 'type', 'enabled'],
     additionalProperties: false,
@@ -870,11 +916,11 @@ export const setProfilePolicyTool: McpToolEntry = {
     if (config !== undefined && (config === null || typeof config !== 'object' || Array.isArray(config))) {
       return errorResult('config must be an object. Nothing was changed.')
     }
-    if (config !== undefined && (type === 'inertia' || type === 'window-pacing')) {
-      const issues = (type === 'inertia' ? inertiaConfigIssues : windowPacingConfigIssues)(config)
-      if (issues.length > 0) {
-        return errorResult(`Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
-      }
+    const configError = (issues: { path: string; message: string }[]) =>
+      errorResult(`Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
+    if (config !== undefined && type === 'window-pacing') {
+      const issues = windowPacingConfigIssues(config)
+      if (issues.length > 0) return configError(issues)
     }
     const got = await api.request('GET', `/api/profiles/${encodeURIComponent(profileId)}`)
     if (got.status === 404) return errorResult(`Profile "${profileId}" not found. Nothing was changed.`)
@@ -895,6 +941,12 @@ export const setProfilePolicyTool: McpToolEntry = {
       policies.push({ type: type as RoutingPolicy['type'], enabled: true, ...(config !== undefined ? { config } : {}) })
     } else {
       policies[index] = { ...policies[index]!, enabled: true, ...(config !== undefined ? { config } : {}) }
+    }
+    // inertia: the entry as it will be written, after the merge with the stored one (ROUT-1270: mode required when enabled).
+    const merged = policies.find(p => p.type === 'inertia')
+    if (type === 'inertia' && merged) {
+      const issues = inertiaPolicyIssues(merged)
+      if (issues.length > 0) return configError(issues)
     }
     const res = await api.request('PATCH', `/api/profiles/${encodeURIComponent(profileId)}`, { body: { policies } })
     if (res.status >= 400) return apiResult(res)

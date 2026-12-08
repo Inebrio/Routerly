@@ -8,7 +8,7 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
-import { policyLabel } from './RoutingPoliciesEditor';
+import { policyLabel, routingPurposeLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
 import { formatCallCost, formatDuration } from '../utils/traceUtils';
 import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
@@ -266,11 +266,22 @@ function FallbackBox({ details: d }: { details: any }) {
   // A value written by another version has no words: it is shown as it is, never as a translation key.
   const named = (key: string, id: unknown) => t(key, { defaultValue: String(id) });
   const items: Array<[string, React.ReactNode]> = [];
-  if (d?.model) items.push([f('failedModel'), String(d.model)]);
+  // A model skipped because its connection is paused was never called (ROUT-1034): it did not fail.
+  const skipped = d?.skipped === true;
+  if (d?.model) items.push([f(skipped ? 'skippedModel' : 'failedModel'), String(d.model)]);
+  if (d?.pause) {
+    items.push([f('pausedConnection'), (
+      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <Pill text={String(d.pause.connection)} color="#ef4444" />
+        {typeof d.pause.until === 'number' && <span>{t('common.trace.fallback.pausedUntil', { date: new Date(d.pause.until).toLocaleString() })}</span>}
+        <LimitPills limit={d.pause} />
+      </span>
+    )]);
+  }
   if (d?.action) items.push([f('decision'), named(`common.trace.fallback.action.${String(d.action)}`, d.action)]);
   if (d?.strategy) items.push([f('strategy'), named(`profiles.form.fallbackStrategy.options.${String(d.strategy)}.label`, d.strategy)]);
   // The service writes an HTTP status or an error name, and the bare word `error` when it has neither.
-  if (d?.reason) items.push([f('reason'), d.reason === 'error' ? f('unspecified') : String(d.reason)]);
+  if (d?.reason && !(skipped && d.pause)) items.push([f('reason'), d.reason === 'error' ? f('unspecified') : String(d.reason)]);
   if (d?.retry != null) items.push([f('retry'), String(d.retry)]);
   if (d?.waitMs != null) items.push([f('wait'), `${String(d.waitMs)} ms`]);
   return (
@@ -351,6 +362,8 @@ const FACT_LABEL_KEYS: Record<string, string> = {
   excludes: 'common.trace.auxiliary.leftOut', demotes: 'common.trace.quota.demotesTitle',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
+  // What a routing call decided for (ROUT-1000): two routing calls to the same model in one request are told apart by it.
+  purpose: 'usage.summary.routingCalls.purpose',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'usage.record.fields.cacheRead', cacheCreationInputTokens: 'usage.record.fields.cacheWrite',
   outputTokens: 'usage.record.fields.outputTokens', latencyMs: 'usage.record.fields.latency', ttftMs: 'usage.record.fields.ttft',
   tokensPerSec: 'usage.record.fields.tokensPerSec', inputCostUsd: 'common.trace.fact.inputCost', outputCostUsd: 'common.trace.fact.outputCost',
@@ -368,7 +381,7 @@ function DetailFacts({ data, omit = [] }: { data: unknown; omit?: string[] }) {
       ? [t('usage.record.fields.totalTokens'), t('usage.record.sections.tokensUnknown')]
       : [
         FACT_LABEL_KEYS[k] ? t(FACT_LABEL_KEYS[k]) : k,
-        typeof v === 'object' ? JSON.stringify(v) : String(v),
+        k === 'purpose' ? routingPurposeLabel(t, String(v)) : typeof v === 'object' ? JSON.stringify(v) : String(v),
       ]);
   return items.length > 0 ? <Facts items={items} /> : null;
 }
@@ -1478,6 +1491,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           <Box color={color} title={t('common.trace.decisionCall')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${status}`)} color={color} />}>
             <Facts items={[
               ...(e.details?.model ? [[t('common.trace.model'), String(e.details.model)] as [string, React.ReactNode]] : []),
+              ...(e.details?.purpose ? [[t('usage.summary.routingCalls.purpose'), routingPurposeLabel(t, String(e.details.purpose))] as [string, React.ReactNode]] : []),
               ...(e.details?.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
               ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
               ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),

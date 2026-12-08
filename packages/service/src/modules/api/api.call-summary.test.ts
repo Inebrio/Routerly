@@ -54,8 +54,18 @@ describe('GET /api/usage/:id summary (ROUT-1103)', () => {
     expect(JSON.stringify((await get('lead', '/api/usage/mine')).json().summary)).not.toContain('SECRET-PROMPT')
   })
 
+  it('a viewer reads the summary with total latency, speed and its reason, and the request total (ROUT-1297)', async () => {
+    const res = await get('viewer', '/api/usage/mine')
+    expect(res.statusCode).toBe(200)
+    const { response, cost, request } = res.json().summary
+    expect(response).toMatchObject({ totalMs: null, totalUnavailable: 'no_trace', tokensPerSec: null, tokensPerSecUnavailable: 'not_measured' })
+    expect(request.estimate).toHaveProperty('partial', null)
+    expect(cost).toMatchObject({ requestTotalUsd: 2, requestTotalExcludes: [], requestTotalCalls: 2 })
+  })
+
   it('403 without report:read, 404 for a router that is not assigned', async () => {
     expect((await get('noreport', '/api/usage/mine')).statusCode).toBe(403)
+    expect(JSON.stringify((await get('noreport', '/api/usage/mine')).json())).not.toMatch(/totalMs|tokensPerSec|requestTotalUsd/)
     expect((await get('lead', '/api/usage/hidden')).statusCode).toBe(404)
   })
 })

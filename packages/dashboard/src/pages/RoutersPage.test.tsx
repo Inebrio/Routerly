@@ -14,6 +14,7 @@ vi.mock('../api', () => ({
   getRouters: vi.fn(),
   deleteRouter: vi.fn(),
   getProfiles: vi.fn(),
+  getExperiments: vi.fn(() => Promise.resolve([])),
 }));
 
 vi.mock('../components/ConfirmDialog', () => ({

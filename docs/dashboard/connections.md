@@ -25,8 +25,12 @@ Each connection is one row: name (a link to the connection page), the count of i
 models (with how many are **new** or **unavailable** after a catalog sync, and the
 worst model health), provider badge (a `custom` connection also shows the upstream
 provider name), endpoint (or a dash if using the provider default) and
-`Enabled` / `Disabled`. Rows wrap on a phone: there is no horizontal scroll at 390 px
-and nothing is hidden. There is no accordion and no **⋯** menu: every action is a visible
+`Enabled` / `Disabled`. When a provider limit has paused the connection, the state cell adds a
+badge **Paused until 11:05** (or **Models paused until …** when only some of its models are paused, for
+example on a model-family window); the time is local, with the date when it is not today. No badge when
+there is no running pause, or when the resilience module is off (the state is then unknown). On a phone the table keeps its
+columns and scrolls sideways inside its frame, like the Models and Users lists (the page itself does not
+scroll): Models, Calls and State (with the pause badge) are reached by scrolling the table. There is no accordion and no **⋯** menu: every action is a visible
 button on the row.
 
 Row buttons: **Models** (opens the connection page), and with `connections:manage`
@@ -47,7 +51,28 @@ Fix them in the configuration files.
 `/dashboard/connections/:id` (a direct link works, and the browser Back button returns
 to the list) shows the connection and its models. With `connections:manage` the
 toolbar has **Edit**, **Enable** / **Disable**, **Sync** (shown disabled, with the
-reason, when catalog sync is off) and **Remove**. With `model:read` the models follow, in the
+reason, when catalog sync is off) and **Remove**.
+
+**Quota** (everyone with `connections:read`, always visible, under the toolbar and above the models;
+ROUT-1278) shows what Routerly reads right now for each provider window of the connection, one card per
+window: its name, where the value comes from (response header, declared, measured) with a **stale** badge
+(Italian «non aggiornata») when a preferred source had expired and an older one is shown, a bar with the share
+used (`percent` windows; requests, tokens, USD and units when the limit is known; always the accent colour, no
+thresholds), the used amount with its unit and a **Limit reached** badge once nothing is left, what is left and
+the reset time in local time (with the date when it is not today). Times, numbers, model ids and raw window
+keys are isolated from the sentence, so they keep their order in right-to-left languages. A window with limit 0 shows only the used amount, without a bar.
+No window: **No readings** (never an empty bar or 0%); a read error says so.
+When a provider limit has paused the connection, a warning above the cards says until when (local time),
+which window and where the end comes from; when only some models are paused it lists them. The warning
+goes away by itself when the pause ends, without reloading. With `resilience:manage` (built-in role: admin)
+it has a **Resume now** button: after a confirmation it calls `POST /api/resilience/reset`
+`{ level: "connection", id, includeModels: true }` (same as `routerly resilience reset --level connection
+--id <id> --include-models` and the MCP tool `resume_connection`), which ends the pause of the connection
+and of its models, then reads the quota and the models again. If the provider limit is still reached, the
+next call is refused and the pause starts again. A failed resume shows the error under the warning and the
+button stays available. Operator and viewer see the warning and the readings, not the button.
+
+With `model:read` the models follow, in the
 **same table as the Models page** (one component, ROUT-862): sortable columns (ID, **Type**,
 state, prices per 1M tokens, context), conformance, last test, filters (state, type), search,
 paging (20 a page) and a row checkbox. The page adds, with `model:write`, **Add model** and, with `connections:manage`, **Import from the catalog**.
@@ -208,6 +233,8 @@ On a connection whose models draw on a quota (a subscription provider, **Quota-b
 
 ## Real quota (connection form)
 
-Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. Below it, on a saved connection, "Current readings" lists each window with used / limit, remaining, reset, source and a *stale* marker (what Routerly uses right now, after the three sources). Sources and expiry: [real-quota sources](../reference/quota-sources.md).
+Section "Real quota" of the connection form (twin: the privacy section): a checkbox to read the provider's limit headers, an optional validity in seconds, and a list of declared windows (window, unit, used, limit for units, optional reset time; the read time is set when the value is edited). Read-only without `connections:manage`. The form holds only these settings: what Routerly reads right now for each window, and any provider-limit pause, are on the [connection page](#connection-page) (a note in the form links there; ROUT-1278). Sources and expiry: [real-quota sources](../reference/quota-sources.md).
 
 **Quota weights** (ROUT-1137, ROUT-1258) sit under **Advanced settings** of the same section: four optional numbers, input, output, cache read and cache write, each relative to an input token. An empty field follows the model price (shown as a placeholder); a saved connection also lists the effective weight of each model and where it comes from (set here, from the model price, or unknown). A value the service refuses shows under its field and nothing is saved. Without `connections:manage` the fields are read-only.
+
+**Alert thresholds** (ROUT-1296, ROUT-1091) sit under their own **Advanced settings** of the same section, opened by themselves when thresholds are saved or the service refused one: one row per percentage (whole number 1-100, at most 10, no repeats), removed with the row's icon, **Add threshold** below the list, "No alert thresholds" when empty. When a subscription window (5 hours, 7 days) of the connection crosses a threshold, the notification channels subscribed to quota events are told, and also when the quota runs out and resets. A value outside 1-100, not whole or repeated shows its error under the field and blocks saving; an empty row is ignored. Saved sorted (`quota.alertAt`); removing every row removes the field. Editing requires `connections:manage` (admin, operator); viewers see the thresholds read-only. The same field is set from the CLI, API and MCP (ROUT-1294).

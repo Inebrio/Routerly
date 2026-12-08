@@ -71,7 +71,10 @@ function printLoadedHint(label: string, sync: CatalogSyncSummary | undefined): v
   console.log(`${sync.added.length} model${sync.added.length === 1 ? '' : 's'} loaded from the catalog (disabled). Enable with: routerly model enable --connection ${label} --new`);
 }
 
+const alertsLine = (alertAt?: number[]) => alertAt?.length ? `Alerts at: ${alertAt.map((p) => `${p}%`).join(', ')}` : 'Alerts: off';
+
 function printQuota(q: ProviderConnection['quota']): void {
+  console.log(`  ${alertsLine(q?.alertAt)}`);
   console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
   if (q?.freeWindow) console.log(`  Free quota window: ${q.freeWindow}`);
   if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
@@ -209,7 +212,7 @@ Examples:
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
       .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
-      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights): inline JSON or @path'),
+      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights, alertAt: percentages 1-100 that raise an alert): inline JSON or @path'),
   ))
     .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
     .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
@@ -323,7 +326,7 @@ Examples:
       .option('--endpoint <url>', 'Custom API endpoint')
       .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
       .option('--clear-privacy', 'Remove the privacy metadata')
-      .option('--quota <json|@file>', 'Replace the real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights): inline JSON or @path')
+      .option('--quota <json|@file>', 'Replace the whole real-quota object (header, headerMaxAgeSec, declared windows, freeWindow, weights, alertAt): inline JSON or @path; a field left out is removed')
       .option('--clear-quota', 'Remove the real-quota sources and the quota weights (back to the default: headers on, nothing declared)')
       .option('--quota-weights <json|@file>', 'Replace only the quota weights, relative to input ({"input","output","cacheRead","cacheWrite"}, numbers >= 0; a component left out = from the model price); the rest of the quota is kept')
       .option('--clear-quota-weights', 'Remove only the quota weights: every component comes from the model price again'),
@@ -346,6 +349,7 @@ Examples:
   routerly connections edit c1 --privacy @privacy.json
   routerly connections edit c1 --clear-privacy
   routerly connections edit c1 --quota '{"header":true,"declared":[{"window":"unified-7d","unit":"percent","used":40,"declaredAt":"2026-01-15T10:00:00Z"}]}'
+  routerly connections edit c1 --quota '{"declared":[...],"alertAt":[50,80]}'   # alert at 50% and 80% of a quota window
   routerly connections edit c1 --clear-quota
   routerly connections edit c1 --quota-weights '{"output":5,"cacheRead":0.1}'
   routerly connections edit c1 --clear-quota-weights
@@ -673,11 +677,12 @@ Reset times are in local time. A connection paused by a provider limit shows the
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
         const conn = await resolveConnection(idOrLabel);
-        const res = await api<{ windows: QuotaWindowStatus[]; pause?: ConnectionPause | null }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
+        const res = await api<{ windows: QuotaWindowStatus[]; pause?: ConnectionPause | null; alertAt?: number[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
         if (opts.json) {
           console.log(JSON.stringify(res, null, 2));
           return;
         }
+        console.log(alertsLine(res.alertAt));
         if (res.pause) {
           console.log(chalk.yellow(pauseLine(res.pause)));
           console.log(`Resume now: routerly resilience reset --level connection --id ${conn.id} --include-models (requires resilience:manage)`);

@@ -32,8 +32,10 @@ export interface GuardrailRouterCtx {
   token?: RouterToken;
   /** Set when the call was forwarded through an Orchestrator: its privacy requirements apply too. */
   orchestratorId?: string;
-  /** Kind of the accessory request being checked: guardrail calls carry no trace id, so it is passed on (ROUT-1110). */
+  /** Kind of the accessory request being checked (ROUT-1110), passed on even with a trace id. */
   auxiliary?: AuxiliaryKind;
+  /** Trace of the checked request: the judge's usage record joins the request's records (ROUT-1297). */
+  traceId?: string;
   /** Trace sink; only privacy refusals are forwarded to it (see makeGuardrailCtx). */
   emit?: (entry: TraceEntry) => void;
 }
@@ -176,6 +178,7 @@ function makeGuardrailCtx(pctx: GuardrailRouterCtx, log?: FastifyBaseLogger): LL
     ...(pctx.orchestratorId ? { orchestratorId: pctx.orchestratorId } : {}),
     ...(pctx.token ? { token: pctx.token } : {}),
     ...(pctx.auxiliary ? { auxiliary: pctx.auxiliary } : {}),
+    ...(pctx.traceId ? { traceId: pctx.traceId } : {}),
     // Judge and embedding calls stay out of the trace (they never had an emit); a privacy refusal is the exception.
     ...(pctx.emit ? { emit: (entry: TraceEntry) => { if (entry.message === 'privacy:blocked') pctx.emit!(entry); } } : {}),
     // ponytail: log is optional in LLMCallContext; spread only when present
@@ -324,6 +327,7 @@ async function checkRule(
             callType: 'guardrail',
             requestType: 'embedding',
             ...(pctx.auxiliary ? { auxiliary: pctx.auxiliary } : {}),
+            ...(pctx.traceId ? { traceId: pctx.traceId } : {}),
             token: pctx.token,
           }).catch(() => {}); // ponytail: fire-and-forget error suppressor
         }

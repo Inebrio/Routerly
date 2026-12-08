@@ -5,7 +5,7 @@ import type {
   RouterConfig,
   UsageRecord,
 } from '@routerly/shared';
-import { DEFAULT_MIN_SAMPLES_PER_VARIANT, isCompletionCall } from '@routerly/shared';
+import { DEFAULT_MIN_SAMPLES_PER_VARIANT, isCompletionCall, streamedTtftMs } from '@routerly/shared';
 
 /** 95th percentile of a list, 0 when empty. Same nearest-rank method the usage route uses. */
 function p95(values: number[]): number {
@@ -63,7 +63,7 @@ export function computeExperimentMetrics(
     const errors = rows.filter(r => r.outcome !== 'success' && r.outcome !== 'blocked').length;
     const cost = rows.reduce((s, r) => s + (r.cost ?? 0), 0);
     const latencies = rows.map(r => r.latencyMs).filter((n): n is number => typeof n === 'number');
-    const ttfts = rows.map(r => r.ttftMs).filter((n): n is number => typeof n === 'number');
+    const ttfts = rows.map(streamedTtftMs).filter((n): n is number => typeof n === 'number');
     // The judge keeps a running tally on the experiment, not a score per usage
     // record, so this pair is lifetime while everything else follows the window.
     const tally = experiment.judgeScores?.[variant.id];

@@ -1,5 +1,5 @@
 import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check } from 'lucide-react';
 import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type RoutingProfile } from '../../api';
@@ -20,7 +20,7 @@ import {
   PrivacyRequirementsEditor, PrivacyEligibilityTable, privacyRequirementsForSave, privacyRequirementsText,
 } from '../../components/PrivacyRequirementsEditor';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
-import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
+import { policiesConfigError, policyErrorText } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { RoutingWarnings } from '../../components/RoutingWarnings';
 import { profileLabel } from '../../utils/profiles';
@@ -61,6 +61,9 @@ export function RouterRoutingTab() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const errorRef = useRef<HTMLDivElement>(null);
+  // Save sits at the bottom of a long form: bring the message into view when it changes.
+  useEffect(() => { if (err) errorRef.current?.scrollIntoView?.({ block: 'center' }); }, [err]);
   const [conflict, setConflict] = useState<{ partial: boolean } | null>(null);
   const [reloading, setReloading] = useState(false);
 
@@ -337,7 +340,7 @@ export function RouterRoutingTab() {
       const fields = (err as { fields?: { path: string; message: string }[] }).fields;
       if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
       if (isRevisionConflict(err)) setConflict({ partial: latest !== router });
-      else setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
+      else setErr(policyErrorText(t, err, policies) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -405,7 +408,7 @@ export function RouterRoutingTab() {
     <>
       <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
         {conflict && <RevisionConflictNotice partial={conflict.partial} reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
-        {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+        {err && <div className="form-error" role="alert" style={{ marginBottom: 16 }} ref={errorRef}>{err}</div>}
         {draft.isPending && (
           <PendingProfileNotice
             profileLabel={draft.isCustom ? null : (nameOfProfile(assignedProfileId))}

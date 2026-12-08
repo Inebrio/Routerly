@@ -1697,6 +1697,27 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   .section-tab { font-size: 1rem; }
 }
 
+/* ─── Side panel (Drawer, ROUT-991): read-only detail over the page ─────── */
+.drawer-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.45); display: flex; justify-content: flex-end; }
+.drawer {
+  width: min(440px, 100%); height: 100%; display: flex; flex-direction: column; outline: none;
+  background: var(--bg-elevated); border-inline-start: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  animation: drawer-in 0.2s ease;
+}
+.drawer-wide { width: min(940px, 92vw); } /* UsageRecordDetail is 900 px wide at most, plus the body padding */
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
+@media (max-width: 767px) { .drawer, .drawer-wide { width: 100%; } }
+.drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.drawer-title { min-width: 0; font-size: 1rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.drawer-subtitle { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; color: var(--text-secondary); }
+.drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
+.drawer-footer { display: flex; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--border); }
+[data-theme="light"] .drawer { background: #ffffff; border-inline-start-color: #E2E8F0; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="light"]) .drawer { background: #ffffff; border-inline-start-color: #E2E8F0; }
+}
+
 /* ─── Technical view of a model answer (ROUT-892) ────────────────────────── */
 .response-view { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; text-align: start; font-style: normal; }
 .response-view-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }

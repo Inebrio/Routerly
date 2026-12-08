@@ -69,6 +69,18 @@ describe('McpClientGuide', () => {
     expect(screen.getByText(/~\/\.codex\/config\.toml/)).toBeTruthy();
   });
 
+  it('claude-desktop: the mcp-remote bridge snippet, and the hint that says so', async () => {
+    render(<McpClientGuide token="sk-rt-mcp-live" />);
+
+    await userEvent.selectOptions(screen.getByLabelText('MCP client'), 'claude-desktop');
+
+    // The hint paragraph (unique text: "restart the app") must describe the bridge.
+    const hint = await screen.findByText(/restart the app/);
+    expect(hint.textContent).toContain('mcp-remote');
+    expect(hint.textContent).not.toMatch(/spawns the CLI/i);
+    expect(await screen.findByText(/Bearer sk-rt-mcp-live/)).toBeTruthy();
+  });
+
   it('falls back to the browser origin only when the clients route does not answer', async () => {
     vi.mocked(getClients).mockRejectedValue(new Error('404'));
     render(<MemoryRouter><McpClientGuide token="sk-rt-mcp-live" /></MemoryRouter>);

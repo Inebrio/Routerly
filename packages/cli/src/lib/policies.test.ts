@@ -14,6 +14,21 @@ describe('policies helpers (ROUT-685)', () => {
     expect(formatPolicyConfig(undefined, 'decision')).toBe('-');
     expect(policyLines([{ type: 'decision', enabled: true, config: { model: 'j' } }])).toEqual(['decision (enabled) model=j, minConfidence=0.6 (default)']);
   });
+  it('says an inertia saved without mode scores only, instead of a bare dash (ROUT-1265)', () => {
+    const none = 'mode=none (scores only; choose always or savings)';
+    expect(policyLines([{ type: 'inertia', enabled: true }])).toEqual([`inertia (enabled) ${none}`]);
+    expect(formatPolicyConfig({ expectedCalls: 3 }, 'inertia')).toBe(`expectedCalls=3, ${none}`);
+    expect(formatPolicyConfig({ mode: 'always' }, 'inertia')).toBe('mode=always');
+  });
+  it('names an unknown inertia mode once, and never says a disabled entry scores (ROUT-1265 return 1)', () => {
+    expect(policyLines([{ type: 'inertia', enabled: true, config: { mode: 'foo' } }]))
+      .toEqual(['inertia (enabled) mode=foo (not valid; scores only; choose always or savings)']);
+    expect(policyLines([{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }])).toEqual(['inertia (disabled) ttlMinutes=5']);
+    expect(policyLines([{ type: 'inertia', enabled: false }])).toEqual(['inertia (disabled) -']);
+    expect(policyLines([{ type: 'inertia', enabled: false, config: { mode: 'foo', ttlMinutes: 5 } }]))
+      .toEqual(['inertia (disabled) mode=foo (not valid; choose always or savings), ttlMinutes=5']);
+    expect(formatPolicyConfig({ ttlMinutes: 5 }, 'inertia', false)).toBe('ttlMinutes=5');
+  });
   it('shows the intents of a decision policy as readable text, not JSON (ROUT-895)', () => {
     expect(formatPolicyConfig({ mode: 'intents', model: 't/jev', intents: {
       'supporto clienti': { examples: ['a', 'b', 'c'], candidate_models: ['x', 'y', 'z'] },
@@ -79,12 +94,40 @@ describe('updatePolicyList (ROUT-1216)', () => {
     expect(errs.join('\n')).toContain('config.mode: mode must be one of always, savings');
   });
 
+  it('refuses an enabled inertia without mode: --config without mode and re-enable of a stored entry', () => {
+    let c = exitAndCapture();
+    expect(() => updatePolicyList([], 'inertia', true, '{"ttlMinutes":5}')).toThrow('exit');
+    expect(c.exitSpy).toHaveBeenCalledWith(1);
+    expect(c.errs.join('\n')).toContain('config.mode: mode is required when the policy is enabled');
+    c = exitAndCapture();
+    expect(() => updatePolicyList([{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }], 'inertia', true)).toThrow('exit');
+    expect(c.exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('refuses a change to another policy while an enabled inertia has no mode, allows disabling inertia', () => {
+    const { exitSpy, errs } = exitAndCapture();
+    const list = [{ type: 'inertia' as const, enabled: true }, { type: 'health' as const, enabled: false }];
+    expect(() => updatePolicyList(list, 'health', true)).toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('inertia config.mode: mode is required');
+    expect(updatePolicyList(list, 'inertia', false)).toEqual([{ type: 'inertia', enabled: false }, { type: 'health', enabled: false }]);
+  });
+
+  it('accepts inertia with a valid mode', () => {
+    expect(updatePolicyList([], 'inertia', true, '{"mode":"savings","expectedCalls":3}'))
+      .toEqual([{ type: 'inertia', enabled: true, config: { mode: 'savings', expectedCalls: 3 } }]);
+  });
+
   it('validates window-pacing config with the shared validator', () => {
     const { exitSpy, errs } = exitAndCapture();
     expect(() => updatePolicyList([], 'window-pacing', true, '{"gain":-1,"gian":1}')).toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errs.join('\n')).toContain('config.gain: gain must be between 0.1 and 10');
     expect(errs.join('\n')).toContain('config.gian: unknown setting "gian"');
+  });
+
+  it('prints inertia with its mode (router show, profiles show)', () => {
+    expect(policyLines([{ type: 'inertia', enabled: true, config: { mode: 'always' } }])).toEqual(['inertia (enabled) mode=always']);
   });
 
   it('passes the config of other types through untouched', () => {

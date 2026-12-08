@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import type { CacheQuotaMetrics, ModelInstance, ProviderConnection, RouterConfig, Settings, UsageAlertsConfig, UsageRecord } from '@routerly/shared'
+import { writeFile } from 'node:fs/promises'
 import { appendUsageRecords, initConfigDirs, readConfig, writeConfig } from '../config/loader.js'
-import { CACHE_WRITES_MIN_REQUESTS, evaluateUsageAlerts, resetUsageAlertState, runUsageAlerts, usageAlertStatus } from './usage-alerts.js'
+import { CONFIG_PATHS } from '../../lib/paths.js'
+import { CACHE_WRITES_MIN_REQUESTS, evaluateUsageAlerts, runUsageAlerts, usageAlertStatus } from './usage-alerts.js'
 
 // A router whose notification throws, to prove the others still get theirs.
 const failing = vi.hoisted(() => ({ routerId: '' }))
@@ -38,8 +40,8 @@ const notified = async (event: string) => (await readConfig('notifications')).fi
 
 beforeEach(async () => {
   day++
-  resetUsageAlertState()
   await initConfigDirs()
+  await writeConfig('usageAlertState', {})
   await writeConfig('notifications', [])
   await writeConfig('settings', { notifications: { channels: [{ id: 'inbox', name: 'Inbox', provider: 'dashboard' }] } } as unknown as Settings)
   await writeConfig('connections', connections)
@@ -95,8 +97,10 @@ describe('consumption alerts in the usage sweep (ROUT-1274)', () => {
     expect(await notified('budget.quota_rate_exceeded')).toEqual([{
       routerId: 'r1', routerName: 'Router r1', value: 150, threshold: 100, windowMinutes: 60, requests: 1, mainModelId: 'sub/claude',
     }])
-    // 11:11: the 10:10 call left the window, under the threshold: re-armed, nothing new.
+    expect(await readConfig('usageAlertState')).toEqual({ 'r1:quotaRate': true })
+    // 11:11: the 10:10 call left the window, under the threshold: re-armed on file, nothing new.
     expect((await evaluateUsageAlerts(at('11:11:00')))[0]).toMatchObject({ state: 'ok', value: 0 })
+    expect(await readConfig('usageAlertState')).toEqual({})
     await appendUsageRecords([call('r1', stamp('11:12:00'), 120)])
     await evaluateUsageAlerts(at('11:13:00'))
     expect((await notified('budget.quota_rate_exceeded')).map(d => d['value'])).toEqual([150, 120])
@@ -123,6 +127,38 @@ describe('consumption alerts in the usage sweep (ROUT-1274)', () => {
     expect(await evaluateUsageAlerts(at('10:21:00'), async () => { throw new Error('disk') })).toEqual([])
     await evaluateUsageAlerts(at('10:22:00'))
     expect(await notified('budget.quota_rate_exceeded')).toHaveLength(1)
+  })
+
+  it('a restart with the alert still over notifies nothing: the state is read from the file', async () => {
+    await appendUsageRecords([call('r1', stamp('10:10:00'), 150)])
+    await evaluateUsageAlerts(at('10:20:00'))
+    // A fresh module instance is what a restart leaves: nothing in memory, only data/usage-alert-state.json.
+    vi.resetModules()
+    const restarted = await import('./usage-alerts.js')
+    expect((await restarted.evaluateUsageAlerts(at('10:21:00')))[0]).toMatchObject({ state: 'over' })
+    expect(await notified('budget.quota_rate_exceeded')).toHaveLength(1)
+  })
+
+  it('an unreadable alert state notifies nothing instead of notifying again and again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await appendUsageRecords([call('r1', stamp('10:10:00'), 150)])
+    await writeFile(CONFIG_PATHS.usageAlertState, '{ not json', { mode: 0o600 })
+    await evaluateUsageAlerts(at('10:20:00'))
+    expect(await notified('budget.quota_rate_exceeded')).toEqual([])
+  })
+
+  it('the state of a deleted router is dropped from the file', async () => {
+    await writeConfig('routers', [router('r1', quotaRate(100)), router('r2', quotaRate(100))])
+    await appendUsageRecords([call('r1', stamp('10:10:00'), 150), call('r2', stamp('10:10:00'), 150)])
+    await evaluateUsageAlerts(at('10:20:00'))
+    expect(await readConfig('usageAlertState')).toEqual({ 'r1:quotaRate': true, 'r2:quotaRate': true })
+    await writeConfig('routers', [router('r2', quotaRate(100))])
+    await evaluateUsageAlerts(at('10:21:00'))
+    expect(await readConfig('usageAlertState')).toEqual({ 'r2:quotaRate': true })
+    // No router with an alert left: the file is emptied too.
+    await writeConfig('routers', [router('r2')])
+    await evaluateUsageAlerts(at('10:22:00'))
+    expect(await readConfig('usageAlertState')).toEqual({})
   })
 
   it('a disabled and re-enabled alert starts armed again; a deleted router is pruned', async () => {

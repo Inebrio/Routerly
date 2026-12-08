@@ -253,6 +253,12 @@ describe('report usage', () => {
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('tokenIds=tok-1%2Ctok-2'));
   });
 
+  it('appends --experiment filter as experimentIds (ROUT-1021)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('usage', '--experiment', 'e1,e2');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('experimentIds=e1%2Ce2'));
+  });
+
   describe('cache and quota block (ROUT-1260)', () => {
     const m = (over: Record<string, unknown> = {}) => ({
       hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null, requestsWithCacheWrites: 0,
@@ -753,6 +759,12 @@ describe('report calls', () => {
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('tokenIds=tok-1'));
   });
 
+  it('appends --experiment filter as experimentIds (ROUT-1021)', async () => {
+    mockApi.mockResolvedValue(usageFixture);
+    await run('calls', '--experiment', 'e1');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('experimentIds=e1'));
+  });
+
   it('prints the token column, dashed on records written before it was tracked', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
@@ -778,6 +790,19 @@ describe('report calls', () => {
     const { out } = await run('calls');
     expect(out.join('\n')).toMatch(/routing/);
     expect(out.join('\n')).toMatch(/completion/);
+  });
+
+  it('a routing call names its purpose in the caller column (ROUT-1000)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], callType: 'routing', purpose: 'call-config' },
+        { ...usageFixture.records[0], id: 'other', callType: 'routing', purpose: 'llm' },
+      ],
+    });
+    const rendered = stripAnsi((await run('calls')).out.join('\n'));
+    expect(rendered).toContain('routing (call-config)');
+    expect(rendered).toContain('routing (llm)');
   });
 });
 
@@ -1162,11 +1187,11 @@ describe('report timeline', () => {
 
   it('maps the filters to query parameters', async () => {
     mockWithRouters(timelineFixture);
-    await run('timeline', '--router', 'my-proj', '--session-id', 's1', '--end-user', 'eu', '--token', 'tk1,tk2', '--kind', 'mcp', '--outcome', 'error', '--period', 'all', '--limit', '5');
+    await run('timeline', '--router', 'my-proj', '--session-id', 's1', '--end-user', 'eu', '--token', 'tk1,tk2', '--experiment', 'e1', '--kind', 'mcp', '--outcome', 'error', '--period', 'all', '--limit', '5');
     const url = mockApi.mock.calls.map(c => c[1] as string).find(u => u.startsWith('/api/timeline'))!;
     const q = new URLSearchParams(url.split('?')[1]);
     expect(Object.fromEntries(q)).toEqual({
-      period: 'all', pageSize: '5', routerId: 'r-id-1', sessionId: 's1', endUserId: 'eu', tokenIds: 'tk1,tk2', kind: 'mcp', outcome: 'error',
+      period: 'all', pageSize: '5', routerId: 'r-id-1', sessionId: 's1', endUserId: 'eu', tokenIds: 'tk1,tk2', experimentIds: 'e1', kind: 'mcp', outcome: 'error',
     });
   });
 
@@ -1212,6 +1237,22 @@ describe('report timeline', () => {
       'Fallback: sub/claude failed (HTTP 500), retry 1 of the same model after 2000 ms [strategy retry-after-cooldown]',
       'Fallback: sub/claude failed (HTTP 429), moved to the next model [strategy next-best] - fallback onto a quota model',
       '[Cheap] Thinking off (deepseek/m): a tool-call turn came back without its reasoning, thinking turned off for this call',
+    ]);
+  });
+
+  it('says which connection is paused and until when, and that a skipped model was not called (ROUT-1034)', async () => {
+    const until = Date.UTC(2026, 11, 9, 3, 0);
+    const pause = { connectionId: 'c1', connection: 'Anthropic Fabio', until, reason: 'provider-limit', window: 'unified-5h', origin: 'provider' };
+    const trace = [
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'opus', reason: 'HTTP 429', pause } },
+      { panel: 'router-response', message: 'router:fallback', details: { strategy: 'next-best', action: 'next', model: 'sonnet', reason: 'cooldown', skipped: true, pause } },
+    ];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map(e => ({ ...e, trace })) });
+    const lines = stripAnsi((await run('timeline', 'trace-1')).out.join('\n')).split('\n').filter(l => /Fallback:/.test(l));
+    const at = new Date(until).toLocaleString('sv-SE');
+    expect(lines).toEqual([
+      `Fallback: opus failed (HTTP 429), moved to the next model [strategy next-best] - connection Anthropic Fabio paused until ${at} (provider limit, window unified-5h)`,
+      `Fallback: sonnet skipped without a call, connection Anthropic Fabio paused until ${at} (provider limit, window unified-5h), moved to the next model [strategy next-best]`,
     ]);
   });
 
@@ -1286,6 +1327,14 @@ describe('report timeline', () => {
   it('names the reserve routing model that made a routing call', async () => {
     mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map((e: any) => ({ ...e, routingReserve: 2 })) });
     expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('reserve 2');
+  });
+
+  it('says what each routing call decided for, so two calls to the same model are told apart (ROUT-1000)', async () => {
+    const ev = timelineGroup.events[0];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...ev, id: 'p1', purpose: 'llm' }, { ...ev, id: 'p2', purpose: 'call-config', routingReserve: 1 }] });
+    const out = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(out).toContain('purpose llm');
+    expect(out).toContain('purpose call-config · reserve 1');
   });
 
   it('says when the client disconnected, in the list and in the detail', async () => {
@@ -1584,8 +1633,8 @@ describe('report quota-consumption (ROUT-1062)', () => {
 
   it('sends router, token and range filters and prints the body with --json', async () => {
     mockWithRouters(body);
-    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--json');
-    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1');
+    const { out } = await run('quota-consumption', '--period', 'custom', '--from', '2026-12-01', '--to', '2026-12-02', '--router', 'my-proj', '--token', 'tk-1', '--experiment', 'e1', '--json');
+    expect(mockApi).toHaveBeenCalledWith('GET', '/api/usage/quota-consumption?period=custom&from=2026-12-01&to=2026-12-02&routerId=r-id-1&tokenIds=tk-1&experimentIds=e1');
     expect(JSON.parse(out.join('\n'))).toEqual(body);
   });
 
@@ -1663,10 +1712,10 @@ describe('report: prompt cache', () => {
 describe('report call (ROUT-1103)', () => {
   const summary = {
     recordId: 'r1', callType: 'completion',
-    request: { auto: true, messages: 2, tools: 1, inputTokens: 500, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null }, stream: true },
+    request: { auto: true, messages: 2, tools: 1, inputTokens: 500, cachedInputTokens: null, cacheCreationInputTokens: null, estimate: { before: null, afterOptimizers: null, afterCompactor: null, partial: null }, stream: true },
     decision: { servedModel: 'm1', changed: false, reason: 'single_candidate', attempts: 1 },
-    response: { outcome: 'success', outputTokens: 7, providerMs: 120, routingMs: null, modelId: 'm1' },
-    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 } },
+    response: { outcome: 'success', outputTokens: 7, providerMs: 120, totalMs: 180, ttftMs: 40, tokensPerSec: 87.5, routingMs: null, modelId: 'm1' },
+    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'auto' }, routing: { calls: [], costUsd: 0 }, requestTotalUsd: 0, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 },
   };
   it('prints the summary computed by the service, with the id URL-encoded', async () => {
     mockApi.mockResolvedValue({ summary });
@@ -1676,10 +1725,13 @@ describe('report call (ROUT-1103)', () => {
     expect(text).toContain('Model asked: automatic');
     expect(text).toContain('reason: single_candidate');
     expect(text).toContain('Subscription: paid by quota');
+    expect(text).toContain('Total 180 ms, provider 120 ms, first token 40 ms, generation 87.5 tok/s');
+    expect(text).toContain('Request total: subscription quota only, over 1 calls');
   });
   it('--json prints the summary as the service sent it', async () => {
     mockApi.mockResolvedValue({ summary });
     const { out } = await run('call', 'abc', '--json');
     expect(JSON.parse(out.join('\n'))).toEqual(summary);
+    expect(JSON.parse(out.join('\n')).response).toMatchObject({ totalMs: 180, ttftMs: 40, tokensPerSec: 87.5 });
   });
 });

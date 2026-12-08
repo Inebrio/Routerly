@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Tilstand",
+        "modePlaceholder": "Vælg en tilstand",
         "modes": {
-          "score": "Kun score",
           "always": "Altid",
           "savings": "Besparelse"
         },
         "modeHint": {
-          "score": "Giver modellen i cachen en fordel; vægten er politikkens placering på listen.",
+          "none": "Vælg, hvad der skal ske med den model, der betjente samtalen.",
           "always": "Holder samtalen på den model, der betjente den, så længe dens cache er gyldig.",
           "savings": "Skifter kun model, når den forventede besparelse betaler for at genskrive konteksten."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Inertiindstillingerne er ugyldige.",
           "notAnInteger": "{{field}} skal være et heltal.",
-          "invalidMode": "Vælg en af de viste tilstande."
+          "invalidMode": "Vælg en af de viste tilstande.",
+          "modeRequired": "Vælg en tilstand for at slå politikken til."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Anvend på",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP-klient",
       "hints": {
         "claudeCode": "Kør dette én gang, hvor som helst. Claude Code gemmer serveren i <code>~/.claude.json</code>.",
-        "claudeDesktop": "Sæt dette ind i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), og genstart derefter appen. Den starter CLI'en, så <code>routerly</code> skal være i din PATH.",
+        "claudeDesktop": "Sæt dette ind i <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (på Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) og genstart appen. Claude Desktop kan ikke nå en ekstern URL på egen hånd, så det starter <code>mcp-remote</code> op som en lokal bro: Node.js skal være installeret. Hvis appen ikke kan finde <code>npx</code>, så erstat <code>command</code> med den absolutte sti (<code>which npx</code>, eller <code>where npx.cmd</code> på Windows).",
         "codex": "Sæt dette ind i <code>~/.codex/config.toml</code>. Codex læser tokenet fra miljøet, så eksporter det i den shell, du starter Codex fra.",
         "opencode": "Sæt dette ind i <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Kør dette én gang. OpenClaw bruger som standard sse-transport, som Routerly ikke understøtter, så transporten angives eksplicit.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Reserveskift",
         "failedModel": "Model, der fejlede",
+        "skippedModel": "Model sprunget over (ikke kaldt)",
+        "pausedConnection": "Forbindelse sat på pause",
+        "pausedUntil": "indtil {{date}}",
         "decision": "Næste trin",
         "strategy": "Strategi",
         "reason": "Årsag",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Ingen beslutningsmodel tilgængelig. Tilføj en i Models."
     },
     "clear": "Ryd",
+    "closePanel": "Luk panelet",
     "sortable": {
       "drag": "Træk for at omarrangere",
       "moveUp": "Flyt element {{n}} op",
@@ -1114,7 +1126,6 @@
       "tokens": "Adgangstokens"
     },
     "notifications": {
-      "close": "Luk",
       "refresh": "Opdater",
       "clear": "Ryd",
       "empty": "Ingen notifikationer fundet.",
@@ -1555,9 +1566,9 @@
         "systemShutdown": "System – Nedlukning",
         "systemUpdateAvailable": "System – Opdatering tilgængelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Kvote nær grænsen",
+        "quotaExhausted": "Budget – Kvote opbrugt",
+        "quotaReset": "Budget – Kvote nulstillet",
         "quotaConsumptionHigh": "Budget – Højt kvoteforbrug",
         "quotaRateExceeded": "Budget – Kvotetokens de seneste 60 minutter",
         "cacheWritesExceeded": "Budget – Cacheskrivninger overskredet"
@@ -2808,7 +2819,9 @@
       },
       "status": {
         "enabled": "Aktiveret",
-        "disabled": "Deaktiveret"
+        "disabled": "Deaktiveret",
+        "paused": "På pause indtil {{time}}",
+        "modelsPaused": "Modeller på pause indtil {{time}}"
       },
       "actions": {
         "models": "Modeller",
@@ -2922,15 +2935,8 @@
         "remove": "Fjern",
         "add": "Tilføj vindue",
         "live": {
-          "title": "Nuværende aflæsninger",
-          "desc": "Hvad Routerly bruger lige nu for hvert vindue, efter kilderne ovenfor. En forældet værdi betyder, at en foretrukken kilde udløb, og den næste svarede.",
           "loading": "Indlæser aflæsninger...",
           "error": "Kunne ikke indlæse aflæsninger.",
-          "empty": "Intet vindue kendt endnu: ingen grænseheader observeret, intet angivet, og ingen modelbegrænsning med et udbyder-vindue.",
-          "window": "Vindue",
-          "usage": "Brugt / Begrænsning",
-          "remaining": "Resterende",
-          "resets": "Nulstillinger",
           "source": "Kilde",
           "stale": "Forældet",
           "unit_percent": "%",
@@ -2962,6 +2968,18 @@
             "price": "Fra modelprisen",
             "unknown": "Ingen pris og ikke sat"
           }
+        },
+        "readingsMoved": "Aktuelle aflæsninger og en eventuel pause på grund af udbyderens grænse findes på <pageLink>forbindelsessiden</pageLink>.",
+        "alerts": {
+          "title": "Tærskeladvarsler",
+          "hint": "Giver besked til kanaler, der abonnerer på kvotehændelser, også når kvoten er opbrugt og nulstilles. Kun abonnementsvinduer (5 timer, 7 dage).",
+          "percent": "Procent",
+          "empty": "Ingen tærskeladvarsler",
+          "add": "Tilføj tærskel",
+          "remove": "Fjern tærskel",
+          "range": "Angiv et heltal fra 1 til 100",
+          "duplicate": "Tærsklen findes allerede",
+          "invalid": "Kontrollér tærskeladvarslerne"
         }
       },
       "copilot": {
@@ -3013,6 +3031,25 @@
     },
     "detail": {
       "notFound": "Forbindelse ikke fundet."
+    },
+    "quota": {
+      "title": "Kvote",
+      "desc": "Hvad Routerly læser lige nu for hvert udbydervindue på denne forbindelse.",
+      "empty": "Ingen aflæsninger: ingen grænseheader modtaget og intet erklæret.",
+      "usedPercent": "{{percent}} % brugt",
+      "usedOf": "{{used}} af {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} brugt",
+      "remaining": "{{value}} tilbage",
+      "resets": "Nulstilles kl. {{time}}",
+      "pause": {
+        "connection": "Sat på pause af udbyderens grænse indtil {{time}}.",
+        "models": "Modeller sat på pause af udbyderens grænse indtil {{time}}: {{models}}.",
+        "window": "Vindue: {{window}}",
+        "source": "Kilde: {{source}}",
+        "resume": "Genoptag nu",
+        "confirm": "Afslut pausen for {{label}} nu? Hvis udbyderens grænse stadig er nået, afvises næste kald, og pausen starter igen.",
+        "resumeFailed": "Forbindelsen kunne ikke genoptages."
+      }
     }
   },
   "models": {
@@ -4061,6 +4098,8 @@
         "allRouters": "Alle routere",
         "allModels": "Alle modeller",
         "allTokens": "Alle tokens",
+        "experiment": "Eksperiment",
+        "allExperiments": "Alle eksperimenter",
         "resetFilters": "Nulstil filtre",
         "all": "Alle",
         "success": "Succes",
@@ -4388,7 +4427,7 @@
     "hitRateTokens": "Input-tokens leveret af cachen",
     "noCacheData": "Ingen kald har rapporteret cachedata",
     "cacheWrites": "Cacheskrivninger pr. besked",
-    "cacheWritesSub": "Cache-tokens skrevet pr. forespørgsel, der skrev nogen",
+    "cacheWritesSub": "Gennemsnit over forespørgsler, der rapporterer cache-skrivninger, nuller inkluderet",
     "switches": "Modelskift pr. opgave",
     "switchesSub": "Gennemsnitlige modelskift mellem kaldene i en opgave",
     "routing": "Routingkald pr. forespørgsel",

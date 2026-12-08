@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Pumili ng mode",
         "modes": {
-          "score": "Puntos lang",
           "always": "Palagi",
           "savings": "Pagtitipid"
         },
         "modeHint": {
-          "score": "Nagbibigay ng kalamangan sa modelong nasa cache; ang bigat nito ay ang posisyon ng patakaran sa listahan.",
+          "none": "Piliin kung ano ang gagawin sa model na naghatid ng usapan.",
           "always": "Pinananatili ang usapan sa modelong sumagot dito habang balido pa ang cache nito.",
           "savings": "Nagpapalit lang ng modelo kapag ang inaasahang matitipid ay sapat sa muling pagsulat ng konteksto."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Hindi balido ang mga setting ng inertia.",
           "notAnInteger": "Dapat buong numero ang {{field}}.",
-          "invalidMode": "Pumili ng isa sa mga nakalistang mode."
+          "invalidMode": "Pumili ng isa sa mga nakalistang mode.",
+          "modeRequired": "Pumili ng mode para i-on ang patakaran."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Ilapat sa",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP client",
       "hints": {
         "claudeCode": "Patakbuhin ito nang isang beses, kahit saan. Iniimbak ng Claude Code ang server sa <code>~/.claude.json</code>.",
-        "claudeDesktop": "Ilagay ito sa <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sa Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pagkatapos ay i-restart ang app. Nagsisimula ito ng CLI, kaya kailangang naka-PATH ang <code>routerly</code>.",
+        "claudeDesktop": "Ilagay ito sa <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sa Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pagkatapos ay i-restart ang app. Hindi kayang abutin ng Claude Desktop ang isang remote URL mag-isa, kaya nagpapatakbo ito ng <code>mcp-remote</code> bilang lokal na bridge: kailangang naka-install ang Node.js. Kung hindi mahanap ng app ang <code>npx</code>, palitan ang <code>command</code> ng absolute path nito (<code>which npx</code>, o <code>where npx.cmd</code> sa Windows).",
         "codex": "Ilagay ito sa <code>~/.codex/config.toml</code>. Binabasa ng Codex ang token mula sa environment, kaya i-export ito sa shell kung saan mo pinapasimulan ang Codex.",
         "opencode": "Ilagay ito sa <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Patakbuhin ito nang isang beses. Ang default ng OpenClaw ay sse transport, na hindi pinaghahatid ng Routerly, kaya itinatakda nang hayagan ang transport.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Paglipat sa reserba",
         "failedModel": "Modelong pumalya",
+        "skippedModel": "Nilaktawang modelo (hindi tinawag)",
+        "pausedConnection": "Naka-pause ang koneksyon",
+        "pausedUntil": "hanggang {{date}}",
         "decision": "Susunod na hakbang",
         "strategy": "Estratehiya",
         "reason": "Dahilan",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Walang magagamit na modelo ng desisyon. Magdagdag ng isa sa Mga Modelo."
     },
     "clear": "I-clear",
+    "closePanel": "Isara ang panel",
     "sortable": {
       "drag": "I-drag upang baguhin ang ayos",
       "moveUp": "Ilipat pataas ang item {{n}}",
@@ -1114,7 +1126,6 @@
       "tokens": "Mga access token"
     },
     "notifications": {
-      "close": "Isara",
       "refresh": "I-refresh",
       "clear": "Alisin",
       "empty": "Walang nahanap na notipikasyon.",
@@ -1555,9 +1566,9 @@
         "systemShutdown": "Sistema – Pagsara",
         "systemUpdateAvailable": "System – Available ang update",
         "systemPermissionsUnsafe": "Sistema – Hindi Ligtas na mga pahintulot ng file",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget – Malapit na sa limitasyon ang quota",
+        "quotaExhausted": "Budget – Naubos ang quota",
+        "quotaReset": "Budget – Na-reset ang quota",
         "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota",
         "quotaRateExceeded": "Budget – Mga quota token sa huling 60 minuto",
         "cacheWritesExceeded": "Budget – Lumampas ang pagsulat sa cache"
@@ -2808,7 +2819,9 @@
       },
       "status": {
         "enabled": "Pinagana",
-        "disabled": "Naka-disable"
+        "disabled": "Naka-disable",
+        "paused": "Naka-pause hanggang {{time}}",
+        "modelsPaused": "Mga model na naka-pause hanggang {{time}}"
       },
       "actions": {
         "models": "Mga model",
@@ -2922,15 +2935,8 @@
         "remove": "Tanggalin",
         "add": "Magdagdag ng panahon",
         "live": {
-          "title": "Kasalukuyang pagbabasa",
-          "desc": "Kasalukuyang ginagamit ni Routerly para sa bawat panahon, pagkatapos ng mga pinagkukunan sa itaas. Kung luma ang halaga, nangangahulugang nag-expire ang napiling pinagmulan at sumagot ang susunod.",
           "loading": "Naglo-load ng mga pagbabasa...",
           "error": "Hindi ma-load ang mga pagbabasa.",
-          "empty": "Walang kilalang panahon hanggang ngayon: walang limit header na nakita, walang na-deklarang panahon, at walang modelong limit na may provider na panahon.",
-          "window": "Panahon",
-          "usage": "Ginamit / limit",
-          "remaining": "Natitira",
-          "resets": "Mga pag-reset",
           "source": "Pinagmulan",
           "stale": "luma",
           "unit_percent": "%",
@@ -2962,6 +2968,18 @@
             "price": "Mula sa presyo ng modelo",
             "unknown": "Walang presyo at hindi nakatakda"
           }
+        },
+        "readingsMoved": "Ang mga kasalukuyang reading at anumang pause dahil sa limit ng provider ay nasa <pageLink>pahina ng koneksyon</pageLink>.",
+        "alerts": {
+          "title": "Mga alerto sa threshold",
+          "hint": "Inaabisuhan ang mga channel na naka-subscribe sa mga event ng quota, pati kapag naubos at na-reset ito. Mga window ng subscription lang (5 oras, 7 araw).",
+          "percent": "Porsyento",
+          "empty": "Walang alerto sa threshold",
+          "add": "Magdagdag ng threshold",
+          "remove": "Alisin ang threshold",
+          "range": "Maglagay ng buong numero mula 1 hanggang 100",
+          "duplicate": "Mayroon na ang threshold na ito",
+          "invalid": "Suriin ang mga alerto sa threshold"
         }
       },
       "copilot": {
@@ -3013,6 +3031,25 @@
     },
     "detail": {
       "notFound": "Hindi mahanap ang koneksyon."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "Ang binabasa ngayon ng Routerly para sa bawat window ng provider ng koneksyong ito.",
+      "empty": "Walang reading: wala pang natanggap na limit header at walang idineklara.",
+      "usedPercent": "{{percent}}% nagamit",
+      "usedOf": "{{used}} sa {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} nagamit",
+      "remaining": "{{value}} natitira",
+      "resets": "Magre-reset sa {{time}}",
+      "pause": {
+        "connection": "Naka-pause dahil sa limit ng provider hanggang {{time}}.",
+        "models": "Mga model na naka-pause dahil sa limit ng provider hanggang {{time}}: {{models}}.",
+        "window": "Window: {{window}}",
+        "source": "Pinagmulan: {{source}}",
+        "resume": "Ituloy ngayon",
+        "confirm": "Tapusin na ngayon ang pause ng {{label}}? Kung naabot pa rin ang limit ng provider, tatanggihan ang susunod na tawag at magsisimula ulit ang pause.",
+        "resumeFailed": "Hindi maituloy ang koneksyon."
+      }
     }
   },
   "models": {
@@ -4061,6 +4098,8 @@
         "allRouters": "Lahat ng router",
         "allModels": "Lahat ng model",
         "allTokens": "Lahat ng token",
+        "experiment": "Eksperimento",
+        "allExperiments": "Lahat ng eksperimento",
         "resetFilters": "I-reset ang mga filter",
         "all": "Lahat",
         "success": "Tagumpay",
@@ -4388,7 +4427,7 @@
     "hitRateTokens": "Mga input token na galing sa cache",
     "noCacheData": "Walang tawag na nag-ulat ng data ng cache",
     "cacheWrites": "Mga pagsulat sa cache kada mensahe",
-    "cacheWritesSub": "Mga token na isinulat sa cache kada kahilingang may isinulat",
+    "cacheWritesSub": "Karaniwan sa mga kahilingang nag-uulat ng pagsulat sa cache, kasama ang mga zero",
     "switches": "Mga pagbabago ng modelo kada gawain",
     "switchesSub": "Karaniwang pagbabago ng modelo sa pagitan ng mga tawag ng isang gawain",
     "routing": "Mga tawag sa routing kada kahilingan",

@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Tryb",
+        "modePlaceholder": "Wybierz tryb",
         "modes": {
-          "score": "Tylko punktacja",
           "always": "Zawsze",
           "savings": "Oszczędność"
         },
         "modeHint": {
-          "score": "Daje przewagę modelowi w pamięci podręcznej; jej waga to pozycja polityki na liście.",
+          "none": "Wybierz, co zrobić z modelem, który obsłużył rozmowę.",
           "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
           "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Ustawienia bezwładności są nieprawidłowe.",
           "notAnInteger": "{{field}} musi być liczbą całkowitą.",
-          "invalidMode": "Wybierz jeden z wymienionych trybów."
+          "invalidMode": "Wybierz jeden z wymienionych trybów.",
+          "modeRequired": "Wybierz tryb, aby włączyć zasadę."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Zastosuj do",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Klient MCP",
       "hints": {
         "claudeCode": "Uruchom to raz, gdziekolwiek. Claude Code przechowuje serwer w <code>~/.claude.json</code>.",
-        "claudeDesktop": "Umieść to w <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), a następnie uruchom ponownie aplikację. Uruchamia interfejs CLI, więc <code>routerly</code> musi być na twojej PATH.",
+        "claudeDesktop": "Wstaw to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (w Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) i zrestartuj aplikację. Claude Desktop nie może sam dotrzeć do zdalnego URL, więc uruchamia <code>mcp-remote</code> jako lokalny mostek: Node.js musi być zainstalowany. Jeśli aplikacja nie znajdzie <code>npx</code>, zastąp <code>command</code> ścieżką bezwzględną (<code>which npx</code>, w Windows <code>where npx.cmd</code>).",
         "codex": "Umieść to w <code>~/.codex/config.toml</code>. Codex odczytuje token ze środowiska, więc wyeksportuj go w powłoce, z której uruchamiasz Codex.",
         "opencode": "Umieść to w <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Uruchom to raz. OpenClaw domyślnie używa transportu sse, który Routerly nie obsługuje, więc transport jest ustawiony jawnie.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Przełączenie awaryjne",
         "failedModel": "Model, który zawiódł",
+        "skippedModel": "Pominięty model (nie wywołano)",
+        "pausedConnection": "Połączenie wstrzymane",
+        "pausedUntil": "do {{date}}",
         "decision": "Następny krok",
         "strategy": "Strategia",
         "reason": "Powód",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Brak dostępnego modelu decyzyjnego. Dodaj go w sekcji Modele."
     },
     "clear": "Wyczyść",
+    "closePanel": "Zamknij panel",
     "sortable": {
       "drag": "Przeciągnij, aby zmienić kolejność",
       "moveUp": "Przenieś element {{n}} wyżej",
@@ -1114,7 +1126,6 @@
       "tokens": "Tokeny dostępu"
     },
     "notifications": {
-      "close": "Zamknij",
       "refresh": "Odśwież",
       "clear": "Wyczyść",
       "empty": "Nie znaleziono powiadomień.",
@@ -1557,9 +1568,9 @@
         "systemShutdown": "System – Zamknięcie",
         "systemUpdateAvailable": "System – Aktualizacja dostępna",
         "systemPermissionsUnsafe": "System – Niebezpieczne uprawnienia plików",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budżet – Limit bliski wyczerpania",
+        "quotaExhausted": "Budżet – Limit wyczerpany",
+        "quotaReset": "Budżet – Limit odnowiony",
         "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu",
         "quotaRateExceeded": "Budżet – Tokeny limitu z ostatnich 60 minut",
         "cacheWritesExceeded": "Budżet – Przekroczono zapisy w pamięci podręcznej"
@@ -2810,7 +2821,9 @@
       },
       "status": {
         "enabled": "Włączone",
-        "disabled": "Wyłączone"
+        "disabled": "Wyłączone",
+        "paused": "Wstrzymane do {{time}}",
+        "modelsPaused": "Modele wstrzymane do {{time}}"
       },
       "actions": {
         "models": "Modele",
@@ -2924,15 +2937,8 @@
         "remove": "Usuń",
         "add": "Dodaj okno",
         "live": {
-          "title": "Aktualne odczyty",
-          "desc": "Co Routerly używa aktualnie dla każdego okna, po źródłach powyżej. Nieaktualna wartość oznacza, że preferowane źródło wygasło i odpowiedź była udzielona przez kolejne źródło.",
           "loading": "Ładowanie odczytów...",
           "error": "Nie można załadować odczytów.",
-          "empty": "Jeszcze nie ma okna: nie zaobserwowano nagłówka limitu, nic nie zadeklarowano i nie ma ograniczenia modelowego z oknem dostawcy.",
-          "window": "Okno",
-          "usage": "Zużyte / limit",
-          "remaining": "Pozostało",
-          "resets": "Resetów",
           "source": "Źródło",
           "stale": "przestarzałe",
           "unit_percent": "%",
@@ -2964,6 +2970,18 @@
             "price": "Z ceny modelu",
             "unknown": "Brak ceny i nieustawione"
           }
+        },
+        "readingsMoved": "Bieżące odczyty i ewentualna pauza z powodu limitu dostawcy są na <pageLink>stronie połączenia</pageLink>.",
+        "alerts": {
+          "title": "Alerty progowe",
+          "hint": "Powiadamia kanały subskrybujące zdarzenia limitu, także po jego wyczerpaniu i odnowieniu. Tylko okna subskrypcji (5 godzin, 7 dni).",
+          "percent": "Procent",
+          "empty": "Brak alertów progowych",
+          "add": "Dodaj próg",
+          "remove": "Usuń próg",
+          "range": "Wpisz liczbę całkowitą od 1 do 100",
+          "duplicate": "Próg już istnieje",
+          "invalid": "Sprawdź alerty progowe"
         }
       },
       "copilot": {
@@ -3015,6 +3033,25 @@
     },
     "detail": {
       "notFound": "Nie znaleziono połączenia."
+    },
+    "quota": {
+      "title": "Limit",
+      "desc": "Co Routerly odczytuje teraz dla każdego okna dostawcy tego połączenia.",
+      "empty": "Brak odczytów: nie odebrano nagłówka limitu i nic nie zadeklarowano.",
+      "usedPercent": "Użyto {{percent}}%",
+      "usedOf": "{{used}} z {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "Użyto {{used}} {{unit}}",
+      "remaining": "Pozostało {{value}}",
+      "resets": "Reset o {{time}}",
+      "pause": {
+        "connection": "Wstrzymane przez limit dostawcy do {{time}}.",
+        "models": "Modele wstrzymane przez limit dostawcy do {{time}}: {{models}}.",
+        "window": "Okno: {{window}}",
+        "source": "Źródło: {{source}}",
+        "resume": "Wznów teraz",
+        "confirm": "Zakończyć teraz pauzę {{label}}? Jeśli limit dostawcy jest nadal osiągnięty, następne wywołanie zostanie odrzucone, a pauza zacznie się od nowa.",
+        "resumeFailed": "Nie udało się wznowić połączenia."
+      }
     }
   },
   "models": {
@@ -4063,6 +4100,8 @@
         "allRouters": "Wszystkie routery",
         "allModels": "Wszystkie modele",
         "allTokens": "Wszystkie tokeny",
+        "experiment": "Eksperyment",
+        "allExperiments": "Wszystkie eksperymenty",
         "resetFilters": "Resetuj filtry",
         "all": "Wszystkie",
         "success": "Powodzenie",
@@ -4390,7 +4429,7 @@
     "hitRateTokens": "Tokeny wejściowe obsłużone z pamięci podręcznej",
     "noCacheData": "Żadne wywołanie nie zgłosiło danych pamięci podręcznej",
     "cacheWrites": "Zapisy do pamięci podręcznej na wiadomość",
-    "cacheWritesSub": "Tokeny zapisane w pamięci podręcznej na żądanie, które coś zapisało",
+    "cacheWritesSub": "Średnia z żądań zgłaszających zapisy w pamięci podręcznej, łącznie z zerowymi",
     "switches": "Zmiany modelu na zadanie",
     "switchesSub": "Średnie zmiany modelu między wywołaniami zadania",
     "routing": "Wywołania routingu na żądanie",

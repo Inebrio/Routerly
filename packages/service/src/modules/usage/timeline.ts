@@ -1,7 +1,7 @@
 import type {
   ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TokenTotals, TraceEntry, UsageRecord,
 } from '@routerly/shared';
-import { isCompletionCall } from '@routerly/shared';
+import { isCompletionCall, streamedTtftMs } from '@routerly/shared';
 
 // Unified call timeline (ROUT-563): a pure read model over usage records, grouped
 // by traceId, plus activity events (MCP tool calls, non-model proxy routes).
@@ -25,13 +25,14 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     modelId: r.modelId,
     outcome: r.outcome,
     durationMs: r.latencyMs,
-    ...(r.ttftMs !== undefined ? { ttftMs: r.ttftMs } : {}),
+    ...(streamedTtftMs(r) !== undefined ? { ttftMs: streamedTtftMs(r)! } : {}),
     cost: r.cost ?? null,
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
     ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
     ...(r.blockedBy !== undefined ? { blockedBy: r.blockedBy } : {}),
     ...(r.routingReserve ? { routingReserve: r.routingReserve } : {}),
+    ...(r.purpose ? { purpose: r.purpose } : {}),
     ...(r.errorStatus !== undefined ? { errorStatus: r.errorStatus } : {}),
     ...(r.errorMessage !== undefined ? { errorMessage: r.errorMessage } : {}),
     ...(r.clientAborted ? { clientAborted: true as const } : {}),

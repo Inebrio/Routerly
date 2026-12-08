@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Режим",
+        "modePlaceholder": "Виберіть режим",
         "modes": {
-          "score": "Лише оцінка",
           "always": "Завжди",
           "savings": "Економія"
         },
         "modeHint": {
-          "score": "Дає перевагу моделі в кеші; її вага — позиція політики в списку.",
+          "none": "Виберіть, що робити з моделлю, яка обслуговувала розмову.",
           "always": "Залишає розмову на моделі, яка її обслужила, поки її кеш дійсний.",
           "savings": "Змінює модель, лише коли очікувана економія окуповує перезапис контексту."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Налаштування інерції недійсні.",
           "notAnInteger": "{{field}} має бути цілим числом.",
-          "invalidMode": "Виберіть один із наведених режимів."
+          "invalidMode": "Виберіть один із наведених режимів.",
+          "modeRequired": "Виберіть режим, щоб увімкнути політику."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Застосувати до",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Клієнт MCP",
       "hints": {
         "claudeCode": "Запустіть один раз, у будь-якому місці. Claude Code зберігає сервер у <code>~/.claude.json</code>.",
-        "claudeDesktop": "Поставте це у <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (у Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), потім перезавантажте програму. Це запускає CLI, тому <code>routerly</code> має бути у вашому PATH.",
+        "claudeDesktop": "Помістіть це до <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (у Windows — <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) і перезапустіть застосунок. Claude Desktop не може сам дістатися віддаленої URL, тому запускає <code>mcp-remote</code> як локальний міст: потрібен Node.js. Якщо застосунок не знайде <code>npx</code>, замініть <code>command</code> на абсолютний шлях (<code>which npx</code>, у Windows — <code>where npx.cmd</code>).",
         "codex": "Поставте це у <code>~/.codex/config.toml</code>. Codex читає токен із навколишнього середовища, тому експортуйте його у shell, з якої ви запускаєте Codex.",
         "opencode": "Поставте це у <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Запустіть один раз. OpenClaw за замовчуванням використовує транспорт sse, який Routerly не обслуговує, тому транспорт встановлений явно.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Перемикання на резерв",
         "failedModel": "Модель із помилкою",
+        "skippedModel": "Модель пропущено (не викликано)",
+        "pausedConnection": "Підключення призупинено",
+        "pausedUntil": "до {{date}}",
         "decision": "Наступний крок",
         "strategy": "Стратегія",
         "reason": "Причина",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Немає доступної моделі прийняття рішень. Додайте її в Моделі."
     },
     "clear": "Очистити",
+    "closePanel": "Закрити панель",
     "sortable": {
       "drag": "Перетягніть для зміни порядку",
       "moveUp": "Перемістити елемент {{n}} вверх",
@@ -1114,7 +1126,6 @@
       "tokens": "Токени доступу"
     },
     "notifications": {
-      "close": "Закрити",
       "refresh": "Оновити",
       "clear": "Очистити",
       "empty": "Сповіщень не знайдено.",
@@ -1557,9 +1568,9 @@
         "systemShutdown": "Система вимикання",
         "systemUpdateAvailable": "Система оновлення доступно",
         "systemPermissionsUnsafe": "Система – Небезпечні дозволи на файли",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Бюджет – Квота близька до ліміту",
+        "quotaExhausted": "Бюджет – Квоту вичерпано",
+        "quotaReset": "Бюджет – Квоту скинуто",
         "quotaConsumptionHigh": "Бюджет – Висока витрата квоти",
         "quotaRateExceeded": "Токени квоти за останні 60 хвилин",
         "cacheWritesExceeded": "Перевищено записи в кеш"
@@ -2810,7 +2821,9 @@
       },
       "status": {
         "enabled": "Ввімкнено",
-        "disabled": "Відключено"
+        "disabled": "Відключено",
+        "paused": "Призупинено до {{time}}",
+        "modelsPaused": "Моделі призупинено до {{time}}"
       },
       "actions": {
         "models": "Моделі",
@@ -2924,15 +2937,8 @@
         "remove": "Видалити",
         "add": "Додати вікно",
         "live": {
-          "title": "Поточні зчитування",
-          "desc": "Наразі Routerly використовує для кожного вікна поточні дані з джерел вище. Застаріле значення означає, що пріоритетне джерело закінчилось і наступне відповіло.",
           "loading": "Завантаження зчитувань...",
           "error": "Не вдалося завантажити зчитування.",
-          "empty": "Поки що невідомо жодного вікна: заголовок ліміту не видно, нічого не оголошено та немає моделі ліміту з провайдерським вікном.",
-          "window": "Вікно",
-          "usage": "Використано / ліміт",
-          "remaining": "Залишилось",
-          "resets": "Скидання",
           "source": "Джерело",
           "stale": "Застарілий",
           "unit_percent": "%",
@@ -2964,6 +2970,18 @@
             "price": "За ціною моделі",
             "unknown": "Немає ціни і не задано"
           }
+        },
+        "readingsMoved": "Поточні показники та можлива пауза через ліміт провайдера — на <pageLink>сторінці підключення</pageLink>.",
+        "alerts": {
+          "title": "Сповіщення про пороги",
+          "hint": "Сповіщає канали, підписані на події квоти, також при вичерпанні та скиданні. Лише вікна підписки (5 годин, 7 днів).",
+          "percent": "Відсоток",
+          "empty": "Немає сповіщень про пороги",
+          "add": "Додати поріг",
+          "remove": "Видалити поріг",
+          "range": "Введіть ціле число від 1 до 100",
+          "duplicate": "Поріг уже задано",
+          "invalid": "Перевірте сповіщення про пороги"
         }
       },
       "copilot": {
@@ -3015,6 +3033,25 @@
     },
     "detail": {
       "notFound": "Підключення не знайдено."
+    },
+    "quota": {
+      "title": "Квота",
+      "desc": "Що Routerly зчитує саме зараз для кожного вікна провайдера цього підключення.",
+      "empty": "Немає показників: заголовок ліміту не отримано й нічого не задано.",
+      "usedPercent": "Використано {{percent}}%",
+      "usedOf": "{{used}} з {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "Використано {{used}} {{unit}}",
+      "remaining": "Залишилось {{value}}",
+      "resets": "Скидання о {{time}}",
+      "pause": {
+        "connection": "Призупинено через ліміт провайдера до {{time}}.",
+        "models": "Моделі призупинено через ліміт провайдера до {{time}}: {{models}}.",
+        "window": "Вікно: {{window}}",
+        "source": "Джерело: {{source}}",
+        "resume": "Відновити зараз",
+        "confirm": "Завершити паузу {{label}} зараз? Якщо ліміт провайдера все ще досягнуто, наступний виклик буде відхилено, і пауза почнеться знову.",
+        "resumeFailed": "Не вдалося відновити підключення."
+      }
     }
   },
   "models": {
@@ -4063,6 +4100,8 @@
         "allRouters": "Усі маршрутизатори",
         "allModels": "Усі моделі",
         "allTokens": "Усі токени",
+        "experiment": "Експеримент",
+        "allExperiments": "Усі експерименти",
         "resetFilters": "Скидання фільтрів",
         "all": "Усе",
         "success": "Успішна",
@@ -4390,7 +4429,7 @@
     "hitRateTokens": "Вхідні токени, обслужені з кешу",
     "noCacheData": "Жоден виклик не передав дані кешу",
     "cacheWrites": "Записи в кеш на повідомлення",
-    "cacheWritesSub": "Токени, записані в кеш на запит, що щось записав",
+    "cacheWritesSub": "Середнє за запитами, що повідомляють про запис у кеш, включно з нульовими",
     "switches": "Зміни моделі на завдання",
     "switchesSub": "Середні зміни моделі між викликами одного завдання",
     "routing": "Виклики маршрутизації на запит",

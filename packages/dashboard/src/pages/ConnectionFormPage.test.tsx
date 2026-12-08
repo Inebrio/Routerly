@@ -532,6 +532,19 @@ describe('ConnectionFormPage — quota-based flag (ROUT-1059)', () => {
   });
 });
 
+describe('ConnectionFormPage — quota readings live on the connection page (ROUT-1278)', () => {
+  it('the edit form keeps the quota settings and no longer shows the current readings or a pause', async () => {
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    expect(screen.queryByText('Quota')).toBeNull();
+    expect(screen.queryByTestId('connection-pause')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText(/Loading readings/)).toBeNull();
+    const note = screen.getByText(/Current readings and any provider-limit pause are on the/).closest('.form-note') as HTMLElement;
+    expect(within(note).getByRole('link', { name: 'connection page' }).getAttribute('href')).toBe('/dashboard/connections/c1');
+  });
+});
+
 describe('ConnectionFormPage — equivalent cost for Cheapest (ROUT-1061)', () => {
   const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
   const section = () => screen.queryByTestId('advanced-settings-quota-cost');
@@ -803,5 +816,62 @@ describe('ConnectionFormPage — github-copilot (ROUT-655)', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(message);
     expect((screen.getByRole('button', { name: /authorize with github/i }) as HTMLButtonElement).disabled).toBe(false);
     expect(createButton().disabled).toBe(true);
+  });
+});
+
+describe('ConnectionFormPage — quota alert thresholds (ROUT-1296)', () => {
+  const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
+  const section = () => screen.getByTestId('advanced-settings-quota-alerts');
+  const save = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: /^Save/ }));
+  async function open(over: Record<string, unknown> = {}) {
+    mockGetConnections.mockResolvedValue([sub(over)]);
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    return userEvent.setup();
+  }
+  afterEach(() => { denied.length = 0; });
+
+  it('adds 50 and 80 and saves them with the rest of the quota unchanged', async () => {
+    const user = await open({ quota: { freeWindow: 'unified-5h', weights: { output: 5 } } });
+    await user.click(within(section()).getByRole('button', { name: 'Advanced settings' }));
+    await user.click(screen.getByRole('button', { name: 'Add threshold' }));
+    await user.type(screen.getAllByLabelText('Percentage')[0]!, '80');
+    await user.click(screen.getByRole('button', { name: 'Add threshold' }));
+    await user.type(screen.getAllByLabelText('Percentage')[1]!, '50');
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quota: { freeWindow: 'unified-5h', weights: { output: 5 }, alertAt: [50, 80] } })));
+  });
+
+  it('removing every threshold saves the quota without alertAt', async () => {
+    const user = await open({ quota: { freeWindow: 'unified-5h', alertAt: [50] } });
+    await user.click(screen.getByRole('button', { name: 'Remove threshold' }));
+    await save(user);
+    await waitFor(() => expect(mockUpdateConnection).toHaveBeenCalledWith('c1', expect.objectContaining({ quota: { freeWindow: 'unified-5h' } })));
+  });
+
+  it.each(['0', '101'])('%s shows the error under the field and blocks save', async (v) => {
+    const user = await open({ quota: { alertAt: [50] } });
+    const input = screen.getAllByLabelText('Percentage')[0]!;
+    await user.clear(input);
+    await user.type(input, v);
+    expect(within(section()).getByRole('alert').textContent).toBe('Enter a whole number from 1 to 100');
+    await save(user);
+    expect(mockUpdateConnection).not.toHaveBeenCalled();
+  });
+
+  it('viewer (no connections:manage): thresholds shown, locked, no add or remove', async () => {
+    denied.push('connections:manage');
+    await open({ quota: { alertAt: [50] } });
+    expect((screen.getAllByLabelText('Percentage')[0] as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Add threshold' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove threshold' })).toBeNull();
+  });
+
+  it('a server rejection shows under the field of the rejected value', async () => {
+    mockUpdateConnection.mockRejectedValue(Object.assign(new Error('Invalid connection'), { fields: [{ path: 'quota.alertAt.0', message: 'Too low' }] }));
+    const user = await open({ quota: { alertAt: [80, 50] } });
+    await save(user);
+    const rows = await within(section()).findAllByRole('row');
+    expect(within(rows[2]!).getByRole('alert').textContent).toBe('Too low');
   });
 });

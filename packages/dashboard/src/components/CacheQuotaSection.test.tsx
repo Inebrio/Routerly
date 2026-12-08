@@ -21,16 +21,22 @@ const savings = { cache: { inputTokens: 3000, cost: 0.0123 } } as SavingsSummary
 
 describe('CacheQuotaSection (ROUT-1137)', () => {
   it('shows the five measures of the window, with the saving on the hit rate card', () => {
-    render(<CacheQuotaSection summary={summary(metrics(), { 'gpt-x': metrics() })} savings={savings} />);
+    render(<CacheQuotaSection summary={summary(metrics(), { 'gpt-x': metrics() })} savings={savings} cachedInputTokens={3600} />);
     const cards = screen.getByTestId('cache-quota-cards');
     expect(within(cards).getByText(t('cacheQuota.hitRate'))).toBeTruthy();
     expect(within(cards).getByText('50.0%')).toBeTruthy();
-    expect(within(cards).getByText(t('cacheQuota.hitRateSaved', { tokens: '3,000', saved: '$0.0123' }))).toBeTruthy();
+    expect(within(cards).getByText(t('cacheQuota.hitRateSaved', { tokens: '3,600', saved: '$0.0123' }))).toBeTruthy();
     expect(within(cards).getByText('1.2k')).toBeTruthy();
     expect(within(cards).getByText('0.5')).toBeTruthy();
     expect(within(cards).getByText('1.25')).toBeTruthy();
     expect(within(cards).getByText('2.5k')).toBeTruthy();
     expect(within(cards).getByText(t('cacheQuota.share', { share: '25.0%' }))).toBeTruthy();
+  });
+
+  it('names every token read from the cache, also those of unpriced calls the saving leaves out (ROUT-1056)', () => {
+    render(<CacheQuotaSection summary={summary(metrics())} savings={savings} cachedInputTokens={7200} />);
+    const card = screen.getByTestId('cache-quota-hit-rate');
+    expect(within(card).getByText(t('cacheQuota.hitRateSaved', { tokens: '7,200', saved: '$0.0123' }))).toBeTruthy();
   });
 
   it('a single router in view shows its own share of the connection quota (the total has none)', () => {
