@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Hög kvotförbrukning"
+        "quotaConsumptionHigh": "Budget – Hög kvotförbrukning",
+        "quotaRateExceeded": "Budget – Kvottakt överskriden",
+        "cacheWritesExceeded": "Budget – Cacheskrivningar överskridna"
       },
       "removeChannelTooltip": "Ta bort kanal",
       "removeChannelConfirm": "Ta bort kanal?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "För att ändra detta krävs behörigheten ”{{permission}}”.",
         "inhibitCostlierModels": "Dyrare modeller",
         "inhibitCostlierModelsHint": "På: modeller som är dyrare än den klienten bad om utesluts, även reservmodeller.",
-        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används"
+        "inhibitCostlierModelsToggle": "Förhindra att en dyrare modell används",
+        "usageAlerts": {
+          "title": "Förbrukningsaviseringar",
+          "hint": "Kvottokenaviseringen räknar varje UTC-timme; de andra två bevakar de senaste 60 minuterna och kontrolleras varje minut.",
+          "rateToggle": "Kvottokens de senaste 60 minuterna",
+          "rateHint": "Viktade tokens på kvotmodeller i ett rullande 60-minutersfönster.",
+          "cacheToggle": "Cacheskrivningar per meddelande",
+          "cacheHint": "Genomsnittliga cacheskrivningstokens per begäran de senaste 60 minuterna.",
+          "rateTokens": "Kvottokens per 60 minuter",
+          "rateTokensInvalid": "Ange ett heltal tokens, minst 1.",
+          "cacheTokens": "Cacheskrivningstokens per meddelande",
+          "cacheTokensInvalid": "Ange ett heltal tokens per meddelande, minst 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Stoppad av ett innehållsfilter",
         "refusal": "Avvisad",
         "stop_sequence": "Nådde en stoppsekvens"
-      }
+      },
+      "notServed": "Ingen modell anropad: {{cause}}"
     },
     "breakdown": {
       "label": "Rangordning efter",
@@ -4350,6 +4365,11 @@
       "loadFailed": "Rangordningen kunde inte läsas ({{error}}): värdena är okända.",
       "empty": "Inga anrop i den här perioden.",
       "tokenRemoved": "Borttagen token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Leverantörens gräns: anslutningen pausad",
+      "no_models_available": "Ingen modell tillgänglig",
+      "all_models_excluded_by_policies": "Alla modeller uteslutna av policyerna"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Återställs enligt leverantören",
         "retry-after": "Retry-After från leverantören",
         "backoff": "Progressiv väntan"
-      }
+      },
+      "exhaustedTitle": "Ingen modell tillgänglig: leverantörens gräns",
+      "resetsAt": "Återställs kl.",
+      "retryAfter": "Retry-After skickat till klienten: {{seconds}} s",
+      "clientMessage": "Meddelande till klienten"
     }
   }
 }

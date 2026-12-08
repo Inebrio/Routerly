@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás"
+        "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
+        "quotaRateExceeded": "Költségvetés – Kvótaütem túllépve",
+        "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
       },
       "removeChannelTooltip": "Csatorna eltávolítása",
       "removeChannelConfirm": "Csatorna eltávolítása?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "A módosításhoz a(z) „{{permission}}” jogosultság szükséges.",
         "inhibitCostlierModels": "Drágább modellek",
         "inhibitCostlierModelsHint": "Be: a kliens által kértnél drágább modellek kimaradnak, a tartalékok is.",
-        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása"
+        "inhibitCostlierModelsToggle": "Drágább modell kiszolgálásának tiltása",
+        "usageAlerts": {
+          "title": "Fogyasztási riasztások",
+          "hint": "A kvótatoken-riasztás minden UTC-órát számol; a másik kettő az utolsó 60 percet figyeli, percenként ellenőrizve.",
+          "rateToggle": "Kvótatokenek az utolsó 60 percben",
+          "rateHint": "Súlyozott tokenek kvótás modelleken, 60 perces csúszó ablakban.",
+          "cacheToggle": "Gyorsítótár-írások üzenetenként",
+          "cacheHint": "Kérésenként átlagosan gyorsítótárba írt tokenek az utolsó 60 percben.",
+          "rateTokens": "Kvótatokenek 60 percenként",
+          "rateTokensInvalid": "Adjon meg egész számú tokent, legalább 1-et.",
+          "cacheTokens": "Gyorsítótárba írt tokenek üzenetenként",
+          "cacheTokensInvalid": "Adjon meg egész számú tokent üzenetenként, legalább 1-et."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Tartalomszűrő leállította",
         "refusal": "Elutasítva",
         "stop_sequence": "Leállító sorozatot ért el"
-      }
+      },
+      "notServed": "Egy modell sem lett meghívva: {{cause}}"
     },
     "breakdown": {
       "label": "Rangsor eszerint:",
@@ -4350,6 +4365,11 @@
       "loadFailed": "A rangsor nem olvasható ({{error}}): az értékek ismeretlenek.",
       "empty": "Ebben az időszakban nincs hívás.",
       "tokenRemoved": "Eltávolított token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Szolgáltatói korlát: kapcsolat szüneteltetve",
+      "no_models_available": "Nincs elérhető modell",
+      "all_models_excluded_by_policies": "Minden modellt kizártak a szabályok"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "A szolgáltató által deklarált visszaállítás",
         "retry-after": "A szolgáltató által küldött Retry-After",
         "backoff": "Lépcsőzetes várakozás"
-      }
+      },
+      "exhaustedTitle": "Nincs elérhető modell: szolgáltatói korlát",
+      "resetsAt": "Visszaállás ekkor",
+      "retryAfter": "Az ügyfélnek küldött Retry-After: {{seconds}} s",
+      "clientMessage": "Üzenet az ügyfélnek"
     }
   }
 }

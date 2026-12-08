@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
+        "quotaRateExceeded": "予算 – クォータのペース超過",
+        "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
         "inhibitCostlierModels": "より高価なモデル",
         "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
-        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
+        "usageAlerts": {
+          "title": "消費アラート",
+          "hint": "クォータトークンアラートは UTC の 1 時間ごとに集計し、残りの 2 つは直近 60 分を毎分チェックします。",
+          "rateToggle": "直近 60 分のクォータトークン",
+          "rateHint": "クォータモデルの重み付きトークン(60 分のスライディングウィンドウ)。",
+          "cacheToggle": "メッセージあたりのキャッシュ書き込み",
+          "cacheHint": "直近 60 分のリクエストあたりの平均キャッシュ書き込みトークン。",
+          "rateTokens": "60 分あたりのクォータトークン",
+          "rateTokensInvalid": "1 以上の整数のトークン数を入力してください。",
+          "cacheTokens": "メッセージあたりのキャッシュ書き込みトークン",
+          "cacheTokensInvalid": "1 以上の整数のメッセージあたりトークン数を入力してください。"
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "コンテンツフィルターで停止",
         "refusal": "拒否",
         "stop_sequence": "停止シーケンスに到達"
-      }
+      },
+      "notServed": "呼び出したモデルなし: {{cause}}"
     },
     "breakdown": {
       "label": "ランキングの基準",
@@ -4350,6 +4365,11 @@
       "loadFailed": "ランキングを読み込めませんでした ({{error}}): 値は不明です。",
       "empty": "この期間に呼び出しはありません。",
       "tokenRemoved": "削除されたトークン"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "プロバイダーの上限: 接続を一時停止中",
+      "no_models_available": "利用可能なモデルなし",
+      "all_models_excluded_by_policies": "ポリシーによりすべてのモデルを除外"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "プロバイダによって宣言された起点を復元",
         "retry-after": "プロバイダからの Retry-After",
         "backoff": "段階的な待機"
-      }
+      },
+      "exhaustedTitle": "利用可能なモデルなし: プロバイダーの上限",
+      "resetsAt": "リセット時刻",
+      "retryAfter": "クライアントに送信した Retry-After: {{seconds}} 秒",
+      "clientMessage": "クライアントへのメッセージ"
     }
   }
 }

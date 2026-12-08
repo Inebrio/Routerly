@@ -1552,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Buget – Consum ridicat din cotă"
+        "quotaConsumptionHigh": "Buget – Consum ridicat din cotă",
+        "quotaRateExceeded": "Buget – Ritmul cotei depășit",
+        "cacheWritesExceeded": "Buget – Scrieri în cache depășite"
       },
       "removeChannelTooltip": "Elimină canal",
       "removeChannelConfirm": "Elimini canalul?",
@@ -2267,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Pentru a modifica este necesară permisiunea „{{permission}}”.",
         "inhibitCostlierModels": "Modele mai scumpe",
         "inhibitCostlierModelsHint": "Pornit: modelele mai scumpe decât cel cerut de client sunt excluse, inclusiv cele de rezervă.",
-        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump"
+        "inhibitCostlierModelsToggle": "Împiedică servirea unui model mai scump",
+        "usageAlerts": {
+          "title": "Alerte de consum",
+          "hint": "Alerta de tokeni de cotă numără fiecare oră UTC; celelalte două urmăresc ultimele 60 de minute, verificate în fiecare minut.",
+          "rateToggle": "Tokeni de cotă din ultimele 60 de minute",
+          "rateHint": "Tokeni ponderați pe modelele cu cotă, într-o fereastră glisantă de 60 de minute.",
+          "cacheToggle": "Scrieri în cache per mesaj",
+          "cacheHint": "Media tokenilor scriși în cache per cerere în ultimele 60 de minute.",
+          "rateTokens": "Tokeni de cotă la 60 de minute",
+          "rateTokensInvalid": "Introduceți un număr întreg de tokeni, cel puțin 1.",
+          "cacheTokens": "Tokeni scriși în cache per mesaj",
+          "cacheTokensInvalid": "Introduceți un număr întreg de tokeni per mesaj, cel puțin 1."
+        }
       }
     },
     "orchestrator": {
@@ -4336,7 +4350,8 @@
         "content_filter": "Oprit de un filtru de conținut",
         "refusal": "Refuzat",
         "stop_sequence": "A atins o secvență de oprire"
-      }
+      },
+      "notServed": "Niciun model apelat: {{cause}}"
     },
     "breakdown": {
       "label": "Clasament după",
@@ -4351,6 +4366,11 @@
       "loadFailed": "Clasamentul nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
       "empty": "Niciun apel în această perioadă.",
       "tokenRemoved": "Token eliminat"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limita furnizorului: conexiune în pauză",
+      "no_models_available": "Niciun model disponibil",
+      "all_models_excluded_by_policies": "Toate modelele excluse de politici"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5846,11 @@
         "provider": "Restabilire declarată de furnizor",
         "retry-after": "Retry-After de la furnizor",
         "backoff": "Așteptare progresivă"
-      }
+      },
+      "exhaustedTitle": "Niciun model disponibil: limita furnizorului",
+      "resetsAt": "Resetare la",
+      "retryAfter": "Retry-After trimis clientului: {{seconds}} s",
+      "clientMessage": "Mesaj către client"
     }
   }
 }

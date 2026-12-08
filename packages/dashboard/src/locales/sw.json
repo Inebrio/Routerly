@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa"
+        "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa",
+        "quotaRateExceeded": "Bajeti – Kasi ya mgao imezidi",
+        "cacheWritesExceeded": "Bajeti – Maandishi ya akiba yamezidi"
       },
       "removeChannelTooltip": "Ondoa njia",
       "removeChannelConfirm": "Ondoa njia?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
         "inhibitCostlierModels": "Miundo ya gharama zaidi",
         "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
-        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi"
+        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi",
+        "usageAlerts": {
+          "title": "Arifa za matumizi",
+          "hint": "Arifa ya tokeni za mgao huhesabu kila saa ya UTC; zingine mbili hufuatilia dakika 60 zilizopita, zikikaguliwa kila dakika.",
+          "rateToggle": "Tokeni za mgao katika dakika 60 zilizopita",
+          "rateHint": "Tokeni zilizopimwa kwenye miundo ya mgao katika dirisha linalosogea la dakika 60.",
+          "cacheToggle": "Maandishi ya akiba kwa kila ujumbe",
+          "cacheHint": "Wastani wa tokeni zilizoandikwa kwenye akiba kwa kila ombi katika dakika 60 zilizopita.",
+          "rateTokens": "Tokeni za mgao kwa dakika 60",
+          "rateTokensInvalid": "Weka idadi kamili ya tokeni, angalau 1.",
+          "cacheTokens": "Tokeni zilizoandikwa kwenye akiba kwa kila ujumbe",
+          "cacheTokensInvalid": "Weka idadi kamili ya tokeni kwa kila ujumbe, angalau 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Ilisimamishwa na kichujio cha maudhui",
         "refusal": "Imekataliwa",
         "stop_sequence": "Imefikia mfuatano wa kusimama"
-      }
+      },
+      "notServed": "Hakuna modeli iliyoitwa: {{cause}}"
     },
     "breakdown": {
       "label": "Orodha kwa",
@@ -4350,6 +4365,11 @@
       "loadFailed": "Orodha haikuweza kusomwa ({{error}}): thamani hazijulikani.",
       "empty": "Hakuna miito katika kipindi hiki.",
       "tokenRemoved": "Tokeni iliyoondolewa"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Kikomo cha mtoa huduma: muunganisho umesitishwa",
+      "no_models_available": "Hakuna modeli inayopatikana",
+      "all_models_excluded_by_policies": "Sera zimeondoa modeli zote"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Urejeshaji uliotajwa na mtoa huduma",
         "retry-after": "Rudia baada ya muda kutoka kwa mtoa huduma",
         "backoff": "Muda wa kusubiri unaoongezeka"
-      }
+      },
+      "exhaustedTitle": "Hakuna modeli inayopatikana: kikomo cha mtoa huduma",
+      "resetsAt": "Inawekwa upya saa",
+      "retryAfter": "Retry-After iliyotumwa kwa mteja: sekunde {{seconds}}",
+      "clientMessage": "Ujumbe kwa mteja"
     }
   }
 }

@@ -6,6 +6,7 @@ import { recallUpstreamError } from '../reverse-proxy/last-upstream-error.js'
 import { exhaustionOf } from '../reverse-proxy/exhaustion.js'
 import { upstreamErrorBody } from '../../lib/protocol-errors.js'
 import { routeRequest } from './router.js'
+import { ProviderLimitPausedError, providerPauseAnswer } from '../resilience/provider-pause.js'
 import { COSTLIER_EXCLUDED } from './promotion-guard.js'
 import { evaluatePrivacy, isActive, privacyRefusal, resolveOrchestratorPrivacy, resolvePrivacyRequirements } from './privacy.js'
 import type { CallDecision } from './call-config.js'
@@ -70,6 +71,19 @@ async function forwardPassthroughFallback(ctx: ProxyContext): Promise<void> {
     () => recordSentPrefix(ctx),
   )
   ctx.result = { kind: 'block' }
+}
+
+/**
+ * Every candidate is paused by a limit its provider declared (ROUT-1089): a 429 in the client protocol with
+ * `retry-after` until the first reset, nothing called upstream. The usage row records the code; the pauses go to
+ * the exhaustion log so an orchestrator answers the same 429 when none of its routers can serve.
+ */
+function blockForProviderPause(ctx: ProxyContext, err: ProviderLimitPausedError): ShortCircuit<ProxyResult> {
+  ctx.noModelsError = 'provider_limit_paused' // usage.finalize records it
+  ctx.noModelsStatus = 429
+  exhaustionOf(ctx).recordPauses(err.paused)
+  ctx.result = providerPauseAnswer(ctx.protocol === 'anthropic' ? 'anthropic' : 'openai', err.paused)
+  return shortCircuit(ctx.result)
 }
 
 /** No destination satisfies the privacy requirements: the lane's own 503 shape, never a substitution. */
@@ -159,6 +173,8 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
           if (resilienceExcluded) exhaustionOf(ctx).recordCooldowns(resilienceExcluded)
           setCallDecision(ctx, callDecision)
         } catch (err) {
+          // Like a privacy refusal, never a raw-forward fallback: the client gets the provider-limit 429 (ROUT-1089).
+          if (err instanceof ProviderLimitPausedError) return blockForProviderPause(ctx, err)
           const message = err instanceof Error ? err.message : String(err)
           if (message.startsWith('no_privacy_eligible_models')) return blockForPrivacy(ctx)
           if (NO_ELIGIBLE_CANDIDATE_PREFIXES.some((prefix) => message.startsWith(prefix))) {
@@ -190,6 +206,7 @@ function makePrepare(resilienceStore: ResilienceStore | undefined): Processor<Pr
         if (resilienceExcluded) exhaustionOf(ctx).recordCooldowns(resilienceExcluded)
         setCallDecision(ctx, callDecision)
       } catch (err) {
+        if (err instanceof ProviderLimitPausedError) return blockForProviderPause(ctx, err)
         const message = err instanceof Error ? err.message : String(err)
         if (message.startsWith('model_not_available')) {
           // The client named a model this router does not serve: the protocol's own not-found error.

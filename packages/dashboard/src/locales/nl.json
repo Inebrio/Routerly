@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget - hoog quotumverbruik"
+        "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
+        "quotaRateExceeded": "Quotatempo overschreden",
+        "cacheWritesExceeded": "Cacheschrijfacties overschreden"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
       "removeChannelConfirm": "Kanaal verwijderen?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "Om dit te wijzigen is de machtiging „{{permission}}” nodig.",
         "inhibitCostlierModels": "Duurdere modellen",
         "inhibitCostlierModelsHint": "Aan: modellen die duurder zijn dan het door de client gevraagde model vallen af, uitwijkmodellen inbegrepen.",
-        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen"
+        "inhibitCostlierModelsToggle": "Serveren van een duurder model verhinderen",
+        "usageAlerts": {
+          "title": "Verbruiksmeldingen",
+          "hint": "De tokenmelding voor quota telt elk UTC-uur; de andere twee bekijken elke minuut de laatste 60 minuten.",
+          "rateToggle": "Quotatokens in de laatste 60 minuten",
+          "rateHint": "Gewogen tokens op quotamodellen in een glijdend venster van 60 minuten.",
+          "cacheToggle": "Cacheschrijfacties per bericht",
+          "cacheHint": "Gemiddeld aantal cache-schrijftokens per verzoek in de laatste 60 minuten.",
+          "rateTokens": "Quotatokens per 60 minuten",
+          "rateTokensInvalid": "Voer een geheel aantal tokens in, minimaal 1.",
+          "cacheTokens": "Cache-schrijftokens per bericht",
+          "cacheTokensInvalid": "Voer een geheel aantal tokens per bericht in, minimaal 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Gestopt door een inhoudsfilter",
         "refusal": "Geweigerd",
         "stop_sequence": "Stopreeks bereikt"
-      }
+      },
+      "notServed": "Geen model aangeroepen: {{cause}}"
     },
     "breakdown": {
       "label": "Ranglijst per",
@@ -4350,6 +4365,11 @@
       "loadFailed": "De ranglijst kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
       "empty": "Geen aanroepen in deze periode.",
       "tokenRemoved": "Verwijderde token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limiet van de provider: verbinding gepauzeerd",
+      "no_models_available": "Geen model beschikbaar",
+      "all_models_excluded_by_policies": "Alle modellen uitgesloten door het beleid"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Herstel zoals opgegeven door de provider",
         "retry-after": "Retry-After van de aanbieder",
         "backoff": "Progressieve wachttijd"
-      }
+      },
+      "exhaustedTitle": "Geen model beschikbaar: limiet van de provider",
+      "resetsAt": "Herstel om",
+      "retryAfter": "Retry-After naar de client gestuurd: {{seconds}} s",
+      "clientMessage": "Bericht aan de client"
     }
   }
 }

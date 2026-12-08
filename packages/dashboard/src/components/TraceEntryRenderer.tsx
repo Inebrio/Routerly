@@ -39,6 +39,11 @@ export function localizeRuleText(t: TFunction, text: string): string {
     `${lead}${type === 'injection' ? t('common.trace.promptInjection') : ruleTypeName(t, type)}: `);
 }
 
+/** Routerly's own error code of a usage row (e.g. `provider_limit_paused`) in words; an unknown code or a provider's text stays as it is. */
+export function errorCodeLabel(t: TFunction, text: string): string {
+  return /^[a-z_]+$/.test(text) ? t(`usage.errorCodes.${text}`, { defaultValue: text }) : text;
+}
+
 /** The side a rule covers (Request, Response, both), with the Security tab's words. Empty for an unknown target. */
 function ruleSide(t: TFunction, target: unknown): string {
   return ruleSideText((k, d) => t(k, { defaultValue: d }), { target } as GuardrailRule);
@@ -497,6 +502,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   // Resilience (ROUT-1086): a routing call not made because the model is cooling down, and the candidates a cooldown excluded.
   const isResilienceBlocked = e.message === 'resilience:blocked';
   const isResilienceExcluded = e.message === 'resilience:excluded';
+  // ROUT-1089: every candidate paused by a limit its provider declared, nothing called, 429 to the client.
+  const isResilienceExhausted = e.message === 'resilience:exhausted';
   const isPrivacyChecked = e.message === 'privacy:checked';
   const isPrivacyBlocked = e.message === 'privacy:blocked';
   const isPromotionGuard = e.message === 'router:promotion-guard';
@@ -521,7 +528,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isSelfTitled = isRecap || isCacheEmbedding || isCacheHit || isCacheMiss || isGuardrailTriggered
     || isGuardrailEvaluated || isGuardrailInjected || isPiiScrubbed || isPiiEvaluated
     || isOptimizerStep || isOptimizerCache || isCompactorCheck || isCompactorStep || isRewrite || isBudgetChecked || isEgressSent || isCallConfig
-    || isResilienceBlocked || isResilienceExcluded
+    || isResilienceBlocked || isResilienceExcluded || isResilienceExhausted
     || isPrivacyRouter || isPrivacyChecked || isPrivacyBlocked || isQuotaReserve || isDemotes || isCompat || isFallback || isQuotaModel || isQuotaSelected || isPolicyResult || isDecisionCall || isDecisionPolicy || isLlmPolicy || toolLoop !== null || cacheAffinity !== null || isPromotionGuard
     || isAuxiliary || isAuxiliaryAbstention || isAuxiliaryRule;
 
@@ -1286,6 +1293,27 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               <LimitPills limit={x.limit} />
             </div>
           ))}
+        </Box>
+
+      ) : isResilienceExhausted ? (
+        <Box color="#ef4444" title={t('resilience.trace.exhaustedTitle')}>
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- trace details are untyped */}
+          {Array.isArray(e.details?.paused) && (e.details.paused as any[]).map((p: any, i: number) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', fontSize: '0.78rem' }}>
+              <Pill text={String(p.connection)} color="#ef4444" />
+              <Pill text={String(p.modelId)} color="#94a3b8" />
+              {typeof p.until === 'number' && (
+                <span style={{ color: 'var(--text-muted)' }}>{t('resilience.trace.resetsAt')} <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{new Date(p.until).toLocaleString()}</span></span>
+              )}
+              <LimitPills limit={{ window: p.window, origin: p.origin }} />
+            </div>
+          ))}
+          {typeof e.details?.retryAfter === 'number' && (
+            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('resilience.trace.retryAfter', { seconds: String(e.details.retryAfter) })}</div>
+          )}
+          {typeof e.details?.message === 'string' && (
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('resilience.trace.clientMessage')}: <span className="mono">{e.details.message}</span></div>
+          )}
         </Box>
 
       ) : isPromotionGuard ? (

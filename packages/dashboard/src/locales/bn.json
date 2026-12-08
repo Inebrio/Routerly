@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি"
+        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
+        "quotaRateExceeded": "কোটার হার ছাড়িয়েছে",
+        "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "এটি বদলাতে «{{permission}}» অনুমতি লাগবে।",
         "inhibitCostlierModels": "বেশি দামি মডেল",
         "inhibitCostlierModelsHint": "চালু: ক্লায়েন্টের চাওয়া মডেলের চেয়ে দামি মডেল, ফলব্যাকসহ, বাদ দেওয়া হয়।",
-        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন"
+        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন",
+        "usageAlerts": {
+          "title": "ব্যবহার সতর্কতা",
+          "hint": "কোটা টোকেন সতর্কতা প্রতিটি UTC ঘণ্টা গোনে; অন্য দুটি শেষ 60 মিনিট নজরে রাখে এবং প্রতি মিনিটে যাচাই হয়।",
+          "rateToggle": "শেষ 60 মিনিটে কোটা টোকেন",
+          "rateHint": "কোটা মডেলে 60 মিনিটের চলমান উইন্ডোতে ভারিত টোকেন।",
+          "cacheToggle": "প্রতি বার্তায় ক্যাশে লেখা",
+          "cacheHint": "শেষ 60 মিনিটে প্রতি অনুরোধে ক্যাশে লেখা গড় টোকেন।",
+          "rateTokens": "প্রতি 60 মিনিটে কোটা টোকেন",
+          "rateTokensInvalid": "টোকেনের একটি পূর্ণ সংখ্যা লিখুন, কমপক্ষে 1।",
+          "cacheTokens": "প্রতি বার্তায় ক্যাশে লেখা টোকেন",
+          "cacheTokensInvalid": "প্রতি বার্তায় টোকেনের একটি পূর্ণ সংখ্যা লিখুন, কমপক্ষে 1।"
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "কনটেন্ট ফিল্টার থামিয়েছে",
         "refusal": "প্রত্যাখ্যাত",
         "stop_sequence": "স্টপ সিকোয়েন্সে পৌঁছেছে"
-      }
+      },
+      "notServed": "কোনো মডেল কল করা হয়নি: {{cause}}"
     },
     "breakdown": {
       "label": "র‍্যাংকিং অনুযায়ী",
@@ -4350,6 +4365,11 @@
       "loadFailed": "র‍্যাংকিং পড়া যায়নি ({{error}}): মানগুলো অজানা।",
       "empty": "এই সময়কালে কোনো কল নেই।",
       "tokenRemoved": "সরানো টোকেন"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "প্রদানকারীর সীমা: সংযোগ বিরতিতে",
+      "no_models_available": "কোনো মডেল উপলভ্য নেই",
+      "all_models_excluded_by_policies": "নীতিগুলি সব মডেল বাদ দিয়েছে"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "প্রোভাইডার দ্বারা ঘোষিত পুনরুদ্ধার",
         "retry-after": "প্রোভাইডার থেকে Retry-After",
         "backoff": "ক্রমবর্ধমান অপেক্ষা"
-      }
+      },
+      "exhaustedTitle": "কোনো মডেল উপলভ্য নেই: প্রদানকারীর সীমা",
+      "resetsAt": "রিসেটের সময়",
+      "retryAfter": "ক্লায়েন্টকে পাঠানো Retry-After: {{seconds}} সে",
+      "clientMessage": "ক্লায়েন্টের জন্য বার্তা"
     }
   }
 }

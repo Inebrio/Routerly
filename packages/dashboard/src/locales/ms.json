@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi"
+        "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi",
+        "quotaRateExceeded": "Anggaran – Kadar kuota melebihi had",
+        "cacheWritesExceeded": "Anggaran – Tulisan cache melebihi had"
       },
       "removeChannelTooltip": "Hapus saluran",
       "removeChannelConfirm": "Hapus saluran?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "Untuk mengubahnya kebenaran «{{permission}}» diperlukan.",
         "inhibitCostlierModels": "Model yang lebih mahal",
         "inhibitCostlierModelsHint": "Hidup: model yang lebih mahal daripada yang diminta klien dikecualikan, termasuk sandaran.",
-        "inhibitCostlierModelsToggle": "Halang penyajian model yang lebih mahal"
+        "inhibitCostlierModelsToggle": "Halang penyajian model yang lebih mahal",
+        "usageAlerts": {
+          "title": "Amaran penggunaan",
+          "hint": "Amaran token kuota mengira setiap jam UTC; dua lagi memantau 60 minit terakhir, disemak setiap minit.",
+          "rateToggle": "Token kuota dalam 60 minit terakhir",
+          "rateHint": "Token berwajaran pada model berkuota dalam tetingkap gelongsor 60 minit.",
+          "cacheToggle": "Tulisan cache setiap mesej",
+          "cacheHint": "Purata token yang ditulis ke cache setiap permintaan dalam 60 minit terakhir.",
+          "rateTokens": "Token kuota setiap 60 minit",
+          "rateTokensInvalid": "Masukkan bilangan token nombor bulat, sekurang-kurangnya 1.",
+          "cacheTokens": "Token yang ditulis ke cache setiap mesej",
+          "cacheTokensInvalid": "Masukkan bilangan token setiap mesej nombor bulat, sekurang-kurangnya 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Dihentikan oleh penapis kandungan",
         "refusal": "Ditolak",
         "stop_sequence": "Mencapai jujukan henti"
-      }
+      },
+      "notServed": "Tiada model dipanggil: {{cause}}"
     },
     "breakdown": {
       "label": "Kedudukan mengikut",
@@ -4350,6 +4365,11 @@
       "loadFailed": "Kedudukan tidak dapat dibaca ({{error}}): nilai tidak diketahui.",
       "empty": "Tiada panggilan dalam tempoh ini.",
       "tokenRemoved": "Token dibuang"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Had pembekal: sambungan dijeda",
+      "no_models_available": "Tiada model tersedia",
+      "all_models_excluded_by_policies": "Semua model dikecualikan oleh dasar"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Pemulihan dinyatakan oleh penyedia",
         "retry-after": "Retry-After daripada penyedia",
         "backoff": "Penundaan berperingkat"
-      }
+      },
+      "exhaustedTitle": "Tiada model tersedia: had pembekal",
+      "resetsAt": "Ditetapkan semula pada",
+      "retryAfter": "Retry-After dihantar kepada klien: {{seconds}} s",
+      "clientMessage": "Mesej kepada klien"
     }
   }
 }

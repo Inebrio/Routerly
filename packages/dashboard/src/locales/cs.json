@@ -1553,7 +1553,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty"
+        "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty",
+        "quotaRateExceeded": "Rozpočet – Tempo kvóty překročeno",
+        "cacheWritesExceeded": "Rozpočet – Zápisy do mezipaměti překročeny"
       },
       "removeChannelTooltip": "Odstranit kanál",
       "removeChannelConfirm": "Odstranit kanál?",
@@ -2268,7 +2270,19 @@
         "inhibitCacheRewritesNoPermission": "Ke změně je potřeba oprávnění „{{permission}}“.",
         "inhibitCostlierModels": "Dražší modely",
         "inhibitCostlierModelsHint": "Zapnuto: modely dražší než ten, který klient požadoval, se vynechávají, včetně záložních.",
-        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem"
+        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem",
+        "usageAlerts": {
+          "title": "Upozornění na spotřebu",
+          "hint": "Upozornění na tokeny kvóty počítá každou hodinu UTC; další dvě sledují posledních 60 minut, kontrolováno každou minutu.",
+          "rateToggle": "Tokeny kvóty za posledních 60 minut",
+          "rateHint": "Vážené tokeny u modelů s kvótou v klouzavém 60minutovém okně.",
+          "cacheToggle": "Zápisy do mezipaměti na zprávu",
+          "cacheHint": "Průměrné tokeny zapsané do mezipaměti na požadavek za posledních 60 minut.",
+          "rateTokens": "Tokeny kvóty za 60 minut",
+          "rateTokensInvalid": "Zadejte celé číslo tokenů, alespoň 1.",
+          "cacheTokens": "Tokeny zapsané do mezipaměti na zprávu",
+          "cacheTokensInvalid": "Zadejte celé číslo tokenů na zprávu, alespoň 1."
+        }
       }
     },
     "orchestrator": {
@@ -4337,7 +4351,8 @@
         "content_filter": "Zastaveno filtrem obsahu",
         "refusal": "Odmítnuto",
         "stop_sequence": "Dosažena zastavovací sekvence"
-      }
+      },
+      "notServed": "Nebyl volán žádný model: {{cause}}"
     },
     "breakdown": {
       "label": "Pořadí podle",
@@ -4352,6 +4367,11 @@
       "loadFailed": "Pořadí se nepodařilo načíst ({{error}}): hodnoty jsou neznámé.",
       "empty": "V tomto období nejsou žádná volání.",
       "tokenRemoved": "Odstraněný token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit poskytovatele: připojení pozastaveno",
+      "no_models_available": "Žádný model není k dispozici",
+      "all_models_excluded_by_policies": "Všechny modely vyloučeny zásadami"
     }
   },
   "cacheQuota": {
@@ -5828,7 +5848,11 @@
         "provider": "Obnovení deklarované poskytovatelem",
         "retry-after": "Retry-After od poskytovatele",
         "backoff": "Postupné čekání"
-      }
+      },
+      "exhaustedTitle": "Žádný model není k dispozici: limit poskytovatele",
+      "resetsAt": "Obnovení v",
+      "retryAfter": "Retry-After odeslaný klientovi: {{seconds}} s",
+      "clientMessage": "Zpráva pro klienta"
     }
   }
 }

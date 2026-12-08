@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त"
+        "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त",
+        "quotaRateExceeded": "बजेट – कोटा दर ओलांडला",
+        "cacheWritesExceeded": "बजेट – कॅशे लेखन मर्यादा ओलांडली"
       },
       "removeChannelTooltip": "चॅनल काढून टाका",
       "removeChannelConfirm": "चॅनल काढून टाकायचा?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "हे बदलण्यासाठी «{{permission}}» परवानगी हवी.",
         "inhibitCostlierModels": "महागडे मॉडेल",
         "inhibitCostlierModelsHint": "चालू: क्लायंटने मागितलेल्या मॉडेलपेक्षा महागडे मॉडेल, फॉलबॅकसह, वगळले जातात.",
-        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा"
+        "inhibitCostlierModelsToggle": "महागडे मॉडेल देण्यास प्रतिबंध करा",
+        "usageAlerts": {
+          "title": "वापर सूचना",
+          "hint": "कोटा टोकन सूचना प्रत्येक UTC तास मोजते; इतर दोन मागील 60 मिनिटांवर लक्ष ठेवतात आणि दर मिनिटाला तपासल्या जातात.",
+          "rateToggle": "मागील 60 मिनिटांतील कोटा टोकन",
+          "rateHint": "कोटा मॉडेल्सवरील 60 मिनिटांच्या सरकत्या खिडकीतील भारित टोकन.",
+          "cacheToggle": "प्रति संदेश कॅशे लेखन",
+          "cacheHint": "मागील 60 मिनिटांत प्रति विनंती कॅशेमध्ये लिहिलेले सरासरी टोकन.",
+          "rateTokens": "प्रति 60 मिनिटे कोटा टोकन",
+          "rateTokensInvalid": "टोकनची पूर्ण संख्या टाका, किमान 1.",
+          "cacheTokens": "प्रति संदेश कॅशेमध्ये लिहिलेले टोकन",
+          "cacheTokensInvalid": "प्रति संदेश टोकनची पूर्ण संख्या टाका, किमान 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "कंटेंट फिल्टरने थांबवले",
         "refusal": "नाकारले",
         "stop_sequence": "थांबवण्याचा क्रम गाठला"
-      }
+      },
+      "notServed": "कोणतेही मॉडेल कॉल केले नाही: {{cause}}"
     },
     "breakdown": {
       "label": "यानुसार क्रमवारी",
@@ -4350,6 +4365,11 @@
       "loadFailed": "क्रमवारी वाचता आली नाही ({{error}}): मूल्ये अज्ञात आहेत.",
       "empty": "या कालावधीत कोणतेही कॉल नाहीत.",
       "tokenRemoved": "काढलेला टोकन"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "प्रदात्याची मर्यादा: कनेक्शन थांबवले",
+      "no_models_available": "कोणतेही मॉडेल उपलब्ध नाही",
+      "all_models_excluded_by_policies": "धोरणांनी सर्व मॉडेल वगळले"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "प्रोव्हायडरने घोषित केलेले स्रोत",
         "retry-after": "प्रोव्हायडरकडून Retry-After",
         "backoff": "प्रगतीशील प्रतीक्षा"
-      }
+      },
+      "exhaustedTitle": "कोणतेही मॉडेल उपलब्ध नाही: प्रदात्याची मर्यादा",
+      "resetsAt": "रीसेटची वेळ",
+      "retryAfter": "क्लायंटला पाठवलेले Retry-After: {{seconds}} से",
+      "clientMessage": "क्लायंटसाठी संदेश"
     }
   }
 }

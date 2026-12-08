@@ -242,7 +242,14 @@ function setOrchestratorExhausted(ctx: ProxyContext): void {
   const generic = ctx.protocol === 'anthropic'
     ? 'All orchestrator candidate routers are budget-exhausted or unavailable.'
     : 'All orchestrator candidate routers failed or are budget-exhausted.';
-  ctx.result = exhaustionOf(ctx).decide(ctx.protocol, generic);
+  const log = exhaustionOf(ctx);
+  const answer = log.decide(ctx.protocol, generic);
+  ctx.result = answer;
+  // A child router paused by a declared provider limit leaves the usage error row of the orchestrator (ROUT-1089).
+  if (log.hasPauses()) {
+    ctx.noModelsError = 'provider_limit_paused';
+    ctx.noModelsStatus = answer.status;
+  }
 }
 
 /**
@@ -447,6 +454,9 @@ export async function forwardToRouter(
       return false;
     }
     delivered.candidate = view.router;
+    // An earlier child's refusal (paused, no model) is not this request's outcome: no usage error row for it.
+    delete ctx.noModelsError;
+    delete ctx.noModelsStatus;
     return true; // success: json / stream / passthrough, byte-identical (AC2)
   }, () => {
     if (attempted > 0 && refusedForPrivacy === attempted) {

@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Quota consumption high"
+        "quotaConsumptionHigh": "Budget – Quota consumption high",
+        "quotaRateExceeded": "Budget – Quota rate exceeded",
+        "cacheWritesExceeded": "Budget – Cache writes exceeded"
       },
       "removeChannelTooltip": "Remove channel",
       "removeChannelConfirm": "Remove channel?",
@@ -2266,7 +2268,19 @@
         "quotaAlertHint": "Notifies once per UTC hour when tokens on quota models go over the threshold.",
         "quotaAlertToggle": "Notify above the threshold",
         "quotaAlertTokens": "Tokens per hour",
-        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1."
+        "quotaAlertTokensInvalid": "Enter a whole number of tokens per hour, at least 1.",
+        "usageAlerts": {
+          "title": "Consumption alerts",
+          "hint": "The quota token alert counts each UTC hour; the other two watch the last 60 minutes, checked every minute.",
+          "rateToggle": "Quota tokens in the last 60 minutes",
+          "rateHint": "Weighted tokens on quota models over a rolling 60-minute window.",
+          "cacheToggle": "Cache writes per message",
+          "cacheHint": "Average cache write tokens per request over the last 60 minutes.",
+          "rateTokens": "Quota tokens per 60 minutes",
+          "rateTokensInvalid": "Enter a whole number of tokens, at least 1.",
+          "cacheTokens": "Cache write tokens per message",
+          "cacheTokensInvalid": "Enter a whole number of tokens per message, at least 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Stopped by a content filter",
         "refusal": "Refused",
         "stop_sequence": "Reached a stop sequence"
-      }
+      },
+      "notServed": "No model called: {{cause}}"
     },
     "breakdown": {
       "label": "Ranking by",
@@ -4350,6 +4365,11 @@
       "loadFailed": "The ranking could not be read ({{error}}): the figures are unknown.",
       "empty": "No calls in this window.",
       "tokenRemoved": "Removed token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Provider limit: connection paused",
+      "no_models_available": "No model available",
+      "all_models_excluded_by_policies": "Every model excluded by the policies"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5846,11 @@
         "provider": "Restore declared by the provider",
         "retry-after": "Retry-After from the provider",
         "backoff": "Progressive wait"
-      }
+      },
+      "exhaustedTitle": "No model available: provider limit",
+      "resetsAt": "Resets at",
+      "retryAfter": "Retry-After sent to the client: {{seconds}} s",
+      "clientMessage": "Message to the client"
     }
   }
 }

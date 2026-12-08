@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक"
+        "quotaConsumptionHigh": "बजट — कोटा की खपत अधिक",
+        "quotaRateExceeded": "कोटा दर पार हुई",
+        "cacheWritesExceeded": "कैश लेखन सीमा पार हुई"
       },
       "removeChannelTooltip": "चैनल हटाएं",
       "removeChannelConfirm": "चैनल हटाएं?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "इसे बदलने के लिए अनुमति «{{permission}}» चाहिए।",
         "inhibitCostlierModels": "महँगे मॉडल",
         "inhibitCostlierModelsHint": "चालू: क्लाइंट के माँगे मॉडल से महँगे मॉडल, फ़ॉलबैक सहित, बाहर रखे जाते हैं।",
-        "inhibitCostlierModelsToggle": "महँगा मॉडल देने से रोकें"
+        "inhibitCostlierModelsToggle": "महँगा मॉडल देने से रोकें",
+        "usageAlerts": {
+          "title": "खपत अलर्ट",
+          "hint": "कोटा टोकन अलर्ट हर UTC घंटे को गिनता है; बाकी दो पिछले 60 मिनट पर नज़र रखते हैं और हर मिनट जाँचे जाते हैं।",
+          "rateToggle": "पिछले 60 मिनट में कोटा टोकन",
+          "rateHint": "कोटा मॉडलों पर 60 मिनट की खिसकती विंडो में भारित टोकन।",
+          "cacheToggle": "प्रति संदेश कैश लेखन",
+          "cacheHint": "पिछले 60 मिनट में प्रति अनुरोध कैश में लिखे गए औसत टोकन।",
+          "rateTokens": "प्रति 60 मिनट कोटा टोकन",
+          "rateTokensInvalid": "टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।",
+          "cacheTokens": "प्रति संदेश कैश में लिखे गए टोकन",
+          "cacheTokensInvalid": "प्रति संदेश टोकन की पूर्ण संख्या दर्ज करें, कम से कम 1।"
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "कंटेंट फ़िल्टर ने रोका",
         "refusal": "अस्वीकृत",
         "stop_sequence": "स्टॉप सीक्वेंस पर पहुँचा"
-      }
+      },
+      "notServed": "कोई मॉडल कॉल नहीं हुआ: {{cause}}"
     },
     "breakdown": {
       "label": "इसके अनुसार रैंकिंग",
@@ -4350,6 +4365,11 @@
       "loadFailed": "रैंकिंग पढ़ी नहीं जा सकी ({{error}}): मान अज्ञात हैं।",
       "empty": "इस अवधि में कोई कॉल नहीं।",
       "tokenRemoved": "हटाया गया टोकन"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "प्रदाता की सीमा: कनेक्शन रुका हुआ",
+      "no_models_available": "कोई मॉडल उपलब्ध नहीं",
+      "all_models_excluded_by_policies": "नीतियों ने सभी मॉडल बाहर किए"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "प्रदाता द्वारा घोषित को पुनर्स्थापित करें",
         "retry-after": "प्रदाता से Retry-After",
         "backoff": "क्रमागत प्रतीक्षा"
-      }
+      },
+      "exhaustedTitle": "कोई मॉडल उपलब्ध नहीं: प्रदाता की सीमा",
+      "resetsAt": "रीसेट का समय",
+      "retryAfter": "क्लाइंट को भेजा गया Retry-After: {{seconds}} से",
+      "clientMessage": "क्लाइंट के लिए संदेश"
     }
   }
 }

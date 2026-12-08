@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek"
+        "quotaConsumptionHigh": "Bütçe – Kota tüketimi yüksek",
+        "quotaRateExceeded": "Bütçe – Kota hızı aşıldı",
+        "cacheWritesExceeded": "Bütçe – Önbellek yazmaları aşıldı"
       },
       "removeChannelTooltip": "Kanalı kaldır",
       "removeChannelConfirm": "Kanalı kaldır?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
         "inhibitCostlierModels": "Daha pahalı modeller",
         "inhibitCostlierModelsHint": "Açık: istemcinin istediğinden daha pahalı modeller, yedekler dahil, dışarıda bırakılır.",
-        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle"
+        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle",
+        "usageAlerts": {
+          "title": "Tüketim uyarıları",
+          "hint": "Kota token uyarısı her UTC saatini sayar; diğer ikisi son 60 dakikayı her dakika kontrol ederek izler.",
+          "rateToggle": "Son 60 dakikadaki kota tokenları",
+          "rateHint": "Kotalı modellerde 60 dakikalık kayan pencerede ağırlıklı tokenlar.",
+          "cacheToggle": "Mesaj başına önbellek yazmaları",
+          "cacheHint": "Son 60 dakikada istek başına ortalama önbelleğe yazılan token.",
+          "rateTokens": "60 dakikada kota tokenı",
+          "rateTokensInvalid": "Tam sayı olarak token girin, en az 1.",
+          "cacheTokens": "Mesaj başına önbelleğe yazılan token",
+          "cacheTokensInvalid": "Mesaj başına tam sayı olarak token girin, en az 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "İçerik filtresi durdurdu",
         "refusal": "Reddedildi",
         "stop_sequence": "Durdurma dizisine ulaştı"
-      }
+      },
+      "notServed": "Hiçbir model çağrılmadı: {{cause}}"
     },
     "breakdown": {
       "label": "Şuna göre sıralama",
@@ -4350,6 +4365,11 @@
       "loadFailed": "Sıralama okunamadı ({{error}}): değerler bilinmiyor.",
       "empty": "Bu dönemde çağrı yok.",
       "tokenRemoved": "Kaldırılmış token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Sağlayıcı sınırı: bağlantı duraklatıldı",
+      "no_models_available": "Kullanılabilir model yok",
+      "all_models_excluded_by_policies": "Tüm modeller politikalarca hariç tutuldu"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Sağlayıcı tarafından beyan edilen geri yükleme",
         "retry-after": "Sağlayıcıdan gelen Retry-After",
         "backoff": "Kademeli bekleme"
-      }
+      },
+      "exhaustedTitle": "Kullanılabilir model yok: sağlayıcı sınırı",
+      "resetsAt": "Sıfırlanma",
+      "retryAfter": "İstemciye gönderilen Retry-After: {{seconds}} sn",
+      "clientMessage": "İstemciye mesaj"
     }
   }
 }

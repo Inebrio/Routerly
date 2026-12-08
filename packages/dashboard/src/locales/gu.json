@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ"
+        "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ",
+        "quotaRateExceeded": "બજેટ – ક્વોટા દર વટાવ્યો",
+        "cacheWritesExceeded": "બજેટ – કેશ લેખન મર્યાદા વટાવી"
       },
       "removeChannelTooltip": "ચેનલ દૂર કરો",
       "removeChannelConfirm": "ચેનલ દૂર કરો?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "આ બદલવા માટે «{{permission}}» પરવાનગી જોઈએ.",
         "inhibitCostlierModels": "મોંઘા મોડલ",
         "inhibitCostlierModelsHint": "ચાલુ: ક્લાયન્ટે માંગેલા મોડલ કરતાં મોંઘા મોડલ, ફોલબેક સહિત, બાકાત રખાય છે.",
-        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો"
+        "inhibitCostlierModelsToggle": "મોંઘું મોડલ આપવાનું અટકાવો",
+        "usageAlerts": {
+          "title": "વપરાશ ચેતવણીઓ",
+          "hint": "ક્વોટા ટોકન ચેતવણી દરેક UTC કલાક ગણે છે; બાકીની બે છેલ્લી 60 મિનિટ પર નજર રાખે છે અને દર મિનિટે તપાસાય છે.",
+          "rateToggle": "છેલ્લી 60 મિનિટમાં ક્વોટા ટોકન",
+          "rateHint": "ક્વોટા મોડેલ પર 60 મિનિટની સરકતી વિન્ડોમાં ભારિત ટોકન.",
+          "cacheToggle": "પ્રતિ સંદેશ કેશ લેખન",
+          "cacheHint": "છેલ્લી 60 મિનિટમાં પ્રતિ વિનંતી કેશમાં લખાયેલા સરેરાશ ટોકન.",
+          "rateTokens": "પ્રતિ 60 મિનિટ ક્વોટા ટોકન",
+          "rateTokensInvalid": "ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછું 1.",
+          "cacheTokens": "પ્રતિ સંદેશ કેશમાં લખાયેલા ટોકન",
+          "cacheTokensInvalid": "પ્રતિ સંદેશ ટોકનની પૂર્ણ સંખ્યા દાખલ કરો, ઓછામાં ઓછું 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "કન્ટેન્ટ ફિલ્ટરે અટકાવ્યું",
         "refusal": "નકારાયું",
         "stop_sequence": "સ્ટોપ સિક્વન્સ પર પહોંચ્યો"
-      }
+      },
+      "notServed": "કોઈ મોડેલ કૉલ થયું નથી: {{cause}}"
     },
     "breakdown": {
       "label": "આના આધારે ક્રમ",
@@ -4350,6 +4365,11 @@
       "loadFailed": "ક્રમ વાંચી શકાયો નથી ({{error}}): મૂલ્યો અજ્ઞાત છે.",
       "empty": "આ સમયગાળામાં કોઈ કૉલ નથી.",
       "tokenRemoved": "દૂર કરેલ ટોકન"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "પ્રદાતાની મર્યાદા: કનેક્શન થોભાવેલ",
+      "no_models_available": "કોઈ મોડેલ ઉપલબ્ધ નથી",
+      "all_models_excluded_by_policies": "નીતિઓએ બધા મોડેલ બાકાત કર્યા"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "પ્રોવાઈડર દ્વારા જાહેર કરેલ પુનઃસ્થાપન",
         "retry-after": "પ્રોવાઈડર દ્વારા Retry-After",
         "backoff": "પ્રગતિશીલ રાહ"
-      }
+      },
+      "exhaustedTitle": "કોઈ મોડેલ ઉપલબ્ધ નથી: પ્રદાતાની મર્યાદા",
+      "resetsAt": "રીસેટનો સમય",
+      "retryAfter": "ક્લાયન્ટને મોકલેલ Retry-After: {{seconds}} સે",
+      "clientMessage": "ક્લાયન્ટ માટે સંદેશ"
     }
   }
 }

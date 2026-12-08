@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budsjett - høyt kvoteforbruk"
+        "quotaConsumptionHigh": "Budsjett - høyt kvoteforbruk",
+        "quotaRateExceeded": "Kvotetempo overskredet",
+        "cacheWritesExceeded": "Cacheskrivinger overskredet"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "For å endre dette kreves tillatelsen «{{permission}}».",
         "inhibitCostlierModels": "Dyrere modeller",
         "inhibitCostlierModelsHint": "På: modeller som er dyrere enn den klienten ba om, utelates, også reservemodeller.",
-        "inhibitCostlierModelsToggle": "Hindre levering av en dyrere modell"
+        "inhibitCostlierModelsToggle": "Hindre levering av en dyrere modell",
+        "usageAlerts": {
+          "title": "Forbruksvarsler",
+          "hint": "Kvotetokenvarselet teller hver UTC-time; de to andre overvåker de siste 60 minuttene og sjekkes hvert minutt.",
+          "rateToggle": "Kvotetokens de siste 60 minuttene",
+          "rateHint": "Vektede tokens på kvotemodeller i et glidende 60-minutters vindu.",
+          "cacheToggle": "Cacheskrivinger per melding",
+          "cacheHint": "Gjennomsnittlige cacheskrivingstokens per forespørsel de siste 60 minuttene.",
+          "rateTokens": "Kvotetokens per 60 minutter",
+          "rateTokensInvalid": "Skriv inn et helt antall tokens, minst 1.",
+          "cacheTokens": "Cacheskrivingstokens per melding",
+          "cacheTokensInvalid": "Skriv inn et helt antall tokens per melding, minst 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Stoppet av et innholdsfilter",
         "refusal": "Avvist",
         "stop_sequence": "Nådde en stoppsekvens"
-      }
+      },
+      "notServed": "Ingen modell kalt: {{cause}}"
     },
     "breakdown": {
       "label": "Rangering etter",
@@ -4350,6 +4365,11 @@
       "loadFailed": "Rangeringen kunne ikke leses ({{error}}): verdiene er ukjente.",
       "empty": "Ingen kall i denne perioden.",
       "tokenRemoved": "Fjernet token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Leverandørens grense: tilkoblingen satt på pause",
+      "no_models_available": "Ingen modell tilgjengelig",
+      "all_models_excluded_by_policies": "Alle modeller utelukket av policyene"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Gjenoppretting angitt av leverandøren",
         "retry-after": "Prøv igjen etter leverandøren",
         "backoff": "Gradvis ventetid"
-      }
+      },
+      "exhaustedTitle": "Ingen modell tilgjengelig: leverandørens grense",
+      "resetsAt": "Tilbakestilles kl.",
+      "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
+      "clientMessage": "Melding til klienten"
     }
   }
 }

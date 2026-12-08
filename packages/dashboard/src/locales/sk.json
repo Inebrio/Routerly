@@ -1553,7 +1553,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty"
+        "quotaConsumptionHigh": "Rozpočet – Vysoká spotreba kvóty",
+        "quotaRateExceeded": "Rozpočet – Tempo kvóty prekročené",
+        "cacheWritesExceeded": "Rozpočet – Zápisy do vyrovnávacej pamäte prekročené"
       },
       "removeChannelTooltip": "Odstrániť kanál",
       "removeChannelConfirm": "Odstrániť kanál?",
@@ -2268,7 +2270,19 @@
         "inhibitCacheRewritesNoPermission": "Na zmenu je potrebné oprávnenie „{{permission}}“.",
         "inhibitCostlierModels": "Drahšie modely",
         "inhibitCostlierModelsHint": "Zapnuté: modely drahšie než ten, ktorý klient žiadal, sa vynechávajú vrátane záložných.",
-        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom"
+        "inhibitCostlierModelsToggle": "Zakázať obsluhu drahším modelom",
+        "usageAlerts": {
+          "title": "Upozornenia na spotrebu",
+          "hint": "Upozornenie na tokeny kvóty počíta každú hodinu UTC; ďalšie dve sledujú posledných 60 minút, kontrolované každú minútu.",
+          "rateToggle": "Tokeny kvóty za posledných 60 minút",
+          "rateHint": "Vážené tokeny pri modeloch s kvótou v posuvnom 60-minútovom okne.",
+          "cacheToggle": "Zápisy do vyrovnávacej pamäte na správu",
+          "cacheHint": "Priemerné tokeny zapísané do vyrovnávacej pamäte na požiadavku za posledných 60 minút.",
+          "rateTokens": "Tokeny kvóty za 60 minút",
+          "rateTokensInvalid": "Zadajte celé číslo tokenov, aspoň 1.",
+          "cacheTokens": "Tokeny zapísané do vyrovnávacej pamäte na správu",
+          "cacheTokensInvalid": "Zadajte celé číslo tokenov na správu, aspoň 1."
+        }
       }
     },
     "orchestrator": {
@@ -4337,7 +4351,8 @@
         "content_filter": "Zastavené filtrom obsahu",
         "refusal": "Odmietnuté",
         "stop_sequence": "Dosiahnutá zastavovacia sekvencia"
-      }
+      },
+      "notServed": "Nebol volaný žiadny model: {{cause}}"
     },
     "breakdown": {
       "label": "Poradie podľa",
@@ -4352,6 +4367,11 @@
       "loadFailed": "Poradie sa nepodarilo načítať ({{error}}): hodnoty sú neznáme.",
       "empty": "V tomto období nie sú žiadne volania.",
       "tokenRemoved": "Odstránený token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit poskytovateľa: pripojenie pozastavené",
+      "no_models_available": "Žiadny model nie je k dispozícii",
+      "all_models_excluded_by_policies": "Všetky modely vylúčené pravidlami"
     }
   },
   "cacheQuota": {
@@ -5827,7 +5847,11 @@
         "provider": "Poskytovateľom deklarované",
         "retry-after": "Retry-After od poskytovateľa",
         "backoff": "Postupné čakanie"
-      }
+      },
+      "exhaustedTitle": "Žiadny model nie je k dispozícii: limit poskytovateľa",
+      "resetsAt": "Obnovenie o",
+      "retryAfter": "Retry-After odoslaný klientovi: {{seconds}} s",
+      "clientMessage": "Správa pre klienta"
     }
   }
 }

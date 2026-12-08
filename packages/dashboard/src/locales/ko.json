@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "예산 - 할당량 소비 높음"
+        "quotaConsumptionHigh": "예산 - 할당량 소비 높음",
+        "quotaRateExceeded": "할당량 속도 초과",
+        "cacheWritesExceeded": "캐시 쓰기 초과"
       },
       "removeChannelTooltip": "채널 제거",
       "removeChannelConfirm": "채널을 제거하시겠어요?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "변경하려면 «{{permission}}» 권한이 필요합니다.",
         "inhibitCostlierModels": "더 비싼 모델",
         "inhibitCostlierModelsHint": "켬: 클라이언트가 요청한 모델보다 비싼 모델은 대체 모델을 포함해 제외됩니다.",
-        "inhibitCostlierModelsToggle": "더 비싼 모델 제공 금지"
+        "inhibitCostlierModelsToggle": "더 비싼 모델 제공 금지",
+        "usageAlerts": {
+          "title": "사용량 알림",
+          "hint": "할당량 토큰 알림은 UTC 1시간 단위로 집계하고, 나머지 두 알림은 최근 60분을 매분 확인합니다.",
+          "rateToggle": "최근 60분 할당량 토큰",
+          "rateHint": "할당량 모델의 가중 토큰(60분 이동 구간).",
+          "cacheToggle": "메시지당 캐시 쓰기",
+          "cacheHint": "최근 60분 동안 요청당 평균 캐시 쓰기 토큰.",
+          "rateTokens": "60분당 할당량 토큰",
+          "rateTokensInvalid": "1 이상의 정수 토큰 수를 입력하세요.",
+          "cacheTokens": "메시지당 캐시 쓰기 토큰",
+          "cacheTokensInvalid": "1 이상의 정수 메시지당 토큰 수를 입력하세요."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "콘텐츠 필터로 중지됨",
         "refusal": "거부됨",
         "stop_sequence": "중지 시퀀스에 도달"
-      }
+      },
+      "notServed": "호출된 모델 없음: {{cause}}"
     },
     "breakdown": {
       "label": "순위 기준",
@@ -4350,6 +4365,11 @@
       "loadFailed": "순위를 읽지 못했습니다 ({{error}}): 값을 알 수 없습니다.",
       "empty": "이 기간에는 호출이 없습니다.",
       "tokenRemoved": "삭제된 토큰"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "공급자 한도: 연결 일시 중지",
+      "no_models_available": "사용 가능한 모델 없음",
+      "all_models_excluded_by_policies": "정책이 모든 모델을 제외함"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "제공자에 의해 선언된 복원",
         "retry-after": "공급자의 Retry-After",
         "backoff": "점진적 대기"
-      }
+      },
+      "exhaustedTitle": "사용 가능한 모델 없음: 공급자 한도",
+      "resetsAt": "재설정 시각",
+      "retryAfter": "클라이언트에 보낸 Retry-After: {{seconds}}초",
+      "clientMessage": "클라이언트에 보낸 메시지"
     }
   }
 }

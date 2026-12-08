@@ -1552,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Orçamento - consumo de cota alto"
+        "quotaConsumptionHigh": "Orçamento - consumo de cota alto",
+        "quotaRateExceeded": "Ritmo da cota excedido",
+        "cacheWritesExceeded": "Gravações em cache excedidas"
       },
       "removeChannelTooltip": "Remover canal",
       "removeChannelConfirm": "Remover canal?",
@@ -2267,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Para alterar isto é preciso a permissão «{{permission}}».",
         "inhibitCostlierModels": "Modelos mais caros",
         "inhibitCostlierModelsHint": "Ligado: modelos mais caros que o pedido pelo cliente são excluídos, inclusive as alternativas.",
-        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro"
+        "inhibitCostlierModelsToggle": "Impedir servir um modelo mais caro",
+        "usageAlerts": {
+          "title": "Alertas de consumo",
+          "hint": "O alerta de tokens de cota conta cada hora UTC; os outros dois observam os últimos 60 minutos, verificados a cada minuto.",
+          "rateToggle": "Tokens de cota nos últimos 60 minutos",
+          "rateHint": "Tokens ponderados em modelos com cota em uma janela móvel de 60 minutos.",
+          "cacheToggle": "Gravações em cache por mensagem",
+          "cacheHint": "Média de tokens gravados em cache por requisição nos últimos 60 minutos.",
+          "rateTokens": "Tokens de cota a cada 60 minutos",
+          "rateTokensInvalid": "Digite um número inteiro de tokens, no mínimo 1.",
+          "cacheTokens": "Tokens gravados em cache por mensagem",
+          "cacheTokensInvalid": "Digite um número inteiro de tokens por mensagem, no mínimo 1."
+        }
       }
     },
     "orchestrator": {
@@ -4336,7 +4350,8 @@
         "content_filter": "Interrompido por um filtro de conteúdo",
         "refusal": "Recusado",
         "stop_sequence": "Atingiu uma sequência de parada"
-      }
+      },
+      "notServed": "Nenhum modelo chamado: {{cause}}"
     },
     "breakdown": {
       "label": "Classificação por",
@@ -4351,6 +4366,11 @@
       "loadFailed": "Não foi possível ler a classificação ({{error}}): os valores são desconhecidos.",
       "empty": "Sem chamadas neste período.",
       "tokenRemoved": "Token removido"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite do provedor: conexão pausada",
+      "no_models_available": "Nenhum modelo disponível",
+      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5846,11 @@
         "provider": "Restauração declarada pelo provedor",
         "retry-after": "Retry-After do provedor",
         "backoff": "Espera progressiva"
-      }
+      },
+      "exhaustedTitle": "Nenhum modelo disponível: limite do provedor",
+      "resetsAt": "Redefine às",
+      "retryAfter": "Retry-After enviado ao cliente: {{seconds}} s",
+      "clientMessage": "Mensagem ao cliente"
     }
   }
 }

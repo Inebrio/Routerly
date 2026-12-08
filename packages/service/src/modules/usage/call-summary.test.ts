@@ -115,6 +115,13 @@ describe('buildCallSummary', () => {
     expect('effortReason' in buildCallSummary(rec(), [], models).decision!).toBe(false);
   });
 
+  it('a call refused before any model was called is not served, whatever model the row is filed under (ROUT-1089)', () => {
+    const refused = rec({ modelId: 'cheap', outcome: 'error', errorMessage: 'provider_limit_paused', errorStatus: 429, inputTokens: 0, outputTokens: 0, cost: 0, latencyMs: 0, trace: [received, te('resilience:exhausted', { code: 'provider_limit_paused' })] });
+    expect(buildCallSummary(refused, [], models).decision?.reason).toBe('not_served');
+    // A provider error after an attempt is not a refusal.
+    expect(buildCallSummary(rec({ outcome: 'error', errorMessage: 'provider_limit_paused', trace: [attempt('cheap')] }), [], models).decision?.reason).not.toBe('not_served');
+  });
+
   it('carries no prompt or response text', () => {
     const trace = [{ ...received, content: { prompt: 'SECRET-PROMPT' } }, intake()];
     expect(JSON.stringify(buildCallSummary(rec({ trace }), [], models))).not.toContain('SECRET-PROMPT');

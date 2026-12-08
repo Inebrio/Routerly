@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { localizeRuleText } from './TraceEntryRenderer';
+import { errorCodeLabel, localizeRuleText } from './TraceEntryRenderer';
 import { Link, useSearchParams } from 'react-router-dom';
 import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
@@ -67,7 +67,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
           {ev.blockedBy && <span>{t('timeline.event.blockedBy', { rule: localizeRuleText(t, ev.blockedBy) })}</span>}
           {ev.errorStatus !== undefined && <span className="mono" data-testid="event-http-status">HTTP {ev.errorStatus}{ev.errorMessage ? ' · ' : ''}</span>}
           {ev.blockedBy && ev.errorMessage && ev.errorStatus === undefined && ' · '}
-          {ev.errorMessage}
+          {ev.errorMessage && errorCodeLabel(t, ev.errorMessage)}
         </div>
       )}
     </div>

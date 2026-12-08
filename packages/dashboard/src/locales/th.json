@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง"
+        "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง",
+        "quotaRateExceeded": "อัตราโควตาเกินกำหนด",
+        "cacheWritesExceeded": "การเขียนแคชเกินกำหนด"
       },
       "removeChannelTooltip": "ลบช่อง",
       "removeChannelConfirm": "ลบช่อง?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "หากต้องการเปลี่ยนต้องมีสิทธิ์ “{{permission}}”",
         "inhibitCostlierModels": "โมเดลที่แพงกว่า",
         "inhibitCostlierModelsHint": "เปิด: โมเดลที่แพงกว่าที่ไคลเอนต์ขอจะถูกตัดออก รวมถึงตัวสำรอง",
-        "inhibitCostlierModelsToggle": "ห้ามให้บริการด้วยโมเดลที่แพงกว่า"
+        "inhibitCostlierModelsToggle": "ห้ามให้บริการด้วยโมเดลที่แพงกว่า",
+        "usageAlerts": {
+          "title": "การแจ้งเตือนการใช้งาน",
+          "hint": "การแจ้งเตือนโทเค็นโควตานับทุกชั่วโมง UTC ส่วนอีกสองรายการเฝ้าดู 60 นาทีล่าสุดและตรวจทุกนาที",
+          "rateToggle": "โทเค็นโควตาใน 60 นาทีล่าสุด",
+          "rateHint": "โทเค็นถ่วงน้ำหนักบนโมเดลโควตาในหน้าต่างเลื่อน 60 นาที",
+          "cacheToggle": "การเขียนแคชต่อข้อความ",
+          "cacheHint": "โทเค็นเฉลี่ยที่เขียนลงแคชต่อคำขอใน 60 นาทีล่าสุด",
+          "rateTokens": "โทเค็นโควตาต่อ 60 นาที",
+          "rateTokensInvalid": "ป้อนจำนวนโทเค็นเป็นจำนวนเต็ม อย่างน้อย 1",
+          "cacheTokens": "โทเค็นที่เขียนลงแคชต่อข้อความ",
+          "cacheTokensInvalid": "ป้อนจำนวนโทเค็นต่อข้อความเป็นจำนวนเต็ม อย่างน้อย 1"
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "ตัวกรองเนื้อหาหยุดไว้",
         "refusal": "ถูกปฏิเสธ",
         "stop_sequence": "ถึงลำดับหยุด"
-      }
+      },
+      "notServed": "ไม่ได้เรียกโมเดลใด: {{cause}}"
     },
     "breakdown": {
       "label": "จัดอันดับตาม",
@@ -4350,6 +4365,11 @@
       "loadFailed": "อ่านอันดับไม่ได้ ({{error}}): ไม่ทราบค่า",
       "empty": "ไม่มีการเรียกในช่วงนี้",
       "tokenRemoved": "โทเคนที่ถูกลบ"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "ขีดจำกัดของผู้ให้บริการ: การเชื่อมต่อหยุดชั่วคราว",
+      "no_models_available": "ไม่มีโมเดลที่ใช้ได้",
+      "all_models_excluded_by_policies": "นโยบายตัดโมเดลทั้งหมดออก"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5846,11 @@
         "provider": "การกู้คืนที่ประกาศโดยผู้ให้บริการ",
         "retry-after": "Retry-After จากผู้ให้บริการ",
         "backoff": "การรอแบบค่อยๆ เพิ่ม"
-      }
+      },
+      "exhaustedTitle": "ไม่มีโมเดลที่ใช้ได้: ขีดจำกัดของผู้ให้บริการ",
+      "resetsAt": "รีเซ็ตเวลา",
+      "retryAfter": "Retry-After ที่ส่งให้ไคลเอนต์: {{seconds}} วินาที",
+      "clientMessage": "ข้อความถึงไคลเอนต์"
     }
   }
 }

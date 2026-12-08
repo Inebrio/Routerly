@@ -6,6 +6,7 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(
   ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
 }))
 vi.mock('../audit/logger.js', () => ({ logAudit: vi.fn().mockResolvedValue(undefined) }))
+vi.mock('../provider/model-test.js', async (orig) => ({ ...(await orig<typeof import('../provider/model-test.js')>()), testModelConfig: vi.fn() }))
 vi.mock('../usage/activity.js', () => ({ appendActivity: vi.fn(async () => {}), readActivity: vi.fn(async () => []) }))
 
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
@@ -21,6 +22,7 @@ import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type M
 import { mcpAuthContext } from '../../test-support/mcp-auth.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
 import { routerRevision } from '../api/revision.js'
+import { testModelConfig } from '../provider/model-test.js'
 
 /** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
 
@@ -1447,5 +1449,49 @@ describe('list_routers routingWarnings (ROUT-1112)', () => {
   it('the tool is neither listed nor callable without router:read', async () => {
     expect(await listed('blind')).not.toContain('list_routers')
     expect((await call('blind', 'list_routers')).isError).toBe(true)
+  })
+})
+
+describe('test_model on MCP (ROUT-1019)', () => {
+  const missing = { ok: false, latencyMs: 12, code: 'model_not_offered', missing: true, detail: 'model "text-embedding-x" not found' }
+
+  it('a reader runs the probe of an embedding model through testModelConfig and gets its result', async () => {
+    vi.mocked(testModelConfig).mockResolvedValue({ ok: true, latencyMs: 20, kind: 'embedding' } as never)
+    const res = await call('viewer', 'test_model', { id: 'ds-emb' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ ok: true, latencyMs: 20, kind: 'embedding' })
+    expect(vi.mocked(testModelConfig).mock.calls[0]![0]).toMatchObject({ id: 'ds-emb', capabilities: { embedding: true } })
+  })
+
+  it.each(['viewer', 'admin-model'])('%s: a probe that proves the model missing is reported and nothing is stored', async (name) => {
+    vi.mocked(testModelConfig).mockResolvedValue(missing as never)
+    const res = await call(name, 'test_model', { id: 'ds-emb' })
+    expect(JSON.parse(res.text)).toMatchObject({ ok: false, code: 'model_not_offered', missing: true })
+    expect(instances[1]).not.toHaveProperty('unavailable')
+    expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
+    expect(vi.mocked(updateConfig).mock.calls.map((c) => c[0])).not.toContain('instances')
+  })
+
+  it('a probe that throws is a failed test with a code, not a tool error', async () => {
+    vi.mocked(testModelConfig).mockRejectedValue(new Error('fetch failed'))
+    const res = await call('viewer', 'test_model', { id: 'ds-emb' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ ok: false, code: 'unreachable', detail: 'fetch failed' })
+  })
+
+  it('an unknown model and an empty id are tool errors, no probe is made', async () => {
+    const res = await call('viewer', 'test_model', { id: 'nope/none' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('Model not found')
+    expect((await call('viewer', 'test_model', { id: ' ' })).isError).toBe(true)
+    expect(testModelConfig).not.toHaveBeenCalled()
+  })
+
+  it('without model:read the tool is not listed and the call is refused, no probe is made', async () => {
+    expect(await listed('routeronly')).not.toContain('test_model')
+    const res = await call('routeronly', 'test_model', { id: 'ds-emb' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('model:read')
+    expect(testModelConfig).not.toHaveBeenCalled()
   })
 })

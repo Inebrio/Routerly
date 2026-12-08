@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Бюджет – Висока консумация на квотата"
+        "quotaConsumptionHigh": "Бюджет – Висока консумация на квотата",
+        "quotaRateExceeded": "Бюджет – Превишен темп на квотата",
+        "cacheWritesExceeded": "Бюджет – Превишени записи в кеша"
       },
       "removeChannelTooltip": "Премахване на канал",
       "removeChannelConfirm": "Премахване на канала?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "За промяна е нужно разрешението „{{permission}}“.",
         "inhibitCostlierModels": "По-скъпи модели",
         "inhibitCostlierModelsHint": "Включено: модели, по-скъпи от поискания от клиента, се изключват, включително резервните.",
-        "inhibitCostlierModelsToggle": "Забрани обслужването с по-скъп модел"
+        "inhibitCostlierModelsToggle": "Забрани обслужването с по-скъп модел",
+        "usageAlerts": {
+          "title": "Сигнали за потребление",
+          "hint": "Сигналът за токени от квота брои всеки час UTC; другите два следят последните 60 минути, проверявани всяка минута.",
+          "rateToggle": "Токени от квота за последните 60 минути",
+          "rateHint": "Претеглени токени на модели с квота в плъзгащ се 60-минутен прозорец.",
+          "cacheToggle": "Записи в кеша на съобщение",
+          "cacheHint": "Среден брой токени, записани в кеша на заявка за последните 60 минути.",
+          "rateTokens": "Токени от квота на 60 минути",
+          "rateTokensInvalid": "Въведете цяло число токени, поне 1.",
+          "cacheTokens": "Токени, записани в кеша на съобщение",
+          "cacheTokensInvalid": "Въведете цяло число токени на съобщение, поне 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "Спряно от филтър за съдържание",
         "refusal": "Отказано",
         "stop_sequence": "Достигната стоп последователност"
-      }
+      },
+      "notServed": "Не е извикан модел: {{cause}}"
     },
     "breakdown": {
       "label": "Класиране по",
@@ -4350,6 +4365,11 @@
       "loadFailed": "Класирането не можа да бъде прочетено ({{error}}): стойностите са неизвестни.",
       "empty": "Няма заявки в този период.",
       "tokenRemoved": "Премахнат токен"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Лимит на доставчика: връзката е на пауза",
+      "no_models_available": "Няма наличен модел",
+      "all_models_excluded_by_policies": "Всички модели са изключени от политиките"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "Възстановено заявено от провайдъра",
         "retry-after": "Retry-After от провайдъра",
         "backoff": "Постепенно забавяне"
-      }
+      },
+      "exhaustedTitle": "Няма наличен модел: лимит на доставчика",
+      "resetsAt": "Нулиране в",
+      "retryAfter": "Retry-After, изпратен на клиента: {{seconds}} s",
+      "clientMessage": "Съобщение до клиента"
     }
   }
 }

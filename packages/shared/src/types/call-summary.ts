@@ -5,10 +5,14 @@
  */
 import type { CallEffortReason, CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
 
-/** Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2). */
+/**
+ * Why the served model is the one that served (`not_recorded`: the call has no routing trace, e.g. a record written before 0.6.2;
+ * `not_served`: Routerly refused the call before any model was called, e.g. every model paused by a provider limit, and
+ * `servedModel` is only the router's first model the row is filed under).
+ */
 export const CALL_DECISION_REASONS = [
   'exception', 'client_model_required', 'tool_loop_model_kept', 'auxiliary_request', 'cache_affinity', 'single_candidate', 'experiment', 'orchestrator',
-  'ranking_decision_model', 'policy', 'tie', 'selector', 'fallback_after_error', 'not_recorded',
+  'ranking_decision_model', 'policy', 'tie', 'selector', 'fallback_after_error', 'not_recorded', 'not_served',
 ] as const;
 export type CallDecisionReason = (typeof CALL_DECISION_REASONS)[number];
 

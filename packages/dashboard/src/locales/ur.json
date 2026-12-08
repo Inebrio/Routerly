@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے"
+        "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے",
+        "quotaRateExceeded": "بجٹ – کوٹہ کی رفتار سے تجاوز",
+        "cacheWritesExceeded": "بجٹ – کیش لکھائی سے تجاوز"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
       "removeChannelConfirm": "چینل ہٹائیں؟",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "اسے تبدیل کرنے کے لیے اجازت «{{permission}}» درکار ہے۔",
         "inhibitCostlierModels": "مہنگے ماڈلز",
         "inhibitCostlierModelsHint": "چالو: کلائنٹ کے مانگے ہوئے ماڈل سے مہنگے ماڈلز، متبادل سمیت، خارج کر دیے جاتے ہیں۔",
-        "inhibitCostlierModelsToggle": "مہنگا ماڈل پیش کرنے سے روکیں"
+        "inhibitCostlierModelsToggle": "مہنگا ماڈل پیش کرنے سے روکیں",
+        "usageAlerts": {
+          "title": "کھپت کے انتباہات",
+          "hint": "کوٹہ ٹوکن انتباہ ہر UTC گھنٹہ گنتا ہے؛ باقی دو آخری 60 منٹ پر نظر رکھتے ہیں اور ہر منٹ جانچے جاتے ہیں۔",
+          "rateToggle": "آخری 60 منٹ میں کوٹہ ٹوکن",
+          "rateHint": "کوٹہ ماڈلز پر 60 منٹ کی متحرک ونڈو میں وزنی ٹوکن۔",
+          "cacheToggle": "فی پیغام کیش میں لکھائی",
+          "cacheHint": "آخری 60 منٹ میں فی درخواست کیش میں لکھے گئے اوسط ٹوکن۔",
+          "rateTokens": "فی 60 منٹ کوٹہ ٹوکن",
+          "rateTokensInvalid": "ٹوکنز کی مکمل تعداد درج کریں، کم از کم 1۔",
+          "cacheTokens": "فی پیغام کیش میں لکھے گئے ٹوکن",
+          "cacheTokensInvalid": "فی پیغام ٹوکنز کی مکمل تعداد درج کریں، کم از کم 1۔"
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "مواد کے فلٹر نے روکا",
         "refusal": "مسترد",
         "stop_sequence": "اسٹاپ سیکوئنس تک پہنچا"
-      }
+      },
+      "notServed": "کوئی ماڈل کال نہیں ہوا: {{cause}}"
     },
     "breakdown": {
       "label": "درجہ بندی بلحاظ",
@@ -4350,6 +4365,11 @@
       "loadFailed": "درجہ بندی نہیں پڑھی جا سکی ({{error}}): قدریں نامعلوم ہیں۔",
       "empty": "اس مدت میں کوئی کال نہیں۔",
       "tokenRemoved": "ہٹایا گیا ٹوکن"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "فراہم کنندہ کی حد: کنکشن موقوف",
+      "no_models_available": "کوئی ماڈل دستیاب نہیں",
+      "all_models_excluded_by_policies": "پالیسیوں نے تمام ماڈلز خارج کر دیے"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "پرووائیڈر کی جانب سے اعلان کردہ بحالی",
         "retry-after": "پرووائیڈر کی جانب سے Retry-After",
         "backoff": "ترقی پذیر انتظار"
-      }
+      },
+      "exhaustedTitle": "کوئی ماڈل دستیاب نہیں: فراہم کنندہ کی حد",
+      "resetsAt": "دوبارہ ترتیب کا وقت",
+      "retryAfter": "کلائنٹ کو بھیجا گیا Retry-After: {{seconds}} سیکنڈ",
+      "clientMessage": "کلائنٹ کے لیے پیغام"
     }
   }
 }

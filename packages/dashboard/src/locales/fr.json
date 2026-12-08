@@ -1552,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget - consommation de quota élevée"
+        "quotaConsumptionHigh": "Budget - consommation de quota élevée",
+        "quotaRateExceeded": "Rythme de quota dépassé",
+        "cacheWritesExceeded": "Écritures en cache dépassées"
       },
       "removeChannelTooltip": "Supprimer le canal",
       "removeChannelConfirm": "Supprimer le canal ?",
@@ -2267,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
         "inhibitCostlierModels": "Modèles plus chers",
         "inhibitCostlierModelsHint": "Activé : les modèles plus chers que celui demandé par le client sont écartés, replis compris.",
-        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher"
+        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher",
+        "usageAlerts": {
+          "title": "Alertes de consommation",
+          "hint": "L'alerte de jetons de quota compte chaque heure UTC ; les deux autres surveillent les 60 dernières minutes, vérifiées chaque minute.",
+          "rateToggle": "Jetons de quota des 60 dernières minutes",
+          "rateHint": "Jetons pondérés sur les modèles à quota, sur une fenêtre glissante de 60 minutes.",
+          "cacheToggle": "Écritures en cache par message",
+          "cacheHint": "Jetons moyens écrits en cache par requête sur les 60 dernières minutes.",
+          "rateTokens": "Jetons de quota par 60 minutes",
+          "rateTokensInvalid": "Saisissez un nombre entier de jetons, au moins 1.",
+          "cacheTokens": "Jetons écrits en cache par message",
+          "cacheTokensInvalid": "Saisissez un nombre entier de jetons par message, au moins 1."
+        }
       }
     },
     "orchestrator": {
@@ -4336,7 +4350,8 @@
         "content_filter": "Arrêté par un filtre de contenu",
         "refusal": "Refusé",
         "stop_sequence": "Séquence d'arrêt atteinte"
-      }
+      },
+      "notServed": "Aucun modèle appelé : {{cause}}"
     },
     "breakdown": {
       "label": "Classement par",
@@ -4351,6 +4366,11 @@
       "loadFailed": "Le classement n'a pas pu être lu ({{error}}) : les valeurs sont inconnues.",
       "empty": "Aucun appel dans cette période.",
       "tokenRemoved": "Token supprimé"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite du fournisseur : connexion en pause",
+      "no_models_available": "Aucun modèle disponible",
+      "all_models_excluded_by_policies": "Tous les modèles exclus par les politiques"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5846,11 @@
         "provider": "Origines déclarées par le fournisseur",
         "retry-after": "Retry-After du fournisseur",
         "backoff": "Attente progressive"
-      }
+      },
+      "exhaustedTitle": "Aucun modèle disponible : limite du fournisseur",
+      "resetsAt": "Réinitialisation à",
+      "retryAfter": "Retry-After envoyé au client : {{seconds}} s",
+      "clientMessage": "Message au client"
     }
   }
 }

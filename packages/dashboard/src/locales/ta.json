@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "பட்ஜெட் – ஒதுக்கீட்டு நுகர்வு அதிகம்"
+        "quotaConsumptionHigh": "பட்ஜெட் – ஒதுக்கீட்டு நுகர்வு அதிகம்",
+        "quotaRateExceeded": "பட்ஜெட் – ஒதுக்கீட்டு வேகம் மீறப்பட்டது",
+        "cacheWritesExceeded": "பட்ஜெட் – தற்காலிக நினைவக எழுத்துகள் மீறப்பட்டன"
       },
       "removeChannelTooltip": "சிறை அகற்றவும்",
       "removeChannelConfirm": "சிறை அகற்ற?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "இதை மாற்ற «{{permission}}» அனுமதி தேவை.",
         "inhibitCostlierModels": "விலை அதிகமான மாடல்கள்",
         "inhibitCostlierModelsHint": "இயக்கம்: கிளையன்ட் கேட்ட மாடலை விட விலை அதிகமான மாடல்கள், மாற்றுகள் உட்பட, விலக்கப்படும்.",
-        "inhibitCostlierModelsToggle": "விலை அதிகமான மாடலை வழங்குவதைத் தடு"
+        "inhibitCostlierModelsToggle": "விலை அதிகமான மாடலை வழங்குவதைத் தடு",
+        "usageAlerts": {
+          "title": "பயன்பாட்டு எச்சரிக்கைகள்",
+          "hint": "ஒதுக்கீட்டு டோக்கன் எச்சரிக்கை ஒவ்வொரு UTC மணிநேரத்தையும் கணக்கிடும்; மற்ற இரண்டும் கடைசி 60 நிமிடங்களை ஒவ்வொரு நிமிடமும் சரிபார்க்கும்.",
+          "rateToggle": "கடைசி 60 நிமிடங்களில் ஒதுக்கீட்டு டோக்கன்கள்",
+          "rateHint": "ஒதுக்கீட்டு மாதிரிகளில் 60 நிமிட நகரும் சாளரத்தில் எடையிட்ட டோக்கன்கள்.",
+          "cacheToggle": "ஒரு செய்திக்கு தற்காலிக நினைவக எழுத்துகள்",
+          "cacheHint": "கடைசி 60 நிமிடங்களில் ஒரு கோரிக்கைக்கு தற்காலிக நினைவகத்தில் எழுதிய சராசரி டோக்கன்கள்.",
+          "rateTokens": "60 நிமிடத்திற்கு ஒதுக்கீட்டு டோக்கன்கள்",
+          "rateTokensInvalid": "டோக்கன்களின் முழு எண்ணை உள்ளிடவும், குறைந்தது 1.",
+          "cacheTokens": "ஒரு செய்திக்கு தற்காலிக நினைவகத்தில் எழுதிய டோக்கன்கள்",
+          "cacheTokensInvalid": "ஒரு செய்திக்கு டோக்கன்களின் முழு எண்ணை உள்ளிடவும், குறைந்தது 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "உள்ளடக்க வடிகட்டி நிறுத்தியது",
         "refusal": "நிராகரிக்கப்பட்டது",
         "stop_sequence": "நிறுத்த வரிசையை எட்டியது"
-      }
+      },
+      "notServed": "எந்த மாதிரியும் அழைக்கப்படவில்லை: {{cause}}"
     },
     "breakdown": {
       "label": "இதன்படி தரவரிசை",
@@ -4350,6 +4365,11 @@
       "loadFailed": "தரவரிசையைப் படிக்க முடியவில்லை ({{error}}): மதிப்புகள் தெரியவில்லை.",
       "empty": "இந்தக் காலத்தில் அழைப்புகள் இல்லை.",
       "tokenRemoved": "நீக்கப்பட்ட டோக்கன்"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "வழங்குநர் வரம்பு: இணைப்பு இடைநிறுத்தப்பட்டது",
+      "no_models_available": "மாதிரி எதுவும் கிடைக்கவில்லை",
+      "all_models_excluded_by_policies": "கொள்கைகள் எல்லா மாதிரிகளையும் விலக்கின"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "provider மூலம் அறிவிக்கப்பட்டதை மீட்டமைக்கவும்",
         "retry-after": "provider மூலம் Retry-After",
         "backoff": "முன்னேற்றமான காத்திர்வு"
-      }
+      },
+      "exhaustedTitle": "மாதிரி எதுவும் கிடைக்கவில்லை: வழங்குநர் வரம்பு",
+      "resetsAt": "மீட்டமைப்பு நேரம்",
+      "retryAfter": "கிளையண்டிற்கு அனுப்பிய Retry-After: {{seconds}} வி",
+      "clientMessage": "கிளையண்டிற்கான செய்தி"
     }
   }
 }

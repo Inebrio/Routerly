@@ -1553,7 +1553,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu"
+        "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu",
+        "quotaRateExceeded": "Budżet – Przekroczono tempo limitu",
+        "cacheWritesExceeded": "Budżet – Przekroczono zapisy w pamięci podręcznej"
       },
       "removeChannelTooltip": "Usuń kanał",
       "removeChannelConfirm": "Usunąć kanał?",
@@ -2268,7 +2270,19 @@
         "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
         "inhibitCostlierModels": "Droższe modele",
         "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
-        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem"
+        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem",
+        "usageAlerts": {
+          "title": "Alerty zużycia",
+          "hint": "Alert tokenów limitu liczy każdą godzinę UTC; pozostałe dwa obserwują ostatnie 60 minut, sprawdzane co minutę.",
+          "rateToggle": "Tokeny limitu z ostatnich 60 minut",
+          "rateHint": "Ważone tokeny modeli z limitem w przesuwnym oknie 60 minut.",
+          "cacheToggle": "Zapisy w pamięci podręcznej na wiadomość",
+          "cacheHint": "Średnia liczba tokenów zapisanych w pamięci podręcznej na żądanie w ostatnich 60 minutach.",
+          "rateTokens": "Tokeny limitu na 60 minut",
+          "rateTokensInvalid": "Wpisz całkowitą liczbę tokenów, co najmniej 1.",
+          "cacheTokens": "Tokeny zapisane w pamięci podręcznej na wiadomość",
+          "cacheTokensInvalid": "Wpisz całkowitą liczbę tokenów na wiadomość, co najmniej 1."
+        }
       }
     },
     "orchestrator": {
@@ -4337,7 +4351,8 @@
         "content_filter": "Zatrzymano filtrem treści",
         "refusal": "Odmówiono",
         "stop_sequence": "Osiągnięto sekwencję zatrzymania"
-      }
+      },
+      "notServed": "Nie wywołano żadnego modelu: {{cause}}"
     },
     "breakdown": {
       "label": "Ranking według",
@@ -4352,6 +4367,11 @@
       "loadFailed": "Nie udało się odczytać rankingu ({{error}}): wartości są nieznane.",
       "empty": "Brak wywołań w tym okresie.",
       "tokenRemoved": "Usunięty token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit dostawcy: połączenie wstrzymane",
+      "no_models_available": "Brak dostępnego modelu",
+      "all_models_excluded_by_policies": "Wszystkie modele wykluczone przez zasady"
     }
   },
   "cacheQuota": {
@@ -5828,7 +5848,11 @@
         "provider": "Przywrócenie zadeklarowane przez dostawcę",
         "retry-after": "Retry-After od dostawcy",
         "backoff": "Stopniowe oczekiwanie"
-      }
+      },
+      "exhaustedTitle": "Brak dostępnego modelu: limit dostawcy",
+      "resetsAt": "Reset o",
+      "retryAfter": "Retry-After wysłany do klienta: {{seconds}} s",
+      "clientMessage": "Wiadomość do klienta"
     }
   }
 }

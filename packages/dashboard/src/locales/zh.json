@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "预算 - 配额消耗过高"
+        "quotaConsumptionHigh": "预算 - 配额消耗过高",
+        "quotaRateExceeded": "配额速率超限",
+        "cacheWritesExceeded": "缓存写入超限"
       },
       "removeChannelTooltip": "删除频道",
       "removeChannelConfirm": "删除频道？",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "要修改此项，需要“{{permission}}”权限。",
         "inhibitCostlierModels": "更昂贵的模型",
         "inhibitCostlierModelsHint": "开启：比客户端请求的模型更贵的模型将被排除，包括备用模型。",
-        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务"
+        "inhibitCostlierModelsToggle": "禁止使用更昂贵的模型提供服务",
+        "usageAlerts": {
+          "title": "消耗提醒",
+          "hint": "配额令牌提醒按每个 UTC 小时统计;另外两个提醒每分钟检查最近 60 分钟。",
+          "rateToggle": "最近 60 分钟的配额令牌",
+          "rateHint": "配额模型在 60 分钟滑动窗口内的加权令牌。",
+          "cacheToggle": "每条消息的缓存写入",
+          "cacheHint": "最近 60 分钟内每个请求平均写入缓存的令牌数。",
+          "rateTokens": "每 60 分钟配额令牌",
+          "rateTokensInvalid": "请输入整数令牌数,至少为 1。",
+          "cacheTokens": "每条消息写入缓存的令牌",
+          "cacheTokensInvalid": "请输入每条消息的整数令牌数,至少为 1。"
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "被内容过滤器停止",
         "refusal": "已拒绝",
         "stop_sequence": "达到停止序列"
-      }
+      },
+      "notServed": "未调用任何模型：{{cause}}"
     },
     "breakdown": {
       "label": "排名依据",
@@ -4350,6 +4365,11 @@
       "loadFailed": "无法读取排名（{{error}}）：数值未知。",
       "empty": "此时段没有调用。",
       "tokenRemoved": "已移除的令牌"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "提供商限额：连接已暂停",
+      "no_models_available": "无可用模型",
+      "all_models_excluded_by_policies": "所有模型均被策略排除"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "由提供商声明的来源",
         "retry-after": "来自提供商的 Retry-After",
         "backoff": "渐进式等待"
-      }
+      },
+      "exhaustedTitle": "无可用模型：提供商限额",
+      "resetsAt": "重置时间",
+      "retryAfter": "发送给客户端的 Retry-After：{{seconds}} 秒",
+      "clientMessage": "发给客户端的消息"
     }
   }
 }

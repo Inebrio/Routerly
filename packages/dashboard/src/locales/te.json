@@ -1551,7 +1551,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది"
+        "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది",
+        "quotaRateExceeded": "బడ్జెట్ – కోటా వేగం మించిపోయింది",
+        "cacheWritesExceeded": "బడ్జెట్ – కాష్ రాతలు మించిపోయాయి"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
       "removeChannelConfirm": "సరిభాగం తీసివేయండి?",
@@ -2266,7 +2268,19 @@
         "inhibitCacheRewritesNoPermission": "దీన్ని మార్చడానికి «{{permission}}» అనుమతి కావాలి.",
         "inhibitCostlierModels": "ఖరీదైన మోడళ్లు",
         "inhibitCostlierModelsHint": "ఆన్: క్లయింట్ అడిగిన మోడల్ కంటే ఖరీదైన మోడళ్లు, ఫాల్‌బ్యాక్‌లతో సహా, మినహాయించబడతాయి.",
-        "inhibitCostlierModelsToggle": "ఖరీదైన మోడల్‌ను అందించడాన్ని నిరోధించండి"
+        "inhibitCostlierModelsToggle": "ఖరీదైన మోడల్‌ను అందించడాన్ని నిరోధించండి",
+        "usageAlerts": {
+          "title": "వినియోగ హెచ్చరికలు",
+          "hint": "కోటా టోకెన్ హెచ్చరిక ప్రతి UTC గంటను లెక్కిస్తుంది; మిగిలిన రెండు చివరి 60 నిమిషాలను ప్రతి నిమిషం తనిఖీ చేస్తాయి.",
+          "rateToggle": "చివరి 60 నిమిషాల్లో కోటా టోకెన్లు",
+          "rateHint": "కోటా మోడళ్లపై 60 నిమిషాల జారే విండోలో బరువైన టోకెన్లు.",
+          "cacheToggle": "ప్రతి సందేశానికి కాష్ రాతలు",
+          "cacheHint": "చివరి 60 నిమిషాల్లో ప్రతి అభ్యర్థనకు కాష్‌లో రాసిన సగటు టోకెన్లు.",
+          "rateTokens": "ప్రతి 60 నిమిషాలకు కోటా టోకెన్లు",
+          "rateTokensInvalid": "టోకెన్ల పూర్ణ సంఖ్యను నమోదు చేయండి, కనీసం 1.",
+          "cacheTokens": "ప్రతి సందేశానికి కాష్‌లో రాసిన టోకెన్లు",
+          "cacheTokensInvalid": "ప్రతి సందేశానికి టోకెన్ల పూర్ణ సంఖ్యను నమోదు చేయండి, కనీసం 1."
+        }
       }
     },
     "orchestrator": {
@@ -4335,7 +4349,8 @@
         "content_filter": "కంటెంట్ ఫిల్టర్ ఆపింది",
         "refusal": "తిరస్కరించబడింది",
         "stop_sequence": "స్టాప్ సీక్వెన్స్‌ను చేరింది"
-      }
+      },
+      "notServed": "ఏ మోడల్‌నూ పిలవలేదు: {{cause}}"
     },
     "breakdown": {
       "label": "దీని ఆధారంగా ర్యాంకింగ్",
@@ -4350,6 +4365,11 @@
       "loadFailed": "ర్యాంకింగ్ చదవలేకపోయాం ({{error}}): విలువలు తెలియవు.",
       "empty": "ఈ కాలంలో కాల్స్ లేవు.",
       "tokenRemoved": "తొలగించిన టోకెన్"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "ప్రొవైడర్ పరిమితి: కనెక్షన్ నిలిపివేయబడింది",
+      "no_models_available": "ఏ మోడల్ అందుబాటులో లేదు",
+      "all_models_excluded_by_policies": "విధానాలు అన్ని మోడళ్లను మినహాయించాయి"
     }
   },
   "cacheQuota": {
@@ -5825,7 +5845,11 @@
         "provider": "ప్రొవైడర్ ద్వారా ప్రకటించిన మూలం పునఃస్థాపనం",
         "retry-after": "ప్రొవైడర్ నుండి Retry-After",
         "backoff": "పెరుగుతున్న వేచి ఉండటం"
-      }
+      },
+      "exhaustedTitle": "ఏ మోడల్ అందుబాటులో లేదు: ప్రొవైడర్ పరిమితి",
+      "resetsAt": "రీసెట్ సమయం",
+      "retryAfter": "క్లయింట్‌కు పంపిన Retry-After: {{seconds}} సె",
+      "clientMessage": "క్లయింట్‌కు సందేశం"
     }
   }
 }

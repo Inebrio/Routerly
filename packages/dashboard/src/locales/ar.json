@@ -1555,7 +1555,9 @@
         "quotaThresholdReached": "الميزانية – قرب حد حصة النموذج",
         "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
         "quotaReset": "الميزانية – إعادة ضبط حصة النموذج",
-        "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع"
+        "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع",
+        "quotaRateExceeded": "الميزانية – تم تجاوز وتيرة الحصة",
+        "cacheWritesExceeded": "الميزانية – تم تجاوز الكتابة في ذاكرة التخزين المؤقت"
       },
       "removeChannelTooltip": "إزالة القناة",
       "removeChannelConfirm": "إزالة القناة؟",
@@ -2270,7 +2272,19 @@
         "inhibitCacheRewritesNoPermission": "لتغيير هذا يلزم الإذن «{{permission}}».",
         "inhibitCostlierModels": "النماذج الأغلى",
         "inhibitCostlierModelsHint": "مفعّل: تُستبعد النماذج الأغلى من النموذج الذي طلبه العميل، بما فيها البدائل.",
-        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى"
+        "inhibitCostlierModelsToggle": "منع تقديم نموذج أغلى",
+        "usageAlerts": {
+          "title": "تنبيهات الاستهلاك",
+          "hint": "تنبيه رموز الحصة يحسب كل ساعة UTC؛ والتنبيهان الآخران يراقبان آخر 60 دقيقة ويُفحصان كل دقيقة.",
+          "rateToggle": "رموز الحصة في آخر 60 دقيقة",
+          "rateHint": "رموز موزونة على النماذج ذات الحصة ضمن نافذة متحركة مدتها 60 دقيقة.",
+          "cacheToggle": "عمليات الكتابة في ذاكرة التخزين المؤقت لكل رسالة",
+          "cacheHint": "متوسط الرموز المكتوبة في ذاكرة التخزين المؤقت لكل طلب في آخر 60 دقيقة.",
+          "rateTokens": "رموز الحصة لكل 60 دقيقة",
+          "rateTokensInvalid": "أدخل عددًا صحيحًا من الرموز، 1 على الأقل.",
+          "cacheTokens": "الرموز المكتوبة في ذاكرة التخزين المؤقت لكل رسالة",
+          "cacheTokensInvalid": "أدخل عددًا صحيحًا من الرموز لكل رسالة، 1 على الأقل."
+        }
       }
     },
     "orchestrator": {
@@ -4339,7 +4353,8 @@
         "content_filter": "أوقفه مرشّح المحتوى",
         "refusal": "مرفوض",
         "stop_sequence": "بلغ تسلسل التوقف"
-      }
+      },
+      "notServed": "لم يُستدعَ أي نموذج: {{cause}}"
     },
     "breakdown": {
       "label": "الترتيب حسب",
@@ -4354,6 +4369,11 @@
       "loadFailed": "تعذّرت قراءة الترتيب ({{error}}): القيم غير معروفة.",
       "empty": "لا توجد طلبات في هذه الفترة.",
       "tokenRemoved": "رمز مُزال"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "حد المزوّد: الاتصال متوقف مؤقتًا",
+      "no_models_available": "لا يتوفر أي نموذج",
+      "all_models_excluded_by_policies": "استبعدت السياسات كل النماذج"
     }
   },
   "cacheQuota": {
@@ -5829,7 +5849,11 @@
         "provider": "استعادة مُعلنة من قبل المزود",
         "retry-after": "Retry-After من المزود",
         "backoff": "انتظار تدريجي"
-      }
+      },
+      "exhaustedTitle": "لا يتوفر أي نموذج: حد المزوّد",
+      "resetsAt": "إعادة التعيين في",
+      "retryAfter": "قيمة Retry-After المرسلة إلى العميل: {{seconds}} ث",
+      "clientMessage": "رسالة إلى العميل"
     }
   }
 }

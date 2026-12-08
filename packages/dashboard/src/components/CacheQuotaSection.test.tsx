@@ -8,7 +8,7 @@ import { CacheQuotaSection } from './CacheQuotaSection';
 const t = i18n.t.bind(i18n);
 
 const metrics = (over: Partial<CacheQuotaMetrics> = {}): CacheQuotaMetrics => ({
-  hitRate: 0.5, callsWithoutCacheData: 0, requests: 4, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: 1200, requestsWithCacheWrites: 2,
+  hitRate: 0.5, callsWithoutCacheData: 0, requests: 4, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: 1200, requestsWithCacheWrites: 4,
   tasks: 2, callsWithoutTask: 0, modelSwitchesPerTask: 0.5, routingCallsPerRequest: 1.25, routingCallsWithoutTrace: 0,
   quotaCalls: 3, quotaTokens: 9000, quotaTokensLastHour: 2500, quotaTokensPeakHour: { hour: '2026-12-07T14:00:00.000Z', tokens: 4000 },
   quotaShare: 0.25, unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0, ...over,
