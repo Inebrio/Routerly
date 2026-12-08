@@ -1879,6 +1879,7 @@ function makeFakeStore(openAfter = 3) {
       return { entries, generatedAt: Date.now() }
     },
     reset() { counts.clear(); open.clear() },
+    clearCooldown: () => false,
   }
   return store
 }

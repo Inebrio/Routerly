@@ -13,13 +13,18 @@ import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
 import { updateConfigVia } from '../../test-support/update-config.js'
 import { logAudit } from '../audit/logger.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
-import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
+import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE, RESILIENCE_STORE } from '../../core/tokens.js'
+import { InMemoryResilienceStore } from '../resilience/store.js'
+import { setResilienceStore, resilienceModule } from '../resilience/index.js'
+import { apiModule } from '../api/index.js'
 import { apiRoutes } from '../api/api.js'
 import { hashToken } from '../tokens/tokens.js'
 import { mcpModule } from './index.js'
 import { mcpHttpRoutes } from './http.js'
 import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type McpDispatch } from './management-client.js'
 import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { getConnectionQuotaTool, listConnectionsTool } from './tools/config.js'
+import { resumeConnectionTool } from './tools/write.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
 import { routerRevision } from '../api/revision.js'
 import { testModelConfig } from '../provider/model-test.js'
@@ -74,9 +79,10 @@ const freshUsers = () => [
     token('admin-cache', { permissions: ['router:read', 'router:write', 'optimizers:manage'] }),
     token('admin-model', { permissions: ['model:read', 'model:write'] }),
     token('admin-profiles', { permissions: ['profiles:read', 'profiles:manage'] }),
+    token('admin-resume', { permissions: ['resilience:manage'] }),
   ]),
-  user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
-  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
+  user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] }), token('operator-resume', { permissions: ['resilience:manage'] })]),
+  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] }), token('viewer-resume', { permissions: ['resilience:manage'] })]),
   user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
   user('blind', 'blind', [token('blind')]),
   user('routeronly', 'routeronly', [token('routeronly')]),
@@ -84,6 +90,7 @@ const freshUsers = () => [
 ]
 
 let app: FastifyInstance
+let resilience: InMemoryResilienceStore
 beforeEach(async () => {
   vi.clearAllMocks()
   users = freshUsers()
@@ -98,6 +105,10 @@ beforeEach(async () => {
   const rt = { container: new ServiceContainer(), events: { emit: () => {} } as never }
   await mcpModule.register(rt as never)
   for (const t of [CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE] as Token<unknown>[]) rt.container.register(t, {} as never)
+  // the real modules: API_ROUTES registry and POST /api/resilience/reset with its store
+  await apiModule.register(rt as never)
+  await resilienceModule.register(rt as never)
+  resilience = rt.container.resolve(RESILIENCE_STORE) as InMemoryResilienceStore
   await mcpModule.start?.(rt as never)
   app = Fastify({ logger: false })
   app.decorate('kernel', { container: rt.container } as never)
@@ -105,7 +116,7 @@ beforeEach(async () => {
   await app.register(mcpHttpRoutes)
   await app.ready()
 })
-afterEach(() => app.close())
+afterEach(async () => { setResilienceStore(undefined); await app.close() })
 
 async function rpc(name: string, method: string, params: object = {}) {
   const res = await app.inject({
@@ -318,8 +329,8 @@ describe('list_connections and set_connection_quota_cost (ROUT-1061)', () => {
     const res = await call(name, 'list_connections')
     expect(res.isError).toBe(false)
     expect(JSON.parse(res.text)).toEqual([
-      { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, quotaModel: true },
-      { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, quotaModel: false, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
+      { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, quotaModel: true, pause: null, liveState: { available: true } },
+      { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, quotaModel: false, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 }, pause: null, liveState: { available: true } },
     ])
     expectNoSecrets(res.text, SECRETS)
   })
@@ -1449,6 +1460,75 @@ describe('list_routers routingWarnings (ROUT-1112)', () => {
   it('the tool is neither listed nor callable without router:read', async () => {
     expect(await listed('blind')).not.toContain('list_routers')
     expect((await call('blind', 'list_routers')).isError).toBe(true)
+  })
+})
+
+describe('get_connection_quota, resume_connection and the pause in list_connections (ROUT-1277)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+  const pauseModel = () => resilience.record({ level: 'model', id: 'ds-chat' }, { category: 'quota', resetAt: Date.now() + 600_000, origin: 'provider', window: 'unified-7d_opus' })
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the same values as the routes, without secrets', async (name) => {
+    pauseModel()
+    const quota = await call(name, 'get_connection_quota', { id: 'c-key' })
+    expect(quota.isError).toBe(false)
+    const body = JSON.parse(quota.text)
+    // the route body (windows, weights, pause) passes through unchanged, plus liveState
+    expect(Object.keys(body).sort()).toEqual(['liveState', 'pause', 'weights', 'windows'])
+    expect(body.liveState).toEqual({ available: true })
+    expect(body.weights).toHaveLength(2)
+    expect(body.pause).toEqual({ until: expect.any(String), scope: 'models', modelIds: ['ds-chat'], source: 'provider', window: 'unified-7d_opus' })
+    expectNoSecrets(quota.text, SECRETS)
+    const list = await call(name, 'list_connections')
+    expect(JSON.parse(list.text).find((c: { id: string }) => c.id === 'c-key').pause).toEqual(body.pause)
+    expectNoSecrets(list.text, SECRETS)
+  })
+
+  it('an unknown connection is an error; without connections:read the call is refused', async () => {
+    const res = await call('admin', 'get_connection_quota', { id: 'nope' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('404')
+    expect((await call('blind', 'get_connection_quota', { id: 'c-key' })).text).toContain('connections:read')
+  })
+
+  it('admin with resilience:manage resumes: the model pause ends and modelIds comes back', async () => {
+    pauseModel()
+    expect(await listed('admin-resume')).toContain('resume_connection')
+    const res = await call('admin-resume', 'resume_connection', { id: 'c-key' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ ok: true, modelIds: ['ds-chat'] })
+    expect(resilience.isAvailable({ level: 'model', id: 'ds-chat' })).toBe(true)
+    expect(actions('resilience:reset')[0]).toMatchObject({ result: 'success', details: { key: { level: 'connection', id: 'c-key' }, modelIds: ['ds-chat'] } })
+    expect((await call('admin-resume', 'resume_connection', { id: 'nope' })).isError).toBe(true)
+  })
+
+  it.each(['viewer-resume', 'operator-resume', 'admin-conn', 'admin'])('%s cannot resume: refused and the pause stays', async (name) => {
+    pauseModel()
+    expect(await listed(name)).not.toContain('resume_connection')
+    const res = await call(name, 'resume_connection', { id: 'c-key' })
+    expect(res.isError).toBe(true)
+    expect(resilience.isAvailable({ level: 'model', id: 'ds-chat' })).toBe(false)
+  })
+
+  it('on stdio: liveState false, pause omitted (never null), resume refused without touching the API', async () => {
+    const authCtx = mcpAuthContext({ transport: 'stdio', permissions: ['connections:read', 'resilience:manage'] })
+    const api = { request: vi.fn(async (_m: string, path: string) => ({ status: 200, body: path.endsWith('/quota') ? { windows: [], weights: [], pause: null } : [{ ...CONNECTIONS[1], pause: null }] })) }
+    const quota = JSON.parse(((await getConnectionQuotaTool.handler({ id: 'c-key' }, authCtx, api)).content[0] as { text: string }).text)
+    expect(quota).toEqual({ windows: [], weights: [], liveState: { available: false, reason: expect.stringContaining('stdio') } })
+    const list = JSON.parse(((await listConnectionsTool.handler({}, authCtx, api)).content[0] as { text: string }).text)
+    expect(list[0]).not.toHaveProperty('pause')
+    expect(list[0].liveState.available).toBe(false)
+    api.request.mockClear()
+    const resume = await resumeConnectionTool.handler({ id: 'c-key' }, authCtx, api)
+    expect(resume.isError).toBe(true)
+    expect((resume.content[0] as { text: string }).text).toContain('not available on stdio')
+    expect(api.request).not.toHaveBeenCalled()
+  })
+
+  it('with the resilience module off over HTTP the pause is unknown, not null', async () => {
+    const api = { request: async () => ({ status: 200, body: { windows: [], weights: [] } }) }
+    const quota = JSON.parse(((await getConnectionQuotaTool.handler({ id: 'c-key' }, mcpAuthContext(), api)).content[0] as { text: string }).text)
+    expect(quota).not.toHaveProperty('pause')
+    expect(quota.liveState).toEqual({ available: false, reason: expect.stringContaining('resilience module is off') })
   })
 })
 
