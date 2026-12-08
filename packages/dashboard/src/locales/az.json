@@ -4396,7 +4396,8 @@
         "optimizations": "Optimizasiyalar: Routerly sorğuda nə dəyişdi",
         "cost": "Xərc: nə qədər başa gəldi",
         "technical": "Texniki məlumat",
-        "parent": "Müştəri sorğusunun hissəsi"
+        "parent": "Müştəri sorğusunun hissəsi",
+        "experiment": "Təlif: hansı variant sorğunu təqdim etdi"
       },
       "summary": {
         "model": "Model",
@@ -4471,7 +4472,22 @@
         "cache_not_reported": "provider tərəfindən bildirilməyib",
         "quota_not_reported": "kvota provider tərəfindən bildirilməyib",
         "not_called": "xərc yoxdur: model çağırılmayıb",
-        "cost_unknown": "Bilinmir"
+        "cost_unknown": "Bilinmir",
+        "no_permission": "mövcud deyil: təcrübələri oxuya bilmirsiniz"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantNotRecorded": "qeyd olunmayıb",
+        "variantRouter": "Variant yönlendirici",
+        "model": "Nəticə modeli",
+        "pick": {
+          "only_variant": "Təcrübədə tək variant var.",
+          "round_robin": "Dönmədə növbəti variant.",
+          "weighted_draw": "Çəkiyə görə çəkilib.",
+          "sticky_kept": "Eyni çağırıcı variantında qalır.",
+          "sticky_first_draw": "Bu çağıranın ilk sorğusu: variant çəkilib.",
+          "sticky_no_key": "Qalmaq üçün çağırıcı kimliyi yoxdur: variant çəkilib."
+        }
       }
     },
     "breakdown": {

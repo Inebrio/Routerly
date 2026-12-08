@@ -687,7 +687,7 @@ Catalog generated from the public model lists (no key, no model call), in `/opt/
 - Date-only custom ranges of Usage use the service's local midnight (already listed under ROUT-853): the quota series of such a range starts and ends on that boundary while its buckets are UTC. Status: open.
 - Deleted badge in one language only — `usage.page.table.deleted` was the English word in 39 locales (seen on the Arabic quota table). Status: fixed in ROUT-1064.
 - Pagination total in right-to-left — the total sat against the page count («216» for «2» and «16»): `components/Pagination.tsx`. Status: fixed in ROUT-1064 (the total is a `bdi` with `marginInlineStart`).
-- Usage asks for the routers without the permission — `UsagePage` calls `getRouters()` for any caller: a custom role without `router:read` and `report:read` gets a failing `403` behind the «no permission» page (models are already guarded with `can('model:read')`). Seen on ROUT-1064. Status: open.
+- Usage asks for the routers without the permission — `UsagePage` calls `getRouters()` for any caller: a custom role without `router:read` and `report:read` gets a failing `403` behind the «no permission» page (models are already guarded with `can('model:read')`). Seen on ROUT-1064. Status: fixed in ROUT-1305 (`getRouters()` now runs only with `router:read`, test in `UsagePage.test.tsx`; seen as `403 GET /api/routers` for a role with `report:read` only).
 - Usage cards in Italian — `common.savings.tokenSub` / `in` / `out` keep «in» and «out» in `it.json`, so the Tokens card reads «414.4k in · 39.0k out · 243.1k da cache». Status: open.
 
 ## Added by ROUT-1149 (router inhibit switches, 05/12/2026)

@@ -4396,7 +4396,8 @@
         "optimizations": "Optimeringer: hvad Routerly ændrede i forespørgslen",
         "cost": "Omkostninger: hvad det kostede",
         "technical": "Tekniske data",
-        "parent": "Del af en klientforespørgsel"
+        "parent": "Del af en klientforespørgsel",
+        "experiment": "Eksperiment: hvilken variant betjente anmodningen"
       },
       "summary": {
         "model": "Model",
@@ -4471,7 +4472,22 @@
         "cache_not_reported": "Ikke rapporteret af provideren",
         "quota_not_reported": "Kvote ikke rapporteret af provideren",
         "not_called": "ingen omkostning: modellen blev ikke kaldt",
-        "cost_unknown": "ukendt"
+        "cost_unknown": "ukendt",
+        "no_permission": "ikke tilgængelig: du kan ikke læse eksperimenter"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantNotRecorded": "ikke registreret",
+        "variantRouter": "Variant router",
+        "model": "Resulterende model",
+        "pick": {
+          "only_variant": "Eksperimentet har en enkelt variant.",
+          "round_robin": "Næste variant i rotationen.",
+          "weighted_draw": "Tildelt efter vægt.",
+          "sticky_kept": "Den samme opkalder forbliver på sin variant.",
+          "sticky_first_draw": "Første anmodning fra denne opkalder: variant tildelt.",
+          "sticky_no_key": "Ingen opkalderidentitet at blive på: variant tildelt."
+        }
       }
     },
     "breakdown": {

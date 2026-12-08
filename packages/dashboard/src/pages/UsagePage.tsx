@@ -8,7 +8,7 @@ import { AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, type AuxiliaryFilter, type 
 import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, getExperiments, type UsageStats, type Router, type Model, type MaskedExperiment } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
-import { CallsList } from '../components/CallsList';
+import { CallsList, type ExperimentNames } from '../components/CallsList';
 import { UsageCallDrawer } from '../components/UsageCallBody';
 import { UsageRequestDrawer } from '../components/UsageRequestDrawer';
 import { Pagination } from '../components/Pagination';
@@ -158,7 +158,7 @@ export function UsagePage() {
   }, []);
 
   useEffect(() => {
-    getRouters().then(setRouters).catch(console.error);
+    if (can('router:read')) getRouters().then(setRouters).catch(console.error);
     // ponytail: fetch stable model list once for filter options so the dropdown
     // does not collapse when a model filter is active (server-filtered records
     // would otherwise shrink the option list)
@@ -332,6 +332,10 @@ export function UsagePage() {
 
   const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || experimentIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || statusFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = hasActiveFilters;
+  // Names for the badge of the Calls list: variant name, else its router's name; none at all without experiments:read.
+  const experimentNames = useMemo<ExperimentNames | undefined>(() => !can('experiments:read') ? undefined : Object.fromEntries(experiments.map(e => [e.id, {
+    name: e.name, variants: Object.fromEntries((e.variants ?? []).map(v => [v.id, v.name ?? routers.find(r => r.id === v.routerId)?.name ?? v.id])),
+  }])), [experiments, routers, can]);
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
   function handleModelSort(key: ModelSortKey) {
@@ -882,7 +886,7 @@ export function UsagePage() {
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} experimentIds={experimentIds} sessionId={sessionId} endUserId={endUserId}
               requestType={requestTypeFilter} auxiliary={auxiliaryFilter} cacheSwitch={cacheSwitchFilter === 'switch'} tag={tagFilter}
               kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter} status={statusFilter}
-              routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
+              routerNames={routerNames} experimentNames={experimentNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}
         {openCall

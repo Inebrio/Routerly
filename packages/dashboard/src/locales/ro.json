@@ -4397,7 +4397,8 @@
         "optimizations": "Optimizări: ce a modificat Routerly în cerere",
         "cost": "Cost: cât a costat",
         "technical": "Date tehnice",
-        "parent": "Parte dintr-o cerere a clientului"
+        "parent": "Parte dintr-o cerere a clientului",
+        "experiment": "Experiment: ce variantă a servit cererea"
       },
       "summary": {
         "model": "Model",
@@ -4472,7 +4473,22 @@
         "cache_not_reported": "Nu a fost raportat de provider",
         "quota_not_reported": "Cota nu a fost raportată de provider",
         "not_called": "Fără cost: modelul nu a fost apelat",
-        "cost_unknown": "Necunoscut"
+        "cost_unknown": "Necunoscut",
+        "no_permission": "nu este disponibil: nu poți citi experimentele"
+      },
+      "experiment": {
+        "variant": "Variantă",
+        "variantNotRecorded": "neînregistrată",
+        "variantRouter": "Variantă router",
+        "model": "Modelul rezultat",
+        "pick": {
+          "only_variant": "Experimentul are o singură variantă.",
+          "round_robin": "Următoarea variantă în rotație.",
+          "weighted_draw": "Extras prin greutate.",
+          "sticky_kept": "Același apelant rămâne pe varianta sa.",
+          "sticky_first_draw": "Prima cerere a acestui apelant: variantă extrasă.",
+          "sticky_no_key": "Nicio identitate a apelantului pentru a rămâne: variantă extrasă."
+        }
       }
     },
     "breakdown": {

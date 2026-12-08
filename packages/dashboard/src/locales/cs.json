@@ -4398,7 +4398,8 @@
         "optimizations": "Optimalizace: co Routerly změnil v požadavku",
         "cost": "Náklady: kolik to stálo",
         "technical": "Technická data",
-        "parent": "Součást klientského požadavku"
+        "parent": "Součást klientského požadavku",
+        "experiment": "Experiment: která varianta obsloužila žádost"
       },
       "summary": {
         "model": "Model",
@@ -4473,7 +4474,22 @@
         "cache_not_reported": "Neohlášeno poskytovatelem",
         "quota_not_reported": "Kvóta nebyla nahlášena poskytovatelem",
         "not_called": "Bez nákladů: model nebyl volán",
-        "cost_unknown": "Neznámo"
+        "cost_unknown": "Neznámo",
+        "no_permission": "není k dispozici: nemůžete číst experimenty"
+      },
+      "experiment": {
+        "variant": "Varianta",
+        "variantNotRecorded": "nezaznamenána",
+        "variantRouter": "Varianta routeru",
+        "model": "Výsledný model",
+        "pick": {
+          "only_variant": "Experiment má pouze jednu variantu.",
+          "round_robin": "Další varianta v rotaci.",
+          "weighted_draw": "Vytahováno podle váhy.",
+          "sticky_kept": "Stejný volající zůstává na své variantě.",
+          "sticky_first_draw": "První žádost tohoto volajícího: varianta vylosována.",
+          "sticky_no_key": "Žádná identita volajícího pro setrvání: varianta vylosována."
+        }
       }
     },
     "breakdown": {

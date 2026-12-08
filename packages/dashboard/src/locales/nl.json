@@ -4396,7 +4396,8 @@
         "optimizations": "Optimalisaties: wat Routerly in het verzoek wijzigde",
         "cost": "Kosten: wat het kostte",
         "technical": "Technische gegevens",
-        "parent": "Onderdeel van een clientverzoek"
+        "parent": "Onderdeel van een clientverzoek",
+        "experiment": "Experiment: welke variant heeft het verzoek behandeld"
       },
       "summary": {
         "model": "Model",
@@ -4471,7 +4472,22 @@
         "cache_not_reported": "Niet gerapporteerd door de provider",
         "quota_not_reported": "Quota niet gerapporteerd door de provider",
         "not_called": "Geen kosten: model niet aangeroepen",
-        "cost_unknown": "Niet bekend"
+        "cost_unknown": "Niet bekend",
+        "no_permission": "niet beschikbaar: je kunt experimenten niet lezen"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantNotRecorded": "niet vastgelegd",
+        "variantRouter": "Variant router",
+        "model": "Resulterend model",
+        "pick": {
+          "only_variant": "Het experiment heeft een enkele variant.",
+          "round_robin": "Volgende variant in de rotatie.",
+          "weighted_draw": "Getrokken op gewicht.",
+          "sticky_kept": "Dezelfde beller blijft op zijn variant.",
+          "sticky_first_draw": "Eerste verzoek van deze beller: variant getrokken.",
+          "sticky_no_key": "Geen beller identiteit om op te blijven: variant getrokken."
+        }
       }
     },
     "breakdown": {

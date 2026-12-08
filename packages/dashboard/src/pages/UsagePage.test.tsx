@@ -171,6 +171,14 @@ describe('UsagePage — experiment filter (ROUT-1021)', () => {
     expect(screen.queryByTitle('All experiments')).toBeNull();
     expect(getExperiments).not.toHaveBeenCalled();
   });
+
+  it('does not ask for the routers without router:read (no failing request)', async () => {
+    mockDenied = ['router:read'];
+    vi.mocked(getRouters).mockClear();
+    renderPage();
+    await screen.findByTitle('All models').catch(() => null);
+    expect(getRouters).not.toHaveBeenCalled();
+  });
 });
 
 describe('UsagePage — no leaderboard tab', () => {

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { CallSummary } from '@routerly/shared';
-import type { Router, UsageRecord } from '../api';
+import type { MaskedExperiment, Router, UsageRecord } from '../api';
 import { TraceLog } from './TraceLog';
 import { CallSummaryCard } from './CallSummaryCard';
-import { CostSection, DecisionSection, OptimizationsSection, ParentSection, ProviderSection, RequestSection, TechnicalSection } from './CallDetailSections';
+import { CostSection, DecisionSection, ExperimentSection, OptimizationsSection, ParentSection, ProviderSection, RequestSection, TechnicalSection } from './CallDetailSections';
 
 /** What the record alone can tell when it has no summary: the sections then say "not recorded" for the rest. */
 function legacySummary(record: UsageRecord): CallSummary {
@@ -24,18 +24,18 @@ function legacySummary(record: UsageRecord): CallSummary {
  * One usage record in full, in levels (ROUT-1298): summary, then Request, Router decision, Provider call, Optimizations,
  * Cost and Technical data, then the trace. Shared by the record page and the side panel of the Usage list (ROUT-846, ROUT-991).
  */
-export function UsageRecordDetail({ record, routers }: { record: UsageRecord; routers: Router[] }) {
+export function UsageRecordDetail({ record, routers, experiments = [] }: { record: UsageRecord; routers: Router[]; experiments?: MaskedExperiment[] }) {
   const { t } = useTranslation();
   const s = record.summary ?? legacySummary(record);
   const own = !!s.parent;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, maxWidth: 900, overflowWrap: 'anywhere' }}>
       <CallSummaryCard summary={s} />
-      {own ? <ParentSection s={s} /> : <><RequestSection s={s} /><DecisionSection s={s} record={record} /></>}
+      {own ? <ParentSection s={s} /> : <><RequestSection s={s} /><ExperimentSection s={s} routers={routers} /><DecisionSection s={s} record={record} /></>}
       <ProviderSection s={s} record={record} />
       {!own && <OptimizationsSection s={s} record={record} />}
       <CostSection s={s} record={record} />
-      <TechnicalSection s={s} record={record} routers={routers} />
+      <TechnicalSection s={s} record={record} routers={routers} experiments={experiments} />
 
       {/* Trace Log */}
       <div className="card" style={{ padding: 24 }}>

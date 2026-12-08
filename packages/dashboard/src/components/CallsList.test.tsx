@@ -331,3 +331,27 @@ describe('CallsList', () => {
       .toEqual(['routing', 'attempt', 'streaming', 'retrying', 'completing', 'working']);
   });
 });
+
+describe('experiment badge (ROUT-1305)', () => {
+  const group = (o: Record<string, unknown>) => [{
+    id: 'x1', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 10, routerId: 'r1', outcome: 'success', attempts: 1,
+    fallback: false, correlated: true, cost: null, events: [ev({ id: 'x-e1', final: true, recordId: 'xr1' })], ...o,
+  }];
+  const names = { ex1: { name: 'Prompt test', variants: { v1: 'Cheap' } } };
+  const badge = async (g: unknown[], experimentNames?: typeof names) => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData(g) as never);
+    renderPage({ experimentNames });
+    return (await screen.findByTestId('experiment-badge')).textContent;
+  };
+  it('names the experiment and the variant', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v1' }), names)).toBe('Experiment · Prompt test · Cheap'); });
+  it('a variant gone shows its id', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v9' }), names)).toBe('Experiment · Prompt test · v9'); });
+  it('a record with no variant shows the experiment only', async () => { expect(await badge(group({ experimentId: 'ex1' }), names)).toBe('Experiment · Prompt test'); });
+  it('a deleted experiment shows its id', async () => { expect(await badge(group({ experimentId: 'exX', experimentVariantId: 'v1' }), names)).toBe('Experiment · exX (deleted) · v1'); });
+  it('without experiments:read it only says Experiment', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v1' }))).toBe('Experiment'); });
+  it('a call with no experiment has no badge', async () => {
+    vi.mocked(getTimeline).mockResolvedValue(makeData(group({})) as never);
+    renderPage({ experimentNames: names });
+    await screen.findByTestId('timeline-group');
+    expect(screen.queryByTestId('experiment-badge')).toBeNull();
+  });
+});

@@ -4396,7 +4396,8 @@
         "optimizations": "Optimizasyonlar: Routerly'nin istekte neyi değiştirdiği",
         "cost": "Maliyet: ne kadar tuttuğu",
         "technical": "Teknik veriler",
-        "parent": "İstemci isteğinin parçası"
+        "parent": "İstemci isteğinin parçası",
+        "experiment": "Deney: hangi varyant isteği karşıladı"
       },
       "summary": {
         "model": "Model",
@@ -4471,7 +4472,22 @@
         "cache_not_reported": "Provider tarafından raporlanmadı",
         "quota_not_reported": "Provider tarafından kota raporlanmadı",
         "not_called": "Ücret yok: model çağrılmadı",
-        "cost_unknown": "Bilinmiyor"
+        "cost_unknown": "Bilinmiyor",
+        "no_permission": "mevcut değil: deneyleri okuyamazsınız"
+      },
+      "experiment": {
+        "variant": "Varyant",
+        "variantNotRecorded": "kaydedilmedi",
+        "variantRouter": "Varyant router",
+        "model": "Sonuç modeli",
+        "pick": {
+          "only_variant": "Deneyde tek bir varyant var.",
+          "round_robin": "Dönüşteki bir sonraki varyant.",
+          "weighted_draw": "Ağırlığa göre çekildi.",
+          "sticky_kept": "Aynı arayıcı kendi varyantında kalır.",
+          "sticky_first_draw": "Bu arayıcının ilk isteği: varyant çekildi.",
+          "sticky_no_key": "Kalacak bir arayıcı kimliği yok: varyant çekildi."
+        }
       }
     },
     "breakdown": {
