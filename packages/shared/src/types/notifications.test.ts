@@ -110,6 +110,30 @@ describe('notification cause', () => {
       .toBe('4200 cache write tokens per message, threshold 3000 · last 60 minutes');
   });
 
+  it('quota titles are neutral: they serve model limits and connection windows (ROUT-1294)', () => {
+    expect(notificationTitle('budget.quota_threshold_reached')).toBe('Quota near its limit');
+    expect(notificationTitle('budget.quota_exhausted')).toBe('Quota exhausted');
+    expect(notificationTitle('budget.quota_reset')).toBe('Quota reset');
+  });
+
+  it('explains a connection quota alert: connection, window in words, percentage, threshold, reset in UTC (ROUT-1294)', () => {
+    const base = { connectionId: 'c1', connectionLabel: 'Claude Max', providerId: 'anthropic-oauth', source: 'provider' };
+    expect(notificationCause('budget.quota_threshold_reached', { ...base, window: 'unified-5h', pct: 85, threshold: 80, resetsAt: '2026-12-08T15:00:00.000Z' }))
+      .toBe('Claude Max · 5-hour session · 85% used, threshold 80% · resets 2026-12-08 15:00 UTC');
+    expect(notificationCause('budget.quota_exhausted', { ...base, window: 'unified-7d', pct: 100, resetsAt: '2026-12-10T09:30:00Z' }))
+      .toBe('Claude Max · 7-day window · 100% used · resets 2026-12-10 09:30 UTC');
+    expect(notificationCause('budget.quota_threshold_reached', { ...base, window: 'unified-7d_opus', modelId: 'claude-opus', pct: 50, threshold: 50 }))
+      .toBe('Claude Max · 7-day window of the opus family · 50% used, threshold 50%');
+    expect(notificationCause('budget.quota_reset', { ...base, window: 'unified-5h', pct: 10, resetsAt: '2026-12-08T15:00:00Z' }))
+      .toBe('Claude Max · 5-hour session · reset at 2026-12-08 15:00 UTC · now 10% used');
+    expect(notificationCause('budget.quota_exhausted', { connectionId: 'c1', window: 'five_hour' })).toBe('c1 · 5-hour session');
+    expect(notificationCause('budget.quota_exhausted', { connectionId: 'c1', window: 'unified' })).toBe('c1 · subscription');
+  });
+
+  it('keeps the model wording of a model limit quota alert', () => {
+    expect(notificationCause('budget.quota_threshold_reached', { modelId: 'anthropic/haiku', metric: 'calls', window: 'session', pct: 80 })).toBe('anthropic/haiku');
+  });
+
   it('shows who failed to sign in', () => {
     expect(notificationCause('auth.login_failed', { email: 'nobody@example.com' })).toBe(
       'nobody@example.com',
