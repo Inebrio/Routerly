@@ -41,6 +41,18 @@ describe('ConnectClientPage', () => {
     expect(screen.getByText(/Restart the agent/)).toBeInTheDocument();
   });
 
+  it('warns when the address only works on this machine, not when it is a network one (ROUT-1283)', async () => {
+    mockGetClients.mockResolvedValue({ ...makeClients(), baseUrlSource: 'publicUrl', baseUrlLoopback: true });
+    const { unmount } = renderPage('claude-code');
+    expect(await screen.findByTestId('gateway-url-notice')).toBeInTheDocument();
+    unmount();
+    const res = makeClients();
+    mockGetClients.mockResolvedValue({ ...res, baseUrlSource: 'request', baseUrlLoopback: false, clients: res.clients.map(c => ({ ...c, baseUrl: 'http://192.168.1.37:3000' })) });
+    renderPage('claude-code');
+    expect(await screen.findAllByText(/192\.168\.1\.37:3000/)).not.toHaveLength(0);
+    expect(screen.queryByTestId('gateway-url-notice')).toBeNull();
+  });
+
   it('shows a loading state while fetching', () => {
     mockGetClients.mockReturnValue(new Promise(() => {}));
     const { container } = renderPage('codex');
@@ -73,7 +85,7 @@ describe('ConnectClientPage', () => {
       clients: [{ ...data.clients.find(c => c.id === 'codex')!, id: 'chatgpt-desktop', label: 'ChatGPT Desktop' }],
     });
     renderPage('chatgpt-desktop');
-    await waitFor(() => expect(screen.getByRole('note').textContent).toContain("Only the app's Codex mode"));
+    await waitFor(() => expect(screen.getAllByRole('note').map(n => n.textContent).join('|')).toContain("Only the app's Codex mode"));
     expect(screen.getByText(/start a session in Codex mode/)).toBeTruthy();
   });
 

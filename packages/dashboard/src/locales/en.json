@@ -1107,6 +1107,10 @@
       "discard": "Reloading discards the unsaved changes.",
       "reload": "Reload current data",
       "reloadFailed": "The current data could not be read. Try again."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "This address only works on the machine running Routerly. Set the <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) so other devices can connect.",
+      "loopbackNoticeNoAccess": "This address only works on the machine running Routerly. Ask an administrator to set the public URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Copy",
         "hostAndPort": "Host and port",
         "version": "Version",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Address you are browsing from"
       },
       "runtime": {
         "heading": "Runtime settings",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Max size (MB)",
         "retentionHint": "Usage/billing history older than this many days, or exceeding this size, is dropped from the active log. Leave both empty for no retention limit.",
         "traceContentRetention": "Captured text retention (hours)",
-        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute."
+        "traceContentRetentionHint": "How long captured prompt and response text is kept in traces before it is deleted automatically. Default 24. 0 = never stored. When you lower it, older text is deleted within a minute.",
+        "useDetectedUrl": "Use this address",
+        "detectedUrlLoopback": "You are browsing from this machine, so there is no network address to suggest: open the dashboard from another device, or type the address."
       },
       "internationalization": {
         "heading": "Internationalization",

@@ -8,6 +8,9 @@ import { useAuth } from '../AuthContext';
 import type { ApiError, ClientListItem } from '../api';
 import { ClientLogo } from '../components/ClientLogo';
 import { CopyBlock } from '../components/CopyBlock';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+import { gatewayInfoOf } from '../hooks/useGatewayUrl';
+import type { GatewayInfo } from '../hooks/useGatewayUrl';
 import {
   AUTO_MODEL, DOCS_BASE, MODE_HINT, PLACEHOLDER_MCP_TOKEN, PLACEHOLDER_TOKEN,
   SUPPORT_BADGE, SUPPORT_LABEL, isAutoConfigurable,
@@ -28,13 +31,14 @@ export function ConnectClientPage() {
   const navigate = useNavigate();
   const canReport = useAuth().can('report:read');
   const [client, setClient] = useState<ClientListItem | null>(null);
+  const [gateway, setGateway] = useState<GatewayInfo | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
     getClients()
-      .then(res => setClient(res.clients.find(c => c.id === id) ?? null))
+      .then(res => { setClient(res.clients.find(c => c.id === id) ?? null); setGateway(gatewayInfoOf(res)); })
       .catch((err: ApiError) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
@@ -111,6 +115,7 @@ export function ConnectClientPage() {
       </div>
 
       <div className="page-body" style={{ display: 'flex', flexDirection: 'column', gap: 28, maxWidth: 900 }}>
+        <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginBottom: 0 }} />
         {codexModeOnly && (
           <div className="notice-info" role="note" style={{ marginBottom: 0 }}>{t('connectClient.chatgptDesktop.scope')}</div>
         )}

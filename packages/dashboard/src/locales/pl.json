@@ -1107,6 +1107,10 @@
       "discard": "Ponowne wczytanie odrzuca niezapisane zmiany.",
       "reload": "Wczytaj aktualne dane",
       "reloadFailed": "Nie udało się odczytać aktualnych danych. Spróbuj ponownie."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Ten adres działa tylko na komputerze, na którym działa Routerly. Ustaw <settingsLink>publiczny adres URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby inne urządzenia mogły się połączyć.",
+      "loopbackNoticeNoAccess": "Ten adres działa tylko na komputerze, na którym działa Routerly. Poproś administratora o ustawienie publicznego adresu URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Skopiuj",
         "hostAndPort": "Host i port",
         "version": "Wersja",
-        "uptime": "Czas pracy"
+        "uptime": "Czas pracy",
+        "browsingFrom": "Adres, z którego przeglądasz"
       },
       "runtime": {
         "heading": "Ustawienia czasu wykonywania",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Maksymalny rozmiar (MB)",
         "retentionHint": "Historia użycia/rozliczeń starsza niż ta liczba dni lub przekraczająca ten rozmiar zostaje usunięta z aktywnego dziennika. Pozostaw oba puste, aby nie było limitu zatrzymania.",
         "traceContentRetention": "Przechowywanie przechwyconego tekstu (w godzinach)",
-        "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty."
+        "traceContentRetentionHint": "Jak długo przechowywany jest przechwycony tekst prompta i odpowiedzi w śladach, zanim zostanie automatycznie usunięty. Domyślnie 24. 0 = nigdy nie przechowywany. Obniżenie wartości powoduje usunięcie starszego tekstu w ciągu minuty.",
+        "useDetectedUrl": "Użyj tego adresu",
+        "detectedUrlLoopback": "Przeglądasz z tego komputera, więc nie ma adresu sieciowego do zaproponowania: otwórz panel z innego urządzenia albo wpisz adres."
       },
       "internationalization": {
         "heading": "Internacjonalizacja",

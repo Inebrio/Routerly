@@ -20,6 +20,9 @@ export {
 // The one definition of a quota model (ROUT-1059): pure, so the dashboard asks the same question as the service.
 export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
+// The gateway address rule (ROUT-1282): pure, so the dashboard judges loopback the same way as the service.
+export { resolveGatewayUrl, isLoopbackUrl } from './gateway-url.js';
+export type { GatewayUrl } from './gateway-url.js';
 export type { QuotaCost } from './types/config.js';
 export type { CapabilityKey, ModelCapabilities, NotificationEvent, RankingAlgorithmId, RankingDecisionConfig, DecisionPolicyConfig, DecisionPolicyMode, UpdateChannel, NormalizedUpdateChannel, CatalogSyncSummary, ModelUsage, ModelStatus } from './types/config.js';
 

@@ -1119,6 +1119,8 @@ export interface Settings {
   defaultLanguage?: string;
   /** Hours captured prompt/response text is kept in traces. Absent means 24. */
   traceContentRetentionHours?: number;
+  /** The address this request reached the service on (x-forwarded-* honoured): the value to suggest for publicUrl. Not persisted. */
+  detectedUrl?: string;
 }
 
 export const getSettings = () => request<Settings>('/settings');
@@ -1776,6 +1778,10 @@ export interface ClientsResponse {
   clients: ClientListItem[];
   /** Non-loopback IPv4 addresses of the machine running the service. */
   advertisedAddresses: string[];
+  /** Where `clients[].baseUrl` comes from: the Public URL, or the address this request reached the service on. */
+  baseUrlSource?: 'publicUrl' | 'request';
+  /** `baseUrl` only works on the machine running Routerly (localhost, 127.x, ::1). */
+  baseUrlLoopback?: boolean;
 }
 
 /** 404s (as an ApiError with `status === 404`) when the client-configurator module is disabled. */

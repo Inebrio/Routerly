@@ -1107,6 +1107,10 @@
       "discard": "Tải lại sẽ hủy các thay đổi chưa lưu.",
       "reload": "Tải lại dữ liệu hiện tại",
       "reloadFailed": "Không thể đọc dữ liệu hiện tại. Hãy thử lại."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Địa chỉ này chỉ hoạt động trên máy đang chạy Routerly. Hãy đặt <settingsLink>URL công khai</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) để các thiết bị khác có thể kết nối.",
+      "loopbackNoticeNoAccess": "Địa chỉ này chỉ hoạt động trên máy đang chạy Routerly. Hãy nhờ quản trị viên đặt URL công khai ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Sao chép",
         "hostAndPort": "Máy chủ lưu trữ và cổng",
         "version": "Phiên bản",
-        "uptime": "Thời gian hoạt động"
+        "uptime": "Thời gian hoạt động",
+        "browsingFrom": "Địa chỉ bạn đang truy cập"
       },
       "runtime": {
         "heading": "Cài đặt thời gian chạy",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Kích thước tối đa (MB)",
         "retentionHint": "Lịch sử sử dụng/thanh toán cũ hơn số ngày này, hoặc vượt quá kích thước này, bị loại khỏi nhật ký hoạt động. Để trống cả hai để không có giới hạn giữ lại.",
         "traceContentRetention": "Lưu trữ văn bản đã ghi lại (giờ)",
-        "traceContentRetentionHint": "Thời gian lưu giữ văn bản lời nhắc và phản hồi trong bản ghi truy vết trước khi tự động xóa. Mặc định 24. 0 = không lưu. Khi giảm thời gian này, văn bản cũ sẽ bị xóa trong vòng một phút."
+        "traceContentRetentionHint": "Thời gian lưu giữ văn bản lời nhắc và phản hồi trong bản ghi truy vết trước khi tự động xóa. Mặc định 24. 0 = không lưu. Khi giảm thời gian này, văn bản cũ sẽ bị xóa trong vòng một phút.",
+        "useDetectedUrl": "Dùng địa chỉ này",
+        "detectedUrlLoopback": "Bạn đang truy cập từ chính máy này nên không có địa chỉ mạng để gợi ý: hãy mở bảng điều khiển từ thiết bị khác hoặc nhập địa chỉ."
       },
       "internationalization": {
         "heading": "Quốc tế hóa",

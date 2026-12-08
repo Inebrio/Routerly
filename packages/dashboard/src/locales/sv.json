@@ -1107,6 +1107,10 @@
       "discard": "Att läsa in igen kastar de osparade ändringarna.",
       "reload": "Läs in aktuella data igen",
       "reloadFailed": "Det gick inte att läsa aktuella data. Försök igen."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Den här adressen fungerar bara på datorn där Routerly körs. Ange den <settingsLink>offentliga URL:en</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) så att andra enheter kan ansluta.",
+      "loopbackNoticeNoAccess": "Den här adressen fungerar bara på datorn där Routerly körs. Be en administratör att ange den offentliga URL:en ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Kopiera",
         "hostAndPort": "Värd och port",
         "version": "Version",
-        "uptime": "Drifttid"
+        "uptime": "Drifttid",
+        "browsingFrom": "Adressen du surfar från"
       },
       "runtime": {
         "heading": "Runtime-inställningar",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Maximal storlek (MB)",
         "retentionHint": "Användnings-/faktureringshistorik som är äldre än denna tid eller överskrider denna storlek, tas bort från den aktiva loggen. Lämna båda tomma för ingen bevarandebegränsning.",
         "traceContentRetention": "Behållningstid för insamlad text (timmar)",
-        "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut."
+        "traceContentRetentionHint": "Hur länge inspelad prompt- och svars-text sparas i spår innan den raderas automatiskt. Standard 24. 0 = sparas aldrig. Om du sänker värdet raderas äldre text inom en minut.",
+        "useDetectedUrl": "Använd den här adressen",
+        "detectedUrlLoopback": "Du surfar från den här datorn, så det finns ingen nätverksadress att föreslå: öppna instrumentpanelen från en annan enhet eller skriv adressen."
       },
       "internationalization": {
         "heading": "Internationalisering",

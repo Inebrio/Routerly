@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { McpClientGuide } from './McpClientGuide';
 import { getClients } from '../api';
 
 vi.mock('../utils/clipboard', () => ({ writeToClipboard: vi.fn() }));
 vi.mock('../api', () => ({ getClients: vi.fn() }));
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 
 // ponytail: stub SearchableSelect as a plain <select> so selectOptions fires onChange
 vi.mock('./SearchableSelect', () => ({
@@ -81,8 +83,21 @@ describe('McpClientGuide', () => {
 
   it('falls back to the browser origin only when the clients route does not answer', async () => {
     vi.mocked(getClients).mockRejectedValue(new Error('404'));
-    render(<McpClientGuide token="sk-rt-mcp-live" />);
+    render(<MemoryRouter><McpClientGuide token="sk-rt-mcp-live" /></MemoryRouter>);
 
     expect(await screen.findByText(new RegExp(`${window.location.origin}/mcp`))).toBeTruthy();
+    // jsdom's origin is localhost: the address only works on this machine, so the notice says so (ROUT-1283).
+    expect(screen.getByTestId('gateway-url-notice')).toBeTruthy();
+  });
+
+  it('a loopback address from the server brings the notice; a network one does not', async () => {
+    vi.mocked(getClients).mockResolvedValue({ enabled: true, clients: [{ baseUrl: 'http://localhost:3000' }], advertisedAddresses: [], baseUrlSource: 'publicUrl', baseUrlLoopback: true } as never);
+    const { unmount } = render(<MemoryRouter><McpClientGuide token="t" /></MemoryRouter>);
+    expect(await screen.findByTestId('gateway-url-notice')).toBeTruthy();
+    unmount();
+    vi.mocked(getClients).mockResolvedValue({ enabled: true, clients: [{ baseUrl: 'http://192.168.1.37:3000' }], advertisedAddresses: [], baseUrlSource: 'request', baseUrlLoopback: false } as never);
+    render(<MemoryRouter><McpClientGuide token="t" /></MemoryRouter>);
+    expect(await screen.findByText(/192\.168\.1\.37:3000\/mcp/)).toBeTruthy();
+    expect(screen.queryByTestId('gateway-url-notice')).toBeNull();
   });
 });

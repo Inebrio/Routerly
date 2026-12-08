@@ -41,6 +41,15 @@ the grid below:
 | **API key** | A router token, sent as `Authorization: Bearer` or `x-api-key`. Links to [Routers](./routers.md) to create one |
 | **Model** | `routerly/ada` hands the choice to the router; any model id from [Models](./models.md) works too |
 
+`<gateway>` is the same address on every page of the dashboard that shows one
+(Connect, each client page, a router's **How to connect**, new access tokens,
+MCP snippets, MCP gateways, experiment tokens): the **Public URL** from
+[Settings](./settings.md#runtime-settings) when set, otherwise the address the
+browser used to reach Routerly. When that address only works on the machine
+running Routerly (`localhost`, `127.x`, `::1`), a warning says so and links to
+the Public URL setting (users without `settings:read` are told to ask an
+administrator).
+
 Nothing else changes on the client side: requests and responses cross
 Routerly as they are. The same four values are printed by [`routerly clients
 endpoints`](../cli/commands.md#routerly-clients-endpoints), which also lists

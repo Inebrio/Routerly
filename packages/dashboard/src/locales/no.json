@@ -1107,6 +1107,10 @@
       "discard": "Ny innlasting forkaster endringene som ikke er lagret.",
       "reload": "Last inn gjeldende data på nytt",
       "reloadFailed": "Kunne ikke lese gjeldende data. Prøv igjen."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Denne adressen fungerer bare på maskinen som kjører Routerly. Angi den <settingsLink>offentlige URL-en</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) slik at andre enheter kan koble til.",
+      "loopbackNoticeNoAccess": "Denne adressen fungerer bare på maskinen som kjører Routerly. Be en administrator om å angi den offentlige URL-en ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Kopier",
         "hostAndPort": "Vert og port",
         "version": "Versjon",
-        "uptime": "Oppetid"
+        "uptime": "Oppetid",
+        "browsingFrom": "Adressen du surfer fra"
       },
       "runtime": {
         "heading": "Runtime-innstillinger",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Maksimal størrelse (MB)",
         "retentionHint": "Bruk/faktureringhistorikk som er eldre enn så mange dager, eller som overstiger denne størrelsen, slippes fra den aktive loggen. La begge være tomme for ingen oppbevaringsgrense.",
         "traceContentRetention": "Bevaring av fanget tekst (timer)",
-        "traceContentRetentionHint": "Hvor lenge fanget prompt- og responstekst oppbevares i spor før det slettes automatisk. Standard 24. 0 = lagres aldri. Når du senker dette, slettes eldre tekst innen ett minutt."
+        "traceContentRetentionHint": "Hvor lenge fanget prompt- og responstekst oppbevares i spor før det slettes automatisk. Standard 24. 0 = lagres aldri. Når du senker dette, slettes eldre tekst innen ett minutt.",
+        "useDetectedUrl": "Bruk denne adressen",
+        "detectedUrlLoopback": "Du surfer fra denne maskinen, så det finnes ingen nettverksadresse å foreslå: åpne dashbordet fra en annen enhet, eller skriv inn adressen."
       },
       "internationalization": {
         "heading": "Internasjonalisering",

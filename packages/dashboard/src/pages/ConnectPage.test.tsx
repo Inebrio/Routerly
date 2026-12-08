@@ -6,6 +6,7 @@ vi.mock('../api', () => ({
   getClients: vi.fn(),
   getRouters: vi.fn(),
 }));
+vi.mock('../AuthContext', () => ({ useAuth: () => ({ can: () => true }) }));
 
 import { ConnectPage } from './ConnectPage';
 import { getClients, getRouters } from '../api';
@@ -82,9 +83,24 @@ describe('ConnectPage', () => {
     const card = screen.getByText('Point any client here').closest('section')!;
     expect(card.textContent).toContain('http://localhost:3000/v1');
     expect(card.textContent).toContain('routerly/ada');
-    expect(card.querySelector('a')!.getAttribute('href')).toBe('/dashboard/routers');
+    expect([...card.querySelectorAll('a')].map(a => a.getAttribute('href'))).toContain('/dashboard/routers');
     // Two copy buttons: the OpenAI base URL and the Anthropic one.
     expect(card.querySelectorAll('button').length).toBe(2);
+    // localhost only works on the machine running Routerly: the card says so and links to Settings (ROUT-1283).
+    expect(card.querySelector('[data-testid="gateway-url-notice"] a')!.getAttribute('href')).toBe('/dashboard/settings/general');
+  });
+
+  it('a network address from the service is shown as is, with no loopback notice (ROUT-1283)', async () => {
+    const res = makeClients();
+    mockGetClients.mockResolvedValue({
+      ...res, baseUrlSource: 'request', baseUrlLoopback: false,
+      clients: res.clients.map(c => ({ ...c, baseUrl: 'http://192.168.1.37:3000' })),
+    });
+    renderPage();
+    await waitFor(() => expect(screen.getByText('Point any client here')).toBeTruthy());
+    const card = screen.getByText('Point any client here').closest('section')!;
+    expect(card.textContent).toContain('http://192.168.1.37:3000/v1');
+    expect(screen.queryByTestId('gateway-url-notice')).toBeNull();
   });
 
   it('leaves the endpoints out when the service reports no client at all', async () => {

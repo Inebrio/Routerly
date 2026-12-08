@@ -1107,6 +1107,10 @@
       "discard": "Genindlæsning kasserer de ikke-gemte ændringer.",
       "reload": "Genindlæs aktuelle data",
       "reloadFailed": "De aktuelle data kunne ikke læses. Prøv igen."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Denne adresse virker kun på den maskine, hvor Routerly kører. Angiv den <settingsLink>offentlige URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), så andre enheder kan forbinde.",
+      "loopbackNoticeNoAccess": "Denne adresse virker kun på den maskine, hvor Routerly kører. Bed en administrator om at angive den offentlige URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Kopiér",
         "hostAndPort": "Vært og port",
         "version": "Version",
-        "uptime": "Oppetid"
+        "uptime": "Oppetid",
+        "browsingFrom": "Adresse, du browser fra"
       },
       "runtime": {
         "heading": "Runtime-indstillinger",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Maks. størrelse (MB)",
         "retentionHint": "Forbrugs-/faktureringshistorik ældre end dette antal dage, eller der overstiger denne størrelse, fjernes fra den aktive log. Lad begge stå tomme for ingen opbevaringsgrænse.",
         "traceContentRetention": "Opbevaring af fanget tekst (timer)",
-        "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut."
+        "traceContentRetentionHint": "Hvor længe fanget prompt- og responstekst gemmes i traces, før det slettes automatisk. Standard 24. 0 = gemmes aldrig. Når du sænker det, slettes ældre tekst inden for et minut.",
+        "useDetectedUrl": "Brug denne adresse",
+        "detectedUrlLoopback": "Du browser fra denne maskine, så der er ingen netværksadresse at foreslå: åbn dashboardet fra en anden enhed, eller skriv adressen."
       },
       "internationalization": {
         "heading": "Internationalisering",
