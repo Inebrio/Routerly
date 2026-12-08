@@ -1559,9 +1559,9 @@
         "systemShutdown": "ระบบ - ปิด",
         "systemUpdateAvailable": "ระบบ - อัปเดตพร้อม",
         "systemPermissionsUnsafe": "ระบบ – สิทธิ์ไฟล์ที่ไม่ปลอดภัย",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "งบประมาณ - โควตาใกล้ถึงขีดจำกัด",
+        "quotaExhausted": "งบประมาณ - โควตาหมด",
+        "quotaReset": "งบประมาณ - รีเซ็ตโควตาแล้ว",
         "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง",
         "quotaRateExceeded": "โทเค็นโควตาใน 60 นาทีล่าสุด",
         "cacheWritesExceeded": "การเขียนแคชเกินกำหนด"
@@ -2962,7 +2962,18 @@
             "unknown": "ไม่มีราคาและไม่ได้ตั้งค่า"
           }
         },
-        "readingsMoved": "ค่าที่อ่านได้ปัจจุบันและการหยุดชั่วคราวจากขีดจำกัดของผู้ให้บริการอยู่ใน<pageLink>หน้าการเชื่อมต่อ</pageLink>"
+        "readingsMoved": "ค่าที่อ่านได้ปัจจุบันและการหยุดชั่วคราวจากขีดจำกัดของผู้ให้บริการอยู่ใน<pageLink>หน้าการเชื่อมต่อ</pageLink>",
+        "alerts": {
+          "title": "การแจ้งเตือนเกณฑ์",
+          "hint": "แจ้งช่องทางที่สมัครรับเหตุการณ์โควตา รวมถึงเมื่อโควตาหมดและรีเซ็ต เฉพาะช่วงเวลาของการสมัครสมาชิก (5 ชั่วโมง, 7 วัน)",
+          "percent": "เปอร์เซ็นต์",
+          "empty": "ไม่มีการแจ้งเตือนเกณฑ์",
+          "add": "เพิ่มเกณฑ์",
+          "remove": "ลบเกณฑ์",
+          "range": "ป้อนจำนวนเต็มตั้งแต่ 1 ถึง 100",
+          "duplicate": "มีเกณฑ์นี้อยู่แล้ว",
+          "invalid": "ตรวจสอบการแจ้งเตือนเกณฑ์"
+        }
       },
       "copilot": {
         "termsNote": "การเชื่อมต่ออย่างไม่เป็นทางการ: API ของ Copilot ไม่มีเอกสารเผยแพร่ ตรวจสอบว่าแพ็กเกจและนโยบายองค์กรของคุณอนุญาตให้ใช้ผ่านเกตเวย์ ใบอนุญาต Copilot ใช้ได้หนึ่งคน",

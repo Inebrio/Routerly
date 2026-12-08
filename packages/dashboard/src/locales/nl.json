@@ -1559,9 +1559,9 @@
         "systemShutdown": "Systeem - afsluiten",
         "systemUpdateAvailable": "Systeem - update beschikbaar",
         "systemPermissionsUnsafe": "Systeem – Onveilige bestandsmachtigingen",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budget - quotum bijna bereikt",
+        "quotaExhausted": "Budget - quotum op",
+        "quotaReset": "Budget - quotum gereset",
         "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
         "quotaRateExceeded": "Quotatokens in de laatste 60 minuten",
         "cacheWritesExceeded": "Cacheschrijfacties overschreden"
@@ -2962,7 +2962,18 @@
             "unknown": "Geen prijs en niet ingesteld"
           }
         },
-        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>."
+        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>.",
+        "alerts": {
+          "title": "Drempelmeldingen",
+          "hint": "Meldt het aan de kanalen die op quotumgebeurtenissen zijn geabonneerd, ook bij uitputting en reset. Alleen abonnementsvensters (5 uur, 7 dagen).",
+          "percent": "Percentage",
+          "empty": "Geen drempelmeldingen",
+          "add": "Drempel toevoegen",
+          "remove": "Drempel verwijderen",
+          "range": "Voer een geheel getal van 1 tot 100 in",
+          "duplicate": "Drempel bestaat al",
+          "invalid": "Controleer de drempelmeldingen"
+        }
       },
       "copilot": {
         "termsNote": "Onofficiële integratie: de Copilot-API is niet openbaar gedocumenteerd. Controleer of je abonnement en het beleid van je organisatie gebruik via een gateway toestaan. Een Copilot-licentie is voor één persoon.",

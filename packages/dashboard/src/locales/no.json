@@ -1559,9 +1559,9 @@
         "systemShutdown": "System - avslutning",
         "systemUpdateAvailable": "System - oppdatering tilgjengelig",
         "systemPermissionsUnsafe": "System – Usikre filrettigheter",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Budsjett - kvote nær grensen",
+        "quotaExhausted": "Budsjett - kvote brukt opp",
+        "quotaReset": "Budsjett - kvote tilbakestilt",
         "quotaConsumptionHigh": "Budsjett - høyt kvoteforbruk",
         "quotaRateExceeded": "Kvotetokens de siste 60 minuttene",
         "cacheWritesExceeded": "Cacheskrivinger overskredet"
@@ -2962,7 +2962,18 @@
             "unknown": "Ingen pris og ikke satt"
           }
         },
-        "readingsMoved": "Gjeldende avlesninger og en eventuell pause på grunn av leverandørens grense finnes på <pageLink>tilkoblingssiden</pageLink>."
+        "readingsMoved": "Gjeldende avlesninger og en eventuell pause på grunn av leverandørens grense finnes på <pageLink>tilkoblingssiden</pageLink>.",
+        "alerts": {
+          "title": "Terskelvarsler",
+          "hint": "Varsler kanalene som abonnerer på kvotehendelser, også når kvoten er brukt opp og tilbakestilles. Bare abonnementsvinduer (5 timer, 7 dager).",
+          "percent": "Prosent",
+          "empty": "Ingen terskelvarsler",
+          "add": "Legg til terskel",
+          "remove": "Fjern terskel",
+          "range": "Skriv inn et heltall fra 1 til 100",
+          "duplicate": "Terskelen finnes allerede",
+          "invalid": "Kontroller terskelvarslene"
+        }
       },
       "copilot": {
         "termsNote": "Uoffisiell integrasjon: Copilot-API-et er ikke offentlig dokumentert. Kontroller at abonnementet ditt og organisasjonens retningslinjer tillater bruk via en gateway. En Copilot-lisens er for én person.",

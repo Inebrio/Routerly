@@ -1559,9 +1559,9 @@
         "systemShutdown": "سسٹم – بند",
         "systemUpdateAvailable": "سسٹم – اپ ڈیٹ دستیاب",
         "systemPermissionsUnsafe": "سسٹم – غیر محفوظ فائل کی اجازتیں",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بجٹ – کوٹہ حد کے قریب",
+        "quotaExhausted": "بجٹ – کوٹہ ختم",
+        "quotaReset": "بجٹ – کوٹہ ری سیٹ",
         "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے",
         "quotaRateExceeded": "بجٹ – آخری 60 منٹ میں کوٹہ ٹوکن",
         "cacheWritesExceeded": "بجٹ – کیش لکھائی سے تجاوز"
@@ -2962,7 +2962,18 @@
             "unknown": "قیمت نہیں اور مقرر نہیں"
           }
         },
-        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔"
+        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔",
+        "alerts": {
+          "title": "حد کے انتباہات",
+          "hint": "کوٹہ واقعات کے سبسکرائب شدہ چینلز کو مطلع کرتا ہے، کوٹہ ختم ہونے اور ری سیٹ ہونے پر بھی۔ صرف سبسکرپشن ونڈوز (5 گھنٹے، 7 دن)۔",
+          "percent": "فیصد",
+          "empty": "کوئی حد کا انتباہ نہیں",
+          "add": "حد شامل کریں",
+          "remove": "حد ہٹائیں",
+          "range": "1 سے 100 تک ایک مکمل عدد درج کریں",
+          "duplicate": "یہ حد پہلے سے موجود ہے",
+          "invalid": "حد کے انتباہات چیک کریں"
+        }
       },
       "copilot": {
         "termsNote": "غیر سرکاری انضمام: Copilot API کی عوامی دستاویزات موجود نہیں۔ تصدیق کریں کہ آپ کا پلان اور ادارے کی پالیسی گیٹ وے کے ذریعے استعمال کی اجازت دیتے ہیں۔ ایک Copilot لائسنس ایک شخص کے لیے ہے۔",

@@ -1559,9 +1559,9 @@
         "systemShutdown": "सिस्टम – बंद",
         "systemUpdateAvailable": "सिस्टम – अपडेट उपलब्ध",
         "systemPermissionsUnsafe": "प्रणाली – असुरक्षित फाइल परवानग्या",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "बजेट – कोटा मर्यादेजवळ",
+        "quotaExhausted": "बजेट – कोटा संपला",
+        "quotaReset": "बजेट – कोटा रीसेट झाला",
         "quotaConsumptionHigh": "बजेट – कोट्याचा वापर जास्त",
         "quotaRateExceeded": "बजेट – मागील 60 मिनिटांतील कोटा टोकन",
         "cacheWritesExceeded": "बजेट – कॅशे लेखन मर्यादा ओलांडली"
@@ -2962,7 +2962,18 @@
             "unknown": "किंमत नाही आणि सेट नाही"
           }
         },
-        "readingsMoved": "सध्याची वाचने आणि प्रदात्याच्या मर्यादेमुळे असलेला कोणताही विराम <pageLink>कनेक्शन पृष्ठावर</pageLink> आहे."
+        "readingsMoved": "सध्याची वाचने आणि प्रदात्याच्या मर्यादेमुळे असलेला कोणताही विराम <pageLink>कनेक्शन पृष्ठावर</pageLink> आहे.",
+        "alerts": {
+          "title": "मर्यादा सूचना",
+          "hint": "कोटा घटनांची सदस्यता असलेल्या चॅनेलना कळवते, कोटा संपल्यावर आणि रीसेट झाल्यावरही. फक्त सदस्यता विंडो (5 तास, 7 दिवस).",
+          "percent": "टक्केवारी",
+          "empty": "कोणत्याही मर्यादा सूचना नाहीत",
+          "add": "मर्यादा जोडा",
+          "remove": "मर्यादा काढा",
+          "range": "1 ते 100 मधील पूर्णांक प्रविष्ट करा",
+          "duplicate": "ही मर्यादा आधीच आहे",
+          "invalid": "मर्यादा सूचना तपासा"
+        }
       },
       "copilot": {
         "termsNote": "अनधिकृत एकत्रीकरण: Copilot API सार्वजनिकरीत्या दस्तऐवजीकृत नाही. तुमचा प्लॅन आणि संस्थेचे धोरण गेटवेद्वारे वापराला परवानगी देतात का ते तपासा. एक Copilot परवाना एका व्यक्तीसाठी आहे.",

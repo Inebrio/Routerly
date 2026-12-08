@@ -1561,9 +1561,9 @@
         "systemShutdown": "Система вимикання",
         "systemUpdateAvailable": "Система оновлення доступно",
         "systemPermissionsUnsafe": "Система – Небезпечні дозволи на файли",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Бюджет – Квота близька до ліміту",
+        "quotaExhausted": "Бюджет – Квоту вичерпано",
+        "quotaReset": "Бюджет – Квоту скинуто",
         "quotaConsumptionHigh": "Бюджет – Висока витрата квоти",
         "quotaRateExceeded": "Токени квоти за останні 60 хвилин",
         "cacheWritesExceeded": "Перевищено записи в кеш"
@@ -2964,7 +2964,18 @@
             "unknown": "Немає ціни і не задано"
           }
         },
-        "readingsMoved": "Поточні показники та можлива пауза через ліміт провайдера — на <pageLink>сторінці підключення</pageLink>."
+        "readingsMoved": "Поточні показники та можлива пауза через ліміт провайдера — на <pageLink>сторінці підключення</pageLink>.",
+        "alerts": {
+          "title": "Сповіщення про пороги",
+          "hint": "Сповіщає канали, підписані на події квоти, також при вичерпанні та скиданні. Лише вікна підписки (5 годин, 7 днів).",
+          "percent": "Відсоток",
+          "empty": "Немає сповіщень про пороги",
+          "add": "Додати поріг",
+          "remove": "Видалити поріг",
+          "range": "Введіть ціле число від 1 до 100",
+          "duplicate": "Поріг уже задано",
+          "invalid": "Перевірте сповіщення про пороги"
+        }
       },
       "copilot": {
         "termsNote": "Неофіційна інтеграція: API Copilot не має відкритої документації. Переконайтеся, що ваш план і політика організації дозволяють використання через шлюз. Ліцензія Copilot — на одну людину.",

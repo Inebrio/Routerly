@@ -1559,9 +1559,9 @@
         "systemShutdown": "시스템 - 종료됨",
         "systemUpdateAvailable": "시스템 - 업데이트 사용 가능",
         "systemPermissionsUnsafe": "시스템 – 위험한 파일 권한",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "예산 - 할당량 한도 근접",
+        "quotaExhausted": "예산 - 할당량 소진",
+        "quotaReset": "예산 - 할당량 재설정",
         "quotaConsumptionHigh": "예산 - 할당량 소비 높음",
         "quotaRateExceeded": "최근 60분 할당량 토큰",
         "cacheWritesExceeded": "캐시 쓰기 초과"
@@ -2962,7 +2962,18 @@
             "unknown": "가격이 없고 설정되지 않음"
           }
         },
-        "readingsMoved": "현재 읽은 값과 공급자 한도로 인한 일시 중지는 <pageLink>연결 페이지</pageLink>에 있습니다."
+        "readingsMoved": "현재 읽은 값과 공급자 한도로 인한 일시 중지는 <pageLink>연결 페이지</pageLink>에 있습니다.",
+        "alerts": {
+          "title": "임계값 알림",
+          "hint": "할당량 이벤트를 구독한 채널에 알리며, 할당량이 소진되거나 재설정될 때도 알립니다. 구독 창만 해당(5시간, 7일).",
+          "percent": "백분율",
+          "empty": "임계값 알림 없음",
+          "add": "임계값 추가",
+          "remove": "임계값 제거",
+          "range": "1에서 100 사이의 정수를 입력하세요",
+          "duplicate": "이미 있는 임계값입니다",
+          "invalid": "임계값 알림을 확인하세요"
+        }
       },
       "copilot": {
         "termsNote": "비공식 연동입니다. Copilot API는 공개 문서가 없습니다. 요금제와 조직 정책이 게이트웨이를 통한 사용을 허용하는지 확인하세요. Copilot 라이선스는 한 사람용입니다.",

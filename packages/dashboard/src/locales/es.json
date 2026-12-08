@@ -1560,9 +1560,9 @@
         "systemShutdown": "Sistema – Apagado",
         "systemUpdateAvailable": "Sistema – Actualización disponible",
         "systemPermissionsUnsafe": "Sistema – Permisos de archivo inseguros",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "Presupuesto – Cuota cerca del límite",
+        "quotaExhausted": "Presupuesto – Cuota agotada",
+        "quotaReset": "Presupuesto – Cuota restablecida",
         "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado",
         "quotaRateExceeded": "Presupuesto – Tokens de cuota en los últimos 60 minutos",
         "cacheWritesExceeded": "Presupuesto – Escrituras en caché superadas"
@@ -2963,7 +2963,18 @@
             "unknown": "Sin precio y no definido"
           }
         },
-        "readingsMoved": "Las lecturas actuales y cualquier pausa por el límite del proveedor están en la <pageLink>página de la conexión</pageLink>."
+        "readingsMoved": "Las lecturas actuales y cualquier pausa por el límite del proveedor están en la <pageLink>página de la conexión</pageLink>.",
+        "alerts": {
+          "title": "Alertas de umbral",
+          "hint": "Avisa a los canales suscritos a los eventos de cuota, también al agotarse y al restablecerse. Solo ventanas de la suscripción (5 horas, 7 días).",
+          "percent": "Porcentaje",
+          "empty": "Sin alertas de umbral",
+          "add": "Añadir umbral",
+          "remove": "Quitar umbral",
+          "range": "Introduce un número entero de 1 a 100",
+          "duplicate": "El umbral ya existe",
+          "invalid": "Revisa las alertas de umbral"
+        }
       },
       "copilot": {
         "termsNote": "Integración no oficial: la API de Copilot no está documentada públicamente. Comprueba que tu plan y la política de tu organización permitan usarla a través de un gateway. Una licencia de Copilot es para una sola persona.",

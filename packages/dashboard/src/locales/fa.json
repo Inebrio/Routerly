@@ -1559,9 +1559,9 @@
         "systemShutdown": "سیستم – خاموش‌شدن",
         "systemUpdateAvailable": "سیستم – به‌روزرسانی در دسترس",
         "systemPermissionsUnsafe": "سیستم – دسترسی‌های ناامن فایل",
-        "quotaThresholdReached": "Budget – Model quota near limit",
-        "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset",
+        "quotaThresholdReached": "بودجه – سهمیه نزدیک به حد",
+        "quotaExhausted": "بودجه – سهمیه تمام شد",
+        "quotaReset": "بودجه – سهمیه بازنشانی شد",
         "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است",
         "quotaRateExceeded": "بودجه – توکن‌های سهمیه در ۶۰ دقیقه اخیر",
         "cacheWritesExceeded": "بودجه – نوشتن در حافظه نهان بیش از حد شد"
@@ -2962,7 +2962,18 @@
             "unknown": "بدون قیمت و تنظیم‌نشده"
           }
         },
-        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است."
+        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است.",
+        "alerts": {
+          "title": "هشدارهای آستانه",
+          "hint": "به کانال‌های مشترک رویدادهای سهمیه اطلاع می‌دهد، همچنین هنگام اتمام و بازنشانی سهمیه. فقط پنجره‌های اشتراک (۵ ساعت، ۷ روز).",
+          "percent": "درصد",
+          "empty": "هیچ هشدار آستانه‌ای نیست",
+          "add": "افزودن آستانه",
+          "remove": "حذف آستانه",
+          "range": "یک عدد صحیح از ۱ تا ۱۰۰ وارد کنید",
+          "duplicate": "این آستانه از قبل وجود دارد",
+          "invalid": "هشدارهای آستانه را بررسی کنید"
+        }
       },
       "copilot": {
         "termsNote": "یکپارچه‌سازی غیررسمی: API کوپایلت مستندسازی عمومی ندارد. بررسی کنید که طرح شما و سیاست سازمانتان استفاده از طریق درگاه را مجاز بداند. هر مجوز Copilot برای یک نفر است.",
