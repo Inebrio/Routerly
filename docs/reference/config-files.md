@@ -98,7 +98,7 @@ Global service configuration.
   "host": "0.0.0.0",
   "dashboardEnabled": true,
   "logLevel": "info",
-  "publicUrl": "http://localhost:3000",
+  "publicUrl": "https://routerly.example.com",
   "channel": "current",
   "notifications": {
     "channels": [],
@@ -114,7 +114,7 @@ Global service configuration.
 | `host` | `string` | `"0.0.0.0"` | Bind address. Use `127.0.0.1` behind a reverse proxy |
 | `dashboardEnabled` | `boolean` | `true` | Enable or disable the web dashboard |
 | `logLevel` | `string` | `"info"` | Log verbosity: `"fatal"`, `"error"`, `"warn"`, `"info"`, `"debug"`, `"trace"` |
-| `publicUrl` | `string` | `"http://localhost:3000"` | Externally reachable URL, used for notification links |
+| `publicUrl` | `string` | not set | Address clients use to reach the gateway (connection snippets, MCP gateway endpoints, SSO and OAuth redirects). When not set, the snippets and gateway endpoints use the address the request reached Routerly on (honouring a reverse proxy's `X-Forwarded-Proto`/`X-Forwarded-Host`); SSO and OAuth redirects fall back to `http://localhost:3000`. `GET /api/settings` returns that detected address as `detectedUrl`. Installs before 0.6.2 stored `"http://localhost:3000"` by default: the service removes that exact value once at upgrade (`settings.json` backed up), any other value is kept |
 | `channel` | `string` | `"current"` | Update channel: `"latest"`, `"current"`, `"next"`, `"stable"`, `"develop"`, or a version tag such as `"v0.2.0"`. `"stable"` is a permanent channel with its own release pointer; a persisted value is never rewritten. Controls which GitHub Release the update checker compares against |
 | `notifications.channels` | `array` | `[]` | Notification channel objects. Each has `provider`, optional `name`, `id`, `events` (event patterns), `targets` (`{ roles, permissions, users }`), plus provider-specific fields. See [Notifications](../concepts/notifications.md) |
 | `notifications.notificationRules` | `array` | `[]` | Route event patterns to specific channel IDs: `{ events, channels }` |

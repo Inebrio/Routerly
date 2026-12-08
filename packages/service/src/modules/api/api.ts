@@ -16,6 +16,7 @@ import { generateTotpSecret, verifyTotp, generateBackupCodes, hashBackupCode } f
 import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
+import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
 import { cacheTotals, uncachedInputTokens } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
@@ -3717,7 +3718,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/settings', async (req, reply) => {
     if (!requirePerm(req, 'settings:read', reply)) return;
     const settings = await readConfig('settings');
-    return reply.send(settingsResponse(settings));
+    // detectedUrl: the origin this request reached, the value to suggest for publicUrl (ROUT-1282).
+    return reply.send({ ...settingsResponse(settings), detectedUrl: detectedGatewayUrl(req).url });
   });
 
   // ─── GET /api/clients ──────────────────────────────────────────────────────
@@ -3729,14 +3731,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/clients', async (req, reply) => {
     if (!req.dashUser) return reply.status(401).send({ error: 'Unauthorized' });
     if (!isClientConfiguratorEnabled()) return reply.status(404).send({ error: 'Not found' });
-    // Honor x-forwarded-proto/host so the copy-paste base URLs stay correct behind a
-    // TLS-terminating reverse proxy (nginx/Caddy/Traefik), where req.protocol reports
-    // http. No trustProxy config change: this only sources the base URL, not client IPs.
-    const protocol = (req.headers['x-forwarded-proto'] as string | undefined)?.split(',')[0]?.trim() || req.protocol;
-    const host = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim() || req.headers.host;
-    // The configured publicUrl wins over the request origin (same rule as the router General tab).
-    const publicUrl = (await readConfig('settings')).publicUrl;
-    const base = publicUrl ? publicUrl.replace(/\/$/, '') : `${protocol}://${host}`;
+    // publicUrl when set, else the request origin (x-forwarded-* honoured when well formed): resolveGatewayUrl.
+    const { url: base, source: baseUrlSource, loopback: baseUrlLoopback } = await requestGatewayUrl(req);
+    // The answer depends on the request's Host: a shared cache must not hand it to another origin.
+    reply.header('Cache-Control', 'no-store');
     // One base URL per client: the gateway root. Every snippet builder in
     // @routerly/shared derives the OpenAI `/v1` suffix itself, so the route
     // does not need to pre-compute a per-wire-format variant.
@@ -3745,7 +3743,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       .flat()
       .filter((n): n is NonNullable<typeof n> => n !== undefined && n.family === 'IPv4' && !n.internal)
       .map(n => n.address);
-    return reply.send({ enabled: true, clients, advertisedAddresses });
+    return reply.send({ enabled: true, clients, advertisedAddresses, baseUrlSource, baseUrlLoopback });
   });
 
   // ─── PUT /api/settings ─────────────────────────────────────────────────────
@@ -3955,7 +3953,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       catalogFetcher.setRepos((updated as Settings).providerRepos ?? []);
     }
     const changeId = await recordChange(req, 'settings:update', {}, diffConfig(current, updated, SETTINGS_CHANGE_FIELDS));
-    return reply.send({ ...settingsResponse(updated), ...(changeId ? { changeId } : {}) });
+    return reply.send({ ...settingsResponse(updated), detectedUrl: detectedGatewayUrl(req).url, ...(changeId ? { changeId } : {}) });
   });
 
   // ─── POST /api/notifications/test ─────────────────────────────────────────

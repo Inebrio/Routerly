@@ -36,7 +36,9 @@ export const mcpHttpRoutes: FastifyPluginAsync = async (fastify) => {
 
     const container = fastify.kernel.container
     const registry = container.resolve(MCP_TOOLS)
-    const server = buildMcpServer(registry, (options) => fastify.inject(options))
+    // Internal API calls carry this request's origin, so addresses they compute (detectedUrl, gateway endpoints) are the client's.
+    const origin = Object.fromEntries(['host', 'x-forwarded-proto', 'x-forwarded-host'].flatMap((h) => (typeof request.headers[h] === 'string' ? [[h, request.headers[h] as string]] : [])))
+    const server = buildMcpServer(registry, (options) => fastify.inject({ ...options, headers: { ...origin, ...options.headers } }))
     const transport = new StreamableHTTPServerTransport({
       // Omitting sessionIdGenerator selects stateless mode (no session tracking).
       // enableJsonResponse returns a plain JSON HTTP response instead of an SSE

@@ -3245,6 +3245,7 @@ GET /api/settings
   "requireMfa": false,
   "listeningAddresses": ["http://127.0.0.1:3000", "http://192.168.1.116:3000"],
   "localAddresses": ["192.168.1.116"],
+  "detectedUrl": "http://192.168.1.116:3000",
   "providerRepos": [
     {
       "url": "https://raw.githubusercontent.com/Inebrio/Routerly-Providers/main/",
@@ -3256,6 +3257,10 @@ GET /api/settings
 ```
 
 `listeningAddresses` and `localAddresses` are derived at runtime from the bind host and are not stored in `settings.json`: a wildcard bind expands to every IPv4 interface, any other host resolves to that single address. They are read-only and ignored on `PUT`.
+
+`detectedUrl` is the address this request reached Routerly on: `X-Forwarded-Proto`/`X-Forwarded-Host` from a reverse proxy when well formed (first value; protocol `http`/`https`, host without path), else the request protocol and `Host`. It is returned also when `publicUrl` is set (the value to suggest for it), on `GET` and `PUT`, is not stored and is ignored on `PUT`. Requires `settings:read` like the rest of the response.
+
+`GET /api/clients` (any signed-in user, no permission; `404` when the client configurator is off) returns `{ enabled, clients, advertisedAddresses, baseUrlSource, baseUrlLoopback }`: every client carries `baseUrl`, the configured `publicUrl` (`baseUrlSource: "publicUrl"`) or, when it is not set, the address of the request computed as `detectedUrl` (`baseUrlSource: "request"`). `baseUrlLoopback` is `true` when that address only works on the Routerly machine (`localhost`, `127.x`, `::1`). The response is sent with `Cache-Control: no-store`.
 
 ### Update settings
 
@@ -3897,7 +3902,7 @@ The view of a local server has `transport: "stdio"` and `stdio: { command, args,
 
 ### The gateway endpoint
 
-`POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
+`POST /mcp/gateways/:id` (Streamable HTTP, stateless, protocol format; not under `/api`). The `endpoint` field of a gateway is absolute: the configured `publicUrl`, or when it is not set the address the API request reached Routerly on (same rule as `detectedUrl`). `Authorization: Bearer <secret>` or a personal MCP token with `mcpgw:use`; no credential only on an open gateway. `401` for any wrong credential (same body), `404` for an unknown or disabled gateway.
 
 Audit actions: `mcp-server:create|update|delete|discover|test|tool|oauth-start|oauth-connect|oauth-disconnect|oauth-reauth-required`, `mcp-gateway:create|update|delete|access|secret-create|secret-update|secret-revoke|auth`, `mcp-catalog:verify`. Calls are activity events with `gatewayId`, `serverId`, `secretId`/`secretName` or `anonymous`, outcome and duration, visible in the [Usage timeline](#timeline) (`kind: mcp`).
 
