@@ -85,7 +85,7 @@ describe('ConnectClientPage', () => {
       clients: [{ ...data.clients.find(c => c.id === 'codex')!, id: 'chatgpt-desktop', label: 'ChatGPT Desktop' }],
     });
     renderPage('chatgpt-desktop');
-    await waitFor(() => expect(screen.getByRole('note').textContent).toContain("Only the app's Codex mode"));
+    await waitFor(() => expect(screen.getAllByRole('note').map(n => n.textContent).join('|')).toContain("Only the app's Codex mode"));
     expect(screen.getByText(/start a session in Codex mode/)).toBeTruthy();
   });
 

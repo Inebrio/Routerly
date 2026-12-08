@@ -35,9 +35,13 @@ export function useGatewayInfo(): GatewayInfo | null {
   const [info, setInfo] = useState<GatewayInfo | null>(null);
   useEffect(() => {
     let live = true;
-    getClients()
-      .then(res => { if (live) setInfo(gatewayInfoOf(res)); })
-      .catch(() => { if (live) setInfo(gatewayInfoOf(null)); });
+    void (async () => {
+      let res: ClientsResponse | null = null;
+      try {
+        res = await getClients();
+      } catch { /* route unavailable: fall back to the browser origin */ }
+      if (live) setInfo(gatewayInfoOf(res));
+    })();
     return () => { live = false; };
   }, []);
   return info;
