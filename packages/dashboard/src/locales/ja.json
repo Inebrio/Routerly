@@ -601,22 +601,22 @@
         "checks": "チェック",
         "rules": "ルール",
         "triggered": "発動",
+        "skipped": "スキップ",
         "injected": "挿入",
         "blockedBy": "ブロック元",
         "request": "リクエスト",
         "response": "レスポンス",
-        "status": {
-          "blocked": "ブロック",
-          "error": "エラー",
-          "incomplete": "未完了",
-          "ok": "OK"
-        },
-        "unknown": "不明",
-        "turn": "ターン #{{n}}",
-        "attempts": "試行回数: {{n}}",
         "applied": "適用",
         "rolledBack": "ロールバック",
-        "skipped": "スキップ"
+        "turn": "ターン #{{n}}",
+        "attempts": "試行回数: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "ブロック",
+          "error": "エラー",
+          "incomplete": "未完了"
+        },
+        "unknown": "不明"
       },
       "systemPrompt": "システムプロンプト",
       "responseText": "レスポンステキスト",
@@ -870,24 +870,6 @@
         "failedError": "{{model}} がエラーを返しました。",
         "failedBudget": "{{model}} は予算を超えています。"
       },
-      "cacheAffinity": {
-        "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
-        "keptSkipped": "維持するために問い合わせは行われませんでした：{{policies}}。",
-        "resultKept": "会話は{{model}}に留まります：決定を求められたモデルはありませんでした。",
-        "released": {
-          "limit": "{{model}}は制限に達したため、会話は再ルーティングされます。",
-          "privacy": "{{model}}はプライバシー要件を満たさないため、会話は再ルーティングされます。",
-          "resilience": "{{model}}はクールダウン中か接続に障害が発生しているため、会話は再ルーティングされます。",
-          "excluded_by_policy": "ポリシーが{{model}}を除外したため、会話は再ルーティングされます。",
-          "model_unavailable": "{{model}}はこのrouterで利用できなくなったため、会話は再ルーティングされます。",
-          "client_model": "クライアントが{{model}}とは別のモデルを要求したため、会話は再ルーティングされます。",
-          "demoted": "{{policies}}が{{model}}を末尾に移動したため、会話は再ルーティングされます。"
-        },
-        "notApplied": {
-          "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
-          "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
-        }
-      },
       "compat": {
         "title": "推論をオフにしました",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "収まる",
         "compacted": "圧縮済み",
         "target-missed": "目標未達",
+        "skipped": "スキップ",
         "unchecked": "未確認",
         "disabled": "確認オフ",
+        "applied": "適用",
         "noop": "変更なし",
         "skipped-class": "クラスによりスキップ",
-        "failed": "失敗",
-        "applied": "適用",
-        "skipped": "スキップ"
+        "failed": "失敗"
       },
       "compactorReason": {
         "last-candidate": "この後に候補がないため、リクエストはそのまま送信されます。",
@@ -986,6 +968,24 @@
         "summary-timeout": "要約モデルが時間内に応答しませんでした。",
         "empty-summary": "要約モデルが空の要約を返しました。",
         "no-valid-splice": "要約を会話に挿入できませんでした。"
+      },
+      "cacheAffinity": {
+        "kept": "会話は前のターンを担当したモデルである{{model}}に留まります。",
+        "keptSkipped": "維持するために問い合わせは行われませんでした：{{policies}}。",
+        "resultKept": "会話は{{model}}に留まります：決定を求められたモデルはありませんでした。",
+        "released": {
+          "limit": "{{model}}は制限に達したため、会話は再ルーティングされます。",
+          "privacy": "{{model}}はプライバシー要件を満たさないため、会話は再ルーティングされます。",
+          "resilience": "{{model}}はクールダウン中か接続に障害が発生しているため、会話は再ルーティングされます。",
+          "excluded_by_policy": "ポリシーが{{model}}を除外したため、会話は再ルーティングされます。",
+          "model_unavailable": "{{model}}はこのrouterで利用できなくなったため、会話は再ルーティングされます。",
+          "client_model": "クライアントが{{model}}とは別のモデルを要求したため、会話は再ルーティングされます。",
+          "demoted": "{{policies}}が{{model}}を末尾に移動したため、会話は再ルーティングされます。"
+        },
+        "notApplied": {
+          "no_identity": "会話を認識できませんでした：保持されるモデルはありません。",
+          "no_state": "前のターンは記憶されていません（最初のターン、1時間以上経過、または履歴が圧縮された場合）：保持されるモデルはありません。"
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2263,6 +2263,13 @@
         "auxiliaryServeWithRequired": "保存するには、処理するモデルの種類を選んでください。",
         "auxiliaryModelRequired": "保存するには、処理するモデルを選んでください。",
         "auxiliaryClassifierHint": "処理するモデルは、auto モードでの Claude Code のコマンドの安全性も判断します。Claude モデルを推奨します。",
+        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
+        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
+        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
+        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
+        "inhibitCostlierModels": "より高価なモデル",
+        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
         "notificationChannels": "通知チャンネル",
         "notificationChannelsHint": "このRouterのイベントも、グローバルに一致するチャンネルに加え、これらのチャンネルに送信します。",
         "saveChanges": "変更を保存",
@@ -2280,13 +2287,6 @@
         "quotaAlertToggle": "しきい値を超えたら通知",
         "quotaAlertTokens": "1 時間あたりのトークン",
         "quotaAlertTokensInvalid": "1 時間あたりのトークン数を 1 以上の整数で入力してください。",
-        "inhibitCacheRewrites": "会話のキャッシュ済み部分",
-        "inhibitCacheRewritesHint": "オン: オプティマイザーとコンパクターは、送信済みの内容を変更しません。オフ: オプティマイザーとコンパクターは、プロンプトキャッシュを持つプロバイダーが受信済みの内容を書き換えられます。失われたキャッシュは、コンテキスト全体に対して入力価格の1.25倍で再び課金されます。",
-        "inhibitCacheRewritesToggle": "キャッシュ済み部分の書き換えを禁止",
-        "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
-        "inhibitCostlierModels": "より高価なモデル",
-        "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
-        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
         "usageAlerts": {
           "title": "消費アラート",
           "hint": "クォータトークンアラートは UTC の 1 時間ごとに集計し、残りの 2 つは直近 60 分を毎分チェックします。",
@@ -4373,6 +4373,81 @@
       },
       "notServed": "呼び出したモデルなし: {{cause}}"
     },
+    "detail": {
+      "sections": {
+        "request": "リクエスト: クライアントが要求した内容",
+        "decision": "ルーターの決定: どのモデルを選んだかとその理由",
+        "provider": "プロバイダー呼び出し: どのように応答したか",
+        "optimizations": "最適化: Routerlyがリクエストで変更した点",
+        "cost": "コスト: かかった費用",
+        "technical": "技術データ",
+        "parent": "クライアントリクエストの一部"
+      },
+      "summary": {
+        "model": "モデル",
+        "noModelCalled": "モデルは呼び出されていません",
+        "chosenByRouter": "ルーターによって選択されました",
+        "differs": "要求されたモデルと異なります",
+        "totalLatency": "合計レイテンシ",
+        "totalLatencyHint": "リクエスト到着から応答完了まで: ルーティング、オプティマイザー、コンパクター、プロバイダーを含みます。",
+        "requestTotal": "リクエスト合計",
+        "requestTotalHint": "リクエストのすべての呼び出し: サービスされた呼び出し、失敗した試行、ルーティング、コンパクション、ガードレール。サブスクリプションは金額ではなくクォータを追加します。",
+        "callCost": "この呼び出しのコスト"
+      },
+      "request": {
+        "stream": "ストリーミング"
+      },
+      "decision": {
+        "reason": "理由",
+        "effort": "送信されたエフォート",
+        "failedAttempts": "失敗した試行",
+        "routingCalls": "ルーティング呼び出し",
+        "noRoutingCalls": "ルーティング呼び出しなし: モデルへ問い合わせずに選択されました。"
+      },
+      "provider": {
+        "name": "プロバイダー",
+        "tokens": "トークン数",
+        "cache": "プロンプトキャッシュ",
+        "latency": "プロバイダーのレイテンシ",
+        "latencyHint": "プロバイダーへの呼び出しから応答完了まで。ルーティングは含まれません。",
+        "ttftHint": "プロバイダーへの呼び出しから最初の応答チャンクまで。",
+        "speed": "生成速度",
+        "speedHint": "最初のチャンクから応答完了までの1秒あたりの出力トークン数。",
+        "notCalled": "プロバイダー呼び出しなし: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly推定（トークンあたり約4文字）",
+        "partial": "部分的: 画像やドキュメントはカウントされません。",
+        "none": "このリクエストには最適化がありません。"
+      },
+      "cost": {
+        "subscription": "サブスクリプション",
+        "call": "モデル呼び出し",
+        "routing": "ルーティング呼び出し ({{count}})",
+        "partial": {
+          "subscription": "合計にはサブスクリプションのクォータ使用分は含まれていません。",
+          "cost_unknown": "部分的: 一部のコストが不明です。"
+        },
+        "cacheSwitch": "モデル変更後のキャッシュ書き換え"
+      },
+      "technical": {
+        "traceId": "トレース ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "利用不可: プロバイダーがトークンを報告しませんでした",
+        "no_output": "利用不可: 出力トークンがありません",
+        "not_streamed": "利用不可: レスポンスがストリーミングされていません",
+        "not_measured": "利用不可: このパスでは計測されていません",
+        "single_chunk": "利用不可: 回答が1チャンクで返されました",
+        "not_recorded": "利用不可: 記録されていません（呼び出しはこのバージョンより前のものです）",
+        "no_trace": "利用不可: トレースが記録されていません",
+        "own_call": "利用不可: 合計はクライアントのリクエストにあります",
+        "cache_not_reported": "プロバイダーが報告していません",
+        "quota_not_reported": "プロバイダーがクォータを報告していません",
+        "not_called": "コストなし: モデルは呼び出されていません",
+        "cost_unknown": "不明"
+      }
+    },
     "breakdown": {
       "label": "ランキングの基準",
       "by": {
@@ -5004,6 +5079,7 @@
       "verbosity": "詳細度"
     },
     "reason": {
+      "client_kept": "クライアント設定のまま",
       "unsupported": "モデルでサポートされていません",
       "invalid": "無効な値",
       "tools_unsupported": "このモデルはツール使用時に effort を受け付けません"
@@ -5020,6 +5096,7 @@
       "messages": "メッセージ",
       "thresholds": "閾値",
       "desired": "設定済み",
+      "none": "パラメータは変更されていません",
       "yes": "はい",
       "no": "いいえ",
       "policyStatus": {

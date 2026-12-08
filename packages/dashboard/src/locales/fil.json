@@ -4407,6 +4407,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
+        "cache": "Cache ng prompt",
         "latency": "Latency ng provider",
         "latencyHint": "Mula sa pagtawag sa provider hanggang sa pagtatapos ng sagot nito; hindi kasama ang routing.",
         "ttftHint": "Mula sa pagtawag sa provider hanggang sa unang bahagi ng sagot.",
@@ -4422,7 +4423,7 @@
       "cost": {
         "subscription": "Subscription",
         "call": "Tawag sa modelo",
-        "routing": "Routing calls ({{count}})",
+        "routing": "Mga tawag sa ruta ({{count}})",
         "partial": {
           "subscription": "Hindi kasama sa kabuuan ang quota na ginamit mula sa subscription.",
           "cost_unknown": "Bahagyang: may ilang gastos na hindi alam."
@@ -4433,14 +4434,14 @@
         "traceId": "Trace ID"
       },
       "unavailable": {
-        "tokens_unknown": "not available: iniulat ng provider na walang tokens",
-        "no_output": "not available: walang output tokens",
-        "not_streamed": "not available: hindi na-stream ang tugon",
-        "not_measured": "not available: hindi sinukat sa landas na ito",
-        "single_chunk": "not available: dumating sa isang bahagi lang ang sagot",
-        "not_recorded": "not available: hindi naitala, ang tawag ay mas maaga kaysa sa bersyong ito",
-        "no_trace": "not available: hindi naitala ang trace",
-        "own_call": "not available: ang kabuuan ay nasa request ng kliyente",
+        "tokens_unknown": "Hindi magagamit: iniulat ng provider na walang token",
+        "no_output": "Hindi magagamit: walang lumabas na token",
+        "not_streamed": "Hindi magagamit: hindi ipinadaloy ang tugon",
+        "not_measured": "Hindi magagamit: hindi nasukat sa landas na ito",
+        "single_chunk": "Hindi magagamit: dumating ang sagot bilang isang piraso",
+        "not_recorded": "Hindi magagamit: hindi naitala, ang tawag ay mas maaga kaysa sa bersyong ito",
+        "no_trace": "Hindi magagamit: hindi naitala ang pagsubaybay",
+        "own_call": "Hindi magagamit: nasa kahilingan ng kliyente ang kabuuan",
         "cache_not_reported": "hindi iniulat ng provider",
         "quota_not_reported": "quota hindi iniulat ng provider",
         "not_called": "walang gastos: hindi tinawag ang modelo",

@@ -4407,6 +4407,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
+        "cache": "Prompt cache",
         "latency": "Provider-latenstid",
         "latencyHint": "Fra kaldet til provideren til slutningen af dens svar; routing er ikke inkluderet.",
         "ttftHint": "Fra kaldet til provideren til det første chunk af svaret.",

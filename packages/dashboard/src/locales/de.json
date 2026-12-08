@@ -4407,6 +4407,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
+        "cache": "Prompt-Cache",
         "latency": "Provider-Latenz",
         "latencyHint": "Vom Aufruf beim Provider bis zum Ende seiner Antwort; Routing ist nicht enthalten.",
         "ttftHint": "Vom Aufruf beim Provider bis zum ersten Chunk der Antwort.",

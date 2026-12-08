@@ -601,22 +601,22 @@
         "checks": "denetimler",
         "rules": "kurallar",
         "triggered": "tetiklenen",
+        "skipped": "atlandı",
         "injected": "eklenen",
         "blockedBy": "engelleyen",
         "request": "istek",
         "response": "yanıt",
-        "status": {
-          "blocked": "Engellendi",
-          "error": "Hata",
-          "incomplete": "Tamamlanmadı",
-          "ok": "OK"
-        },
-        "unknown": "bilinmiyor",
-        "turn": "TUR #{{n}}",
-        "attempts": "denemeler: {{n}}",
         "applied": "uygulandı",
         "rolledBack": "geri alındı",
-        "skipped": "atlandı"
+        "turn": "TUR #{{n}}",
+        "attempts": "denemeler: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Engellendi",
+          "error": "Hata",
+          "incomplete": "Tamamlanmadı"
+        },
+        "unknown": "bilinmiyor"
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
@@ -870,24 +870,6 @@
         "failedError": "{{model}} bir hata döndürdü.",
         "failedBudget": "{{model}} bütçesini aştı."
       },
-      "cacheAffinity": {
-        "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",
-        "keptSkipped": "Korumak için sorulmadı: {{policies}}.",
-        "resultKept": "Konuşma {{model}} üzerinde kalır: karar vermesi için hiçbir modele sorulmadı.",
-        "released": {
-          "limit": "{{model}} bir limite ulaştı, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "privacy": "{{model}} gizlilik gereksinimlerini karşılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "resilience": "{{model}} soğuma sürecinde veya bağlantısı kopuyor, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "excluded_by_policy": "Bir politika nedeniyle {{model}} hariç tutuldu, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "model_unavailable": "{{model}} artık bu router için kullanılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "client_model": "İstemci {{model}} dışındaki başka bir modeli istedi, bu yüzden konuşma yeniden yönlendiriliyor.",
-          "demoted": "{{policies}} nedeniyle {{model}} sona alındı, bu yüzden konuşma yeniden yönlendiriliyor."
-        },
-        "notApplied": {
-          "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
-          "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
-        }
-      },
       "compat": {
         "title": "Akıl yürütme kapatıldı",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "Sığıyor",
         "compacted": "Sıkıştırıldı",
         "target-missed": "Hedefe ulaşılamadı",
+        "skipped": "Atlandı",
         "unchecked": "Denetlenmedi",
         "disabled": "Denetim kapalı",
+        "applied": "Uygulandı",
         "noop": "Değişiklik yok",
         "skipped-class": "Sınıf nedeniyle atlandı",
-        "failed": "Başarısız",
-        "applied": "Uygulandı",
-        "skipped": "Atlandı"
+        "failed": "Başarısız"
       },
       "compactorReason": {
         "last-candidate": "Bundan sonra aday kalmadığı için istek olduğu gibi gönderilir.",
@@ -986,6 +968,24 @@
         "summary-timeout": "Özet modeli zamanında yanıt vermedi.",
         "empty-summary": "Özet modeli boş bir özet döndürdü.",
         "no-valid-splice": "Özet konuşmaya yerleştirilemedi."
+      },
+      "cacheAffinity": {
+        "kept": "Konuşma önceki turu sağlayan {{model}} modelinde kalır.",
+        "keptSkipped": "Korumak için sorulmadı: {{policies}}.",
+        "resultKept": "Konuşma {{model}} üzerinde kalır: karar vermesi için hiçbir modele sorulmadı.",
+        "released": {
+          "limit": "{{model}} bir limite ulaştı, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "privacy": "{{model}} gizlilik gereksinimlerini karşılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "resilience": "{{model}} soğuma sürecinde veya bağlantısı kopuyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "excluded_by_policy": "Bir politika nedeniyle {{model}} hariç tutuldu, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "model_unavailable": "{{model}} artık bu router için kullanılamıyor, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "client_model": "İstemci {{model}} dışındaki başka bir modeli istedi, bu yüzden konuşma yeniden yönlendiriliyor.",
+          "demoted": "{{policies}} nedeniyle {{model}} sona alındı, bu yüzden konuşma yeniden yönlendiriliyor."
+        },
+        "notApplied": {
+          "no_identity": "Hiçbir konuşma tanınamadı: hiçbir model tutulmuyor.",
+          "no_state": "Önceki tur hatırlanmıyor (ilk tur, 1 saatten fazla veya geçmiş sıkıştırılmış): hiçbir model tutulmuyor."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2263,6 +2263,13 @@
         "auxiliaryServeWithRequired": "Kaydetmek için bunları kimin sunacağını seçin.",
         "auxiliaryModelRequired": "Kaydetmek için bunları sunan modeli seçin.",
         "auxiliaryClassifierHint": "Bunları sunan model, otomatik modda Claude Code komutlarının güvenliğini de değerlendirir: bir Claude modeli önerilir.",
+        "inhibitCacheRewrites": "Konuşmanın önbellekteki bölümü",
+        "inhibitCacheRewritesHint": "Açık: optimize ediciler ve sıkıştırıcı daha önce gönderilen içeriği değiştirmeden bırakır. Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
+        "inhibitCacheRewritesToggle": "Önbellekteki bölümün yeniden yazılmasını engelle",
+        "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
+        "inhibitCostlierModels": "Daha pahalı modeller",
+        "inhibitCostlierModelsHint": "Açık: istemcinin istediğinden daha pahalı modeller, yedekler dahil, dışarıda bırakılır.",
+        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle",
         "notificationChannels": "Bildirim kanalları",
         "notificationChannelsHint": "Bu router'ın olaylarını, global olarak eşleşen kanallara ek olarak bu kanallara da gönder.",
         "saveChanges": "Değişiklikleri kaydet",
@@ -2280,13 +2287,6 @@
         "quotaAlertToggle": "Eşiğin üstünde bildir",
         "quotaAlertTokens": "Saat başına token",
         "quotaAlertTokensInvalid": "Saat başına tam sayı token girin, en az 1.",
-        "inhibitCacheRewrites": "Konuşmanın önbellekteki bölümü",
-        "inhibitCacheRewritesHint": "Açık: optimize ediciler ve sıkıştırıcı daha önce gönderilen içeriği değiştirmeden bırakır. Kapalı: optimize ediciler ve sıkıştırıcı, istem önbelleği olan bir sağlayıcının daha önce aldığı içeriği yeniden yazabilir; kaybedilen önbellek tüm bağlam için girdi fiyatının 1,25 katıyla yeniden ödenir.",
-        "inhibitCacheRewritesToggle": "Önbellekteki bölümün yeniden yazılmasını engelle",
-        "inhibitCacheRewritesNoPermission": "Bunu değiştirmek için «{{permission}}» izni gerekir.",
-        "inhibitCostlierModels": "Daha pahalı modeller",
-        "inhibitCostlierModelsHint": "Açık: istemcinin istediğinden daha pahalı modeller, yedekler dahil, dışarıda bırakılır.",
-        "inhibitCostlierModelsToggle": "Daha pahalı bir modelin sunulmasını engelle",
         "usageAlerts": {
           "title": "Tüketim uyarıları",
           "hint": "Kota token uyarısı her UTC saatini sayar; diğer ikisi son 60 dakikayı her dakika kontrol ederek izler.",
@@ -4373,6 +4373,81 @@
       },
       "notServed": "Hiçbir model çağrılmadı: {{cause}}"
     },
+    "detail": {
+      "sections": {
+        "request": "İstek: istemcinin ne istediği",
+        "decision": "Router kararı: hangi model ve neden",
+        "provider": "Provider çağrısı: nasıl yanıtladığı",
+        "optimizations": "Optimizasyonlar: Routerly'nin istekte neyi değiştirdiği",
+        "cost": "Maliyet: ne kadar tuttuğu",
+        "technical": "Teknik veriler",
+        "parent": "İstemci isteğinin parçası"
+      },
+      "summary": {
+        "model": "Model",
+        "noModelCalled": "Model çağrılmadı",
+        "chosenByRouter": "Router tarafından seçildi",
+        "differs": "İstenen modelden farklı",
+        "totalLatency": "Toplam gecikme",
+        "totalLatencyHint": "İsteğin gelmesinden yanıtın bitimine kadar: routing, optimizers, compactor ve provider.",
+        "requestTotal": "İstek toplamı",
+        "requestTotalHint": "İsteğin her çağrısı: servis edilen çağrı, başarısız denemeler, routing, compaction ve guardrail. Abonelik dolar değil, kota ekler.",
+        "callCost": "Bu çağrının maliyeti"
+      },
+      "request": {
+        "stream": "Akış"
+      },
+      "decision": {
+        "reason": "Neden",
+        "effort": "Gönderilen iş yükü",
+        "failedAttempts": "Başarısız denemeler",
+        "routingCalls": "Routing çağrıları",
+        "noRoutingCalls": "Routing çağrısı yok: model sorulmadan seçildi."
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokenlar",
+        "cache": "Prompt önbelleği",
+        "latency": "Provider gecikmesi",
+        "latencyHint": "Provider çağrısından yanıtın bitimine kadar; routing dahil değildir.",
+        "ttftHint": "Provider çağrısından yanıtın ilk parçasına kadar.",
+        "speed": "Üretim hızı",
+        "speedHint": "Saniyedeki çıktı token sayısı, ilk parçadan yanıtın sonuna kadar.",
+        "notCalled": "Provider çağrısı yok: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Routerly tahmini (yaklaşık 4 karakter = 1 token)",
+        "partial": "Kısmi: resimler ve belgeler sayılmadı.",
+        "none": "Bu istekte optimizasyon yok."
+      },
+      "cost": {
+        "subscription": "Abonelik",
+        "call": "Model çağrısı",
+        "routing": "Routing çağrıları ({{count}})",
+        "partial": {
+          "subscription": "Toplam, kullanılan abonelik kotasını içermez.",
+          "cost_unknown": "Kısmi: bazı maliyetler bilinmiyor."
+        },
+        "cacheSwitch": "Model değişikliğinden sonra önbellek yeniden yazımı"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Mevcut değil: provider token bildirmedi",
+        "no_output": "Mevcut değil: çıktı tokenları yok",
+        "not_streamed": "Mevcut değil: yanıt akışlı değil",
+        "not_measured": "Mevcut değil: bu yolda ölçülmedi",
+        "single_chunk": "Mevcut değil: yanıt tek parçaydı",
+        "not_recorded": "Mevcut değil: kaydedilmedi, çağrı bu sürümden önce yapıldı",
+        "no_trace": "Mevcut değil: trace kaydedilmedi",
+        "own_call": "Mevcut değil: toplam istemci isteğinde bulunuyor",
+        "cache_not_reported": "Provider tarafından raporlanmadı",
+        "quota_not_reported": "Provider tarafından kota raporlanmadı",
+        "not_called": "Ücret yok: model çağrılmadı",
+        "cost_unknown": "Bilinmiyor"
+      }
+    },
     "breakdown": {
       "label": "Şuna göre sıralama",
       "by": {
@@ -5004,6 +5079,7 @@
       "verbosity": "Ayrıntı düzeyi"
     },
     "reason": {
+      "client_kept": "İstemcinin ayarladığı gibi bırakıldı",
       "unsupported": "model tarafından desteklenmiyor",
       "invalid": "geçersiz değer",
       "tools_unsupported": "model araçlarla birlikte effort kabul etmez"
@@ -5020,6 +5096,7 @@
       "messages": "Mesajlar",
       "thresholds": "Eşikler",
       "desired": "Yapılandırılmış",
+      "none": "Hiç parametre değişmedi",
       "yes": "evet",
       "no": "hayır",
       "policyStatus": {

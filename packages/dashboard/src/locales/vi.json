@@ -601,22 +601,22 @@
         "checks": "kiểm tra",
         "rules": "quy tắc",
         "triggered": "đã kích hoạt",
+        "skipped": "đã bỏ qua",
         "injected": "đã chèn",
         "blockedBy": "bị chặn bởi",
         "request": "yêu cầu",
         "response": "phản hồi",
-        "status": {
-          "blocked": "Bị chặn",
-          "error": "Lỗi",
-          "incomplete": "Chưa hoàn tất",
-          "ok": "OK"
-        },
-        "unknown": "không rõ",
-        "turn": "LƯỢT #{{n}}",
-        "attempts": "số lần thử: {{n}}",
         "applied": "đã áp dụng",
         "rolledBack": "đã hoàn tác",
-        "skipped": "đã bỏ qua"
+        "turn": "LƯỢT #{{n}}",
+        "attempts": "số lần thử: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Bị chặn",
+          "error": "Lỗi",
+          "incomplete": "Chưa hoàn tất"
+        },
+        "unknown": "không rõ"
       },
       "systemPrompt": "nhắc hệ thống",
       "responseText": "văn bản phản hồi",
@@ -870,24 +870,6 @@
         "failedError": "{{model}} trả về lỗi.",
         "failedBudget": "{{model}} đã vượt ngân sách."
       },
-      "cacheAffinity": {
-        "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
-        "keptSkipped": "Không được hỏi, để giữ lại: {{policies}}.",
-        "resultKept": "Cuộc hội thoại vẫn trên {{model}}: không có model nào được hỏi để quyết định.",
-        "released": {
-          "limit": "{{model}} đã đạt giới hạn, nên cuộc hội thoại được định tuyến lại.",
-          "privacy": "{{model}} không đáp ứng các yêu cầu về quyền riêng tư, nên cuộc hội thoại được định tuyến lại.",
-          "resilience": "{{model}} đang hạ nhiệt hoặc kết nối gặp sự cố, nên cuộc hội thoại được định tuyến lại.",
-          "excluded_by_policy": "Một chính sách đã loại trừ {{model}}, nên cuộc hội thoại được định tuyến lại.",
-          "model_unavailable": "{{model}} không còn khả dụng với router này, nên cuộc hội thoại được định tuyến lại.",
-          "client_model": "Client đã yêu cầu một model khác với {{model}}, nên cuộc hội thoại được định tuyến lại.",
-          "demoted": "{{policies}} đã đưa {{model}} xuống cuối, nên cuộc hội thoại được định tuyến lại."
-        },
-        "notApplied": {
-          "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
-          "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
-        }
-      },
       "compat": {
         "title": "Đã tắt suy luận",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "Vừa đủ",
         "compacted": "Đã nén",
         "target-missed": "Không đạt mục tiêu",
+        "skipped": "Đã bỏ qua",
         "unchecked": "Chưa kiểm tra",
         "disabled": "Đã tắt kiểm tra",
+        "applied": "Đã áp dụng",
         "noop": "Không thay đổi",
         "skipped-class": "Bỏ qua do phân loại",
-        "failed": "Thất bại",
-        "applied": "Đã áp dụng",
-        "skipped": "Đã bỏ qua"
+        "failed": "Thất bại"
       },
       "compactorReason": {
         "last-candidate": "Không còn ứng viên nào sau mô hình này nên yêu cầu được gửi nguyên trạng.",
@@ -986,6 +968,24 @@
         "summary-timeout": "Mô hình tóm tắt không trả lời kịp.",
         "empty-summary": "Mô hình tóm tắt trả về bản tóm tắt rỗng.",
         "no-valid-splice": "Không thể đưa bản tóm tắt vào hội thoại."
+      },
+      "cacheAffinity": {
+        "kept": "Cuộc hội thoại tiếp tục trên {{model}}, model đã phục vụ lượt trước.",
+        "keptSkipped": "Không được hỏi, để giữ lại: {{policies}}.",
+        "resultKept": "Cuộc hội thoại vẫn trên {{model}}: không có model nào được hỏi để quyết định.",
+        "released": {
+          "limit": "{{model}} đã đạt giới hạn, nên cuộc hội thoại được định tuyến lại.",
+          "privacy": "{{model}} không đáp ứng các yêu cầu về quyền riêng tư, nên cuộc hội thoại được định tuyến lại.",
+          "resilience": "{{model}} đang hạ nhiệt hoặc kết nối gặp sự cố, nên cuộc hội thoại được định tuyến lại.",
+          "excluded_by_policy": "Một chính sách đã loại trừ {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "model_unavailable": "{{model}} không còn khả dụng với router này, nên cuộc hội thoại được định tuyến lại.",
+          "client_model": "Client đã yêu cầu một model khác với {{model}}, nên cuộc hội thoại được định tuyến lại.",
+          "demoted": "{{policies}} đã đưa {{model}} xuống cuối, nên cuộc hội thoại được định tuyến lại."
+        },
+        "notApplied": {
+          "no_identity": "Không thể nhận dạng cuộc hội thoại: không có model nào được giữ lại.",
+          "no_state": "Không có lượt trước nào được ghi nhớ (lượt đầu, quá 1 giờ, hoặc lịch sử đã được nén): không có model nào được giữ lại."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2263,6 +2263,13 @@
         "auxiliaryServeWithRequired": "Hãy chọn ai phục vụ chúng để lưu.",
         "auxiliaryModelRequired": "Hãy chọn mô hình phục vụ chúng để lưu.",
         "auxiliaryClassifierHint": "Mô hình phục vụ chúng cũng đánh giá độ an toàn của các lệnh Claude Code ở chế độ auto: nên dùng một mô hình Claude.",
+        "inhibitCacheRewrites": "Phần hội thoại đã lưu đệm",
+        "inhibitCacheRewritesHint": "Bật: các bộ tối ưu và bộ nén giữ nguyên phần đã gửi. Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
+        "inhibitCacheRewritesToggle": "Chặn ghi lại phần đã lưu đệm",
+        "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
+        "inhibitCostlierModels": "Mô hình đắt hơn",
+        "inhibitCostlierModelsHint": "Bật: các mô hình đắt hơn mô hình client yêu cầu bị loại, kể cả dự phòng.",
+        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn",
         "notificationChannels": "Kênh thông báo",
         "notificationChannelsHint": "Ngoài các kênh phù hợp toàn cục, cũng gửi sự kiện của router này đến các kênh này.",
         "saveChanges": "Lưu các thay đổi",
@@ -2280,13 +2287,6 @@
         "quotaAlertToggle": "Thông báo khi vượt ngưỡng",
         "quotaAlertTokens": "Token mỗi giờ",
         "quotaAlertTokensInvalid": "Nhập số nguyên token mỗi giờ, tối thiểu 1.",
-        "inhibitCacheRewrites": "Phần hội thoại đã lưu đệm",
-        "inhibitCacheRewritesHint": "Bật: các bộ tối ưu và bộ nén giữ nguyên phần đã gửi. Tắt: các bộ tối ưu và bộ nén có thể ghi lại phần mà nhà cung cấp có bộ nhớ đệm prompt đã nhận; bộ nhớ đệm bị mất phải trả lại cho toàn bộ ngữ cảnh với giá bằng 1,25 lần giá đầu vào.",
-        "inhibitCacheRewritesToggle": "Chặn ghi lại phần đã lưu đệm",
-        "inhibitCacheRewritesNoPermission": "Để thay đổi mục này cần quyền «{{permission}}».",
-        "inhibitCostlierModels": "Mô hình đắt hơn",
-        "inhibitCostlierModelsHint": "Bật: các mô hình đắt hơn mô hình client yêu cầu bị loại, kể cả dự phòng.",
-        "inhibitCostlierModelsToggle": "Chặn phục vụ mô hình đắt hơn",
         "usageAlerts": {
           "title": "Cảnh báo tiêu thụ",
           "hint": "Cảnh báo token hạn mức đếm theo từng giờ UTC; hai cảnh báo còn lại theo dõi 60 phút gần nhất, kiểm tra mỗi phút.",
@@ -4373,6 +4373,81 @@
       },
       "notServed": "Không gọi mô hình nào: {{cause}}"
     },
+    "detail": {
+      "sections": {
+        "request": "Yêu cầu: những gì client đã hỏi",
+        "decision": "Quyết định router: mô hình được chọn và lý do",
+        "provider": "Cuộc gọi provider: cách nó trả lời",
+        "optimizations": "Tối ưu hóa: Routerly đã thay đổi gì trong yêu cầu",
+        "cost": "Chi phí: tốn bao nhiêu",
+        "technical": "Dữ liệu kỹ thuật",
+        "parent": "Một phần của yêu cầu client"
+      },
+      "summary": {
+        "model": "Mô hình",
+        "noModelCalled": "Không có model được gọi",
+        "chosenByRouter": "Được chọn bởi router",
+        "differs": "Khác với model được yêu cầu",
+        "totalLatency": "Tổng độ trễ",
+        "totalLatencyHint": "Từ khi yêu cầu đến khi câu trả lời kết thúc: router, optimizer, compactor và provider.",
+        "requestTotal": "Tổng cho yêu cầu",
+        "requestTotalHint": "Mỗi lần gọi trong yêu cầu: cuộc gọi được phục vụ, lần thử thất bại, router, compactor và guardrail. Gói đăng ký thêm quota, không phải tiền.",
+        "callCost": "Chi phí cuộc gọi này"
+      },
+      "request": {
+        "stream": "Phát trực tiếp"
+      },
+      "decision": {
+        "reason": "Lý do",
+        "effort": "Nỗ lực gửi",
+        "failedAttempts": "Lần thử thất bại",
+        "routingCalls": "Cuộc gọi routing",
+        "noRoutingCalls": "Không có cuộc gọi routing: model được chọn mà không hỏi bất kỳ model nào"
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Bộ nhớ đệm prompt",
+        "latency": "Độ trễ provider",
+        "latencyHint": "Từ khi gọi provider đến khi kết thúc câu trả lời; không bao gồm routing.",
+        "ttftHint": "Từ khi gọi provider đến mảnh đầu tiên của câu trả lời.",
+        "speed": "Tốc độ tạo",
+        "speedHint": "Số token đầu ra trên giây, từ mảnh đầu tiên đến khi kết thúc câu trả lời.",
+        "notCalled": "Không có cuộc gọi provider: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Ước tính của Routerly (khoảng 4 ký tự cho mỗi token)",
+        "partial": "Một phần: hình ảnh và tài liệu không được tính.",
+        "none": "Không có tối ưu nào cho yêu cầu này."
+      },
+      "cost": {
+        "subscription": "Đăng ký",
+        "call": "Cuộc gọi model",
+        "routing": "Cuộc gọi routing ({{count}})",
+        "partial": {
+          "subscription": "Tổng không bao gồm quota đăng ký đã sử dụng.",
+          "cost_unknown": "Một phần: một số chi phí không rõ."
+        },
+        "cacheSwitch": "Ghi đè cache sau khi thay model"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Không khả dụng: provider báo cáo không có token",
+        "no_output": "Không khả dụng: không có token đầu ra",
+        "not_streamed": "Không khả dụng: phản hồi không được phát trực tiếp",
+        "not_measured": "Không khả dụng: không được đo trên đường dẫn này",
+        "single_chunk": "Không khả dụng: câu trả lời chỉ có một phần",
+        "not_recorded": "Không khả dụng: không được ghi lại, cuộc gọi xảy ra trước phiên bản này",
+        "no_trace": "Không khả dụng: trace không được ghi lại",
+        "own_call": "Không khả dụng: tổng nằm ở yêu cầu client",
+        "cache_not_reported": "Không được provider báo cáo",
+        "quota_not_reported": "Quota không được provider báo cáo",
+        "not_called": "Không có chi phí: model không được gọi",
+        "cost_unknown": "Không rõ"
+      }
+    },
     "breakdown": {
       "label": "Xếp hạng theo",
       "by": {
@@ -5004,6 +5079,7 @@
       "verbosity": "Độ chi tiết"
     },
     "reason": {
+      "client_kept": "Được giữ theo cài đặt của client",
       "unsupported": "mô hình không hỗ trợ",
       "invalid": "giá trị không hợp lệ",
       "tools_unsupported": "mô hình không nhận effort khi dùng công cụ"
@@ -5020,6 +5096,7 @@
       "messages": "Tin nhắn",
       "thresholds": "Ngưỡng",
       "desired": "Đã cấu hình",
+      "none": "Không có tham số thay đổi",
       "yes": "có",
       "no": "không",
       "policyStatus": {

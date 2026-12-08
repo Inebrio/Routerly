@@ -601,22 +601,22 @@
         "checks": "vérifications",
         "rules": "règles",
         "triggered": "déclenchées",
+        "skipped": "ignoré",
         "injected": "injectées",
         "blockedBy": "bloquée par",
         "request": "requête",
         "response": "réponse",
-        "status": {
-          "blocked": "Bloquée",
-          "error": "Erreur",
-          "incomplete": "Incomplète",
-          "ok": "OK"
-        },
-        "unknown": "inconnu",
-        "turn": "TOUR #{{n}}",
-        "attempts": "tentatives: {{n}}",
         "applied": "appliqué",
         "rolledBack": "annulé",
-        "skipped": "ignoré"
+        "turn": "TOUR #{{n}}",
+        "attempts": "tentatives: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Bloquée",
+          "error": "Erreur",
+          "incomplete": "Incomplète"
+        },
+        "unknown": "inconnu"
       },
       "systemPrompt": "prompt système",
       "responseText": "texte de réponse",
@@ -870,24 +870,6 @@
         "failedError": "{{model}} a renvoyé une erreur.",
         "failedBudget": "{{model}} a dépassé son budget."
       },
-      "cacheAffinity": {
-        "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",
-        "keptSkipped": "Non demandé, pour le conserver : {{policies}}.",
-        "resultKept": "La conversation reste sur {{model}} : aucun modèle n'a été sollicité pour décider.",
-        "released": {
-          "limit": "{{model}} a atteint une limite, donc la conversation est routée à nouveau.",
-          "privacy": "{{model}} ne répond pas aux exigences de confidentialité, donc la conversation est routée à nouveau.",
-          "resilience": "{{model}} est en période de refroidissement ou sa connexion échoue, donc la conversation est routée à nouveau.",
-          "excluded_by_policy": "Une politique a exclu {{model}}, donc la conversation est routée à nouveau.",
-          "model_unavailable": "{{model}} n'est plus disponible pour ce router, donc la conversation est routée à nouveau.",
-          "client_model": "Le client a demandé un modèle autre que {{model}}, donc la conversation est routée à nouveau.",
-          "demoted": "{{policies}} ont déplacé {{model}} en fin de liste, donc la conversation est routée à nouveau."
-        },
-        "notApplied": {
-          "no_identity": "Aucune conversation n'a pu être reconnue : aucun modèle n'est conservé.",
-          "no_state": "Aucun tour précédent n'est mémorisé (premier tour, plus d'une heure, ou historique compacté) : aucun modèle n'est conservé."
-        }
-      },
       "compat": {
         "title": "Raisonnement désactivé",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "Tient dans la fenêtre",
         "compacted": "Compactée",
         "target-missed": "Cible manquée",
+        "skipped": "Ignoré",
         "unchecked": "Non vérifiée",
         "disabled": "Contrôle désactivé",
+        "applied": "Appliqué",
         "noop": "Aucun changement",
         "skipped-class": "Ignorée selon la classe",
-        "failed": "Échec",
-        "applied": "Appliqué",
-        "skipped": "Ignoré"
+        "failed": "Échec"
       },
       "compactorReason": {
         "last-candidate": "Aucun candidat ne reste après celui-ci, la requête est donc envoyée telle quelle.",
@@ -986,6 +968,24 @@
         "summary-timeout": "Le modèle de résumé n'a pas répondu à temps.",
         "empty-summary": "Le modèle de résumé a renvoyé un résumé vide.",
         "no-valid-splice": "Le résumé n'a pas pu être placé dans la conversation."
+      },
+      "cacheAffinity": {
+        "kept": "La conversation reste sur {{model}}, le modèle qui a servi le tour précédent.",
+        "keptSkipped": "Non demandé, pour le conserver : {{policies}}.",
+        "resultKept": "La conversation reste sur {{model}} : aucun modèle n'a été sollicité pour décider.",
+        "released": {
+          "limit": "{{model}} a atteint une limite, donc la conversation est routée à nouveau.",
+          "privacy": "{{model}} ne répond pas aux exigences de confidentialité, donc la conversation est routée à nouveau.",
+          "resilience": "{{model}} est en période de refroidissement ou sa connexion échoue, donc la conversation est routée à nouveau.",
+          "excluded_by_policy": "Une politique a exclu {{model}}, donc la conversation est routée à nouveau.",
+          "model_unavailable": "{{model}} n'est plus disponible pour ce router, donc la conversation est routée à nouveau.",
+          "client_model": "Le client a demandé un modèle autre que {{model}}, donc la conversation est routée à nouveau.",
+          "demoted": "{{policies}} ont déplacé {{model}} en fin de liste, donc la conversation est routée à nouveau."
+        },
+        "notApplied": {
+          "no_identity": "Aucune conversation n'a pu être reconnue : aucun modèle n'est conservé.",
+          "no_state": "Aucun tour précédent n'est mémorisé (premier tour, plus d'une heure, ou historique compacté) : aucun modèle n'est conservé."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -1485,7 +1485,6 @@
         "usage": "Historique des requêtes",
         "activity": "Activité",
         "records_one": "{{formatted}} enregistrement",
-        "records_many": "{{formatted}} enregistrements",
         "records_other": "{{formatted}} enregistrements",
         "since": "depuis le {{date}}",
         "empty": "Vide, aucun enregistrement",
@@ -1497,7 +1496,8 @@
         "loadFailed": "Impossible de lire le stockage de l'historique.",
         "retry": "Réessayer",
         "dataLoss": "La nouvelle conservation est plus stricte que l'actuelle. Les enregistrements au-delà de la nouvelle limite sont supprimés au prochain nettoyage, dans la minute, et annuler la modification ne les restaure pas.",
-        "dataLossConfirm": "Enregistrer et supprimer"
+        "dataLossConfirm": "Enregistrer et supprimer",
+        "records_many": "{{formatted}} enregistrements"
       }
     },
     "notifications": {
@@ -2264,6 +2264,13 @@
         "auxiliaryServeWithRequired": "Choisissez qui les sert pour enregistrer.",
         "auxiliaryModelRequired": "Choisissez le modèle qui les sert pour enregistrer.",
         "auxiliaryClassifierHint": "Le modèle qui les sert juge aussi la sécurité des commandes de Claude Code en mode auto : un modèle Claude est recommandé.",
+        "inhibitCacheRewrites": "Partie en cache de la conversation",
+        "inhibitCacheRewritesHint": "Activé : les optimiseurs et le compacteur laissent inchangé ce qui a déjà été envoyé. Désactivé : les optimiseurs et le compacteur peuvent réécrire ce qu'un fournisseur avec cache de prompt a déjà reçu ; un cache perdu est repayé sur tout le contexte à 1,25 fois le prix d'entrée.",
+        "inhibitCacheRewritesToggle": "Interdire la réécriture de la partie en cache",
+        "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
+        "inhibitCostlierModels": "Modèles plus chers",
+        "inhibitCostlierModelsHint": "Activé : les modèles plus chers que celui demandé par le client sont écartés, replis compris.",
+        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher",
         "notificationChannels": "Canaux de notification",
         "notificationChannelsHint": "Envoyez également les événements de ce routeur à ces canaux, en plus des canaux globaux correspondants.",
         "saveChanges": "Enregistrer les modifications",
@@ -2281,13 +2288,6 @@
         "quotaAlertToggle": "Notifier au-dessus du seuil",
         "quotaAlertTokens": "Jetons par heure",
         "quotaAlertTokensInvalid": "Saisissez un nombre entier de jetons par heure, au moins 1.",
-        "inhibitCacheRewrites": "Partie en cache de la conversation",
-        "inhibitCacheRewritesHint": "Activé : les optimiseurs et le compacteur laissent inchangé ce qui a déjà été envoyé. Désactivé : les optimiseurs et le compacteur peuvent réécrire ce qu'un fournisseur avec cache de prompt a déjà reçu ; un cache perdu est repayé sur tout le contexte à 1,25 fois le prix d'entrée.",
-        "inhibitCacheRewritesToggle": "Interdire la réécriture de la partie en cache",
-        "inhibitCacheRewritesNoPermission": "Pour modifier ceci, il faut la permission « {{permission}} ».",
-        "inhibitCostlierModels": "Modèles plus chers",
-        "inhibitCostlierModelsHint": "Activé : les modèles plus chers que celui demandé par le client sont écartés, replis compris.",
-        "inhibitCostlierModelsToggle": "Interdire de servir un modèle plus cher",
         "usageAlerts": {
           "title": "Alertes de consommation",
           "hint": "L'alerte de jetons de quota compte chaque heure UTC ; les deux autres surveillent les 60 dernières minutes, vérifiées chaque minute.",
@@ -4374,6 +4374,81 @@
       },
       "notServed": "Aucun modèle appelé : {{cause}}"
     },
+    "detail": {
+      "sections": {
+        "request": "Requête : ce que le client a demandé",
+        "decision": "Décision du routeur : quel modèle et pourquoi",
+        "provider": "Appel du fournisseur : comment il a répondu",
+        "optimizations": "Optimisations : ce que Routerly a changé dans la requête",
+        "cost": "Coût : combien cela a coûté",
+        "technical": "Données techniques",
+        "parent": "Partie d'une requête client"
+      },
+      "summary": {
+        "model": "Modèle",
+        "noModelCalled": "Aucun modèle appelé",
+        "chosenByRouter": "Choisi par le routeur",
+        "differs": "Différent du modèle demandé",
+        "totalLatency": "Latence totale",
+        "totalLatencyHint": "Depuis l'arrivée de la requête jusqu'à la fin de la réponse : routage, optimiseurs, compacteur et fournisseur.",
+        "requestTotal": "Total de la requête",
+        "requestTotalHint": "Chaque appel de la requête : l'appel servi, les tentatives échouées, le routage, la compaction et les garde-fous. Un abonnement ajoute du quota, pas des dollars.",
+        "callCost": "Coût de cet appel"
+      },
+      "request": {
+        "stream": "Streaming"
+      },
+      "decision": {
+        "reason": "Raison",
+        "effort": "Effort envoyé",
+        "failedAttempts": "Tentatives échouées",
+        "routingCalls": "Appels de routage",
+        "noRoutingCalls": "Aucun appel de routage : le modèle a été choisi sans interroger un modèle."
+      },
+      "provider": {
+        "name": "Fournisseur",
+        "tokens": "Tokens",
+        "cache": "Cache de prompts",
+        "latency": "Latence du fournisseur",
+        "latencyHint": "Depuis l'appel au fournisseur jusqu'à la fin de sa réponse ; le routage n'est pas inclus.",
+        "ttftHint": "Depuis l'appel au fournisseur jusqu'au premier fragment de la réponse.",
+        "speed": "Vitesse de génération",
+        "speedHint": "Tokens de sortie par seconde, du premier fragment à la fin de la réponse.",
+        "notCalled": "Aucun appel au fournisseur : {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Estimation Routerly (environ 4 caractères par token)",
+        "partial": "Partiel : les images et documents ne sont pas comptés.",
+        "none": "Aucune optimisation sur cette requête."
+      },
+      "cost": {
+        "subscription": "Abonnement",
+        "call": "Appel du modèle",
+        "routing": "Appels de routage ({{count}})",
+        "partial": {
+          "subscription": "Le total n'inclut pas le quota de l'abonnement.",
+          "cost_unknown": "Partiel : certains coûts sont inconnus."
+        },
+        "cacheSwitch": "Réécriture du cache après un changement de modèle"
+      },
+      "technical": {
+        "traceId": "ID de trace"
+      },
+      "unavailable": {
+        "tokens_unknown": "Non disponible : le fournisseur n'a pas signalé de tokens",
+        "no_output": "Non disponible : pas de tokens de sortie",
+        "not_streamed": "Non disponible : réponse non streamée",
+        "not_measured": "Non disponible : non mesuré sur ce chemin",
+        "single_chunk": "Non disponible : la réponse est arrivée en un seul fragment",
+        "not_recorded": "Non disponible : non enregistré, l'appel est antérieur à cette version",
+        "no_trace": "Non disponible : trace non enregistrée",
+        "own_call": "Non disponible : le total figure dans la requête client",
+        "cache_not_reported": "Non rapporté par le fournisseur",
+        "quota_not_reported": "Quota non rapporté par le fournisseur",
+        "not_called": "Pas de coût : modèle non appelé",
+        "cost_unknown": "Inconnu"
+      }
+    },
     "breakdown": {
       "label": "Classement par",
       "by": {
@@ -5005,6 +5080,7 @@
       "verbosity": "Verbosité"
     },
     "reason": {
+      "client_kept": "Laissé tel que le client l'a configuré",
       "unsupported": "non pris en charge par le modèle",
       "invalid": "valeur invalide",
       "tools_unsupported": "le modèle n'accepte pas l'effort avec des outils"
@@ -5021,6 +5097,7 @@
       "messages": "Messages",
       "thresholds": "Seuils",
       "desired": "Configuré",
+      "none": "Aucun paramètre modifié",
       "yes": "oui",
       "no": "non",
       "policyStatus": {

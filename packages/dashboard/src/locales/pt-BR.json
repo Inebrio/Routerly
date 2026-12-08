@@ -4408,6 +4408,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
+        "cache": "Cache de prompt",
         "latency": "Latência do provider",
         "latencyHint": "Do chamado ao provider até o fim da resposta; o roteamento não está incluído.",
         "ttftHint": "Do chamado ao provider até o primeiro fragmento da resposta.",

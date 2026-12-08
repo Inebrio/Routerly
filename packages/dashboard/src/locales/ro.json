@@ -4408,6 +4408,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokeni",
+        "cache": "Cache de prompturi",
         "latency": "Latența providerului",
         "latencyHint": "De la apelul către provider până la sfârșitul răspunsului; rutarea nu este inclusă.",
         "ttftHint": "De la apelul către provider până la primul fragment al răspunsului.",

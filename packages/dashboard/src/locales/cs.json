@@ -4409,6 +4409,7 @@
       "provider": {
         "name": "Poskytovatel",
         "tokens": "Tokeny",
+        "cache": "Mezipaměť promptů",
         "latency": "Latence poskytovatele",
         "latencyHint": "Od volání k poskytovateli po dokončení jeho odpovědi; routing není zahrnut.",
         "ttftHint": "Od volání k poskytovateli do prvního útržku odpovědi.",

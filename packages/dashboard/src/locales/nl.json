@@ -4407,6 +4407,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
+        "cache": "Promptcache",
         "latency": "Provider-latentie",
         "latencyHint": "Vanaf de oproep naar de provider tot het einde van diens antwoord; routing is niet inbegrepen.",
         "ttftHint": "Vanaf de oproep naar de provider tot het eerste deel van het antwoord.",

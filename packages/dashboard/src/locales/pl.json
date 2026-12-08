@@ -4409,6 +4409,7 @@
       "provider": {
         "name": "Provider",
         "tokens": "Tokeny",
+        "cache": "Pamięć podręczna promptów",
         "latency": "Opóźnienie providera",
         "latencyHint": "Od wywołania providera do zakończenia jego odpowiedzi; routing nie jest wliczony.",
         "ttftHint": "Od wywołania providera do pierwszego fragmentu odpowiedzi.",

@@ -4407,6 +4407,7 @@
       "provider": {
         "name": "Palveluntarjoaja",
         "tokens": "Tokenit",
+        "cache": "Kehotevälimuisti",
         "latency": "Palveluntarjoajan viive",
         "latencyHint": "Kutsusta palveluntarjoajalle vastauksen loppuun; reititystä ei lasketa mukaan.",
         "ttftHint": "Kutsusta palveluntarjoajalle ensimmäiseen vastauskappaleeseen.",

@@ -4408,6 +4408,7 @@
       "provider": {
         "name": "Proveedor",
         "tokens": "Tokens",
+        "cache": "Caché de prompts",
         "latency": "Latencia del proveedor",
         "latencyHint": "Desde la llamada al proveedor hasta el final de su respuesta; no incluye enrutamiento.",
         "ttftHint": "Desde la llamada al proveedor hasta el primer fragmento de la respuesta.",

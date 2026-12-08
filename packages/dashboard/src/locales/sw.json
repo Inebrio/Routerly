@@ -601,22 +601,22 @@
         "checks": "ukaguzi",
         "rules": "sheria",
         "triggered": "zilizochochewa",
+        "skipped": "imerukwa",
         "injected": "zilizoingizwa",
         "blockedBy": "imezuiwa na",
         "request": "ombi",
         "response": "jibu",
-        "status": {
-          "blocked": "Imezuiwa",
-          "error": "Hitilafu",
-          "incomplete": "Haijakamilika",
-          "ok": "OK"
-        },
-        "unknown": "haijulikani",
-        "turn": "ZAMU #{{n}}",
-        "attempts": "majaribio: {{n}}",
         "applied": "imetumika",
         "rolledBack": "imerejeshwa",
-        "skipped": "imerukwa"
+        "turn": "ZAMU #{{n}}",
+        "attempts": "majaribio: {{n}}",
+        "status": {
+          "ok": "OK",
+          "blocked": "Imezuiwa",
+          "error": "Hitilafu",
+          "incomplete": "Haijakamilika"
+        },
+        "unknown": "haijulikani"
       },
       "systemPrompt": "onyo la mfumo",
       "responseText": "maandishi ya jibu",
@@ -870,24 +870,6 @@
         "failedError": "{{model}} imerudisha hitilafu.",
         "failedBudget": "{{model}} imezidi bajeti yake."
       },
-      "cacheAffinity": {
-        "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",
-        "keptSkipped": "Hakuulizwa, ili kuihifadhi: {{policies}}.",
-        "resultKept": "Mazungumzo yanaendelea kwenye {{model}}: hakuna modeli iliyoulizwa kuamua.",
-        "released": {
-          "limit": "{{model}} imefikia kikomo, kwa hivyo mazungumzo yameelekezwa tena.",
-          "privacy": "{{model}} haikutimiza mahitaji ya faragha, kwa hivyo mazungumzo yameelekezwa tena.",
-          "resilience": "{{model}} iko kwenye kipindi cha kupoa au muunganisho wake unashindwa, kwa hivyo mazungumzo yameelekezwa tena.",
-          "excluded_by_policy": "Sera iliondoa {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
-          "model_unavailable": "{{model}} haipatikani tena kwa router, kwa hivyo mazungumzo yameelekezwa tena.",
-          "client_model": "Mteja aliomba modeli tofauti na {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
-          "demoted": "{{policies}} waliweka {{model}} mwishoni, kwa hivyo mazungumzo yameelekezwa tena."
-        },
-        "notApplied": {
-          "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
-          "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
-        }
-      },
       "compat": {
         "title": "Ufikiri umezimwa",
         "reason": {
@@ -966,13 +948,13 @@
         "fits": "Inatosha",
         "compacted": "Imebanwa",
         "target-missed": "Lengo halikufikiwa",
+        "skipped": "Imerukwa",
         "unchecked": "Haijakaguliwa",
         "disabled": "Ukaguzi umezimwa",
+        "applied": "Imetumika",
         "noop": "Hakuna mabadiliko",
         "skipped-class": "Imerukwa kwa sababu ya daraja",
-        "failed": "Imeshindwa",
-        "applied": "Imetumika",
-        "skipped": "Imerukwa"
+        "failed": "Imeshindwa"
       },
       "compactorReason": {
         "last-candidate": "Hakuna mgombea aliyebaki baada ya huyu, kwa hivyo ombi linatumwa lilivyo.",
@@ -986,6 +968,24 @@
         "summary-timeout": "Muundo wa muhtasari haukujibu kwa wakati.",
         "empty-summary": "Muundo wa muhtasari ulirudisha muhtasari mtupu.",
         "no-valid-splice": "Muhtasari haukuweza kuwekwa kwenye mazungumzo."
+      },
+      "cacheAffinity": {
+        "kept": "Mazungumzo yanaendelea kwenye {{model}}, modeli iliyohudumia zamu iliyopita.",
+        "keptSkipped": "Hakuulizwa, ili kuihifadhi: {{policies}}.",
+        "resultKept": "Mazungumzo yanaendelea kwenye {{model}}: hakuna modeli iliyoulizwa kuamua.",
+        "released": {
+          "limit": "{{model}} imefikia kikomo, kwa hivyo mazungumzo yameelekezwa tena.",
+          "privacy": "{{model}} haikutimiza mahitaji ya faragha, kwa hivyo mazungumzo yameelekezwa tena.",
+          "resilience": "{{model}} iko kwenye kipindi cha kupoa au muunganisho wake unashindwa, kwa hivyo mazungumzo yameelekezwa tena.",
+          "excluded_by_policy": "Sera iliondoa {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
+          "model_unavailable": "{{model}} haipatikani tena kwa router, kwa hivyo mazungumzo yameelekezwa tena.",
+          "client_model": "Mteja aliomba modeli tofauti na {{model}}, kwa hivyo mazungumzo yameelekezwa tena.",
+          "demoted": "{{policies}} waliweka {{model}} mwishoni, kwa hivyo mazungumzo yameelekezwa tena."
+        },
+        "notApplied": {
+          "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
+          "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
+        }
       }
     },
     "rankingAlgorithm": {
@@ -2263,6 +2263,13 @@
         "auxiliaryServeWithRequired": "Chagua nani anayahudumia ili kuhifadhi.",
         "auxiliaryModelRequired": "Chagua modeli inayoyahudumia ili kuhifadhi.",
         "auxiliaryClassifierHint": "Modeli inayoyahudumia pia hupima usalama wa amri za Claude Code katika hali ya auto: modeli ya Claude inapendekezwa.",
+        "inhibitCacheRewrites": "Sehemu ya mazungumzo iliyo kwenye kache",
+        "inhibitCacheRewritesHint": "Imewashwa: viboreshaji na kibanaji huacha bila kubadilisha kile ambacho tayari kimetumwa. Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
+        "inhibitCacheRewritesToggle": "Zuia kuandika upya sehemu iliyo kwenye kache",
+        "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
+        "inhibitCostlierModels": "Miundo ya gharama zaidi",
+        "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
+        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi",
         "notificationChannels": "Vituo vya taarifa",
         "notificationChannelsHint": "Tuma pia matukio ya router hii kwa vituo hivi, pamoja na vituo vinavyolingana kimataifa.",
         "saveChanges": "Kutengeneza mabadiliko",
@@ -2280,13 +2287,6 @@
         "quotaAlertToggle": "Arifu juu ya kiwango",
         "quotaAlertTokens": "Tokeni kwa saa",
         "quotaAlertTokensInvalid": "Weka idadi kamili ya tokeni kwa saa, angalau 1.",
-        "inhibitCacheRewrites": "Sehemu ya mazungumzo iliyo kwenye kache",
-        "inhibitCacheRewritesHint": "Imewashwa: viboreshaji na kibanaji huacha bila kubadilisha kile ambacho tayari kimetumwa. Imezimwa: viboreshaji na kibanaji vinaweza kuandika upya kile ambacho mtoa huduma mwenye kache ya prompti tayari amepokea; kache iliyopotea hulipwa tena kwa muktadha wote kwa mara 1.25 ya bei ya ingizo.",
-        "inhibitCacheRewritesToggle": "Zuia kuandika upya sehemu iliyo kwenye kache",
-        "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
-        "inhibitCostlierModels": "Miundo ya gharama zaidi",
-        "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
-        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi",
         "usageAlerts": {
           "title": "Arifa za matumizi",
           "hint": "Arifa ya tokeni za mgao huhesabu kila saa ya UTC; zingine mbili hufuatilia dakika 60 zilizopita, zikikaguliwa kila dakika.",
@@ -4373,6 +4373,81 @@
       },
       "notServed": "Hakuna modeli iliyoitwa: {{cause}}"
     },
+    "detail": {
+      "sections": {
+        "request": "Ombi: mteja alichoomba",
+        "decision": "Uamuzi wa router: modeli gani na kwa nini",
+        "provider": "Mwito kwa provider: jinsi ilivyojibu",
+        "optimizations": "Maboresho: Routerly ilibadilisha nini kwenye ombi",
+        "cost": "Gharama: iligharimu kiasi gani",
+        "technical": "Data ya kiufundi",
+        "parent": "Sehemu ya ombi la mteja"
+      },
+      "summary": {
+        "model": "Modeli",
+        "noModelCalled": "Hakukuwa na modeli iliyoitwa",
+        "chosenByRouter": "Ilichaguliwa na router",
+        "differs": "Tofauti na modeli iliyombwa",
+        "totalLatency": "Latency ya jumla",
+        "totalLatencyHint": "Kuanzia kuwasili kwa ombi hadi mwisho wa jibu: routing, optimizers, compactor na provider.",
+        "requestTotal": "Jumla ya ombi",
+        "requestTotalHint": "Kila mwito wa ombi: mwito uliotumika, jaribio zilizoshindwa, routing, compaction na guardrail. Usajili huongeza quota, sio dola.",
+        "callCost": "Gharama ya mwito huu"
+      },
+      "request": {
+        "stream": "Mtiririko"
+      },
+      "decision": {
+        "reason": "Sababu",
+        "effort": "Jitihada zilizotumwa",
+        "failedAttempts": "Jaribio zilizoshindwa",
+        "routingCalls": "Miito ya routing",
+        "noRoutingCalls": "Hakukuwa na miito ya routing: modeli ilichaguliwa bila kuuliza modeli yoyote"
+      },
+      "provider": {
+        "name": "Provider",
+        "tokens": "Tokens",
+        "cache": "Kache ya prompt",
+        "latency": "Latency ya provider",
+        "latencyHint": "Kuanzia mwito kwa provider hadi mwisho wa jibu lake; routing haijajumuishwa.",
+        "ttftHint": "Kuanzia mwito kwa provider hadi kipande cha kwanza cha jibu.",
+        "speed": "Kasi ya uzalishaji",
+        "speedHint": "Tokens za pato kwa sekunde (tok/s), kutoka kipande cha kwanza hadi mwisho wa jibu.",
+        "notCalled": "Hakukuwa na mwito kwa provider: {{cause}}"
+      },
+      "optimizations": {
+        "estimate": "Makadirio ya Routerly (takriban herufi 4 kwa token)",
+        "partial": "Sehemu: picha na nyaraka hazihesabwi.",
+        "none": "Hakuna maboresho kwenye ombi hili."
+      },
+      "cost": {
+        "subscription": "Usajili",
+        "call": "Mwito wa modeli",
+        "routing": "Miito ya routing ({{count}})",
+        "partial": {
+          "subscription": "Jumla haijajumuisha quota ya usajili iliyotumika.",
+          "cost_unknown": "Sehemu: gharama baadhi hazijulikani."
+        },
+        "cacheSwitch": "Uandishi upya wa cache baada ya mabadiliko ya modeli"
+      },
+      "technical": {
+        "traceId": "Trace ID"
+      },
+      "unavailable": {
+        "tokens_unknown": "Haipatikani: provider aliripoti hakuna tokens",
+        "no_output": "Haipatikani: hakuna tokens za pato",
+        "not_streamed": "Haipatikani: jibu halikutiririka",
+        "not_measured": "Haipatikani: haikupimwa katika njia hii",
+        "single_chunk": "Haipatikani: jibu lilikuja kwa kipande kimoja",
+        "not_recorded": "Haipatikani: haikuandikwa, mwito ulitokea kabla ya toleo hili",
+        "no_trace": "Haipatikani: ufuatiliaji haujaandikwa",
+        "own_call": "Haipatikani: jumla iko kwenye ombi la mteja",
+        "cache_not_reported": "Haijaripotiwa na provider",
+        "quota_not_reported": "Quota haijaripotiwa na provider",
+        "not_called": "Hakuna gharama: modeli haikuitwa",
+        "cost_unknown": "Haijulikani"
+      }
+    },
     "breakdown": {
       "label": "Orodha kwa",
       "by": {
@@ -5004,6 +5079,7 @@
       "verbosity": "Urefu wa maelezo"
     },
     "reason": {
+      "client_kept": "Iliwaachwa kama mteja alivyoiweka",
       "unsupported": "haiungi mkono na modeli",
       "invalid": "thamani batili",
       "tools_unsupported": "modeli haikubali effort pamoja na zana"
@@ -5020,6 +5096,7 @@
       "messages": "Ujumbe",
       "thresholds": "Vizingiti",
       "desired": "Imewekwa",
+      "none": "Hakuna kigezo kilichobadilika",
       "yes": "ndio",
       "no": "hapana",
       "policyStatus": {
