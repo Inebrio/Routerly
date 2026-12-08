@@ -53,7 +53,7 @@ describe('SegmentedChoice', () => {
       </FormField>,
     );
     const group = screen.getByRole('radiogroup', { name: 'letters' });
-    const label = screen.getByText('letters');
+    const label = screen.getByText('letters') as HTMLLabelElement;
     expect(group).toHaveAttribute('id', label.htmlFor);
     expect(group).toHaveAttribute('aria-labelledby', label.id);
     expect(group).toHaveAttribute('aria-describedby', `${label.id.replace(/-label$/, '')}-hint ${label.id.replace(/-label$/, '')}-error`);

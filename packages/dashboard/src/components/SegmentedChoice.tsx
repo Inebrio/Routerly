@@ -10,7 +10,7 @@ export interface SegmentedOption<K extends string> {
 interface SegmentedChoiceProps<K extends string> {
   options: SegmentedOption<K>[];
   /** Omitted when nothing is chosen yet: no radio is checked, no preselection. */
-  value?: K;
+  value?: K | undefined;
   onChange: (key: K) => void;
   /** Accessible name of the group (the visible label of the row). Omitted inside a FormField, which wires its own label. */
   label?: string;
