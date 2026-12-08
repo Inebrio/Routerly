@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modus",
         "modes": {
-          "score": "Bare poengsum",
           "always": "Alltid",
           "savings": "Besparelse"
         },
         "modeHint": {
-          "score": "Gir modellen i hurtigbufferen en fordel; vekten er policyens plass i listen.",
           "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
           "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "Treghetsinnstillingene er ugyldige.",
           "notAnInteger": "{{field}} må være et heltall.",
-          "invalidMode": "Velg en av modusene i listen."
+          "invalidMode": "Velg en av modusene i listen.",
+          "modeRequired": "Velg en modus for å slå på policyen."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Bruk på",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budsjett - høyt kvoteforbruk",
-        "quotaRateExceeded": "Kvotetempo overskredet",
+        "quotaRateExceeded": "Kvotetokens de siste 60 minuttene",
         "cacheWritesExceeded": "Cacheskrivinger overskredet"
       },
       "removeChannelTooltip": "Fjern kanal",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "Aktivert",
-        "disabled": "Deaktivert"
+        "disabled": "Deaktivert",
+        "paused": "På pause til {{time}}",
+        "modelsPaused": "Modeller på pause til {{time}}"
       },
       "actions": {
         "models": "Modeller",
@@ -2915,15 +2923,8 @@
         "remove": "Fjern",
         "add": "Legg til et vindu",
         "live": {
-          "title": "Nåværende avlesninger",
-          "desc": "Hva Routerly bruker akkurat nå for hvert vindu, etter kildene nevnt ovenfor. En foreldet verdi betyr at en foretrukket kilde hadde utløpt, og neste svarte.",
           "loading": "Laster inn avlesninger...",
           "error": "Kunne ikke laste avlesningene.",
-          "empty": "Ingen vindu kjent ennå: ingen limit-header funnet, ingenting deklarert og ingen modellbegrensning med en leverandørvindu.",
-          "window": "Vindu",
-          "usage": "Brukt / kvote",
-          "remaining": "Gjenstående",
-          "resets": "Tilbakestillinger",
           "source": "Kilde",
           "stale": "utdatert",
           "unit_percent": "%",
@@ -2955,7 +2956,8 @@
             "price": "Fra modellprisen",
             "unknown": "Ingen pris og ikke satt"
           }
-        }
+        },
+        "readingsMoved": "Gjeldende avlesninger og en eventuell pause på grunn av leverandørens grense finnes på <pageLink>tilkoblingssiden</pageLink>."
       },
       "copilot": {
         "termsNote": "Uoffisiell integrasjon: Copilot-API-et er ikke offentlig dokumentert. Kontroller at abonnementet ditt og organisasjonens retningslinjer tillater bruk via en gateway. En Copilot-lisens er for én person.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "Tilkobling ikke funnet."
+    },
+    "quota": {
+      "title": "Kvote",
+      "desc": "Hva Routerly leser akkurat nå for hvert leverandørvindu på denne tilkoblingen.",
+      "empty": "Ingen avlesninger: ingen grenseheader mottatt og ingenting deklarert.",
+      "usedPercent": "{{percent}} % brukt",
+      "usedOf": "{{used}} av {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} brukt",
+      "remaining": "{{value}} igjen",
+      "resets": "Tilbakestilles kl. {{time}}",
+      "pause": {
+        "connection": "Satt på pause av leverandørens grense til {{time}}.",
+        "models": "Modeller satt på pause av leverandørens grense til {{time}}: {{models}}.",
+        "window": "Vindu: {{window}}",
+        "source": "Kilde: {{source}}",
+        "resume": "Gjenoppta nå",
+        "confirm": "Avslutte pausen for {{label}} nå? Hvis leverandørens grense fortsatt er nådd, avvises neste kall og pausen starter på nytt.",
+        "resumeFailed": "Kunne ikke gjenoppta tilkoblingen."
+      }
     }
   },
   "models": {

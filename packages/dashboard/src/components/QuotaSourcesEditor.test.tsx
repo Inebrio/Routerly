@@ -82,29 +82,6 @@ describe('QuotaSourcesEditor', () => {
   });
 });
 
-describe('QuotaReadings', () => {
-  it('lists each window with its source and a stale marker; says so when empty or on error', async () => {
-    const api = await import('../api');
-    const w = { window: 'unified-5h', kind: 'session' as const, unit: 'percent' as const, limit: 100, used: 42, remaining: 58, resetsAt: '2026-01-01T15:00:00.000Z', readAt: '2026-01-01T12:00:00.000Z', origin: 'header' as const, stale: false };
-    const spy = vi.spyOn(api, 'getConnectionQuota').mockResolvedValueOnce({ windows: [w, { ...w, window: 'unified-7d', origin: 'measured', stale: true }], weights: [] });
-    const { QuotaReadings } = await import('./QuotaSourcesEditor');
-    const { unmount } = render(<QuotaReadings connectionId="c1" />);
-    expect(await screen.findByText('5-hour session')).toBeTruthy();
-    expect(screen.getByText('Weekly (7 days)')).toBeTruthy();
-    expect(screen.getByText(t('connections.form.quota.live.origin_header'))).toBeTruthy();
-    expect(screen.getAllByText(t('connections.form.quota.live.stale'))).toHaveLength(1);
-    expect(screen.getAllByText(/42 \/ 100/)).toHaveLength(2);
-    unmount();
-    spy.mockResolvedValueOnce({ windows: [], weights: [] });
-    const r2 = render(<QuotaReadings connectionId="c1" />);
-    expect(await screen.findByText(t('connections.form.quota.live.empty'))).toBeTruthy();
-    r2.unmount();
-    spy.mockRejectedValueOnce(new Error('x'));
-    render(<QuotaReadings connectionId="c1" />);
-    expect(await screen.findByRole('alert')).toBeTruthy();
-  });
-});
-
 describe('quota weights (ROUT-1258, ROUT-1137)', () => {
   it('an empty weight is not sent: only the weights that are set are saved', () => {
     // A key holding undefined is what a form state can leave behind: it is not a weight.

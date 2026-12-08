@@ -79,12 +79,40 @@ describe('updatePolicyList (ROUT-1216)', () => {
     expect(errs.join('\n')).toContain('config.mode: mode must be one of always, savings');
   });
 
+  it('refuses an enabled inertia without mode: --config without mode and re-enable of a stored entry', () => {
+    let c = exitAndCapture();
+    expect(() => updatePolicyList([], 'inertia', true, '{"ttlMinutes":5}')).toThrow('exit');
+    expect(c.exitSpy).toHaveBeenCalledWith(1);
+    expect(c.errs.join('\n')).toContain('config.mode: mode is required when the policy is enabled');
+    c = exitAndCapture();
+    expect(() => updatePolicyList([{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }], 'inertia', true)).toThrow('exit');
+    expect(c.exitSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('refuses a change to another policy while an enabled inertia has no mode, allows disabling inertia', () => {
+    const { exitSpy, errs } = exitAndCapture();
+    const list = [{ type: 'inertia' as const, enabled: true }, { type: 'health' as const, enabled: false }];
+    expect(() => updatePolicyList(list, 'health', true)).toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('inertia config.mode: mode is required');
+    expect(updatePolicyList(list, 'inertia', false)).toEqual([{ type: 'inertia', enabled: false }, { type: 'health', enabled: false }]);
+  });
+
+  it('accepts inertia with a valid mode', () => {
+    expect(updatePolicyList([], 'inertia', true, '{"mode":"savings","expectedCalls":3}'))
+      .toEqual([{ type: 'inertia', enabled: true, config: { mode: 'savings', expectedCalls: 3 } }]);
+  });
+
   it('validates window-pacing config with the shared validator', () => {
     const { exitSpy, errs } = exitAndCapture();
     expect(() => updatePolicyList([], 'window-pacing', true, '{"gain":-1,"gian":1}')).toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(errs.join('\n')).toContain('config.gain: gain must be between 0.1 and 10');
     expect(errs.join('\n')).toContain('config.gian: unknown setting "gian"');
+  });
+
+  it('prints inertia with its mode (router show, profiles show)', () => {
+    expect(policyLines([{ type: 'inertia', enabled: true, config: { mode: 'always' } }])).toEqual(['inertia (enabled) mode=always']);
   });
 
   it('passes the config of other types through untouched', () => {

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "મોડ",
         "modes": {
-          "score": "માત્ર સ્કોર",
           "always": "હંમેશાં",
           "savings": "બચત"
         },
         "modeHint": {
-          "score": "કેશમાંના મોડેલને લાભ આપે છે; તેનું વજન યાદીમાં નીતિનું સ્થાન છે.",
           "always": "કેશ માન્ય હોય ત્યાં સુધી વાતચીતને તે મોડેલ પર રાખે છે જેણે તેને જવાબ આપ્યો.",
           "savings": "અપેક્ષિત બચત સંદર્ભ ફરી લખવાનો ખર્ચ ચૂકવે ત્યારે જ મોડેલ બદલે છે."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "જડતાની સેટિંગ્સ માન્ય નથી.",
           "notAnInteger": "{{field}} પૂર્ણાંક હોવો જોઈએ.",
-          "invalidMode": "યાદીમાંથી એક મોડ પસંદ કરો."
+          "invalidMode": "યાદીમાંથી એક મોડ પસંદ કરો.",
+          "modeRequired": "નીતિ ચાલુ કરવા માટે એક મોડ પસંદ કરો."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "લાગુ કરવા માટે",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "બજેટ – ક્વોટાનો વપરાશ વધુ",
-        "quotaRateExceeded": "બજેટ – ક્વોટા દર વટાવ્યો",
+        "quotaRateExceeded": "બજેટ – છેલ્લી 60 મિનિટમાં ક્વોટા ટોકન",
         "cacheWritesExceeded": "બજેટ – કેશ લેખન મર્યાદા વટાવી"
       },
       "removeChannelTooltip": "ચેનલ દૂર કરો",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "સક્ષમ",
-        "disabled": "અક્ષમ"
+        "disabled": "અક્ષમ",
+        "paused": "{{time}} સુધી થોભાવેલું",
+        "modelsPaused": "મોડેલ {{time}} સુધી થોભાવેલા"
       },
       "actions": {
         "models": "મોડલ્સ",
@@ -2915,15 +2923,8 @@
         "remove": "હટાવો",
         "add": "એક વિન્ડો ઉમેરો",
         "live": {
-          "title": "હાલના માપ",
-          "desc": "ઉપરના સ્રોતો બાદ Routerly હાલ દરેક વિન્ડો માટે શું વાપરે છે. જૂનુ મૂલ્ય એવો અર્થ કરે છે કે પસંદ કરેલ સ્રોત સમાપ્ત થયું હતું અને પછીના સ્રોતે જવાબ આપ્યો.",
           "loading": "વાંચન લોડ થઈ રહ્યું છે...",
           "error": "વાંચન લોડ કરી શકાયું નથી.",
-          "empty": "હજી કોઈ વિન્ડો જાણી શકાયું નથી: કોઈ મર્યાદા હેડર દેખાયો નથી, કંઈ પણ જાહેર થયું નથી અને પ્રદાતા વિન્ડો સાથે કોઈ મોડેલ મર્યાદા નથી.",
-          "window": "વિન્ડો",
-          "usage": "વપરાયેલ / મર્યાદા",
-          "remaining": "બાકી",
-          "resets": "રીસેટ્સ",
           "source": "સ્રોત",
           "stale": "જૂનુ",
           "unit_percent": "%",
@@ -2955,7 +2956,8 @@
             "price": "મોડેલની કિંમતથી",
             "unknown": "કોઈ કિંમત નથી અને સેટ નથી"
           }
-        }
+        },
+        "readingsMoved": "વર્તમાન રીડિંગ અને પ્રદાતાની મર્યાદાને કારણે કોઈપણ વિરામ <pageLink>કનેક્શન પેજ</pageLink> પર છે."
       },
       "copilot": {
         "termsNote": "બિનસત્તાવાર ઇન્ટિગ્રેશન: Copilot API જાહેર રીતે દસ્તાવેજિત નથી. તમારો પ્લાન અને સંસ્થાની નીતિ ગેટવે દ્વારા ઉપયોગની છૂટ આપે છે કે નહીં તે તપાસો. એક Copilot લાઇસન્સ એક વ્યક્તિ માટે છે.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "કનેક્શન મળ્યું નથી."
+    },
+    "quota": {
+      "title": "ક્વોટા",
+      "desc": "આ કનેક્શનની દરેક પ્રદાતા વિન્ડો માટે Routerly અત્યારે શું વાંચે છે.",
+      "empty": "કોઈ રીડિંગ નથી: હજી કોઈ મર્યાદા હેડર મળ્યું નથી અને કશું જાહેર કર્યું નથી.",
+      "usedPercent": "{{percent}}% વપરાયું",
+      "usedOf": "{{limit}} માંથી {{used}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} વપરાયા",
+      "remaining": "{{value}} બાકી",
+      "resets": "{{time}} વાગ્યે રીસેટ",
+      "pause": {
+        "connection": "પ્રદાતાની મર્યાદાને કારણે {{time}} સુધી થોભાવેલું.",
+        "models": "પ્રદાતાની મર્યાદાને કારણે મોડેલ {{time}} સુધી થોભાવેલા: {{models}}.",
+        "window": "વિન્ડો: {{window}}",
+        "source": "સ્ત્રોત: {{source}}",
+        "resume": "હમણાં ફરી શરૂ કરો",
+        "confirm": "{{label}} નો વિરામ હમણાં સમાપ્ત કરવો છે? જો પ્રદાતાની મર્યાદા હજી પૂરી હોય, તો આગળનો કૉલ નકારાશે અને વિરામ ફરી શરૂ થશે.",
+        "resumeFailed": "કનેક્શન ફરી શરૂ કરી શકાયું નથી."
+      }
     }
   },
   "models": {

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modo",
         "modes": {
-          "score": "Solo puntuación",
           "always": "Siempre",
           "savings": "Ahorro"
         },
         "modeHint": {
-          "score": "Da una ventaja al modelo en caché; su peso es la posición de la política en la lista.",
           "always": "Mantiene la conversación en el modelo que la atendió mientras su caché sea válida.",
           "savings": "Cambia de modelo solo cuando el ahorro esperado compensa reescribir el contexto."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "La configuración de inercia no es válida.",
           "notAnInteger": "{{field}} debe ser un número entero.",
-          "invalidMode": "Elige uno de los modos de la lista."
+          "invalidMode": "Elige uno de los modos de la lista.",
+          "modeRequired": "Elige un modo para activar la política."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -1553,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Presupuesto – Consumo de cuota elevado",
-        "quotaRateExceeded": "Presupuesto – Ritmo de cuota superado",
+        "quotaRateExceeded": "Presupuesto – Tokens de cuota en los últimos 60 minutos",
         "cacheWritesExceeded": "Presupuesto – Escrituras en caché superadas"
       },
       "removeChannelTooltip": "Eliminar canal",
@@ -2802,7 +2808,9 @@
       },
       "status": {
         "enabled": "Activada",
-        "disabled": "Desactivada"
+        "disabled": "Desactivada",
+        "paused": "En pausa hasta las {{time}}",
+        "modelsPaused": "Modelos en pausa hasta las {{time}}"
       },
       "actions": {
         "models": "Modelos",
@@ -2916,15 +2924,8 @@
         "remove": "Eliminar",
         "add": "Añadir una ventana",
         "live": {
-          "title": "Lecturas actuales",
-          "desc": "Qué usa Routerly en este momento para cada ventana, después de las fuentes anteriores. Un valor desactualizado significa que una fuente preferida expiró y la siguiente respondió.",
           "loading": "Cargando lecturas...",
           "error": "No se pudieron cargar las lecturas.",
-          "empty": "Aún no se conoce ninguna ventana: no se ha visto cabecera de límite, no se ha declarado nada y no hay límite de modelo con una ventana del proveedor.",
-          "window": "Ventana",
-          "usage": "Usado / Límite",
-          "remaining": "Restante",
-          "resets": "Reinicios",
           "source": "Fuente",
           "stale": "obsoleto",
           "unit_percent": "%",
@@ -2956,7 +2957,8 @@
             "price": "Según el precio del modelo",
             "unknown": "Sin precio y no definido"
           }
-        }
+        },
+        "readingsMoved": "Las lecturas actuales y cualquier pausa por el límite del proveedor están en la <pageLink>página de la conexión</pageLink>."
       },
       "copilot": {
         "termsNote": "Integración no oficial: la API de Copilot no está documentada públicamente. Comprueba que tu plan y la política de tu organización permitan usarla a través de un gateway. Una licencia de Copilot es para una sola persona.",
@@ -3007,6 +3009,25 @@
     },
     "detail": {
       "notFound": "Conexión no encontrada."
+    },
+    "quota": {
+      "title": "Cuota",
+      "desc": "Lo que Routerly lee ahora mismo para cada ventana del proveedor de esta conexión.",
+      "empty": "Sin lecturas: no se ha recibido ningún encabezado de límite ni hay nada declarado.",
+      "usedPercent": "{{percent}} % usado",
+      "usedOf": "{{used}} de {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} usados",
+      "remaining": "Quedan {{value}}",
+      "resets": "Se restablece a las {{time}}",
+      "pause": {
+        "connection": "En pausa por el límite del proveedor hasta las {{time}}.",
+        "models": "Modelos en pausa por el límite del proveedor hasta las {{time}}: {{models}}.",
+        "window": "Ventana: {{window}}",
+        "source": "Origen: {{source}}",
+        "resume": "Reanudar ahora",
+        "confirm": "¿Terminar ahora la pausa de {{label}}? Si el límite del proveedor sigue alcanzado, la siguiente llamada se rechaza y la pausa empieza de nuevo.",
+        "resumeFailed": "No se pudo reanudar la conexión."
+      }
     }
   },
   "models": {

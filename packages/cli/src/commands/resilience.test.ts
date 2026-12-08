@@ -125,6 +125,21 @@ describe('resilience command', () => {
       expect(exit).toHaveBeenCalledWith(1);
     });
 
+    it('--include-models sends includeModels and lists the resumed models (ROUT-1277)', async () => {
+      mockApi.mockResolvedValue({ ok: true, modelIds: ['opus', 'sonnet'] });
+      await makeResilienceCommand().parseAsync(['reset', '--level', 'connection', '--id', 'c1', '--include-models'], { from: 'user' });
+      expect(mockApi).toHaveBeenCalledWith('POST', '/api/resilience/reset', { level: 'connection', id: 'c1', includeModels: true });
+      expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Model pauses ended: opus, sonnet'));
+    });
+
+    it('--include-models without --level connection is refused before any call', async () => {
+      const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+      await expect(makeResilienceCommand().parseAsync(['reset', '--level', 'model', '--id', 'm', '--include-models'], { from: 'user' })).rejects.toThrow('exit');
+      expect(mockApi).not.toHaveBeenCalled();
+      expect(console.error).toHaveBeenCalledWith(expect.stringContaining('--include-models'));
+      expect(exit).toHaveBeenCalledWith(1);
+    });
+
     it('surfaces a generic error to stderr and exits 1', async () => {
       mockApi.mockRejectedValue(new Error('service unreachable'));
       const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);

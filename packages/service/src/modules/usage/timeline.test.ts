@@ -47,6 +47,17 @@ describe('groupTimeline', () => {
     expect(g!.fallback).toBe(false);
   });
 
+  it('two routing calls to the same model carry what each decided for (ROUT-1000)', () => {
+    const [g] = groupTimeline([
+      rec({ traceId: 't', callType: 'routing', modelId: 'small', purpose: 'llm' }),
+      rec({ traceId: 't', callType: 'routing', modelId: 'small', purpose: 'call-config' }),
+      rec({ traceId: 't', callType: 'routing', modelId: 'small' }),
+      rec({ traceId: 't' }),
+    ], []);
+    expect(g!.events.filter((e) => e.kind === 'routing').map((e) => e.purpose)).toEqual(['llm', 'call-config', undefined]);
+    expect(g!.events.find((e) => e.kind === 'attempt')).not.toHaveProperty('purpose');
+  });
+
   it('a record with no callType is a completion attempt (legacy)', () => {
     const { callType: _c, ...legacy } = rec({ traceId: 't' });
     expect(groupTimeline([legacy as UsageRecord], [])[0]!.events[0]!.kind).toBe('attempt');

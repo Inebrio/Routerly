@@ -352,7 +352,8 @@ Examples:
           name: router.name,
           models: router.models,
           timeoutMs: router.timeoutMs,
-          policies: llm.policies,
+          // Only a changed list goes out (new array): resending an untouched one would be refused on an old entry.
+          ...(llm.policies !== router.policies ? { policies: llm.policies } : {}),
           autoRouting: opts.autoRouting !== undefined ? opts.autoRouting : router.autoRouting,
           routingModelId: llm.routingModelId,
           fallbackRoutingModelIds: llm.fallbackRoutingModelIds,
@@ -404,7 +405,7 @@ Examples:
     .addHelpText('after', `
 window-pacing config (all optional, defaults in brackets): kinds [session,daily,weekly,monthly; rolling only with a length in the key], gain 0.1-10 [1],
   nearReset 0-1 share of the window [0.2], nearResetBoost 1-5 [1.5], minElapsed 0-0.5 share of the window [0.05]. Unknown keys are rejected.
-inertia config (all optional, defaults in brackets): mode always|savings [none: score only], ttlMinutes 1-60 [5], fullStrengthTokens 1000-1000000 [100000], expectedCalls 1-100 [1]. Unknown keys are rejected.
+inertia config (defaults in brackets): mode always|savings (required), ttlMinutes 1-60 [5], fullStrengthTokens 1000-1000000 [100000], expectedCalls 1-100 [1]. Unknown keys are rejected.
   mode always: a conversation keeps the model that served it (up to 1 hour), and the policies that ask a model are not called; the model is released on an error, a limit, privacy, resilience, a policy exclusion or demotion, or a model the client names with model-preference.
   mode savings: a candidate whose switch does not repay the cost of rewriting the cached context goes last.
 
@@ -422,6 +423,7 @@ Examples:
   routerly router routing policy enable my-api quota-reserve --config '{"reservePercent":20}'   # priority routers: routerly router edit <router> --quota-priority
   routerly router routing policy enable my-api budget-remaining --config '{"nearLimit":0.8,"penalty":0.5}'
   routerly router routing policy enable my-api inertia --config '{"mode":"always"}'
+  routerly router routing policy enable my-api inertia --config '{"mode":"savings","expectedCalls":3}'
   routerly router routing policy enable my-api window-pacing --config '{"gain":1,"nearReset":0.2,"nearResetBoost":1.5,"kinds":["session","weekly"]}'
   routerly router routing policy enable my-api context --config '{"allowCompaction":true,"feasibilityRatio":2,"compactScore":0.8}'
   routerly router routing policy enable my-api semantic-intent --config '{"embedding_provider":"openai","embedding_model":"text-embedding-3-small","absolute_threshold":0.60,"ambiguity_threshold":0.08,"intents":{"coding":{"examples":["write a python function"],"candidate_models":["qwen-coder"]}}}'
@@ -743,7 +745,7 @@ Examples:
         const res = await routerWrite<{ warnings?: string[] }>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
@@ -777,7 +779,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         console.log(chalk.green(`✓ Model "${modelId}" removed from router "${router.name}".`));
       } catch (err) {
@@ -816,7 +818,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         console.log(chalk.green(`✓ Prompt updated for "${modelId}" in "${router.name}".`));
       } catch (err) {
@@ -860,7 +862,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: reordered,
+          models: reordered,
         });
         console.log(chalk.green(`✓ Models reordered for "${router.name}".`));
         reordered.forEach((m, i) => console.log(chalk.gray(`  ${i + 1}. ${formatModelId(m.modelId)}`)));
@@ -2759,7 +2761,7 @@ Units:    second | minute | hour | day | week | month
           autoRouting: router.autoRouting,
           routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies,
+          // No policies: the PUT keeps the stored list, so an old entry it would now refuse never blocks a rename.
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),

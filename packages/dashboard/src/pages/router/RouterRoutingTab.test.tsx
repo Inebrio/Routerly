@@ -2776,3 +2776,14 @@ describe('RouterRoutingTab — routing warnings (ROUT-1114)', () => {
     await waitFor(() => expect(screen.queryByTestId('routing-warning')).toBeNull());
   });
 });
+
+describe('RouterRoutingTab — stored inertia entry without mode (ROUT-1270, ROUT-1271)', () => {
+  it('blocks the save before the request and says the mode is required', async () => {
+    mockUpdateRouter.mockClear();
+    renderTab({ ...mockRouter, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5 } }] });
+    expect((await screen.findAllByText('Choose a mode to turn the policy on.')).length).toBeGreaterThan(0);
+    const save = screen.getByRole('button', { name: 'Save routing configuration' });
+    if (!(save as HTMLButtonElement).disabled) await userEvent.click(save);
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+  });
+});

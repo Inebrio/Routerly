@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mod",
         "modes": {
-          "score": "Skor sahaja",
           "always": "Sentiasa",
           "savings": "Penjimatan"
         },
         "modeHint": {
-          "score": "Memberi kelebihan kepada model dalam cache; beratnya ialah kedudukan polisi dalam senarai.",
           "always": "Mengekalkan perbualan pada model yang melayaninya selagi cache masih sah.",
           "savings": "Menukar model hanya apabila penjimatan dijangka menampung kos menulis semula konteks."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "Tetapan inersia tidak sah.",
           "notAnInteger": "{{field}} mesti nombor bulat.",
-          "invalidMode": "Pilih salah satu mod yang disenaraikan."
+          "invalidMode": "Pilih salah satu mod yang disenaraikan.",
+          "modeRequired": "Pilih mod untuk menghidupkan dasar."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Anggaran – Penggunaan kuota tinggi",
-        "quotaRateExceeded": "Anggaran – Kadar kuota melebihi had",
+        "quotaRateExceeded": "Anggaran – Token kuota dalam 60 minit terakhir",
         "cacheWritesExceeded": "Anggaran – Tulisan cache melebihi had"
       },
       "removeChannelTooltip": "Hapus saluran",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "Diaktifkan",
-        "disabled": "Dinonaktifkan"
+        "disabled": "Dinonaktifkan",
+        "paused": "Dijeda sehingga {{time}}",
+        "modelsPaused": "Model dijeda sehingga {{time}}"
       },
       "actions": {
         "models": "Model",
@@ -2915,15 +2923,8 @@
         "remove": "Hapus",
         "add": "Tambahkan jendela",
         "live": {
-          "title": "Bacaan semasa",
-          "desc": "Apa yang digunakan Routerly sekarang untuk setiap jendela, selepas sumber di atas. Nilai usang bermakna sumber pilihan telah tamat tempoh dan sumber seterusnya menjawab.",
           "loading": "Memuat bacaan...",
           "error": "Gagal memuatkan bacaan.",
-          "empty": "Tiada jendela dikenali setakat ini: tiada had header dilihat, tiada yang dinyatakan dan tiada had model dengan jendela pembekal.",
-          "window": "Jendela",
-          "usage": "Digunakan / had",
-          "remaining": "Baki",
-          "resets": "Set semula",
           "source": "Sumber",
           "stale": "usang",
           "unit_percent": "%",
@@ -2955,7 +2956,8 @@
             "price": "Daripada harga model",
             "unknown": "Tiada harga dan tidak ditetapkan"
           }
-        }
+        },
+        "readingsMoved": "Bacaan semasa dan sebarang jeda kerana had pembekal ada di <pageLink>halaman sambungan</pageLink>."
       },
       "copilot": {
         "termsNote": "Integrasi tidak rasmi: API Copilot tidak didokumenkan secara umum. Pastikan pelan anda dan dasar organisasi membenarkan penggunaan melalui gateway. Satu lesen Copilot untuk seorang sahaja.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "Sambungan tidak ditemui."
+    },
+    "quota": {
+      "title": "Kuota",
+      "desc": "Apa yang dibaca Routerly sekarang untuk setiap tetingkap pembekal sambungan ini.",
+      "empty": "Tiada bacaan: belum ada pengepala had diterima dan tiada apa-apa diisytiharkan.",
+      "usedPercent": "{{percent}}% digunakan",
+      "usedOf": "{{used}} daripada {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} digunakan",
+      "remaining": "Baki {{value}}",
+      "resets": "Ditetapkan semula pada {{time}}",
+      "pause": {
+        "connection": "Dijeda oleh had pembekal sehingga {{time}}.",
+        "models": "Model dijeda oleh had pembekal sehingga {{time}}: {{models}}.",
+        "window": "Tetingkap: {{window}}",
+        "source": "Sumber: {{source}}",
+        "resume": "Sambung semula sekarang",
+        "confirm": "Tamatkan jeda {{label}} sekarang? Jika had pembekal masih dicapai, panggilan seterusnya ditolak dan jeda bermula semula.",
+        "resumeFailed": "Tidak dapat menyambung semula sambungan."
+      }
     }
   },
   "models": {

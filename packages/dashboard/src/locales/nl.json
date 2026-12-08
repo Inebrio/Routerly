@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modus",
         "modes": {
-          "score": "Alleen score",
           "always": "Altijd",
           "savings": "Besparing"
         },
         "modeHint": {
-          "score": "Geeft het model in de cache een voordeel; het gewicht is de positie van het beleid in de lijst.",
           "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
           "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "De traagheidsinstellingen zijn ongeldig.",
           "notAnInteger": "{{field}} moet een geheel getal zijn.",
-          "invalidMode": "Kies een van de vermelde modi."
+          "invalidMode": "Kies een van de vermelde modi.",
+          "modeRequired": "Kies een modus om het beleid in te schakelen."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Toepassen op",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget - hoog quotumverbruik",
-        "quotaRateExceeded": "Quotatempo overschreden",
+        "quotaRateExceeded": "Quotatokens in de laatste 60 minuten",
         "cacheWritesExceeded": "Cacheschrijfacties overschreden"
       },
       "removeChannelTooltip": "Kanaal verwijderen",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "Ingeschakeld",
-        "disabled": "Uitgeschakeld"
+        "disabled": "Uitgeschakeld",
+        "paused": "Gepauzeerd tot {{time}}",
+        "modelsPaused": "Modellen gepauzeerd tot {{time}}"
       },
       "actions": {
         "models": "Modellen",
@@ -2915,15 +2923,8 @@
         "remove": "Verwijderen",
         "add": "Voeg een venster toe",
         "live": {
-          "title": "Huidige metingen",
-          "desc": "Wat Routerly momenteel gebruikt voor elk venster, na de bovenstaande bronnen. Een verouderde waarde betekent dat een voorkeursbron verlopen is en de volgende heeft geantwoord.",
           "loading": "Metingen laden...",
           "error": "Kon de metingen niet laden.",
-          "empty": "Nog geen venster bekend: geen limietheader gezien, niets opgegeven en geen modellimiet met een provider-venster.",
-          "window": "Venster",
-          "usage": "Gebruikt / Limiet",
-          "remaining": "Resterend",
-          "resets": "Resetten",
           "source": "Bron",
           "stale": "verouderd",
           "unit_percent": "%",
@@ -2955,7 +2956,8 @@
             "price": "Uit de modelprijs",
             "unknown": "Geen prijs en niet ingesteld"
           }
-        }
+        },
+        "readingsMoved": "Actuele metingen en een eventuele pauze door de providerlimiet staan op de <pageLink>verbindingspagina</pageLink>."
       },
       "copilot": {
         "termsNote": "Onofficiële integratie: de Copilot-API is niet openbaar gedocumenteerd. Controleer of je abonnement en het beleid van je organisatie gebruik via een gateway toestaan. Een Copilot-licentie is voor één persoon.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "Verbinding niet gevonden."
+    },
+    "quota": {
+      "title": "Quotum",
+      "desc": "Wat Routerly nu leest voor elk providervenster van deze verbinding.",
+      "empty": "Geen metingen: nog geen limietheader ontvangen en niets opgegeven.",
+      "usedPercent": "{{percent}}% gebruikt",
+      "usedOf": "{{used}} van {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} gebruikt",
+      "remaining": "{{value}} over",
+      "resets": "Reset om {{time}}",
+      "pause": {
+        "connection": "Gepauzeerd door de providerlimiet tot {{time}}.",
+        "models": "Modellen gepauzeerd door de providerlimiet tot {{time}}: {{models}}.",
+        "window": "Venster: {{window}}",
+        "source": "Bron: {{source}}",
+        "resume": "Nu hervatten",
+        "confirm": "De pauze van {{label}} nu beëindigen? Als de providerlimiet nog bereikt is, wordt de volgende aanroep geweigerd en begint de pauze opnieuw.",
+        "resumeFailed": "Kan de verbinding niet hervatten."
+      }
     }
   },
   "models": {

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "모드",
         "modes": {
-          "score": "점수만",
           "always": "항상",
           "savings": "절약"
         },
         "modeHint": {
-          "score": "캐시에 있는 모델에 이점을 줍니다. 가중치는 목록에서 정책의 위치입니다.",
           "always": "캐시가 유효한 동안 대화를 응답한 모델에 유지합니다.",
           "savings": "예상 절약이 컨텍스트 재작성 비용을 넘을 때만 모델을 바꿉니다."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "관성 설정이 올바르지 않습니다.",
           "notAnInteger": "{{field}}은(는) 정수여야 합니다.",
-          "invalidMode": "목록의 모드 중 하나를 선택하세요."
+          "invalidMode": "목록의 모드 중 하나를 선택하세요.",
+          "modeRequired": "정책을 켜려면 모드를 선택하세요."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "적용 대상",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "예산 - 할당량 소비 높음",
-        "quotaRateExceeded": "할당량 속도 초과",
+        "quotaRateExceeded": "최근 60분 할당량 토큰",
         "cacheWritesExceeded": "캐시 쓰기 초과"
       },
       "removeChannelTooltip": "채널 제거",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "활성화됨",
-        "disabled": "비활성화됨"
+        "disabled": "비활성화됨",
+        "paused": "{{time}}까지 일시 중지",
+        "modelsPaused": "{{time}}까지 모델 일시 중지"
       },
       "actions": {
         "models": "모델",
@@ -2915,15 +2923,8 @@
         "remove": "제거",
         "add": "창 추가",
         "live": {
-          "title": "현재 판독값",
-          "desc": "위의 소스 이후 Routerly가 각 창에 대해 현재 사용하는 값입니다. 오래된 값은 선호 소스의 만료를 의미하고 다음 응답이 돌아왔습니다.",
           "loading": "읽는 중...",
           "error": "읽기 값을 불러올 수 없습니다.",
-          "empty": "아직 알려진 창이 없습니다: 한도 헤더를 보지 못했고 선언된 값이 없으며 공급자 창의 모델 한도도 없습니다.",
-          "window": "창",
-          "usage": "사용 / 한도",
-          "remaining": "남은",
-          "resets": "재설정",
           "source": "소스",
           "stale": "오래됨",
           "unit_percent": "%",
@@ -2955,7 +2956,8 @@
             "price": "모델 가격에서",
             "unknown": "가격이 없고 설정되지 않음"
           }
-        }
+        },
+        "readingsMoved": "현재 읽은 값과 공급자 한도로 인한 일시 중지는 <pageLink>연결 페이지</pageLink>에 있습니다."
       },
       "copilot": {
         "termsNote": "비공식 연동입니다. Copilot API는 공개 문서가 없습니다. 요금제와 조직 정책이 게이트웨이를 통한 사용을 허용하는지 확인하세요. Copilot 라이선스는 한 사람용입니다.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "연결을 찾을 수 없습니다."
+    },
+    "quota": {
+      "title": "할당량",
+      "desc": "이 연결의 각 공급자 창에 대해 Routerly가 지금 읽고 있는 값입니다.",
+      "empty": "읽은 값 없음: 아직 한도 헤더를 받지 못했고 선언된 값도 없습니다.",
+      "usedPercent": "{{percent}}% 사용",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} 사용",
+      "remaining": "{{value}} 남음",
+      "resets": "{{time}}에 초기화",
+      "pause": {
+        "connection": "공급자 한도로 {{time}}까지 일시 중지되었습니다.",
+        "models": "공급자 한도로 {{time}}까지 모델이 일시 중지되었습니다: {{models}}.",
+        "window": "창: {{window}}",
+        "source": "출처: {{source}}",
+        "resume": "지금 재개",
+        "confirm": "{{label}}의 일시 중지를 지금 끝낼까요? 공급자 한도에 여전히 도달해 있으면 다음 호출이 거부되고 일시 중지가 다시 시작됩니다.",
+        "resumeFailed": "연결을 재개하지 못했습니다."
+      }
     }
   },
   "models": {

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Hanya skor",
           "always": "Selalu",
           "savings": "Penghematan"
         },
         "modeHint": {
-          "score": "Memberi keunggulan pada model di cache; bobotnya adalah posisi kebijakan dalam daftar.",
           "always": "Menjaga percakapan pada model yang melayaninya selama cache-nya masih berlaku.",
           "savings": "Mengganti model hanya jika penghematan yang diharapkan menutup biaya menulis ulang konteks."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "Pengaturan inersia tidak valid.",
           "notAnInteger": "{{field}} harus bilangan bulat.",
-          "invalidMode": "Pilih salah satu mode yang tercantum."
+          "invalidMode": "Pilih salah satu mode yang tercantum.",
+          "modeRequired": "Pilih mode untuk mengaktifkan kebijakan."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Anggaran – Konsumsi kuota tinggi",
-        "quotaRateExceeded": "Anggaran – Laju kuota terlampaui",
+        "quotaRateExceeded": "Anggaran – Token kuota dalam 60 menit terakhir",
         "cacheWritesExceeded": "Anggaran – Penulisan cache terlampaui"
       },
       "removeChannelTooltip": "Hapus saluran",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "Diaktifkan",
-        "disabled": "Dinonaktifkan"
+        "disabled": "Dinonaktifkan",
+        "paused": "Dijeda hingga {{time}}",
+        "modelsPaused": "Model dijeda hingga {{time}}"
       },
       "actions": {
         "models": "Model",
@@ -2915,17 +2923,10 @@
         "remove": "Hapus",
         "add": "Tambahkan jendela",
         "live": {
-          "title": "Pembacaan saat ini",
-          "desc": "Apa yang digunakan Routerly saat ini untuk setiap jendela, setelah sumber-sumber di atas. Nilai usang berarti sumber pilihan telah kedaluwarsa dan yang berikutnya menjawab.",
           "loading": "Memuat pembacaan...",
           "error": "Gagal memuat pembacaan.",
-          "empty": "Belum ada jendela yang diketahui: tidak ada limit header yang terlihat, tidak ada yang dinyatakan, dan tidak ada batas model dengan jendela penyedia.",
-          "window": "Jendela",
-          "usage": "Terpakai / batas",
-          "remaining": "Sisa",
-          "resets": "Reset",
           "source": "Sumber",
-          "stale": "Kadaluarsa",
+          "stale": "tidak terbaru",
           "unit_percent": "%",
           "unit_requests": "permintaan",
           "unit_tokens": "token",
@@ -2955,7 +2956,8 @@
             "price": "Dari harga model",
             "unknown": "Tidak ada harga dan tidak diatur"
           }
-        }
+        },
+        "readingsMoved": "Pembacaan saat ini dan jeda karena batas penyedia ada di <pageLink>halaman koneksi</pageLink>."
       },
       "copilot": {
         "termsNote": "Integrasi tidak resmi: API Copilot tidak didokumentasikan secara publik. Pastikan paket Anda dan kebijakan organisasi mengizinkan penggunaan melalui gateway. Satu lisensi Copilot untuk satu orang.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "Koneksi tidak ditemukan."
+    },
+    "quota": {
+      "title": "Kuota",
+      "desc": "Apa yang dibaca Routerly saat ini untuk setiap jendela penyedia pada koneksi ini.",
+      "empty": "Tidak ada pembacaan: belum ada header batas yang diterima dan belum ada yang dideklarasikan.",
+      "usedPercent": "{{percent}}% terpakai",
+      "usedOf": "{{used}} dari {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} terpakai",
+      "remaining": "Sisa {{value}}",
+      "resets": "Direset pukul {{time}}",
+      "pause": {
+        "connection": "Dijeda oleh batas penyedia hingga {{time}}.",
+        "models": "Model dijeda oleh batas penyedia hingga {{time}}: {{models}}.",
+        "window": "Jendela: {{window}}",
+        "source": "Sumber: {{source}}",
+        "resume": "Lanjutkan sekarang",
+        "confirm": "Akhiri jeda {{label}} sekarang? Jika batas penyedia masih tercapai, panggilan berikutnya ditolak dan jeda dimulai lagi.",
+        "resumeFailed": "Tidak dapat melanjutkan koneksi."
+      }
     }
   },
   "models": {

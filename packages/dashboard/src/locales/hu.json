@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mód",
         "modes": {
-          "score": "Csak pontszám",
           "always": "Mindig",
           "savings": "Megtakarítás"
         },
         "modeHint": {
-          "score": "Előnyt ad a gyorsítótárban lévő modellnek; súlya a szabály helye a listában.",
           "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
           "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "A tehetetlenségi beállítások érvénytelenek.",
           "notAnInteger": "{{field}} csak egész szám lehet.",
-          "invalidMode": "Válasszon a felsorolt módok közül."
+          "invalidMode": "Válasszon a felsorolt módok közül.",
+          "modeRequired": "Válasszon módot a szabály bekapcsolásához."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Alkalmazása erre",
@@ -1552,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Költségvetés – Magas kvótafelhasználás",
-        "quotaRateExceeded": "Költségvetés – Kvótaütem túllépve",
+        "quotaRateExceeded": "Költségvetés – Kvótatokenek az utolsó 60 percben",
         "cacheWritesExceeded": "Költségvetés – Gyorsítótár-írások túllépve"
       },
       "removeChannelTooltip": "Csatorna eltávolítása",
@@ -2801,7 +2807,9 @@
       },
       "status": {
         "enabled": "Engedélyezve",
-        "disabled": "Letiltva"
+        "disabled": "Letiltva",
+        "paused": "Szüneteltetve eddig: {{time}}",
+        "modelsPaused": "Modellek szüneteltetve eddig: {{time}}"
       },
       "actions": {
         "models": "Modellek",
@@ -2915,15 +2923,8 @@
         "remove": "Törlés",
         "add": "Adj időablakot",
         "live": {
-          "title": "Aktuális mérések",
-          "desc": "Jelenleg a Routerly minden ablakhoz a fenti források után használja a mért értékeket. Egy elavult érték azt jelenti, hogy egy előnyben részes forrás lejárt, és a következő válasz érkezett.",
           "loading": "Olvasások betöltése...",
           "error": "Nem sikerült betölteni az olvasásokat.",
-          "empty": "Még nincs ismert ablak: nem látott korlátozó fejlécet, semmit sem deklaráltak, és nincs modellkorlátozás szolgáltatói ablak mellett.",
-          "window": "Ablak",
-          "usage": "Használt / korlát",
-          "remaining": "Hátralévő",
-          "resets": "Újraállítások",
           "source": "Forrás",
           "stale": "elavult",
           "unit_percent": "%",
@@ -2955,7 +2956,8 @@
             "price": "A modell árából",
             "unknown": "Nincs ár, és nincs beállítva"
           }
-        }
+        },
+        "readingsMoved": "Az aktuális adatok és a szolgáltatói korlát miatti esetleges szünet a <pageLink>kapcsolat oldalán</pageLink> találhatók."
       },
       "copilot": {
         "termsNote": "Nem hivatalos integráció: a Copilot API-ja nincs nyilvánosan dokumentálva. Ellenőrizze, hogy előfizetése és szervezete szabályzata engedi-e az átjárón keresztüli használatot. Egy Copilot-licenc egy személyre szól.",
@@ -3006,6 +3008,25 @@
     },
     "detail": {
       "notFound": "A kapcsolat nem található."
+    },
+    "quota": {
+      "title": "Kvóta",
+      "desc": "Amit a Routerly éppen most olvas a kapcsolat minden szolgáltatói ablakára.",
+      "empty": "Nincs adat: még nem érkezett korlátfejléc, és semmi sincs megadva.",
+      "usedPercent": "{{percent}}% felhasználva",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} felhasználva",
+      "remaining": "{{value}} maradt",
+      "resets": "Visszaáll: {{time}}",
+      "pause": {
+        "connection": "A szolgáltatói korlát miatt szüneteltetve eddig: {{time}}.",
+        "models": "Modellek a szolgáltatói korlát miatt szüneteltetve eddig: {{time}}: {{models}}.",
+        "window": "Ablak: {{window}}",
+        "source": "Forrás: {{source}}",
+        "resume": "Folytatás most",
+        "confirm": "Befejezed most a(z) {{label}} szünetét? Ha a szolgáltatói korlát még mindig elérve, a következő hívást elutasítják, és a szünet újraindul.",
+        "resumeFailed": "Nem sikerült folytatni a kapcsolatot."
+      }
     }
   },
   "models": {
