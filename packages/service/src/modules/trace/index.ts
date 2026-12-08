@@ -20,7 +20,7 @@ import { printTrace, setTraceLogLevel } from './console.js'
 import { contentSnapshots } from './snapshots.js'
 import { applyProfiles } from '../routing/profiles/store.js'
 import { requestReceivedDetails, type CallShape } from '../routing/call-config.js'
-import { estimateInputTokens } from '../routing/request-content.js'
+import { estimateInputTokens, estimateIsPartial } from '../routing/request-content.js'
 import { reversiblePiiActive } from '../pii/reversible.js'
 import { buildRecap } from './recap.js'
 import { closeTrace, getPersistableTrace, getTrace, getTraceStartedAt, openTrace, recordTrace, type TraceCaller, type TraceEvent } from './store.js'
@@ -160,6 +160,7 @@ function makeRequestReceived(): Processor<ProxyContext> {
           messageCount: ctx.request?.messages?.length ?? 0,
           stream: ctx.stream === true,
           estimatedInputTokens: estimateInputTokens(ctx.request ?? {}),
+          estimatePartial: estimateIsPartial(ctx.request ?? {}),
         }),
       })
     },
