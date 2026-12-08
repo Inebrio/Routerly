@@ -1107,6 +1107,10 @@
       "discard": "Yeniden yükleme kaydedilmemiş değişiklikleri atar.",
       "reload": "Güncel verileri yeniden yükle",
       "reloadFailed": "Güncel veriler okunamadı. Tekrar deneyin."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Diğer cihazların bağlanabilmesi için <settingsLink>genel URL'yi</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
+      "loopbackNoticeNoAccess": "Bu adres yalnızca Routerly'nin çalıştığı makinede çalışır. Bir yöneticiden genel URL'yi belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Kopyala",
         "hostAndPort": "Ana bilgisayar ve bağlantı noktası",
         "version": "Sürüm",
-        "uptime": "Çalışma süresi"
+        "uptime": "Çalışma süresi",
+        "browsingFrom": "Gezindiğiniz adres"
       },
       "runtime": {
         "heading": "Çalışma zamanı ayarları",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Maksimum boyut (MB)",
         "retentionHint": "Bu kadar gün eski olan veya bu boyutu aşan kullanım/faturalandırma geçmişi etkin günlükten bırakılır. Her ikisini de boş bırakmak için saklama sınırı yok.",
         "traceContentRetention": "Yakalanan metin saklama süresi (saat)",
-        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir."
+        "traceContentRetentionHint": "Yakalanan istem ve yanıt metninin izlerde otomatik olarak silinmeden önce ne kadar süreyle saklanacağı. Varsayılan 24. 0 = asla saklanmaz. Süreyi düşürdüğünüzde, daha eski metinler bir dakika içinde silinir.",
+        "useDetectedUrl": "Bu adresi kullan",
+        "detectedUrlLoopback": "Bu makineden geziniyorsunuz, bu yüzden önerilecek bir ağ adresi yok: paneli başka bir cihazdan açın veya adresi yazın."
       },
       "internationalization": {
         "heading": "Uluslararasılaştırma",

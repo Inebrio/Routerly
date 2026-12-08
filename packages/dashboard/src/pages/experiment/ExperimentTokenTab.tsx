@@ -4,12 +4,15 @@ import { Plus, Trash2, Key, Copy, Check } from 'lucide-react';
 import { createExperimentToken, deleteExperimentToken } from '../../api';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { CopyBlock } from '../../components/CopyBlock';
+import { GatewayUrlNotice } from '../../components/GatewayUrlNotice';
+import { useGatewayInfo } from '../../hooks/useGatewayUrl';
 import { writeToClipboard } from '../../utils/clipboard';
 import { useAuth } from '../../AuthContext';
 import { useExperiment } from './ExperimentLayout';
 
 export function ExperimentTokenTab() {
   const { t } = useTranslation();
+  const gateway = useGatewayInfo();
   const { experiment, setExperiment } = useExperiment();
   const { can } = useAuth();
   const canManage = can('experiments:manage');
@@ -76,7 +79,8 @@ export function ExperimentTokenTab() {
         <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
           {t('experiments.token.baseUrlLabel')}
         </div>
-        <CopyBlock text={`${window.location.origin}/v1`} />
+        {gateway === null ? <div className="spinner" /> : <CopyBlock text={`${gateway.url}/v1`} />}
+        <GatewayUrlNotice loopback={gateway?.loopback} style={{ marginTop: 8 }} />
       </div>
 
       {revealed && (

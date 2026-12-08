@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 
-vi.mock('../api', () => ({ getMcpGateway: vi.fn(), getMcpServers: vi.fn(), createMcpGateway: vi.fn(), updateMcpGateway: vi.fn(), revokeMcpGatewaySecret: vi.fn() }));
+vi.mock('../api', () => ({ getClients: vi.fn(async () => ({ enabled: true, clients: [{ baseUrl: 'http://192.168.1.37:3000' }], advertisedAddresses: [], baseUrlSource: 'request', baseUrlLoopback: false })), getMcpGateway: vi.fn(), getMcpServers: vi.fn(), createMcpGateway: vi.fn(), updateMcpGateway: vi.fn(), revokeMcpGatewaySecret: vi.fn() }));
 vi.mock('../AuthContext', () => ({ useAuth: vi.fn() }));
 
 import { McpGatewayFormPage, clientConfig, curlExample } from './McpGatewayFormPage';
@@ -108,6 +108,8 @@ describe('McpGatewayFormPage', () => {
     renderAt('/dashboard/mcp/gateways/main');
     const section = (await screen.findByRole('heading', { name: 'Connect a client' })).closest('.form-section') as HTMLElement;
     expect(within(section).getAllByText(/\/mcp\/gateways\/main/).length).toBeGreaterThan(0);
+    // The one gateway address of the dashboard (GET /api/clients), not the browser origin (ROUT-1283).
+    expect(within(section).getAllByText(/http:\/\/192\.168\.1\.37:3000\/mcp\/gateways\/main/).length).toBeGreaterThan(0);
     expect(section.textContent).toContain('<your secret>');
   });
 

@@ -11,6 +11,8 @@ import { useAuth } from '../AuthContext';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { CopyBlock } from '../components/CopyBlock';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+import { useGatewayInfo } from '../hooks/useGatewayUrl';
 import { LimitUsageList } from '../components/LimitUsageList';
 import { RowAction } from '../components/RowAction';
 import { useRowLink } from '../hooks/useRowLink';
@@ -39,6 +41,7 @@ export function curlExample(endpoint: string, secret: string, tool?: string): st
  */
 export function McpGatewayFormPage() {
   const { t } = useTranslation();
+  const gateway = useGatewayInfo();
   const navigate = useNavigate();
   const { id } = useParams<{ id?: string }>();
   const { can } = useAuth();
@@ -108,10 +111,10 @@ export function McpGatewayFormPage() {
       <ArrowLeft size={16} /><span style={{ marginInlineStart: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('mcpGateway.form.back')}</span>
     </button>
   );
-  if (loading) return <div className="page-body"><div className="loading-center"><div className="spinner" /></div></div>;
+  if (loading || !gateway) return <div className="page-body"><div className="loading-center"><div className="spinner" /></div></div>;
   if (loadError) return <div className="page-body">{back}<div className="form-error" role="alert">{loadError}</div></div>;
 
-  const endpoint = `${window.location.origin}/mcp/gateways/${draft.id || '<id>'}`;
+  const endpoint = `${gateway.url}/mcp/gateways/${draft.id || '<id>'}`;
   const open = draft.access === 'open';
   const exposedFirst = Object.entries(draft.exposes).flatMap(([s, tools]) => (tools[0] ? [`${s}__${tools[0]}`] : []))[0];
 
@@ -247,7 +250,8 @@ export function McpGatewayFormPage() {
             <div className="form-section" style={{ maxWidth: 800 }}>
               <h3 className="section-title">{t('mcpGateway.sections.connect')}</h3>
               <p className="section-desc">{t('mcpGateway.connect.desc')}</p>
-              <div className="form-group"><span className="form-label">{t('mcpGateway.connect.endpoint')}</span><CopyBlock text={endpoint} /></div>
+              <div className="form-group"><span className="form-label">{t('mcpGateway.connect.endpoint')}</span><CopyBlock text={endpoint} />
+                <GatewayUrlNotice loopback={gateway.loopback} style={{ marginTop: 8 }} /></div>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.config')}</span><p className="form-hint">{t('mcpGateway.connect.configHint')}</p>
                 <CopyBlock text={clientConfig(endpoint, open ? '' : t('mcpGateway.connect.placeholder'))} /></div>
               <div className="form-group"><span className="form-label">{t('mcpGateway.connect.curl')}</span>

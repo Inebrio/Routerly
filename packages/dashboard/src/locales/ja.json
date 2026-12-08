@@ -1107,6 +1107,10 @@
       "discard": "再読み込みすると、保存されていない変更は破棄されます。",
       "reload": "現在のデータを再読み込み",
       "reloadFailed": "現在のデータを読み込めませんでした。もう一度お試しください。"
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "このアドレスは Routerly が動作しているマシンでのみ使えます。他のデバイスから接続できるよう、<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
+      "loopbackNoticeNoAccess": "このアドレスは Routerly が動作しているマシンでのみ使えます。公開URLを設定するよう管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "コピー",
         "hostAndPort": "ホストとポート",
         "version": "バージョン",
-        "uptime": "稼働時間"
+        "uptime": "稼働時間",
+        "browsingFrom": "現在アクセスしているアドレス"
       },
       "runtime": {
         "heading": "ランタイム設定",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "最大サイズ(MB)",
         "retentionHint": "この日数より古いまたはこのサイズを超える使用/請求履歴は、アクティブなログから削除されます。両方を空白のままにすると、保持制限はありません。",
         "traceContentRetention": "キャプチャしたテキストの保持期間（時間）",
-        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。"
+        "traceContentRetentionHint": "キャプチャしたプロンプトおよび応答テキストがトレース内に自動削除されるまでの保持時間。デフォルトは24時間。0は保存しない設定です。値を下げると、古いテキストは1分以内に削除されます。",
+        "useDetectedUrl": "このアドレスを使用",
+        "detectedUrlLoopback": "このマシンからアクセスしているため、提案できるネットワークアドレスがありません。別のデバイスからダッシュボードを開くか、アドレスを入力してください。"
       },
       "internationalization": {
         "heading": "国際化",

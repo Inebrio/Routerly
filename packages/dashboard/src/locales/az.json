@@ -1107,6 +1107,10 @@
       "discard": "Yenidən yükləmə yadda saxlanmamış dəyişiklikləri ləğv edir.",
       "reload": "Cari məlumatları yenidən yüklə",
       "reloadFailed": "Cari məlumatları oxumaq mümkün olmadı. Yenidən cəhd edin."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Bu ünvan yalnız Routerly işləyən maşında işləyir. Digər cihazların qoşula bilməsi üçün <settingsLink>açıq URL</settingsLink> təyin edin ($t(settings.title) › $t(settings.tabs.general)).",
+      "loopbackNoticeNoAccess": "Bu ünvan yalnız Routerly işləyən maşında işləyir. Administratordan açıq URL təyin etməsini xahiş edin ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Kopyala",
         "hostAndPort": "Host və port",
         "version": "Versiya",
-        "uptime": "İşləmə müddəti"
+        "uptime": "İşləmə müddəti",
+        "browsingFrom": "Baxdığınız ünvan"
       },
       "runtime": {
         "heading": "İşləmə vaxtı parametrləri",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Maks. ölçü (MB)",
         "retentionHint": "Bu qədər gündən köhnə, ya da bu ölçüdən çox olan istifadə/hesablaşma tarixçəsi aktiv jurnaldan silinir. Saxlama limiti olmaması üçün hər ikisini boş qoyun.",
         "traceContentRetention": "Yazılmış mətnin saxlanma müddəti (saat)",
-        "traceContentRetentionHint": "Yazılmış prompt və cavab mətninin izlərdə avtomatik silinməzdən əvvəl saxlanma müddəti. Varsayılan 24. 0 = heç vaxt saxlanmır. Azaldanda, köhnə mətn bir dəqiqə içində silinir."
+        "traceContentRetentionHint": "Yazılmış prompt və cavab mətninin izlərdə avtomatik silinməzdən əvvəl saxlanma müddəti. Varsayılan 24. 0 = heç vaxt saxlanmır. Azaldanda, köhnə mətn bir dəqiqə içində silinir.",
+        "useDetectedUrl": "Bu ünvandan istifadə et",
+        "detectedUrlLoopback": "Bu maşından baxırsınız, ona görə təklif ediləcək şəbəkə ünvanı yoxdur: idarə panelini başqa cihazdan açın və ya ünvanı yazın."
       },
       "internationalization": {
         "heading": "Beynəlmiləlləşdirmə",

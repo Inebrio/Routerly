@@ -1107,6 +1107,10 @@
       "discard": "Beim Neuladen werden die nicht gespeicherten Änderungen verworfen.",
       "reload": "Aktuelle Daten neu laden",
       "reloadFailed": "Die aktuellen Daten konnten nicht gelesen werden. Versuche es erneut."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Diese Adresse funktioniert nur auf dem Rechner, auf dem Routerly läuft. Legen Sie die <settingsLink>öffentliche URL</settingsLink> fest ($t(settings.title) › $t(settings.tabs.general)), damit sich andere Geräte verbinden können.",
+      "loopbackNoticeNoAccess": "Diese Adresse funktioniert nur auf dem Rechner, auf dem Routerly läuft. Bitten Sie einen Administrator, die öffentliche URL festzulegen ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1437,7 +1441,8 @@
         "copy": "Kopieren",
         "hostAndPort": "Host und Port",
         "version": "Version",
-        "uptime": "Betriebszeit"
+        "uptime": "Betriebszeit",
+        "browsingFrom": "Adresse, von der Sie gerade zugreifen"
       },
       "runtime": {
         "heading": "Laufzeiteinstellungen",
@@ -1451,7 +1456,9 @@
         "maxSizeMb": "Max. Größe (MB)",
         "retentionHint": "Nutzungs-/Abrechnungsverlauf, der älter als diese Anzahl von Tagen ist oder diese Größe überschreitet, wird aus dem aktiven Protokoll entfernt. Beide Felder leer lassen für kein Aufbewahrungslimit.",
         "traceContentRetention": "Aufbewahrungsdauer erfasster Texte (Stunden)",
-        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht."
+        "traceContentRetentionHint": "Wie lange erfasste Eingabe- und Antworttexte in Traces gespeichert bleiben, bevor sie automatisch gelöscht werden. Standard 24. 0 = niemals gespeichert. Wenn Sie es verringern, werden ältere Texte innerhalb einer Minute gelöscht.",
+        "useDetectedUrl": "Diese Adresse verwenden",
+        "detectedUrlLoopback": "Sie greifen von diesem Rechner zu, daher gibt es keine Netzwerkadresse vorzuschlagen: Öffnen Sie das Dashboard von einem anderen Gerät oder geben Sie die Adresse ein."
       },
       "internationalization": {
         "heading": "Internationalisierung",
