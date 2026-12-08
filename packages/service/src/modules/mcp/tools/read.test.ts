@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { ModelConfig, RouterConfig } from '@routerly/shared'
+import type { McpManagementApi, ModelConfig, RouterConfig } from '@routerly/shared'
 
 vi.mock('../../config/loader.js', () => ({
   readConfig: vi.fn(),
@@ -33,6 +33,7 @@ import {
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
   modelHealthTool,
@@ -122,8 +123,8 @@ describe('listModelsTool', () => {
     expect(res.isError).toBeUndefined()
     const parsed = JSON.parse(res.content[0]!.text)
     expect(parsed).toEqual([
-      { id: 'openai/gpt-4o', provider: 'openai', contextWindow: 128000, enabled: true, status: 'enabled' },
-      { id: 'anthropic/claude', provider: 'anthropic', contextWindow: 200000, enabled: true, status: 'enabled' },
+      { id: 'openai/gpt-4o', provider: 'openai', contextWindow: 128000, enabled: true, status: 'enabled', kind: 'chat' },
+      { id: 'anthropic/claude', provider: 'anthropic', contextWindow: 200000, enabled: true, status: 'enabled', kind: 'chat' },
     ])
   })
 
@@ -178,6 +179,7 @@ describe('getModelInstanceTool', () => {
       contextWindow: 128000,
       enabled: true,
       status: 'enabled',
+      kind: 'chat',
     })
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
   })
@@ -252,6 +254,100 @@ describe('routePreviewTool', () => {
     // routeRequest is called with the resolved router, minimal request.
     const call = mockRouteRequest.mock.calls[0]!
     expect(call[1]).toBe(router)
+  })
+
+  describe('fixed effort per task (ROUT-1251)', () => {
+    const cc = (over: object = {}) => ({ enabled: true, policies: [{ type: 'input-size', enabled: true }], tiers: { low: { effort: 'low' } }, ...over })
+    const decision = { tier: 'low', source: 'router', signals: [], desired: { effort: 'low' } }
+    const preview = async (r: object, callDecision?: object) => {
+      mockModels([model()])
+      mockRouteRequest.mockResolvedValue({ models: [{ model: 'openai/gpt-4o', weight: 1 }], trace: [], ...(callDecision ? { callDecision } : {}) } as never)
+      return JSON.parse((await routePreviewTool.handler({ model: 'auto', messages: [{ role: 'user', content: 'hi' }] }, mcpAuthContext({ routers: [{ ...router, ...r }] as never }), noApi)).content[0]!.text)
+    }
+
+    it('reports the setting in force next to the tier, true or false, in both branches', async () => {
+      expect((await preview({ callConfig: cc({ fixedEffortPerTask: true }) }, decision)).callConfig).toMatchObject({ tier: 'low', fixedEffortPerTask: true })
+      expect((await preview({ callConfig: cc() }, decision)).callConfig).toMatchObject({ tier: 'low', fixedEffortPerTask: false })
+      expect((await preview({ callConfig: cc({ enabled: false, fixedEffortPerTask: true }) })).callConfig).toEqual({ tier: null, reason: 'off', fixedEffortPerTask: true })
+    })
+
+    it('a router without a call configuration has no callConfig at all', async () => {
+      expect(await preview({})).not.toHaveProperty('callConfig')
+    })
+
+    it('reads the linked routing profile; a profile that no longer exists falls back to the router', async () => {
+      const profile = { id: 'p1', kind: 'routing', label: 'P', builtin: false, version: 1, policies: [], selector: 'weighted', fallbackStrategy: 'next', callConfig: cc({ fixedEffortPerTask: true }) }
+      const bound = { routingProfileId: 'p1', callConfig: cc() }
+      mockModels([model()])
+      const base = mockReadConfig.getMockImplementation()!
+      const withProfile = (async (key: string) => (key === 'profiles' ? [profile] : base(key as never))) as never
+      mockReadConfig.mockImplementation(withProfile)
+      mockRouteRequest.mockResolvedValue({ models: [{ model: 'openai/gpt-4o', weight: 1 }], trace: [], callDecision: decision } as never)
+      const ctx = mcpAuthContext({ routers: [{ ...router, ...bound }] as never })
+      const out = JSON.parse((await routePreviewTool.handler({ model: 'auto', messages: [] }, ctx, noApi)).content[0]!.text)
+      expect(out.callConfig.fixedEffortPerTask).toBe(true)
+      // get_router reports the router's own setting (what the write tools change), not the profile's.
+      expect(JSON.parse((await getRouterTool.handler({}, ctx, noApi)).content[0]!.text).fixedEffortPerTask).toBe(false)
+      expect((await preview({ routingProfileId: 'gone', callConfig: cc({ fixedEffortPerTask: true }) }, decision)).callConfig.fixedEffortPerTask).toBe(true)
+    })
+  })
+
+  describe('accessory request (ROUT-1221)', () => {
+    const rule = { enabled: true, serveWith: 'models' as const, modelIds: ['openai/gpt-4o'] }
+    const ruled = (over: Partial<RouterConfig> = {}) => mcpAuthContext({
+      routers: [{
+        ...router, models: [{ modelId: 'anthropic/claude' }], auxiliaryRequests: rule, optimizersEnabled: true,
+        optimizers: { steps: [{ id: 'ccr', enabled: true }] },
+        compactor: { enabled: true, mode: 'if-needed', policies: [{ id: 'clear-tool-results', enabled: true }] },
+        ...over,
+      } as unknown as RouterConfig],
+    })
+    const preview = async (input: Record<string, unknown>, ctx = ruled()) => {
+      mockModels([model({ id: 'anthropic/claude', provider: 'anthropic' }), model()])
+      mockRouteRequest.mockResolvedValue({
+        models: [{ model: 'openai/gpt-4o', weight: 1 }, { model: 'anthropic/claude', weight: 0.5 }],
+        trace: [
+          { panel: 'router-request', message: 'router:auxiliary', details: { kind: 'classifier', mode: 'models', preferred: ['openai/gpt-4o'], served: 'openai/gpt-4o' } },
+          { panel: 'router-response', message: 'router:result', details: { note: 'auxiliary_request', served: 'dedicated' } },
+        ],
+      } as never)
+      const res = await routePreviewTool.handler({ model: 'claude-sonnet-5-5', messages: [], ...input }, ctx, noApi)
+      return { res, parsed: res.isError ? undefined : JSON.parse(res.content[0]!.text), call: mockRouteRequest.mock.calls[0]! }
+    }
+
+    it('names the kind to the routing, and shows the note and the entry; no call configuration, optimizer or compactor decision', async () => {
+      const { parsed, call } = await preview({ auxiliary: 'classifier' })
+      expect(call[10]).toBe('classifier')
+      expect(parsed.trace.map((t: { message: string }) => t.message)).toEqual(['router:auxiliary', 'router:result'])
+      expect(parsed).not.toHaveProperty('callConfig')
+      expect(parsed).not.toHaveProperty('optimizerCache')
+      expect(parsed.models.every((m: object) => !('compactor' in m))).toBe(true)
+    })
+
+    it('without auxiliary the preview is what it was (compactor decisions, optimizer cache)', async () => {
+      const { parsed, call } = await preview({})
+      expect(call[10]).toBeUndefined()
+      expect(parsed.optimizerCache).toBeDefined()
+      expect(parsed.models[0].compactor).toBeDefined()
+    })
+
+    it('with the rule off the kind is passed on and the decisions stay (the routing says what it did)', async () => {
+      const { parsed } = await preview({ auxiliary: 'title' }, ruled({ auxiliaryRequests: { ...rule, enabled: false } }))
+      expect(parsed.optimizerCache).toBeDefined()
+      expect(parsed.models[0].compactor).toBeDefined()
+    })
+
+    it('refuses a kind that does not exist', async () => {
+      const { res } = await preview({ auxiliary: 'chat' })
+      expect(res.isError).toBe(true)
+      expect(res.content[0]!.text).toContain('classifier')
+      expect(mockRouteRequest).not.toHaveBeenCalled()
+    })
+
+    it('lists the kinds in the input schema and keeps the permission router:read', () => {
+      expect((routePreviewTool.inputSchema as any).properties.auxiliary.enum).toEqual(['classifier', 'title', 'summary', 'other'])
+      expect(routePreviewTool.permission).toBe('router:read')
+    })
   })
 
   describe('optimizer prompt cache (ROUT-1068)', () => {
@@ -437,8 +533,29 @@ describe('routePreviewTool', () => {
   })
 })
 
+
+// GET /api/usage?cacheQuota=1 as the management client sees it (ROUT-1260): the tools pass its block on unchanged.
+const CQ = { total: { hitRate: null, quotaShare: null }, byRouter: {}, byModel: {} }
+const cqApi = { request: vi.fn(async () => ({ status: 200, body: { summary: {}, cacheQuota: CQ } })) }
+
 describe('usageSummaryTool', () => {
   beforeEach(() => mockReadUsageRecords.mockReset())
+
+  it('passes on cacheQuota of GET /api/usage?cacheQuota=1 for the resolved router, unchanged (ROUT-1260)', async () => {
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    cqApi.request.mockClear()
+    const out = JSON.parse((await usageSummaryTool.handler({ from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z', auxiliary: 'exclude' }, authCtx, cqApi)).content[0]!.text)
+    expect(out.cacheQuota).toEqual(CQ)
+    expect(cqApi.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ cacheQuota: '1', period: 'custom', routerId: 'proj-1', from: '2026-12-01T00:00:00.000Z', to: '2026-12-02T00:00:00Z', auxiliary: 'exclude' }) })
+  })
+
+  it('returns the API error when the route refuses (ROUT-1260)', async () => {
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const denied = { request: vi.fn(async () => ({ status: 403, body: { error: 'forbidden', message: 'missing report:read' } })) }
+    const res = await usageSummaryTool.handler({}, authCtx, denied)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('403')
+  })
 
   it('is a read-scoped tool gated on the usage-tracker DI token', () => {
     expect(usageSummaryTool.name).toBe('get_usage_summary')
@@ -446,11 +563,29 @@ describe('usageSummaryTool', () => {
     expect(usageSummaryTool.requires.key).toBe('usage.tracker')
   })
 
+  it('narrows by accessory kind and counts the kinds of the whole window (ROUT-1110)', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 10, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, cost: 2, inputTokens: 20, outputTokens: 2, auxiliary: 'classifier' },
+      { routerId: 'proj-1', timestamp: at, cost: 4, inputTokens: 40, outputTokens: 4, auxiliary: 'title' },
+      { routerId: 'proj-2', timestamp: at, cost: 8, inputTokens: 80, outputTokens: 8, auxiliary: 'title' },
+    ] as never)
+    const read = async (input: object) => JSON.parse(((await usageSummaryTool.handler(input, authCtx, cqApi)).content[0] as { text: string }).text)
+    for (const [auxiliary, count, cost] of [[undefined, 3, 7], ['only', 2, 6], ['exclude', 1, 1], ['title', 1, 4]] as const) {
+      const out = await read(auxiliary ? { auxiliary } : {})
+      expect([out.count, out.cost, out.byAuxiliary]).toEqual([count, cost, { classifier: 1, title: 1 }])
+    }
+    const bad = await usageSummaryTool.handler({ auxiliary: 'nope' }, authCtx, cqApi)
+    expect(bad.isError).toBe(true)
+    expect(usageSummaryTool.permission).toBe('report:read')
+  })
+
   it('aggregates count/cost/tokens for the auth router within the window only', async () => {
     const now = Date.now()
     const fixture = [
-      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, cachedInputTokens: 64, outputTokens: 40 },
-      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10 },
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, cachedInputTokens: 64, outputTokens: 40, outcome: 'success' },
+      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10, outcome: 'success' },
       // other router: excluded
       { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
       // out of window: excluded
@@ -460,23 +595,94 @@ describe('usageSummaryTool', () => {
     mockReadUsageRecords.mockImplementation((async (opts?: { sinceMs?: number }) =>
       fixture.filter((r) => opts?.sinceMs === undefined || new Date(r.timestamp).getTime() >= opts.sinceMs)) as never)
 
-    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, noApi)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, cqApi)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       routerId: 'proj-1',
       windowHours: 24,
+      byAuxiliary: {},
       count: 2,
       cost: 0.75,
+      unpricedCalls: 0,
+      unknownTokenCalls: 0,
       inputTokens: 150,
       cachedInputTokens: 64,
       outputTokens: 50,
+      // One record reported reads, none reported writes: unknown, never 0.
+      cacheCreationInputTokens: null,
+      uncachedInputTokens: 36,
+      unknownCacheCalls: 1,
+      cacheSwitch: { uncachedInputTokens: 86, switches: 0, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: 0, unpricedSwitches: 0 },
+      cacheQuota: CQ,
     })
+  })
+
+  it('reports model changes in the cache with the same figures as GET /api/usage (ROUT-1108)', async () => {
+    const now = Date.now()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 1000, outputTokens: 40, cachedInputTokens: 200, outcome: 'success',
+        cacheSwitch: { fromModel: 'a', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change' } },
+      { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.1, inputTokens: 100, outputTokens: 10, outcome: 'success',
+        cacheSwitch: { fromModel: 'a', contextTokens: 50, rewrittenTokens: null, cost: null, reason: 'model_change' } },
+    ] as unknown as Awaited<ReturnType<typeof readUsageRecords>>)
+    const res = await usageSummaryTool.handler({ windowHours: 24 }, authCtx, cqApi)
+    expect(JSON.parse(res.content[0]!.text).cacheSwitch).toEqual({
+      uncachedInputTokens: 900, switches: 2, rewrittenTokens: 800, unknownTokenSwitches: 1, cost: 0.002, unpricedSwitches: 0,
+    })
+  })
+
+  it('gives the same cache reads, writes and input outside the cache as the usage API (ROUT-1135)', async () => {
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 1000, outputTokens: 5, cachedInputTokens: 600, cacheCreationInputTokens: 300 },
+      { routerId: 'proj-1', outcome: 'success', cost: 1, inputTokens: 40, outputTokens: 5 },
+    ] as never)
+
+    const res = await usageSummaryTool.handler({}, authCtx, cqApi)
+
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ cachedInputTokens: 600, cacheCreationInputTokens: 300, uncachedInputTokens: 100, unknownCacheCalls: 1 })
+    expect(usageSummaryTool.permission).toBe('report:read')
+  })
+
+  it('keeps an unknown cost unknown instead of summing it as 0 (ROUT-1100)', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: null, inputTokens: 10, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', inputTokens: 0, outputTokens: 0, tokensUnknown: true },
+    ] as never)
+    const out = JSON.parse((await usageSummaryTool.handler({}, authCtx, cqApi)).content[0]!.text)
+    expect(out).toMatchObject({ count: 2, cost: null, unpricedCalls: 1, unknownTokenCalls: 1 })
+  })
+
+  it('without routerId reads every router the token reaches', async () => {
+    const at = new Date().toISOString()
+    mockReadUsageRecords.mockResolvedValue([
+      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 1, outputTokens: 1 },
+      { routerId: 'other', timestamp: at, cost: 4, inputTokens: 1, outputTokens: 1 },
+    ] as never)
+    const two = { ...authCtx, routers: [authCtx.routers[0]!, { ...authCtx.routers[0]!, id: 'other', name: 'other' }] }
+    const out = JSON.parse((await usageSummaryTool.handler({}, two, cqApi)).content[0]!.text)
+    expect(out).toMatchObject({ routerIds: ['proj-1', 'other'], count: 2, cost: 5 })
+    expect(JSON.parse((await usageSummaryTool.handler({ routerId: 'proj-1' }, two, cqApi)).content[0]!.text)).toMatchObject({ routerId: 'proj-1', count: 1 })
+    expect((await usageSummaryTool.handler({ routerId: 'nope' }, two, cqApi)).isError).toBe(true)
+  })
+
+  it('groupBy, tokenIds and compare are a view over GET /api/usage/aggregate with the same filters', async () => {
+    const request = vi.fn().mockResolvedValue({ status: 200, body: { groupBy: 'token', rows: [] } })
+    const out = await usageSummaryTool.handler({ groupBy: 'token', compare: 'previous', tokenIds: ['t1', 't2'], from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z' }, authCtx, { request } as never)
+    expect(JSON.parse(out.content[0]!.text)).toEqual({ groupBy: 'token', rows: [] })
+    expect(request).toHaveBeenCalledWith('GET', '/api/usage/aggregate', { query: expect.objectContaining({
+      groupBy: 'token', compare: 'previous', routerId: 'proj-1', tokenIds: 't1,t2', period: 'custom', from: '2026-12-01T00:00:00Z', to: '2026-12-02T00:00:00Z',
+    }) })
+    request.mockResolvedValue({ status: 403, body: { error: 'Forbidden', message: 'Required permission: report:read' } })
+    expect((await usageSummaryTool.handler({ groupBy: 'model' }, authCtx, { request } as never)).isError).toBe(true)
+    expect((await usageSummaryTool.handler({ groupBy: 'model', from: 'nope' }, authCtx, { request } as never)).isError).toBe(true)
+    expect((usageSummaryTool.inputSchema as { properties: object }).properties).toHaveProperty('compare')
   })
 
   it('defaults to a 24h window and leaks no secrets', async () => {
     mockReadUsageRecords.mockResolvedValue([] as never)
 
-    const res = await usageSummaryTool.handler({}, authCtx, noApi)
+    const res = await usageSummaryTool.handler({}, authCtx, cqApi)
 
     expect(JSON.parse(res.content[0]!.text).windowHours).toBe(24)
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -555,8 +761,11 @@ describe('metricsSnapshotTool', () => {
       models: [],
     } as never)
 
-    const res = await metricsSnapshotTool.handler({}, authCtx, noApi)
+    const res = await metricsSnapshotTool.handler({}, authCtx, cqApi)
     const parsed = JSON.parse(res.content[0]!.text)
+    // Cache and quota of the last 24 hours from GET /api/usage?cacheQuota=1, for this router only (ROUT-1260).
+    expect(parsed.cacheQuota).toEqual(CQ)
+    expect(cqApi.request).toHaveBeenLastCalledWith('GET', '/api/usage', { query: expect.objectContaining({ cacheQuota: '1', routerId: authCtx.routers[0]!.id }) })
 
     expect(parsed.router).toEqual({ id: 'proj-1', name: 'Alpha' })
     expect(parsed.requests).toEqual([{ model: 'openai/gpt-4o', provider: 'openai', status: 'success', value: 5 }])
@@ -570,6 +779,9 @@ describe('metricsSnapshotTool', () => {
     expect(res.content[0]!.text).not.toContain('secret-model')
   })
 })
+
+/** The management API as list_routers sees it: GET /api/routers answers `body` (ROUT-1112: the warnings come from there). */
+const routersApi = (body: unknown = [], status = 200): McpManagementApi => ({ request: async () => ({ status, body }) })
 
 describe('listRoutersTool', () => {
   beforeEach(() => mockReadConfig.mockReset())
@@ -588,10 +800,10 @@ describe('listRoutersTool', () => {
       { id: 'proj-2', name: 'Beta', models: [] },
     ] as never)
 
-    const res = await listRoutersTool.handler({}, authCtx, noApi)
+    const res = await listRoutersTool.handler({}, authCtx, routersApi())
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -600,14 +812,14 @@ describe('listRoutersTool', () => {
   it('reports the two inhibit switches as booleans, true only when stored true (ROUT-1149)', async () => {
     const ctx = mcpAuthContext({
       routers: [
-        { ...router, inhibitCacheRewrites: true, inhibitCostlierModels: false },
-        { id: 'proj-2', name: 'Beta', models: [], inhibitCostlierModels: true },
+        { ...router, inhibitCacheRewrites: true, inhibitCostlierModels: false, fixedEffortPerTask: false },
+        { id: 'proj-2', name: 'Beta', models: [], inhibitCostlierModels: true, fixedEffortPerTask: false },
       ] as never,
     })
-    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, noApi)).content[0]!.text)
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: true, inhibitCostlierModels: false },
-      { id: 'proj-2', name: 'Beta', modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: true },
+      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: true, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: true, fixedEffortPerTask: false },
     ])
   })
 
@@ -619,12 +831,36 @@ describe('listRoutersTool', () => {
       ],
     })
 
-    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, noApi)).content[0]!.text)
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false },
-      { id: 'proj-2', name: 'Beta', modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false },
+      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
     ])
+  })
+
+  const warning = { code: 'targets_single_subscription', providerId: 'custom', connectionId: 'sub-a', targetModelIds: ['openai/gpt-4o'], suggestedModelIds: [] }
+
+  it('adds routingWarnings from the API answer, [] included, and leaves an orchestrator without the field (ROUT-1112)', async () => {
+    const ctx = mcpAuthContext({
+      routers: [router, { id: 'proj-2', name: 'Beta', models: [] }, { id: 'orch', name: 'Orch', kind: 'orchestrator', models: [] }] as never,
+    })
+    const api = routersApi([
+      { id: 'proj-1', routingWarnings: [warning] },
+      { id: 'proj-2', routingWarnings: [] },
+      { id: 'orch' },
+    ])
+    const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, api)).content[0]!.text)
+    expect(parsed[0].routingWarnings).toEqual([warning])
+    expect(parsed[1].routingWarnings).toEqual([])
+    expect(parsed[2]).not.toHaveProperty('routingWarnings')
+  })
+
+  it('passes an API refusal on as an error', async () => {
+    const ctx = mcpAuthContext({ routers: [router] })
+    const refused = await listRoutersTool.handler({}, ctx, routersApi({ error: 'Forbidden', message: 'Required permission: router:read' }, 403))
+    expect(refused.isError).toBe(true)
+    expect(refused.content[0]!.text).toContain('403')
   })
 })
 
@@ -663,7 +899,7 @@ describe('modelHealthTool (ROUT-1128)', () => {
       usage(TEST_MCP_ROUTER.id, 'error', true),
     ] as never)
     const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
-    const [entry] = JSON.parse(res.content[0]!.text)
+    const [entry] = JSON.parse(res.content[0]!.text).models
     expect(entry.modelId).toBe('openai/gpt-4o')
     expect(entry.errorRate).toBeCloseTo(0.5)
     expect(entry.toolRequests).toEqual({ total: 1, errors: 1, errorRate: 1, status: 'unavailable' })
@@ -674,7 +910,7 @@ describe('modelHealthTool (ROUT-1128)', () => {
     mockModels([model()])
     mockReadUsageRecords.mockResolvedValue([usage(TEST_MCP_ROUTER.id, 'success', false)] as never)
     const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
-    expect(JSON.parse(res.content[0]!.text)[0].toolRequests).toBeNull()
+    expect(JSON.parse(res.content[0]!.text).models[0].toolRequests).toBeNull()
   })
 
   it('counts only usage from the routers the token reaches', async () => {
@@ -684,9 +920,42 @@ describe('modelHealthTool (ROUT-1128)', () => {
       usage('other-router', 'error', false),
     ] as never)
     const res = await modelHealthTool.handler({}, mcpAuthContext(), noApi)
-    const [entry] = JSON.parse(res.content[0]!.text)
+    const [entry] = JSON.parse(res.content[0]!.text).models
     expect(entry.requestsLastHour).toBe(0)
     expect(entry.toolRequests).toBeNull()
+  })
+
+  it('on http says the live state is available and withholds the breaker list without resilience:read (ROUT-1098)', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const out = JSON.parse((await modelHealthTool.handler({}, mcpAuthContext(), noApi)).content[0]!.text)
+    expect(out.liveState).toEqual({ available: true })
+    expect(out.resilience).toMatchObject({ available: false })
+    expect(out.resilience.reason).toContain('resilience:read')
+    expect(out.models[0].circuitState).toBe('closed')
+  })
+
+  it('returns the full breaker list from /api/resilience when the token holds resilience:read', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    // ROUT-1200: the pause fields (reason/window/origin) flow through untouched — the tool spreads the API body.
+    const entry = { key: { level: 'model', id: 'x' }, state: 'open', reason: 'provider-limit', window: 'unified-5h', origin: 'provider' }
+    const api = { request: vi.fn().mockResolvedValue({ status: 200, body: { entries: [entry] } }) }
+    const ctx = mcpAuthContext({ permissions: ['report:read', 'resilience:read'] as never })
+    const out = JSON.parse((await modelHealthTool.handler({}, ctx, api as never)).content[0]!.text)
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/resilience')
+    expect(out.resilience).toMatchObject({ available: true, entries: [entry] })
+  })
+
+  it('on stdio declares the in-memory state unavailable and never reports circuits as closed', async () => {
+    mockModels([model()])
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    const ctx = mcpAuthContext({ permissions: ['report:read', 'resilience:read'] as never, transport: 'stdio' })
+    const out = JSON.parse((await modelHealthTool.handler({}, ctx, noApi)).content[0]!.text)
+    expect(out.liveState.available).toBe(false)
+    expect(out.liveState.reason).toContain('stdio')
+    expect(out.resilience.available).toBe(false)
+    expect(out.models[0]).toMatchObject({ circuitState: null, cooldownUntil: null, lockoutUntil: null })
   })
 
   it('refuses a routerId the token cannot reach, like the other router-scoped tools', async () => {
@@ -717,9 +986,10 @@ describe('getRouterTool (ROUT-1075)', () => {
     const res = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter] as never }), noApi)
     expect(res.isError).toBeUndefined()
     expect(JSON.parse(res.content[0]!.text)).toEqual({
-      id: 'proj-1', name: 'Alpha', kind: 'router', modelCount: 2,
+      id: 'proj-1', name: 'Alpha', revision: expect.any(String), kind: 'router', modelCount: 2,
       models: [{ modelId: 'openai/gpt-4o', enabled: true }, { modelId: 'openai/gpt-5-nano', enabled: false }],
-      quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, inhibitCacheRewrites: false, inhibitCostlierModels: false,
+      quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false,
+      fixedEffortPerTask: false,
     })
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
   })
@@ -730,6 +1000,13 @@ describe('getRouterTool (ROUT-1075)', () => {
     expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'proj-2', kind: 'orchestrator', keepModelInToolLoop: true, models: [] })
   })
 
+  it('reports fixedEffortPerTask as stored on the router, false when unset (ROUT-1251)', async () => {
+    const on = { ...secretRouter, callConfig: { enabled: true, tiers: {}, fixedEffortPerTask: true } }
+    expect(JSON.parse((await getRouterTool.handler({}, mcpAuthContext({ routers: [on] as never }), noApi)).content[0]!.text).fixedEffortPerTask).toBe(true)
+    const listed = JSON.parse((await listRoutersTool.handler({}, mcpAuthContext({ routers: [on, { id: 'proj-2', name: 'Beta', models: [] }] as never }), routersApi())).content[0]!.text)
+    expect(listed.map((r: { fixedEffortPerTask: boolean }) => r.fixedEffortPerTask)).toEqual([true, false])
+  })
+
   it('refuses a router outside the owner scope, and asks which one when several are reachable', async () => {
     const outside = await getRouterTool.handler({ routerId: 'proj-9' }, mcpAuthContext({ routers: [secretRouter] as never }), noApi)
     expect(outside.isError).toBe(true)
@@ -737,5 +1014,40 @@ describe('getRouterTool (ROUT-1075)', () => {
     const several = await getRouterTool.handler({}, mcpAuthContext({ routers: [secretRouter, { id: 'proj-2', name: 'Beta', models: [] }] as never }), noApi)
     expect(several.isError).toBe(true)
     expect(several.content[0]!.text).toContain('routerId is required')
+  })
+})
+
+describe('getCallTool (ROUT-1103)', () => {
+  beforeEach(() => mockReadUsageRecords.mockReset())
+  const call = { id: 'c1', routerId: 'proj-1', timestamp: new Date().toISOString(), modelId: 'm', inputTokens: 10, outputTokens: 1, cost: 0.1, latencyMs: 5, outcome: 'success', traceId: 't1', trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, toolCount: 0 }, content: { prompt: 'SECRET-PROMPT' } }] }
+  const run = async (input: object) => getCallTool.handler(input, authCtx, noApi)
+
+  it('is a read tool needing report:read and the usage tracker', () => {
+    expect([getCallTool.name, getCallTool.scope, getCallTool.permission, getCallTool.requires.key]).toEqual(['get_call', 'read', 'report:read', 'usage.tracker'])
+  })
+
+  it('returns the essential record and the summary, by record id or trace id, with no content', async () => {
+    mockReadUsageRecords.mockResolvedValue([call] as never)
+    for (const id of ['c1', 't1']) {
+      const out = JSON.parse((await run({ id })).content[0]!.text)
+      expect(out.record).toMatchObject({ id: 'c1', routerId: 'proj-1', callType: 'completion' })
+      expect(out.summary).toMatchObject({ recordId: 'c1', request: { messages: 1 } })
+      expect(JSON.stringify(out)).not.toContain('SECRET-PROMPT')
+      expect(out).not.toHaveProperty('trace')
+    }
+  })
+
+  it('the summary carries the fixed-effort reason only when the call recorded one (ROUT-1251)', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' }, effortReason: 'remembered' } }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision.effortReason).toBe('remembered')
+    mockReadUsageRecords.mockResolvedValue([{ ...call, callConfig: { tier: 'low', source: 'router', applied: { effort: 'low' } } }] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision).not.toHaveProperty('effortReason')
+  })
+
+  it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
+    expect((await run({ id: 'c1' })).isError).toBe(true)
+    expect((await run({ id: 'zzz' })).isError).toBe(true)
+    expect((await run({})).isError).toBe(true)
   })
 })

@@ -173,6 +173,12 @@ export const CLIENT_REGISTRY: readonly ClientMeta[] = [
  */
 export const AUTO_MODEL = 'routerly/ada';
 
+/**
+ * Environment Claude Code needs besides the address and the token: with it the client says what each request
+ * is (`x-claude-code-request-class`), so Routerly tells accessory requests from work (ROUT-1110).
+ */
+export const CLAUDE_CODE_ENV = { CLAUDE_CODE_GATEWAY_HINT_HEADERS: '1' } as const;
+
 /** Strips a trailing slash so `${root}/v1` never doubles up. */
 function normalize(baseUrl: string): string {
   return baseUrl.replace(/\/$/, '');
@@ -198,7 +204,7 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
       // Environment overrides live under an "env" object in settings.json.
       // ANTHROPIC_AUTH_TOKEN sends `Authorization: Bearer`, which is what
       // Routerly's inbound auth reads; ANTHROPIC_API_KEY sends X-Api-Key.
-      return JSON.stringify({ env: { ANTHROPIC_BASE_URL: root, ANTHROPIC_AUTH_TOKEN: token } }, null, 2);
+      return JSON.stringify({ env: { ANTHROPIC_BASE_URL: root, ANTHROPIC_AUTH_TOKEN: token, ...CLAUDE_CODE_ENV } }, null, 2);
     }
     case 'claude-desktop': {
       // Cowork on third-party platforms: the gateway root, no /v1 (the app

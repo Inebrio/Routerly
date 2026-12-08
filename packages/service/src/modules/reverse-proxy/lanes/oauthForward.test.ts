@@ -770,7 +770,41 @@ describe('forwardAnthropicOAuth trace reporting', () => {
 
   it('carries the answer text only when content capture is on', async () => {
     const { entries } = await run(new Response(sse, { status: 200, headers: { 'content-type': 'text/event-stream' } }), true)
-    expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({ responseText: 'hi' })
+    expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({
+      responseText: 'hi',
+      responseJSON: { type: 'message', role: 'assistant', content: [{ type: 'text', text: 'hi' }], stop_reason: null, usage: { input_tokens: 5, output_tokens: 16 } },
+      chunks: expect.any(Array),
+    })
+  })
+
+  it('recomposes tool calls from a stream split inside a multi-byte character, client bytes untouched (ROUT-892)', async () => {
+    const stream = [
+      '{"type":"message_start","message":{"id":"msg_1","type":"message","role":"assistant","model":"claude","content":[],"usage":{"input_tokens":5,"output_tokens":1}}}',
+      '{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}',
+      '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Meteo 🌦️"}}',
+      '{"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"tu","name":"weather","input":{}}}',
+      '{"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\\"city\\":\\"Roma\\"}"}}',
+      '{"type":"message_delta","delta":{"stop_reason":"tool_use"},"usage":{"output_tokens":9}}',
+      '{"type":"message_stop"}',
+    ].map((d) => `data: ${d}\n\n`).join('')
+    const bytes = Buffer.from(stream)
+    const cut = bytes.indexOf(Buffer.from('🌦')) + 2
+    const body = new ReadableStream({ start(c) { c.enqueue(bytes.subarray(0, cut)); c.enqueue(bytes.subarray(cut)); c.close() } })
+    const { res, entries } = await run(new Response(body, { status: 200, headers: { 'content-type': 'text/event-stream' } }), true)
+    expect(res.body).toBe(stream)
+    const content = entries.find((e) => e.message === 'model:success')!.content as any
+    expect(content.responseText).toBe('Meteo 🌦️')
+    expect(content.responseJSON.stop_reason).toBe('tool_use')
+    expect(content.responseJSON.content[1]).toEqual({ type: 'tool_use', id: 'tu', name: 'weather', input: { city: 'Roma' } })
+    // The events as received, in order, each with its arrival time (ROUT-892 AC2).
+    expect(content.chunks.map((c: { data: string }) => c.data)).toEqual(stream.split('\n\n').filter(Boolean).map((l) => l.slice(6)))
+    expect(content.chunks.every((c: { at: number }) => typeof c.at === 'number' && c.at >= 0)).toBe(true)
+  })
+
+  it('a non-streaming body is captured as received (ROUT-892)', async () => {
+    const message = { id: 'msg_2', type: 'message', role: 'assistant', content: [{ type: 'text', text: 'ciao' }], stop_reason: 'end_turn', usage: { input_tokens: 2, output_tokens: 1 } }
+    const { entries } = await run(new Response(JSON.stringify(message), { status: 200, headers: { 'content-type': 'application/json' } }), true)
+    expect(entries.find((e) => e.message === 'model:success')!.content).toEqual({ responseText: 'ciao', responseJSON: message })
   })
 
   it('reports an upstream error as model:error', async () => {
@@ -915,4 +949,52 @@ describe('passthrough: client disconnect mid-stream', () => {
     vi.unstubAllGlobals()
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('clientAborted')
   })
+})
+
+// ─── ROUT-1199: quota headers on errors and the pause until the provider restores ─────────────
+describe('429 on the verbatim lanes (ROUT-1199)', async () => {
+  const { getProviderQuota, clearProviderQuota } = await import('../../budget/provider-quota.js')
+  const A = 'anthropic-ratelimit-'
+  const resetSec = Math.floor(Date.now() / 1000) + 600
+  const headers = {
+    'content-type': 'application/json',
+    [`${A}unified-status`]: 'rejected', [`${A}unified-reset`]: String(resetSec),
+    [`${A}unified-5h-utilization`]: '1', [`${A}unified-5h-reset`]: String(resetSec),
+    [`${A}unified-7d_opus-utilization`]: '0.2', [`${A}unified-7d_opus-reset`]: String(resetSec + 1000),
+  }
+  const answer429 = () => new Response('{"type":"error","error":{"type":"rate_limit_error","message":"slow"}}', { status: 429, headers })
+  const model = (extra: object = {}) => ({ ...oauthModel, connectionId: 'c-oauth', ...extra }) as ModelConfig
+
+  async function post(m: ModelConfig, via: 'oauth' | 'key') {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => answer429()))
+    clearProviderQuota()
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+    app.post('/v1/messages', async (req, reply) => {
+      await (via === 'oauth' ? forwardAnthropicOAuth : forwardAnthropicApiKey)(req, reply, m, { attribution })
+      return reply.code(299).send('x')
+    })
+    await app.ready()
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: '{"model":"x","max_tokens":10}' })
+    await app.close()
+    vi.unstubAllGlobals()
+  }
+
+  for (const via of ['oauth', 'key'] as const) {
+    it(`${via}: records the readings of the 429 and reports the pause until the declared reset`, async () => {
+      await post(model(), via)
+      expect([...getProviderQuota('c-oauth').keys()].sort()).toEqual(['unified-5h', 'unified-7d_opus'])
+      expect(getProviderQuota('c-oauth').get('unified-7d_opus')?.modelId).toBe('claude-max')
+      expect(mockHealth).toHaveBeenCalledWith(expect.anything(), false,
+        expect.objectContaining({ category: 'rate-limit', resetAt: resetSec * 1000, reason: 'provider-limit', origin: 'provider' }), 'proj-1', expect.anything())
+    })
+
+    it(`${via}: quota.header=false keeps the readings but the pause ignores the unified headers`, async () => {
+      await post(model({ quotaHeader: false }), via)
+      expect(getProviderQuota('c-oauth').size).toBe(2)
+      const fault = mockHealth.mock.calls.at(-1)![2]!
+      expect(fault).toEqual({ category: 'rate-limit' })
+    })
+  }
 })

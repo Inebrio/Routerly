@@ -102,6 +102,14 @@ describe('notification cause', () => {
     ).toBe('80% of the cost limit per day');
   });
 
+  it('explains the consumption alerts of a router (ROUT-1274)', () => {
+    expect(notificationCategory('budget.quota_rate_exceeded')).toBe('budget');
+    expect(notificationCause('budget.quota_rate_exceeded', { routerId: 'r1', value: 1500, threshold: 1000, windowMinutes: 60, mainModelId: 'sub/claude' }))
+      .toBe('1500 quota tokens, threshold 1000 · last 60 minutes · mostly sub/claude');
+    expect(notificationCause('budget.cache_writes_exceeded', { value: 4200, threshold: 3000, windowMinutes: 60, mainModelId: null }))
+      .toBe('4200 cache write tokens per message, threshold 3000 · last 60 minutes');
+  });
+
   it('shows who failed to sign in', () => {
     expect(notificationCause('auth.login_failed', { email: 'nobody@example.com' })).toBe(
       'nobody@example.com',

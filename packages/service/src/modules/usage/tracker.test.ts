@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 
 vi.mock('../config/loader.js', () => ({ appendUsageRecord: vi.fn().mockResolvedValue(undefined) }))
 const { getTraceMock } = vi.hoisted(() => ({ getTraceMock: vi.fn() }))
-vi.mock('../trace/store.js', () => ({ getTrace: getTraceMock, getPersistableTrace: getTraceMock, isTraceOpen: vi.fn(() => false) }))
+vi.mock('../trace/store.js', () => ({ getTrace: getTraceMock, getPersistableTrace: getTraceMock, getTraceAuxiliary: vi.fn(), isTraceOpen: vi.fn(() => false) }))
 vi.mock('./pending.js', () => ({ deferRecord: vi.fn() }))
 vi.mock('uuid', () => ({ v4: vi.fn(() => 'test-uuid') }))
 
@@ -26,6 +26,18 @@ function makeModel(id = 'm1') {
 }
 
 describe('trackUsage', () => {
+  it('stores errorStatus on a failed call only, absent otherwise (ROUT-1098)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const base = { token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 1 }
+    await trackUsage({ ...base, outcome: 'error', errorStatus: 429 })
+    await trackUsage({ ...base, outcome: 'error' })
+    await trackUsage({ ...base, outcome: 'success', errorStatus: 429 })
+    const [failed, unknown, ok] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+    expect(failed!.errorStatus).toBe(429)
+    expect(unknown).not.toHaveProperty('errorStatus')
+    expect(ok).not.toHaveProperty('errorStatus')
+  })
+
   it('calls appendUsageRecord with correct fields', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined,
@@ -389,5 +401,117 @@ describe('trackUsage: model without a tracked price (ROUT-547)', () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined, routerId: 'r', model: { ...makeModel('llama'), cost: { inputPerMillion: 0, outputPerMillion: 0 } } as any, inputTokens: 100, outputTokens: 50, latencyMs: 10, outcome: 'success' })
     expect(mockAppendUsageRecord.mock.calls[0]![0].cost).toBe(0)
+  })
+})
+
+describe('trackUsage conversation cache (ROUT-1108)', () => {
+  const T0 = 1_700_000_000_000
+  const reqA = { messages: [{ role: 'user', content: 'cache me please' }] }
+  const reqB = { messages: [{ role: 'user', content: 'cache me please' }, { role: 'assistant', content: 'ok' }, { role: 'user', content: 'and again' }] }
+
+  it('flags the call that moves a conversation to another model and rewrites its cache (AC1, AC2)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    resetConversationCache()
+    const first = beginConversationTurn('rtr-cache', 'tok', undefined, reqA, T0)
+    await trackUsage({ token: undefined, routerId: 'rtr-cache', model: makeModel('a') as any, inputTokens: 5000, outputTokens: 10, cachedInputTokens: 0, cacheCreationInputTokens: 4000, latencyMs: 5, outcome: 'success', conversationTurn: first! })
+
+    const second = beginConversationTurn('rtr-cache', 'tok', undefined, reqB, T0 + 60_000)
+    await trackUsage({ token: undefined, routerId: 'rtr-cache', model: makeModel('b') as any, inputTokens: 5200, outputTokens: 10, latencyMs: 5, outcome: 'success', conversationTurn: second! })
+    const rec = mockAppendUsageRecord.mock.calls[1]![0]
+    expect(rec.cacheSwitch).toEqual({ fromModel: 'a', contextTokens: 4000, rewrittenTokens: 4000, cost: expect.any(Number), reason: 'model_change' })
+    expect(rec.cacheSwitch!.cost).toBeGreaterThan(0)
+    expect(mockAppendUsageRecord.mock.calls[0]![0].cacheSwitch).toBeUndefined()
+    resetConversationCache()
+  })
+
+  it('a compactor that ran without rewriting anything does not hide the switch (AC1)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    resetConversationCache()
+    const first = beginConversationTurn('rtr-noop', 'tok', undefined, reqA, T0)
+    await trackUsage({ token: undefined, routerId: 'rtr-noop', model: makeModel('a') as any, inputTokens: 5000, outputTokens: 10, cacheCreationInputTokens: 4000, latencyMs: 5, outcome: 'success', conversationTurn: first! })
+    const second = beginConversationTurn('rtr-noop', 'tok', undefined, reqB, T0 + 60_000)
+    await trackUsage({ token: undefined, routerId: 'rtr-noop', model: makeModel('b') as any, inputTokens: 5200, outputTokens: 10, latencyMs: 5, outcome: 'success', conversationTurn: second!, compactor: { outcome: 'target-missed', steps: [{ id: 'trim', outcome: 'noop' }] } as any })
+    expect(mockAppendUsageRecord.mock.calls[1]![0].cacheSwitch).toMatchObject({ fromModel: 'a' })
+    resetConversationCache()
+  })
+
+  it('a compacted call is not flagged and is not remembered (AC1)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const { beginConversationTurn, resetConversationCache } = await import('../routing/conversationCache.js')
+    resetConversationCache()
+    const first = beginConversationTurn('rtr-compact', 'tok', undefined, reqA, T0)
+    await trackUsage({ token: undefined, routerId: 'rtr-compact', model: makeModel('a') as any, inputTokens: 5000, outputTokens: 10, cacheCreationInputTokens: 4000, latencyMs: 5, outcome: 'success', conversationTurn: first! })
+    const second = beginConversationTurn('rtr-compact', 'tok', undefined, reqB, T0 + 60_000)
+    await trackUsage({ token: undefined, routerId: 'rtr-compact', model: makeModel('b') as any, inputTokens: 900, outputTokens: 10, latencyMs: 5, outcome: 'success', conversationTurn: second!, compactor: { outcome: 'compacted', steps: [{ id: 'trim', outcome: 'applied' }] } as any })
+    expect(mockAppendUsageRecord.mock.calls[1]![0].cacheSwitch).toBeUndefined()
+    resetConversationCache()
+  })
+})
+
+describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
+  const sub = (connectionId: string, provider = 'anthropic-oauth') => ({ ...makeModel('claude'), provider, connectionId }) as any
+
+  it('pay-per-use connection: no billing, no quota fields', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: { ...makeModel(), connectionId: 'c-metered' } as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.billing).toBeUndefined()
+    expect(record.quota).toBeUndefined()
+  })
+
+  it('subscription connection with no quota header: billing present, quota absent', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-nohdr'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.billing).toBe('subscription')
+    expect(record.quota).toBeUndefined()
+  })
+
+  it('subscription connection with quota headers read on this call: billing and the windows', async () => {
+    const { recordProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+    clearProviderQuota()
+    mockGetTrace.mockReturnValue(null)
+    // The call started 50 ms ago and the headers arrived during it.
+    recordProviderQuota('c-quota', { 'anthropic-ratelimit-unified-5h-utilization': '0.25', 'anthropic-ratelimit-unified-5h-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-quota'), inputTokens: 1, outputTokens: 1, latencyMs: 50, outcome: 'success' })
+    const record = mockAppendUsageRecord.mock.calls[0]![0]
+    expect(record.billing).toBe('subscription')
+    expect(record.quota).toHaveLength(1)
+    expect(record.quota![0]).toMatchObject({ window: 'unified-5h', unit: 'percent', limit: 100 })
+    expect(record.quota![0]!.used).toBeCloseTo(25)
+    expect(typeof record.quota![0]!.resetsAt).toBe('string')
+    expect(typeof record.quota![0]!.readAt).toBe('string')
+    clearProviderQuota()
+  })
+
+  it('a quota reading older than this call is not attributed to it', async () => {
+    const { recordProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+    clearProviderQuota()
+    mockGetTrace.mockReturnValue(null)
+    recordProviderQuota('c-old', { 'anthropic-ratelimit-unified-7d-utilization': '0.5', 'anthropic-ratelimit-unified-7d-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    await new Promise(r => setTimeout(r, 20))
+    await trackUsage({ token: undefined, routerId: 'p', model: sub('c-old'), inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].billing).toBe('subscription')
+    expect(mockAppendUsageRecord.mock.calls[0]![0].quota).toBeUndefined()
+    clearProviderQuota()
+  })
+
+  it('routing purpose is stored on routing calls only', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'routing', purpose: 'llm' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', callType: 'completion', purpose: 'llm' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0].purpose).toBe('llm')
+    expect(mockAppendUsageRecord.mock.calls[1]![0].purpose).toBeUndefined()
+  })
+
+  it('stop reason and tool calls are stored when the lane gave them, absent otherwise', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success', stopReason: 'tool_calls', toolCalls: 2 })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 5, outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ stopReason: 'tool_calls', toolCalls: 2 })
+    expect(mockAppendUsageRecord.mock.calls[1]![0].stopReason).toBeUndefined()
+    expect(mockAppendUsageRecord.mock.calls[1]![0].toolCalls).toBeUndefined()
   })
 })

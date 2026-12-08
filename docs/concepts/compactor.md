@@ -31,6 +31,7 @@ A router with a compactor shrinks the request before sending it. The configurati
 | `targetPercent` | `80` | Percent of the model's context window to aim for, 10 to 100. |
 | `policies` | none | Ordered list of `{ id, enabled, keep? }`. List order is execution order. |
 | `summaryModelId` | none | Model for the `llm-summary` policy. |
+| `summaryFallbackModelIds` | none | Ordered reserve models for `llm-summary`, tried in order when the summary model fails, times out or answers nothing (see [LLM summary](#llm-summary)). |
 | `contextCheck` | `true` | The context check above. |
 
 The target is `floor(window * targetPercent / 100)` for the model of the current attempt.
@@ -65,10 +66,11 @@ Only each policy's `enabled` switch decides whether it runs: the class (lossless
 
 - **What is summarized.** Every turn older than the newest `keep`. A tool call and its result always go together. When the conversation is a single long agent turn, the oldest tool rounds of that turn are folded instead and the opening prompt stays. The system messages and the newest turns are never touched.
 - **What the model receives instead.** One summary, merged into a user message so the shape stays valid on every API (OpenAI chat, Responses, Anthropic): `[Summary of earlier conversation]` followed by the text. The prompt that asks for the summary is fixed in the service.
+- **Reserve models.** With `summaryFallbackModelIds` set, a summary model that errors, times out or answers nothing hands the step to the reserves, tried in list order. Every attempt has its own timeout inside one overall budget (two per-attempt timeouts), so a failing model never blocks the request for minutes. Each abandoned attempt emits a `compactor:summary-fallback` trace entry with its reason, and the trace names the model that produced the summary. The summary is cached per model, so a reserve's summary is reused on its own.
 - **The summary call is a normal Routerly model call, not a client request.** It does not go through the pipeline, so it is never compacted itself and has no `compactor:check`. It appears in the router panels of the trace and as its own usage record with `callType: "compaction"` and its cost. It is subject to the same budgets as other internal calls (routing, judge).
 - **Cost on the completion.** The completion's `compactor` stat carries `summary` (`modelId`, `costUsd`, `cached`, `inputTokens`, `outputTokens`), and the `compactor:check` entry shows it too.
 - **Session cache.** The summary is kept in memory per conversation (the `x-routerly-conversation-id` header when the client sends one, otherwise router, token and first message; either way also the summary model, so after a change of `summaryModelId` the next compaction asks the new one), together with a hash of the messages it covers. When the same conversation comes back with new turns, the cached summary is reused: the step is `applied` with `cached: true`, costs 0 and writes no `compaction` usage record. If the cached summary is no longer enough, only the messages after it are summarized, on top of it. Because the cached prefix stays identical between turns, provider prompt caches keep working on it. The cache holds up to 1000 conversations for 6 hours and is lost on restart, which costs one extra summary.
-- **Fails open.** A refused budget, an error, an empty answer or no answer within 60 seconds makes the step `failed` (with the reason) and the next policy runs. The client never sees an error because of the summary.
+- **Fails open.** A refused budget, an error, an empty answer or no answer within 60 seconds fails that attempt and moves on to the reserves; when every model fails, the step is `failed` (with the aggregated reasons) and the next policy runs. The client never sees an error because of the summary.
 - **Latency.** A summary adds one model round trip before the request is sent. A cached summary does not.
 
 ### Outcome of an attempt

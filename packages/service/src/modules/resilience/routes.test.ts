@@ -50,6 +50,16 @@ function auth(perm: string) {
   return { authorization: 'Bearer valid-jwt-token' }
 }
 
+/** ROUT-1200: auth for a BUILT-IN role — the user carries the built-in roleId and no custom roles exist. */
+function builtInAuth(roleId: string) {
+  mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+  mockReadConfig.mockImplementation(async (type: string) => {
+    if (type === 'users') return [{ ...testUser, roleId }]
+    return []
+  })
+  return { authorization: 'Bearer valid-jwt-token' }
+}
+
 /**
  * Builds the real kernel (apiModule + resilienceModule only — the rest of ALL_MODULES isn't
  * needed and would drag in unrelated config reads) and mounts apiRoutes exactly like server.ts's
@@ -78,6 +88,51 @@ describe('GET /api/resilience', () => {
   })
 
   it('forbids without resilience:read', async () => {
+    const { app } = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/resilience', headers: auth('resilience:manage') })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+})
+
+// ROUT-1200 criterion B2: the admin endpoint answers with the pause fields, and only the admin
+// built-in role has resilience:read (viewer and operator do not — auth/roles.ts is the source).
+describe('GET /api/resilience with built-in roles (ROUT-1200)', () => {
+  it('admin gets 200 and the snapshot carries reason, window and origin', async () => {
+    const { app, kernel } = await buildApp()
+    const store = kernel.container.resolve(RESILIENCE_STORE)
+    store.record(
+      { level: 'connection', id: 'anthropic' },
+      { category: 'rate-limit', resetAt: Date.now() + 600_000, window: 'unified-5h', origin: 'provider' },
+    )
+
+    const res = await app.inject({ method: 'GET', url: '/api/resilience', headers: builtInAuth('admin') })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    expect(body.entries.find((e: any) => e.key.id === 'anthropic')).toMatchObject({
+      cooldownUntil: expect.any(Number),
+      reason: 'provider-limit',
+      window: 'unified-5h',
+      origin: 'provider',
+    })
+  })
+
+  it('viewer is forbidden (403)', async () => {
+    const { app } = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/resilience', headers: builtInAuth('viewer') })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('operator is forbidden (403)', async () => {
+    const { app } = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/resilience', headers: builtInAuth('operator') })
+    await app.close()
+    expect(res.statusCode).toBe(403)
+  })
+
+  it('a role holding only resilience:manage is forbidden (403)', async () => {
     const { app } = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/resilience', headers: auth('resilience:manage') })
     await app.close()

@@ -198,7 +198,7 @@ describe('ProfileTokensTab', () => {
   });
 
   it('says which tokens can use each tool, and shows the effective list of the picked one', async () => {
-    const WRITE = { ...TOOL, name: 'toggle_model', scope: 'write' as const, access: 'scoped-token' as const };
+    const WRITE = { ...TOOL, name: 'update_router_config', scope: 'write' as const, access: 'scoped-token' as const };
     mockGetTools.mockImplementation((async (id?: string) => (id ? [TOOL] : [TOOL, WRITE])) as never);
     await renderTab();
 
@@ -207,7 +207,7 @@ describe('ProfileTokensTab', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Tools for' }));
     await userEvent.click(screen.getByRole('option', { name: 'laptop' }));
 
-    await waitFor(() => expect(screen.queryByText('toggle_model')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('update_router_config')).toBeNull());
     expect(mockGetTools).toHaveBeenCalledWith('tok-1');
     expect(screen.getByText('list_models')).toBeTruthy();
     expect(screen.queryByText('Available to')).toBeNull();

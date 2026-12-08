@@ -1,3 +1,4 @@
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
@@ -33,12 +34,14 @@ import { profileLabel } from '../../utils/profiles';
 
 export function RouterSecurityTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
   const canWrite = useAuth().can('router:write');
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const [conflict, setConflict] = useState<{ partial: boolean } | null>(null);
+  const [reloading, setReloading] = useState(false);
   const [profiles, setProfiles] = useState<SecurityProfile[]>([]);
   // What turning security off would stop, asked from the service when the confirmation opens.
   const [confirming, setConfirming] = useState(false);
@@ -109,11 +112,13 @@ export function RouterSecurityTab() {
   async function doSave() {
     if (!router) return;
     setErr('');
+    setConflict(null);
     setSaving(true);
+    // Each step sends the revision the previous one returned (the page's own would be a false conflict).
     let latest = router;
     try {
       if (!enabled) {
-        latest = await updateRouter(router.id, { name: router.name, models: modelsPayload(), securityEnabled: false, confirmDisableSecurity: true });
+        latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: modelsPayload(), securityEnabled: false, confirmDisableSecurity: true });
         draft.discard();
       } else {
         const strippedRules: GuardrailRule[] = rules.map(({ _id: _dropped, ...rest }) => rest);
@@ -129,16 +134,17 @@ export function RouterSecurityTab() {
         };
         if (draft.isCustom) {
           latest = await updateRouter(router.id, {
+            revision: latest.revision,
             name: router.name,
             models: modelsPayload(),
             guardrails: guardrailsPayload,
             pii: piiPayload,
           });
-          if (draft.isPending) latest = await assignRouterProfiles(router.id, { security: { mode: 'custom' } });
+          if (draft.isPending) latest = await assignRouterProfiles(router.id, { revision: latest.revision, security: { mode: 'custom' } });
         } else {
-          latest = await assignRouterProfiles(router.id, { security: draft.selected ?? null });
+          latest = await assignRouterProfiles(router.id, { revision: latest.revision, security: draft.selected ?? null });
         }
-        if (flagChanged) latest = await updateRouter(router.id, { name: router.name, models: modelsPayload(), securityEnabled: true });
+        if (flagChanged) latest = await updateRouter(router.id, { revision: latest.revision, name: router.name, models: modelsPayload(), securityEnabled: true });
       }
       setRouter(latest);
       setSaved(true);
@@ -146,7 +152,8 @@ export function RouterSecurityTab() {
     } catch (e) {
       // Stop at the failed write: show the last saved state; the switch stays changed, so Save repeats.
       if (latest !== router) setRouter(latest);
-      setErr(e instanceof Error ? e.message : t('routers.security.errors.saveFailed'));
+      if (isRevisionConflict(e)) setConflict({ partial: latest !== router });
+      else setErr(e instanceof Error ? e.message : t('routers.security.errors.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -205,6 +212,7 @@ export function RouterSecurityTab() {
   return (
     <>
     <form onSubmit={(e) => { void handleSubmit(e); }} style={{ maxWidth: 800 }}>
+      {conflict && <RevisionConflictNotice partial={conflict.partial} reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
       {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
       <FeatureSwitch
         testId="security-master"

@@ -9,6 +9,7 @@ import {
   normalizeProposedValue,
   effectiveCallPolicies,
   isDecisionModel,
+  type AuxiliaryKind,
   type CallConfig,
   type CallPolicyMode,
   type CallPolicyType,
@@ -59,7 +60,8 @@ export interface CallPolicyAttempt {
 export interface CallPolicyOutcome {
   type: CallPolicyType;
   weight: number;
-  status: 'ok' | 'failed' | 'timeout';
+  /** `skipped`: a model policy that did not run because the request is accessory. */
+  status: 'ok' | 'failed' | 'timeout' | 'skipped';
   /** `values` when the policy ran in values mode; absent = `tier`. */
   mode?: 'values';
   /** Values mode: the values the model proposed, after validation (clamped into the range, rejected ones dropped). */
@@ -87,6 +89,8 @@ export interface CallPolicyEnv {
   emit?: ((entry: TraceEntry) => void) | undefined;
   token?: RouterToken | undefined;
   traceId?: string | undefined;
+  /** Kind of an accessory request (ROUT-1110): the policies that call a model abstain. */
+  auxiliary?: AuxiliaryKind | undefined;
   privacy?: PrivacyRequirements | undefined;
   /** Injection points for tests. */
   deps?: Partial<CallPolicyDeps>;
@@ -199,6 +203,7 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       routerId: env.router.id,
       router: env.router,
       callType: 'routing',
+      purpose: 'call-config',
       ...(env.token !== undefined ? { token: env.token } : {}),
       ...(env.traceId !== undefined ? { traceId: env.traceId } : {}),
       ...(env.emit !== undefined ? { emit: env.emit } : {}),
@@ -288,11 +293,11 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
       if (ranges.maxOutputTokens) questions['length'] = { type: 'score', instructions: 'How long should the answer be?', criteria: LENGTH_CRITERIA };
     }
     const outcome = await deps.decide(model, requestDigest(request), questions, { timeoutMs, signal });
-    env.emit?.(decisionTraceEntry(model, outcome));
+    env.emit?.(decisionTraceEntry(model, outcome, 'call-config'));
     recordDecisionOutcome(model, outcome, env.router.id);
     // Recorded before the outcome is judged (also an aborted or unusable call was sent), and never awaited:
     // this runner races the attempt's deadline.
-    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId }, deps.track);
+    void trackDecisionCall(model, outcome, { routerId: env.router.id, token: env.token, traceId: env.traceId, purpose: 'call-config' }, deps.track);
     if (!outcome.ok) throw Object.assign(new Error(outcome.error), outcome.timedOut ? { name: 'TimeoutError' } : {});
     const answer = outcome.result.answers['complexity'];
     if (answer?.type !== 'choice' || !(CALL_TIERS as readonly string[]).includes(answer.choice)) throw new Error('unusable answer (no tier)');
@@ -355,6 +360,9 @@ export async function decideCallConfig(
       const t0 = Date.now();
       if (policy.type === 'tokens') {
         return { type: 'tokens', weight, status: 'ok', tier: base.tier, points: pointsForTier(base.tier), latencyMs: 0 };
+      }
+      if (env.auxiliary) {
+        return { type: policy.type, weight, status: 'skipped', latencyMs: 0, error: `accessory request (${env.auxiliary}): its text is not sent to a model` };
       }
       const timeoutMs = policy.config?.timeoutMs ?? CALL_POLICY_DEFAULT_TIMEOUT_MS;
       const mode: CallPolicyMode = policy.config?.mode ?? 'tier';

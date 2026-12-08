@@ -117,3 +117,19 @@ describe('describeAttemptFailure (ROUT-477)', () => {
     expect(describeAttemptFailure({ attemptError: new TypeError('sk-secret') } as unknown as ProxyContext)).toBe('TypeError')
   })
 })
+
+describe('runCandidateLoop isBlocked (ROUT-999)', () => {
+  it('skips a candidate blocked after the first attempt without calling it, but always tries the first one', async () => {
+    const attempt = vi.fn(async (_c: unknown) => false as const)
+    const onFallback = vi.fn()
+    const blocked = new Set(['a', 'b'])
+    await runCandidateLoop(
+      [{ id: 'a', weight: 3 }, { id: 'b', weight: 2 }, { id: 'c', weight: 1 }],
+      attempt,
+      () => {},
+      { isBlocked: (c) => blocked.has((c as { id: string }).id), onFallback },
+    )
+    expect(attempt.mock.calls.map(([c]) => (c as { id: string }).id)).toEqual(['a', 'c'])
+    expect(onFallback).toHaveBeenCalledWith(expect.objectContaining({ action: 'next', reason: 'cooldown' }))
+  })
+})

@@ -5,10 +5,11 @@ vi.mock('../../config/loader.js', () => ({
   readConfig: vi.fn(),
   writeConfig: vi.fn(),
   updateConfig: vi.fn(),
+  ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, setRouterQuotaLastResortTool, toggleModelTool } from './write.js'
+import { createRouterTokenTool, setRouterQuotaLastResortTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
@@ -128,58 +129,6 @@ describe('createRouterTokenTool', () => {
   })
 })
 
-describe('toggleModelTool', () => {
-  it('is a write-scoped tool gated on router:write and the config-store DI token', () => {
-    expect(toggleModelTool.name).toBe('toggle_model')
-    expect(toggleModelTool.scope).toBe('write')
-    expect(toggleModelTool.permission).toBe('router:write')
-    expect(toggleModelTool.requires.key).toBe('config.store')
-  })
-
-  it('flips an absent enabled flag to false and persists it', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
-
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: false })
-    const written = mockWriteConfig.mock.calls[0]!
-    expect(written[0]).toBe('routers')
-    expect((written[1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(false)
-  })
-
-  it('flips an explicit false back to true', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o', enabled: false }] })
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await toggleModelTool.handler({ modelId: 'openai/gpt-4o' }, authCtx(router), noApi)
-
-    expect(JSON.parse(res.content[0]!.text)).toEqual({ modelId: 'openai/gpt-4o', enabled: true })
-    expect((mockWriteConfig.mock.calls[0]![1] as RouterConfig[])[0]!.models[0]!.enabled).toBe(true)
-  })
-
-  it('returns isError and performs no write when the model ref is absent', async () => {
-    const router = makeRouter({ models: [{ modelId: 'openai/gpt-4o' }] })
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await toggleModelTool.handler({ modelId: 'nope' }, authCtx(router), noApi)
-
-    expect(res.isError).toBe(true)
-    expect(res.content[0]!.text).toContain('nope')
-    expect(mockWriteConfig).not.toHaveBeenCalled()
-  })
-
-  it('returns isError and performs no write when no router is accessible', async () => {
-    const res = await toggleModelTool.handler(
-      { modelId: 'openai/gpt-4o' },
-      mcpAuthContext({ routers: [] }), noApi)
-
-    expect(res.isError).toBe(true)
-    expect(res.content[0]!.text).toContain('no router')
-    expect(mockWriteConfig).not.toHaveBeenCalled()
-  })
-})
-
 describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
   it('is a write-scoped tool gated on router:write and the config-store DI token', () => {
     expect(setRouterQuotaLastResortTool.name).toBe('set_router_quota_last_resort')
@@ -188,18 +137,25 @@ describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
     expect(setRouterQuotaLastResortTool.requires.key).toBe('config.store')
   })
 
-  it('writes the boolean on the router and returns it', async () => {
+  it('sends the boolean through PUT /api/routers/:id and returns it', async () => {
     const router = makeRouter({ kind: 'router' })
-    let stored: RouterConfig[] = []
-    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => {
-      stored = fn([router])
-      return stored
-    }) as never)
+    mockReadConfig.mockResolvedValue([router] as never)
+    const request = vi.fn(async () => ({ status: 200, body: {} }))
+    vi.mocked(updateConfig).mockClear()
 
-    const res = await setRouterQuotaLastResortTool.handler({ enabled: false }, authCtx(router), noApi)
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: false }, authCtx(router), { request } as never)
 
     expect(JSON.parse(res.content[0]!.text)).toEqual({ routerId: 'proj-1', quotaLastResort: false })
-    expect(stored[0]!.quotaLastResort).toBe(false)
+    expect(request).toHaveBeenCalledWith('PUT', '/api/routers/proj-1', { body: { quotaLastResort: false } })
+    expect(updateConfig).not.toHaveBeenCalled()
+  })
+
+  it('returns the route refusal as an error', async () => {
+    mockReadConfig.mockResolvedValue([makeRouter()] as never)
+    const request = vi.fn(async () => ({ status: 403, body: { error: 'Forbidden' } }))
+    const res = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(), { request } as never)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('403')
   })
 
   it('refuses a non-boolean and performs no write', async () => {
@@ -212,7 +168,7 @@ describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
 
   it('refuses a router that is not of kind router, with no write', async () => {
     const router = makeRouter({ kind: 'passthrough' })
-    vi.mocked(updateConfig).mockImplementation((async (_key: string, fn: (v: RouterConfig[]) => RouterConfig[]) => fn([router])) as never)
+    mockReadConfig.mockResolvedValue([router] as never)
 
     const res = await setRouterQuotaLastResortTool.handler({ enabled: true }, authCtx(router), noApi)
 

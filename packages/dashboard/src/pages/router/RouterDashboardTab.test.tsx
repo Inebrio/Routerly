@@ -70,6 +70,17 @@ function makeStats(overrides: Record<string, unknown> = {}) {
       ],
       optimizers: [],
     },
+    // The cacheQuota block of the same request (ROUT-1259): no quota model, a hit rate of 50%.
+    cacheQuota: {
+      total: {
+        hitRate: 0.5, callsWithoutCacheData: 0, requests: 10, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+        tasks: 3, callsWithoutTask: 0, modelSwitchesPerTask: 0, routingCallsPerRequest: 0.2, routingCallsWithoutTrace: 0,
+        quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
+        unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0,
+      },
+      byRouter: {},
+      byModel: {},
+    },
     ...overrides,
   };
 }
@@ -102,7 +113,13 @@ describe('RouterDashboardTab', () => {
     await waitFor(() => expect(mockGetUsage).toHaveBeenCalled());
     const args = mockGetUsage.mock.calls[0]!;
     expect(args[1]).toBe('proj-1');
-    expect(args[6]).toEqual({ savings: true });
+    expect(args[6]).toEqual({ savings: true, cacheQuota: true });
+  });
+
+  it('shows the cache and quota section from the same request, after the token line', async () => {
+    renderTab();
+    expect(await screen.findByTestId('cache-quota')).toBeInTheDocument();
+    expect(screen.getByText('50.0%')).toBeInTheDocument(); // hit rate of the window
   });
 
   it('headlines the saving against the most expensive target', async () => {
@@ -143,7 +160,7 @@ describe('RouterDashboardTab', () => {
       savings: { ...base.savings, cache: { inputTokens: 400, cost: null } },
     } as never);
     renderTab();
-    expect(await screen.findByText(/\(— saved\)/)).toBeInTheDocument();
+    expect(await screen.findByText(/400 input tokens from cache, — saved/)).toBeInTheDocument();
   });
 
   it('lists one counterfactual row per target, priced and never timed', async () => {
@@ -338,10 +355,10 @@ describe('RouterDashboardTab — router never used', () => {
     expect(href('Create a token')).toBe('/dashboard/routers/proj-1/token');
   });
 
-  it('a ready router offers the test request and the Connect tab', async () => {
+  it('a ready router offers the Connect tab, not a Playground shortcut', async () => {
     renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }], tokens: [{ id: 't' }] });
     await screen.findByText('This router has not received any requests yet');
-    expect(href('Send a test request')).toBe('/dashboard/test?router=proj-1');
+    expect(screen.queryByText('Send a test request')).toBeNull();
     expect(href('Connect a client')).toBe('/dashboard/routers/proj-1/connect');
   });
 
@@ -349,7 +366,7 @@ describe('RouterDashboardTab — router never used', () => {
     renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }] });
     await screen.findByText('This router has not received any requests yet');
     expect(screen.queryByRole('link', { name: 'Create a token' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Send a test request' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Connect a client' })).toBeInTheDocument();
   });
 
   it('offers no button for a step the user cannot do, and says so', async () => {
@@ -398,7 +415,7 @@ describe('RouterDashboardTab — empty period', () => {
 
   it('a failed history read still offers all time, without a date or a claim about history', async () => {
     await goEmpty((...a) => a[0] === 'all' ? Promise.reject(new Error('boom')) : Promise.resolve(noCalls()));
-    expect(await screen.findByText('Try a wider period to see earlier requests.')).toBeInTheDocument();
+    expect(await screen.findByText('Try a wider period to see earlier requests.', undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
   });
 });

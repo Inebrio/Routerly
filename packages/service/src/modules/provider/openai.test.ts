@@ -365,7 +365,7 @@ describe('OpenAIAdapter tools on gpt-5.6 / gpt-6 (ROUT-669)', () => {
     }
   });
 
-  it('a router-chosen effort overrides the compat default', async () => {
+  it('the adapter writes the router effort it is given (the tools rule is applied by the compat seam)', async () => {
     create.mockResolvedValue(makeResponse());
     await new OpenAIAdapter().chatCompletion({ ...withTools, reasoning_effort: 'none' } as ChatCompletionRequest, makeModel({ id: 'openai/gpt-5.6-terra' }), { callSettings: { effort: 'high' } } as never);
     expect(sent()).toHaveProperty('reasoning_effort', 'high');

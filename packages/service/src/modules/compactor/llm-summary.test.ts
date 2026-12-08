@@ -306,6 +306,121 @@ describe('llm-summary session cache', () => {
   })
 })
 
+describe('llm-summary fallback models (ROUT-1042)', () => {
+  const withReserve = cfg({ summaryFallbackModelIds: ['sum-2'] })
+
+  beforeEach(() => {
+    vi.mocked(listEffectiveModels).mockResolvedValue([SUMMARY_MODEL, { ...(SUMMARY_MODEL as object), id: 'sum-2', name: 'sum-2' } as never])
+  })
+
+  it('main model times out: the summary comes from the first reserve, and the trace names it', async () => {
+    vi.useFakeTimers()
+    chatCompletion.mockImplementation(async (req: { model: string }) => {
+      if (req.model === 'sum') return new Promise(() => {}) // hangs: the per-attempt timeout fires
+      return reply('FALLBACK-SUMMARY')
+    })
+    const ctx = mk({ compactor: withReserve })
+    const run = compactorApply.run(ctx)
+    await vi.advanceTimersByTimeAsync(60_001)
+    await run
+
+    expect(chatCompletion).toHaveBeenCalledTimes(2)
+    expect(chatCompletion.mock.calls[1]![0].model).toBe('sum-2')
+    expect(text(msgs(ctx)[1]!)).toContain('FALLBACK-SUMMARY')
+    expect(steps(ctx)[0]).toMatchObject({ id: 'llm-summary', outcome: 'applied', cached: false })
+    expect(ctx.compactor!.summary).toMatchObject({ modelId: 'sum-2', cached: false })
+    expect(entries(ctx, 'compactor:summary-fallback')[0]!.details).toMatchObject({ modelId: 'sum', reason: 'summary-timeout' })
+  })
+
+  it('an error moves on in order: the second reserve produces the summary', async () => {
+    vi.mocked(listEffectiveModels).mockResolvedValue([SUMMARY_MODEL, { ...(SUMMARY_MODEL as object), id: 'sum-2', name: 'sum-2' }, { ...(SUMMARY_MODEL as object), id: 'sum-3', name: 'sum-3' }] as never)
+    chatCompletion.mockImplementation(async (req: { model: string }) => {
+      if (req.model === 'sum') throw new Error('boom')
+      if (req.model === 'sum-2') throw new Error('also down')
+      return reply('THIRD-MODEL')
+    })
+    const ctx = mk({ compactor: cfg({ summaryFallbackModelIds: ['sum-2', 'sum-3'] }) })
+    await compactorApply.run(ctx)
+
+    expect(chatCompletion).toHaveBeenCalledTimes(3)
+    expect(chatCompletion.mock.calls[2]![0].model).toBe('sum-3')
+    expect(ctx.compactor!.summary).toMatchObject({ modelId: 'sum-3', cached: false })
+    expect(entries(ctx, 'compactor:summary-fallback').map((e) => e.details.modelId)).toEqual(['sum', 'sum-2'])
+  })
+
+  it('all reserves fail: step failed with every reason, request unchanged, next policy runs', async () => {
+    chatCompletion.mockRejectedValue(new Error('upstream 500'))
+    const ctx = mk({ compactor: cfg({ policies: [{ id: 'llm-summary', enabled: true }, { id: 'truncate-oldest', enabled: true }], summaryFallbackModelIds: ['sum-2'] }) })
+    await compactorApply.run(ctx)
+
+    expect(chatCompletion).toHaveBeenCalledTimes(2)
+    expect(steps(ctx).map((s) => `${s.id}:${s.outcome}`)).toEqual(['llm-summary:failed', 'truncate-oldest:applied'])
+    expect(steps(ctx)[0].reason).toContain('sum=upstream 500')
+    expect(steps(ctx)[0].reason).toContain('sum-2=upstream 500')
+    expect(ctx.compactor!.summary).toBeUndefined()
+    expect(vi.mocked(trackUsage).mock.calls.map((c) => c[0].outcome)).toEqual(['error', 'error'])
+  })
+
+  it('an empty summary is a model failure: the next reserve is tried', async () => {
+    chatCompletion.mockImplementation(async (req: { model: string }) => (req.model === 'sum' ? reply('   ') : reply('OK')))
+    const ctx = mk({ compactor: withReserve })
+    await compactorApply.run(ctx)
+    expect(ctx.compactor!.summary).toMatchObject({ modelId: 'sum-2' })
+    expect(entries(ctx, 'compactor:summary-fallback')[0]!.details).toMatchObject({ modelId: 'sum', reason: 'empty-summary' })
+  })
+
+  it('the cache is per model: a summary made by the reserve is reused without calling it again', async () => {
+    chatCompletion.mockImplementation(async (req: { model: string }) => {
+      if (req.model === 'sum') throw new Error('down')
+      return reply('RESERVE-SUMMARY')
+    })
+    const first = mk({ conversationId: 'conv-1', compactor: withReserve })
+    await compactorApply.run(first)
+    expect(chatCompletion).toHaveBeenCalledTimes(2)
+
+    const second = mk({ conversationId: 'conv-1', compactor: withReserve })
+    await compactorApply.run(second)
+    expect(chatCompletion).toHaveBeenCalledTimes(3) // only the main model was retried, the reserve hit the cache
+    expect(second.compactor!.summary).toMatchObject({ modelId: 'sum-2', cached: true, costUsd: 0 })
+    expect(text(msgs(second)[1]!)).toContain('RESERVE-SUMMARY')
+  })
+
+  it('the reserves share one overall budget: a third attempt never starts past it', async () => {
+    vi.useFakeTimers()
+    vi.mocked(listEffectiveModels).mockResolvedValue([SUMMARY_MODEL, { ...(SUMMARY_MODEL as object), id: 'sum-2', name: 'sum-2' }, { ...(SUMMARY_MODEL as object), id: 'sum-3', name: 'sum-3' }] as never)
+    chatCompletion.mockReturnValue(new Promise(() => {})) // every model hangs
+    const ctx = mk({ compactor: cfg({ summaryFallbackModelIds: ['sum-2', 'sum-3'] }) })
+    const run = compactorApply.run(ctx)
+    await vi.advanceTimersByTimeAsync(120_001)
+    // The run resolving at all is the budget: a third attempt would start its own 60s timer past
+    // the advanced window and hang the run forever.
+    await run
+
+    // The trace proves the order and the stop: two attempts timed out, the third never started.
+    expect(steps(ctx)[0]).toMatchObject({ id: 'llm-summary', outcome: 'failed' })
+    expect(steps(ctx)[0].reason).toContain('sum=summary-timeout')
+    expect(steps(ctx)[0].reason).toContain('sum-2=summary-timeout')
+    expect(steps(ctx)[0].reason).not.toContain('sum-3')
+    expect(entries(ctx, 'compactor:summary-fallback').map((e) => e.details.modelId)).toEqual(['sum', 'sum-2'])
+
+    // llmChat's pre-call chain does real config I/O that the fake clock stalls: let the chains it
+    // left behind finish on the real event loop, then forget their adapter calls, so they do not
+    // land in the next test's counts.
+    vi.useRealTimers()
+    await new Promise((r) => setTimeout(r, 50))
+    chatCompletion.mockClear()
+  })
+
+  it('no reserves configured: the single model behaves exactly as before', async () => {
+    chatCompletion.mockRejectedValue(new Error('upstream 500'))
+    const ctx = mk({ compactor: cfg({ summaryFallbackModelIds: [] }) })
+    await compactorApply.run(ctx)
+    expect(chatCompletion).toHaveBeenCalledTimes(1)
+    expect(steps(ctx)[0]).toMatchObject({ outcome: 'failed', reason: 'upstream 500' })
+    expect(entries(ctx, 'compactor:summary-fallback')).toHaveLength(0) // no fallback attempt: nothing to trace
+  })
+})
+
 describe('llm-summary fails open', () => {
   const withFallback = cfg({ policies: [{ id: 'llm-summary', enabled: true }, { id: 'truncate-oldest', enabled: true }] })
 

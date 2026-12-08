@@ -356,6 +356,50 @@ describe('ROUT-1057 retry on a refused reasoning turn', () => {
   });
 });
 
+describe('ROUT-1127 stream refused for function tools with an effort', () => {
+  const REFUSED = '{"error":{"message":"Function tools with reasoning_effort are not supported for gpt-6-x in /v1/chat/completions."}}';
+  const refused = () => ({ ok: false, status: 400, headers: new Headers(), text: async () => REFUSED });
+  const sentEfforts: unknown[] = [];
+  const fake = (respond: (b: Record<string, any>) => unknown) => {
+    sentEfforts.length = 0;
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: { body: string }) => {
+      const body = JSON.parse(init.body);
+      sentEfforts.push(body.reasoning_effort);
+      return respond(body);
+    }));
+  };
+  const request = () => ({ ...req({ reasoning_effort: 'high' }), stream: true });
+  const run = async (m: ModelConfig, onCompat = vi.fn()) => {
+    const got: unknown[] = [];
+    await (async () => { for await (const c of getProviderAdapter(m).streamCompletion(request(), m, { onCompat })) got.push(c); })();
+    return { got, onCompat };
+  };
+
+  it('retried once with none before the first chunk, and reported', async () => {
+    fake(b => (b.reasoning_effort === 'none' ? { ok: true, status: 200, headers: new Headers(), body: frames([{ choices: [{ delta: { content: 'ok' } }] }]) } : refused()));
+    const { got, onCompat } = await run(model('custom'));
+    expect(sentEfforts).toEqual(['high', 'none']);
+    expect(got).toHaveLength(1);
+    expect(onCompat).toHaveBeenCalledWith({ kind: 'effort-adjusted', reason: 'upstream_400_retry', modelId: 'custom/m', requested: 'high', sent: 'none' });
+  });
+
+  it('not retried once a chunk went out', async () => {
+    const broken = async function* () {
+      yield new TextEncoder().encode('data: {"choices":[{"delta":{"content":"a"}}]}\n');
+      throw Object.assign(new Error(`400 ${REFUSED}`), { status: 400 });
+    };
+    fake(() => ({ ok: true, status: 200, headers: new Headers(), body: broken() }));
+    await expect(run(model('custom'))).rejects.toThrow(/Function tools with reasoning_effort/);
+    expect(sentEfforts).toEqual(['high']);
+  });
+
+  it('a second refusal propagates', async () => {
+    fake(() => refused());
+    await expect(run(model('custom'))).rejects.toThrow(/Function tools with reasoning_effort/);
+    expect(sentEfforts).toEqual(['high', 'none']);
+  });
+});
+
 // ROUT-673: a conversation started on Claude and continued on DeepSeek through /v1/messages. The fake
 // upstream answers as api.deepseek.com did on the real calls of 05/12: with tools and thinking on, an
 // earlier assistant turn with tool calls and no reasoning_content is refused with HTTP 400; a plain

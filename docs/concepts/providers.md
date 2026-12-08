@@ -39,6 +39,7 @@ The catalog proposes every model of a provider that is not deprecated, has an of
 - **Deprecated models** are not proposed and cannot be imported (`not_in_catalog`). Their prices do not overwrite the models already imported.
 - **Models without a published price** are not proposed: the catalog has no input and output price for them, and the product never shows a price of 0 instead. A model proposed later, once its price is published, is proposed by the next sync. Models already imported keep their values.
 - **Kinds no router serves** (realtime, audio, speech, transcription, image, video, moderation, responses-only) are not proposed.
+- **Kind of each proposed model.** Every entry carries `kind` (`chat`, `embedding` or `decision`, see [Model kind](./models.md#model-kind)). An entry the catalog does not flag but whose id reads as embedding (`text-embedding-*`, `*-embed-*`) is imported and synced as `embedding`. Import accepts one `kind` for all the selected models (`routerly connections import <connection> <models...> --kind embedding`, `kind` on `POST /api/connections/:id/models/import`); the chosen kind is pinned and the sync keeps it.
 - **Removed models.** A model a repository no longer lists is flagged unavailable by the sync on the connections that imported it.
 - **Models the catalog does not list** can still be added by hand: connection page, **Add model**, or `routerly model add --connection <connection>`, with the id the provider uses.
 - **Providers without catalog models** (`custom`, `azure-openai`, or a provider the catalog does not list) answer `connection_without_catalog`: add their models by hand.
@@ -98,6 +99,23 @@ If you manually edit any of these fields, Routerly stops auto-syncing that speci
 Models not found in any catalog (local Ollama instances, custom endpoints) do not have catalog tracking — they remain fully manual.
 
 ---
+
+## Prompt-cache accounting {#cache-accounting}
+
+Every usage record counts the whole prompt in `inputTokens`. Of those, `cachedInputTokens` were read from the provider's prompt cache and `cacheCreationInputTokens` were written to it; the rest is the input not cached. A field is present, `0` included, only when the provider reported it. An absent field means *not measured*: it is shown as `n/a` and is never counted as `0`.
+
+| Provider | Cache reads | Cache writes | Source of the values |
+|----------|-------------|--------------|----------------------|
+| `anthropic` (API key), `anthropic-oauth` | yes | yes | `cache_read_input_tokens`, `cache_creation_input_tokens`; streaming and non-streaming, on `/v1/messages` and `/v1/chat/completions` |
+| `bedrock` | yes | yes | Converse `cacheReadInputTokens`, `cacheWriteInputTokens`, added to the input count; streaming reads them from the `metadata` event |
+| `openai-oauth` | yes | no | `input_tokens_details.cached_tokens` of the Codex backend |
+| `openai`, `azure-openai` and the other OpenAI-compatible providers (`custom`, `github-copilot`, `mistral`, `xai`, ...) | when reported | no | `prompt_tokens_details.cached_tokens` |
+| `deepseek` | yes | no | `prompt_cache_hit_tokens` (or `prompt_tokens_details.cached_tokens`) |
+| `gemini`, `vertex` | when reported | no | Called through their OpenAI-compatible endpoint: only `prompt_tokens_details.cached_tokens` is read. The native `cachedContentTokenCount` does not reach Routerly |
+| `anthropic-web`, `openai-web` | no | no | No token counts at all |
+| Passthrough routers and the pass-through proxy | no | no | The usage block of the answer is not read |
+
+These shapes are covered by tests against the provider mocks (`tools/provider-mocks`); they have not been checked with a real call to every provider. With streaming on `/v1/chat/completions`, an OpenAI-compatible provider reports usage only when the client asks for it (`stream_options.include_usage`); without it the token counts are estimated and the cache fields are absent.
 
 ## Privacy metadata
 

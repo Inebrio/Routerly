@@ -1,4 +1,4 @@
-import { isDecisionModel, type ModelConfig, type TraceEntry } from '@routerly/shared';
+import { isDecisionModel, type ModelConfig, type RoutingPurpose, type TraceEntry } from '@routerly/shared';
 import { calculateCost } from '../../lib/cost.js';
 import { chatDecide } from './chat.js';
 import { classifyUpstreamError } from '../resilience/classifier.js';
@@ -50,8 +50,8 @@ export function recordDecisionOutcome(model: ModelConfig, outcome: SafeDecision,
   else if (outcome.fault) handleProviderResult(model, false, outcome.fault, routerId, undefined);
 }
 
-/** A network failure of the decision service ("fetch failed", ECONNREFUSED...), told apart from an error the service answered with. */
-const NETWORK_ERROR = /fetch failed|failed to fetch|econn|enotfound|eai_again|etimedout|socket|network/i;
+/** A network failure of the decision service ("fetch failed", ECONNREFUSED, the provider SDK's "Connection error."...), told apart from an error the service answered with. */
+const NETWORK_ERROR = /fetch failed|failed to fetch|connection error|econn|enotfound|eai_again|etimedout|socket|network/i;
 
 /** The code of a failed decision call, for the operator's screen: the raw error stays in `error`. */
 export function decisionErrorCode(outcome: Extract<SafeDecision, { ok: false }>): 'timeout' | 'unreachable' | 'upstream_error' {
@@ -63,10 +63,10 @@ export function decisionErrorCode(outcome: Extract<SafeDecision, { ok: false }>)
  * wherever a decision model is used. A failure is a normal entry (the request was served anyway).
  * `totalCostUsd` is the cost of its usage record: 0 on a failure, null when the price is not tracked.
  */
-export function decisionTraceEntry(model: ModelConfig, outcome: SafeDecision): TraceEntry {
+export function decisionTraceEntry(model: ModelConfig, outcome: SafeDecision, purpose: RoutingPurpose = 'decision'): TraceEntry {
   if (outcome.ok) {
     const { inputTokens, outputTokens, latencyMs } = outcome.result;
-    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens, totalCostUsd: calculateCost(inputTokens, outputTokens, model) } };
+    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens, totalCostUsd: calculateCost(inputTokens, outputTokens, model), purpose } };
   }
-  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, code: decisionErrorCode(outcome), error: outcome.error, totalCostUsd: 0 } };
+  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, code: decisionErrorCode(outcome), error: outcome.error, totalCostUsd: 0, purpose } };
 }

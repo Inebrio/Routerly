@@ -1174,6 +1174,28 @@ describe('llmPolicy: resilience of the routing models (ROUT-1086)', () => {
     expect(mockLlmChat).toHaveBeenCalledTimes(1)
   })
 
+  it('a 429 on a target of the same subscription keeps the routing model off that connection: the reserve answers (ROUT-1033)', async () => {
+    // The routing model (haiku) and the target (sonnet) are two instances of ONE subscription connection.
+    const sonnet: ModelConfig = { id: 'anthropic/sonnet', name: 'Sonnet', provider: 'anthropic', endpoint: 'https://api.anthropic.com', cost: { inputPerMillion: 3, outputPerMillion: 15 } }
+    const { instances, connections } = splitModelsIntoInstancesConnections([anthropicRouter, sonnet, openaiRouter])
+    const shared = instances.map(i => (i.id === 'anthropic/sonnet' ? { ...i, connectionId: 'conn-anthropic/haiku' } : i))
+    mockReadConfig.mockImplementation(async (key: string) => {
+      if (key === 'connections') return connections as never
+      if (key === 'instances') return shared as never
+      if (key === 'routers') return [router] as never
+      return [] as never
+    })
+    // The 429 of the target cools the shared connection down.
+    const store = new InMemoryResilienceStore()
+    store.record({ level: 'connection', id: 'conn-anthropic/haiku' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    setResilienceStore(store)
+    mockLlmChat.mockResolvedValue(usableRouting as any)
+
+    await llmPolicy(makeInput(reserveIds))
+
+    expect(mockLlmChat.mock.calls.map(c => (c[0] as any).model)).toEqual(['openai/mini'])
+  })
+
   it('the time budget is shared by the callable models only', async () => {
     const store = new InMemoryResilienceStore()
     store.record({ level: 'connection', id: 'conn-openai/mini' }, { category: 'rate-limit', retryAfterMs: 60_000 })

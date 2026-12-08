@@ -55,6 +55,51 @@ export function requestTypeLabel(type: RequestType): string {
 }
 
 /**
+ * Kinds of accessory request (ROUT-1110): housekeeping a coding client sends next to the user's work
+ * (the permission classifier, the session title, the summary of tool calls). `other` is a request the
+ * client declared accessory without a known signature. A record without `auxiliary` is work.
+ */
+export const AUXILIARY_KINDS = ['classifier', 'title', 'summary', 'other'] as const;
+
+export type AuxiliaryKind = (typeof AUXILIARY_KINDS)[number];
+
+/** Values of the `auxiliary` usage filter: everything, accessory only, work only, or one kind. */
+export const AUXILIARY_FILTERS = ['all', 'only', 'exclude', ...AUXILIARY_KINDS] as const;
+
+export type AuxiliaryFilter = (typeof AUXILIARY_FILTERS)[number];
+
+export function isAuxiliaryFilter(value: string): value is AuxiliaryFilter {
+  return (AUXILIARY_FILTERS as readonly string[]).includes(value);
+}
+
+/** The one reading of the filter, shared by API and MCP. An empty filter or `all` matches everything. */
+export function matchesAuxiliary(record: { auxiliary?: AuxiliaryKind | undefined }, filter: string | undefined): boolean {
+  if (!filter || filter === 'all') return true;
+  if (filter === 'only') return record.auxiliary !== undefined;
+  if (filter === 'exclude') return record.auxiliary === undefined;
+  return record.auxiliary === filter;
+}
+
+/** Accessory records per kind; kinds with no record are left out, work is not counted. */
+export function countAuxiliary(records: { auxiliary?: AuxiliaryKind | undefined }[]): Partial<Record<AuxiliaryKind, number>> {
+  const counts: Partial<Record<AuxiliaryKind, number>> = {};
+  for (const r of records) if (r.auxiliary) counts[r.auxiliary] = (counts[r.auxiliary] ?? 0) + 1;
+  return counts;
+}
+
+const AUXILIARY_KIND_LABELS: Record<AuxiliaryKind, string> = {
+  classifier: 'Classifier',
+  title: 'Title',
+  summary: 'Summary',
+  other: 'Other',
+};
+
+/** English label of a kind, for the CLI; the dashboard translates its own. */
+export function auxiliaryKindLabel(kind: AuxiliaryKind): string {
+  return AUXILIARY_KIND_LABELS[kind] ?? kind;
+}
+
+/**
  * Counterfactual for one baseline model (T61): what the compared traffic would
  * have cost, and how long it would have taken, had every client call gone to
  * this model instead of the one routing picked.
@@ -148,6 +193,79 @@ export interface UsageSeries {
   baselineModelIds: string[];
   /** Oldest first, capped at the most recent 60 buckets. */
   points: UsageSeriesPoint[];
+}
+
+/**
+ * Prompt-cache cost of model changes over a filtered set of usage records (ROUT-1108).
+ * Shared by the Usage summary, its hourly series, the CLI report and the MCP usage summary.
+ * Unknown values stay unknown: a switch without a token count or a price is counted apart, never as zero.
+ */
+export interface CacheSwitchSummary {
+  /** Input tokens the answered calls did not read from cache, over calls whose token counts the provider reported. */
+  uncachedInputTokens: number;
+  /** Calls that moved their conversation to another model while its context was cached. */
+  switches: number;
+  /** Tokens those switches rewrote into cache, summed over the switches whose token counts are known. */
+  rewrittenTokens: number;
+  /** Switches whose rewritten tokens are unknown (the provider reported no token counts). */
+  unknownTokenSwitches: number;
+  /** USD of the switches whose cost is known. Null when no switch has a known cost. */
+  cost: number | null;
+  /** Switches with tokens known but no price tracked for the model, so no cost. */
+  unpricedSwitches: number;
+}
+
+/**
+ * Prompt-cache and quota measures over a filtered set of usage records (ROUT-1259), computed once in
+ * `modules/usage/cache-metrics.ts` for the API, CLI, MCP, dashboard and alerts. A ratio with nothing to
+ * divide is null, never 0; the calls a measure leaves out are counted beside it.
+ */
+export interface CacheQuotaMetrics {
+  /** Cache reads / input tokens over the answered client calls that reported cache data. */
+  hitRate: number | null;
+  /** Answered client calls without cache data, outside `hitRate`. */
+  callsWithoutCacheData: number;
+  /** Client requests (distinct traceIds of answered client calls). */
+  requests: number;
+  /** Answered client calls without a traceId (older records), outside the two per-request ratios. */
+  requestsWithoutTrace: number;
+  /** Cache write tokens / requests whose provider reported cache writes. */
+  cacheWriteTokensPerMessage: number | null;
+  /** Requests whose provider reported cache writes: the base of `cacheWriteTokensPerMessage`. */
+  requestsWithCacheWrites: number;
+  /** Tasks (distinct taskIds of answered client calls). */
+  tasks: number;
+  /** Answered client calls without a taskId. */
+  callsWithoutTask: number;
+  /** Average model changes between consecutive answered calls of the same task. */
+  modelSwitchesPerTask: number | null;
+  /** Routing calls / client requests, joined on the traceId. */
+  routingCallsPerRequest: number | null;
+  /** Routing calls without a traceId, not attributable to a request. */
+  routingCallsWithoutTrace: number;
+  /** Calls served by a quota model. */
+  quotaCalls: number;
+  /** Weighted quota tokens of the period; null when no call could be weighted. */
+  quotaTokens: number | null;
+  /** Weighted quota tokens of the last 60 minutes, whatever the period. */
+  quotaTokensLastHour: number | null;
+  /** The UTC hour of the period with the most quota tokens (the earliest on a tie). */
+  quotaTokensPeakHour: { hour: string; tokens: number } | null;
+  /** Share of the connection's quota tokens; null for callers that cannot see every router, and on the total. */
+  quotaShare: number | null;
+  /** Quota calls left out because a component with tokens has no weight and no price. */
+  unweightedCalls: number;
+  /** Quota calls left out because the provider reported no token counts. */
+  unknownTokenCalls: number;
+  /** Calls left out because their model or connection no longer exists. */
+  unclassifiedCalls: number;
+}
+
+/** The `cacheQuota` block of GET /api/usage?cacheQuota=1 (ROUT-1259). */
+export interface CacheQuotaSummary {
+  total: CacheQuotaMetrics;
+  byRouter: Record<string, CacheQuotaMetrics>;
+  byModel: Record<string, CacheQuotaMetrics>;
 }
 
 /**

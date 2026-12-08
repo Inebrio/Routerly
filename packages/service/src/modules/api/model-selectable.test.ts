@@ -126,6 +126,26 @@ describe('write routes refuse a model that cannot receive traffic', () => {
     expect((await call('PUT', '/api/routers/r1', { models: [{ modelId: 'on/ok' }] })).status).toBe(200)
   })
 
+  it('PUT /api/routers/:id: a summary reserve must be enabled even when the router names it elsewhere (ROUT-1042)', async () => {
+    const compactor = (fb: string[]) => ({ enabled: true, contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'llm-summary', enabled: true }], summaryModelId: 'on/ok', summaryFallbackModelIds: fb })
+    // on/dis is a target of ROUTER: that does not make it a valid new reserve.
+    refused(await call('PUT', '/api/routers/r1', { compactor: compactor(['on/ok2', 'on/dis']) }), 'compactor.summaryFallbackModelIds[1]')
+    refused(await call('PUT', '/api/routers/r1', { compactor: compactor(['off/m']) }), 'compactor.summaryFallbackModelIds[0]')
+    expect((await call('PUT', '/api/routers/r1', { compactor: compactor(['on/ok2']) })).status).toBe(200)
+  })
+
+  it('PUT /api/routers/:id: a saved summary reserve later disabled can be kept, reordered or removed (ROUT-1042)', async () => {
+    const compactor = (fb: string[]) => ({ enabled: true, contextCheck: true, mode: 'if-needed', targetPercent: 70, policies: [{ id: 'llm-summary', enabled: true }], summaryModelId: 'on/ok', summaryFallbackModelIds: fb })
+    mockReadConfig.mockImplementation(async (key: string) => structuredClone(key === 'routers' ? [{ ...ROUTER, compactor: compactor(['on/ok2', 'on/dis']) }] : ({
+      users: [{ id: 'u', email: 'u@x', roleId: 'all', routerIds: [] }],
+      roles: [{ id: 'all', name: 'All', permissions: ['router:read', 'router:write', 'optimizers:manage'] }],
+      connections: CONNECTIONS, instances: INSTANCES, settings: {},
+    } as Record<string, unknown>)[key] ?? []))
+    expect((await call('PUT', '/api/routers/r1', { compactor: compactor(['on/ok2', 'on/dis']) })).status).toBe(200)
+    expect((await call('PUT', '/api/routers/r1', { compactor: compactor(['on/dis', 'on/ok2']) })).status).toBe(200)
+    expect((await call('PUT', '/api/routers/r1', { compactor: compactor(['on/ok2']) })).status).toBe(200)
+  })
+
   it('PATCH guardrails and PUT token restrictions', async () => {
     refused(await call('PATCH', '/api/routers/r1/guardrails', { guardrails: { rules: [{ type: 'topic', enabled: true, config: { modelId: 'off/m', allowedTopics: 'a' }, target: 'request' }] } }), 'guardrails.rules[0].config.modelId')
     refused(await call('PUT', '/api/routers/r1/tokens/t1', { models: [{ modelId: 'on/new' }] }), 'models[0].modelId')

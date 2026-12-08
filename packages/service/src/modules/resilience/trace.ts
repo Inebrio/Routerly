@@ -15,6 +15,6 @@ export function emitResilienceBlocked(
   emit?.({
     panel: 'router-response',
     message: 'resilience:blocked',
-    details: { modelId, callType, level: block.level, until: block.until },
+    details: { modelId, callType, level: block.level, until: block.until, ...(block.limit ? { limit: block.limit } : {}) },
   });
 }
