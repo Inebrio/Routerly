@@ -114,6 +114,18 @@ describe('connection quota alerts: off by default (L12)', () => {
     expect(events()).toEqual([])
   })
 
+  it('quota.header false (limit headers not read) sends nothing even with alertAt (ROUT-1091)', async () => {
+    connections = [{ ...conn(), quota: { header: false, alertAt: [50, 80] } }]
+    await read(h5(55))
+    await read(h5(85))
+    await pause(rejected())
+    await read(h5(10, RESET2))
+    vi.setSystemTime(RESET2 + 1000)
+    await vi.runAllTimersAsync()
+    await flushConnectionQuotaAlerts()
+    expect(events()).toEqual([])
+  })
+
   it('an unknown connection or a model without connection sends nothing', async () => {
     connections = []
     await read(h5(90))

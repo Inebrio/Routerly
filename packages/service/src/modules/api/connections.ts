@@ -348,7 +348,7 @@ export const connectionQuotaSchema = z.object({
   // Alert thresholds of the subscription windows (ROUT-1294): whole percentages, at most 10, no repeats. Absent or [] = no alert.
   alertAt: z.array(z.number().int().min(1).max(100)).max(10).superRefine((list, ctx) => {
     list.forEach((v, i) => { if (list.indexOf(v) !== i) ctx.addIssue({ code: 'custom', path: [i], message: `${v} is already in the list` }); });
-  }).optional(),
+  }).transform(list => [...list].sort((a, b) => a - b)).optional(), // stored ascending: one order on every surface (ROUT-1091)
 });
 
 const usdPerMillion = z.number().finite().min(0);

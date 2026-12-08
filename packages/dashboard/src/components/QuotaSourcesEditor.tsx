@@ -168,7 +168,8 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false, connecti
           {t('connections.form.quota.add')}
         </button>
       )}
-      <QuotaAlertFields alerts={q.alertAt ?? []} readOnly={readOnly} serverErrors={serverErrors}
+      {/* Alerts read the limit headers: with them off nothing would ever fire (ROUT-1091). */}
+      <QuotaAlertFields alerts={q.alertAt ?? []} readOnly={readOnly || q.header === false} serverErrors={serverErrors}
         onChange={a => { const { alertAt: _a, ...rest } = q; onChange(a.length ? { ...rest, alertAt: a } : rest); }} />
       <QuotaWeightFields weights={weights} onWeight={setWeight} readOnly={readOnly} serverErrors={serverErrors} connectionId={connectionId} />
     </div>

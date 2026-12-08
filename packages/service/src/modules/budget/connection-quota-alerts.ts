@@ -6,7 +6,7 @@ import type { ProviderQuota } from './provider-quota.js';
 /**
  * Quota alerts of a connection (ROUT-1294): the single owner of `budget.quota_threshold_reached`,
  * `budget.quota_exhausted` and `budget.quota_reset` raised by a connection's subscription windows,
- * at the thresholds the operator set in `quota.alertAt`. Absent or empty = no event from the connection.
+ * at the thresholds the operator set in `quota.alertAt`. Absent or empty, or `quota.header: false` = no event from the connection.
  * Model limits keep their own alerts (`checkModelQuotaAlerts`, reverse-proxy/execute.ts).
  *
  * Fed by the two places that see the provider's quota: `recordProviderQuota` (every reading, every lane)
@@ -55,11 +55,14 @@ function enqueue(task: () => Promise<void>): void {
 
 interface Target { connectionId: string; connectionLabel: string; providerId: string; alertAt: number[] }
 
-/** The connection with its thresholds, sorted; undefined when it has none (nothing to announce). */
+/**
+ * The connection with its thresholds, sorted; undefined when it has none (nothing to announce) or when the
+ * operator turned the limit headers off (`quota.header: false`): the windows are not read, so nothing alerts.
+ */
 async function target(connectionId: string): Promise<Target | undefined> {
   const c = (await readConfig('connections')).find(x => x.id === connectionId);
   const alertAt = [...(c?.quota?.alertAt ?? [])].sort((a, b) => a - b);
-  return c && alertAt.length ? { connectionId, connectionLabel: c.label, providerId: c.providerId, alertAt } : undefined;
+  return c && alertAt.length && c.quota?.header !== false ? { connectionId, connectionLabel: c.label, providerId: c.providerId, alertAt } : undefined;
 }
 
 /** Sends without waiting: state is marked before, so a slow channel never holds back the next evaluation. `modelId` only for a family window. */
