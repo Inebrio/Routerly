@@ -25,7 +25,8 @@ export function ExperimentLayout() {
     setLoading(true);
     getExperiment(sourceId)
       .then(e => (isNew ? setCloneFrom(e) : setExperiment(e)))
-      .catch(e => setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')))
+      // A missing clone source falls back to a blank form, as the profiles clone does.
+      .catch(e => { if (!isNew) setErr(e instanceof Error ? e.message : t('experiments.layout.errors.notFound')); })
       .finally(() => setLoading(false));
   }, [id, isNew, cloneId]);
 

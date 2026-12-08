@@ -19,7 +19,7 @@ vi.mock('./pages/ConnectionsPage', () => ({ ConnectionsPage: () => <div>Connecti
 vi.mock('./pages/ConnectionFormPage', () => ({ ConnectionFormPage: () => <div>ConnectionFormPage</div> }));
 vi.mock('./pages/ConnectionDetailPage', () => ({ ConnectionDetailPage: () => <div>ConnectionDetailPage</div> }));
 vi.mock('./pages/ProfilesPage', () => ({ ProfilesPage: () => <div>ProfilesPage</div> }));
-vi.mock('./pages/ExperimentsPage', () => ({ ExperimentsPage: () => <div>ExperimentsPage</div>, useExperimentsEnabled: () => null }));
+vi.mock('./pages/ExperimentsPage', () => ({ ExperimentsPage: () => <div>ExperimentsPage</div> }));
 vi.mock('./pages/ProfileFormPage', () => ({ ProfileFormPage: () => <div>ProfileFormPage</div> }));
 vi.mock('./pages/RoutersPage', () => ({ RoutersPage: () => <div>RoutersPage</div> }));
 vi.mock('./pages/router/RouterLayout', () => ({ RouterLayout: () => <div>RouterLayout</div> }));

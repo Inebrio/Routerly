@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, renderHook } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -28,7 +28,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 }));
 
 import { ExperimentsPage } from './ExperimentsPage';
-import { useExperimentsEnabled } from '../hooks/useExperimentsEnabled';
+import { RouterSectionTabs } from '../components/RouterSectionTabs';
 import { getExperiments, getRouters, deleteExperiment } from '../api';
 import { useAuth } from '../AuthContext';
 
@@ -188,29 +188,19 @@ describe('ExperimentsPage', () => {
   });
 });
 
-describe('useExperimentsEnabled', () => {
-  it('is enabled when the list route answers', async () => {
-    const { result } = renderHook(() => useExperimentsEnabled());
-    await waitFor(() => expect(result.current).toBe(true));
-  });
+describe('RouterSectionTabs', () => {
+  const renderTabs = () => render(<MemoryRouter><RouterSectionTabs /></MemoryRouter>);
 
-  it('is disabled without the read permission, without calling the API', async () => {
-    setAuth([]);
-    const { result } = renderHook(() => useExperimentsEnabled());
-    await waitFor(() => expect(result.current).toBe(false));
+  it('offers the Experiments tab with experiments:read, without probing the API', () => {
+    renderTabs();
+    expect(screen.getByRole('link', { name: 'Experiments' })).toHaveAttribute('href', '/dashboard/routers/experiments');
     expect(mockGetExperiments).not.toHaveBeenCalled();
   });
 
-  it('is disabled when the module is off (403)', async () => {
-    mockGetExperiments.mockRejectedValue(Object.assign(new Error('module_disabled'), { status: 403 }));
-    const { result } = renderHook(() => useExperimentsEnabled());
-    await waitFor(() => expect(result.current).toBe(false));
-  });
-
-  it('stays unresolved on any other error', async () => {
-    mockGetExperiments.mockRejectedValue(Object.assign(new Error('offline'), { status: 500 }));
-    const { result } = renderHook(() => useExperimentsEnabled());
-    await new Promise(r => setTimeout(r, 10));
-    expect(result.current).toBeNull();
+  it('hides the Experiments tab without experiments:read', () => {
+    setAuth(['profiles:read']);
+    renderTabs();
+    expect(screen.queryByRole('link', { name: 'Experiments' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Profiles' })).toBeInTheDocument();
   });
 });

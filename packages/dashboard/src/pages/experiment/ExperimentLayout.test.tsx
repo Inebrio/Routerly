@@ -73,6 +73,14 @@ describe('ExperimentLayout', () => {
     expect(screen.getByRole('heading', { name: 'New experiment' })).toBeInTheDocument();
   });
 
+  it('clone of a missing experiment falls back to a blank create form (ROUT-1024)', async () => {
+    mockGet.mockRejectedValue(new Error('Not found'));
+    renderAt('/dashboard/routers/experiments/new?base=gone');
+    await waitFor(() => expect(mockGet).toHaveBeenCalledWith('gone'));
+    await waitFor(() => expect(screen.getByTestId('probe')).toHaveTextContent('no experiment'));
+    expect(screen.queryByText('Not found')).not.toBeInTheDocument();
+  });
+
   it('creates without loading anything and locks the tabs that need a saved experiment', () => {
     renderAt('/dashboard/routers/experiments/new');
     expect(mockGet).not.toHaveBeenCalled();

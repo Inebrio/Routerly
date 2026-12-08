@@ -47,7 +47,10 @@ export function ExperimentConfigTab() {
   const canManage = can('experiments:manage');
   const isNew = !experiment;
 
-  const [name, setName] = useState(seed?.name ?? '');
+  // A copy needs its own name: the API rejects a duplicate one with 409.
+  const [name, setName] = useState(
+    experiment?.name ?? (cloneFrom ? t('profiles.form.copySuffix', { label: cloneFrom.name }) : ''),
+  );
   const [description, setDescription] = useState(seed?.description ?? '');
   const [rotation, setRotation] = useState<ExperimentRotation>(seed?.rotation ?? 'sticky');
   const [stickyKey, setStickyKey] = useState<ExperimentStickyKey>(seed?.stickyKey ?? 'auto');
