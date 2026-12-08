@@ -4393,7 +4393,8 @@
         "optimizations": "Optimizations: what Routerly changed in the request",
         "cost": "Cost: what it cost",
         "technical": "Technical data",
-        "parent": "Part of a client request"
+        "parent": "Part of a client request",
+        "experiment": "Experiment: which variant served the request"
       },
       "summary": {
         "model": "Model",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "not reported by the provider",
         "quota_not_reported": "quota not reported by the provider",
         "not_called": "no cost: model not called",
-        "cost_unknown": "not known"
+        "cost_unknown": "not known",
+        "no_permission": "not available: you cannot read experiments"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantRouter": "Variant router",
+        "model": "Resulting model",
+        "pick": {
+          "only_variant": "The experiment has a single variant.",
+          "round_robin": "Next variant in the rotation.",
+          "weighted_draw": "Drawn by weight.",
+          "sticky_kept": "The same caller stays on its variant.",
+          "sticky_first_draw": "First request of this caller: variant drawn.",
+          "sticky_no_key": "No caller identity to stay on: variant drawn."
+        }
       }
     },
     "breakdown": {

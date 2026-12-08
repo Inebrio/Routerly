@@ -4393,7 +4393,8 @@
         "optimizations": "Optimoinnit: mitä Routerly muutti pyynnössä",
         "cost": "Kustannus: mitä se maksoi",
         "technical": "Tekniset tiedot",
-        "parent": "Osa asiakkaan pyyntöä"
+        "parent": "Osa asiakkaan pyyntöä",
+        "experiment": "Koe: mikä variantti palvelli pyyntöä"
       },
       "summary": {
         "model": "Malli",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "Ei raportoitu palveluntarjoajalta",
         "quota_not_reported": "Kiintiötä ei raportoitu palveluntarjoajalta",
         "not_called": "Ei kustannusta: mallia ei kutsuttu",
-        "cost_unknown": "Ei tiedossa"
+        "cost_unknown": "Ei tiedossa",
+        "no_permission": "ei saatavilla: et voi lukea kokeita"
+      },
+      "experiment": {
+        "variant": "Variantti",
+        "variantRouter": "Variantti reititin",
+        "model": "Tuloksena oleva malli",
+        "pick": {
+          "only_variant": "Koe sisältää vain yhden variantin.",
+          "round_robin": "Seuraava variantti kierroksessa.",
+          "weighted_draw": "Arvottu painotuksen mukaan.",
+          "sticky_kept": "Sama kutsuja pysyy omassa variantissaan.",
+          "sticky_first_draw": "Tämän kutsujan ensimmäinen pyyntö: variantti arvottu.",
+          "sticky_no_key": "Ei kutsuja-identiteettiä pysyä: variantti arvottu."
+        }
       }
     },
     "breakdown": {

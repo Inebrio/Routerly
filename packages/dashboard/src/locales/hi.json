@@ -4393,7 +4393,8 @@
         "optimizations": "ऑप्टिमाइज़ेशन: Routerly ने अनुरोध में क्या बदला",
         "cost": "लागत: कितना खर्च हुआ",
         "technical": "तकनीकी डेटा",
-        "parent": "क्लाइंट अनुरोध का हिस्सा"
+        "parent": "क्लाइंट अनुरोध का हिस्सा",
+        "experiment": "प्रयोग: किस वैरिएंट ने अनुरोध को पूरा किया"
       },
       "summary": {
         "model": "मॉडल",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "प्रोवाइडर द्वारा रिपोर्ट नहीं किया गया",
         "quota_not_reported": "कोटा प्रोवाइडर द्वारा रिपोर्ट नहीं किया गया",
         "not_called": "कोई लागत नहीं: मॉडल कॉल नहीं हुआ",
-        "cost_unknown": "अज्ञात"
+        "cost_unknown": "अज्ञात",
+        "no_permission": "उपलब्ध नहीं: आप प्रयोगों को पढ़ नहीं सकते"
+      },
+      "experiment": {
+        "variant": "वैरिएंट",
+        "variantRouter": "वैरिएंट router",
+        "model": "परिणामी मॉडल",
+        "pick": {
+          "only_variant": "Experiment में केवल एक variant है।",
+          "round_robin": "रोटेशन में अगला variant।",
+          "weighted_draw": "वजन द्वारा खींचा गया।",
+          "sticky_kept": "उसी caller अपने variant पर बना रहता है।",
+          "sticky_first_draw": "इस caller की पहली अनुरोध: variant खींचा गया।",
+          "sticky_no_key": "रखने के लिए कोई caller पहचान नहीं: variant खींचा गया।"
+        }
       }
     },
     "breakdown": {

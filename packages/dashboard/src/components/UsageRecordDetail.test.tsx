@@ -388,3 +388,65 @@ describe('UsageRecordDetail — cache affinity release (ROUT-1266)', () => {
     expect(screen.queryByText('some_future_reason')).toBeNull();
   });
 });
+
+// ── Experiment section (ROUT-1305) ─────────────────────────────────────────────────────────────────────────────────────
+describe('UsageRecordDetail (ROUT-1305): the experiment section', () => {
+  const exp = (e: Record<string, unknown> = {}) => record({ experimentId: 'ex1', tokenId: 'xt1' }, summary({
+    experiment: { id: 'ex1', name: 'Prompt test', variantId: 'v1', variantName: 'Cheap', routerId: 'rt1', pick: 'weighted_draw', ...e } as never,
+  }));
+  const fact = (id: string, label: string) => [...screen.getByTestId(id).querySelectorAll('[data-fact]')].find(f => f.querySelector('[data-fact-label]')?.textContent === label)?.textContent;
+
+  it('a call without an experiment has no section', () => {
+    show(FIXTURES['served-as-requested']!);
+    expect(screen.queryByTestId('call-experiment')).toBeNull();
+  });
+
+  it('shows experiment, variant, router, pick and model, before the router decision', () => {
+    show(exp());
+    const sec = screen.getByTestId('call-experiment');
+    expect(sec.compareDocumentPosition(screen.getByTestId('call-decision')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(sec.querySelector('a[href="/dashboard/routers/experiments/ex1"]')?.textContent).toBe('Prompt test');
+    expect(fact('call-experiment', 'Variant')).toContain('Cheap');
+    expect(sec.querySelector('a[href="/dashboard/routers/rt1"]')?.textContent).toBe('Main router');
+    expect(fact('call-experiment', 'Reason')).toContain('Drawn by weight');
+    expect(sec.querySelector('a[href="#call-decision"]')?.textContent).toBe('gpt-5');
+  });
+
+  it('a user without experiments:read sees no name and an explanation, not a failed request', () => {
+    show(exp({ name: undefined, variantName: undefined }));
+    expect(screen.getByTestId('call-experiment').querySelectorAll('[data-unavailable="no_permission"]').length).toBe(2);
+    expect(screen.getByTestId('call-experiment').querySelector('a[href^="/dashboard/routers/experiments"]')).toBeNull();
+  });
+
+  it('a deleted experiment is its id, said deleted, with no link', () => {
+    show(exp({ name: undefined, deleted: true, variantName: undefined }));
+    expect(fact('call-experiment', 'Experiment')).toContain('ex1 (deleted)');
+    expect(screen.getByTestId('call-experiment').querySelector('a[href^="/dashboard/routers/experiments"]')).toBeNull();
+  });
+
+  it('a variant that was not recorded and a record without the pick say so', () => {
+    show(exp({ variantId: undefined, variantName: undefined, pick: undefined }));
+    expect(fact('call-experiment', 'Variant')).toContain('not recorded');
+    expect(fact('call-experiment', 'Reason')).toContain('not recorded');
+  });
+
+  it('a deleted variant is its id, said deleted', () => {
+    show(exp({ variantName: undefined, variantDeleted: true }));
+    expect(fact('call-experiment', 'Variant')).toContain('v1 (deleted)');
+  });
+
+  it('an unknown pick code reads as the code, never the raw key', () => {
+    show(exp({ pick: 'future_pick' as never }));
+    expect(fact('call-experiment', 'Reason')).toContain('future_pick');
+    expect(screen.getByTestId('call-experiment').textContent).not.toContain('usage.detail');
+  });
+
+  it('technical data names the experiment token with the experiments list, the id without it', () => {
+    const experiments = [{ id: 'ex1', name: 'Prompt test', variants: [], tokens: [{ id: 'xt1', tokenSnippet: 'sk-rt-x', labels: ['Exp token'] }] }] as never;
+    const { unmount } = render(<MemoryRouter><UsageRecordDetail record={exp()} routers={routers} experiments={experiments} /></MemoryRouter>);
+    expect(within(screen.getByTestId('call-details')).getByText(/Exp token/)).toBeTruthy();
+    unmount();
+    show(exp());
+    expect(screen.getByTestId('call-details').textContent).toContain('xt1');
+  });
+});

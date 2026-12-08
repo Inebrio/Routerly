@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
 import type { CallSettings, CallSummary } from '@routerly/shared';
-import type { Router, UsageRecord } from '../api';
+import type { MaskedExperiment, Router, UsageRecord } from '../api';
 import { Facts as BaseFacts, type FactItem } from './Facts';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
@@ -130,6 +130,34 @@ export function RequestSection({ s }: { s: CallSummary }) {
       )}
     </Section>
   );
+}
+
+/**
+ * Experiment (ROUT-1305): which experiment and variant served the request, and why that variant. Only for calls an
+ * experiment routed; the router's own choice of model is the section after. The names come filtered by the service
+ * (`experiments:read`), so a missing name with the experiment still alive means the viewer may not read experiments.
+ */
+export function ExperimentSection({ s, routers }: { s: CallSummary; routers: Router[] }) {
+  const { t } = useTranslation();
+  const e = s.experiment;
+  if (!e) return null;
+  const noPermission = !e.deleted && e.name === undefined;
+  const items: FactItem[] = [];
+  items.push([t('usage.page.filters.experiment'), e.deleted
+    ? <Mono key="e">{`${e.id} (${t('usage.page.table.deleted')})`}</Mono>
+    : noPermission ? <Unavailable key="e" code="no_permission" />
+      : <Link key="e" to={`/dashboard/routers/experiments/${encodeURIComponent(e.id)}`}>{e.name}</Link>]);
+  items.push([t('usage.detail.experiment.variant'), e.variantId === undefined
+    ? t('usage.summary.notRecorded')
+    : e.variantDeleted ? <Mono key="v">{`${e.variantId} (${t('usage.page.table.deleted')})`}</Mono>
+      : e.variantName !== undefined ? e.variantName : noPermission ? <Unavailable key="v" code="no_permission" /> : <Mono key="v">{e.variantId}</Mono>]);
+  const router = routers.find(r => r.id === e.routerId);
+  items.push([t('usage.detail.experiment.variantRouter'), router
+    ? <Link key="r" to={`/dashboard/routers/${encodeURIComponent(router.id)}`}>{router.name}</Link>
+    : <Mono key="r">{e.routerId}</Mono>]);
+  items.push([t('usage.detail.decision.reason'), e.pick ? t(`usage.detail.experiment.pick.${e.pick}`, { defaultValue: e.pick }) : t('usage.summary.notRecorded')]);
+  items.push([t('usage.detail.experiment.model'), <a key="m" href="#call-decision">{s.decision?.servedModel ?? s.response.modelId ?? t('usage.summary.notRecorded')}</a>]);
+  return <Section id="call-experiment" title={t('usage.detail.sections.experiment')}><Facts items={items} /></Section>;
 }
 
 /** Router decision: why this model, which settings, which attempts failed, the routing calls it made. */
@@ -415,11 +443,12 @@ export function CostSection({ s, record }: { s: CallSummary; record: UsageRecord
 }
 
 /** Technical data: identifiers and context of the call, small and always visible, at the bottom. */
-export function TechnicalSection({ s, record, routers }: { s: CallSummary; record: UsageRecord; routers: Router[] }) {
+export function TechnicalSection({ s, record, routers, experiments = [] }: { s: CallSummary; record: UsageRecord; routers: Router[]; experiments?: MaskedExperiment[] }) {
   const { t } = useTranslation();
   const router = routers.find(p => p.id === record.routerId);
   const isRouting = (record.callType ?? 'completion') === 'routing';
-  const token = record.tokenId ? router?.tokens?.find(x => x.id === record.tokenId) : undefined;
+  // A call an experiment routed came in on the experiment's own token, read with experiments:read.
+  const token = record.tokenId ? (router?.tokens?.find(x => x.id === record.tokenId) ?? experiments.find(x => x.id === record.experimentId)?.tokens?.find(x => x.id === record.tokenId)) : undefined;
   const items: FactItem[] = [
     [t('usage.record.fields.recordId'), <Mono key="id">{record.id}</Mono>],
   ];

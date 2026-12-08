@@ -4393,7 +4393,8 @@
         "optimizations": "Optimisasi: apa yang diubah Routerly dalam permintaan",
         "cost": "Biaya: berapa biayanya",
         "technical": "Data teknis",
-        "parent": "Bagian dari permintaan klien"
+        "parent": "Bagian dari permintaan klien",
+        "experiment": "Eksperimen: varian mana yang melayani permintaan"
       },
       "summary": {
         "model": "Model",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "Tidak dilaporkan oleh provider",
         "quota_not_reported": "Kuota tidak dilaporkan oleh provider",
         "not_called": "Tanpa biaya: model tidak dipanggil",
-        "cost_unknown": "Tidak diketahui"
+        "cost_unknown": "Tidak diketahui",
+        "no_permission": "tidak tersedia: Anda tidak dapat membaca eksperimen"
+      },
+      "experiment": {
+        "variant": "Varian",
+        "variantRouter": "Router varian",
+        "model": "Model yang dihasilkan",
+        "pick": {
+          "only_variant": "Eksperimen ini memiliki satu varian.",
+          "round_robin": "Varian berikutnya dalam rotasi.",
+          "weighted_draw": "Diambil berdasarkan bobot.",
+          "sticky_kept": "Panggilan yang sama tetap pada variannya.",
+          "sticky_first_draw": "Permintaan pertama dari panggilan ini: varian diambil.",
+          "sticky_no_key": "Tidak ada identitas panggilan untuk tetap pada: varian diambil."
+        }
       }
     },
     "breakdown": {

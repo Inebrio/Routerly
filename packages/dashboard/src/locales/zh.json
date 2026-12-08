@@ -4393,7 +4393,8 @@
         "optimizations": "优化：Routerly 在请求中做了什么修改",
         "cost": "成本：费用明细",
         "technical": "技术数据",
-        "parent": "客户端请求的一部分"
+        "parent": "客户端请求的一部分",
+        "experiment": "实验：哪个变体处理了请求"
       },
       "summary": {
         "model": "模型",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "未被提供者报告",
         "quota_not_reported": "提供者未报告配额",
         "not_called": "无费用：未调用模型",
-        "cost_unknown": "未知"
+        "cost_unknown": "未知",
+        "no_permission": "不可用：您无法读取实验"
+      },
+      "experiment": {
+        "variant": "变体",
+        "variantRouter": "变体 router",
+        "model": "结果模型",
+        "pick": {
+          "only_variant": "实验只有一个变体。",
+          "round_robin": "轮换中的下一个变体。",
+          "weighted_draw": "按权重抽取。",
+          "sticky_kept": "同一个调用者保持在其变体上。",
+          "sticky_first_draw": "该调用者的第一次请求：抽取的变体。",
+          "sticky_no_key": "没有调用者身份保持：抽取的变体。"
+        }
       }
     },
     "breakdown": {

@@ -8,6 +8,7 @@ import { UsageCallDrawer } from '../components/UsageCallBody';
 vi.mock('../api', () => ({
   getUsageRecord: vi.fn(),
   getRouters: vi.fn(),
+  getExperiments: vi.fn(),
   getTrace: vi.fn(),
   getTimelineGroup: vi.fn(),
   streamTraces: vi.fn(async () => () => {}),
@@ -21,7 +22,7 @@ vi.mock('../components/TraceEntryRenderer', async (importOriginal) => ({
   TraceEntryRenderer: ({ entry }: { entry: { message: string } }) => <div data-testid="trace-entry">{entry.message}</div>,
 }));
 
-import { getUsageRecord, getRouters, getTrace, getTimelineGroup } from '../api';
+import { getUsageRecord, getRouters, getExperiments, getTrace, getTimelineGroup } from '../api';
 const mockGetRecord = vi.mocked(getUsageRecord as (id: string) => Promise<unknown>);
 const mockGetRouters = vi.mocked(getRouters as () => Promise<unknown>);
 const mockGetTrace = vi.mocked(getTrace as (id: string) => Promise<unknown>);
@@ -72,6 +73,7 @@ function renderPage(id = 'rec-1') {
 beforeEach(() => {
   denied = [];
   mockGetRouters.mockResolvedValue([]);
+  vi.mocked(getExperiments).mockResolvedValue([]);
   mockGetTrace.mockRejectedValue(http(404));
   mockGetGroup.mockRejectedValue(http(404));
 });
@@ -224,6 +226,19 @@ describe('UsageRecordPage — main display', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('Token')).toBeTruthy());
     expect(screen.getByText('ci')).toBeTruthy();
+  });
+
+  it('names an experiment token with experiments:read, and asks for nothing without it (ROUT-1305)', async () => {
+    vi.mocked(getExperiments).mockResolvedValue([{ id: 'ex1', name: 'Prompt test', variants: [], tokens: [{ id: 'xt1', tokenSnippet: 'sk-rt-xxx', createdAt: '2026-01-01T00:00:00Z', labels: ['exp-label'] }] }] as never);
+    mockGetRecord.mockResolvedValue(makeRecord({ tokenId: 'xt1', experimentId: 'ex1' }));
+    const first = renderPage();
+    await waitFor(() => expect(screen.getByText('exp-label')).toBeTruthy());
+    first.unmount();
+    vi.mocked(getExperiments).mockClear();
+    denied = ['experiments:read'];
+    renderPage();
+    await waitFor(() => expect(screen.getByText('xt1')).toBeTruthy());
+    expect(getExperiments).not.toHaveBeenCalled();
   });
 
   it('falls back to the token id when the token is gone', async () => {

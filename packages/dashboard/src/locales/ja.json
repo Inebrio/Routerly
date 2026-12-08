@@ -4393,7 +4393,8 @@
         "optimizations": "最適化: Routerlyがリクエストで変更した点",
         "cost": "コスト: かかった費用",
         "technical": "技術データ",
-        "parent": "クライアントリクエストの一部"
+        "parent": "クライアントリクエストの一部",
+        "experiment": "実験: どのバリアントがリクエストに応じたか"
       },
       "summary": {
         "model": "モデル",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "プロバイダーが報告していません",
         "quota_not_reported": "プロバイダーがクォータを報告していません",
         "not_called": "コストなし: モデルは呼び出されていません",
-        "cost_unknown": "不明"
+        "cost_unknown": "不明",
+        "no_permission": "利用不可: 実験を読むことができません"
+      },
+      "experiment": {
+        "variant": "バリアント",
+        "variantRouter": "バリアントルーター",
+        "model": "結果モデル",
+        "pick": {
+          "only_variant": "実験には単一のバリアントがあります。",
+          "round_robin": "ローテーションの次のバリアント。",
+          "weighted_draw": "重み付けで引かれました。",
+          "sticky_kept": "同じ呼び出し元がそのバリアントに留まります。",
+          "sticky_first_draw": "この呼び出し元の最初のリクエスト: バリアントが引かれました。",
+          "sticky_no_key": "留まる呼び出し元の識別子がない: バリアントが引かれました。"
+        }
       }
     },
     "breakdown": {

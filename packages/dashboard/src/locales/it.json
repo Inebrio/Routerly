@@ -4432,7 +4432,8 @@
         "optimizations": "Ottimizzazioni: cosa ha cambiato Routerly nella richiesta",
         "cost": "Costo: quanto è costato",
         "technical": "Dati tecnici",
-        "parent": "Parte di una richiesta del client"
+        "parent": "Parte di una richiesta del client",
+        "experiment": "Esperimento: quale variante ha servito la richiesta"
       },
       "summary": {
         "model": "Modello",
@@ -4507,7 +4508,21 @@
         "cache_not_reported": "non riportata dal provider",
         "quota_not_reported": "quota non riportata dal provider",
         "not_called": "nessun costo: modello non chiamato",
-        "cost_unknown": "non noto"
+        "cost_unknown": "non noto",
+        "no_permission": "non disponibile: non puoi leggere gli esperimenti"
+      },
+      "experiment": {
+        "variant": "Variante",
+        "variantRouter": "Router della variante",
+        "model": "Modello risultante",
+        "pick": {
+          "only_variant": "L'esperimento ha una sola variante.",
+          "round_robin": "Variante successiva nella rotazione.",
+          "weighted_draw": "Estratta in base ai pesi.",
+          "sticky_kept": "Lo stesso chiamante resta sulla sua variante.",
+          "sticky_first_draw": "Prima richiesta di questo chiamante: variante estratta.",
+          "sticky_no_key": "Nessuna identità del chiamante a cui restare fedele: variante estratta."
+        }
       }
     },
     "breakdown": {

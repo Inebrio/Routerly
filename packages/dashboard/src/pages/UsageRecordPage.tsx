@@ -12,7 +12,7 @@ export function UsageRecordPage() {
   const { t } = useTranslation();
   const { id = '' } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { view, routers, retry } = useUsageCall(id, recordId => navigate(`/dashboard/usage/${recordId}`, { replace: true }));
+  const { view, routers, experiments, retry } = useUsageCall(id, recordId => navigate(`/dashboard/usage/${recordId}`, { replace: true }));
   const { title, sub } = usageCallTitle(t, view);
 
   return (
@@ -27,7 +27,7 @@ export function UsageRecordPage() {
         </div>
       </div>
       <div className="page-body">
-        <UsageCallBody id={id} view={view} routers={routers} onRetry={retry} />
+        <UsageCallBody id={id} view={view} routers={routers} experiments={experiments} onRetry={retry} />
       </div>
     </>
   );

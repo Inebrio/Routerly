@@ -4393,7 +4393,8 @@
         "optimizations": "Optimeringar: vad Routerly ändrade i begäran",
         "cost": "Kostnad: vad det kostade",
         "technical": "Teknisk data",
-        "parent": "Del av en klientbegäran"
+        "parent": "Del av en klientbegäran",
+        "experiment": "Experiment: vilken variant hanterade begäran"
       },
       "summary": {
         "model": "Modell",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "Ej rapporterat av providern",
         "quota_not_reported": "Kvot ej rapporterad av providern",
         "not_called": "Ingen kostnad: modell ej anropad",
-        "cost_unknown": "Okänt"
+        "cost_unknown": "Okänt",
+        "no_permission": "inte tillgänglig: du kan inte läsa experiment"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantRouter": "Variant router",
+        "model": "Resultatmodell",
+        "pick": {
+          "only_variant": "Experimentet har en enda variant.",
+          "round_robin": "Näst variant i rotationen.",
+          "weighted_draw": "Drog efter vikt.",
+          "sticky_kept": "Samma anropar förblir på sin variant.",
+          "sticky_first_draw": "Första begäran från denna anropar: variant dragen.",
+          "sticky_no_key": "Ingen anroparidentitet att stanna på: variant dragen."
+        }
       }
     },
     "breakdown": {

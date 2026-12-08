@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { ShieldOff } from 'lucide-react';
-import type { Router } from '../api';
+import type { MaskedExperiment, Router } from '../api';
 import { useUsageCall, type UsageCallView } from '../hooks/useUsageCall';
 import { Drawer } from './Drawer';
 import { TraceLog } from './TraceLog';
 import { UsageRecordDetail } from './UsageRecordDetail';
 
 /** The content of a call, the same on its page and in the Usage side panel (ROUT-991): only the frame differs. */
-export function UsageCallBody({ id, view, routers, onRetry }: { id: string; view: UsageCallView; routers: Router[]; onRetry: () => void }) {
+export function UsageCallBody({ id, view, routers, experiments = [], onRetry }: { id: string; view: UsageCallView; routers: Router[]; experiments?: MaskedExperiment[]; onRetry: () => void }) {
   const { t } = useTranslation();
 
   if (view.kind === 'forbidden') return <div className="empty-state" data-testid="record-no-permission"><ShieldOff size={40} /><p>{t('usage.record.noPermission')}</p></div>;
@@ -34,7 +34,7 @@ export function UsageCallBody({ id, view, routers, onRetry }: { id: string; view
     );
   }
 
-  return <UsageRecordDetail record={view.record} routers={routers} />;
+  return <UsageRecordDetail record={view.record} routers={routers} experiments={experiments} />;
 }
 
 /** Title and subtitle of a call: the time of the record once it is known. */
@@ -47,12 +47,12 @@ export function usageCallTitle(t: (k: string) => string, view: UsageCallView): {
 /** A call in the Usage page's side panel (ROUT-991): the list behind keeps its scroll, filters and page. */
 export function UsageCallDrawer({ id, onClose, onRedirect }: { id: string; onClose: () => void; onRedirect: (recordId: string) => void }) {
   const { t } = useTranslation();
-  const { view, routers, retry } = useUsageCall(id, onRedirect);
+  const { view, routers, experiments, retry } = useUsageCall(id, onRedirect);
   const { title, sub } = usageCallTitle(t, view);
   return (
     <Drawer wide label={t('usage.record.title')} onClose={onClose}
       title={<>{title}{sub && <span className="drawer-subtitle">{sub}</span>}</>}>
-      <UsageCallBody id={id} view={view} routers={routers} onRetry={retry} />
+      <UsageCallBody id={id} view={view} routers={routers} experiments={experiments} onRetry={retry} />
     </Drawer>
   );
 }

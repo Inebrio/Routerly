@@ -4394,7 +4394,8 @@
         "optimizations": "אופטימיזציות: מה Routerly שינה בבקשה",
         "cost": "עלות: כמה זה עלה",
         "technical": "נתונים טכניים",
-        "parent": "חלק מבקשת לקוח"
+        "parent": "חלק מבקשת לקוח",
+        "experiment": "ניסוי: איזו גרסה שירתה את הבקשה"
       },
       "summary": {
         "model": "מודל",
@@ -4469,7 +4470,21 @@
         "cache_not_reported": "לא דווח על ידי הספק",
         "quota_not_reported": "מכסה לא דווחה על ידי הספק",
         "not_called": "אין עלות: המודל לא נקרא",
-        "cost_unknown": "לא ידוע"
+        "cost_unknown": "לא ידוע",
+        "no_permission": "לא זמין: אינך יכול לקרוא ניסויים"
+      },
+      "experiment": {
+        "variant": "גרסה",
+        "variantRouter": "נתב גרסה",
+        "model": "מודל תוצאתי",
+        "pick": {
+          "only_variant": "לניסוי יש גרסה אחת בלבד.",
+          "round_robin": "הגרסה הבאה בסיבוב.",
+          "weighted_draw": "נבחרה לפי משקל.",
+          "sticky_kept": "אותו מאזין נשאר על הגרסה שלו.",
+          "sticky_first_draw": "בקשה ראשונה של מאזין זה: גרסה נבחרה.",
+          "sticky_no_key": "אין זהות מאזין להישאר על: גרסה נבחרה."
+        }
       }
     },
     "breakdown": {

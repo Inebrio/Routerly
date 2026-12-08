@@ -4393,7 +4393,8 @@
         "optimizations": "최적화: Routerly가 요청에서 변경한 내용",
         "cost": "비용: 얼마가 들었는지",
         "technical": "기술 데이터",
-        "parent": "클라이언트 요청의 일부"
+        "parent": "클라이언트 요청의 일부",
+        "experiment": "실험: 요청을 처리한 변형"
       },
       "summary": {
         "model": "모델",
@@ -4468,7 +4469,21 @@
         "cache_not_reported": "프로바이더가 보고하지 않음",
         "quota_not_reported": "프로바이더가 쿼터를 보고하지 않음",
         "not_called": "비용 없음: 모델이 호출되지 않음",
-        "cost_unknown": "알려지지 않음"
+        "cost_unknown": "알려지지 않음",
+        "no_permission": "사용 불가능: 실험을 읽을 수 없습니다"
+      },
+      "experiment": {
+        "variant": "변형",
+        "variantRouter": "변형 라우터",
+        "model": "결과 모델",
+        "pick": {
+          "only_variant": "실험에 단일 변형이 있습니다.",
+          "round_robin": "순환 내의 다음 변형.",
+          "weighted_draw": "가중치에 의해 추첨됨.",
+          "sticky_kept": "같은 호출자가 자신의 변형에 남아 있습니다.",
+          "sticky_first_draw": "이 호출자의 첫 요청: 변형이 추첨됨.",
+          "sticky_no_key": "남을 호출자 신원이 없습니다: 변형이 추첨됨."
+        }
       }
     },
     "breakdown": {
