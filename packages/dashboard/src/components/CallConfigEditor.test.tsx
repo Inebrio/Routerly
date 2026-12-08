@@ -365,7 +365,7 @@ describe('CallConfigEditor model selectors (ROUT-899)', () => {
 describe('CallSkippedText (ROUT-1127)', () => {
   it('words the reason of an effort skipped because of the tools', () => {
     render(<CallSkippedText skipped={[{ setting: 'effort', reason: 'tools_unsupported' }, { setting: 'maxOutputTokens', reason: 'client_kept' }]} />);
-    expect(screen.getByText(/Effort \(the model takes no effort with tools\), Max output tokens \(client value kept\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Effort: the model takes no effort with tools, Max output tokens: left as the client set it/)).toBeInTheDocument();
   });
 });
 

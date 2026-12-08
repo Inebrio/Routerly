@@ -5029,7 +5029,7 @@
       "verbosity": "Verbosity"
     },
     "reason": {
-      "client_kept": "client value kept",
+      "client_kept": "left as the client set it",
       "unsupported": "not supported by the model",
       "invalid": "invalid value",
       "tools_unsupported": "the model takes no effort with tools"
@@ -5047,7 +5047,7 @@
       "thresholds": "Thresholds",
       "desired": "Configured",
       "skipped": "skipped",
-      "none": "no settings",
+      "none": "No parameter changed",
       "yes": "yes",
       "no": "no",
       "policyStatus": {
