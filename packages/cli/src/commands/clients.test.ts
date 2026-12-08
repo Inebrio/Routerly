@@ -623,6 +623,55 @@ describe('clients configure', () => {
     expect(out).toContain('sk-rt-***');
   });
 
+  describe('ROUT-1284 gateway address', () => {
+    const run = async (clientsRes: unknown, reject = false) => {
+      mockApi.mockResolvedValueOnce([baseRouter]);
+      if (reject) mockApi.mockRejectedValueOnce(clientsRes);
+      else mockApi.mockResolvedValueOnce(clientsRes);
+      mockRequireAccount.mockResolvedValueOnce(account);
+      mockAcquireToken.mockResolvedValueOnce('minted-token');
+      claudeCodeMock.plan.mockResolvedValueOnce(fakePlan);
+      claudeCodeMock.apply.mockResolvedValueOnce(fakeApply);
+      claudeCodeMock.validate.mockResolvedValueOnce(fakeValidate);
+      const errs: string[] = [];
+      vi.mocked(console.error).mockImplementation((...a) => { errs.push(a.join(' ')); });
+      await makeCmd().parseAsync(['node', 'clients', 'configure', 'claude-code', '--router', 'my-api', '--yes']);
+      return errs.join('\n');
+    };
+
+    it('writes the publicUrl the service reports, no warning', async () => {
+      const err = await run({ clients: [{ baseUrl: 'https://r.example.com/' }], baseUrlSource: 'publicUrl', baseUrlLoopback: false });
+      expect(claudeCodeMock.plan).toHaveBeenLastCalledWith({ baseUrl: 'https://r.example.com', token: 'minted-token', wireFormat: 'anthropic' });
+      expect(err).toBe('');
+    });
+
+    it('writes the detected address when publicUrl is empty', async () => {
+      await run({ clients: [{ baseUrl: 'http://10.0.0.5:3000' }], baseUrlSource: 'request', baseUrlLoopback: false });
+      expect(claudeCodeMock.plan).toHaveBeenLastCalledWith(expect.objectContaining({ baseUrl: 'http://10.0.0.5:3000' }));
+    });
+
+    it('warns with the public-url hint when the address is loopback', async () => {
+      const err = await run({ clients: [{ baseUrl: 'http://127.0.0.1:3000' }], baseUrlSource: 'request', baseUrlLoopback: true });
+      expect(err).toContain('routerly service configure --public-url');
+    });
+
+    it('falls back to the login URL with a warning on 404 or 500', async () => {
+      for (const status of [404, 500]) {
+        const err = await run(new ApiError(status, 'x'), true);
+        expect(claudeCodeMock.plan).toHaveBeenLastCalledWith(expect.objectContaining({ baseUrl: account.serverUrl }));
+        expect(err).toContain('using the login URL');
+        expect(err).toContain('--public-url'); // localhost fallback is loopback
+      }
+    });
+
+    it('401 is a session error: exit 1, nothing written', async () => {
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      await expect(run(new ApiError(401, 'Unauthorized'), true)).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(claudeCodeMock.apply).not.toHaveBeenCalled();
+    });
+  });
+
   it('outputs a parseable JSON result with --json', async () => {
     mockApi.mockResolvedValueOnce([baseRouter]);
     mockRequireAccount.mockResolvedValueOnce(account);
