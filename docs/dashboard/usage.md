@@ -197,7 +197,7 @@ A cost of **—** means the cost is unknown; it is never shown as zero. Events w
 | `error` / other | Red |
 | In progress | Amber, with the current step |
 
-A call that moved its conversation to another model shows a **Model change** mark on its row and, in its own page, a **Model change** section with the previous model, the cached context before, the tokens rewritten, the cost of the change and the reason. An unknown value reads `n/a`.
+A call that moved its conversation to another model shows a **Model change** mark on its row and, in its own page, a **Model change** section with the previous model, the cached context before, the tokens rewritten, the cost of the change and the reason; when the [cache affinity](../concepts/routing.md) hold had been released before the call, the section also shows **Hold released** with why (limit reached, privacy, provider cooling down or failing, excluded by policy, model no longer available, client asked for another model, demoted by policies or the held model failed). An unknown value reads `n/a`.
 
 A call diverted by a [passthrough exception](../concepts/architecture.md#passthrough-exceptions) shows a **Routed by** field with the value **Passthrough exception** in the record detail.
 
