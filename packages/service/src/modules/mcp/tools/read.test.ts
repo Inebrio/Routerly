@@ -1051,6 +1051,15 @@ describe('getCallTool (ROUT-1103)', () => {
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision).not.toHaveProperty('effortReason')
   })
 
+  it('carries the cache affinity change of the call, including why the hold was released (ROUT-1266)', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, cacheSwitch: { fromModel: 'old', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change', pinReleased: 'limit' } }] as never)
+    const out = JSON.parse((await run({ id: 'c1' })).content[0]!.text)
+    expect(out.record.cacheSwitch).toEqual({ fromModel: 'old', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change', pinReleased: 'limit' })
+    // A call that made no model change carries no cacheSwitch at all.
+    mockReadUsageRecords.mockResolvedValue([call] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).record).not.toHaveProperty('cacheSwitch')
+  })
+
   it('the summary carries total latency, ttft, generation speed with its reason and the request total (ROUT-1297)', async () => {
     const streamed = { ...call, outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, billing: 'subscription', cost: 0,
       trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, stream: true, estimatePartial: false } }, { panel: 'router-response', message: 'trace:recap', details: { durationMs: 5200 } }] }

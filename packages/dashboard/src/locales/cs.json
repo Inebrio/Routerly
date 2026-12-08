@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Režim",
-        "modePlaceholder": "Vyberte režim",
         "modes": {
-          "always": "Vždy",
-          "savings": "Úspora"
+          "always": "Nikdy neměnit model v konverzaci",
+          "savings": "Změnit jen když úspora překoná náklady"
         },
         "modeHint": {
           "none": "Vyberte, co udělat s modelem, který konverzaci obsloužil.",
           "always": "Drží konverzaci u modelu, který ji obsloužil, dokud je jeho mezipaměť platná.",
-          "savings": "Mění model jen tehdy, když očekávaná úspora zaplatí přepsání kontextu."
+          "savings": "Model změní jen tehdy, když očekávaná úspora zaplatí přepsání kontextu; modely, které nezaplatí, se přesunou na konec seznamu, nikdy se nevyřadí."
         },
         "ttlMinutes": "Doba mezipaměti (minuty)",
         "fullStrengthTokens": "Kontext při plné síle (tokeny)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} musí být celé číslo.",
           "invalidMode": "Vyberte jeden z uvedených režimů.",
           "modeRequired": "Pro zapnutí zásady vyberte režim."
+        },
+        "ttlMinutesHint": {
+          "always": "Jak dlouho se model drží po posledním volání.",
+          "savings": "Jak dlouho se model drží po posledním volání."
         }
       }
     },
@@ -4252,7 +4255,18 @@
         "cost": "Náklad změny",
         "reason": "Důvod",
         "reasonModelChange": "Konverzace přešla na jiný model během platnosti cache.",
-        "unknown": "n/a"
+        "unknown": "n/a",
+        "pinReleased": "Udržení uvolněno",
+        "pinReleasedReasons": {
+          "limit": "Dosažen limit",
+          "privacy": "Soukromí",
+          "resilience": "Poskytovatel se ochlazuje nebo selhává",
+          "excluded_by_policy": "Vyřazeno podle politik",
+          "model_unavailable": "Model již není dostupný",
+          "client_model": "Klient požádal o jiný model",
+          "demoted": "Sníženo politikami",
+          "upstream_failed": "Udržovaný model selhal"
+        }
       },
       "noPermission": "Nemáte oprávnění zobrazit volání."
     },

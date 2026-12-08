@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Modalità",
-        "modePlaceholder": "Scegli una modalità",
         "modes": {
-          "always": "Sempre",
-          "savings": "Risparmio"
+          "always": "Mai cambiare il modello nella conversazione",
+          "savings": "Cambia solo se il risparmio supera il costo"
         },
         "modeHint": {
           "none": "Scegli cosa fare del modello che ha servito la conversazione.",
           "always": "Tiene la conversazione sul modello che l'ha servita finché la sua cache è valida.",
-          "savings": "Cambia modello solo quando il risparmio atteso ripaga la riscrittura del contesto."
+          "savings": "Cambia modello solo quando il risparmio atteso ripaga la riscrittura del contesto; i modelli che non lo ripagano vanno in fondo alla lista, mai esclusi."
         },
         "ttlMinutes": "Durata della cache (minuti)",
         "fullStrengthTokens": "Contesto a forza piena (token)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} deve essere un numero intero.",
           "invalidMode": "Scegli una delle modalità elencate.",
           "modeRequired": "Scegli una modalità per attivare la policy."
+        },
+        "ttlMinutesHint": {
+          "always": "Per quanto tiene il modello dopo l'ultima chiamata.",
+          "savings": "Per quanto tiene il modello dopo l'ultima chiamata."
         }
       }
     },
@@ -4289,7 +4292,18 @@
         "cost": "Costo del cambio",
         "reason": "Motivo",
         "reasonModelChange": "La conversazione è passata a un altro modello entro la durata della cache.",
-        "unknown": "n/d"
+        "unknown": "n/d",
+        "pinReleased": "Vincolo rilasciato",
+        "pinReleasedReasons": {
+          "limit": "Limite raggiunto",
+          "privacy": "Riservatezza",
+          "resilience": "Fornitore in raffreddamento o in errore",
+          "excluded_by_policy": "Escluso per policy",
+          "model_unavailable": "Modello non più disponibile",
+          "client_model": "Il client ha chiesto un altro modello",
+          "demoted": "Retrocesso dalle policy",
+          "upstream_failed": "Il modello tenuto ha fallito"
+        }
       },
       "noPermission": "Non hai il permesso di vedere le chiamate."
     },

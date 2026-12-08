@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Mod",
-        "modePlaceholder": "Bir mod seçin",
         "modes": {
-          "always": "Her zaman",
-          "savings": "Tasarruf"
+          "always": "Söyleşide modeli hiç değiştirme",
+          "savings": "Yalnızca tasarruf maliyeti aşarsa değiştir"
         },
         "modeHint": {
           "none": "Sohbete hizmet eden modelle ne yapılacağını seçin.",
           "always": "Önbelleği geçerli olduğu sürece konuşmayı ona hizmet eden modelde tutar.",
-          "savings": "Yalnızca beklenen tasarruf bağlamı yeniden yazmanın maliyetini karşıladığında model değiştirir."
+          "savings": "Modeli yalnızca beklenen tasarruf bağlamın yeniden yazılması maliyetini karşılarsa değiştirir; karşulamayan modeller listenin altına iner, asla dışlanmaz."
         },
         "ttlMinutes": "Önbellek süresi (dakika)",
         "fullStrengthTokens": "Tam güçte bağlam (token)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} bir tam sayı olmalıdır.",
           "invalidMode": "Listelenen modlardan birini seçin.",
           "modeRequired": "Politikayı açmak için bir mod seçin."
+        },
+        "ttlMinutesHint": {
+          "always": "Model son aramadan sonra ne kadar süre tutulur.",
+          "savings": "Model son aramadan sonra ne kadar süre tutulur."
         }
       }
     },
@@ -4250,7 +4253,18 @@
         "cost": "Değişikliğin maliyeti",
         "reason": "Neden",
         "reasonModelChange": "Konuşma, önbelleğin ömrü içinde başka bir modele geçti.",
-        "unknown": "yok"
+        "unknown": "yok",
+        "pinReleased": "Tutma kaldırıldı",
+        "pinReleasedReasons": {
+          "limit": "Sınıra ulaşıldı",
+          "privacy": "Gizlilik",
+          "resilience": "Sağlayıcı soğuyor ya da hata veriyor",
+          "excluded_by_policy": "Politikayla dışlandı",
+          "model_unavailable": "Model artık kullanılamıyor",
+          "client_model": "İstemci başka model istedi",
+          "demoted": "Politikalarla düşürüldü",
+          "upstream_failed": "Tutulan model hata verdi"
+        }
       },
       "noPermission": "Çağrıları görüntüleme izniniz yok."
     },

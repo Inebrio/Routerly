@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Mode",
-        "modePlaceholder": "Pilih mode",
         "modes": {
-          "always": "Selalu",
-          "savings": "Penghematan"
+          "always": "Jangan pernah ganti model dalam percakapan",
+          "savings": "Ganti hanya jika penghematan melebihi biaya"
         },
         "modeHint": {
           "none": "Pilih apa yang dilakukan dengan model yang melayani percakapan.",
           "always": "Menjaga percakapan pada model yang melayaninya selama cache-nya masih berlaku.",
-          "savings": "Mengganti model hanya jika penghematan yang diharapkan menutup biaya menulis ulang konteks."
+          "savings": "Mengganti model hanya ketika penghematan yang diharapkan membayar penulisan ulang konteks; model yang tidak membayarnya turun ke bawah daftar, tidak pernah dieliminasi."
         },
         "ttlMinutes": "Durasi cache (menit)",
         "fullStrengthTokens": "Konteks pada kekuatan penuh (token)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} harus bilangan bulat.",
           "invalidMode": "Pilih salah satu mode yang tercantum.",
           "modeRequired": "Pilih mode untuk mengaktifkan kebijakan."
+        },
+        "ttlMinutesHint": {
+          "always": "Berapa lama model disimpan setelah panggilan terakhir.",
+          "savings": "Berapa lama model disimpan setelah panggilan terakhir."
         }
       }
     },
@@ -4250,7 +4253,18 @@
         "cost": "Biaya perubahan",
         "reason": "Alasan",
         "reasonModelChange": "Percakapan berpindah ke model lain dalam masa berlaku cache.",
-        "unknown": "tidak tersedia"
+        "unknown": "tidak tersedia",
+        "pinReleased": "Tahanan dilepaskan",
+        "pinReleasedReasons": {
+          "limit": "Batas tercapai",
+          "privacy": "Privasi",
+          "resilience": "Penyedia sedang pendinginan atau gagal",
+          "excluded_by_policy": "Dieliminasi oleh kebijakan",
+          "model_unavailable": "Model tidak lagi tersedia",
+          "client_model": "Klien meminta model lain",
+          "demoted": "Diturunkan oleh kebijakan",
+          "upstream_failed": "Model yang ditahan gagal"
+        }
       },
       "noPermission": "Anda tidak memiliki izin untuk melihat panggilan."
     },

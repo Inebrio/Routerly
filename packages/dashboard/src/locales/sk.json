@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Režim",
-        "modePlaceholder": "Vyberte režim",
         "modes": {
-          "always": "Vždy",
-          "savings": "Úspora"
+          "always": "Nikdy nemeniť model v konverzácii",
+          "savings": "Zmeniť len keď úspora prevýši náklady"
         },
         "modeHint": {
           "none": "Vyberte, čo urobiť s modelom, ktorý konverzáciu obslúžil.",
           "always": "Drží konverzáciu pri modeli, ktorý ju obslúžil, kým je jeho vyrovnávacia pamäť platná.",
-          "savings": "Mení model len vtedy, keď očakávaná úspora zaplatí prepísanie kontextu."
+          "savings": "Zmení model len keď očakávaná úspora zaplatí prepísanie kontextu; modely, ktoré nezaplatia, sa presunú na koniec zoznamu, nikdy sa nevylučujú."
         },
         "ttlMinutes": "Trvanie vyrovnávacej pamäte (minúty)",
         "fullStrengthTokens": "Kontext pri plnej sile (tokeny)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} musí byť celé číslo.",
           "invalidMode": "Vyberte jeden z uvedených režimov.",
           "modeRequired": "Na zapnutie pravidla vyberte režim."
+        },
+        "ttlMinutesHint": {
+          "always": "Ako dlho sa model drží po poslednom volaní.",
+          "savings": "Ako dlho sa model drží po poslednom volaní."
         }
       }
     },
@@ -4252,7 +4255,18 @@
         "cost": "Náklad zmeny",
         "reason": "Dôvod",
         "reasonModelChange": "Konverzácia prešla na iný model počas platnosti cache.",
-        "unknown": "n/a"
+        "unknown": "n/a",
+        "pinReleased": "Udržanie uvoľnené",
+        "pinReleasedReasons": {
+          "limit": "Dosiahnutý limit",
+          "privacy": "Súkromie",
+          "resilience": "Poskytovateľ sa ochladzuje alebo zlyháva",
+          "excluded_by_policy": "Vylúčené podľa politiky",
+          "model_unavailable": "Model už nie je dostupný",
+          "client_model": "Klient požiadal o iný model",
+          "demoted": "Znížené politikami",
+          "upstream_failed": "Udržiavaný model zlyhal"
+        }
       },
       "noPermission": "Nemáte oprávnenie zobraziť volania."
     },

@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Mód",
-        "modePlaceholder": "Válasszon módot",
         "modes": {
-          "always": "Mindig",
-          "savings": "Megtakarítás"
+          "always": "Soha ne váltsd meg a modellt a beszélgetésben",
+          "savings": "Csak akkor válts, ha a megtakarítás meghaladja a költséget"
         },
         "modeHint": {
           "none": "Válassza ki, mi történjen a beszélgetést kiszolgáló modellel.",
           "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
-          "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
+          "savings": "Csak akkor vált modellt, ha a várt megtakarítás kifizeti a kontextus újraírását; a nem kifizető modellek a lista végére kerülnek, sosem kizárva."
         },
         "ttlMinutes": "Gyorsítótár időtartama (perc)",
         "fullStrengthTokens": "Kontextus teljes erőnél (token)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} csak egész szám lehet.",
           "invalidMode": "Válasszon a felsorolt módok közül.",
           "modeRequired": "Válasszon módot a szabály bekapcsolásához."
+        },
+        "ttlMinutesHint": {
+          "always": "Meddig marad meg a modell az utolsó hívás után.",
+          "savings": "Meddig marad meg a modell az utolsó hívás után."
         }
       }
     },
@@ -4250,7 +4253,18 @@
         "cost": "A váltás költsége",
         "reason": "Ok",
         "reasonModelChange": "A beszélgetés a gyorsítótár élettartamán belül másik modellre került.",
-        "unknown": "nincs adat"
+        "unknown": "nincs adat",
+        "pinReleased": "Tartás feloldva",
+        "pinReleasedReasons": {
+          "limit": "Limit elérve",
+          "privacy": "Adatvédelem",
+          "resilience": "Szolgáltató hűl vagy hibázik",
+          "excluded_by_policy": "Irányelv miatt kizárva",
+          "model_unavailable": "A modell már nem elérhető",
+          "client_model": "Az ügyfél másik modellt kért",
+          "demoted": "Irányelvek által leminősítve",
+          "upstream_failed": "A megtartott modell hibázott"
+        }
       },
       "noPermission": "Nincs jogosultsága a hívások megtekintéséhez."
     },

@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "模式",
-        "modePlaceholder": "选择模式",
         "modes": {
-          "always": "始终",
-          "savings": "节省"
+          "always": "绝不在对话中更换模型",
+          "savings": "仅在节省超过成本时才更换"
         },
         "modeHint": {
           "none": "选择如何处理为该对话提供服务的模型。",
           "always": "在缓存有效期间，让对话保持在为其提供服务的模型上。",
-          "savings": "仅当预期节省足以抵消重写上下文的成本时才切换模型。"
+          "savings": "仅在预期节省足以抵偿重写上下文的成本时才更换模型；不足以抵偿的模型会排到列表末尾，绝不会排除。"
         },
         "ttlMinutes": "缓存时长（分钟）",
         "fullStrengthTokens": "全强度上下文（token）",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} 必须是整数。",
           "invalidMode": "请从列出的模式中选择一个。",
           "modeRequired": "请选择一种模式以启用该策略。"
+        },
+        "ttlMinutesHint": {
+          "always": "最后一次调用后模型保留多久。",
+          "savings": "最后一次调用后模型保留多久。"
         }
       }
     },
@@ -4250,7 +4253,18 @@
         "cost": "切换成本",
         "reason": "原因",
         "reasonModelChange": "会话在缓存有效期内切换到了另一个模型。",
-        "unknown": "不可用"
+        "unknown": "不可用",
+        "pinReleased": "保留已解除",
+        "pinReleasedReasons": {
+          "limit": "已达限额",
+          "privacy": "隐私",
+          "resilience": "供应商冷却中或故障",
+          "excluded_by_policy": "按策略排除",
+          "model_unavailable": "模型已不可用",
+          "client_model": "客户端要求其他模型",
+          "demoted": "被策略降级",
+          "upstream_failed": "保留的模型失败"
+        }
       },
       "noPermission": "您无权查看调用。"
     },

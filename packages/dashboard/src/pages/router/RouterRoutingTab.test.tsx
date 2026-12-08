@@ -2786,4 +2786,20 @@ describe('RouterRoutingTab — stored inertia entry without mode (ROUT-1270, ROU
     if (!(save as HTMLButtonElement).disabled) await userEvent.click(save);
     expect(mockUpdateRouter).not.toHaveBeenCalled();
   });
+
+  // ROUT-1266: the mode is chosen with segments, no preselection; picking one unblocks Save.
+  it('unblocks the save once a mode segment is picked', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...mockRouter, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5, mode: 'always' } }] });
+    mockUpdateRouter.mockClear();
+    renderTab({ ...mockRouter, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5 } }] });
+    const radios = await screen.findAllByRole('radio', { name: /Never change the model in the conversation|Change only if the saving beats the cost/ });
+    expect(radios.map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+    // The save click is blocked while the choice is missing (the page checks the config error,
+    // same guard as the ROUT-1271 test above); after picking a segment the request goes through.
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    expect(mockUpdateRouter).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('radio', { name: 'Never change the model in the conversation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(1));
+  });
 });
