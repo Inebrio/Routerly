@@ -1095,6 +1095,10 @@
       "discard": "Memuat ulang akan membuang perubahan yang belum disimpan.",
       "reload": "Muat ulang data terkini",
       "reloadFailed": "Data terkini tidak dapat dibaca. Coba lagi."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Alamat ini hanya berfungsi di mesin yang menjalankan Routerly. Atur <settingsLink>URL publik</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) agar perangkat lain dapat terhubung.",
+      "loopbackNoticeNoAccess": "Alamat ini hanya berfungsi di mesin yang menjalankan Routerly. Minta administrator untuk mengatur URL publik ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Salin",
         "hostAndPort": "Host dan port",
         "version": "Versi",
-        "uptime": "Waktu aktif"
+        "uptime": "Waktu aktif",
+        "browsingFrom": "Alamat yang Anda gunakan untuk menjelajah"
       },
       "runtime": {
         "heading": "Pengaturan runtime",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Ukuran maksimal (MB)",
         "retentionHint": "Sejarah penggunaan/penagihan yang lebih tua dari hari ini, atau melebihi ukuran ini, dijatuhkan dari log aktif. Biarkan keduanya kosong untuk tidak ada batas retensi.",
         "traceContentRetention": "Penyimpanan teks yang diambil (jam)",
-        "traceContentRetentionHint": "Berapa lama teks prompt dan respons yang diambil disimpan di jejak sebelum dihapus otomatis. Default 24. 0 = tidak pernah disimpan. Saat Anda menurunkannya, teks lama dihapus dalam satu menit."
+        "traceContentRetentionHint": "Berapa lama teks prompt dan respons yang diambil disimpan di jejak sebelum dihapus otomatis. Default 24. 0 = tidak pernah disimpan. Saat Anda menurunkannya, teks lama dihapus dalam satu menit.",
+        "useDetectedUrl": "Gunakan alamat ini"
       },
       "internationalization": {
         "heading": "Internasionalisasi",

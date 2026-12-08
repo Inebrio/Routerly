@@ -1095,6 +1095,10 @@
       "discard": "Al recargar se descartan los cambios no guardados.",
       "reload": "Recargar datos actuales",
       "reloadFailed": "No se pudieron leer los datos actuales. Inténtalo de nuevo."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Esta dirección solo funciona en la máquina donde se ejecuta Routerly. Configura la <settingsLink>URL pública</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) para que otros dispositivos puedan conectarse.",
+      "loopbackNoticeNoAccess": "Esta dirección solo funciona en la máquina donde se ejecuta Routerly. Pide a un administrador que configure la URL pública ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Copiar",
         "hostAndPort": "Host y puerto",
         "version": "Versión",
-        "uptime": "Tiempo activo"
+        "uptime": "Tiempo activo",
+        "browsingFrom": "Dirección desde la que navegas"
       },
       "runtime": {
         "heading": "Configuración de ejecución",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Tamaño máximo (MB)",
         "retentionHint": "El historial de uso/facturación con más antigüedad que estos días, o que supere este tamaño, se elimina del registro activo. Deja ambos vacíos para no aplicar límite de retención.",
         "traceContentRetention": "Retención de texto capturado (horas)",
-        "traceContentRetentionHint": "Cuánto tiempo se mantiene el texto capturado de prompts y respuestas en los rastros antes de eliminarse automáticamente. Por defecto 24. 0 = nunca se almacena. Al reducirlo, el texto antiguo se elimina en menos de un minuto."
+        "traceContentRetentionHint": "Cuánto tiempo se mantiene el texto capturado de prompts y respuestas en los rastros antes de eliminarse automáticamente. Por defecto 24. 0 = nunca se almacena. Al reducirlo, el texto antiguo se elimina en menos de un minuto.",
+        "useDetectedUrl": "Usar esta dirección"
       },
       "internationalization": {
         "heading": "Internacionalización",

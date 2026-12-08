@@ -1095,6 +1095,10 @@
       "discard": "Reîncărcarea renunță la modificările nesalvate.",
       "reload": "Reîncarcă datele actuale",
       "reloadFailed": "Datele actuale nu au putut fi citite. Încearcă din nou."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Setați <settingsLink>URL-ul public</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) pentru ca alte dispozitive să se poată conecta.",
+      "loopbackNoticeNoAccess": "Această adresă funcționează doar pe mașina pe care rulează Routerly. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Copiază",
         "hostAndPort": "Gazdă și port",
         "version": "Versiune",
-        "uptime": "Timp de funcționare"
+        "uptime": "Timp de funcționare",
+        "browsingFrom": "Adresa de pe care navigați"
       },
       "runtime": {
         "heading": "Setări de runtime",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Dimensiune maximă (MB)",
         "retentionHint": "Istoria utilizării/facturării mai veche decât atâtea zile, sau depășind această dimensiune, este eliminată din jurnalul activ. Lăsați ambele goale pentru fără limită de retenție.",
         "traceContentRetention": "Păstrare text capturat (ore)",
-        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut."
+        "traceContentRetentionHint": "Cât timp se păstrează textul capturat al promptului și răspunsului în trasări înainte să fie șters automat. Implicit 24. 0 = nu se stochează niciodată. Dacă reduci valoarea, textele mai vechi sunt șterse în circa un minut.",
+        "useDetectedUrl": "Folosește această adresă"
       },
       "internationalization": {
         "heading": "Internaționalizare",

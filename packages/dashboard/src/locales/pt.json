@@ -1095,6 +1095,10 @@
       "discard": "Recarregar descarta as alterações não guardadas.",
       "reload": "Recarregar dados atuais",
       "reloadFailed": "Não foi possível ler os dados atuais. Tente novamente."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Este endereço só funciona na máquina onde o Routerly está a ser executado. Defina o <settingsLink>URL público</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) para que outros dispositivos se possam ligar.",
+      "loopbackNoticeNoAccess": "Este endereço só funciona na máquina onde o Routerly está a ser executado. Peça a um administrador para definir o URL público ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Copiar",
         "hostAndPort": "Anfitrião e porta",
         "version": "Versão",
-        "uptime": "Tempo de atividade"
+        "uptime": "Tempo de atividade",
+        "browsingFrom": "Endereço a partir do qual está a navegar"
       },
       "runtime": {
         "heading": "Definições de tempo de execução",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Tamanho máximo (MB)",
         "retentionHint": "Histórico de utilização/cobrança mais antigo do que muitos dias, ou excedendo este tamanho, é descartado do registo ativo. Deixe ambos vazios para sem limite de retenção.",
         "traceContentRetention": "Retenção do texto capturado (horas)",
-        "traceContentRetentionHint": "Quanto tempo o texto capturado do prompt e da resposta é guardado nas traces antes de ser eliminado automaticamente. Padrão 24. 0 = nunca armazenado. Ao reduzir este valor, texto mais antigo é apagado em menos de um minuto."
+        "traceContentRetentionHint": "Quanto tempo o texto capturado do prompt e da resposta é guardado nas traces antes de ser eliminado automaticamente. Padrão 24. 0 = nunca armazenado. Ao reduzir este valor, texto mais antigo é apagado em menos de um minuto.",
+        "useDetectedUrl": "Usar este endereço"
       },
       "internationalization": {
         "heading": "Internacionalização",

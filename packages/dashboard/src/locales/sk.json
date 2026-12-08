@@ -1095,6 +1095,10 @@
       "discard": "Opätovné načítanie zahodí neuložené zmeny.",
       "reload": "Znova načítať aktuálne údaje",
       "reloadFailed": "Aktuálne údaje sa nepodarilo načítať. Skúste to znova."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Nastavte <settingsLink>verejnú adresu URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby sa mohli pripojiť aj iné zariadenia.",
+      "loopbackNoticeNoAccess": "Táto adresa funguje len na počítači, na ktorom beží Routerly. Požiadajte správcu, aby nastavil verejnú adresu URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Kopírovať",
         "hostAndPort": "Hostiteľ a port",
         "version": "Verzia",
-        "uptime": "Doba prevádzky"
+        "uptime": "Doba prevádzky",
+        "browsingFrom": "Adresa, z ktorej prehliadate"
       },
       "runtime": {
         "heading": "Nastavenia bežasu",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Maximálna veľkosť (MB)",
         "retentionHint": "História používania/fakturácie staršia ako tento počet dní alebo presahujúca túto veľkosť sa vypúšťa z aktívneho záznam. Nechajte obe prázdne bez limitu uchovania.",
         "traceContentRetention": "Ukladanie zachyteného textu (hodiny)",
-        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty."
+        "traceContentRetentionHint": "Ako dlho sa uchováva zachytený text promptu a odpovede v trasách pred automatickým vymazaním. Predvolené 24. 0 = nikdy neukladať. Ak hodnotu znížite, starší text sa vymaže do minúty.",
+        "useDetectedUrl": "Použiť túto adresu"
       },
       "internationalization": {
         "heading": "Internacionalizácia",

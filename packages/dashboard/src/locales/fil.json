@@ -1095,6 +1095,10 @@
       "discard": "Ang pag-reload ay nag-aalis ng mga hindi na-save na pagbabago.",
       "reload": "I-reload ang kasalukuyang data",
       "reloadFailed": "Hindi mabasa ang kasalukuyang data. Subukan ulit."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Gumagana lang ang address na ito sa makinang nagpapatakbo ng Routerly. Itakda ang <settingsLink>pampublikong URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) para makakonekta ang ibang device.",
+      "loopbackNoticeNoAccess": "Gumagana lang ang address na ito sa makinang nagpapatakbo ng Routerly. Hilingin sa isang administrator na itakda ang pampublikong URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Kopyahin",
         "hostAndPort": "Host at port",
         "version": "Bersyon",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Address na pinagba-browse mo"
       },
       "runtime": {
         "heading": "Mga runtime setting",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Max na laki (MB)",
         "retentionHint": "Ang kasaysayan ng usage/billing na mas matanda sa bilang na ito ng araw, o lumagpas sa laking ito, ay tinatanggal mula sa aktibong log. Iwanang blangko ang dalawa upang walang limitasyon sa retention.",
         "traceContentRetention": "Pagtagal ng pag-iingat ng nakuha na teksto (oras)",
-        "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto."
+        "traceContentRetentionHint": "Gaano katagal iniingatan ang nakuha na prompt at response na teksto sa mga trace bago ito awtomatikong delete. Default ay 24. 0 = hindi iniingatan. Kapag binawasan, ang mga lumang teksto ay nade-delete sa loob ng isang minuto.",
+        "useDetectedUrl": "Gamitin ang address na ito"
       },
       "internationalization": {
         "heading": "Pandaigdigang wika",

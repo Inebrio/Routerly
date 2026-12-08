@@ -1095,6 +1095,10 @@
       "discard": "Recarregar descarta as alterações não salvas.",
       "reload": "Recarregar dados atuais",
       "reloadFailed": "Não foi possível ler os dados atuais. Tente novamente."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Este endereço só funciona na máquina em que o Routerly está rodando. Defina a <settingsLink>URL pública</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) para que outros dispositivos possam se conectar.",
+      "loopbackNoticeNoAccess": "Este endereço só funciona na máquina em que o Routerly está rodando. Peça a um administrador para definir a URL pública ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Copiar",
         "hostAndPort": "Host e porta",
         "version": "Versão",
-        "uptime": "Tempo de atividade"
+        "uptime": "Tempo de atividade",
+        "browsingFrom": "Endereço de onde você está navegando"
       },
       "runtime": {
         "heading": "Configurações de runtime",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Tamanho máximo (MB)",
         "retentionHint": "Histórico de uso/faturamento mais antigo que esse número de dias, ou excedendo esse tamanho, é descartado do log ativo. Deixe ambos vazios para nenhum limite de retenção.",
         "traceContentRetention": "Retenção do texto capturado (horas)",
-        "traceContentRetentionHint": "Por quanto tempo o texto capturado do prompt e da resposta é mantido nos rastros antes de ser excluído automaticamente. Padrão 24. 0 = nunca armazenado. Se diminuir, textos antigos são excluídos em até um minuto."
+        "traceContentRetentionHint": "Por quanto tempo o texto capturado do prompt e da resposta é mantido nos rastros antes de ser excluído automaticamente. Padrão 24. 0 = nunca armazenado. Se diminuir, textos antigos são excluídos em até um minuto.",
+        "useDetectedUrl": "Usar este endereço"
       },
       "internationalization": {
         "heading": "Internacionalização",

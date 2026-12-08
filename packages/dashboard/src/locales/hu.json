@@ -1095,6 +1095,10 @@
       "discard": "Az újratöltés elveti a nem mentett módosításokat.",
       "reload": "Aktuális adatok újratöltése",
       "reloadFailed": "Az aktuális adatokat nem sikerült beolvasni. Próbáld újra."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Ez a cím csak azon a gépen működik, amelyen a Routerly fut. Állítsa be a <settingsLink>nyilvános URL-t</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), hogy más eszközök is csatlakozhassanak.",
+      "loopbackNoticeNoAccess": "Ez a cím csak azon a gépen működik, amelyen a Routerly fut. Kérje meg a rendszergazdát, hogy állítsa be a nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Másolás",
         "hostAndPort": "Gazdagép és port",
         "version": "Verzió",
-        "uptime": "Futási idő"
+        "uptime": "Futási idő",
+        "browsingFrom": "A cím, amelyről böngészik"
       },
       "runtime": {
         "heading": "Futási beállítások",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Maximális méret (MB)",
         "retentionHint": "Az ennyi napnál régebbi vagy ezt a méretet meghaladó használat/számlázási előzmények az aktív naplóból kikerülnek. Hagyja üresen a megőrzési korlát nélkül.",
         "traceContentRetention": "Rögzített szöveg megőrzése (órában)",
-        "traceContentRetentionHint": "Mennyi ideig maradnak meg a rögzített prompt és válasz szövegek a trace-ekben, mielőtt automatikusan törlésre kerülnének. Alapértelmezett 24. 0 = soha nem tárolja. Ha csökkented, az idősebb szövegek egy percen belül törlődnek."
+        "traceContentRetentionHint": "Mennyi ideig maradnak meg a rögzített prompt és válasz szövegek a trace-ekben, mielőtt automatikusan törlésre kerülnének. Alapértelmezett 24. 0 = soha nem tárolja. Ha csökkented, az idősebb szövegek egy percen belül törlődnek.",
+        "useDetectedUrl": "Ennek a címnek a használata"
       },
       "internationalization": {
         "heading": "Nemzetköziesítés",

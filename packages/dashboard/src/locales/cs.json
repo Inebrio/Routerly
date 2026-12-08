@@ -1095,6 +1095,10 @@
       "discard": "Opětovné načtení zahodí neuložené změny.",
       "reload": "Znovu načíst aktuální data",
       "reloadFailed": "Aktuální data se nepodařilo načíst. Zkuste to znovu."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Tato adresa funguje jen na počítači, kde běží Routerly. Nastavte <settingsLink>veřejnou URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), aby se mohla připojit i jiná zařízení.",
+      "loopbackNoticeNoAccess": "Tato adresa funguje jen na počítači, kde běží Routerly. Požádejte správce, aby nastavil veřejnou URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Kopírovat",
         "hostAndPort": "Host a port",
         "version": "Verze",
-        "uptime": "Doba běhu"
+        "uptime": "Doba běhu",
+        "browsingFrom": "Adresa, ze které prohlížíte"
       },
       "runtime": {
         "heading": "Nastavení běhu",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Max. velikost (MB)",
         "retentionHint": "Historie využití/fakturace starší než tento počet dní, nebo přesahující tuto velikost, se odstraní z aktivního logu. Nechte obě pole prázdná, pokud nechcete žádné omezení uchovávání.",
         "traceContentRetention": "Doba uchování zachyceného textu (hodiny)",
-        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty."
+        "traceContentRetentionHint": "Jak dlouho je zachycený text promptu a odpovědi uchováván v tracech, než je automaticky smazán. Výchozí hodnota 24. 0 = nikdy neukládat. Při snížení budou starší texty smazány do minuty.",
+        "useDetectedUrl": "Použít tuto adresu"
       },
       "internationalization": {
         "heading": "Internacionalizace",

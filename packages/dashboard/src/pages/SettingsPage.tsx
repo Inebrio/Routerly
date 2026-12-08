@@ -259,6 +259,7 @@ export function SettingsGeneralTab() {
         ))}
 
         <div style={{ marginTop: 14 }}>
+          {settings.detectedUrl && <InfoRow label={t('settings.general.serverInfo.browsingFrom')} value={settings.detectedUrl} mono />}
           <InfoRow label={t('settings.general.serverInfo.hostAndPort')} value={`${settings.host}:${port}`} mono />
           {info && <InfoRow label={t('settings.general.serverInfo.version')} value={info.version} mono />}
           {info && <InfoRow label={t('settings.general.serverInfo.uptime')} value={formatUptime(info.uptimeSeconds)} />}
@@ -288,16 +289,31 @@ export function SettingsGeneralTab() {
 
         <div className="form-group">
           <label className="form-label" htmlFor="s-publicurl">{t('settings.general.runtime.publicUrl')}</label>
-          <input
-            id="s-publicurl"
-            className="form-input"
-            type="url"
-            placeholder={`http://${settings?.host === '0.0.0.0' ? '<your-ip>' : (settings?.host ?? 'localhost')}:${port}`}
-            value={form.publicUrl ?? ''}
-            onChange={e => field('publicUrl', e.target.value)}
-            disabled={!can('settings:write')}
-            {...invalid('publicUrl')}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <input
+              id="s-publicurl"
+              className="form-input"
+              type="url"
+              placeholder={`http://${settings?.host === '0.0.0.0' ? '<your-ip>' : (settings?.host ?? 'localhost')}:${port}`}
+              value={form.publicUrl ?? ''}
+              onChange={e => field('publicUrl', e.target.value)}
+              disabled={!can('settings:write')}
+              {...invalid('publicUrl')}
+            />
+            {settings.detectedUrl && (
+              // Fills the field only: the operator still reviews and saves (ROUT-1283).
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ flexShrink: 0 }}
+                onClick={() => field('publicUrl', settings.detectedUrl ?? '')}
+                disabled={!can('settings:write') || form.publicUrl === settings.detectedUrl}
+                title={can('settings:write') ? settings.detectedUrl : 'Required permission: settings:write'}
+              >
+                {t('settings.general.runtime.useDetectedUrl')}
+              </button>
+            )}
+          </div>
           {fieldError('publicUrl')}
           <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
             <Trans

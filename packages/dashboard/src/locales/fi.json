@@ -1095,6 +1095,10 @@
       "discard": "Uudelleenlataus hylkää tallentamattomat muutokset.",
       "reload": "Lataa nykyiset tiedot uudelleen",
       "reloadFailed": "Nykyisiä tietoja ei voitu lukea. Yritä uudelleen."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Tämä osoite toimii vain koneella, jossa Routerly on käynnissä. Aseta <settingsLink>julkinen URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)), jotta muut laitteet voivat muodostaa yhteyden.",
+      "loopbackNoticeNoAccess": "Tämä osoite toimii vain koneella, jossa Routerly on käynnissä. Pyydä ylläpitäjää asettamaan julkinen URL ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Kopioi",
         "hostAndPort": "Isäntä ja portti",
         "version": "Versio",
-        "uptime": "Käyntiaika"
+        "uptime": "Käyntiaika",
+        "browsingFrom": "Osoite, josta selaat"
       },
       "runtime": {
         "heading": "Ajonaikaiset asetukset",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Enimmäiskoko (MB)",
         "retentionHint": "Tätä päivämäärää vanhempi tai tämän koon ylittävä käyttö-/laskutushistoria poistetaan aktiivisesta lokista. Jätä molemmat tyhjäksi, jos säilytysrajaa ei haluta.",
         "traceContentRetention": "Tallennetun tekstin säilytysaika (tunteina)",
-        "traceContentRetentionHint": "Kuinka kauan kaapatut kehotteet ja vastaukset säilytetään jäljityksissä ennen kuin ne poistetaan automaattisesti. Oletus 24. 0 = ei koskaan tallenneta. Kun alennat arvoa, vanhat tekstit poistetaan minuutin sisällä."
+        "traceContentRetentionHint": "Kuinka kauan kaapatut kehotteet ja vastaukset säilytetään jäljityksissä ennen kuin ne poistetaan automaattisesti. Oletus 24. 0 = ei koskaan tallenneta. Kun alennat arvoa, vanhat tekstit poistetaan minuutin sisällä.",
+        "useDetectedUrl": "Käytä tätä osoitetta"
       },
       "internationalization": {
         "heading": "Kansainvälistäminen",

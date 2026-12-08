@@ -1095,6 +1095,10 @@
       "discard": "重新加载会丢弃未保存的更改。",
       "reload": "重新加载当前数据",
       "reloadFailed": "无法读取当前数据。请重试。"
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "此地址仅在运行 Routerly 的计算机上有效。请填写<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)），以便其他设备连接。",
+      "loopbackNoticeNoAccess": "此地址仅在运行 Routerly 的计算机上有效。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）。"
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "复制",
         "hostAndPort": "主机和端口",
         "version": "版本",
-        "uptime": "运行时间"
+        "uptime": "运行时间",
+        "browsingFrom": "您当前访问的地址"
       },
       "runtime": {
         "heading": "运行时设置",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "最大大小(MB)",
         "retentionHint": "早于此天数或超过此大小的使用/计费历史从活动日志中删除。两个都留空以不限制。",
         "traceContentRetention": "捕获文本保留时间（小时）",
-        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。"
+        "traceContentRetentionHint": "捕获的提示和响应文本在跟踪中保存的时长，之后将自动删除。默认24小时。0=永不保存。降低时，旧文本将在一分钟内删除。",
+        "useDetectedUrl": "使用此地址"
       },
       "internationalization": {
         "heading": "国际化",

@@ -1095,6 +1095,10 @@
       "discard": "Opnieuw laden verwijdert de niet-opgeslagen wijzigingen.",
       "reload": "Huidige gegevens opnieuw laden",
       "reloadFailed": "De huidige gegevens konden niet worden gelezen. Probeer het opnieuw."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Dit adres werkt alleen op de machine waarop Routerly draait. Stel de <settingsLink>openbare URL</settingsLink> in ($t(settings.title) › $t(settings.tabs.general)) zodat andere apparaten verbinding kunnen maken.",
+      "loopbackNoticeNoAccess": "Dit adres werkt alleen op de machine waarop Routerly draait. Vraag een beheerder de openbare URL in te stellen ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Kopiëren",
         "hostAndPort": "Host en poort",
         "version": "Versie",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Adres waarvandaan u surft"
       },
       "runtime": {
         "heading": "Runtime-instellingen",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Max grootte (MB)",
         "retentionHint": "Gebruiks- en factureringshistorie ouder dan dit aantal dagen of groter dan deze grootte wordt uit het actieve logboek verwijderd. Laat beide leeg voor geen retentielimiet.",
         "traceContentRetention": "Bewaring van vastgelegde tekst (uren)",
-        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd."
+        "traceContentRetentionHint": "Hoe lang vastgelegde prompt- en response-tekst wordt bewaard in traces voordat het automatisch wordt verwijderd. Standaard 24. 0 = nooit opgeslagen. Wanneer je dit verlaagt, wordt oudere tekst binnen een minuut verwijderd.",
+        "useDetectedUrl": "Dit adres gebruiken"
       },
       "internationalization": {
         "heading": "Internationalisering",

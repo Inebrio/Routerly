@@ -6,6 +6,8 @@ import { flushSync } from 'react-dom';
 import { getMcpGateway, createMcpGatewaySecret, updateMcpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit } from '../api';
 import { useAuth } from '../AuthContext';
 import { CopyBlock } from '../components/CopyBlock';
+import { GatewayUrlNotice } from '../components/GatewayUrlNotice';
+import { useGatewayInfo } from '../hooks/useGatewayUrl';
 import { LimitRowsEditor, limitsToRows, limitRowsToLimits, type LimitRow } from '../components/LimitRowsEditor';
 import { LimitUsageList } from '../components/LimitUsageList';
 import { useUnsavedChanges, UnsavedChangesModal } from '../hooks/useUnsavedChanges';
@@ -37,6 +39,7 @@ function scopeOf(picked: string[]): Record<string, string[]> {
  */
 export function McpSecretNewPage() {
   const { t } = useTranslation();
+  const gateway = useGatewayInfo();
   const navigate = useNavigate();
   const { id = '', secretId } = useParams<{ id: string; secretId?: string }>();
   const { can } = useAuth();
@@ -115,14 +118,14 @@ export function McpSecretNewPage() {
     } catch (err) { setError(err instanceof Error ? err.message : t('mcpGateway.errors.saveFailed')); setBusy(false); }
   }
 
-  const endpoint = `${window.location.origin}/mcp/gateways/${id}`;
+  const endpoint = `${gateway?.url ?? ''}/mcp/gateways/${id}`;
   const first = exposed[0]?.replace('/', '__');
   const back = (
     <button type="button" className="btn-icon" onClick={() => navigate(BACK)} style={{ marginBottom: 16, display: 'inline-flex', padding: 4, width: 'fit-content' }}>
       <ArrowLeft size={16} /><span style={{ marginInlineStart: 6, fontSize: '0.8rem', fontWeight: 500 }}>{t('mcpGateway.secrets.back')}</span>
     </button>
   );
-  if (loading) return <div className="page-body"><div className="loading-center"><div className="spinner" /></div></div>;
+  if (loading || !gateway) return <div className="page-body"><div className="loading-center"><div className="spinner" /></div></div>;
   if (loadError) return <div className="page-body">{back}<div className="form-error" role="alert">{loadError}</div></div>;
 
   return (
@@ -184,6 +187,7 @@ export function McpSecretNewPage() {
             <div><span className="form-label">{t('mcpGateway.secrets.value')}</span><CopyBlock text={revealed} /></div>
             <div><span className="form-label">{t('mcpGateway.connect.config')}</span><CopyBlock text={clientConfig(endpoint, revealed)} /></div>
             <div><span className="form-label">{t('mcpGateway.connect.curl')}</span><CopyBlock text={curlExample(endpoint, revealed, first)} /></div>
+            <GatewayUrlNotice loopback={gateway.loopback} />
             <div><Link to={BACK} className="btn btn-primary">{t('mcpGateway.secrets.done')}</Link></div>
           </>
         )}

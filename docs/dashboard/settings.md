@@ -34,6 +34,7 @@ Below the list:
 
 | Row | Description |
 |-----|-------------|
+| **Address you are browsing from** | The address this page reached Routerly on (a reverse proxy's `x-forwarded-proto`/`x-forwarded-host` are honoured). It is what clients get when **Public URL** is empty |
 | **Host and port** | The bind address the service was started with |
 | **Version** | The running build |
 | **Uptime** | Time since the service started |
@@ -47,7 +48,7 @@ Everything in this block is editable and saved with **Save settings**.
 | Field | Description |
 |-------|-------------|
 | **Log level** | `trace` / `debug` / `info` / `warn` / `error`. Routerly prints the [full request trace](../concepts/architecture.md#the-trace-on-the-console) on stdout, with failures on stderr; at `warn` and `error` only the failures are printed |
-| **Public URL** | The externally accessible URL of this Routerly instance. Shown in router connection snippets and by `routerly status`. Useful when the dashboard runs on a different machine or port than the service. Empty (the placeholder shows the address the service listens on) means connection snippets use the address in the browser |
+| **Public URL** | The externally accessible URL of this Routerly instance. Used by every connection snippet of the dashboard (see [Connect](./connect.md)) and shown by `routerly status`. Useful when the dashboard runs on a different machine or port than the service. Empty (the placeholder shows the address the service listens on) means connection snippets use the address in the browser. **Use this address** fills the field with the address you are browsing from; nothing is saved until **Save settings**. It is disabled without `settings:write` |
 | **Default language** (Internationalization) | Language for users who have not picked their own, in Profile → Preferences or the sidebar selector. A user's own choice is never overridden. Editable with `settings:write` |
 
 **Anonymous metrics** is a separate self-saving toggle at the bottom of the tab.

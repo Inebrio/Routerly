@@ -1095,6 +1095,10 @@
       "discard": "Le rechargement supprime les modifications non enregistrées.",
       "reload": "Recharger les données actuelles",
       "reloadFailed": "Impossible de lire les données actuelles. Réessayez."
+    },
+    "gatewayUrl": {
+      "loopbackNotice": "Cette adresse ne fonctionne que sur la machine qui exécute Routerly. Définissez l'<settingsLink>URL publique</settingsLink> ($t(settings.title) › $t(settings.tabs.general)) pour que d'autres appareils puissent se connecter.",
+      "loopbackNoticeNoAccess": "Cette adresse ne fonctionne que sur la machine qui exécute Routerly. Demandez à un administrateur de définir l'URL publique ($t(settings.title) › $t(settings.tabs.general))."
     }
   },
   "profile": {
@@ -1426,7 +1430,8 @@
         "copy": "Copier",
         "hostAndPort": "Hôte et port",
         "version": "Version",
-        "uptime": "Uptime"
+        "uptime": "Uptime",
+        "browsingFrom": "Adresse depuis laquelle vous naviguez"
       },
       "runtime": {
         "heading": "Paramètres d'exécution",
@@ -1440,7 +1445,8 @@
         "maxSizeMb": "Taille maximale (MB)",
         "retentionHint": "L'historique d'utilisation/facturation plus ancien que ce nombre de jours, ou dépassant cette taille, est supprimé du journal actif. Laissez les deux vides pour aucune limite de rétention.",
         "traceContentRetention": "Conservation du texte capturé (heures)",
-        "traceContentRetentionHint": "Durée de conservation des instructions et réponses capturées dans les traces avant suppression automatique. Par défaut 24. 0 = jamais stocké. En réduisant cette valeur, les textes plus anciens sont supprimés en moins d'une minute."
+        "traceContentRetentionHint": "Durée de conservation des instructions et réponses capturées dans les traces avant suppression automatique. Par défaut 24. 0 = jamais stocké. En réduisant cette valeur, les textes plus anciens sont supprimés en moins d'une minute.",
+        "useDetectedUrl": "Utiliser cette adresse"
       },
       "internationalization": {
         "heading": "Internationalisation",
