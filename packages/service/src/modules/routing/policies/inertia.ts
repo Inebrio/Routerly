@@ -20,7 +20,8 @@ import { CACHE_TTL_ONE_HOUR_MS, conversationTurnOf, type ConversationTurn } from
  *
  * Modes (ROUT-1214). `savings`: with a warm cache the candidates for which the switch does not pay (or whose price is unknown) are
  * demoted, never excluded. `always`: the routing engine holds the model that served the conversation (router.ts); this policy still
- * scores, so the trace has its detail per candidate. No mode: scores only, as before; an absent mode is never read as `savings`.
+ * scores, so the trace has its detail per candidate. No mode: scores only, as before; an absent mode is never read as `savings`. Kept for saved
+ * policies only (ROUT-1265: never migrated to `savings`, listed at startup by inertia-mode-report.ts).
  *
  * No valid cache: abstains (every point 0.5, `detail.reason` `no_cache`). A model without prompt cache never gets the advantage. A price
  * that is needed and unknown: `unscored` with `price_unknown`. Config contract: inertiaConfigIssues in shared.
