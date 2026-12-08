@@ -369,3 +369,5 @@ export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from '
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
 export * from './llm-routing-models.js';
+export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE } from './call-speed.js';
+export type { SpeedUnavailable, CallSpeedInput } from './call-speed.js';

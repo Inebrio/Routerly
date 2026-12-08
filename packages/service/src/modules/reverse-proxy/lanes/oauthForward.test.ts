@@ -494,6 +494,21 @@ describe('forwardAnthropicOAuth usage capture', () => {
     }))
   })
 
+  it('records the first output event and the output events of an SSE stream, none for a JSON body (ROUT-1297)', async () => {
+    const raw =
+      'event: message_start\ndata: {"type":"message_start","message":{"usage":{"input_tokens":5}}}\n\n' +
+      'event: content_block_start\ndata: {"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"t1","name":"Read"}}\n\n' +
+      'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{}"}}\n\n' +
+      'event: message_delta\ndata: {"type":"message_delta","usage":{"output_tokens":16}}\n\n'
+    await post(raw, 'text/event-stream')
+    const streamed = mockTrackUsage.mock.calls.at(-1)![0]
+    expect(streamed.ttftMs).toEqual(expect.any(Number))
+    expect(streamed.outputChunks).toBe(2)
+    mockTrackUsage.mockClear()
+    await post(JSON.stringify({ type: 'message', content: [{ type: 'text', text: 'x' }], usage: { input_tokens: 9, output_tokens: 16 } }), 'application/json')
+    expect(mockTrackUsage.mock.calls.at(-1)![0]).not.toHaveProperty('ttftMs')
+  })
+
   it('does not fail the request on a non-JSON body', async () => {
     const res = await post('not json', 'application/json')
     expect(res.statusCode).toBe(200)

@@ -9,15 +9,16 @@
 
 import type { AuxiliaryKind } from '@routerly/shared';
 
-type Block = { type?: string; text?: unknown; content?: unknown; input?: unknown };
+type Block = { type?: string; text?: unknown; thinking?: unknown; content?: unknown; input?: unknown };
 
-/** Caratteri di un valore content: stringa, blocchi text, tool_use.input, tool_result. */
+/** Caratteri di un valore content: stringa, blocchi text e thinking, tool_use.input, tool_result. */
 function contentChars(v: unknown): number {
   if (typeof v === 'string') return v.length;
   if (Array.isArray(v)) return v.reduce((s: number, p) => s + contentChars(p), 0);
   if (v && typeof v === 'object') {
     const b = v as Block;
     if (typeof b.text === 'string') return b.text.length;
+    if (b.type === 'thinking' && typeof b.thinking === 'string') return b.thinking.length;
     if (b.type === 'tool_result') return contentChars(b.content);
     if (b.type === 'tool_use') return JSON.stringify(b.input ?? {}).length;
   }
@@ -31,6 +32,21 @@ export function estimateInputTokens(
   const messages = (request.messages ?? []).reduce((sum, m) => sum + contentChars(m.content), 0);
   const tools = Array.isArray(request.tools) && request.tools.length > 0 ? JSON.stringify(request.tools).length : 0;
   return Math.ceil((messages + contentChars(request.system) + tools) / 4);
+}
+
+/** Blocks the estimate cannot count: images, documents and files have no characters, redacted thinking no readable text. */
+const UNCOUNTED_BLOCKS = new Set(['image', 'image_url', 'input_image', 'document', 'file', 'input_file', 'redacted_thinking']);
+
+function hasUncounted(v: unknown): boolean {
+  if (Array.isArray(v)) return v.some(hasUncounted);
+  if (!v || typeof v !== 'object') return false;
+  const b = v as Block;
+  return (typeof b.type === 'string' && UNCOUNTED_BLOCKS.has(b.type)) || (b.type === 'tool_result' && hasUncounted(b.content));
+}
+
+/** True when `estimateInputTokens` left content out (ROUT-1297): the estimate is a lower bound, never a full count. */
+export function estimateIsPartial(request: { messages?: { content?: unknown }[]; system?: unknown }): boolean {
+  return (request.messages ?? []).some((m) => hasUncounted(m.content)) || hasUncounted(request.system);
 }
 
 /** Testo dei soli blocchi text (o della stringa) di un content. */
