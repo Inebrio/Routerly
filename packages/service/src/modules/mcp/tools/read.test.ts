@@ -1045,6 +1045,15 @@ describe('getCallTool (ROUT-1103)', () => {
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.decision).not.toHaveProperty('effortReason')
   })
 
+  it('carries the cache affinity change of the call, including why the hold was released (ROUT-1266)', async () => {
+    mockReadUsageRecords.mockResolvedValue([{ ...call, cacheSwitch: { fromModel: 'old', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change', pinReleased: 'limit' } }] as never)
+    const out = JSON.parse((await run({ id: 'c1' })).content[0]!.text)
+    expect(out.record.cacheSwitch).toEqual({ fromModel: 'old', contextTokens: 900, rewrittenTokens: 800, cost: 0.002, reason: 'model_change', pinReleased: 'limit' })
+    // A call that made no model change carries no cacheSwitch at all.
+    mockReadUsageRecords.mockResolvedValue([call] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).record).not.toHaveProperty('cacheSwitch')
+  })
+
   it('a call of a router the token cannot reach, an unknown id and a missing id are errors', async () => {
     mockReadUsageRecords.mockResolvedValue([{ ...call, routerId: 'other' }] as never)
     expect((await run({ id: 'c1' })).isError).toBe(true)

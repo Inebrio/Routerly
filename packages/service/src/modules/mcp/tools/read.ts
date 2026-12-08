@@ -428,7 +428,7 @@ export const usageSummaryTool: McpToolEntry = {
 export const getCallTool: McpToolEntry = {
   name: 'get_call',
   description:
-    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
+    "Summarize one call by record id or trace id: what was asked (requested model, messages, tools, input tokens measured by the provider and Routerly's estimates before and after optimizers and compactor, effort, max output), what was chosen and why (served model, changed, reason code, decisive policy, tier, settings skipped, effortReason under fixed effort per task: first_round, remembered, changed or not_remembered, absent when the option is off), how it went (outcome, output tokens, stop reason, tool calls, latency, routing calls, cacheSwitch when the call moved its conversation to another model: previous model, tokens rewritten, cost and pinReleased, why the cache affinity hold ended) and what it cost (cost or subscription tokens and quota, optimizer and compactor savings, comparison with the requested model, routing cost). Codes and numbers only, no prompt or response text. Unknown values are absent or null. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string', description: 'Usage record id or trace id.' } },
@@ -447,7 +447,7 @@ export const getCallTool: McpToolEntry = {
     if (!record) return errorResult(`Call not found: ${id}`)
     const { id: recordId, timestamp, routerId, modelId, callType, outcome, traceId } = record
     return jsonResult({
-      record: { id: recordId, timestamp, routerId, modelId, callType: callType ?? 'completion', outcome, ...(traceId ? { traceId } : {}) },
+      record: { id: recordId, timestamp, routerId, modelId, callType: callType ?? 'completion', outcome, ...(traceId ? { traceId } : {}), ...(record.cacheSwitch ? { cacheSwitch: record.cacheSwitch } : {}) },
       summary: buildCallSummary(record, records, await listEffectiveModelsIncludingDisabled()),
     })
   },
