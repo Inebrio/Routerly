@@ -74,7 +74,7 @@ Examples:
     .description('Reset resilience state (circuit breaker) for a specific key, or all state if omitted')
     .option('--level <level>', 'Resilience level: connection or model (requires --id)')
     .option('--id <id>', 'ID within the given level (requires --level)')
-    .option('--include-models', "With --level connection: also end the provider-limit pauses of the connection's models (a lockout of another cause stays)")
+    .option('--include-models', "With --level connection: also end the provider-limit pauses of the connection's models (a model lockout of another cause stays)")
     .addHelpText('after', `
 Examples:
   routerly resilience reset

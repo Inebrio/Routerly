@@ -2071,7 +2071,7 @@ routerly resilience reset [options]
 |--------|-------------|
 | `--level <level>` | Resilience level: `connection` or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
-| `--include-models` | With `--level connection`: also end the provider-limit pauses of the connection's models (a lockout of another cause stays); prints `Model pauses ended: a, b`. Refused before any call with another level |
+| `--include-models` | With `--level connection`: also end the provider-limit pauses of the connection's models (a model lockout of another cause stays; the connection itself is reset as without the flag); prints `Model pauses ended: a, b`. Refused before any call with another level |
 
 Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 

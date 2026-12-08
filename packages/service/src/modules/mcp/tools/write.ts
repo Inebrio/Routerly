@@ -263,7 +263,7 @@ export const setConnectionQuotaCostTool: McpToolEntry = {
 export const resumeConnectionTool: McpToolEntry = {
   name: 'resume_connection',
   description:
-    "Resume a connection paused by a provider limit now, before the provider's reset: ends the pause of the connection and the limit pauses of its models (a lockout or breaker of another cause stays). Same as POST /api/resilience/reset { level: 'connection', id, includeModels: true }; returns { ok, modelIds } with the models whose pause ended. The next call may hit the provider limit again. Not available on the stdio transport (the pause lives in the gateway). Requires the 'resilience:manage' permission.",
+    "Resume a connection paused by a provider limit now, before the provider's reset: resets the connection's resilience state (pause and breaker, as a connection reset) and ends only the limit pause of each of its models (a model lockout or breaker of another cause stays). Same as POST /api/resilience/reset { level: 'connection', id, includeModels: true }; returns { ok, modelIds } with the models whose pause ended. The next call may hit the provider limit again. Not available on the stdio transport (the pause lives in the gateway). Requires the 'resilience:manage' permission.",
   inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
   scope: 'write',
   permission: 'resilience:manage',
