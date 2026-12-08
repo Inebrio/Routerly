@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "模式",
+        "modePlaceholder": "选择模式",
         "modes": {
           "always": "始终",
           "savings": "节省"
         },
         "modeHint": {
+          "none": "选择如何处理为该对话提供服务的模型。",
           "always": "在缓存有效期间，让对话保持在为其提供服务的模型上。",
           "savings": "仅当预期节省足以抵消重写上下文的成本时才切换模型。"
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "回退处理",
         "failedModel": "失败的模型",
+        "skippedModel": "已跳过模型（未调用）",
+        "pausedConnection": "连接已暂停",
+        "pausedUntil": "直至 {{date}}",
         "decision": "下一步",
         "strategy": "策略",
         "reason": "原因",

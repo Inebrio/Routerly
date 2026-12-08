@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "モード",
+        "modePlaceholder": "モードを選択",
         "modes": {
           "always": "常に",
           "savings": "節約"
         },
         "modeHint": {
+          "none": "会話に応答したモデルをどう扱うかを選択してください。",
           "always": "キャッシュが有効な間、会話を応答したモデルに留めます。",
           "savings": "期待される節約がコンテキストの再書き込みを上回るときだけモデルを切り替えます。"
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "フォールバック処理",
         "failedModel": "失敗したモデル",
+        "skippedModel": "スキップされたモデル（呼び出しなし）",
+        "pausedConnection": "接続は一時停止中",
+        "pausedUntil": "{{date}} まで",
         "decision": "次の対応",
         "strategy": "方式",
         "reason": "理由",

@@ -586,10 +586,11 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     return (
                       <div style={{ paddingLeft: 30 }}>
                         <div className="field-max">
-                          <FormField label={t('common.routingPolicies.inertia.mode')} hint={mode ? t(`common.routingPolicies.inertia.modeHint.${mode}`) : undefined} error={errorOf('mode')}>
+                          <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode ?? 'none'}`)} error={errorOf('mode')}>
                             <SearchableSelect
                               // No preselected mode (L12): the operator picks one, saving is blocked until then.
                               value={mode ?? ''}
+                              placeholder={t('common.routingPolicies.inertia.modePlaceholder')}
                               onChange={v => updatePolicyConfig(idx, { mode: v || undefined })}
                               options={(['always', 'savings'] as const).map(m => ({ value: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
                             />

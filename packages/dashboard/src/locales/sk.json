@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Režim",
+        "modePlaceholder": "Vyberte režim",
         "modes": {
           "always": "Vždy",
           "savings": "Úspora"
         },
         "modeHint": {
+          "none": "Vyberte, čo urobiť s modelom, ktorý konverzáciu obslúžil.",
           "always": "Drží konverzáciu pri modeli, ktorý ju obslúžil, kým je jeho vyrovnávacia pamäť platná.",
           "savings": "Mení model len vtedy, keď očakávaná úspora zaplatí prepísanie kontextu."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Náhradná voľba",
         "failedModel": "Model, ktorý zlyhal",
+        "skippedModel": "Preskočený model (nevolaný)",
+        "pausedConnection": "Pripojenie pozastavené",
+        "pausedUntil": "do {{date}}",
         "decision": "Ďalší krok",
         "strategy": "Stratégia",
         "reason": "Dôvod",

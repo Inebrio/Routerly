@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Tila",
+        "modePlaceholder": "Valitse tila",
         "modes": {
           "always": "Aina",
           "savings": "Säästö"
         },
         "modeHint": {
+          "none": "Valitse, mitä keskustelua palvelleelle mallille tehdään.",
           "always": "Pitää keskustelun mallissa, joka palveli sitä, niin kauan kuin sen välimuisti on voimassa.",
           "savings": "Vaihtaa mallia vain, kun odotettu säästö kattaa kontekstin uudelleenkirjoittamisen."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Varasiirtymä",
         "failedModel": "Epäonnistunut malli",
+        "skippedModel": "Malli ohitettu (ei kutsuttu)",
+        "pausedConnection": "Yhteys keskeytetty",
+        "pausedUntil": "{{date}} asti",
         "decision": "Seuraava vaihe",
         "strategy": "Strategia",
         "reason": "Syy",

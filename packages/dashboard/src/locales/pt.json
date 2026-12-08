@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modo",
+        "modePlaceholder": "Escolha um modo",
         "modes": {
           "always": "Sempre",
           "savings": "Poupança"
         },
         "modeHint": {
+          "none": "Escolha o que fazer com o modelo que serviu a conversa.",
           "always": "Mantém a conversa no modelo que a serviu enquanto a sua cache for válida.",
           "savings": "Muda de modelo só quando a poupança esperada compensa reescrever o contexto."
         },
@@ -937,6 +939,9 @@
       "fallback": {
         "title": "Recurso alternativo",
         "failedModel": "Modelo que falhou",
+        "skippedModel": "Modelo ignorado (não chamado)",
+        "pausedConnection": "Ligação em pausa",
+        "pausedUntil": "até {{date}}",
         "decision": "Passo seguinte",
         "strategy": "Estratégia",
         "reason": "Motivo",

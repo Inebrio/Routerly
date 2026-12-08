@@ -18,6 +18,7 @@ import { timedBlock } from '../resilience/routing.js';
 import type { FallbackStrategyType, ModelConfig } from '@routerly/shared';
 import type { ProxyContext } from './context.js';
 import { drawsOnQuota } from './fallback-used.js';
+import { readConfig } from '../config/loader.js';
 
 export interface CandidateLoopItem {
   // Optional: the Orchestrator's candidate loop (`orchestrate.ts`) always passes
@@ -183,7 +184,9 @@ export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ i
     },
     onFallback: async (e) => {
       // A cooldown skip reports the skipped candidate; a failed attempt reports the one that failed.
-      const modelId = e.reason === 'cooldown' ? (e.candidate as { model?: string }).model : ctx.attempt?.model.id;
+      const skipped = e.reason === 'cooldown';
+      const modelId = skipped ? (e.candidate as { model?: string }).model : ctx.attempt?.model.id;
+      const pause = await connectionPauseOf(skipped ? models.find((m) => m.id === modelId) : ctx.attempt?.model);
       const nextModelId = (e.nextCandidate as { model?: string } | undefined)?.model;
       const next = nextModelId === undefined ? undefined : models.find((m) => m.id === nextModelId);
       const quota = next ? { quotaModel: await drawsOnQuota(ctx, next) } : {};
@@ -191,8 +194,24 @@ export function laneFallbackOptions(ctx: ProxyContext, models: ReadonlyArray<{ i
       ctx.emit?.({
         panel: 'router-response',
         message: 'router:fallback',
-        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...quota, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
+        details: { strategy: e.strategy, action: e.action, model: modelId, reason: e.reason, ...(skipped ? { skipped: true } : {}), ...(pause ? { pause } : {}), ...quota, ...(e.retry !== undefined ? { retry: e.retry, waitMs: e.waitMs } : {}) },
       });
     },
+  };
+}
+
+/**
+ * The connection pause running on a model when the loop decides (ROUT-1034): the 429 of an account pauses every model
+ * of its connection. The name is the one the connection has now, so the trace stays readable after a rename or removal.
+ */
+async function connectionPauseOf(model: { id: string; connectionId?: string; provider?: string } | undefined) {
+  const block = model ? timedBlock(getResilienceStore(), model as ModelConfig) : undefined;
+  if (!model || block?.level !== 'connection') return undefined;
+  const connections = await readConfig('connections').catch(() => []);
+  return {
+    ...(model.connectionId ? { connectionId: model.connectionId } : {}),
+    connection: connections.find((c) => c.id === model.connectionId)?.label ?? model.connectionId ?? model.provider ?? model.id,
+    until: block.until,
+    ...block.limit,
   };
 }

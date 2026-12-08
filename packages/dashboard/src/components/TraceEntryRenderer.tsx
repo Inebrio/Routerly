@@ -266,11 +266,22 @@ function FallbackBox({ details: d }: { details: any }) {
   // A value written by another version has no words: it is shown as it is, never as a translation key.
   const named = (key: string, id: unknown) => t(key, { defaultValue: String(id) });
   const items: Array<[string, React.ReactNode]> = [];
-  if (d?.model) items.push([f('failedModel'), String(d.model)]);
+  // A model skipped because its connection is paused was never called (ROUT-1034): it did not fail.
+  const skipped = d?.skipped === true;
+  if (d?.model) items.push([f(skipped ? 'skippedModel' : 'failedModel'), String(d.model)]);
+  if (d?.pause) {
+    items.push([f('pausedConnection'), (
+      <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <Pill text={String(d.pause.connection)} color="#ef4444" />
+        {typeof d.pause.until === 'number' && <span>{t('common.trace.fallback.pausedUntil', { date: new Date(d.pause.until).toLocaleString() })}</span>}
+        <LimitPills limit={d.pause} />
+      </span>
+    )]);
+  }
   if (d?.action) items.push([f('decision'), named(`common.trace.fallback.action.${String(d.action)}`, d.action)]);
   if (d?.strategy) items.push([f('strategy'), named(`profiles.form.fallbackStrategy.options.${String(d.strategy)}.label`, d.strategy)]);
   // The service writes an HTTP status or an error name, and the bare word `error` when it has neither.
-  if (d?.reason) items.push([f('reason'), d.reason === 'error' ? f('unspecified') : String(d.reason)]);
+  if (d?.reason && !(skipped && d.pause)) items.push([f('reason'), d.reason === 'error' ? f('unspecified') : String(d.reason)]);
   if (d?.retry != null) items.push([f('retry'), String(d.retry)]);
   if (d?.waitMs != null) items.push([f('wait'), `${String(d.waitMs)} ms`]);
   return (
