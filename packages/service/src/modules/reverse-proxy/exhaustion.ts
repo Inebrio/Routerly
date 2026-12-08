@@ -15,7 +15,11 @@
  * 3. Otherwise a generic 503 that names the last failure.
  */
 import { classifyUpstreamError } from '../resilience/classifier.js';
-import type { ResilienceExclusion } from '../resilience/filter.js';
+import type { ModelConfig } from '@routerly/shared';
+import { isDeclaredPause, type ResilienceExclusion } from '../resilience/filter.js';
+import { getResilienceStore } from '../resilience/index.js';
+import { pausedConnectionsText, providerPauseAnswer, retryAfterSeconds, type PausedCandidate } from '../resilience/provider-pause.js';
+import { timedBlock } from '../resilience/routing.js';
 import { COOLDOWN_MS } from '../routing/fallback/index.js';
 import {
   protocolError,
@@ -54,6 +58,7 @@ export class ExhaustionLog {
   private readonly failures: RecordedFailure[] = [];
   /** `until` of each candidate removed for a cooldown (absent when the cooldown has no end time). */
   private readonly cooldowns: Array<number | undefined> = [];
+  private readonly pauses: PausedCandidate[] = [];
 
   recordFailure(failure: RecordedFailure): void {
     this.failures.push(failure);
@@ -64,6 +69,16 @@ export class ExhaustionLog {
     for (const e of excluded) if (e.reason === 'cooldown') this.cooldowns.push(e.until);
   }
 
+  /** Candidates paused by a limit their provider declared (ROUT-1089): an orchestrator child router that refused for it. */
+  recordPauses(paused: PausedCandidate[]): void {
+    this.pauses.push(...paused);
+  }
+
+  /** True when a declared provider pause took part in this request's exhaustion. */
+  hasPauses(): boolean {
+    return this.pauses.length > 0;
+  }
+
   /**
    * The answer when no candidate produced a result. `generic` is the lane's own wording of
    * "every candidate failed", shown with the last failure.
@@ -71,18 +86,29 @@ export class ExhaustionLog {
   decide(protocol: ErrorProtocol, generic: string): ExhaustedBlock {
     const last = this.failures.at(-1);
     const transient = this.failures.filter((f) => f.transient);
-    const cooled = this.cooldowns.length > 0;
+    const paused = this.pauses.length > 0;
+    // Only declared provider pauses and no real failure that could clear sooner: the provider-limit 429 (ROUT-1089).
+    if (paused && transient.length === 0) return providerPauseAnswer(protocol, this.pauses);
+    const cooled = this.cooldowns.length > 0 || paused;
 
     if (transient.length > 0 || cooled) {
       const lastTransient = transient.at(-1);
       const shown = lastTransient ?? last;
       const rateLimit = transient.filter((f) => f.status === 429).at(-1);
       const status = cooled || rateLimit ? 429 : 503;
-      const headers = [...transient].reverse().find((f) => f.headers)?.headers ?? { 'retry-after': String(this.cooldownSeconds()) };
+      let headers = [...transient].reverse().find((f) => f.headers)?.headers ?? { 'retry-after': String(this.cooldownSeconds()) };
+      if (paused) {
+        // The client waits the shorter of the real failure's wait and the first declared reset: hours of a weekly
+        // window must not hide a fault that clears in seconds, nor the other way round.
+        const pauseWait = retryAfterSeconds(this.pauses);
+        const own = Number(headers['retry-after']);
+        if (!Number.isFinite(own) || pauseWait < own) headers = { ...headers, 'retry-after': String(pauseWait) };
+      }
+      const pausedText = paused ? ` Provider usage limit reached on ${pausedConnectionsText(this.pauses)}.` : '';
       // A provider's own 429 keeps its body, so the SDK shows the provider's text; everything else gets the lane's wording.
       const body = rateLimit && status === 429
         ? upstreamErrorBodyFor(protocol, rateLimit.model, 429, rateLimit.body)
-        : errorBody(protocol, status, `${generic}${shown ? ` Last failure: ${shown.text}.` : ''}`);
+        : errorBody(protocol, status, `${generic}${shown ? ` Last failure: ${shown.text}.` : ''}${pausedText}`);
       return { kind: 'block', status, body, headers };
     }
 
@@ -114,17 +140,27 @@ export function exhaustionOf(ctx: ProxyContext): ExhaustionLog {
 }
 
 /**
+ * `retry-after` of a provider 429 that carried none, from the pause the same answer has just set (ROUT-1089): only
+ * when the provider declared its end (quota window or Retry-After), never for a progressive wait.
+ */
+function declaredRetryAfter(model: ModelConfig | undefined): Record<string, string> | undefined {
+  const block = model ? timedBlock(getResilienceStore(), model) : undefined;
+  if (!block || !isDeclaredPause(block)) return undefined;
+  return { 'retry-after': String(retryAfterSeconds([block])) };
+}
+
+/**
  * Records what the last attempt stashed on the context (`attemptError` / `attemptResponse`). Call it
  * before `takeAttemptFailure`, which clears the stash. A local skip (budget, compactor) records nothing.
  */
-export function recordAttemptFailure(ctx: ProxyContext, model?: { provider?: string; connectionLabel?: string }): void {
+export function recordAttemptFailure(ctx: ProxyContext, model?: ModelConfig & { connectionLabel?: string }): void {
   const ar = ctx.attemptResponse;
   const status = ar?.status;
   if (ctx.attemptError === undefined && status === undefined) return;
   const transient = status !== undefined
     ? status === 408 || status === 429 || status >= 500
     : classifyUpstreamError(ctx.attemptError, ar).category !== 'auth';
-  const headers = transient ? retryAfterHeaders(ar?.headers) : undefined;
+  const headers = transient ? (retryAfterHeaders(ar?.headers) ?? (status === 429 ? declaredRetryAfter(model) : undefined)) : undefined;
   const text = status !== undefined ? upstreamErrorText(status, ar?.body) : (describeAttemptFailure(ctx) ?? 'error');
   exhaustionOf(ctx).recordFailure({
     ...(status !== undefined ? { status, body: ar?.body } : {}),

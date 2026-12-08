@@ -17,6 +17,18 @@ const record = (summary?: CallSummary): UsageRecord => ({ id: 'r1', timestamp: '
 const show = (s?: CallSummary) => render(<MemoryRouter><CallSummaryCard record={record(s)} /></MemoryRouter>);
 
 describe('CallSummaryCard (ROUT-1104)', () => {
+  it('a call refused before any model was called says no model was called and why, in words (ROUT-1089)', () => {
+    show(base({
+      decision: { servedModel: 'gpt-4o', changed: false, reason: 'not_served', attempts: 0 },
+      response: { outcome: 'error', error: 'provider_limit_paused', outputTokens: 0, providerMs: 0, routingMs: null, modelId: 'gpt-4o' },
+    }));
+    const decision = screen.getByTestId('summary-decision').textContent ?? '';
+    expect(decision).toContain('No model called: Provider limit: connection paused');
+    expect(decision).not.toContain('gpt-4o');
+    expect(screen.getByTestId('summary-response').textContent).toContain('Provider limit: connection paused');
+    expect(screen.getByTestId('summary-response').textContent).not.toContain('provider_limit_paused');
+  });
+
   it('renders nothing without a summary', () => {
     const { container } = show();
     expect(container.firstChild).toBeNull();

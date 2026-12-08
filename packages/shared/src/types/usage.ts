@@ -7,6 +7,7 @@
  */
 
 import type { OptimizerId } from './optimizers.js';
+import type { UsageAlertsReadout } from './quota-consumption.js';
 
 export const REQUEST_TYPES = ['chat', 'completion', 'embedding', 'rerank', 'image', 'audio'] as const;
 
@@ -231,6 +232,8 @@ export interface CacheQuotaMetrics {
   requestsWithoutTrace: number;
   /** Cache write tokens / requests whose provider reported cache writes. */
   cacheWriteTokensPerMessage: number | null;
+  /** Requests whose provider reported cache writes: the base of `cacheWriteTokensPerMessage`. */
+  requestsWithCacheWrites: number;
   /** Tasks (distinct taskIds of answered client calls). */
   tasks: number;
   /** Answered client calls without a taskId. */
@@ -264,6 +267,8 @@ export interface CacheQuotaSummary {
   total: CacheQuotaMetrics;
   byRouter: Record<string, CacheQuotaMetrics>;
   byModel: Record<string, CacheQuotaMetrics>;
+  /** State of the routers' consumption alerts over the last 60 minutes (ROUT-1275); absent outside the API route. */
+  usageAlerts?: UsageAlertsReadout;
 }
 
 /**

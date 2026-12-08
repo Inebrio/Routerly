@@ -427,7 +427,8 @@ export function ConnectionFormPage() {
           </div>
 
           <div className="form-section">
-            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} />
+            <QuotaSourcesEditor value={quota} onChange={setQuota} readOnly={!canManage} serverErrors={fields.errors}
+              {...(isEditing && id ? { connectionId: id } : {})} />
             {isEditing && id && <QuotaReadings connectionId={id} />}
           </div>
 

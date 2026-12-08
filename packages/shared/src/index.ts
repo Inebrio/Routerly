@@ -351,7 +351,7 @@ export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
 export { USAGE_GROUP_BY } from './types/usage-aggregate.js';
 export type { UsageGroupBy, UsageAggregateFigures, UsageAggregateRow, UsageAggregateResponse } from './types/usage-aggregate.js';
-export type { QuotaConsumptionAlert, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
+export type { QuotaConsumptionAlert, UsageAlertsConfig, UsageAlertStatus, UsageAlertReadout, UsageAlertsReadout, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
 export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
 

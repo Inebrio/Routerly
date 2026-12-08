@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Syötetokenit:",
-        "output": "Tulostetokenit:",
-        "fromCache": "Välimuistista:",
-        "cacheSaved": "({{amount}} säästetty)"
+        "output": "Tulostetokenit:"
       },
       "oneModel": {
         "heading": "Jos kaikki olisi mennyt yhdelle mallille",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Ilmaisen kiintiön ikkuna",
         "freeWindowHint": "Tämän yhteyden ikkuna, jossa ilmainen kiintiö on; „$t(common.routingPolicies.labels.quota-first)“-käytäntö lukee sen. Tyhjä = ei ilmaista kiintiötä.",
-        "freeWindowNone": "Ei mitään"
+        "freeWindowNone": "Ei mitään",
+        "weights": {
+          "title": "Kiintiöpainot",
+          "hint": "Kuinka paljon kunkin lajin token painaa kiintiössä, verrattuna yhteen syötetokeniin. Tyhjä = mallin hinnasta.",
+          "input": "Syöte",
+          "output": "Tuloste",
+          "cacheRead": "Välimuistin luku",
+          "cacheWrite": "Välimuistin kirjoitus",
+          "placeholder": "Mallin hinnasta",
+          "effective": "Tehokkaat painot mallia kohden",
+          "model": "Malli",
+          "unknown": "ei saatavilla",
+          "origin": {
+            "set": "Asetettu tähän yhteyteen",
+            "price": "Mallin hinnasta",
+            "unknown": "Ei hintaa eikä asetettu"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Epävirallinen integraatio: Copilotin rajapintaa ei ole julkisesti dokumentoitu. Varmista, että tilauksesi ja organisaatiosi käytäntö sallivat käytön yhdyskäytävän kautta. Copilot-lisenssi on yhdelle henkilölle.",
@@ -4319,7 +4334,8 @@
         "content_filter": "Sisältösuodatin pysäytti",
         "refusal": "Hylätty",
         "stop_sequence": "Saavutti pysäytysjonon"
-      }
+      },
+      "notServed": "Mallia ei kutsuttu: {{cause}}"
     },
     "breakdown": {
       "label": "Sijoitus kohteittain",
@@ -4334,6 +4350,41 @@
       "loadFailed": "Sijoitusta ei voitu lukea ({{error}}): arvot ovat tuntemattomia.",
       "empty": "Ei kutsuja tällä jaksolla.",
       "tokenRemoved": "Poistettu token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Palveluntarjoajan raja: yhteys tauolla",
+      "no_models_available": "Mallia ei saatavilla",
+      "all_models_excluded_by_policies": "Käytännöt sulkivat pois kaikki mallit"
+    }
+  },
+  "cacheQuota": {
+    "title": "Välimuisti ja kiintiö",
+    "hint": "Mitattu jakson ja suodattimien kutsuista, kunkin yhteyden kiintiöpainoilla. Mitään ei arvioida tässä.",
+    "noValue": "ei saatavilla",
+    "hitRate": "Välimuistin osumaprosentti",
+    "hitRateSaved": "{{tokens}} syötetokenia välimuistista, {{saved}} säästetty",
+    "hitRateTokens": "Välimuistista palvellut syötetokenit",
+    "noCacheData": "Yksikään kutsu ei raportoinut välimuistitietoja",
+    "cacheWrites": "Välimuistikirjoitukset viestiä kohden",
+    "cacheWritesSub": "Välimuistitokenit kirjoitettuna pyyntöä kohden, joka kirjoitti jotakin",
+    "switches": "Mallinvaihdot tehtävää kohden",
+    "switchesSub": "Mallinvaihdot keskimäärin saman tehtävän kutsujen välillä",
+    "routing": "Reitityskutsut pyyntöä kohden",
+    "routingSub": "Reitityskutsut liitettynä kuhunkin pyyntöön jäljityksen kautta",
+    "quotaHour": "Kiintiötokenit, viimeinen tunti",
+    "peakHour": "Huippu {{tokens}} kello {{hour}} UTC",
+    "noPeakHour": "Ei kiintiökutsuja jaksolla",
+    "share": "{{share}} yhteyden kiintiöstä",
+    "excluded": "{{count}} kutsua jätetty kiintiön ulkopuolelle: ei painoa, tuntemattomia tokeneita tai tuntematon malli",
+    "noQuota": "Mikään malli ei kuluttanut kiintiötä tällä jaksolla.",
+    "passthrough": "Tämä reititin välittää vastaukset lukematta niitä: välimuistia ja kiintiötä ei mitata.",
+    "table": {
+      "model": "Malli",
+      "hitRate": "Osumaprosentti",
+      "cacheWrites": "Välimuistikirjoitukset",
+      "switches": "Mallinvaihdot",
+      "routing": "Reitityskutsut",
+      "quotaHour": "Kiintiötokenit (viimeinen tunti)"
     }
   },
   "timeline": {
@@ -5779,7 +5830,11 @@
         "provider": "Palveluntarjoajan ilmoittama palautus",
         "retry-after": "Retry-After palveluntarjoajalta",
         "backoff": "Kasvava odotus"
-      }
+      },
+      "exhaustedTitle": "Mallia ei saatavilla: palveluntarjoajan raja",
+      "resetsAt": "Nollautuu klo",
+      "retryAfter": "Asiakkaalle lähetetty Retry-After: {{seconds}} s",
+      "clientMessage": "Viesti asiakkaalle"
     }
   }
 }

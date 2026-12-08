@@ -209,6 +209,10 @@ The **Period** filter (date range picker) works independently of Live mode. You 
 
 ---
 
+## Cache and quota {#cache-quota}
+
+Under the savings chart, **Cache and quota** (ROUT-1137) shows the measures of the filtered window: cache hit rate, cache writes per message, model changes per task, routing calls per request and, when a model draws on a quota, the quota tokens of the last hour with the peak hour and, for one router, its share of the connection quota. One row per model follows. It uses the router, model and period filters of the page, and the same definitions as the router Dashboard tab and the API (`cacheQuota=1`). A filter on passthrough routers only shows that the answers are not read, so nothing is measured.
+
 ## Exporting usage data
 
 Usage data is stored in `~/.routerly/data/usage.json` as newline-delimited JSON. You can process it with any standard tool:

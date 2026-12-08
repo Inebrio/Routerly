@@ -110,6 +110,7 @@ describe('mcp module', () => {
         'list_errors',
         'get_request',
         'set_router_quota_consumption_alert',
+        'set_usage_alerts',
         'get_router_cache_settings',
         'set_router_cache_settings',
         'set_auxiliary_requests',

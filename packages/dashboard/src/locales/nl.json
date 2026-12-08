@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Invoertokens:",
-        "output": "Uitvoertokens:",
-        "fromCache": "Uit cache:",
-        "cacheSaved": "({{amount}} bespaard)"
+        "output": "Uitvoertokens:"
       },
       "oneModel": {
         "heading": "Als alles naar één model was gegaan",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Venster van het gratis quotum",
         "freeWindowHint": "Venster van deze verbinding met het gratis quotum, gelezen door het beleid \"$t(common.routingPolicies.labels.quota-first)\". Leeg = geen gratis quotum.",
-        "freeWindowNone": "Geen"
+        "freeWindowNone": "Geen",
+        "weights": {
+          "title": "Quotagewichten",
+          "hint": "Hoeveel een token van elke soort telt voor de quota, ten opzichte van een invoertoken. Leeg = uit de modelprijs.",
+          "input": "Invoer",
+          "output": "Uitvoer",
+          "cacheRead": "Cache lezen",
+          "cacheWrite": "Cache schrijven",
+          "placeholder": "Uit de modelprijs",
+          "effective": "Effectieve gewichten per model",
+          "model": "Model",
+          "unknown": "n.v.t.",
+          "origin": {
+            "set": "Ingesteld op deze verbinding",
+            "price": "Uit de modelprijs",
+            "unknown": "Geen prijs en niet ingesteld"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Onofficiële integratie: de Copilot-API is niet openbaar gedocumenteerd. Controleer of je abonnement en het beleid van je organisatie gebruik via een gateway toestaan. Een Copilot-licentie is voor één persoon.",
@@ -4319,7 +4334,8 @@
         "content_filter": "Gestopt door een inhoudsfilter",
         "refusal": "Geweigerd",
         "stop_sequence": "Stopreeks bereikt"
-      }
+      },
+      "notServed": "Geen model aangeroepen: {{cause}}"
     },
     "breakdown": {
       "label": "Ranglijst per",
@@ -4334,6 +4350,41 @@
       "loadFailed": "De ranglijst kon niet worden gelezen ({{error}}): de waarden zijn onbekend.",
       "empty": "Geen aanroepen in deze periode.",
       "tokenRemoved": "Verwijderde token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limiet van de provider: verbinding gepauzeerd",
+      "no_models_available": "Geen model beschikbaar",
+      "all_models_excluded_by_policies": "Alle modellen uitgesloten door het beleid"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache en quota",
+    "hint": "Gemeten op de aanroepen van de periode en de filters, met de quotagewichten van elke verbinding. Hier wordt niets geschat.",
+    "noValue": "n.v.t.",
+    "hitRate": "Trefferpercentage van de cache",
+    "hitRateSaved": "{{tokens}} invoertokens uit de cache, {{saved}} bespaard",
+    "hitRateTokens": "Invoertokens geleverd door de cache",
+    "noCacheData": "Geen aanroep meldde cachegegevens",
+    "cacheWrites": "Cacheschrijfacties per bericht",
+    "cacheWritesSub": "Cachetokens geschreven per verzoek dat er schreef",
+    "switches": "Modelwisselingen per taak",
+    "switchesSub": "Gemiddelde modelwisselingen tussen de aanroepen van een taak",
+    "routing": "Routeringsaanroepen per verzoek",
+    "routingSub": "Routeringsaanroepen per verzoek gekoppeld via de trace",
+    "quotaHour": "Quotatokens, laatste uur",
+    "peakHour": "Piek van {{tokens}} om {{hour}} UTC",
+    "noPeakHour": "Geen quotaaanroep in de periode",
+    "share": "{{share}} van de quota van de verbinding",
+    "excluded": "{{count}} aanroepen buiten de quota: zonder gewicht, onbekende tokens of onbekend model",
+    "noQuota": "Geen enkel model verbruikte quota in deze periode.",
+    "passthrough": "Deze router stuurt antwoorden door zonder ze te lezen: cache en quota worden niet gemeten.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Trefferpercentage",
+      "cacheWrites": "Cacheschrijfacties",
+      "switches": "Modelwisselingen",
+      "routing": "Routeringsaanroepen",
+      "quotaHour": "Quotatokens (laatste uur)"
     }
   },
   "timeline": {
@@ -5779,7 +5830,11 @@
         "provider": "Herstel zoals opgegeven door de provider",
         "retry-after": "Retry-After van de aanbieder",
         "backoff": "Progressieve wachttijd"
-      }
+      },
+      "exhaustedTitle": "Geen model beschikbaar: limiet van de provider",
+      "resetsAt": "Herstel om",
+      "retryAfter": "Retry-After naar de client gestuurd: {{seconds}} s",
+      "clientMessage": "Bericht aan de client"
     }
   }
 }

@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "Innskrevne tokens:",
-        "output": "Utskrevne tokens:",
-        "fromCache": "Fra hurtiglager:",
-        "cacheSaved": "({{amount}} sparet)"
+        "output": "Utskrevne tokens:"
       },
       "oneModel": {
         "heading": "Hvis alt hadde gått til en modell",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "Vindu for gratis kvote",
         "freeWindowHint": "Vindu på denne tilkoblingen med den gratis kvoten, lest av policyen „$t(common.routingPolicies.labels.quota-first)“. Tomt = ingen gratis kvote.",
-        "freeWindowNone": "Ingen"
+        "freeWindowNone": "Ingen",
+        "weights": {
+          "title": "Kvotevekter",
+          "hint": "Hvor mye ett token av hver type teller i kvoten, sammenlignet med ett inndatatoken. Tomt = fra modellprisen.",
+          "input": "Inndata",
+          "output": "Utdata",
+          "cacheRead": "Cachelesing",
+          "cacheWrite": "Cacheskriving",
+          "placeholder": "Fra modellprisen",
+          "effective": "Effektive vekter per modell",
+          "model": "Modell",
+          "unknown": "ikke tilgj.",
+          "origin": {
+            "set": "Satt på denne tilkoblingen",
+            "price": "Fra modellprisen",
+            "unknown": "Ingen pris og ikke satt"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Uoffisiell integrasjon: Copilot-API-et er ikke offentlig dokumentert. Kontroller at abonnementet ditt og organisasjonens retningslinjer tillater bruk via en gateway. En Copilot-lisens er for én person.",
@@ -4319,7 +4334,8 @@
         "content_filter": "Stoppet av et innholdsfilter",
         "refusal": "Avvist",
         "stop_sequence": "Nådde en stoppsekvens"
-      }
+      },
+      "notServed": "Ingen modell kalt: {{cause}}"
     },
     "breakdown": {
       "label": "Rangering etter",
@@ -4334,6 +4350,41 @@
       "loadFailed": "Rangeringen kunne ikke leses ({{error}}): verdiene er ukjente.",
       "empty": "Ingen kall i denne perioden.",
       "tokenRemoved": "Fjernet token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Leverandørens grense: tilkoblingen satt på pause",
+      "no_models_available": "Ingen modell tilgjengelig",
+      "all_models_excluded_by_policies": "Alle modeller utelukket av policyene"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache og kvote",
+    "hint": "Målt på anropene i perioden og filtrene, med kvotevektene for hver tilkobling. Ingenting er estimert her.",
+    "noValue": "ikke tilgj.",
+    "hitRate": "Treffrate for cachen",
+    "hitRateSaved": "{{tokens}} inndatatokens fra cachen, {{saved}} spart",
+    "hitRateTokens": "Inndatatokens levert fra cachen",
+    "noCacheData": "Ingen anrop har rapportert cachedata",
+    "cacheWrites": "Cacheskrivinger per melding",
+    "cacheWritesSub": "Cachetokens skrevet per forespørsel som skrev noen",
+    "switches": "Modellbytter per oppgave",
+    "switchesSub": "Gjennomsnittlige modellbytter mellom anropene i en oppgave",
+    "routing": "Rutinganrop per forespørsel",
+    "routingSub": "Rutinganrop koblet til hver forespørsel via sporingen",
+    "quotaHour": "Kvotetokens, siste time",
+    "peakHour": "Topp på {{tokens}} kl. {{hour}} UTC",
+    "noPeakHour": "Ingen kvoteanrop i perioden",
+    "share": "{{share}} av tilkoblingens kvote",
+    "excluded": "{{count}} anrop utenfor kvoten: uten vekt, ukjente tokens eller ukjent modell",
+    "noQuota": "Ingen modell brukte kvote i perioden.",
+    "passthrough": "Denne ruteren videresender svar uten å lese dem: cache og kvote måles ikke.",
+    "table": {
+      "model": "Modell",
+      "hitRate": "Treffrate",
+      "cacheWrites": "Cacheskrivinger",
+      "switches": "Modellbytter",
+      "routing": "Rutinganrop",
+      "quotaHour": "Kvotetokens (siste time)"
     }
   },
   "timeline": {
@@ -5779,7 +5830,11 @@
         "provider": "Gjenoppretting angitt av leverandøren",
         "retry-after": "Prøv igjen etter leverandøren",
         "backoff": "Gradvis ventetid"
-      }
+      },
+      "exhaustedTitle": "Ingen modell tilgjengelig: leverandørens grense",
+      "resetsAt": "Tilbakestilles kl.",
+      "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
+      "clientMessage": "Melding til klienten"
     }
   }
 }

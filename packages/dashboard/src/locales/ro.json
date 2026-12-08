@@ -2113,9 +2113,7 @@
       },
       "tokens": {
         "input": "Jetoane de intrare:",
-        "output": "Jetoane de ieșire:",
-        "fromCache": "Din cache:",
-        "cacheSaved": "({{amount}} salvat)"
+        "output": "Jetoane de ieșire:"
       },
       "oneModel": {
         "heading": "Dacă totul ar fi mers la un model",
@@ -2926,7 +2924,24 @@
         },
         "freeWindow": "Fereastra cotei gratuite",
         "freeWindowHint": "Fereastra acestei conexiuni care conține cota gratuită, citită de politica „$t(common.routingPolicies.labels.quota-first)”. Gol = fără cotă gratuită.",
-        "freeWindowNone": "Niciuna"
+        "freeWindowNone": "Niciuna",
+        "weights": {
+          "title": "Ponderi de cotă",
+          "hint": "Cât cântărește un token de fiecare tip în cotă, față de un token de intrare. Gol = din prețul modelului.",
+          "input": "Intrare",
+          "output": "Ieșire",
+          "cacheRead": "Citire din cache",
+          "cacheWrite": "Scriere în cache",
+          "placeholder": "Din prețul modelului",
+          "effective": "Ponderi efective pe model",
+          "model": "Model",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Setat pe această conexiune",
+            "price": "Din prețul modelului",
+            "unknown": "Fără preț și nesetat"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integrare neoficială: API-ul Copilot nu este documentat public. Verificați că planul și politica organizației permit utilizarea printr-un gateway. O licență Copilot este pentru o singură persoană.",
@@ -4320,7 +4335,8 @@
         "content_filter": "Oprit de un filtru de conținut",
         "refusal": "Refuzat",
         "stop_sequence": "A atins o secvență de oprire"
-      }
+      },
+      "notServed": "Niciun model apelat: {{cause}}"
     },
     "breakdown": {
       "label": "Clasament după",
@@ -4335,6 +4351,41 @@
       "loadFailed": "Clasamentul nu a putut fi citit ({{error}}): valorile sunt necunoscute.",
       "empty": "Niciun apel în această perioadă.",
       "tokenRemoved": "Token eliminat"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limita furnizorului: conexiune în pauză",
+      "no_models_available": "Niciun model disponibil",
+      "all_models_excluded_by_policies": "Toate modelele excluse de politici"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache și cotă",
+    "hint": "Măsurat pe apelurile perioadei și ale filtrelor, cu ponderile de cotă ale fiecărei conexiuni. Nimic nu este estimat aici.",
+    "noValue": "n/d",
+    "hitRate": "Rata de succes a cache-ului",
+    "hitRateSaved": "{{tokens}} tokeni de intrare din cache, {{saved}} economisiți",
+    "hitRateTokens": "Tokeni de intrare serviți din cache",
+    "noCacheData": "Niciun apel nu a raportat date de cache",
+    "cacheWrites": "Scrieri în cache pe mesaj",
+    "cacheWritesSub": "Tokeni scriși în cache per cerere care a scris ceva",
+    "switches": "Schimbări de model pe sarcină",
+    "switchesSub": "Schimbări medii de model între apelurile unei sarcini",
+    "routing": "Apeluri de rutare per cerere",
+    "routingSub": "Apeluri de rutare asociate fiecărei cereri prin trace",
+    "quotaHour": "Tokeni de cotă, ultima oră",
+    "peakHour": "Vârf de {{tokens}} la {{hour}} UTC",
+    "noPeakHour": "Niciun apel de cotă în perioadă",
+    "share": "{{share}} din cota conexiunii",
+    "excluded": "{{count}} apeluri excluse din cotă: fără pondere, tokeni necunoscuți sau model necunoscut",
+    "noQuota": "Niciun model nu a consumat cotă în această perioadă.",
+    "passthrough": "Acest router transmite răspunsurile fără să le citească: cache-ul și cota nu sunt măsurate.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Rata de succes",
+      "cacheWrites": "Scrieri în cache",
+      "switches": "Schimbări de model",
+      "routing": "Apeluri de rutare",
+      "quotaHour": "Tokeni de cotă (ultima oră)"
     }
   },
   "timeline": {
@@ -5780,7 +5831,11 @@
         "provider": "Restabilire declarată de furnizor",
         "retry-after": "Retry-After de la furnizor",
         "backoff": "Așteptare progresivă"
-      }
+      },
+      "exhaustedTitle": "Niciun model disponibil: limita furnizorului",
+      "resetsAt": "Resetare la",
+      "retryAfter": "Retry-After trimis clientului: {{seconds}} s",
+      "clientMessage": "Mesaj către client"
     }
   }
 }

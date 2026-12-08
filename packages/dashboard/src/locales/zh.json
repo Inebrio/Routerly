@@ -2112,9 +2112,7 @@
       },
       "tokens": {
         "input": "输入令牌:",
-        "output": "输出令牌:",
-        "fromCache": "来自缓存:",
-        "cacheSaved": "({{amount}} 已保存)"
+        "output": "输出令牌:"
       },
       "oneModel": {
         "heading": "如果全部转到一个模型",
@@ -2925,7 +2923,24 @@
         },
         "freeWindow": "免费额度窗口",
         "freeWindowHint": "此连接中承载免费额度的窗口，由「$t(common.routingPolicies.labels.quota-first)」策略读取。留空 = 无免费额度。",
-        "freeWindowNone": "无"
+        "freeWindowNone": "无",
+        "weights": {
+          "title": "配额权重",
+          "hint": "每种类型的一个令牌相对于一个输入令牌在配额中的权重。留空 = 使用模型价格。",
+          "input": "输入",
+          "output": "输出",
+          "cacheRead": "缓存读取",
+          "cacheWrite": "缓存写入",
+          "placeholder": "来自模型价格",
+          "effective": "各模型的生效权重",
+          "model": "模型",
+          "unknown": "无数据",
+          "origin": {
+            "set": "在此连接上设置",
+            "price": "来自模型价格",
+            "unknown": "无价格且未设置"
+          }
+        }
       },
       "copilot": {
         "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",
@@ -4319,7 +4334,8 @@
         "content_filter": "被内容过滤器停止",
         "refusal": "已拒绝",
         "stop_sequence": "达到停止序列"
-      }
+      },
+      "notServed": "未调用任何模型：{{cause}}"
     },
     "breakdown": {
       "label": "排名依据",
@@ -4334,6 +4350,41 @@
       "loadFailed": "无法读取排名（{{error}}）：数值未知。",
       "empty": "此时段没有调用。",
       "tokenRemoved": "已移除的令牌"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "提供商限额：连接已暂停",
+      "no_models_available": "无可用模型",
+      "all_models_excluded_by_policies": "所有模型均被策略排除"
+    }
+  },
+  "cacheQuota": {
+    "title": "缓存与配额",
+    "hint": "按时段和筛选条件内的调用统计，使用每个连接的配额权重。此处不做任何估算。",
+    "noValue": "无数据",
+    "hitRate": "缓存命中率",
+    "hitRateSaved": "缓存提供输入 {{tokens}} 个令牌，节省 {{saved}}",
+    "hitRateTokens": "缓存提供的输入令牌",
+    "noCacheData": "没有调用报告缓存数据",
+    "cacheWrites": "每条消息的缓存写入",
+    "cacheWritesSub": "每个有写入的请求写入缓存的令牌数",
+    "switches": "每个任务的模型切换次数",
+    "switchesSub": "同一任务各次调用之间平均的模型切换次数",
+    "routing": "每个请求的路由调用次数",
+    "routingSub": "通过追踪与每个请求关联的路由调用",
+    "quotaHour": "配额令牌，最近一小时",
+    "peakHour": "{{hour}} UTC 的峰值 {{tokens}}",
+    "noPeakHour": "该时段内没有配额调用",
+    "share": "连接配额的 {{share}}",
+    "excluded": "{{count}} 次调用未计入配额：无权重、令牌未知或模型未知",
+    "noQuota": "该时段内没有模型使用配额。",
+    "passthrough": "该路由器不读取即转发响应，因此不统计缓存和配额。",
+    "table": {
+      "model": "模型",
+      "hitRate": "命中率",
+      "cacheWrites": "缓存写入",
+      "switches": "模型切换",
+      "routing": "路由调用",
+      "quotaHour": "配额令牌（最近一小时）"
     }
   },
   "timeline": {
@@ -5779,7 +5830,11 @@
         "provider": "由提供商声明的来源",
         "retry-after": "来自提供商的 Retry-After",
         "backoff": "渐进式等待"
-      }
+      },
+      "exhaustedTitle": "无可用模型：提供商限额",
+      "resetsAt": "重置时间",
+      "retryAfter": "发送给客户端的 Retry-After：{{seconds}} 秒",
+      "clientMessage": "发给客户端的消息"
     }
   }
 }

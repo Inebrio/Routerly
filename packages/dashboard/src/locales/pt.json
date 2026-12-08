@@ -2113,9 +2113,7 @@
       },
       "tokens": {
         "input": "Tokens de entrada:",
-        "output": "Tokens de saída:",
-        "fromCache": "Do cache:",
-        "cacheSaved": "({{amount}} economizado)"
+        "output": "Tokens de saída:"
       },
       "oneModel": {
         "heading": "Se tudo tivesse ido para um modelo",
@@ -2926,7 +2924,24 @@
         },
         "freeWindow": "Janela da quota gratuita",
         "freeWindowHint": "Janela desta ligação que contém a quota gratuita, lida pela política «$t(common.routingPolicies.labels.quota-first)». Vazio = sem quota gratuita.",
-        "freeWindowNone": "Nenhuma"
+        "freeWindowNone": "Nenhuma",
+        "weights": {
+          "title": "Pesos de quota",
+          "hint": "Quanto pesa um token de cada tipo na quota, em relação a um token de entrada. Vazio = pelo preço do modelo.",
+          "input": "Entrada",
+          "output": "Saída",
+          "cacheRead": "Leitura da cache",
+          "cacheWrite": "Escrita na cache",
+          "placeholder": "Pelo preço do modelo",
+          "effective": "Pesos efetivos por modelo",
+          "model": "Modelo",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Definido nesta ligação",
+            "price": "Pelo preço do modelo",
+            "unknown": "Sem preço e não definido"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integração não oficial: a API do Copilot não está documentada publicamente. Confirme que o seu plano e a política da sua organização permitem a utilização através de um gateway. Uma licença do Copilot é para uma só pessoa.",
@@ -4320,7 +4335,8 @@
         "content_filter": "Parado por um filtro de conteúdo",
         "refusal": "Recusado",
         "stop_sequence": "Atingiu uma sequência de paragem"
-      }
+      },
+      "notServed": "Nenhum modelo chamado: {{cause}}"
     },
     "breakdown": {
       "label": "Classificação por",
@@ -4335,6 +4351,41 @@
       "loadFailed": "Não foi possível ler a classificação ({{error}}): os valores são desconhecidos.",
       "empty": "Sem chamadas neste período.",
       "tokenRemoved": "Token removido"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite do fornecedor: ligação em pausa",
+      "no_models_available": "Nenhum modelo disponível",
+      "all_models_excluded_by_policies": "Todos os modelos excluídos pelas políticas"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache e quota",
+    "hint": "Medido nas chamadas do período e dos filtros, com os pesos de quota de cada ligação. Aqui nada é estimado.",
+    "noValue": "n/d",
+    "hitRate": "Taxa de acerto da cache",
+    "hitRateSaved": "{{tokens}} tokens de entrada da cache, {{saved}} poupados",
+    "hitRateTokens": "Tokens de entrada servidos pela cache",
+    "noCacheData": "Nenhuma chamada reportou dados de cache",
+    "cacheWrites": "Escritas na cache por mensagem",
+    "cacheWritesSub": "Tokens de cache escritos por pedido que escreveu algum",
+    "switches": "Mudanças de modelo por tarefa",
+    "switchesSub": "Mudanças de modelo em média entre as chamadas de uma tarefa",
+    "routing": "Chamadas de encaminhamento por pedido",
+    "routingSub": "Chamadas de encaminhamento associadas a cada pedido por trace",
+    "quotaHour": "Tokens de quota, última hora",
+    "peakHour": "Pico de {{tokens}} às {{hour}} UTC",
+    "noPeakHour": "Nenhuma chamada de quota no período",
+    "share": "{{share}} da quota da ligação",
+    "excluded": "{{count}} chamadas fora da quota: sem peso, tokens desconhecidos ou modelo desconhecido",
+    "noQuota": "Nenhum modelo consumiu quota neste período.",
+    "passthrough": "Este router encaminha as respostas sem as ler: a cache e a quota não são medidas.",
+    "table": {
+      "model": "Modelo",
+      "hitRate": "Taxa de acerto",
+      "cacheWrites": "Escritas na cache",
+      "switches": "Mudanças de modelo",
+      "routing": "Chamadas de encaminhamento",
+      "quotaHour": "Tokens de quota (última hora)"
     }
   },
   "timeline": {
@@ -5780,7 +5831,11 @@
         "provider": "Restaurado conforme declarado pelo provedor",
         "retry-after": "Retry-After do provedor",
         "backoff": "Espera progressiva"
-      }
+      },
+      "exhaustedTitle": "Nenhum modelo disponível: limite do fornecedor",
+      "resetsAt": "Reposição às",
+      "retryAfter": "Retry-After enviado ao cliente: {{seconds}} s",
+      "clientMessage": "Mensagem ao cliente"
     }
   }
 }
