@@ -32,7 +32,7 @@ const mockGetChannels = vi.mocked(getNotificationChannels as () => Promise<unkno
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { useAuth } from '../../AuthContext';
 
-// The tab has two folds: the general Advanced settings and the consumption alerts' one (ROUT-1276).
+// Advanced settings of the tab, scoped by test id: the auxiliary requests section has a fold of its own.
 const generalAdvanced = () => within(screen.getByTestId('advanced-settings')).getByRole('button', { name: /Advanced settings/i });
 const findGeneralAdvanced = async () => within(await screen.findByTestId('advanced-settings')).getByRole('button', { name: /Advanced settings/i });
 const mockUseAuth = vi.mocked(useAuth);
@@ -283,8 +283,8 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } })));
   });
 
-  // The alerts' own fold (ROUT-1276); opens it only when closed, as it may have opened by itself.
-  const alertsFold = async () => within(await screen.findByTestId('usage-alerts-advanced')).getByRole('button', { name: /Advanced settings/i });
+  // Opens Advanced settings only when closed: a switched-on alert without threshold opens it by itself (ROUT-1276).
+  const alertsFold = findGeneralAdvanced;
   const openAdvanced = async () => {
     const b = await alertsFold();
     if (b.getAttribute('aria-expanded') !== 'true') await userEvent.click(b);
@@ -354,7 +354,6 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     allow('notification:write');
     renderTab({ ...mockRouter, quotaConsumptionAlert: { tokensPerHour: 500, enabled: true } });
     await openAdvanced();
-    await userEvent.click(await findGeneralAdvanced());
     expect(screen.getByRole('switch', { name: /Quota token alert/i })).toBeDisabled();
     expect(screen.getByLabelText('Tokens per hour')).toBeDisabled();
     // Every switch of the tab reads as locked, the ones in Advanced settings included (ROUT-1064).
@@ -427,6 +426,7 @@ describe('RouterGeneralTab — Advanced settings toggle', () => {
     allow('notification:write');
     renderTab({ ...mockRouter, usageAlerts: { cacheWrites: { enabled: true, maxTokensPerMessage: 3000 } } });
     expect(await screen.findByRole('switch', { name: /Cache writes per message/i })).toBeDisabled();
+    await openAdvanced();
     expect(screen.getByLabelText('Cache write tokens per message')).toBeDisabled();
   });
 
@@ -643,7 +643,6 @@ describe('router cache and price inhibitions (ROUT-1071)', () => {
   it('does not take the focus back when a refused save reopens the section', async () => {
     allow('router:write', 'optimizers:manage');
     renderTab(mockRouter, '#cache-price');
-    await userEvent.click(within(await screen.findByTestId('usage-alerts-advanced')).getByRole('button', { name: /Advanced settings/i }));
     await userEvent.type(await screen.findByLabelText('Tokens per hour'), '0');
     await userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
     expect(screen.getByLabelText('Tokens per hour')).toHaveAttribute('aria-invalid', 'true');

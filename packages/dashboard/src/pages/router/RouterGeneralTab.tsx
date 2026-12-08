@@ -198,6 +198,17 @@ export function RouterGeneralTab() {
   }
 
   if (!router) return null;
+    const alertSwitches = [
+      { key: 'quotaAlertEnabled', label: 'routers.general.form.quotaAlert', hint: 'routers.general.form.quotaAlertHint' },
+      { key: 'rateEnabled', label: 'routers.general.form.usageAlerts.rateToggle', hint: 'routers.general.form.usageAlerts.rateHint' },
+      { key: 'cacheEnabled', label: 'routers.general.form.usageAlerts.cacheToggle', hint: 'routers.general.form.usageAlerts.cacheHint' },
+    ] as const;
+    const thresholds = [
+      { key: 'quotaAlertTokens', on: form.quotaAlertEnabled, label: 'routers.general.form.quotaAlertTokens', invalid: 'routers.general.form.quotaAlertTokensInvalid' },
+      { key: 'rateTokens', on: form.rateEnabled, label: 'routers.general.form.usageAlerts.rateTokens', invalid: 'routers.general.form.usageAlerts.rateTokensInvalid' },
+      { key: 'cacheTokens', on: form.cacheEnabled, label: 'routers.general.form.usageAlerts.cacheTokens', invalid: 'routers.general.form.usageAlerts.cacheTokensInvalid' },
+    ] as const;
+  const alertNeedsThreshold = alertError.fields.length > 0 || thresholds.some(x => x.on && form[x.key].trim() === '');
   const KindIcon = KIND_ICON[router.kind ?? 'router'];
 
   return (
@@ -275,19 +286,8 @@ export function RouterGeneralTab() {
           </>
         )}
 
-        {/* ROUT-1138: the three consumption alerts in one place; switches in view, thresholds folded (L13). */}
-        {(router.kind ?? 'router') === 'router' && (() => {
-          const alertSwitches = [
-            { key: 'quotaAlertEnabled', label: 'routers.general.form.quotaAlert', hint: 'routers.general.form.quotaAlertHint' },
-            { key: 'rateEnabled', label: 'routers.general.form.usageAlerts.rateToggle', hint: 'routers.general.form.usageAlerts.rateHint' },
-            { key: 'cacheEnabled', label: 'routers.general.form.usageAlerts.cacheToggle', hint: 'routers.general.form.usageAlerts.cacheHint' },
-          ] as const;
-          const thresholds = [
-            { key: 'quotaAlertTokens', on: form.quotaAlertEnabled, label: 'routers.general.form.quotaAlertTokens', invalid: 'routers.general.form.quotaAlertTokensInvalid' },
-            { key: 'rateTokens', on: form.rateEnabled, label: 'routers.general.form.usageAlerts.rateTokens', invalid: 'routers.general.form.usageAlerts.rateTokensInvalid' },
-            { key: 'cacheTokens', on: form.cacheEnabled, label: 'routers.general.form.usageAlerts.cacheTokens', invalid: 'routers.general.form.usageAlerts.cacheTokensInvalid' },
-          ] as const;
-          return (
+        {/* ROUT-1138: the three consumption alerts in one place; switches in view, thresholds in Advanced settings (L13). */}
+        {(router.kind ?? 'router') === 'router' && (
             <div className="form-group" data-testid="usage-alerts">
               <label className="form-label">{t('routers.general.form.usageAlerts.title')}</label>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
@@ -305,33 +305,15 @@ export function RouterGeneralTab() {
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>{t(s.hint)}</p>
                   </div>
                 ))}
-                {/* Opens by itself when a switched-on alert has no threshold, or a threshold was refused. */}
-                <AdvancedSettings
-                  key={alertError.attempt}
-                  testId="usage-alerts-advanced"
-                  forceOpen={alertError.fields.length > 0 || thresholds.some(x => x.on && form[x.key].trim() === '')}
-                >
-                  {thresholds.map(x => (
-                    <FormField key={x.key} label={t(x.label)} error={alertError.fields.includes(x.key) ? t(x.invalid) : undefined}>
-                      {/* step any: the refusal is ours, translated and under the field, not the browser's bubble. */}
-                      <input
-                        className="form-input"
-                        type="number"
-                        step="any"
-                        value={form[x.key]}
-                        onChange={e => { const v = e.target.value; clearAlertError(x.key); setForm(f => ({ ...f, [x.key]: v })); }}
-                      />
-                    </FormField>
-                  ))}
-                </AdvancedSettings>
               </ReadOnlyFieldset>
             </div>
-          );
-        })()}
+        )}
 
         {/* An inhibition saved on is not a default: it must be in view (as in the Compactor tab). */}
+        {/* Also opens by itself when a switched-on alert has no threshold, or a threshold was refused. */}
         <AdvancedSettings
-          forceOpen={((router.kind ?? 'router') === 'router' && (focusCacheLimits || router.inhibitCacheRewrites === true || router.inhibitCostlierModels === true))}
+          key={alertError.attempt}
+          forceOpen={((router.kind ?? 'router') === 'router' && (alertNeedsThreshold || focusCacheLimits || router.inhibitCacheRewrites === true || router.inhibitCostlierModels === true))}
         >
             <ReadOnlyFieldset readOnly={!canWrite}>
             <div style={{ marginTop: 16 }}>
@@ -429,12 +411,25 @@ export function RouterGeneralTab() {
                   canWrite={canWrite}
                   canManageOptimizers={canManageOptimizers}
                   /* Only on arrival: a refused save remounts the section and must not move the focus. */
-                  focus={focusCacheLimits}
+                  focus={focusCacheLimits && alertError.attempt === 0}
                 />
               )}
 
               <ReadOnlyFieldset readOnly={!canWrite}>
               <div>
+              {(router.kind ?? 'router') === 'router' && thresholds.map(x => (
+                <FormField key={x.key} label={t(x.label)} error={alertError.fields.includes(x.key) ? t(x.invalid) : undefined}>
+                  {/* step any: the refusal is ours, translated and under the field, not the browser's bubble. */}
+                  <input
+                    className="form-input"
+                    type="number"
+                    step="any"
+                    value={form[x.key]}
+                    onChange={e => { const v = e.target.value; clearAlertError(x.key); setForm(f => ({ ...f, [x.key]: v })); }}
+                  />
+                </FormField>
+              ))}
+
               {channels.length > 0 && (
                 <div className="form-group">
                   <label className="form-label">{t('routers.general.form.notificationChannels')}</label>
