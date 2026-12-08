@@ -296,11 +296,20 @@ function mergeIntoIncident(incident: NotificationInboxItem, item: NotificationIn
   }
 }
 
+/** Appends run one at a time: two events raised together (a threshold and an exhaustion) would otherwise read the same list and drop one. */
+let inboxAppends: Promise<void> = Promise.resolve();
+
 /**
  * Append one item to the inbox file, trimming to retention bounds (#91).
  * An item carrying a trace ID folds into that incident's item instead (T50).
  */
-export async function appendToInbox(item: NotificationInboxItem): Promise<void> {
+export function appendToInbox(item: NotificationInboxItem): Promise<void> {
+  const run = inboxAppends.then(() => appendNow(item));
+  inboxAppends = run.catch(() => {});
+  return run;
+}
+
+async function appendNow(item: NotificationInboxItem): Promise<void> {
   const existing = await readConfig('notifications');
   const incident = item.traceId
     ? findOpenIncident(existing, item.traceId, item.timestamp)
