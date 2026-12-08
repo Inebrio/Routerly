@@ -603,6 +603,17 @@ describe('set_usage_alerts and the consumption alerts read back (ROUT-1275)', ()
     untouched()
   })
 
+  it('off without a saved threshold is no alert, not an error; a null threshold is refused', async () => {
+    const off = await call('admin-write', SET, { routerId: 'support', cacheWrites: { enabled: false } })
+    expect(off.isError).toBe(false)
+    expect(alertsOf('support')).toBeUndefined()
+    await call('admin-write', SET, { routerId: 'support', quotaRate: { enabled: true, maxTokensPerHour: 500 } })
+    const nulled = await call('admin-write', SET, { routerId: 'support', quotaRate: { enabled: true, maxTokensPerHour: null } })
+    expect(nulled.isError).toBe(true)
+    expect(nulled.text).toContain('usageAlerts.quotaRate.maxTokensPerHour')
+    expect(alertsOf('support')).toEqual({ quotaRate: { enabled: true, maxTokensPerHour: 500 } })
+  })
+
   it('refuses a router of another kind and writes nothing', async () => {
     routers[0]!['kind'] = 'orchestrator'
     const res = await call('admin-write', SET, { routerId: 'support', quotaRate: { enabled: true, maxTokensPerHour: 1 } })

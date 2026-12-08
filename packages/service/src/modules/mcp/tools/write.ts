@@ -427,9 +427,15 @@ export const setUsageAlertsTool: McpToolEntry = {
       if (typeof asked !== 'object' || Array.isArray(asked)) { next[alert] = asked; continue }
       const key = USAGE_ALERT_THRESHOLDS[alert]
       const a = asked as Record<string, unknown>
-      const threshold = a[key] ?? saved?.[key]
-      if (threshold === undefined) return errorResult(`${alert}.${key} is required: this router has no saved threshold. Nothing was changed.`)
-      next[alert] = { ...a, enabled: a.enabled ?? saved?.enabled === true, [key]: threshold }
+      // An explicit null goes to the route, which refuses it with the field.
+      const threshold = a[key] !== undefined ? a[key] : saved?.[key]
+      const enabled = a.enabled ?? saved?.enabled === true
+      if (threshold === undefined) {
+        // Off with no threshold to keep: no alert, like `off` in the CLI.
+        if (enabled === false) continue
+        return errorResult(`${alert}.${key} is required: this router has no saved threshold. Nothing was changed.`)
+      }
+      next[alert] = { ...a, enabled, [key]: threshold }
     }
     const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { usageAlerts: next, revision } })
     if (res.status >= 400) return apiResult(res)
