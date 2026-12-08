@@ -255,7 +255,7 @@ describe('report usage', () => {
 
   describe('cache and quota block (ROUT-1260)', () => {
     const m = (over: Record<string, unknown> = {}) => ({
-      hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+      hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null, requestsWithCacheWrites: 0,
       tasks: 0, callsWithoutTask: 0, modelSwitchesPerTask: null, routingCallsPerRequest: null, routingCallsWithoutTrace: 0,
       quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
       unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0, ...over,

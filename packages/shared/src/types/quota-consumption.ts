@@ -12,6 +12,33 @@ export interface QuotaConsumptionAlert {
 }
 
 /**
+ * Consumption alerts of one router (ROUT-1138), evaluated every minute over the last 60 minutes by the usage
+ * module. Absent, or `enabled` not `true` = off: nothing is read and nothing is notified.
+ */
+export interface UsageAlertsConfig {
+  /** Weighted quota tokens of the last 60 minutes (the `quotaTokensLastHour` of the usage cache metrics). */
+  quotaRate?: { enabled?: boolean; /** Integer >= 1: over when the tokens are greater than this. */ maxTokensPerHour: number };
+  /** Cache write tokens per client request of the last 60 minutes (`cacheWriteTokensPerMessage`). */
+  cacheWrites?: { enabled?: boolean; /** Integer >= 1: over when the tokens per message are greater than this. */ maxTokensPerMessage: number };
+}
+
+/**
+ * State of one enabled consumption alert. `over`: the value is over the threshold. `ok`: under it, a window
+ * with no calls included. `unknown`: not measurable (too few requests with cache data, calls without token
+ * counts or weights under the threshold, data not readable): the alert keeps its previous state.
+ */
+export interface UsageAlertStatus {
+  routerId: string;
+  alert: 'quotaRate' | 'cacheWrites';
+  threshold: number;
+  /** The measured value, null when there is none. */
+  value: number | null;
+  /** quotaRate: client requests of the window; cacheWrites: requests whose provider reported cache writes. */
+  requests: number;
+  state: 'ok' | 'over' | 'unknown';
+}
+
+/**
  * `off`: the alert is disabled. `high`: the measured tokens are over the threshold (even with missing data,
  * the measured sum is already a minimum). `unknown`: under the threshold but some calls have no token count
  * or cannot be classified, or the data could not be read. `ok`: under the threshold, an hour with no calls included.

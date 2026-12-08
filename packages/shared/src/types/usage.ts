@@ -231,6 +231,8 @@ export interface CacheQuotaMetrics {
   requestsWithoutTrace: number;
   /** Cache write tokens / requests whose provider reported cache writes. */
   cacheWriteTokensPerMessage: number | null;
+  /** Requests whose provider reported cache writes: the base of `cacheWriteTokensPerMessage`. */
+  requestsWithCacheWrites: number;
   /** Tasks (distinct taskIds of answered client calls). */
   tasks: number;
   /** Answered client calls without a taskId. */

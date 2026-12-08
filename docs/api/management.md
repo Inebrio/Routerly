@@ -2826,7 +2826,7 @@ Add `cacheQuota=1` to `GET /api/usage` to get a `cacheQuota` object (ROUT-1259):
 "cacheQuota": {
   "total": {
     "hitRate": 0.3, "callsWithoutCacheData": 1,
-    "requests": 2, "requestsWithoutTrace": 1, "cacheWriteTokensPerMessage": 400,
+    "requests": 2, "requestsWithoutTrace": 1, "cacheWriteTokensPerMessage": 400, "requestsWithCacheWrites": 1,
     "tasks": 2, "callsWithoutTask": 0, "modelSwitchesPerTask": 1,
     "routingCallsPerRequest": 1.5, "routingCallsWithoutTrace": 1,
     "quotaCalls": 2, "quotaTokens": 835, "quotaTokensLastHour": 585,
@@ -2843,7 +2843,7 @@ A client call below is an answered call of the client (`outcome: success`, `call
 | Field | Meaning |
 |-------|---------|
 | `hitRate` | Cache reads / input tokens over the client calls whose provider reported cache data. `callsWithoutCacheData` counts the others |
-| `cacheWriteTokensPerMessage` | Cache write tokens / requests in which the provider reported writes (0 included). Client calls without a `traceId` (records written before it existed) are counted in `requestsWithoutTrace` and left out |
+| `cacheWriteTokensPerMessage` | Cache write tokens / requests in which the provider reported writes (0 included). Client calls without a `traceId` (records written before it existed) are counted in `requestsWithoutTrace` and left out. `requestsWithCacheWrites` is the number of requests it divides by |
 | `modelSwitchesPerTask` | Model changes between consecutive client calls of the same `taskId` (ordered by time), divided by the tasks. A task with one call has 0 changes. Per model: the changes that landed on that model / the tasks it served. `callsWithoutTask` counts the client calls without a `taskId` |
 | `routingCallsPerRequest` | Calls with `callType: routing` (the decision models) / requests, joined on the `traceId`; per model, over the requests that model served. `routingCallsWithoutTrace` counts routing calls without a `traceId`: they belong to their router and the total, never to a model |
 | `quotaTokens` | Weighted quota tokens of the period, on the calls served by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort), every caller and outcome included: see [Quota tokens](../reference/quota-sources.md#quota-tokens). `quotaCalls` counts those calls |
