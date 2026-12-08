@@ -1,0 +1,120 @@
+import { createCipheriv, createDecipheriv, randomBytes, scrypt as scryptCb, type ScryptOptions } from 'node:crypto';
+import type { ConfigExportDocument, ConfigExportSecretPayload, ConfigExportSecrets } from '@routerly/shared';
+import { canonicalJson } from '../api/revision.js';
+
+/**
+ * Secrets block of an export file (ROUT-1308): scrypt turns the passphrase into a key, AES-256-GCM encrypts the
+ * payload, and the AAD is the file header, so a changed header or ciphertext fails to decrypt.
+ */
+
+export const KDF = { name: 'scrypt', N: 2 ** 17, r: 8, p: 1 } as const;
+/** 128 * N * r = 128 MB for the default cost; a file asking for more is refused by scrypt itself. */
+const MAXMEM = 256 * 1024 * 1024;
+const KEY_LEN = 32;
+
+/** NFC, so the same phrase typed on another system (composed or decomposed accents) opens the file. */
+function scrypt(passphrase: string, salt: Buffer, opts: ScryptOptions): Promise<Buffer> {
+  return new Promise((resolve, reject) => scryptCb(passphrase.normalize('NFC'), salt, KEY_LEN, opts, (err, key) => (err ? reject(err) : resolve(key))));
+}
+
+/** Refused because another derivation held the slot for the whole wait. */
+export class KdfBusyError extends Error {
+  constructor() { super('config_transfer_busy'); }
+}
+
+/** A decryption that failed: wrong passphrase, changed header or ciphertext, unknown parameters. One cause for all. */
+export class SecretsDecryptError extends Error {
+  constructor() { super('secrets_decrypt_failed'); }
+}
+
+let tail: Promise<void> = Promise.resolve();
+
+/**
+ * One scrypt derivation at a time (128 MB each): the next waits its turn, and after `waitMs` gives up with
+ * `KdfBusyError`, still releasing its turn in order so the queue never stalls.
+ */
+export async function inKdfSlot<T>(fn: () => Promise<T>, waitMs = 30_000): Promise<T> {
+  const prev = tail;
+  let release!: () => void;
+  tail = new Promise<void>(r => { release = r; });
+  let timer: NodeJS.Timeout | undefined;
+  const timedOut = await Promise.race([
+    prev.then(() => false),
+    new Promise<boolean>(r => { timer = setTimeout(() => r(true), waitMs); }),
+  ]);
+  clearTimeout(timer);
+  if (timedOut) {
+    void prev.then(release);
+    throw new KdfBusyError();
+  }
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
+}
+
+type Header = Pick<ConfigExportDocument, 'format' | 'version' | 'exportedAt' | 'routerlyVersion' | 'sections'>;
+
+/** Additional authenticated data: the file header plus every parameter of the block except the tag (an output). */
+function aad(header: Header, s: Omit<ConfigExportSecrets, 'data' | 'cipher'> & { cipher: { name: string; iv: string } }): Buffer {
+  const { format, version, exportedAt, routerlyVersion, sections } = header;
+  return Buffer.from(canonicalJson({
+    format, version, exportedAt, routerlyVersion, sections,
+    secrets: { contains: s.contains, kdf: s.kdf, cipher: { name: s.cipher.name, iv: s.cipher.iv } },
+  }));
+}
+
+export async function sealSecrets(
+  header: Header,
+  contains: ConfigExportSecrets['contains'],
+  payload: ConfigExportSecretPayload,
+  passphrase: string,
+  waitMs?: number,
+): Promise<ConfigExportSecrets> {
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const key = await inKdfSlot(() => scrypt(passphrase, salt, { N: KDF.N, r: KDF.r, p: KDF.p, maxmem: MAXMEM }), waitMs);
+  const kdf = { ...KDF, salt: salt.toString('base64') };
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(aad(header, { contains, kdf, cipher: { name: 'aes-256-gcm', iv: iv.toString('base64') } }));
+  const data = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
+  return {
+    contains,
+    kdf,
+    cipher: { name: 'aes-256-gcm', iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64') },
+    data: data.toString('base64'),
+  };
+}
+
+/** Decrypts `doc.secrets` (for the import). Any failure is a `SecretsDecryptError`; a busy slot is a `KdfBusyError`. */
+export async function openSecrets(doc: ConfigExportDocument, passphrase: string, waitMs?: number): Promise<ConfigExportSecretPayload> {
+  const s = doc.secrets;
+  if (!s || s.kdf?.name !== 'scrypt' || s.cipher?.name !== 'aes-256-gcm') throw new SecretsDecryptError();
+  // The file is untrusted: bound the cost it may ask for (N up to 2^20, r up to 32, p up to 16).
+  const { N, r, p } = s.kdf;
+  if (![N, r, p].every(Number.isInteger) || N < 2 || N > 2 ** 20 || (N & (N - 1)) !== 0 || r < 1 || r > 32 || p < 1 || p > 16) {
+    throw new SecretsDecryptError();
+  }
+  if (typeof s.kdf.salt !== 'string' || typeof s.cipher.iv !== 'string' || typeof s.cipher.tag !== 'string' || typeof s.data !== 'string') {
+    throw new SecretsDecryptError();
+  }
+  let key: Buffer;
+  try {
+    key = await inKdfSlot(() => scrypt(passphrase, Buffer.from(s.kdf.salt, 'base64'), { N, r, p, maxmem: MAXMEM }), waitMs);
+  } catch (e) {
+    if (e instanceof KdfBusyError) throw e;
+    throw new SecretsDecryptError();
+  }
+  try {
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(s.cipher.iv, 'base64'));
+    decipher.setAAD(aad(doc, s));
+    const tag = Buffer.from(s.cipher.tag, 'base64');
+    if (tag.length !== 16) throw new SecretsDecryptError(); // a short tag would weaken the check
+    decipher.setAuthTag(tag);
+    const plain = Buffer.concat([decipher.update(Buffer.from(s.data, 'base64')), decipher.final()]);
+    return JSON.parse(plain.toString('utf8')) as ConfigExportSecretPayload;
+  } catch {
+    throw new SecretsDecryptError();
+  }
+}

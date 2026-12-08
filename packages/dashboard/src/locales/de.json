@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP-Server – Verwalten",
         "mcpgwUse": "MCP-Gateway – Tools nutzen",
         "spendGroupsRead": "Ausgabegruppen – Lesen",
-        "spendGroupsManage": "Ausgabegruppen – Verwalten"
+        "spendGroupsManage": "Ausgabegruppen – Verwalten",
+        "configExport": "Konfiguration – Exportieren",
+        "configSecrets": "Konfiguration – Geheimnisse exportieren",
+        "configImport": "Konfiguration – Importieren"
       },
       "targetsHint": {
         "fixedEndpoint": "Für diesen Kanaltyp ändern Ziele die Zustellung nicht (der Endpunkt ist fest). Sie filtern, welche Ereignisse pro Empfänger im Audit-Trail protokolliert werden.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP-Server – Verwalten",
       "mcpgwUse": "MCP-Gateway – Tools nutzen",
       "spendGroupsRead": "Ausgabegruppen – Lesen",
-      "spendGroupsManage": "Ausgabegruppen – Verwalten"
+      "spendGroupsManage": "Ausgabegruppen – Verwalten",
+      "configExport": "Konfiguration – Exportieren",
+      "configSecrets": "Konfiguration – Geheimnisse exportieren",
+      "configImport": "Konfiguration – Importieren"
     },
     "errors": {
       "loadFailed": "Rollen konnten nicht geladen werden",

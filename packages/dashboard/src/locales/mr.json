@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP सर्व्हर – व्यवस्थापित करा",
         "mcpgwUse": "MCP गेटवे – साधने वापरा",
         "spendGroupsRead": "खर्च गट – वाचन",
-        "spendGroupsManage": "खर्च गट – व्यवस्थापन"
+        "spendGroupsManage": "खर्च गट – व्यवस्थापन",
+        "configExport": "कॉन्फिगरेशन – निर्यात",
+        "configSecrets": "कॉन्फिगरेशन – गुपिते निर्यात",
+        "configImport": "कॉन्फिगरेशन – आयात"
       },
       "targetsHint": {
         "fixedEndpoint": "या चॅनल प्रकारसाठी, लक्ष्य वितरण बदलत नाहीत (एंडपॉइंट निश्चित आहे). ते ऑडिट ट्रेलमध्ये प्रति प्राप्तकर्ता कोण इव्हेंट लॉग केले जातात हे फिल्टर करतात.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP सर्व्हर – व्यवस्थापित करा",
       "mcpgwUse": "MCP गेटवे – साधने वापरा",
       "spendGroupsRead": "खर्च गट – वाचन",
-      "spendGroupsManage": "खर्च गट – व्यवस्थापन"
+      "spendGroupsManage": "खर्च गट – व्यवस्थापन",
+      "configExport": "कॉन्फिगरेशन – निर्यात",
+      "configSecrets": "कॉन्फिगरेशन – गुपिते निर्यात",
+      "configImport": "कॉन्फिगरेशन – आयात"
     },
     "errors": {
       "loadFailed": "भूमिकांचे लोडिंग अयशस्वी",

@@ -74,7 +74,7 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
 // Non-secret cloud credential fields safe to return (identifiers/region/resource names,
 // never secrets or ciphertext). Mirrors the cloud subset of MODEL_SAFE_FIELDS in api.ts so
 // the connection edit form can prefill them exactly like the model detail form does.
-const SAFE_CRED_FIELDS = [
+export const SAFE_CRED_FIELDS = [
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
 ] as const;
@@ -120,6 +120,12 @@ function redactConnection(connection: ProviderConnection): Omit<ProviderConnecti
   return Object.keys(safe).length > 0 ? { ...rest, credentials: safe } : rest;
 }
 
+/** Input name -> stored name of the credentials encrypted with the instance key, per provider support level. */
+export const CREDENTIAL_PLAIN_TO_ENC: Record<'oauth' | 'web', Array<[string, string]>> = {
+  oauth: [['oauthPlain', 'oauthEnc'], ['refreshPlain', 'refreshEnc']],
+  web: [['cookiePlain', 'cookieEnc'], ['cfClearancePlain', 'cfClearanceEnc']],
+};
+
 /**
  * Encrypts plaintext oauth/web credential fields before persistence, per provider
  * supportLevel. `native`/`compatible` providers (e.g. plaintext `apiKey`) pass through
@@ -140,11 +146,7 @@ export function encryptConnectionCredentials(
   if (supportLevel !== 'oauth' && supportLevel !== 'web') return credentials;
 
   const result: Record<string, unknown> = { ...credentials };
-  const plainToEnc: Array<[string, string]> = supportLevel === 'oauth'
-    ? [['oauthPlain', 'oauthEnc'], ['refreshPlain', 'refreshEnc']]
-    : [['cookiePlain', 'cookieEnc'], ['cfClearancePlain', 'cfClearanceEnc']];
-
-  for (const [plainKey, encKey] of plainToEnc) {
+  for (const [plainKey, encKey] of CREDENTIAL_PLAIN_TO_ENC[supportLevel]) {
     const plain = result[plainKey];
     if (typeof plain === 'string') {
       result[encKey] = encryptCredential(plain);

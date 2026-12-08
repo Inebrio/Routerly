@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP szerverek – Kezelés",
         "mcpgwUse": "MCP gateway – Eszközhasználat",
         "spendGroupsRead": "Kiadási csoportok – Olvasás",
-        "spendGroupsManage": "Kiadási csoportok – Kezelés"
+        "spendGroupsManage": "Kiadási csoportok – Kezelés",
+        "configExport": "Konfiguráció – Exportálás",
+        "configSecrets": "Konfiguráció – Titkok exportálása",
+        "configImport": "Konfiguráció – Importálás"
       },
       "targetsHint": {
         "fixedEndpoint": "Ennél a csatornatípusnál a célok nem befolyásolják az szállítást (a végpont rögzített). Az auditnaplóban szűrik az eseményeket címzenként.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP szerverek – Kezelés",
       "mcpgwUse": "MCP gateway – Eszközhasználat",
       "spendGroupsRead": "Kiadási csoportok – Olvasás",
-      "spendGroupsManage": "Kiadási csoportok – Kezelés"
+      "spendGroupsManage": "Kiadási csoportok – Kezelés",
+      "configExport": "Konfiguráció – Exportálás",
+      "configSecrets": "Konfiguráció – Titkok exportálása",
+      "configImport": "Konfiguráció – Importálás"
     },
     "errors": {
       "loadFailed": "Az szerepkörök betöltése sikertelen",

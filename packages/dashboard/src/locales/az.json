@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP serverlər – İdarə et",
         "mcpgwUse": "MCP gateway – Alətlərdən istifadə et",
         "spendGroupsRead": "Xərc qrupları – Baxmaq",
-        "spendGroupsManage": "Xərc qrupları – İdarə etmək"
+        "spendGroupsManage": "Xərc qrupları – İdarə etmək",
+        "configExport": "Konfiqurasiya – İxrac",
+        "configSecrets": "Konfiqurasiya – Sirlərin ixracı",
+        "configImport": "Konfiqurasiya – İdxal"
       },
       "targetsHint": {
         "fixedEndpoint": "Bu kanal növü üçün hədəflər çatdırılmanı dəyişmir (endpoint sabitdir). Onlar hər alıcı üzrə audit izində hansı hadisələrin qeyd olunduğunu filtrləyir.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP serverlər – İdarə et",
       "mcpgwUse": "MCP gateway – Alətlərdən istifadə et",
       "spendGroupsRead": "Xərc qrupları – Baxmaq",
-      "spendGroupsManage": "Xərc qrupları – İdarə etmək"
+      "spendGroupsManage": "Xərc qrupları – İdarə etmək",
+      "configExport": "Konfiqurasiya – İxrac",
+      "configSecrets": "Konfiqurasiya – Sirlərin ixracı",
+      "configImport": "Konfiqurasiya – İdxal"
     },
     "errors": {
       "loadFailed": "Rolları yükləmək alınmadı",

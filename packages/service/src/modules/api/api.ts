@@ -67,6 +67,7 @@ import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
 import { spendGroupsRoutes } from './spend-groups.js';
+import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
 import { mcpApiRoutes } from './mcp.js';
@@ -631,7 +632,7 @@ const DATA_LOSS_MSG = 'This retention is stricter than the current one: records 
 const SECURITY_OFF_MSG = 'Turning security off stops guardrails and PII on this router. Send confirmDisableSecurity: true to confirm.';
 
 /** True when the caller may reach `routerId` (no assignment = every router). One rule for every management surface. */
-function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
+export function inRouterScope(req: FastifyRequest, routerId: string | undefined): boolean {
   const ids = req.dashUser?.routerIds;
   return !ids || (!!routerId && ids.has(routerId));
 }
@@ -769,6 +770,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
+  await fastify.register(configTransferRoutes);
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpGatewaysRoutes);
   await fastify.register(mcpApiRoutes);

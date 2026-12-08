@@ -1615,7 +1615,10 @@
         "mcpgwManage": "خوادم MCP – إدارة",
         "mcpgwUse": "بوابة MCP – استخدام الأدوات",
         "spendGroupsRead": "مجموعات الإنفاق – قراءة",
-        "spendGroupsManage": "مجموعات الإنفاق – إدارة"
+        "spendGroupsManage": "مجموعات الإنفاق – إدارة",
+        "configExport": "الإعدادات – تصدير",
+        "configSecrets": "الإعدادات – تصدير الأسرار",
+        "configImport": "الإعدادات – استيراد"
       },
       "targetsHint": {
         "fixedEndpoint": "بالنسبة لهذا النوع من القنوات، لا تغيّر الوجهات آلية التسليم (النقطة النهائية ثابتة). إنها تُصفّي الأحداث التي تُسجَّل في سجل التدقيق لكل مستلم.",
@@ -4863,7 +4866,10 @@
       "mcpgwManage": "خوادم MCP – إدارة",
       "mcpgwUse": "بوابة MCP – استخدام الأدوات",
       "spendGroupsRead": "مجموعات الإنفاق – قراءة",
-      "spendGroupsManage": "مجموعات الإنفاق – إدارة"
+      "spendGroupsManage": "مجموعات الإنفاق – إدارة",
+      "configExport": "الإعدادات – تصدير",
+      "configSecrets": "الإعدادات – تصدير الأسرار",
+      "configImport": "الإعدادات – استيراد"
     },
     "errors": {
       "loadFailed": "تعذّر تحميل الأدوار",

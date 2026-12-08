@@ -1612,7 +1612,10 @@
         "mcpgwManage": "Servidores MCP – Gerenciar",
         "mcpgwUse": "Gateway MCP – Usar ferramentas",
         "spendGroupsRead": "Grupos de gastos – Leitura",
-        "spendGroupsManage": "Grupos de gastos – Gerenciar"
+        "spendGroupsManage": "Grupos de gastos – Gerenciar",
+        "configExport": "Configuração – Exportar",
+        "configSecrets": "Configuração – Exportar segredos",
+        "configImport": "Configuração – Importar"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, os destinos não alteram a entrega (o endpoint é fixo). Eles filtram quais eventos são registrados no trilho de auditoria por destinatário.",
@@ -4860,7 +4863,10 @@
       "mcpgwManage": "Servidores MCP – Gerenciar",
       "mcpgwUse": "Gateway MCP – Usar ferramentas",
       "spendGroupsRead": "Grupos de gastos – Leitura",
-      "spendGroupsManage": "Grupos de gastos – Gerenciar"
+      "spendGroupsManage": "Grupos de gastos – Gerenciar",
+      "configExport": "Configuração – Exportar",
+      "configSecrets": "Configuração – Exportar segredos",
+      "configImport": "Configuração – Importar"
     },
     "errors": {
       "loadFailed": "Falha ao carregar funções",

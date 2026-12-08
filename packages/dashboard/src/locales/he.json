@@ -1612,7 +1612,10 @@
         "mcpgwManage": "שרתי MCP – ניהול",
         "mcpgwUse": "שער MCP – שימוש בכלים",
         "spendGroupsRead": "קבוצות הוצאה – קריאה",
-        "spendGroupsManage": "קבוצות הוצאה – ניהול"
+        "spendGroupsManage": "קבוצות הוצאה – ניהול",
+        "configExport": "תצורה – ייצוא",
+        "configSecrets": "תצורה – ייצוא סודות",
+        "configImport": "תצורה – ייבוא"
       },
       "targetsHint": {
         "fixedEndpoint": "עבור סוג ערוץ זה, מטרות לא משנות את המסירה (נקודת הקצה קבועה). הן מסננות אילו אירועים נרשמים ביומן הביקורת לכל נמען.",
@@ -4860,7 +4863,10 @@
       "mcpgwManage": "שרתי MCP – ניהול",
       "mcpgwUse": "שער MCP – שימוש בכלים",
       "spendGroupsRead": "קבוצות הוצאה – קריאה",
-      "spendGroupsManage": "קבוצות הוצאה – ניהול"
+      "spendGroupsManage": "קבוצות הוצאה – ניהול",
+      "configExport": "תצורה – ייצוא",
+      "configSecrets": "תצורה – ייצוא סודות",
+      "configImport": "תצורה – ייבוא"
     },
     "errors": {
       "loadFailed": "טעינת התפקידים נכשלה",

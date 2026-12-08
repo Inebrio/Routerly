@@ -113,6 +113,9 @@ const PERM_KEYS: Record<Permission, string> = {
   'mcpgw:use':         'mcpgwUse',
   'trace:capture': 'traceCapture',
   'trace:read': 'traceRead',
+  'config:export': 'configExport',
+  'config:secrets': 'configSecrets',
+  'config:import': 'configImport',
 };
 /* v8 ignore next */
 export function getPermOptions(t: TFunction): Array<{ value: Permission; label: string }> {

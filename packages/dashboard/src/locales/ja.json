@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCPサーバー – 管理",
         "mcpgwUse": "MCPゲートウェイ – ツール利用",
         "spendGroupsRead": "支出グループ – 閲覧",
-        "spendGroupsManage": "支出グループ – 管理"
+        "spendGroupsManage": "支出グループ – 管理",
+        "configExport": "構成 – エクスポート",
+        "configSecrets": "構成 – シークレットのエクスポート",
+        "configImport": "構成 – インポート"
       },
       "targetsHint": {
         "fixedEndpoint": "このチャネルタイプの場合、ターゲットは配信を変更しません(エンドポイントは固定です)。受信者ごとに監査証跡に記録されるイベントをフィルターします。",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCPサーバー – 管理",
       "mcpgwUse": "MCPゲートウェイ – ツール利用",
       "spendGroupsRead": "支出グループ – 閲覧",
-      "spendGroupsManage": "支出グループ – 管理"
+      "spendGroupsManage": "支出グループ – 管理",
+      "configExport": "構成 – エクスポート",
+      "configSecrets": "構成 – シークレットのエクスポート",
+      "configImport": "構成 – インポート"
     },
     "errors": {
       "loadFailed": "ロールの読み込みに失敗しました",

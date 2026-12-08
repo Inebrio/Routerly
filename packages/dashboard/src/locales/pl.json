@@ -1613,7 +1613,10 @@
         "mcpgwManage": "Serwery MCP – zarządzanie",
         "mcpgwUse": "MCP gateway – użycie narzędzi",
         "spendGroupsRead": "Grupy wydatków – odczyt",
-        "spendGroupsManage": "Grupy wydatków – zarządzanie"
+        "spendGroupsManage": "Grupy wydatków – zarządzanie",
+        "configExport": "Konfiguracja – eksport",
+        "configSecrets": "Konfiguracja – eksport sekretów",
+        "configImport": "Konfiguracja – import"
       },
       "targetsHint": {
         "fixedEndpoint": "Dla tego typu kanału docelowe nie zmieniają dostarczania (punkt końcowy jest ustalony). Filtrują, które zdarzenia są rejestrowane w dzienniku audytu na odbiornika.",
@@ -4861,7 +4864,10 @@
       "mcpgwManage": "Serwery MCP – zarządzanie",
       "mcpgwUse": "MCP gateway – użycie narzędzi",
       "spendGroupsRead": "Grupy wydatków – odczyt",
-      "spendGroupsManage": "Grupy wydatków – zarządzanie"
+      "spendGroupsManage": "Grupy wydatków – zarządzanie",
+      "configExport": "Konfiguracja – eksport",
+      "configSecrets": "Konfiguracja – eksport sekretów",
+      "configImport": "Konfiguracja – import"
     },
     "errors": {
       "loadFailed": "Nie udało się załadować role",

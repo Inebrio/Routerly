@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP 服务器 – 管理",
         "mcpgwUse": "MCP 网关 – 使用工具",
         "spendGroupsRead": "消费组 - 读取",
-        "spendGroupsManage": "消费组 - 管理"
+        "spendGroupsManage": "消费组 - 管理",
+        "configExport": "配置 - 导出",
+        "configSecrets": "配置 - 导出密钥",
+        "configImport": "配置 - 导入"
       },
       "targetsHint": {
         "fixedEndpoint": "对于此频道类型，目标不改变传递(端点是固定的)。它们按接收者过滤在审计跟踪中记录的事件。",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP 服务器 – 管理",
       "mcpgwUse": "MCP 网关 – 使用工具",
       "spendGroupsRead": "消费组 - 读取",
-      "spendGroupsManage": "消费组 - 管理"
+      "spendGroupsManage": "消费组 - 管理",
+      "configExport": "配置 - 导出",
+      "configSecrets": "配置 - 导出密钥",
+      "configImport": "配置 - 导入"
     },
     "errors": {
       "loadFailed": "未能加载角色",

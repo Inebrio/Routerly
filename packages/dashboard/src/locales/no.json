@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP-servere – Administrer",
         "mcpgwUse": "MCP-gateway – Bruk verktøy",
         "spendGroupsRead": "Utgiftsgrupper – Les",
-        "spendGroupsManage": "Utgiftsgrupper – Administrer"
+        "spendGroupsManage": "Utgiftsgrupper – Administrer",
+        "configExport": "Konfigurasjon – Eksporter",
+        "configSecrets": "Konfigurasjon – Eksporter hemmeligheter",
+        "configImport": "Konfigurasjon – Importer"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltypen endrer ikke mål leveranse (sluttpunktet er fast). De filtrerer hvilke hendelser som er logget i revisjonsloggen per mottaker.",
@@ -4859,7 +4862,10 @@
       "mcpgwManage": "MCP-servere – Administrer",
       "mcpgwUse": "MCP-gateway – Bruk verktøy",
       "spendGroupsRead": "Utgiftsgrupper – Les",
-      "spendGroupsManage": "Utgiftsgrupper – Administrer"
+      "spendGroupsManage": "Utgiftsgrupper – Administrer",
+      "configExport": "Konfigurasjon – Eksporter",
+      "configSecrets": "Konfigurasjon – Eksporter hemmeligheter",
+      "configImport": "Konfigurasjon – Importer"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste roller",
