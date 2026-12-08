@@ -564,7 +564,7 @@
       "clientAriaLabel": "عميل MCP",
       "hints": {
         "claudeCode": "شغّل هذا مرة واحدة، من أي مكان. يخزّن Claude Code الخادم في <code>~/.claude.json</code>.",
-        "claudeDesktop": "ضع هذا في <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (على ويندوز، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، ثم أعد تشغيل التطبيق. يشغّل الأمر CLI، لذا يجب أن يكون <code>routerly</code> ضمن PATH.",
+        "claudeDesktop": "ضع هذا في <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(على Windows: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، ثم أعد تشغيل التطبيق. لا يستطيع Claude Desktop الوصول إلى عنوان URL بعيد بنفسه، لذلك يشغّل <code>mcp-remote</code> كجسر محلي: يجب تثبيت Node.js. إذا لم يجد التطبيق الأمر <code>npx</code>، استبدل <code>command</code> بالمسار المطلق له (<code>which npx</code>)، أو <code>where npx.cmd</code> على Windows.",
         "codex": "ضع هذا في <code>~/.codex/config.toml</code>. يقرأ Codex الرمز من البيئة، لذا صدّره في الصدفة التي تبدأ منها Codex.",
         "opencode": "ضع هذا في <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "شغّل هذا مرة واحدة. يستخدم OpenClaw افتراضيًا نقل sse، وهو ما لا يقدمه Routerly، لذا يتم تحديد النقل صراحةً.",

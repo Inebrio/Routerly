@@ -71,6 +71,7 @@ export const API_ERROR_CODES = [
   'api_key_required',
   'routing_profile_unsupported',
   'revision_conflict',
+  'mcp_oauth_unsupported',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

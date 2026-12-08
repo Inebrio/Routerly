@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP client",
       "hints": {
         "claudeCode": "Patakbuhin ito nang isang beses, kahit saan. Iniimbak ng Claude Code ang server sa <code>~/.claude.json</code>.",
-        "claudeDesktop": "Ilagay ito sa <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sa Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pagkatapos ay i-restart ang app. Nagsisimula ito ng CLI, kaya kailangang naka-PATH ang <code>routerly</code>.",
+        "claudeDesktop": "Ilagay ito sa <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (sa Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pagkatapos ay i-restart ang app. Hindi kayang abutin ng Claude Desktop ang isang remote URL mag-isa, kaya nagpapatakbo ito ng <code>mcp-remote</code> bilang lokal na bridge: kailangang naka-install ang Node.js. Kung hindi mahanap ng app ang <code>npx</code>, palitan ang <code>command</code> ng absolute path nito (<code>which npx</code>, o <code>where npx.cmd</code> sa Windows).",
         "codex": "Ilagay ito sa <code>~/.codex/config.toml</code>. Binabasa ng Codex ang token mula sa environment, kaya i-export ito sa shell kung saan mo pinapasimulan ang Codex.",
         "opencode": "Ilagay ito sa <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Patakbuhin ito nang isang beses. Ang default ng OpenClaw ay sse transport, na hindi pinaghahatid ng Routerly, kaya itinatakda nang hayagan ang transport.",

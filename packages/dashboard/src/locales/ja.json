@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCPクライアント",
       "hints": {
         "claudeCode": "どこでも1回実行します。Claude Codeはサーバーを<code>~/.claude.json</code>に保存します。",
-        "claudeDesktop": "これを<code>~/Library/Application Support/Claude/claude_desktop_config.json</code>に入れてください(Windowsでは<code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)。その後アプリを再起動します。CLIを起動するため、<code>routerly</code>がPATHにある必要があります。",
+        "claudeDesktop": "これを <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>(Windows の場合は <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)に入れ、アプリを再起動してください。Claude Desktop 単体ではリモート URL に到達できないため、<code>mcp-remote</code> をローカルブリッジとして起動します。Node.js が必要です。アプリが <code>npx</code> が見つからない場合は、<code>command</code> を絶対パスに置き換えてください(<code>which npx</code>、Windows では <code>where npx.cmd</code>)。",
         "codex": "これを<code>~/.codex/config.toml</code>に入れてください。Codexは環境からトークンを読み込むため、Codexを起動するシェルでそれをエクスポートしてください。",
         "opencode": "これを<code>~/.config/opencode/opencode.json</code>に入れてください。",
         "openclaw": "1回実行します。OpenClawはsseトランスポートをデフォルトにしており、Routerlyはそれを提供していないため、トランスポートが明示的に設定されます。",

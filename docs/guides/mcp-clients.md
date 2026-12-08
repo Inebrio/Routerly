@@ -56,10 +56,17 @@ every client using it stops working on the next call.
 | Transport | Endpoint | When |
 |-----------|----------|------|
 | **HTTP** | `POST http://localhost:3000/mcp` | Anything that supports remote MCP servers. Preferred: no local CLI needed, and the token is checked on every request. |
-| **stdio** | `routerly mcp serve` | Clients that only spawn a local subprocess, and setups where the gateway is not reachable over HTTP from the client. |
+| **stdio** | `routerly mcp serve` | Only on the machine where Routerly runs: clients that spawn a local subprocess. It never works from another machine. |
 
 Replace `http://localhost:3000` with your own origin (`publicUrl`) if
-Routerly does not run on the same machine as the client.
+Routerly does not run on the same machine as the client. See
+[Reachable addresses](#reachable-addresses) for which address to use where.
+
+The CLI prints the snippet for any client, with the address taken from the
+service: `routerly mcp connect` lists the MCP clients, and
+`routerly mcp connect <client>` prints the exact configuration (add
+`--transport stdio` for the local wrapper, `--token <token>` to embed a real
+token instead of a placeholder).
 
 Verify the surface answers before wiring anything:
 
@@ -105,7 +112,38 @@ Claude Desktop reads a JSON config file:
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 
 Open it from the app (**Settings → Developer → Edit Config**) and add the
-`routerly` entry:
+`routerly` entry. Two entries work; pick one.
+
+### Over the network (recommended)
+
+The app speaks only stdio, so it spawns
+[mcp-remote](https://www.npmjs.com/package/mcp-remote), which bridges the
+remote `/mcp` endpoint into a local session. Node.js must be installed. The
+token lives in the `env` block and the header carries no space (the whole
+value comes from the environment variable):
+
+```json
+{
+  "mcpServers": {
+    "routerly": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:3000/mcp", "--header", "Authorization:${ROUTERLY_MCP_AUTH}"],
+      "env": {
+        "ROUTERLY_MCP_AUTH": "Bearer sk-rt-mcp-YOUR_TOKEN"
+      }
+    }
+  }
+}
+```
+
+`--allow-http` goes **before** `--header` when the URL is plain `http://` on
+a host other than `localhost`, `127.0.0.1` or `[::1]`: mcp-remote refuses
+plain http elsewhere without the flag. `routerly mcp connect claude-desktop`
+prints the entry with the flag already placed where it belongs.
+
+### On the Routerly machine (stdio)
+
+The app spawns `routerly mcp serve` instead:
 
 ```json
 {
@@ -122,11 +160,20 @@ Open it from the app (**Settings → Developer → Edit Config**) and add the
 ```
 
 `routerly mcp serve` picks the token up from `ROUTERLY_MCP_TOKEN`, so the
-desktop app needs no CLI login of its own.
+desktop app needs no CLI login of its own. This works only where Routerly
+runs.
 
-Use an absolute path for `command` (`which routerly`) if the app cannot find
-the binary: desktop apps do not inherit your shell's `PATH`. Quit and reopen
-Claude Desktop to load the change; the tools then appear under **Connectors**.
+Whichever entry you use: if the app cannot find the command, replace
+`command` with its absolute path. Desktop apps do not inherit your shell's
+`PATH`.
+
+| System | Find the path |
+|--------|---------------|
+| macOS / Linux | `which npx` (network entry) or `which routerly` (stdio entry) |
+| Windows | `where npx.cmd` or `where routerly` |
+
+Quit and reopen Claude Desktop to load the change; the tools then appear
+under **Connectors**.
 
 ---
 
@@ -316,6 +363,39 @@ tokens.
 
 ---
 
+## Reachable addresses
+
+Every snippet above uses `http://localhost:3000/mcp` as the example. Which
+address works depends on where the client runs:
+
+| Address | Reachable from |
+|---------|----------------|
+| `http://localhost:3000` (or `127.0.0.1`, `[::1]`) | Only the machine Routerly runs on. Fine for the stdio entry and for clients on the same box. |
+| A private address (`192.168…`, `10…`, `172.16-31…`, a `.local` name) | Other machines on the same network. The plain-http token travels unencrypted: prefer `https` (reverse proxy or the public URL). |
+| The public URL (Settings → Gateway) | Anything on the internet, including claude.ai remote connectors. Use `https`. |
+
+Set the address the world should use in **Settings → Gateway** (the service's
+`publicUrl`); the dashboard generator and `routerly mcp connect` both take it
+from there. Claude.ai's hosted connectors reach your server from Anthropic's
+infrastructure, so they need a public address (or a tunnel such as
+`cloudflared` or `ngrok` in front of Routerly) — a `localhost` or private
+address never works for them. Plain `http` sends the bearer token without
+encryption: use it only on a network you trust, or put `https` in front.
+
+## No OAuth page
+
+Routerly's MCP surface authenticates with the static bearer header only —
+there is no OAuth flow to run. Clients that probe for one (the discovery
+routes `/.well-known/oauth-protected-resource`,
+`/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`
+and their `/mcp` variants, plus `GET /authorize`, `POST /token` and
+`POST /register`) get an immediate `404` with the JSON code
+`mcp_oauth_unsupported`, so a client that tries to start OAuth fails fast
+instead of hanging. Always configure the `Authorization` header explicitly
+(see each client section above).
+
+---
+
 ## Any other client
 
 The surface is standard MCP, so any client that speaks Streamable HTTP works
@@ -346,11 +426,13 @@ curl -s http://localhost:3000/mcp \
 | `Permission denied: … is required to call …` | Same cause, seen at call time instead of at listing time. |
 | `routerId is required: this token can reach several routers` | Pass `routerId` in the tool arguments; it is optional only when you can reach exactly one router. |
 | The client cannot start `routerly mcp serve` | The binary is not on the app's `PATH`. Use an absolute path in `command`. |
+| The Claude Desktop network entry fails to start | Node.js is not installed, or `npx` is not on the app's `PATH`. Install Node.js or use the absolute path (`where npx.cmd` on Windows). |
+| A remote client cannot reach the endpoint | The address is `localhost` or private. See [Reachable addresses](#reachable-addresses). |
 
 ---
 
 ## Related
 
 - [Concepts: MCP server](../concepts/mcp.md): tokens, transports, permissions, and the full tool list
-- [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `tools`, `test`, `serve`, `token`
+- [CLI: `routerly mcp`](../cli/commands.md#routerly-mcp): `connect`, `tools`, `test`, `serve`, `token`
 - [Dashboard: Profile: Access tokens tab](../dashboard/profile.md#tokens-tab): manage your tokens from the browser

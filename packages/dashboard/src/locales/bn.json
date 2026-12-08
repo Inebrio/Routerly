@@ -564,7 +564,7 @@
       "clientAriaLabel": "MCP ক্লায়েন্ট",
       "hints": {
         "claudeCode": "যেকোনো জায়গায় একবার চালান। Claude Code <code>~/.claude.json</code> এ সার্ভার সংরক্ষণ করে।",
-        "claudeDesktop": "<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> এ রাখুন (Windows-এ, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপ পুনরায় চালু করুন। এটি CLI স্পন্ন করে, তাই <code>routerly</code> আপনার PATH-এ থাকতে হবে।",
+        "claudeDesktop": "এটি <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>-এ রাখুন (Windows-এ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), তারপর অ্যাপটি রিস্টার্ট করুন। Claude Desktop নিজে দূরবর্তী একটি URL-এ পৌঁছাতে পারে না, তাই এটি <code>mcp-remote</code>-কে লোকাল ব্রিজ হিসেবে চালায়: Node.js ইনস্টল করা থাকতে হবে। অ্যাপ যদি <code>npx</code> না পায়, তাহলে <code>command</code>-এর জায়গায় তার পরম পথ ব্যবহার করুন (<code>which npx</code>, বা Windows-এ <code>where npx.cmd</code>)।",
         "codex": "<code>~/.codex/config.toml</code> এ রাখুন। Codex পরিবেশ থেকে টোকেন পড়ে, তাই এটি যে শেলে Codex শুরু করেন তাতে রপ্তানি করুন।",
         "opencode": "<code>~/.config/opencode/opencode.json</code> এ রাখুন।",
         "openclaw": "একবার চালান। OpenClaw sse ট্রান্সপোর্ট ডিফল্ট করে, যা Routerly পরিবেশন করে না, তাই ট্রান্সপোর্ট স্পষ্টভাবে সেট করা হয়।",
