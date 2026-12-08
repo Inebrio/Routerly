@@ -1613,7 +1613,10 @@
         "mcpgwManage": "MCP servery – Správa",
         "mcpgwUse": "MCP gateway – Používanie nástrojov",
         "spendGroupsRead": "Skupiny výdavkov – čítanie",
-        "spendGroupsManage": "Skupiny výdavkov – správa"
+        "spendGroupsManage": "Skupiny výdavkov – správa",
+        "configExport": "Konfigurácia – export",
+        "configSecrets": "Konfigurácia – export tajných údajov",
+        "configImport": "Konfigurácia – import"
       },
       "targetsHint": {
         "fixedEndpoint": "Pre tento typ kanála sa ciele nezmenia na doručovanie (koncový bod je pevný). Filtrujú, ktoré udalosti sú zaznamenané v auditnom zázname na príjemcu.",
@@ -4395,7 +4398,8 @@
         "optimizations": "Optimalizácie: čo Routerly zmenil v požiadavke",
         "cost": "Náklady: koľko to stálo",
         "technical": "Technické údaje",
-        "parent": "Súčasť klientovej požiadavky"
+        "parent": "Súčasť klientovej požiadavky",
+        "experiment": "Experiment: ktorá varianta obslúžila požiadavku"
       },
       "summary": {
         "model": "Model",
@@ -4470,7 +4474,22 @@
         "cache_not_reported": "Provider to neohlásil",
         "quota_not_reported": "Kvóta nebola ohlásená providerom",
         "not_called": "Žiadne náklady: model nebol volaný",
-        "cost_unknown": "Neznáme"
+        "cost_unknown": "Neznáme",
+        "no_permission": "nie je k dispozícii: nemôžete čítať experimenty"
+      },
+      "experiment": {
+        "variant": "Varianta",
+        "variantNotRecorded": "nezaznamenaná",
+        "variantRouter": "Varianta router",
+        "model": "Výsledný model",
+        "pick": {
+          "only_variant": "Experiment má jedinú variantu.",
+          "round_robin": "Ďalšia varianta v rotácii.",
+          "weighted_draw": "Vyžrebované podľa váhy.",
+          "sticky_kept": "Ten istý volajúci zostáva na svojej variante.",
+          "sticky_first_draw": "Prvá požiadavka tohto volajúceho: varianta vyžrebovaná.",
+          "sticky_no_key": "Žiadna identita volajúceho na zotrvanie: varianta vyžrebovaná."
+        }
       }
     },
     "breakdown": {
@@ -4861,7 +4880,10 @@
       "mcpgwManage": "MCP servery – Správa",
       "mcpgwUse": "MCP gateway – Používanie nástrojov",
       "spendGroupsRead": "Skupiny výdavkov – čítanie",
-      "spendGroupsManage": "Skupiny výdavkov – správa"
+      "spendGroupsManage": "Skupiny výdavkov – správa",
+      "configExport": "Konfigurácia – export",
+      "configSecrets": "Konfigurácia – export tajných údajov",
+      "configImport": "Konfigurácia – import"
     },
     "errors": {
       "loadFailed": "Nepodarilo sa načítať role",

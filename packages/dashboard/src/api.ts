@@ -702,6 +702,7 @@ export const ALL_PERMISSIONS = [
   'spend-groups:read', 'spend-groups:manage',
   'mcpgw:read', 'mcpgw:manage', 'mcpgw:use',
   'trace:capture', 'trace:read',
+  'config:export', 'config:secrets', 'config:import',
 ] as const;
 export type Permission = typeof ALL_PERMISSIONS[number];
 
@@ -762,6 +763,8 @@ export interface UsageRecord {
   piiRedacted?: string[];
   /** Router token the call authenticated with. Absent on records written before it was tracked. */
   tokenId?: string;
+  /** Experiment the call was routed by; its token is read in the experiment (ROUT-1305). */
+  experimentId?: string;
   sessionId?: string;
   endUserId?: string;
   tags?: Record<string, string>;

@@ -1612,7 +1612,10 @@
         "mcpgwManage": "Servidores MCP – Gerir",
         "mcpgwUse": "MCP gateway – Usar ferramentas",
         "spendGroupsRead": "Grupos de gastos – Ler",
-        "spendGroupsManage": "Grupos de gastos – Gerir"
+        "spendGroupsManage": "Grupos de gastos – Gerir",
+        "configExport": "Configuração – Exportar",
+        "configSecrets": "Configuração – Exportar segredos",
+        "configImport": "Configuração – Importar"
       },
       "targetsHint": {
         "fixedEndpoint": "Para este tipo de canal, os destinos não alteram a entrega (o ponto final é fixo). Filtram quais eventos são registados na trilha de auditoria por destinatário.",
@@ -4394,7 +4397,8 @@
         "optimizations": "Otimizações: o que a Routerly alterou no pedido",
         "cost": "Custo: quanto custou",
         "technical": "Dados técnicos",
-        "parent": "Parte de um pedido do cliente"
+        "parent": "Parte de um pedido do cliente",
+        "experiment": "Experiência: qual variante atendeu ao pedido"
       },
       "summary": {
         "model": "Modelo",
@@ -4469,7 +4473,22 @@
         "cache_not_reported": "Não reportado pelo provider",
         "quota_not_reported": "Quota não reportada pelo provider",
         "not_called": "Sem custo: modelo não chamado",
-        "cost_unknown": "Desconhecido"
+        "cost_unknown": "Desconhecido",
+        "no_permission": "não disponível: você não pode ler experiências"
+      },
+      "experiment": {
+        "variant": "Variante",
+        "variantNotRecorded": "não registada",
+        "variantRouter": "Router da variante",
+        "model": "Modelo resultante",
+        "pick": {
+          "only_variant": "A experiência tem uma única variante.",
+          "round_robin": "Próxima variante na rotação.",
+          "weighted_draw": "Sorteio ponderado.",
+          "sticky_kept": "O mesmo chamador permanece na sua variante.",
+          "sticky_first_draw": "Primeiro pedido deste chamador: variante sorteada.",
+          "sticky_no_key": "Nenhuma identidade de chamador para permanecer: variante sorteada."
+        }
       }
     },
     "breakdown": {
@@ -4860,7 +4879,10 @@
       "mcpgwManage": "Servidores MCP – Gerir",
       "mcpgwUse": "MCP gateway – Usar ferramentas",
       "spendGroupsRead": "Grupos de gastos – Ler",
-      "spendGroupsManage": "Grupos de gastos – Gerir"
+      "spendGroupsManage": "Grupos de gastos – Gerir",
+      "configExport": "Configuração – Exportar",
+      "configSecrets": "Configuração – Exportar segredos",
+      "configImport": "Configuração – Importar"
     },
     "errors": {
       "loadFailed": "Falha ao carregar funções",

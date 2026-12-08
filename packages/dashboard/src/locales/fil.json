@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP server – Pamahalaan",
         "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
         "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
-        "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
+        "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan",
+        "configExport": "Configuration – I-export",
+        "configSecrets": "Configuration – I-export ang mga lihim",
+        "configImport": "Configuration – I-import"
       },
       "targetsHint": {
         "fixedEndpoint": "Para sa uring channel na ito, hindi binabago ng mga target ang paghahatid (naayos ang endpoint). Pinipilian lang nila kung aling mga kaganapan ang naitatala sa audit trail kada tatanggap.",
@@ -4393,7 +4396,8 @@
         "optimizations": "Mga pag-optimize: ano ang binago ng Routerly sa request",
         "cost": "Gastos: magkano ang nagastos",
         "technical": "Teknikal na datos",
-        "parent": "Bahagi ng request ng kliyente"
+        "parent": "Bahagi ng request ng kliyente",
+        "experiment": "Eksperimento: aling variant ang nagbigay ng request"
       },
       "summary": {
         "model": "Modelo",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "hindi iniulat ng provider",
         "quota_not_reported": "quota hindi iniulat ng provider",
         "not_called": "walang gastos: hindi tinawag ang modelo",
-        "cost_unknown": "hindi alam"
+        "cost_unknown": "hindi alam",
+        "no_permission": "hindi available: hindi mo maaring basahin ang mga eksperimento"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantNotRecorded": "hindi naitala",
+        "variantRouter": "Variant router",
+        "model": "Nabubuong modelo",
+        "pick": {
+          "only_variant": "Ang eksperimento ay may isang variant.",
+          "round_robin": "Susunod na variant sa rota.",
+          "weighted_draw": "Nakuha batay sa timbang.",
+          "sticky_kept": "Ang parehong tumatawag ay mananatili sa kanyang variant.",
+          "sticky_first_draw": "Unang request ng tumatawag na ito: variant na nakuha.",
+          "sticky_no_key": "Walang pagkakakilanlan ng tumatawag para manatili: variant na nakuha."
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "MCP server – Pamahalaan",
       "mcpgwUse": "MCP gateway – Gamitin ang mga tool",
       "spendGroupsRead": "Mga pangkat sa paggastos – Basahin",
-      "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan"
+      "spendGroupsManage": "Mga pangkat sa paggastos – Pamahalaan",
+      "configExport": "Configuration – I-export",
+      "configSecrets": "Configuration – I-export ang mga lihim",
+      "configImport": "Configuration – I-import"
     },
     "errors": {
       "loadFailed": "Nabigong i-load ang mga role",

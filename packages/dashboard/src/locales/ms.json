@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Pelayan MCP – Urus",
         "mcpgwUse": "MCP gateway – Guna alat",
         "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
-        "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
+        "spendGroupsManage": "Kumpulan perbelanjaan – Urus",
+        "configExport": "Konfigurasi – Eksport",
+        "configSecrets": "Konfigurasi – Eksport rahsia",
+        "configImport": "Konfigurasi – Import"
       },
       "targetsHint": {
         "fixedEndpoint": "Untuk jenis saluran ini, target tidak mengubah pengiriman (endpoint tetap). Mereka memfilter peristiwa mana yang dicatat di jejak audit per penerima.",
@@ -4393,7 +4396,8 @@
         "optimizations": "Optimasi: apa yang Routerly ubah dalam permintaan",
         "cost": "Kos: berapa kosnya",
         "technical": "Data teknikal",
-        "parent": "Bahagian permintaan klien"
+        "parent": "Bahagian permintaan klien",
+        "experiment": "Eksperimen: varian mana yang memberikan permintaan"
       },
       "summary": {
         "model": "Model",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "Tidak dilaporkan oleh provider",
         "quota_not_reported": "Kuota tidak dilaporkan oleh provider",
         "not_called": "Tiada kos: model tidak dipanggil",
-        "cost_unknown": "Tidak diketahui"
+        "cost_unknown": "Tidak diketahui",
+        "no_permission": "tidak tersedia: anda tidak boleh membaca eksperimen"
+      },
+      "experiment": {
+        "variant": "Varian",
+        "variantNotRecorded": "tidak direkodkan",
+        "variantRouter": "Router varian",
+        "model": "Model yang dihasilkan",
+        "pick": {
+          "only_variant": "Eksperimen mempunyai satu varian.",
+          "round_robin": "Varian seterusnya dalam penggiliran.",
+          "weighted_draw": "Ditarik mengikut berat.",
+          "sticky_kept": "Panggilan yang sama tetap pada varian mereka.",
+          "sticky_first_draw": "Permintaan pertama pemanggil ini: varian ditarik.",
+          "sticky_no_key": "Tiada identiti pemanggil untuk tetap pada: varian ditarik."
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "Pelayan MCP – Urus",
       "mcpgwUse": "MCP gateway – Guna alat",
       "spendGroupsRead": "Kumpulan perbelanjaan – Baca",
-      "spendGroupsManage": "Kumpulan perbelanjaan – Urus"
+      "spendGroupsManage": "Kumpulan perbelanjaan – Urus",
+      "configExport": "Konfigurasi – Eksport",
+      "configSecrets": "Konfigurasi – Eksport rahsia",
+      "configImport": "Konfigurasi – Import"
     },
     "errors": {
       "loadFailed": "Gagal memuat peran",

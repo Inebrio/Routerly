@@ -41,6 +41,7 @@ import { updateChecker } from './modules/update-checker/update-checker.js';
 import { protocolError, protocolForUrl } from './lib/protocol-errors.js';
 import { bootstrap } from './bootstrap/index.js';
 import type { Kernel } from './core/index.js';
+import { PASSPHRASE_LOG_REDACT } from './modules/config-transfer/routes.js';
 
 // The modular kernel (0.4.0) is decorated onto the Fastify instance so later
 // refactory plans can reach its container/events. Routes still call
@@ -66,6 +67,7 @@ export async function buildServer() {
   const fastify = Fastify({
     logger: {
       level: settings.logLevel,
+      redact: { paths: PASSPHRASE_LOG_REDACT, censor: '[redacted]' },
       ...(isMcpStdio()
         ? { stream: process.stderr }
         : process.env['NODE_ENV'] !== 'production'

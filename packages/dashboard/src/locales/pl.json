@@ -1613,7 +1613,10 @@
         "mcpgwManage": "Serwery MCP – zarządzanie",
         "mcpgwUse": "MCP gateway – użycie narzędzi",
         "spendGroupsRead": "Grupy wydatków – odczyt",
-        "spendGroupsManage": "Grupy wydatków – zarządzanie"
+        "spendGroupsManage": "Grupy wydatków – zarządzanie",
+        "configExport": "Konfiguracja – eksport",
+        "configSecrets": "Konfiguracja – eksport sekretów",
+        "configImport": "Konfiguracja – import"
       },
       "targetsHint": {
         "fixedEndpoint": "Dla tego typu kanału docelowe nie zmieniają dostarczania (punkt końcowy jest ustalony). Filtrują, które zdarzenia są rejestrowane w dzienniku audytu na odbiornika.",
@@ -4395,7 +4398,8 @@
         "optimizations": "Optymalizacje: co Routerly zmienił w żądaniu",
         "cost": "Koszt: ile to kosztowało",
         "technical": "Dane techniczne",
-        "parent": "Część żądania klienta"
+        "parent": "Część żądania klienta",
+        "experiment": "Eksperyment: który wariant obsłużył żądanie"
       },
       "summary": {
         "model": "Model",
@@ -4470,7 +4474,22 @@
         "cache_not_reported": "Nie zgłoszone przez providera",
         "quota_not_reported": "Limit niezgłoszony przez providera",
         "not_called": "brak kosztu: model nie został wywołany",
-        "cost_unknown": "Nieznane"
+        "cost_unknown": "Nieznane",
+        "no_permission": "niedostępne: nie możesz odczytać eksperymentów"
+      },
+      "experiment": {
+        "variant": "Wariant",
+        "variantNotRecorded": "nie zapisano",
+        "variantRouter": "Wariant router",
+        "model": "Model wynikowy",
+        "pick": {
+          "only_variant": "Eksperyment ma pojedynczy wariant.",
+          "round_robin": "Następny wariant w rotacji.",
+          "weighted_draw": "Losowanie według wagi.",
+          "sticky_kept": "Ten sam dzwoniący pozostaje przy swoim wariancie.",
+          "sticky_first_draw": "Pierwsze żądanie tego dzwoniącego: wariant wylosowany.",
+          "sticky_no_key": "Brak tożsamości dzwoniącego do zachowania: wariant wylosowany."
+        }
       }
     },
     "breakdown": {
@@ -4861,7 +4880,10 @@
       "mcpgwManage": "Serwery MCP – zarządzanie",
       "mcpgwUse": "MCP gateway – użycie narzędzi",
       "spendGroupsRead": "Grupy wydatków – odczyt",
-      "spendGroupsManage": "Grupy wydatków – zarządzanie"
+      "spendGroupsManage": "Grupy wydatków – zarządzanie",
+      "configExport": "Konfiguracja – eksport",
+      "configSecrets": "Konfiguracja – eksport sekretów",
+      "configImport": "Konfiguracja – import"
     },
     "errors": {
       "loadFailed": "Nie udało się załadować role",

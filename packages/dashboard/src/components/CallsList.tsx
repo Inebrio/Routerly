@@ -93,7 +93,23 @@ function useRequestLink(): (id: string) => { search: string } {
  * A request is always open: its calls are the content, not something to dig for. Each call opens in the page's side
  * panel; a request with a trace also opens its recap there (an uncorrelated row is a single call, its own Details).
  */
-function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
+/** Names of the experiments and their variants, for the badge; absent for a viewer without `experiments:read`. */
+export type ExperimentNames = Record<string, { name: string; variants: Record<string, string> }>;
+
+/** Marks a request an experiment routed (ROUT-1305): neutral, like the accessory badge; names only with `experiments:read`. */
+export function ExperimentBadge({ id, variantId, names }: { id: string; variantId?: string | undefined; names: ExperimentNames | undefined }) {
+  const { t } = useTranslation();
+  const label = t('usage.page.filters.experiment');
+  const known = names?.[id];
+  const parts = [label];
+  if (names) {
+    parts.push(known ? known.name : `${id} (${t('usage.page.table.deleted')})`);
+    if (variantId) parts.push(known?.variants[variantId] ?? variantId);
+  }
+  return <span className="badge badge-neutral" data-testid="experiment-badge">{parts.join(' · ')}</span>;
+}
+
+function GroupCard({ g, routerName, experimentNames }: { g: TimelineGroup; routerName: string | undefined; experimentNames: ExperimentNames | undefined }) {
   const { t } = useTranslation();
   const requestLink = useRequestLink();
   return (
@@ -104,6 +120,7 @@ function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | u
         <span className={`badge ${outcomeBadge(g.outcome)}`}>{t(`timeline.outcomes.${g.outcome}`, { defaultValue: g.outcome })}</span>
         {g.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: g.attempts })}</span>}
         {g.auxiliary && <AuxiliaryBadge kind={g.auxiliary} />}
+        {g.experimentId && <ExperimentBadge id={g.experimentId} variantId={g.experimentVariantId} names={experimentNames} />}
         {/* One badge: a fallback that ended on a quota model says so in words (ROUT-1066). */}
         {(g.fallback || g.quotaFallback) && <span className="badge badge-warning">{t(g.quotaFallback ? 'timeline.list.quotaFallback' : 'timeline.list.fallback')}</span>}
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
@@ -184,13 +201,15 @@ export interface CallsListProps {
   /** HTTP status filter: a status, `unknown` or `all` (ROUT-1098). */
   status?: string;
   routerNames: Record<string, string>;
+  /** Experiment and variant names for the badge; undefined without `experiments:read`. */
+  experimentNames?: ExperimentNames | undefined;
   /** Bumped by the page header's refresh button. */
   /** Follow the traffic as it happens (the page's Live switch). */
   live: boolean;
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experimentIds = NO_IDS, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experimentIds = NO_IDS, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, experimentNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
   // The page is in the URL, so a call's own page (opened from outside) and a reload come back to the same page.
@@ -257,7 +276,7 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experiment
         data.inFlight.length === 0 && <div className="empty-state"><p>{t('timeline.list.empty')}</p></div>
       ) : (
         <>
-          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} />)}
+          {data.groups.map(g => <GroupCard key={g.id} g={g} routerName={g.routerId ? routerNames[g.routerId] : undefined} experimentNames={experimentNames} />)}
           <Pagination page={data.pagination.page} totalPages={data.pagination.totalPages} onPage={setPage} total={t('timeline.pagination.total', { count: data.pagination.totalRecords })} />
         </>
       )}

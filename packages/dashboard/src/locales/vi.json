@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Máy chủ MCP – Quản lý",
         "mcpgwUse": "Cổng MCP – Sử dụng công cụ",
         "spendGroupsRead": "Nhóm chi tiêu – Xem",
-        "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
+        "spendGroupsManage": "Nhóm chi tiêu – Quản lý",
+        "configExport": "Cấu hình – Xuất",
+        "configSecrets": "Cấu hình – Xuất thông tin bí mật",
+        "configImport": "Cấu hình – Nhập"
       },
       "targetsHint": {
         "fixedEndpoint": "Đối với loại kênh này, các mục tiêu không thay đổi phân phối (điểm cuối được sửa). Chúng lọc các sự kiện nào được ghi trong dấu vết kiểm toán cho mỗi người nhận.",
@@ -4393,7 +4396,8 @@
         "optimizations": "Tối ưu hóa: Routerly đã thay đổi gì trong yêu cầu",
         "cost": "Chi phí: tốn bao nhiêu",
         "technical": "Dữ liệu kỹ thuật",
-        "parent": "Một phần của yêu cầu client"
+        "parent": "Một phần của yêu cầu client",
+        "experiment": "Thí nghiệm: biến thể nào đã phục vụ yêu cầu"
       },
       "summary": {
         "model": "Mô hình",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "Không được provider báo cáo",
         "quota_not_reported": "Quota không được provider báo cáo",
         "not_called": "Không có chi phí: model không được gọi",
-        "cost_unknown": "Không rõ"
+        "cost_unknown": "Không rõ",
+        "no_permission": "không khả dụng: bạn không thể đọc các thí nghiệm"
+      },
+      "experiment": {
+        "variant": "Biến thể",
+        "variantNotRecorded": "chưa ghi nhận",
+        "variantRouter": "Router biến thể",
+        "model": "Mô hình kết quả",
+        "pick": {
+          "only_variant": "Thí nghiệm chỉ có một biến thể.",
+          "round_robin": "Biến thể tiếp theo trong vòng quay.",
+          "weighted_draw": "Rút thăm theo trọng số.",
+          "sticky_kept": "Người gọi giống nhau giữ lại biến thể của mình.",
+          "sticky_first_draw": "Yêu cầu đầu tiên của người gọi này: biến thể được rút ra.",
+          "sticky_no_key": "Không có danh tính người gọi để giữ lại: biến thể được rút ra."
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "Máy chủ MCP – Quản lý",
       "mcpgwUse": "Cổng MCP – Sử dụng công cụ",
       "spendGroupsRead": "Nhóm chi tiêu – Xem",
-      "spendGroupsManage": "Nhóm chi tiêu – Quản lý"
+      "spendGroupsManage": "Nhóm chi tiêu – Quản lý",
+      "configExport": "Cấu hình – Xuất",
+      "configSecrets": "Cấu hình – Xuất thông tin bí mật",
+      "configImport": "Cấu hình – Nhập"
     },
     "errors": {
       "loadFailed": "Không thể tải vai trò",

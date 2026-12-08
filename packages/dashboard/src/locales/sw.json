@@ -1611,7 +1611,10 @@
         "mcpgwManage": "Seva za MCP – Dhibiti",
         "mcpgwUse": "MCP gateway – Tumia zana",
         "spendGroupsRead": "Vikundi vya matumizi – Soma",
-        "spendGroupsManage": "Vikundi vya matumizi – Dhibiti"
+        "spendGroupsManage": "Vikundi vya matumizi – Dhibiti",
+        "configExport": "Usanidi – Hamisha nje",
+        "configSecrets": "Usanidi – Hamisha siri nje",
+        "configImport": "Usanidi – Leta ndani"
       },
       "targetsHint": {
         "fixedEndpoint": "Kwa aina hii ya njia, juhudi hazibadilishi utoaji (ncha imebadhi). Zinasala matukio anayoandikwa katika kuchukuza kwa mupokeaji.",
@@ -4393,7 +4396,8 @@
         "optimizations": "Maboresho: Routerly ilibadilisha nini kwenye ombi",
         "cost": "Gharama: iligharimu kiasi gani",
         "technical": "Data ya kiufundi",
-        "parent": "Sehemu ya ombi la mteja"
+        "parent": "Sehemu ya ombi la mteja",
+        "experiment": "Jaribio: ni toleo gani lilihudumia ombi"
       },
       "summary": {
         "model": "Modeli",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "Haijaripotiwa na provider",
         "quota_not_reported": "Quota haijaripotiwa na provider",
         "not_called": "Hakuna gharama: modeli haikuitwa",
-        "cost_unknown": "Haijulikani"
+        "cost_unknown": "Haijulikani",
+        "no_permission": "haipatikani: huwezi kusoma majaribio"
+      },
+      "experiment": {
+        "variant": "Toleo",
+        "variantNotRecorded": "haijarekodiwa",
+        "variantRouter": "Toleo router",
+        "model": "Mfano unaotokana",
+        "pick": {
+          "only_variant": "Jaribio lina toleo moja tu.",
+          "round_robin": "Toleo linalofuata katika mzunguko.",
+          "weighted_draw": "Kuchaguliwa kwa uzito.",
+          "sticky_kept": "Msimamizi yule yule anabaki kwenye toleo lake.",
+          "sticky_first_draw": "Ombi la kwanza la msimamizi huyu: toleo limetolewa.",
+          "sticky_no_key": "Hakuna kitambulisho cha msimamizi kubaki: toleo limetolewa."
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "Seva za MCP – Dhibiti",
       "mcpgwUse": "MCP gateway – Tumia zana",
       "spendGroupsRead": "Vikundi vya matumizi – Soma",
-      "spendGroupsManage": "Vikundi vya matumizi – Dhibiti"
+      "spendGroupsManage": "Vikundi vya matumizi – Dhibiti",
+      "configExport": "Usanidi – Hamisha nje",
+      "configSecrets": "Usanidi – Hamisha siri nje",
+      "configImport": "Usanidi – Leta ndani"
     },
     "errors": {
       "loadFailed": "Kushindwa kupakia majukumu",

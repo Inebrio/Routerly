@@ -52,7 +52,7 @@ Effective weight of each model, per component, with its origin:
 
 1. `set`: the value in `quota.weights`.
 2. `price`: the ratio of the model base price to its input price (`input` = 1, `output` = output / input, `cacheRead` = cache read / input, `cacheWrite` = cache write / input; price tiers are not used). The price is the model's own when its input price is above 0, otherwise the list price of the pay-per-use twin of the same upstream id (`anthropic-oauth` → `anthropic`, `openai-oauth` → `openai`, from the catalog in memory or the bundled provider list), the same chain as the equivalent price of the `cheapest` policy; then `priceProvider` names the twin.
-3. `unknown` (`value: null`, shown as `n/d`): no input price anywhere, or no price for that component. A missing cache price is never replaced by the input price (1:1 is not assumed).
+3. `unknown` (`value: null`, shown as `n/a`): no input price anywhere, or no price for that component. A missing cache price is never replaced by the input price (1:1 is not assumed).
 
 Each component is resolved on its own: a `price` weight is always the ratio to the input price, even when `input` is set. Setting `input: 2` doubles the weight of input tokens only; set the other components too when they should scale with it.
 
@@ -62,7 +62,7 @@ Set them:
 - MCP `set_quota_weights` (`connections:manage`): same as the CLI, for a connection that serves a model of the resolved router.
 - The dashboard connection form keeps the saved weights when it saves; it does not edit them yet.
 
-Read them: `GET /api/connections/{id}/quota` (`weights`, one entry per model: `{ modelId, input, output, cacheRead, cacheWrite }`, each `{ value, origin, priceProvider? }`), `routerly connections show <connection>` (`input 1 (price, anthropic)  output 5 (set)  cache write n/d`), `routerly connections quota <connection> --json`, MCP `list_connections` (`quotaWeights`, the saved values).
+Read them: `GET /api/connections/{id}/quota` (`weights`, one entry per model: `{ modelId, input, output, cacheRead, cacheWrite }`, each `{ value, origin, priceProvider? }`), `routerly connections show <connection>` (`input 1 (price, anthropic)  output 5 (set)  cache write n/a`), `routerly connections quota <connection> --json`, MCP `list_connections` (`quotaWeights`, the saved values).
 
 ### Quota tokens
 

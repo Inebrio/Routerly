@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP szerverek – Kezelés",
         "mcpgwUse": "MCP gateway – Eszközhasználat",
         "spendGroupsRead": "Kiadási csoportok – Olvasás",
-        "spendGroupsManage": "Kiadási csoportok – Kezelés"
+        "spendGroupsManage": "Kiadási csoportok – Kezelés",
+        "configExport": "Konfiguráció – Exportálás",
+        "configSecrets": "Konfiguráció – Titkok exportálása",
+        "configImport": "Konfiguráció – Importálás"
       },
       "targetsHint": {
         "fixedEndpoint": "Ennél a csatornatípusnál a célok nem befolyásolják az szállítást (a végpont rögzített). Az auditnaplóban szűrik az eseményeket címzenként.",
@@ -4393,7 +4396,8 @@
         "optimizations": "Optimalizálások: mit változtatott a Routerly a kérésen",
         "cost": "Költség: mennyibe került",
         "technical": "Technikai adatok",
-        "parent": "A kliens kérésének része"
+        "parent": "A kliens kérésének része",
+        "experiment": "Kísérlet: melyik variáns szolgálta ki a kérést"
       },
       "summary": {
         "model": "Modell",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "A provider nem jelentette",
         "quota_not_reported": "A provider nem jelentette a kvótát",
         "not_called": "Nincs költség: a modellt nem hívták",
-        "cost_unknown": "Ismeretlen"
+        "cost_unknown": "Ismeretlen",
+        "no_permission": "nem elérhető: nem tudod olvasni a kísérleteket"
+      },
+      "experiment": {
+        "variant": "Variáns",
+        "variantNotRecorded": "nincs rögzítve",
+        "variantRouter": "Variáns router",
+        "model": "Eredmény modell",
+        "pick": {
+          "only_variant": "A kísérletnek egyetlen variánsa van.",
+          "round_robin": "Következő variáns a körforgásban.",
+          "weighted_draw": "Súly alapján kisorsolva.",
+          "sticky_kept": "Ugyanaz a hívó marad a variánsán.",
+          "sticky_first_draw": "E hívó első kérdése: variáns kisorsolva.",
+          "sticky_no_key": "Nincs hívói identitás, hogy maradjon: variáns kisorsolva."
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "MCP szerverek – Kezelés",
       "mcpgwUse": "MCP gateway – Eszközhasználat",
       "spendGroupsRead": "Kiadási csoportok – Olvasás",
-      "spendGroupsManage": "Kiadási csoportok – Kezelés"
+      "spendGroupsManage": "Kiadási csoportok – Kezelés",
+      "configExport": "Konfiguráció – Exportálás",
+      "configSecrets": "Konfiguráció – Titkok exportálása",
+      "configImport": "Konfiguráció – Importálás"
     },
     "errors": {
       "loadFailed": "Az szerepkörök betöltése sikertelen",

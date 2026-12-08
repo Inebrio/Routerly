@@ -163,13 +163,13 @@ describe('report usage', () => {
     expect(text).toContain('uncached input: 900 tokens');
   });
 
-  it('prints cost n/d when the model changes have no known cost (ROUT-1108)', async () => {
+  it('prints cost n/a when the model changes have no known cost (ROUT-1108)', async () => {
     mockApi.mockResolvedValue({
       ...usageFixture,
       summary: { ...usageFixture.summary, cacheSwitch: { uncachedInputTokens: 0, switches: 1, rewrittenTokens: 0, unknownTokenSwitches: 0, cost: null, unpricedSwitches: 1 } },
     });
     const text = stripAnsi((await run('usage')).out.join('\n'));
-    expect(text).toContain('cost n/d (1 without a price)');
+    expect(text).toContain('cost n/a (1 without a price)');
     expect(text).not.toContain('cacheSwitch=true');
   });
 
@@ -269,7 +269,7 @@ describe('report usage', () => {
     const full = m({ hitRate: 0.425, cacheWriteTokensPerMessage: 1200, modelSwitchesPerTask: 0.5, routingCallsPerRequest: 1, quotaTokens: 5000, quotaTokensLastHour: 300, quotaTokensPeakHour: { hour: '2026-12-07T10:00:00.000Z', tokens: 4000 }, quotaShare: 0.25, callsWithoutCacheData: 2, unweightedCalls: 1 });
     const cacheQuota = { total: full, byRouter: { 'r-id-1': full }, byModel: { 'anthropic/claude': m({ callsWithoutCacheData: 3 }) } };
 
-    it('asks the API for cacheQuota and prints it per router and model, n/d for missing values', async () => {
+    it('asks the API for cacheQuota and prints it per router and model, n/a for missing values', async () => {
       mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
       const text = stripAnsi((await run('usage')).out.join('\n'));
       expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('cacheQuota=1'));
@@ -281,7 +281,7 @@ describe('report usage', () => {
       expect(text).toContain('2026-12-07 10:00 UTC: 4,000');
       expect(text).toContain('r-id-1');
       expect(text).toContain('anthropic/claude');
-      expect(text).toContain('n/d (3 excl.)');
+      expect(text).toContain('n/a (3 excl.)');
       expect(text).not.toMatch(/anthropic\/claude.*│ 0 /);
     });
 
@@ -308,8 +308,8 @@ describe('report usage', () => {
       const text = stripAnsi((await run('usage')).out.join('\n'));
       expect(text).toContain('Consumption alerts (last 60 minutes)')
       expect(text).toContain('Main router (r-id-1) · quota tokens per hour: 585 / 500 · over')
-      expect(text).toContain('Main router (r-id-1) · cache writes per message: n/d / 100 · n/d (fewer than 5 requests with cache writes) (off)')
-      expect(text).toContain('r-id-2 · quota tokens per hour: 415 / 1,000 · n/d (calls without weights or token counts)')
+      expect(text).toContain('Main router (r-id-1) · cache writes per message: n/a / 100 · n/a (fewer than 5 requests with cache writes) (off)')
+      expect(text).toContain('r-id-2 · quota tokens per hour: 415 / 1,000 · n/a (calls without weights or token counts)')
       expect(text).toContain('r-id-2 · cache writes per message: 200 / 300 · ok')
     });
 
@@ -324,12 +324,12 @@ describe('report usage', () => {
       expect(JSON.parse(out.join('\n')).cacheQuota).toEqual(cacheQuota);
     });
 
-    it('empty period prints the total with n/d, no error', async () => {
+    it('empty period prints the total with n/a, no error', async () => {
       mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 }, cacheQuota: { total: m(), byRouter: {}, byModel: {} } });
       const { out, err } = await run('usage');
       const text = stripAnsi(out.join('\n'));
       expect(text).toContain('No usage records');
-      expect(text).toMatch(/Cache and quota — total: hit rate n\/d/);
+      expect(text).toMatch(/Cache and quota — total: hit rate n\/a/);
       expect(err).toEqual([]);
     });
 
@@ -577,7 +577,7 @@ describe('report calls', () => {
     const text = stripAnsi((await run('calls')).out.join('\n'));
     expect(text).toContain('model change from anthropic/old');
     expect(text).toContain('rewritten: 11,700 tok · cost: $0.035100');
-    expect(text).toContain('rewritten: n/d · cost: n/d');
+    expect(text).toContain('rewritten: n/a · cost: n/a');
   });
 
   it('names why the inertia hold was released on a model change (ROUT-1266)', async () => {

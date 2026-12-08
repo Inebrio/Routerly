@@ -55,7 +55,7 @@ interface UsageByModel extends Partial<CacheTotals> {
   errors: number;
 }
 
-/** ROUT-1266: plain words for why the inertia hold ended before the call (same meanings as the dashboard). Unknown reasons print as n/d. */
+/** ROUT-1266: plain words for why the inertia hold ended before the call (same meanings as the dashboard). Unknown reasons print as n/a. */
 const PIN_RELEASE_WORDS: Record<string, string> = {
   limit: 'limit reached',
   privacy: 'privacy',
@@ -67,15 +67,15 @@ const PIN_RELEASE_WORDS: Record<string, string> = {
   upstream_failed: 'held model failed',
 };
 
-/** Under the model of a call that changed it: what the change cost (ROUT-1108). Unknown values print as n/d. */
+/** Under the model of a call that changed it: what the change cost (ROUT-1108). Unknown values print as n/a. */
 function cacheSwitchLines(s: CacheSwitchStat | undefined): string[] {
   if (!s) return [];
   return [
     chalk.yellow(`model change from ${s.fromModel}`),
-    chalk.dim(`rewritten: ${s.rewrittenTokens === null ? 'n/d' : `${s.rewrittenTokens.toLocaleString('en-US')} tok`} · cost: ${s.cost === null ? 'n/d' : fmtUsd(s.cost, 6)}`),
+    chalk.dim(`rewritten: ${s.rewrittenTokens === null ? 'n/a' : `${s.rewrittenTokens.toLocaleString('en-US')} tok`} · cost: ${s.cost === null ? 'n/a' : fmtUsd(s.cost, 6)}`),
     // The one reason there is today: the conversation reached another model while the cache was warm.
     chalk.dim('reason: other model within cache TTL'),
-    ...(s.pinReleased ? [chalk.dim(`hold released: ${PIN_RELEASE_WORDS[s.pinReleased] ?? 'n/d'}`)] : []),
+    ...(s.pinReleased ? [chalk.dim(`hold released: ${PIN_RELEASE_WORDS[s.pinReleased] ?? 'n/a'}`)] : []),
   ];
 }
 
@@ -156,9 +156,9 @@ interface UsageResponse {
   cacheQuota?: CacheQuotaSummary;
 }
 
-/** A measure of the API's cacheQuota block: n/d when absent (never 0), with the calls it left out. */
+/** A measure of the API's cacheQuota block: n/a when absent (never 0), with the calls it left out. */
 function cqCell(v: string | null, excluded: number): string {
-  return `${v ?? 'n/d'}${excluded > 0 ? ` (${excluded} excl.)` : ''}`;
+  return `${v ?? 'n/a'}${excluded > 0 ? ` (${excluded} excl.)` : ''}`;
 }
 const cqNum = (n: number | null, digits = 0) => (n === null ? null : n.toLocaleString('en-US', { maximumFractionDigits: digits }));
 const cqPct = (n: number | null) => (n === null ? null : `${(n * 100).toFixed(1)}%`);
@@ -172,9 +172,9 @@ function cqRow(m: CacheQuotaMetrics): string[] {
     cqCell(cqNum(m.modelSwitchesPerTask, 2), m.callsWithoutTask),
     cqCell(cqNum(m.routingCallsPerRequest, 2), m.routingCallsWithoutTrace),
     cqCell(cqNum(m.quotaTokensLastHour), quotaExcl),
-    peak ? `${peak.hour.slice(0, 13).replace('T', ' ')}:00 UTC: ${peak.tokens.toLocaleString('en-US')}` : 'n/d',
+    peak ? `${peak.hour.slice(0, 13).replace('T', ' ')}:00 UTC: ${peak.tokens.toLocaleString('en-US')}` : 'n/a',
     cqCell(cqNum(m.quotaTokens), quotaExcl),
-    cqPct(m.quotaShare) ?? 'n/d',
+    cqPct(m.quotaShare) ?? 'n/a',
   ];
 }
 
@@ -199,8 +199,8 @@ async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelId
   // Consumption alerts (ROUT-1275): the state the API judged, no computing here.
   if (alerts.length > 0) {
     console.log(chalk.gray('Consumption alerts (last 60 minutes):'));
-    const state = (exceeded: boolean | null, nd: string) => (exceeded === true ? chalk.red('over') : exceeded === false ? 'ok' : `n/d (${nd})`);
-    const num = (v: number | null) => (v === null ? 'n/d' : v.toLocaleString());
+    const state = (exceeded: boolean | null, nd: string) => (exceeded === true ? chalk.red('over') : exceeded === false ? 'ok' : `n/a (${nd})`);
+    const num = (v: number | null) => (v === null ? 'n/a' : v.toLocaleString());
     for (const [id, a] of alerts) {
       if (a.quotaRate) {
         console.log(`  ${label.Router(id)} · quota tokens per hour: ${num(a.quotaRate.value)} / ${a.quotaRate.threshold.toLocaleString()} · ${state(a.quotaRate.exceeded, 'calls without weights or token counts')}${a.quotaRate.enabled ? '' : ' (off)'}`);
@@ -210,7 +210,7 @@ async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelId
       }
     }
   }
-  console.log(chalk.gray('n/d = nothing to measure; (N excl.) = calls left out of that measure.'));
+  console.log(chalk.gray('n/a = nothing to measure; (N excl.) = calls left out of that measure.'));
 }
 
 /**
@@ -577,9 +577,9 @@ Examples:
         if (breakdown.length > 0) console.log(chalk.gray(`Breakdown — ${breakdown.join('  |  ')}`));
         const cs = s.cacheSwitch;
         if (cs && (cs.switches > 0 || opts.cacheSwitch)) {
-          // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/d.
+          // Model changes: cached context written again on the new model (ROUT-1108). Unknown values print as n/a.
           const tokens = (n: number, unknown: number) => `${n.toLocaleString('en-US')} tokens${unknown ? ` (${unknown} without count)` : ''}`;
-          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/d' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${fmtCache(cs.uncachedInputTokens)} tokens`));
+          console.log(chalk.gray(`Model changes — ${cs.switches} calls, ${tokens(cs.rewrittenTokens, cs.unknownTokenSwitches)} rewritten in cache, ${cs.cost === null ? 'cost n/a' : `cost ${fmtUsd(cs.cost, 6)}`}${cs.unpricedSwitches ? ` (${cs.unpricedSwitches} without a price)` : ''}  |  uncached input: ${fmtCache(cs.uncachedInputTokens)} tokens`));
         }
 
         // What `--type` has to choose from in this window (T210): the flag takes

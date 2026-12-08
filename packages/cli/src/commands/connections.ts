@@ -84,9 +84,9 @@ function printQuota(q: ProviderConnection['quota']): void {
 }
 
 const weightLabel = (w: EffectiveQuotaWeight) =>
-  w.value === null ? 'n/d' : `${w.value} (${w.origin}${w.priceProvider ? `, ${w.priceProvider}` : ''})`;
+  w.value === null ? 'n/a' : `${w.value} (${w.origin}${w.priceProvider ? `, ${w.priceProvider}` : ''})`;
 
-/** Effective quota weights of each model (ROUT-1258): set on the connection, from the model price, or n/d. */
+/** Effective quota weights of each model (ROUT-1258): set on the connection, from the model price, or n/a. */
 function printQuotaWeights(weights: EffectiveQuotaWeights[], quotaModel: boolean): void {
   const notUsed = quotaModel ? '' : 'not used: pay-per-use connection';
   if (weights.length === 0) { console.log(chalk.gray(`  Quota weights${notUsed ? ` (${notUsed})` : ''}: no models`)); return; }
@@ -529,7 +529,7 @@ Examples:
         try {
           quota = await api<{ weights?: EffectiveQuotaWeights[] } | undefined>('GET', `/api/connections/${encodeURIComponent(safe.id)}/quota`);
         } catch (err) {
-          console.log(chalk.gray(`  Quota weights: n/d (${(err as Error).message})`));
+          console.log(chalk.gray(`  Quota weights: n/a (${(err as Error).message})`));
           return;
         }
         printQuotaWeights(quota?.weights ?? [], isQuotaModel(safe as ProviderConnection));

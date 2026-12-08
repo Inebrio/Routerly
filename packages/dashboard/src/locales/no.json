@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCP-servere – Administrer",
         "mcpgwUse": "MCP-gateway – Bruk verktøy",
         "spendGroupsRead": "Utgiftsgrupper – Les",
-        "spendGroupsManage": "Utgiftsgrupper – Administrer"
+        "spendGroupsManage": "Utgiftsgrupper – Administrer",
+        "configExport": "Konfigurasjon – Eksporter",
+        "configSecrets": "Konfigurasjon – Eksporter hemmeligheter",
+        "configImport": "Konfigurasjon – Importer"
       },
       "targetsHint": {
         "fixedEndpoint": "For denne kanaltypen endrer ikke mål leveranse (sluttpunktet er fast). De filtrerer hvilke hendelser som er logget i revisjonsloggen per mottaker.",
@@ -4393,7 +4396,8 @@
         "optimizations": "Optimaliseringer: hva Routerly endret i forespørselen",
         "cost": "Kostnad: hva det kostet",
         "technical": "Tekniske data",
-        "parent": "Del av en klientforespørsel"
+        "parent": "Del av en klientforespørsel",
+        "experiment": "Eksperiment: hvilken variant ble servert forespørselen"
       },
       "summary": {
         "model": "Modell",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "ikke rapportert av provider",
         "quota_not_reported": "kvote ikke rapportert av provider",
         "not_called": "ingen kostnad: modellen ble ikke kalt",
-        "cost_unknown": "ukjent"
+        "cost_unknown": "ukjent",
+        "no_permission": "ikke tilgjengelig: du kan ikke lese eksperimenter"
+      },
+      "experiment": {
+        "variant": "Variant",
+        "variantNotRecorded": "ikke registrert",
+        "variantRouter": "Variant router",
+        "model": "Resultatmodell",
+        "pick": {
+          "only_variant": "Eksperimentet har en enkelt variant.",
+          "round_robin": "Neste variant i rotasjonen.",
+          "weighted_draw": "Trekning etter vekt.",
+          "sticky_kept": "Den samme innringeren forblir på sin variant.",
+          "sticky_first_draw": "Første forespørsel fra denne innringeren: variant trukket.",
+          "sticky_no_key": "Ingen innringeridentitet å forbli på: variant trukket."
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "MCP-servere – Administrer",
       "mcpgwUse": "MCP-gateway – Bruk verktøy",
       "spendGroupsRead": "Utgiftsgrupper – Les",
-      "spendGroupsManage": "Utgiftsgrupper – Administrer"
+      "spendGroupsManage": "Utgiftsgrupper – Administrer",
+      "configExport": "Konfigurasjon – Eksporter",
+      "configSecrets": "Konfigurasjon – Eksporter hemmeligheter",
+      "configImport": "Konfigurasjon – Importer"
     },
     "errors": {
       "loadFailed": "Kunne ikke laste roller",

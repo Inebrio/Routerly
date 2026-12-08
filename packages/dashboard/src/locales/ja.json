@@ -1611,7 +1611,10 @@
         "mcpgwManage": "MCPサーバー – 管理",
         "mcpgwUse": "MCPゲートウェイ – ツール利用",
         "spendGroupsRead": "支出グループ – 閲覧",
-        "spendGroupsManage": "支出グループ – 管理"
+        "spendGroupsManage": "支出グループ – 管理",
+        "configExport": "構成 – エクスポート",
+        "configSecrets": "構成 – シークレットのエクスポート",
+        "configImport": "構成 – インポート"
       },
       "targetsHint": {
         "fixedEndpoint": "このチャネルタイプの場合、ターゲットは配信を変更しません(エンドポイントは固定です)。受信者ごとに監査証跡に記録されるイベントをフィルターします。",
@@ -4393,7 +4396,8 @@
         "optimizations": "最適化: Routerlyがリクエストで変更した点",
         "cost": "コスト: かかった費用",
         "technical": "技術データ",
-        "parent": "クライアントリクエストの一部"
+        "parent": "クライアントリクエストの一部",
+        "experiment": "実験: どのバリアントがリクエストに応じたか"
       },
       "summary": {
         "model": "モデル",
@@ -4468,7 +4472,22 @@
         "cache_not_reported": "プロバイダーが報告していません",
         "quota_not_reported": "プロバイダーがクォータを報告していません",
         "not_called": "コストなし: モデルは呼び出されていません",
-        "cost_unknown": "不明"
+        "cost_unknown": "不明",
+        "no_permission": "利用不可: 実験を読むことができません"
+      },
+      "experiment": {
+        "variant": "バリアント",
+        "variantNotRecorded": "未記録",
+        "variantRouter": "バリアントルーター",
+        "model": "結果モデル",
+        "pick": {
+          "only_variant": "実験には単一のバリアントがあります。",
+          "round_robin": "ローテーションの次のバリアント。",
+          "weighted_draw": "重み付けで引かれました。",
+          "sticky_kept": "同じ呼び出し元がそのバリアントに留まります。",
+          "sticky_first_draw": "この呼び出し元の最初のリクエスト: バリアントが引かれました。",
+          "sticky_no_key": "留まる呼び出し元の識別子がない: バリアントが引かれました。"
+        }
       }
     },
     "breakdown": {
@@ -4859,7 +4878,10 @@
       "mcpgwManage": "MCPサーバー – 管理",
       "mcpgwUse": "MCPゲートウェイ – ツール利用",
       "spendGroupsRead": "支出グループ – 閲覧",
-      "spendGroupsManage": "支出グループ – 管理"
+      "spendGroupsManage": "支出グループ – 管理",
+      "configExport": "構成 – エクスポート",
+      "configSecrets": "構成 – シークレットのエクスポート",
+      "configImport": "構成 – インポート"
     },
     "errors": {
       "loadFailed": "ロールの読み込みに失敗しました",

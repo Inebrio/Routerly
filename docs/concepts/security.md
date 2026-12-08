@@ -300,3 +300,13 @@ When both guardrails and PII scrubbing are active, the processing order is:
 If any request-side guardrail blocks, the request is rejected and does not reach the model. If any response-side guardrail blocks, the response is rejected before being returned to the client.
 
 Both block outcomes return HTTP 200 with wire-faithful content-filter responses (`finish_reason: "content_filter"` for OpenAI, `stop_reason: "refusal"` for Anthropic). Empty content is returned. The usage record will have `outcome: "blocked"` and `callType: "guardrail"`, with `blockedBy` set to the rule identifier.
+
+## Secrets in a configuration export
+
+A [configuration export](./config-transfer.md) contains no token, provider key or credential unless the caller asks
+for them and holds `config:secrets` (Admin only). Requested secrets are encrypted with a passphrase of at least 12
+characters (scrypt N=2^17, r=8, p=1, AES-256-GCM, the file header as authenticated data). Credentials the instance keeps
+encrypted with its own key are decrypted only in memory to be encrypted again for the file. The passphrase is never
+stored, never returned and never written to the audit or to the service log, which censors `passphrase` fields and the
+`x-routerly-passphrase` header. Only one key derivation runs at a time; a request that waits 30 seconds gets
+`429 config_transfer_busy`.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getRouters, getTimelineGroup, getTrace, getUsageRecord, type ApiError, type Router, type TraceEntry, type UsageRecord } from '../api';
+import { getExperiments, getRouters, getTimelineGroup, getTrace, getUsageRecord, type ApiError, type MaskedExperiment, type Router, type TraceEntry, type UsageRecord } from '../api';
 import { useLiveTraces } from './useLiveTraces';
 import { useAuth } from '../AuthContext';
 
@@ -54,11 +54,15 @@ export function useUsageCall(id: string | undefined, onRedirect: (recordId: stri
   const canRead = can('report:read');
   const [view, setView] = useState<UsageCallView>({ kind: 'loading' });
   const [routers, setRouters] = useState<Router[]>([]);
+  const [experiments, setExperiments] = useState<MaskedExperiment[]>([]);
   const pending = useRef({ n: 0 });
   const redirect = useRef(onRedirect);
   redirect.current = onRedirect;
 
   useEffect(() => { if (canRead && can('router:read')) getRouters().then(setRouters).catch(console.error); }, [canRead, can]);
+
+  // Experiment names and tokens, in parallel with the call and never blocking it; nothing is asked without the permission.
+  useEffect(() => { if (canRead && can('experiments:read')) getExperiments().then(setExperiments).catch(console.error); }, [canRead, can]);
 
   const load = useCallback(async (): Promise<void> => {
     if (!id || !canRead) return;
@@ -80,5 +84,5 @@ export function useUsageCall(id: string | undefined, onRedirect: (recordId: stri
   useLiveTraces(canRead && view.kind === 'live', load, id);
 
   const retry = useCallback(() => { setView({ kind: 'loading' }); void load(); }, [load]);
-  return { view: canRead ? view : { kind: 'forbidden' } as const, routers, retry };
+  return { view: canRead ? view : { kind: 'forbidden' } as const, routers, experiments, retry };
 }
