@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Info } from 'lucide-react';
 
 /** One fact: label, value, an optional hint (how the figure is measured, never what it is) and an optional anchor the label links to. */
-export type FactItem = [label: string, value: ReactNode, hint?: string, href?: string];
+export type FactItem = [label: string, value: ReactNode, hint?: string | undefined, href?: string | undefined];
 
 /** label + value pairs on one flowing line (events of a trace, origin of a command line sign-in, the sections of a call). */
 export function Facts({ items }: { items: FactItem[] }) {
@@ -16,7 +16,7 @@ export function Facts({ items }: { items: FactItem[] }) {
               <Info size={12} aria-hidden />
             </span>
           )}{' '}
-          <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}>{value}</span>
         </span>
       ))}
     </div>
