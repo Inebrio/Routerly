@@ -281,7 +281,9 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
   if (comp || s.cost.compactor || recapCompactor) {
     const items: FactItem[] = [];
     if (comp) {
-      items.push([t('usage.record.compactor.outcome'), traceWord(t, 'compactorOutcome', comp.outcome)], [t('usage.record.compactor.model'), <Mono key="m">{comp.modelId}</Mono>]);
+      items.push([t('usage.record.compactor.outcome'), traceWord(t, 'compactorOutcome', comp.outcome)]);
+      // Named only when it differs from the model that answered (after a fallback): otherwise it repeats the summary.
+      if (comp.modelId !== record.modelId) items.push([t('usage.record.compactor.model'), <Mono key="m">{comp.modelId}</Mono>]);
       items.push([t('usage.record.compactor.window'), n(comp.contextWindow)], [t('usage.record.compactor.target'), n(comp.target)], [t('usage.record.compactor.tokens'), `${n(comp.tokensBefore)} → ${n(comp.tokensAfter)}`]);
       if ((num(recapCompactor?.checks) ?? 0) > 1) items.push([t('common.trace.summary.checks'), String(recapCompactor!.checks)]);
       if (comp.promptCache) items.push([t('common.trace.optimizerCache.title'), t(`common.trace.optimizerCache.mode.${comp.promptCache}`)]);
@@ -291,7 +293,7 @@ export function OptimizationsSection({ s, record }: { s: CallSummary; record: Us
     // A trace whose record carries no compactor stat: what the recap kept of it.
     if (!comp && recapCompactor) {
       if (str(recapCompactor.outcome)) items.push([t('usage.record.compactor.outcome'), traceWord(t, 'compactorOutcome', recapCompactor.outcome)]);
-      if (str(recapCompactor.modelId)) items.push([t('usage.record.compactor.model'), <Mono key="rm">{str(recapCompactor.modelId)}</Mono>]);
+      if (str(recapCompactor.modelId) && recapCompactor.modelId !== record.modelId) items.push([t('usage.record.compactor.model'), <Mono key="rm">{str(recapCompactor.modelId)}</Mono>]);
       if (num(recapCompactor.tokensBefore) != null && num(recapCompactor.tokensAfter) != null) items.push([t('usage.record.compactor.tokens'), `${n(num(recapCompactor.tokensBefore))} → ${n(num(recapCompactor.tokensAfter))}`]);
       items.push([t('common.trace.summary.steps'), `${num(recapCompactor.applied) ?? 0}/${num(recapCompactor.steps) ?? 0}`]);
       if ((num(recapCompactor.checks) ?? 0) > 1) items.push([t('common.trace.summary.checks'), String(recapCompactor.checks)]);

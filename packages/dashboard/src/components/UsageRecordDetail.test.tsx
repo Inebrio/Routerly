@@ -273,6 +273,16 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     expect(screen.queryByTestId('compactor-block')).toBeNull();
   });
 
+  it('the compactor model is named only when it differs from the model that answered (ROUT-1011)', () => {
+    const recap = (modelId: string) => [{ panel: 'router', message: 'trace:recap', details: { compactor: { outcome: 'within', modelId, tokensBefore: 11, tokensAfter: 11, steps: 0, applied: 0 } } }];
+    show(record({ trace: recap('gpt-5') }));
+    expect(within(screen.getByTestId('compactor-block')).queryByText('gpt-5')).toBeNull();
+    show(record({ compactor: { modelId: 'gpt-5', contextWindow: 128000, target: 100000, tokensBefore: 11, tokensAfter: 11, outcome: 'within', steps: [] } as never }));
+    expect(within(screen.getAllByTestId('compactor-block').slice(-1)[0]!).queryByText('gpt-5')).toBeNull();
+    show(record({ trace: recap('claude-x') }));
+    expect(within(screen.getAllByTestId('compactor-block').slice(-1)[0]!).getByText('claude-x')).toBeTruthy();
+  });
+
   it('a value the client did not send is not shown: no effort label without effort', () => {
     show(FIXTURES['no-optimizations']!);
     expect(screen.getByTestId('call-request').textContent).not.toContain('Effort');
