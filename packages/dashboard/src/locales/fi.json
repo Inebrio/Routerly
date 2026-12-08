@@ -612,7 +612,6 @@
       },
       "systemPrompt": "järjestelmäkehote",
       "responseText": "vastausteksti",
-      "responseJson": "vastaus-JSON",
       "cacheEmbeddingCall": "VÄLIMUISTIN UPOTUSKUTSU",
       "fallbackAttempt": "varayritys #{{attempt}}",
       "embeddingModel": "Upotusmalli",
@@ -1064,6 +1063,25 @@
       "output-tokens": "Tulostetokenia minuutissa",
       "input-tokens": "Syötetokenia minuutissa",
       "unified-7d": "Viikoittainen (7 päivää)"
+    },
+    "responseView": {
+      "title": "Koottu vastaus",
+      "viewLabel": "Vastauksen näkymä",
+      "response": "Vastaus",
+      "chunks": "Osat ({{n}})",
+      "chunksLabel": "Virran osat sellaisina kuin ne vastaanotettiin",
+      "order": "Nro",
+      "arrival": "Saapuminen",
+      "chunk": "Osa",
+      "total": "{{n}} osaa",
+      "interrupted": "Virta katkesi ennen loppua: tämä ehti saapua.",
+      "streamError": "Virta ilmoitti virheen: {{message}}",
+      "noResponse": "Vastaustietoja ei vastaanotettu.",
+      "noText": "Vastauksessa ei ole tekstiä.",
+      "interruptedBadge": "Keskeytynyt",
+      "connectionCut": "Yhteys sulkeutui ennen kuin vastaus oli valmis.",
+      "chunksNotStored": "Koottu striimistä. Alkuperäisiä paloja ei säilytetty tälle kutsulle.",
+      "chunksTruncated": "Jäljitys säilyttää ensimmäiset {{kept}}/{{n}} palaa."
     },
     "cacheProtection": {
       "skippedSteps": "Välimuistin suojaamiseksi ohitetut vaiheet kehotevälimuistia käyttävissä malleissa: {{count}}.",

@@ -944,16 +944,18 @@ Examples:
 
   // ── report trace-content ── (ROUT-439)
   cmd.command('trace-content <id>')
-    .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
+    .description('Show the captured prompt/response text of a request, phase by phase; a streamed answer is shown recomposed as one object, its chunks with --chunks (needs trace:read; capture must be on for the router)')
+    .option('--chunks', 'Also list the stream chunks each step kept, with order and arrival time')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
   routerly report trace-content 3f2b1c4d-...
+  routerly report trace-content 3f2b1c4d-... --chunks
   routerly report trace-content 3f2b1c4d-... --json
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (id: string, opts: { json?: boolean; chunks?: boolean }) => {
       try {
-        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ trace?: { phase?: string; message: string; details?: Record<string, unknown>; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const steps = (rec.trace ?? []).filter(e => e.content);
         if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
         if (steps.length === 0) {
@@ -966,14 +968,22 @@ Examples:
         let previousRouter: string | undefined;
         let previousPlain: string | undefined;
         for (const e of steps) {
-          const body = JSON.stringify(e.content, null, 2);
+          // The chunks carry arrival times: they are listed apart and left out of the comparison (ROUT-892).
+          const { chunks, chunksTotal, ...shown } = e.content as { chunks?: { at: number; data: string }[]; chunksTotal?: number };
+          const body = JSON.stringify(shown, null, 2);
           const isSnapshot = e.message.startsWith('content:');
           const router = e.router?.id;
           const base = previousRouter && router && previousRouter !== router ? previousPlain : previous;
           const note = isSnapshot && base !== undefined ? (base === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
           const routerNote = e.router?.name ? `  router: ${e.router.name}` : '';
-          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note);
+          const cutNote = e.details?.interrupted === true ? chalk.yellow('  (stream interrupted: partial answer)') : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note + cutNote);
           console.log(body);
+          if (chunks?.length) {
+            const count = chunksTotal ? `${chunks.length} of ${chunksTotal}` : `${chunks.length}`;
+            console.log(chalk.gray(`${count} stream chunks kept${opts.chunks ? '' : ' (--chunks to list them)'}`));
+            if (opts.chunks) chunks.forEach((c, i) => console.log(`#${i + 1}  +${c.at} ms  ${c.data}`));
+          }
           if (isSnapshot) {
             previous = body;
             previousRouter = router;

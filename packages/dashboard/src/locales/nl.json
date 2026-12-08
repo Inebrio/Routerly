@@ -612,7 +612,6 @@
       },
       "systemPrompt": "systeemprompt",
       "responseText": "antwoordtekst",
-      "responseJson": "antwoord JSON",
       "cacheEmbeddingCall": "CACHE INSLUITINGSOPROEP",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Insluitingsmodel",
@@ -1064,6 +1063,25 @@
       "output-tokens": "Uitvoertokens per minuut",
       "input-tokens": "Invoertokens per minuut",
       "unified-7d": "Wekelijks (7 dagen)"
+    },
+    "responseView": {
+      "title": "Samengesteld antwoord",
+      "viewLabel": "Weergave van het antwoord",
+      "response": "Antwoord",
+      "chunks": "Fragmenten ({{n}})",
+      "chunksLabel": "Fragmenten van de stream zoals ontvangen",
+      "order": "Nr.",
+      "arrival": "Aankomst",
+      "chunk": "Fragment",
+      "total": "{{n}} fragmenten",
+      "interrupted": "De stream stopte vóór het einde: dit is wat was aangekomen.",
+      "streamError": "De stream meldde een fout: {{message}}",
+      "noResponse": "Er zijn geen antwoordgegevens ontvangen.",
+      "noText": "Het antwoord bevat geen tekst.",
+      "interruptedBadge": "Onderbroken",
+      "connectionCut": "De verbinding werd gesloten voordat het antwoord compleet was.",
+      "chunksNotStored": "Opnieuw samengesteld uit de stream. De oorspronkelijke chunks zijn voor deze aanroep niet bewaard.",
+      "chunksTruncated": "De trace bewaart de eerste {{kept}} van {{n}} chunks."
     },
     "cacheProtection": {
       "skippedSteps": "Overgeslagen stappen op modellen met promptcache om de cache te beschermen: {{count}}.",

@@ -612,7 +612,6 @@
       },
       "systemPrompt": "sistem istemi",
       "responseText": "yanıt metni",
-      "responseJson": "yanıt JSON",
       "cacheEmbeddingCall": "ÖBİRLEME ÖN BELLEK ÇAĞRISI",
       "fallbackAttempt": "yedek #{{attempt}}",
       "embeddingModel": "Gömme modeli",
@@ -1064,6 +1063,25 @@
       "output-tokens": "Dakika başına çıktı tokenı",
       "input-tokens": "Dakika başına girdi tokenı",
       "unified-7d": "Haftalık (7 gün)"
+    },
+    "responseView": {
+      "title": "Birleştirilmiş yanıt",
+      "viewLabel": "Yanıt görünümü",
+      "response": "Yanıt",
+      "chunks": "Parçalar ({{n}})",
+      "chunksLabel": "Akış parçaları alındığı haliyle",
+      "order": "No.",
+      "arrival": "Varış",
+      "chunk": "Parça",
+      "total": "{{n}} parça",
+      "interrupted": "Akış bitmeden durdu: o ana kadar gelen budur.",
+      "streamError": "Akış bir hata bildirdi: {{message}}",
+      "noResponse": "Hiçbir yanıt verisi alınmadı.",
+      "noText": "Yanıtta metin yok.",
+      "interruptedBadge": "Kesildi",
+      "connectionCut": "Yanıt tamamlanmadan bağlantı kapandı.",
+      "chunksNotStored": "Akıştan yeniden oluşturuldu. Bu çağrı için özgün parçalar saklanmadı.",
+      "chunksTruncated": "İz, {{n}} parçanın ilk {{kept}} tanesini saklar."
     },
     "cacheProtection": {
       "skippedSteps": "Önbelleği korumak için istem önbellekli modellerde atlanan adımlar: {{count}}.",
