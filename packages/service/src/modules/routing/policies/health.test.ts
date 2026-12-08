@@ -259,6 +259,17 @@ describe('healthPolicy — request class with tools (ROUT-1128)', () => {
     makeRecord('a', 2.4, 'success'),
   ]
 
+  it.each([
+    ['with tools', TOOL_REQUEST],
+    ['without tools', { model: 'auto', messages: [] }],
+  ])('models with only recent 400s stay candidates for a request %s: never excluded (ROUT-1001)', async (_label, request) => {
+    const ids = ['deepseek', 'terra', 'luna', 'sol']
+    mockReadConfig.mockResolvedValue(ids.flatMap(id => [1, 2, 3].map(m => rejected(makeRecord(id, m, 'error')))))
+    const result = await healthPolicy(input(request, ids.map(id => ({ model: makeModel(id) }))))
+    expect(result.excludes).toBeUndefined()
+    expect(result.routing.map(r => r.model).sort()).toEqual([...ids].sort())
+  })
+
   it('a request with tools is demoted to 0 after consecutive tool failures, not diluted by plain successes', async () => {
     mockReadConfig.mockResolvedValue(interleaved())
     const result = await healthPolicy(input(TOOL_REQUEST, [{ model: makeModel('a') }]))

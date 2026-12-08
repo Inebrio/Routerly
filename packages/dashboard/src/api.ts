@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -809,6 +809,8 @@ export interface UsageStats {
   byModel: Record<string, UsageByModelEntry>;
   /** Model ids with records in the window that no longer exist in the config. */
   deletedModelIds?: string[];
+  /** Experiments with calls in the window that the configuration no longer has (ROUT-1021). */
+  deletedExperimentIds?: string[];
   /** Calls per caller in the window, before the caller filter narrowed it (T210). */
   byCallType?: Record<string, number>;
   /** Calls per request type in the window, before the type filter narrowed it (T210). */
@@ -840,6 +842,8 @@ export interface GetUsageOptions {
   routerIds?: string[];
   modelIds?: string[];
   tokenIds?: string[];
+  /** Experiments whose token the calls came in on (ROUT-1021). */
+  experimentIds?: string[];
   callType?: string;
   requestType?: string;
   auxiliary?: string;
@@ -863,6 +867,7 @@ function setUsageFilters(params: URLSearchParams, opts?: GetUsageOptions): void 
   if (opts?.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
   if (opts?.modelIds?.length)   params.set('modelIds',   opts.modelIds.join(','));
   if (opts?.tokenIds?.length)   params.set('tokenIds',   opts.tokenIds.join(','));
+  if (opts?.experimentIds?.length) params.set('experimentIds', opts.experimentIds.join(','));
   if (opts?.callType && opts.callType !== 'all') params.set('callType', opts.callType);
   if (opts?.requestType && opts.requestType !== 'all') params.set('requestType', opts.requestType);
   if (opts?.auxiliary && opts.auxiliary !== 'all') params.set('auxiliary', opts.auxiliary);
@@ -900,12 +905,13 @@ export const getUsageAggregate = (groupBy: UsageGroupBy, opts: GetUsageOptions &
 };
 
 /** Token consumption on quota models (ROUT-1062), the same window and router/token filters as the Usage page. */
-export const getQuotaConsumption = (opts: { from?: string; to?: string; routerIds?: string[]; tokenIds?: string[] }) => {
+export const getQuotaConsumption = (opts: { from?: string; to?: string; routerIds?: string[]; tokenIds?: string[]; experimentIds?: string[] }) => {
   const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : 'all' });
   if (opts.from) params.set('from', opts.from);
   if (opts.to) params.set('to', opts.to);
   if (opts.routerIds?.length) params.set('routerIds', opts.routerIds.join(','));
   if (opts.tokenIds?.length) params.set('tokenIds', opts.tokenIds.join(','));
+  if (opts.experimentIds?.length) params.set('experimentIds', opts.experimentIds.join(','));
   return request<QuotaConsumptionResponse>(`/usage/quota-consumption?${params.toString()}`);
 };
 
@@ -914,6 +920,7 @@ export interface TimelineFilters {
   to?: string;
   routerIds?: string[];
   tokenIds?: string[];
+  experimentIds?: string[];
   sessionId?: string;
   endUserId?: string;
   kind?: string;
@@ -1467,11 +1474,13 @@ export interface Connection {
   catalogSeen?: string[];
   /** Real-quota sources (header, declared windows); absent = headers on, nothing declared. */
   quota?: ConnectionQuota;
+  /** Provider-limit pause (ROUT-1277): null = none; absent = resilience module off, state unknown. */
+  pause?: ConnectionPause | null;
 }
 
 /** Real-quota windows of a connection, each resolved along the source chain (ROUT-570). */
 export const getConnectionQuota = (id: string) =>
-  request<{ windows: QuotaWindowStatus[]; weights: EffectiveQuotaWeights[] }>(`/connections/${encodeURIComponent(id)}/quota`);
+  request<{ windows: QuotaWindowStatus[]; weights: EffectiveQuotaWeights[]; pause?: ConnectionPause | null }>(`/connections/${encodeURIComponent(id)}/quota`);
 export const getConnections = () => request<Connection[]>('/connections');
 /** Models the provider says it serves (cached 10 min; `refresh` reads again). `kind`: what the model is for; `inCatalog`: the catalog can price it; `instanceId`: the model already added. */
 /** `label` omitted or blank: the server names the connection after its provider. */
@@ -1547,8 +1556,9 @@ export const deleteInstance = (id: string) => request<void>(`/instances/${encode
 import type { ResilienceLevel, ResilienceState, ToolRequestHealth } from '@routerly/shared';
 export type { ResilienceLevel, ResilienceState } from '@routerly/shared';
 
-export const resetResilience = (body?: { level: ResilienceLevel; id: string }) =>
-  request<{ ok: true }>('/resilience/reset', { method: 'POST', body: JSON.stringify(body ?? {}) });
+/** `includeModels` (level connection only) also ends the provider-limit pauses of the connection's models. */
+export const resetResilience = (body?: { level: ResilienceLevel; id: string; includeModels?: boolean }) =>
+  request<{ ok: true; modelIds?: string[] }>('/resilience/reset', { method: 'POST', body: JSON.stringify(body ?? {}) });
 
 // ── Profiles (routing, optimizer, security) ───────────────────────────────
 import type {

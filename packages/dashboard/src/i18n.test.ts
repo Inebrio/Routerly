@@ -193,7 +193,7 @@ export const SENTENCE_CASE_LOCALE_ALLOWED: Record<string, string[]> = {
   hu: ['Ön'],
   vi: ['Viet Nam'],
   // Finnish inflects the brand names (ROUT-626).
-  fi: ['Keycloakilla', 'Googlella'],
+  fi: ['Keycloakilla', 'Googlella', 'Windowsissa'],
 };
 /** Keys whose whole value is exempt: third-party menus and labels quoted as they appear in their product, and
  *  example input. The test fails when one of them no longer exists. */

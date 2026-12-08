@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { UsagePage } from './UsagePage';
 
 // ponytail: mock api at module level; only stub what UsagePage calls
@@ -10,9 +10,11 @@ vi.mock('../api', () => ({
   getQuotaConsumption: vi.fn(),
   getRouters: vi.fn(),
   getModels: vi.fn(),
+  getExperiments: vi.fn(),
   getTimeline: vi.fn(),
   getTrace: vi.fn(),
   getUsageRecord: vi.fn(),
+  getTimelineGroup: vi.fn(),
   streamTraces: vi.fn(async () => () => {}),
 }));
 
@@ -36,9 +38,11 @@ vi.mock('../components/DateRangePicker', () => ({
   parseStoredRange: (v: string) => JSON.parse(v),
 }));
 vi.mock('../components/MultiSelect', () => ({
-  MultiSelect: () => <div data-testid="multi-select" />,
+  // Clicking the stub picks every option: enough to see where a choice goes.
+  MultiSelect: ({ placeholder, options, onChange }: { placeholder: string; options: Array<{ value: string; label: string }>; onChange: (v: string[]) => void }) =>
+    <div data-testid="multi-select" title={placeholder} data-options={options.map(o => o.label).join(',')} onClick={() => onChange(options.map(o => o.value))} />,
 }));
-import { getUsage, getRouters, getModels, getTimeline, getQuotaConsumption } from '../api';
+import { getUsage, getRouters, getModels, getExperiments, getTimeline, getQuotaConsumption, getUsageRecord, getTrace, getTimelineGroup } from '../api';
 
 // useFilterState mock must be after imports so hoisting works
 vi.mock('../hooks/useFilterState', async () => {
@@ -87,6 +91,8 @@ beforeEach(() => {
   vi.mocked(getTimeline).mockResolvedValue({ groups: [], inFlight: [], totals: { groups: 0, events: 0, cost: null, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 0, totalPages: 1 } } as never);
   vi.mocked(getRouters).mockResolvedValue([]);
   vi.mocked(getModels).mockResolvedValue([]);
+  vi.mocked(getExperiments).mockResolvedValue([]);
+  mockDenied = [];
   vi.mocked(getQuotaConsumption).mockResolvedValue({ rows: [], totals: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 }, series: { bucket: 'hour', points: [] }, unclassifiedCalls: 0, alerts: [] });
 });
 
@@ -129,6 +135,41 @@ describe('UsagePage — router deep link (ROUT-712)', () => {
     vi.mocked(getUsage).mockResolvedValue(makeStats());
     renderPage('/dashboard/usage?router=r-9');
     await waitFor(() => expect(vi.mocked(getUsage).mock.calls.some(c => JSON.stringify(c).includes('r-9'))).toBe(true));
+  });
+});
+
+describe('UsagePage — experiment filter (ROUT-1021)', () => {
+  it('lists the experiments and sends the choice to statistics, calls and quota consumption', async () => {
+    localStorage.clear();
+    vi.mocked(getExperiments).mockResolvedValue([{ id: 'e1', name: 'Prompt A/B' }] as never);
+    renderPage();
+    const select = await screen.findByTitle('All experiments');
+    expect(select.getAttribute('data-options')).toBe('Prompt A/B');
+    fireEvent.click(select);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.lastCall![6]).toMatchObject({ experimentIds: ['e1'] }));
+    await waitFor(() => expect(vi.mocked(getTimeline).mock.lastCall![0]).toMatchObject({ experimentIds: ['e1'] }));
+    await waitFor(() => expect(vi.mocked(getQuotaConsumption).mock.lastCall![0]).toMatchObject({ experimentIds: ['e1'] }));
+  });
+
+  it('lists a deleted experiment with calls in the window as "<id> (deleted)", even when no experiment is left', async () => {
+    localStorage.clear();
+    vi.mocked(getExperiments).mockResolvedValue([] as never);
+    vi.mocked(getUsage).mockResolvedValue({ ...makeStats(), deletedExperimentIds: ['old-exp'] } as never);
+    renderPage();
+    const select = await screen.findByTitle('All experiments');
+    expect(select.getAttribute('data-options')).toBe('old-exp (deleted)');
+    fireEvent.click(select);
+    await waitFor(() => expect(vi.mocked(getUsage).mock.lastCall![6]).toMatchObject({ experimentIds: ['old-exp'] }));
+    vi.mocked(getUsage).mockResolvedValue(makeStats());
+  });
+
+  it('is not offered, nor are experiments read, without experiments:read', async () => {
+    mockDenied = ['experiments:read'];
+    vi.mocked(getExperiments).mockClear();
+    renderPage();
+    await screen.findByTitle('All models').catch(() => null);
+    expect(screen.queryByTitle('All experiments')).toBeNull();
+    expect(getExperiments).not.toHaveBeenCalled();
   });
 });
 
@@ -1245,6 +1286,7 @@ describe('UsagePage — dateRange init: RECENT_PRESETS match (isRecentPreset=tru
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getExperiments: vi.fn().mockResolvedValue([]),
       getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
@@ -1290,6 +1332,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getExperiments: vi.fn().mockResolvedValue([]),
       getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
@@ -1336,6 +1379,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getExperiments: vi.fn().mockResolvedValue([]),
       getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
@@ -1380,6 +1424,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getExperiments: vi.fn().mockResolvedValue([]),
       getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
@@ -1426,6 +1471,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       }),
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getExperiments: vi.fn().mockResolvedValue([]),
       getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
@@ -1472,6 +1518,7 @@ describe('UsagePage — dateRange init: stale preset re-apply (line 87-91)', () 
       getUsage: mockGetUsage,
       getRouters: vi.fn().mockResolvedValue([]),
       getModels: vi.fn().mockResolvedValue([]),
+      getExperiments: vi.fn().mockResolvedValue([]),
       getQuotaConsumption: vi.fn().mockResolvedValue({ rows: [], totals: {}, series: { points: [] }, unclassifiedCalls: 0, alerts: [] }),
     }));
     vi.doMock('../components/MultiSelect', () => ({ MultiSelect: () => <div /> }));
@@ -1745,6 +1792,81 @@ describe('UsagePage — one Calls list (ROUT-846)', () => {
     await waitFor(() => expect(getUsage).toHaveBeenCalled());
     expect(vi.mocked(getUsage).mock.calls[0]![4]).toBe(1);
     expect(vi.mocked(getUsage).mock.calls[0]![5]).toBe(1);
+  });
+});
+
+describe('UsagePage — call detail in a side panel (ROUT-991)', () => {
+  const http404 = () => Object.assign(new Error('HTTP 404'), { status: 404 });
+  const record = (id: string) => ({ id, timestamp: '2024-06-02T10:00:00Z', routerId: 'r1', modelId: `model-of-${id}`, inputTokens: 10, outputTokens: 5, cost: 0.001, latencyMs: 300, outcome: 'success' });
+  const timeline = {
+    groups: [{ id: 'tr1', startedAt: '2024-06-02T10:00:00Z', endedAt: '2024-06-02T10:00:01Z', durationMs: 1000, routerId: 'r1', outcome: 'success', attempts: 1, fallback: false, correlated: true, cost: 0.001,
+      events: [{ id: 'e1', timestamp: '2024-06-02T10:00:00Z', kind: 'attempt', attempt: 1, final: true, outcome: 'success', durationMs: 300, cost: 0.001, modelId: 'openai/gpt-4o', recordId: 'rec1' }] }],
+    inFlight: [], totals: { groups: 1, events: 1, cost: 0.001, eventsByKind: {} }, pagination: { page: 1, pageSize: 25, totalRecords: 1, totalPages: 1 },
+  };
+  let search = '';
+  function Probe() { search = useLocation().search; return null; }
+  function renderWithProbe(entry = '/dashboard/usage') {
+    return render(<MemoryRouter initialEntries={[entry]}><UsagePage /><Probe /></MemoryRouter>);
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.mocked(getTimeline).mockResolvedValue(timeline as never);
+    vi.mocked(getUsageRecord).mockImplementation(async (id: string) => record(id) as never);
+    vi.mocked(getTrace).mockRejectedValue(http404());
+    vi.mocked(getTimelineGroup).mockRejectedValue(http404());
+  });
+
+  it('Details opens the call over the list, which stays mounted; closing returns to the list as it was', async () => {
+    renderWithProbe('/dashboard/usage?page=1');
+    const link = await screen.findByRole('link', { name: 'Details' });
+    const listCalls = vi.mocked(getTimeline).mock.calls.length;
+    await userEvent.click(link);
+    const dialog = await screen.findByRole('dialog', { name: 'Call detail' });
+    await waitFor(() => expect(within(dialog).getByTestId('call-details').textContent).toContain('rec1'));
+    expect(search).toBe('?page=1&call=rec1');
+    expect(screen.getAllByTestId('timeline-group')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Close panel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(search).toBe('?page=1');
+    // The list was not reloaded or remounted: its scroll and page are the ones the user left.
+    expect(vi.mocked(getTimeline).mock.calls.length).toBe(listCalls);
+    expect(screen.getAllByTestId('timeline-group')).toHaveLength(1);
+  });
+
+  it('an address with ?call= opens the panel, and Escape closes it', async () => {
+    renderWithProbe('/dashboard/usage?call=rec1');
+    await screen.findByRole('dialog', { name: 'Call detail' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(search).toBe('');
+  });
+
+  it('a finished request opened by its trace id moves the panel to the call that answered', async () => {
+    vi.mocked(getUsageRecord).mockImplementation(async (id: string) => { if (id === 'tr9') throw http404(); return record(id) as never; });
+    vi.mocked(getTimelineGroup).mockResolvedValue({ events: [{ id: 'e', kind: 'attempt', final: true, recordId: 'rec9' }] } as never);
+    renderWithProbe('/dashboard/usage?call=tr9');
+    const dialog = await screen.findByRole('dialog', { name: 'Call detail' });
+    await waitFor(() => expect(within(dialog).getByTestId('call-details').textContent).toContain('rec9'));
+    expect(search).toBe('?call=rec9');
+  });
+
+  it('without report:read the page is closed, so an address with ?call= reads nothing (ROUT-991)', async () => {
+    mockDenied = ['report:read'];
+    vi.mocked(getUsageRecord).mockClear();
+    try {
+      renderWithProbe('/dashboard/usage?call=rec1');
+      await screen.findByText('No permission to view usage data.');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(getUsageRecord).not.toHaveBeenCalled();
+    } finally { mockDenied = []; }
+  });
+
+  it('a call that does not exist says so in the panel', async () => {
+    vi.mocked(getUsageRecord).mockRejectedValue(http404());
+    renderWithProbe('/dashboard/usage?call=nope');
+    await screen.findByTestId('record-missing');
+    expect(screen.getByRole('dialog', { name: 'Call detail' }).textContent).toContain('Record not found');
   });
 });
 

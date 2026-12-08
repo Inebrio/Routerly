@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Modus wählen",
         "modes": {
-          "score": "Nur Bewertung",
           "always": "Immer",
           "savings": "Einsparung"
         },
         "modeHint": {
-          "score": "Gibt dem Modell im Cache einen Vorteil; sein Gewicht ist die Position der Richtlinie in der Liste.",
+          "none": "Wähle, was mit dem Modell geschehen soll, das die Unterhaltung bedient hat.",
           "always": "Hält die Unterhaltung beim Modell, das sie bedient hat, solange dessen Cache gültig ist.",
           "savings": "Wechselt das Modell nur, wenn die erwartete Einsparung das Neuschreiben des Kontexts bezahlt."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Die Trägheitseinstellungen sind ungültig.",
           "notAnInteger": "{{field}} muss eine ganze Zahl sein.",
-          "invalidMode": "Wähle einen der aufgeführten Modi."
+          "invalidMode": "Wähle einen der aufgeführten Modi.",
+          "modeRequired": "Wählen Sie einen Modus, um die Richtlinie einzuschalten."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Anwenden auf",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP-Client",
       "hints": {
         "claudeCode": "Führe dies einmal aus, egal wo. Claude Code speichert den Server in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Füge dies in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> ein (unter Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) und starte die App neu. Sie startet die CLI, daher muss <code>routerly</code> im PATH sein.",
+        "claudeDesktop": "Trage dies in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> ein (unter Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) und starte die App neu. Claude Desktop kann selbst keine Remote-URL erreichen und startet deshalb <code>mcp-remote</code> als lokale Brücke: Node.js muss installiert sein. Wenn die App <code>npx</code> nicht findet, ersetze <code>command</code> durch den absoluten Pfad (<code>which npx</code>, unter Windows <code>where npx.cmd</code>).",
         "codex": "Füge dies in <code>~/.codex/config.toml</code> ein. Codex liest den Token aus der Umgebung, exportiere ihn also in der Shell, aus der du Codex startest.",
         "opencode": "Füge dies in <code>~/.config/opencode/opencode.json</code> ein.",
         "openclaw": "Führe dies einmal aus. OpenClaw verwendet standardmäßig den sse-Transport, den Routerly nicht bereitstellt, daher wird der Transport explizit gesetzt.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Modellwechsel",
         "failedModel": "Fehlgeschlagenes Modell",
+        "skippedModel": "Modell übersprungen (nicht aufgerufen)",
+        "pausedConnection": "Verbindung pausiert",
+        "pausedUntil": "bis {{date}}",
         "decision": "Nächster Schritt",
         "strategy": "Strategie",
         "reason": "Grund",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Kein Entscheidungsmodell verfügbar. Fügen Sie eines unter Modelle hinzu."
     },
     "clear": "Leeren",
+    "closePanel": "Bereich schließen",
     "sortable": {
       "drag": "Zum Umordnen ziehen",
       "moveUp": "Element {{n}} nach oben verschieben",
@@ -1110,7 +1122,6 @@
       "tokens": "Zugriffstoken"
     },
     "notifications": {
-      "close": "Schließen",
       "refresh": "Aktualisieren",
       "clear": "Löschen",
       "empty": "Keine Benachrichtigungen gefunden.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model Quota exhausted",
         "quotaReset": "Budget – Modellkontingent zurückgesetzt",
         "quotaConsumptionHigh": "Budget – Hoher Kontingentverbrauch",
-        "quotaRateExceeded": "Budget – Kontingentrate überschritten",
+        "quotaRateExceeded": "Budget – Kontingent-Tokens der letzten 60 Minuten",
         "cacheWritesExceeded": "Budget – Cache-Schreibvorgänge überschritten"
       },
       "removeChannelTooltip": "Kanal entfernen",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "Aktiviert",
-        "disabled": "Deaktiviert"
+        "disabled": "Deaktiviert",
+        "paused": "Pausiert bis {{time}}",
+        "modelsPaused": "Modelle pausiert bis {{time}}"
       },
       "actions": {
         "models": "Modelle",
@@ -2915,15 +2928,8 @@
         "remove": "Entfernen",
         "add": "Fenster hinzufügen",
         "live": {
-          "title": "Aktuelle Messwerte",
-          "desc": "Was Routerly derzeit für jedes Fenster verwendet, basierend auf den oben genannten Quellen. Ein veralteter Wert bedeutet, dass eine bevorzugte Quelle abgelaufen ist und die nächste geantwortet hat.",
           "loading": "Messwerte werden geladen...",
           "error": "Messwerte konnten nicht geladen werden.",
-          "empty": "Noch kein Fenster bekannt: Kein Limit-Header erkannt, nichts deklariert und kein Modell-Limit mit einem Provider-Fenster.",
-          "window": "Fenster",
-          "usage": "Verbraucht / Limit",
-          "remaining": "Verbleibend",
-          "resets": "Rücksetzungen",
           "source": "Quelle",
           "stale": "veraltet",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "Aus dem Modellpreis",
             "unknown": "Kein Preis und nicht gesetzt"
           }
-        }
+        },
+        "readingsMoved": "Aktuelle Messwerte und eine eventuelle Pause wegen des Anbieterlimits stehen auf der <pageLink>Verbindungsseite</pageLink>."
       },
       "copilot": {
         "termsNote": "Inoffizielle Integration: Die Copilot-API ist nicht öffentlich dokumentiert. Prüfen Sie, ob Ihr Tarif und die Richtlinie Ihrer Organisation die Nutzung über ein Gateway erlauben. Eine Copilot-Lizenz gilt für eine Person.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "Verbindung nicht gefunden."
+    },
+    "quota": {
+      "title": "Kontingent",
+      "desc": "Was Routerly gerade für jedes Anbieterfenster dieser Verbindung liest.",
+      "empty": "Keine Messwerte: noch kein Limit-Header empfangen und nichts deklariert.",
+      "usedPercent": "{{percent}} % verbraucht",
+      "usedOf": "{{used}} von {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} verbraucht",
+      "remaining": "{{value}} übrig",
+      "resets": "Zurückgesetzt um {{time}}",
+      "pause": {
+        "connection": "Wegen des Anbieterlimits pausiert bis {{time}}.",
+        "models": "Modelle wegen des Anbieterlimits pausiert bis {{time}}: {{models}}.",
+        "window": "Fenster: {{window}}",
+        "source": "Quelle: {{source}}",
+        "resume": "Jetzt fortsetzen",
+        "confirm": "Pause von {{label}} jetzt beenden? Ist das Anbieterlimit noch erreicht, wird der nächste Aufruf abgelehnt und die Pause beginnt erneut.",
+        "resumeFailed": "Die Verbindung konnte nicht fortgesetzt werden."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "Alle Router",
         "allModels": "Alle Modelle",
         "allTokens": "Alle Tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alle Experimente",
         "resetFilters": "Filter zurücksetzen",
         "all": "Alle",
         "success": "Erfolg",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "Aus dem Cache gelieferte Eingabe-Token",
     "noCacheData": "Kein Aufruf hat Cache-Daten gemeldet",
     "cacheWrites": "Cache-Schreibvorgänge pro Nachricht",
-    "cacheWritesSub": "Cache-Token, die pro Anfrage mit Schreibvorgängen geschrieben wurden",
+    "cacheWritesSub": "Durchschnitt über die Anfragen, die Cache-Schreibvorgänge melden, Nullwerte inbegriffen",
     "switches": "Modellwechsel pro Aufgabe",
     "switchesSub": "Durchschnittliche Modellwechsel zwischen den Aufrufen einer Aufgabe",
     "routing": "Routing-Aufrufe pro Anfrage",

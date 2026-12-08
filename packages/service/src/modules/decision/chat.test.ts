@@ -67,6 +67,17 @@ describe('chatDecide', () => {
     chatCompletion.mockResolvedValueOnce(reply(null));
     await expect(chatDecide(model, 's', questions)).rejects.toThrow(/no text/);
   });
+  it('reads answers sent without the "answers" envelope, still strictly (ROUT-1017, qwen3.5 on Ollama)', async () => {
+    chatCompletion.mockResolvedValueOnce(reply(JSON.stringify(good.answers)));
+    const r = await chatDecide(model, 's', questions);
+    expect(r.answers['complex']).toMatchObject({ type: 'choice', choice: 'low' });
+    chatCompletion.mockResolvedValueOnce(reply(JSON.stringify({ complex: good.answers.complex })));
+    await expect(chatDecide(model, 's', questions)).rejects.toThrow(/no answer for "length"/);
+    chatCompletion.mockResolvedValueOnce(reply(JSON.stringify([good.answers])));
+    await expect(chatDecide(model, 's', questions)).rejects.toThrow(/missing answers/);
+    chatCompletion.mockResolvedValueOnce(reply('null'));
+    await expect(chatDecide(model, 's', questions)).rejects.toThrow(/missing answers/);
+  });
   it('stops at the time limit with a TimeoutError', async () => {
     chatCompletion.mockImplementation(() => new Promise(() => {}));
     await expect(chatDecide(model, 's', questions, { timeoutMs: 20 })).rejects.toMatchObject({ name: 'TimeoutError' });

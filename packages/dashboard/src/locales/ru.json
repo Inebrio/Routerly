@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Режим",
+        "modePlaceholder": "Выберите режим",
         "modes": {
-          "score": "Только оценка",
           "always": "Всегда",
           "savings": "Экономия"
         },
         "modeHint": {
-          "score": "Даёт преимущество модели в кэше; его вес — позиция политики в списке.",
+          "none": "Выберите, что делать с моделью, которая обслуживала разговор.",
           "always": "Оставляет разговор на модели, которая его обслужила, пока её кэш действителен.",
           "savings": "Меняет модель, только когда ожидаемая экономия окупает перезапись контекста."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Настройки инерции недействительны.",
           "notAnInteger": "{{field}} должно быть целым числом.",
-          "invalidMode": "Выберите один из перечисленных режимов."
+          "invalidMode": "Выберите один из перечисленных режимов.",
+          "modeRequired": "Выберите режим, чтобы включить политику."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Применить к",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP клиент",
       "hints": {
         "claudeCode": "Запустите один раз, в любом месте. Claude Code сохраняет сервер в <code>~/.claude.json</code>.",
-        "claudeDesktop": "Поместите в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (на Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), затем перезагрузите приложение. Он запускает CLI, поэтому <code>routerly</code> должен быть в вашем PATH.",
+        "claudeDesktop": "Поместите это в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (в Windows — <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) и перезапустите приложение. Claude Desktop не может сам достичь удалённого URL, поэтому запускает <code>mcp-remote</code> как локальный мост: требуется Node.js. Если приложение не найдёт <code>npx</code>, замените <code>command</code> на абсолютный путь (<code>which npx</code>, в Windows — <code>where npx.cmd</code>).",
         "codex": "Поместите в <code>~/.codex/config.toml</code>. Codex читает токен из окружения, поэтому экспортируйте его в оболочке, из которой вы запускаете Codex.",
         "opencode": "Поместите в <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Запустите один раз. OpenClaw по умолчанию использует транспорт sse, который Routerly не обслуживает, поэтому транспорт установлен явно.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Переключение на резерв",
         "failedModel": "Модель с ошибкой",
+        "skippedModel": "Модель пропущена (не вызывалась)",
+        "pausedConnection": "Подключение приостановлено",
+        "pausedUntil": "до {{date}}",
         "decision": "Следующий шаг",
         "strategy": "Стратегия",
         "reason": "Причина",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Модель принятия решений недоступна. Добавьте её в разделе «Модели»."
     },
     "clear": "Очистить",
+    "closePanel": "Закрыть панель",
     "sortable": {
       "drag": "Перетащите для изменения порядка",
       "moveUp": "Переместить элемент {{n}} вверх",
@@ -1110,7 +1122,6 @@
       "tokens": "Токены доступа"
     },
     "notifications": {
-      "close": "Закрыть",
       "refresh": "Обновить",
       "clear": "Очистить",
       "empty": "Уведомления не найдены.",
@@ -1554,7 +1565,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Бюджет – Высокий расход квоты",
-        "quotaRateExceeded": "Бюджет – Превышен темп квоты",
+        "quotaRateExceeded": "Бюджет – Токены квоты за последние 60 минут",
         "cacheWritesExceeded": "Бюджет – Превышены записи в кеш"
       },
       "removeChannelTooltip": "Удалить канал",
@@ -2803,7 +2814,9 @@
       },
       "status": {
         "enabled": "Включено",
-        "disabled": "Отключено"
+        "disabled": "Отключено",
+        "paused": "Приостановлено до {{time}}",
+        "modelsPaused": "Модели приостановлены до {{time}}"
       },
       "actions": {
         "models": "Модели",
@@ -2917,15 +2930,8 @@
         "remove": "Удалить",
         "add": "Добавить окно",
         "live": {
-          "title": "Текущие показания",
-          "desc": "То, что Routerly сейчас использует для каждого окна после указанных выше источников. Устаревшее значение означает, что предпочитаемый источник истёк и следующий ответил.",
           "loading": "Загрузка показаний...",
           "error": "Не удалось загрузить показания.",
-          "empty": "Пока не известно ни одного окна: не обнаружен заголовок лимита, ничего не заявлено и отсутствует ограничение модели с провайдерским окном.",
-          "window": "Окно",
-          "usage": "Использовано / лимит",
-          "remaining": "Осталось",
-          "resets": "Сбросы",
           "source": "Источник",
           "stale": "устаревшее",
           "unit_percent": "%",
@@ -2957,7 +2963,8 @@
             "price": "По цене модели",
             "unknown": "Нет цены и не задано"
           }
-        }
+        },
+        "readingsMoved": "Текущие показания и возможная пауза из-за лимита провайдера находятся на <pageLink>странице подключения</pageLink>."
       },
       "copilot": {
         "termsNote": "Неофициальная интеграция: API Copilot не имеет открытой документации. Убедитесь, что ваш тариф и политика организации разрешают использование через шлюз. Лицензия Copilot — на одного человека.",
@@ -3008,6 +3015,25 @@
     },
     "detail": {
       "notFound": "Подключение не найдено."
+    },
+    "quota": {
+      "title": "Квота",
+      "desc": "Что Routerly считывает прямо сейчас для каждого окна провайдера этого подключения.",
+      "empty": "Нет показаний: заголовок лимита не получен и ничего не задано.",
+      "usedPercent": "Использовано {{percent}}%",
+      "usedOf": "{{used}} из {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "Использовано {{used}} {{unit}}",
+      "remaining": "Осталось {{value}}",
+      "resets": "Сброс в {{time}}",
+      "pause": {
+        "connection": "Приостановлено из-за лимита провайдера до {{time}}.",
+        "models": "Модели приостановлены из-за лимита провайдера до {{time}}: {{models}}.",
+        "window": "Окно: {{window}}",
+        "source": "Источник: {{source}}",
+        "resume": "Возобновить сейчас",
+        "confirm": "Завершить паузу {{label}} сейчас? Если лимит провайдера всё ещё достигнут, следующий вызов будет отклонён и пауза начнётся снова.",
+        "resumeFailed": "Не удалось возобновить подключение."
+      }
     }
   },
   "models": {
@@ -4056,6 +4082,8 @@
         "allRouters": "Все маршрутизаторы",
         "allModels": "Все модели",
         "allTokens": "Все токены",
+        "experiment": "Эксперимент",
+        "allExperiments": "Все эксперименты",
         "resetFilters": "Сбросить фильтры",
         "all": "Все",
         "success": "Успех",
@@ -4383,7 +4411,7 @@
     "hitRateTokens": "Входные токены, обслуженные из кэша",
     "noCacheData": "Ни один вызов не передал данные кэша",
     "cacheWrites": "Записи в кэш на сообщение",
-    "cacheWritesSub": "Токены, записанные в кэш на запрос, который что-то записал",
+    "cacheWritesSub": "Среднее по запросам, сообщающим о записи в кэш, включая нулевые",
     "switches": "Смены модели на задачу",
     "switchesSub": "Средние смены модели между вызовами одной задачи",
     "routing": "Вызовы маршрутизации на запрос",

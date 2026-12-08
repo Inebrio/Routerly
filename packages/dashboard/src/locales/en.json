@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Choose a mode",
         "modes": {
-          "score": "Score only",
           "always": "Always",
           "savings": "Savings"
         },
         "modeHint": {
-          "score": "Adds an advantage to the cached model; its weight is the policy's position in the list.",
+          "none": "Choose what to do with the model that served the conversation.",
           "always": "Keeps the conversation on the model that served it while its cache is valid.",
           "savings": "Switches model only when the expected saving pays for rewriting the context."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "The inertia settings are not valid.",
           "notAnInteger": "{{field}} must be a whole number.",
-          "invalidMode": "Choose one of the listed modes."
+          "invalidMode": "Choose one of the listed modes.",
+          "modeRequired": "Choose a mode to turn the policy on."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Apply to",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP client",
       "hints": {
         "claudeCode": "Run this once, anywhere. Claude Code stores the server in <code>~/.claude.json</code>.",
-        "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. It spawns the CLI, so <code>routerly</code> must be on your PATH.",
+        "claudeDesktop": "Put this in <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (on Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), then restart the app. Claude Desktop cannot reach a remote URL by itself, so it spawns <code>mcp-remote</code> as a local bridge: Node.js must be installed. If the app cannot find <code>npx</code>, replace <code>command</code> with its absolute path (<code>which npx</code>, or <code>where npx.cmd</code> on Windows).",
         "codex": "Put this in <code>~/.codex/config.toml</code>. Codex reads the token from the environment, so export it in the shell you start Codex from.",
         "opencode": "Put this in <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Run this once. OpenClaw defaults to the sse transport, which Routerly does not serve, so the transport is set explicitly.",
@@ -913,6 +921,9 @@
       "fallback": {
         "title": "Fallback",
         "failedModel": "Failed model",
+        "skippedModel": "Model skipped (not called)",
+        "pausedConnection": "Connection paused",
+        "pausedUntil": "until {{date}}",
         "decision": "Next step",
         "strategy": "Strategy",
         "reason": "Reason",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "No decision model available. Add one in $t(app.nav.models)."
     },
     "clear": "Clear",
+    "closePanel": "Close panel",
     "sortable": {
       "drag": "Drag to reorder",
       "moveUp": "Move item {{n}} up",
@@ -1110,7 +1122,6 @@
       "tokens": "Access tokens"
     },
     "notifications": {
-      "close": "Close",
       "refresh": "Refresh",
       "clear": "Clear",
       "empty": "No notifications found.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget – Quota consumption high",
-        "quotaRateExceeded": "Budget – Quota rate exceeded",
+        "quotaRateExceeded": "Budget – Quota tokens in the last 60 minutes",
         "cacheWritesExceeded": "Budget – Cache writes exceeded"
       },
       "removeChannelTooltip": "Remove channel",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "Enabled",
-        "disabled": "Disabled"
+        "disabled": "Disabled",
+        "paused": "Paused until {{time}}",
+        "modelsPaused": "Models paused until {{time}}"
       },
       "actions": {
         "models": "Models",
@@ -2915,15 +2928,8 @@
         "remove": "Remove",
         "add": "Add a window",
         "live": {
-          "title": "Current readings",
-          "desc": "What Routerly uses right now for each window, after the sources above. A stale value means a preferred source had expired and the next one answered.",
           "loading": "Loading readings...",
           "error": "Could not load the readings.",
-          "empty": "No window known yet: no limit header seen, nothing declared and no model limit with a provider window.",
-          "window": "Window",
-          "usage": "Used / limit",
-          "remaining": "Remaining",
-          "resets": "Resets",
           "source": "Source",
           "stale": "stale",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "From the model price",
             "unknown": "No price and not set"
           }
-        }
+        },
+        "readingsMoved": "Current readings and any provider-limit pause are on the <pageLink>connection page</pageLink>."
       },
       "copilot": {
         "termsNote": "Unofficial integration: the Copilot API is not publicly documented. Check that your plan and your organization's policy allow use through a gateway. A Copilot seat is for one person.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "Connection not found."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "What Routerly reads right now for each provider window of this connection.",
+      "empty": "No readings: no limit header seen and nothing declared yet.",
+      "usedPercent": "{{percent}}% used",
+      "usedOf": "{{used}} of {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} used",
+      "remaining": "{{value}} left",
+      "resets": "Resets at {{time}}",
+      "pause": {
+        "connection": "Paused by the provider limit until {{time}}.",
+        "models": "Models paused by the provider limit until {{time}}: {{models}}.",
+        "window": "Window: {{window}}",
+        "source": "Source: {{source}}",
+        "resume": "Resume now",
+        "confirm": "End the pause of {{label}} now? If the provider limit is still reached, the next call is refused and the pause starts again.",
+        "resumeFailed": "Could not resume the connection."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "All routers",
         "allModels": "All models",
         "allTokens": "All tokens",
+        "experiment": "Experiment",
+        "allExperiments": "All experiments",
         "resetFilters": "Reset filters",
         "all": "All",
         "success": "Success",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "Input tokens served from the cache",
     "noCacheData": "No call reported cache data",
     "cacheWrites": "Cache writes per message",
-    "cacheWritesSub": "Cache tokens written per request that wrote some",
+    "cacheWritesSub": "Average over the requests that report cache writes, zeros included",
     "switches": "Model changes per task",
     "switchesSub": "Average model changes between the calls of a task",
     "routing": "Routing calls per request",

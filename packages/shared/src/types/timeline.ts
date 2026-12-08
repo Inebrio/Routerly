@@ -3,7 +3,7 @@
 // (MCP tool calls and non-model proxy routes). Nothing here is stored in
 // usage.ndjson, so Usage totals are untouched.
 
-import type { CacheSwitchStat, CallOutcome, TraceEntry } from './config.js';
+import type { CacheSwitchStat, CallOutcome, RoutingPurpose, TraceEntry } from './config.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 
 /** `attempt` = a completion-type upstream try of the client request. */
@@ -61,6 +61,8 @@ export interface TimelineEvent {
   blockedBy?: string;
   /** Routing calls only: the reserve model that made the call (1 = first reserve), absent for the main model (ROUT-1118). */
   routingReserve?: number;
+  /** Routing calls only: what the call decided for (ROUT-1000), so two routing calls to the same model can be told apart. */
+  purpose?: RoutingPurpose;
   /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
   errorStatus?: number;
   errorMessage?: string;

@@ -18,9 +18,9 @@ import {
   listExperimentsTool,
   getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setQuotaWeightsTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
+import { createRouterTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, resumeConnectionTool, setQuotaWeightsTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
-import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getConnectionQuotaTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -39,6 +39,7 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   listProfilesTool,
   getProfileTool,
   listConnectionsTool,
+  getConnectionQuotaTool,
   getQuotaConsumptionTool,
   listRequestsTool,
   listErrorsTool,
@@ -48,6 +49,7 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setRouterQuotaLastResortTool,
   setRouterFixedEffortTool,
   setConnectionQuotaCostTool,
+  resumeConnectionTool,
   setQuotaWeightsTool,
   setModelKindTool,
   setRouterQuotaConsumptionAlertTool,

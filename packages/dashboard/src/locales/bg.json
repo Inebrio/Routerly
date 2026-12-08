@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Режим",
+        "modePlaceholder": "Изберете режим",
         "modes": {
-          "score": "Само оценка",
           "always": "Винаги",
           "savings": "Спестяване"
         },
         "modeHint": {
-          "score": "Дава предимство на модела в кеша; тежестта му е позицията на правилото в списъка.",
+          "none": "Изберете какво да се прави с модела, който е обслужил разговора.",
           "always": "Задържа разговора при модела, който го е обслужил, докато кешът му е валиден.",
           "savings": "Сменя модела само когато очакваното спестяване покрива повторното записване на контекста."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Настройките за инерция не са валидни.",
           "notAnInteger": "{{field}} трябва да е цяло число.",
-          "invalidMode": "Изберете един от изброените режими."
+          "invalidMode": "Изберете един от изброените режими.",
+          "modeRequired": "Изберете режим, за да включите правилото."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Прилагане към",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP клиент",
       "hints": {
         "claudeCode": "Изпълнете това веднъж, навсякъде. Claude Code съхранява сървъра в <code>~/.claude.json</code>.",
-        "claudeDesktop": "Поставете това в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (на Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), след което рестартирайте приложението. То стартира CLI, така че <code>routerly</code> трябва да е в PATH.",
+        "claudeDesktop": "Поставете това в <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (на Windows: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) и рестартирайте приложението. Claude Desktop не може сам да достигне отдалечен URL, така че стартира <code>mcp-remote</code> като локален мост: Node.js трябва да е инсталиран. Ако приложението не намери <code>npx</code>, заменете <code>command</code> с абсолютния му път (<code>which npx</code>, на Windows: <code>where npx.cmd</code>).",
         "codex": "Поставете това в <code>~/.codex/config.toml</code>. Codex чете токена от средата, така че го експортирайте в шела, от който стартирате Codex.",
         "opencode": "Поставете това в <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Изпълнете това веднъж. OpenClaw по подразбиране използва sse транспорта, който Routerly не обслужва, така че транспортът е зададен изрично.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Резервно превключване",
         "failedModel": "Неуспешен модел",
+        "skippedModel": "Пропуснат модел (не е извикан)",
+        "pausedConnection": "Връзката е на пауза",
+        "pausedUntil": "до {{date}}",
         "decision": "Следваща стъпка",
         "strategy": "Стратегия",
         "reason": "Причина",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Няма наличен модел за вземане на решения. Добавете такъв в Модели."
     },
     "clear": "Изчисти",
+    "closePanel": "Затваряне на панела",
     "sortable": {
       "drag": "Хванете и пренаредете",
       "moveUp": "Премести елемент {{n}} нагоре",
@@ -1110,7 +1122,6 @@
       "tokens": "Достъпни токени"
     },
     "notifications": {
-      "close": "Затваряне",
       "refresh": "Обновяване",
       "clear": "Изчистване",
       "empty": "Няма намерени известия.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Бюджет – Висока консумация на квотата",
-        "quotaRateExceeded": "Бюджет – Превишен темп на квотата",
+        "quotaRateExceeded": "Бюджет – Токени от квота за последните 60 минути",
         "cacheWritesExceeded": "Бюджет – Превишени записи в кеша"
       },
       "removeChannelTooltip": "Премахване на канал",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "Активирана",
-        "disabled": "Деактивирана"
+        "disabled": "Деактивирана",
+        "paused": "На пауза до {{time}}",
+        "modelsPaused": "Модели на пауза до {{time}}"
       },
       "actions": {
         "models": "Модели",
@@ -2915,15 +2928,8 @@
         "remove": "Премахни",
         "add": "Добави прозорец",
         "live": {
-          "title": "Текущи измервания",
-          "desc": "Какво използва Routerly в момента за всеки прозорец, след горните източници. Остаряла стойност означава, че предпочитаният източник е изтекъл и следващият е отговорил.",
           "loading": "Зареждане на измервания...",
           "error": "Не може да се заредят измерванията.",
-          "empty": "Все още няма прозорец: не е открита заглавка за лимит, нищо не е обявено и няма модел лимит с прозорец от доставчика.",
-          "window": "Прозорец",
-          "usage": "Използвано / лимит",
-          "remaining": "Оставащо",
-          "resets": "Нулирания",
           "source": "Източник",
           "stale": "остарял",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "По цената на модела",
             "unknown": "Без цена и не е зададено"
           }
-        }
+        },
+        "readingsMoved": "Текущите показания и евентуалната пауза заради лимита на доставчика са на <pageLink>страницата на връзката</pageLink>."
       },
       "copilot": {
         "termsNote": "Неофициална интеграция: API на Copilot не е публично документиран. Проверете дали планът ви и политиката на организацията позволяват използване през шлюз. Един лиценз за Copilot е за един човек.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "Връзката не е намерена."
+    },
+    "quota": {
+      "title": "Квота",
+      "desc": "Какво чете Routerly в момента за всеки прозорец на доставчика за тази връзка.",
+      "empty": "Няма показания: не е получена заглавка за лимит и нищо не е декларирано.",
+      "usedPercent": "Използвани {{percent}}%",
+      "usedOf": "{{used}} от {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "Използвани {{used}} {{unit}}",
+      "remaining": "Остават {{value}}",
+      "resets": "Нулира се в {{time}}",
+      "pause": {
+        "connection": "На пауза заради лимита на доставчика до {{time}}.",
+        "models": "Модели на пауза заради лимита на доставчика до {{time}}: {{models}}.",
+        "window": "Прозорец: {{window}}",
+        "source": "Източник: {{source}}",
+        "resume": "Възобнови сега",
+        "confirm": "Да се прекрати ли паузата на {{label}} сега? Ако лимитът на доставчика все още е достигнат, следващото извикване ще бъде отказано и паузата започва отново.",
+        "resumeFailed": "Връзката не можа да бъде възобновена."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "Всички рутери",
         "allModels": "Всички модели",
         "allTokens": "Всички токени",
+        "experiment": "Експеримент",
+        "allExperiments": "Всички експерименти",
         "resetFilters": "Нулиране на филтрите",
         "all": "Всички",
         "success": "Успех",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "Входни токени, обслужени от кеша",
     "noCacheData": "Никое повикване не е докладвало данни за кеша",
     "cacheWrites": "Записи в кеша на съобщение",
-    "cacheWritesSub": "Токени, записани в кеша на заявка, която е записала някакви",
+    "cacheWritesSub": "Средно за заявките, които отчитат записи в кеша, включително нулевите",
     "switches": "Смени на модела на задача",
     "switchesSub": "Средни смени на модела между повикванията на задача",
     "routing": "Повиквания за маршрутизиране на заявка",

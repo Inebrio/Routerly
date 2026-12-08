@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "موڈ",
+        "modePlaceholder": "ایک موڈ منتخب کریں",
         "modes": {
-          "score": "صرف اسکور",
           "always": "ہمیشہ",
           "savings": "بچت"
         },
         "modeHint": {
-          "score": "کیش میں موجود ماڈل کو برتری دیتا ہے؛ اس کا وزن فہرست میں پالیسی کی جگہ ہے۔",
+          "none": "منتخب کریں کہ گفتگو کو جواب دینے والے ماڈل کے ساتھ کیا کرنا ہے۔",
           "always": "جب تک کیش درست ہے، گفتگو کو اسی ماڈل پر رکھتا ہے جس نے اسے جواب دیا۔",
           "savings": "ماڈل صرف تب بدلتا ہے جب متوقع بچت سیاق کو دوبارہ لکھنے کی لاگت پوری کرے۔"
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "جمود کی ترتیبات درست نہیں ہیں۔",
           "notAnInteger": "{{field}} ایک مکمل عدد ہونا چاہیے۔",
-          "invalidMode": "فہرست میں سے کوئی ایک موڈ منتخب کریں۔"
+          "invalidMode": "فہرست میں سے کوئی ایک موڈ منتخب کریں۔",
+          "modeRequired": "پالیسی آن کرنے کے لیے ایک موڈ منتخب کریں۔"
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "پر لاگو کریں",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP کلائنٹ",
       "hints": {
         "claudeCode": "یہ ایک بار کہیں بھی چلائیں۔ Claude Code سرور کو <code>~/.claude.json</code> میں محفوظ کرتا ہے۔",
-        "claudeDesktop": "یہ <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں ڈالیں (Windows پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ کو دوبارہ شروع کریں۔ یہ CLI کو شروع کرتا ہے، لہذا <code>routerly</code> آپ کے PATH پر ہونا چاہیے۔",
+        "claudeDesktop": "اسے <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> میں رکھیں (ونڈوز پر، <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>)، پھر ایپ دوبارہ شروع کریں۔ Claude Desktop خود کسی ریموٹ URL تک نہیں پہنچ سکتا، اس لیے یہ <code>mcp-remote</code> کو مقامی پل کے طور پر چلاتا ہے: Node.js انسٹال ہونا چاہیے۔ اگر ایپ کو <code>npx</code> نہ ملے تو <code>command</code> کی جگہ اس کا مکمل پاتھ استعمال کریں (<code>which npx</code>، یا ونڈوز پر <code>where npx.cmd</code>)۔",
         "codex": "یہ <code>~/.codex/config.toml</code> میں ڈالیں۔ Codex ماحول سے ٹوکن پڑھتا ہے، لہذا جو شیل سے Codex شروع کریں اس سے export کریں۔",
         "opencode": "یہ <code>~/.config/opencode/opencode.json</code> میں ڈالیں۔",
         "openclaw": "یہ ایک بار چلائیں۔ OpenClaw sse ٹرانسپورٹ کو ترجیح دیتا ہے، جو Routerly نہیں دیتا، لہذا ٹرانسپورٹ واضح طور پر سیٹ کی جاتی ہے۔",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "متبادل پر منتقلی",
         "failedModel": "ناکام ماڈل",
+        "skippedModel": "ماڈل چھوڑ دیا گیا (کال نہیں ہوا)",
+        "pausedConnection": "کنکشن موقوف ہے",
+        "pausedUntil": "{{date}} تک",
         "decision": "اگلا قدم",
         "strategy": "حکمتِ عملی",
         "reason": "وجہ",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "کوئی فیصلہ کرنے والا ماڈل دستیاب نہیں۔ ماڈلز میں ایک شامل کریں۔"
     },
     "clear": "صاف کریں",
+    "closePanel": "پینل بند کریں",
     "sortable": {
       "drag": "ترتیب دوبارہ کرنے کے لیے گھسیٹیں",
       "moveUp": "آئٹم {{n}} کو اوپر لے جائیں",
@@ -1110,7 +1122,6 @@
       "tokens": "رسائی کے ٹوکن"
     },
     "notifications": {
-      "close": "بند کریں",
       "refresh": "تازہ کریں",
       "clear": "صاف کریں",
       "empty": "کوئی اطلاع نہیں ملی۔",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "بجٹ – کوٹہ کا استعمال زیادہ ہے",
-        "quotaRateExceeded": "بجٹ – کوٹہ کی رفتار سے تجاوز",
+        "quotaRateExceeded": "بجٹ – آخری 60 منٹ میں کوٹہ ٹوکن",
         "cacheWritesExceeded": "بجٹ – کیش لکھائی سے تجاوز"
       },
       "removeChannelTooltip": "چینل ہٹائیں",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "فعال شدہ",
-        "disabled": "غیر فعال شدہ"
+        "disabled": "غیر فعال شدہ",
+        "paused": "{{time}} تک موقوف",
+        "modelsPaused": "ماڈلز {{time}} تک موقوف"
       },
       "actions": {
         "models": "ماڈلز",
@@ -2915,15 +2928,8 @@
         "remove": "حذف کریں",
         "add": "ایک ونڈو شامل کریں",
         "live": {
-          "title": "موجودہ پیمائشیں",
-          "desc": "اب ہر ونڈو کے لیے Routerly اس وقت کیا استعمال کرتا ہے، اوپر ذرائع کے بعد۔ فرسودہ قدر کا مطلب ہے کہ ترجیحی ذریعہ ختم ہو چکا تھا اور اگلا جواب دے دیا۔",
           "loading": "قرأتیں لوڈ ہو رہی ہیں...",
           "error": "قرأتیں لوڈ نہیں ہو سکیں۔",
-          "empty": "فی الوقت کوئی ونڈو معلوم نہیں: حد کے ہیڈرز نظر نہیں آئے، کوئی اعلان نہیں کیا گیا، اور فراہم کنندہ ونڈو کے ساتھ کوئی ماڈل حد نہیں۔",
-          "window": "ونڈو",
-          "usage": "استعمال شدہ / حد",
-          "remaining": "باقی",
-          "resets": "ری سیٹس",
           "source": "ذرائع",
           "stale": "فرسودہ",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "ماڈل کی قیمت سے",
             "unknown": "قیمت نہیں اور مقرر نہیں"
           }
-        }
+        },
+        "readingsMoved": "موجودہ ریڈنگز اور فراہم کنندہ کی حد کی وجہ سے کوئی بھی وقفہ <pageLink>کنکشن کے صفحے</pageLink> پر ہے۔"
       },
       "copilot": {
         "termsNote": "غیر سرکاری انضمام: Copilot API کی عوامی دستاویزات موجود نہیں۔ تصدیق کریں کہ آپ کا پلان اور ادارے کی پالیسی گیٹ وے کے ذریعے استعمال کی اجازت دیتے ہیں۔ ایک Copilot لائسنس ایک شخص کے لیے ہے۔",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "کنکشن نہیں ملا۔"
+    },
+    "quota": {
+      "title": "کوٹا",
+      "desc": "اس کنکشن کی ہر فراہم کنندہ ونڈو کے لیے Routerly ابھی کیا پڑھ رہا ہے۔",
+      "empty": "کوئی ریڈنگ نہیں: ابھی تک کوئی حد ہیڈر موصول نہیں ہوا اور کچھ بھی اعلان نہیں کیا گیا۔",
+      "usedPercent": "{{percent}}% استعمال ہوا",
+      "usedOf": "{{limit}} میں سے {{used}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} استعمال ہوئے",
+      "remaining": "{{value}} باقی",
+      "resets": "{{time}} پر ری سیٹ",
+      "pause": {
+        "connection": "فراہم کنندہ کی حد کی وجہ سے {{time}} تک موقوف۔",
+        "models": "فراہم کنندہ کی حد کی وجہ سے ماڈلز {{time}} تک موقوف: {{models}}۔",
+        "window": "ونڈو: {{window}}",
+        "source": "ماخذ: {{source}}",
+        "resume": "ابھی دوبارہ شروع کریں",
+        "confirm": "{{label}} کا وقفہ ابھی ختم کریں؟ اگر فراہم کنندہ کی حد اب بھی پوری ہے تو اگلی کال مسترد ہو جائے گی اور وقفہ دوبارہ شروع ہو جائے گا۔",
+        "resumeFailed": "کنکشن دوبارہ شروع نہیں ہو سکا۔"
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "تمام روٹرز",
         "allModels": "تمام ماڈلز",
         "allTokens": "تمام ٹوکنز",
+        "experiment": "تجربہ",
+        "allExperiments": "تمام تجربات",
         "resetFilters": "فلٹرز ری سیٹ کریں",
         "all": "تمام",
         "success": "کامیابی",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "کیش سے فراہم کیے گئے ان پٹ ٹوکن",
     "noCacheData": "کسی کال نے کیش کا ڈیٹا رپورٹ نہیں کیا",
     "cacheWrites": "فی پیغام کیش میں تحریریں",
-    "cacheWritesSub": "فی درخواست کیش میں لکھے گئے ٹوکن، جس نے کچھ لکھا",
+    "cacheWritesSub": "کیش میں لکھائی بتانے والی درخواستوں کی اوسط، صفر سمیت",
     "switches": "فی کام ماڈل کی تبدیلیاں",
     "switchesSub": "ایک کام کی کالز کے درمیان اوسط ماڈل تبدیلیاں",
     "routing": "فی درخواست روٹنگ کالز",

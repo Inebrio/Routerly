@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Rejim",
+        "modePlaceholder": "Rejim seçin",
         "modes": {
-          "score": "Yalnız bal",
           "always": "Həmişə",
           "savings": "Qənaət"
         },
         "modeHint": {
-          "score": "Keşdəki modelə üstünlük verir; çəkisi siyasətin siyahıdakı yeridir.",
+          "none": "Söhbətə xidmət edən modellə nə ediləcəyini seçin.",
           "always": "Keşi etibarlı olduğu müddətcə söhbəti ona xidmət edən modeldə saxlayır.",
           "savings": "Modeli yalnız gözlənilən qənaət kontekstin yenidən yazılmasını ödədikdə dəyişir."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Ətalət ayarları etibarlı deyil.",
           "notAnInteger": "{{field}} tam ədəd olmalıdır.",
-          "invalidMode": "Siyahıdakı rejimlərdən birini seçin."
+          "invalidMode": "Siyahıdakı rejimlərdən birini seçin.",
+          "modeRequired": "Siyasəti aktivləşdirmək üçün rejim seçin."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Tətbiq et",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP müştərisi",
       "hints": {
         "claudeCode": "Bunu bir dəfə, istənilən yerdə işə salın. Claude Code serveri <code>~/.claude.json</code>-da saxlayır.",
-        "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> faylına yerləşdirin (Windows-da <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), sonra tətbiqi yenidən başladın. O CLI-ni işə salır, buna görə <code>routerly</code> PATH-də olmalıdır.",
+        "claudeDesktop": "Bunu <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> faylına yerləşdirin (Windows-da <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) və tətbiqi yenidən başladın. Claude Desktop uzaq bir URL-ə özü çata bilmir, buna görə <code>mcp-remote</code>u yerli körpü kimi başladır: Node.js quraşdırılmalıdır. Tətbiq <code>npx</code> tap bilmirsə, <code>command</code> dəyərini onun mütləq yolu ilə dəyişdirin (<code>which npx</code>, Windows-da <code>where npx.cmd</code>).",
         "codex": "Bunu <code>~/.codex/config.toml</code> faylına yerləşdirin. Codex tokeni mühitdən oxuyur, buna görə onu Codex-i başlatdığınız shell-də ixrac edin.",
         "opencode": "Bunu <code>~/.config/opencode/opencode.json</code> faylına yerləşdirin.",
         "openclaw": "Bunu bir dəfə işə salın. OpenClaw standart olaraq Routerly-nin xidmət göstərmədiyi sse nəqliyyatını istifadə edir, buna görə nəqliyyat açıq şəkildə təyin olunub.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Ehtiyat keçid",
         "failedModel": "Uğursuz olan model",
+        "skippedModel": "Ötürülən model (çağırılmadı)",
+        "pausedConnection": "Bağlantı fasilədədir",
+        "pausedUntil": "{{date}} tarixinədək",
         "decision": "Növbəti addım",
         "strategy": "Strategiya",
         "reason": "Səbəb",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Heç bir qərar modeli mövcud deyil. Birini Modellər bölməsinə əlavə edin."
     },
     "clear": "Təmizlə",
+    "closePanel": "Paneli bağla",
     "sortable": {
       "drag": "Yerləşdirmə üçün sürükləyin",
       "moveUp": "{{n}} maddəni yuxarı hərəkət etdir",
@@ -1110,7 +1122,6 @@
       "tokens": "Giriş tokenləri"
     },
     "notifications": {
-      "close": "Bağla",
       "refresh": "Yenilə",
       "clear": "Təmizlə",
       "empty": "Bildiriş tapılmadı.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Büdcə – Model kvotası tükəndi",
         "quotaReset": "Büdcə – Model kvotası sıfırlandı",
         "quotaConsumptionHigh": "Büdcə – Kvota istehlakı yüksəkdir",
-        "quotaRateExceeded": "Büdcə – Kvota tempi aşıldı",
+        "quotaRateExceeded": "Büdcə – Son 60 dəqiqədə kvota tokenləri",
         "cacheWritesExceeded": "Büdcə – Keş yazıları aşıldı"
       },
       "removeChannelTooltip": "Kanalı sil",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "Aktiv",
-        "disabled": "Deaktiv"
+        "disabled": "Deaktiv",
+        "paused": "{{time}} qədər fasilədə",
+        "modelsPaused": "Modellər {{time}} qədər fasilədə"
       },
       "actions": {
         "models": "Modellər",
@@ -2915,15 +2928,8 @@
         "remove": "Sil",
         "add": "Bir pəncərə əlavə et",
         "live": {
-          "title": "Cari oxunmalar",
-          "desc": "Routerly hazırda hər pəncərə üçün yuxarıdakı mənbələrdən sonra istifadə etdiyi göstəricidir. Köhnə dəyər üstünlük verilən mənbə müddəti keçdikdən sonra və növbəti cavab verdikdə baş verir.",
           "loading": "Oxunmalar yüklənir...",
           "error": "Oxunmalar yüklənmədi.",
-          "empty": "Hələlik heç bir pəncərə məlum deyil: limit headers görünmədi, heç nə bəyan edilməyib və provayder pəncərəsi ilə model limit yoxdur.",
-          "window": "Pəncərə",
-          "usage": "İstifadə edilmiş / limit",
-          "remaining": "Qalan",
-          "resets": "Sıfırlamalar",
           "source": "Mənbə",
           "stale": "köhnə",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "Model qiymətindən",
             "unknown": "Qiymət yoxdur və təyin edilməyib"
           }
-        }
+        },
+        "readingsMoved": "Cari oxunuşlar və provayder limitinə görə mümkün fasilə <pageLink>bağlantı səhifəsindədir</pageLink>."
       },
       "copilot": {
         "termsNote": "Qeyri-rəsmi inteqrasiya: Copilot API açıq sənədləşdirilməyib. Planınızın və təşkilatınızın siyasətinin şlüz vasitəsilə istifadəyə icazə verdiyini yoxlayın. Bir Copilot lisenziyası bir nəfər üçündür.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "Bağlantı tapılmadı."
+    },
+    "quota": {
+      "title": "Kvota",
+      "desc": "Routerly-nin bu bağlantının hər provayder pəncərəsi üçün hazırda oxuduğu dəyərlər.",
+      "empty": "Oxunuş yoxdur: hələ limit başlığı alınmayıb və heç nə bəyan edilməyib.",
+      "usedPercent": "{{percent}}% istifadə olunub",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} istifadə olunub",
+      "remaining": "{{value}} qalıb",
+      "resets": "{{time}} sıfırlanır",
+      "pause": {
+        "connection": "Provayder limitinə görə {{time}} qədər fasilədədir.",
+        "models": "Modellər provayder limitinə görə {{time}} qədər fasilədədir: {{models}}.",
+        "window": "Pəncərə: {{window}}",
+        "source": "Mənbə: {{source}}",
+        "resume": "İndi davam et",
+        "confirm": "{{label}} fasiləsi indi bitirilsin? Provayder limiti hələ dolubsa, növbəti çağırış rədd edilir və fasilə yenidən başlayır.",
+        "resumeFailed": "Bağlantını davam etdirmək mümkün olmadı."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "Bütün routerlər",
         "allModels": "Bütün modellər",
         "allTokens": "Bütün tokenlər",
+        "experiment": "Eksperiment",
+        "allExperiments": "Bütün eksperimentlər",
         "resetFilters": "Filtrləri sıfırla",
         "all": "Hamısı",
         "success": "Uğurlu",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "Keşdən verilmiş giriş tokenləri",
     "noCacheData": "Heç bir çağırış keş məlumatı bildirməyib",
     "cacheWrites": "Hər mesaj üçün keş yazıları",
-    "cacheWritesSub": "Yazı aparan hər sorğu üzrə keşə yazılmış tokenlər",
+    "cacheWritesSub": "Keşə yazma bildirən sorğular üzrə orta, sıfırlar daxil",
     "switches": "Hər tapşırıq üzrə model dəyişiklikləri",
     "switchesSub": "Bir tapşırığın çağırışları arasında orta model dəyişiklikləri",
     "routing": "Hər sorğu üzrə marşrutlaşdırma çağırışları",

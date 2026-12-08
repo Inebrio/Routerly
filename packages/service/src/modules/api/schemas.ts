@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaConfigIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -220,6 +220,7 @@ export const quotaConsumptionQuerySchema = z.object({
   routerId: z.string().optional(),
   routerIds: z.string().optional(),
   tokenIds: z.string().optional(),
+  experimentIds: z.string().optional(),
 });
 
 /** Query of `GET /api/usage/aggregate` (ROUT-1100): the filters and periods of /api/usage, plus the grouping and the comparison window. */
@@ -235,6 +236,7 @@ export const usageAggregateQuerySchema = z.object({
   routerIds: z.string().optional(),
   modelIds: z.string().optional(),
   tokenIds: z.string().optional(),
+  experimentIds: z.string().optional(),
   callType: z.string().optional(),
   requestType: z.string().optional(),
   auxiliary: z.string().optional(),
@@ -258,8 +260,13 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
   if (!Array.isArray(policies)) return [];
   const out: { path: string; message: string }[] = [];
   policies.forEach((p, i) => {
-    if (p?.config === undefined || p.config === null) return;
     const base = `policies[${i}].config`;
+    // inertia first: an enabled entry without config still needs its mode (ROUT-1270).
+    if (p?.type === 'inertia') {
+      inertiaPolicyIssues(p).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
+      return;
+    }
+    if (p?.config === undefined || p.config === null) return;
     if (p.type === 'context') {
       const r = contextPolicyConfigSchema.safeParse(p.config);
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
@@ -271,8 +278,6 @@ export function policyConfigFields(policies: RoutingPolicy[] | undefined): { pat
       if (!r.success) r.error.issues.forEach(is => out.push({ path: [base, ...is.path].join('.'), message: is.message }));
     } else if (p.type === 'window-pacing') {
       windowPacingConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
-    } else if (p.type === 'inertia') {
-      inertiaConfigIssues(p.config).forEach(is => out.push({ path: is.path ? `${base}.${is.path}` : base, message: is.message }));
     }
   });
   return out;
@@ -300,4 +305,4 @@ export function validationFailedBody(message: string, error: z.ZodError, prefix?
 }
 
 /** ROUT-1235: an old sentence error of the router and profile routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
-export const withFields = (error: string, paths: string[], message: string) => ({ error, fields: paths.map(path => ({ path, message })) });
+export const withFields = (error: string, paths: string[], message: string, code?: 'validation_failed') => ({ error, ...(code ? { code } : {}), fields: paths.map(path => ({ path, message })) });

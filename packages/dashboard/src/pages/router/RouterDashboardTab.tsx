@@ -185,7 +185,7 @@ export function RouterDashboardTab() {
           </div>}
 
           {/* Cache and quota of the same window (ROUT-1259): the cache saving sits on the hit rate card */}
-          {stats?.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} {...(savings ? { savings } : {})} {...(routerId ? { routerId } : {})} passthrough={isPassthrough} />}
+          {stats?.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} cachedInputTokens={stats.summary.cachedInputTokens} {...(savings ? { savings } : {})} {...(routerId ? { routerId } : {})} passthrough={isPassthrough} />}
 
           {/* Counterfactual against the router targets (does not apply to the passthrough lane) */}
           {!isPassthrough && <>

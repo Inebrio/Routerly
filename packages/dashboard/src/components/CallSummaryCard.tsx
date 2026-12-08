@@ -11,7 +11,7 @@ import { AlertTriangle } from 'lucide-react';
 import type { CallSummary } from '@routerly/shared';
 import type { UsageRecord } from '../api';
 import { Facts } from './Facts';
-import { policyLabel } from './RoutingPoliciesEditor';
+import { policyLabel, routingPurposeLabel } from './RoutingPoliciesEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import type { CallSettings } from '@routerly/shared';
@@ -177,7 +177,7 @@ function RoutingCalls({ calls }: { calls: CallSummary['cost']['routing']['calls'
         <tbody>
           {calls.map(c => (
             <tr key={c.recordId} {...rowLink(`/dashboard/usage/${c.recordId}`)}>
-              <td>{c.purpose ? policyLabel(t, c.purpose) : '—'}</td>
+              <td>{c.purpose ? routingPurposeLabel(t, c.purpose) : '—'}</td>
               <td className="mono">{c.modelId}</td>
               <td style={{ textAlign: 'right' }}>{formatTokens(c.inputTokens)} / {formatTokens(c.outputTokens)}</td>
               <td style={{ textAlign: 'right' }}>{formatCallCost(c.costUsd)}</td>

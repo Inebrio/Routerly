@@ -9,6 +9,7 @@ import { formatCallCost } from '../utils/traceUtils';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 import { Pagination } from './Pagination';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
+import { routingPurposeLabel } from './RoutingPoliciesEditor';
 
 const PAGE_SIZE = 25;
 
@@ -25,8 +26,15 @@ const KIND_BADGE: Record<string, string> = {
 
 const mutedStyle: React.CSSProperties = { color: 'var(--text-muted)' };
 
+/** The detail of a call opens in the Usage page's side panel (`?call=<id>`, ROUT-991): the list stays where it is. */
+function useCallLink(): (id: string) => { search: string } {
+  const [searchParams] = useSearchParams();
+  return id => { const p = new URLSearchParams(searchParams); p.set('call', id); return { search: `?${p}` }; };
+}
+
 function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   const { t } = useTranslation();
+  const callLink = useCallLink();
   const label = ev.kind === 'attempt'
     ? t('timeline.event.attemptN', { n: ev.attempt ?? 1 })
     : t(`timeline.kinds.${ev.kind}`);
@@ -38,6 +46,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       {ev.final && <span className="badge badge-success">{t('timeline.event.final')}</span>}
       {ev.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="event-aborted">{t('timeline.list.clientAborted')}</span>}
       {ev.cacheSwitch && <span className="badge badge-warning" title={t('timeline.list.cacheSwitchHint', { model: ev.cacheSwitch.fromModel })} data-testid="event-cache-switch">{t('timeline.list.cacheSwitch')}</span>}
+      {ev.purpose && <span className="badge badge-neutral" data-testid="event-routing-purpose">{routingPurposeLabel(t, ev.purpose)}</span>}
       {ev.routingReserve && <span className="badge badge-neutral" data-testid="event-routing-reserve">{t('common.modelFallback.reserveLabel', { n: ev.routingReserve })}</span>}
       {what && <span className="mono" style={{ wordBreak: 'break-all' }}>{what}</span>}
       {ev.gatewayId && <span className="badge badge-neutral" data-testid="group-gateway" title={t('timeline.list.gateway')}>{ev.gatewayId}</span>}
@@ -58,7 +67,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
       )}
       <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>
       {ev.recordId && (
-        <Link to={`/dashboard/usage/${ev.recordId}`} className="btn btn-sm btn-secondary" data-testid="event-detail">
+        <Link to={callLink(ev.recordId)} className="btn btn-sm btn-secondary" data-testid="event-detail">
           {t('timeline.live.detail')}
         </Link>
       )}
@@ -74,7 +83,7 @@ function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean }) {
   );
 }
 
-/** A request is always open: its calls are the content, not something to dig for. Each call links to its own page. */
+/** A request is always open: its calls are the content, not something to dig for. Each call opens in the page's side panel. */
 function GroupCard({ g, routerName }: { g: TimelineGroup; routerName: string | undefined }) {
   const { t } = useTranslation();
   return (
@@ -110,11 +119,12 @@ export function stageOf(f: InFlightRequest): { key: string; n?: number } {
   return { key: 'working' };
 }
 
-/** A request being served: its steps live on the request's own page (the same page as a finished call). */
+/** A request being served: its steps live in the side panel, the same view as a finished call. */
 function InFlightCard({ f, routerName }: { f: InFlightRequest; routerName: string | undefined }) {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const callLink = useCallLink();
   const stage = stageOf(f);
   const elapsed = Math.max(f.elapsedMs, now - new Date(f.timestamp).getTime());
   return (
@@ -130,18 +140,23 @@ function InFlightCard({ f, routerName }: { f: InFlightRequest; routerName: strin
         {f.attempts > 0 && <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('timeline.list.attempts', { count: f.attempts })}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{elapsed} ms</span>
         <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right', ...mutedStyle }}>—</span>
-        <Link to={`/dashboard/usage/${f.traceId}`} className="btn btn-sm btn-secondary" data-testid="event-detail">{t('timeline.live.detail')}</Link>
+        <Link to={callLink(f.traceId)} className="btn btn-sm btn-secondary" data-testid="event-detail">{t('timeline.live.detail')}</Link>
       </div>
     </div>
   );
 }
 
 /** Filters are owned by the Usage page: the Calls and Timeline tabs read the same window. */
+/** Stable default: a new [] on every render would reload the list in a loop. */
+const NO_IDS: string[] = [];
+
 export interface CallsListProps {
   dateRange: DateRange;
   routerIds: string[];
   modelIds: string[];
   tokenIds: string[];
+  /** Experiments whose token the calls came in on (ROUT-1021). */
+  experimentIds?: string[];
   sessionId: string;
   endUserId: string;
   requestType: string;
@@ -160,10 +175,10 @@ export interface CallsListProps {
   refreshKey: number;
 }
 
-export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, live, refreshKey }: CallsListProps) {
+export function CallsList({ dateRange, routerIds, modelIds, tokenIds, experimentIds = NO_IDS, sessionId, endUserId, requestType, auxiliary = 'all', cacheSwitch = false, tag, kind, outcome, status = 'all', routerNames, live, refreshKey }: CallsListProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<TimelineResponse | null>(null);
-  // The page is in the URL: "Back" from a call's page returns to the page of the list it left.
+  // The page is in the URL, so a call's own page (opened from outside) and a reload come back to the same page.
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
   const setPage = useCallback((n: number): void => {
@@ -179,13 +194,13 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
     if (recent) { const fresh = recent.range(); from = fresh.from; to = fresh.to; }
     return getTimeline({
       ...(from ? { from } : {}), ...(to ? { to } : {}),
-      routerIds, modelIds, tokenIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, auxiliary, tag: tag.trim(), kind, outcome, status,
+      routerIds, modelIds, tokenIds, experimentIds, sessionId: sessionId.trim(), endUserId: endUserId.trim(), requestType, auxiliary, tag: tag.trim(), kind, outcome, status,
       ...(cacheSwitch ? { cacheSwitch: 'true' } : {}),
       page, pageSize: PAGE_SIZE,
     })
       .then(d => { setData(d); setError(null); })
       .catch((err: unknown) => setError(err instanceof Error ? err.message : String(err)));
-  }, [dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status, page]);
+  }, [dateRange, routerIds, modelIds, tokenIds, experimentIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status, page]);
 
   useEffect(() => {
     setLoading(true);
@@ -194,7 +209,7 @@ export function CallsList({ dateRange, routerIds, modelIds, tokenIds, sessionId,
 
   // A changed filter starts from page 1; the first run keeps the page the URL came with.
   // Keyed on the filter values: setSearchParams changes identity with every page change, so it must not trigger the reset.
-  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status]);
+  const filterKey = JSON.stringify([dateRange, routerIds, modelIds, tokenIds, experimentIds, sessionId, endUserId, requestType, auxiliary, cacheSwitch, tag, kind, outcome, status]);
   const lastFilterKey = useRef(filterKey);
   useEffect(() => {
     if (lastFilterKey.current === filterKey) return;

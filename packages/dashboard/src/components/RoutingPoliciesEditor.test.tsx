@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from './RoutingPoliciesEditor';
-import { contextPolicyError, decisionErrorText, decisionPolicyProblems, inertiaProblems, policiesConfigError } from './routingPolicyValidation';
+import { contextPolicyError, decisionPolicyProblems, inertiaProblems, policiesConfigError, policyErrorText } from './routingPolicyValidation';
 import { ReadOnlyFieldset } from './ProfileDraftControls';
 import { ORCHESTRATOR_POLICY_TYPES } from '@routerly/shared';
 import i18n from '../i18n';
@@ -353,8 +353,18 @@ describe('decision policy: what is missing, said where it is (ROUT-896)', () => 
       { path: 'policies[0].config.intents.refunds.candidate_models', message: 'x' },
       { path: 'policies[0].config.timeoutMs', message: 'x' },
     ] });
-    expect(decisionErrorText(i18n.t, err)).toBe('Decision policy: choose how the model judges (Models / Intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
-    expect(decisionErrorText(i18n.t, new Error('other'))).toBeUndefined();
+    const decision = [{ type: 'decision', enabled: true, config: {} }] as const;
+    expect(policyErrorText(i18n.t, err, decision)).toBe('Decision policy: choose how the model judges (Models / Intents). Intent refunds: choose at least one candidate model. Decision policy: the value of timeoutMs is not valid.');
+    expect(policyErrorText(i18n.t, new Error('other'), decision)).toBeUndefined();
+  });
+
+  it('says the 400 on an inertia entry as inertia, never as the decision policy', () => {
+    const err = Object.assign(new Error('Invalid policy config'), { fields: [{ path: 'policies[1].config.mode', message: 'mode is required' }] });
+    const legacy = [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5 } }];
+    expect(policyErrorText(i18n.t, err, legacy)).toBe('Inertia policy: Choose a mode to turn the policy on.');
+    expect(policyErrorText(i18n.t, err, [legacy[0]!, { type: 'inertia', enabled: true, config: { mode: 'foo' } }])).toBe('Inertia policy: Choose one of the listed modes.');
+    // Another policy type at that index: the service message stays as it is.
+    expect(policyErrorText(i18n.t, err, [legacy[0]!, { type: 'health', enabled: true }])).toBeUndefined();
   });
 
   it('shows the errors next to the fields, and picks the intent models in the card on a profile', () => {
@@ -434,18 +444,23 @@ describe('inertia card (ROUT-1263)', () => {
     expect(addOptions().some(o => o.startsWith('Inertia'))).toBe(false);
   });
 
-  it('shows the mode in front: score only when absent, and score only removes the key (never savings, L12)', () => {
+  it('shows the mode in front with no preselection: no Score only option, Save blocked until a mode is picked (ROUT-1271, L12)', () => {
     render(<Harness initial={[inr()]} />);
     const mode = screen.getByRole('combobox', { name: 'Mode' });
-    expect(mode).toHaveTextContent('Score only');
+    expect(mode).not.toHaveTextContent('Score only');
+    expect(mode).toHaveTextContent('Choose a mode');
+    expect(screen.getByText('Choose what to do with the model that served the conversation.')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a mode to turn the policy on.');
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    expect(policiesConfigError(latest)).toBe('common.routingPolicies.inertia.errors.modeRequired');
+    expect(policiesConfigError([{ type: 'inertia', enabled: false }])).toBeUndefined();
     fireEvent.click(mode);
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Score only', 'Always', 'Savings']);
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Always', 'Savings']);
     fireEvent.click(screen.getByRole('option', { name: 'Savings' }));
     expect(latest[0]!.config).toEqual({ mode: 'savings' });
     expect(screen.getByText(/only when the expected saving pays/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('combobox', { name: 'Mode' }));
-    fireEvent.click(screen.getByRole('option', { name: 'Score only' }));
-    expect(JSON.parse(JSON.stringify(latest[0]!.config))).toEqual({});
+    expect(policiesConfigError(latest)).toBeUndefined();
+    expect(screen.queryByText('Choose what to do with the model that served the conversation.')).toBeNull();
   });
 
   it('keeps the parameters in the closed Advanced settings; placeholders are the defaults', () => {
@@ -473,7 +488,7 @@ describe('inertia card (ROUT-1263)', () => {
   });
 
   it('ttlMinutes 0: translated error under the field, Save blocked; disabled policy not checked', () => {
-    render(<Harness initial={[inr({ ttlMinutes: 0 })]} />);
+    render(<Harness initial={[inr({ mode: 'always', ttlMinutes: 0 })]} />);
     const ttl = screen.getByRole('spinbutton', { name: /cache duration/i });
     expect(ttl).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('alert')).toHaveTextContent('Cache duration (minutes) must be between 1 and 60.');
@@ -494,7 +509,7 @@ describe('inertia card (ROUT-1263)', () => {
   });
 
   it('the shown problems come from the shared validator (same rule as API and CLI)', () => {
-    expect(inertiaProblems({ expectedCalls: 1.5, mode: 'x', tll: 1 }).map(p => p.key)).toEqual([
+    expect(inertiaProblems({ enabled: true, config: { expectedCalls: 1.5, mode: 'x', tll: 1 } }).map(p => p.key)).toEqual([
       'common.routingPolicies.windowPacing.errors.unknownKey', 'common.routingPolicies.inertia.errors.invalidMode', 'common.routingPolicies.inertia.errors.notAnInteger',
     ]);
   });

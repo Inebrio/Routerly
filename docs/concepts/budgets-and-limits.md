@@ -239,4 +239,4 @@ Sequential requests stop exactly at the limit, even when sent back to back. Two 
 
 ## Notifications
 
-You can configure Routerly to send an alert when a budget reaches a configured threshold (e.g. 80% used) or when it is exhausted. Model quotas (a model's own limits, counted across routers or read from the provider) raise `budget.quota_threshold_reached` at 80%, `budget.quota_exhausted` and `budget.quota_reset`, once per window. See [Concepts: Notifications](./notifications.md) for setup.
+You can configure Routerly to send an alert when a budget reaches a configured threshold (e.g. 80% used) or when it is exhausted. Model quotas (a model's own limits, counted across routers or read from the provider) raise `budget.quota_threshold_reached` at 80%, `budget.quota_exhausted` and `budget.quota_reset`, once per window. A connection's subscription windows (`unified-5h`, `unified-7d`, family windows) raise the same three events at the thresholds set in its `quota.alertAt`, off when the list is absent or empty: see [Quota alerts](../reference/quota-sources.md#quota-alerts). See [Concepts: Notifications](./notifications.md) for setup.

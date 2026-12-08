@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "מצב",
+        "modePlaceholder": "בחרו מצב",
         "modes": {
-          "score": "ניקוד בלבד",
           "always": "תמיד",
           "savings": "חיסכון"
         },
         "modeHint": {
-          "score": "נותן יתרון למודל שבמטמון; המשקל שלו הוא מיקום המדיניות ברשימה.",
+          "none": "בחרו מה לעשות עם המודל ששירת את השיחה.",
           "always": "משאיר את השיחה על המודל ששירת אותה כל עוד המטמון שלו בתוקף.",
           "savings": "מחליף מודל רק כשהחיסכון הצפוי מכסה את כתיבת ההקשר מחדש."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "הגדרות האינרציה אינן תקינות.",
           "notAnInteger": "{{field}} חייב להיות מספר שלם.",
-          "invalidMode": "בחר אחד מהמצבים ברשימה."
+          "invalidMode": "בחר אחד מהמצבים ברשימה.",
+          "modeRequired": "בחרו מצב כדי להפעיל את המדיניות."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "החל על",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "לקוח MCP",
       "hints": {
         "claudeCode": "הפעל זאת פעם אחת, בכל מקום. Claude Code שומר את השרת ב-<code>~/.claude.json</code>.",
-        "claudeDesktop": "הצב זאת ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ואז הפעל מחדש את האפליקציה. היא מפעילה את ה-CLI, כך ש-<code>routerly</code> חייב להיות ב-PATH שלך.",
+        "claudeDesktop": "הנח את זה ב-<code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ב-Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) ואז הפעל מחדש את האפליקציה. Claude Desktop אינו יכול להגיע לכתובת URL מרוחקת בעצמו, ולכן הוא מפעיל את <code>mcp-remote</code> כגשר מקומי: Node.js חייב להיות מותקן. אם האפליקציה אינה מוצאת את <code>npx</code>, החלף את <code>command</code> בנתיב המוחלט שלו (<code>which npx</code>, או <code>where npx.cmd</code> ב-Windows).",
         "codex": "הצב זאת ב-<code>~/.codex/config.toml</code>. Codex קורא את הטוקן מהסביבה, כך שיש לייצא אותו בשל שממנו אתה מפעיל את Codex.",
         "opencode": "הצב זאת ב-<code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "הפעל זאת פעם אחת. OpenClaw מוגדר כברירת מחדל להעברת sse, ש-Routerly לא מגיש, כך שההעברה נקבעת במפורש.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "מעבר לגיבוי",
         "failedModel": "המודל שנכשל",
+        "skippedModel": "מודל דולג (לא נקרא)",
+        "pausedConnection": "החיבור מושהה",
+        "pausedUntil": "עד {{date}}",
         "decision": "הצעד הבא",
         "strategy": "אסטרטגיה",
         "reason": "סיבה",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "אין מודל החלטה זמין. הוסף אחד בדגמים."
     },
     "clear": "נקה",
+    "closePanel": "סגירת החלונית",
     "sortable": {
       "drag": "גרור לסדר מחדש",
       "moveUp": "הזז פריט {{n}} מעלה",
@@ -1110,7 +1122,6 @@
       "tokens": "אסימוני גישה"
     },
     "notifications": {
-      "close": "סגור",
       "refresh": "רענן",
       "clear": "נקה",
       "empty": "לא נמצאו התראות.",
@@ -1553,7 +1564,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה",
-        "quotaRateExceeded": "תקציב – קצב המכסה חורג",
+        "quotaRateExceeded": "תקציב – אסימוני מכסה ב-60 הדקות האחרונות",
         "cacheWritesExceeded": "תקציב – כתיבות למטמון חורגות"
       },
       "removeChannelTooltip": "הסר ערוץ",
@@ -2802,7 +2813,9 @@
       },
       "status": {
         "enabled": "מופעל",
-        "disabled": "מכובה"
+        "disabled": "מכובה",
+        "paused": "מושהה עד {{time}}",
+        "modelsPaused": "מודלים מושהים עד {{time}}"
       },
       "actions": {
         "models": "מודלים",
@@ -2916,15 +2929,8 @@
         "remove": "הסרה",
         "add": "הוסף חלון",
         "live": {
-          "title": "מדידות נוכחיות",
-          "desc": "מה Routerly משתמש כרגע עבור כל חלון, לאחר המקורות למעלה. ערך ישן פירושו שמקור מועדף פג והמקור הבא ענה.",
           "loading": "טוען מדידות...",
           "error": "לא ניתן לטעון את המדידות.",
-          "empty": "עדיין לא ידוע חלון: לא נראה header גבול, לא הוצהר דבר ואין מגבלה של מודל עם חלון ספק.",
-          "window": "חלון",
-          "usage": "בשימוש / מגבלה",
-          "remaining": "נותר",
-          "resets": "אפסים",
           "source": "מקור",
           "stale": "ישן",
           "unit_percent": "%",
@@ -2956,7 +2962,8 @@
             "price": "ממחיר המודל",
             "unknown": "אין מחיר ולא הוגדר"
           }
-        }
+        },
+        "readingsMoved": "הקריאות הנוכחיות וכל השהיה בגלל מגבלת הספק מופיעות ב<pageLink>דף החיבור</pageLink>."
       },
       "copilot": {
         "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
@@ -3007,6 +3014,25 @@
     },
     "detail": {
       "notFound": "החיבור לא נמצא."
+    },
+    "quota": {
+      "title": "מכסה",
+      "desc": "מה ש-Routerly קורא כרגע לכל חלון של הספק בחיבור הזה.",
+      "empty": "אין קריאות: לא התקבלה כותרת מגבלה ולא הוצהר דבר.",
+      "usedPercent": "נוצלו {{percent}}%",
+      "usedOf": "{{used}} מתוך {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "נוצלו {{used}} {{unit}}",
+      "remaining": "נותרו {{value}}",
+      "resets": "מתאפס ב-{{time}}",
+      "pause": {
+        "connection": "מושהה בגלל מגבלת הספק עד {{time}}.",
+        "models": "מודלים מושהים בגלל מגבלת הספק עד {{time}}: {{models}}.",
+        "window": "חלון: {{window}}",
+        "source": "מקור: {{source}}",
+        "resume": "המשך עכשיו",
+        "confirm": "לסיים עכשיו את ההשהיה של {{label}}? אם מגבלת הספק עדיין מוצתה, הקריאה הבאה תידחה וההשהיה תתחיל מחדש.",
+        "resumeFailed": "לא ניתן לחדש את החיבור."
+      }
     }
   },
   "models": {
@@ -4055,6 +4081,8 @@
         "allRouters": "כל הנתבים",
         "allModels": "כל המודלים",
         "allTokens": "כל הטוקנים",
+        "experiment": "ניסוי",
+        "allExperiments": "כל הניסויים",
         "resetFilters": "אפס מסננים",
         "all": "הכל",
         "success": "הצלחה",
@@ -4382,7 +4410,7 @@
     "hitRateTokens": "טוקנים של קלט שהוגשו מהמטמון",
     "noCacheData": "שום קריאה לא דיווחה על נתוני מטמון",
     "cacheWrites": "כתיבות למטמון להודעה",
-    "cacheWritesSub": "טוקנים שנכתבו למטמון לכל בקשה שכתבה משהו",
+    "cacheWritesSub": "ממוצע על הבקשות שמדווחות על כתיבה למטמון, כולל אפסים",
     "switches": "החלפות מודל למשימה",
     "switchesSub": "החלפות מודל ממוצעות בין הקריאות של משימה",
     "routing": "קריאות ניתוב לכל בקשה",

@@ -7,6 +7,7 @@
  * trace does not carry stays unknown (absent or null), never 0.
  */
 import type { CallDecisionReason, CallSummary, CallSummaryGap, CallSummaryRoutingCall, ModelConfig, RoutingPurpose, TraceEntry, UsageRecord } from '@routerly/shared';
+import { outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
 import { buildRecap } from '../trace/recap.js';
 import { computeSavings } from './savings.js';
 
@@ -101,6 +102,39 @@ function comparison(r: UsageRecord, requested: string | undefined, models: Model
   return { modelId: requested, costUsd: base.cost, deltaUsd: base.costDelta, deltaPercent: base.costDeltaPercent };
 }
 
+/**
+ * Total latency, first token and generation speed (ROUT-1297), recomputed on read from the raw fields: the speed
+ * stored by records before 0.6.2 is never read. `stream` is the client's request; Routerly's own calls never stream.
+ */
+function timing(r: UsageRecord, stream: boolean | null, own: boolean): Pick<CallSummary['response'], 'totalMs' | 'totalUnavailable' | 'ttftMs' | 'ttftUnavailable' | 'tokensPerSec' | 'tokensPerSecUnavailable'> {
+  const recapMs = num((r.trace ?? []).filter((e) => e.message === 'trace:recap').at(-1)?.details?.durationMs);
+  const speed = outputTokensPerSec({ ...r, stream, tokensUnknown: r.tokensUnknown === true });
+  const ttft = streamedTtftMs(r);
+  const noOutput = r.outcome !== 'success' || (!r.tokensUnknown && r.outputTokens <= 0);
+  return {
+    ...(own ? { totalMs: null, totalUnavailable: 'own_call' as const } : recapMs !== undefined ? { totalMs: recapMs } : { totalMs: null, totalUnavailable: 'no_trace' as const }),
+    ...(ttft !== undefined ? { ttftMs: ttft }
+      : { ttftUnavailable: noOutput ? 'no_output' as const : stream === false || r.ttftMs !== undefined ? 'not_streamed' as const : 'not_measured' as const }),
+    ...('value' in speed ? { tokensPerSec: speed.value } : { tokensPerSec: null, tokensPerSecUnavailable: speed.unavailable }),
+  };
+}
+
+/**
+ * Cost of the whole request (ROUT-1297): every record of the trace, one record one addend. A subscription adds 0 and
+ * says so, an unknown cost is left out and says so; null when nothing is known and nothing is on subscription.
+ */
+function requestTotal(records: UsageRecord[]): Pick<CallSummary['cost'], 'requestTotalUsd' | 'requestTotalExcludes' | 'requestTotalCalls'> {
+  const excludes = new Set<'subscription' | 'cost_unknown'>();
+  let usd = 0;
+  let known = false;
+  for (const r of records) {
+    if (r.billing === 'subscription') { excludes.add('subscription'); known = true; }
+    else if (r.cost === null) excludes.add('cost_unknown');
+    else { usd += r.cost; known = true; }
+  }
+  return { requestTotalUsd: known ? Math.round(usd * 1e10) / 1e10 : null, requestTotalExcludes: [...excludes], requestTotalCalls: records.length };
+}
+
 export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], models: ModelConfig[]): CallSummary {
   const callType = record.callType ?? 'completion';
   const own = siblings.filter((s) => s.id !== record.id && s.traceId !== undefined && s.traceId === record.traceId);
@@ -115,12 +149,13 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.traceId ? { parent: { traceId: record.traceId, recordId: parent?.id ?? null } } : {}),
       response: {
         outcome: record.outcome, ...(record.errorMessage ? { error: record.errorMessage } : {}),
-        outputTokens: tokens(record.outputTokens), providerMs: record.latencyMs, routingMs: null, modelId: record.modelId,
+        outputTokens: tokens(record.outputTokens), providerMs: record.latencyMs, ...timing(record, false, true), routingMs: null, modelId: record.modelId,
       },
       cost: {
         billing: subscription ? 'subscription' : 'pay_per_use', costUsd: subscription ? null : record.cost,
         ...(record.quota ? { quota: record.quota } : {}),
         routing: { calls: [], costUsd: null },
+        ...requestTotal([record]),
       },
     };
   }
@@ -128,6 +163,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
   const trace = record.trace ?? [];
   const at = (message: string): Details | undefined => trace.filter((e) => e.message === message).at(-1)?.details;
   const received = at('request:received');
+  const stream = typeof received?.stream === 'boolean' ? received.stream : null;
   const intake = at('router:intake');
   const result = at('router:result');
   const routerRecap = at('router:recap');
@@ -165,12 +201,13 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
         before: num(received?.estimatedInputTokens) ?? null,
         afterOptimizers: effective.length > 0 ? effective.at(-1)!.tokensAfter : null,
         afterCompactor: compacted ? compactor.tokensAfter : null,
+        partial: typeof received?.estimatePartial === 'boolean' ? received.estimatePartial : null,
       },
       ...(str(received?.effort) ? { effort: str(received?.effort)! } : {}),
       ...(str(received?.verbosity) ? { verbosity: str(received?.verbosity)! } : {}),
       ...(num(received?.maxOutputTokens) !== undefined ? { maxOutputTokens: num(received?.maxOutputTokens)! } : {}),
       ...(str(received?.thinking) ? { thinking: str(received?.thinking)! } : {}),
-      stream: typeof received?.stream === 'boolean' ? received.stream : null,
+      stream,
     },
     decision: {
       servedModel: record.modelId,
@@ -193,7 +230,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.stopReason ? { stopReason: record.stopReason } : {}),
       ...(record.toolCalls !== undefined ? { toolCalls: record.toolCalls } : {}),
       providerMs: record.latencyMs,
-      ...(record.ttftMs !== undefined ? { ttftMs: record.ttftMs } : {}),
+      ...timing(record, stream, false),
       routingMs: routing.length > 0 ? routing.reduce((t, c) => t + c.latencyMs, 0) : null,
       ...(str(recap.provider) ? { provider: str(recap.provider)! } : {}),
       modelId: record.modelId,
@@ -217,6 +254,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.cachedInputTokens !== undefined ? { cache: { readTokens: record.cachedInputTokens, savedUsd: savings.cache.inputTokens > 0 ? savings.cache.cost : null } } : {}),
       comparison: comparison(record, requested, models),
       routing: { calls: routing, costUsd: routing.length > 0 ? sumKnown(routing.map((c) => c.costUsd)) : overheadCost(recap.overhead, trace.length > 0) },
+      ...requestTotal([record, ...own]),
     },
   };
 }

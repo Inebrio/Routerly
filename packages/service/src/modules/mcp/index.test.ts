@@ -15,6 +15,7 @@ import {
   BUDGET,
   OBSERVABILITY,
   CONFIG_STORE,
+  RESILIENCE_STORE,
 } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
 import { mcpModule } from './index.js'
@@ -75,7 +76,7 @@ describe('mcp module', () => {
   it('start() contributes every built-in tool when all required tokens are present', async () => {
     const rt = runtime()
     await mcpModule.register(rt)
-    present(rt, CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE)
+    present(rt, CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE, RESILIENCE_STORE)
     await mcpModule.start?.(rt)
 
     const registry = rt.container.resolve(MCP_TOOLS)
@@ -101,7 +102,9 @@ describe('mcp module', () => {
         'set_router_quota_last_resort',
         'set_router_fixed_effort',
         'list_connections',
+        'get_connection_quota',
         'set_connection_quota_cost',
+        'resume_connection',
         'set_quota_weights',
         'set_model_kind',
         'set_profile_policy',

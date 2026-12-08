@@ -193,6 +193,12 @@ export interface ConnectionQuota {
   freeWindow?: string;
   /** How much one token of each kind weighs on the quota, relative to an input token (ROUT-1258). A component left out = from the model price. */
   weights?: QuotaWeights;
+  /**
+   * Percentages (integers 1-100, at most 10, no repeats) at which the connection's subscription windows
+   * (`unified-5h`, `unified-7d`, `unified-7d_<family>`) raise `budget.quota_threshold_reached`; with them on,
+   * `budget.quota_exhausted` and `budget.quota_reset` follow too (ROUT-1294). Absent or empty = no alert from the connection.
+   */
+  alertAt?: number[];
 }
 
 /** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
@@ -2555,9 +2561,24 @@ export interface UsageRecord {
   cost: number | null;
   /** Latency in ms (from forwarding start to last byte received) */
   latencyMs: number;
-  /** Time to first token in ms (streaming only) */
+  /**
+   * Time to first token in ms: from the provider call start to the first output chunk (text, thinking or tool call).
+   * Streaming only, absent when not streamed or not measured. Records written before 0.6.2 stored `latencyMs` on
+   * non-streamed answers: read it with the shared `streamedTtftMs`.
+   */
   ttftMs?: number;
-  /** Tokens per second: (inputTokens + outputTokens) / (latencyMs / 1000) */
+  /** Output chunks of a streamed answer (text, thinking or tool call), same definition as `ttftMs`. Absent before 0.6.2. */
+  outputChunks?: number;
+  /**
+   * Streamed answers only: reasoning tokens the provider counted in `outputTokens` but did not stream (OpenAI
+   * `reasoning_tokens` with no thinking chunk). Generated before the first output chunk, so left out of the speed.
+   */
+  hiddenReasoningTokens?: number;
+  /**
+   * Generation speed: outputTokens / ((latencyMs - ttftMs) / 1000), shared `outputTokensPerSec` (ROUT-1297).
+   * Written only when measurable. Records written before 0.6.2 stored (input + output) / latency: never read it,
+   * recompute from the raw fields.
+   */
   tokensPerSec?: number;
   outcome: CallOutcome;
   errorMessage?: string;

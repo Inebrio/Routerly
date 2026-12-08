@@ -28,6 +28,11 @@ export function policyLabel(t: TFunction, type: string): string {
   return t(`common.routingPolicies.labels.${type}`, { defaultValue: type });
 }
 
+/** What a routing call decided for (ROUT-1000): the policy kind, or the call configuration and the decision-model ranking. */
+export function routingPurposeLabel(t: TFunction, purpose: string): string {
+  return t(`common.routingPurposes.${purpose}`, { defaultValue: purpose });
+}
+
 export function policyDescription(t: TFunction, type: string): string {
   return t(`common.routingPolicies.descriptions.${type}`, { defaultValue: '' });
 }
@@ -570,8 +575,8 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                   {policy.type === 'inertia' && policy.enabled && (() => {
                     // Mode in front (L13); the parameters and the curve in the closed Advanced settings, open by themselves with a custom value or an error.
                     const cfg = (policy.config ?? {}) as Record<string, unknown>;
-                    const problems = inertiaProblems(cfg);
-                    const mode = inertiaModeOf(cfg) ?? 'score';
+                    const problems = inertiaProblems(policy);
+                    const mode = inertiaModeOf(cfg);
                     const fieldLabel = (f: string) => t(`common.routingPolicies.inertia.${f}`);
                     const errorOf = (f: string) => problems.filter(pr => pr.path === f).map(pr => t(pr.key, { ...pr.params, field: fieldLabel(f) })).join(' ') || undefined;
                     const numKeys = ['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const;
@@ -581,18 +586,19 @@ export function RoutingPoliciesEditor({ policies, setPolicies, models, modelsSta
                     return (
                       <div style={{ paddingLeft: 30 }}>
                         <div className="field-max">
-                          <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode}`)} error={errorOf('mode')}>
+                          <FormField label={t('common.routingPolicies.inertia.mode')} hint={t(`common.routingPolicies.inertia.modeHint.${mode ?? 'none'}`)} error={errorOf('mode')}>
                             <SearchableSelect
-                              value={mode}
-                              // Score only is the absent key, never written as a mode (L12).
-                              onChange={v => updatePolicyConfig(idx, { mode: v === 'score' ? undefined : v })}
-                              options={(['score', 'always', 'savings'] as const).map(m => ({ value: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
+                              // No preselected mode (L12): the operator picks one, saving is blocked until then.
+                              value={mode ?? ''}
+                              placeholder={t('common.routingPolicies.inertia.modePlaceholder')}
+                              onChange={v => updatePolicyConfig(idx, { mode: v || undefined })}
+                              options={(['always', 'savings'] as const).map(m => ({ value: m, label: t(`common.routingPolicies.inertia.modes.${m}`) }))}
                             />
                           </FormField>
                         </div>
                         <AdvancedSettings
                           testId={`inertia-advanced-${idx}`}
-                          forceOpen={problems.length > 0 || numKeys.some(k => cfg[k] !== undefined)}
+                          forceOpen={problems.some(pr => pr.path !== 'mode') || numKeys.some(k => cfg[k] !== undefined)}
                         >
                           <div className="stack" style={{ gap: 12 }} data-testid={`inertia-params-${idx}`}>
                             {numKeys.map(key => {

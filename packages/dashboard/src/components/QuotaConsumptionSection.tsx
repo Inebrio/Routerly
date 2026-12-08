@@ -26,6 +26,8 @@ export interface QuotaConsumptionSectionProps {
   resolveWindow: () => { from?: string; to?: string };
   routerIds: string[];
   tokenIds: string[];
+  /** Experiments whose token the calls came in on (ROUT-1021). */
+  experimentIds?: string[];
   routers: Router[];
   /** Changes on a manual refresh and on every filter change. */
   refreshKey: number;
@@ -38,7 +40,7 @@ export interface QuotaConsumptionSectionProps {
  * the window, the state of each router's alert in the current UTC hour, the tokens over time and the hourly
  * rows. Nothing is computed here: unknown stays unknown, a read error is never shown as zeros.
  */
-export function QuotaConsumptionSection({ resolveWindow, routerIds, tokenIds, routers, refreshKey, pollInterval }: QuotaConsumptionSectionProps) {
+export function QuotaConsumptionSection({ resolveWindow, routerIds, tokenIds, experimentIds, routers, refreshKey, pollInterval }: QuotaConsumptionSectionProps) {
   const { t } = useTranslation();
   const [data, setData] = useState<QuotaConsumptionResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function QuotaConsumptionSection({ resolveWindow, routerIds, tokenIds, ro
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => getQuotaConsumption({ ...resolveWindow(), routerIds, tokenIds })
+    const load = () => getQuotaConsumption({ ...resolveWindow(), routerIds, tokenIds, ...(experimentIds ? { experimentIds } : {}) })
       .then(d => { if (!cancelled) { setData(d); setError(null); } })
       .catch((err: unknown) => { if (!cancelled) setError(err instanceof Error ? err.message : String(err)); });
     void load();

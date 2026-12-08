@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Hali",
+        "modePlaceholder": "Chagua hali",
         "modes": {
-          "score": "Alama pekee",
           "always": "Daima",
           "savings": "Akiba"
         },
         "modeHint": {
-          "score": "Hupa modeli iliyo kwenye akiba faida; uzito wake ni nafasi ya sera kwenye orodha.",
+          "none": "Chagua cha kufanya na modeli iliyohudumia mazungumzo.",
           "always": "Huweka mazungumzo kwenye modeli iliyoyahudumia muda wote akiba yake ni halali.",
           "savings": "Hubadilisha modeli tu wakati akiba inayotarajiwa inalipia kuandika upya muktadha."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Mipangilio ya hali tuli si sahihi.",
           "notAnInteger": "{{field}} lazima iwe namba kamili.",
-          "invalidMode": "Chagua mojawapo ya hali zilizoorodheshwa."
+          "invalidMode": "Chagua mojawapo ya hali zilizoorodheshwa.",
+          "modeRequired": "Chagua hali ili kuwasha sera."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Tekeleza kwa",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Mteja wa MCP",
       "hints": {
         "claudeCode": "Endesha hii mara moja, mahali popote. Claude Code kutengeneza mteja katika <code>~/.claude.json</code>.",
-        "claudeDesktop": "Ingiza hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha programu upya. Inafukuza CLI, kwa sababu <code>routerly</code> lazima iwe kwenye njia yako.",
+        "claudeDesktop": "Weka hii katika <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (kwenye Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), kisha anzisha upya programu. Claude Desktop haiwezi kufikia URL ya mbali yenyewe, hivyo inaendesha <code>mcp-remote</code> kama daraja la ndani: Node.js lazima iwe imesakinishwa. Ikipata programu haipati <code>npx</code>, badilisha <code>command</code> na njia yake kamili (<code>which npx</code>, au <code>where npx.cmd</code> kwenye Windows).",
         "codex": "Ingiza hii katika <code>~/.codex/config.toml</code>. Codex inasoma ishara kutoka kwa muktadha, kwa sababu kueneza katika shell unapoanzisha Codex.",
         "opencode": "Ingiza hii katika <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Endesha hii mara moja. OpenClaw chagua sse transport, ambayo Routerly haitoi huduma, kwa sababu transport inabadiliwa wazi.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Kuhamia mbadala",
         "failedModel": "Modeli iliyoshindwa",
+        "skippedModel": "Modeli imerukwa (haikuitwa)",
+        "pausedConnection": "Muunganisho umesitishwa",
+        "pausedUntil": "hadi {{date}}",
         "decision": "Hatua inayofuata",
         "strategy": "Mkakati",
         "reason": "Sababu",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Hakuna mfano wa maamuzi upo. Ongeza moja kwenye Modeli."
     },
     "clear": "Futa",
+    "closePanel": "Funga paneli",
     "sortable": {
       "drag": "Vuta ili kuziweka upya",
       "moveUp": "Hamisha kipengee {{n}} juu",
@@ -1110,7 +1122,6 @@
       "tokens": "Viashiria vya ufikiaji"
     },
     "notifications": {
-      "close": "Funga",
       "refresh": "Kutengeneza upya",
       "clear": "Safisha",
       "empty": "Hakuna arifa iliyopatikana.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa",
-        "quotaRateExceeded": "Bajeti – Kasi ya mgao imezidi",
+        "quotaRateExceeded": "Bajeti – Tokeni za mgao katika dakika 60 zilizopita",
         "cacheWritesExceeded": "Bajeti – Maandishi ya akiba yamezidi"
       },
       "removeChannelTooltip": "Ondoa njia",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "Inatumiwa",
-        "disabled": "Imezuiliwa"
+        "disabled": "Imezuiliwa",
+        "paused": "Imesitishwa hadi {{time}}",
+        "modelsPaused": "Miundo imesitishwa hadi {{time}}"
       },
       "actions": {
         "models": "Modeli",
@@ -2915,15 +2928,8 @@
         "remove": "Ondoa",
         "add": "Ongeza dirisha",
         "live": {
-          "title": "Vipimo vya sasa",
-          "desc": "Yanayotumiwa na Routerly kwa sasa kwa kila dirisha, baada ya vyanzo hapo juu. Thamani iliyopitwa na wakati inaashiria kuwa chanzo kilichopendelea kilishamalizika muda, na inayofuata ilijibu.",
           "loading": "Inapakia vipimo...",
           "error": "Haiwezi kupakia vipimo.",
-          "empty": "Bado hakuna dirisha linalojulikana: hakuna header ya mipaka iliyoonekana, hakuna kilichotangazwa, na hakuna mipaka ya mfano na dirisha la mtoa huduma.",
-          "window": "Dirisha",
-          "usage": "Metumiwa / Kiwango",
-          "remaining": "Imebakia",
-          "resets": "Inarudi upya",
           "source": "Chanzo",
           "stale": "imepitwa na muda",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "Kutoka bei ya modeli",
             "unknown": "Hakuna bei na haijawekwa"
           }
-        }
+        },
+        "readingsMoved": "Usomaji wa sasa na usitishaji wowote kwa sababu ya kikomo cha mtoa huduma uko kwenye <pageLink>ukurasa wa muunganisho</pageLink>."
       },
       "copilot": {
         "termsNote": "Muunganisho usio rasmi: API ya Copilot haijaandikwa hadharani. Hakikisha mpango wako na sera ya shirika lako zinaruhusu matumizi kupitia gateway. Leseni moja ya Copilot ni ya mtu mmoja.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "Muunganisho haujapatikana."
+    },
+    "quota": {
+      "title": "Kiwango",
+      "desc": "Kile Routerly inachosoma sasa hivi kwa kila dirisha la mtoa huduma la muunganisho huu.",
+      "empty": "Hakuna usomaji: bado hakuna kichwa cha kikomo kilichopokelewa na hakuna kilichotangazwa.",
+      "usedPercent": "{{percent}}% imetumika",
+      "usedOf": "{{used}} kati ya {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} zimetumika",
+      "remaining": "Zimebaki {{value}}",
+      "resets": "Huwekwa upya saa {{time}}",
+      "pause": {
+        "connection": "Imesitishwa na kikomo cha mtoa huduma hadi {{time}}.",
+        "models": "Miundo imesitishwa na kikomo cha mtoa huduma hadi {{time}}: {{models}}.",
+        "window": "Dirisha: {{window}}",
+        "source": "Chanzo: {{source}}",
+        "resume": "Endelea sasa",
+        "confirm": "Kumaliza usitishaji wa {{label}} sasa? Ikiwa kikomo cha mtoa huduma bado kimefikiwa, simu inayofuata itakataliwa na usitishaji utaanza upya.",
+        "resumeFailed": "Imeshindwa kuendeleza muunganisho."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "Njia zote",
         "allModels": "Modeli zote",
         "allTokens": "Ishara zote",
+        "experiment": "Jaribio",
+        "allExperiments": "Majaribio yote",
         "resetFilters": "Sezesha vyombo",
         "all": "Zote",
         "success": "Mafanikio",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "Tokeni za ingizo zilizotolewa na akiba",
     "noCacheData": "Hakuna simu iliyoripoti data ya akiba",
     "cacheWrites": "Uandishi wa akiba kwa kila ujumbe",
-    "cacheWritesSub": "Tokeni zilizoandikwa akibani kwa kila ombi lililoandika kitu",
+    "cacheWritesSub": "Wastani wa maombi yanayoripoti uandishi akibani, pamoja na sufuri",
     "switches": "Mabadiliko ya modeli kwa kila kazi",
     "switchesSub": "Wastani wa mabadiliko ya modeli kati ya simu za kazi moja",
     "routing": "Simu za uelekezaji kwa kila ombi",

@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "మోడ్",
+        "modePlaceholder": "మోడ్‌ను ఎంచుకోండి",
         "modes": {
-          "score": "స్కోరు మాత్రమే",
           "always": "ఎల్లప్పుడూ",
           "savings": "ఆదా"
         },
         "modeHint": {
-          "score": "కాష్‌లో ఉన్న మోడల్‌కు ప్రయోజనం ఇస్తుంది; దాని బరువు జాబితాలో విధానం స్థానం.",
+          "none": "సంభాషణకు సేవ చేసిన మోడల్‌తో ఏమి చేయాలో ఎంచుకోండి.",
           "always": "కాష్ చెల్లుబాటులో ఉన్నంతవరకు సంభాషణను దానికి సమాధానమిచ్చిన మోడల్‌పైనే ఉంచుతుంది.",
           "savings": "ఆశించిన ఆదా సందర్భాన్ని మళ్లీ రాసే ఖర్చును భరించినప్పుడే మోడల్ మారుస్తుంది."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "జడత్వ సెట్టింగ్‌లు చెల్లవు.",
           "notAnInteger": "{{field}} పూర్ణ సంఖ్య అయి ఉండాలి.",
-          "invalidMode": "జాబితాలోని ఒక మోడ్‌ను ఎంచుకోండి."
+          "invalidMode": "జాబితాలోని ఒక మోడ్‌ను ఎంచుకోండి.",
+          "modeRequired": "విధానాన్ని ఆన్ చేయడానికి ఒక మోడ్‌ను ఎంచుకోండి."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "దీనికి వర్తించండి",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP క్లయింట్",
       "hints": {
         "claudeCode": "దీన్ని ఎక్కడైనా ఒకసారి నడుపండి. Claude Code సర్వర్‌ను <code>~/.claude.json</code>లో నిల్ము చేస్తుంది.",
-        "claudeDesktop": "దీన్ని <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (Windows లో, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) లో ఉంచండి, ఆ అనువర్తనాన్ని పునరారంభించండి. ఇది CLI ను జన్మిస్తుంది, కాబట్టి <code>routerly</code> మీ PATH లో ఉండాలి.",
+        "claudeDesktop": "దీన్ని <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>లో ఉంచండి (Windowsలో, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), ఆ తర్వాత యాప్‌ను రీస్టార్ట్ చేయండి. Claude Desktop ఒక రిమోట్ URL‌ను స్వయంగా చేరలేదు, కాబట్టి అది <code>mcp-remote</code>ను లోకల్ బ్రిడ్జ్‌గా నడుపుతుంది: Node.js ఇన్‌స్టాల్ చేయబడి ఉండాలి. యాప్ <code>npx</code>ను కనుగొనకపోతే, <code>command</code> బదులు దాని సంపూర్ణ మార్గం వాడండి (<code>which npx</code>, లేదా Windowsలో <code>where npx.cmd</code>).",
         "codex": "దీన్ని <code>~/.codex/config.toml</code> లో ఉంచండి. Codex పరిసరం నుండి టోకెన్‌ను చదువుతుంది, కాబట్టి మీరు Codex చేయిన షెల్‌లో దానిని ఎగుమతి చేయండి.",
         "opencode": "దీన్ని <code>~/.config/opencode/opencode.json</code> లో ఉంచండి.",
         "openclaw": "దీన్ని ఒకసారి నడుపండి. OpenClaw డిఫాల్ట్‌ను sse రవాణా, ఇది Routerly సేవలో కాదు, కాబట్టి రవాణా స్పష్టంగా సెట్ చేయబడ్డ.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "ప్రత్యామ్నాయానికి మార్పు",
         "failedModel": "విఫలమైన మోడల్",
+        "skippedModel": "మోడల్ దాటవేయబడింది (కాల్ చేయలేదు)",
+        "pausedConnection": "కనెక్షన్ పాజ్‌లో ఉంది",
+        "pausedUntil": "{{date}} వరకు",
         "decision": "తదుపరి దశ",
         "strategy": "వ్యూహం",
         "reason": "కారణం",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "ఏ నిర్ణయ మోడల్ అందుబాటులో లేదు. Modelsలో ఒకదాన్ని జోడించండి."
     },
     "clear": "క్లియర్ చేయండి",
+    "closePanel": "ప్యానెల్‌ను మూసివేయి",
     "sortable": {
       "drag": "పునఃక్రమీకరణకు తగిలించండి",
       "moveUp": "అంశం {{n}} పైకి మార్చండి",
@@ -1110,7 +1122,6 @@
       "tokens": "ప్రవేశ టోకన్లు"
     },
     "notifications": {
-      "close": "ఘోష",
       "refresh": "రిఫ్రెష్ చేయండి",
       "clear": "స్పష్టం చేయండి",
       "empty": "నోటిఫికేషన్‌లు కనుగొనబడలేదు.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "బడ్జెట్ – కోటా వినియోగం ఎక్కువగా ఉంది",
-        "quotaRateExceeded": "బడ్జెట్ – కోటా వేగం మించిపోయింది",
+        "quotaRateExceeded": "బడ్జెట్ – చివరి 60 నిమిషాల్లో కోటా టోకెన్లు",
         "cacheWritesExceeded": "బడ్జెట్ – కాష్ రాతలు మించిపోయాయి"
       },
       "removeChannelTooltip": "సరిభాగం తీసివేయండి",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "ప్రారంభం చేయబడింది",
-        "disabled": "నిష్క్రియం చేయబడింది"
+        "disabled": "నిష్క్రియం చేయబడింది",
+        "paused": "{{time}} వరకు నిలిపివేయబడింది",
+        "modelsPaused": "మోడల్‌లు {{time}} వరకు నిలిపివేయబడ్డాయి"
       },
       "actions": {
         "models": "మోడల్‌లు",
@@ -2915,15 +2928,8 @@
         "remove": "తొలగించండి",
         "add": "ఒక విండో చేర్చండి",
         "live": {
-          "title": "ప్రస్తుత పఠనాలు",
-          "desc": "పై వనరుల తరువాత ప్రతి విండో కోసం Routerly ప్రస్తుతం ఏది ఉపయోగిస్తోంది. పాత విలువ అంటే ప్రముఖ వనరు గడచిపోయినదని, తదుపరి వనరు స్పందించింది.",
           "loading": "పఠనాలు లోడ్ అవుతున్నాయి...",
           "error": "పఠనాలను లోడ్ చేయలేకపోయాము.",
-          "empty": "ఇప్పటికీ ఏ విండో తెలియదు: పరిమితి హెడర్ కనిపించలేదు, ఏవి ప్రకటించబడలేదు, మరియు ప్రొవైడర్ విండోతో మోడల్ పరిమితి లేదు.",
-          "window": "విండో",
-          "usage": "ఉపయోగించిన / పరిమితి",
-          "remaining": "శేషం",
-          "resets": "పునరుద్ధరణలు",
           "source": "మూలం",
           "stale": "పాత",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "మోడల్ ధర నుండి",
             "unknown": "ధర లేదు మరియు సెట్ చేయబడలేదు"
           }
-        }
+        },
+        "readingsMoved": "ప్రస్తుత రీడింగ్‌లు మరియు ప్రొవైడర్ పరిమితి వల్ల ఏదైనా విరామం <pageLink>కనెక్షన్ పేజీలో</pageLink> ఉన్నాయి."
       },
       "copilot": {
         "termsNote": "అనధికారిక అనుసంధానం: Copilot API బహిరంగంగా పత్రబద్ధం కాలేదు. మీ ప్లాన్, సంస్థ విధానం gateway ద్వారా వాడకాన్ని అనుమతిస్తాయో లేదో తనిఖీ చేయండి. ఒక Copilot లైసెన్స్ ఒక వ్యక్తికే.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "కనెక్షన్ కనుగొనబడలేదు."
+    },
+    "quota": {
+      "title": "కోటా",
+      "desc": "ఈ కనెక్షన్‌లోని ప్రతి ప్రొవైడర్ విండో కోసం Routerly ఇప్పుడు చదువుతున్నది.",
+      "empty": "రీడింగ్‌లు లేవు: ఇంకా పరిమితి హెడర్ అందలేదు, ఏదీ ప్రకటించలేదు.",
+      "usedPercent": "{{percent}}% వాడబడింది",
+      "usedOf": "{{limit}} లో {{used}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} వాడబడ్డాయి",
+      "remaining": "{{value}} మిగిలింది",
+      "resets": "{{time}} కి రీసెట్",
+      "pause": {
+        "connection": "ప్రొవైడర్ పరిమితి వల్ల {{time}} వరకు నిలిపివేయబడింది.",
+        "models": "ప్రొవైడర్ పరిమితి వల్ల మోడల్‌లు {{time}} వరకు నిలిపివేయబడ్డాయి: {{models}}.",
+        "window": "విండో: {{window}}",
+        "source": "మూలం: {{source}}",
+        "resume": "ఇప్పుడే కొనసాగించు",
+        "confirm": "{{label}} విరామాన్ని ఇప్పుడే ముగించాలా? ప్రొవైడర్ పరిమితి ఇంకా చేరుకుని ఉంటే, తదుపరి కాల్ తిరస్కరించబడుతుంది, విరామం మళ్లీ మొదలవుతుంది.",
+        "resumeFailed": "కనెక్షన్‌ను కొనసాగించలేకపోయాం."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "అన్ని రౌటర్‌లు",
         "allModels": "అన్ని మోడల్‌లు",
         "allTokens": "అన్ని టోకెన్‌లు",
+        "experiment": "ప్రయోగం",
+        "allExperiments": "అన్ని ప్రయోగాలు",
         "resetFilters": "ఫిల్టర్‌లను రీసెట్ చేయండు",
         "all": "అంతటా",
         "success": "విజయం",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "కాష్ నుండి అందించిన ఇన్‌పుట్ టోకెన్లు",
     "noCacheData": "ఏ కాల్ కూడా కాష్ డేటాను నివేదించలేదు",
     "cacheWrites": "ప్రతి సందేశానికి కాష్ రాతలు",
-    "cacheWritesSub": "ఏదైనా రాసిన ప్రతి అభ్యర్థనకు కాష్‌లో రాసిన టోకెన్లు",
+    "cacheWritesSub": "కాష్ రాతలను తెలిపే అభ్యర్థనల సగటు, సున్నాలతో సహా",
     "switches": "ప్రతి పనికి మోడల్ మార్పులు",
     "switchesSub": "ఒక పని కాల్స్ మధ్య సగటు మోడల్ మార్పులు",
     "routing": "ప్రతి అభ్యర్థనకు రూటింగ్ కాల్స్",

@@ -38,6 +38,7 @@ Everything lives under the installing user's home directory.
     ├── tool-loop.json    # Models and efforts remembered per tool-call turn (keepModelInToolLoop, fixedEffortPerTask; one hour sliding)
     ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
     ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
+    ├── usage-alert-state.json # Consumption alerts already notified and still over, per router
     ├── provider-limits.json # Provider quota readings and declared pauses per connection, kept across restarts (mode 0600)
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
@@ -74,6 +75,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
     ├── tool-loop.json
     ├── reasoning-replay.json
     ├── quota-alert-state.json
+    ├── usage-alert-state.json
     ├── provider-limits.json
     └── update-announcement.json
 ```
@@ -337,6 +339,16 @@ For each router, the start of the last UTC hour for which [`budget.quota_consump
 
 ```json
 { "7c0e2c1a-...": "2026-12-05T10:00:00.000Z" }
+```
+
+---
+
+## data/usage-alert-state.json {#data-usage-alert-state}
+
+The [consumption alerts](../concepts/notifications.md#notification-events) (`budget.quota_rate_exceeded`, `budget.cache_writes_exceeded`) that were raised and are still over their threshold, as `routerId:alert` keys, so a restart does not raise them again. A key is written before the event is raised, removed when the value is measured under the threshold again (the alert is re-armed) and dropped when the alert is turned off or the router deleted. A minute whose value cannot be measured changes nothing. A missing file means no alert is over.
+
+```json
+{ "7c0e2c1a-...:quotaRate": true }
 ```
 
 ---

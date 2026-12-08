@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Modo",
+        "modePlaceholder": "Escolha um modo",
         "modes": {
-          "score": "Só pontuação",
           "always": "Sempre",
           "savings": "Poupança"
         },
         "modeHint": {
-          "score": "Dá uma vantagem ao modelo em cache; o seu peso é a posição da política na lista.",
+          "none": "Escolha o que fazer com o modelo que serviu a conversa.",
           "always": "Mantém a conversa no modelo que a serviu enquanto a sua cache for válida.",
           "savings": "Muda de modelo só quando a poupança esperada compensa reescrever o contexto."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "As definições de inércia não são válidas.",
           "notAnInteger": "{{field}} tem de ser um número inteiro.",
-          "invalidMode": "Escolha um dos modos da lista."
+          "invalidMode": "Escolha um dos modos da lista.",
+          "modeRequired": "Escolha um modo para ativar a política."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Cliente MCP",
       "hints": {
         "claudeCode": "Execute isto uma vez, em qualquer lugar. Claude Code armazena o servidor em <code>~/.claude.json</code>.",
-        "claudeDesktop": "Coloque isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), depois reinicie a aplicação. Ele gera o CLI, por isso <code>routerly</code> deve estar no seu PATH.",
+        "claudeDesktop": "Coloca isto em <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (no Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) e reinicia a app. O Claude Desktop não consegue atingir sozinho um URL remoto, por isso executa <code>mcp-remote</code> como ponte local: o Node.js tem de estar instalado. Se a app não encontrar <code>npx</code>, substitui <code>command</code> pelo caminho absoluto (<code>which npx</code>, ou <code>where npx.cmd</code> no Windows).",
         "codex": "Coloque isto em <code>~/.codex/config.toml</code>. Codex lê o token do ambiente, portanto exporte-o na shell onde inicia Codex.",
         "opencode": "Coloque isto em <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Execute isto uma vez. OpenClaw predefiniu para o transporte sse, que Routerly não serve, portanto o transporte é definido explicitamente.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Recurso alternativo",
         "failedModel": "Modelo que falhou",
+        "skippedModel": "Modelo ignorado (não chamado)",
+        "pausedConnection": "Ligação em pausa",
+        "pausedUntil": "até {{date}}",
         "decision": "Passo seguinte",
         "strategy": "Estratégia",
         "reason": "Motivo",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em Modelos."
     },
     "clear": "Limpar",
+    "closePanel": "Fechar painel",
     "sortable": {
       "drag": "Arraste para reordenar",
       "moveUp": "Mover o item {{n}} para cima",
@@ -1110,7 +1122,6 @@
       "tokens": "Tokens de acesso"
     },
     "notifications": {
-      "close": "Fechar",
       "refresh": "Atualizar",
       "clear": "Limpar",
       "empty": "Nenhuma notificação encontrada.",
@@ -1553,7 +1564,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Orçamento – Consumo de quota elevado",
-        "quotaRateExceeded": "Orçamento – Ritmo da quota excedido",
+        "quotaRateExceeded": "Orçamento – Tokens de quota nos últimos 60 minutos",
         "cacheWritesExceeded": "Orçamento – Escritas em cache excedidas"
       },
       "removeChannelTooltip": "Remover canal",
@@ -2802,7 +2813,9 @@
       },
       "status": {
         "enabled": "Ativado",
-        "disabled": "Desativado"
+        "disabled": "Desativado",
+        "paused": "Em pausa até às {{time}}",
+        "modelsPaused": "Modelos em pausa até às {{time}}"
       },
       "actions": {
         "models": "Modelos",
@@ -2916,15 +2929,8 @@
         "remove": "Remover",
         "add": "Adicionar uma janela",
         "live": {
-          "title": "Leituras atuais",
-          "desc": "O que o Routerly usa neste momento para cada janela, após as fontes acima. Um valor desatualizado significa que uma fonte preferencial expirou e a próxima respondeu.",
           "loading": "Carregando leituras...",
           "error": "Não foi possível carregar as leituras.",
-          "empty": "Ainda não há nenhuma janela conhecida: não foi visto nenhum cabeçalho de limite, nada declarado e nenhum limite de modelo com uma janela do fornecedor.",
-          "window": "Janela",
-          "usage": "Usado / limite",
-          "remaining": "Restante",
-          "resets": "Redefinições",
           "source": "Fonte",
           "stale": "Desatualizado",
           "unit_percent": "%",
@@ -2956,7 +2962,8 @@
             "price": "Pelo preço do modelo",
             "unknown": "Sem preço e não definido"
           }
-        }
+        },
+        "readingsMoved": "As leituras atuais e qualquer pausa pelo limite do fornecedor estão na <pageLink>página da ligação</pageLink>."
       },
       "copilot": {
         "termsNote": "Integração não oficial: a API do Copilot não está documentada publicamente. Confirme que o seu plano e a política da sua organização permitem a utilização através de um gateway. Uma licença do Copilot é para uma só pessoa.",
@@ -3007,6 +3014,25 @@
     },
     "detail": {
       "notFound": "Ligação não encontrada."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "O que o Routerly lê neste momento para cada janela do fornecedor desta ligação.",
+      "empty": "Sem leituras: nenhum cabeçalho de limite recebido e nada declarado.",
+      "usedPercent": "{{percent}}% usado",
+      "usedOf": "{{used}} de {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} usados",
+      "remaining": "Restam {{value}}",
+      "resets": "Repõe às {{time}}",
+      "pause": {
+        "connection": "Em pausa pelo limite do fornecedor até às {{time}}.",
+        "models": "Modelos em pausa pelo limite do fornecedor até às {{time}}: {{models}}.",
+        "window": "Janela: {{window}}",
+        "source": "Origem: {{source}}",
+        "resume": "Retomar agora",
+        "confirm": "Terminar agora a pausa de {{label}}? Se o limite do fornecedor ainda estiver atingido, a próxima chamada é recusada e a pausa recomeça.",
+        "resumeFailed": "Não foi possível retomar a ligação."
+      }
     }
   },
   "models": {
@@ -4055,6 +4081,8 @@
         "allRouters": "Todos os routers",
         "allModels": "Todos os modelos",
         "allTokens": "Todos os tokens",
+        "experiment": "Experiência",
+        "allExperiments": "Todas as experiências",
         "resetFilters": "Reiniciar filtros",
         "all": "Todos",
         "success": "Sucesso",
@@ -4382,7 +4410,7 @@
     "hitRateTokens": "Tokens de entrada servidos pela cache",
     "noCacheData": "Nenhuma chamada reportou dados de cache",
     "cacheWrites": "Escritas na cache por mensagem",
-    "cacheWritesSub": "Tokens de cache escritos por pedido que escreveu algum",
+    "cacheWritesSub": "Média sobre os pedidos que indicam escritas em cache, incluindo os de 0",
     "switches": "Mudanças de modelo por tarefa",
     "switchesSub": "Mudanças de modelo em média entre as chamadas de uma tarefa",
     "routing": "Chamadas de encaminhamento por pedido",

@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Pilih mode",
         "modes": {
-          "score": "Hanya skor",
           "always": "Selalu",
           "savings": "Penghematan"
         },
         "modeHint": {
-          "score": "Memberi keunggulan pada model di cache; bobotnya adalah posisi kebijakan dalam daftar.",
+          "none": "Pilih apa yang dilakukan dengan model yang melayani percakapan.",
           "always": "Menjaga percakapan pada model yang melayaninya selama cache-nya masih berlaku.",
           "savings": "Mengganti model hanya jika penghematan yang diharapkan menutup biaya menulis ulang konteks."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Pengaturan inersia tidak valid.",
           "notAnInteger": "{{field}} harus bilangan bulat.",
-          "invalidMode": "Pilih salah satu mode yang tercantum."
+          "invalidMode": "Pilih salah satu mode yang tercantum.",
+          "modeRequired": "Pilih mode untuk mengaktifkan kebijakan."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Terapkan ke",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "Klien MCP",
       "hints": {
         "claudeCode": "Jalankan sekali, di mana saja. Claude Code menyimpan server di <code>~/.claude.json</code>.",
-        "claudeDesktop": "Masukkan ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu restart aplikasi. Itu meluncurkan CLI, jadi <code>routerly</code> harus ada di PATH Anda.",
+        "claudeDesktop": "Masukkan ini ke <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (di Windows, <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), lalu mulai ulang aplikasinya. Claude Desktop tidak dapat menjangkau URL jarak jauh sendiri, jadi ia menjalankan <code>mcp-remote</code> sebagai jembatan lokal: Node.js harus terpasang. Jika aplikasi tidak menemukan <code>npx</code>, ganti <code>command</code> dengan jalur mutlaknya (<code>which npx</code>, atau <code>where npx.cmd</code> di Windows).",
         "codex": "Masukkan ke <code>~/.codex/config.toml</code>. Codex membaca token dari lingkungan, jadi ekspor ke shell tempat Anda memulai Codex.",
         "opencode": "Masukkan ke <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Jalankan sekali. OpenClaw defaults ke transport sse, yang tidak dilayani Routerly, jadi transport diatur secara eksplisit.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Pengalihan cadangan",
         "failedModel": "Model yang gagal",
+        "skippedModel": "Model dilewati (tidak dipanggil)",
+        "pausedConnection": "Koneksi dijeda",
+        "pausedUntil": "hingga {{date}}",
         "decision": "Langkah berikutnya",
         "strategy": "Strategi",
         "reason": "Alasan",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Tidak ada model keputusan tersedia. Tambahkan satu di Models."
     },
     "clear": "Hapus",
+    "closePanel": "Tutup panel",
     "sortable": {
       "drag": "Seret untuk mengurutkan ulang",
       "moveUp": "Pindahkan item {{n}} ke atas",
@@ -1110,7 +1122,6 @@
       "tokens": "Token akses"
     },
     "notifications": {
-      "close": "Tutup",
       "refresh": "Segarkan",
       "clear": "Bersihkan",
       "empty": "Tidak ada notifikasi yang ditemukan.",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Anggaran – Konsumsi kuota tinggi",
-        "quotaRateExceeded": "Anggaran – Laju kuota terlampaui",
+        "quotaRateExceeded": "Anggaran – Token kuota dalam 60 menit terakhir",
         "cacheWritesExceeded": "Anggaran – Penulisan cache terlampaui"
       },
       "removeChannelTooltip": "Hapus saluran",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "Diaktifkan",
-        "disabled": "Dinonaktifkan"
+        "disabled": "Dinonaktifkan",
+        "paused": "Dijeda hingga {{time}}",
+        "modelsPaused": "Model dijeda hingga {{time}}"
       },
       "actions": {
         "models": "Model",
@@ -2915,17 +2928,10 @@
         "remove": "Hapus",
         "add": "Tambahkan jendela",
         "live": {
-          "title": "Pembacaan saat ini",
-          "desc": "Apa yang digunakan Routerly saat ini untuk setiap jendela, setelah sumber-sumber di atas. Nilai usang berarti sumber pilihan telah kedaluwarsa dan yang berikutnya menjawab.",
           "loading": "Memuat pembacaan...",
           "error": "Gagal memuat pembacaan.",
-          "empty": "Belum ada jendela yang diketahui: tidak ada limit header yang terlihat, tidak ada yang dinyatakan, dan tidak ada batas model dengan jendela penyedia.",
-          "window": "Jendela",
-          "usage": "Terpakai / batas",
-          "remaining": "Sisa",
-          "resets": "Reset",
           "source": "Sumber",
-          "stale": "Kadaluarsa",
+          "stale": "tidak terbaru",
           "unit_percent": "%",
           "unit_requests": "permintaan",
           "unit_tokens": "token",
@@ -2955,7 +2961,8 @@
             "price": "Dari harga model",
             "unknown": "Tidak ada harga dan tidak diatur"
           }
-        }
+        },
+        "readingsMoved": "Pembacaan saat ini dan jeda karena batas penyedia ada di <pageLink>halaman koneksi</pageLink>."
       },
       "copilot": {
         "termsNote": "Integrasi tidak resmi: API Copilot tidak didokumentasikan secara publik. Pastikan paket Anda dan kebijakan organisasi mengizinkan penggunaan melalui gateway. Satu lisensi Copilot untuk satu orang.",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "Koneksi tidak ditemukan."
+    },
+    "quota": {
+      "title": "Kuota",
+      "desc": "Apa yang dibaca Routerly saat ini untuk setiap jendela penyedia pada koneksi ini.",
+      "empty": "Tidak ada pembacaan: belum ada header batas yang diterima dan belum ada yang dideklarasikan.",
+      "usedPercent": "{{percent}}% terpakai",
+      "usedOf": "{{used}} dari {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} terpakai",
+      "remaining": "Sisa {{value}}",
+      "resets": "Direset pukul {{time}}",
+      "pause": {
+        "connection": "Dijeda oleh batas penyedia hingga {{time}}.",
+        "models": "Model dijeda oleh batas penyedia hingga {{time}}: {{models}}.",
+        "window": "Jendela: {{window}}",
+        "source": "Sumber: {{source}}",
+        "resume": "Lanjutkan sekarang",
+        "confirm": "Akhiri jeda {{label}} sekarang? Jika batas penyedia masih tercapai, panggilan berikutnya ditolak dan jeda dimulai lagi.",
+        "resumeFailed": "Tidak dapat melanjutkan koneksi."
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "Semua router",
         "allModels": "Semua model",
         "allTokens": "Semua token",
+        "experiment": "Eksperimen",
+        "allExperiments": "Semua eksperimen",
         "resetFilters": "Reset filter",
         "all": "Semua",
         "success": "Sukses",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "Token input yang dilayani dari cache",
     "noCacheData": "Tidak ada panggilan yang melaporkan data cache",
     "cacheWrites": "Penulisan cache per pesan",
-    "cacheWritesSub": "Token yang ditulis ke cache per permintaan yang menulis sesuatu",
+    "cacheWritesSub": "Rata-rata atas permintaan yang melaporkan penulisan cache, termasuk nol",
     "switches": "Perpindahan model per tugas",
     "switchesSub": "Rata-rata perpindahan model antara panggilan sebuah tugas",
     "routing": "Panggilan routing per permintaan",

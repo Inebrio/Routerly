@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "Režim",
+        "modePlaceholder": "Vyberte režim",
         "modes": {
-          "score": "Jen skóre",
           "always": "Vždy",
           "savings": "Úspora"
         },
         "modeHint": {
-          "score": "Dává výhodu modelu v mezipaměti; její váha je pozice zásady v seznamu.",
+          "none": "Vyberte, co udělat s modelem, který konverzaci obsloužil.",
           "always": "Drží konverzaci u modelu, který ji obsloužil, dokud je jeho mezipaměť platná.",
           "savings": "Mění model jen tehdy, když očekávaná úspora zaplatí přepsání kontextu."
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "Nastavení setrvačnosti nejsou platná.",
           "notAnInteger": "{{field}} musí být celé číslo.",
-          "invalidMode": "Vyberte jeden z uvedených režimů."
+          "invalidMode": "Vyberte jeden z uvedených režimů.",
+          "modeRequired": "Pro zapnutí zásady vyberte režim."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Použít na",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "MCP klient",
       "hints": {
         "claudeCode": "Spusťte to jednou, kdekoli. Claude Code uloží server do <code>~/.claude.json</code>.",
-        "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (na Windows do <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>), pak aplikaci restartujte. Spouští CLI, takže <code>routerly</code> musí být ve vaší PATH.",
+        "claudeDesktop": "Vložte to do <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (ve Windows <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) a restartujte aplikaci. Claude Desktop nemůže sám dosáhnout vzdálené URL, proto spustí <code>mcp-remote</code> jako místní most: musí být nainstalovaný Node.js. Pokud aplikace nenajde <code>npx</code>, nahraďte <code>command</code> jeho absolutní cestou (<code>which npx</code>, ve Windows <code>where npx.cmd</code>).",
         "codex": "Vložte to do <code>~/.codex/config.toml</code>. Codex čte token z prostředí, takže jej exportujte v shellu, ze kterého Codex spouštíte.",
         "opencode": "Vložte to do <code>~/.config/opencode/opencode.json</code>.",
         "openclaw": "Spusťte to jednou. OpenClaw standardně používá transport sse, který Routerly neposkytuje, proto je transport nastaven explicitně.",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "Náhradní volba",
         "failedModel": "Model, který selhal",
+        "skippedModel": "Přeskočený model (nevolán)",
+        "pausedConnection": "Připojení pozastaveno",
+        "pausedUntil": "do {{date}}",
         "decision": "Další krok",
         "strategy": "Strategie",
         "reason": "Důvod",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "Žádný rozhodovací model není k dispozici. Přidejte jeden v Models."
     },
     "clear": "Vymazat",
+    "closePanel": "Zavřít panel",
     "sortable": {
       "drag": "Táhnout pro změnu pořadí",
       "moveUp": "Posunout položku {{n}} nahoru",
@@ -1110,7 +1122,6 @@
       "tokens": "Přístupové tokeny"
     },
     "notifications": {
-      "close": "Zavřít",
       "refresh": "Obnovit",
       "clear": "Vymazat",
       "empty": "Nebyla nalezena žádná oznámení.",
@@ -1554,7 +1565,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty",
-        "quotaRateExceeded": "Rozpočet – Tempo kvóty překročeno",
+        "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledních 60 minut",
         "cacheWritesExceeded": "Rozpočet – Zápisy do mezipaměti překročeny"
       },
       "removeChannelTooltip": "Odstranit kanál",
@@ -2803,7 +2814,9 @@
       },
       "status": {
         "enabled": "Povoleno",
-        "disabled": "Zakázáno"
+        "disabled": "Zakázáno",
+        "paused": "Pozastaveno do {{time}}",
+        "modelsPaused": "Modely pozastaveny do {{time}}"
       },
       "actions": {
         "models": "Modely",
@@ -2917,15 +2930,8 @@
         "remove": "Odebrat",
         "add": "Přidat okno",
         "live": {
-          "title": "Aktuální čtení",
-          "desc": "Co Routerly aktuálně používá pro jednotlivá okna, po výše uvedených zdrojích. Zastaralá hodnota znamená, že upřednostněný zdroj vypršel a odpověď přišla od dalšího zdroje.",
           "loading": "Načítám měření...",
           "error": "Nepodařilo se načíst měření.",
-          "empty": "Zatím neznáme žádné okno: nebyl nalezen limit v hlavičkách, nic nebylo deklarováno a neexistuje modelový limit s poskytovatelem.",
-          "window": "Okno",
-          "usage": "Použito / limit",
-          "remaining": "Zbývá",
-          "resets": "Obnovení",
           "source": "Zdroj",
           "stale": "zastaralé",
           "unit_percent": "%",
@@ -2957,7 +2963,8 @@
             "price": "Podle ceny modelu",
             "unknown": "Bez ceny a nenastaveno"
           }
-        }
+        },
+        "readingsMoved": "Aktuální údaje a případná pauza kvůli limitu poskytovatele jsou na <pageLink>stránce připojení</pageLink>."
       },
       "copilot": {
         "termsNote": "Neoficiální integrace: API služby Copilot není veřejně zdokumentováno. Ověřte, že váš tarif a zásady vaší organizace dovolují použití přes bránu. Licence Copilot patří jedné osobě.",
@@ -3008,6 +3015,25 @@
     },
     "detail": {
       "notFound": "Připojení nenalezeno."
+    },
+    "quota": {
+      "title": "Kvóta",
+      "desc": "Co Routerly právě čte pro každé okno poskytovatele tohoto připojení.",
+      "empty": "Žádné údaje: nepřišla žádná hlavička limitu a nic není deklarováno.",
+      "usedPercent": "Využito {{percent}} %",
+      "usedOf": "{{used}} z {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "Využito {{used}} {{unit}}",
+      "remaining": "Zbývá {{value}}",
+      "resets": "Obnoví se v {{time}}",
+      "pause": {
+        "connection": "Pozastaveno limitem poskytovatele do {{time}}.",
+        "models": "Modely pozastaveny limitem poskytovatele do {{time}}: {{models}}.",
+        "window": "Okno: {{window}}",
+        "source": "Zdroj: {{source}}",
+        "resume": "Obnovit nyní",
+        "confirm": "Ukončit pauzu {{label}} nyní? Pokud je limit poskytovatele stále dosažen, další volání bude odmítnuto a pauza začne znovu.",
+        "resumeFailed": "Připojení se nepodařilo obnovit."
+      }
     }
   },
   "models": {
@@ -4056,6 +4082,8 @@
         "allRouters": "Všechny routery",
         "allModels": "Všechny modely",
         "allTokens": "Všechny tokeny",
+        "experiment": "Experiment",
+        "allExperiments": "Všechny experimenty",
         "resetFilters": "Reset filtrů",
         "all": "Vše",
         "success": "Úspěch",
@@ -4383,7 +4411,7 @@
     "hitRateTokens": "Vstupní tokeny obsloužené cache",
     "noCacheData": "Žádné volání nenahlásilo data cache",
     "cacheWrites": "Zápisy do cache na zprávu",
-    "cacheWritesSub": "Tokeny zapsané do cache na požadavek, který nějaké zapsal",
+    "cacheWritesSub": "Průměr přes požadavky, které hlásí zápisy do cache, včetně nulových",
     "switches": "Změny modelu na úlohu",
     "switchesSub": "Průměrné změny modelu mezi voláními jedné úlohy",
     "routing": "Směrovací volání na požadavek",

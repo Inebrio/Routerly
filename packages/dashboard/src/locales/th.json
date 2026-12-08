@@ -382,13 +382,13 @@
       },
       "inertia": {
         "mode": "โหมด",
+        "modePlaceholder": "เลือกโหมด",
         "modes": {
-          "score": "คะแนนเท่านั้น",
           "always": "เสมอ",
           "savings": "ประหยัด"
         },
         "modeHint": {
-          "score": "ให้ความได้เปรียบแก่โมเดลที่อยู่ในแคช โดยน้ำหนักคือลำดับของนโยบายในรายการ",
+          "none": "เลือกว่าจะทำอย่างไรกับโมเดลที่ให้บริการบทสนทนา",
           "always": "คงบทสนทนาไว้กับโมเดลที่ให้บริการตราบที่แคชยังใช้ได้",
           "savings": "เปลี่ยนโมเดลเฉพาะเมื่อการประหยัดที่คาดไว้คุ้มกับการเขียนบริบทใหม่"
         },
@@ -401,9 +401,17 @@
         "errors": {
           "invalid": "การตั้งค่าความเฉื่อยไม่ถูกต้อง",
           "notAnInteger": "{{field}} ต้องเป็นจำนวนเต็ม",
-          "invalidMode": "เลือกหนึ่งในโหมดที่แสดง"
+          "invalidMode": "เลือกหนึ่งในโหมดที่แสดง",
+          "modeRequired": "เลือกโหมดเพื่อเปิดใช้นโยบาย"
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "นำไปใช้กับ",
@@ -556,7 +564,7 @@
       "clientAriaLabel": "ไคลเอนต์ MCP",
       "hints": {
         "claudeCode": "เรียกใช้สิ่งนี้ครั้งเดียว ที่ใดก็ได้ Claude Code เก็บเซิร์ฟเวอร์ใน <code>~/.claude.json</code>",
-        "claudeDesktop": "ใส่สิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows ให้ใช้ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป มันเรียกใช้ CLI ดังนั้น <code>routerly</code> จะต้องอยู่บน PATH ของคุณ",
+        "claudeDesktop": "วางสิ่งนี้ใน <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (บน Windows คือ <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>) แล้วรีสตาร์ทแอป Claude Desktop เข้าถึง URL ระยะไกลด้วยตัวเองไม่ได้ จึงเรียก <code>mcp-remote</code> เป็นบริดจ์ในเครื่อง: ต้องติดตั้ง Node.js หากแอปหา <code>npx</code> ไม่พบ ให้เปลี่ยน <code>command</code> เป็นพาธแบบเต็มของมัน (<code>which npx</code> หรือบน Windows คือ <code>where npx.cmd</code>)",
         "codex": "ใส่สิ่งนี้ใน <code>~/.codex/config.toml</code> Codex อ่านโทเค็นจากสิ่งแวดล้อม ดังนั้นให้ส่งออกไปในเชลล์ที่คุณเริ่มต้น Codex",
         "opencode": "ใส่สิ่งนี้ใน <code>~/.config/opencode/opencode.json</code>",
         "openclaw": "เรียกใช้สิ่งนี้ครั้งเดียว OpenClaw มาตรฐานเป็นการขนส่ง sse ซึ่ง Routerly ไม่เสิร์ฟ ดังนั้นการขนส่งจะถูกตั้งค่าอย่างชัดเจน",
@@ -931,6 +939,9 @@
       "fallback": {
         "title": "การสลับไปตัวสำรอง",
         "failedModel": "รุ่นที่ล้มเหลว",
+        "skippedModel": "ข้ามโมเดล (ไม่ได้เรียก)",
+        "pausedConnection": "การเชื่อมต่อหยุดชั่วคราว",
+        "pausedUntil": "จนถึง {{date}}",
         "decision": "ขั้นตอนถัดไป",
         "strategy": "กลยุทธ์",
         "reason": "สาเหตุ",
@@ -1000,6 +1011,7 @@
       "noDecisionModel": "ไม่มีโมเดลตัดสินใจที่ใช้งานได้ โปรดเพิ่มใน Models"
     },
     "clear": "ล้าง",
+    "closePanel": "ปิดแผง",
     "sortable": {
       "drag": "ลากเพื่อจัดลำดับใหม่",
       "moveUp": "เลื่อนรายการที่ {{n}} ขึ้น",
@@ -1110,7 +1122,6 @@
       "tokens": "โทเค็นเข้าถึง"
     },
     "notifications": {
-      "close": "ปิด",
       "refresh": "รีเฟรช",
       "clear": "ล้าง",
       "empty": "ไม่พบการแจ้งเตือน",
@@ -1552,7 +1563,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "งบประมาณ - การใช้โควตาสูง",
-        "quotaRateExceeded": "อัตราโควตาเกินกำหนด",
+        "quotaRateExceeded": "โทเค็นโควตาใน 60 นาทีล่าสุด",
         "cacheWritesExceeded": "การเขียนแคชเกินกำหนด"
       },
       "removeChannelTooltip": "ลบช่อง",
@@ -2801,7 +2812,9 @@
       },
       "status": {
         "enabled": "เปิดใช้งาน",
-        "disabled": "ปิดใช้งาน"
+        "disabled": "ปิดใช้งาน",
+        "paused": "หยุดชั่วคราวจนถึง {{time}}",
+        "modelsPaused": "โมเดลหยุดชั่วคราวจนถึง {{time}}"
       },
       "actions": {
         "models": "รุ่น",
@@ -2915,15 +2928,8 @@
         "remove": "ลบ",
         "add": "เพิ่มหน้าต่าง",
         "live": {
-          "title": "ค่าการอ่านปัจจุบัน",
-          "desc": "ค่าการอ่านที่ Routerly ใช้ในปัจจุบันสำหรับแต่ละหน้าต่าง ตามแหล่งข้อมูลด้านบน ค่าเก่าหมายถึงแหล่งข้อมูลที่ชอบหมดอายุและแหล่งถัดมาก็ตอบกลับ",
           "loading": "กำลังโหลดการอ่าน...",
           "error": "ไม่สามารถโหลดการอ่านได้",
-          "empty": "ยังไม่มีหน้าต่างที่ทราบ: ไม่พบ header ของ limit, ยังไม่ระบุอะไร และไม่มีขีดจำกัดโมเดลร่วมกับหน้าต่างผู้ให้บริการ",
-          "window": "หน้าต่าง",
-          "usage": "ใช้งาน / ขีดจำกัด",
-          "remaining": "ที่เหลือ",
-          "resets": "รีเซ็ต",
           "source": "แหล่งที่มา",
           "stale": "ล้าสมัย",
           "unit_percent": "%",
@@ -2955,7 +2961,8 @@
             "price": "จากราคาของโมเดล",
             "unknown": "ไม่มีราคาและไม่ได้ตั้งค่า"
           }
-        }
+        },
+        "readingsMoved": "ค่าที่อ่านได้ปัจจุบันและการหยุดชั่วคราวจากขีดจำกัดของผู้ให้บริการอยู่ใน<pageLink>หน้าการเชื่อมต่อ</pageLink>"
       },
       "copilot": {
         "termsNote": "การเชื่อมต่ออย่างไม่เป็นทางการ: API ของ Copilot ไม่มีเอกสารเผยแพร่ ตรวจสอบว่าแพ็กเกจและนโยบายองค์กรของคุณอนุญาตให้ใช้ผ่านเกตเวย์ ใบอนุญาต Copilot ใช้ได้หนึ่งคน",
@@ -3006,6 +3013,25 @@
     },
     "detail": {
       "notFound": "ไม่พบการเชื่อมต่อ"
+    },
+    "quota": {
+      "title": "โควตา",
+      "desc": "สิ่งที่ Routerly อ่านอยู่ตอนนี้สำหรับแต่ละหน้าต่างของผู้ให้บริการในการเชื่อมต่อนี้",
+      "empty": "ไม่มีค่าที่อ่านได้: ยังไม่ได้รับส่วนหัวขีดจำกัดและไม่มีการประกาศค่าใด",
+      "usedPercent": "ใช้ไป {{percent}}%",
+      "usedOf": "{{used}} จาก {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "ใช้ไป {{used}} {{unit}}",
+      "remaining": "เหลือ {{value}}",
+      "resets": "รีเซ็ตเวลา {{time}}",
+      "pause": {
+        "connection": "หยุดชั่วคราวเพราะขีดจำกัดของผู้ให้บริการจนถึง {{time}}",
+        "models": "โมเดลหยุดชั่วคราวเพราะขีดจำกัดของผู้ให้บริการจนถึง {{time}}: {{models}}",
+        "window": "หน้าต่าง: {{window}}",
+        "source": "แหล่งที่มา: {{source}}",
+        "resume": "ทำงานต่อทันที",
+        "confirm": "สิ้นสุดการหยุดชั่วคราวของ {{label}} ตอนนี้หรือไม่ หากขีดจำกัดของผู้ให้บริการยังเต็มอยู่ การเรียกครั้งถัดไปจะถูกปฏิเสธและการหยุดชั่วคราวจะเริ่มใหม่",
+        "resumeFailed": "ไม่สามารถให้การเชื่อมต่อทำงานต่อได้"
+      }
     }
   },
   "models": {
@@ -4054,6 +4080,8 @@
         "allRouters": "เราเตอร์ทั้งหมด",
         "allModels": "รุ่นทั้งหมด",
         "allTokens": "โทเค็นทั้งหมด",
+        "experiment": "การทดลอง",
+        "allExperiments": "การทดลองทั้งหมด",
         "resetFilters": "รีเซ็ตตัวกรอง",
         "all": "ทั้งหมด",
         "success": "สำเร็จ",
@@ -4381,7 +4409,7 @@
     "hitRateTokens": "โทเค็นอินพุตที่แคชให้บริการ",
     "noCacheData": "ไม่มีการเรียกใช้ที่รายงานข้อมูลแคช",
     "cacheWrites": "การเขียนแคชต่อข้อความ",
-    "cacheWritesSub": "โทเค็นที่เขียนลงแคชต่อคำขอที่มีการเขียน",
+    "cacheWritesSub": "ค่าเฉลี่ยของคำขอที่รายงานการเขียนแคช รวมค่าศูนย์",
     "switches": "การเปลี่ยนโมเดลต่องาน",
     "switchesSub": "การเปลี่ยนโมเดลเฉลี่ยระหว่างการเรียกใช้ของงานหนึ่ง",
     "routing": "การเรียกใช้การกำหนดเส้นทางต่อคำขอ",
