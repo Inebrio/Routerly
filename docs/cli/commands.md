@@ -317,11 +317,11 @@ routerly connections show <id|label> [--json]
 Show one connection. Credentials are never printed. `Provider name` appears only when the
 connection carries an upstream provider name. A **Privacy** block lists each claim (`value`, `source`, `verified`, `expires`, `EXPIRED` when past expiry) or `(not declared)`; `--json` returns the `privacy` object.
 
-The **Quota sources** section ends with the effective [quota weights](../reference/quota-sources.md#quota-weights) of each model of the connection, read from `GET /api/connections/:id/quota` (`connections:read`), with their origin: `set` (on the connection), `price` (ratio of the model price, with the pay-per-use twin that gave it), `n/d` (unknown). On a pay-per-use connection the title adds `not used: pay-per-use connection`.
+The **Quota sources** section ends with the effective [quota weights](../reference/quota-sources.md#quota-weights) of each model of the connection, read from `GET /api/connections/:id/quota` (`connections:read`), with their origin: `set` (on the connection), `price` (ratio of the model price, with the pay-per-use twin that gave it), `n/a` (unknown). On a pay-per-use connection the title adds `not used: pay-per-use connection`.
 
 ```
   Quota weights (per model, relative to input):
-    sub/claude-sonnet  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price, anthropic)  cache write n/d
+    sub/claude-sonnet  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price, anthropic)  cache write n/a
 ```
 
 ```bash
@@ -3968,7 +3968,7 @@ routerly report usage [options]
 | `--token <id>` | Filter by router token ID, comma-separated for several |
 | `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--tag <key=value>` | Filter by tag |
-| `--cache-switch` | Only calls that moved their conversation to another model while its context was cached. Adds a line with the tokens rewritten and their cost (`n/d` when unknown) |
+| `--cache-switch` | Only calls that moved their conversation to another model while its context was cached. Adds a line with the tokens rewritten and their cost (`n/a` when unknown) |
 | `--json` | JSON output |
 
 ```
@@ -3996,7 +3996,7 @@ Types - Chat: 138  |  Embedding: 24
 
 `routing decisions` counts the model calls Routerly makes to decide routing (routing policies, ranking and call configuration), not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`.
 
-The command always asks [`GET /api/usage?cacheQuota=1`](../api/management.md) and ends with the **Cache and quota** block, the measures of `modules/usage/cache-metrics.ts` as the API returns them (no arithmetic in the CLI): a total line, then one table per router and one per model with hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, peak UTC hour, quota tokens of the period and share of the connection. A value with nothing to measure reads `n/d`, never 0; `(N excl.)` counts the calls the measure leaves out (no cache data, no trace or task id, no weight or token count). With no call in the period the total line still prints, all `n/d`. After the tables, `Consumption alerts (last 60 minutes):` prints one line per saved [consumption alert](../concepts/routing.md#consumption-alerts) from `cacheQuota.usageAlerts`: router, alert, value / threshold, then `over`, `ok`, or `n/d` with the reason (`fewer than 5 requests with cache writes`, `calls without weights or token counts`), and `(off)` for an alert turned off. `--json` carries the `cacheQuota` object unchanged. Needs `report:read` (admin, operator, viewer, tokens that hold it); without it the API answers `403` and the command exits with code 1.
+The command always asks [`GET /api/usage?cacheQuota=1`](../api/management.md) and ends with the **Cache and quota** block, the measures of `modules/usage/cache-metrics.ts` as the API returns them (no arithmetic in the CLI): a total line, then one table per router and one per model with hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, peak UTC hour, quota tokens of the period and share of the connection. A value with nothing to measure reads `n/a`, never 0; `(N excl.)` counts the calls the measure leaves out (no cache data, no trace or task id, no weight or token count). With no call in the period the total line still prints, all `n/a`. After the tables, `Consumption alerts (last 60 minutes):` prints one line per saved [consumption alert](../concepts/routing.md#consumption-alerts) from `cacheQuota.usageAlerts`: router, alert, value / threshold, then `over`, `ok`, or `n/a` with the reason (`fewer than 5 requests with cache writes`, `calls without weights or token counts`), and `(off)` for an alert turned off. `--json` carries the `cacheQuota` object unchanged. Needs `report:read` (admin, operator, viewer, tokens that hold it); without it the API answers `403` and the command exits with code 1.
 
 ```
 Cache and quota — total: hit rate 42.5% (2 excl.)  |  cache writes/msg 1,200  |  model changes/task 0.5  |  routing calls/req 1  |  quota last hour 300  |  peak hour 2026-12-07 10:00 UTC: 4,000  |  quota period 5,000 (1 excl.)
@@ -4076,7 +4076,7 @@ The **Token** column shows the head of the router token the call came in on, the
 
 When a passthrough exception rule picked the model, the **Model** cell reads `<model id> (exception)`.
 
-On a call that moved its conversation to another model while the context was cached ([model changes](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)), the **Model** cell also carries `model change from <model id>`, the tokens written again with their cost (`rewritten: 11,700 tok · cost: $0.035100`, `n/d` when unknown) and the reason; when the [cache affinity](../concepts/routing.md) hold had been released before the call, the cell also carries `hold released: <reason>` (`limit reached`, `privacy`, `provider cooling down or failing`, `excluded by policy`, `model no longer available`, `client asked for another model`, `demoted by policies`, `held model failed`; `n/d` for a reason not yet known); `--json` carries it as `cacheSwitch`.
+On a call that moved its conversation to another model while the context was cached ([model changes](../concepts/routing.md#model-changes-and-the-prompt-cache-rout-1108)), the **Model** cell also carries `model change from <model id>`, the tokens written again with their cost (`rewritten: 11,700 tok · cost: $0.035100`, `n/a` when unknown) and the reason; when the [cache affinity](../concepts/routing.md) hold had been released before the call, the cell also carries `hold released: <reason>` (`limit reached`, `privacy`, `provider cooling down or failing`, `excluded by policy`, `model no longer available`, `client asked for another model`, `demoted by policies`, `held model failed`; `n/a` for a reason not yet known); `--json` carries it as `cacheSwitch`.
 
 The **Call config** column shows the [call configuration](../concepts/call-configuration.md) the call was served with (`low: effort=low max-output-tokens=300`), or `-` when none applied. Compare it across calls to the same model to explain cost differences; `--json` carries the full `callConfig` (`tier`, `source`, `applied`, `skipped`).
 
