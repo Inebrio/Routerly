@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto'
+import { generateRouterToken } from '../../tokens/router-token.js'
 import { v4 as uuidv4 } from 'uuid'
 import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
@@ -42,7 +42,7 @@ export const createRouterTokenTool: McpToolEntry = {
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
 
-    const rawToken = `sk-rt-${randomBytes(32).toString('hex')}`
+    const rawToken = generateRouterToken()
     const newToken: RouterToken = {
       id: uuidv4(),
       token: rawToken,

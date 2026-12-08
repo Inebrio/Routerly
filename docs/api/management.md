@@ -1589,7 +1589,11 @@ POST /api/experiments/:id/tokens
 **Auth**: `Authorization: Bearer <jwt>` (requires `experiments:manage`)
 
 An experiment can hold several tokens, which is how one test is handed to
-several clients and one of them revoked later. No body.
+several clients and one of them revoked later. The body is optional:
+`{ "token": "sk-rt-..." }` sets the value instead of generating it, with the
+rules and codes of [Manual token value](#manual-token-value) (the value is
+unique across routers and experiments). The audit entry
+`experiment:token:create` records `id` and `source` (`manual` or `generated`).
 
 **Response `200`:**
 ```json
@@ -1607,7 +1611,7 @@ A client uses it exactly like a router token: same base URL, this value in
 place of the router's. Each request lands on one variant and is billed to
 that variant's router. Nothing about the test reaches the wire.
 
-**Errors**: `404` not found · `403` insufficient permissions
+**Errors**: `400 validation_failed` · `400` one of the [manual value codes](#manual-token-value) · `409 token_taken` · `404` not found · `403` insufficient permissions
 
 ### Revoke experiment token
 
@@ -2401,37 +2405,52 @@ GET /api/routers/:id/tokens
 POST /api/routers/:id/tokens
 ```
 
+**Auth**: `router:write` or `token:write` (admin and operator; a viewer gets `403`).
+
 ```json
 {
-  "name": "production",
   "labels": ["prod"],
   "scopes": ["batch", "internal"],
   "tags": {
     "environment": "prod",
     "team": "backend"
   },
-  "limits": [
-    {
-      "metric": "cost",
-      "limit": 10.00,
-      "window": "monthly",
-      "mode": "extend"
-    }
-  ]
+  "expiresAt": "2027-06-30T00:00:00Z"
 }
 ```
 
-**Fields:**
-- `name` - token name (required)
-- `labels`: array of free-text labels shown next to the token in the dashboard (optional)
-- `scopes`: free-form scopes stored with the token (optional). Routerly does
+**Fields** (all optional; an empty body is valid):
+- `token` - the token value, typed instead of generated. See [Manual token value](#manual-token-value). Absent: Routerly generates one, as always.
+- `labels`: array of free-text labels shown next to the token in the dashboard
+- `scopes`: free-form scopes stored with the token. Routerly does
   not interpret them; they are yours for bookkeeping. The MCP server is
   authenticated by [personal MCP tokens](#personal-mcp-surface), not by these
   scopes
-- `tags` - arbitrary key-value metadata attached to the token (optional). Tags are included in every usage record created with this token.
-- `limits` - array of per-token spending limits (optional)
+- `tags` - arbitrary key-value metadata attached to the token. Tags are included in every usage record created with this token.
+- `expiresAt` - ISO date-time in the future; after it the token answers `401 token_expired`.
 
-**Response includes the token value in plain text - returned once only.** The response also includes the `labels`, `scopes`, and `tags` fields.
+Per-token model restrictions and spending limits are set afterwards with [Update token](#update-token).
+
+**Response `200`:** `{ "token": "<value>", "tokenInfo": { id, tokenSnippet, createdAt, labels?, scopes?, tags?, expiresAt?, revision } }`. **The token value is in plain text here and nowhere else**, typed or generated: no list, audit entry, log or change history carries it. The audit entry `token:create` records `routerId` and `source` (`manual` or `generated`).
+
+**Errors** (`{ error, message, fields }`): `400 validation_failed` (a field of the wrong type, `fields[].path` names it) · `400` one of the [manual value codes](#manual-token-value) · `409 token_taken` · `404` router not found · `403` insufficient permissions.
+
+### Manual token value
+
+`POST /api/routers/:id/tokens` and `POST /api/experiments/:id/tokens` accept an optional `token`. Spaces around it are removed; then the value must meet every rule below, checked in this order. The first rule it breaks answers `400` with its code, a fixed `message` and `fields: [{ "path": "token", "message": ... }]`; the value itself is never repeated in an answer.
+
+| Code | Rule |
+|---|---|
+| `token_invalid_chars` | Only `A-Z`, `a-z`, `0-9`, `_` and `-`. |
+| `token_prefix_required` | Starts with `sk-rt-` (case-sensitive). |
+| `token_prefix_reserved` | Does not start with a prefix of another credential: `sk-rt-mcp-`, `sk-rt-api-` (personal tokens), `sk-rt-mcpgw-` (MCP gateway secrets), `sk-rt-int-` (internal keys). The prefix decides how a bearer is authenticated. |
+| `token_too_long` | At most 128 characters in total. |
+| `token_too_short` | At least 32 characters after `sk-rt-`. |
+| `token_weak` | After `sk-rt-`: at least 10 different characters, no run of 6 or more equal or consecutive characters (`aaaaaa`, `abcdef`, `654321`), and an estimated Shannon entropy (bits per character x length) of at least 96 bits. |
+
+A valid value must also be unused: if any router or experiment token already holds it, the answer is `409 token_taken`, which does not say who holds it. A revoked (deleted) token frees its value. Uniqueness is checked against every stored token in constant time (SHA-256 of both values compared with `timingSafeEqual`, no early exit), and two creations of the same value at the same moment, on routers or experiments, are serialized: one gets `200`, the other `409`. Token authentication on `/v1/*` compares in constant time the same way.
+
+Without `token`, the value is generated (`sk-rt-` + 64 hex characters) and always meets these rules. The rules live in `@routerly/shared` (`routerTokenIssue`), so the CLI and the dashboard can check a value before sending it.
 
 ### Update token
 

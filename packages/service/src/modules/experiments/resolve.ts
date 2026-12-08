@@ -1,6 +1,7 @@
 import type { ExperimentConfig, ExperimentPickReason, ExperimentVariant, RouterConfig, RouterToken } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { touchLastUsed } from '../config/touch-last-used.js';
+import { findByToken } from '../tokens/router-token.js';
 import { pickVariant, type RotationInput } from './rotation.js';
 
 /**
@@ -14,17 +15,17 @@ export type ExperimentResolution =
   | { status: 'expired'; experiment: ExperimentConfig }
   | { status: 'misconfigured'; experiment: ExperimentConfig };
 
-/** Find the experiment owning this bearer, in the same plaintext way routers are matched. */
+/** Find the experiment owning this bearer, in constant time like routers (every stored token is compared). */
 export async function resolveExperimentByToken(
   incomingToken: string,
 ): Promise<{ experiment: ExperimentConfig; token: RouterToken } | null> {
   const experiments = await readConfig('experiments');
+  let hit: { experiment: ExperimentConfig; token: RouterToken } | null = null;
   for (const experiment of experiments) {
-    for (const token of experiment.tokens || []) {
-      if (token.token === incomingToken) return { experiment, token };
-    }
+    const token = findByToken(experiment.tokens ?? [], incomingToken);
+    if (token && !hit) hit = { experiment, token };
   }
-  return null;
+  return hit;
 }
 
 /**
@@ -57,7 +58,7 @@ export async function resolveExperimentRequest(
   const { variant, pick } = drawn;
 
   touchLastUsed('experiments', token.token, (experiments, at) => {
-    const entry = experiments.find(e => e.id === experiment.id)?.tokens?.find(t => t.token === token.token);
+    const entry = experiments.find(e => e.id === experiment.id)?.tokens?.find(t => t.id === token.id);
     if (!entry) return false;
     entry.lastUsedAt = at;
     return true;

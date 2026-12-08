@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { InjectOptions } from 'fastify'
-import type { McpAuthContext, McpManagementApi } from '@routerly/shared'
+import { INTERNAL_KEY_PREFIX, type McpAuthContext, type McpManagementApi } from '@routerly/shared'
 
 /**
  * In-process access to the management API for MCP tools (ROUT-1093).
@@ -12,7 +12,8 @@ import type { McpAuthContext, McpManagementApi } from '@routerly/shared'
  * presented from outside (where there is no such context) is simply unknown.
  */
 
-export const INTERNAL_KEY_PREFIX = 'sk-rt-int-'
+/** Defined in shared, where the router-token rule reserves it. */
+export { INTERNAL_KEY_PREFIX }
 
 /** `fastify.inject`, over HTTP the route's own instance and over stdio the server built at boot. */
 export type McpDispatch = (options: InjectOptions) => PromiseLike<{ statusCode: number; payload: string }>

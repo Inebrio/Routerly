@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { ExperimentConfig, ExperimentVariant, Permission, RouterToken } from '@routerly/shared';
@@ -8,6 +8,8 @@ import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
 import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from '../experiments/metrics.js';
+import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
+import { validationFailedBody } from './schemas.js';
 
 // ── Route-local auth helpers (mirrors api.ts/profiles.ts; no shared route-helper module exists) ──
 
@@ -65,8 +67,7 @@ function toVariant(v: { id?: string | undefined; routerId: string; name?: string
   };
 }
 
-function newToken(): RouterToken {
-  const raw = `sk-rt-${randomBytes(32).toString('hex')}`;
+function newToken(raw = generateRouterToken()): RouterToken {
   return { id: randomUUID(), token: raw, tokenSnippet: raw.substring(0, 10), createdAt: new Date().toISOString() };
 }
 
@@ -110,6 +111,9 @@ const patchSchema = z.object({
   judge: judgeSchema.optional(),
   minSamplesPerVariant: z.number().int().min(1).optional(),
 }).refine(b => Object.keys(b).length > 0, { message: 'At least one field must be provided' });
+
+/** Manual value (ROUT-1313); absent = generated. Outer spaces are not part of a token. */
+const createTokenSchema = z.object({ token: z.string().trim().optional() });
 
 // ── Routes ─────────────────────────────────────────────────────────────────────
 
@@ -214,12 +218,18 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(mask(saved.find(e => e.id === req.params.id)!));
   });
 
-  fastify.post<{ Params: { id: string } }>('/api/experiments/:id/tokens', async (req, reply) => {
+  fastify.post<{ Params: { id: string }; Body: unknown }>('/api/experiments/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'experiments:manage', reply)) return;
-    const token = newToken();
-    const saved = await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] })));
+    const parsed = createTokenSchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token', parsed.error));
+    const issued = await issueRouterToken(parsed.data.token, async (raw) => {
+      const token = newToken(raw);
+      return { token, saved: await editExperiments((list) => changeExperiment(list, req.params.id, (e) => ({ ...e, tokens: [...e.tokens, token] }))) };
+    });
+    if (!issued.ok) return reply.status(issued.status).send(issued.body);
+    const { token, saved } = issued.saved;
     if (saved instanceof ConfigUpdateAbort) return reply.status(saved.status).send(saved.body);
-    audit(req, 'experiment:token:create', 'success', { id: req.params.id });
+    audit(req, 'experiment:token:create', 'success', { id: req.params.id, source: parsed.data.token === undefined ? 'generated' : 'manual' });
     return reply.send({ token: token.token, tokenInfo: { ...token, token: undefined } });
   });
 
