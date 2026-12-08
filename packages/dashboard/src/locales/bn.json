@@ -748,6 +748,7 @@
         "cacheTtl": "ক্যাশের মেয়াদ",
         "contextTokens": "ক্যাশে থাকা প্রসঙ্গ (টোকেন)",
         "strength": "শক্তি",
+        "unpaidRewrite": "পুনর্লিখনের অপরিশোধিত অংশ",
         "rewriteCost": "প্রসঙ্গ আবার লেখার খরচ",
         "expectedSaving": "প্রত্যাশিত সাশ্রয়",
         "switchWorthwhile": "বদলানো লাভজনক"

@@ -748,6 +748,7 @@
         "cacheTtl": "Cachens varaktighet",
         "contextTokens": "Kontext i cachen (tokens)",
         "strength": "Styrka",
+        "unpaidRewrite": "Omskrivning som inte tjänas in",
         "rewriteCost": "Kostnad för att skriva om kontexten",
         "expectedSaving": "Förväntad besparing",
         "switchWorthwhile": "Byte lönar sig"

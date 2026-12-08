@@ -748,6 +748,7 @@
         "cacheTtl": "کیش کی مدت",
         "contextTokens": "کیش میں سیاق (ٹوکن)",
         "strength": "طاقت",
+        "unpaidRewrite": "غیر وصول شدہ دوبارہ تحریر",
         "rewriteCost": "سیاق دوبارہ لکھنے کی لاگت",
         "expectedSaving": "متوقع بچت",
         "switchWorthwhile": "تبدیلی فائدہ مند ہے"

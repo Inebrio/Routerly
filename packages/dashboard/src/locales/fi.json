@@ -748,6 +748,7 @@
         "cacheTtl": "Välimuistin kesto",
         "contextTokens": "Konteksti välimuistissa (tokenia)",
         "strength": "Voima",
+        "unpaidRewrite": "Takaisin maksamaton uudelleenkirjoitus",
         "rewriteCost": "Kontekstin uudelleenkirjoittamisen kustannus",
         "expectedSaving": "Odotettu säästö",
         "switchWorthwhile": "Vaihto kannattaa"

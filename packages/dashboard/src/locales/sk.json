@@ -748,6 +748,7 @@
         "cacheTtl": "Trvanie vyrovnávacej pamäte",
         "contextTokens": "Kontext vo vyrovnávacej pamäti (tokeny)",
         "strength": "Sila",
+        "unpaidRewrite": "Nesplatené prepísanie",
         "rewriteCost": "Náklady na prepísanie kontextu",
         "expectedSaving": "Očakávaná úspora",
         "switchWorthwhile": "Zmena sa oplatí"

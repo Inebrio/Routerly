@@ -748,6 +748,7 @@
         "cacheTtl": "Срок кэша",
         "contextTokens": "Контекст в кэше (токены)",
         "strength": "Сила",
+        "unpaidRewrite": "Неокупаемая перезапись",
         "rewriteCost": "Стоимость перезаписи контекста",
         "expectedSaving": "Ожидаемая экономия",
         "switchWorthwhile": "Смена выгодна"

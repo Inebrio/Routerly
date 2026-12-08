@@ -748,6 +748,7 @@
         "cacheTtl": "કેશનો સમયગાળો",
         "contextTokens": "કેશમાંનો સંદર્ભ (ટોકન)",
         "strength": "શક્તિ",
+        "unpaidRewrite": "ન વસૂલાયેલું ફરી લખાણ",
         "rewriteCost": "સંદર્ભ ફરી લખવાનો ખર્ચ",
         "expectedSaving": "અપેક્ષિત બચત",
         "switchWorthwhile": "બદલવું યોગ્ય"

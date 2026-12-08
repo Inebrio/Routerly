@@ -748,6 +748,7 @@
         "cacheTtl": "Durata della cache",
         "contextTokens": "Contesto in cache (token)",
         "strength": "Forza",
+        "unpaidRewrite": "Riscrittura non ripagata",
         "rewriteCost": "Costo di riscrittura del contesto",
         "expectedSaving": "Risparmio atteso",
         "switchWorthwhile": "Cambio conveniente"

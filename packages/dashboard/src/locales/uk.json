@@ -748,6 +748,7 @@
         "cacheTtl": "Тривалість кешу",
         "contextTokens": "Контекст у кеші (токени)",
         "strength": "Сила",
+        "unpaidRewrite": "Неокупний перезапис",
         "rewriteCost": "Вартість перезапису контексту",
         "expectedSaving": "Очікувана економія",
         "switchWorthwhile": "Зміна вигідна"

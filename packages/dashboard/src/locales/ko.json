@@ -748,6 +748,7 @@
         "cacheTtl": "캐시 기간",
         "contextTokens": "캐시된 컨텍스트(토큰)",
         "strength": "강도",
+        "unpaidRewrite": "회수되지 않는 재작성",
         "rewriteCost": "컨텍스트 재작성 비용",
         "expectedSaving": "예상 절약",
         "switchWorthwhile": "전환할 가치 있음"

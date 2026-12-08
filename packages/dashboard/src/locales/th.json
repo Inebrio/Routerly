@@ -748,6 +748,7 @@
         "cacheTtl": "ระยะเวลาแคช",
         "contextTokens": "บริบทในแคช (โทเค็น)",
         "strength": "ความแรง",
+        "unpaidRewrite": "การเขียนใหม่ที่ยังไม่คุ้มทุน",
         "rewriteCost": "ต้นทุนการเขียนบริบทใหม่",
         "expectedSaving": "การประหยัดที่คาดไว้",
         "switchWorthwhile": "คุ้มที่จะเปลี่ยน"

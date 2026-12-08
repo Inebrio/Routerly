@@ -748,6 +748,7 @@
         "cacheTtl": "Gyorsítótár időtartama",
         "contextTokens": "Gyorsítótárban lévő kontextus (token)",
         "strength": "Erő",
+        "unpaidRewrite": "Meg nem térülő újraírás",
         "rewriteCost": "A kontextus újraírásának költsége",
         "expectedSaving": "Várt megtakarítás",
         "switchWorthwhile": "Megéri váltani"

@@ -748,6 +748,7 @@
         "cacheTtl": "مدت حافظهٔ نهان",
         "contextTokens": "زمینه در حافظهٔ نهان (توکن)",
         "strength": "قدرت",
+        "unpaidRewrite": "بازنویسیِ جبران‌نشده",
         "rewriteCost": "هزینهٔ بازنویسی زمینه",
         "expectedSaving": "صرفه‌جویی مورد انتظار",
         "switchWorthwhile": "تغییر به‌صرفه است"

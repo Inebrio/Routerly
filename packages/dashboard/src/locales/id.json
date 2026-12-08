@@ -748,6 +748,7 @@
         "cacheTtl": "Durasi cache",
         "contextTokens": "Konteks di cache (token)",
         "strength": "Kekuatan",
+        "unpaidRewrite": "Penulisan ulang yang belum tertutup",
         "rewriteCost": "Biaya menulis ulang konteks",
         "expectedSaving": "Penghematan yang diharapkan",
         "switchWorthwhile": "Layak diganti"

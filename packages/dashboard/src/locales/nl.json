@@ -748,6 +748,7 @@
         "cacheTtl": "Cacheduur",
         "contextTokens": "Context in cache (tokens)",
         "strength": "Sterkte",
+        "unpaidRewrite": "Niet terugverdiende herschrijving",
         "rewriteCost": "Kosten van het herschrijven van de context",
         "expectedSaving": "Verwachte besparing",
         "switchWorthwhile": "Wisselen loont"
