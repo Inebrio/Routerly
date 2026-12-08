@@ -535,7 +535,7 @@ describe('routePreviewTool', () => {
 
 
 // GET /api/usage?cacheQuota=1 as the management client sees it (ROUT-1260): the tools pass its block on unchanged.
-// usageAlerts (ROUT-1275) travels in the same block to get_usage_summary and get_router_metrics.
+// usageAlerts (ROUT-1275) travels in the same block to get_usage_summary and get_metrics_snapshot.
 const CQ = { total: { hitRate: null, quotaShare: null }, byRouter: {}, byModel: {}, usageAlerts: { 'proj-1': { quotaRate: { enabled: true, threshold: 500, value: 585, exceeded: true } } } }
 const cqApi = { request: vi.fn(async () => ({ status: 200, body: { summary: {}, cacheQuota: CQ } })) }
 

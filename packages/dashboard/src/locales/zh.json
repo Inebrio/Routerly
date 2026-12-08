@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "模式",
         "modes": {
-          "score": "仅评分",
           "always": "始终",
           "savings": "节省"
         },
         "modeHint": {
-          "score": "为缓存中的模型提供优势；其权重为策略在列表中的位置。",
           "always": "在缓存有效期间，让对话保持在为其提供服务的模型上。",
           "savings": "仅当预期节省足以抵消重写上下文的成本时才切换模型。"
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "惯性设置无效。",
           "notAnInteger": "{{field}} 必须是整数。",
-          "invalidMode": "请从列出的模式中选择一个。"
+          "invalidMode": "请从列出的模式中选择一个。",
+          "modeRequired": "请选择一种模式以启用该策略。"
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "应用于",
@@ -748,6 +754,7 @@
         "cacheTtl": "缓存时长",
         "contextTokens": "缓存中的上下文（token）",
         "strength": "强度",
+        "unpaidRewrite": "未回本的重写",
         "rewriteCost": "重写上下文的成本",
         "expectedSaving": "预计节省",
         "switchWorthwhile": "值得切换"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "没有可用的决策模型。请在“模型”中添加一个。"
     },
     "clear": "清除",
+    "closePanel": "关闭面板",
     "sortable": {
       "drag": "拖动以重新排序",
       "moveUp": "将项目 {{n}} 上移",
@@ -1109,7 +1117,6 @@
       "tokens": "访问令牌"
     },
     "notifications": {
-      "close": "关闭",
       "refresh": "刷新",
       "clear": "清除",
       "empty": "未找到通知。",
@@ -1551,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "预算 - 配额消耗过高",
-        "quotaRateExceeded": "配额速率超限",
+        "quotaRateExceeded": "最近 60 分钟的配额令牌",
         "cacheWritesExceeded": "缓存写入超限"
       },
       "removeChannelTooltip": "删除频道",
@@ -2800,7 +2807,9 @@
       },
       "status": {
         "enabled": "已启用",
-        "disabled": "已禁用"
+        "disabled": "已禁用",
+        "paused": "暂停至 {{time}}",
+        "modelsPaused": "模型暂停至 {{time}}"
       },
       "actions": {
         "models": "模型",
@@ -2914,15 +2923,8 @@
         "remove": "移除",
         "add": "添加一个窗口",
         "live": {
-          "title": "当前读数",
-          "desc": "Routerly 现在对每个窗口使用的读数，基于上面的来源。若数值过时，表示首选来源已过期，随后一个来源给出响应。",
           "loading": "正在加载读数...",
           "error": "无法加载读数。",
-          "empty": "尚无已知窗口：未看到上限头信息、未声明任何项，且无提供商窗口的模型上限。",
-          "window": "窗口",
-          "usage": "已用 / 上限",
-          "remaining": "剩余",
-          "resets": "重置",
           "source": "来源",
           "stale": "过时",
           "unit_percent": "%",
@@ -2954,7 +2956,8 @@
             "price": "来自模型价格",
             "unknown": "无价格且未设置"
           }
-        }
+        },
+        "readingsMoved": "当前读数以及因提供商限额导致的暂停显示在<pageLink>连接页面</pageLink>上。"
       },
       "copilot": {
         "termsNote": "非官方集成：Copilot API 没有公开文档。请确认你的订阅方案和组织政策允许通过网关使用。一个 Copilot 许可仅限一人使用。",
@@ -3005,6 +3008,25 @@
     },
     "detail": {
       "notFound": "未找到连接。"
+    },
+    "quota": {
+      "title": "配额",
+      "desc": "Routerly 当前为此连接的每个提供商窗口读取的值。",
+      "empty": "暂无读数：尚未收到限额标头，也没有声明任何值。",
+      "usedPercent": "已用 {{percent}}%",
+      "usedOf": "{{used}} / {{limit}} {{unit}}（{{percent}}%）",
+      "usedOnly": "已用 {{used}} {{unit}}",
+      "remaining": "剩余 {{value}}",
+      "resets": "{{time}} 重置",
+      "pause": {
+        "connection": "因提供商限额暂停至 {{time}}。",
+        "models": "因提供商限额，模型暂停至 {{time}}：{{models}}。",
+        "window": "窗口：{{window}}",
+        "source": "来源：{{source}}",
+        "resume": "立即恢复",
+        "confirm": "现在结束 {{label}} 的暂停吗？如果提供商限额仍已达到，下一次调用会被拒绝，暂停将重新开始。",
+        "resumeFailed": "无法恢复连接。"
+      }
     }
   },
   "models": {

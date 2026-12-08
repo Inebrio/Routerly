@@ -166,8 +166,11 @@ List all configured provider connections.
 - **Label** - unique name of the connection
 - **Endpoint** - custom endpoint, or `-` if using the provider default
 - **Enabled** - `yes` / `no`
+- **Catalog sync** - catalog sync setting
+- **Quota** - one line per quota window: `<window> <used>` (a percentage, or `used/limit <unit>` for `requests`, `tokens`...) and `· reset <local time>`; `no reading` when no window is known (never 0%)
+- **Paused until** - end of the provider-limit pause in local time, `(models: n)` when only some models are paused, `-` when not paused, `unknown` when the resilience module is off
 
-Credentials are never printed, in the table or in `--json` output.
+The command reads `GET /api/connections?quota=1`. `--json` prints that array (with `windows` and `pause`, the API field names). Credentials are never printed, in the table or in `--json` output.
 
 ```bash
 routerly connections list
@@ -287,7 +290,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`header | declared | measured`) and a `(stale)` marker; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models (requires resilience:manage)`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `pause`). See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -912,7 +915,7 @@ List all routing policies with their priority order, enabled status, and configu
 
 Enable a policy type (adds it to the stack if not present). Optionally pass `--config <json>` for policy-specific settings.
 
-Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`), `inertia` (config `{"ttlMinutes":5,"fullStrengthTokens":100000,"expectedCalls":1}`, checked like `window-pacing`; see [routing concepts](../concepts/routing.md#inertia))
+Available types: `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-first`, `quota-reserve` (config `{"reservePercent":20}`; priority routers are set with `router edit --quota-priority`), `inertia` (config `{"mode":"always"}` or `{"mode":"savings","expectedCalls":3}`: `mode` is required when the policy is enabled, `ttlMinutes`, `fullStrengthTokens` and `expectedCalls` optional; checked like `window-pacing`; see [routing concepts](../concepts/routing.md#inertia))
 
 The `decision` policy needs `mode` (`models` or `intents`) and `model` (a decision model); mode `intents` also needs `intents` (name → `examples` and `candidate_models`). See [routing policies](../concepts/routing.md#decision). `policy list` and `router show` print its models, reserves and the threshold in force (`minConfidence=0.6 (default)` when not set), and the intents as `intents=<name> (<n> examples) -> <models>`. An invalid config is refused with the field that is wrong.
 
@@ -2068,14 +2071,16 @@ routerly resilience reset [options]
 |--------|-------------|
 | `--level <level>` | Resilience level: `connection` or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
+| `--include-models` | With `--level connection`: also end the provider-limit pauses of the connection's models (a model lockout of another cause stays; the connection itself is reset as without the flag); prints `Model pauses ended: a, b`. Refused before any call with another level |
 
-Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
+Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). A pause the provider declared (term source `provider` or `retry-after`) is kept across restarts in [`data/provider-limits.json`](../reference/config-files.md#data-provider-limits); the reset removes it there too, so it does not come back after a restart. Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 
 Examples:
 
 ```
 routerly resilience reset
 routerly resilience reset --level connection --id openai
+routerly resilience reset --level connection --id c1 --include-models
 routerly resilience reset --level model --id gpt-4
 ```
 
@@ -2086,7 +2091,7 @@ routerly resilience reset --level model --id gpt-4
 (or `✓ Reset all resilience state.` when both flags are omitted)
 
 **Error cases:**
-- Only one of `--level`/`--id` provided: `API error 400: Invalid resilience reset body`
+- Only one of `--level`/`--id` provided: `API error 400: Invalid resilience reset body: level and id must both be provided together, or both omitted`
 
 Requires `resilience:manage` permission.
 
@@ -2261,7 +2266,7 @@ routerly profiles policy enable <profile> <type> [--config <json>]
 
 Enable one routing policy of a user routing profile: the policy is added to the profile's policies when not configured, otherwise it is turned on. `--config <json>` replaces the stored settings of the policy; without it the stored settings (if any) are kept. The policy types and configs are the same as [`routerly router routing policy`](#routerly-router-routing-policy-enable-router-type): `health`, `context`, `capability`, `budget-remaining`, `window-pacing`, `rate-limit`, `llm`, `performance`, `fairness`, `cheapest`, `semantic-intent`, `decision`, `model-preference`, `quota-first`, `quota-reserve`, `inertia` (fields and defaults: [routing concepts](../concepts/routing.md)).
 
-The `inertia` and `window-pacing` configs are checked field by field before the write with the same validators as the API: an unknown key or a value out of range prints `Error: Invalid policy config: config.mode: mode must be one of always, savings` (or `config.gain: gain must be between 0.1 and 10`) and exits 1 without saving. The other types are validated by the profile route on save.
+The `inertia` and `window-pacing` configs are checked field by field before the write with the same validators as the API: an unknown key or a value out of range prints `Error: Invalid policy config: config.mode: mode must be one of always, savings` (or `config.gain: gain must be between 0.1 and 10`) and exits 1 without saving. An enabled `inertia` entry without `mode` (a `--config` without it, or re-enabling a stored entry that has none) prints `Error: Invalid policy config: config.mode: mode is required when the policy is enabled: always or savings` and exits 1 without saving; the same check runs on `router routing policy enable|disable`, and a change to another policy is refused while the list holds an enabled inertia without mode (`inertia config.mode: ...`). The other types are validated by the profile route on save.
 
 Built-in profiles cannot be changed: the command refuses before any write and points to `routerly profiles clone`. A profile that is not of kind `routing` is refused too.
 
@@ -3488,6 +3493,16 @@ before/after plan, then applies it.
 | `--yes` | Skip the consent prompt without supplying `--token` (a new token is still minted) |
 | `--json` | Output `{ plan, applied, validated }` as JSON instead of the human-readable plan |
 
+**Gateway address:** the base URL written into the file (and into the manual
+steps) is the one the service reports in `GET /api/clients`, the same as
+`clients endpoints`: the configured Public URL, or, when it is empty, the
+address the CLI used to reach the service. If that route is unavailable
+(404, 5xx, network error) the login URL is used and a warning is printed; a
+401/403 stops the command without writing anything. When the address is a
+loopback (`localhost`, `127.x`, `::1`) a warning on stderr suggests
+`routerly service configure --public-url <url>`, because clients on other
+machines cannot reach it.
+
 **Mint vs. `--token`:** by default `configure` mints a brand-new router
 token via `POST /api/routers/:id/tokens` and asks for confirmation first
 (`Mint a new Routerly token for router "…" to configure …?`). Pass an
@@ -4012,7 +4027,7 @@ The **HTTP** column shows the HTTP status of a failed call (the provider's, or t
 
 **Cache read** and **Cache write** are the parts of **In tokens** the provider read from and wrote to its prompt cache, priced at the model's cache read and cache write prices: they explain why a call with a cache hit costs less than its input tokens suggest. A reported zero reads `0`; `n/a` when the provider did not report them. `--json` also carries `uncachedInputTokens` and `taskId` (the same on every round of a tool loop).
 
-The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls, `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
+The table has a **Type** column showing what each call asked for and a **Caller** column showing who made it: `completion` for what a client asked for, `routing` for the router's own decision calls (with what it decided for when the record says it: `routing (llm)`, `routing (call-config)`, `routing (decision)`, `routing (semantic-intent)`, `routing (ranking)`), `guardrail` for security-rule calls, `judge` for experiment judges. Records written before 0.4.0 carry neither field and are shown as `Chat` / `completion`, which is what the gateway tracked at the time.
 
 A call of an accessory request carries its kind in the Type column (`Chat [Classifier]`). `report timeline` marks the request the same way, and `report usage` adds a line counting the accessory records of the period (`Accessory — Classifier: 4  |  Title: 2`), counted before `--auxiliary` is applied.
 
@@ -4184,7 +4199,7 @@ routerly report timeline [id] [options]
 | `--limit <n>` | Requests to show (default 20, max 200) |
 | `--json` | Output the API response |
 
-Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order and, below them, one `Quota model chosen` line when the router [picked a quota model](../concepts/routing.md#quota-models-last-quotalastresort) (the model, the quota and why), one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking), one `Effort adjusted` line for each time the effort of a call with tools was [changed or retried](../reference/provider-compatibility.md#openai), one `Cache rewrite` line for each time the compactor rewrote the part a provider with [prompt cache](../concepts/optimizers.md#prompt-cache) had already received (the model and the tokens before and after) and one `Optimizer <id> skipped to keep the prompt cache` line for each step held back to protect it; under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
+Requests still being served come first, with the outcome column reading `in progress (<step>)`. The footer line gives the totals for every matching request (MCP tool calls and proxy routes are counted as events, not as requests, and the footer says how many it left out); its cost follows `report usage` (successful calls only) and reads `cost unknown` when no call has a known price. A request whose client dropped a stream before the end shows `client disconnected` next to its outcome (the provider call completed and is billed, so outcome and cost are unchanged). A request answered by a [quota model](../concepts/routing.md#quota-models-last-quotalastresort) after a fallback reads `(quota fallback)` in the Attempts column instead of `(fallback)`. With an `id` (first column of the list) the command prints that request's events in order (a routing call says in the Detail column what it decided for, `purpose llm`, `purpose call-config`, and `reserve N` when a reserve model made it) and, below them, one `Quota model chosen` line when the router [picked a quota model](../concepts/routing.md#quota-models-last-quotalastresort) (the model, the quota and why), one `Fallback:` line for each decision of the [fallback strategy](../concepts/routing.md#fallback-strategies) (the model that failed, why, what happened next, `fallback onto a quota model` when that is where it went) one `Thinking off` line for each time the [reasoning mode was turned off](../reference/provider-compatibility.md#3-reasoning--thinking), one `Effort adjusted` line for each time the effort of a call with tools was [changed or retried](../reference/provider-compatibility.md#openai), one `Cache rewrite` line for each time the compactor rewrote the part a provider with [prompt cache](../concepts/optimizers.md#prompt-cache) had already received (the model and the tokens before and after) and one `Optimizer <id> skipped to keep the prompt cache` line for each step held back to protect it; under an Orchestrator each line starts with the candidate Router's name. An unknown `--kind` exits 1 with the accepted values. Needs `report:read`; see [API: Timeline](../api/management.md#timeline).
 
 ```bash
 routerly report timeline --kind attempt --outcome error

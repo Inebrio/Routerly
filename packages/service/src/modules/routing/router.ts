@@ -6,6 +6,7 @@ import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerCh
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable, isDeclaredPause, type ResilienceExclusion } from '../resilience/filter.js';
+import { RoutingExhaustedError } from './exhausted.js';
 import { ProviderLimitPausedError, retryAfterSeconds, type PausedCandidate } from '../resilience/provider-pause.js';
 import type { CandidateModel } from './policies/types.js';
 import { contextPolicy } from './policies/context.js';
@@ -639,7 +640,7 @@ export async function scoreCandidates(
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(type === 'llm' && inertiaPolicyEntry ? { inertia: { config: inertiaPolicyEntry.config } } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
-        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
+        return { type, weight, routing: out.routing, excludes: out.excludes ?? [], ...(out.excludedUntil ? { excludedUntil: out.excludedUntil } : {}), yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
@@ -758,7 +759,13 @@ export async function scoreCandidates(
   if (scoringCandidates.length === 0) {
     // Message `all_models_excluded_by_policies` is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error(`all_models_excluded_by_policies${guardSuffix}`);
+    // A model is back with time only when every policy that excluded it says when (ROUT-1001).
+    const recoverAt: number[] = [];
+    for (const [id, types] of excludeReasons) {
+      const untils = types.map(t => policyResults.find(r => r.type === t && r.excludes.includes(id))?.excludedUntil?.[id]);
+      if (untils.every((u): u is number => u !== undefined)) recoverAt.push(Math.max(...untils));
+    }
+    throw new RoutingExhaustedError(`all_models_excluded_by_policies${guardSuffix}`, resilienceExcluded, Object.fromEntries(excludeReasons), recoverAt);
   }
 
   const scoringIds = new Set(scoringCandidates.map(c => c.model.id));

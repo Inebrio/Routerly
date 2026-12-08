@@ -124,6 +124,8 @@ interface UsageResponse {
     /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
     errorStatus?: number;
     callType?: string;
+    /** Routing calls only: what the call decided for (ROUT-1000). */
+    purpose?: string;
     requestType?: string;
     /** Set when a passthrough exception rule picked the model. */
     routedBy?: 'exception';
@@ -258,7 +260,7 @@ function printTimelineEvents(events: TimelineEvent[]): string {
   for (const e of events) {
     const base = e.blockedBy ? `blocked by ${e.blockedBy}` : e.errorMessage ?? (e.status !== undefined ? `HTTP ${e.status}` : '');
     const reserve = e.routingReserve ? `reserve ${e.routingReserve}` : '';
-    const detail = [base, reserve, e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
+    const detail = [e.purpose ? `purpose ${e.purpose}` : '', reserve, base, e.clientAborted ? 'client disconnected' : ''].filter(Boolean).join(' · ');
     table.push([
       new Date(e.timestamp).toLocaleTimeString(),
       e.kind,
@@ -736,7 +738,7 @@ Examples:
             // Records written before requestType existed were all chat calls.
             `${requestTypeLabel((r.requestType ?? 'chat') as RequestType)}${auxiliaryMark(r.auxiliary)}`,
             // Same for callType: back then everything tracked was a completion.
-            r.callType ?? 'completion',
+            r.purpose ? `${r.callType} (${r.purpose})` : r.callType ?? 'completion',
             r.tokensUnknown ? 'n/a' : r.inputTokens,
             r.cachedInputTokens ?? 'n/a',
             r.cacheCreationInputTokens ?? 'n/a',

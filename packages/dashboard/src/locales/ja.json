@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "モード",
         "modes": {
-          "score": "スコアのみ",
           "always": "常に",
           "savings": "節約"
         },
         "modeHint": {
-          "score": "キャッシュ内のモデルに優位を与えます。重みはリスト内のポリシーの位置です。",
           "always": "キャッシュが有効な間、会話を応答したモデルに留めます。",
           "savings": "期待される節約がコンテキストの再書き込みを上回るときだけモデルを切り替えます。"
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "慣性の設定が無効です。",
           "notAnInteger": "{{field}} は整数でなければなりません。",
-          "invalidMode": "一覧のモードから選んでください。"
+          "invalidMode": "一覧のモードから選んでください。",
+          "modeRequired": "ポリシーを有効にするにはモードを選択してください。"
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "に適用",
@@ -748,6 +754,7 @@
         "cacheTtl": "キャッシュの期間",
         "contextTokens": "キャッシュ内のコンテキスト（トークン）",
         "strength": "強度",
+        "unpaidRewrite": "回収できない再書き込み",
         "rewriteCost": "コンテキスト再書き込みのコスト",
         "expectedSaving": "期待される節約",
         "switchWorthwhile": "切り替える価値あり"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "意思決定モデルがありません。モデルで追加してください。"
     },
     "clear": "クリア",
+    "closePanel": "パネルを閉じる",
     "sortable": {
       "drag": "ドラッグして並べ替え",
       "moveUp": "アイテム{{n}}を上に移動",
@@ -1109,7 +1117,6 @@
       "tokens": "アクセストークン"
     },
     "notifications": {
-      "close": "閉じる",
       "refresh": "更新",
       "clear": "削除",
       "empty": "通知が見つかりません。",
@@ -1551,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
-        "quotaRateExceeded": "予算 – クォータのペース超過",
+        "quotaRateExceeded": "予算 – 直近 60 分のクォータトークン",
         "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
       },
       "removeChannelTooltip": "チャネルを削除",
@@ -2800,7 +2807,9 @@
       },
       "status": {
         "enabled": "有効",
-        "disabled": "無効"
+        "disabled": "無効",
+        "paused": "{{time}} まで一時停止",
+        "modelsPaused": "{{time}} までモデル一時停止"
       },
       "actions": {
         "models": "モデル",
@@ -2914,17 +2923,10 @@
         "remove": "削除",
         "add": "ウィンドウを追加",
         "live": {
-          "title": "現在の読み取り",
-          "desc": "上記のソースの後、各ウィンドウに対して Routerly が現在使用している値。古い値は、優先ソースが期限切れとなり、次のソースが応答したことを意味します。",
           "loading": "読み取り中...",
           "error": "読み取りを取得できませんでした。",
-          "empty": "まだウィンドウが不明です。上限ヘッダが検出されていません。宣言されたものがなく、プロバイダのウィンドウによるモデル上限もありません。",
-          "window": "ウィンドウ",
-          "usage": "使用量 / 上限",
-          "remaining": "残り",
-          "resets": "リセット",
           "source": "ソース",
-          "stale": "期限切れ",
+          "stale": "未更新",
           "unit_percent": "%",
           "unit_requests": "リクエスト",
           "unit_tokens": "トークン",
@@ -2954,7 +2956,8 @@
             "price": "モデル価格から",
             "unknown": "価格がなく、設定もされていません"
           }
-        }
+        },
+        "readingsMoved": "現在の読み取り値とプロバイダー制限による一時停止は<pageLink>接続ページ</pageLink>にあります。"
       },
       "copilot": {
         "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
@@ -3005,6 +3008,25 @@
     },
     "detail": {
       "notFound": "接続が見つかりません。"
+    },
+    "quota": {
+      "title": "クォータ",
+      "desc": "この接続のプロバイダーの各ウィンドウについて、Routerly が現在読み取っている値です。",
+      "empty": "読み取り値はありません: 制限ヘッダーをまだ受信しておらず、宣言もありません。",
+      "usedPercent": "{{percent}}% 使用",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} 使用",
+      "remaining": "残り {{value}}",
+      "resets": "{{time}} にリセット",
+      "pause": {
+        "connection": "プロバイダーの制限により {{time}} まで一時停止中です。",
+        "models": "プロバイダーの制限により {{time}} までモデルが一時停止中です: {{models}}。",
+        "window": "ウィンドウ: {{window}}",
+        "source": "ソース: {{source}}",
+        "resume": "今すぐ再開",
+        "confirm": "{{label}} の一時停止を今すぐ終了しますか? プロバイダーの制限にまだ達している場合、次の呼び出しは拒否され、一時停止が再び始まります。",
+        "resumeFailed": "接続を再開できませんでした。"
+      }
     }
   },
   "models": {

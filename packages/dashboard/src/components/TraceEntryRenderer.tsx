@@ -8,7 +8,7 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 
 import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
-import { policyLabel } from './RoutingPoliciesEditor';
+import { policyLabel, routingPurposeLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
 import { formatCallCost, formatDuration } from '../utils/traceUtils';
 import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
@@ -283,7 +283,7 @@ function FallbackBox({ details: d }: { details: any }) {
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
 const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider',
-  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
+  'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'unpaidRewrite', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
 
@@ -309,6 +309,8 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
   if (detail.ttlSeconds != null) items.push([d('cacheTtl'), formatDuration(Number(detail.ttlSeconds) * 1000)]);
   if (detail.contextTokens != null) items.push([d('contextTokens'), Number(detail.contextTokens).toLocaleString(i18n.language)]);
   if (detail.strength != null) items.push([d('strength'), PCT(detail.strength)]);
+  // Share of the rewrite the saving leaves unpaid (ROUT-1053): with the strength it gives the point.
+  if (detail.unpaidRewrite != null) items.push([d('unpaidRewrite'), PCT(detail.unpaidRewrite)]);
   if (detail.rewriteCost != null) items.push([d('rewriteCost'), formatBudgetUsd(Number(detail.rewriteCost))]);
   if (detail.expectedSaving != null) items.push([d('expectedSaving'), formatBudgetUsd(Number(detail.expectedSaving))]);
   if (detail.switchWorthwhile != null) items.push([d('switchWorthwhile'), t(`common.routingPolicies.settings.${detail.switchWorthwhile === true ? 'yes' : 'no'}`)]);
@@ -349,6 +351,8 @@ const FACT_LABEL_KEYS: Record<string, string> = {
   excludes: 'common.trace.auxiliary.leftOut', demotes: 'common.trace.quota.demotesTitle',
   callType: 'usage.record.fields.callType', stream: 'common.trace.fact.stream', messageCount: 'common.trace.fact.messages',
   maxTokens: 'common.trace.fact.maxTokens', temperature: 'common.trace.fact.temperature',
+  // What a routing call decided for (ROUT-1000): two routing calls to the same model in one request are told apart by it.
+  purpose: 'usage.summary.routingCalls.purpose',
   inputTokens: 'usage.record.fields.inputTokens', cachedInputTokens: 'usage.record.fields.cacheRead', cacheCreationInputTokens: 'usage.record.fields.cacheWrite',
   outputTokens: 'usage.record.fields.outputTokens', latencyMs: 'usage.record.fields.latency', ttftMs: 'usage.record.fields.ttft',
   tokensPerSec: 'usage.record.fields.tokensPerSec', inputCostUsd: 'common.trace.fact.inputCost', outputCostUsd: 'common.trace.fact.outputCost',
@@ -366,7 +370,7 @@ function DetailFacts({ data, omit = [] }: { data: unknown; omit?: string[] }) {
       ? [t('usage.record.fields.totalTokens'), t('usage.record.sections.tokensUnknown')]
       : [
         FACT_LABEL_KEYS[k] ? t(FACT_LABEL_KEYS[k]) : k,
-        typeof v === 'object' ? JSON.stringify(v) : String(v),
+        k === 'purpose' ? routingPurposeLabel(t, String(v)) : typeof v === 'object' ? JSON.stringify(v) : String(v),
       ]);
   return items.length > 0 ? <Facts items={items} /> : null;
 }
@@ -1476,6 +1480,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           <Box color={color} title={t('common.trace.decisionCall')} badge={<Pill text={t(`callConfig.trace.attemptStatus.${status}`)} color={color} />}>
             <Facts items={[
               ...(e.details?.model ? [[t('common.trace.model'), String(e.details.model)] as [string, React.ReactNode]] : []),
+              ...(e.details?.purpose ? [[t('usage.summary.routingCalls.purpose'), routingPurposeLabel(t, String(e.details.purpose))] as [string, React.ReactNode]] : []),
               ...(e.details?.latencyMs != null ? [[t('usage.record.fields.latency'), t('common.trace.ms', { value: String(e.details.latencyMs) })] as [string, React.ReactNode]] : []),
               ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
               ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),

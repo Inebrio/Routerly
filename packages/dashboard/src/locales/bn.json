@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "মোড",
         "modes": {
-          "score": "শুধু স্কোর",
           "always": "সবসময়",
           "savings": "সাশ্রয়"
         },
         "modeHint": {
-          "score": "ক্যাশে থাকা মডেলকে সুবিধা দেয়; এর ওজন হলো তালিকায় নীতির অবস্থান।",
           "always": "ক্যাশ বৈধ থাকা পর্যন্ত কথোপকথনকে সেই মডেলেই রাখে যে এটির উত্তর দিয়েছে।",
           "savings": "প্রত্যাশিত সাশ্রয় প্রসঙ্গ আবার লেখার খরচ মেটালে তবেই মডেল বদলায়।"
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "জড়তার সেটিংস বৈধ নয়।",
           "notAnInteger": "{{field}} একটি পূর্ণসংখ্যা হতে হবে।",
-          "invalidMode": "তালিকা থেকে একটি মোড বেছে নিন।"
+          "invalidMode": "তালিকা থেকে একটি মোড বেছে নিন।",
+          "modeRequired": "নীতিটি চালু করতে একটি মোড বেছে নিন।"
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "প্রয়োগ করুন",
@@ -748,6 +754,7 @@
         "cacheTtl": "ক্যাশের মেয়াদ",
         "contextTokens": "ক্যাশে থাকা প্রসঙ্গ (টোকেন)",
         "strength": "শক্তি",
+        "unpaidRewrite": "পুনর্লিখনের অপরিশোধিত অংশ",
         "rewriteCost": "প্রসঙ্গ আবার লেখার খরচ",
         "expectedSaving": "প্রত্যাশিত সাশ্রয়",
         "switchWorthwhile": "বদলানো লাভজনক"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "কোন সিদ্ধান্ত মডেল উপলব্ধ নেই। Models-এ একটি যোগ করুন।"
     },
     "clear": "মুছুন",
+    "closePanel": "প্যানেল বন্ধ করুন",
     "sortable": {
       "drag": "অর্ডার পরিবর্তনের জন্য টেনে আনুন",
       "moveUp": "আইটেম {{n}} উপরে নিন",
@@ -1109,7 +1117,6 @@
       "tokens": "অ্যাক্সেস টোকেন"
     },
     "notifications": {
-      "close": "বন্ধ করুন",
       "refresh": "রিফ্রেশ করুন",
       "clear": "মুছুন",
       "empty": "কোন বিজ্ঞপ্তি পাওয়া যায়নি।",
@@ -1551,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
-        "quotaRateExceeded": "কোটার হার ছাড়িয়েছে",
+        "quotaRateExceeded": "শেষ 60 মিনিটে কোটা টোকেন",
         "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
@@ -2800,7 +2807,9 @@
       },
       "status": {
         "enabled": "সক্ষম",
-        "disabled": "অক্ষম"
+        "disabled": "অক্ষম",
+        "paused": "{{time}} পর্যন্ত বিরতিতে",
+        "modelsPaused": "মডেলগুলো {{time}} পর্যন্ত বিরতিতে"
       },
       "actions": {
         "models": "মডেল",
@@ -2914,15 +2923,8 @@
         "remove": "মুছে ফেলুন",
         "add": "একটি উইন্ডো যোগ করুন",
         "live": {
-          "title": "বর্তমান মাপ",
-          "desc": "Routerly বর্তমান সময়ে প্রতিটি উইন্ডোর জন্য যে মান ব্যবহার করছে তা উপরের সোর্সগুলোর পরে। একটি পুরোনো মান মানে একটি প্রাধান্যপ্রাপ্ত সোর্স মেয়াদ শেষ হয়ে গেছে এবং পরেরটি উত্তর দিয়েছে।",
           "loading": "পড়া লোড হচ্ছে...",
           "error": "পড়া লোড করা যায়নি।",
-          "empty": "এখনও কোনো উইন্ডো জানা যায়নি: সীমা হেডার দেখা যায়নি, কোনো ঘোষিত কিছু নেই এবং প্রদানকারীর উইন্ডো সহ কোনো মডেল সীমা নেই।",
-          "window": "উইন্ডো",
-          "usage": "ব্যবহৃত / সীমা",
-          "remaining": "বাকি",
-          "resets": "রিসেটসমূহ",
           "source": "সূত্র",
           "stale": "পুরোনো",
           "unit_percent": "%",
@@ -2954,7 +2956,8 @@
             "price": "মডেলের দাম থেকে",
             "unknown": "কোনো দাম নেই ও সেট করা নেই"
           }
-        }
+        },
+        "readingsMoved": "বর্তমান রিডিং এবং প্রদানকারীর সীমার কারণে যেকোনো বিরতি <pageLink>সংযোগ পৃষ্ঠায়</pageLink> আছে।"
       },
       "copilot": {
         "termsNote": "অনানুষ্ঠানিক ইন্টিগ্রেশন: Copilot API প্রকাশ্যে নথিভুক্ত নয়। আপনার প্ল্যান ও প্রতিষ্ঠানের নীতি গেটওয়ের মাধ্যমে ব্যবহার অনুমোদন করে কিনা যাচাই করুন। একটি Copilot লাইসেন্স একজনের জন্য।",
@@ -3005,6 +3008,25 @@
     },
     "detail": {
       "notFound": "সংযোগ পাওয়া যায়নি।"
+    },
+    "quota": {
+      "title": "কোটা",
+      "desc": "এই সংযোগের প্রতিটি প্রদানকারী উইন্ডোর জন্য Routerly এখন যা পড়ছে।",
+      "empty": "কোনো রিডিং নেই: এখনো কোনো সীমা হেডার পাওয়া যায়নি এবং কিছু ঘোষণা করা হয়নি।",
+      "usedPercent": "{{percent}}% ব্যবহৃত",
+      "usedOf": "{{limit}} এর মধ্যে {{used}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} ব্যবহৃত",
+      "remaining": "{{value}} বাকি",
+      "resets": "{{time}}-এ রিসেট হবে",
+      "pause": {
+        "connection": "প্রদানকারীর সীমার কারণে {{time}} পর্যন্ত বিরতিতে।",
+        "models": "প্রদানকারীর সীমার কারণে মডেলগুলো {{time}} পর্যন্ত বিরতিতে: {{models}}।",
+        "window": "উইন্ডো: {{window}}",
+        "source": "উৎস: {{source}}",
+        "resume": "এখনই আবার চালু করুন",
+        "confirm": "{{label}}-এর বিরতি এখনই শেষ করবেন? প্রদানকারীর সীমা এখনো পূর্ণ থাকলে পরের কল প্রত্যাখ্যাত হবে এবং বিরতি আবার শুরু হবে।",
+        "resumeFailed": "সংযোগ আবার চালু করা যায়নি।"
+      }
     }
   },
   "models": {

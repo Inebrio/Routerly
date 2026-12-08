@@ -532,6 +532,19 @@ describe('ConnectionFormPage — quota-based flag (ROUT-1059)', () => {
   });
 });
 
+describe('ConnectionFormPage — quota readings live on the connection page (ROUT-1278)', () => {
+  it('the edit form keeps the quota settings and no longer shows the current readings or a pause', async () => {
+    renderEdit();
+    await waitFor(() => expect(screen.queryByText('Edit connection')).not.toBeNull());
+    expect(screen.queryByText('Quota')).toBeNull();
+    expect(screen.queryByTestId('connection-pause')).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText(/Loading readings/)).toBeNull();
+    const note = screen.getByText(/Current readings and any provider-limit pause are on the/).closest('.form-note') as HTMLElement;
+    expect(within(note).getByRole('link', { name: 'connection page' }).getAttribute('href')).toBe('/dashboard/connections/c1');
+  });
+});
+
 describe('ConnectionFormPage — equivalent cost for Cheapest (ROUT-1061)', () => {
   const sub = (over: Record<string, unknown> = {}) => makeConnection({ providerId: 'anthropic-oauth', label: 'Sub', ...over });
   const section = () => screen.queryByTestId('advanced-settings-quota-cost');

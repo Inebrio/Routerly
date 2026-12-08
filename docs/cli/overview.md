@@ -78,7 +78,7 @@ routerly auth logout --alias production   # logs out a specific account
 routerly status
 ```
 
-Prints: service URL, version, uptime, and whether the service is reachable. Add `--json` for machine-readable output.
+Prints: service URL, version, uptime, whether the service is reachable, and the gateway URL clients should use, marked `(configured)` when it comes from the Public URL or `(detected)` when it is the address the CLI reached; a loopback gateway URL prints a hint to set `routerly service configure --public-url`. Add `--json` for machine-readable output (`service.gatewayUrl`, `gatewayUrlSource`, `gatewayUrlLoopback`).
 
 ---
 

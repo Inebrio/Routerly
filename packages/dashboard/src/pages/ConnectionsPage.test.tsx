@@ -20,6 +20,8 @@ vi.mock('../api', () => ({
   testModels: vi.fn(),
   importCatalogModels: vi.fn(),
   getConnectionCatalog: vi.fn(),
+  getConnectionQuota: vi.fn(),
+  resetResilience: vi.fn(),
 }));
 
 const mockNavigate = vi.fn();
@@ -42,7 +44,7 @@ vi.mock('../components/ConfirmDialog', () => ({
 
 import { ConnectionsPage } from './ConnectionsPage';
 import { ConnectionDetailPage } from './ConnectionDetailPage';
-import { getConnectionCatalog, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
+import { getConnectionCatalog, getConnectionQuota, resetResilience, getConnections, deleteConnection, updateConnection, getModels, getProviders, getProviderHealth, getUsage, syncConnection, setModelsEnabled, deleteModels, getModelUsages, runModelConformance } from '../api';
 import { useAuth } from '../AuthContext';
 
 const mockGetConnections = vi.mocked(getConnections as () => Promise<unknown>);
@@ -58,6 +60,8 @@ const mockGetModelUsages = vi.mocked(getModelUsages as (...a: unknown[]) => Prom
 const mockConformance = vi.mocked(runModelConformance as (...a: unknown[]) => Promise<unknown>);
 const mockGetUsage = vi.mocked(getUsage as (...a: unknown[]) => Promise<unknown>);
 const mockUseAuth = vi.mocked(useAuth);
+const mockGetQuota = vi.mocked(getConnectionQuota as (id: string) => Promise<unknown>);
+const mockReset = vi.mocked(resetResilience as (body: unknown) => Promise<unknown>);
 
 const asRole = (perms: string[] | 'all') => mockUseAuth.mockReturnValue({
   user: { id: 'u1', email: 'u@test.com', role: 'member' },
@@ -89,6 +93,7 @@ beforeEach(() => {
   mockGetHealth.mockResolvedValue({ providers: [] });
   mockGetUsage.mockResolvedValue({ byModel: {} });
   mockDeleteConnection.mockResolvedValue(undefined);
+  mockGetQuota.mockResolvedValue({ windows: [], weights: [], pause: null });
   asRole('all');
 });
 afterEach(() => vi.clearAllMocks());
@@ -409,5 +414,60 @@ describe('ConnectionDetailPage (ROUT-835): connection and models on their own pa
     expect(screen.queryByRole('link', { name: /Add model/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Test gpt-a' })).not.toBeNull();
     expect(within(document.body).queryByRole('link', { name: 'Edit gpt-a' })).toBeNull();
+  });
+});
+
+describe('Connection quota and provider-limit pause (ROUT-1278)', () => {
+  const until = () => new Date(Date.now() + 90 * 60_000).toISOString();
+  // Built-in roles (service/src/modules/auth/roles.ts), the permissions these pages read.
+  const OPERATOR = ['connections:read', 'connections:manage', 'model:read', 'model:write'];
+  const VIEWER = ['connections:read', 'model:read'];
+  const paused = () => ({ windows: [], weights: [], pause: { until: until(), window: 'unified-5h', source: 'provider', scope: 'connection' } });
+
+  beforeEach(() => { mockGetConnections.mockResolvedValue([makeConnection()]); });
+
+  it('admin sees Resume now; confirming ends the pause of the connection and its models and reloads', async () => {
+    mockGetQuota.mockResolvedValueOnce(paused()).mockResolvedValue({ windows: [], weights: [], pause: null });
+    mockReset.mockResolvedValue({ ok: true, modelIds: [] });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: /resume now/i }));
+    expect(mockReset).not.toHaveBeenCalled();
+    await userEvent.click(within(screen.getByTestId('confirm-dialog')).getByText('Confirm'));
+    await waitFor(() => expect(mockReset).toHaveBeenCalledWith({ level: 'connection', id: 'c1', includeModels: true }));
+    await waitFor(() => expect(screen.queryByTestId('connection-pause')).toBeNull());
+    expect(mockGetQuota).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([['operator', OPERATOR], ['viewer', VIEWER]])('%s sees the pause and the readings but not Resume now', async (_r, perms) => {
+    asRole(perms);
+    mockGetQuota.mockResolvedValue(paused());
+    renderDetail();
+    expect(await screen.findByTestId('connection-pause')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /resume now/i })).toBeNull();
+  });
+
+  it('a failed resume shows the error on the page', async () => {
+    mockGetQuota.mockResolvedValue(paused());
+    mockReset.mockRejectedValue(Object.assign(new Error('Forbidden'), { status: 403 }));
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: /resume now/i }));
+    await userEvent.click(within(screen.getByTestId('confirm-dialog')).getByText('Confirm'));
+    expect((await screen.findByRole('alert')).textContent).toBe('Forbidden');
+    expect(screen.getByTestId('connection-pause')).toBeTruthy();
+  });
+
+  it('the list shows the pause badge only when pause is set and still running', async () => {
+    mockGetConnections.mockResolvedValue([
+      makeConnection({ id: 'p1', label: 'Paused', pause: { until: until(), source: 'provider', scope: 'connection' } }),
+      makeConnection({ id: 'p2', label: 'Family', pause: { until: until(), source: 'provider', scope: 'models', modelIds: ['opus'] } }),
+      makeConnection({ id: 'p3', label: 'Free', pause: null }),
+      makeConnection({ id: 'p4', label: 'Unknown' }),
+      makeConnection({ id: 'p5', label: 'Over', pause: { until: new Date(Date.now() - 60_000).toISOString(), source: 'provider', scope: 'connection' } }),
+    ]);
+    renderList();
+    const row = async (label: string) => (await screen.findByText(label)).closest('tr') as HTMLElement;
+    expect(within(await row('Paused')).getByText(/^Paused until/)).toBeTruthy();
+    expect(within(await row('Family')).getByText(/^Models paused until/)).toBeTruthy();
+    for (const l of ['Free', 'Unknown', 'Over']) expect(within(await row(l)).queryByText(/paused until/i)).toBeNull();
   });
 });

@@ -258,6 +258,19 @@ describe('UsageRecordPage — main display', () => {
     await waitFor(() => expect(screen.getByText('router')).toBeTruthy());
   });
 
+  it('a routing call names what it decided for next to the caller (ROUT-1000)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callType: 'routing', purpose: 'call-config' }));
+    renderPage();
+    await waitFor(() => expect(screen.getByTestId('record-routing-purpose').textContent).toBe('Call configuration'));
+  });
+
+  it('no purpose label on a routing record written before it existed', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ callType: 'routing' }));
+    renderPage();
+    await waitFor(() => expect(screen.getByText('router')).toBeTruthy());
+    expect(screen.queryByTestId('record-routing-purpose')).toBeNull();
+  });
+
   it('shows callType completion when callType is completion', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ callType: 'completion' }));
     renderPage();

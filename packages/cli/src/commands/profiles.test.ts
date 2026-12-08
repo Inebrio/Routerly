@@ -462,6 +462,15 @@ describe('profiles policy', () => {
     expect(mockApi).toHaveBeenCalledTimes(1);
   });
 
+  it('refuses inertia without mode (ROUT-1271) and writes nothing', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'inertia', '--config', '{"ttlMinutes":5}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('config.mode: mode is required when the policy is enabled'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
   it('exits 1 on invalid JSON in --config', async () => {
     mockApi.mockResolvedValueOnce([userProfile]);
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });

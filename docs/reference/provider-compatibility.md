@@ -236,6 +236,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 
 ### ollama
 - Drop `tool_choice`, `logit_bias`, `user`, `n`, logprobs. `[OL1]`
+- Thinking off (local `ollama`, model without the `thinking` capability): send `reasoning_effort:"none"` unless the client chose an effort. The compat endpoint ignores `think:false`: qwen3.5:9b on Ollama kept reasoning, `content` empty and every token in `message.reasoning` (ROUT-1017, 2026-12-08). An empty `content` falls back to `message.reasoning` / `message.thinking` (same for stream deltas). `[OL1]` `[OL2]`
 - Images: base64 only, no URLs. `[OL1]`
 - `stream_options`: keep only `include_usage`. `[OL1]`
 

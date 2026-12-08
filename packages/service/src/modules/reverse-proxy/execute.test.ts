@@ -246,6 +246,17 @@ describe('llmChat', () => {
     expect(emitted.some(e => e.message === 'model:error')).toBe(true)
   })
 
+  it('a failed routing call says what it decided for, like its request (ROUT-1000)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('429 rate limited')) } as any)
+
+    const emitted: any[] = []
+    const ctx = makeCtx({ emit: (e: any) => emitted.push(e), callType: 'routing', purpose: 'call-config' })
+    await expect(llmChat({ messages: [], max_tokens: 40 } as any, makeModel(), ctx)).rejects.toThrow('429')
+    expect(emitted.find(e => e.message === 'model:request').details.purpose).toBe('call-config')
+    expect(emitted.find(e => e.message === 'model:error').details).toMatchObject({ modelId: 'm1', purpose: 'call-config' })
+  })
+
   it('uses isAllowedForRoutingModel when model not in router', async () => {
     mockIsAllowedForRouting.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
@@ -1879,6 +1890,7 @@ function makeFakeStore(openAfter = 3) {
       return { entries, generatedAt: Date.now() }
     },
     reset() { counts.clear(); open.clear() },
+    clearCooldown: () => false,
   }
   return store
 }

@@ -2346,8 +2346,24 @@ describe('routing policy enable', () => {
     exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
+  it('inertia: missing mode (new config or re-enable of a stored entry) exits 1 per field with no PUT (ROUT-1271)', async () => {
+    const stored = { ...baseRouter, policies: [{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }] };
+    for (const [router, extra] of [[baseRouter, ['--config', '{"ttlMinutes":5}']], [stored, []]] as const) {
+      mockApi.mockReset();
+      mockApi.mockResolvedValueOnce([router]);
+      const errs: string[] = [];
+      const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+      const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+      await expect(makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'inertia', ...extra])).rejects.toThrow('exit');
+      expect(exitSpy).toHaveBeenCalledWith(1);
+      expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+      expect(errs.join('\n')).toContain('config.mode: mode is required when the policy is enabled');
+      exitSpy.mockRestore(); errSpy.mockRestore();
+    }
+  });
+
   it('inertia: valid ttlMinutes, fullStrengthTokens and expectedCalls are sent; each out of range exits 1 with its field and no PUT (ROUT-1262)', async () => {
-    const valid = { ttlMinutes: 30, fullStrengthTokens: 200000, expectedCalls: 4 };
+    const valid = { mode: 'savings', ttlMinutes: 30, fullStrengthTokens: 200000, expectedCalls: 4 };
     mockApi.mockReset();
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'inertia', '--config', JSON.stringify(valid)]);
@@ -5803,5 +5819,43 @@ describe('router rewrite', () => {
     mockApi.mockResolvedValueOnce({ ...baseRouter });
     await run('clear', 'my-api');
     expect(putBody()).toEqual({ name: 'my-api', models: [], rewrite: null });
+  });
+});
+
+describe('router writes do not send the policies they do not change (ROUT-1270)', () => {
+  // A router saved before inertia required a mode: sending its list back would be refused on an untouched policy.
+  const legacy = { ...baseRouter, models: [{ modelId: 'openai/a' }, { modelId: 'openai/b' }], policies: [{ type: 'inertia' as const, enabled: true, config: { ttlMinutes: 10 } }] };
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it.each([
+    [['add', 'my-api', 'openai/c']],
+    [['remove', 'my-api', 'openai/a']],
+    [['set-prompt', 'my-api', 'openai/a', '--prompt', 'fast']],
+    [['reorder', 'my-api', 'openai/b,openai/a']],
+    [['edit', 'my-api', '--name', 'Renamed']],
+    [['edit', 'my-api', '--timeout', '30000']],
+    [['routing', 'update', 'my-api', '--auto-routing']],
+    [['routing', 'update', 'my-api', '--ranking-algorithm', 'default']],
+  ])('%j: the PUT body has no policies', async (args) => {
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, url: string) => (method === 'PUT' ? {} : url === '/api/models' ? [] : [legacy]));
+    await makeCmd().parseAsync(['node', 'router', ...(args[0] === 'edit' || args[0] === 'routing' ? [] : ['model']), ...args]);
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect(put[2]).not.toHaveProperty('policies');
+    expect(put[2]).toHaveProperty('models');
+    mockApi.mockReset();
+  });
+
+  it('routing update that changes the llm policy sends the list it changed', async () => {
+    const withLlm = { ...legacy, policies: [...legacy.policies, { type: 'llm' as const, enabled: true, config: {} }] };
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string) => (method === 'PUT' ? {} : [withLlm]));
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'update', 'my-api', '--routing-model', 'openai/a']);
+    const put = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect((put[2] as { policies: unknown[] }).policies[1]).toEqual({ type: 'llm', enabled: true, config: { routingModelId: 'openai/a' } });
+    mockApi.mockReset();
   });
 });

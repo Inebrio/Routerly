@@ -9,6 +9,7 @@ import { useAuth } from '../AuthContext.js';
 import { getUsage, getRouters, getModels, getExperiments, type UsageStats, type Router, type Model, type MaskedExperiment } from '../api';
 import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
+import { UsageCallDrawer } from '../components/UsageCallBody';
 import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
 import { UsageBreakdownSection, type BreakdownView } from '../components/UsageBreakdownSection';
@@ -114,6 +115,11 @@ export function UsagePage() {
   // Deep link from a router (?router=<id>): applied once, then dropped from the URL
   // so the filter lives in the usual stored state.
   const linkedRouter = searchParams.get('router');
+  // The call open in the side panel (ROUT-991). Opening pushes a history entry, so the browser Back closes it too.
+  const openCall = searchParams.get('call');
+  const setOpenCall = useCallback((id: string | null): void => {
+    setSearchParams(prev => { if (id) prev.set('call', id); else prev.delete('call'); return prev; }, { replace: true });
+  }, [setSearchParams]);
   useEffect(() => {
     if (!linkedRouter) return;
     setRouterIds([linkedRouter]);
@@ -865,7 +871,7 @@ export function UsagePage() {
 
             </>}
 
-            {/* Calls: one list, newest first, requests still being served on top; the detail opens in the page */}
+            {/* Calls: one list, newest first, requests still being served on top; the detail opens in the side panel */}
             <h3 style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>
               {t('usage.page.recentCalls.title')}
             </h3>
@@ -876,6 +882,7 @@ export function UsagePage() {
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}
+        {openCall && <UsageCallDrawer id={openCall} onClose={() => setOpenCall(null)} onRedirect={setOpenCall} />}
       </div>
     </>
   );

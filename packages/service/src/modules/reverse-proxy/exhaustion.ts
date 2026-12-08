@@ -12,7 +12,10 @@
  *    a later candidate does not hide the retriable failure of an earlier one.
  * 2. Otherwise a deterministic upstream 4xx (400, 401, 403, 404, 413, 422) of the last
  *    candidate that failed with one, in the upstream's own body, shaped for the client protocol.
- * 3. Otherwise a generic 503 that names the last failure.
+ * 3. Otherwise, when the routing refused every model and nothing comes back with time (ROUT-1001), a 503
+ *    with `x-should-retry: false`; else a generic 503 that names the last failure.
+ * Routing refusals feed the same decision: their cooldowns and the end of a time-bound policy exclusion
+ * (`recordRecoveries`) count as cooldowns in 1.
  */
 import { classifyUpstreamError } from '../resilience/classifier.js';
 import type { ModelConfig } from '@routerly/shared';
@@ -59,6 +62,8 @@ export class ExhaustionLog {
   /** `until` of each candidate removed for a cooldown (absent when the cooldown has no end time). */
   private readonly cooldowns: Array<number | undefined> = [];
   private readonly pauses: PausedCandidate[] = [];
+  /** The routing refused with nothing that ends with time (ROUT-1001): retrying the same request cannot help. */
+  private unroutable = false;
 
   recordFailure(failure: RecordedFailure): void {
     this.failures.push(failure);
@@ -67,6 +72,16 @@ export class ExhaustionLog {
   /** Candidates the resilience pre-filter removed for a cooldown. A lockout is not retriable and is ignored here. */
   recordCooldowns(excluded: ResilienceExclusion[]): void {
     for (const e of excluded) if (e.reason === 'cooldown') this.cooldowns.push(e.until);
+  }
+
+  /** End times of policy exclusions that lift on their own (rate-limit window, ROUT-1001): retriable like a cooldown. */
+  recordRecoveries(untils: number[]): void {
+    this.cooldowns.push(...untils);
+  }
+
+  /** Every model of a router was refused by the routing and none comes back with time (ROUT-1001). */
+  markUnroutable(): void {
+    this.unroutable = true;
   }
 
   /** Candidates paused by a limit their provider declared (ROUT-1089): an orchestrator child router that refused for it. */
@@ -115,6 +130,13 @@ export class ExhaustionLog {
     const client = [...this.failures].reverse().find((f) => f.status !== undefined && UPSTREAM_PASSTHROUGH_STATUS.includes(f.status));
     if (client?.status !== undefined) {
       return { kind: 'block', status: client.status, body: upstreamErrorBodyFor(protocol, client.model, client.status, client.body) };
+    }
+    if (this.unroutable && this.failures.length === 0) {
+      // Not an overload: `x-should-retry: false` stops the Anthropic/OpenAI SDKs and Claude Code from retrying a 503.
+      const body = protocol === 'anthropic'
+        ? { type: 'error', error: { type: 'api_error', message: generic } }
+        : { error: { message: generic, type: 'server_error' } };
+      return { kind: 'block', status: 503, body, headers: { 'x-should-retry': 'false' } };
     }
     return { kind: 'block', status: 503, body: errorBody(protocol, 503, `${generic}${last ? ` Last failure: ${last.text}.` : ''}`) };
   }

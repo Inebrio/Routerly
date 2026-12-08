@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "מצב",
         "modes": {
-          "score": "ניקוד בלבד",
           "always": "תמיד",
           "savings": "חיסכון"
         },
         "modeHint": {
-          "score": "נותן יתרון למודל שבמטמון; המשקל שלו הוא מיקום המדיניות ברשימה.",
           "always": "משאיר את השיחה על המודל ששירת אותה כל עוד המטמון שלו בתוקף.",
           "savings": "מחליף מודל רק כשהחיסכון הצפוי מכסה את כתיבת ההקשר מחדש."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "הגדרות האינרציה אינן תקינות.",
           "notAnInteger": "{{field}} חייב להיות מספר שלם.",
-          "invalidMode": "בחר אחד מהמצבים ברשימה."
+          "invalidMode": "בחר אחד מהמצבים ברשימה.",
+          "modeRequired": "בחרו מצב כדי להפעיל את המדיניות."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "החל על",
@@ -748,6 +754,7 @@
         "cacheTtl": "משך המטמון",
         "contextTokens": "הקשר במטמון (טוקנים)",
         "strength": "עוצמה",
+        "unpaidRewrite": "כתיבה מחדש שלא הוחזרה",
         "rewriteCost": "עלות כתיבת ההקשר מחדש",
         "expectedSaving": "חיסכון צפוי",
         "switchWorthwhile": "ההחלפה משתלמת"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "אין מודל החלטה זמין. הוסף אחד בדגמים."
     },
     "clear": "נקה",
+    "closePanel": "סגירת החלונית",
     "sortable": {
       "drag": "גרור לסדר מחדש",
       "moveUp": "הזז פריט {{n}} מעלה",
@@ -1109,7 +1117,6 @@
       "tokens": "אסימוני גישה"
     },
     "notifications": {
-      "close": "סגור",
       "refresh": "רענן",
       "clear": "נקה",
       "empty": "לא נמצאו התראות.",
@@ -1552,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "תקציב – צריכת מכסה גבוהה",
-        "quotaRateExceeded": "תקציב – קצב המכסה חורג",
+        "quotaRateExceeded": "תקציב – אסימוני מכסה ב-60 הדקות האחרונות",
         "cacheWritesExceeded": "תקציב – כתיבות למטמון חורגות"
       },
       "removeChannelTooltip": "הסר ערוץ",
@@ -2801,7 +2808,9 @@
       },
       "status": {
         "enabled": "מופעל",
-        "disabled": "מכובה"
+        "disabled": "מכובה",
+        "paused": "מושהה עד {{time}}",
+        "modelsPaused": "מודלים מושהים עד {{time}}"
       },
       "actions": {
         "models": "מודלים",
@@ -2915,15 +2924,8 @@
         "remove": "הסרה",
         "add": "הוסף חלון",
         "live": {
-          "title": "מדידות נוכחיות",
-          "desc": "מה Routerly משתמש כרגע עבור כל חלון, לאחר המקורות למעלה. ערך ישן פירושו שמקור מועדף פג והמקור הבא ענה.",
           "loading": "טוען מדידות...",
           "error": "לא ניתן לטעון את המדידות.",
-          "empty": "עדיין לא ידוע חלון: לא נראה header גבול, לא הוצהר דבר ואין מגבלה של מודל עם חלון ספק.",
-          "window": "חלון",
-          "usage": "בשימוש / מגבלה",
-          "remaining": "נותר",
-          "resets": "אפסים",
           "source": "מקור",
           "stale": "ישן",
           "unit_percent": "%",
@@ -2955,7 +2957,8 @@
             "price": "ממחיר המודל",
             "unknown": "אין מחיר ולא הוגדר"
           }
-        }
+        },
+        "readingsMoved": "הקריאות הנוכחיות וכל השהיה בגלל מגבלת הספק מופיעות ב<pageLink>דף החיבור</pageLink>."
       },
       "copilot": {
         "termsNote": "שילוב לא רשמי: ה-API של Copilot אינו מתועד בפומבי. ודאו שהתוכנית שלכם ומדיניות הארגון מתירות שימוש דרך שער. רישיון Copilot מיועד לאדם אחד.",
@@ -3006,6 +3009,25 @@
     },
     "detail": {
       "notFound": "החיבור לא נמצא."
+    },
+    "quota": {
+      "title": "מכסה",
+      "desc": "מה ש-Routerly קורא כרגע לכל חלון של הספק בחיבור הזה.",
+      "empty": "אין קריאות: לא התקבלה כותרת מגבלה ולא הוצהר דבר.",
+      "usedPercent": "נוצלו {{percent}}%",
+      "usedOf": "{{used}} מתוך {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "נוצלו {{used}} {{unit}}",
+      "remaining": "נותרו {{value}}",
+      "resets": "מתאפס ב-{{time}}",
+      "pause": {
+        "connection": "מושהה בגלל מגבלת הספק עד {{time}}.",
+        "models": "מודלים מושהים בגלל מגבלת הספק עד {{time}}: {{models}}.",
+        "window": "חלון: {{window}}",
+        "source": "מקור: {{source}}",
+        "resume": "המשך עכשיו",
+        "confirm": "לסיים עכשיו את ההשהיה של {{label}}? אם מגבלת הספק עדיין מוצתה, הקריאה הבאה תידחה וההשהיה תתחיל מחדש.",
+        "resumeFailed": "לא ניתן לחדש את החיבור."
+      }
     }
   },
   "models": {

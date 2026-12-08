@@ -49,6 +49,15 @@ describe('/api/mcp-gateways', () => {
     await a.close()
   })
 
+  it('without publicUrl the endpoint is absolute on the address of the request (ROUT-1282)', async () => {
+    db['settings'] = {}
+    const a = await app()
+    await make(a, as('mcpgw:manage'))
+    const res = await a.inject({ method: 'GET', url: '/api/mcp-gateways/main', headers: { ...as('mcpgw:read'), host: '192.168.1.37:3000' } })
+    await a.close()
+    expect(res.json().endpoint).toBe('http://192.168.1.37:3000/mcp/gateways/main')
+  })
+
   it('creates a gateway in secrets mode by default, with its endpoint, and audits it', async () => {
     const a = await app()
     const res = await make(a, as('mcpgw:manage'))

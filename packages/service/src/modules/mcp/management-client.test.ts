@@ -13,13 +13,18 @@ import { readConfig, writeConfig, updateConfig } from '../config/loader.js'
 import { updateConfigVia } from '../../test-support/update-config.js'
 import { logAudit } from '../audit/logger.js'
 import { ServiceContainer, type Token } from '../../core/index.js'
-import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE } from '../../core/tokens.js'
+import { CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE, RESILIENCE_STORE } from '../../core/tokens.js'
+import { InMemoryResilienceStore } from '../resilience/store.js'
+import { setResilienceStore, resilienceModule } from '../resilience/index.js'
+import { apiModule } from '../api/index.js'
 import { apiRoutes } from '../api/api.js'
 import { hashToken } from '../tokens/tokens.js'
 import { mcpModule } from './index.js'
 import { mcpHttpRoutes } from './http.js'
 import { createManagementClient, consumeInternalKey, INTERNAL_KEY_PREFIX, type McpDispatch } from './management-client.js'
 import { mcpAuthContext } from '../../test-support/mcp-auth.js'
+import { getConnectionQuotaTool, listConnectionsTool } from './tools/config.js'
+import { resumeConnectionTool } from './tools/write.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
 import { routerRevision } from '../api/revision.js'
 import { testModelConfig } from '../provider/model-test.js'
@@ -74,9 +79,10 @@ const freshUsers = () => [
     token('admin-cache', { permissions: ['router:read', 'router:write', 'optimizers:manage'] }),
     token('admin-model', { permissions: ['model:read', 'model:write'] }),
     token('admin-profiles', { permissions: ['profiles:read', 'profiles:manage'] }),
+    token('admin-resume', { permissions: ['resilience:manage'] }),
   ]),
-  user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] })]),
-  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] })]),
+  user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] }), token('operator-resume', { permissions: ['resilience:manage'] })]),
+  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] }), token('viewer-resume', { permissions: ['resilience:manage'] })]),
   user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
   user('blind', 'blind', [token('blind')]),
   user('routeronly', 'routeronly', [token('routeronly')]),
@@ -84,6 +90,7 @@ const freshUsers = () => [
 ]
 
 let app: FastifyInstance
+let resilience: InMemoryResilienceStore
 beforeEach(async () => {
   vi.clearAllMocks()
   users = freshUsers()
@@ -98,6 +105,10 @@ beforeEach(async () => {
   const rt = { container: new ServiceContainer(), events: { emit: () => {} } as never }
   await mcpModule.register(rt as never)
   for (const t of [CATALOG, ROUTER, USAGE_TRACKER, BUDGET, OBSERVABILITY, CONFIG_STORE] as Token<unknown>[]) rt.container.register(t, {} as never)
+  // the real modules: API_ROUTES registry and POST /api/resilience/reset with its store
+  await apiModule.register(rt as never)
+  await resilienceModule.register(rt as never)
+  resilience = rt.container.resolve(RESILIENCE_STORE) as InMemoryResilienceStore
   await mcpModule.start?.(rt as never)
   app = Fastify({ logger: false })
   app.decorate('kernel', { container: rt.container } as never)
@@ -105,7 +116,7 @@ beforeEach(async () => {
   await app.register(mcpHttpRoutes)
   await app.ready()
 })
-afterEach(() => app.close())
+afterEach(async () => { setResilienceStore(undefined); await app.close() })
 
 async function rpc(name: string, method: string, params: object = {}) {
   const res = await app.inject({
@@ -318,8 +329,8 @@ describe('list_connections and set_connection_quota_cost (ROUT-1061)', () => {
     const res = await call(name, 'list_connections')
     expect(res.isError).toBe(false)
     expect(JSON.parse(res.text)).toEqual([
-      { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, quotaModel: true },
-      { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, quotaModel: false, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 } },
+      { id: 'c-sub', label: 'Claude Sub', providerId: 'anthropic-oauth', enabled: true, quotaModel: true, pause: null, liveState: { available: true } },
+      { id: 'c-key', label: 'DeepSeek', providerId: 'deepseek', enabled: true, quotaModel: false, quotaCost: { inputPerMillion: 1, outputPerMillion: 2 }, pause: null, liveState: { available: true } },
     ])
     expectNoSecrets(res.text, SECRETS)
   })
@@ -804,6 +815,17 @@ describe('get_router_routing and set_routing_models (ROUT-1119)', () => {
   const llmOf = (id: string) => ((stored(id).policies as Array<{ type: string; config: Record<string, unknown> }>).find((p) => p.type === 'llm')!).config
   const untouched = () => expect(updateConfig).not.toHaveBeenCalledWith('routers', expect.anything())
 
+  it('set_routing_models on a router holding a legacy inertia returns the API 400 on its mode, revision unchanged (ROUT-1270)', async () => {
+    (stored('smart').policies as unknown[]).push({ type: 'inertia', enabled: true, config: { ttlMinutes: 5 } })
+    const before = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'smart' })).text).revision
+    const res = await call('admin-write', SET, { routerId: 'smart', timeoutMs: 4000 })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('policies[2].config.mode')
+    // The route checks inside the config lock and aborts: the stored router does not change.
+    expect(llmOf('smart')).toEqual({ routingModelId: 'own/main' })
+    expect(JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'smart' })).text).revision).toBe(before)
+  })
+
   it.each(['admin', 'operator', 'viewer', 'admin-read'])('%s reads the effective routing with its source', async (name) => {
     const res = await call(name, READ, { routerId: 'smart' })
     expect(res.isError).toBe(false)
@@ -909,6 +931,49 @@ describe('set_inertia_policy (ROUT-1262)', () => {
     expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false })
   })
 
+  it('mode always: writes, and get_router_config reads it back (ROUT-1270)', async () => {
+    const res = await call('admin-write', SET, { routerId: 'sticky', mode: 'always' })
+    expect(res.isError).toBe(false)
+    const back = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text)
+    expect(back.policies).toContainEqual({ type: 'inertia', enabled: true, config: { mode: 'always', ttlMinutes: 10 } })
+  })
+
+  it('refuses an enabled policy left without mode and writes nothing, revision unchanged (ROUT-1270)', async () => {
+    const before = JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text).revision
+    for (const args of [{ routerId: 'sticky', mode: null }, { routerId: 'research', enabled: true }, { routerId: 'research', enabled: true, ttlMinutes: 5 }]) {
+      const res = await call('admin-write', SET, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('config.mode: mode is required when the policy is enabled: always or savings')
+      expect(res.text).toContain('Nothing was changed')
+    }
+    untouched()
+    expect(JSON.parse((await call('admin-write', 'get_router_config', { routerId: 'sticky' })).text).revision).toBe(before)
+    // Off, a policy may lose its mode; switching it back on without one is refused.
+    expect((await call('admin-write', SET, { routerId: 'sticky', enabled: false, mode: null })).isError).toBe(false)
+    expect(inertiaOf('sticky')).toEqual({ type: 'inertia', enabled: false, config: { ttlMinutes: 10 } })
+    expect((await call('admin-write', SET, { routerId: 'sticky', enabled: true })).text).toContain('mode is required')
+  })
+
+  describe('legacy entry enabled without mode (ROUT-1270)', () => {
+    beforeEach(() => {
+      routers.push({ id: 'legacy', name: 'legacy', members: [], models: [], tokens: [], policies: [{ type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] } as never)
+    })
+    it('a number alone is refused with required, nothing written', async () => {
+      const res = await call('admin-write', SET, { routerId: 'legacy', ttlMinutes: 20 })
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('mode is required')
+      untouched()
+    })
+    it('enabled false writes the entry off, still without mode', async () => {
+      expect((await call('admin-write', SET, { routerId: 'legacy', enabled: false })).isError).toBe(false)
+      expect(inertiaOf('legacy')).toEqual({ type: 'inertia', enabled: false, config: { ttlMinutes: 10 } })
+    })
+    it('mode always writes and keeps the saved number', async () => {
+      expect((await call('admin-write', SET, { routerId: 'legacy', mode: 'always' })).isError).toBe(false)
+      expect(inertiaOf('legacy')).toEqual({ type: 'inertia', enabled: true, config: { ttlMinutes: 10, mode: 'always' } })
+    })
+  })
+
   it('adds the policy at the end only when enabled is true', async () => {
     const res = await call('admin-write', SET, { routerId: 'research', enabled: true, mode: 'always' })
     expect(res.isError).toBe(false)
@@ -982,6 +1047,40 @@ describe('set_profile_policy (ROUT-1216)', () => {
     expect(actions(`mcp:${SET}`)[0]).toMatchObject({ result: 'success' })
   })
 
+  it('refuses an enabled inertia left without mode, config mode null included, and writes nothing (ROUT-1270)', async () => {
+    const cases = [
+      { profileId: 'prof-1', type: 'inertia', enabled: true },
+      { profileId: 'prof-1', type: 'inertia', enabled: true, config: { ttlMinutes: 5 } },
+      { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: null } },
+    ]
+    for (const args of cases) {
+      const res = await call('admin-profiles', SET, args)
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('config.mode: mode is required when the policy is enabled: always or savings')
+      expect(res.text).toContain('Nothing was changed')
+    }
+    untouched()
+    expect(stored().version).toBe(1)
+  })
+
+  it('a stored inertia without mode can be disabled, not re-enabled without a mode (ROUT-1270)', async () => {
+    profiles[0]!.policies = [{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }]
+    expect((await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true })).text).toContain('mode is required')
+    untouched()
+    const ok = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'savings' } })
+    expect(ok.isError).toBe(false)
+    expect(stored().policies).toEqual([{ type: 'inertia', enabled: true, config: { mode: 'savings' } }])
+  })
+
+  it('changing another policy of a profile holding a legacy inertia returns the API 400 on its mode, version unchanged (ROUT-1270)', async () => {
+    profiles[0]!.policies = [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 5 } }]
+    const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'health', enabled: false })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('policies[1].config.mode')
+    untouched()
+    expect(stored().version).toBe(1)
+  })
+
   it('disables a policy and keeps its config', async () => {
     await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: true, config: { mode: 'always' } })
     const res = await call('admin-profiles', SET, { profileId: 'prof-1', type: 'inertia', enabled: false })
@@ -1047,7 +1146,7 @@ describe('router revision on MCP (ROUT-1228)', () => {
     ['set_router_cache_settings', { inhibitCostlierModels: true }],
     ['set_auxiliary_requests', { auxiliaryRequests: { enabled: true, serveWith: 'client-model' } }],
     ['set_routing_models', { timeoutMs: 4000 }],
-    ['set_inertia_policy', { enabled: true }],
+    ['set_inertia_policy', { enabled: true, mode: 'always' }],
   ]
 
   it('list_routers and get_router carry the revision GET /api/routers answers', async () => {
@@ -1451,6 +1550,75 @@ describe('list_routers routingWarnings (ROUT-1112)', () => {
   it('the tool is neither listed nor callable without router:read', async () => {
     expect(await listed('blind')).not.toContain('list_routers')
     expect((await call('blind', 'list_routers')).isError).toBe(true)
+  })
+})
+
+describe('get_connection_quota, resume_connection and the pause in list_connections (ROUT-1277)', () => {
+  const SECRETS = ['enc-secret-value', 'sk-provider-secret', 'private.example']
+  const pauseModel = () => resilience.record({ level: 'model', id: 'ds-chat' }, { category: 'quota', resetAt: Date.now() + 600_000, origin: 'provider', window: 'unified-7d_opus' })
+
+  it.each(['admin', 'operator', 'viewer'])('%s reads the same values as the routes, without secrets', async (name) => {
+    pauseModel()
+    const quota = await call(name, 'get_connection_quota', { id: 'c-key' })
+    expect(quota.isError).toBe(false)
+    const body = JSON.parse(quota.text)
+    // the route body (windows, weights, pause) passes through unchanged, plus liveState
+    expect(Object.keys(body).sort()).toEqual(['liveState', 'pause', 'weights', 'windows'])
+    expect(body.liveState).toEqual({ available: true })
+    expect(body.weights).toHaveLength(2)
+    expect(body.pause).toEqual({ until: expect.any(String), scope: 'models', modelIds: ['ds-chat'], source: 'provider', window: 'unified-7d_opus' })
+    expectNoSecrets(quota.text, SECRETS)
+    const list = await call(name, 'list_connections')
+    expect(JSON.parse(list.text).find((c: { id: string }) => c.id === 'c-key').pause).toEqual(body.pause)
+    expectNoSecrets(list.text, SECRETS)
+  })
+
+  it('an unknown connection is an error; without connections:read the call is refused', async () => {
+    const res = await call('admin', 'get_connection_quota', { id: 'nope' })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('404')
+    expect((await call('blind', 'get_connection_quota', { id: 'c-key' })).text).toContain('connections:read')
+  })
+
+  it('admin with resilience:manage resumes: the model pause ends and modelIds comes back', async () => {
+    pauseModel()
+    expect(await listed('admin-resume')).toContain('resume_connection')
+    const res = await call('admin-resume', 'resume_connection', { id: 'c-key' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toEqual({ ok: true, modelIds: ['ds-chat'] })
+    expect(resilience.isAvailable({ level: 'model', id: 'ds-chat' })).toBe(true)
+    expect(actions('resilience:reset')[0]).toMatchObject({ result: 'success', details: { key: { level: 'connection', id: 'c-key' }, modelIds: ['ds-chat'] } })
+    expect((await call('admin-resume', 'resume_connection', { id: 'nope' })).isError).toBe(true)
+  })
+
+  it.each(['viewer-resume', 'operator-resume', 'admin-conn', 'admin'])('%s cannot resume: refused and the pause stays', async (name) => {
+    pauseModel()
+    expect(await listed(name)).not.toContain('resume_connection')
+    const res = await call(name, 'resume_connection', { id: 'c-key' })
+    expect(res.isError).toBe(true)
+    expect(resilience.isAvailable({ level: 'model', id: 'ds-chat' })).toBe(false)
+  })
+
+  it('on stdio: liveState false, pause omitted (never null), resume refused without touching the API', async () => {
+    const authCtx = mcpAuthContext({ transport: 'stdio', permissions: ['connections:read', 'resilience:manage'] })
+    const api = { request: vi.fn(async (_m: string, path: string) => ({ status: 200, body: path.endsWith('/quota') ? { windows: [], weights: [], pause: null } : [{ ...CONNECTIONS[1], pause: null }] })) }
+    const quota = JSON.parse(((await getConnectionQuotaTool.handler({ id: 'c-key' }, authCtx, api)).content[0] as { text: string }).text)
+    expect(quota).toEqual({ windows: [], weights: [], liveState: { available: false, reason: expect.stringContaining('stdio') } })
+    const list = JSON.parse(((await listConnectionsTool.handler({}, authCtx, api)).content[0] as { text: string }).text)
+    expect(list[0]).not.toHaveProperty('pause')
+    expect(list[0].liveState.available).toBe(false)
+    api.request.mockClear()
+    const resume = await resumeConnectionTool.handler({ id: 'c-key' }, authCtx, api)
+    expect(resume.isError).toBe(true)
+    expect((resume.content[0] as { text: string }).text).toContain('not available on stdio')
+    expect(api.request).not.toHaveBeenCalled()
+  })
+
+  it('with the resilience module off over HTTP the pause is unknown, not null', async () => {
+    const api = { request: async () => ({ status: 200, body: { windows: [], weights: [] } }) }
+    const quota = JSON.parse(((await getConnectionQuotaTool.handler({ id: 'c-key' }, mcpAuthContext(), api)).content[0] as { text: string }).text)
+    expect(quota).not.toHaveProperty('pause')
+    expect(quota.liveState).toEqual({ available: false, reason: expect.stringContaining('resilience module is off') })
   })
 })
 

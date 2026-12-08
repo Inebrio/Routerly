@@ -1,0 +1,161 @@
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ModelConfig } from '@routerly/shared';
+import { CONFIG_PATHS } from '../../lib/paths.js';
+import { clearProviderQuota, getProviderQuota, recordProviderQuota } from '../budget/provider-quota.js';
+import { filterAvailable } from './filter.js';
+import { forgetConnectionLimits, saveProviderLimits, startLimitsFile, stopLimitsFile } from './limits-file.js';
+import { InMemoryResilienceStore } from './store.js';
+
+const FILE = CONFIG_PATHS.providerLimits;
+const HOUR = 3_600_000;
+const conn = { level: 'connection' as const, id: 'acct-1' };
+
+/** A 429 of the 7-day window, as withQuotaPause turns it: pause until the provider's reset. */
+const providerFault = (resetAt: number) => ({ category: 'rate-limit' as const, resetAt, reason: 'provider-limit' as const, window: 'unified-7d', origin: 'provider' as const });
+const readingHeaders = (resetAt: number) => ({
+  'anthropic-ratelimit-unified-7d-utilization': '1.0',
+  'anthropic-ratelimit-unified-7d-reset': String(Math.floor(resetAt / 1000)),
+  authorization: 'Bearer sk-ant-secret-value',
+  'x-api-key': 'sk-ant-api-secret-value',
+});
+
+/** Stop, forget everything in memory, start again on a new store: what a service restart does. */
+async function restart(): Promise<InMemoryResilienceStore> {
+  await stopLimitsFile();
+  clearProviderQuota();
+  const store = new InMemoryResilienceStore();
+  startLimitsFile(store);
+  return store;
+}
+
+beforeEach(() => {
+  mkdirSync(CONFIG_PATHS.data, { recursive: true });
+  rmSync(FILE, { force: true });
+  clearProviderQuota();
+});
+
+afterEach(async () => {
+  await stopLimitsFile();
+  vi.restoreAllMocks();
+});
+
+describe('provider limits file (ROUT-1092)', () => {
+  it('AC1: a declared pause and the readings survive a restart, readAt unchanged', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    const resetAt = Date.now() + HOUR;
+    recordProviderQuota('acct-1', readingHeaders(resetAt), undefined, 1_000_000);
+    store.record(conn, providerFault(resetAt));
+
+    const after = await restart();
+    expect(after.isAvailable(conn)).toBe(false);
+    const entry = after.snapshot().entries.find(e => e.key.id === 'acct-1')!;
+    expect(entry).toMatchObject({ cooldownUntil: resetAt, origin: 'provider', window: 'unified-7d', reason: 'provider-limit', lastFault: 'rate-limit' });
+    const reading = getProviderQuota('acct-1').get('unified-7d')!;
+    expect(reading.readAt).toBe(1_000_000);
+    expect(reading.used).toBe(100);
+    expect(reading.resetsAt.getTime()).toBe(Math.floor(resetAt / 1000) * 1000);
+  });
+
+  it('keeps retry-after pauses and model pauses; doubling pauses and breakers stay in memory', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    const model = { level: 'model' as const, id: 'opus' };
+    store.record({ level: 'connection', id: 'retry' }, { category: 'rate-limit', retryAfterMs: HOUR });
+    store.record(model, { ...providerFault(Date.now() + HOUR), window: 'unified-7d_opus' });
+    store.record({ level: 'connection', id: 'backoff' }, { category: 'rate-limit' });
+    for (let i = 0; i < 5; i++) store.record({ level: 'connection', id: 'down' }, { category: 'server' });
+
+    const after = await restart();
+    const ids = after.snapshot().entries.map(e => `${e.key.level}:${e.key.id}:${e.origin}`).sort();
+    expect(ids).toEqual(['connection:retry:retry-after', 'model:opus:provider']);
+  });
+
+  it('AC2: a pause whose end passed while the service was down is dropped', async () => {
+    writeFileSync(FILE, JSON.stringify({
+      version: 1, readings: {},
+      pauses: [
+        { level: 'connection', id: 'acct-1', until: Date.now() - 1000, origin: 'provider', window: 'unified-5h', fault: 'rate-limit' },
+        { level: 'connection', id: 'acct-2', until: Date.now() + HOUR, origin: 'retry-after', fault: 'quota' },
+        { level: 'model', id: 'far', until: Date.now() + 400 * 86_400_000, origin: 'provider', fault: 'rate-limit' },
+      ],
+    }));
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    expect(store.isAvailable(conn)).toBe(true);
+    expect(store.snapshot().entries.map(e => e.key.id)).toEqual(['acct-2', 'far']);
+    // A far end (edited file) is bounded like a provider reset: at most 8 days.
+    expect(store.snapshot().entries[1]!.cooldownUntil!).toBeLessThanOrEqual(Date.now() + 8 * 86_400_000);
+    await saveProviderLimits();
+    expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
+  });
+
+  it('AC3: after a reset the pause does not come back; the reading stays and the account is called', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    const resetAt = Date.now() + HOUR;
+    recordProviderQuota('acct-1', readingHeaders(resetAt), undefined, 1_000_000);
+    store.record(conn, providerFault(resetAt));
+    store.reset(conn);
+    await saveProviderLimits();
+
+    const after = await restart();
+    expect(after.snapshot().entries).toEqual([]);
+    expect(getProviderQuota('acct-1').get('unified-7d')?.readAt).toBe(1_000_000);
+    const candidate = { model: { id: 'm1', provider: 'anthropic', connectionId: 'acct-1' } as unknown as ModelConfig, weight: 1 };
+    expect(filterAvailable([candidate], after).available).toHaveLength(1);
+  });
+
+  it('AC4: a damaged file is an empty start with a warning that does not quote the content', async () => {
+    writeFileSync(FILE, '{"version":1, "pauses": [ secret-looking-content');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const store = new InMemoryResilienceStore();
+    expect(() => startLimitsFile(store)).not.toThrow();
+    expect(store.snapshot().entries).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0])).not.toContain('secret-looking-content');
+  });
+
+  it('skips malformed entries and keeps the valid ones', () => {
+    writeFileSync(FILE, JSON.stringify({
+      version: 1,
+      readings: { 'acct-1': { 'unified-5h': { unit: 'percent', limit: 100, used: 'x', resetsAt: 1, readAt: 1 }, 'unified-7d': { unit: 'percent', limit: 100, used: 40, resetsAt: Date.now() + HOUR, readAt: 5 } } },
+      pauses: [{ level: 'nope', id: 'a', until: Date.now() + HOUR, origin: 'provider', fault: 'rate-limit' }, null],
+    }));
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    expect([...getProviderQuota('acct-1').keys()]).toEqual(['unified-7d']);
+    expect(store.snapshot().entries).toEqual([]);
+  });
+
+  it('a missing file is a normal start, without a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    startLimitsFile(new InMemoryResilienceStore());
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('AC4: the file holds only numbers, window keys and times (no header, no credential), mode 0600', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    recordProviderQuota('acct-1', readingHeaders(Date.now() + HOUR));
+    store.record(conn, providerFault(Date.now() + HOUR));
+    await saveProviderLimits();
+    const text = readFileSync(FILE, 'utf-8');
+    expect(text).not.toMatch(/secret|authorization|x-api-key|sk-ant/i);
+    expect(Object.keys(JSON.parse(text))).toEqual(['version', 'readings', 'pauses']);
+    expect(statSync(FILE).mode & 0o777).toBe(0o600);
+  });
+
+  it('a deleted connection loses its readings and pauses, also on disk', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    recordProviderQuota('acct-1', readingHeaders(Date.now() + HOUR));
+    store.record(conn, providerFault(Date.now() + HOUR));
+    store.record({ level: 'model', id: 'm1' }, { ...providerFault(Date.now() + HOUR), window: 'unified-7d_opus' });
+    await forgetConnectionLimits(store, 'acct-1', ['m1']);
+    expect(store.snapshot().entries).toEqual([]);
+    expect(getProviderQuota('acct-1').size).toBe(0);
+    expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
+  });
+});

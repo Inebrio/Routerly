@@ -67,10 +67,10 @@ beforeEach(async () => {
 })
 afterEach(() => app.close())
 
-async function rpc(name: string, method: string, params: object = {}) {
+async function rpc(name: string, method: string, params: object = {}, origin: Record<string, string> = {}) {
   const res = await app.inject({
     method: 'POST', url: '/mcp',
-    headers: { authorization: `Bearer ${raw(name)}`, accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
+    headers: { ...origin, authorization: `Bearer ${raw(name)}`, accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
     payload: { jsonrpc: '2.0', id: 1, method, params },
   })
   return res.json().result
@@ -91,10 +91,20 @@ describe('get_settings', () => {
     const res = await call(who, 'get_settings')
     expect(res.isError).toBe(false)
     expect(JSON.parse(res.text)).toEqual({
+      publicUrl: null,
+      detectedUrl: 'http://localhost:80',
       usageRetention: { maxAgeDays: 30 },
       traceContentRetentionHours: 48,
       storage: { usage: { bytes: 1000, records: 4, oldestAt: '2026-11-07T10:00:00.000Z' }, activity: { bytes: 10, records: 1, oldestAt: null }, sweep: SWEEP },
     })
+  })
+
+  it('reads publicUrl and detectedUrl, the address the MCP client used (proxy headers honoured) (ROUT-1282)', async () => {
+    store['settings'] = { ...store['settings'], publicUrl: 'https://gw.example.test' }
+    const r = await rpc('viewer', 'tools/call', { name: 'get_settings', arguments: {} }, { host: '192.168.1.37:3000' })
+    expect(JSON.parse(r.content[0].text)).toMatchObject({ publicUrl: 'https://gw.example.test', detectedUrl: 'http://192.168.1.37:3000' })
+    const p = await rpc('viewer', 'tools/call', { name: 'get_settings', arguments: {} }, { host: 'internal:3000', 'x-forwarded-proto': 'https', 'x-forwarded-host': 'routerly.example.com' })
+    expect(JSON.parse(p.content[0].text).detectedUrl).toBe('https://routerly.example.com')
   })
 
   it('a role without settings:read is refused and the tool is not listed', async () => {
@@ -123,6 +133,7 @@ describe('get_settings', () => {
     const body = JSON.parse((res.content[0] as { text: string }).text)
     expect(body.storage.usage).toEqual({ bytes: 5 })
     expect(body.storage.sweep).toEqual({ status: 'unavailable', reason: expect.stringContaining('stdio') })
+    expect(body.detectedUrl).toBeNull()
   })
 })
 

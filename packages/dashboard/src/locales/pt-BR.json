@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modo",
         "modes": {
-          "score": "Só pontuação",
           "always": "Sempre",
           "savings": "Economia"
         },
         "modeHint": {
-          "score": "Dá uma vantagem ao modelo em cache; o peso dele é a posição da política na lista.",
           "always": "Mantém a conversa no modelo que a atendeu enquanto o cache dele for válido.",
           "savings": "Troca de modelo só quando a economia esperada paga a reescrita do contexto."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "As configurações de inércia não são válidas.",
           "notAnInteger": "{{field}} deve ser um número inteiro.",
-          "invalidMode": "Escolha um dos modos da lista."
+          "invalidMode": "Escolha um dos modos da lista.",
+          "modeRequired": "Escolha um modo para ativar a política."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Aplicar a",
@@ -748,6 +754,7 @@
         "cacheTtl": "Duração do cache",
         "contextTokens": "Contexto em cache (tokens)",
         "strength": "Força",
+        "unpaidRewrite": "Reescrita não compensada",
         "rewriteCost": "Custo de reescrever o contexto",
         "expectedSaving": "Economia esperada",
         "switchWorthwhile": "Troca compensa"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "Nenhum modelo de decisão disponível. Adicione um em Modelos."
     },
     "clear": "Limpar",
+    "closePanel": "Fechar painel",
     "sortable": {
       "drag": "Arraste para reordenar",
       "moveUp": "Mover item {{n}} para cima",
@@ -1109,7 +1117,6 @@
       "tokens": "Tokens de acesso"
     },
     "notifications": {
-      "close": "Fechar",
       "refresh": "Atualizar",
       "clear": "Limpar",
       "empty": "Nenhuma notificação encontrada.",
@@ -1552,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Orçamento - consumo de cota alto",
-        "quotaRateExceeded": "Ritmo da cota excedido",
+        "quotaRateExceeded": "Tokens de cota nos últimos 60 minutos",
         "cacheWritesExceeded": "Gravações em cache excedidas"
       },
       "removeChannelTooltip": "Remover canal",
@@ -2801,7 +2808,9 @@
       },
       "status": {
         "enabled": "Habilitado",
-        "disabled": "Desabilitado"
+        "disabled": "Desabilitado",
+        "paused": "Pausada até {{time}}",
+        "modelsPaused": "Modelos pausados até {{time}}"
       },
       "actions": {
         "models": "Modelos",
@@ -2915,15 +2924,8 @@
         "remove": "Remover",
         "add": "Adicionar janela",
         "live": {
-          "title": "Leituras atuais",
-          "desc": "O que o Routerly usa no momento para cada janela, após as fontes acima. Um valor desatualizado significa que uma fonte preferencial expirou e a próxima respondeu.",
           "loading": "Carregando leituras...",
           "error": "Não foi possível carregar as leituras.",
-          "empty": "Nenhuma janela conhecida ainda: não foi visto cabeçalho de limite, nada declarado e nenhum limite do modelo com uma janela do provedor.",
-          "window": "Janela",
-          "usage": "Usado / limite",
-          "remaining": "Restante",
-          "resets": "Redefinições",
           "source": "Fonte",
           "stale": "desatualizado",
           "unit_percent": "%",
@@ -2955,7 +2957,8 @@
             "price": "Pelo preço do modelo",
             "unknown": "Sem preço e não definido"
           }
-        }
+        },
+        "readingsMoved": "As leituras atuais e qualquer pausa pelo limite do provedor estão na <pageLink>página da conexão</pageLink>."
       },
       "copilot": {
         "termsNote": "Integração não oficial: a API do Copilot não é documentada publicamente. Verifique se seu plano e a política da sua organização permitem o uso por um gateway. Uma licença do Copilot é de uma só pessoa.",
@@ -3006,6 +3009,25 @@
     },
     "detail": {
       "notFound": "Conexão não encontrada."
+    },
+    "quota": {
+      "title": "Cota",
+      "desc": "O que o Routerly lê agora para cada janela do provedor desta conexão.",
+      "empty": "Sem leituras: nenhum cabeçalho de limite recebido e nada declarado.",
+      "usedPercent": "{{percent}}% usado",
+      "usedOf": "{{used}} de {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} usados",
+      "remaining": "Restam {{value}}",
+      "resets": "Redefine às {{time}}",
+      "pause": {
+        "connection": "Pausada pelo limite do provedor até {{time}}.",
+        "models": "Modelos pausados pelo limite do provedor até {{time}}: {{models}}.",
+        "window": "Janela: {{window}}",
+        "source": "Origem: {{source}}",
+        "resume": "Retomar agora",
+        "confirm": "Encerrar agora a pausa de {{label}}? Se o limite do provedor ainda estiver atingido, a próxima chamada será recusada e a pausa recomeça.",
+        "resumeFailed": "Não foi possível retomar a conexão."
+      }
     }
   },
   "models": {

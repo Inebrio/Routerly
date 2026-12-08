@@ -1,6 +1,9 @@
 import { clearCopilotSessions } from '../provider/github-copilot.js'
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vitest'
 import Fastify from 'fastify'
+import { InMemoryResilienceStore } from '../resilience/store.js'
+import { setResilienceStore } from '../resilience/index.js'
+import { getProviderQuota, recordProviderQuota } from '../budget/provider-quota.js'
 
 vi.mock('../config/loader.js', () => {
   const readConfig = vi.fn()
@@ -851,6 +854,27 @@ describe('DELETE /api/connections/:id', () => {
     const res = await app.inject({ method: 'DELETE', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' } })
     await app.close()
     expect(res.statusCode).toBe(204)
+  })
+
+  it('takes the connection quota readings and declared pause with it (ROUT-1092)', async () => {
+    const app = await buildApp()
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    store.record({ level: 'connection', id: 'c1' }, { category: 'rate-limit', resetAt: Date.now() + 3_600_000, window: 'unified-7d', origin: 'provider' })
+    recordProviderQuota('c1', { 'anthropic-ratelimit-unified-7d-utilization': '1', 'anthropic-ratelimit-unified-7d-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'anthropic', label: 'Main', credentials: {}, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({ method: 'DELETE', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' } })
+    await app.close()
+    setResilienceStore(undefined)
+    expect(res.statusCode).toBe(204)
+    expect(store.snapshot().entries).toEqual([])
+    expect(getProviderQuota('c1').size).toBe(0)
   })
 
   it('returns 409 listing models when the connection is in use', async () => {
@@ -2121,3 +2145,113 @@ describe('connection quotaCost (ROUT-1061)', () => {
   })
 })
 
+
+describe('connection pause on the connection reads (ROUT-1277)', () => {
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+  const conn = { id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', credentials: { oauthToken: 'secret' }, enabled: false }
+  const instances = [
+    { id: 'opus', connectionId: 'c1', providerId: 'anthropic-oauth', name: 'opus' },
+    { id: 'sonnet', connectionId: 'c1', providerId: 'anthropic-oauth', name: 'sonnet' },
+    { id: 'gpt', connectionId: 'c2', providerId: 'openai', name: 'gpt' },
+  ]
+  let store: InMemoryResilienceStore
+  const as = (roleId: string, perms?: string[]) => {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      if (type === 'roles') return perms ? [{ id: roleId, name: 'Custom', permissions: perms }] : []
+      if (type === 'connections') return [conn]
+      if (type === 'instances') return instances
+      return []
+    })
+  }
+  beforeEach(() => {
+    store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+  })
+  afterEach(() => setResilienceStore(undefined))
+
+  it('admin, operator and viewer read the same pause on both GETs; without connections:read 403', async () => {
+    const reset = Date.now() + 600_000
+    store.record({ level: 'model', id: 'opus' }, { category: 'quota', resetAt: reset, origin: 'provider', window: 'unified-7d_opus' })
+    store.record({ level: 'model', id: 'gpt' }, { category: 'quota', resetAt: reset, origin: 'provider' })
+    const expected = { until: new Date(reset).toISOString(), window: 'unified-7d_opus', source: 'provider', scope: 'models', modelIds: ['opus'] }
+    const app = await buildApp()
+    for (const role of ['admin', 'operator', 'viewer']) {
+      as(role)
+      const list = await app.inject({ method: 'GET', url: '/api/connections', headers })
+      expect(list.statusCode).toBe(200)
+      expect(list.json()[0].pause).toEqual(expected) // a disabled connection still reports its pause
+      expect(list.json()[0]).not.toHaveProperty('windows')
+      expect(list.json()[0].credentials).toBeUndefined()
+      const quota = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(quota.json().pause).toEqual(expected)
+    }
+    as('custom', ['model:read'])
+    expect((await app.inject({ method: 'GET', url: '/api/connections', headers })).statusCode).toBe(403)
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).statusCode).toBe(403)
+    await app.close()
+  })
+
+  it('no pause is null; a connection pause wins over the models', async () => {
+    const app = await buildApp()
+    as('viewer')
+    expect((await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })).json().pause).toBeNull()
+    store.record({ level: 'connection', id: 'c1' }, { category: 'rate-limit', retryAfterMs: 60_000 })
+    store.record({ level: 'model', id: 'opus' }, { category: 'quota', resetAt: Date.now() + 600_000, origin: 'provider' })
+    expect((await app.inject({ method: 'GET', url: '/api/connections', headers })).json()[0].pause).toEqual(expect.objectContaining({ scope: 'connection', source: 'retry-after' }))
+    await app.close()
+  })
+
+  it('without a resilience store the pause field is absent, never null, and the read succeeds', async () => {
+    setResilienceStore(undefined)
+    const app = await buildApp()
+    as('viewer')
+    const list = await app.inject({ method: 'GET', url: '/api/connections', headers })
+    expect(list.statusCode).toBe(200)
+    expect(list.json()[0]).not.toHaveProperty('pause')
+    const quota = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+    expect(quota.statusCode).toBe(200)
+    expect(quota.json()).not.toHaveProperty('pause')
+    await app.close()
+  })
+
+  it('?quota=1 adds the same windows as the quota route', async () => {
+    const app = await buildApp()
+    as('viewer')
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId: 'viewer' }]
+      if (type === 'connections') return [{ ...conn, quota: { declared: [{ window: 'unified-5h', unit: 'percent', used: 30, declaredAt: new Date().toISOString() }] } }]
+      if (type === 'instances') return instances
+      return []
+    })
+    vi.useFakeTimers({ toFake: ['Date'] }) // readAt/validUntil are stamped at read time
+    const list = await app.inject({ method: 'GET', url: '/api/connections?quota=1', headers })
+    const quota = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+    vi.useRealTimers()
+    expect(list.json()[0].windows).toEqual(quota.json().windows)
+    expect(list.json()[0].windows).toEqual([expect.objectContaining({ window: 'unified-5h', used: 30 })])
+    await app.close()
+  })
+
+  it('a pause sent in the body of POST or PATCH is never saved', async () => {
+    const until = new Date(Date.now() + 60_000).toISOString()
+    const pause = { until, source: 'provider', scope: 'connection' }
+    const written = () => (mockWriteConfig.mock.calls.find(c => c[0] === 'connections')?.[1] as any[])
+    const app = await buildApp()
+    as('admin')
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId: 'admin' }]
+      if (type === 'connections') return [{ ...conn, catalogSync: false }]
+      return []
+    })
+    const patch = await app.inject({ method: 'PATCH', url: '/api/connections/c1', headers, payload: { enabled: true, pause } })
+    expect(patch.statusCode).toBe(200)
+    expect(written()[0]).not.toHaveProperty('pause')
+    mockWriteConfig.mockClear()
+    const post = await app.inject({ method: 'POST', url: '/api/connections', headers, payload: { providerId: 'ollama', label: 'local', credentials: {}, enabled: true, pause } })
+    expect(post.statusCode).toBe(201)
+    expect(written().every(c => !('pause' in c))).toBe(true)
+    await app.close()
+  })
+})

@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "حالت",
         "modes": {
-          "score": "فقط امتیاز",
           "always": "همیشه",
           "savings": "صرفه‌جویی"
         },
         "modeHint": {
-          "score": "به مدل موجود در حافظهٔ نهان برتری می‌دهد؛ وزن آن جایگاه سیاست در فهرست است.",
           "always": "تا وقتی حافظهٔ نهان معتبر است، گفتگو را روی مدلی که به آن پاسخ داده نگه می‌دارد.",
           "savings": "فقط وقتی مدل را عوض می‌کند که صرفه‌جویی مورد انتظار هزینهٔ بازنویسی زمینه را بپوشاند."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "تنظیمات اینرسی معتبر نیست.",
           "notAnInteger": "{{field}} باید عدد صحیح باشد.",
-          "invalidMode": "یکی از حالت‌های فهرست را انتخاب کنید."
+          "invalidMode": "یکی از حالت‌های فهرست را انتخاب کنید.",
+          "modeRequired": "برای روشن کردن سیاست، یک حالت انتخاب کنید."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "اعمال بر",
@@ -748,6 +754,7 @@
         "cacheTtl": "مدت حافظهٔ نهان",
         "contextTokens": "زمینه در حافظهٔ نهان (توکن)",
         "strength": "قدرت",
+        "unpaidRewrite": "بازنویسیِ جبران‌نشده",
         "rewriteCost": "هزینهٔ بازنویسی زمینه",
         "expectedSaving": "صرفه‌جویی مورد انتظار",
         "switchWorthwhile": "تغییر به‌صرفه است"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "هیچ مدل تصمیم‌گیری در دسترس نیست. یکی را در بخش مدل‌ها اضافه کنید."
     },
     "clear": "پاک کردن",
+    "closePanel": "بستن پنل",
     "sortable": {
       "drag": "کشیدن برای مرتب‌سازی",
       "moveUp": "جابجایی مورد {{n}} به بالا",
@@ -1109,7 +1117,6 @@
       "tokens": "توکن‌های دسترسی"
     },
     "notifications": {
-      "close": "بستن",
       "refresh": "بازخوانی",
       "clear": "پاک‌سازی",
       "empty": "اعلانی یافت نشد.",
@@ -1551,7 +1558,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "بودجه – مصرف سهمیه بالا است",
-        "quotaRateExceeded": "بودجه – سرعت سهمیه بیش از حد شد",
+        "quotaRateExceeded": "بودجه – توکن‌های سهمیه در ۶۰ دقیقه اخیر",
         "cacheWritesExceeded": "بودجه – نوشتن در حافظه نهان بیش از حد شد"
       },
       "removeChannelTooltip": "حذف کانال",
@@ -2800,7 +2807,9 @@
       },
       "status": {
         "enabled": "فعال",
-        "disabled": "غیرفعال"
+        "disabled": "غیرفعال",
+        "paused": "متوقف تا {{time}}",
+        "modelsPaused": "مدل‌ها متوقف تا {{time}}"
       },
       "actions": {
         "models": "مدل‌ها",
@@ -2914,15 +2923,8 @@
         "remove": "حذف",
         "add": "افزودن پنجره",
         "live": {
-          "title": "قرائت‌های فعلی",
-          "desc": "آنچه Routerly اکنون برای هر پنجره استفاده می‌کند، پس از منابع بالا است. مقدار منسوخ به این معنی است که منبع ترجیحی منقضی شده و منبع بعدی پاسخ داده است.",
           "loading": "در حال بارگذاری قرائت‌ها...",
           "error": "بارگذاری قرائت‌ها امکان‌پذیر نبود.",
-          "empty": "هنوز هیچ پنجره‌ای شناخته نشده است: هیچ هدر محدودیت مشاهده نشده، چیزی اعلام نشده و محدودیت مدل با پنجره ارائه‌دهنده وجود ندارد.",
-          "window": "پنجره",
-          "usage": "استفاده / محدودیت",
-          "remaining": "باقی‌مانده",
-          "resets": "بازنشانی‌ها",
           "source": "منبع",
           "stale": "منسوخ",
           "unit_percent": "%",
@@ -2954,7 +2956,8 @@
             "price": "از قیمت مدل",
             "unknown": "بدون قیمت و تنظیم‌نشده"
           }
-        }
+        },
+        "readingsMoved": "خوانش‌های فعلی و هر توقف ناشی از محدودیت ارائه‌دهنده در <pageLink>صفحهٔ اتصال</pageLink> است."
       },
       "copilot": {
         "termsNote": "یکپارچه‌سازی غیررسمی: API کوپایلت مستندسازی عمومی ندارد. بررسی کنید که طرح شما و سیاست سازمانتان استفاده از طریق درگاه را مجاز بداند. هر مجوز Copilot برای یک نفر است.",
@@ -3005,6 +3008,25 @@
     },
     "detail": {
       "notFound": "اتصال پیدا نشد."
+    },
+    "quota": {
+      "title": "سهمیه",
+      "desc": "آنچه Routerly هم‌اکنون برای هر پنجرهٔ ارائه‌دهندهٔ این اتصال می‌خواند.",
+      "empty": "خوانشی نیست: هنوز سرآیند محدودیتی دریافت نشده و چیزی اعلام نشده است.",
+      "usedPercent": "{{percent}}٪ مصرف شده",
+      "usedOf": "{{used}} از {{limit}} {{unit}} ({{percent}}٪)",
+      "usedOnly": "{{used}} {{unit}} مصرف شده",
+      "remaining": "{{value}} باقی‌مانده",
+      "resets": "بازنشانی در {{time}}",
+      "pause": {
+        "connection": "به‌دلیل محدودیت ارائه‌دهنده تا {{time}} متوقف است.",
+        "models": "مدل‌ها به‌دلیل محدودیت ارائه‌دهنده تا {{time}} متوقف‌اند: {{models}}.",
+        "window": "پنجره: {{window}}",
+        "source": "منبع: {{source}}",
+        "resume": "ازسرگیری اکنون",
+        "confirm": "توقف {{label}} اکنون پایان یابد؟ اگر محدودیت ارائه‌دهنده هنوز پر باشد، فراخوانی بعدی رد می‌شود و توقف دوباره آغاز می‌شود.",
+        "resumeFailed": "ازسرگیری اتصال ممکن نشد."
+      }
     }
   },
   "models": {

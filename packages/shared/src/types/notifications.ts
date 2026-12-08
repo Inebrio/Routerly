@@ -49,7 +49,7 @@ export const NOTIFICATION_EVENT_CATALOG: Record<NotificationEvent, NotificationE
   'budget.quota_exhausted':   { category: 'budget',   title: 'Model quota exhausted' },
   'budget.quota_reset':       { category: 'budget',   title: 'Model quota reset' },
   'budget.quota_consumption_high': { category: 'budget', title: 'Quota consumption high' },
-  'budget.quota_rate_exceeded': { category: 'budget', title: 'Quota tokens per hour over the alert threshold' },
+  'budget.quota_rate_exceeded': { category: 'budget', title: 'Quota tokens in the last 60 minutes over the alert threshold' },
   'budget.cache_writes_exceeded': { category: 'budget', title: 'Cache writes per message over the alert threshold' },
   'system.startup':           { category: 'system',   title: 'Service started' },
   'system.shutdown':          { category: 'system',   title: 'Service stopped' },

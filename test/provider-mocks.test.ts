@@ -289,3 +289,37 @@ describe('provider mock: simulated Anthropic prompt cache (mock-cache, ROUT-1076
     expect(plain.content).toEqual([{ type: 'text', text: TEXT }]);
   });
 });
+
+describe('provider mock: Anthropic quota headers (ROUT-1277)', () => {
+  const call = (key: string, stream: boolean) =>
+    fetch(`${mocks.url}/v1/messages`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body: JSON.stringify({ model: 'm', messages: [], stream }) });
+
+  it.each([false, true])('mock-unified answers 200 with the 5h and 7d windows (stream %s)', async (stream) => {
+    const res = await call('mock-unified', stream);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('anthropic-ratelimit-unified-5h-utilization')).toBe('0.42');
+    expect(res.headers.get('anthropic-ratelimit-unified-7d-utilization')).toBe('0.18');
+    expect(Number(res.headers.get('anthropic-ratelimit-unified-5h-reset'))).toBeGreaterThan(Date.now() / 1000);
+    await res.text();
+  });
+
+  it.each([false, true])('mock-unified-429 is a rejected five_hour window without retry-after (stream %s)', async (stream) => {
+    const res = await call('mock-unified-429', stream);
+    expect(res.status).toBe(429);
+    expect(res.headers.get('anthropic-ratelimit-unified-status')).toBe('rejected');
+    expect(res.headers.get('anthropic-ratelimit-unified-representative-claim')).toBe('five_hour');
+    expect(res.headers.get('retry-after')).toBeNull();
+    const reset = Number(res.headers.get('anthropic-ratelimit-unified-reset')) * 1000;
+    expect(reset - Date.now()).toBeGreaterThan(9 * 60_000);
+    await res.text();
+  });
+
+  it.each([false, true])('mock-ratelimit answers 200 with requests and tokens windows (stream %s)', async (stream) => {
+    const res = await call('mock-ratelimit', stream);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('anthropic-ratelimit-requests-limit')).toBe('50');
+    expect(res.headers.get('anthropic-ratelimit-tokens-remaining')).toBe('38500');
+    expect(Date.parse(res.headers.get('anthropic-ratelimit-tokens-reset')!)).toBeGreaterThan(Date.now());
+    await res.text();
+  });
+});

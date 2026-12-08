@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mod",
         "modes": {
-          "score": "Doar scor",
           "always": "Întotdeauna",
           "savings": "Economie"
         },
         "modeHint": {
-          "score": "Oferă un avantaj modelului din cache; ponderea lui este poziția politicii în listă.",
           "always": "Ține conversația pe modelul care a servit-o cât timp cache-ul lui este valid.",
           "savings": "Schimbă modelul doar când economia așteptată plătește rescrierea contextului."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "Setările de inerție nu sunt valide.",
           "notAnInteger": "{{field}} trebuie să fie un număr întreg.",
-          "invalidMode": "Alege unul dintre modurile din listă."
+          "invalidMode": "Alege unul dintre modurile din listă.",
+          "modeRequired": "Alegeți un mod pentru a activa politica."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Aplică la",
@@ -748,6 +754,7 @@
         "cacheTtl": "Durata cache-ului",
         "contextTokens": "Context din cache (tokeni)",
         "strength": "Forță",
+        "unpaidRewrite": "Rescriere neamortizată",
         "rewriteCost": "Costul rescrierii contextului",
         "expectedSaving": "Economie așteptată",
         "switchWorthwhile": "Schimbarea merită"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "Nu există niciun model de decizie disponibil. Adaugă unul în Modele."
     },
     "clear": "Șterge",
+    "closePanel": "Închide panoul",
     "sortable": {
       "drag": "Trage pentru a rearanja",
       "moveUp": "Mută elementul {{n}} în sus",
@@ -1109,7 +1117,6 @@
       "tokens": "Tokenuri de acces"
     },
     "notifications": {
-      "close": "Închide",
       "refresh": "Reîmprospătează",
       "clear": "Șterge",
       "empty": "Nicio notificare găsită.",
@@ -1552,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Buget – Consum ridicat din cotă",
-        "quotaRateExceeded": "Buget – Ritmul cotei depășit",
+        "quotaRateExceeded": "Buget – Tokeni de cotă din ultimele 60 de minute",
         "cacheWritesExceeded": "Buget – Scrieri în cache depășite"
       },
       "removeChannelTooltip": "Elimină canal",
@@ -2801,7 +2808,9 @@
       },
       "status": {
         "enabled": "Activat",
-        "disabled": "Dezactivat"
+        "disabled": "Dezactivat",
+        "paused": "În pauză până la {{time}}",
+        "modelsPaused": "Modele în pauză până la {{time}}"
       },
       "actions": {
         "models": "Modele",
@@ -2915,15 +2924,8 @@
         "remove": "Elimină",
         "add": "Adaugă o fereastră",
         "live": {
-          "title": "Citiri curente",
-          "desc": "Ceea ce Routerly folosește în prezent pentru fiecare fereastră, după sursele de mai sus. O valoare învechită înseamnă că o sursă preferată a expirat, iar următoarea a răspuns.",
           "loading": "Se încarcă citirile...",
           "error": "Nu s-au putut încărca citirile.",
-          "empty": "Încă nu există nicio fereastră cunoscută: nu s-a detectat niciun antet de limită, nimic declarat și nici o limită de model cu o fereastră de la furnizor.",
-          "window": "Fereastră",
-          "usage": "Utilizat / limită",
-          "remaining": "Rămas",
-          "resets": "Resete",
           "source": "Sursă",
           "stale": "învechit",
           "unit_percent": "%",
@@ -2955,7 +2957,8 @@
             "price": "Din prețul modelului",
             "unknown": "Fără preț și nesetat"
           }
-        }
+        },
+        "readingsMoved": "Citirile curente și eventuala pauză din cauza limitei furnizorului sunt pe <pageLink>pagina conexiunii</pageLink>."
       },
       "copilot": {
         "termsNote": "Integrare neoficială: API-ul Copilot nu este documentat public. Verificați că planul și politica organizației permit utilizarea printr-un gateway. O licență Copilot este pentru o singură persoană.",
@@ -3006,6 +3009,25 @@
     },
     "detail": {
       "notFound": "Conexiunea nu a fost găsită."
+    },
+    "quota": {
+      "title": "Cotă",
+      "desc": "Ce citește Routerly acum pentru fiecare fereastră a furnizorului acestei conexiuni.",
+      "empty": "Nicio citire: nu s-a primit niciun antet de limită și nu este nimic declarat.",
+      "usedPercent": "{{percent}}% folosit",
+      "usedOf": "{{used}} din {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} folosite",
+      "remaining": "Rămân {{value}}",
+      "resets": "Se resetează la {{time}}",
+      "pause": {
+        "connection": "În pauză din cauza limitei furnizorului până la {{time}}.",
+        "models": "Modele în pauză din cauza limitei furnizorului până la {{time}}: {{models}}.",
+        "window": "Fereastră: {{window}}",
+        "source": "Sursă: {{source}}",
+        "resume": "Reia acum",
+        "confirm": "Închei acum pauza pentru {{label}}? Dacă limita furnizorului este încă atinsă, următorul apel este refuzat și pauza reîncepe.",
+        "resumeFailed": "Conexiunea nu a putut fi reluată."
+      }
     }
   },
   "models": {

@@ -1812,6 +1812,34 @@ describe('TraceEntryRenderer — decision model call entries (ROUT-299)', () => 
   });
 });
 
+// Two routing calls to the same model in one request (ROUT-1000): each says what it decided for, in words, in every language.
+describe('TraceEntryRenderer — routing call purpose (ROUT-1000)', () => {
+  it('model:request names the purpose with its label, not the raw key', () => {
+    render(<TraceEntryRenderer entry={{ message: 'model:request', details: { model: 'small', callType: 'routing', maxTokens: 40, purpose: 'call-config' } }} />);
+    expect(document.body.textContent).toContain('Routing call');
+    expect(document.body.textContent).toContain('Call configuration');
+    expect(document.body.textContent).not.toContain('call-config');
+    cleanup();
+  });
+
+  it('decision:ok names the purpose of the decision call', () => {
+    render(<TraceEntryRenderer entry={{ message: 'decision:ok', details: { model: 'typesafe/jev-latest', latencyMs: 183, inputTokens: 420, outputTokens: 40, purpose: 'ranking' } }} />);
+    expect(document.body.textContent).toContain('Decision-model ranking');
+    cleanup();
+  });
+
+  it('in Italian every purpose is translated', async () => {
+    await i18n.changeLanguage('it');
+    try {
+      for (const [purpose, label] of [['llm', 'Routing AI'], ['decision', 'Decisione'], ['call-config', 'Configurazione della chiamata'], ['ranking', 'Classifica con modello decisionale']]) {
+        render(<TraceEntryRenderer entry={{ message: 'model:success', details: { model: 'small', purpose } }} />);
+        expect(document.body.textContent).toContain(`Chiamata di routing ${label}`);
+        cleanup();
+      }
+    } finally { cleanup(); await i18n.changeLanguage('en'); }
+  });
+});
+
 // Return 2 of the Test (26/11): in the Italian dashboard no English text of the service may reach the operator.
 describe('TraceEntryRenderer — decision causes in Italian (ROUT-299)', () => {
   const recap = (decision: Record<string, unknown>) => render(
@@ -2189,10 +2217,10 @@ describe('TraceEntryRenderer — cache affinity events (ROUT-1214)', () => {
   });
 
   it('labels every fact of the inertia detail (ROUT-1263): no raw key left', () => {
-    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
+    const detail = { cachedModel: 'anthropic/a', cacheAgeSeconds: 42, ttlSeconds: 300, contextTokens: 120000, strength: 0.6, unpaidRewrite: 0.25, rewriteCost: 0.0123, expectedSaving: 0.004, switchWorthwhile: false };
     const { container } = show('policy:result:inertia', { type: 'inertia', weight: 1, routing: [{ model: 'openai/b', point: 0.2, contribution: 0.2, detail }], demotes: ['openai/b'] });
     const text = container.textContent ?? '';
-    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
+    for (const label of ['Cached model', 'anthropic/a', 'Cache age', '42.00s', 'Cache duration', '5.0m', 'Cached context (tokens)', '120,000', 'Strength', '60%', 'Rewrite not repaid', '25%', 'Cost of rewriting the context', '$0.0123', 'Expected saving', '$0.004', 'Switch worth it', 'no']) {
       expect(text).toContain(label);
     }
     for (const raw of [...Object.keys(detail), 'demotes']) expect(text).not.toContain(raw);

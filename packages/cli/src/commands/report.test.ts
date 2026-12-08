@@ -791,6 +791,19 @@ describe('report calls', () => {
     expect(out.join('\n')).toMatch(/routing/);
     expect(out.join('\n')).toMatch(/completion/);
   });
+
+  it('a routing call names its purpose in the caller column (ROUT-1000)', async () => {
+    mockApi.mockResolvedValue({
+      ...usageFixture,
+      records: [
+        { ...usageFixture.records[0], callType: 'routing', purpose: 'call-config' },
+        { ...usageFixture.records[0], id: 'other', callType: 'routing', purpose: 'llm' },
+      ],
+    });
+    const rendered = stripAnsi((await run('calls')).out.join('\n'));
+    expect(rendered).toContain('routing (call-config)');
+    expect(rendered).toContain('routing (llm)');
+  });
 });
 
 // ── report leaderboard ───────────────────────────────────────────────────────
@@ -1298,6 +1311,14 @@ describe('report timeline', () => {
   it('names the reserve routing model that made a routing call', async () => {
     mockApi.mockResolvedValue({ ...timelineGroup, events: timelineGroup.events.map((e: any) => ({ ...e, routingReserve: 2 })) });
     expect(stripAnsi((await run('timeline', 'trace-1')).out.join('\n'))).toContain('reserve 2');
+  });
+
+  it('says what each routing call decided for, so two calls to the same model are told apart (ROUT-1000)', async () => {
+    const ev = timelineGroup.events[0];
+    mockApi.mockResolvedValue({ ...timelineGroup, events: [{ ...ev, id: 'p1', purpose: 'llm' }, { ...ev, id: 'p2', purpose: 'call-config', routingReserve: 1 }] });
+    const out = stripAnsi((await run('timeline', 'trace-1')).out.join('\n'));
+    expect(out).toContain('purpose llm');
+    expect(out).toContain('purpose call-config · reserve 1');
   });
 
   it('says when the client disconnected, in the list and in the detail', async () => {

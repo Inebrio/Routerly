@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Score uniquement",
           "always": "Toujours",
           "savings": "Économies"
         },
         "modeHint": {
-          "score": "Donne un avantage au modèle en cache ; son poids est la position de la politique dans la liste.",
           "always": "Garde la conversation sur le modèle qui l'a servie tant que son cache est valide.",
           "savings": "Change de modèle seulement quand l'économie attendue paie la réécriture du contexte."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "Les paramètres d'inertie ne sont pas valides.",
           "notAnInteger": "{{field}} doit être un nombre entier.",
-          "invalidMode": "Choisissez l'un des modes proposés."
+          "invalidMode": "Choisissez l'un des modes proposés.",
+          "modeRequired": "Choisissez un mode pour activer la politique."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "Appliquer à",
@@ -748,6 +754,7 @@
         "cacheTtl": "Durée du cache",
         "contextTokens": "Contexte en cache (tokens)",
         "strength": "Force",
+        "unpaidRewrite": "Réécriture non amortie",
         "rewriteCost": "Coût de réécriture du contexte",
         "expectedSaving": "Économie attendue",
         "switchWorthwhile": "Changement rentable"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "Aucun modèle de décision disponible. Ajoutez-en un dans Modèles."
     },
     "clear": "Effacer",
+    "closePanel": "Fermer le panneau",
     "sortable": {
       "drag": "Glisser pour réordonner",
       "moveUp": "Monter l'élément {{n}}",
@@ -1109,7 +1117,6 @@
       "tokens": "Jetons d'accès"
     },
     "notifications": {
-      "close": "Fermer",
       "refresh": "Rafraîchir",
       "clear": "Effacer",
       "empty": "Aucune notification trouvée.",
@@ -1552,7 +1559,7 @@
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
         "quotaConsumptionHigh": "Budget - consommation de quota élevée",
-        "quotaRateExceeded": "Rythme de quota dépassé",
+        "quotaRateExceeded": "Jetons de quota des 60 dernières minutes",
         "cacheWritesExceeded": "Écritures en cache dépassées"
       },
       "removeChannelTooltip": "Supprimer le canal",
@@ -2801,7 +2808,9 @@
       },
       "status": {
         "enabled": "Activé",
-        "disabled": "Désactivé"
+        "disabled": "Désactivé",
+        "paused": "En pause jusqu'à {{time}}",
+        "modelsPaused": "Modèles en pause jusqu'à {{time}}"
       },
       "actions": {
         "models": "Modèles",
@@ -2915,15 +2924,8 @@
         "remove": "Supprimer",
         "add": "Ajouter une fenêtre",
         "live": {
-          "title": "Lectures actuelles",
-          "desc": "Ce que Routerly utilise en ce moment pour chaque fenêtre, après les sources ci-dessus. Une valeur périmée signifie qu'une source préférée avait expiré et que la suivante a répondu.",
           "loading": "Chargement des lectures...",
           "error": "Impossible de charger les lectures.",
-          "empty": "Aucune fenêtre connue pour le moment : aucun header de limite vu, aucune déclaration et aucune limite de modèle avec une fenêtre du fournisseur.",
-          "window": "Fenêtre",
-          "usage": "Utilisé / limite",
-          "remaining": "Restant",
-          "resets": "Réinitialisations",
           "source": "Source",
           "stale": "périmé",
           "unit_percent": "%",
@@ -2955,7 +2957,8 @@
             "price": "D'après le prix du modèle",
             "unknown": "Aucun prix et non défini"
           }
-        }
+        },
+        "readingsMoved": "Les lectures actuelles et une éventuelle pause due à la limite du fournisseur sont sur la <pageLink>page de la connexion</pageLink>."
       },
       "copilot": {
         "termsNote": "Intégration non officielle : l'API Copilot n'est pas documentée publiquement. Vérifiez que votre offre et la politique de votre organisation autorisent l'usage via une passerelle. Une licence Copilot est réservée à une seule personne.",
@@ -3006,6 +3009,25 @@
     },
     "detail": {
       "notFound": "Connexion introuvable."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "Ce que Routerly lit en ce moment pour chaque fenêtre du fournisseur de cette connexion.",
+      "empty": "Aucune lecture : aucun en-tête de limite reçu et rien de déclaré.",
+      "usedPercent": "{{percent}} % utilisé",
+      "usedOf": "{{used}} sur {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} utilisés",
+      "remaining": "{{value}} restants",
+      "resets": "Réinitialisation à {{time}}",
+      "pause": {
+        "connection": "En pause à cause de la limite du fournisseur jusqu'à {{time}}.",
+        "models": "Modèles en pause à cause de la limite du fournisseur jusqu'à {{time}} : {{models}}.",
+        "window": "Fenêtre : {{window}}",
+        "source": "Origine : {{source}}",
+        "resume": "Reprendre maintenant",
+        "confirm": "Mettre fin maintenant à la pause de {{label}} ? Si la limite du fournisseur est toujours atteinte, le prochain appel est refusé et la pause recommence.",
+        "resumeFailed": "Impossible de reprendre la connexion."
+      }
     }
   },
   "models": {

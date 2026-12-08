@@ -14,6 +14,7 @@ const { routingModule } = await import('./index.js')
 const { runProxy } = await import('../reverse-proxy/run.js')
 const { rememberUpstreamError, forgetUpstreamError } = await import('../reverse-proxy/last-upstream-error.js')
 const { ProviderLimitPausedError } = await import('../resilience/provider-pause.js')
+const { RoutingExhaustedError } = await import('./exhausted.js')
 
 function harness() {
   const container = new ServiceContainer()
@@ -102,8 +103,8 @@ describe('routing module', () => {
   describe('refusals after costlier models were left out (ROUT-1067)', () => {
     it.each([
       ['openai', 'all_models_limits_exceeded: costlier_excluded', 429, { error: { message: 'Usage limit exceeded for every model of this router that costs no more than the requested model.', type: 'insufficient_quota' } }],
-      ['anthropic', 'all_models_excluded_by_policies: costlier_excluded', 503, { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router that costs no more than the requested model is currently available.' } }],
-      ['openai', 'no_models_available: costlier_excluded', 503, { error: { message: 'No model of this router that costs no more than the requested model is currently available.', type: 'server_error' } }],
+      ['anthropic', 'all_models_excluded_by_policies: costlier_excluded', 503, { type: 'error', error: { type: 'api_error', message: 'No model of this router that costs no more than the requested model can serve this request.' } }],
+      ['openai', 'no_models_available: costlier_excluded', 503, { error: { message: 'No model of this router that costs no more than the requested model can serve this request.', type: 'server_error' } }],
     ] as const)('%s %s keeps its status and shape and says why', async (protocol, error, status, body) => {
       routeRequestMock.mockRejectedValue(new Error(error))
       const { container, events, pipeline } = harness()
@@ -111,7 +112,7 @@ describe('routing module', () => {
       const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
       const ctx = baseCtx({ protocol, router: { id: 'p-guard', policies: [] } as any })
       await proc.run(ctx)
-      expect(ctx.result).toEqual({ kind: 'block', status, body })
+      expect(ctx.result).toEqual({ kind: 'block', status, body, ...(status === 503 ? { headers: { 'x-should-retry': 'false' } } : {}) })
     })
   })
 
@@ -154,21 +155,22 @@ describe('routing module', () => {
     })
 
     it.each([
-      ['openai', { error: { message: 'No model of this router is currently available.', type: 'server_error' } }],
-      ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router is currently available.' } }],
-    ] as const)('returns a provider-shaped 503 for %s when every model is excluded by policies', async (protocol, body) => {
-      routeRequestMock.mockRejectedValue(new Error('all_models_excluded_by_policies'))
+      ['openai', { error: { message: 'No model of this router can serve this request: 2 excluded by the policy context.', type: 'server_error' } }],
+      ['anthropic', { type: 'error', error: { type: 'api_error', message: 'No model of this router can serve this request: 2 excluded by the policy context.' } }],
+    ] as const)('returns a 503 the client must not retry for %s when every model is excluded by deterministic policies', async (protocol, body) => {
+      routeRequestMock.mockRejectedValue(new RoutingExhaustedError('all_models_excluded_by_policies', [], { a: ['context'], b: ['context'] }, []))
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
       const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
-      expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.result).toEqual({ kind: 'block', status: 503, body, headers: { 'x-should-retry': 'false' } })
       expect(ctx.noModelsError).toBe('all_models_excluded_by_policies')
+      expect(ctx.noModelsStatus).toBe(503)
     })
 
-    it('returns the remembered upstream 401 instead of a 503 when every model is excluded', async () => {
-      routeRequestMock.mockRejectedValue(new Error('all_models_excluded_by_policies'))
+    it('returns the remembered upstream 401 when a lockout took part', async () => {
+      routeRequestMock.mockRejectedValue(new RoutingExhaustedError('all_models_excluded_by_policies', [{ modelId: 'a', level: 'connection', reason: 'lockout', until: Date.now() + 60_000 }], { b: ['context'] }, []))
       const { container, events, pipeline } = harness()
       await routingModule.register({ container, events })
       const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
@@ -179,9 +181,66 @@ describe('routing module', () => {
       forgetUpstreamError(ctx.router.id)
     })
 
+    it.each(['openai', 'anthropic'] as const)('a cooldown among the exclusions gives %s a 429 with Retry-After and the cause (ROUT-1001)', async (protocol) => {
+      const until = Date.now() + 90_000
+      routeRequestMock.mockRejectedValue(new RoutingExhaustedError('all_models_excluded_by_policies',
+        [{ modelId: 'anthropic/opus', level: 'connection', reason: 'cooldown', until }],
+        { a: ['health', 'context'], b: ['capability'], c: ['context'], d: ['context'] }, []))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol })
+      await proc.run(ctx)
+      const result = ctx.result as { status: number; body: any; headers: Record<string, string> }
+      expect(result.status).toBe(429)
+      expect(Number(result.headers['retry-after'])).toBeGreaterThanOrEqual(89)
+      expect(Number(result.headers['retry-after'])).toBeLessThanOrEqual(90)
+      expect(result.headers['x-should-retry']).toBeUndefined()
+      expect(result.body.error.message).toBe('No model of this router is currently available: 1 in cooldown, 4 excluded by the policies capability, context, health.')
+      expect(result.body.error.type).toBe('rate_limit_error')
+      expect(ctx.noModelsStatus).toBe(429)
+    })
+
+    it('a rate-limit exclusion that ends gives a 429 with Retry-After to its end (ROUT-1001)', async () => {
+      routeRequestMock.mockRejectedValue(new RoutingExhaustedError('all_models_excluded_by_policies', [], { a: ['rate-limit'] }, [Date.now() + 20_000]))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol: 'openai' })
+      await proc.run(ctx)
+      const result = ctx.result as { status: number; body: any; headers: Record<string, string> }
+      expect(result.status).toBe(429)
+      expect(Number(result.headers['retry-after'])).toBeGreaterThanOrEqual(19)
+      expect(result.body.error.message).toBe('No model of this router is currently available: 1 excluded by the policy rate-limit.')
+    })
+
+    it.each([400, 413, 422, 429])('never returns a remembered %s of another request in place of the routing answer (ROUT-1001)', async (status) => {
+      routeRequestMock.mockRejectedValue(new RoutingExhaustedError('all_models_excluded_by_policies', [{ modelId: 'a', level: 'connection', reason: 'lockout', until: Date.now() + 60_000 }], { b: ['context'] }, []))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol: 'anthropic' })
+      rememberUpstreamError(ctx.router.id, status, { error: { message: 'tools: invalid schema' } })
+      await proc.run(ctx)
+      expect((ctx.result as { status: number }).status).toBe(503)
+      forgetUpstreamError(ctx.router.id)
+    })
+
+    it('without a lockout a remembered 401 is not returned (ROUT-1001)', async () => {
+      routeRequestMock.mockRejectedValue(new RoutingExhaustedError('all_models_excluded_by_policies', [], { b: ['context'] }, []))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol: 'anthropic' })
+      rememberUpstreamError(ctx.router.id, 401, { error: { message: 'Incorrect API key' } })
+      await proc.run(ctx)
+      expect((ctx.result as { status: number }).status).toBe(503)
+      forgetUpstreamError(ctx.router.id)
+    })
+
     it.each([
       ['openai', { error: { message: 'This router has only embedding models: add a chat model to serve chat requests.', type: 'server_error' } }],
-      ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'This router has only embedding models: add a chat model to serve chat requests.' } }],
+      ['anthropic', { type: 'error', error: { type: 'api_error', message: 'This router has only embedding models: add a chat model to serve chat requests.' } }],
     ] as const)('returns a clear 503 when the router has only embedding models (%s, ROUT-834)', async (protocol, body) => {
       routeRequestMock.mockRejectedValue(new Error('no_models_available: router has only embedding models (emb); add a chat model to serve chat requests'))
       const { container, events, pipeline } = harness()
@@ -189,12 +248,12 @@ describe('routing module', () => {
       const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
-      expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.result).toEqual({ kind: 'block', status: 503, body, headers: { 'x-should-retry': 'false' } })
     })
 
     it.each([
-      ['openai', { error: { message: 'No model of this router is currently available.', type: 'server_error' } }],
-      ['anthropic', { type: 'error', error: { type: 'overloaded_error', message: 'No model of this router is currently available.' } }],
+      ['openai', { error: { message: 'No model of this router can serve this request.', type: 'server_error' } }],
+      ['anthropic', { type: 'error', error: { type: 'api_error', message: 'No model of this router can serve this request.' } }],
     ] as const)('returns a provider-shaped 503 when the router has no models (%s)', async (protocol, body) => {
       routeRequestMock.mockRejectedValue(new Error('no_models_available: router has no resolvable models'))
       const { container, events, pipeline } = harness()
@@ -202,7 +261,7 @@ describe('routing module', () => {
       const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
       const ctx = baseCtx({ protocol })
       await proc.run(ctx)
-      expect(ctx.result).toEqual({ kind: 'block', status: 503, body })
+      expect(ctx.result).toEqual({ kind: 'block', status: 503, body, headers: { 'x-should-retry': 'false' } })
       expect(ctx.noModelsError).toBe('no_models_available')
     })
 

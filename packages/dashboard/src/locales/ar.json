@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "الوضع",
         "modes": {
-          "score": "التقييم فقط",
           "always": "دائمًا",
           "savings": "التوفير"
         },
         "modeHint": {
-          "score": "يمنح النموذج المخزَّن ميزة؛ ووزنها هو موضع السياسة في القائمة.",
           "always": "يُبقي المحادثة على النموذج الذي خدمها ما دامت ذاكرته المؤقتة صالحة.",
           "savings": "يغيّر النموذج فقط عندما يغطي التوفير المتوقع تكلفة إعادة كتابة السياق."
         },
@@ -401,9 +399,17 @@
         "errors": {
           "invalid": "إعدادات القصور الذاتي غير صالحة.",
           "notAnInteger": "يجب أن يكون {{field}} عددًا صحيحًا.",
-          "invalidMode": "اختر أحد الأوضاع المدرجة."
+          "invalidMode": "اختر أحد الأوضاع المدرجة.",
+          "modeRequired": "اختر وضعًا لتفعيل السياسة."
         }
       }
+    },
+    "routingPurposes": {
+      "llm": "$t(common.routingPolicies.labels.llm)",
+      "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
+      "decision": "$t(common.routingPolicies.labels.decision)",
+      "call-config": "$t(callConfig.title)",
+      "ranking": "$t(privacy.eligibility.role.ranking-decision)"
     },
     "securityRules": {
       "applyTo": "تطبيق على",
@@ -748,6 +754,7 @@
         "cacheTtl": "مدة الذاكرة المؤقتة",
         "contextTokens": "السياق المخزَّن (رموز)",
         "strength": "القوة",
+        "unpaidRewrite": "إعادة الكتابة غير المسترَدّة",
         "rewriteCost": "تكلفة إعادة كتابة السياق",
         "expectedSaving": "التوفير المتوقع",
         "switchWorthwhile": "التغيير مُجدٍ"
@@ -999,6 +1006,7 @@
       "noDecisionModel": "لا يوجد نموذج قرار متاح. أضف واحدًا في النماذج."
     },
     "clear": "مسح",
+    "closePanel": "إغلاق اللوحة",
     "sortable": {
       "drag": "اسحب لإعادة الترتيب",
       "moveUp": "نقل العنصر {{n}} إلى الأعلى",
@@ -1109,7 +1117,6 @@
       "tokens": "رموز الوصول"
     },
     "notifications": {
-      "close": "إغلاق",
       "refresh": "تحديث",
       "clear": "مسح",
       "empty": "لم يتم العثور على إشعارات.",
@@ -1555,7 +1562,7 @@
         "quotaExhausted": "الميزانية – استنفاد حصة النموذج",
         "quotaReset": "الميزانية – إعادة ضبط حصة النموذج",
         "quotaConsumptionHigh": "الميزانية – استهلاك الحصة مرتفع",
-        "quotaRateExceeded": "الميزانية – تم تجاوز وتيرة الحصة",
+        "quotaRateExceeded": "الميزانية – رموز الحصة في آخر 60 دقيقة",
         "cacheWritesExceeded": "الميزانية – تم تجاوز الكتابة في ذاكرة التخزين المؤقت"
       },
       "removeChannelTooltip": "إزالة القناة",
@@ -2804,7 +2811,9 @@
       },
       "status": {
         "enabled": "مفعّل",
-        "disabled": "معطّل"
+        "disabled": "معطّل",
+        "paused": "متوقف حتى {{time}}",
+        "modelsPaused": "نماذج متوقفة حتى {{time}}"
       },
       "actions": {
         "models": "النماذج",
@@ -2918,15 +2927,8 @@
         "remove": "إزالة",
         "add": "إضافة نافذة",
         "live": {
-          "title": "القراءات الحالية",
-          "desc": "ما يستخدمه Routerly حالياً لكل نافذة، بعد المصادر أعلاه. قيمة قديمة تعني أن المصدر المفضل انتهت صلاحيته فأجاب المصدر التالي.",
           "loading": "جارٍ تحميل القراءات...",
           "error": "فشل في تحميل القراءات.",
-          "empty": "لا نافذة معروفة حتى الآن: لم يُرَ رأس حد، ولا شيء مُعلن، ولا يوجد حد نموذج مع مزود بنوافذ.",
-          "window": "نافذة",
-          "usage": "المستخدم / الحد",
-          "remaining": "المتبقي",
-          "resets": "إعادة الضبط",
           "source": "المصدر",
           "stale": "قديمة",
           "unit_percent": "%",
@@ -2958,7 +2960,8 @@
             "price": "من سعر النموذج",
             "unknown": "لا سعر ولا قيمة مضبوطة"
           }
-        }
+        },
+        "readingsMoved": "القراءات الحالية وأي إيقاف مؤقت بسبب حدّ المزوّد موجودة في <pageLink>صفحة الاتصال</pageLink>."
       },
       "copilot": {
         "termsNote": "تكامل غير رسمي: واجهة Copilot البرمجية غير موثقة للعموم. تأكد من أن خطتك وسياسة مؤسستك تسمحان بالاستخدام عبر بوابة. ترخيص Copilot مخصص لشخص واحد.",
@@ -3009,6 +3012,25 @@
     },
     "detail": {
       "notFound": "الاتصال غير موجود."
+    },
+    "quota": {
+      "title": "الحصة",
+      "desc": "ما يقرؤه Routerly الآن لكل نافذة من نوافذ المزوّد لهذا الاتصال.",
+      "empty": "لا توجد قراءات: لم يصل أي ترويسة حدّ ولم يُعلَن عن شيء.",
+      "usedPercent": "استُخدم {{percent}}%",
+      "usedOf": "{{used}} من {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "استُخدم {{used}} {{unit}}",
+      "remaining": "المتبقي {{value}}",
+      "resets": "يُعاد الضبط في {{time}}",
+      "pause": {
+        "connection": "متوقف مؤقتًا بسبب حدّ المزوّد حتى {{time}}.",
+        "models": "نماذج متوقفة مؤقتًا بسبب حدّ المزوّد حتى {{time}}: {{models}}.",
+        "window": "النافذة: {{window}}",
+        "source": "المصدر: {{source}}",
+        "resume": "استئناف الآن",
+        "confirm": "إنهاء الإيقاف المؤقت لـ {{label}} الآن؟ إذا كان حدّ المزوّد لا يزال مستنفدًا، فسيُرفض الاستدعاء التالي ويبدأ الإيقاف من جديد.",
+        "resumeFailed": "تعذّر استئناف الاتصال."
+      }
     }
   },
   "models": {

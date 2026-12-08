@@ -137,6 +137,15 @@ describe('optimizers config', () => {
     expect(putCall[2].models).toEqual([{ modelId: 'gpt-4o' }]);
   });
 
+  it('does not send the routing policies it does not change (ROUT-1270)', async () => {
+    const legacy = { ...baseRouter, policies: [{ type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] };
+    mockApi.mockResolvedValueOnce([legacy]).mockResolvedValueOnce({ ...legacy, optimizers: { steps: [{ id: 'ccr', enabled: true }] } });
+    await makeCmd().parseAsync(['node', 'optimizers', 'config', 'my-api', '--enable', 'ccr']);
+    const putCall = mockApi.mock.calls.find(c => c[0] === 'PUT')!;
+    expect(putCall[2]).not.toHaveProperty('policies');
+    expect(putCall[2].optimizers).toEqual({ steps: [{ id: 'ccr', enabled: true }] });
+  });
+
   // ROUT-900: steps saved while --optimizers is off act only after the switch is on.
   it('warns on stderr when steps are saved on a router with optimizers off, and not on a read', async () => {
     const errors: string[] = [];
