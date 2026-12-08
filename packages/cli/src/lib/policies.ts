@@ -9,19 +9,22 @@ export function formatIntents(intents: Record<string, { examples?: unknown[]; ca
 }
 
 /** `key=value` list of a policy's settings, readable instead of raw JSON; `-` when it has none. One rendering for `profiles show` and `router show`. */
-export function formatPolicyConfig(config: unknown, type?: string): string {
-  // An inertia saved before the mode was required scores only (ROUT-1265): say so instead of a bare dash.
-  const noMode = type === 'inertia' && !inertiaModeOf(config) ? ['mode=none (scores only; choose always or savings)'] : [];
+export function formatPolicyConfig(config: unknown, type?: string, enabled = true): string {
+  // An enabled inertia saved before the mode was required scores only (ROUT-1265): say so once, on the mode itself.
+  const inertiaNoMode = type === 'inertia' && !inertiaModeOf(config);
+  const modeNote = `${enabled ? 'scores only; ' : ''}choose always or savings`;
+  const noMode = inertiaNoMode && enabled ? [`mode=none (${modeNote})`] : [];
   if (!config || typeof config !== 'object') return noMode[0] ?? '-';
   const parts = Object.entries(config as Record<string, unknown>)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => {
       if (k === 'intents' && typeof v === 'object' && !Array.isArray(v)) return `intents=${formatIntents(v as Record<string, { examples?: unknown[]; candidate_models?: unknown[] }>)}`;
-      return `${k}=${Array.isArray(v) && v.every(x => typeof x === 'string') ? v.join(',') : typeof v === 'object' ? JSON.stringify(v) : String(v)}`;
+      const text = `${k}=${Array.isArray(v) && v.every(x => typeof x === 'string') ? v.join(',') : typeof v === 'object' ? JSON.stringify(v) : String(v)}`;
+      return inertiaNoMode && k === 'mode' ? `${text} (not valid; ${modeNote})` : text;
     });
   // The threshold decides when the policy abstains: show the one in force even when not set.
   if (type === 'decision' && !('minConfidence' in config)) parts.push(`minConfidence=${DECISION_POLICY_MIN_CONFIDENCE} (default)`);
-  parts.push(...noMode);
+  if (!parts.some(p => p.startsWith('mode='))) parts.push(...noMode);
   return parts.length ? parts.join(', ') : '-';
 }
 
@@ -32,7 +35,7 @@ export function formatProfileRef(ref: RouterProfileRef): string {
 
 /** One line per policy: type, enabled/disabled, settings. */
 export function policyLines(policies: RoutingPolicy[]): string[] {
-  return policies.map(p => `${p.type} (${p.enabled ? 'enabled' : 'disabled'}) ${formatPolicyConfig(p.config, p.type)}`.trimEnd());
+  return policies.map(p => `${p.type} (${p.enabled ? 'enabled' : 'disabled'}) ${formatPolicyConfig(p.config, p.type, p.enabled)}`.trimEnd());
 }
 
 /**

@@ -20,6 +20,15 @@ describe('policies helpers (ROUT-685)', () => {
     expect(formatPolicyConfig({ expectedCalls: 3 }, 'inertia')).toBe(`expectedCalls=3, ${none}`);
     expect(formatPolicyConfig({ mode: 'always' }, 'inertia')).toBe('mode=always');
   });
+  it('names an unknown inertia mode once, and never says a disabled entry scores (ROUT-1265 return 1)', () => {
+    expect(policyLines([{ type: 'inertia', enabled: true, config: { mode: 'foo' } }]))
+      .toEqual(['inertia (enabled) mode=foo (not valid; scores only; choose always or savings)']);
+    expect(policyLines([{ type: 'inertia', enabled: false, config: { ttlMinutes: 5 } }])).toEqual(['inertia (disabled) ttlMinutes=5']);
+    expect(policyLines([{ type: 'inertia', enabled: false }])).toEqual(['inertia (disabled) -']);
+    expect(policyLines([{ type: 'inertia', enabled: false, config: { mode: 'foo', ttlMinutes: 5 } }]))
+      .toEqual(['inertia (disabled) mode=foo (not valid; choose always or savings), ttlMinutes=5']);
+    expect(formatPolicyConfig({ ttlMinutes: 5 }, 'inertia', false)).toBe('ttlMinutes=5');
+  });
   it('shows the intents of a decision policy as readable text, not JSON (ROUT-895)', () => {
     expect(formatPolicyConfig({ mode: 'intents', model: 't/jev', intents: {
       'supporto clienti': { examples: ['a', 'b', 'c'], candidate_models: ['x', 'y', 'z'] },
