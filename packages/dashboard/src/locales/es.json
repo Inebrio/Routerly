@@ -4392,7 +4392,8 @@
         "totalLatencyHint": "Desde la llegada de la solicitud hasta el final de la respuesta: enrutamiento, optimizadores, compactador y proveedor.",
         "requestTotal": "Total de la solicitud",
         "requestTotalHint": "Cada llamada de la solicitud: la llamada servida, intentos fallidos, enrutamiento, compactación y guardrail. Una suscripción añade cuota, no dólares.",
-        "callCost": "Costo de esta llamada"
+        "callCost": "Costo de esta llamada",
+        "subscriptionPlus": "{{amount}} más cuota de la suscripción"
       },
       "request": {
         "stream": "Transmisión"
@@ -4402,7 +4403,17 @@
         "effort": "Esfuerzo enviado",
         "failedAttempts": "Intentos fallidos",
         "routingCalls": "Llamadas de enrutamiento",
-        "noRoutingCalls": "Sin llamadas de enrutamiento: el modelo se eligió sin preguntar a un modelo."
+        "noRoutingCalls": "Sin llamadas de enrutamiento: el modelo se eligió sin preguntar a un modelo.",
+        "tier": "Nivel",
+        "tierLevel": {
+          "low": "bajo",
+          "medium": "medio",
+          "high": "alto"
+        },
+        "tierSource": {
+          "router": "elegido por el router",
+          "profile": "fijado por el perfil"
+        }
       },
       "provider": {
         "name": "Proveedor",

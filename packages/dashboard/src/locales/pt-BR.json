@@ -4392,7 +4392,8 @@
         "totalLatencyHint": "Do recebimento da requisição até o fim da resposta: roteamento, optimizers, compactor e provider.",
         "requestTotal": "Total da requisição",
         "requestTotalHint": "Cada chamada da requisição: a chamada atendida, tentativas falhas, roteamento, compactação e guardrail. Uma assinatura adiciona cota, não dólares.",
-        "callCost": "Custo desta chamada"
+        "callCost": "Custo desta chamada",
+        "subscriptionPlus": "{{amount}} mais cota da assinatura"
       },
       "request": {
         "stream": "Streaming"
@@ -4402,7 +4403,17 @@
         "effort": "Esforço enviado",
         "failedAttempts": "Tentativas falhas",
         "routingCalls": "Chamadas de roteamento",
-        "noRoutingCalls": "Sem chamadas de roteamento: o modelo foi escolhido sem consultar um modelo."
+        "noRoutingCalls": "Sem chamadas de roteamento: o modelo foi escolhido sem consultar um modelo.",
+        "tier": "Nível",
+        "tierLevel": {
+          "low": "baixo",
+          "medium": "médio",
+          "high": "alto"
+        },
+        "tierSource": {
+          "router": "escolhido pelo router",
+          "profile": "definido pelo perfil"
+        }
       },
       "provider": {
         "name": "Provider",

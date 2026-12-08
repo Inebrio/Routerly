@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "From the arrival of the request to the end of the answer: routing, optimizers, compactor and provider.",
         "requestTotal": "Request total",
         "requestTotalHint": "Every call of the request: the served call, failed attempts, routing, compaction and guardrail. A subscription adds quota, not dollars.",
-        "callCost": "Cost of this call"
+        "callCost": "Cost of this call",
+        "subscriptionPlus": "{{amount}} plus subscription quota"
       },
       "request": {
         "stream": "Streaming"
@@ -4401,7 +4402,17 @@
         "effort": "Effort sent",
         "failedAttempts": "Failed attempts",
         "routingCalls": "Routing calls",
-        "noRoutingCalls": "No routing calls: the model was chosen without asking a model."
+        "noRoutingCalls": "No routing calls: the model was chosen without asking a model.",
+        "tier": "Tier",
+        "tierLevel": {
+          "low": "low",
+          "medium": "medium",
+          "high": "high"
+        },
+        "tierSource": {
+          "router": "chosen by the router",
+          "profile": "set by the profile"
+        }
       },
       "provider": {
         "name": "Provider",

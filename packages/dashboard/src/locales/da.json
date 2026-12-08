@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Fra ankomsten af forespørgslen til slutningen af svaret: routing, optimizers, compactor og provider.",
         "requestTotal": "Forespørgsel i alt",
         "requestTotalHint": "Hvert kald af forespørgslen: det betjente kald, mislykkede forsøg, routing, compactor og guardrail. Et abonnement giver kvote, ikke penge.",
-        "callCost": "Pris for dette kald"
+        "callCost": "Pris for dette kald",
+        "subscriptionPlus": "{{amount}} plus abonnementskvote"
       },
       "request": {
         "stream": "Streaming"
@@ -4401,7 +4402,17 @@
         "effort": "Sendt indsats",
         "failedAttempts": "Mislykkede forsøg",
         "routingCalls": "Routing-kald",
-        "noRoutingCalls": "Ingen routing-kald: modellen blev valgt uden at spørge en model."
+        "noRoutingCalls": "Ingen routing-kald: modellen blev valgt uden at spørge en model.",
+        "tier": "Niveau",
+        "tierLevel": {
+          "low": "lavt",
+          "medium": "mellem",
+          "high": "højt"
+        },
+        "tierSource": {
+          "router": "valgt af routeren",
+          "profile": "angivet af profilen"
+        }
       },
       "provider": {
         "name": "Provider",

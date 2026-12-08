@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Pyyntöä saapumisesta vastauksen loppuun: reititys, optimoinnit, kompaktointi ja palveluntarjoaja.",
         "requestTotal": "Pyyntö yhteensä",
         "requestTotalHint": "Jokainen pyynnön kutsu: palveltu kutsu, epäonnistuneet yritykset, reititys, kompaktointi ja guardrail. Tilaus lisää kiintiötä, ei kustannuksia.",
-        "callCost": "Tämän kutsun kustannus"
+        "callCost": "Tämän kutsun kustannus",
+        "subscriptionPlus": "{{amount}} sekä tilauksen kiintiö"
       },
       "request": {
         "stream": "Suoratoisto"
@@ -4401,7 +4402,17 @@
         "effort": "Lähetetty työmäärä",
         "failedAttempts": "Epäonnistuneet yritykset",
         "routingCalls": "Reitityskutsut",
-        "noRoutingCalls": "Ei reitityskutsuja: malli valittiin ilman mallikyselyä."
+        "noRoutingCalls": "Ei reitityskutsuja: malli valittiin ilman mallikyselyä.",
+        "tier": "Taso",
+        "tierLevel": {
+          "low": "matala",
+          "medium": "keskitaso",
+          "high": "korkea"
+        },
+        "tierSource": {
+          "router": "reitittimen valitsema",
+          "profile": "profiilin asettama"
+        }
       },
       "provider": {
         "name": "Palveluntarjoaja",

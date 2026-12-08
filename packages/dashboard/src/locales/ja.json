@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "リクエスト到着から応答完了まで: ルーティング、オプティマイザー、コンパクター、プロバイダーを含みます。",
         "requestTotal": "リクエスト合計",
         "requestTotalHint": "リクエストのすべての呼び出し: サービスされた呼び出し、失敗した試行、ルーティング、コンパクション、ガードレール。サブスクリプションは金額ではなくクォータを追加します。",
-        "callCost": "この呼び出しのコスト"
+        "callCost": "この呼び出しのコスト",
+        "subscriptionPlus": "{{amount}} + サブスクリプションの枠"
       },
       "request": {
         "stream": "ストリーミング"
@@ -4401,7 +4402,17 @@
         "effort": "送信されたエフォート",
         "failedAttempts": "失敗した試行",
         "routingCalls": "ルーティング呼び出し",
-        "noRoutingCalls": "ルーティング呼び出しなし: モデルへ問い合わせずに選択されました。"
+        "noRoutingCalls": "ルーティング呼び出しなし: モデルへ問い合わせずに選択されました。",
+        "tier": "階層",
+        "tierLevel": {
+          "low": "低",
+          "medium": "中",
+          "high": "高"
+        },
+        "tierSource": {
+          "router": "ルーターが選択",
+          "profile": "プロファイルで設定"
+        }
       },
       "provider": {
         "name": "プロバイダー",

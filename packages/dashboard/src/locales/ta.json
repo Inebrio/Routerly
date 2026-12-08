@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "கோரிக்கை வந்த தருணத்திலிருந்து பதிலின் முடிவுவரை: routing, optimizers, compactor மற்றும் provider.",
         "requestTotal": "கோரிக்கையின் மொத்தம்",
         "requestTotalHint": "ஒவ்வொரு கோரிக்கையின் அழைப்பும்: சேவை வழங்கப்பட்ட அழைப்பு, தோல்வியடைந்த முயற்சிகள், routing, compaction மற்றும் guardrail. ஒரு சந்தா dollars அல்ல; அது quota ஐ அதிகரிக்கிறது.",
-        "callCost": "இந்த அழைப்பின் செலவு"
+        "callCost": "இந்த அழைப்பின் செலவு",
+        "subscriptionPlus": "{{amount}} மற்றும் சந்தா ஒதுக்கீடு"
       },
       "request": {
         "stream": "ஸ்ட்ரீமிங்"
@@ -4401,7 +4402,17 @@
         "effort": "அனுப்பிய முயற்சி",
         "failedAttempts": "தோல்வியடைந்த முயற்சிகள்",
         "routingCalls": "Routing அழைப்புகள்",
-        "noRoutingCalls": "Routing அழைப்புகள் இல்லை: மாதிரி கேட்காமல் தேர்ந்தெடுக்கப்பட்டது."
+        "noRoutingCalls": "Routing அழைப்புகள் இல்லை: மாதிரி கேட்காமல் தேர்ந்தெடுக்கப்பட்டது.",
+        "tier": "தரம்",
+        "tierLevel": {
+          "low": "குறைவு",
+          "medium": "நடுத்தரம்",
+          "high": "உயர்"
+        },
+        "tierSource": {
+          "router": "router தேர்ந்தெடுத்தது",
+          "profile": "சுயவிவரம் அமைத்தது"
+        }
       },
       "provider": {
         "name": "provider",

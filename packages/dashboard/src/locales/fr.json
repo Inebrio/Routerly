@@ -4392,7 +4392,8 @@
         "totalLatencyHint": "Depuis l'arrivée de la requête jusqu'à la fin de la réponse : routage, optimiseurs, compacteur et fournisseur.",
         "requestTotal": "Total de la requête",
         "requestTotalHint": "Chaque appel de la requête : l'appel servi, les tentatives échouées, le routage, la compaction et les garde-fous. Un abonnement ajoute du quota, pas des dollars.",
-        "callCost": "Coût de cet appel"
+        "callCost": "Coût de cet appel",
+        "subscriptionPlus": "{{amount}} plus le quota de l'abonnement"
       },
       "request": {
         "stream": "Streaming"
@@ -4402,7 +4403,17 @@
         "effort": "Effort envoyé",
         "failedAttempts": "Tentatives échouées",
         "routingCalls": "Appels de routage",
-        "noRoutingCalls": "Aucun appel de routage : le modèle a été choisi sans interroger un modèle."
+        "noRoutingCalls": "Aucun appel de routage : le modèle a été choisi sans interroger un modèle.",
+        "tier": "Niveau",
+        "tierLevel": {
+          "low": "faible",
+          "medium": "moyen",
+          "high": "élevé"
+        },
+        "tierSource": {
+          "router": "choisi par le routeur",
+          "profile": "fixé par le profil"
+        }
       },
       "provider": {
         "name": "Fournisseur",

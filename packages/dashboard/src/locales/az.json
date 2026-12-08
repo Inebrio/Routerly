@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Sorğunun daxil olmasından cavabın tamamlanmasına qədər: marşrutlaşdırma, optimizerlər, compactor və provider.",
         "requestTotal": "Sorğu cəmi",
         "requestTotalHint": "Hər bir sorğu çağırışı: xidmət olunan çağırış, uğursuz cəhdlər, marşrutlaşdırma, kompaktlaşdırma və guardrail. Abunəlik dollar əlavə etmir, kvota əlavə edir.",
-        "callCost": "Bu çağırışın xərci"
+        "callCost": "Bu çağırışın xərci",
+        "subscriptionPlus": "{{amount}} və abunəlik kvotası"
       },
       "request": {
         "stream": "Axın"
@@ -4401,7 +4402,17 @@
         "effort": "Göndərilən cəhd",
         "failedAttempts": "Uğursuz cəhdlər",
         "routingCalls": "Marşrutlaşdırma çağırışları",
-        "noRoutingCalls": "Marşrutlaşdırma çağırışı yoxdur: model soruşulmadan seçildi."
+        "noRoutingCalls": "Marşrutlaşdırma çağırışı yoxdur: model soruşulmadan seçildi.",
+        "tier": "Səviyyə",
+        "tierLevel": {
+          "low": "aşağı",
+          "medium": "orta",
+          "high": "yüksək"
+        },
+        "tierSource": {
+          "router": "router tərəfindən seçilib",
+          "profile": "profil tərəfindən təyin edilib"
+        }
       },
       "provider": {
         "name": "Provider",

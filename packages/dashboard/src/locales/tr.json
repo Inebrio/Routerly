@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "İsteğin gelmesinden yanıtın bitimine kadar: routing, optimizers, compactor ve provider.",
         "requestTotal": "İstek toplamı",
         "requestTotalHint": "İsteğin her çağrısı: servis edilen çağrı, başarısız denemeler, routing, compaction ve guardrail. Abonelik dolar değil, kota ekler.",
-        "callCost": "Bu çağrının maliyeti"
+        "callCost": "Bu çağrının maliyeti",
+        "subscriptionPlus": "{{amount}} artı abonelik kotası"
       },
       "request": {
         "stream": "Akış"
@@ -4401,7 +4402,17 @@
         "effort": "Gönderilen iş yükü",
         "failedAttempts": "Başarısız denemeler",
         "routingCalls": "Routing çağrıları",
-        "noRoutingCalls": "Routing çağrısı yok: model sorulmadan seçildi."
+        "noRoutingCalls": "Routing çağrısı yok: model sorulmadan seçildi.",
+        "tier": "Seviye",
+        "tierLevel": {
+          "low": "düşük",
+          "medium": "orta",
+          "high": "yüksek"
+        },
+        "tierSource": {
+          "router": "router tarafından seçildi",
+          "profile": "profil tarafından belirlendi"
+        }
       },
       "provider": {
         "name": "Provider",

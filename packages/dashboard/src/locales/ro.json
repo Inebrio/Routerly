@@ -4392,7 +4392,8 @@
         "totalLatencyHint": "De la sosirea cererii până la sfârșitul răspunsului: rutare, optimizatori, compactor și provider.",
         "requestTotal": "Total cerere",
         "requestTotalHint": "Fiecare apel al cererii: apelul servit, încercările eșuate, rutarea, compactarea și guardrail. Un abonament adaugă cotă, nu dolari.",
-        "callCost": "Costul acestui apel"
+        "callCost": "Costul acestui apel",
+        "subscriptionPlus": "{{amount}} plus cota abonamentului"
       },
       "request": {
         "stream": "Streaming"
@@ -4402,7 +4403,17 @@
         "effort": "Efort trimis",
         "failedAttempts": "Încercări eșuate",
         "routingCalls": "Apeluri de rutare",
-        "noRoutingCalls": "Fără apeluri de rutare: modelul a fost ales fără a apela vreun model."
+        "noRoutingCalls": "Fără apeluri de rutare: modelul a fost ales fără a apela vreun model.",
+        "tier": "Nivel",
+        "tierLevel": {
+          "low": "scăzut",
+          "medium": "mediu",
+          "high": "ridicat"
+        },
+        "tierSource": {
+          "router": "ales de router",
+          "profile": "stabilit de profil"
+        }
       },
       "provider": {
         "name": "Provider",

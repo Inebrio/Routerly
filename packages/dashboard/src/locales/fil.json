@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Mula sa pagdating ng request hanggang sa pagtatapos ng sagot: routing, optimizers, compactor at provider.",
         "requestTotal": "Kabuuan ng request",
         "requestTotalHint": "Bawat tawag sa request: ang na-serve na tawag, nabigong pagtatangka, routing, compaction at guardrail. Ang subscription ay nagdaragdag ng quota, hindi ng dolyar.",
-        "callCost": "Gastos ng tawag na ito"
+        "callCost": "Gastos ng tawag na ito",
+        "subscriptionPlus": "{{amount}} at quota ng subscription"
       },
       "request": {
         "stream": "Streaming"
@@ -4401,7 +4402,17 @@
         "effort": "Ipinadalang effort",
         "failedAttempts": "Nabigong pagtatangka",
         "routingCalls": "Routing calls",
-        "noRoutingCalls": "Walang routing calls: pinili ang modelo nang hindi humihingi sa ibang modelo."
+        "noRoutingCalls": "Walang routing calls: pinili ang modelo nang hindi humihingi sa ibang modelo.",
+        "tier": "Antas",
+        "tierLevel": {
+          "low": "mababa",
+          "medium": "katamtaman",
+          "high": "mataas"
+        },
+        "tierSource": {
+          "router": "pinili ng router",
+          "profile": "itinakda ng profayl"
+        }
       },
       "provider": {
         "name": "Provider",

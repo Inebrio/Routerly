@@ -56,8 +56,11 @@ export function CallSummaryCard({ summary: s }: { summary: CallSummary }) {
   let moneyMetric = 'cost.requestTotal';
   if (own) { moneyLabel = t('usage.detail.summary.callCost'); moneyMetric = 'cost.call'; }
   const amount = own ? c.costUsd : c.requestTotalUsd;
-  if (amount != null) money = formatCallCost(amount);
-  else if (c.billing === 'subscription' || (!own && c.requestTotalExcludes.includes('subscription'))) money = t('usage.detail.cost.subscription');
+  // A subscription adds quota, not dollars: the service total leaves it out, so it is said in words, never $0.
+  const quota = own ? c.billing === 'subscription' : c.requestTotalExcludes.includes('subscription');
+  if (quota && amount) money = t('usage.detail.summary.subscriptionPlus', { amount: formatCallCost(amount) });
+  else if (quota) money = t('usage.detail.cost.subscription');
+  else if (amount != null) money = formatCallCost(amount);
   else money = <Unavailable code="cost_unknown" />;
 
   const outcomeClass = r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error';

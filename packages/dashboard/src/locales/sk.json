@@ -4393,7 +4393,8 @@
         "totalLatencyHint": "Od príchodu požiadavky po koniec odpovede: routing, optimizers, compactor a provider.",
         "requestTotal": "Celkom za požiadavku",
         "requestTotalHint": "Každé volanie požiadavky: obslúžené volanie, zlyhané pokusy, routing, compaction a guardrail. Predplatné pridáva kvótu, nie doláre.",
-        "callCost": "Náklady tohto volania"
+        "callCost": "Náklady tohto volania",
+        "subscriptionPlus": "{{amount}} plus kvóta predplatného"
       },
       "request": {
         "stream": "Streamovanie"
@@ -4403,7 +4404,17 @@
         "effort": "Odoslané úsilie",
         "failedAttempts": "Neúspešné pokusy",
         "routingCalls": "Routing volania",
-        "noRoutingCalls": "Žiadne routing volania: model bol zvolený bez opýtania sa iného modelu."
+        "noRoutingCalls": "Žiadne routing volania: model bol zvolený bez opýtania sa iného modelu.",
+        "tier": "Úroveň",
+        "tierLevel": {
+          "low": "nízka",
+          "medium": "stredná",
+          "high": "vysoká"
+        },
+        "tierSource": {
+          "router": "zvolená routerom",
+          "profile": "nastavená profilom"
+        }
       },
       "provider": {
         "name": "Provider",

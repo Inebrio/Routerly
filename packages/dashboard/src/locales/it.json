@@ -4430,7 +4430,8 @@
         "totalLatencyHint": "Dall'arrivo della richiesta alla fine della risposta: routing, optimizer, compactor e provider.",
         "requestTotal": "Totale della richiesta",
         "requestTotalHint": "Tutte le chiamate della richiesta: quella servita, i tentativi falliti, il routing, la compattazione e i guardrail. Un abbonamento aggiunge quota, non dollari.",
-        "callCost": "Costo di questa chiamata"
+        "callCost": "Costo di questa chiamata",
+        "subscriptionPlus": "{{amount}} più quota dell'abbonamento"
       },
       "request": {
         "stream": "Streaming"
@@ -4440,7 +4441,17 @@
         "effort": "Effort inviato",
         "failedAttempts": "Tentativi falliti",
         "routingCalls": "Chiamate di routing",
-        "noRoutingCalls": "Nessuna chiamata di routing: il modello è stato scelto senza interrogare un modello."
+        "noRoutingCalls": "Nessuna chiamata di routing: il modello è stato scelto senza interrogare un modello.",
+        "tier": "Livello",
+        "tierLevel": {
+          "low": "basso",
+          "medium": "medio",
+          "high": "alto"
+        },
+        "tierSource": {
+          "router": "scelto dal router",
+          "profile": "impostato dal profilo"
+        }
       },
       "provider": {
         "name": "Provider",

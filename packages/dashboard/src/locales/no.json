@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Fra forespørselen ankommer til svaret er fullført: routing, optimizers, compactor og provider.",
         "requestTotal": "Totalt for forespørselen",
         "requestTotalHint": "Hvert kall i forespørselen: det serverte kallet, mislykkede forsøk, routing, compactor og guardrail. Et abonnement gir kvote, ikke penger.",
-        "callCost": "Kostnad for dette kallet"
+        "callCost": "Kostnad for dette kallet",
+        "subscriptionPlus": "{{amount}} pluss abonnementskvote"
       },
       "request": {
         "stream": "Strømming"
@@ -4401,7 +4402,17 @@
         "effort": "Sendt innsats",
         "failedAttempts": "Mislykkede forsøk",
         "routingCalls": "Routing-kall",
-        "noRoutingCalls": "Ingen routing-kall: modellen ble valgt uten å spørre en modell."
+        "noRoutingCalls": "Ingen routing-kall: modellen ble valgt uten å spørre en modell.",
+        "tier": "Nivå",
+        "tierLevel": {
+          "low": "lav",
+          "medium": "middels",
+          "high": "høy"
+        },
+        "tierSource": {
+          "router": "valgt av routeren",
+          "profile": "satt av profilen"
+        }
       },
       "provider": {
         "name": "Provider",

@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Vom Eintreffen der Anfrage bis zum Ende der Antwort: Routing, Optimizer, Compactor und Provider.",
         "requestTotal": "Anfrage gesamt",
         "requestTotalHint": "Jeder Aufruf der Anfrage: der bediente Aufruf, fehlgeschlagene Versuche, Routing, Compactor und Guardrail. Ein Abonnement fügt Kontingent hinzu, nicht Dollar.",
-        "callCost": "Kosten dieses Aufrufs"
+        "callCost": "Kosten dieses Aufrufs",
+        "subscriptionPlus": "{{amount}} plus Abonnement-Kontingent"
       },
       "request": {
         "stream": "Streaming"
@@ -4401,7 +4402,17 @@
         "effort": "Gesendeter Aufwand",
         "failedAttempts": "Fehlgeschlagene Versuche",
         "routingCalls": "Routing-Aufrufe",
-        "noRoutingCalls": "Keine Routing-Aufrufe: das Modell wurde gewählt, ohne ein Modell anzufragen."
+        "noRoutingCalls": "Keine Routing-Aufrufe: das Modell wurde gewählt, ohne ein Modell anzufragen.",
+        "tier": "Stufe",
+        "tierLevel": {
+          "low": "niedrig",
+          "medium": "mittel",
+          "high": "hoch"
+        },
+        "tierSource": {
+          "router": "vom Router gewählt",
+          "profile": "vom Profil festgelegt"
+        }
       },
       "provider": {
         "name": "Provider",

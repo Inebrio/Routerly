@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "요청 도착부터 응답 종료까지: 라우팅, 옵티마이저, 컴팩터 및 프로바이더.",
         "requestTotal": "요청 총합",
         "requestTotalHint": "요청의 모든 호출: 처리된 호출, 실패한 시도, 라우팅, 컴팩터 및 가드레일. 구독은 금액이 아니라 쿼터를 추가합니다.",
-        "callCost": "이 호출의 비용"
+        "callCost": "이 호출의 비용",
+        "subscriptionPlus": "{{amount}} + 구독 할당량"
       },
       "request": {
         "stream": "스트리밍"
@@ -4401,7 +4402,17 @@
         "effort": "전송된 노력",
         "failedAttempts": "실패한 시도",
         "routingCalls": "라우팅 호출",
-        "noRoutingCalls": "라우팅 호출 없음: 모델에 질의하지 않고 직접 선택됨"
+        "noRoutingCalls": "라우팅 호출 없음: 모델에 질의하지 않고 직접 선택됨",
+        "tier": "티어",
+        "tierLevel": {
+          "low": "낮음",
+          "medium": "중간",
+          "high": "높음"
+        },
+        "tierSource": {
+          "router": "라우터가 선택",
+          "profile": "프로필에서 설정"
+        }
       },
       "provider": {
         "name": "프로바이더",

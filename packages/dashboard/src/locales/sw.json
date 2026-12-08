@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Kuanzia kuwasili kwa ombi hadi mwisho wa jibu: routing, optimizers, compactor na provider.",
         "requestTotal": "Jumla ya ombi",
         "requestTotalHint": "Kila mwito wa ombi: mwito uliotumika, jaribio zilizoshindwa, routing, compaction na guardrail. Usajili huongeza quota, sio dola.",
-        "callCost": "Gharama ya mwito huu"
+        "callCost": "Gharama ya mwito huu",
+        "subscriptionPlus": "{{amount}} pamoja na kiwango cha usajili"
       },
       "request": {
         "stream": "Mtiririko"
@@ -4401,7 +4402,17 @@
         "effort": "Jitihada zilizotumwa",
         "failedAttempts": "Jaribio zilizoshindwa",
         "routingCalls": "Miito ya routing",
-        "noRoutingCalls": "Hakukuwa na miito ya routing: modeli ilichaguliwa bila kuuliza modeli yoyote"
+        "noRoutingCalls": "Hakukuwa na miito ya routing: modeli ilichaguliwa bila kuuliza modeli yoyote",
+        "tier": "Ngazi",
+        "tierLevel": {
+          "low": "chini",
+          "medium": "kati",
+          "high": "juu"
+        },
+        "tierSource": {
+          "router": "imechaguliwa na router",
+          "profile": "imewekwa na wasifu"
+        }
       },
       "provider": {
         "name": "Provider",

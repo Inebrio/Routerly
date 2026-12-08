@@ -4393,7 +4393,8 @@
         "totalLatencyHint": "Od přijetí požadavku po dokončení odpovědi: směrování, optimalizátory, compactor a provider.",
         "requestTotal": "Celkem za požadavek",
         "requestTotalHint": "Každé volání požadavku: obsloužené volání, neúspěšné pokusy, směrování, kompakce a guardrail. Předplatné přidává kvótu, ne peníze.",
-        "callCost": "Náklady na toto volání"
+        "callCost": "Náklady na toto volání",
+        "subscriptionPlus": "{{amount}} plus kvóta předplatného"
       },
       "request": {
         "stream": "Streamování"
@@ -4403,7 +4404,17 @@
         "effort": "Odeslané úsilí",
         "failedAttempts": "Neúspěšné pokusy",
         "routingCalls": "Volání routingu",
-        "noRoutingCalls": "Žádná routingová volání: model byl vybrán bez dalšího dotazu"
+        "noRoutingCalls": "Žádná routingová volání: model byl vybrán bez dalšího dotazu",
+        "tier": "Úroveň",
+        "tierLevel": {
+          "low": "nízká",
+          "medium": "střední",
+          "high": "vysoká"
+        },
+        "tierSource": {
+          "router": "zvolená routerem",
+          "profile": "nastavená profilem"
+        }
       },
       "provider": {
         "name": "Poskytovatel",

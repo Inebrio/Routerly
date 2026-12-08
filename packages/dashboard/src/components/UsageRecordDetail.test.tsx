@@ -53,6 +53,17 @@ const FIXTURES: Record<string, UsageRecord> = {
     response: { outcome: 'success', outputTokens: 120, providerMs: 3000, totalMs: 3400, tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed', routingMs: null, provider: 'anthropic-oauth', modelId: 'claude-x' },
     cost: { billing: 'subscription', costUsd: null, quota: [{ window: 'unified-5h', unit: 'percent', used: 42, limit: 100, readAt: '2026-12-08T10:00:00Z' } as never], routing: { calls: [routingCall], costUsd: 0.00005855 }, requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription'], requestTotalCalls: 2 },
   })),
+  'subscription-no-routing': record({ billing: 'subscription', cost: undefined as never }, summary({
+    response: { outcome: 'success', outputTokens: 120, providerMs: 3000, totalMs: 3100, tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed', routingMs: null, provider: 'anthropic-oauth', modelId: 'claude-x' },
+    cost: { billing: 'subscription', costUsd: null, comparison: { gap: 'same_model' }, routing: { calls: [], costUsd: null }, requestTotalUsd: 0, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 },
+  })),
+  'provider-error-recap': record({
+    outcome: 'error', errorStatus: 429, errorMessage: 'rate limited upstream', outputTokens: 0, cost: undefined as never,
+    trace: [{ panel: 'router', message: 'trace:recap', details: { errors: [{ model: 'gpt-5', error: 'rate limited upstream' }], durationMs: 900 } }],
+  }, summary({
+    response: { outcome: 'error', error: 'rate limited upstream', outputTokens: 0, providerMs: 600, totalMs: 900, tokensPerSec: null, tokensPerSecUnavailable: 'no_output', ttftUnavailable: 'no_output', routingMs: null, provider: 'openai', modelId: 'gpt-5' },
+    cost: { billing: 'pay_per_use', costUsd: null, comparison: { gap: 'not_answered' }, routing: { calls: [], costUsd: null }, requestTotalUsd: null, requestTotalExcludes: ['cost_unknown'], requestTotalCalls: 1 },
+  })),
   'web-provider-tokens-unknown': record({ tokensUnknown: true, inputTokens: 0, outputTokens: 0, cost: undefined as never }, summary({
     response: { outcome: 'success', outputTokens: null, providerMs: 3000, totalMs: 3100, tokensPerSec: null, tokensPerSecUnavailable: 'tokens_unknown', ttftUnavailable: 'not_streamed', routingMs: null, provider: 'openai-web', modelId: 'gpt-5' },
     cost: { billing: 'pay_per_use', costUsd: null, routing: { calls: [], costUsd: null }, requestTotalUsd: null, requestTotalExcludes: ['cost_unknown'], requestTotalCalls: 1 },
@@ -107,6 +118,12 @@ describe('UsageRecordDetail (ROUT-1298): one quantity, once, with its label', ()
         const dashes: string[] = [];
         for (let n = walker.nextNode(); n; n = walker.nextNode()) if ((n.textContent ?? '').trim() === '—') dashes.push(n.parentElement?.outerHTML ?? '');
         expect(dashes).toEqual([]);
+      });
+
+      it('every label of a fact starts with a capital letter (sentence case)', () => {
+        const { container } = show(rec);
+        const lower = [...container.querySelectorAll('[data-fact-label]')].map(el => el.textContent ?? '').filter(l => /^\p{Ll}/u.test(l));
+        expect(lower).toEqual([]);
       });
 
       it('the summary links to sections that exist', () => {
@@ -187,6 +204,34 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     expect(document.body.textContent).not.toMatch(/\$0(?![.\d])/);
   });
 
+  it('subscription-no-stream: the request total is the routing dollars plus the subscription quota', () => {
+    show(FIXTURES['subscription-no-stream']!);
+    expect(screen.getByTestId('call-summary').textContent).toContain('$0.0000586 plus subscription quota');
+  });
+
+  it('subscription without routing: the request total says "Subscription", never $0', () => {
+    show(FIXTURES['subscription-no-routing']!);
+    const total = screen.getByTestId('call-summary').querySelector('[data-metric="cost.requestTotal"]')!.textContent;
+    expect(total).toBe('Subscription');
+    expect(document.body.textContent).not.toMatch(/\$0(?![.\d])/);
+  });
+
+  it('the tier reads as a phrase: level and who chose it', () => {
+    show({ ...FIXTURES['all-fields']!, callConfig: { source: 'router' } as never });
+    expect(screen.getByTestId('call-decision').textContent).toContain('Tier low (chosen by the router)');
+  });
+
+  it('a call that failed on its only attempt shows the error once, in the provider call', () => {
+    show(FIXTURES['provider-error-recap']!);
+    expect(screen.queryByTestId('decision-errors')).toBeNull();
+    expect(document.body.textContent!.split('rate limited upstream').length - 1).toBe(1);
+  });
+
+  it('a request refused before any provider call shows no HTTP status in the provider call', () => {
+    show({ ...FIXTURES['error-before-provider']!, errorStatus: 429 });
+    expect(screen.queryByTestId('record-http-status')).toBeNull();
+  });
+
   it('subscription without a quota reading says the provider reported none', () => {
     const rec = FIXTURES['subscription-no-stream']!;
     show({ ...rec, summary: { ...rec.summary!, cost: { ...rec.summary!.cost, quota: undefined } as never } });
@@ -240,7 +285,7 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
     show(FIXTURES['all-fields']!);
     const page = document.body.textContent!;
     const o = screen.getByTestId('call-optimizations').textContent!;
-    for (const l of ['Guardrail triggered', 'Blocked by', 'PII redacted', 'rules', 'steps', 'Compactor', 'Context window', 'Cache rewrite', 'Summary model', 'Routerly estimate before optimizers', 'Optimizers saved (estimate)', 'Compactor saved (estimate)']) expect(o).toContain(l);
+    for (const l of ['Guardrail triggered', 'Blocked by', 'PII redacted', 'Rules', 'Steps', 'Compactor', 'Context window', 'Cache rewrite', 'Summary model', 'Routerly estimate before optimizers', 'Optimizers saved (estimate)', 'Compactor saved (estimate)']) expect(o).toContain(l);
     expect(screen.getByTestId('call-decision').textContent).toContain('gpt-4: timeout');
     expect(screen.getByTestId('call-decision').textContent).toContain('Verbosity: not supported by the model');
     const tech = screen.getByTestId('call-details').textContent!;

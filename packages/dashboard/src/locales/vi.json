@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Từ khi yêu cầu đến khi câu trả lời kết thúc: router, optimizer, compactor và provider.",
         "requestTotal": "Tổng cho yêu cầu",
         "requestTotalHint": "Mỗi lần gọi trong yêu cầu: cuộc gọi được phục vụ, lần thử thất bại, router, compactor và guardrail. Gói đăng ký thêm quota, không phải tiền.",
-        "callCost": "Chi phí cuộc gọi này"
+        "callCost": "Chi phí cuộc gọi này",
+        "subscriptionPlus": "{{amount}} cộng hạn mức đăng ký"
       },
       "request": {
         "stream": "Phát trực tiếp"
@@ -4401,7 +4402,17 @@
         "effort": "Nỗ lực gửi",
         "failedAttempts": "Lần thử thất bại",
         "routingCalls": "Cuộc gọi routing",
-        "noRoutingCalls": "Không có cuộc gọi routing: model được chọn mà không hỏi bất kỳ model nào"
+        "noRoutingCalls": "Không có cuộc gọi routing: model được chọn mà không hỏi bất kỳ model nào",
+        "tier": "Cấp",
+        "tierLevel": {
+          "low": "thấp",
+          "medium": "trung bình",
+          "high": "cao"
+        },
+        "tierSource": {
+          "router": "do router chọn",
+          "profile": "do hồ sơ đặt"
+        }
       },
       "provider": {
         "name": "Provider",

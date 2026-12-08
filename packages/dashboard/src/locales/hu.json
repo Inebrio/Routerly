@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "A kérés beérkezésétől a válasz végéig: routing, optimizers, compactor és provider.",
         "requestTotal": "Kérés összesen",
         "requestTotalHint": "A kérés minden hívása: a kiszolgált hívás, sikertelen kísérletek, routing, compaction és guardrail. Az előfizetés kvótát ad hozzá, nem dollárt.",
-        "callCost": "Ennek a hívásnak a költsége"
+        "callCost": "Ennek a hívásnak a költsége",
+        "subscriptionPlus": "{{amount}} plusz az előfizetés kvótája"
       },
       "request": {
         "stream": "Streamelés"
@@ -4401,7 +4402,17 @@
         "effort": "Elküldött erőfeszítés",
         "failedAttempts": "Sikertelen próbálkozások",
         "routingCalls": "Routing-hívások",
-        "noRoutingCalls": "Nincsenek routing-hívások: a modellt megkérdezés nélkül választották ki"
+        "noRoutingCalls": "Nincsenek routing-hívások: a modellt megkérdezés nélkül választották ki",
+        "tier": "Szint",
+        "tierLevel": {
+          "low": "alacsony",
+          "medium": "közepes",
+          "high": "magas"
+        },
+        "tierSource": {
+          "router": "a router választotta",
+          "profile": "a profil állította be"
+        }
       },
       "provider": {
         "name": "Provider",

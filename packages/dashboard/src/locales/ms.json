@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "Dari ketibaan permintaan hingga akhir jawapan: routing, optimizer, compactor dan provider.",
         "requestTotal": "Jumlah permintaan",
         "requestTotalHint": "Setiap panggilan permintaan: panggilan yang dilayani, percubaan gagal, routing, pemampatan dan guardrail. Langganan menambah kuota, bukan wang.",
-        "callCost": "Kos panggilan ini"
+        "callCost": "Kos panggilan ini",
+        "subscriptionPlus": "{{amount}} serta kuota langganan"
       },
       "request": {
         "stream": "Penstriman"
@@ -4401,7 +4402,17 @@
         "effort": "Usaha dihantar",
         "failedAttempts": "Percubaan gagal",
         "routingCalls": "Panggilan routing",
-        "noRoutingCalls": "Tiada panggilan routing: model dipilih tanpa memanggil model."
+        "noRoutingCalls": "Tiada panggilan routing: model dipilih tanpa memanggil model.",
+        "tier": "Tahap",
+        "tierLevel": {
+          "low": "rendah",
+          "medium": "sederhana",
+          "high": "tinggi"
+        },
+        "tierSource": {
+          "router": "dipilih oleh router",
+          "profile": "ditetapkan oleh profil"
+        }
       },
       "provider": {
         "name": "Provider",

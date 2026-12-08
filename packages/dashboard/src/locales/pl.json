@@ -4393,7 +4393,8 @@
         "totalLatencyHint": "Od nadejścia żądania do zakończenia odpowiedzi: routing, optimizer, compactor i provider.",
         "requestTotal": "Suma żądania",
         "requestTotalHint": "Każde wywołanie żądania: obsłużone wywołanie, nieudane próby, routing, compaction i guardrail. Subskrypcja dodaje limit, nie dolary.",
-        "callCost": "Koszt tego wywołania"
+        "callCost": "Koszt tego wywołania",
+        "subscriptionPlus": "{{amount}} plus limit subskrypcji"
       },
       "request": {
         "stream": "Strumieniowanie"
@@ -4403,7 +4404,17 @@
         "effort": "Wysłany wysiłek",
         "failedAttempts": "Nieudane próby",
         "routingCalls": "Wywołania routingu",
-        "noRoutingCalls": "Brak wywołań routingu: model został wybrany bez zapytań do modelu."
+        "noRoutingCalls": "Brak wywołań routingu: model został wybrany bez zapytań do modelu.",
+        "tier": "Poziom",
+        "tierLevel": {
+          "low": "niski",
+          "medium": "średni",
+          "high": "wysoki"
+        },
+        "tierSource": {
+          "router": "wybrany przez router",
+          "profile": "ustawiony przez profil"
+        }
       },
       "provider": {
         "name": "Provider",

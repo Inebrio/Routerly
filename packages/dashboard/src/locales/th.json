@@ -4391,7 +4391,8 @@
         "totalLatencyHint": "ตั้งแต่การมาถึงของคำขอจนถึงการตอบสุดท้าย: routing, optimizer, compactor และผู้ให้บริการ",
         "requestTotal": "รวมของคำขอ",
         "requestTotalHint": "ทุกครั้งที่เรียกคำขอ: การเรียกที่สำเร็จ ความพยายามที่ล้มเหลว routing การ compaction และ guardrail. การสมัครสมาชิกเพิ่มโควต้า ไม่ได้เพิ่มยอดเงิน",
-        "callCost": "ค่าใช้จ่ายของการเรียกนี้"
+        "callCost": "ค่าใช้จ่ายของการเรียกนี้",
+        "subscriptionPlus": "{{amount}} บวกโควตาการสมัครสมาชิก"
       },
       "request": {
         "stream": "สตรีม"
@@ -4401,7 +4402,17 @@
         "effort": "ปริมาณงานที่ส่ง",
         "failedAttempts": "ความพยายามที่ล้มเหลว",
         "routingCalls": "การเรียก routing",
-        "noRoutingCalls": "ไม่มีการเรียก routing: โมเดลถูกเลือกโดยไม่ต้องสอบถาม"
+        "noRoutingCalls": "ไม่มีการเรียก routing: โมเดลถูกเลือกโดยไม่ต้องสอบถาม",
+        "tier": "ระดับ",
+        "tierLevel": {
+          "low": "ต่ำ",
+          "medium": "ปานกลาง",
+          "high": "สูง"
+        },
+        "tierSource": {
+          "router": "router เป็นผู้เลือก",
+          "profile": "กำหนดโดยโปรไฟล์"
+        }
       },
       "provider": {
         "name": "ผู้ให้บริการ",

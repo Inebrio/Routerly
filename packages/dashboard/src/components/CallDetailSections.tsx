@@ -12,7 +12,7 @@ import type { TFunction } from 'i18next';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
 import type { CallSettings, CallSummary } from '@routerly/shared';
 import type { Router, UsageRecord } from '../api';
-import { Facts, type FactItem } from './Facts';
+import { Facts as BaseFacts, type FactItem } from './Facts';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import { errorCodeLabel, localizeRuleText, piiEntityName } from './TraceEntryRenderer';
@@ -27,6 +27,12 @@ const n = (v: number | null | undefined): string => (v == null ? '' : v.toLocale
 const obj = (v: unknown): Record<string, unknown> | undefined => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : undefined);
 const num = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
 const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+
+/** Facts with sentence-case labels: some labels are shared with the trace, where they read lower case inside a line. */
+function Facts({ items }: { items: FactItem[] }) {
+  const { i18n } = useTranslation();
+  return <BaseFacts items={items.map(([label, ...rest]) => [label.charAt(0).toLocaleUpperCase(i18n.language) + label.slice(1), ...rest] as FactItem)} />;
+}
 
 /** One figure of the page: `name` is the quantity it measures, listed in the tests of the page. */
 export const Metric = ({ name, children }: { name: string; children: ReactNode }) => <span data-metric={name}>{children}</span>;
@@ -131,7 +137,10 @@ export function DecisionSection({ s, record }: { s: CallSummary; record: UsageRe
   const { t } = useTranslation();
   const d = s.decision;
   const recap = obj(record.trace?.find(e => e.message === 'trace:recap')?.details);
-  const errors = Array.isArray(recap?.errors) ? (recap!.errors as Array<Record<string, unknown>>) : [];
+  const allErrors = Array.isArray(recap?.errors) ? (recap!.errors as Array<Record<string, unknown>>) : [];
+  // When the call failed, its last attempt is the provider call's error, said there: here only the earlier ones.
+  const last = allErrors[allErrors.length - 1];
+  const errors = record.outcome !== 'success' && last && (str(last.model) === record.modelId || str(last.error) === (record.errorMessage ?? s.response.error)) ? allErrors.slice(0, -1) : allErrors;
   const calls = s.cost.routing.calls;
   let body: ReactNode;
   if (!d) body = <Sentence>{t('usage.summary.notRecorded')}</Sentence>;
@@ -141,7 +150,7 @@ export function DecisionSection({ s, record }: { s: CallSummary; record: UsageRe
     const items: FactItem[] = [[t('usage.detail.decision.reason'), t(`usage.summary.reason.${d.reason}`, { policy })]];
     if (d.attempts > 1) items.push([t('usage.summary.attempts'), n(d.attempts)]);
     if (d.tie) items.push([t('usage.summary.tie'), d.tie.models.join(', ')]);
-    if (d.tier) items.push([t('callConfig.trace.tier'), `${t(`callConfig.tier.${d.tier}`, { defaultValue: d.tier })}${record.callConfig?.source ? ` · ${t(`callConfig.trace.source.${record.callConfig.source}`)}` : ''}`]);
+    if (d.tier) items.push([t('usage.detail.decision.tier'), `${t(`usage.detail.decision.tierLevel.${d.tier}`, { defaultValue: d.tier })}${record.callConfig?.source ? ` (${t(`usage.detail.decision.tierSource.${record.callConfig.source}`)})` : ''}`]);
     // Fixed effort per task (ROUT-1251): the effort sent and where it came from; an unknown code reads as a generic text.
     if (d.effortReason) items.push([t('usage.detail.decision.effort'), `${d.applied?.effort ?? t('usage.summary.notRecorded')} · ${t(`callConfig.effortReason.${d.effortReason}`, { defaultValue: t('callConfig.effortReason.unknown') })}`]);
     if (d.applied || d.skipped?.length) {
@@ -188,7 +197,7 @@ export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRe
   const items: FactItem[] = [];
   if (r.provider) items.push([t('usage.detail.provider.name'), r.provider]);
   // Only a failed attempt has a status; one that failed without one says unknown, never a guess (ROUT-1098).
-  if (record.errorStatus !== undefined || (record.outcome !== 'success' && record.outcome !== 'blocked')) {
+  if (!notCalled && (record.errorStatus !== undefined || (record.outcome !== 'success' && record.outcome !== 'blocked'))) {
     items.push([t('usage.record.fields.httpStatus'), record.errorStatus !== undefined ? <span className="mono" data-testid="record-http-status">{record.errorStatus}</span> : <span data-testid="record-http-status">{t('usage.record.fields.httpStatusUnknown')}</span>]);
   }
   if (record.tokensUnknown) {
