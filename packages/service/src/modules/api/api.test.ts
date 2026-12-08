@@ -17417,6 +17417,25 @@ describe('trace content capture (ROUT-439)', () => {
     expect(res.body).toContain('secret')
   })
 
+  it('GET /api/usage/:id: the recomposed answer of a stream needs trace:read, and report:read to reach the record (ROUT-892)', async () => {
+    const rec = { id: 'u-2', traceId: 't2', timestamp: new Date().toISOString(), trace: [{ panel: 'response', message: 'content:returned', details: { streamed: true }, content: { body: { object: 'chat.completion', choices: [{ message: { content: 'recomposed answer' } }] }, chunks: [{ at: 5, data: '{"chunk":"kept chunk"}' }] } }] }
+    const read = async (perms: string[]) => {
+      asRole(perms, { usage: [rec] })
+      const app = await buildApp()
+      const res = await app.inject({ method: 'GET', url: '/api/usage/u-2', headers: adminAuthHeaders() })
+      await app.close()
+      return res
+    }
+    expect((await read(['router:read'])).statusCode).toBe(403)
+    const hidden = await read(['report:read'])
+    expect(hidden.statusCode).toBe(200)
+    expect(hidden.body).not.toContain('recomposed answer')
+    expect(hidden.body).not.toContain('kept chunk') // the stream chunks share the content's gate
+    const shown = await read(['report:read', 'trace:read'])
+    expect(shown.json().trace[0].content.body.choices[0].message.content).toBe('recomposed answer')
+    expect(shown.json().trace[0].content.chunks).toEqual([{ at: 5, data: '{"chunk":"kept chunk"}' }])
+  })
+
   it('GET /api/usage/:id?includeContent=false leaves the text out for trace:read too and audits nothing (ROUT-1097)', async () => {
     const rec = { id: 'u-1', traceId: 't1', timestamp: new Date().toISOString(), trace: withText }
     asRole(['report:read', 'trace:read'], { usage: [rec] })

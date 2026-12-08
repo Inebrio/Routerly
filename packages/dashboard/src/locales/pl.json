@@ -613,7 +613,6 @@
       },
       "systemPrompt": "systemowy prompt",
       "responseText": "tekst odpowiedzi",
-      "responseJson": "odpowiedź JSON",
       "cacheEmbeddingCall": "WYWOŁANIE OSADZANIA PAMIĘCI PODRĘCZNEJ",
       "fallbackAttempt": "próba rezerwowa #{{attempt}}",
       "embeddingModel": "Model osadzania",
@@ -1065,6 +1064,25 @@
       "output-tokens": "Tokeny wyjściowe na minutę",
       "input-tokens": "Tokeny wejściowe na minutę",
       "unified-7d": "Tygodniowe (7 dni)"
+    },
+    "responseView": {
+      "title": "Złożona odpowiedź",
+      "viewLabel": "Widok odpowiedzi",
+      "response": "Odpowiedź",
+      "chunks": "Fragmenty ({{n}})",
+      "chunksLabel": "Fragmenty strumienia w otrzymanej postaci",
+      "order": "Nr",
+      "arrival": "Odebrano",
+      "chunk": "Fragment danych",
+      "total": "Liczba fragmentów: {{n}}",
+      "interrupted": "Strumień zatrzymał się przed końcem: oto co dotarło.",
+      "streamError": "Strumień zgłosił błąd: {{message}}",
+      "noResponse": "Nie odebrano żadnych danych odpowiedzi.",
+      "noText": "Odpowiedź nie zawiera tekstu.",
+      "interruptedBadge": "Przerwana",
+      "connectionCut": "Połączenie zostało zamknięte, zanim odpowiedź była kompletna.",
+      "chunksNotStored": "Złożona ze strumienia. Oryginalne fragmenty nie zostały zachowane dla tego wywołania.",
+      "chunksTruncated": "Ślad przechowuje pierwsze {{kept}} z {{n}} fragmentów."
     },
     "cacheProtection": {
       "skippedSteps": "Kroki pominięte dla modeli z pamięcią podręczną promptów, aby ją chronić: {{count}}.",

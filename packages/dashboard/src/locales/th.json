@@ -613,7 +613,6 @@
       },
       "systemPrompt": "พรอมต์ระบบ",
       "responseText": "ข้อความตอบกลับ",
-      "responseJson": "JSON การตอบกลับ",
       "cacheEmbeddingCall": "เรียกการฝังแคช",
       "fallbackAttempt": "ความพยายามสำรอง #{{attempt}}",
       "embeddingModel": "รุ่นการฝังตัว",
@@ -1065,6 +1064,25 @@
       "output-tokens": "โทเค็นเอาต์พุตต่อนาที",
       "input-tokens": "โทเค็นอินพุตต่อนาที",
       "unified-7d": "รายสัปดาห์ (7 วัน)"
+    },
+    "responseView": {
+      "title": "คำตอบที่ประกอบใหม่",
+      "viewLabel": "มุมมองคำตอบ",
+      "response": "คำตอบ",
+      "chunks": "ชิ้นส่วน ({{n}})",
+      "chunksLabel": "ชิ้นส่วนของสตรีมตามที่ได้รับ",
+      "order": "ลำดับ",
+      "arrival": "เวลาที่มาถึง",
+      "chunk": "ชิ้นส่วน",
+      "total": "{{n}} ชิ้นส่วน",
+      "interrupted": "สตรีมหยุดก่อนจบ: นี่คือส่วนที่มาถึงแล้ว",
+      "streamError": "สตรีมรายงานข้อผิดพลาด: {{message}}",
+      "noResponse": "ไม่ได้รับข้อมูลคำตอบ",
+      "noText": "คำตอบไม่มีข้อความ",
+      "interruptedBadge": "ถูกขัดจังหวะ",
+      "connectionCut": "การเชื่อมต่อปิดก่อนคำตอบจะครบถ้วน",
+      "chunksNotStored": "ประกอบขึ้นใหม่จากสตรีม ไม่ได้เก็บชิ้นส่วนต้นฉบับไว้สำหรับการเรียกนี้",
+      "chunksTruncated": "การติดตามเก็บชิ้นส่วนแรก {{kept}} จาก {{n}} ชิ้น"
     },
     "cacheProtection": {
       "skippedSteps": "จำนวนขั้นตอนที่ข้ามบนโมเดลที่มีแคชพรอมต์เพื่อปกป้องแคช: {{count}}",

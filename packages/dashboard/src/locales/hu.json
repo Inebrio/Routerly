@@ -613,7 +613,6 @@
       },
       "systemPrompt": "rendszer üzenete",
       "responseText": "válasz szövege",
-      "responseJson": "válasz JSON",
       "cacheEmbeddingCall": "GYORSÍTÓTÁR BEÁGYAZÁSI HÍVÁS",
       "fallbackAttempt": "tartalék #{{attempt}}",
       "embeddingModel": "Beágyazási modell",
@@ -1065,6 +1064,25 @@
       "output-tokens": "Kimeneti token percenként",
       "input-tokens": "Bemeneti token percenként",
       "unified-7d": "Heti (7 nap)"
+    },
+    "responseView": {
+      "title": "Összeállított válasz",
+      "viewLabel": "A válasz nézete",
+      "response": "Válasz",
+      "chunks": "Töredékek ({{n}})",
+      "chunksLabel": "Az adatfolyam töredékei beérkezett formájukban",
+      "order": "Sorsz.",
+      "arrival": "Beérkezés",
+      "chunk": "Töredék",
+      "total": "{{n}} töredék",
+      "interrupted": "Az adatfolyam a vége előtt leállt: ennyi érkezett meg.",
+      "streamError": "Az adatfolyam hibát jelzett: {{message}}",
+      "noResponse": "Nem érkezett válaszadat.",
+      "noText": "A válasz nem tartalmaz szöveget.",
+      "interruptedBadge": "Megszakadt",
+      "connectionCut": "A kapcsolat lezárult, mielőtt a válasz teljes lett volna.",
+      "chunksNotStored": "A streamből összerakva. Az eredeti darabokat ennél a hívásnál nem őriztük meg.",
+      "chunksTruncated": "A nyomkövetés {{n}} darabból az első {{kept}} darabot őrzi meg."
     },
     "cacheProtection": {
       "skippedSteps": "A gyorsítótár védelmében kihagyott lépések a promptgyorsítótáras modelleknél: {{count}}.",

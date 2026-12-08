@@ -1,5 +1,7 @@
 import React from 'react';
 import { Facts } from './Facts';
+import { ResponseObjectView } from './ResponseObjectView';
+import type { ReceivedChunk } from '../utils/chatReply';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
@@ -400,6 +402,12 @@ function bodyText(body: unknown): string | undefined {
   return undefined;
 }
 
+/** The stream chunks a trace entry kept (ROUT-892), and the line saying what is missing: older records kept none, long streams are capped. */
+function chunkProps(chunks: ReceivedChunk[] | undefined, total: unknown, streamed: boolean, t: TFunction): { chunks?: ReceivedChunk[]; note?: string } {
+  if (!chunks?.length) return streamed ? { note: t('common.responseView.chunksNotStored') } : {};
+  return { chunks, ...(typeof total === 'number' && total > chunks.length ? { note: t('common.responseView.chunksTruncated', { kept: chunks.length, n: total }) } : {}) };
+}
+
 /**
  * Captured prompt/answer text of an entry (ROUT-439): the messages as role + text,
  * the answer body as text with its full JSON below, anything else as JSON.
@@ -424,27 +432,33 @@ function CollapsibleText({ label, text, style }: { label: string; text: string; 
   );
 }
 
-export function CapturedContent({ content }: { content: Record<string, unknown> }) {
+export function CapturedContent({ content, details }: { content: Record<string, unknown>; details?: Record<string, unknown> }) {
   const { t } = useTranslation();
-  const { messages, body, ...rest } = content;
+  // `responseText` is how streamed answers were snapshotted before the recomposed object (ROUT-892).
+  const { messages, body, responseText, chunks, chunksTotal, ...rest } = content;
+  const kept = Array.isArray(chunks) ? chunks as ReceivedChunk[] : undefined;
   const box: React.CSSProperties = {
     margin: 0, padding: 8, fontSize: '0.8rem', whiteSpace: 'pre-wrap', wordBreak: 'break-word',
     background: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.25)', borderRadius: 'var(--radius-sm)',
     color: 'var(--text-primary)',
   };
-  const text = body !== undefined ? bodyText(body) : undefined;
+  const text = body !== undefined ? bodyText(body) : typeof responseText === 'string' ? responseText : undefined;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }} aria-label={t('common.trace.capturedText')}>
-      <div style={{ fontSize: '0.72rem', color: '#a5b4fc', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
+      <div style={{ fontSize: '0.72rem', color: 'var(--info-text)', fontWeight: 600 }}>{t('common.trace.capturedText')}</div>
       {Array.isArray(messages) && messages.map((m, i) => {
         const msg = (m ?? {}) as { role?: unknown; content?: unknown };
         return (
           <CollapsibleText key={i} label={String(msg.role ?? '?')} text={messageText(msg.content) ?? ''} style={box} />
         );
       })}
-      {text !== undefined && <CollapsibleText label={t('common.trace.capturedText')} text={text} style={box} />}
-      {body !== undefined && (
-        <CollapsibleText label={t('common.trace.responseJson')} text={JSON.stringify(body, null, 2)} style={box} />
+      {text && <CollapsibleText label={t('common.trace.capturedText')} text={text} style={box} />}
+      {(body !== undefined || kept) && (
+        <ResponseObjectView
+          response={body}
+          interrupted={details?.interrupted === true}
+          {...chunkProps(kept, chunksTotal, details?.streamed === true, t)}
+        />
       )}
       {Object.keys(rest).length > 0 && <CollapsibleText label={t('common.trace.capturedText')} text={JSON.stringify(rest, null, 2)} style={box} />}
     </div>
@@ -514,7 +528,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
 
   // Prompts and answers live in `content` (only present when the router opted in);
   // traces recorded before 0.4.0 still carry them inside `details`.
-  const { systemPrompt, responseText, responseJSON, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
+  const { systemPrompt, responseText, responseJSON, chunks, chunksTotal, messages: promptMessages, ...baseDetails } = { ...(e.details ?? {}), ...(e.content ?? {}) };
   const isContentSnapshot = e.message.startsWith('content:');
   const hasContent = e.content != null && Object.keys(e.content).length > 0;
   const thinkingText = String(e.content?.text ?? e.details?.text ?? '');
@@ -571,7 +585,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* System prompt sempre espanso (solo chiamate routing) */}
           {systemPrompt != null && (
             <>
-              <div style={{ fontSize: '0.75rem', color: '#a5b4fc', fontWeight: 600, marginTop: 2 }}>{t('common.trace.systemPrompt')}</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--info-text)', fontWeight: 600, marginTop: 2 }}>{t('common.trace.systemPrompt')}</div>
               <pre style={{ ...preStyle, background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)', color: '#c4b5fd' }}>
                 {String(systemPrompt)}
               </pre>
@@ -581,18 +595,18 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {/* Prompt of an extra call (routing, guardrail, judge) */}
           {Array.isArray(promptMessages) && <CapturedContent content={{ messages: promptMessages }} />}
 
-          {/* Response text (extra calls and streamed answers) */}
-          {responseText != null && (
+          {/* Response text (extra calls and streamed answers); an answer made of tool calls has none */}
+          {responseText != null && responseText !== '' && (
             <>
-              <div style={{ fontSize: '0.75rem', color: '#86efac', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
-              <pre style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: '#86efac' }}>
+              <div style={{ fontSize: '0.75rem', color: 'color-mix(in srgb, var(--success) 55%, var(--text-primary))', fontWeight: 600, marginTop: 2 }}>{t('common.trace.responseText')}</div>
+              <pre className="trace-block" tabIndex={0} aria-label={t('common.trace.responseText')} style={{ ...preStyle, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.25)', color: 'var(--text-primary)' }}>
                 {String(responseText)}
               </pre>
             </>
           )}
 
-          {/* Full response JSON (routing calls only) */}
-          {responseJSON != null && <TextBlock title={t('common.trace.responseJson')} text={JSON.stringify(responseJSON, null, 2)} style={preStyle} />}
+          {/* The whole answer object (routing calls and verbatim forwards) */}
+          {responseJSON != null && <ResponseObjectView response={responseJSON} {...chunkProps(Array.isArray(chunks) ? chunks as ReceivedChunk[] : undefined, chunksTotal, false, t)} />}
         </div>
 
       ) : isCacheEmbedding ? (
@@ -1471,7 +1485,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
         </Box>
 
       ) : isContentSnapshot ? (
-        hasContent ? <CapturedContent content={e.content!} /> : rawDetails
+        hasContent ? <CapturedContent content={e.content!} details={e.details} /> : rawDetails
 
       ) : (
         <>

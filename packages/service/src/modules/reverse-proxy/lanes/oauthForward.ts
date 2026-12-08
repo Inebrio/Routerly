@@ -77,7 +77,8 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
     },
-    ...(u.text ? { content: { responseText: u.text } } : {}),
+    // Dropped by publishTrace unless the router opted in.
+    ...(u.response ? { content: { ...(u.text ? { responseText: u.text } : {}), responseJSON: u.response, ...(u.chunks ? { chunks: u.chunks } : {}), ...(u.chunksTotal ? { chunksTotal: u.chunksTotal } : {}) } } : {}),
   });
 }
 
@@ -317,7 +318,7 @@ export async function forwardAnthropicOAuth(
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
     reply.send(
       (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true)),
+        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
     );
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
@@ -446,7 +447,7 @@ export async function forwardAnthropicApiKey(
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
     reply.send(
       (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true)),
+        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
     );
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
