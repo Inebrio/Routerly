@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
 import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaConfigIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
-import { CONFIG_STORE } from '../../../core/tokens.js'
+import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
@@ -256,6 +256,24 @@ export const setConnectionQuotaCostTool: McpToolEntry = {
     })
     if (res.status >= 400) return apiResult(res)
     return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
+/** Ends the provider-limit pause of a connection and of its models (ROUT-1277), through POST /api/resilience/reset. */
+export const resumeConnectionTool: McpToolEntry = {
+  name: 'resume_connection',
+  description:
+    "Resume a connection paused by a provider limit now, before the provider's reset: ends the pause of the connection and the limit pauses of its models (a lockout or breaker of another cause stays). Same as POST /api/resilience/reset { level: 'connection', id, includeModels: true }; returns { ok, modelIds } with the models whose pause ended. The next call may hit the provider limit again. Not available on the stdio transport (the pause lives in the gateway). Requires the 'resilience:manage' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
+  scope: 'write',
+  permission: 'resilience:manage',
+  requires: RESILIENCE_STORE,
+  async handler(input, authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    // An empty stdio store would answer a false success: the pause belongs to the gateway process.
+    if (authCtx.transport === 'stdio') return errorResult('resume_connection is not available on stdio: the pause lives in the gateway, use the HTTP transport. Nothing was changed.')
+    if (typeof id !== 'string' || !(await readConfig('connections')).some((c) => c.id === id)) return errorResult(`Connection not found: ${String(id)}`)
+    return apiResult(await api.request('POST', '/api/resilience/reset', { body: { level: 'connection', id, includeModels: true } }))
   },
 }
 

@@ -51,6 +51,7 @@ function previewResilienceStore(): ResilienceStore | undefined {
     record: () => {},
     recordSuccess: () => {},
     reset: () => {},
+    clearCooldown: () => false,
   }
 }
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
