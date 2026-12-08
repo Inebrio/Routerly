@@ -749,6 +749,7 @@
         "cacheTtl": "Tagal ng cache",
         "contextTokens": "Kontekstong nasa cache (token)",
         "strength": "Lakas",
+        "unpaidRewrite": "Muling pagsulat na hindi nabawi",
         "rewriteCost": "Gastos sa muling pagsulat ng konteksto",
         "expectedSaving": "Inaasahang matitipid",
         "switchWorthwhile": "Sulit magpalit"
@@ -1551,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota"
+        "quotaConsumptionHigh": "Budget – Mataas ang konsumo ng quota",
+        "quotaRateExceeded": "Budget – Mga quota token sa huling 60 minuto",
+        "cacheWritesExceeded": "Budget – Lumampas ang pagsulat sa cache"
       },
       "removeChannelTooltip": "Alisin ang channel",
       "removeChannelConfirm": "Alisin ang channel?",
@@ -2113,9 +2116,7 @@
       },
       "tokens": {
         "input": "Mga input token:",
-        "output": "Mga output token:",
-        "fromCache": "Mula sa cache:",
-        "cacheSaved": "({{amount}} naitipid)"
+        "output": "Mga output token:"
       },
       "oneModel": {
         "heading": "Kung napunta ang lahat sa isang model",
@@ -2268,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Para baguhin ito kailangan ang pahintulot na «{{permission}}».",
         "inhibitCostlierModels": "Mas mahal na mga modelo",
         "inhibitCostlierModelsHint": "Naka-on: hindi isinasama ang mga modelong mas mahal kaysa sa hiniling ng client, pati mga fallback.",
-        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo"
+        "inhibitCostlierModelsToggle": "Pigilan ang paghahatid ng mas mahal na modelo",
+        "usageAlerts": {
+          "title": "Mga alerto sa konsumo",
+          "hint": "Binibilang ng alerto sa quota token ang bawat oras ng UTC; binabantayan ng dalawa pa ang huling 60 minuto, sinusuri bawat minuto.",
+          "rateToggle": "Mga quota token sa huling 60 minuto",
+          "rateHint": "May timbang na mga token sa mga quota model sa gumagalaw na 60-minutong window.",
+          "cacheToggle": "Mga pagsulat sa cache bawat mensahe",
+          "cacheHint": "Karaniwang token na isinulat sa cache bawat request sa huling 60 minuto.",
+          "rateTokens": "Mga quota token bawat 60 minuto",
+          "rateTokensInvalid": "Maglagay ng buong bilang ng token, hindi bababa sa 1.",
+          "cacheTokens": "Mga token na isinulat sa cache bawat mensahe",
+          "cacheTokensInvalid": "Maglagay ng buong bilang ng token bawat mensahe, hindi bababa sa 1."
+        }
       }
     },
     "orchestrator": {
@@ -2926,7 +2939,24 @@
         },
         "freeWindow": "Window ng libreng quota",
         "freeWindowHint": "Window ng koneksyong ito na may libreng quota, binabasa ng patakarang \"$t(common.routingPolicies.labels.quota-first)\". Walang laman = walang libreng quota.",
-        "freeWindowNone": "Wala"
+        "freeWindowNone": "Wala",
+        "weights": {
+          "title": "Mga bigat ng quota",
+          "hint": "Gaano kabigat ang isang token ng bawat uri sa quota kumpara sa isang input token. Walang laman = mula sa presyo ng modelo.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Pagbasa sa cache",
+          "cacheWrite": "Pagsulat sa cache",
+          "placeholder": "Mula sa presyo ng modelo",
+          "effective": "Mga epektibong bigat kada modelo",
+          "model": "Modelo",
+          "unknown": "hindi magagamit",
+          "origin": {
+            "set": "Nakatakda sa koneksyong ito",
+            "price": "Mula sa presyo ng modelo",
+            "unknown": "Walang presyo at hindi nakatakda"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Hindi opisyal na integrasyon: walang pampublikong dokumentasyon ang Copilot API. Tiyaking pinapayagan ng iyong plan at patakaran ng organisasyon ang paggamit sa pamamagitan ng gateway. Ang isang Copilot license ay para sa isang tao.",
@@ -4320,7 +4350,8 @@
         "content_filter": "Pinahinto ng content filter",
         "refusal": "Tinanggihan",
         "stop_sequence": "Naabot ang stop sequence"
-      }
+      },
+      "notServed": "Walang model na tinawag: {{cause}}"
     },
     "breakdown": {
       "label": "Ranggo ayon sa",
@@ -4335,6 +4366,41 @@
       "loadFailed": "Hindi mabasa ang ranggo ({{error}}): hindi alam ang mga halaga.",
       "empty": "Walang tawag sa panahong ito.",
       "tokenRemoved": "Inalis na token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limitasyon ng provider: naka-pause ang koneksyon",
+      "no_models_available": "Walang available na model",
+      "all_models_excluded_by_policies": "Lahat ng model ay inalis ng mga patakaran"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache at quota",
+    "hint": "Sinukat sa mga tawag ng panahon at mga filter, may mga bigat ng quota ng bawat koneksyon. Walang tinatantiya dito.",
+    "noValue": "hindi magagamit",
+    "hitRate": "Hit rate ng cache",
+    "hitRateSaved": "{{tokens}} input token mula sa cache, {{saved}} ang natipid",
+    "hitRateTokens": "Mga input token na galing sa cache",
+    "noCacheData": "Walang tawag na nag-ulat ng data ng cache",
+    "cacheWrites": "Mga pagsulat sa cache kada mensahe",
+    "cacheWritesSub": "Mga token na isinulat sa cache kada kahilingang may isinulat",
+    "switches": "Mga pagbabago ng modelo kada gawain",
+    "switchesSub": "Karaniwang pagbabago ng modelo sa pagitan ng mga tawag ng isang gawain",
+    "routing": "Mga tawag sa routing kada kahilingan",
+    "routingSub": "Mga tawag sa routing na nakaugnay sa bawat kahilingan sa pamamagitan ng trace",
+    "quotaHour": "Mga token ng quota, huling oras",
+    "peakHour": "Tuktok na {{tokens}} sa {{hour}} UTC",
+    "noPeakHour": "Walang tawag sa quota sa panahon",
+    "share": "{{share}} ng quota ng koneksyon",
+    "excluded": "{{count}} tawag na hindi isinama sa quota: walang bigat, hindi alam na mga token o hindi alam na modelo",
+    "noQuota": "Walang modelong gumamit ng quota sa panahong ito.",
+    "passthrough": "Ipinapasa ng router na ito ang mga sagot nang hindi binabasa: hindi sinusukat ang cache at quota.",
+    "table": {
+      "model": "Modelo",
+      "hitRate": "Antas ng hit",
+      "cacheWrites": "Mga pagsulat sa cache",
+      "switches": "Mga pagbabago ng modelo",
+      "routing": "Mga tawag sa routing",
+      "quotaHour": "Mga token ng quota (huling oras)"
     }
   },
   "timeline": {
@@ -5780,7 +5846,11 @@
         "provider": "Ibalik ang ipinahayag ng provider",
         "retry-after": "Retry-After mula sa tagapagkaloob",
         "backoff": "Unti-unting paghihintay"
-      }
+      },
+      "exhaustedTitle": "Walang available na model: limitasyon ng provider",
+      "resetsAt": "Mare-reset sa",
+      "retryAfter": "Retry-After na ipinadala sa client: {{seconds}} s",
+      "clientMessage": "Mensahe sa client"
     }
   }
 }

@@ -17,6 +17,7 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import type { CallSettings } from '@routerly/shared';
 import { formatCallCost, formatDuration, formatTokens } from '../utils/traceUtils';
 import { useRowLink } from '../hooks/useRowLink';
+import { errorCodeLabel } from './TraceEntryRenderer';
 
 const n = (v: number | null | undefined): string => (v == null ? '—' : v.toLocaleString());
 
@@ -64,6 +65,8 @@ function requestRow(t: TFunction, s: CallSummary) {
 function decisionRow(t: TFunction, s: CallSummary, record: UsageRecord) {
   const d = s.decision;
   if (!d) return <Sentence>{t('usage.summary.notRecorded')}</Sentence>;
+  // Refused before any model was called (ROUT-1089): nothing was served, the cause is the error code in words.
+  if (d.reason === 'not_served') return <Sentence>{t('usage.summary.notServed', { cause: s.response.error ? errorCodeLabel(t, s.response.error) : '—' })}</Sentence>;
   const policy = d.decisivePolicy ? policyLabel(t, d.decisivePolicy.type) : '';
   const items: Array<[string, ReactNode]> = [];
   if (d.tier) items.push([t('callConfig.trace.tier'), d.tier]);
@@ -104,7 +107,7 @@ function responseRow(t: TFunction, s: CallSummary) {
         <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>{t(`timeline.outcomes.${r.outcome}`, { defaultValue: r.outcome })}</span>{' '}
         {r.provider && <span className="text-muted">{r.provider}</span>}
       </Sentence>
-      {r.error && <span style={{ fontSize: '0.82rem', color: 'var(--danger)', fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{r.error}</span>}
+      {r.error && <span style={{ fontSize: '0.82rem', color: 'var(--danger)', fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{errorCodeLabel(t, r.error)}</span>}
       <Facts items={items} />
     </>
   );

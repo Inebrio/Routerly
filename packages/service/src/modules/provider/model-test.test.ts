@@ -3,7 +3,9 @@ import type { EffectiveModel } from '@routerly/shared';
 
 const chat = vi.hoisted(() => vi.fn());
 vi.mock('./registry.js', () => ({ getProviderAdapter: () => ({ chatCompletion: chat }) }));
-vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: () => ({ embed: vi.fn() }), embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'), }));
+const embed = vi.hoisted(() => vi.fn());
+const embedProvider = vi.hoisted(() => vi.fn());
+vi.mock('../embeddings/dispatch.js', () => ({ getEmbeddingProvider: (...a: unknown[]) => { embedProvider(...a); return { embed }; }, embeddingTypeFor: (p: string) => (p === 'ollama' || p === 'ollama-cloud' ? 'ollama' : 'openai'), }));
 vi.mock('../decision/dispatch.js', () => ({ decide: vi.fn() }));
 
 import { classifyTestError, testModelConfig, PING_MAX_TOKENS } from './model-test.js';
@@ -79,6 +81,19 @@ describe('testModelConfig', () => {
       expect(await testModelConfig(model(id))).toEqual({ ok: false, latencyMs: 0, code: 'not_testable', kind });
     }
     expect(chat).not.toHaveBeenCalled();
+  });
+  it('probes an Ollama embedding model on /embeddings with the upstream id, never on chat (ROUT-1019)', async () => {
+    chat.mockClear(); embed.mockResolvedValue({ embeddings: [[0.1]], inputTokens: 0 });
+    const m = model('nomic-embed-text', { id: 'ollama/nomic-embed-text', provider: 'ollama', endpoint: 'http://taz:11434/v1', capabilities: { embedding: true } } as Partial<EffectiveModel>);
+    expect(await testModelConfig(m)).toMatchObject({ ok: true, kind: 'embedding' });
+    expect(embedProvider).toHaveBeenLastCalledWith('ollama', 'http://taz:11434/v1', undefined);
+    expect(embed).toHaveBeenLastCalledWith(['ping'], 'nomic-embed-text');
+    expect(chat).not.toHaveBeenCalled();
+  });
+  it('an embedding probe failure is classified like a chat one (ROUT-1019)', async () => {
+    embed.mockRejectedValueOnce(Object.assign(new Error('Ollama embedding request failed (404): model "nomic-embed-text" not found'), { status: 404 }));
+    const m = model('nomic-embed-text', { id: 'ollama/nomic-embed-text', provider: 'ollama', capabilities: { embedding: true } } as Partial<EffectiveModel>);
+    expect(await testModelConfig(m)).toMatchObject({ ok: false, kind: 'embedding', code: 'model_not_offered', missing: true });
   });
   it('classifies an upstream failure and keeps the raw text as detail', async () => {
     chat.mockRejectedValue(Object.assign(new Error('404 The model `x` does not exist'), { status: 404 }));

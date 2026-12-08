@@ -250,14 +250,13 @@ Keeps a conversation on the model that still holds its context in the provider's
 
 | Candidate | Point |
 |---|---|
-| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s` (own cached tokens) |
-| Does not hold it, switching is worthwhile (`S > R`) | `0.5` |
-| Does not hold it, switching is not worthwhile | `0.5 - 0.5 x s` |
+| Does not hold the context | `0.5 - 0.5 x s x d`, with `d = clamp((R - S) / R, 0, 1)` |
+| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s x k x d*`, with `k = min(1, own cached tokens / context)` and `d*` the smallest `d` among the candidates that do not hold it (1 when there is none) |
 | No valid cache for the conversation | `0.5` for everyone (the policy abstains) |
 
-`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored: `unscored` with `price_unknown`.
+`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. `d` is the share of the rewrite that the saving leaves unpaid: 1 when switching saves nothing, 0 when the saving covers the rewrite. The point is continuous: as `S` approaches `R` both sides approach 0.5, and once a switch pays for itself (`d* = 0`) staying has no advantage left, so the other policies decide. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored (`unscored` with `price_unknown`) and does not count for `d*`.
 
-The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength`, and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile`; without a valid cache every candidate has `reason: "no_cache"`.
+The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength` (`s`, or `s x k` for a model that holds the cache), `unpaidRewrite` (`d`, or `d*` for a model that holds the cache), and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile` (`S > R`); without a valid cache every candidate has `reason: "no_cache"`.
 
 **Config (optional, every field has a default; unknown keys are rejected):**
 
@@ -805,6 +804,21 @@ The consumption compared with the threshold is **input plus output tokens** (cac
 
 The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
 
+### Consumption alerts {#consumption-alerts}
+
+A router of kind `router` can warn when its traffic of the **last 60 minutes** goes over a threshold: `usageAlerts`, with two alerts that work on their own. Both are off until someone saves them on, and they never block or reorder a request.
+
+| Alert | What is compared with the threshold | Notification |
+|---|---|---|
+| `quotaRate` (`maxTokensPerHour`) | Weighted [quota tokens](../reference/quota-sources.md#quota-tokens) of the router's calls on quota models in the last 60 minutes | [`budget.quota_rate_exceeded`](./notifications.md) |
+| `cacheWrites` (`maxTokensPerMessage`) | Cache write tokens per client request in the last 60 minutes, judged only once at least 5 requests reported cache writes (the first request of a session writes the whole context) | [`budget.cache_writes_exceeded`](./notifications.md) |
+
+Every minute Routerly judges each alert that is on: one notification when the value goes over the threshold, the next only after it was measured under it again. A minute where the value cannot be measured changes nothing. Turning an alert off keeps its threshold.
+
+Set them with `routerly router edit <router> --alert-quota-tokens-per-hour 200000 --alert-cache-writes-per-message 30000` (`off` turns one off), `PUT /api/routers/:id` with `usageAlerts`, or the MCP tool `set_usage_alerts`; all writes need `router:write` (admin, operator). Read the state, the same the minute check uses, in `cacheQuota.usageAlerts` of `GET /api/usage?cacheQuota=1`, in `routerly report usage` and in the MCP tool `get_usage_summary`, all with `report:read`.
+
+**Difference with the hourly alert.** The [hourly alert](#quota-consumption) `quotaConsumptionAlert` counts raw input plus output tokens on quota models in the **current UTC hour**, and starts again at every hour. `quotaRate` counts **weighted** quota tokens (cache reads and writes at their weight) over a **sliding** 60 minutes, so a burst across two UTC hours is seen whole. Both can be on together; neither replaces the other.
+
 ### Moderation fallback
 
 Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.
@@ -831,7 +845,7 @@ In both cases a refusal does not count against the model's health: it is not a f
 
 - The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
 - Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
-- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- Orchestrators delegate to their candidate routers (each uses its own setting): with the setting off on the candidate that refused, its refusal is the answer and the orchestrator does not try its next candidate; with it on, the next candidate can answer once the refusing router has no substitute left. A passthrough router has a single upstream, so the setting does not apply.
 - The memory of recent refusals lives in the service process and is lost on restart.
 
 **Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.

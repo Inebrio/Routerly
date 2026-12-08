@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
 import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
-import { CONFIG_STORE } from '../../../core/tokens.js'
+import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
@@ -259,6 +259,24 @@ export const setConnectionQuotaCostTool: McpToolEntry = {
   },
 }
 
+/** Ends the provider-limit pause of a connection and of its models (ROUT-1277), through POST /api/resilience/reset. */
+export const resumeConnectionTool: McpToolEntry = {
+  name: 'resume_connection',
+  description:
+    "Resume a connection paused by a provider limit now, before the provider's reset: resets the connection's resilience state (pause and breaker, as a connection reset) and ends only the limit pause of each of its models (a model lockout or breaker of another cause stays). Same as POST /api/resilience/reset { level: 'connection', id, includeModels: true }; returns { ok, modelIds } with the models whose pause ended. The next call may hit the provider limit again. Not available on the stdio transport (the pause lives in the gateway). Requires the 'resilience:manage' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
+  scope: 'write',
+  permission: 'resilience:manage',
+  requires: RESILIENCE_STORE,
+  async handler(input, authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    // An empty stdio store would answer a false success: the pause belongs to the gateway process.
+    if (authCtx.transport === 'stdio') return errorResult('resume_connection is not available on stdio: the pause lives in the gateway, use the HTTP transport. Nothing was changed.')
+    if (typeof id !== 'string' || !(await readConfig('connections')).some((c) => c.id === id)) return errorResult(`Connection not found: ${String(id)}`)
+    return apiResult(await api.request('POST', '/api/resilience/reset', { body: { level: 'connection', id, includeModels: true } }))
+  },
+}
+
 const WEIGHT_KEYS = ['input', 'output', 'cacheRead', 'cacheWrite'] as const
 
 /**
@@ -370,6 +388,76 @@ export const setRouterQuotaConsumptionAlertTool: McpToolEntry = {
     })
     if (res.status >= 400) return apiResult(res)
     return jsonResult({ routerId: router.id, quotaConsumptionAlert: (res.body as RouterConfig).quotaConsumptionAlert ?? null, revision: (res.body as RouterConfig).revision })
+  },
+}
+
+const USAGE_ALERT_THRESHOLDS = { quotaRate: 'maxTokensPerHour', cacheWrites: 'maxTokensPerMessage' } as const
+
+/**
+ * set_usage_alerts: sets, switches or removes the consumption alerts `usageAlerts` of a router (ROUT-1275) through
+ * PUT /api/routers/:id, so validation, permission, audit and revision are the route's own.
+ */
+export const setUsageAlertsTool: McpToolEntry = {
+  name: 'set_usage_alerts',
+  description:
+    "Set the consumption alerts of a router, judged every minute over the last 60 minutes: quotaRate { enabled, maxTokensPerHour } (weighted quota tokens) and cacheWrites { enabled, maxTokensPerMessage } (cache write tokens per client request, judged from 5 requests with cache writes). null removes an alert; an alert not given is kept; a field not given keeps the saved one, and enabling needs a threshold, given or saved. Turning an alert off keeps its threshold. Their state is in cacheQuota.usageAlerts of get_usage_summary. Only routers of kind router. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      quotaRate: {
+        type: ['object', 'null'],
+        properties: { enabled: { type: 'boolean' }, maxTokensPerHour: { type: 'integer', minimum: 1 } },
+        additionalProperties: false,
+      },
+      cacheWrites: {
+        type: ['object', 'null'],
+        properties: { enabled: { type: 'boolean' }, maxTokensPerMessage: { type: 'integer', minimum: 1 } },
+        additionalProperties: false,
+      },
+      ...REVISION_PROPERTY,
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, revision, ...given } = (input ?? {}) as { routerId?: string; revision?: unknown; quotaRate?: unknown; cacheWrites?: unknown }
+    if (given.quotaRate === undefined && given.cacheWrites === undefined) {
+      return errorResult('Give quotaRate and/or cacheWrites (null removes an alert). Nothing was changed.')
+    }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    // Read from the store, not through GET: a token scoped to router:write alone can still write.
+    const router = (await readConfig('routers')).find((r) => r.id === resolved.router.id)
+    if (!router) return errorResult('Router not found')
+    const stale = revisionError(revision, router)
+    if (stale) return stale
+    if ((router.kind ?? 'router') !== 'router') return errorResult('usageAlerts only applies to routers of kind router. Nothing was changed.')
+    const next: Record<string, unknown> = {}
+    for (const alert of ['quotaRate', 'cacheWrites'] as const) {
+      const saved = router.usageAlerts?.[alert] as Record<string, unknown> | undefined
+      const asked = given[alert]
+      if (asked === null) continue
+      if (asked === undefined) { if (saved) next[alert] = saved; continue }
+      // Anything but an object goes to the route as it is, which answers the validation error.
+      if (typeof asked !== 'object' || Array.isArray(asked)) { next[alert] = asked; continue }
+      const key = USAGE_ALERT_THRESHOLDS[alert]
+      const a = asked as Record<string, unknown>
+      // An explicit null goes to the route, which refuses it with the field.
+      const threshold = a[key] !== undefined ? a[key] : saved?.[key]
+      const enabled = a.enabled ?? saved?.enabled === true
+      if (threshold === undefined) {
+        // Off with no threshold to keep: no alert, like `off` in the CLI.
+        if (enabled === false) continue
+        return errorResult(`${alert}.${key} is required: this router has no saved threshold. Nothing was changed.`)
+      }
+      next[alert] = { ...a, enabled, [key]: threshold }
+    }
+    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { usageAlerts: next, revision } })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult({ routerId: router.id, usageAlerts: (res.body as RouterConfig).usageAlerts ?? null, revision: (res.body as RouterConfig).revision })
   },
 }
 
@@ -637,7 +725,7 @@ export const setSummaryFallbackModelsTool: McpToolEntry = {
 export const setModelKindTool: McpToolEntry = {
   name: 'set_model_kind',
   description:
-    "Set the kind of a configured model: chat (serves chat requests), embedding (serves /v1/embeddings) or decision (answers the routing decision questions). The catalog sync keeps the choice. A model in use by routers, profiles or experiments is still changed; warnings name them. A decision provider (TypeSafe) only accepts decision. Requires the 'model:write' permission.",
+    "Set the kind of a configured model: chat (serves chat requests), embedding (serves embedding requests, never chat) or decision (answers the routing decision questions). The catalog sync keeps the choice. A model in use by routers, profiles or experiments is still changed; warnings name them. A decision provider (TypeSafe) only accepts decision. Requires the 'model:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {

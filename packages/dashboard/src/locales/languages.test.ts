@@ -99,3 +99,14 @@ describe('SUPPORTED_LANGUAGES and the service (ROUT-633)', () => {
     expect(SUPPORTED_LANGUAGES.map(l => l.code).sort()).toEqual([...SUPPORTED_LANGUAGE_CODES].sort());
   });
 });
+
+// ROUT-1138: the quota rate event in a channel's event picker carries the name of the router switch that turns it on.
+describe('quota rate alert name', () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
+    it(`${file}: event label ends with the switch label`, () => {
+      const d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+      expect(d.settings.notifications.events.quotaRateExceeded.endsWith(d.routers.general.form.usageAlerts.rateToggle)).toBe(true);
+    });
+  }
+});

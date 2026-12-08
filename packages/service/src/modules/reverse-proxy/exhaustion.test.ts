@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from 'vitest'
 import type { ProxyContext } from './context.js'
 import { ExhaustionLog, exhaustionOf, recordAttemptFailure } from './exhaustion.js'
 import { recallUpstreamError, forgetUpstreamError } from './last-upstream-error.js'
+import type { ModelConfig } from '@routerly/shared'
+import { InMemoryResilienceStore } from '../resilience/store.js'
+import { setResilienceStore } from '../resilience/index.js'
 
 const GENERIC = 'All candidate models failed or are budget-exhausted.'
 
@@ -119,6 +122,40 @@ describe('recordAttemptFailure (ROUT-1002)', () => {
     forgetUpstreamError('r-exh')
   })
 
+  it('adds retry-after to a forwarded 429 without one when the provider declared the end of the pause (ROUT-1089)', () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    try {
+      const model = { id: 'max/opus', provider: 'anthropic', connectionId: 'c-max' } as unknown as ModelConfig
+      store.record({ level: 'connection', id: 'c-max' }, { category: 'quota', resetAt: Date.now() + 90_000, origin: 'provider', window: 'unified-7d', reason: 'provider-limit' })
+      const ctx = ctxWith({ attemptError: new Error('429'), attemptResponse: { status: 429, body: { error: { message: 'limit' } } } })
+      recordAttemptFailure(ctx, model)
+      const answer = exhaustionOf(ctx).decide('openai', GENERIC)
+      expect(answer.status).toBe(429)
+      expect(Number(answer.headers?.['retry-after'])).toBeGreaterThanOrEqual(89)
+      expect(Number(answer.headers?.['retry-after'])).toBeLessThanOrEqual(90)
+    } finally {
+      setResilienceStore(undefined)
+      forgetUpstreamError('r-exh')
+    }
+  })
+
+  it('keeps the provider retry-after of a 429, and adds none when the pause is a progressive wait', () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    try {
+      const model = { id: 'm', provider: 'openai', connectionId: 'c1' } as unknown as ModelConfig
+      store.record({ level: 'connection', id: 'c1' }, { category: 'rate-limit' })
+      const ctx = ctxWith({ attemptError: new Error('429'), attemptResponse: { status: 429, body: {} } })
+      recordAttemptFailure(ctx, model)
+      // No declared end: the router's own short wait, as before.
+      expect(exhaustionOf(ctx).decide('openai', GENERIC).headers).toEqual({ 'retry-after': '2' })
+    } finally {
+      setResilienceStore(undefined)
+      forgetUpstreamError('r-exh')
+    }
+  })
+
   it('remembers a deterministic upstream 4xx for the router, as before', () => {
     const ctx = ctxWith({
       attemptError: new Error('401'),
@@ -142,5 +179,39 @@ describe('recordAttemptFailure (ROUT-1002)', () => {
   it('shares one log through the context (orchestrator candidate views read the same object)', () => {
     const ctx = ctxWith({})
     expect(exhaustionOf(ctx)).toBe(exhaustionOf(ctx))
+  })
+})
+
+describe('ExhaustionLog with declared provider pauses (ROUT-1089)', () => {
+  const H = 3_600_000
+  const pause = (connection: string, inMs: number) => ({ modelId: `${connection}/m`, connection, until: Date.now() + inMs, origin: 'provider' as const })
+
+  it('only pauses (children A and C paused): the provider-limit 429 with retry-after at the first reset', () => {
+    const log = new ExhaustionLog()
+    log.recordPauses([pause('A', 3 * H)])
+    log.recordPauses([pause('C', H)])
+    const answer = log.decide('anthropic', GENERIC)
+    expect(answer.status).toBe(429)
+    expect(Number(answer.headers?.['retry-after'])).toBeGreaterThanOrEqual(H / 1000 - 1)
+    expect(Number(answer.headers?.['retry-after'])).toBeLessThanOrEqual(H / 1000)
+    expect((answer.body as any).error).toMatchObject({ type: 'rate_limit_error' })
+    expect((answer.body as any).error.message).toMatch(/^Provider usage limit reached on connections "A" .*"C"/)
+  })
+
+  it('a pause and a real transient failure: the shorter wait (the 503 retry-after 5 s), the exhaustion text with the paused connection', () => {
+    const log = new ExhaustionLog()
+    log.recordPauses([pause('A', 3 * H)])
+    log.recordFailure({ status: 503, body: {}, text: '503 overloaded', transient: true, headers: { 'retry-after': '5' } })
+    const answer = log.decide('openai', GENERIC)
+    expect(answer.status).toBe(429)
+    expect(answer.headers).toEqual({ 'retry-after': '5' })
+    expect((answer.body as any).error.message).toMatch(/^All candidate models failed.* Last failure: 503 overloaded\. Provider usage limit reached on connection "A" \(resets at .+Z\)\.$/)
+  })
+
+  it('a pause that ends before the real failure\'s wait: the first reset wins', () => {
+    const log = new ExhaustionLog()
+    log.recordPauses([pause('A', 10_000)])
+    log.recordFailure({ status: 503, body: {}, text: '503 overloaded', transient: true, headers: { 'retry-after': '60' } })
+    expect(log.decide('openai', GENERIC).headers).toEqual({ 'retry-after': '10' })
   })
 })

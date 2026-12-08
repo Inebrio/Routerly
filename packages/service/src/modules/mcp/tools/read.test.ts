@@ -535,7 +535,8 @@ describe('routePreviewTool', () => {
 
 
 // GET /api/usage?cacheQuota=1 as the management client sees it (ROUT-1260): the tools pass its block on unchanged.
-const CQ = { total: { hitRate: null, quotaShare: null }, byRouter: {}, byModel: {} }
+// usageAlerts (ROUT-1275) travels in the same block to get_usage_summary and get_metrics_snapshot.
+const CQ = { total: { hitRate: null, quotaShare: null }, byRouter: {}, byModel: {}, usageAlerts: { 'proj-1': { quotaRate: { enabled: true, threshold: 500, value: 585, exceeded: true } } } }
 const cqApi = { request: vi.fn(async () => ({ status: 200, body: { summary: {}, cacheQuota: CQ } })) }
 
 describe('usageSummaryTool', () => {
@@ -803,7 +804,7 @@ describe('listRoutersTool', () => {
     const res = await listRoutersTool.handler({}, authCtx, routersApi())
     const parsed = JSON.parse(res.content[0]!.text)
 
-    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false }])
+    expect(parsed).toEqual([{ id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, usageAlerts: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false }])
     expect(res.content[0]!.text).not.toContain('proj-2')
     expect(res.content[0]!.text).not.toContain('Beta')
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
@@ -818,8 +819,8 @@ describe('listRoutersTool', () => {
     })
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: true, inhibitCostlierModels: false, fixedEffortPerTask: false },
-      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: true, fixedEffortPerTask: false },
+      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, usageAlerts: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: true, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 0, models: [], quotaLastResort: false, quotaConsumptionAlert: null, usageAlerts: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: true, fixedEffortPerTask: false },
     ])
   })
 
@@ -834,8 +835,8 @@ describe('listRoutersTool', () => {
     const parsed = JSON.parse((await listRoutersTool.handler({}, ctx, routersApi())).content[0]!.text)
 
     expect(parsed).toEqual([
-      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
-      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-1', name: 'Alpha', revision: expect.any(String), modelCount: 1, models: [{ modelId: 'openai/gpt-4o' }], quotaLastResort: false, quotaConsumptionAlert: null, usageAlerts: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
+      { id: 'proj-2', name: 'Beta', revision: expect.any(String), modelCount: 2, models: [{ modelId: 'a' }, { modelId: 'b' }], quotaLastResort: true, quotaConsumptionAlert: null, usageAlerts: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false, fixedEffortPerTask: false },
     ])
   })
 
@@ -988,7 +989,7 @@ describe('getRouterTool (ROUT-1075)', () => {
     expect(JSON.parse(res.content[0]!.text)).toEqual({
       id: 'proj-1', name: 'Alpha', revision: expect.any(String), kind: 'router', modelCount: 2,
       models: [{ modelId: 'openai/gpt-4o', enabled: true }, { modelId: 'openai/gpt-5-nano', enabled: false }],
-      quotaLastResort: false, quotaConsumptionAlert: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false,
+      quotaLastResort: false, quotaConsumptionAlert: null, usageAlerts: null, keepModelInToolLoop: false, auxiliaryRequests: null, inhibitCacheRewrites: false, inhibitCostlierModels: false,
       fixedEffortPerTask: false,
     })
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])

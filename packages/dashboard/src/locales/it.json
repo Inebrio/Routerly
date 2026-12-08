@@ -749,6 +749,7 @@
         "cacheTtl": "Durata della cache",
         "contextTokens": "Contesto in cache (token)",
         "strength": "Forza",
+        "unpaidRewrite": "Riscrittura non ripagata",
         "rewriteCost": "Costo di riscrittura del contesto",
         "expectedSaving": "Risparmio atteso",
         "switchWorthwhile": "Cambio conveniente"
@@ -1551,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Quota del modello vicina al limite",
         "quotaExhausted": "Budget – Quota del modello esaurita",
         "quotaReset": "Budget – Quota del modello azzerata",
-        "quotaConsumptionHigh": "Budget – Consumo di quota elevato"
+        "quotaConsumptionHigh": "Budget – Consumo di quota elevato",
+        "quotaRateExceeded": "Budget – Token a quota negli ultimi 60 minuti",
+        "cacheWritesExceeded": "Budget – Scritture in cache superate"
       },
       "removeChannelTooltip": "Rimuovi canale",
       "removeChannelConfirm": "Rimuovere il canale?",
@@ -2152,9 +2155,7 @@
       },
       "tokens": {
         "input": "Token in ingresso:",
-        "output": "Token in uscita:",
-        "fromCache": "Dalla cache:",
-        "cacheSaved": "({{amount}} risparmiati)"
+        "output": "Token in uscita:"
       },
       "oneModel": {
         "heading": "Se tutto fosse andato a un solo modello",
@@ -2307,7 +2308,19 @@
         "inhibitCacheRewritesNoPermission": "Per modificarlo serve il permesso «{{permission}}».",
         "inhibitCostlierModels": "Modelli più costosi",
         "inhibitCostlierModelsHint": "Acceso: i modelli più costosi di quello chiesto dal client sono esclusi, ripieghi compresi.",
-        "inhibitCostlierModelsToggle": "Inibisci di servire un modello più costoso"
+        "inhibitCostlierModelsToggle": "Inibisci di servire un modello più costoso",
+        "usageAlerts": {
+          "title": "Avvisi di consumo",
+          "hint": "L'avviso sui token a quota conta ogni ora UTC; gli altri due guardano gli ultimi 60 minuti, controllati ogni minuto.",
+          "rateToggle": "Token a quota negli ultimi 60 minuti",
+          "rateHint": "Token pesati sui modelli a quota in una finestra mobile di 60 minuti.",
+          "cacheToggle": "Scritture in cache per messaggio",
+          "cacheHint": "Token medi scritti in cache per richiesta negli ultimi 60 minuti.",
+          "rateTokens": "Token a quota ogni 60 minuti",
+          "rateTokensInvalid": "Inserisci un numero intero di token, almeno 1.",
+          "cacheTokens": "Token scritti in cache per messaggio",
+          "cacheTokensInvalid": "Inserisci un numero intero di token per messaggio, almeno 1."
+        }
       }
     },
     "orchestrator": {
@@ -2965,7 +2978,24 @@
         },
         "freeWindow": "Finestra della quota gratuita",
         "freeWindowHint": "Finestra di questa connessione che contiene la quota gratuita, letta dalla policy «$t(common.routingPolicies.labels.quota-first)». Vuoto = nessuna quota gratuita.",
-        "freeWindowNone": "Nessuna"
+        "freeWindowNone": "Nessuna",
+        "weights": {
+          "title": "Pesi di quota",
+          "hint": "Quanto pesa un token di ogni tipo sulla quota, rispetto a un token di input. Vuoto = dal prezzo del modello.",
+          "input": "Input",
+          "output": "Output",
+          "cacheRead": "Lettura cache",
+          "cacheWrite": "Scrittura cache",
+          "placeholder": "Dal prezzo del modello",
+          "effective": "Pesi effettivi per modello",
+          "model": "Modello",
+          "unknown": "n/d",
+          "origin": {
+            "set": "Impostato su questa connessione",
+            "price": "Dal prezzo del modello",
+            "unknown": "Nessun prezzo e non impostato"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Integrazione non ufficiale: l'API di Copilot non è documentata pubblicamente. Verifica che il tuo piano e la policy della tua organizzazione consentano l'uso tramite gateway. Una licenza Copilot è di una sola persona.",
@@ -4359,7 +4389,8 @@
         "content_filter": "Fermata da un filtro di contenuto",
         "refusal": "Rifiutata",
         "stop_sequence": "Sequenza di stop raggiunta"
-      }
+      },
+      "notServed": "Nessun modello chiamato: {{cause}}"
     },
     "breakdown": {
       "label": "Classifica per",
@@ -4374,6 +4405,41 @@
       "loadFailed": "Impossibile leggere la classifica ({{error}}): i valori sono sconosciuti.",
       "empty": "Nessuna chiamata in questo periodo.",
       "tokenRemoved": "Token rimosso"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite del fornitore: connessione in pausa",
+      "no_models_available": "Nessun modello disponibile",
+      "all_models_excluded_by_policies": "Tutti i modelli esclusi dalle policy"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache e quota",
+    "hint": "Misurato sulle chiamate del periodo e dei filtri, con i pesi di quota di ogni connessione. Qui nulla è stimato.",
+    "noValue": "n/d",
+    "hitRate": "Tasso di hit della cache",
+    "hitRateSaved": "{{tokens}} token di input dalla cache, {{saved}} risparmiati",
+    "hitRateTokens": "Token di input serviti dalla cache",
+    "noCacheData": "Nessuna chiamata ha riportato dati di cache",
+    "cacheWrites": "Scritture in cache per messaggio",
+    "cacheWritesSub": "Token scritti in cache per richiesta che ne ha scritti",
+    "switches": "Cambi di modello per compito",
+    "switchesSub": "Cambi di modello in media tra le chiamate di un compito",
+    "routing": "Chiamate di routing per richiesta",
+    "routingSub": "Chiamate di routing unite a ogni richiesta tramite trace",
+    "quotaHour": "Token di quota, ultima ora",
+    "peakHour": "Picco {{tokens}} alle {{hour}} UTC",
+    "noPeakHour": "Nessuna chiamata a quota nel periodo",
+    "share": "{{share}} della quota della connessione",
+    "excluded": "{{count}} chiamate escluse dalla quota: senza peso, token sconosciuti o modello sconosciuto",
+    "noQuota": "Nessun modello ha consumato quota in questo periodo.",
+    "passthrough": "Questo router inoltra le risposte senza leggerle: cache e quota non sono misurate.",
+    "table": {
+      "model": "Modello",
+      "hitRate": "Tasso di hit",
+      "cacheWrites": "Scritture cache",
+      "switches": "Cambi di modello",
+      "routing": "Chiamate di routing",
+      "quotaHour": "Token di quota (ultima ora)"
     }
   },
   "timeline": {
@@ -5819,7 +5885,11 @@
         "provider": "Ripristino dichiarato dal fornitore",
         "retry-after": "Retry-After del fornitore",
         "backoff": "Attesa progressiva"
-      }
+      },
+      "exhaustedTitle": "Nessun modello disponibile: limite del fornitore",
+      "resetsAt": "Ripristino",
+      "retryAfter": "Retry-After inviato al client: {{seconds}} s",
+      "clientMessage": "Messaggio al client"
     }
   }
 }

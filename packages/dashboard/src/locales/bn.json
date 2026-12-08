@@ -749,6 +749,7 @@
         "cacheTtl": "ক্যাশের মেয়াদ",
         "contextTokens": "ক্যাশে থাকা প্রসঙ্গ (টোকেন)",
         "strength": "শক্তি",
+        "unpaidRewrite": "পুনর্লিখনের অপরিশোধিত অংশ",
         "rewriteCost": "প্রসঙ্গ আবার লেখার খরচ",
         "expectedSaving": "প্রত্যাশিত সাশ্রয়",
         "switchWorthwhile": "বদলানো লাভজনক"
@@ -1551,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি"
+        "quotaConsumptionHigh": "বাজেট – কোটার ব্যবহার বেশি",
+        "quotaRateExceeded": "শেষ 60 মিনিটে কোটা টোকেন",
+        "cacheWritesExceeded": "ক্যাশে লেখা সীমা ছাড়িয়েছে"
       },
       "removeChannelTooltip": "চ্যানেল সরান",
       "removeChannelConfirm": "চ্যানেল সরান?",
@@ -2113,9 +2116,7 @@
       },
       "tokens": {
         "input": "ইনপুট টোকেন:",
-        "output": "আউটপুট টোকেন:",
-        "fromCache": "ক্যাশ থেকে:",
-        "cacheSaved": "({{amount}} সংরক্ষিত)"
+        "output": "আউটপুট টোকেন:"
       },
       "oneModel": {
         "heading": "যদি সবকিছু এক মডেলে গিয়েছে",
@@ -2268,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "এটি বদলাতে «{{permission}}» অনুমতি লাগবে।",
         "inhibitCostlierModels": "বেশি দামি মডেল",
         "inhibitCostlierModelsHint": "চালু: ক্লায়েন্টের চাওয়া মডেলের চেয়ে দামি মডেল, ফলব্যাকসহ, বাদ দেওয়া হয়।",
-        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন"
+        "inhibitCostlierModelsToggle": "বেশি দামি মডেল দেওয়া বন্ধ করুন",
+        "usageAlerts": {
+          "title": "ব্যবহার সতর্কতা",
+          "hint": "কোটা টোকেন সতর্কতা প্রতিটি UTC ঘণ্টা গোনে; অন্য দুটি শেষ 60 মিনিট নজরে রাখে এবং প্রতি মিনিটে যাচাই হয়।",
+          "rateToggle": "শেষ 60 মিনিটে কোটা টোকেন",
+          "rateHint": "কোটা মডেলে 60 মিনিটের চলমান উইন্ডোতে ভারিত টোকেন।",
+          "cacheToggle": "প্রতি বার্তায় ক্যাশে লেখা",
+          "cacheHint": "শেষ 60 মিনিটে প্রতি অনুরোধে ক্যাশে লেখা গড় টোকেন।",
+          "rateTokens": "প্রতি 60 মিনিটে কোটা টোকেন",
+          "rateTokensInvalid": "টোকেনের একটি পূর্ণ সংখ্যা লিখুন, কমপক্ষে 1।",
+          "cacheTokens": "প্রতি বার্তায় ক্যাশে লেখা টোকেন",
+          "cacheTokensInvalid": "প্রতি বার্তায় টোকেনের একটি পূর্ণ সংখ্যা লিখুন, কমপক্ষে 1।"
+        }
       }
     },
     "orchestrator": {
@@ -2926,7 +2939,24 @@
         },
         "freeWindow": "বিনামূল্যের কোটার উইন্ডো",
         "freeWindowHint": "এই সংযোগের যে উইন্ডোতে বিনামূল্যের কোটা আছে, \"$t(common.routingPolicies.labels.quota-first)\" তা পড়ে। খালি = বিনামূল্যের কোটা নেই।",
-        "freeWindowNone": "কিছু নয়"
+        "freeWindowNone": "কিছু নয়",
+        "weights": {
+          "title": "কোটা ওজন",
+          "hint": "প্রতিটি ধরনের এক টোকেন ইনপুট টোকেনের তুলনায় কোটায় কতটা ওজন বহন করে। ফাঁকা = মডেলের দাম থেকে।",
+          "input": "ইনপুট",
+          "output": "আউটপুট",
+          "cacheRead": "ক্যাশ থেকে পড়া",
+          "cacheWrite": "ক্যাশে লেখা",
+          "placeholder": "মডেলের দাম থেকে",
+          "effective": "মডেল অনুযায়ী কার্যকর ওজন",
+          "model": "মডেল",
+          "unknown": "প্রযোজ্য নয়",
+          "origin": {
+            "set": "এই সংযোগে সেট করা",
+            "price": "মডেলের দাম থেকে",
+            "unknown": "কোনো দাম নেই ও সেট করা নেই"
+          }
+        }
       },
       "copilot": {
         "termsNote": "অনানুষ্ঠানিক ইন্টিগ্রেশন: Copilot API প্রকাশ্যে নথিভুক্ত নয়। আপনার প্ল্যান ও প্রতিষ্ঠানের নীতি গেটওয়ের মাধ্যমে ব্যবহার অনুমোদন করে কিনা যাচাই করুন। একটি Copilot লাইসেন্স একজনের জন্য।",
@@ -4320,7 +4350,8 @@
         "content_filter": "কনটেন্ট ফিল্টার থামিয়েছে",
         "refusal": "প্রত্যাখ্যাত",
         "stop_sequence": "স্টপ সিকোয়েন্সে পৌঁছেছে"
-      }
+      },
+      "notServed": "কোনো মডেল কল করা হয়নি: {{cause}}"
     },
     "breakdown": {
       "label": "র‍্যাংকিং অনুযায়ী",
@@ -4335,6 +4366,41 @@
       "loadFailed": "র‍্যাংকিং পড়া যায়নি ({{error}}): মানগুলো অজানা।",
       "empty": "এই সময়কালে কোনো কল নেই।",
       "tokenRemoved": "সরানো টোকেন"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "প্রদানকারীর সীমা: সংযোগ বিরতিতে",
+      "no_models_available": "কোনো মডেল উপলভ্য নেই",
+      "all_models_excluded_by_policies": "নীতিগুলি সব মডেল বাদ দিয়েছে"
+    }
+  },
+  "cacheQuota": {
+    "title": "ক্যাশ ও কোটা",
+    "hint": "সময়কাল ও ফিল্টারের কলে পরিমাপ করা, প্রতিটি সংযোগের কোটা ওজন অনুযায়ী। এখানে কিছুই অনুমান করা হয় না।",
+    "noValue": "প্রযোজ্য নয়",
+    "hitRate": "ক্যাশ হিট রেট",
+    "hitRateSaved": "ক্যাশ থেকে {{tokens}} ইনপুট টোকেন, {{saved}} সাশ্রয়",
+    "hitRateTokens": "ক্যাশ থেকে পরিবেশিত ইনপুট টোকেন",
+    "noCacheData": "কোনো কল ক্যাশ ডেটা জানায়নি",
+    "cacheWrites": "প্রতি বার্তায় ক্যাশে লেখা",
+    "cacheWritesSub": "যে অনুরোধে কিছু লেখা হয়েছে সেখানে প্রতি অনুরোধে ক্যাশে লেখা টোকেন",
+    "switches": "প্রতি কাজে মডেল পরিবর্তন",
+    "switchesSub": "একটি কাজের কলগুলোর মধ্যে গড় মডেল পরিবর্তন",
+    "routing": "প্রতি অনুরোধে রাউটিং কল",
+    "routingSub": "ট্রেসের মাধ্যমে প্রতি অনুরোধের সঙ্গে যুক্ত রাউটিং কল",
+    "quotaHour": "কোটা টোকেন, শেষ ঘণ্টা",
+    "peakHour": "{{hour}} UTC-তে শীর্ষ {{tokens}}",
+    "noPeakHour": "সময়কালে কোনো কোটা কল নেই",
+    "share": "সংযোগের কোটার {{share}}",
+    "excluded": "কোটা থেকে বাদ পড়া {{count}} কল: ওজন নেই, অজানা টোকেন বা অজানা মডেল",
+    "noQuota": "এই সময়কালে কোনো মডেল কোটা ব্যবহার করেনি।",
+    "passthrough": "এই রাউটার উত্তর না পড়েই পাঠিয়ে দেয়: ক্যাশ ও কোটা পরিমাপ করা হয় না।",
+    "table": {
+      "model": "মডেল",
+      "hitRate": "হিট রেট",
+      "cacheWrites": "ক্যাশে লেখা",
+      "switches": "মডেল পরিবর্তন",
+      "routing": "রাউটিং কল",
+      "quotaHour": "কোটা টোকেন (শেষ ঘণ্টা)"
     }
   },
   "timeline": {
@@ -5780,7 +5846,11 @@
         "provider": "প্রোভাইডার দ্বারা ঘোষিত পুনরুদ্ধার",
         "retry-after": "প্রোভাইডার থেকে Retry-After",
         "backoff": "ক্রমবর্ধমান অপেক্ষা"
-      }
+      },
+      "exhaustedTitle": "কোনো মডেল উপলভ্য নেই: প্রদানকারীর সীমা",
+      "resetsAt": "রিসেটের সময়",
+      "retryAfter": "ক্লায়েন্টকে পাঠানো Retry-After: {{seconds}} সে",
+      "clientMessage": "ক্লায়েন্টের জন্য বার্তা"
     }
   }
 }

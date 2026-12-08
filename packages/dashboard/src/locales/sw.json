@@ -749,6 +749,7 @@
         "cacheTtl": "Muda wa akiba",
         "contextTokens": "Muktadha ulio kwenye akiba (tokeni)",
         "strength": "Nguvu",
+        "unpaidRewrite": "Uandishi upya usiorejeshwa",
         "rewriteCost": "Gharama ya kuandika upya muktadha",
         "expectedSaving": "Akiba inayotarajiwa",
         "switchWorthwhile": "Inafaa kubadilisha"
@@ -1551,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa"
+        "quotaConsumptionHigh": "Bajeti – Matumizi ya mgao ni makubwa",
+        "quotaRateExceeded": "Bajeti – Tokeni za mgao katika dakika 60 zilizopita",
+        "cacheWritesExceeded": "Bajeti – Maandishi ya akiba yamezidi"
       },
       "removeChannelTooltip": "Ondoa njia",
       "removeChannelConfirm": "Ondoa njia?",
@@ -2113,9 +2116,7 @@
       },
       "tokens": {
         "input": "Tokens za ingizo:",
-        "output": "Tokens za pato:",
-        "fromCache": "Kutoka kwa kache:",
-        "cacheSaved": "({{amount}} kutunzwa)"
+        "output": "Tokens za pato:"
       },
       "oneModel": {
         "heading": "Kama kila kitu kingekwenda kwa modeli moja",
@@ -2268,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "Ili kubadilisha hili unahitaji ruhusa «{{permission}}».",
         "inhibitCostlierModels": "Miundo ya gharama zaidi",
         "inhibitCostlierModelsHint": "Imewashwa: miundo yenye gharama zaidi ya ule ulioombwa na mteja huachwa, pamoja na mbadala.",
-        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi"
+        "inhibitCostlierModelsToggle": "Zuia kuhudumia muundo wa gharama zaidi",
+        "usageAlerts": {
+          "title": "Arifa za matumizi",
+          "hint": "Arifa ya tokeni za mgao huhesabu kila saa ya UTC; zingine mbili hufuatilia dakika 60 zilizopita, zikikaguliwa kila dakika.",
+          "rateToggle": "Tokeni za mgao katika dakika 60 zilizopita",
+          "rateHint": "Tokeni zilizopimwa kwenye miundo ya mgao katika dirisha linalosogea la dakika 60.",
+          "cacheToggle": "Maandishi ya akiba kwa kila ujumbe",
+          "cacheHint": "Wastani wa tokeni zilizoandikwa kwenye akiba kwa kila ombi katika dakika 60 zilizopita.",
+          "rateTokens": "Tokeni za mgao kwa dakika 60",
+          "rateTokensInvalid": "Weka idadi kamili ya tokeni, angalau 1.",
+          "cacheTokens": "Tokeni zilizoandikwa kwenye akiba kwa kila ujumbe",
+          "cacheTokensInvalid": "Weka idadi kamili ya tokeni kwa kila ujumbe, angalau 1."
+        }
       }
     },
     "orchestrator": {
@@ -2926,7 +2939,24 @@
         },
         "freeWindow": "Dirisha la kiasi cha bure",
         "freeWindowHint": "Dirisha la muunganisho huu lenye kiasi cha bure, linalosomwa na sera \"$t(common.routingPolicies.labels.quota-first)\". Tupu = hakuna kiasi cha bure.",
-        "freeWindowNone": "Hakuna"
+        "freeWindowNone": "Hakuna",
+        "weights": {
+          "title": "Uzito wa kiwango",
+          "hint": "Tokeni moja ya kila aina ina uzito gani katika kiwango ikilinganishwa na tokeni moja ya ingizo. Tupu = kutoka bei ya modeli.",
+          "input": "Ingizo",
+          "output": "Tokeo",
+          "cacheRead": "Usomaji wa akiba",
+          "cacheWrite": "Uandishi wa akiba",
+          "placeholder": "Kutoka bei ya modeli",
+          "effective": "Uzito halisi kwa kila modeli",
+          "model": "Modeli",
+          "unknown": "haipatikani",
+          "origin": {
+            "set": "Imewekwa kwenye muunganisho huu",
+            "price": "Kutoka bei ya modeli",
+            "unknown": "Hakuna bei na haijawekwa"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Muunganisho usio rasmi: API ya Copilot haijaandikwa hadharani. Hakikisha mpango wako na sera ya shirika lako zinaruhusu matumizi kupitia gateway. Leseni moja ya Copilot ni ya mtu mmoja.",
@@ -4320,7 +4350,8 @@
         "content_filter": "Ilisimamishwa na kichujio cha maudhui",
         "refusal": "Imekataliwa",
         "stop_sequence": "Imefikia mfuatano wa kusimama"
-      }
+      },
+      "notServed": "Hakuna modeli iliyoitwa: {{cause}}"
     },
     "breakdown": {
       "label": "Orodha kwa",
@@ -4335,6 +4366,41 @@
       "loadFailed": "Orodha haikuweza kusomwa ({{error}}): thamani hazijulikani.",
       "empty": "Hakuna miito katika kipindi hiki.",
       "tokenRemoved": "Tokeni iliyoondolewa"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Kikomo cha mtoa huduma: muunganisho umesitishwa",
+      "no_models_available": "Hakuna modeli inayopatikana",
+      "all_models_excluded_by_policies": "Sera zimeondoa modeli zote"
+    }
+  },
+  "cacheQuota": {
+    "title": "Akiba na kiwango",
+    "hint": "Kimepimwa kwenye simu za kipindi na vichujio, pamoja na uzito wa kiwango wa kila muunganisho. Hakuna kinachokadiriwa hapa.",
+    "noValue": "haipatikani",
+    "hitRate": "Kiwango cha mafanikio ya akiba",
+    "hitRateSaved": "Tokeni {{tokens}} za ingizo kutoka akibani, {{saved}} zimeokolewa",
+    "hitRateTokens": "Tokeni za ingizo zilizotolewa na akiba",
+    "noCacheData": "Hakuna simu iliyoripoti data ya akiba",
+    "cacheWrites": "Uandishi wa akiba kwa kila ujumbe",
+    "cacheWritesSub": "Tokeni zilizoandikwa akibani kwa kila ombi lililoandika kitu",
+    "switches": "Mabadiliko ya modeli kwa kila kazi",
+    "switchesSub": "Wastani wa mabadiliko ya modeli kati ya simu za kazi moja",
+    "routing": "Simu za uelekezaji kwa kila ombi",
+    "routingSub": "Simu za uelekezaji zilizounganishwa na kila ombi kupitia trace",
+    "quotaHour": "Tokeni za kiwango, saa iliyopita",
+    "peakHour": "Kilele {{tokens}} saa {{hour}} UTC",
+    "noPeakHour": "Hakuna simu za kiwango katika kipindi",
+    "share": "{{share}} ya kiwango cha muunganisho",
+    "excluded": "Simu {{count}} zilizoachwa nje ya kiwango: hakuna uzito, tokeni zisizojulikana au modeli isiyojulikana",
+    "noQuota": "Hakuna modeli iliyotumia kiwango katika kipindi hiki.",
+    "passthrough": "Kipanga hiki hupitisha majibu bila kuyasoma: akiba na kiwango hazipimwi.",
+    "table": {
+      "model": "Modeli",
+      "hitRate": "Kiwango cha mafanikio",
+      "cacheWrites": "Uandishi wa akiba",
+      "switches": "Mabadiliko ya modeli",
+      "routing": "Simu za uelekezaji",
+      "quotaHour": "Tokeni za kiwango (saa iliyopita)"
     }
   },
   "timeline": {
@@ -5780,7 +5846,11 @@
         "provider": "Urejeshaji uliotajwa na mtoa huduma",
         "retry-after": "Rudia baada ya muda kutoka kwa mtoa huduma",
         "backoff": "Muda wa kusubiri unaoongezeka"
-      }
+      },
+      "exhaustedTitle": "Hakuna modeli inayopatikana: kikomo cha mtoa huduma",
+      "resetsAt": "Inawekwa upya saa",
+      "retryAfter": "Retry-After iliyotumwa kwa mteja: sekunde {{seconds}}",
+      "clientMessage": "Ujumbe kwa mteja"
     }
   }
 }

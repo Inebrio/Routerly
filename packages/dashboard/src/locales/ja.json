@@ -749,6 +749,7 @@
         "cacheTtl": "キャッシュの期間",
         "contextTokens": "キャッシュ内のコンテキスト（トークン）",
         "strength": "強度",
+        "unpaidRewrite": "回収できない再書き込み",
         "rewriteCost": "コンテキスト再書き込みのコスト",
         "expectedSaving": "期待される節約",
         "switchWorthwhile": "切り替える価値あり"
@@ -1551,7 +1552,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "予算 – クォータ消費量が多い"
+        "quotaConsumptionHigh": "予算 – クォータ消費量が多い",
+        "quotaRateExceeded": "予算 – 直近 60 分のクォータトークン",
+        "cacheWritesExceeded": "予算 – キャッシュ書き込み超過"
       },
       "removeChannelTooltip": "チャネルを削除",
       "removeChannelConfirm": "チャネルを削除しますか?",
@@ -2113,9 +2116,7 @@
       },
       "tokens": {
         "input": "入力トークン:",
-        "output": "出力トークン:",
-        "fromCache": "キャッシュから:",
-        "cacheSaved": "({{amount}}節約)"
+        "output": "出力トークン:"
       },
       "oneModel": {
         "heading": "すべてが1つのモデルに行った場合",
@@ -2268,7 +2269,19 @@
         "inhibitCacheRewritesNoPermission": "変更するには権限「{{permission}}」が必要です。",
         "inhibitCostlierModels": "より高価なモデル",
         "inhibitCostlierModelsHint": "オン: クライアントが要求したモデルより高価なモデルは、フォールバックも含めて除外されます。",
-        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止"
+        "inhibitCostlierModelsToggle": "より高価なモデルでの応答を禁止",
+        "usageAlerts": {
+          "title": "消費アラート",
+          "hint": "クォータトークンアラートは UTC の 1 時間ごとに集計し、残りの 2 つは直近 60 分を毎分チェックします。",
+          "rateToggle": "直近 60 分のクォータトークン",
+          "rateHint": "クォータモデルの重み付きトークン(60 分のスライディングウィンドウ)。",
+          "cacheToggle": "メッセージあたりのキャッシュ書き込み",
+          "cacheHint": "直近 60 分のリクエストあたりの平均キャッシュ書き込みトークン。",
+          "rateTokens": "60 分あたりのクォータトークン",
+          "rateTokensInvalid": "1 以上の整数のトークン数を入力してください。",
+          "cacheTokens": "メッセージあたりのキャッシュ書き込みトークン",
+          "cacheTokensInvalid": "1 以上の整数のメッセージあたりトークン数を入力してください。"
+        }
       }
     },
     "orchestrator": {
@@ -2926,7 +2939,24 @@
         },
         "freeWindow": "無料枠のウィンドウ",
         "freeWindowHint": "この接続で無料枠を保持するウィンドウ。「$t(common.routingPolicies.labels.quota-first)」が読み取ります。空 = 無料枠なし。",
-        "freeWindowNone": "なし"
+        "freeWindowNone": "なし",
+        "weights": {
+          "title": "クォータの重み",
+          "hint": "クォータ上で、入力トークン1件に対して各種類のトークン1件がどれだけの重みを持つか。空欄 = モデル価格から算出。",
+          "input": "入力",
+          "output": "出力",
+          "cacheRead": "キャッシュ読み取り",
+          "cacheWrite": "キャッシュ書き込み",
+          "placeholder": "モデル価格から",
+          "effective": "モデルごとの実効重み",
+          "model": "モデル",
+          "unknown": "該当なし",
+          "origin": {
+            "set": "この接続で設定",
+            "price": "モデル価格から",
+            "unknown": "価格がなく、設定もされていません"
+          }
+        }
       },
       "copilot": {
         "termsNote": "非公式の連携です。Copilot の API は公開文書がありません。ご利用のプランと組織のポリシーがゲートウェイ経由の利用を許可しているか確認してください。Copilot のライセンスは 1 人用です。",
@@ -4320,7 +4350,8 @@
         "content_filter": "コンテンツフィルターで停止",
         "refusal": "拒否",
         "stop_sequence": "停止シーケンスに到達"
-      }
+      },
+      "notServed": "呼び出したモデルなし: {{cause}}"
     },
     "breakdown": {
       "label": "ランキングの基準",
@@ -4335,6 +4366,41 @@
       "loadFailed": "ランキングを読み込めませんでした ({{error}}): 値は不明です。",
       "empty": "この期間に呼び出しはありません。",
       "tokenRemoved": "削除されたトークン"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "プロバイダーの上限: 接続を一時停止中",
+      "no_models_available": "利用可能なモデルなし",
+      "all_models_excluded_by_policies": "ポリシーによりすべてのモデルを除外"
+    }
+  },
+  "cacheQuota": {
+    "title": "キャッシュとクォータ",
+    "hint": "期間とフィルターの呼び出しで測定し、各接続のクォータ重みを使用します。ここでは推定は一切行いません。",
+    "noValue": "該当なし",
+    "hitRate": "キャッシュヒット率",
+    "hitRateSaved": "キャッシュから入力トークン {{tokens}} 件、{{saved}} を節約",
+    "hitRateTokens": "キャッシュから提供された入力トークン",
+    "noCacheData": "キャッシュデータを報告した呼び出しはありません",
+    "cacheWrites": "メッセージあたりのキャッシュ書き込み",
+    "cacheWritesSub": "書き込みを行ったリクエストあたりにキャッシュへ書き込まれたトークン",
+    "switches": "タスクあたりのモデル切り替え",
+    "switchesSub": "タスクの呼び出し間の平均モデル切り替え",
+    "routing": "リクエストあたりのルーティング呼び出し",
+    "routingSub": "トレースによって各リクエストに紐付いたルーティング呼び出し",
+    "quotaHour": "クォータトークン（直近1時間）",
+    "peakHour": "{{hour}} UTC のピーク {{tokens}}",
+    "noPeakHour": "期間内にクォータの呼び出しはありません",
+    "share": "接続のクォータの {{share}}",
+    "excluded": "クォータから除外された呼び出し {{count}} 件：重みなし、トークン不明、またはモデル不明",
+    "noQuota": "この期間にクォータを使用したモデルはありません。",
+    "passthrough": "このルーターは応答を読まずに転送するため、キャッシュとクォータは測定されません。",
+    "table": {
+      "model": "モデル",
+      "hitRate": "ヒット率",
+      "cacheWrites": "キャッシュ書き込み",
+      "switches": "モデル切り替え",
+      "routing": "ルーティング呼び出し",
+      "quotaHour": "クォータトークン（直近1時間）"
     }
   },
   "timeline": {
@@ -5780,7 +5846,11 @@
         "provider": "プロバイダによって宣言された起点を復元",
         "retry-after": "プロバイダからの Retry-After",
         "backoff": "段階的な待機"
-      }
+      },
+      "exhaustedTitle": "利用可能なモデルなし: プロバイダーの上限",
+      "resetsAt": "リセット時刻",
+      "retryAfter": "クライアントに送信した Retry-After: {{seconds}} 秒",
+      "clientMessage": "クライアントへのメッセージ"
     }
   }
 }

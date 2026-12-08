@@ -16,9 +16,13 @@
  *   mock-403      forbidden (Cloudflare challenge page for chatgpt.com)   mock-401  unauthorized
  *   mock-500      server error     mock-503  service unavailable (Retry-After: 30)
  *   mock-cut      stream interrupted after the first chunk
- *   mock-refuse   content-policy refusal as a 400 error (Azure/Vertex shape, code content_filter)
+ *   mock-refuse   content-policy refusal as a 400 error (Azure/Vertex shape, code content_filter; Anthropic Messages: same code in its error)
  *   mock-refusal  refusal as a 200 answer: finish_reason content_filter, no content (stream and non-stream)
  *   mock-refusal-late  stream only: one content chunk, then finish_reason content_filter
+ * Anthropic Messages quota headers (ROUT-1277), stream and non-stream:
+ *   mock-unified      200 with `anthropic-ratelimit-unified-5h-*` (42%, reset in 2h) and `-7d-*` (18%, reset in 3 days)
+ *   mock-unified-429  429 with `unified-status: rejected`, `representative-claim: five_hour`, reset in 10 min, no retry-after
+ *   mock-ratelimit    200 with `anthropic-ratelimit-requests-*` (38/50 left) and `-tokens-*` (38500/40000 left), reset in 60s
  * Any credential not starting with `mock-` gets 401, so a real key can never be mistaken for a pass.
  *
  * `mock-cache` (Anthropic Messages only, ROUT-1076, used by tools/cache-bench --dry-run): the answer carries the
@@ -372,6 +376,33 @@ function anthropicMessages(req, res, body, promptCache) {
   if (m === '429') return err(429, 'rate_limit_error', 'Rate limit exceeded (provider-mock)', { 'retry-after': '30' });
   if (m === '500') return err(500, 'api_error', 'Internal error (provider-mock)');
   if (m === '503') return err(503, 'overloaded_error', 'Service unavailable (provider-mock)', { 'retry-after': '30' });
+  // A policy refusal as an error: the code is what the resilience classifier reads as content-safety (ROUT-947).
+  if (m === 'refuse') return json(res, 400, { type: 'error', error: { type: 'invalid_request_error', code: 'content_filter', message: 'Content filtered by policy (provider-mock)' } });
+  // Anthropic quota headers (ROUT-1277): subscription windows, a rejected 5h window, API-key requests/tokens.
+  const nowS = Math.floor(Date.now() / 1000);
+  if (cred.includes('mock-unified-429')) {
+    return err(429, 'rate_limit_error', 'Usage limit reached (provider-mock)', {
+      'anthropic-ratelimit-unified-status': 'rejected',
+      'anthropic-ratelimit-unified-reset': String(nowS + 600),
+      'anthropic-ratelimit-unified-representative-claim': 'five_hour',
+      'anthropic-ratelimit-unified-5h-status': 'rejected',
+      'anthropic-ratelimit-unified-5h-utilization': '1',
+      'anthropic-ratelimit-unified-5h-reset': String(nowS + 600),
+    });
+  }
+  if (cred.includes('mock-unified')) {
+    res.setHeader('anthropic-ratelimit-unified-5h-utilization', '0.42');
+    res.setHeader('anthropic-ratelimit-unified-5h-reset', String(nowS + 2 * 3600));
+    res.setHeader('anthropic-ratelimit-unified-7d-utilization', '0.18');
+    res.setHeader('anthropic-ratelimit-unified-7d-reset', String(nowS + 3 * 86400));
+  } else if (cred.includes('mock-ratelimit')) {
+    const reset = new Date((nowS + 60) * 1000).toISOString();
+    for (const [k, limit, remaining] of [['requests', 50, 38], ['tokens', 40000, 38500]]) {
+      res.setHeader(`anthropic-ratelimit-${k}-limit`, String(limit));
+      res.setHeader(`anthropic-ratelimit-${k}-remaining`, String(remaining));
+      res.setHeader(`anthropic-ratelimit-${k}-reset`, reset);
+    }
+  }
   const message = { id: `msg_${randomUUID()}`, type: 'message', role: 'assistant', model: body?.model ?? 'claude-mock', stop_sequence: null };
   if (cred.includes('mock-cache') && m === 'ok') {
     const { block, stopReason, usage, outputTokens } = cacheAnswer(body, promptCache);
@@ -558,6 +589,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
     '  anthropic, anthropic-oauth --endpoint <url>     --api-key mock-ok\n' +
     '  openai-oauth               --endpoint <url>     --credentials-json \'{"oauthPlain":"mock-ok.mock.jwt"}\'\n' +
-    '  modes: mock-429 mock-403 mock-401 mock-500 mock-503 mock-cut mock-refuse mock-refusal mock-refusal-late\n');
+    '  modes: mock-429 mock-403 mock-401 mock-500 mock-503 mock-cut mock-refuse mock-refusal mock-refusal-late\n' +
+    '  anthropic quota: mock-unified mock-unified-429 mock-ratelimit\n');
   process.on('SIGINT', () => mocks.close().then(() => process.exit(0)));
 }

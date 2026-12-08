@@ -4,9 +4,9 @@ import type { ProxyContext } from '../context.js'
 // Lane + compactor.apply together: a candidate whose window cannot hold the request is skipped
 // without upstream.execute (no provider call); the last candidate is always called (ROUT-729).
 const executed: string[] = []
-const compactorRun = (ctx: ProxyContext) => { void compactorApply.run(ctx) } // compactorApply is imported below, before any call
+const compactorRun = (ctx: ProxyContext) => compactorApply.run(ctx) // compactorApply is imported below, before any call
 const runPhase = vi.fn(async (phase: string, ctx: ProxyContext) => {
-  if (phase === 'upstream.prepare') compactorRun(ctx)
+  if (phase === 'upstream.prepare') await compactorRun(ctx)
   if (phase === 'upstream.execute') {
     executed.push(ctx.attempt!.model.id)
     ctx.result = { kind: 'json', status: 200, body: { ok: ctx.attempt!.model.id } } as never
@@ -70,6 +70,25 @@ describe.each(lanes)('%s lane with the compactor context check', (_name, protoco
 
     it('a single candidate that does not fit is still called', async () => {
       const ctx = mk(['small'])
+      await attempt.run(ctx)
+      expect(executed).toEqual(['small'])
+    })
+
+    // ROUT-947: under an Orchestrator the last model of a candidate router is not the last chance.
+    it('the last model of an orchestrator candidate is skipped when a later candidate router can answer', async () => {
+      const ctx = mk(['small'])
+      ctx.laterRouterAvailable = async () => true
+      await attempt.run(ctx)
+      expect(executed).toEqual([])
+      expect(vi.mocked(ctx.emit!).mock.calls.map((c) => c[0])).toContainEqual(expect.objectContaining({
+        message: 'compactor:check', details: expect.objectContaining({ outcome: 'skipped', reason: 'exceeds-context-window' }),
+      }))
+      expect(ctx.result).toMatchObject({ kind: 'block' })
+    })
+
+    it('the last model of an orchestrator candidate is called when no later candidate router can answer', async () => {
+      const ctx = mk(['small'])
+      ctx.laterRouterAvailable = async () => false
       await attempt.run(ctx)
       expect(executed).toEqual(['small'])
     })

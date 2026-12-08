@@ -226,6 +226,7 @@ export type {
   ResiliencePauseReason,
   ResiliencePauseOrigin,
   ResilienceLimitInfo,
+  ConnectionPause,
 } from './types/resilience.js';
 
 export type { SupportState, WireFormat, ConnectMode, ClientMeta } from './clients/index.js';
@@ -349,9 +350,11 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { formatBudgetUsd } from './money.js';
 export { oauthTokenHasInnerWhitespace } from './oauth-token.js';
+export { resolveGatewayUrl, isLoopbackUrl } from './gateway-url.js';
+export type { GatewayUrl, GatewayUrlInput } from './gateway-url.js';
 export { USAGE_GROUP_BY } from './types/usage-aggregate.js';
 export type { UsageGroupBy, UsageAggregateFigures, UsageAggregateRow, UsageAggregateResponse } from './types/usage-aggregate.js';
-export type { QuotaConsumptionAlert, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
+export type { QuotaConsumptionAlert, UsageAlertsConfig, UsageAlertStatus, UsageAlertReadout, UsageAlertsReadout, QuotaAlertState, TokenTotals, QuotaConsumptionRow, QuotaConsumptionPoint, QuotaConsumptionSeries, QuotaAlertStatus, QuotaConsumptionResponse } from './types/quota-consumption.js';
 export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
 

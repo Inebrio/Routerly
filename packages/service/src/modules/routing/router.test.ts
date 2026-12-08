@@ -25,6 +25,7 @@ import { llmPolicy } from './policies/llm.js'
 import { fairnessPolicy } from './policies/fairness.js'
 import { healthPolicy } from './policies/health.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
+import { ProviderLimitPausedError } from '../resilience/provider-pause.js'
 import { runCandidateLoop } from '../reverse-proxy/candidate-loop.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import { PASSTHROUGH_MODEL_ID, type ModelConfig, type RouterConfig } from '@routerly/shared'
@@ -937,6 +938,76 @@ describe('routeRequest', () => {
   })
 
   describe('resilience pre-filter', () => {
+    describe('a pause whose end the provider declared (ROUT-1089)', () => {
+      const pauseMax = (store: InMemoryResilienceStore, ms = 3_600_000) => {
+        for (const id of ['conn-m1', 'conn-m2']) store.record({ level: 'connection', id }, { category: 'quota', resetAt: Date.now() + ms, origin: 'provider', window: 'unified-7d', reason: 'provider-limit' })
+      }
+
+      it('throws provider_limit_paused with the connection label, the window and the reset when every model is paused, and traces resilience:exhausted', async () => {
+        mockModels([makeModel('m1', 'anthropic'), makeModel('m2', 'anthropic')])
+        mockIsAllowed.mockResolvedValue(true)
+        const store = new InMemoryResilienceStore()
+        pauseMax(store)
+        const emit = vi.fn()
+
+        const err = await routeRequest(request, makeRouter(['m1', 'm2']), undefined, emit, undefined, undefined, undefined, store).catch(e => e)
+
+        expect(err).toBeInstanceOf(ProviderLimitPausedError)
+        expect(err.message).toMatch(/^provider_limit_paused: Provider usage limit reached on connections "m1" \(window unified-7d, resets at .+Z\), "m2"/)
+        expect(err.paused.map((p: any) => [p.modelId, p.connection, p.window, p.origin])).toEqual([['m1', 'm1', 'unified-7d', 'provider'], ['m2', 'm2', 'unified-7d', 'provider']])
+        const entry = emit.mock.calls.map((c: any) => c[0]).find((e: any) => e.message === 'resilience:exhausted')
+        expect(entry?.details).toMatchObject({ code: 'provider_limit_paused', retryAfter: expect.any(Number) })
+        expect(entry?.details.paused).toHaveLength(2)
+        // No policy ran, no limit was checked: nothing is called for this request.
+        expect(mockIsAllowed).not.toHaveBeenCalled()
+      })
+
+      it('serves the model of another provider when one is free', async () => {
+        mockModels([makeModel('m1', 'anthropic'), makeModel('m3', 'openai')])
+        mockIsAllowed.mockResolvedValue(true)
+        const store = new InMemoryResilienceStore()
+        store.record({ level: 'connection', id: 'conn-m1' }, { category: 'quota', resetAt: Date.now() + 3_600_000, origin: 'provider', reason: 'provider-limit' })
+
+        const result = await routeRequest(request, makeRouter(['m1', 'm3']), undefined, undefined, undefined, undefined, undefined, store)
+        expect(result.models.map(m => m.model)).toEqual(['m3'])
+      })
+
+      it('model-preference required on the paused model: the cause is the provider limit, not the usage limit', async () => {
+        mockModels([makeModel('m1', 'anthropic'), makeModel('m3', 'openai')])
+        mockIsAllowed.mockResolvedValue(true)
+        const store = new InMemoryResilienceStore()
+        store.record({ level: 'connection', id: 'conn-m1' }, { category: 'quota', retryAfterMs: 600_000 })
+
+        const router = makeRouter(['m1', 'm3'], [{ type: 'model-preference', enabled: true, config: { required: true } }])
+        const err = await routeRequest({ ...request, model: 'm1' }, router, undefined, undefined, undefined, undefined, undefined, store).catch(e => e)
+        expect(err).toBeInstanceOf(ProviderLimitPausedError)
+        expect(err.message).not.toContain('all_models_limits_exceeded')
+        expect(err.paused[0]).toMatchObject({ modelId: 'm1', origin: 'retry-after' })
+      })
+
+      it('serves again by itself once the declared end has passed, and at once after a resilience reset', async () => {
+        vi.useFakeTimers()
+        try {
+          mockModels([makeModel('m1', 'anthropic'), makeModel('m2', 'anthropic')])
+          mockIsAllowed.mockResolvedValue(true)
+          const store = new InMemoryResilienceStore()
+          pauseMax(store, 60_000)
+          const router = makeRouter(['m1', 'm2'])
+          await expect(routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).rejects.toBeInstanceOf(ProviderLimitPausedError)
+
+          vi.advanceTimersByTime(60_001)
+          expect((await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).models.map(m => m.model).sort()).toEqual(['m1', 'm2'])
+
+          pauseMax(store)
+          await expect(routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).rejects.toBeInstanceOf(ProviderLimitPausedError)
+          store.reset()
+          expect((await routeRequest(request, router, undefined, undefined, undefined, undefined, undefined, store)).models).toHaveLength(2)
+        } finally {
+          vi.useRealTimers()
+        }
+      })
+    })
+
     it('demotes (never removes) a candidate whose connection breaker is open: it goes last while another candidate is available', async () => {
       mockModels([makeModel('m1', 'openai'), makeModel('m2', 'anthropic')])
       mockIsAllowed.mockResolvedValue(true)

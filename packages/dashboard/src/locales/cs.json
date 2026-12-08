@@ -749,6 +749,7 @@
         "cacheTtl": "Doba mezipaměti",
         "contextTokens": "Kontext v mezipaměti (tokeny)",
         "strength": "Síla",
+        "unpaidRewrite": "Nesplacené přepsání",
         "rewriteCost": "Náklady na přepsání kontextu",
         "expectedSaving": "Očekávaná úspora",
         "switchWorthwhile": "Změna se vyplatí"
@@ -1553,7 +1554,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty"
+        "quotaConsumptionHigh": "Rozpočet – Vysoká spotřeba kvóty",
+        "quotaRateExceeded": "Rozpočet – Tokeny kvóty za posledních 60 minut",
+        "cacheWritesExceeded": "Rozpočet – Zápisy do mezipaměti překročeny"
       },
       "removeChannelTooltip": "Odstranit kanál",
       "removeChannelConfirm": "Odstranit kanál?",
@@ -2115,9 +2118,7 @@
       },
       "tokens": {
         "input": "Vstupní tokeny:",
-        "output": "Výstupní tokeny:",
-        "fromCache": "Z mezipaměti:",
-        "cacheSaved": "(ušetřeno {{amount}})"
+        "output": "Výstupní tokeny:"
       },
       "oneModel": {
         "heading": "Kdyby vše šlo do jednoho modelu",
@@ -2270,7 +2271,19 @@
         "inhibitCacheRewritesNoPermission": "Ke změně je potřeba oprávnění „{{permission}}“.",
         "inhibitCostlierModels": "Dražší modely",
         "inhibitCostlierModelsHint": "Zapnuto: modely dražší než ten, který klient požadoval, se vynechávají, včetně záložních.",
-        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem"
+        "inhibitCostlierModelsToggle": "Zakázat obsluhu dražším modelem",
+        "usageAlerts": {
+          "title": "Upozornění na spotřebu",
+          "hint": "Upozornění na tokeny kvóty počítá každou hodinu UTC; další dvě sledují posledních 60 minut, kontrolováno každou minutu.",
+          "rateToggle": "Tokeny kvóty za posledních 60 minut",
+          "rateHint": "Vážené tokeny u modelů s kvótou v klouzavém 60minutovém okně.",
+          "cacheToggle": "Zápisy do mezipaměti na zprávu",
+          "cacheHint": "Průměrné tokeny zapsané do mezipaměti na požadavek za posledních 60 minut.",
+          "rateTokens": "Tokeny kvóty za 60 minut",
+          "rateTokensInvalid": "Zadejte celé číslo tokenů, alespoň 1.",
+          "cacheTokens": "Tokeny zapsané do mezipaměti na zprávu",
+          "cacheTokensInvalid": "Zadejte celé číslo tokenů na zprávu, alespoň 1."
+        }
       }
     },
     "orchestrator": {
@@ -2928,7 +2941,24 @@
         },
         "freeWindow": "Okno bezplatné kvóty",
         "freeWindowHint": "Okno tohoto připojení s bezplatnou kvótou, které čte politika „$t(common.routingPolicies.labels.quota-first)“. Prázdné = žádná bezplatná kvóta.",
-        "freeWindowNone": "Žádné"
+        "freeWindowNone": "Žádné",
+        "weights": {
+          "title": "Váhy kvóty",
+          "hint": "Jak moc token každého druhu váží v kvótě oproti vstupnímu tokenu. Prázdné = podle ceny modelu.",
+          "input": "Vstup",
+          "output": "Výstup",
+          "cacheRead": "Čtení z cache",
+          "cacheWrite": "Zápis do cache",
+          "placeholder": "Podle ceny modelu",
+          "effective": "Účinné váhy podle modelu",
+          "model": "Model",
+          "unknown": "nedost.",
+          "origin": {
+            "set": "Nastaveno na tomto připojení",
+            "price": "Podle ceny modelu",
+            "unknown": "Bez ceny a nenastaveno"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Neoficiální integrace: API služby Copilot není veřejně zdokumentováno. Ověřte, že váš tarif a zásady vaší organizace dovolují použití přes bránu. Licence Copilot patří jedné osobě.",
@@ -4322,7 +4352,8 @@
         "content_filter": "Zastaveno filtrem obsahu",
         "refusal": "Odmítnuto",
         "stop_sequence": "Dosažena zastavovací sekvence"
-      }
+      },
+      "notServed": "Nebyl volán žádný model: {{cause}}"
     },
     "breakdown": {
       "label": "Pořadí podle",
@@ -4337,6 +4368,41 @@
       "loadFailed": "Pořadí se nepodařilo načíst ({{error}}): hodnoty jsou neznámé.",
       "empty": "V tomto období nejsou žádná volání.",
       "tokenRemoved": "Odstraněný token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit poskytovatele: připojení pozastaveno",
+      "no_models_available": "Žádný model není k dispozici",
+      "all_models_excluded_by_policies": "Všechny modely vyloučeny zásadami"
+    }
+  },
+  "cacheQuota": {
+    "title": "Cache a kvóta",
+    "hint": "Měřeno na voláních z období a filtrů, s váhami kvóty každého připojení. Nic se zde neodhaduje.",
+    "noValue": "nedost.",
+    "hitRate": "Úspěšnost cache",
+    "hitRateSaved": "{{tokens}} vstupních tokenů z cache, ušetřeno {{saved}}",
+    "hitRateTokens": "Vstupní tokeny obsloužené cache",
+    "noCacheData": "Žádné volání nenahlásilo data cache",
+    "cacheWrites": "Zápisy do cache na zprávu",
+    "cacheWritesSub": "Tokeny zapsané do cache na požadavek, který nějaké zapsal",
+    "switches": "Změny modelu na úlohu",
+    "switchesSub": "Průměrné změny modelu mezi voláními jedné úlohy",
+    "routing": "Směrovací volání na požadavek",
+    "routingSub": "Směrovací volání přiřazená ke každému požadavku přes trace",
+    "quotaHour": "Tokeny kvóty, poslední hodina",
+    "peakHour": "Špička {{tokens}} v {{hour}} UTC",
+    "noPeakHour": "V období žádné volání kvóty",
+    "share": "{{share}} kvóty připojení",
+    "excluded": "{{count}} volání vyřazeno z kvóty: bez váhy, neznámé tokeny nebo neznámý model",
+    "noQuota": "V tomto období žádný model nečerpal kvótu.",
+    "passthrough": "Tento router předává odpovědi bez jejich čtení: cache a kvóta se neměří.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Úspěšnost",
+      "cacheWrites": "Zápisy do cache",
+      "switches": "Změny modelu",
+      "routing": "Směrovací volání",
+      "quotaHour": "Tokeny kvóty (poslední hodina)"
     }
   },
   "timeline": {
@@ -5783,7 +5849,11 @@
         "provider": "Obnovení deklarované poskytovatelem",
         "retry-after": "Retry-After od poskytovatele",
         "backoff": "Postupné čekání"
-      }
+      },
+      "exhaustedTitle": "Žádný model není k dispozici: limit poskytovatele",
+      "resetsAt": "Obnovení v",
+      "retryAfter": "Retry-After odeslaný klientovi: {{seconds}} s",
+      "clientMessage": "Zpráva pro klienta"
     }
   }
 }

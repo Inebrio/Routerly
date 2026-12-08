@@ -13,8 +13,8 @@ import type { ModelConfig, QuotaUnit, ResilienceFault, UsageQuotaReading } from 
  *    (e.g. `requests`, `tokens`, `input-tokens`).
  *  - OpenAI-compatible: `x-ratelimit-limit|remaining|reset-<k>` (reset as `1m30s`) -> key `<k>`.
  *
- * In memory per connection, lost on restart (the declared value or the measure takes
- * over until the next response). Source order and expiry: `quota-source.ts`.
+ * In memory per connection, saved to `data/provider-limits.json` and read back at start
+ * (`resilience/limits-file.ts`, ROUT-1092). Source order and expiry: `quota-source.ts`.
  */
 
 export interface ProviderQuota {
@@ -190,6 +190,23 @@ export function withQuotaPause(
   } catch {
     return fault;
   }
+}
+
+/** Every reading per connection, for the limits file. */
+export function allProviderQuota(): ReadonlyMap<string, ReadonlyMap<string, ProviderQuota>> {
+  return store;
+}
+
+/** Puts back a reading read from the limits file at start. */
+export function restoreProviderQuota(connectionId: string, window: string, q: ProviderQuota): void {
+  const cur = store.get(connectionId) ?? new Map<string, ProviderQuota>();
+  cur.set(window, q);
+  store.set(connectionId, cur);
+}
+
+/** A deleted connection takes its readings with it. */
+export function forgetProviderQuota(connectionId: string): void {
+  store.delete(connectionId);
 }
 
 /** Test helper. */

@@ -749,6 +749,7 @@
         "cacheTtl": "Czas pamięci podręcznej",
         "contextTokens": "Kontekst w pamięci podręcznej (tokeny)",
         "strength": "Siła",
+        "unpaidRewrite": "Niespłacone przepisanie",
         "rewriteCost": "Koszt przepisania kontekstu",
         "expectedSaving": "Oczekiwana oszczędność",
         "switchWorthwhile": "Zmiana się opłaca"
@@ -1553,7 +1554,9 @@
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
         "quotaReset": "Budget – Model quota reset",
-        "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu"
+        "quotaConsumptionHigh": "Budżet – Wysokie zużycie limitu",
+        "quotaRateExceeded": "Budżet – Tokeny limitu z ostatnich 60 minut",
+        "cacheWritesExceeded": "Budżet – Przekroczono zapisy w pamięci podręcznej"
       },
       "removeChannelTooltip": "Usuń kanał",
       "removeChannelConfirm": "Usunąć kanał?",
@@ -2115,9 +2118,7 @@
       },
       "tokens": {
         "input": "Tokeny wejściowe:",
-        "output": "Tokeny wyjściowe:",
-        "fromCache": "Z pamięci podręcznej:",
-        "cacheSaved": "({{amount}} zaoszczędzono)"
+        "output": "Tokeny wyjściowe:"
       },
       "oneModel": {
         "heading": "Gdyby wszystko poszło do jednego modelu",
@@ -2270,7 +2271,19 @@
         "inhibitCacheRewritesNoPermission": "Aby to zmienić, potrzebne jest uprawnienie „{{permission}}”.",
         "inhibitCostlierModels": "Droższe modele",
         "inhibitCostlierModelsHint": "Włączone: modele droższe od żądanego przez klienta są pomijane, także zapasowe.",
-        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem"
+        "inhibitCostlierModelsToggle": "Blokuj obsługę droższym modelem",
+        "usageAlerts": {
+          "title": "Alerty zużycia",
+          "hint": "Alert tokenów limitu liczy każdą godzinę UTC; pozostałe dwa obserwują ostatnie 60 minut, sprawdzane co minutę.",
+          "rateToggle": "Tokeny limitu z ostatnich 60 minut",
+          "rateHint": "Ważone tokeny modeli z limitem w przesuwnym oknie 60 minut.",
+          "cacheToggle": "Zapisy w pamięci podręcznej na wiadomość",
+          "cacheHint": "Średnia liczba tokenów zapisanych w pamięci podręcznej na żądanie w ostatnich 60 minutach.",
+          "rateTokens": "Tokeny limitu na 60 minut",
+          "rateTokensInvalid": "Wpisz całkowitą liczbę tokenów, co najmniej 1.",
+          "cacheTokens": "Tokeny zapisane w pamięci podręcznej na wiadomość",
+          "cacheTokensInvalid": "Wpisz całkowitą liczbę tokenów na wiadomość, co najmniej 1."
+        }
       }
     },
     "orchestrator": {
@@ -2928,7 +2941,24 @@
         },
         "freeWindow": "Okno darmowego limitu",
         "freeWindowHint": "Okno tego połączenia z darmowym limitem, odczytywane przez politykę „$t(common.routingPolicies.labels.quota-first)”. Puste = brak darmowego limitu.",
-        "freeWindowNone": "Brak"
+        "freeWindowNone": "Brak",
+        "weights": {
+          "title": "Wagi limitu",
+          "hint": "Jak bardzo token każdego rodzaju waży w limicie w porównaniu z tokenem wejściowym. Puste = z ceny modelu.",
+          "input": "Wejście",
+          "output": "Wyjście",
+          "cacheRead": "Odczyt z pamięci podręcznej",
+          "cacheWrite": "Zapis do pamięci podręcznej",
+          "placeholder": "Z ceny modelu",
+          "effective": "Efektywne wagi według modelu",
+          "model": "Model",
+          "unknown": "brak danych",
+          "origin": {
+            "set": "Ustawione w tym połączeniu",
+            "price": "Z ceny modelu",
+            "unknown": "Brak ceny i nieustawione"
+          }
+        }
       },
       "copilot": {
         "termsNote": "Nieoficjalna integracja: API usługi Copilot nie jest publicznie udokumentowane. Sprawdź, czy twój plan i zasady organizacji pozwalają na użycie przez bramę. Licencja Copilot jest dla jednej osoby.",
@@ -4322,7 +4352,8 @@
         "content_filter": "Zatrzymano filtrem treści",
         "refusal": "Odmówiono",
         "stop_sequence": "Osiągnięto sekwencję zatrzymania"
-      }
+      },
+      "notServed": "Nie wywołano żadnego modelu: {{cause}}"
     },
     "breakdown": {
       "label": "Ranking według",
@@ -4337,6 +4368,41 @@
       "loadFailed": "Nie udało się odczytać rankingu ({{error}}): wartości są nieznane.",
       "empty": "Brak wywołań w tym okresie.",
       "tokenRemoved": "Usunięty token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit dostawcy: połączenie wstrzymane",
+      "no_models_available": "Brak dostępnego modelu",
+      "all_models_excluded_by_policies": "Wszystkie modele wykluczone przez zasady"
+    }
+  },
+  "cacheQuota": {
+    "title": "Pamięć podręczna i limit",
+    "hint": "Mierzone na wywołaniach z wybranego okresu i filtrów, z wagami limitu każdego połączenia. Tutaj nic nie jest szacowane.",
+    "noValue": "brak danych",
+    "hitRate": "Współczynnik trafień pamięci podręcznej",
+    "hitRateSaved": "{{tokens}} tokenów wejściowych z pamięci podręcznej, zaoszczędzono {{saved}}",
+    "hitRateTokens": "Tokeny wejściowe obsłużone z pamięci podręcznej",
+    "noCacheData": "Żadne wywołanie nie zgłosiło danych pamięci podręcznej",
+    "cacheWrites": "Zapisy do pamięci podręcznej na wiadomość",
+    "cacheWritesSub": "Tokeny zapisane w pamięci podręcznej na żądanie, które coś zapisało",
+    "switches": "Zmiany modelu na zadanie",
+    "switchesSub": "Średnie zmiany modelu między wywołaniami zadania",
+    "routing": "Wywołania routingu na żądanie",
+    "routingSub": "Wywołania routingu przypisane do każdego żądania przez ślad",
+    "quotaHour": "Tokeny limitu, ostatnia godzina",
+    "peakHour": "Szczyt {{tokens}} o {{hour}} UTC",
+    "noPeakHour": "Brak wywołań limitu w okresie",
+    "share": "{{share}} limitu połączenia",
+    "excluded": "{{count}} wywołań pominiętych w limicie: bez wagi, nieznane tokeny lub nieznany model",
+    "noQuota": "Żaden model nie zużył limitu w tym okresie.",
+    "passthrough": "Ten router przekazuje odpowiedzi bez ich odczytywania: pamięć podręczna i limit nie są mierzone.",
+    "table": {
+      "model": "Model",
+      "hitRate": "Trafienia",
+      "cacheWrites": "Zapisy do pamięci podręcznej",
+      "switches": "Zmiany modelu",
+      "routing": "Wywołania routingu",
+      "quotaHour": "Tokeny limitu (ostatnia godzina)"
     }
   },
   "timeline": {
@@ -5783,7 +5849,11 @@
         "provider": "Przywrócenie zadeklarowane przez dostawcę",
         "retry-after": "Retry-After od dostawcy",
         "backoff": "Stopniowe oczekiwanie"
-      }
+      },
+      "exhaustedTitle": "Brak dostępnego modelu: limit dostawcy",
+      "resetsAt": "Reset o",
+      "retryAfter": "Retry-After wysłany do klienta: {{seconds}} s",
+      "clientMessage": "Wiadomość do klienta"
     }
   }
 }

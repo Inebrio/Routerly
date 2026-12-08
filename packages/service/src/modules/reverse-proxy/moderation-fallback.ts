@@ -112,6 +112,7 @@ export function createModerationFallback(ctx: ProxyContext, protocol: 'openai' |
       refused = { model, result: { kind: 'block', status: ar.status, body: upstreamErrorBody(protocol, ar.status, ar.body) }, reason: msg.slice(0, 300) }
       if (enabled) return false
       ctx.result = refused.result
+      ctx.refusalFinal = true
       return true
     },
 

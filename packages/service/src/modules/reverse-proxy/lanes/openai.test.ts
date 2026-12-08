@@ -56,6 +56,7 @@ function makeFakeStore() {
     tryProbe() { return true },
     snapshot() { return { entries: [], generatedAt: Date.now() } },
     reset() {},
+    clearCooldown: () => false,
   }
   return store
 }

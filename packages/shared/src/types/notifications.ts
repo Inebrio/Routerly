@@ -49,6 +49,8 @@ export const NOTIFICATION_EVENT_CATALOG: Record<NotificationEvent, NotificationE
   'budget.quota_exhausted':   { category: 'budget',   title: 'Model quota exhausted' },
   'budget.quota_reset':       { category: 'budget',   title: 'Model quota reset' },
   'budget.quota_consumption_high': { category: 'budget', title: 'Quota consumption high' },
+  'budget.quota_rate_exceeded': { category: 'budget', title: 'Quota tokens in the last 60 minutes over the alert threshold' },
+  'budget.cache_writes_exceeded': { category: 'budget', title: 'Cache writes per message over the alert threshold' },
   'system.startup':           { category: 'system',   title: 'Service started' },
   'system.shutdown':          { category: 'system',   title: 'Service stopped' },
   'system.update_available':  { category: 'system',   title: 'A newer release is available' },
@@ -137,6 +139,18 @@ export function notificationCause(event: string, details: Record<string, unknown
       const hour = text(details['hour']);
       if (tokens !== undefined && threshold !== undefined) parts.push(`${tokens} tokens on quota models, threshold ${threshold} per hour`);
       if (hour) parts.push(`hour from ${hour.slice(0, 16).replace('T', ' ')} UTC`);
+      break;
+    }
+    case 'budget.quota_rate_exceeded':
+    case 'budget.cache_writes_exceeded': {
+      const value = num(details['value']);
+      const threshold = num(details['threshold']);
+      const minutes = num(details['windowMinutes']);
+      const what = event === 'budget.quota_rate_exceeded' ? 'quota tokens' : 'cache write tokens per message';
+      if (value !== undefined && threshold !== undefined) parts.push(`${value} ${what}, threshold ${threshold}`);
+      if (minutes !== undefined) parts.push(`last ${minutes} minutes`);
+      const main = text(details['mainModelId']);
+      if (main) parts.push(`mostly ${main}`);
       break;
     }
     case 'auth.login_failed': {

@@ -53,6 +53,7 @@ describe('cacheQuotaSummary: cache measures (ROUT-1259)', () => {
     expect(s.total.requests).toBe(2)
     expect(s.total.requestsWithoutTrace).toBe(1)
     expect(s.total.cacheWriteTokensPerMessage).toBe(400)
+    expect(s.total.requestsWithCacheWrites).toBe(1)
   })
 
   it('model switches per task, read on the context even when the records are narrowed to one model', () => {
@@ -182,7 +183,7 @@ describe('cacheQuotaSummary: quota tokens (ROUT-1259)', () => {
     const s = cacheQuotaSummary(input([], { allInWindow: [] }))
     expect(s).toEqual({
       total: {
-        hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+        hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null, requestsWithCacheWrites: 0,
         tasks: 0, callsWithoutTask: 0, modelSwitchesPerTask: null, routingCallsPerRequest: null, routingCallsWithoutTrace: 0,
         quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
         unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0,

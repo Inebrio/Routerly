@@ -255,7 +255,7 @@ describe('report usage', () => {
 
   describe('cache and quota block (ROUT-1260)', () => {
     const m = (over: Record<string, unknown> = {}) => ({
-      hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null,
+      hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null, requestsWithCacheWrites: 0,
       tasks: 0, callsWithoutTask: 0, modelSwitchesPerTask: null, routingCallsPerRequest: null, routingCallsWithoutTrace: 0,
       quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
       unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0, ...over,
@@ -286,6 +286,30 @@ describe('report usage', () => {
       const text = stripAnsi((await run('usage')).out.join('\n'));
       expect(text).toContain('Main router (r-id-1)');
       expect(text).toContain('anthropic/claude (deleted)');
+    });
+
+    it('prints one line per saved consumption alert, with its state as the API judged it (ROUT-1275)', async () => {
+      const usageAlerts = {
+        'r-id-1': {
+          quotaRate: { enabled: true, threshold: 500, value: 585, exceeded: true },
+          cacheWrites: { enabled: false, threshold: 100, value: null, measuredRequests: 1, minRequests: 5, exceeded: null },
+        },
+        'r-id-2': { quotaRate: { enabled: true, threshold: 1000, value: 415, exceeded: null }, cacheWrites: { enabled: true, threshold: 300, value: 200, measuredRequests: 6, minRequests: 5, exceeded: false } },
+      };
+      mockApi.mockImplementation(async (_m: string, path: string) => path === '/api/routers'
+        ? [{ id: 'r-id-1', name: 'Main router' }]
+        : { ...usageFixture, cacheQuota: { ...cacheQuota, usageAlerts } });
+      const text = stripAnsi((await run('usage')).out.join('\n'));
+      expect(text).toContain('Consumption alerts (last 60 minutes)')
+      expect(text).toContain('Main router (r-id-1) · quota tokens per hour: 585 / 500 · over')
+      expect(text).toContain('Main router (r-id-1) · cache writes per message: n/d / 100 · n/d (fewer than 5 requests with cache writes) (off)')
+      expect(text).toContain('r-id-2 · quota tokens per hour: 415 / 1,000 · n/d (calls without weights or token counts)')
+      expect(text).toContain('r-id-2 · cache writes per message: 200 / 300 · ok')
+    });
+
+    it('no saved alert, no alert lines', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, cacheQuota: { ...cacheQuota, usageAlerts: {} } });
+      expect(stripAnsi((await run('usage')).out.join('\n'))).not.toContain('Consumption alerts');
     });
 
     it('--json returns the cacheQuota object as the API gave it', async () => {
