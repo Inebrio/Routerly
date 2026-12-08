@@ -11,7 +11,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY }
 export const getRouterConfigTool: McpToolEntry = {
   name: 'get_router_config',
   description:
-    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy. Token values are never returned. Requires the 'router:read' permission.",
+    "Get the full configuration of one router: models, routing policies (effectiveRouting shows the ones actually applied), keepModelInToolLoop, inhibitCacheRewrites, inhibitCostlierModels, quotaPriority, optimizers and optimizersEnabled, compactor, callConfig, routingModelId. Absent fields are not set. When a profile is linked (effectiveRouting, optimizerProfileId), read its settings with get_profile. Change the inertia policy with set_inertia_policy; an enabled inertia entry without mode predates the rule: it scores only until a mode is chosen. Token values are never returned. Requires the 'router:read' permission.",
   inputSchema: { type: 'object', properties: { ...ROUTER_ID_PROPERTY }, additionalProperties: false },
   scope: 'read',
   permission: 'router:read',

@@ -352,7 +352,8 @@ Examples:
           name: router.name,
           models: router.models,
           timeoutMs: router.timeoutMs,
-          policies: llm.policies,
+          // Only a changed list goes out (new array): resending an untouched one would be refused on an old entry.
+          ...(llm.policies !== router.policies ? { policies: llm.policies } : {}),
           autoRouting: opts.autoRouting !== undefined ? opts.autoRouting : router.autoRouting,
           routingModelId: llm.routingModelId,
           fallbackRoutingModelIds: llm.fallbackRoutingModelIds,
@@ -743,7 +744,7 @@ Examples:
         const res = await routerWrite<{ warnings?: string[] }>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         for (const w of res?.warnings ?? []) console.error(chalk.yellow(`Warning: ${w}`));
         console.log(chalk.green(`✓ Model "${modelId}" added to router "${router.name}".`));
@@ -777,7 +778,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         console.log(chalk.green(`✓ Model "${modelId}" removed from router "${router.name}".`));
       } catch (err) {
@@ -816,7 +817,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: updatedModels,
+          models: updatedModels,
         });
         console.log(chalk.green(`✓ Prompt updated for "${modelId}" in "${router.name}".`));
       } catch (err) {
@@ -860,7 +861,7 @@ Examples:
         await routerWrite<void>('PUT', router, '', {
           name: router.name, timeoutMs: router.timeoutMs, autoRouting: router.autoRouting,
           routingModelId: router.routingModelId, fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies, models: reordered,
+          models: reordered,
         });
         console.log(chalk.green(`✓ Models reordered for "${router.name}".`));
         reordered.forEach((m, i) => console.log(chalk.gray(`  ${i + 1}. ${formatModelId(m.modelId)}`)));
@@ -2759,7 +2760,7 @@ Units:    second | minute | hour | day | week | month
           autoRouting: router.autoRouting,
           routingModelId: router.routingModelId,
           fallbackRoutingModelIds: router.fallbackRoutingModelIds,
-          policies: router.policies,
+          // No policies: the PUT keeps the stored list, so an old entry it would now refuse never blocks a rename.
           models: router.models,
           ...(traceContent !== undefined ? { traceContent } : {}),
           ...(moderationFallback !== undefined ? { moderationFallback } : {}),

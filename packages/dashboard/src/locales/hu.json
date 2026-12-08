@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "A tehetetlenségi beállítások érvénytelenek.",
           "notAnInteger": "{{field}} csak egész szám lehet.",
-          "invalidMode": "Válasszon a felsorolt módok közül."
+          "invalidMode": "Válasszon a felsorolt módok közül.",
+          "modeRequired": "Válasszon módot a szabály bekapcsolásához."
         }
       }
     },

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DEFAULT_RANKING_ALGORITHM, SELECTOR_TYPES, type RankingAlgorithmId, type RankingDecisionConfig } from '@routerly/shared';
 import type { TFunction } from 'i18next';
@@ -17,7 +17,7 @@ import { RankingAlgorithmField, rankingDecisionDiffers } from '../components/Ran
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ReadOnlyContext } from '../components/readOnlyContext';
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../components/RoutingPoliciesEditor';
-import { decisionErrorText, policiesConfigError } from '../components/routingPolicyValidation';
+import { policiesConfigError, policyErrorText } from '../components/routingPolicyValidation';
 import {
   OptimizerStepsEditor, buildOptimizerSteps, mergeOptimizerRows, type OptimizerRow,
 } from '../components/OptimizerStepsEditor';
@@ -65,6 +65,9 @@ export function ProfileFormPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const errorRef = useRef<HTMLDivElement>(null);
+  // Save sits at the bottom of a long form: bring the message into view when it changes.
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: 'center' }); }, [error]);
   const [builtin, setBuiltin] = useState(false);
 
   const [kind, setKind] = useState<ProfileKind>(initialKind);
@@ -173,7 +176,7 @@ export function ProfileFormPage() {
       }
       navigate(`${PROFILES_URL}?kind=${kind}`);
     } catch (err) {
-      setError(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t('profiles.form.errors.saveFailed')));
+      setError(policyErrorText(t, err, policies) ?? (err instanceof Error ? err.message : t('profiles.form.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -207,7 +210,7 @@ export function ProfileFormPage() {
 
       <div className="page-body">
         <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
-          {error && <div className="form-error" style={{ marginBottom: 16 }}>{error}</div>}
+          {error && <div className="form-error" role="alert" style={{ marginBottom: 16 }} ref={errorRef}>{error}</div>}
 
           <div className="form-group" style={{ maxWidth: 400, marginBottom: 24 }}>
             <label className="form-label" htmlFor="profile-label">{t('profiles.form.label')}</label>

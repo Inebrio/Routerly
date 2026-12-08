@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "As definições de inércia não são válidas.",
           "notAnInteger": "{{field}} tem de ser um número inteiro.",
-          "invalidMode": "Escolha um dos modos da lista."
+          "invalidMode": "Escolha um dos modos da lista.",
+          "modeRequired": "Escolha um modo para ativar a política."
         }
       }
     },

@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Setările de inerție nu sunt valide.",
           "notAnInteger": "{{field}} trebuie să fie un număr întreg.",
-          "invalidMode": "Alege unul dintre modurile din listă."
+          "invalidMode": "Alege unul dintre modurile din listă.",
+          "modeRequired": "Alegeți un mod pentru a activa politica."
         }
       }
     },

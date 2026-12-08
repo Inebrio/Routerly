@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Die Trägheitseinstellungen sind ungültig.",
           "notAnInteger": "{{field}} muss eine ganze Zahl sein.",
-          "invalidMode": "Wähle einen der aufgeführten Modi."
+          "invalidMode": "Wähle einen der aufgeführten Modi.",
+          "modeRequired": "Wählen Sie einen Modus, um die Richtlinie einzuschalten."
         }
       }
     },

@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Cài đặt quán tính không hợp lệ.",
           "notAnInteger": "{{field}} phải là số nguyên.",
-          "invalidMode": "Chọn một trong các chế độ được liệt kê."
+          "invalidMode": "Chọn một trong các chế độ được liệt kê.",
+          "modeRequired": "Chọn một chế độ để bật chính sách."
         }
       }
     },

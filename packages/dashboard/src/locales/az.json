@@ -401,7 +401,8 @@
         "errors": {
           "invalid": "Ətalət ayarları etibarlı deyil.",
           "notAnInteger": "{{field}} tam ədəd olmalıdır.",
-          "invalidMode": "Siyahıdakı rejimlərdən birini seçin."
+          "invalidMode": "Siyahıdakı rejimlərdən birini seçin.",
+          "modeRequired": "Siyasəti aktivləşdirmək üçün rejim seçin."
         }
       }
     },

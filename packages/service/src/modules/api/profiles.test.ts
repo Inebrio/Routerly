@@ -114,10 +114,10 @@ describe('inertia config on profiles (ROUT-1201)', () => {
   const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Inertia', policies: [{ type: 'inertia', enabled: true, config }] })
   it('POST accepts a valid config (201), rejects an invalid one with the field (400) and without profiles:manage is 403', async () => {
     const app = await buildApp()
-    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 2 }) })
+    const ok = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode: 'savings', ttlMinutes: 10, fullStrengthTokens: 50000, expectedCalls: 2 }) })
     expect(ok.statusCode).toBe(201)
-    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ ttlMinutes: 0, expectedCalls: 1.5 }) })
-    const denied = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCfg({ ttlMinutes: 10 }) })
+    const bad = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: withCfg({ mode: 'savings', ttlMinutes: 0, expectedCalls: 1.5 }) })
+    const denied = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:read'), payload: withCfg({ mode: 'savings', ttlMinutes: 10 }) })
     await app.close()
     expect(bad.statusCode).toBe(400)
     expect(bad.body).toContain('ttlMinutes must be between 1 and 60')
@@ -141,6 +141,45 @@ describe('inertia mode on profiles (ROUT-1214)', () => {
     expect(bad.statusCode).toBe(400)
     expect(bad.body).toContain('mode must be one of always, savings')
     expect(denied.statusCode).toBe(403)
+  })
+})
+
+describe('inertia mode required on profiles (ROUT-1270)', () => {
+  const body = (policy: Record<string, unknown>) => ({ kind: 'routing', label: 'Inertia req', policies: [{ type: 'inertia', ...policy }] })
+  const missing = [{ enabled: true }, { enabled: true, config: { ttlMinutes: 10 } }, { enabled: true, config: { mode: null } }, { enabled: true, config: { mode: 'foo' } }]
+  it('POST and PATCH refuse an enabled inertia without a valid mode (400 on policies[0].config.mode), accept always and a disabled one, 403 without profiles:manage', async () => {
+    const app = await buildApp()
+    for (const policy of missing) {
+      const post = await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: body(policy) })
+      expect(post.statusCode).toBe(400)
+      expect(JSON.parse(post.body)).toMatchObject({ error: 'validation_failed', fields: [{ path: 'policies[0].config.mode' }] })
+      const patch = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies: [{ type: 'inertia', ...policy }] } })
+      expect(patch.statusCode).toBe(400)
+      expect(JSON.parse(patch.body)).toMatchObject({ error: 'validation_failed', fields: [{ path: 'policies[0].config.mode' }] })
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    for (const policy of [{ enabled: true, config: { mode: 'always' } }, { enabled: false }, { enabled: false, config: { mode: null } }]) {
+      expect((await app.inject({ method: 'POST', url: '/api/profiles', headers: authWith('profiles:manage'), payload: body(policy) })).statusCode).toBe(201)
+    }
+    const patchOk = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [userProfile] }), payload: { policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] } })
+    expect(patchOk.statusCode).toBe(200)
+    const denied = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:read', { profiles: [userProfile] }), payload: { policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] } })
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+  })
+})
+
+describe('legacy inertia without mode on profiles (ROUT-1270)', () => {
+  const legacy = { ...userProfile, policies: [{ type: 'health', enabled: true }, { type: 'inertia', enabled: true, config: { ttlMinutes: 10 } }] }
+  it('PATCH without policies keeps the entry (200); PATCH changing another policy is 400 on the old entry mode', async () => {
+    const app = await buildApp()
+    const label = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [legacy] }), payload: { label: 'Renamed' } })
+    expect(label.statusCode).toBe(200)
+    expect(JSON.parse(label.body).policies).toEqual(legacy.policies)
+    const other = await app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith('profiles:manage', { profiles: [legacy] }), payload: { policies: [{ type: 'health', enabled: false }, legacy.policies[1]] } })
+    await app.close()
+    expect(other.statusCode).toBe(400)
+    expect(JSON.parse(other.body).fields).toEqual([{ path: 'policies[1].config.mode', message: 'mode is required when the policy is enabled: always or savings' }])
   })
 })
 
