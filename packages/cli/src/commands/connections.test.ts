@@ -661,7 +661,7 @@ describe('connections quota weights (ROUT-1258)', () => {
     expect(process.exit).toHaveBeenCalledWith(1)
   })
 
-  it('show prints the effective weights per model with their origin, n/d when unknown', async () => {
+  it('show prints the effective weights per model with their origin, n/a when unknown', async () => {
     const weights = [{
       modelId: 'sub/claude-x',
       input: { value: 1, origin: 'price', priceProvider: 'anthropic' },
@@ -673,13 +673,13 @@ describe('connections quota weights (ROUT-1258)', () => {
     await run('show', 'c1')
     const text = out.join('\n')
     expect(text).toContain('Quota weights (per model, relative to input):')
-    expect(text).toContain('sub/claude-x  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price)  cache write n/d')
+    expect(text).toContain('sub/claude-x  input 1 (price, anthropic)  output 5 (set)  cache read 0.1 (price)  cache write n/a')
   })
 
   it('show still prints the connection when the weights cannot be read', async () => {
     mockWithList(sub(), (_m, path) => { if (path === '/api/connections/c1/quota') throw new ApiError(500, 'store down'); return {} })
     await run('show', 'c1')
-    expect(out.join('\n')).toContain('Quota weights: n/d (store down)')
+    expect(out.join('\n')).toContain('Quota weights: n/a (store down)')
     expect(process.exit).not.toHaveBeenCalled()
   })
 
