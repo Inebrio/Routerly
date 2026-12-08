@@ -40,13 +40,19 @@ function decisivePolicy(recap: Details | undefined, served: string): { type: str
 // A model the client named that this router does not serve is ignored: the call is served by another one (the virtual model `routerly/ada` names none).
 const namedIgnored = (named: unknown, served: string): boolean => typeof named === 'string' && named !== '' && named !== 'routerly/ada' && named !== served;
 
+/** Error codes of the rows Routerly writes when it refuses a call before calling any model. */
+const NOT_SERVED_CODES = new Set(['provider_limit_paused', 'no_models_available', 'all_models_excluded_by_policies']);
+
 function reasonOf(r: UsageRecord, trace: TraceEntry[], recap: Details | undefined, result: Details | undefined, attempts: Details[], tie: string[]): CallDecisionReason {
+  // Routerly's own refusal before any model was called (usage.finalize, ROUT-794 / ROUT-1089): nothing was served.
+  if (attempts.length === 0 && r.outcome === 'error' && r.errorMessage !== undefined && NOT_SERVED_CODES.has(r.errorMessage)) return 'not_served';
   const first = str(attempts[0]?.modelId);
   if (attempts.length > 1 && first !== undefined && first !== r.modelId) return 'fallback_after_error';
   if (r.routedBy === 'exception') return 'exception';
   if (r.experimentId) return 'experiment';
   const note = str(result?.note);
-  if (note === 'client_model_required' || note === 'tool_loop_model_kept') return note;
+  if (note === 'client_model_required' || note === 'tool_loop_model_kept' || note === 'auxiliary_request') return note;
+  if (note === 'cache_affinity_kept') return 'cache_affinity';
   if (note === 'single_candidate_bypass') return 'single_candidate';
   if (recap) {
     if (recap.decision !== undefined) return 'ranking_decision_model';
@@ -176,6 +182,7 @@ export function buildCallSummary(record: UsageRecord, siblings: UsageRecord[], m
       ...(record.callConfig ? { tier: record.callConfig.tier } : {}),
       ...(applied && Object.keys(applied).length > 0 ? { applied } : {}),
       ...(record.callConfig?.skipped?.length ? { skipped: record.callConfig.skipped.map((s) => ({ setting: s.setting, reason: s.reason })) } : {}),
+      ...(record.callConfig?.effortReason ? { effortReason: record.callConfig.effortReason } : {}),
       ...(record.experimentId ? { experimentId: record.experimentId } : {}),
       ...(record.orchestratorId ? { orchestratorId: record.orchestratorId } : {}),
     },

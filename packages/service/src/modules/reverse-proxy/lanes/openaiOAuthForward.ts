@@ -7,7 +7,7 @@ import type {
 import { mergePolicies, StreamingScrubber } from '../../pii/piiScrubber.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { recordQuotaFromHeaders } from '../../budget/provider-quota.js';
-import { handleProviderResult, upstreamResponseFromError } from '../execute.js';
+import { handleProviderResult, upstreamResponseFromError, errorStatusOf } from '../execute.js';
 import { classifyUpstreamError } from '../../resilience/classifier.js';
 import { toolUsageFlags } from '../../routing/request-content.js';
 import { calculateCost } from '../../../lib/cost.js';
@@ -443,6 +443,7 @@ export async function* streamOpenAIOAuthChunks(
         ...opts.attribution, model, inputTokens, outputTokens, ...cache,
         latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
+        ...(outcome === 'error' ? errorStatusOf(failure) : {}),
         ...toolUsageFlags(body, outcome === 'error' ? classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)) : undefined),
         ...(opts.callSettings ? { callConfig: opts.callSettings } : {}),
         ...(providerStop !== undefined && outcome === 'success' ? { stopReason: providerStop } : {}),

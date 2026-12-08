@@ -35,9 +35,10 @@ Everything lives under the installing user's home directory.
     ├── usage.ndjson     # Usage records (append-only NDJSON)
     ├── notifications.json # Notification inbox
     ├── audit.json        # Audit log
-    ├── tool-loop.json    # Models remembered per tool-call turn (keepModelInToolLoop, one hour sliding)
+    ├── tool-loop.json    # Models and efforts remembered per tool-call turn (keepModelInToolLoop, fixedEffortPerTask; one hour sliding)
     ├── reasoning-replay.json # Model reasoning handed back on later turns; contains conversation text (24 hours, mode 0600)
     ├── quota-alert-state.json # Last hour notified by the quota token alert, per router
+    ├── provider-limits.json # Provider quota readings and declared pauses per connection, kept across restarts (mode 0600)
     └── update-announcement.json # Last update alert announced (RA-15)
 ```
 
@@ -73,6 +74,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
     ├── tool-loop.json
     ├── reasoning-replay.json
     ├── quota-alert-state.json
+    ├── provider-limits.json
     └── update-announcement.json
 ```
 
@@ -98,7 +100,7 @@ Global service configuration.
   "host": "0.0.0.0",
   "dashboardEnabled": true,
   "logLevel": "info",
-  "publicUrl": "http://localhost:3000",
+  "publicUrl": "https://routerly.example.com",
   "channel": "current",
   "notifications": {
     "channels": [],
@@ -114,7 +116,7 @@ Global service configuration.
 | `host` | `string` | `"0.0.0.0"` | Bind address. Use `127.0.0.1` behind a reverse proxy |
 | `dashboardEnabled` | `boolean` | `true` | Enable or disable the web dashboard |
 | `logLevel` | `string` | `"info"` | Log verbosity: `"fatal"`, `"error"`, `"warn"`, `"info"`, `"debug"`, `"trace"` |
-| `publicUrl` | `string` | `"http://localhost:3000"` | Externally reachable URL, used for notification links |
+| `publicUrl` | `string` | not set | Address clients use to reach the gateway (connection snippets, MCP gateway endpoints, SSO and OAuth redirects). When not set, the snippets and gateway endpoints use the address the request reached Routerly on (honouring a reverse proxy's `X-Forwarded-Proto`/`X-Forwarded-Host`); SSO and OAuth redirects fall back to `http://localhost:3000`. `GET /api/settings` returns that detected address as `detectedUrl`. Installs before 0.6.2 stored `"http://localhost:3000"` by default: the service removes that exact value once at upgrade (`settings.json` backed up), any other value is kept |
 | `channel` | `string` | `"current"` | Update channel: `"latest"`, `"current"`, `"next"`, `"stable"`, `"develop"`, or a version tag such as `"v0.2.0"`. `"stable"` is a permanent channel with its own release pointer; a persisted value is never rewritten. Controls which GitHub Release the update checker compares against |
 | `notifications.channels` | `array` | `[]` | Notification channel objects. Each has `provider`, optional `name`, `id`, `events` (event patterns), `targets` (`{ roles, permissions, users }`), plus provider-specific fields. See [Notifications](../concepts/notifications.md) |
 | `notifications.notificationRules` | `array` | `[]` | Route event patterns to specific channel IDs: `{ events, channels }` |
@@ -201,7 +203,7 @@ Array of Router configurations: routers, Orchestrators, and Passthrough Routers 
 | `kind` | `string` | `"router"` \| `"orchestrator"` \| `"passthrough"`. Absent means `"router"` (every Router stored before this field existed) |
 | `timeoutMs` | `number` | Timeout per model attempt, in milliseconds: with streaming it bounds the wait for the first chunk, without streaming the wait for the whole response. Default `30000` for a new router; `0` disables it. The model `timeout` (default `60000`) still caps every call |
 | `policies` | `RoutingPolicy[]` | Routing policies; list position sets the policy weight (each `{ type, ...params }`); see [Concepts: Routing](../concepts/routing.md) |
-| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound, except on `kind: "orchestrator"` |
+| `rankingAlgorithm` | `string` | Optional. How policy results become the candidate order: `"default"` or `"decision-model"`. Absent means `"default"`. With `"decision-model"`, `rankingDecision` (`{ model, fallbackModelIds?, timeoutMs?, minConfidence? }`) names the decision model, its reserves and the confidence (0..1, default 0.5) below which the default algorithm ranks instead. Ignored while a routing profile is bound (an orchestrator never has one: `routingProfileId` is removed from orchestrators) |
 | `models` | `array` | Target models: `{ modelId, prompt? }` |
 | `candidates` | `array` | Only on `kind: "orchestrator"`: `{ routerId, limits? }` — other Routers this one forwards to, in priority order (index 0 = highest); no `weight` field |
 | `callConfig` | `object` | Optional [call configuration](../concepts/call-configuration.md) |
@@ -309,13 +311,14 @@ The service reads the file line by line and never loads it whole, so a large his
 
 ## data/tool-loop.json
 
-The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with. Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
+The memory of `keepModelInToolLoop` (see [Routing: same model during tool use](../concepts/routing.md#same-model-during-tool-use-keepmodelintoolloop)) and of the call settings' `fixedEffortPerTask` (see [Fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task)): for each turn of a tool-call loop, the model that answered its last round and the call decision it ran with (`model`, `call`, only with `keepModelInToolLoop`), and the effort of the task (`effort`: `low`, `medium`, `high`, or `null` for no effort; only with `fixedEffortPerTask`). Written atomically (temporary file, then rename), read once at start, each entry expires one hour after its last use. A missing or damaged file means no turn is remembered: the requests are routed again. The keys are a hash of the turn, not the text of the conversation. Mode 0600.
 
 ```json
 {
   "version": 1,
   "entries": {
-    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 }
+    "my-router:-:4fcb95...": { "model": "openai/gpt-4o", "call": null, "ts": 1796331111406 },
+    "my-router:-:9a01c2...": { "effort": "low", "ts": 1796331112480 }
   }
 }
 ```
@@ -334,6 +337,34 @@ For each router, the start of the last UTC hour for which [`budget.quota_consump
 
 ```json
 { "7c0e2c1a-...": "2026-12-05T10:00:00.000Z" }
+```
+
+---
+
+## data/provider-limits.json {#data-provider-limits}
+
+What the providers declared about each connection, so a restart neither calls an account that is stopped on a limit nor forgets the last quota readings:
+
+- `readings`: per connection id and window key (`unified-5h`, `unified-7d`, `requests`, ...), the last [quota header reading](./quota-sources.md): `unit`, `limit`, `used`, `resetsAt` and `readAt` (epoch milliseconds), and `modelId` for a model-family window (`unified-7d_opus`).
+- `pauses`: the running pauses whose end the provider declared, with `origin` `provider` (the provider's reset) or `retry-after`: `level` (`connection` or `model`), `id`, `until` (epoch milliseconds), `window`, `fault` (`rate-limit` or `quota`). Circuit breakers, model lockouts and the doubling pauses without provider data (`backoff`) are held in memory only.
+
+Only numbers, ids, window keys and times: no header, no credential, no content. Written with mode 0600.
+
+- Read once at start; a pause whose end passed while the service was down is dropped. Written through a temporary file and a rename, at most every 5 seconds when something changed, right after a [resilience reset](../cli/commands.md#routerly-resilience-reset) or a deleted connection, and when the service receives `SIGTERM` or `SIGINT`.
+- A reset removes the pause (not the readings): after a restart the account is called again. Deleting a connection removes its readings, its pause and the pauses of the models deleted with it.
+- A missing file is a normal start; an unreadable or damaged one is a start without saved limits, with a warning in the log.
+- `routerly mcp serve` neither reads nor writes it.
+
+```json
+{
+  "version": 1,
+  "readings": {
+    "acct-1": { "unified-7d": { "unit": "percent", "limit": 100, "used": 100, "resetsAt": 1796472000000, "readAt": 1796468400000 } }
+  },
+  "pauses": [
+    { "level": "connection", "id": "acct-1", "until": 1796472000000, "origin": "provider", "window": "unified-7d", "fault": "rate-limit" }
+  ]
+}
 ```
 
 ---

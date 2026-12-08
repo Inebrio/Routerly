@@ -59,6 +59,7 @@ import { UserEditPage } from './pages/UserEditPage';
 import { HelpPage } from './pages/HelpPage';
 import { ModelDiscoveryPage } from './pages/ModelDiscoveryPage';
 import { AuditPage } from './pages/AuditPage';
+import { AuditEntryPage } from './pages/AuditEntryPage';
 import { ConnectionsPage } from './pages/ConnectionsPage';
 import { ConnectionFormPage } from './pages/ConnectionFormPage';
 import { ConnectionDetailPage } from './pages/ConnectionDetailPage';
@@ -287,10 +288,9 @@ function LogsRedirect() {
   return <Navigate to={`/dashboard/usage?router=${id}`} replace />;
 }
 
-/** The old router Test tab: the Playground with the router preselected. */
+/** The old router Test tab: the Playground, which only ever runs with a token the user pastes. */
 function TestRedirect() {
-  const { id } = useParams<{ id: string }>();
-  return <Navigate to={`/dashboard/test?router=${id}`} replace />;
+  return <Navigate to="/dashboard/test" replace />;
 }
 
 export function __resetPermissionCheckForTests() {
@@ -778,6 +778,7 @@ const router = createBrowserRouter([
               { path: 'users/:userId', element: <UserEditPage /> },
               { path: 'roles', element: <RolesPage /> },
               { path: 'audit', element: <AuditPage /> },
+              { path: 'audit/:id', element: <AuditEntryPage /> },
               { path: 'about', element: <SettingsAboutTab /> },
             ],
           },

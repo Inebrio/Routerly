@@ -1,8 +1,11 @@
-import type { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import { discoverOAuthServerInfo } from '@modelcontextprotocol/sdk/client/auth.js';
 import { z } from 'zod';
 import { MCP_GATEWAY_SECRET_PREFIX, mcpCatalog, type McpGatewayConfig, type McpGatewaySecret, type McpGatewayView, type McpGatewaySecretView, type Limit, type McpServerConfig } from '@routerly/shared';
 import { readConfig, updateConfig } from '../config/loader.js';
+import { requestGatewayUrl } from '../../lib/public-url.js';
+
+type GatewayRequest = Pick<FastifyRequest, 'headers' | 'protocol'>;
 import { mcpCallsLimits } from '../budget/limit-schema.js';
 import { mintSecret } from '../tokens/tokens.js';
 import { validationFailedBody } from './schemas.js';
@@ -37,9 +40,9 @@ const secretBase = {
 const secretCreate = z.object(secretBase).partial({ expiresAt: true, scope: true, limits: true });
 const secretPatch = z.object(secretBase).partial().refine((b) => Object.keys(b).length > 0, 'At least one field must be provided');
 
-async function endpointOf(id: string): Promise<string> {
-  const base = ((await readConfig('settings')).publicUrl ?? '').replace(/\/+$/, '');
-  return `${base}/mcp/gateways/${id}`;
+/** Absolute endpoint: the configured publicUrl, else the origin of the request (ROUT-1282). */
+async function endpointOf(id: string, req: GatewayRequest): Promise<string> {
+  return `${(await requestGatewayUrl(req)).url}/mcp/gateways/${id}`;
 }
 
 /** The view carries no hash: secrets show name, snippet, dates and consumption. */
@@ -48,8 +51,8 @@ async function secretViews(secrets: McpGatewaySecret[]): Promise<McpGatewaySecre
   return secrets.map(({ secretHash: _h, ...s }) => ({ ...s, usage: usage.get(s.id) ?? [] }));
 }
 
-export async function gatewayView(g: McpGatewayConfig): Promise<McpGatewayView> {
-  return { ...g, secrets: await secretViews(g.secrets), endpoint: await endpointOf(g.id) };
+export async function gatewayView(g: McpGatewayConfig, req: GatewayRequest): Promise<McpGatewayView> {
+  return { ...g, secrets: await secretViews(g.secrets), endpoint: await endpointOf(g.id, req) };
 }
 
 /** Every exposed tool must be switched on at its server. Returns the first offending field. */
@@ -71,14 +74,14 @@ const OPEN_MSG = 'Open access lets anyone who reaches this endpoint call the exp
 export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/mcp-gateways', async (req, reply) => {
     if (!requirePerm(req, 'mcpgw:read', reply)) return;
-    return reply.send(await Promise.all((await readConfig('mcpGateways')).map(gatewayView)));
+    return reply.send(await Promise.all((await readConfig('mcpGateways')).map((g) => gatewayView(g, req))));
   });
 
   fastify.get<{ Params: { id: string } }>('/api/mcp-gateways/:id', async (req, reply) => {
     if (!requirePerm(req, 'mcpgw:read', reply)) return;
     const g = (await readConfig('mcpGateways')).find((x) => x.id === req.params.id);
     if (!g) return reply.status(404).send(notFound(req.params.id));
-    return reply.send(await gatewayView(g));
+    return reply.send(await gatewayView(g, req));
   });
 
   fastify.post('/api/mcp-gateways', async (req, reply) => {
@@ -96,7 +99,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     if (exists) return reply.status(409).send(err('mcp_gateway_exists', `MCP gateway "${b.id}" already exists`));
     audit(req, 'mcp-gateway:create', 'success', { id: gw.id, access });
     if (access === 'open') audit(req, 'mcp-gateway:access', 'success', { id: gw.id, from: null, to: 'open', warning: 'anonymous access' });
-    return reply.status(201).send(await gatewayView(gw));
+    return reply.status(201).send(await gatewayView(gw, req));
   });
 
   fastify.put<{ Params: { id: string } }>('/api/mcp-gateways/:id', async (req, reply) => {
@@ -115,7 +118,7 @@ export const mcpGatewaysRoutes: FastifyPluginAsync = async (fastify) => {
     await updateConfig('mcpGateways', (all) => all.map((g) => (g.id === current.id ? (next = { ...g, ...(b as Partial<McpGatewayConfig>) }) : g)));
     audit(req, 'mcp-gateway:update', 'success', { id: next.id, fields: Object.keys(b), ...(b.exposes ? { exposes: Object.fromEntries(Object.entries(b.exposes).map(([k, v]) => [k, v.length])) } : {}) });
     if (b.access && b.access !== current.access) audit(req, 'mcp-gateway:access', 'success', { id: next.id, from: current.access, to: b.access, ...(b.access === 'open' ? { warning: 'anonymous access' } : {}) });
-    return reply.send(await gatewayView(next));
+    return reply.send(await gatewayView(next, req));
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/mcp-gateways/:id', async (req, reply) => {

@@ -7,6 +7,7 @@
  */
 
 import type { OptimizerId } from './optimizers.js';
+import type { UsageAlertsReadout } from './quota-consumption.js';
 
 export const REQUEST_TYPES = ['chat', 'completion', 'embedding', 'rerank', 'image', 'audio'] as const;
 
@@ -213,6 +214,61 @@ export interface CacheSwitchSummary {
   cost: number | null;
   /** Switches with tokens known but no price tracked for the model, so no cost. */
   unpricedSwitches: number;
+}
+
+/**
+ * Prompt-cache and quota measures over a filtered set of usage records (ROUT-1259), computed once in
+ * `modules/usage/cache-metrics.ts` for the API, CLI, MCP, dashboard and alerts. A ratio with nothing to
+ * divide is null, never 0; the calls a measure leaves out are counted beside it.
+ */
+export interface CacheQuotaMetrics {
+  /** Cache reads / input tokens over the answered client calls that reported cache data. */
+  hitRate: number | null;
+  /** Answered client calls without cache data, outside `hitRate`. */
+  callsWithoutCacheData: number;
+  /** Client requests (distinct traceIds of answered client calls). */
+  requests: number;
+  /** Answered client calls without a traceId (older records), outside the two per-request ratios. */
+  requestsWithoutTrace: number;
+  /** Cache write tokens / requests whose provider reported cache writes. */
+  cacheWriteTokensPerMessage: number | null;
+  /** Requests whose provider reported cache writes: the base of `cacheWriteTokensPerMessage`. */
+  requestsWithCacheWrites: number;
+  /** Tasks (distinct taskIds of answered client calls). */
+  tasks: number;
+  /** Answered client calls without a taskId. */
+  callsWithoutTask: number;
+  /** Average model changes between consecutive answered calls of the same task. */
+  modelSwitchesPerTask: number | null;
+  /** Routing calls / client requests, joined on the traceId. */
+  routingCallsPerRequest: number | null;
+  /** Routing calls without a traceId, not attributable to a request. */
+  routingCallsWithoutTrace: number;
+  /** Calls served by a quota model. */
+  quotaCalls: number;
+  /** Weighted quota tokens of the period; null when no call could be weighted. */
+  quotaTokens: number | null;
+  /** Weighted quota tokens of the last 60 minutes, whatever the period. */
+  quotaTokensLastHour: number | null;
+  /** The UTC hour of the period with the most quota tokens (the earliest on a tie). */
+  quotaTokensPeakHour: { hour: string; tokens: number } | null;
+  /** Share of the connection's quota tokens; null for callers that cannot see every router, and on the total. */
+  quotaShare: number | null;
+  /** Quota calls left out because a component with tokens has no weight and no price. */
+  unweightedCalls: number;
+  /** Quota calls left out because the provider reported no token counts. */
+  unknownTokenCalls: number;
+  /** Calls left out because their model or connection no longer exists. */
+  unclassifiedCalls: number;
+}
+
+/** The `cacheQuota` block of GET /api/usage?cacheQuota=1 (ROUT-1259). */
+export interface CacheQuotaSummary {
+  total: CacheQuotaMetrics;
+  byRouter: Record<string, CacheQuotaMetrics>;
+  byModel: Record<string, CacheQuotaMetrics>;
+  /** State of the routers' consumption alerts over the last 60 minutes (ROUT-1275); absent outside the API route. */
+  usageAlerts?: UsageAlertsReadout;
 }
 
 /**

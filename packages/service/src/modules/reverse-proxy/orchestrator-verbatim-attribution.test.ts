@@ -105,7 +105,7 @@ describe.each(['anthropic', 'anthropic-oauth'] as const)('%s verbatim through an
 
 describe('failures keep the attribution (AC3)', () => {
   // A transient upstream status exhausts the candidates: the client gets a retriable answer (ROUT-1002).
-  it.each([['mock-500', 503], ['mock-429', 429]] as const)('upstream %s is recorded on the candidate', async (mode, status) => {
+  it.each([['mock-500', 503, 500], ['mock-503', 503, 503], ['mock-429', 429, 429]] as const)('upstream %s is recorded on the candidate with its HTTP status (ROUT-1098)', async (mode, status, errorStatus) => {
     const m = model('anthropic', { mode })
     const a = router([m]); const o = orchestratorOf([a])
     await seed([a, o], [m])
@@ -113,7 +113,7 @@ describe('failures keep the attribution (AC3)', () => {
     expect((await call(o)).statusCode).toBe(status)
 
     const [rec] = await records(1, a, o)
-    expect(rec).toMatchObject({ routerId: a.id, orchestratorId: o.id, tokenId: o.tokens[0]!.id, outcome: 'error' })
+    expect(rec).toMatchObject({ routerId: a.id, orchestratorId: o.id, tokenId: o.tokens[0]!.id, outcome: 'error', errorStatus })
   })
 
   it('an unreachable provider is recorded on the candidate', async () => {
@@ -360,5 +360,25 @@ describe('who can read the record (AC8)', () => {
     expect(seenByO.statusCode).toBe(200)
     expect(seenByO.body).not.toContain(rec!.id)
     expect((await read('blind')).statusCode).toBe(403)
+  })
+})
+
+// ROUT-947: a policy refusal by a candidate's model follows that candidate's "switch model on moderation refusal".
+describe('moderation refusal of a candidate through an orchestrator (ROUT-947)', () => {
+  it.each([false, true])('switch on=%s: the next candidate answers only when the switch is on', async (on) => {
+    const refusing = model('anthropic', { mode: 'mock-refuse' }); const good = model('anthropic')
+    const a = router([refusing], { moderationFallback: on }); const b = router([good]); const o = orchestratorOf([a, b])
+    await seed([a, b, o], [refusing, good])
+
+    const res = await call(o)
+
+    if (on) {
+      expect(res.statusCode).toBe(200)
+      expect((await records(2, a, b, o)).map((r) => [r.routerId, r.outcome])).toEqual([[a.id, 'error'], [b.id, 'success']])
+    } else {
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error.message).toContain('Content filtered by policy')
+      expect((await records(1, a, b, o)).map((r) => [r.routerId, r.outcome])).toEqual([[a.id, 'error']])
+    }
   })
 })

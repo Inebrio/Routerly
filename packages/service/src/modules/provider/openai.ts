@@ -26,7 +26,7 @@ interface ResponsesRoute {
   key: string;
   learned: Set<string>;
   payload: Record<string, unknown>;
-  /** The `reasoning_effort` on the chat body is Routerly's own default, not a choice of the client or router. */
+  /** The `reasoning_effort` on the chat body is Routerly's own (ROUT-1127), not what the client or router asked. */
   ownDefault: boolean;
 }
 
@@ -101,14 +101,15 @@ export class OpenAIAdapter implements ProviderAdapter {
   // Strip reasoning-model-only params when forwarding to non-o-series models.
   // The model's declared capabilities.reasoningEffort wins over the built-in id list (true = forward, false = strip);
   // undeclared keeps the id-based default, so existing configs behave as before.
-  private normalizeForModel(req: ChatCompletionRequest, upstreamModel: string, model?: ModelConfig): Record<string, unknown> {
+  // `none` set by the tools-effort rule (ROUT-1127) is kept even when the model is declared without an effort: it is what makes the call work.
+  private normalizeForModel(req: ChatCompletionRequest, upstreamModel: string, model?: ModelConfig, keepNone = false): Record<string, unknown> {
     const { input: _input, ...normalized } = this.normalizeTokenLimit(req, upstreamModel) as Record<string, unknown>;
     // Parameters the catalog says this model rejects (e.g. temperature on gpt-5-mini).
     for (const p of model?.catalogDefaults?.stripParams ?? []) delete normalized[p];
     if (!(model?.capabilities?.reasoningEffort ?? isReasoningModel(upstreamModel))) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { reasoning_effort, reasoning_summary, ...safe } = normalized;
-      return safe;
+      return keepNone && reasoning_effort === 'none' && !model?.catalogDefaults?.stripParams?.includes('reasoning_effort') ? { ...safe, reasoning_effort } : safe;
     }
     return normalized;
   }
@@ -127,31 +128,24 @@ export class OpenAIAdapter implements ProviderAdapter {
 
   /**
    * The chat body to send and, for a provider whose profile allows it, the `/v1/responses` call to fall back to.
-   * The tools default is decided here because only here the router's effort is known.
+   * The effort of a call with tools was already decided by the compat seam (`opts.effortAdjusted`, ROUT-1127).
    */
   private prepare(request: ChatCompletionRequest, upstreamModel: string, model: ModelConfig, opts?: CallOptions): { body: Record<string, unknown>; route?: ResponsesRoute } {
-    let body = this.withCallSettings(this.normalizeForModel(request, upstreamModel, model), opts);
+    const adj = opts?.effortAdjusted;
+    const body = this.withCallSettings(this.normalizeForModel(request, upstreamModel, model, adj?.sent === 'none'), opts);
     const profile = getCompatProfile(model.provider, model.endpoint);
     const tools = Array.isArray(body.tools) ? (body.tools as Array<{ type?: string }>) : [];
-    if (!profile || !tools.length) return { body };
+    if (!profile?.responsesFallback || !tools.some((t) => t?.type === 'function')) return { body };
 
-    const td = profile.toolsDefaults;
-    const ownDefault = !!td
-      && body.reasoning_effort === undefined
-      && new RegExp(td.modelPattern).test(upstreamModel)
-      && !td.unlessClientFields.some((f) => request[f] !== undefined)
-      && (model.capabilities?.reasoningEffort ?? isReasoningModel(upstreamModel))
-      && !model.catalogDefaults?.stripParams?.includes('reasoning_effort');
-    if (ownDefault) body = { ...body, ...td.set };
-
-    if (!profile.responsesFallback || !tools.some((t) => t?.type === 'function')) return { body };
     const effort = body.reasoning_effort ?? (body.reasoning as { effort?: unknown } | undefined)?.effort;
+    // Routerly's own `none` (the model takes no effort with tools): the fallback asks for what was requested, not for the `none`.
+    const ownDefault = adj?.sent === 'none' && effort === 'none';
     // `none` chosen by the client or router stays on chat: the provider's answer to it is theirs to see.
     if (!ownDefault && effort === 'none') return { body };
-    const asked = ownDefault ? { ...body, reasoning_effort: undefined } : body;
+    const asked = ownDefault ? { ...body, reasoning_effort: adj?.requested } : body;
     const payload = chatToResponsesPayload({ ...asked, model: upstreamModel });
     if (!payload) return { body };
-    const learned = ownDefault || effort === undefined ? RESPONSES_LEARNED.bare : RESPONSES_LEARNED.effort;
+    const learned = (ownDefault ? adj?.requested : effort) === undefined ? RESPONSES_LEARNED.bare : RESPONSES_LEARNED.effort;
     return { body, route: { key: `${model.endpoint ?? ''}|${upstreamModel}`, learned, payload, ownDefault } };
   }
 

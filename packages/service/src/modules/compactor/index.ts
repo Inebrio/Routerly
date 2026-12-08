@@ -12,6 +12,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { hasLaterCandidate } from '../reverse-proxy/candidate-loop.js'
+import { auxiliaryRuleApplies } from '../routing/auxiliary-request.js'
 import { estimateInputTokens } from '../routing/request-content.js'
 import { dropRestoredPrefix, restoreSentPrefix } from '../optimizers/cache-prefix.js'
 import { POLICIES } from './policies/index.js'
@@ -121,6 +122,7 @@ export const compactorApply: Processor<ProxyContext> = {
     if (ctx.result) return
     // A router reached through an orchestrator is ctx.router here (forwardToRouter swaps it). Passthrough and the orchestrator's own level are untouched.
     if ((ctx.router.kind ?? 'router') !== 'router') return
+    if (auxiliaryRuleApplies(ctx)) return // an accessory request under the router's rule is sent as it is (ROUT-1221)
     const attempt = ctx.attempt // budget.upstream drops it when the candidate is over budget
     if (!attempt) return
 
@@ -158,8 +160,8 @@ export const compactorApply: Processor<ProxyContext> = {
       }
     }
 
-    const skip = (): { outcome: 'skipped' | 'unchecked'; reason: string } => {
-      if (!hasLaterCandidate(ctx)) return { outcome: 'unchecked', reason: 'last-candidate' }
+    const skip = async (): Promise<{ outcome: 'skipped' | 'unchecked'; reason: string }> => {
+      if (!(await hasLaterCandidate(ctx))) return { outcome: 'unchecked', reason: 'last-candidate' }
       ctx.skipAttempt = 'exceeds-context-window'
       return { outcome: 'skipped', reason: 'exceeds-context-window' }
     }
@@ -174,7 +176,7 @@ export const compactorApply: Processor<ProxyContext> = {
         if (cfg?.contextCheck === false) {
           outcome = 'target-missed'
           reason = 'over-window'
-        } else ({ outcome, reason } = skip())
+        } else ({ outcome, reason } = await skip())
       } else if (after > target!) {
         outcome = 'target-missed'
       } else {
@@ -187,7 +189,7 @@ export const compactorApply: Processor<ProxyContext> = {
       reason = 'no-context-window'
     } else if (estimatedTokens <= contextWindow) {
       outcome = 'fits'
-    } else ({ outcome, reason } = skip())
+    } else ({ outcome, reason } = await skip())
 
     // A skipped attempt sends nothing: no provider cache is rewritten.
     const cacheRewrite = applied && hasPromptCache && outcome !== 'skipped'

@@ -6,6 +6,7 @@ import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
 import {
   listModelsTool,
   getModelInstanceTool,
+  testModelTool,
   routePreviewTool,
   usageSummaryTool,
   getCallTool,
@@ -14,15 +15,18 @@ import {
   modelHealthTool,
   listRoutersTool,
   getRouterTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setRoutingModelsTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, toggleModelTool } from './tools/write.js'
-import { listRequestsTool, getRequestTool } from './tools/requests.js'
-import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool } from './tools/config.js'
+import { createRouterTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setQuotaWeightsTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
+import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
   listModelsTool,
   getModelInstanceTool,
+  testModelTool,
   routePreviewTool,
   usageSummaryTool,
   getCallTool,
@@ -37,17 +41,34 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   listConnectionsTool,
   getQuotaConsumptionTool,
   listRequestsTool,
+  listErrorsTool,
   getRequestTool,
   createRouterTokenTool,
-  toggleModelTool,
   reorderRouterModelsTool,
   setRouterQuotaLastResortTool,
+  setRouterFixedEffortTool,
   setConnectionQuotaCostTool,
+  setQuotaWeightsTool,
+  setModelKindTool,
   setRouterQuotaConsumptionAlertTool,
+  setUsageAlertsTool,
   getRouterCacheSettingsTool,
   setRouterCacheSettingsTool,
+  setAuxiliaryRequestsTool,
   getRouterRoutingTool,
   setRoutingModelsTool,
+  setSummaryFallbackModelsTool,
+  setInertiaPolicyTool,
+  updateRouterConfigTool,
+  listConfigChangesTool,
+  revertConfigChangeTool,
+  getSettingsTool,
+  updateSettingsTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
+  setProfilePolicyTool,
+  setRouterProfilesTool,
+  updateProfileTool,
 ]
 
 /**

@@ -11,7 +11,9 @@ import { MultiSelect } from '../components/MultiSelect';
 import { CallsList } from '../components/CallsList';
 import { Pagination } from '../components/Pagination';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../components/DateRangePicker';
+import { UsageBreakdownSection, type BreakdownView } from '../components/UsageBreakdownSection';
 import { QuotaConsumptionSection } from '../components/QuotaConsumptionSection';
+import { CacheQuotaSection } from '../components/CacheQuotaSection';
 import { CostCard, SavingsCard, TokensCard, savingsSeriesData, type SavingsMetric } from '../components/savings';
 import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
@@ -79,6 +81,7 @@ export function UsagePage() {
   const apiCallType = callTypeFilter === 'mcp' ? 'all' : callTypeFilter;
   const [requestTypeFilter, setRequestTypeFilter] = useFilterState<'all' | RequestType>({ key: 'usage-filters-requestType', defaultValue: 'all' });
   const [auxiliaryFilter, setAuxiliaryFilter] = useFilterState<AuxiliaryFilter>({ key: 'usage-filters-auxiliary', defaultValue: 'all' });
+  const [statusFilter, setStatusFilter]     = useFilterState<'all' | '429' | '400' | '503' | 'unknown'>({ key: 'usage-filters-http-status', defaultValue: 'all' });
   const [outcomeFilter, setOutcomeFilter]   = useFilterState<'all' | 'success' | 'error' | 'blocked'>({ key: 'usage-filters-outcome', defaultValue: 'all' });
   // Calls that moved their conversation to another model and rewrote its cached context (ROUT-1108).
   const [cacheSwitchFilter, setCacheSwitchFilter] = useFilterState<'all' | 'switch'>({ key: 'usage-filters-cacheSwitch', defaultValue: 'all' });
@@ -99,6 +102,8 @@ export function UsagePage() {
   // while the page was really polling every 2s.
   const [liveMode, setLiveMode]         = useFilterState<boolean>({ key: 'usage-filters-liveMode', defaultValue: true });
   const [refreshing, setRefreshing]     = useState(false);
+  const [breakdownView, setBreakdownView] = useFilterState<BreakdownView>({ key: 'usage-filters-breakdownView', defaultValue: 'model' });
+  const [breakdownCompare, setBreakdownCompare] = useFilterState<boolean>({ key: 'usage-filters-breakdownCompare', defaultValue: false });
   const [modelSortKey, setModelSortKey] = useFilterState<ModelSortKey>({ key: 'usage-filters-modelSortKey', defaultValue: 'rank' });
   const [modelSortDir, setModelSortDir] = useFilterState<SortDir>({ key: 'usage-filters-modelSortDir', defaultValue: 'asc' });
   // A gateway with many models makes this ranking longer than the page: it opens
@@ -168,10 +173,12 @@ export function UsagePage() {
       requestType: requestTypeFilter,
       auxiliary: auxiliaryFilter,
       outcome: outcomeFilter,
+      status: statusFilter,
       cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
       tag: tagFilter.trim(),
+      cacheQuota: true,
     })
       .then(data => {
         setStats(data);
@@ -183,7 +190,7 @@ export function UsagePage() {
         setFetchError(msg);
         console.error('Failed to load usage stats:', msg);
       });
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   // Window of the quota consumption section: a recent preset is re-read on every fetch, as above.
   const resolveWindow = useCallback(() => {
@@ -234,6 +241,7 @@ export function UsagePage() {
       requestType: requestTypeFilter,
       auxiliary: auxiliaryFilter,
       outcome: outcomeFilter,
+      status: statusFilter,
       cacheSwitch: cacheSwitchFilter === 'switch',
       sessionId: sessionId.trim(),
       endUserId: endUserId.trim(),
@@ -243,7 +251,7 @@ export function UsagePage() {
     })
       .then(setSavingsStats)
       .catch(() => setSavingsStats(null));
-  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
+  }, [dateRange, routerIds, modelIds, tokenIds, callTypeFilter, requestTypeFilter, auxiliaryFilter, outcomeFilter, statusFilter, cacheSwitchFilter, sessionId, endUserId, tagFilter]);
 
   const savingsData = useMemo(() => savingsSeriesData(savingsStats?.series), [savingsStats]);
 
@@ -296,7 +304,7 @@ export function UsagePage() {
   }, [routers, routerIds]);
 
 
-  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
+  const hasActiveFilters = routerIds.length > 0 || modelIds.length > 0 || tokenIds.length > 0 || callTypeFilter !== 'all' || requestTypeFilter !== 'all' || auxiliaryFilter !== 'all' || outcomeFilter !== 'all' || statusFilter !== 'all' || cacheSwitchFilter !== 'all' || sessionId !== '' || endUserId !== '' || tagFilter !== '';
   const hasReset = hasActiveFilters;
   const routerNames = useMemo(() => Object.fromEntries(routers.map(r => [r.id, r.name])), [routers]);
 
@@ -574,6 +582,18 @@ export function UsagePage() {
               </div>
             </div>
 
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }} data-testid="http-status-filter">
+              <FilterLabel>{t('usage.page.filters.httpStatus')}</FilterLabel>
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                {(['all', '429', '400', '503', 'unknown'] as const).map(f => (
+                  <button key={f} className={`btn btn-sm ${statusFilter === f ? 'btn-primary' : 'btn-secondary'}`}
+                    aria-pressed={statusFilter === f} onClick={() => setStatusFilter(f)}>
+                    {f === 'all' ? t('usage.page.filters.all') : f === 'unknown' ? t('usage.page.filters.httpStatusUnknown') : f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
               <FilterLabel>{t('usage.page.filters.cacheSwitch')}</FilterLabel>
               <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
@@ -612,7 +632,7 @@ export function UsagePage() {
                 <button className="btn btn-sm btn-secondary"
                   onClick={() => {
                     setRouterIds([]); setTokenIds([]); setSessionId(''); setEndUserId('');
-                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setAuxiliaryFilter('all'); setOutcomeFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
+                    setModelIds([]); setCallTypeFilter('all'); setRequestTypeFilter('all'); setAuxiliaryFilter('all'); setOutcomeFilter('all'); setStatusFilter('all'); setCacheSwitchFilter('all'); setTagFilter('');
                   }}>
                   {t('usage.page.filters.resetFilters')}
                 </button>
@@ -721,7 +741,15 @@ export function UsagePage() {
               />
             )}
 
-            {/* Per-model table — enriched with performance columns + Rank */}
+            {/* Cache and quota of the filtered window (ROUT-1259). Every router filtered and passthrough: nothing is measured. */}
+            {stats.cacheQuota && <CacheQuotaSection summary={stats.cacheQuota} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})}
+              {...(routerIds.length === 1 ? { routerId: routerIds[0]! } : {})} passthrough={routerIds.length > 0 && routerIds.every(id => routers.find(r => r.id === id)?.kind === 'passthrough')} />}
+
+            {/* Ranking by model, token or router (ROUT-1101); the model view keeps the table with performance columns + Rank. */}
+            <UsageBreakdownSection view={breakdownView} onView={setBreakdownView} compare={breakdownCompare} onCompare={setBreakdownCompare}
+              resolveWindow={resolveWindow} routers={routers} deletedModelIds={deletedModelIds} refreshKey={quotaRefresh} pollInterval={pollInterval}
+              filters={{ routerIds, modelIds, tokenIds, callType: apiCallType, requestType: requestTypeFilter, auxiliary: auxiliaryFilter,
+                outcome: outcomeFilter, cacheSwitch: cacheSwitchFilter === 'switch', sessionId: sessionId.trim(), endUserId: endUserId.trim(), tag: tagFilter.trim() }}>
             {sortedModelRows.length > 0 && (() => {
               const modelPages = Math.ceil(sortedModelRows.length / MODEL_ROWS_PER_PAGE);
               const currentPage = Math.min(modelPage, modelPages);
@@ -774,7 +802,14 @@ export function UsagePage() {
                             </td>
                             <td style={{ color: 'var(--text-secondary)' }}>{providerLabel(provider)}</td>
                             <td style={{ textAlign: 'right' }}>{v.calls}</td>
-                            <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'inherit' }}>{v.errors}</td>
+                            <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'inherit' }}>
+                              {v.errors}
+                              {v.errors > 0 && (
+                                <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }} data-testid="errors-by-status">
+                                  {Object.entries(v.errorsByStatus ?? {}).map(([s, n]) => `${s === 'unknown' ? t('usage.page.filters.httpStatusUnknown') : s}×${n}`).join(' ')}
+                                </div>
+                              )}
+                            </td>
                             <td style={{ textAlign: 'right' }}>{(successRate * 100).toFixed(1)}%</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.avgLatencyMs)} ms</td>
                             <td style={{ textAlign: 'right' }}>{Math.round(v.p95LatencyMs)} ms</td>
@@ -793,6 +828,7 @@ export function UsagePage() {
                 </div>
               );
             })()}
+            </UsageBreakdownSection>
 
             {/* Token consumption on quota models (ROUT-1062): router and token filters apply, model and call filters do not. */}
             <QuotaConsumptionSection resolveWindow={resolveWindow} routerIds={routerIds} tokenIds={tokenIds} routers={routers}
@@ -807,7 +843,7 @@ export function UsagePage() {
             <CallsList
               dateRange={dateRange} routerIds={routerIds} modelIds={modelIds} tokenIds={tokenIds} sessionId={sessionId} endUserId={endUserId}
               requestType={requestTypeFilter} auxiliary={auxiliaryFilter} cacheSwitch={cacheSwitchFilter === 'switch'} tag={tagFilter}
-              kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter}
+              kind={callTypeFilter === 'completion' ? 'attempt' : callTypeFilter} outcome={outcomeFilter} status={statusFilter}
               routerNames={routerNames} live={liveMode} refreshKey={listRefresh} />
           </>
         )}

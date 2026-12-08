@@ -111,6 +111,10 @@ range, and **All time**, which is the default here since an experiment is
 usually read over its whole history. The counter on the left shows how many
 calls the window measured.
 
+Only completion calls made with the **experiment token** are counted. Calls
+made with a router token, even the token of a router that is one of the
+variants, are not part of the experiment; the line above the table says so.
+
 The table carries the whole comparison. The better figure of each pair is
 highlighted (cheaper per call, faster, higher judge score) and the percentage
 under a value is its distance from the best arm.
@@ -137,6 +141,12 @@ fewer than two comparable values highlights nothing. Under every other value
 of those three columns a percentage reads its distance from the best variant,
 so a losing arm says how much it loses by.
 
+A variant with no call in the window shows `—` in **Tokens in / out**,
+**Cost**, **Cost / call**, **Avg latency**, **p95** and **TTFT**, and carries
+no percentage gap: nothing was measured, and a zero would read as a result.
+**Calls** and **Errors** show `0`. **Judge score** keeps the running average
+described below, or `—` when nothing was judged.
+
 :::note the judge score ignores the window
 The judge keeps a running average per variant on the experiment itself, not a
 score attached to each call, so **Judge score** and its call count cover the
@@ -146,8 +156,25 @@ higher than the calls measured in a narrow window.
 :::
 
 While any variant is below the minimum, a line above the table reads "Not
-conclusive yet" and names the threshold. With no calls in the window at all,
-the tab shows an empty state pointing at the experiment token.
+conclusive yet" and names the threshold.
+
+With no calls measured in the window, the table is replaced by an empty state
+that explains the counting rule above and offers the next step:
+
+- when the window is narrower than the whole history, **Show all time**
+  reloads the metrics over every call;
+- when it already covers the whole history, **Open the experiment token**
+  leads to the [Token tab](#token-tab), the token clients must use.
+
+If the experiment has records the comparison does not count (the API's
+`uncountedRecords`: embeddings, audio, images, rerank, internal routing and
+guardrail calls, or records with no variant), a note under the explanation
+says how many. The CLI (`routerly experiments metrics`) prints the same rule
+and the same count.
+
+![Metrics tab with no calls measured: counting rule, uncounted records and the next step](../assets/screenshot-experiment-metrics-empty.png)
+
+An experiment without variants keeps its one-line empty state.
 
 ### Token tab
 

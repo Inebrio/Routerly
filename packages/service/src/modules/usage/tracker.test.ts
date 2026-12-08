@@ -26,6 +26,18 @@ function makeModel(id = 'm1') {
 }
 
 describe('trackUsage', () => {
+  it('stores errorStatus on a failed call only, absent otherwise (ROUT-1098)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    const base = { token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 0, outputTokens: 0, latencyMs: 1 }
+    await trackUsage({ ...base, outcome: 'error', errorStatus: 429 })
+    await trackUsage({ ...base, outcome: 'error' })
+    await trackUsage({ ...base, outcome: 'success', errorStatus: 429 })
+    const [failed, unknown, ok] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+    expect(failed!.errorStatus).toBe(429)
+    expect(unknown).not.toHaveProperty('errorStatus')
+    expect(ok).not.toHaveProperty('errorStatus')
+  })
+
   it('calls appendUsageRecord with correct fields', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined,

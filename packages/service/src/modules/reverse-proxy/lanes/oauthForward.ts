@@ -4,7 +4,7 @@ import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/sha
 import { protocolError, retryAfterHeaders, upstreamErrorBodyFor } from '../../../lib/protocol-errors.js';
 import { buildUpstreamUrl, WEB_RESPONSE_HEADERS } from '../../api-reverse-proxy/passthrough.js';
 import { trackUsage } from '../../usage/tracker.js';
-import { recordQuotaFromHeaders } from '../../budget/provider-quota.js';
+import { recordQuotaFromHeaders, withQuotaPause, pauseContext } from '../../budget/provider-quota.js';
 import { createUsageTap, type TappedUsage } from './usageTap.js';
 import { readCacheUsage } from '../../../lib/cache-usage.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
@@ -24,8 +24,13 @@ function refusalFault(ok: boolean, status: number, body: unknown) {
 }
 
 /** Breaker/event bookkeeping shared with the adapter lane: success closes it, a 429/5xx/401 or network fault feeds it. */
-function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown): { moderationRefusal?: true } {
-  const fault = ok ? undefined : classifyUpstreamError(err ?? new Error(`Upstream returned ${status}`), status !== undefined ? { status, body } : undefined);
+function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogger, ok: boolean, err?: unknown, status?: number, body?: unknown, headers?: Headers): { moderationRefusal?: true } {
+  const upstreamHeaders = headers ? Object.fromEntries(headers.entries()) : undefined;
+  const fault = ok ? undefined : withQuotaPause(
+    classifyUpstreamError(err ?? new Error(`Upstream returned ${status}`), status !== undefined ? { status, body, ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) } : undefined),
+    upstreamHeaders,
+    pauseContext(model),
+  );
   handleProviderResult(model, ok, fault, routerId, log);
   return fault?.category === 'content-safety' ? { moderationRefusal: true } : {};
 }
@@ -72,7 +77,8 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
     },
-    ...(u.text ? { content: { responseText: u.text } } : {}),
+    // Dropped by publishTrace unless the router opted in.
+    ...(u.response ? { content: { ...(u.text ? { responseText: u.text } : {}), responseJSON: u.response, ...(u.chunks ? { chunks: u.chunks } : {}), ...(u.chunksTotal ? { chunksTotal: u.chunksTotal } : {}) } } : {}),
   });
 }
 
@@ -257,7 +263,7 @@ export async function forwardAnthropicOAuth(
     return failure;
   }
 
-  recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers);
+  recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers, model.id);
   request.log.info(
     {
       oauth: true,
@@ -276,7 +282,7 @@ export async function forwardAnthropicOAuth(
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
-    const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
+    const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody, upstream.headers);
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
@@ -286,6 +292,7 @@ export async function forwardAnthropicOAuth(
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
+      ...(upstream.ok ? {} : { errorStatus: upstream.status }),
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
@@ -311,7 +318,7 @@ export async function forwardAnthropicOAuth(
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
     reply.send(
       (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true)),
+        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
     );
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
@@ -376,7 +383,7 @@ export async function forwardAnthropicApiKey(
     return failure;
   }
 
-  recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers);
+  recordQuotaFromHeaders((model as { connectionId?: string }).connectionId, upstream.headers, model.id);
   request.log.info(
     { provider: model.provider, modelId: model.id, path: url, upstreamHost: new URL(targetUrl).host, status: upstream.status, routerId: attribution.routerId },
     'api-key pass-through',
@@ -387,7 +394,7 @@ export async function forwardAnthropicApiKey(
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
     emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
-    const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody);
+    const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody, upstream.headers);
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
@@ -397,6 +404,7 @@ export async function forwardAnthropicApiKey(
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
+      ...(upstream.ok ? {} : { errorStatus: upstream.status }),
       ...(callSettings ? { callConfig: callSettings } : {}),
       ...(u.stopReason !== undefined ? { stopReason: u.stopReason } : {}),
       ...(u.toolCalls !== undefined ? { toolCalls: u.toolCalls } : {}),
@@ -439,7 +447,7 @@ export async function forwardAnthropicApiKey(
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
     reply.send(
       (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true)),
+        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
     );
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;

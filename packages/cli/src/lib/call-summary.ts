@@ -1,5 +1,6 @@
 import type { CallSummary } from '@routerly/shared';
 import { fmtUsd } from './fmt.js';
+import { effortReasonText, skipReasonText } from './call-config.js';
 
 const n = (v: number | null | undefined): string => (v == null ? 'n/a' : v.toLocaleString());
 const usd = (v: number | null | undefined): string => (v == null ? 'unknown' : `${fmtUsd(v, 6)} USD`);
@@ -25,8 +26,9 @@ export function callSummaryLines(s: CallSummary): string[] {
   const asked = [q.effort && `effort ${q.effort}`, q.verbosity && `verbosity ${q.verbosity}`, q.maxOutputTokens != null && `max output ${q.maxOutputTokens}`, q.thinking && `thinking ${q.thinking}`].filter(Boolean);
   out.push(`  Settings asked: ${asked.length > 0 ? asked.join(', ') : 'none'}`);
   out.push('Decision');
-  out.push(`  Served by ${d.servedModel}${d.changed === true ? ' (changed by the router)' : d.changed === false ? '' : ' (change unknown)'}; reason: ${d.reason}${d.decisivePolicy ? ` (${d.decisivePolicy.type}, weight ${d.decisivePolicy.weight}, advantage ${d.decisivePolicy.advantage})` : ''}${d.tie ? `, tie between ${d.tie.models.join(', ')}` : ''}`);
-  out.push(`  Attempts ${d.attempts}${d.tier ? `, tier ${d.tier}` : ''}${d.applied ? `, applied ${Object.entries(d.applied).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${d.skipped ? `, skipped ${d.skipped.map((x) => `${x.setting} (${x.reason})`).join(', ')}` : ''}`);
+  if (d.reason === 'not_served') out.push(`  Not served: Routerly refused the call before calling any model${s.response.error ? ` (${s.response.error})` : ''}`);
+  else out.push(`  Served by ${d.servedModel}${d.changed === true ? ' (changed by the router)' : d.changed === false ? '' : ' (change unknown)'}; reason: ${d.reason}${d.decisivePolicy ? ` (${d.decisivePolicy.type}, weight ${d.decisivePolicy.weight}, advantage ${d.decisivePolicy.advantage})` : ''}${d.tie ? `, tie between ${d.tie.models.join(', ')}` : ''}`);
+  out.push(`  Attempts ${d.attempts}${d.tier ? `, tier ${d.tier}` : ''}${d.applied ? `, applied ${Object.entries(d.applied).map(([k, v]) => `${k} ${v}`).join(', ')}` : ''}${d.skipped ? `, skipped ${d.skipped.map((x) => `${x.setting} (${skipReasonText(x.reason)})`).join(', ')}` : ''}${d.effortReason ? `, effort ${effortReasonText(d.effortReason)}` : ''}`);
   out.push('Response');
   out.push(`  ${r.outcome}${r.error ? `: ${r.error}` : ''}; ${n(r.outputTokens)} tokens out${r.stopReason ? `, stop ${r.stopReason}` : ''}${r.toolCalls != null ? `, ${r.toolCalls} tool calls` : ''}`);
   out.push(`  Provider ${r.providerMs} ms${r.ttftMs != null ? `, first token ${r.ttftMs} ms` : ''}${r.routingMs != null ? `, routing ${r.routingMs} ms (sum of its calls)` : ''}`);

@@ -1,7 +1,7 @@
 import { appendFile, open, rename, stat, unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import lockfile from 'proper-lockfile';
-import type { ActivityRecord, UsageRetentionConfig } from '@routerly/shared';
+import type { ActivityRecord, UsageFileStats, UsageRetentionConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { ensureFileExists, scanLines, LOCK_RETRIES } from '../config/usageNdjson.js';
 
@@ -60,6 +60,35 @@ export async function readActivity(): Promise<ActivityRecord[]> {
   });
   // An unterminated last line (interrupted write) is not returned by scanLines: dropped.
   return records;
+}
+
+/**
+ * Size and content of activity.ndjson for `GET /api/usage/storage` (ROUT-1243). One tolerant
+ * pass like the first one of the sweep: every complete line counts, an unreadable one has no
+ * date, so a damaged file never fails the read. `oldestAt` is the minimum timestamp.
+ * A missing file is 0, 0, null.
+ */
+export async function activityStats(): Promise<UsageFileStats> {
+  let size: number;
+  try {
+    size = (await stat(CONFIG_PATHS.activity)).size;
+  } catch (err: unknown) {
+    if (isNodeError(err) && err.code === 'ENOENT') return { bytes: 0, records: 0, oldestAt: null };
+    throw err;
+  }
+  let records = 0;
+  let oldest = Number.POSITIVE_INFINITY;
+  let oldestAt: string | null = null;
+  await scanLines(CONFIG_PATHS.activity, 0, size, (line) => {
+    if (line.toString('utf-8').trim() === '') return;
+    records++;
+    try {
+      const ts = (JSON.parse(line.toString('utf-8')) as ActivityRecord).timestamp;
+      const ms = new Date(ts).getTime();
+      if (Number.isFinite(ms) && ms < oldest) { oldest = ms; oldestAt = ts; }
+    } catch { /* counted, no date */ }
+  });
+  return { bytes: size, records, oldestAt };
 }
 
 /**

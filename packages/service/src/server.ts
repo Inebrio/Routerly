@@ -27,7 +27,9 @@ import { migrateOptimizersEnabled } from './modules/routing/profiles/migrate-opt
 import { migrateSecurityEnabled } from './modules/routing/profiles/migrate-security-enabled.js';
 import { candidatesNowProcessed } from './modules/routing/profiles/candidate-processing-notice.js';
 import { migrateCompactorEnabled } from './modules/config/migrate-compactor-enabled.js';
+import { migrateModelKind, MODEL_KIND_MIGRATION_ID } from './modules/config/migrate-model-kind.js';
 import { migrateCacheInhibit } from './modules/config/migrate-cache-inhibit.js';
+import { migratePublicUrlDefault } from './modules/config/migrate-public-url.js';
 import { EXPERIMENT_ATTRIBUTION_MIGRATION_ID, migrateExperimentAttribution } from './modules/experiments/attribution-migration.js';
 import { migrateRouterStorage, migrateUsageToNdjson, reenableModules } from './modules/config/migrate.js';
 import { secureUsageFile } from './modules/config/usageNdjson.js';
@@ -298,6 +300,17 @@ export async function startServer() {
   await runOnce(EXPERIMENT_ATTRIBUTION_MIGRATION_ID, async () => {
     const { attributed, left, backup } = await migrateExperimentAttribution();
     if (attributed > 0 || left > 0) console.log(`[startup] experiments: ${attributed} usage record(s) attributed to their variant, ${left} left as they were (variant not unique)${backup ? ` (usage.ndjson backed up: ${backup})` : ''}`);
+  });
+
+  // ROUT-1106: saved models whose id reads as embedding and declare no flag become embedding, like new ones.
+  await runOnce(MODEL_KIND_MIGRATION_ID, async () => {
+    const { changed, usages } = await migrateModelKind();
+    if (changed.length > 0) console.log(`[startup] models: ${changed.length} model(s) with an embedding id now marked embedding, no longer chat candidates (instances.json backed up): ${changed.join(', ')}${usages.length ? `; used by: ${[...new Set(usages.map(u => u.name))].join(', ')}` : ''}. To keep one as chat: routerly model edit "<model>" --kind chat`);
+  });
+
+  // ROUT-1282: the old seeded publicUrl (http://localhost:3000) is removed so addresses follow the request origin.
+  await runOnce('public-url-default-rout-1282', async () => {
+    if (await migratePublicUrlDefault()) console.log('[startup] settings: publicUrl http://localhost:3000 (old default) removed, client addresses now follow the address used to reach Routerly (settings.json backed up). To pin one: routerly service configure --public-url <url>');
   });
 
   // stdio after routes and migrations: tools call the management API of this server in-process.

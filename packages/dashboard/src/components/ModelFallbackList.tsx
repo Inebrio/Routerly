@@ -25,20 +25,22 @@ interface ModelFallbackListProps {
   modelsState?: ModelsState;
   /** Ids chosen elsewhere (the main model, when the list holds the reserves): not offered. */
   taken?: string[];
+  /** Replaces the default hint (the AI routing policy also falls back on an unusable answer). */
+  hint?: string;
 }
 
 /**
  * One product, one fallback list (ROUT-865): the main model plus reserves, ordered, used by every function that
  * asks a model (routing AI, semantic intent, call configuration, rewriting). Drag or up/down to change the order.
  */
-export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback', rowIdPrefix, reservesOnly = false, modelsState = 'loaded', taken = [] }: ModelFallbackListProps) {
+export function ModelFallbackList({ ids, onChange, options, ariaLabel, disabled, keepOne = true, testId = 'model-fallback', rowIdPrefix, reservesOnly = false, modelsState = 'loaded', taken = [], hint }: ModelFallbackListProps) {
   const { t } = useTranslation();
   const byLabel = (a: SelectOption, b: SelectOption) => a.label.localeCompare(b.label);
   const free = options.filter(o => !o.blocked && !ids.includes(o.value) && !taken.includes(o.value)).sort(byLabel);
   const rows = ids.map((id, i) => ({ id, i }));
   return (
     <div className="model-fallback" data-testid={testId}>
-      {!reservesOnly && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{t('common.modelFallback.hint')}</p>}
+      {!reservesOnly && <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '0 0 8px' }}>{hint ?? t('common.modelFallback.hint')}</p>}
       <SortableList
         items={rows}
         getKey={r => `${r.i}:${r.id}`}

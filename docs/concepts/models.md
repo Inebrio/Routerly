@@ -96,7 +96,7 @@ Capabilities control which models the **capability** routing policy will select.
 | `thinking` | Model exposes chain-of-thought (e.g. o1, o3, Claude with extended thinking) |
 | `vision` | Model can process image inputs |
 | `json` | Model reliably generates valid JSON with `response_format: {type: "json_object"}` |
-| `embedding` | Model is an embedding model: it serves embedding requests, not chat |
+| `embedding` | Model is an embedding model: it serves embedding requests, not chat; **Test** (dashboard, `routerly model test`, `POST /api/models/:id/test`) probes it with one embedding request (`/api/embed` on Ollama, `/embeddings` elsewhere), never with a chat ping |
 | `streaming` | Model supports streamed responses |
 | `audio` | Model accepts audio input |
 | `decision` | Decision model: answers the decision questions over chat and is never a chat candidate. Always on for TypeSafe AI (derived from the provider); on any other model only when declared (`decision=true`), off by default |
@@ -114,6 +114,36 @@ When the provider catalog lists capabilities for a model they are imported on sy
 The catalog declares the same list (`tools`, `thinking`, `vision`, `json`, `embedding`, `streaming`, `audio`) with an official source for every value; `decision` is never in the catalog because Routerly derives it from the provider. A flag the catalog does not declare stays unknown. Definitions: `SCHEMA.md` in the Routerly-Providers repository. Catalog files for Routerly 0.6.0 and earlier carry `tools` under its old name `functionCalling`. On download Routerly drops any capability flag it does not know or whose value is not a boolean (a warning is logged). The catalog field `stripParams` (a list of request parameters the model rejects, e.g. `temperature` on `gpt-5-mini`) is read and removed from OpenAI-provider requests before forwarding.
 
 ---
+
+## Model kind
+
+Every model has one **kind**, which says what it is for:
+
+| Kind | Serves | Stored as |
+|------|--------|-----------|
+| `chat` | chat requests; the only kind a router picks as chat candidate | neither flag (or `embedding: false` on an id that looks like an embedding model) |
+| `embedding` | `/v1/embeddings`; never a chat candidate | `capabilities.embedding: true` |
+| `decision` | the routing decision questions; never a chat candidate | `capabilities.decision: true` |
+
+The kind is not a field of its own: it is read from the `embedding` and `decision` capability flags, so routing, the dashboard, the CLI and MCP always agree. Every model response carries it as `kind` (`GET /api/models`, `POST`/`PUT /api/models`, `/api/instances`, the catalog lists).
+
+**When you do not set it**, the catalog decides; when the catalog says nothing, the id does: an id such as `text-embedding-3-small` or `nomic-embed-text` is saved as `embedding` when you add, import or sync it. A model that declares `embedding: false` stays chat whatever its id.
+
+**Set it** on any surface:
+
+- CLI: `routerly model add|edit --kind chat|embedding|decision`, `routerly connections import <connection> <models...> --kind embedding`. `routerly model list --kind embedding` filters; the *Type* column and the *Kind* line of `model show` display it.
+- API: `kind` on `POST /api/models`, `PUT /api/models/:id`, `POST`/`PATCH /api/instances` and `POST /api/connections/:id/models/import` (one kind for every selected model). Details: [Management API](../api/management.md#model-kind).
+- MCP: `set_model_kind` (permission `model:write`); `list_models` and `get_model` answer `kind`; `test_model` (permission `model:read`) runs the same probe as **Test**, reports it and stores nothing.
+
+Rules:
+
+- A kind you set pins the capabilities (`fieldOverrides.capabilities`): the catalog sync keeps it. A `text-embedding-*` model you set to `chat` stays chat after every sync.
+- `kind` and `capabilities` in the same request must agree (`kind: chat` with `embedding: true` is refused with `400 validation_failed`, `fields[0].path = "kind"`).
+- A decision provider (TypeSafe AI) only accepts `decision`.
+- Changing the kind of a model used by routers, profiles or experiments is saved; the answer carries `warnings` (`code: kind_changed_in_use`) naming them. A model that becomes `embedding` or `decision` stops being a chat candidate of those routers.
+- Routerly does not know which providers offer `/v1/embeddings`: `kind: embedding` is accepted on any provider. *Test* (`routerly model test <id>`, dashboard *Test*) calls the embeddings endpoint and reports the provider's answer.
+
+**Upgrade.** At the first start after the upgrade, saved models whose id reads as embedding and that declare no `embedding` flag are marked `embedding` once (`instances.json` is backed up first, the audit records a `config:migrate` entry with the models and the routers, profiles and experiments that use them; the log lists them). Before, such a model was offered as chat candidate and the provider refused the chat requests. A model you want to keep as chat: `routerly model edit <id> --kind chat`.
 
 ## Assigning models to routers
 

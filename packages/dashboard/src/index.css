@@ -826,6 +826,7 @@ td .badge {
 .empty-state--compact .empty-state-title { font-size: 0.875rem; font-weight: 500; color: var(--text-muted); margin: 0; }
 .empty-state--compact .empty-state-actions { margin-top: 12px; }
 .empty-state-note { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 24px; }
+.empty-state .empty-state-note { max-width: 560px; margin: 12px auto 0; line-height: 1.5; }
 
 /* ─── Login Page ─────────────────────────────────────────────────────────── */
 .login-page {
@@ -1608,7 +1609,8 @@ table.table-compact td .tree-actions .btn-icon { padding: 5px; }
 @media (max-width: 700px) { .sso-rule { grid-template-columns: 1fr; } }
 
 /* ─── Model form › Capabilities (ROUT-836): one row per capability, same columns everywhere ─── */
-.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+/* Never wider than its container: on a phone the choices wrap, all visible, instead of spilling out of the card. */
+.segmented { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .segmented-item { background: var(--bg-elevated); color: var(--text-secondary); border: 0; border-inline-end: 1px solid var(--border); padding: 4px 12px; font-size: 0.8rem; cursor: pointer; }
 .segmented-item:last-child { border-inline-end: 0; }
 .segmented-item.is-active { background: var(--primary); color: #fff; font-weight: 600; }
@@ -1692,3 +1694,24 @@ tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2
   .section-tabs { gap: 20px; }
   .section-tab { font-size: 1rem; }
 }
+
+/* ─── Technical view of a model answer (ROUT-892) ────────────────────────── */
+.response-view { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; text-align: start; font-style: normal; }
+.response-view-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.response-view-title { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+.response-view-note { font-size: 0.75rem; color: var(--text-secondary); }
+.response-view .form-error { margin: 0; }
+.response-object {
+  padding: 10px 12px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 0.78rem; line-height: 1.55; color: var(--text-secondary); text-align: left; max-height: 420px;
+}
+.json-children { padding-left: 2ch; }
+.json-key { color: var(--text-primary); font-weight: 600; }
+.json-string { color: var(--info-text); }
+.json-literal { color: var(--warning-text); }
+.response-view .table-wrap.trace-block { max-height: 420px; white-space: normal; background: var(--bg-surface); border-radius: var(--radius-sm); }
+table.response-chunks tbody td { padding-block: 6px; font-size: 0.75rem; vertical-align: top; }
+table.response-chunks th:not(:last-child), table.response-chunks td:not(:last-child) { white-space: nowrap; }
+.response-chunk-data { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; color: var(--text-primary); }
+table.response-chunks thead th { position: sticky; top: 0; }
+table.response-chunks th:last-child { width: 100%; }

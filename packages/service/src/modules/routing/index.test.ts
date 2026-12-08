@@ -13,6 +13,7 @@ const { routeRequest } = await import('./router.js')
 const { routingModule } = await import('./index.js')
 const { runProxy } = await import('../reverse-proxy/run.js')
 const { rememberUpstreamError, forgetUpstreamError } = await import('../reverse-proxy/last-upstream-error.js')
+const { ProviderLimitPausedError } = await import('../resilience/provider-pause.js')
 
 function harness() {
   const container = new ServiceContainer()
@@ -111,6 +112,30 @@ describe('routing module', () => {
       const ctx = baseCtx({ protocol, router: { id: 'p-guard', policies: [] } as any })
       await proc.run(ctx)
       expect(ctx.result).toEqual({ kind: 'block', status, body })
+    })
+  })
+
+  describe('every model paused by a declared provider limit (ROUT-1089)', () => {
+    const until = Date.now() + 120_000
+    const paused = [{ modelId: 'max/opus', connection: 'Claude Max', until, window: 'unified-7d', origin: 'provider' as const }]
+    it.each(['openai', 'anthropic'] as const)('answers 429 for %s with retry-after, the connection and the ISO reset, and records the code', async (protocol) => {
+      routeRequestMock.mockRejectedValue(new ProviderLimitPausedError(paused))
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+      const ctx = baseCtx({ protocol })
+      await proc.run(ctx)
+      const result = ctx.result as { status: number; body: any; headers: Record<string, string> }
+      expect(result.status).toBe(429)
+      expect(Number(result.headers['retry-after'])).toBeGreaterThanOrEqual(119)
+      const message = result.body.error.message as string
+      expect(message).toContain('"Claude Max"')
+      expect(message).toContain(new Date(until).toISOString().replace(/\.\d{3}Z$/, 'Z'))
+      expect(message).not.toContain('Usage limit exceeded')
+      if (protocol === 'anthropic') expect(result.body).toMatchObject({ type: 'error', error: { type: 'rate_limit_error' } })
+      else expect(result.body.error).toMatchObject({ type: 'rate_limit_error', code: 'provider_limit_paused' })
+      expect(ctx.noModelsError).toBe('provider_limit_paused')
+      expect(ctx.noModelsStatus).toBe(429)
     })
   })
 
@@ -254,6 +279,44 @@ describe('routing module', () => {
       expect(await recallToolLoopModel('r764', undefined, cont as any)).toBe('m2')
     })
 
+    it('fixedEffortPerTask with keepModelInToolLoop off: a served round remembers the decided effort, a failed one nothing (ROUT-1132)', async () => {
+      const { recallToolLoopRound, toolLoopState } = await import('./routingMemoryStore.js')
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      const ingress = pipeline.orderedFor('ingress').find((p) => p.id === 'routing.tool-loop.ingress')!
+      const post = pipeline.orderedFor('response.postprocess').find((p) => p.id === 'routing.tool-loop.memory')!
+      const router: any = { id: 'r1132', policies: [] }
+      const decision = (clientValues: Record<string, string>): any => ({
+        tier: 'low', source: 'router', desired: { effort: 'low', maxOutputTokens: 300 }, effortReason: 'first_round',
+        config: { enabled: true, fixedEffortPerTask: true, policies: [{ type: 'tokens', enabled: true }], clientValues, tiers: { low: { effort: 'low' } } },
+        signals: {}, thresholds: {},
+      })
+      const model: any = { id: 'm1', capabilities: { reasoningEffort: true } }
+      const round = async (text: string, result: any, original: any = {}, clientValues: Record<string, string> = { effort: 'override' }) => {
+        const body: any = { model: 'x', messages: [{ role: 'user', content: text }], ...original }
+        const ctx = baseCtx({ router, request: body, original: body, callDecision: decision(clientValues) })
+        await ingress.run(ctx)
+        ctx.attempt = { model, candidate: {} as any }
+        ctx.result = result
+        await post.run(ctx)
+        return toolLoopState(body, router.id, undefined).key
+      }
+      // Served: the decided effort is the task's; no model is pinned with keepModelInToolLoop off.
+      const served = await recallToolLoopRound(await round('q-1132-ok', { kind: 'json' }))
+      expect(served).toMatchObject({ effort: 'low' })
+      expect(served?.model).toBeUndefined()
+      // Every candidate failed: the round ends in a block and nothing is remembered.
+      expect(await recallToolLoopRound(await round('q-1132-fail', { kind: 'block', status: 503, body: {} }))).toBeUndefined()
+      // The client sent its own effort and the settings keep it: the client's passes, the task remembers the router's decision.
+      expect(await recallToolLoopRound(await round('q-1132-kept', { kind: 'json' }, { reasoning_effort: 'high' }, { effort: 'keep' }))).toMatchObject({ effort: 'low' })
+      // Served by a fallback model that takes no effort (skipped as unsupported): the task keeps the decided effort.
+      model.capabilities = { reasoningEffort: false }
+      expect(await recallToolLoopRound(await round('q-1132-fallback', { kind: 'json' }))).toMatchObject({ effort: 'low' })
+      model.capabilities = { reasoningEffort: true }
+      // With override, the decided effort is remembered even if the client sent another one.
+      expect(await recallToolLoopRound(await round('q-1132-over', { kind: 'json' }, { reasoning_effort: 'high' }))).toMatchObject({ effort: 'low' })
+    })
+
     it('a pinned round that fails on its budget is traced with the cause and keeps the remembered model (ROUT-1074)', async () => {
       const { recallToolLoopModel } = await import('./routingMemoryStore.js')
       const { container, events, pipeline } = harness()
@@ -394,6 +457,59 @@ describe('routing module', () => {
         router: { id: 'p1', policies: [{ type: 'llm', enabled: true, config: { memory: true } }] } as any,
       })
       expect(() => proc.run(ctx)).not.toThrow()
+    })
+  })
+  describe('accessory request under the router\'s rule (ROUT-1221)', () => {
+    const rule = { enabled: true, serveWith: 'client-model' as const }
+    const prepared = async () => {
+      const { container, events, pipeline } = harness()
+      await routingModule.register({ container, events })
+      return pipeline
+    }
+    const through = async (phase: string, id: string, ctx: ProxyContext) => {
+      const pipeline = await prepared()
+      await pipeline.orderedFor(phase as never).find((p) => p.id === id)!.run(ctx)
+    }
+
+    it.each([
+      ['routing.conversation-cache.ingress', { id: 'r1221a', policies: [], auxiliaryRequests: rule }],
+      ['routing.tool-loop.ingress', { id: 'r1221b', policies: [], keepModelInToolLoop: true, auxiliaryRequests: rule }],
+    ])('%s does nothing for an accessory request, and acts for a request of work', async (id, router) => {
+      const request: any = { model: 'x', messages: [{ role: 'user', content: 'q-1221' }] }
+      const accessory = baseCtx({ router: router as any, request, original: request, auxiliary: 'title' })
+      await through('ingress', id, accessory)
+      expect(accessory.conversationTurn).toBeUndefined()
+      expect(accessory.toolLoop).toBeUndefined()
+      const work = baseCtx({ router: router as any, request, original: request })
+      await through('ingress', id, work)
+      expect(work.conversationTurn ?? work.toolLoop).toBeDefined()
+      // The rule off: the request is handled as work.
+      const off = baseCtx({ router: { ...router, auxiliaryRequests: { ...rule, enabled: false } } as any, request, original: request, auxiliary: 'title' })
+      await through('ingress', id, off)
+      expect(off.conversationTurn ?? off.toolLoop).toBeDefined()
+    })
+
+    it('routing.memory remembers nothing for an accessory request', async () => {
+      const { getRoutingHistory } = await import('./routingMemoryStore.js')
+      const router: any = { id: 'r1221m', policies: [{ type: 'llm', enabled: true, config: { memory: true } }], auxiliaryRequests: rule }
+      const candidates = [{ model: 'm1', weight: 1 }]
+      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationId: 'c1221', candidates, auxiliary: 'classifier' }))
+      expect(getRoutingHistory('r1221m', 'c1221', 5)).toEqual([])
+      await through('routing.prepare', 'routing.memory', baseCtx({ router, conversationId: 'c1221', candidates }))
+      expect(getRoutingHistory('r1221m', 'c1221', 5)).toHaveLength(1)
+    })
+
+    it('routing.prepare drops the turn and the tool-loop key an orchestrator computed before the candidate was known', async () => {
+      routeRequestMock.mockResolvedValue({ models: [{ model: 'm1', weight: 1 }], trace: [] })
+      const stale = { conversationTurn: { key: 'k' } as any, toolLoop: { continuation: false } as any }
+      const accessory = baseCtx({ router: { id: 'r1221p', policies: [], auxiliaryRequests: rule } as any, auxiliary: 'summary', ...stale })
+      await through('routing.prepare', 'routing.prepare', accessory)
+      expect(accessory.conversationTurn).toBeUndefined()
+      expect(accessory.toolLoop).toBeUndefined()
+      const work = baseCtx({ router: { id: 'r1221p', policies: [], auxiliaryRequests: rule } as any, ...stale })
+      await through('routing.prepare', 'routing.prepare', work)
+      expect(work.conversationTurn).toBe(stale.conversationTurn)
+      expect(work.toolLoop).toBe(stale.toolLoop)
     })
   })
 })

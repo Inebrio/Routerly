@@ -67,7 +67,7 @@ All errors return a JSON body:
 
 Common error codes:
 
-| HTTP Status | `error` value | Meaning |
+| HTTP status | `error` value | Meaning |
 |-------------|--------------|---------|
 | `400` | `validation_error` | Request body is invalid |
 | `401` | `unauthorized` | Missing or invalid token |
@@ -75,6 +75,7 @@ Common error codes:
 | `404` | `not_found` | Resource does not exist |
 | `409` | `conflict` | Duplicate resource (e.g. slug already taken) |
 | `429` | `insufficient_quota` / `rate_limit_error` | Every model of the router is over a budget limit (OpenAI / Anthropic lane) |
+| `429` | `rate_limit_error` (code `provider_limit_paused` on the OpenAI lane) | Every model of the router is paused by a limit its provider declared (quota window or `Retry-After`): nothing is called, `retry-after` gives the seconds to the first reset and the message names each connection and its reset in ISO UTC. See [Provider limit](../service/endpoints.md#provider-limit-every-model-paused-rout-1089) |
 | `503` | `overloaded_error` (Anthropic lane) / `server_error` (OpenAI lane) | No model of the router is currently available: every candidate is excluded (cooldown, lockout, capability, policy exclusions); a connection with an open circuit breaker is still tried last; the message is `No model of this router is currently available.` |
 
 ---

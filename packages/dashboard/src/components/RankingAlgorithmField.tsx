@@ -3,7 +3,7 @@ import { RANKING_ALGORITHMS, DEFAULT_RANKING_ALGORITHM, RANKING_DECISION_MIN_CON
 import { SearchableSelect } from './SearchableSelect';
 import { AdvancedSettings } from './AdvancedSettings';
 import { ModelFallbackList } from './ModelFallbackList';
-import DecisionEgressNotice from './DecisionEgressNotice';
+import { DecisionEgressNoticeFor } from './DecisionEgressNotice';
 import type { Model } from '../api';
 import { BlockedModelNotice, ModelListNotice } from './BlockedModelNotice';
 import { useModelList, type ModelsState } from '../hooks/useModelList';
@@ -90,7 +90,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
           {readOnly ? (
             <>
               <p style={{ fontSize: '0.85rem', margin: 0 }}>{ids.join(' › ') || t('common.rankingAlgorithm.noDecisionModel')}</p>
-              {blocked.map(o => <BlockedModelNotice key={o.value} reason={o.blocked!} id={o.value} />)}
+              {blocked.map(o => <BlockedModelNotice key={o.value} reason={o.blocked!} id={o.value} modelId={o.value} connectionId={o.connectionId} />)}
               {state === 'error' && <ModelListNotice state={state} empty={false} />}
               {decision && (
                 <p style={{ fontSize: '0.85rem', margin: '8px 0 0' }} data-testid="ranking-min-confidence-value">
@@ -109,7 +109,7 @@ export function RankingAlgorithmField({ value, onChange, decision, onDecisionCha
                 keepOne
                 testId="ranking-decision-fallback"
               />
-              <div style={{ marginTop: 8 }}><DecisionEgressNotice /></div>
+              <div style={{ marginTop: 8 }}><DecisionEgressNoticeFor models={models} ids={ids} /></div>
               {decision && (
                 <AdvancedSettings testId="ranking-advanced" forceOpen={decision.minConfidence !== undefined}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

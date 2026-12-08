@@ -21,6 +21,32 @@ export interface ResilienceFault {
   retryAfterMs?: number;
   /** Epoch ms when a quota/rate-limit window resets, if the provider communicated one. */
   resetAt?: number;
+  /** Why the pause exists. Only set when the provider's own limit stops the account or model (ROUT-1199). */
+  reason?: ResiliencePauseReason;
+  /** Quota window that ends the pause (e.g. `unified-5h`), when the provider named one. */
+  window?: string;
+  /** Where the end of the pause comes from; `provider` = a quota window header (resetAt). */
+  origin?: ResiliencePauseOrigin;
+  /** `model`: the pause belongs to the called model, not to the connection (a family window such as `unified-7d_opus`). */
+  scope?: 'model';
+  /** Second pause on the called model's key, when a connection window and a family window are rejected together. */
+  modelPause?: ResilienceFault;
+}
+
+export type ResiliencePauseReason = 'provider-limit';
+export type ResiliencePauseOrigin = 'provider' | 'retry-after' | 'backoff';
+
+/**
+ * Why a pause exists, as it travels with a block or a trace exclusion (ROUT-1200): the cooldown the
+ * deciding entry describes — not the lockout — with the quota window and the end's origin when known.
+ * Absent when the pause is not a provider limit; consumers render it as absent, never as a default.
+ */
+export interface ResilienceLimitInfo {
+  reason: ResiliencePauseReason;
+  /** Quota window that ends the pause (e.g. `unified-5h`, `unified-7d_opus`), when the provider named one. */
+  window?: string;
+  /** Where the end of the pause comes from. */
+  origin?: ResiliencePauseOrigin;
 }
 
 /** Identifies the breaker for a given connection or model. */
@@ -38,6 +64,10 @@ export interface ResilienceEntry {
   openedAt?: number; // epoch ms when it left 'closed'
   cooldownUntil?: number; // epoch ms; connection cooldown / rate-limit
   lockoutUntil?: number; // epoch ms; model-instance lockout (longer)
+  /** Of the current cooldown (ROUT-1199): why, which quota window ends it, and where the end comes from. */
+  reason?: ResiliencePauseReason;
+  window?: string;
+  origin?: ResiliencePauseOrigin;
 }
 
 /** Point-in-time read of every tracked resilience entry. */

@@ -32,4 +32,11 @@ describe('useModelList', () => {
     renderHook(() => useModelList(true));
     expect(mock).not.toHaveBeenCalled();
   });
+  it('re-reads when the tab becomes visible again (ROUT-1035)', async () => {
+    mock.mockResolvedValue([{ id: 'a' }] as never);
+    renderHook(() => useModelList());
+    await waitFor(() => expect(mock).toHaveBeenCalledTimes(1));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await waitFor(() => expect(mock).toHaveBeenCalledTimes(2));
+  });
 });

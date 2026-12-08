@@ -282,7 +282,7 @@ export function ExperimentConfigTab() {
                 options={modelOptions(models, 'chat', [judgeModelId])}
               />
             </FormField>
-            <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').length === 0} />
+            <ModelListNotice state={modelsState} empty={modelOptions(models, 'chat').every(o => o.blocked)} />
             <FormField label={t('experiments.config.judge.criteria')}>
               <textarea className="form-input" rows={4} value={judgeCriteria} disabled={readOnly}
                 onChange={e => setJudgeCriteria(e.target.value)}

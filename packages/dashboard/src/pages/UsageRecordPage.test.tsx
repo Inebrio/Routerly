@@ -150,6 +150,21 @@ describe('UsageRecordPage — main display', () => {
     await userEvent.click(backBtn);
   });
 
+  it('shows the HTTP status of a failed call, unknown when it has none, and nothing on a success (ROUT-1098)', async () => {
+    mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'error', errorStatus: 429, errorMessage: 'rate limited' }));
+    const { unmount } = renderPage();
+    await waitFor(() => expect(screen.getByTestId('record-http-status').textContent).toBe('429'));
+    unmount();
+    mockGetRecord.mockResolvedValue(makeRecord({ outcome: 'error' }));
+    const second = renderPage();
+    await waitFor(() => expect(screen.getByTestId('record-http-status').textContent).toMatch(/Unknown|httpStatusUnknown/));
+    second.unmount();
+    mockGetRecord.mockResolvedValue(makeRecord());
+    renderPage();
+    await waitFor(() => screen.getByText('openai/gpt-4o'));
+    expect(screen.queryByTestId('record-http-status')).toBeNull();
+  });
+
   it('shows n/a instead of 0 tokens when the provider reported none (ROUT-663)', async () => {
     mockGetRecord.mockResolvedValue(makeRecord({ inputTokens: 0, outputTokens: 0, tokensUnknown: true, cost: null }));
     renderPage();

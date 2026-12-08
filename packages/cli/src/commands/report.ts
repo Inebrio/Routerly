@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { callSummaryLines } from '../lib/call-summary.js';
@@ -121,6 +121,8 @@ interface UsageResponse {
     cost: number;
     latencyMs: number;
     outcome: string;
+    /** HTTP status of the failed attempt; absent = unknown (ROUT-1098). */
+    errorStatus?: number;
     callType?: string;
     requestType?: string;
     /** Set when a passthrough exception rule picked the model. */
@@ -133,6 +135,65 @@ interface UsageResponse {
   savings?: SavingsSummary;
   /** Present only when the request asked for it with `series=1` (T81). */
   series?: UsageSeries;
+  /** Present when the request asked for it with `cacheQuota=1` (ROUT-1259). */
+  cacheQuota?: CacheQuotaSummary;
+}
+
+/** A measure of the API's cacheQuota block: n/d when absent (never 0), with the calls it left out. */
+function cqCell(v: string | null, excluded: number): string {
+  return `${v ?? 'n/d'}${excluded > 0 ? ` (${excluded} excl.)` : ''}`;
+}
+const cqNum = (n: number | null, digits = 0) => (n === null ? null : n.toLocaleString('en-US', { maximumFractionDigits: digits }));
+const cqPct = (n: number | null) => (n === null ? null : `${(n * 100).toFixed(1)}%`);
+
+function cqRow(m: CacheQuotaMetrics): string[] {
+  const quotaExcl = m.unweightedCalls + m.unknownTokenCalls + m.unclassifiedCalls;
+  const peak = m.quotaTokensPeakHour;
+  return [
+    cqCell(cqPct(m.hitRate), m.callsWithoutCacheData),
+    cqCell(cqNum(m.cacheWriteTokensPerMessage), m.requestsWithoutTrace),
+    cqCell(cqNum(m.modelSwitchesPerTask, 2), m.callsWithoutTask),
+    cqCell(cqNum(m.routingCallsPerRequest, 2), m.routingCallsWithoutTrace),
+    cqCell(cqNum(m.quotaTokensLastHour), quotaExcl),
+    peak ? `${peak.hour.slice(0, 13).replace('T', ' ')}:00 UTC: ${peak.tokens.toLocaleString('en-US')}` : 'n/d',
+    cqCell(cqNum(m.quotaTokens), quotaExcl),
+    cqPct(m.quotaShare) ?? 'n/d',
+  ];
+}
+
+const CQ_HEAD = ['Hit rate', 'Cache writes/msg', 'Model changes/task', 'Routing calls/req', 'Quota last hour', 'Peak hour', 'Quota period', 'Share of connection'];
+
+/** Prints the cacheQuota block as the API computed it: no arithmetic here (ROUT-1260). */
+async function printCacheQuota(cq: CacheQuotaSummary | undefined, deletedModelIds: string[] = []): Promise<void> {
+  if (!cq) return;
+  // Same row labels as the sibling tables: router as `name (id)`, deleted models marked.
+  const alerts = Object.entries(cq.usageAlerts ?? {});
+  const names = Object.keys(cq.byRouter).length > 0 || alerts.length > 0 ? await routerNames() : new Map<string, string>();
+  const label = { Router: (id: string) => (names.has(id) ? `${names.get(id)} (${id})` : id), Model: (id: string) => (deletedModelIds.includes(id) ? `${id} (deleted)` : id) };
+  const t = cqRow(cq.total);
+  console.log(chalk.gray(`\nCache and quota — total: ${CQ_HEAD.slice(0, 7).map((h, i) => `${h.toLowerCase()} ${t[i]}`).join('  |  ')}`));
+  for (const [kind, rows] of [['Router', cq.byRouter], ['Model', cq.byModel]] as const) {
+    const entries = Object.entries(rows);
+    if (entries.length === 0) continue;
+    const table = new Table({ head: [kind, ...CQ_HEAD].map(h => chalk.cyan(h)) });
+    for (const [id, m] of entries) table.push([label[kind](id), ...cqRow(m)]);
+    console.log(table.toString());
+  }
+  // Consumption alerts (ROUT-1275): the state the API judged, no computing here.
+  if (alerts.length > 0) {
+    console.log(chalk.gray('Consumption alerts (last 60 minutes):'));
+    const state = (exceeded: boolean | null, nd: string) => (exceeded === true ? chalk.red('over') : exceeded === false ? 'ok' : `n/d (${nd})`);
+    const num = (v: number | null) => (v === null ? 'n/d' : v.toLocaleString());
+    for (const [id, a] of alerts) {
+      if (a.quotaRate) {
+        console.log(`  ${label.Router(id)} · quota tokens per hour: ${num(a.quotaRate.value)} / ${a.quotaRate.threshold.toLocaleString()} · ${state(a.quotaRate.exceeded, 'calls without weights or token counts')}${a.quotaRate.enabled ? '' : ' (off)'}`);
+      }
+      if (a.cacheWrites) {
+        console.log(`  ${label.Router(id)} · cache writes per message: ${num(a.cacheWrites.value)} / ${a.cacheWrites.threshold.toLocaleString()} · ${state(a.cacheWrites.exceeded, `fewer than ${a.cacheWrites.minRequests} requests with cache writes`)}${a.cacheWrites.enabled ? '' : ' (off)'}`);
+      }
+    }
+  }
+  console.log(chalk.gray('n/d = nothing to measure; (N excl.) = calls left out of that measure.'));
 }
 
 /**
@@ -158,6 +219,14 @@ function parseCallType(value: string): string {
     process.exit(1);
   }
   return value;
+}
+
+function parseGroupBy(value: string): UsageGroupBy {
+  if (!(USAGE_GROUP_BY as readonly string[]).includes(value)) {
+    console.error(chalk.red(`Error: unknown group '${value}'. Expected one of: ${USAGE_GROUP_BY.join(', ')}`));
+    process.exit(1);
+  }
+  return value as UsageGroupBy;
 }
 
 function parseAuxiliary(value: string): string {
@@ -217,6 +286,10 @@ function parseTimelineKind(value: string): string {
 /** The fallback marker of a request; one answered by a quota model says so (ROUT-1066). */
 const fallbackLabel = (g: Pick<TimelineGroup, 'fallback' | 'quotaFallback'>): string | null =>
   g.quotaFallback ? 'quota fallback' : g.fallback ? 'fallback' : null;
+
+/** HTTP column of `report calls`: the status of a failed attempt, `n/a` when it failed without one, `-` otherwise (ROUT-1098). */
+const httpStatusCell = (r: { outcome: string; errorStatus?: number }): string | number =>
+  r.errorStatus ?? (r.outcome === 'success' || r.outcome === 'blocked' ? '-' : 'n/a');
 
 const colorOutcome = (outcome: string) =>
   outcome === 'success' ? chalk.green(outcome) : outcome === 'blocked' ? chalk.yellow(outcome) : chalk.red(outcome);
@@ -319,6 +392,32 @@ function quotaAlertLine(alert: QuotaAlertStatus, name: string): string {
   return `  ${name}: ${state}, ${measured} this hour, threshold ${threshold}${missing.length ? ` (${missing.join(', ')})` : ''}`;
 }
 
+const n = (v: number | null | undefined) => (v == null ? '-' : v.toLocaleString('en-US'));
+const signed = (v: number | null | undefined, f: (x: number) => string = x => String(x)) =>
+  v == null ? '-' : v > 0 ? chalk.red(`+${f(v)}`) : v < 0 ? chalk.green(f(v)) : '0';
+
+/** `report usage --group-by`: one row per UTC hour/day, model, router token or router (GET /api/usage/aggregate, ROUT-1100). */
+function printAggregate(data: UsageAggregateResponse): void {
+  const compare = !!data.compareWindow;
+  const head = [data.groupBy === 'token' ? 'Router token' : data.groupBy[0]!.toUpperCase() + data.groupBy.slice(1), 'Calls', 'Errors', 'Input', 'Output', 'Cache read', 'Latency p50 / p95 (ms)', 'Cost (USD)'];
+  if (compare) head.push('Δ calls', 'Δ cost');
+  const table = new Table({ head: head.map(h => chalk.cyan(h)) });
+  const row = (label: string, r: UsageAggregateRow | UsageAggregateResponse['totals']) => [
+    label, n(r.calls), r.errors > 0 ? chalk.red(String(r.errors)) : '0', n(r.inputTokens), n(r.outputTokens), n(r.cachedInputTokens),
+    `${n(r.latencyMedianMs)} / ${n(r.latencyP95Ms)}`, fmtUsd(r.cost, 6),
+    ...(compare ? [signed(r.delta?.calls), signed(r.delta?.cost, x => fmtUsd(x, 6))] : []),
+  ];
+  for (const r of data.rows) table.push(row(r.key === null ? '(no router token)' : r.label ? `${r.label} (${r.key})` : r.key, r));
+  table.push(row(chalk.bold('Total'), data.totals));
+  console.log(chalk.bold(`\nUsage by ${data.groupBy} — ${data.window.from} → ${data.window.to} (UTC)\n`));
+  console.log(table.toString());
+  if (data.compareWindow) console.log(chalk.gray(`Compared with ${data.compareWindow.from} → ${data.compareWindow.to}`));
+  const t = data.totals;
+  if (t.unknownTokenCalls) console.log(chalk.gray(`${t.unknownTokenCalls} call${t.unknownTokenCalls === 1 ? '' : 's'} without token count: not in the token columns or the cost.`));
+  if (t.unpricedCalls) console.log(chalk.gray(`${t.unpricedCalls} successful call${t.unpricedCalls === 1 ? '' : 's'} without a price: not in the cost.`));
+  if (t.unknownCacheCalls) console.log(chalk.gray(`${t.unknownCacheCalls} call${t.unknownCacheCalls === 1 ? '' : 's'} without cache data: not in the cache column.`));
+}
+
 export function makeReportCommand(): Command {
   // `routerly usage …` is the same group under the name of the API it reads (ROUT-1062).
   const cmd = new Command('report').alias('usage').description('View usage and cost reports');
@@ -350,8 +449,18 @@ Examples:
 
   # Only the traffic that came in on one router token
   routerly report usage --token 3f2b1c4d-...
+
+  # Today by UTC hour, against the same length just before
+  routerly report usage --period daily --group-by hour --compare
+
+  # One row per router token (client), last week
+  routerly report usage --period weekly --group-by token
 `)
     .option('--period <period>', 'Period: daily | weekly | monthly | all', 'monthly')
+    .option('--from <date>', 'Start of a custom window, ISO 8601 (UTC when no zone); replaces --period')
+    .option('--to <date>', 'End of a custom window, ISO 8601')
+    .option('--group-by <group>', `One row per: ${USAGE_GROUP_BY.join(' | ')} (UTC hours and days)`, parseGroupBy)
+    .option('--compare', 'With --group-by: add the window just before this one (same length) and the difference')
     .option('--router <name|id>', 'Filter by router name or ID')
     .option('--type <type>', `Filter by request type: ${REQUEST_TYPES.join(' | ')}`, parseRequestType)
     .option(...AUXILIARY_OPTION, parseAuxiliary)
@@ -362,9 +471,12 @@ Examples:
     .option('--tag <key=value>', 'Filter by tag (key=value)')
     .option('--cache-switch', 'Only calls that moved their conversation to another model and rewrote its cached context')
     .option('--json', 'Output as JSON')
-    .action(async (opts: { period: string; router?: string; type?: string; auxiliary?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
+    .action(async (opts: { period: string; from?: string; to?: string; groupBy?: UsageGroupBy; compare?: boolean; router?: string; type?: string; auxiliary?: string; caller?: string; sessionId?: string; endUser?: string; token?: string; tag?: string; cacheSwitch?: boolean; json?: boolean }) => {
       try {
-        const params = new URLSearchParams({ period: opts.period });
+        if (opts.compare && !opts.groupBy) throw new Error('--compare needs --group-by');
+        const params = new URLSearchParams({ period: opts.from || opts.to ? 'custom' : opts.period });
+        if (opts.from) params.set('from', opts.from);
+        if (opts.to) params.set('to', opts.to);
         if (opts.router) params.set('routerId', await resolveRouterId(opts.router));
         if (opts.type) params.set('requestType', opts.type);
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);
@@ -378,6 +490,15 @@ Examples:
         }
         if (opts.cacheSwitch) params.set('cacheSwitch', 'true');
 
+        if (opts.groupBy) {
+          params.set('groupBy', opts.groupBy);
+          if (opts.compare) params.set('compare', 'previous');
+          const grouped = await api<UsageAggregateResponse>('GET', `/api/usage/aggregate?${params.toString()}`);
+          if (opts.json) console.log(JSON.stringify(grouped, null, 2)); else printAggregate(grouped);
+          return;
+        }
+
+        params.set('cacheQuota', '1');
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
 
         if (opts.json) { console.log(JSON.stringify(data, null, 2)); return; }
@@ -385,6 +506,7 @@ Examples:
         if (data.summary.totalCalls === 0) {
           console.log(chalk.yellow(`No usage records for period: ${opts.period}`));
           printEmptyHints(opts.period, opts.router);
+          await printCacheQuota(data.cacheQuota, data.deletedModelIds);
           return;
         }
 
@@ -442,6 +564,7 @@ Examples:
         if (accessory.length > 0) {
           console.log(chalk.gray(`Accessory — ${accessory.map(k => `${auxiliaryKindLabel(k)}: ${data.byAuxiliary![k]}`).join('  |  ')}`));
         }
+        await printCacheQuota(data.cacheQuota, data.deletedModelIds);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -552,10 +675,11 @@ Examples:
     .option(...AUXILIARY_OPTION, parseAuxiliary)
     .option('--caller <caller>', `Filter by who made the call: ${CALL_TYPES.join(' | ')}`, parseCallType)
     .option('--token <id>', 'Filter by router token ID (comma-separated for several)')
+    .option('--status <list>', 'Only failed calls with these HTTP statuses, comma-separated (e.g. 429,503); unknown = failed with no recorded status')
     .option('--from <iso>', 'Only calls from this instant, ISO 8601 (e.g. 2026-12-01T10:00:00Z; a date-time without zone is UTC)')
     .option('--to <iso>', 'Only calls up to this instant, ISO 8601')
     .option('--json', 'Output the records as JSON (includes callConfig)')
-    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; from?: string; to?: string; json?: boolean }) => {
+    .action(async (opts: { limit: string; router?: string; type?: string; auxiliary?: string; caller?: string; token?: string; status?: string; from?: string; to?: string; json?: boolean }) => {
       try {
         for (const [flag, value] of [['--from', opts.from], ['--to', opts.to]] as const) {
           if (value !== undefined && Number.isNaN(Date.parse(value))) throw new Error(`${flag} must be an ISO 8601 date or date-time, got: ${value}`);
@@ -568,6 +692,7 @@ Examples:
         if (opts.auxiliary) params.set('auxiliary', opts.auxiliary);
         if (opts.caller) params.set('callType', opts.caller);
         if (opts.token) params.set('tokenIds', opts.token);
+        if (opts.status) params.set('status', opts.status);
 
         const data = await api<UsageResponse>('GET', `/api/usage?${params.toString()}`);
         const limited = data.records.slice(0, parseInt(opts.limit, 10));
@@ -577,7 +702,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cache read', 'Cache write', 'Out tokens', 'Cost', 'Latency', 'Call config', 'Outcome'].map(h => chalk.cyan(h)),
+          head: ['Timestamp', 'Router', 'Token', 'Model', 'Type', 'Caller', 'In tokens', 'Cache read', 'Cache write', 'Out tokens', 'Cost', 'Latency', 'Call config', 'HTTP', 'Outcome'].map(h => chalk.cyan(h)),
         });
 
         // The service already applies the filters to in-flight requests (type and caller leave them out).
@@ -590,7 +715,7 @@ Examples:
           ].join('\n');
           table.push([
             new Date(f.timestamp).toLocaleString(), (f.routerId ?? '-').slice(0, 8), f.tokenId ? f.tokenId.slice(0, 8) : '-', model, `-${auxiliaryMark(f.auxiliary)}`, '-',
-            '-', '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', chalk.yellow('pending'),
+            '-', '-', '-', '-', '-', `${f.elapsedMs}ms`, '-', '-', chalk.yellow('pending'),
           ]);
         }
 
@@ -614,6 +739,7 @@ Examples:
             `${r.latencyMs}ms`,
             // Same configuration the dashboard shows; '-' when no call configuration applied.
             appliedCallConfigText(r.callConfig),
+            httpStatusCell(r),
             outcome,
           ]);
         }
@@ -743,10 +869,10 @@ Examples:
         const rec = await api<{ callConfig?: AppliedCallConfig; trace?: { message: string; details?: unknown }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const trace = rec.trace ?? [];
         const entry = trace.find(e => e.message === 'router:call-config');
-        // Provider compat decisions of this call (ROUT-1057): thinking turned off, and why.
-        const compat = trace.filter(e => e.message === 'compat:thinking-disabled');
+        // Provider compat decisions of this call (ROUT-1057, ROUT-1127): thinking turned off or effort adjusted, and why.
+        const compat = trace.filter(e => e.message === 'compat:thinking-disabled' || e.message === 'compat:effort-adjusted');
         if (opts.json) { console.log(JSON.stringify({ applied: rec.callConfig ?? null, decision: entry?.details ?? null, compat: compat.map(e => e.details ?? null) }, null, 2)); return; }
-        for (const e of compat) console.log(compatTraceLine(e.details));
+        for (const e of compat) console.log(compatTraceLine(e.details, e.message));
         if (!entry) {
           if (compat.length === 0) console.log(chalk.yellow('No call configuration decision on this call (off for its router, or trace not available).'));
           return;
@@ -770,10 +896,11 @@ Examples:
 `)
     .action(async (id: string, opts: { json?: boolean }) => {
       try {
-        const rec = await api<{ summary?: CallSummary }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ summary?: CallSummary; outcome?: string; errorStatus?: number }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         if (!rec.summary) { console.error(chalk.red('The service returned no summary: update the service to 0.6.2 or later.')); process.exit(1); }
         if (opts.json) { console.log(JSON.stringify(rec.summary, null, 2)); return; }
         for (const line of callSummaryLines(rec.summary)) console.log(line);
+        if (rec.errorStatus !== undefined) console.log(`HTTP status: ${rec.errorStatus}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -832,16 +959,18 @@ Examples:
 
   // ── report trace-content ── (ROUT-439)
   cmd.command('trace-content <id>')
-    .description('Show the captured prompt/response text of a request, phase by phase (needs trace:read; capture must be on for the router)')
+    .description('Show the captured prompt/response text of a request, phase by phase; a streamed answer is shown recomposed as one object, its chunks with --chunks (needs trace:read; capture must be on for the router)')
+    .option('--chunks', 'Also list the stream chunks each step kept, with order and arrival time')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
   routerly report trace-content 3f2b1c4d-...
+  routerly report trace-content 3f2b1c4d-... --chunks
   routerly report trace-content 3f2b1c4d-... --json
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (id: string, opts: { json?: boolean; chunks?: boolean }) => {
       try {
-        const rec = await api<{ trace?: { phase?: string; message: string; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
+        const rec = await api<{ trace?: { phase?: string; message: string; details?: Record<string, unknown>; content?: Record<string, unknown>; router?: { id: string; name: string } }[] }>('GET', `/api/usage/${encodeURIComponent(id)}`);
         const steps = (rec.trace ?? []).filter(e => e.content);
         if (opts.json) { console.log(JSON.stringify(steps, null, 2)); return; }
         if (steps.length === 0) {
@@ -854,14 +983,22 @@ Examples:
         let previousRouter: string | undefined;
         let previousPlain: string | undefined;
         for (const e of steps) {
-          const body = JSON.stringify(e.content, null, 2);
+          // The chunks carry arrival times: they are listed apart and left out of the comparison (ROUT-892).
+          const { chunks, chunksTotal, ...shown } = e.content as { chunks?: { at: number; data: string }[]; chunksTotal?: number };
+          const body = JSON.stringify(shown, null, 2);
           const isSnapshot = e.message.startsWith('content:');
           const router = e.router?.id;
           const base = previousRouter && router && previousRouter !== router ? previousPlain : previous;
           const note = isSnapshot && base !== undefined ? (base === body ? chalk.gray('  (unchanged)') : chalk.yellow('  (changed since previous step)')) : '';
           const routerNote = e.router?.name ? `  router: ${e.router.name}` : '';
-          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note);
+          const cutNote = e.details?.interrupted === true ? chalk.yellow('  (stream interrupted: partial answer)') : '';
+          console.log(chalk.bold(`\n${e.phase ?? '-'}  ${e.message}`) + routerNote + note + cutNote);
           console.log(body);
+          if (chunks?.length) {
+            const count = chunksTotal ? `${chunks.length} of ${chunksTotal}` : `${chunks.length}`;
+            console.log(chalk.gray(`${count} stream chunks kept${opts.chunks ? '' : ' (--chunks to list them)'}`));
+            if (opts.chunks) chunks.forEach((c, i) => console.log(`#${i + 1}  +${c.at} ms  ${c.data}`));
+          }
           if (isSnapshot) {
             previous = body;
             previousRouter = router;

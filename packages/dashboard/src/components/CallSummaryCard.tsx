@@ -17,6 +17,7 @@ import { CallSettingsText, CallSkippedText } from './CallConfigEditor';
 import type { CallSettings } from '@routerly/shared';
 import { formatCallCost, formatDuration, formatTokens } from '../utils/traceUtils';
 import { useRowLink } from '../hooks/useRowLink';
+import { errorCodeLabel } from './TraceEntryRenderer';
 
 const n = (v: number | null | undefined): string => (v == null ? '—' : v.toLocaleString());
 
@@ -64,9 +65,13 @@ function requestRow(t: TFunction, s: CallSummary) {
 function decisionRow(t: TFunction, s: CallSummary, record: UsageRecord) {
   const d = s.decision;
   if (!d) return <Sentence>{t('usage.summary.notRecorded')}</Sentence>;
+  // Refused before any model was called (ROUT-1089): nothing was served, the cause is the error code in words.
+  if (d.reason === 'not_served') return <Sentence>{t('usage.summary.notServed', { cause: s.response.error ? errorCodeLabel(t, s.response.error) : '—' })}</Sentence>;
   const policy = d.decisivePolicy ? policyLabel(t, d.decisivePolicy.type) : '';
   const items: Array<[string, ReactNode]> = [];
   if (d.tier) items.push([t('callConfig.trace.tier'), d.tier]);
+  // Fixed effort per task (ROUT-1251): the effort sent and where it came from; an unknown code reads as a generic text.
+  if (d.effortReason) items.push([t('callConfig.setting.effort'), `${d.applied?.effort ?? '—'} · ${t(`callConfig.effortReason.${d.effortReason}`, { defaultValue: t('callConfig.effortReason.unknown') })}`]);
   if (d.attempts > 1) items.push([t('usage.summary.attempts'), n(d.attempts)]);
   if (d.tie) items.push([t('usage.summary.tie'), d.tie.models.join(', ')]);
   return (
@@ -102,7 +107,7 @@ function responseRow(t: TFunction, s: CallSummary) {
         <span className={`badge ${r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error'}`}>{t(`timeline.outcomes.${r.outcome}`, { defaultValue: r.outcome })}</span>{' '}
         {r.provider && <span className="text-muted">{r.provider}</span>}
       </Sentence>
-      {r.error && <span style={{ fontSize: '0.82rem', color: 'var(--danger)', fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{r.error}</span>}
+      {r.error && <span style={{ fontSize: '0.82rem', color: 'var(--danger)', fontFamily: 'monospace', overflowWrap: 'anywhere' }}>{errorCodeLabel(t, r.error)}</span>}
       <Facts items={items} />
     </>
   );
@@ -145,8 +150,8 @@ function costRows(t: TFunction, s: CallSummary, record: UsageRecord) {
         ? <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{t('usage.summary.comparisonTitle')}: {t(`usage.summary.gap.${c.comparison.gap}`)}</span>
         : (
           <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }} data-testid="summary-comparison">
-            {t('usage.summary.comparison', { model: c.comparison.modelId, cost: formatCallCost(c.comparison.costUsd), delta: formatCallCost(Math.abs(c.comparison.deltaUsd)), percent: Math.abs(c.comparison.deltaPercent) })}{' '}
-            {t(c.comparison.deltaUsd <= 0 ? 'usage.summary.cheaper' : 'usage.summary.dearer')}
+            {t('usage.summary.comparison', { model: c.comparison.modelId, cost: formatCallCost(c.comparison.costUsd), delta: formatCallCost(Math.abs(c.comparison.deltaUsd)), percent: Math.round(Math.abs(c.comparison.deltaPercent) * 10) / 10 })}{' '}
+            {t(c.comparison.deltaUsd >= 0 ? 'usage.summary.cheaper' : 'usage.summary.dearer')}{/* savings.ts: positive delta = served traffic cheaper */}
           </span>
         ))}
     </>

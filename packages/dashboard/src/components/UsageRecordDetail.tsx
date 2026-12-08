@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { policyWord, traceWord } from '../utils/traceWords';
-import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
+import { errorCodeLabel, localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
 import type { Router, UsageRecord } from '../api';
@@ -8,19 +8,7 @@ import { tokenLabel } from '../utils/tokenLabel';
 import { TraceLog } from './TraceLog';
 import { TraceCounters } from './TraceSummary';
 import { CallSummaryCard } from './CallSummaryCard';
-
-function Field({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: '0.72rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
-        {label}
-      </span>
-      <span style={{ fontSize: '0.9rem', color: 'var(--text-primary)', fontFamily: mono ? 'monospace' : 'inherit', overflowWrap: 'anywhere' }}>
-        {value}
-      </span>
-    </div>
-  );
-}
+import { Field } from './DetailField';
 
 /** One usage record in full: shared by the record page and the inline detail of the Usage list (ROUT-846). */
 export function UsageRecordDetail({ record, routers }: { record: UsageRecord; routers: Router[] }) {
@@ -73,6 +61,10 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
               })()}
             />
           )}
+          {/* Only a failed attempt has a status; one that failed without one says unknown, never a guess (ROUT-1098). */}
+          {(record.errorStatus !== undefined || (record.outcome !== 'success' && record.outcome !== 'blocked')) && (
+            <Field label={t('usage.record.fields.httpStatus')} value={record.errorStatus !== undefined ? <span className="mono" data-testid="record-http-status">{record.errorStatus}</span> : <span data-testid="record-http-status">{t('usage.record.fields.httpStatusUnknown')}</span>} />
+          )}
           <Field label={t('usage.record.fields.callType')} value={<span className={`badge ${isRouting ? 'badge-router' : 'badge-completion'}`}>{t(`usage.page.callerBadge.${record.callType ?? 'completion'}`)}</span>} />
           {/* Records written before requestType existed were all chat calls. */}
           <Field label={t('usage.record.fields.requestType')} value={requestTypeLabel(record.requestType ?? 'chat')} />
@@ -114,7 +106,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
               {t('usage.record.errorMessage')}
             </div>
             <pre style={{ margin: 0, fontSize: '0.82rem', color: 'var(--danger)', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}>
-              {record.errorMessage}
+              {errorCodeLabel(t, record.errorMessage)}
             </pre>
           </div>
         )}

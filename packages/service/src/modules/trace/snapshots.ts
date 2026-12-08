@@ -7,12 +7,15 @@
  * changed the text is found by comparing two consecutive snapshots.
  *
  * Streaming: a stream is never buffered (that would change its timing). Each response
- * snapshot wraps the iterator with a pass-through tap that collects the delta text while
- * the chunks go by and emits `content: { responseText }` when the stream ends (or is
- * cut): from-provider is the innermost tap (raw provider text), postprocessed the
- * outermost of response.postprocess, returned the last one before the lane writes.
+ * snapshot wraps the iterator with a pass-through tap that recomposes the answer while
+ * the chunks go by and emits `content: { body, chunks }` (body: the same shape as a
+ * non-streaming answer; chunks: the events as they passed, capped) (ROUT-892), when the stream ends (or is cut, then `details.interrupted`):
+ * from-provider is the innermost tap (raw provider answer), postprocessed the outermost
+ * of response.postprocess, returned the last one before the lane writes.
  */
+import { createChunkRecorder, createResponseAssembler } from '@routerly/shared'
 import type { Processor } from '../../core/index.js'
+import { getTraceStartedAt } from './store.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { reversiblePiiActive } from '../pii/reversible.js'
 
@@ -24,17 +27,27 @@ const reversibleActive = (ctx: ProxyContext): boolean =>
 
 const clone = <T>(v: T): T => (v === undefined ? v : structuredClone(v))
 
-/** Pass-through: yields every chunk untouched, emits the collected delta text at the end. */
+/** Pass-through: yields every chunk untouched, emits the recomposed answer at the end. */
 async function* tap(iter: AsyncIterable<unknown>, ctx: ProxyContext, event: string): AsyncGenerator<unknown> {
-  let text = ''
+  const assembly = createResponseAssembler()
+  const received = createChunkRecorder(getTraceStartedAt(ctx.traceId) ?? Date.now())
+  let finished = false
   try {
     for await (const chunk of iter) {
-      const delta = (chunk as { choices?: { delta?: { content?: unknown } }[] }).choices?.[0]?.delta?.content
-      if (typeof delta === 'string') text += delta
+      assembly.push(chunk)
+      received.push(JSON.stringify(chunk))
       yield chunk
     }
+    finished = true
   } finally {
-    ctx.emit?.({ panel: 'response', message: event, details: { streamed: true }, content: { responseText: text } })
+    const { response } = assembly.result()
+    ctx.emit?.({
+      panel: 'response',
+      message: event,
+      details: { streamed: true, ...(finished ? {} : { interrupted: true }) },
+      // A stream cut before its first chunk has no answer: nothing is made up.
+      ...(response ? { content: { body: response, ...received.content() } } : {}),
+    })
   }
 }
 

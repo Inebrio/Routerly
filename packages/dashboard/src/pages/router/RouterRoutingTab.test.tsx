@@ -400,10 +400,10 @@ describe('RouterRoutingTab — add / remove policies', () => {
   });
 
   it('once all policies added, add-policy select is disabled', async () => {
-    // Add every policy type (decision included, ROUT-896)
+    // Add every policy type (decision included, ROUT-896; inertia, ROUT-1263)
     renderTab();
     const sel = await waitFor(() => screen.getByTestId('searchable-Add a policy...') as HTMLSelectElement);
-    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'decision']) {
+    for (const type of ['health', 'context', 'capability', 'budget-remaining', 'window-pacing', 'rate-limit', 'semantic-intent', 'llm', 'performance', 'fairness', 'cheapest', 'model-preference', 'quota-first', 'quota-reserve', 'inertia', 'decision']) {
       await userEvent.selectOptions(sel, type);
     }
     await waitFor(() => {
@@ -2216,10 +2216,13 @@ function getProfileSelect() {
 const assignedRouter = { ...mockRouter, routingProfileId: 'builtin-balanced' };
 
 /** Like renderTab, but keeps the router in state so setRouter re-renders the tab. */
-function renderStatefulTab(initial: Record<string, unknown>) {
+// Mirrors RouterLayout: reloadRouter swaps in the stored router and remounts the tab.
+function renderStatefulTab(initial: Record<string, unknown>, fresh: Record<string, unknown> = initial) {
   function LayoutWrapper() {
     const [router, setRouter] = React.useState(initial);
-    return <Outlet context={{ router, setRouter }} />;
+    const [key, setKey] = React.useState(0);
+    const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+    return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/routing']}>
@@ -2323,6 +2326,48 @@ describe('RouterRoutingTab — routing profile assignment', () => {
     expect(mockAssignProfile).not.toHaveBeenCalled();
   });
 
+  it('multi-step save chains the revision: the profile step sends the one the PUT returned (ROUT-1254)', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, revision: 'r3' });
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r2', routing: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls[0]![1]).toMatchObject({ revision: 'r1' });
+  });
+
+  it('a conflict on the second step keeps the first step saved in the context: the retry sends its revision (ROUT-1254)', async () => {
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    expect(await screen.findByText(/part of the changes was saved/)).toBeInTheDocument();
+    expect(screen.queryByText('conflict')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
+  it('a conflict on the first step shows the notice, saves nothing; Reload brings the stored router and the next save sends its revision (ROUT-1256)', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' }, { ...assignedRouter, revision: 'r9' });
+    await waitFor(getProfileSelect);
+    await userEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+    expect(document.querySelector('.form-error')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r10' });
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r9' });
+  });
+
   it('switching to Custom keeps the stored policies instead of the profile copy', async () => {
     renderStatefulTab({ ...mockRouterWithPolicies, policies: [{ type: 'health' as const, enabled: true }], routingProfileId: 'auto' });
     await waitFor(getProfileSelect);
@@ -2397,6 +2442,53 @@ describe('RouterRoutingTab — policy allow-list by router kind', () => {
 
     expect(optionLabels).toContain('Cheapest policy');
     expect(optionLabels).toContain('Health policy');
+  });
+});
+
+describe('RouterRoutingTab — orchestrator (ROUT-937)', () => {
+  // A binding left by older data is ignored: an orchestrator never orders its candidates with it.
+  const orchestrator = { ...mockRouter, kind: 'orchestrator', routingProfileId: 'builtin-balanced', policies: [{ type: 'health' as const, enabled: true }] };
+
+  it('offers no profile choice and reads no profile, even with a stored binding', async () => {
+    renderTab(orchestrator);
+    expect(await screen.findByText('Health policy')).toBeInTheDocument();
+    // The twin's section title, and the editor's own «Routing policies» title once.
+    expect(screen.getByText('Routing', { selector: 'label' })).toBeInTheDocument();
+    expect(screen.getAllByText('Routing policies', { selector: 'label' })).toHaveLength(1);
+    expect(screen.getByText(/scores each candidate router as a whole/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Profile$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Custom$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Copy into custom/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('profile-policies')).not.toBeInTheDocument();
+    expect(mockGetProfiles).not.toHaveBeenCalled();
+  });
+
+  it('saves its own policies and ranking and never assigns a profile', async () => {
+    renderTab(orchestrator);
+    await userEvent.selectOptions(await screen.findByTestId('searchable-Add a policy...'), 'fairness');
+    await userEvent.selectOptions(screen.getByDisplayValue('Default'), 'alt');
+    await userEvent.click(screen.getByRole('button', { name: /save routing configuration/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({
+      rankingAlgorithm: 'alt',
+      policies: [{ type: 'health', enabled: true }, { type: 'fairness', enabled: true }],
+    })));
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+  });
+
+  it('shows the server error of a refused save', async () => {
+    mockUpdateRouter.mockRejectedValueOnce(new Error('Orchestrators only support these policy types'));
+    renderTab(orchestrator);
+    await userEvent.click(await screen.findByRole('button', { name: /save routing configuration/i }));
+    expect(await screen.findByText('Orchestrators only support these policy types')).toBeInTheDocument();
+  });
+
+  it('is locked without router:write and still reads no profile', async () => {
+    mockCanWrite = false;
+    const { container } = renderTab(orchestrator);
+    await screen.findByText('Health policy');
+    expect(container.querySelector('fieldset')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /save routing configuration/i })).not.toBeInTheDocument();
+    expect(mockGetProfiles).not.toHaveBeenCalled();
   });
 });
 
@@ -2485,14 +2577,17 @@ describe('RouterRoutingTab — non routable models', () => {
   const router = { ...mockRouter, models: [{ modelId: 'openai/off' }, { modelId: 'openai/emb-off' }] };
   const optionsOf = (el: HTMLElement) => Array.from(el.querySelectorAll('option')).filter(o => o.value);
 
-  it('offers only routable models; the current value stays, marked blocked, without suffix', async () => {
+  it('shows every chat target with the reason, blocked ones marked and not selectable; add-embedding shows its blocked models too (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue(models);
     renderTab(router);
     const target = await screen.findByTestId('searchable-Select model');
     expect(optionsOf(target).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
-      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''], ['openai/off', 'disabled'],
+      ['openai/gpt-4o', ''], ['openai/gpt-4o-mini', ''],
+      ['openai/never-used', 'disabled'], ['openai/noconn', 'connection_disabled'], ['openai/off', 'disabled'],
     ]);
-    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => o.value)).toEqual(['openai/text-embedding-3-small']);
+    expect(optionsOf(screen.getByTestId('searchable-Add embedding model')).map(o => [o.value, o.dataset['blocked'] ?? ''])).toEqual([
+      ['openai/emb-never', 'connection_disabled'], ['openai/text-embedding-3-small', ''],
+    ]);
     expect(screen.getByTestId('embedding-models-section')).toHaveTextContent('openai/emb-off');
     expect(within(screen.getByTestId('embedding-models-section')).getByTestId('blocked-model-notice')).toHaveTextContent('Disabled');
     expect(document.body.textContent).not.toContain('(Disabled)');
@@ -2641,5 +2736,43 @@ describe('embedding targets stay in their own section (ROUT-899 non regression)'
     expect(Array.from(section.querySelectorAll('option')).map(o => o.value)).not.toContain('openai/text-embedding-3-small');
     expect(section.textContent).not.toContain('No embedding models for clients');
     expect(screen.getByText(/No target models configured/)).toBeInTheDocument();
+  });
+});
+
+describe('RouterRoutingTab — routing warnings (ROUT-1114)', () => {
+  const shared = { code: 'routing_model_shares_subscription', source: 'llm-policy', modelId: 'openai/gpt-4o', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o-mini'], suggestedModelIds: ['anthropic/claude-x'] };
+  const noReserve = { code: 'routing_model_no_reserve', modelId: 'openai/gpt-4o', providerId: 'openai', connectionId: 'conn-secret-1', reserves: 'none', suggestedModelIds: [] };
+  const single = { code: 'targets_single_subscription', providerId: 'openai', connectionId: 'conn-secret-1', targetModelIds: ['openai/gpt-4o', 'openai/gpt-4o-mini'], suggestedModelIds: [] };
+
+  it('shows one notice per warning, without connection ids, and none on a healthy router', async () => {
+    const { unmount } = renderTab({ ...mockRouter, routingWarnings: [shared, noReserve, single] });
+    await waitFor(() => screen.getByTestId('routing-warnings'));
+    expect(screen.getAllByTestId('routing-warning')).toHaveLength(3);
+    expect(screen.getAllByText('About the saved configuration')).toHaveLength(3);
+    expect(screen.getByText(/anthropic\/claude-x/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('conn-secret-1');
+    unmount();
+    renderTab({ ...mockRouter, routingWarnings: [] });
+    await waitFor(() => screen.getByTestId('searchable-Add a policy...'));
+    expect(screen.queryByTestId('routing-warnings')).toBeNull();
+  });
+
+  it('is visible without write permission', async () => {
+    mockCanWrite = false;
+    renderTab({ ...mockRouter, routingWarnings: [single] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+  });
+
+  it('says the policy is changed in the profile when one is assigned', async () => {
+    renderTab({ ...mockRouter, routingProfileId: 'auto', routingWarnings: [noReserve] });
+    await waitFor(() => screen.getByText(/change it in the profile/));
+  });
+
+  it('updates from the save response without reloading', async () => {
+    mockUpdateRouter.mockResolvedValueOnce({ ...mockRouter, routingWarnings: [] });
+    renderStatefulTab({ ...mockRouter, routingWarnings: [noReserve] });
+    await waitFor(() => screen.getByTestId('routing-warning'));
+    await userEvent.click(screen.getByRole('button', { name: 'Save routing configuration' }));
+    await waitFor(() => expect(screen.queryByTestId('routing-warning')).toBeNull());
   });
 });

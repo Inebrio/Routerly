@@ -124,11 +124,11 @@ describe('llm policy: reserves (ROUT-1118)', () => {
     const err = caught as LlmPolicyUnavailableError
     expect(err.attempts.map(a => [a.model, a.status, a.code])).toEqual([
       ['main', 'failed', 'upstream_error'],
-      ['reserve', 'skipped', undefined],
+      ['reserve', 'skipped', 'budget_exhausted'],
       ['third', 'failed', 'unusable_answer'],
     ])
     expect(err.message).toContain('main (upstream_error: 429 main)')
-    expect(err.message).toContain('reserve (skipped: budget_exhausted)')
+    expect(err.message).toContain('reserve (budget_exhausted)')
     expect(emit).toHaveBeenCalledWith(expect.objectContaining({
       message: 'llm-policy:skip',
       details: { modelId: 'reserve', reason: 'budget exhausted' },

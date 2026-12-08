@@ -363,3 +363,18 @@ describe('optimizer.apply — trace', () => {
     ])
   })
 })
+
+describe('optimizer.apply, accessory request under the router\'s rule (ROUT-1221)', () => {
+  const steps = [{ id: 'session-dedup', enabled: true }]
+  const rule = { enabled: true, serveWith: 'client-model' }
+  it('runs no step for it, and every step for a request of work or with the rule off', async () => {
+    const optimize = vi.fn(() => ({ changed: false, estimatedTokensBefore: 1, estimatedTokensAfter: 1 }))
+    const { proc } = await setup([opt('session-dedup', 'lossless', { optimize })])
+    await proc.run(baseCtx({ auxiliary: 'title', router: { id: 'p1', optimizers: { steps }, auxiliaryRequests: rule } as any }))
+    expect(optimize).not.toHaveBeenCalled()
+    await proc.run(baseCtx({ router: { id: 'p1', optimizers: { steps }, auxiliaryRequests: rule } as any }))
+    expect(optimize).toHaveBeenCalledTimes(1)
+    await proc.run(baseCtx({ auxiliary: 'title', router: { id: 'p1', optimizers: { steps }, auxiliaryRequests: { ...rule, enabled: false } } as any }))
+    expect(optimize).toHaveBeenCalledTimes(2)
+  })
+})

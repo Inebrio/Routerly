@@ -1,5 +1,6 @@
 import type { ModelConfig, SemanticIntentConfig } from '@routerly/shared';
 import { classifyIntent } from '../intent/classifier.js';
+import { embeddingTypeFor } from '../../embeddings/dispatch.js';
 import { trackUsage } from '../../usage/tracker.js';
 import { listEffectiveModels } from '../../provider/list-effective.js';
 import { catalogFetcher } from '../../catalog/fetcher.js';
@@ -135,6 +136,8 @@ export const semanticIntentPolicy: PolicyFn = async ({
     resolvedCfg = {
       ...cfg,
       embedding_model: upstreamModel,
+      // The registered model decides the call dialect (ollama vs openai-compatible); the saved field can be stale.
+      ...(modelEntry.provider ? { embedding_provider: embeddingTypeFor(modelEntry.provider) } : {}),
       ...(modelEntry.apiKey ? { embedding_api_key: modelEntry.apiKey } : {}),
       ...(modelEntry.endpoint ? { embedding_endpoint: modelEntry.endpoint } : {}),
     };
@@ -154,14 +157,14 @@ export const semanticIntentPolicy: PolicyFn = async ({
     if (routerId) {
       // Registered price first; catalog lookup uses the upstream name (the catalog is not keyed by registry id).
       const inputPerMillion = registeredInputCost
-        || await getEmbeddingInputCost(cfg.embedding_provider, resolvedCfg.embedding_model);
+        || await getEmbeddingInputCost(resolvedCfg.embedding_provider, resolvedCfg.embedding_model);
       await trackUsage({
         routerId,
         model: {
           id: cfg.embedding_model,
           name: cfg.embedding_model,
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
-          provider: cfg.embedding_provider as any,
+          provider: resolvedCfg.embedding_provider as any,
           endpoint: resolvedCfg.embedding_endpoint ?? '',
           cost: { inputPerMillion, outputPerMillion: 0 },
         },

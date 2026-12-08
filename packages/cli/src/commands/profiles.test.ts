@@ -406,7 +406,7 @@ describe('profiles update', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'profiles', 'update', 'user-1'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --privacy-requirements and/or --clear-privacy-requirements'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('provide --label, --ranking-algorithm, --selector, --fallback-strategy, --call-config, --clear-call-config, --fixed-effort, --privacy-requirements and/or --clear-privacy-requirements'));
     expect(mockApi).not.toHaveBeenCalled();
   });
 
@@ -422,6 +422,128 @@ describe('profiles update', () => {
     await expect(makeCmd().parseAsync(['node', 'profiles', 'update', 'auto', '--ranking-algorithm', 'default'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('immutable_builtin_profile'));
+  });
+});
+
+// ─── profiles policy (ROUT-1216) ───────────────────────────────────────────
+
+describe('profiles policy', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('enables inertia mode always on a user profile and PATCHes the full policy list', async () => {
+    mockApi
+      .mockResolvedValueOnce([builtinProfile, userProfile])
+      .mockResolvedValueOnce({ ...userProfile, version: 2, policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'inertia', '--config', '{"mode":"always"}']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'inertia', enabled: true, config: { mode: 'always' } }] });
+    expect(lines.join('\n')).toContain('Policy "inertia" enabled for profile "My Custom" (version 2)');
+  });
+
+  it('switches on an existing disabled policy, keeping the others', async () => {
+    const withPolicies: RoutingProfile = { ...userProfile, policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: false }] };
+    mockApi
+      .mockResolvedValueOnce([withPolicies])
+      .mockResolvedValueOnce({ ...withPolicies, version: 2, policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: true }] });
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'cheapest']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'health', enabled: true }, { type: 'cheapest', enabled: true }] });
+  });
+
+  it('refuses an invalid config with the per-field message and writes nothing', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'inertia', '--config', '{"mode":"bogus"}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('config.mode: mode must be one of always, savings'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('exits 1 on invalid JSON in --config', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'llm', '--config', 'not json'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid JSON in --config'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables an existing policy and keeps its config', async () => {
+    const withLlm: RoutingProfile = { ...userProfile, policies: [{ type: 'llm', enabled: true, config: { model: 't/a' } }] };
+    mockApi
+      .mockResolvedValueOnce([withLlm])
+      .mockResolvedValueOnce({ ...withLlm, version: 2, policies: [{ type: 'llm', enabled: false, config: { model: 't/a' } }] });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'disable', 'user-1', 'llm']);
+    expect(mockApi).toHaveBeenLastCalledWith('PATCH', '/api/profiles/user-1', { policies: [{ type: 'llm', enabled: false, config: { model: 't/a' } }] });
+    expect(lines.join('\n')).toContain('Policy "llm" disabled for profile "My Custom" (version 2)');
+  });
+
+  it('says so and writes nothing when the policy is not configured', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'profiles', 'policy', 'disable', 'user-1', 'health']);
+    expect(lines.join('\n')).toContain('not configured');
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('exits 1 on an unknown profile without writing', async () => {
+    mockApi.mockResolvedValueOnce([builtinProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'ghost', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Profile "ghost" not found'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a built-in profile before writing', async () => {
+    mockApi.mockResolvedValueOnce([builtinProfile, userProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'auto', 'inertia', '--config', '{"mode":"always"}'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('built-in'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a profile of another kind', async () => {
+    mockApi.mockResolvedValueOnce([optimizerProfile]);
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'optimizer-balanced', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('routing profiles only'));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects an unknown policy type without calling the API', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'bogus'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Unknown policy type "bogus"'));
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('shows the API message and exits 1 on 403', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi
+      .mockResolvedValueOnce([userProfile])
+      .mockRejectedValueOnce(new ApiError(403, 'Required permission: profiles:manage'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Required permission: profiles:manage'));
+  });
+
+  it('exits 1 on a non-ApiError', async () => {
+    mockApi.mockRejectedValueOnce(new Error('fail'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'policy', 'enable', 'user-1', 'health'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('fail'));
   });
 });
 
@@ -631,6 +753,24 @@ describe('profiles set', () => {
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('not found'));
   });
 
+  // ROUT-937: the CLI has no rule of its own, the service refuses and its message is printed.
+  it('exits 1 with the service message when a routing profile is assigned to an orchestrator', async () => {
+    const { ApiError } = await import('../api.js');
+    const message = 'A routing profile cannot be assigned to an orchestrator: it orders its candidate routers with its own routing policies and ranking algorithm.';
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator' }]).mockRejectedValueOnce(new ApiError(422, message));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', 'auto'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining(message));
+    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { routing: 'auto' });
+  });
+
+  it('--custom on an orchestrator goes through', async () => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator' }]).mockResolvedValueOnce(baseRouter);
+    await makeCmd().parseAsync(['node', 'profiles', 'set', 'my-api', 'routing', '--custom']);
+    expect(mockApi).toHaveBeenNthCalledWith(2, 'PUT', '/api/routers/proj-1/profiles', { routing: { mode: 'custom' } });
+  });
+
   it('exits 1 on ApiError from the assign call', async () => {
     const { ApiError } = await import('../api.js');
     mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(404, 'profile_not_found'));
@@ -723,10 +863,98 @@ describe('profiles call configuration', () => {
     expect(JSON.parse(out.join('\n')).callConfig).toEqual(cc);
   });
 
-  it('create --call-config sends inline JSON', async () => {
+  it('create --call-config sends inline JSON; an enabled config that does not name fixed effort gets it on, said in the output', async () => {
     mockApi.mockResolvedValueOnce({ ...userProfile, callConfig: cc });
     await run('create', '--kind', 'routing', '--label', 'X', '--call-config', JSON.stringify(cc));
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: cc });
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: { ...cc, fixedEffortPerTask: true } });
+    expect(out.join('\n')).toContain('Fixed effort per task: on (set on first enable; turn off with --fixed-effort off)');
+  });
+
+  it('create --call-config keeps an explicit fixedEffortPerTask and a disabled config as written', async () => {
+    mockApi.mockResolvedValue(userProfile);
+    await run('create', '--kind', 'routing', '--label', 'X', '--call-config', JSON.stringify({ ...cc, fixedEffortPerTask: false }));
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: { ...cc, fixedEffortPerTask: false } });
+    await run('create', '--kind', 'routing', '--label', 'X', '--call-config', JSON.stringify({ ...cc, enabled: false }));
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: { ...cc, enabled: false } });
+  });
+
+  it('create --fixed-effort off applies to the --call-config JSON', async () => {
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('create', '--kind', 'routing', '--label', 'X', '--call-config', JSON.stringify(cc), '--fixed-effort', 'off');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: { ...cc, fixedEffortPerTask: false } });
+  });
+
+  it.each([
+    [['--fixed-effort', 'on'], 'This profile has no call configuration: add --call-config.'],
+    [['--call-config', '{}', '--fixed-effort', 'yes'], '--fixed-effort must be on or off'],
+  ])('create %j exits 1 without calling the API', async (args, msg) => {
+    await expect(run('create', '--kind', 'routing', '--label', 'X', ...args)).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain(msg);
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('create --fixed-effort exits 1 for a non-routing kind', async () => {
+    await expect(run('create', '--kind', 'security', '--label', 'X', '--fixed-effort', 'on')).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain('routing profiles');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('update --fixed-effort on|off changes only the field of the saved config', async () => {
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: cc }]);
+    mockApi.mockResolvedValueOnce({ ...userProfile, callConfig: { ...cc, fixedEffortPerTask: true } });
+    await run('update', 'user-1', '--fixed-effort', 'on');
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: true } });
+    expect(out.join('\n')).toContain('Fixed effort per task: on');
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: { ...cc, fixedEffortPerTask: true } }]);
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--fixed-effort', 'off');
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: false } });
+  });
+
+  it('update --fixed-effort on a saved config that is off saves it and says it does not apply yet', async () => {
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: { ...cc, enabled: false } }]);
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--fixed-effort', 'on');
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, enabled: false, fixedEffortPerTask: true } });
+    expect(out.join('\n')).toContain('Saved; the call configuration is off, so it does not apply yet.');
+  });
+
+  it('update --call-config on a profile without config follows the first-enable rule; a JSON naming the field is not read against the saved one', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--call-config', JSON.stringify(cc));
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: true } });
+    expect(out.join('\n')).toContain('set on first enable');
+    mockApi.mockClear();
+    mockApi.mockResolvedValueOnce(userProfile);
+    await run('update', 'user-1', '--call-config', JSON.stringify({ ...cc, fixedEffortPerTask: false }));
+    expect(mockApi).toHaveBeenCalledTimes(1);
+    expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: { ...cc, fixedEffortPerTask: false } });
+  });
+
+  it('update --fixed-effort exits 1 when the profile has no call configuration, or with --clear-call-config', async () => {
+    mockApi.mockResolvedValueOnce([userProfile]);
+    await expect(run('update', 'user-1', '--fixed-effort', 'on')).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain('has no call configuration');
+    await expect(run('update', 'user-1', '--fixed-effort', 'on', '--clear-call-config')).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain('mutually exclusive');
+    expect(mockApi.mock.calls.some(c => c[0] === 'PATCH')).toBe(false);
+  });
+
+  it('update --fixed-effort exits 1 on 403 (viewer)', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: cc }]);
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    await expect(run('update', 'user-1', '--fixed-effort', 'on')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(err.join('\n')).toContain('Forbidden');
+  });
+
+  it('show prints the fixed effort state', async () => {
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: { ...cc, fixedEffortPerTask: true } }]);
+    await run('show', 'user-1');
+    expect(out.join('\n')).toMatch(/Fixed effort:\s+on/);
   });
 
   it('create --call-config @file reads the file', async () => {
@@ -737,7 +965,7 @@ describe('profiles call configuration', () => {
     writeFileSync(file, JSON.stringify(cc));
     mockApi.mockResolvedValueOnce(userProfile);
     await run('create', '--kind', 'routing', '--label', 'X', '--call-config', `@${file}`, '--json');
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: cc });
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/profiles', { kind: 'routing', label: 'X', callConfig: { ...cc, fixedEffortPerTask: true } });
     expect(JSON.parse(out.join('\n')).id).toBe('user-1');
   });
 
@@ -762,7 +990,8 @@ describe('profiles call configuration', () => {
     expect(err.join('\n')).toContain('unrecognized key');
   });
 
-  it('update --call-config PATCHes the profile', async () => {
+  it('update --call-config PATCHes the profile (a profile that had a config: no first-enable value)', async () => {
+    mockApi.mockResolvedValueOnce([{ ...userProfile, callConfig: { enabled: false, tiers: {} } }]);
     mockApi.mockResolvedValueOnce({ ...userProfile, callConfig: cc });
     await run('update', 'user-1', '--call-config', JSON.stringify(cc));
     expect(mockApi).toHaveBeenCalledWith('PATCH', '/api/profiles/user-1', { callConfig: cc });

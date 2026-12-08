@@ -1,11 +1,12 @@
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, Check } from 'lucide-react';
 import { updateRouter, getProfiles, assignRouterProfiles, getRouterPrivacy, previewRouterPrivacy, type RoutingProfile } from '../../api';
-import { modelsOfKind, toModelOptions } from '../../utils/models';
+import { modelsOfKind, selectorKind, toModelOptions } from '../../utils/models';
 import { useModelList } from '../../hooks/useModelList';
 import { BlockedModelNotice, ModelListNotice } from '../../components/BlockedModelNotice';
-import { PASSTHROUGH_MODEL_ID, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics, isEmbeddingModel } from '@routerly/shared';
+import { PASSTHROUGH_MODEL_ID, ORCHESTRATOR_POLICY_TYPES, supportsRoutingProfile, isModelRoutable, DEFAULT_RANKING_ALGORITHM, type RankingAlgorithmId, type RankingDecisionConfig, type RoutingPolicy, type PrivacyRequirements, type RouterPrivacyDiagnostics } from '@routerly/shared';
 import { useRouter } from './RouterLayout';
 import { useAuth } from '../../AuthContext';
 import { SearchableSelect } from '../../components/SearchableSelect';
@@ -21,7 +22,7 @@ import {
 import { RoutingPoliciesEditor, mkPolicyId, type PolicyItem } from '../../components/RoutingPoliciesEditor';
 import { decisionErrorText, policiesConfigError } from '../../components/routingPolicyValidation';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
-import { ORCHESTRATOR_POLICY_TYPES } from './RouterOrchestratorTab';
+import { RoutingWarnings } from '../../components/RoutingWarnings';
 import { profileLabel } from '../../utils/profiles';
 
 type TargetModel = {
@@ -49,7 +50,7 @@ const isIntentPolicy = (p: { type: string; enabled: boolean; config?: Record<str
 
 export function RouterRoutingTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
   const { can } = useAuth();
   const canWrite = can('router:write');
   const canReadPrivacy = can('router:read');
@@ -60,6 +61,8 @@ export function RouterRoutingTab() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState('');
+  const [conflict, setConflict] = useState<{ partial: boolean } | null>(null);
+  const [reloading, setReloading] = useState(false);
 
   const [policies, setPolicies] = useState<PolicyItem[]>([]);
   const [targetModels, setTargetModels] = useState<TargetModel[]>([]);
@@ -76,15 +79,20 @@ export function RouterRoutingTab() {
   const [diagLoading, setDiagLoading] = useState(false);
   const [diagError, setDiagError] = useState('');
 
+  const isOrchestrator = router?.kind === 'orchestrator';
+  // ROUT-937: an orchestrator orders its candidates with its own policies only, so it has no profile choice.
+  const takesProfile = supportsRoutingProfile(router?.kind);
+
   // Profile/custom choice, local until saved. The custom policies below always
   // show what is stored, whichever mode is selected.
-  const draft = useProfileDraft(router?.routingProfileId);
+  const draft = useProfileDraft(takesProfile ? router?.routingProfileId : undefined);
 
   useEffect(() => {
+    if (!takesProfile) return;
     getProfiles('routing')
       .then(list => setProfiles(list.filter((p): p is RoutingProfile => p.kind === 'routing')))
       .catch(() => setProfiles([]));
-  }, []);
+  }, [takesProfile]);
 
   useEffect(() => {
     /* v8 ignore next */
@@ -247,7 +255,7 @@ export function RouterRoutingTab() {
   }
 
   // Embedding models live in router.models too (one source of truth) but are edited in their own section.
-  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && isEmbeddingModel(m));
+  const isEmbeddingId = (id: string) => (models ?? []).some(m => m.id === id && selectorKind(m) === 'embedding');
   function addEmbeddingModel(modelId: string) {
     if (!modelId) return;
     setTargetModels(prev => [...prev, { internalId: Math.random().toString(36).substring(7), modelId, prompt: '' }]);
@@ -273,6 +281,7 @@ export function RouterRoutingTab() {
     /* v8 ignore next */
     if (!router) return;
     setErr('');
+    setConflict(null);
 
     // Validate: target models cannot repeat
     const targetIds = targetModels.map(m => m.modelId);
@@ -295,8 +304,10 @@ export function RouterRoutingTab() {
 
     setSaving(true);
     let assigning = false;
+    let latest = router;
     try {
       const payload: Parameters<typeof updateRouter>[1] = {
+        revision: router.revision,
         name: router.name,
         policies: policies.map(p => {
           const { internalId: _internalId, ...rest } = p;
@@ -313,16 +324,20 @@ export function RouterRoutingTab() {
         ...(JSON.stringify(privacyRequirementsForSave(privacyReq)) !== JSON.stringify(privacyRequirementsForSave(router.privacyRequirements)) && { privacyRequirements: privacyRequirementsForSave(privacyReq) }),
         ...(isPassthroughRouter && { exceptions: exceptions.map(e => ({ ...(e.id ? { id: e.id } : {}), match: e.match.trim(), targetModelId: e.targetModelId })) }),
       };
-      let updated = await updateRouter(router.id, payload);
+      latest = await updateRouter(router.id, payload);
       assigning = draft.isPending;
-      if (draft.isPending) updated = await assignRouterProfiles(router.id, { routing: draft.selected ?? { mode: 'custom' } });
-      setRouter(updated);
+      // The second step sends the revision the first one returned: the page's own would be a false conflict.
+      if (draft.isPending) latest = await assignRouterProfiles(router.id, { revision: latest.revision, routing: draft.selected ?? { mode: 'custom' } });
+      setRouter(latest);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err) {
+      // A failed second step leaves the first one saved: show that state (and its revision) as Security does.
+      if (latest !== router) setRouter(latest);
       const fields = (err as { fields?: { path: string; message: string }[] }).fields;
       if (fields?.length) setServerExceptionErrors(serverFieldErrors(fields, exceptions));
-      setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
+      if (isRevisionConflict(err)) setConflict({ partial: latest !== router });
+      else setErr(decisionErrorText(t, err) ?? (err instanceof Error ? err.message : t(assigning ? 'routers.routing.errors.assignProfileFailed' : 'routers.routing.errors.saveFailed')));
     } finally {
       setSaving(false);
     }
@@ -389,6 +404,7 @@ export function RouterRoutingTab() {
   return (
     <>
       <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
+        {conflict && <RevisionConflictNotice partial={conflict.partial} reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
         {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
         {draft.isPending && (
           <PendingProfileNotice
@@ -397,7 +413,18 @@ export function RouterRoutingTab() {
           />
         )}
 
+        <RoutingWarnings warnings={router?.routingWarnings} profileAssigned={profileAssigned} />
+
         <ReadOnlyFieldset readOnly={!canWrite}>
+        {isOrchestrator && (
+          <div className="form-group" style={{ marginBottom: 24 }}>
+            <label className="form-label">{t('routers.routing.form.routing')}</label>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 0 }}>
+              {t('routers.orchestrator.routingPoliciesHint')}
+            </p>
+          </div>
+        )}
+        {takesProfile && (
         <div className="form-group">
           <label className="form-label">{t('routers.routing.form.routing')}</label>
           <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
@@ -432,29 +459,34 @@ export function RouterRoutingTab() {
                 {t('routers.routing.form.profileHint')}
               </p>
               <div style={{ marginTop: 16 }}>
-                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+                <RankingAlgorithmField value={profiles.find(p => p.id === assignedProfileId)?.rankingAlgorithm} decision={profiles.find(p => p.id === assignedProfileId)?.rankingDecision} readOnly source="profile" models={models} modelsState={modelsState} />
               </div>
               <div style={{ marginTop: 10 }}><EffectivePolicies testId="profile-policies" policies={effectivePolicies as RoutingPolicy[]} /></div>
             </>
           )}
         </div>
+        )}
 
         {!profileAssigned && (
           <>
-            <div style={{ margin: '24px 0', borderTop: '1px solid var(--border)' }} />
-            <StartFromProfile
-              options={profileOptions}
-              hasCustom={policies.length > 0}
-              onCopy={copyProfile}
-            />
+            {takesProfile && (
+              <>
+                <div style={{ margin: '24px 0', borderTop: '1px solid var(--border)' }} />
+                <StartFromProfile
+                  options={profileOptions}
+                  hasCustom={policies.length > 0}
+                  onCopy={copyProfile}
+                />
+              </>
+            )}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 24 }}>
-              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} context={(router?.kind ?? 'router') === 'orchestrator' ? 'orchestrator' : 'router'} />
+              <RankingAlgorithmField value={rankingAlgorithm} onChange={setRankingAlgorithm} decision={rankingDecision} onDecisionChange={setRankingDecision} models={models} modelsState={modelsState} context={isOrchestrator ? 'orchestrator' : 'router'} />
               <RoutingPoliciesEditor
                 policies={policies}
                 setPolicies={setPolicies}
                 models={models}
                 modelsState={modelsState}
-                {...((router?.kind ?? 'router') === 'orchestrator' ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
+                {...(isOrchestrator ? { allowedTypes: ORCHESTRATOR_POLICY_TYPES, kind: 'orchestrator' as const } : {})}
                 llmDefaults={{
                   ...(router?.routingModelId ? { routingModelId: router.routingModelId } : {}),
                   ...(router?.fallbackRoutingModelIds ? { fallbackModelIds: router.fallbackRoutingModelIds } : {}),
@@ -464,7 +496,7 @@ export function RouterRoutingTab() {
           </>
         )}
 
-        {(router?.kind ?? 'router') !== 'orchestrator' && (
+        {!isOrchestrator && (
         <>
         <div style={{ margin: '32px 0 24px', borderTop: '1px solid var(--border)' }} />
 
@@ -599,12 +631,13 @@ export function RouterRoutingTab() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {targetModels.map(item => {
               if (!isEmbeddingId(item.modelId)) return null;
-              const blocked = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId)?.blocked;
+              const opt = toModelOptions(embeddingPool, [item.modelId], models).find(o => o.value === item.modelId);
+              const blocked = opt?.blocked;
               return (
               <div key={item.internalId} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', overflowWrap: 'anywhere' }}>{item.modelId}</span>
-                  {blocked && <BlockedModelNotice reason={blocked} />}
+                  {blocked && <BlockedModelNotice reason={blocked} modelId={item.modelId} connectionId={opt?.connectionId} />}
                 </div>
                 <span className="badge badge-neutral">{t('routers.routing.embeddingModels.badge')}</span>
                 {canWrite && (

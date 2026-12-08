@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
 import { RouterCompactorTab } from './RouterCompactorTab';
@@ -348,5 +348,80 @@ describe('RouterCompactorTab prompt cache hint (ROUT-1069)', () => {
     renderTab(at(mode as string, over as Record<string, unknown>));
     await screen.findByDisplayValue('70');
     expect(screen.queryByTestId('compactor-cache-hint')).toBeNull();
+  });
+});
+
+describe('RouterCompactorTab summary reserves (ROUT-1042)', () => {
+  // targetPercent 70 keeps the advanced settings open, where the reserve list lives.
+  const summaryRouter = {
+    ...base,
+    compactor: {
+      enabled: true, mode: 'if-needed', targetPercent: 70,
+      summaryModelId: 'openai/gpt-4o-mini',
+      summaryFallbackModelIds: ['openai/gpt-4o'],
+      policies: [{ id: 'llm-summary', enabled: true }],
+    },
+  };
+  const twoModels = [
+    { id: 'openai/gpt-4o-mini', name: 'mini', provider: 'openai', endpoint: '', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 128000 },
+    { id: 'anthropic/claude-3-5-haiku', name: 'haiku', provider: 'anthropic', endpoint: '', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 200000 },
+  ];
+
+  it('loads the ordered reserves and saves them unchanged', async () => {
+    const user = userEvent.setup();
+    renderTab(summaryRouter);
+    await screen.findByTestId('compactor-summary-reserves');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    const [, payload] = mockUpdate.mock.calls[0] as [string, { compactor: { summaryFallbackModelIds?: string[] } }];
+    expect(payload.compactor.summaryFallbackModelIds).toEqual(['openai/gpt-4o']);
+  });
+
+  it('adds a reserve from the model list and removes it again', async () => {
+    mockGetModels.mockResolvedValue(twoModels);
+    const user = userEvent.setup();
+    renderTab(summaryRouter);
+    const list = await screen.findByTestId('compactor-summary-reserves');
+    await user.click(within(list).getByRole('button', { name: /Add fallback model/i }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    const [, added] = mockUpdate.mock.calls[0] as [string, { compactor: { summaryFallbackModelIds?: string[] } }];
+    expect(added.compactor.summaryFallbackModelIds).toEqual(['openai/gpt-4o', 'anthropic/claude-3-5-haiku']);
+    // Remove both reserves: with every reserve gone the field is dropped from the save.
+    await user.click(within(list).getAllByRole('button', { name: /Remove model/i })[0]!);
+    await user.click(within(list).getAllByRole('button', { name: /Remove model/i })[0]!);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(2));
+    const [, removed] = mockUpdate.mock.calls[1] as [string, { compactor: Record<string, unknown> }];
+    expect(removed.compactor).not.toHaveProperty('summaryFallbackModelIds');
+  });
+
+  it('reorders the reserves with the move buttons', async () => {
+    mockGetModels.mockResolvedValue(twoModels);
+    const user = userEvent.setup();
+    renderTab({
+      ...base,
+      compactor: {
+        enabled: true, mode: 'if-needed', targetPercent: 70,
+        summaryModelId: 'openai/gpt-4o-mini',
+        summaryFallbackModelIds: ['openai/gpt-4o', 'anthropic/claude-3-5-haiku'],
+        policies: [{ id: 'llm-summary', enabled: true }],
+      },
+    });
+    const list = await screen.findByTestId('compactor-summary-reserves');
+    await user.click(within(list).getByRole('button', { name: 'Move item 1 down' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    const [, payload] = mockUpdate.mock.calls[0] as [string, { compactor: { summaryFallbackModelIds?: string[] } }];
+    expect(payload.compactor.summaryFallbackModelIds).toEqual(['anthropic/claude-3-5-haiku', 'openai/gpt-4o']);
+  });
+
+  it('stays disabled while the llm-summary policy is off', async () => {
+    renderTab({
+      ...base,
+      compactor: { ...summaryRouter.compactor, policies: [{ id: 'llm-summary', enabled: false }] },
+    });
+    const list = await screen.findByTestId('compactor-summary-reserves');
+    expect(within(list).getByRole('button', { name: /Add fallback model/i })).toBeDisabled();
   });
 });

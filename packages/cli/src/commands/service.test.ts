@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
-const { mockApi, mockRequireAccount, mockGetCurrentAccount } = vi.hoisted(() => ({
+const { mockApi, mockRequireAccount, mockGetCurrentAccount, mockAsk } = vi.hoisted(() => ({
+  mockAsk: vi.fn(),
   mockApi: vi.fn(),
   mockRequireAccount: vi.fn(),
   mockGetCurrentAccount: vi.fn(),
@@ -10,13 +11,16 @@ vi.mock('../api.js', () => ({
   api: mockApi,
   ApiError: class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    code: string | undefined;
+    constructor(status: number, message: string, code?: string) {
       super(message);
       this.status = status;
+      this.code = code;
       this.name = 'ApiError';
     }
   },
 }));
+vi.mock('../prompt.js', () => ({ ask: mockAsk }));
 
 vi.mock('../store.js', () => ({
   getCurrentAccount: mockGetCurrentAccount,
@@ -569,5 +573,161 @@ metric_with_nan_value not_a_number
       'http://localhost:3000/metrics',
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer jwt-test' }) }),
     );
+  });
+});
+
+// ── ROUT-1243: storage and sweep in status, confirmation of a stricter retention ──
+const settingsBody = { port: 3000, host: '0.0.0.0', dashboardEnabled: true, logLevel: 'info', usageRetention: { maxAgeDays: 30, maxSizeMb: 500 } };
+const sweepBase = { running: false, lastStartedAt: '2026-12-07T11:42:00.000Z', lastFinishedAt: '2026-12-07T11:42:05.000Z', lastSuccessAt: '2026-12-07T11:42:05.000Z', lastError: null, removed: { usage: 120, activity: 4, traceContent: 30 } };
+const storageBody = (sweep: unknown) => ({
+  usage: { bytes: 13_002_342, records: 18_203, oldestAt: '2026-11-07T10:00:00.000Z' },
+  activity: { bytes: 0, records: 0, oldestAt: null },
+  retention: { usageRetention: { maxAgeDays: 30, maxSizeMb: 500 }, traceContentRetentionHours: 24 },
+  sweep,
+});
+
+function statusApi(storage: unknown) {
+  mockApi.mockImplementation(async (_m: string, path: string) => {
+    if (path === '/api/system/info') return { version: '0.6.2', uptimeSeconds: 60, nodeVersion: 'v22' };
+    if (path === '/api/settings') return settingsBody;
+    if (path === '/api/models' || path === '/api/routers') return [];
+    if (path === '/api/usage/storage') { if (storage instanceof Error) throw storage; return storage; }
+    throw new Error(`unexpected ${path}`);
+  });
+}
+
+describe('service status: storage and sweep (ROUT-1243)', () => {
+  beforeEach(() => {
+    mockGetCurrentAccount.mockResolvedValue(account);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  const text = () => vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n').replace(/\u001b\[[0-9;]*m/g, '');
+
+  it('shows size, records and oldest of both files and the last successful round', async () => {
+    statusApi(storageBody(sweepBase));
+    await run('status');
+    const out = text();
+    expect(out).toContain('Usage history:  12.4 MB, 18,203 records, oldest 2026-11-07 10:00 UTC');
+    expect(out).toContain('Activity log:   empty');
+    expect(out).toContain('Retention sweep: last success 2026-12-07 11:42 UTC, removed 120 usage, 4 activity, 30 trace texts');
+  });
+
+  it('removed counts use the same thousands separator as the records (ROUT-1099)', async () => {
+    statusApi(storageBody({ ...sweepBase, removed: { usage: 2662, activity: 1000, traceContent: 1 } }));
+    await run('status');
+    expect(text()).toContain('removed 2,662 usage, 1,000 activity, 1 trace text');
+  });
+
+  it('never run since the start', async () => {
+    statusApi(storageBody(null));
+    await run('status');
+    expect(text()).toContain('Retention sweep: not run since the service started');
+  });
+
+  it('a round in progress', async () => {
+    statusApi(storageBody({ ...sweepBase, running: true, lastFinishedAt: null, lastSuccessAt: null, removed: { usage: 0, activity: 0, traceContent: 0 } }));
+    await run('status');
+    expect(text()).toContain('Retention sweep: running (started 2026-12-07 11:42 UTC)');
+  });
+
+  it('the last error with its message, the removed records of that round and the last success', async () => {
+    statusApi(storageBody({ ...sweepBase, lastSuccessAt: '2026-12-07T11:00:00.000Z', lastError: { at: '2026-12-07T11:43:00.000Z', message: "activity.ndjson: EACCES: permission denied, open 'activity.ndjson.tmp-1-2'" } }));
+    await run('status');
+    const out = text();
+    expect(out).toContain("last error 2026-12-07 11:43 UTC: activity.ndjson: EACCES: permission denied, open 'activity.ndjson.tmp-1-2'");
+    expect(out).toContain('removed 120 usage, 4 activity, 30 trace texts in that round');
+    expect(out).toContain('last success 2026-12-07 11:00 UTC');
+  });
+
+  it('storage that cannot be read (403 or an older service) is "not available", not an error', async () => {
+    statusApi(new ApiError(403, 'Forbidden'));
+    await run('status');
+    expect(text()).toContain('Storage:       not available');
+    expect(process.exitCode ?? 0).toBe(0);
+  });
+
+  it('--json carries the storage and the retention', async () => {
+    statusApi(storageBody(sweepBase));
+    await run('status', '--json');
+    const out = JSON.parse(vi.mocked(console.log).mock.calls[0]![0] as string);
+    expect(out.storage.usage).toEqual({ bytes: 13_002_342, records: 18_203, oldestAt: '2026-11-07T10:00:00.000Z' });
+    expect(out.storage.sweep.removed).toEqual({ usage: 120, activity: 4, traceContent: 30 });
+    expect(out).toMatchObject({ server: 'http://localhost:3000', version: '0.6.2', port: 3000, usageRetention: { maxAgeDays: 30, maxSizeMb: 500 }, traceContentRetentionHours: 24, models: 0, routers: 0 });
+  });
+
+  it('--json with storage not available prints storage: null', async () => {
+    statusApi(new ApiError(404, 'Not found'));
+    await run('status', '--json');
+    expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0] as string).storage).toBeNull();
+  });
+});
+
+describe('service configure: confirmation of a stricter retention (ROUT-1243)', () => {
+  let tty: boolean | undefined;
+  beforeEach(() => {
+    tty = process.stdin.isTTY;
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+  afterEach(() => { Object.defineProperty(process.stdin, 'isTTY', { value: tty, configurable: true }); vi.restoreAllMocks(); });
+  const setTty = (v: boolean) => Object.defineProperty(process.stdin, 'isTTY', { value: v, configurable: true });
+  const unconfirmed = () => new ApiError(422, 'This retention is stricter than the current one', 'data_loss_unconfirmed');
+  const puts = () => mockApi.mock.calls.filter(c => c[0] === 'PUT').map(c => c[2]);
+
+  function api422OnFirstPut() {
+    let n = 0;
+    mockApi.mockImplementation(async (m: string) => {
+      if (m === 'GET') return settingsBody;
+      if (n++ === 0) throw unconfirmed();
+      return undefined;
+    });
+  }
+
+  it('widening or any change that the service accepts asks nothing and sends no confirmation', async () => {
+    mockApi.mockImplementation(async (m: string) => (m === 'GET' ? settingsBody : undefined));
+    await run('configure', '--usage-retention-days', '60');
+    expect(puts()).toEqual([{ usageRetention: { maxAgeDays: 60, maxSizeMb: 500 } }]);
+    expect(mockAsk).not.toHaveBeenCalled();
+  });
+
+  it('--yes sends confirmDataLoss in the one and only PUT', async () => {
+    mockApi.mockImplementation(async (m: string) => (m === 'GET' ? settingsBody : undefined));
+    await run('configure', '--usage-retention-days', '7', '--yes');
+    expect(puts()).toEqual([{ usageRetention: { maxAgeDays: 7, maxSizeMb: 500 }, confirmDataLoss: true }]);
+    expect(mockAsk).not.toHaveBeenCalled();
+  });
+
+  it('in a terminal the 422 becomes a question, and yes repeats the PUT with the confirmation', async () => {
+    setTty(true);
+    api422OnFirstPut();
+    mockAsk.mockResolvedValueOnce({ ok: true });
+    await run('configure', '--usage-retention-days', '7');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('stricter'));
+    expect(puts()).toEqual([
+      { usageRetention: { maxAgeDays: 7, maxSizeMb: 500 } },
+      { usageRetention: { maxAgeDays: 7, maxSizeMb: 500 }, confirmDataLoss: true },
+    ]);
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('updated'));
+  });
+
+  it('answering no cancels and sends nothing more', async () => {
+    setTty(true);
+    api422OnFirstPut();
+    mockAsk.mockResolvedValueOnce({ ok: false });
+    await run('configure', '--usage-retention-days', '7');
+    expect(console.log).toHaveBeenCalledWith('Cancelled.');
+    expect(puts()).toHaveLength(1);
+  });
+
+  it('without a terminal it exits 1 and says to pass --yes', async () => {
+    setTty(false);
+    api422OnFirstPut();
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(run('configure', '--usage-retention-days', '7')).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(vi.mocked(console.error).mock.calls.map(c => c.join(' ')).join('\n')).toContain('Pass --yes to confirm. Nothing was changed.');
+    expect(puts()).toHaveLength(1);
+    expect(mockAsk).not.toHaveBeenCalled();
   });
 });

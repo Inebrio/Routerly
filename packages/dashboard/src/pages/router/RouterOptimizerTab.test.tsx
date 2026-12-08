@@ -304,10 +304,13 @@ describe('RouterOptimizerTab', () => {
 const assignedRouter = { ...mockRouter, optimizerProfileId: 'optimizer-safe' };
 
 /** Like renderTab, but keeps the router in state so setRouter re-renders the tab. */
-function renderStatefulTab(initial: Record<string, unknown>) {
+// Mirrors RouterLayout: reloadRouter swaps in the stored router and remounts the tab.
+function renderStatefulTab(initial: Record<string, unknown>, fresh: Record<string, unknown> = initial) {
   function LayoutWrapper() {
     const [router, setRouter] = React.useState(initial);
-    return <Outlet context={{ router, setRouter }} />;
+    const [key, setKey] = React.useState(0);
+    const reloadRouter = async () => { setRouter(fresh); setKey(k => k + 1); };
+    return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
   }
   return render(
     <MemoryRouter initialEntries={['/dashboard/routers/proj-1/optimizer']}>
@@ -454,6 +457,54 @@ describe('RouterOptimizerTab — optimizer profile assignment', () => {
     expect(mockAssignProfile).not.toHaveBeenCalled();
     await user.click(await screen.findByRole('button', { name: /save optimizers/i }));
     await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { optimizer: 'custom-opt' }));
+  });
+
+  it('multi-step save chains the revision: switch, steps, then profile, each with the previous answer (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, optimizersEnabled: true, revision: 'r2' });
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, optimizersEnabled: true, revision: 'r3' });
+    mockAssignProfile.mockResolvedValueOnce({ ...mockRouter, optimizersEnabled: true, revision: 'r4' });
+    renderStatefulTab({ ...assignedRouter, optimizersEnabled: false, revision: 'r1' });
+    await user.click(await screen.findByRole('switch', { name: /optimizers/i }));
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockAssignProfile).toHaveBeenCalledWith('proj-1', { revision: 'r3', optimizer: { mode: 'custom' } }));
+    expect(mockUpdateRouter.mock.calls.map(c => (c[1] as { revision: string }).revision)).toEqual(['r1', 'r2']);
+  });
+
+  it('a conflict on the profile step keeps the saved steps in the context: the retry sends their revision (ROUT-1254)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockResolvedValue({ ...assignedRouter, revision: 'r2' });
+    mockAssignProfile.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    expect(await screen.findByText(/part of the changes was saved/)).toBeInTheDocument();
+    expect(screen.queryByText('conflict')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r2' });
+  });
+
+  it('a conflict on the first step shows the notice, saves nothing; Reload brings the stored router and the next save sends its revision (ROUT-1256)', async () => {
+    const user = userEvent.setup();
+    mockUpdateRouter.mockRejectedValueOnce(Object.assign(new Error('conflict'), { status: 409, code: 'revision_conflict' }));
+    renderStatefulTab({ ...assignedRouter, revision: 'r1' }, { ...assignedRouter, revision: 'r9' });
+    await waitFor(() => expect(screen.getByLabelText('Optimizer profile')).toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Custom' }));
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    expect(await screen.findByText(/nothing was saved/)).toBeInTheDocument();
+    expect(mockAssignProfile).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => expect(screen.queryByTestId('revision-conflict')).toBeNull());
+    // The remounted tab shows the stored state (profile assigned): the draft is gone.
+    await user.click(await screen.findByRole('button', { name: 'Custom' }));
+    mockUpdateRouter.mockResolvedValueOnce({ ...assignedRouter, revision: 'r10' });
+    await user.click(screen.getByRole('button', { name: /save optimizers/i }));
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouter.mock.calls[1]![1]).toMatchObject({ revision: 'r9' });
   });
 
   it('switching to Custom keeps the stored custom steps and saves nothing until Save', async () => {
@@ -711,21 +762,21 @@ describe('RouterOptimizerTab preview models (ROUT-899)', () => {
   const models = [m('ok', { contextWindow: 8000 }), m('other'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })];
   const offered = async () => {
     const select = await screen.findByLabelText('Model to preview against') as HTMLSelectElement;
-    return () => Array.from(select.options).slice(2).map(o => o.value);
+    return () => Array.from(select.options).slice(2).map(o => [o.value, o.dataset['blocked'] ?? '']);
   };
 
-  it('offers the routable chat targets of the router only', async () => {
+  it('shows every chat target of the router, blocked ones with the reason (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue(models);
     renderTab({ ...mockRouter, models: [{ modelId: 'off' }, { modelId: 'ok' }, { modelId: 'emb' }] });
     const values = await offered();
-    await waitFor(() => expect(values()).toEqual(['ok']));
+    await waitFor(() => expect(values()).toEqual([['off', 'disabled'], ['ok', '']]));
   });
 
-  it('a router without targets offers every routable chat model', async () => {
+  it('a router without targets offers every chat model, blocked ones with the reason (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue(models);
     renderTab({ ...mockRouter, models: [] });
     const values = await offered();
-    await waitFor(() => expect(values()).toEqual(['ok', 'other']));
+    await waitFor(() => expect(values()).toEqual([['ok', ''], ['other', ''], ['off', 'disabled']]));
   });
 });
 

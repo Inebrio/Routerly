@@ -3,16 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { Route, Shuffle, Plug } from 'lucide-react';
 import { updateRouter, deleteTraceContent, getNotificationChannels, type RouterKind, type RedactedChannel } from '../../api';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 import { useAuth } from '../../AuthContext';
 import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { FormField } from '../../components/FormField';
 import { Toggle } from '../../components/Toggle';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
-import { DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
+import { type UsageAlertsConfig, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
 import { DOCS_BASE } from '../connectShared';
 import { CACHE_PRICE_ANCHOR, RouterCacheLimits } from '../../components/RouterCacheLimits';
+import { useFieldErrors } from '../../hooks/useFieldErrors';
+import { RouterAuxiliaryRequests, auxiliaryFormOf, auxiliaryPayload, auxiliaryFormError, type AuxiliaryForm } from './RouterAuxiliaryRequests';
 
 // Kind is fixed at creation time; the General tab only ever displays it.
 const KIND_ICON: Record<RouterKind, typeof Route> = {
@@ -29,16 +32,31 @@ function parseAlertTokens(value: string): number | null {
   return value.trim() !== '' && Number.isInteger(n) && n >= 1 ? n : null;
 }
 
+type AlertField = 'quotaAlertTokens' | 'rateTokens' | 'cacheTokens';
+
+/** Form values of `usageAlerts` (ROUT-1138): an absent alert reads as off with an empty threshold. */
+function usageAlertsFormOf(a: UsageAlertsConfig | undefined) {
+  return {
+    rateEnabled: a?.quotaRate?.enabled === true,
+    rateTokens: a?.quotaRate ? String(a.quotaRate.maxTokensPerHour) : '',
+    cacheEnabled: a?.cacheWrites?.enabled === true,
+    cacheTokens: a?.cacheWrites ? String(a.cacheWrites.maxTokensPerMessage) : '',
+  };
+}
+
 // Editing an existing router only — creation lives in RouterFormRouter /
 // RouterFormOrchestrator / RouterFormPassthrough, one dedicated form per kind.
 export function RouterGeneralTab() {
   const { t } = useTranslation();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
 
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
-  // Error of the alert threshold, shown under its field. `attempt` reopens Advanced settings on every refused save.
-  const [alertError, setAlertError] = useState({ shown: false, attempt: 0 });
+  // Alert thresholds refused, each shown under its field. `attempt` reopens the alerts' Advanced settings on every refused save.
+  const [alertError, setAlertError] = useState({ fields: [] as AlertField[], attempt: 0 });
+  const clearAlertError = (field: AlertField) => setAlertError(e => ({ ...e, fields: e.fields.filter(f => f !== field) }));
   const { can } = useAuth();
   const canWrite = can('router:write');
   const canManageOptimizers = can('optimizers:manage');
@@ -57,7 +75,10 @@ export function RouterGeneralTab() {
     notifyChannels: [] as string[],
     quotaAlertEnabled: false,
     quotaAlertTokens: '',
+    ...usageAlertsFormOf(undefined),
+    auxiliary: auxiliaryFormOf(undefined) as AuxiliaryForm,
   });
+  const fieldErrors = useFieldErrors();
 
   // External channels the override can target; the list needs notification:write,
   // so without it the fetch is skipped and the section stays hidden.
@@ -83,11 +104,20 @@ export function RouterGeneralTab() {
         notifyChannels: router.notifications?.channels ?? [],
         quotaAlertEnabled: router.quotaConsumptionAlert?.enabled === true,
         quotaAlertTokens: router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '',
+        ...usageAlertsFormOf(router.usageAlerts),
+        auxiliary: auxiliaryFormOf(router.auxiliaryRequests),
       });
     }
   }, [router]);  
 
-  const isDirty =
+  // ROUT-1222: compared as the API would store it; off is off whatever choice it keeps.
+  const auxStored = auxiliaryPayload(auxiliaryFormOf(router?.auxiliaryRequests));
+  const auxNext = auxiliaryPayload(form.auxiliary);
+  const auxChanged = (router?.kind ?? 'router') === 'router' && (auxNext.enabled || auxStored.enabled) && JSON.stringify(auxNext) !== JSON.stringify(auxStored);
+  const auxError = (router?.kind ?? 'router') === 'router' ? auxiliaryFormError(form.auxiliary) : null;
+  const storedUsage = usageAlertsFormOf(router?.usageAlerts);
+  const usageChanged = (Object.keys(storedUsage) as (keyof typeof storedUsage)[]).some(k => form[k] !== storedUsage[k]);
+  const isDirty = auxChanged || usageChanged ||
     form.name !== (/* v8 ignore next */ router?.name ?? '') ||
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
@@ -107,20 +137,34 @@ export function RouterGeneralTab() {
     e.preventDefault();
     if (!router) return;
     setErr('');
+    fieldErrors.reset();
     // ROUT-1062: absent = keep the saved alert, null = remove it, an object replaces it.
     const alertTokens = parseAlertTokens(form.quotaAlertTokens);
+    const rateTokens = parseAlertTokens(form.rateTokens);
+    const cacheTokens = parseAlertTokens(form.cacheTokens);
     // An empty field with the alert off removes it; anything else that is not a threshold is refused, never dropped.
-    if (alertTokens === null && (form.quotaAlertEnabled || form.quotaAlertTokens.trim() !== '')) {
-      setAlertError(e => ({ shown: true, attempt: e.attempt + 1 }));
+    const refused = ([
+      ['quotaAlertTokens', alertTokens, form.quotaAlertEnabled, form.quotaAlertTokens],
+      ['rateTokens', rateTokens, form.rateEnabled, form.rateTokens],
+      ['cacheTokens', cacheTokens, form.cacheEnabled, form.cacheTokens],
+    ] as const).filter(([, n, on, raw]) => n === null && (on || raw.trim() !== '')).map(([f]) => f as AlertField);
+    if (refused.length > 0) {
+      setAlertError(e => ({ fields: refused, attempt: e.attempt + 1 }));
       return;
     }
-    setAlertError(e => ({ ...e, shown: false }));
+    setAlertError(e => ({ ...e, fields: [] }));
+    // ROUT-1275: the object replaces the saved alerts; with no threshold left it is removed (null).
+    const nextUsage: UsageAlertsConfig = {
+      ...(rateTokens !== null ? { quotaRate: { enabled: form.rateEnabled, maxTokensPerHour: rateTokens } } : {}),
+      ...(cacheTokens !== null ? { cacheWrites: { enabled: form.cacheEnabled, maxTokensPerMessage: cacheTokens } } : {}),
+    };
     const alertChanged = form.quotaAlertEnabled !== (router.quotaConsumptionAlert?.enabled === true)
       || form.quotaAlertTokens !== (router.quotaConsumptionAlert ? String(router.quotaConsumptionAlert.tokensPerHour) : '');
     const nextAlert = alertTokens !== null ? { tokensPerHour: alertTokens, enabled: form.quotaAlertEnabled } : null;
     setSaving(true);
     try {
       const payload = {
+        revision: router.revision,
         name: form.name,
         ...(router.routingModelId ? { routingModelId: router.routingModelId } : {}),
         models: router.models.map(m => ({ modelId: m.modelId, ...(m.prompt ? { prompt: m.prompt } : {}) })),
@@ -137,28 +181,42 @@ export function RouterGeneralTab() {
         } : {}),
         ...(channels.length > 0 ? { notifications: form.notifyChannels.length ? { channels: form.notifyChannels } : null } : {}),
         ...((router.kind ?? 'router') === 'router' && alertChanged ? { quotaConsumptionAlert: nextAlert } : {}),
+        ...((router.kind ?? 'router') === 'router' && usageChanged ? { usageAlerts: nextUsage.quotaRate || nextUsage.cacheWrites ? nextUsage : null } : {}),
+        // Sent only when changed: a stored rule naming a model removed since would otherwise refuse every other save.
+        ...(auxChanged ? { auxiliaryRequests: auxNext } : {}),
       };
-      await updateRouter(router.id, payload);
-      // Update context and reset form so isDirty becomes false — no navigation needed
-      const { notifications: _n, quotaConsumptionAlert: storedAlert, ...rest } = router;
-      const savedAlert = alertChanged ? nextAlert : storedAlert;
-      const updated = { ...rest, ...(savedAlert ? { quotaConsumptionAlert: savedAlert } : {}), name: form.name, timeoutMs: parseInt(form.timeoutMs), traceContent: form.traceContent, moderationFallback: form.moderationFallback, quotaPriority: form.quotaPriority, quotaLastResort: form.quotaLastResort, keepModelInToolLoop: form.keepModelInToolLoop, inhibitCacheRewrites: canManageOptimizers ? form.inhibitCacheRewrites : router.inhibitCacheRewrites === true, inhibitCostlierModels: form.inhibitCostlierModels, ...(form.notifyChannels.length ? { notifications: { channels: form.notifyChannels } } : {}) };
-      setRouter(updated);
-      setForm(f => ({ ...f, name: updated.name, timeoutMs: String(updated.timeoutMs), traceContent: updated.traceContent, moderationFallback: updated.moderationFallback, quotaPriority: updated.quotaPriority, quotaLastResort: updated.quotaLastResort, keepModelInToolLoop: updated.keepModelInToolLoop, inhibitCacheRewrites: updated.inhibitCacheRewrites, inhibitCostlierModels: updated.inhibitCostlierModels, quotaAlertEnabled: savedAlert?.enabled === true, quotaAlertTokens: savedAlert ? String(savedAlert.tokensPerHour) : '' }));
+      // The response is the stored router with its new revision: the form resets from it (effect on `router`).
+      setRouter(await updateRouter(router.id, payload));
     } catch (err) {
+      // The form stays as typed; the notice offers the reload (remounts this tab from the stored router).
+      if (isRevisionConflict(err)) { setConflict(true); return; }
       setErr(err instanceof Error ? err.message : t('routers.general.errors.saveFailed'));
+      fieldErrors.fromError(err);
     } finally {
       setSaving(false);
     }
   }
 
   if (!router) return null;
+    const alertSwitches = [
+      { key: 'quotaAlertEnabled', label: 'routers.general.form.quotaAlert', hint: 'routers.general.form.quotaAlertHint' },
+      { key: 'rateEnabled', label: 'routers.general.form.usageAlerts.rateToggle', hint: 'routers.general.form.usageAlerts.rateHint' },
+      { key: 'cacheEnabled', label: 'routers.general.form.usageAlerts.cacheToggle', hint: 'routers.general.form.usageAlerts.cacheHint' },
+    ] as const;
+    const thresholds = [
+      { key: 'quotaAlertTokens', on: form.quotaAlertEnabled, label: 'routers.general.form.quotaAlertTokens', invalid: 'routers.general.form.quotaAlertTokensInvalid' },
+      { key: 'rateTokens', on: form.rateEnabled, label: 'routers.general.form.usageAlerts.rateTokens', invalid: 'routers.general.form.usageAlerts.rateTokensInvalid' },
+      { key: 'cacheTokens', on: form.cacheEnabled, label: 'routers.general.form.usageAlerts.cacheTokens', invalid: 'routers.general.form.usageAlerts.cacheTokensInvalid' },
+    ] as const;
+  const alertNeedsThreshold = alertError.fields.length > 0 || thresholds.some(x => x.on && form[x.key].trim() === '');
   const KindIcon = KIND_ICON[router.kind ?? 'router'];
 
   return (
     <>
       <form onSubmit={handleSubmit} style={{ maxWidth: 480 }}>
-        {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+        {conflict
+        ? <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />
+        : err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
 
         <div className="form-group">
           <label className="form-label">{t('routers.general.form.kind')}</label>
@@ -205,6 +263,12 @@ export function RouterGeneralTab() {
               />
             </ReadOnlyFieldset>
           </div>
+          <RouterAuxiliaryRequests
+            value={form.auxiliary}
+            onChange={auxiliary => setForm(f => ({ ...f, auxiliary }))}
+            canWrite={canWrite}
+            serverErrors={fieldErrors.errors}
+          />
           <ReadOnlyFieldset readOnly={!canWrite}>
           <div className="form-group">
             <label className="form-label">{t('routers.general.form.quotaLastResort')}</label>
@@ -222,10 +286,34 @@ export function RouterGeneralTab() {
           </>
         )}
 
+        {/* ROUT-1138: the three consumption alerts in one place; switches in view, thresholds in Advanced settings (L13). */}
+        {(router.kind ?? 'router') === 'router' && (
+            <div className="form-group" data-testid="usage-alerts">
+              <label className="form-label">{t('routers.general.form.usageAlerts.title')}</label>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
+                {t('routers.general.form.usageAlerts.hint')}
+              </p>
+              <ReadOnlyFieldset readOnly={!canWrite}>
+                {alertSwitches.map(s => (
+                  <div key={s.key} style={{ marginBottom: 8 }}>
+                    <Toggle
+                      checked={form[s.key]}
+                      disabled={!canWrite}
+                      onChange={v => setForm(f => ({ ...f, [s.key]: v }))}
+                      label={t(s.label)}
+                    />
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 2 }}>{t(s.hint)}</p>
+                  </div>
+                ))}
+              </ReadOnlyFieldset>
+            </div>
+        )}
+
         {/* An inhibition saved on is not a default: it must be in view (as in the Compactor tab). */}
+        {/* Also opens by itself when a switched-on alert has no threshold, or a threshold was refused. */}
         <AdvancedSettings
           key={alertError.attempt}
-          forceOpen={alertError.shown || ((router.kind ?? 'router') === 'router' && (focusCacheLimits || router.inhibitCacheRewrites === true || router.inhibitCostlierModels === true))}
+          forceOpen={((router.kind ?? 'router') === 'router' && (alertNeedsThreshold || focusCacheLimits || router.inhibitCacheRewrites === true || router.inhibitCostlierModels === true))}
         >
             <ReadOnlyFieldset readOnly={!canWrite}>
             <div style={{ marginTop: 16 }}>
@@ -329,32 +417,18 @@ export function RouterGeneralTab() {
 
               <ReadOnlyFieldset readOnly={!canWrite}>
               <div>
-              {(router.kind ?? 'router') === 'router' && (
-                <>
-                  <div className="form-group" style={{ marginBottom: 8 }}>
-                    <label className="form-label">{t('routers.general.form.quotaAlert')}</label>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 6 }}>
-                      {t('routers.general.form.quotaAlertHint')}
-                    </p>
-                    <Toggle
-                      checked={form.quotaAlertEnabled}
-                      disabled={!canWrite}
-                      onChange={quotaAlertEnabled => { setAlertError(e => ({ ...e, shown: false })); setForm(f => ({ ...f, quotaAlertEnabled })); }}
-                      label={t('routers.general.form.quotaAlertToggle')}
-                    />
-                  </div>
-                  <FormField label={t('routers.general.form.quotaAlertTokens')} error={alertError.shown ? t('routers.general.form.quotaAlertTokensInvalid') : undefined}>
-                    {/* step any: the refusal is ours, translated and under the field, not the browser's bubble. */}
-                    <input
-                      className="form-input"
-                      type="number"
-                      step="any"
-                      value={form.quotaAlertTokens}
-                      onChange={e => { const quotaAlertTokens = e.target.value; setAlertError(x => ({ ...x, shown: false })); setForm(f => ({ ...f, quotaAlertTokens })); }}
-                    />
-                  </FormField>
-                </>
-              )}
+              {(router.kind ?? 'router') === 'router' && thresholds.map(x => (
+                <FormField key={x.key} label={t(x.label)} error={alertError.fields.includes(x.key) ? t(x.invalid) : undefined}>
+                  {/* step any: the refusal is ours, translated and under the field, not the browser's bubble. */}
+                  <input
+                    className="form-input"
+                    type="number"
+                    step="any"
+                    value={form[x.key]}
+                    onChange={e => { const v = e.target.value; clearAlertError(x.key); setForm(f => ({ ...f, [x.key]: v })); }}
+                  />
+                </FormField>
+              ))}
 
               {channels.length > 0 && (
                 <div className="form-group">
@@ -385,7 +459,7 @@ export function RouterGeneralTab() {
 
         {canWrite && (
           <div style={{ marginTop: 24 }}>
-            <button type="submit" className="btn btn-primary" disabled={saving || !isDirty}>
+            <button type="submit" className="btn btn-primary" disabled={saving || !isDirty || auxError !== null}>
               {saving ? <span className="spinner" /> : t('routers.general.form.saveChanges')}
             </button>
           </div>

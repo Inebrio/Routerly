@@ -98,7 +98,9 @@ routed request while the algorithm is selected (measured on `jev-latest`: about
 0.2 s and 1.3k input tokens with five candidates, 0.4 s and 3.5k with ten). The call is recorded as a
 `routing` call, so its cost appears in the reports as routing cost, separate
 from the client's spend. The request text and the policy results are sent to
-the decision-model service (see the egress notice on the model's connection).
+the decision model's provider: an outside service for TypeSafe or a hosted chat
+model, your own endpoint for a local model such as Ollama (see
+[Decision providers](./decision-providers.md#fully-local-decisions-ollama)).
 
 When the field is unset, `default` applies, so existing Routers behave
 exactly as before. A Router bound to a routing profile uses the profile's
@@ -200,6 +202,10 @@ Uses a separate LLM call to decide which model to route to, based on request con
 
 **Which models ask, in order (ROUT-1118).** One precedence decides the models of this policy, the same one the privacy diagnostics and the effective routing use: the policy's `routingModelId` and `fallbackModelIds` when set, otherwise the router's `routingModelId` and `fallbackRoutingModelIds`. No migration: a router that has no routing model keeps routing as before, and no policy is switched on by it. The effective routing of a router reports the model, the reserves, the time budget and the source (`policy` or `router`) in `effectiveRouting.llmRouting`.
 
+**Warnings about the set-up (ROUT-1112).** A routing model on a subscription (an OAuth or web connection, or a quota-based one) that also serves the router's targets spends the same quota twice: when the quota runs out, routing and answering fail together. The router response says so in `routingWarnings` (`routing_model_shares_subscription`, `routing_model_no_reserve`, `targets_single_subscription`; the call configuration's `llm` policy gets the same check, with `source: call-config`), with up to three suggested models of another provider. It is advice only: nothing is added or switched on. A connection in cooldown is not asked for routing at all (resilience, ROUT-999), so a reserve on another connection takes over at once.
+
+**Conversation cache with `inertia` (ROUT-1202).** When the profile in force has the [`inertia`](#inertia) policy enabled and the conversation holds a valid prompt cache (same rules and duration as `inertia`), the routing model's system prompt gets a `conversation_cache` block: the model in use, the age of its cache, the context length in tokens, the cost of rewriting that context on each candidate (USD, the very figure `inertia` reports as `rewriteCost`: one shared function) and the rule *Stay on the current model; switch only when the gain is clear.* Only numbers and model ids are added, never any text of the conversation. The block is recorded in the trace as `llm-policy:conversation-cache`. Without `inertia` enabled, without a valid cache, or on an accessory request, the prompt is identical to before.
+
 **An unusable answer moves on.** The main model is asked first. Its answer is unusable when it is not JSON, when it names none of the candidates, or when the call fails, times out or is refused by the budget or the privacy requirements. The next reserve is then asked. A model skipped before the call (budget exhausted, privacy requirements not met, not found in the config, time budget used up) is recorded in the trace as `llm-policy:skip` with `modelId` and `reason`. Only the last model of the chain tries a repair call, so a model that answers badly does not cost a second call before its reserve is tried. Entries of a usable answer that name no candidate are dropped; the valid ones are kept.
 
 **Time budget.** With `timeoutMs`, the whole policy waits at most that long: the models left share the time left, each attempt gets an equal share (at least 500 ms) and is aborted when it runs out, then the next model is tried. A model that is skipped because the budget is already used is recorded as `timeout`.
@@ -214,7 +220,7 @@ Uses a separate LLM call to decide which model to route to, based on request con
 
 ### `rate-limit`
 
-Filters out models that are currently rate-limited (i.e. received a 429 response recently). The cooldown period is configurable per model.
+Filters out models that are currently rate-limited (i.e. received a 429 response recently). The cooldown period is configurable per model. When the provider declares the rejected limit (Anthropic's unified headers) the pause follows the provider's own reset, and the cooldown carries the reason, the window and the term source (`GET /api/resilience`, `routerly resilience status`, the trace; ROUT-1200).
 
 **Use when:** your usage volume can hit provider rate limits.
 
@@ -233,6 +239,65 @@ Scores models by how much of their associated budget is still available. Models 
 **Config (optional):** `{"nearLimit": 0.8, "penalty": 0.5}` takes half of the score off a model that has used 80% or more of any limit (provider quotas included). Scores only: exclusion of an exhausted model is done by the limit check, not by the policy.
 
 **Use when:** you have per-model spending limits and want Routerly to naturally prefer models with headroom.
+
+### `inertia`
+
+Keeps a conversation on the model that still holds its context in the provider's prompt cache. Between two tasks of the same conversation, a model that has the context cached is favoured, more strongly the longer the context is; a model that would have to rewrite it is held back, until the saving it promises is larger than the cost of the rewrite. Off by default: it acts only when you enable it on a router or profile, and its weight is its position in the list, like every policy.
+
+**What it reads.** The conversation cache that also flags a [model change in Usage](../dashboard/usage.md): per conversation (the `x-routerly-conversation-id` header, else the sequence of the user inputs), which models hold the context, with the tokens each one cached (the real counters of the answered calls: cache read plus cache write; 0 means not in cache) and when. Every model with a valid cache counts, not only the last one used, so alternating between two models keeps both. A cache lasts 5 minutes (`ttlMinutes`), or 60 when the request asks for a one-hour `cache_control` (`ttl: "1h"`). The state is updated only by answered calls, and a history rewritten by the compactor clears it. For routers that use `inertia` it is kept in `data/conversation-cache.json` (written atomically, expired entries dropped when read, a damaged file means no cache known), so a restart does not forget it.
+
+**Formula.** With `context` the tokens in cache and `s = min(1, context / fullStrengthTokens)`:
+
+| Candidate | Point |
+|---|---|
+| Does not hold the context | `0.5 - 0.5 x s x d`, with `d = clamp((R - S) / R, 0, 1)` |
+| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s x k x d*`, with `k = min(1, own cached tokens / context)` and `d*` the smallest `d` among the candidates that do not hold it (1 when there is none) |
+| No valid cache for the conversation | `0.5` for everyone (the policy abstains) |
+
+`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. `d` is the share of the rewrite that the saving leaves unpaid: 1 when switching saves nothing, 0 when the saving covers the rewrite. The point is continuous: as `S` approaches `R` both sides approach 0.5, and once a switch pays for itself (`d* = 0`) staying has no advantage left, so the other policies decide. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored (`unscored` with `price_unknown`) and does not count for `d*`.
+
+The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength` (`s`, or `s x k` for a model that holds the cache), `unpaidRewrite` (`d`, or `d*` for a model that holds the cache), and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile` (`S > R`); without a valid cache every candidate has `reason: "no_cache"`.
+
+**Config (optional, every field has a default; unknown keys are rejected):**
+
+| Field | Range | Default | Meaning |
+|---|---|---|---|
+| `mode` | `always`, `savings` | none | Optional. `always`: the conversation keeps the model that served it (see [Mode `always`](#inertia-mode-always)). `savings`: a candidate whose switch does not pay goes last (see [Mode `savings`](#inertia-mode-savings)). Absent: the policy only scores, as described above; an absent mode is never read as `savings`. Saved policies enabled without `mode` are not migrated (writing `savings` would turn on a demote nobody chose): at startup the service logs one line per router or profile, `[startup] inertia: enabled without mode on router <name> (<id>), scores only` (or `on profile <label> (<id>)`), and nothing is written. |
+| `ttlMinutes` | 1 to 60 (whole) | 5 | How long a cache counts as valid. A request with a one-hour `cache_control` always uses 60. |
+| `fullStrengthTokens` | 1000 to 1000000 | 100000 | Context length at which the advantage reaches its maximum. |
+| `expectedCalls` | 1 to 100 | 1 | Calls expected on the new model: the saving of one call is multiplied by this before it is compared with the rewrite cost. |
+
+The same rule validates the API (`400 validation_failed` with `fields[].path`, for example `policies[0].config.ttlMinutes`), the CLI and the MCP tools `set_inertia_policy` (routers: one field at a time, the others kept) and `set_profile_policy` (profiles). Writing it needs `router:write` (routers) or `profiles:manage` (profiles).
+
+#### Mode `always` {#inertia-mode-always}
+
+With `mode: "always"` the model that answered the previous turn of the conversation is held as a constraint, not as a score: it goes first, and the other candidates stay behind it as reserves. The memory is the conversation cache above, with one difference: the held model is remembered for **1 hour** after its last answer, whatever the cache duration (`ttlMinutes`), and it survives a restart because the router that uses `inertia` keeps its state in `data/conversation-cache.json`. After an hour, a compacted history, or for a first turn or a request that cannot be tied to a conversation, there is nothing to hold and the turn is scored as usual (trace `router:cache-affinity` with `note: "not_applied"` and `reason` `no_state` or `no_identity`).
+
+While a model is held, the policies that ask a model to decide (`llm`, `decision`, `semantic-intent`) are **not called**, and neither is the decision model of the ranking: no cost, no delay and no part of the conversation is sent anywhere to choose again. The policies that answer from local data run as usual, and they decide the order of the reserves: the ranking of their results first, then the models they demote, then the connections whose breaker is open. The position of each policy in the list keeps its weight, called or not. `inertia` itself also runs, so the trace has its detail per candidate. The trace says `router:cache-affinity` with `note: "kept"` (and the policies not asked), and `router:result` carries `note: "cache_affinity_kept"`. The call configuration (effort, output tokens) is decided as for any other turn.
+
+The hold is **released**, and the turn is scored normally with every policy, when the held model:
+
+| `reason` | When |
+|---|---|
+| `limit` | has reached a limit of the router, token or model |
+| `privacy` | no longer meets the privacy requirements |
+| `resilience` | is excluded by the resilience filter (cooldown, lockout) or its connection's breaker is open |
+| `excluded_by_policy` | is excluded by a local policy (for example `capability`) |
+| `demoted` | is demoted by a local policy (for example `health`); the trace lists them in `policies` |
+| `model_unavailable` | was removed from the router, switched off, or left out by the price ceiling |
+| `client_model` | is not the model the client named, when `model-preference` is enabled |
+
+`keepModelInToolLoop` and a `model-preference` with `required` decide before it: a pinned tool-loop step or a required model is served as they say, with no `router:cache-affinity` entry. A router with a single usable candidate serves it without scoring: when that candidate is the held model the trace still says it is kept (`router:cache-affinity` with `note: "kept"` and `router:result` with `note: "cache_affinity_kept"`, so the call detail says the conversation stayed on its model), and when the held model was the one left out (for example by a limit) the release is traced all the same.
+
+When the held model fails upstream, the router tries the reserves in order; the one that answers becomes the model of the conversation, so the next turns stay on it. A call that failed leaves the memory as it was. If another model answers instead of the held one, the call's `cacheSwitch` carries `pinReleased`: the reason above when the router released the hold, or `upstream_failed` when the held model was tried and failed (`GET /api/usage`, the call's detail and the timeline). It is set only when the previous model's cache was still valid, because it belongs to `cacheSwitch`. Two parallel requests of one conversation do not lock each other: the last one to finish decides what the next turn holds.
+
+`route_preview` and the simulation read the memory and never write it. Since they have no router token, they find only the conversations of a request without a token; for a real conversation they show the `not_applied` entry. Writing the policy needs `router:write` (routers) or `profiles:manage` (profiles); `inertia` is not allowed on an orchestrator.
+
+#### Mode `savings` {#inertia-mode-savings}
+
+With `mode: "savings"` and a warm cache, the candidates that do not hold the context and whose switch does not pay (`S <= R`, or a price that is unknown) are **demoted**: they go after the others, never excluded, so they stay a last resort. The models that hold the context are never demoted, and the ones that pay stay in the race with the points above. The reason shown for a demoted model is the policy, `inertia`. With a cold cache the policy abstains (every point `0.5`, `detail.reason: "no_cache"`) and demotes nobody. Without `mode` nothing is demoted.
+
+**Use when:** long conversations run on providers with a prompt cache and a change of model would pay the whole context again.
 
 ### `window-pacing`
 
@@ -358,7 +423,7 @@ Classifies each incoming request by semantic intent using embeddings, then restr
 
 | Option | Default | Description |
 |---|---|---|
-| `embedding_provider` | _(required)_ | `openai` or `ollama` |
+| `embedding_provider` | _(required)_ | `openai` or `ollama`; at call time the dialect follows the registered embedding model's provider (for example `ollama/nomic-embed-text` uses Ollama `/api/embed`) |
 | `embedding_model` | _(required)_ | Model ID to use for embedding (must have the embedding capability) |
 | `absolute_threshold` | `0.60` | Minimum cosine similarity score to consider a match |
 | `ambiguity_threshold` | `0.08` | Minimum margin between top-2 scores to consider a match confident |
@@ -405,7 +470,40 @@ What changes for such a request:
   says why;
 - deterministic policies (cost, context, capability and so on) read the real request, as before.
 
-Nothing else about the choice of the model changes, and there is nothing to enable.
+Nothing else about the choice of the model changes, and there is nothing to enable. With the rule below, though, the router itself can decide who serves them.
+
+### Serving accessory requests with a model of your choice {#accessory-requests-rule}
+
+A router of kind `router` can serve accessory requests without any model deciding which one: the router setting
+`auxiliaryRequests` (off when absent; see the [routers API](../api/management.md)) says who serves, `client-model`
+(the model the client asked for) or `models` (dedicated chat models, in order, which need not be targets of the router).
+In the dashboard it is the switch **Accessory requests without AI routing** of the router's **General** tab.
+A request of work (with tools, or declared `main`, `subagent`, ...) is never touched. An orchestrator applies the rule of
+the candidate router that routes the request; a passthrough router does not offer it.
+
+**Order.** The preferred models are, with `models`, the dedicated ones in order and then the model the client named
+(found among the targets by its name, with or without the connection, as for [`model-preference`](#model-preference)); with
+`client-model`, only that model. The preferred models go through the same filters as the targets: the price ceiling
+of [`inhibitCostlierModels`](#no-promotion-beyond-the-requested-model), [privacy requirements](./privacy.md), resilience and
+limits. The first valid one that does not have an open circuit is served, without scoring. The reserves, in order: the other
+valid preferred models, the other targets in the order of the router, then the models with an open circuit. An upstream error
+(5xx, 429, timeout, unreachable provider) goes to the next, as for any request. No model of routing is called, ever.
+
+**No preferred model is valid** (the requested model is not on the router, or every dedicated model is out): only the policies
+that answer from local data order the targets (cost, context, capability, health and so on; not `llm`, `decision` nor
+`semantic-intent`), with the positional weights of that list, and the default ranking even when the profile ranks with a
+decision model. With no such policy the targets stay in the order of the router. The rule wins over `model-preference`
+with `required`: there is no `model_not_available` for an accessory request.
+
+**Trace.** `router:auxiliary` (`kind`, `mode`, `preferred`, `first` (the model tried first) or `reason` `no_match` / `not_valid`, `notValid`: why each model was
+left out: `unavailable`, `not_chat`, `costlier`, `privacy`, `resilience`, `limit`) and `router:result` with `note: auxiliary_request`, `auxiliary`, `mode`
+and `served`: `dedicated`, `client`, or `router` when the policies of the router ordered the targets.
+
+**What does not apply** to these requests: [call configuration](./call-configuration.md) (no decision, no call),
+routing memory, the tool-loop pin and memory, the [conversation cache](#inertia) affinity, the compactor, the optimizers and the
+response rewrite (they would change what the client expects back). They keep the guardrails, PII, privacy (the dedicated models
+are destinations of the router, role `auxiliary-requests`, and each attempt is checked again), limits, budgets, timeouts and
+the fallback of the router.
 
 ---
 ## No promotion beyond the requested model
@@ -464,8 +562,11 @@ Orchestrator has none of.
 
 An Orchestrator has its own `rankingAlgorithm` (same values as above; with `decision-model` it also has
 `rankingDecision`) that orders its candidate routers from the per-candidate scores. It is
-always the Orchestrator's own value: a routing profile does not apply to an
-Orchestrator. Each request emits an `orchestrator:recap` trace entry with
+always the Orchestrator's own value. A routing profile cannot be assigned to an
+Orchestrator: the API answers `422 routing_profile_unsupported`, and a router
+turned into an Orchestrator loses its binding. Its policies and ranking algorithm
+are edited on its [Routing tab](../dashboard/routers.md#routing-tab) or with
+`routerly router routing`. Each request emits an `orchestrator:recap` trace entry with
 the final candidate order.
 
 ### Passthrough
@@ -523,6 +624,10 @@ and [API: Profiles](../api/management.md#profiles) for how to manage and
 assign them. A routing profile also carries the Router's
 [ranking algorithm](#ranking-algorithm).
 
+Routing profiles apply to routers and passthrough routers. An
+[Orchestrator](#orchestrator) cannot take one: it orders candidate routers, not
+models, so it only has its own policies and ranking algorithm.
+
 ### Built-in profiles
 
 Routerly ships 4 built-in routing profiles, read-only and always available.
@@ -542,7 +647,7 @@ more; it now uses `argmax` with the policies health, cheapest and fairness.
 
 ### Call configuration
 
-A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called.
+A router or routing profile can also carry a [call configuration](./call-configuration.md): effort, max output tokens and verbosity chosen by request complexity. It does not change which model is picked, only how it is called. On a request with tools, a model that takes no effort with tools (OpenAI `gpt-5.5` and later) does not get the effort: the preview and the usage record show the skip reason `tools_unsupported`.
 
 ### Privacy requirements
 
@@ -641,6 +746,8 @@ When a model uses a tool (for example a web search) the client runs the tool and
 
 Traces recorded before the fingerprint existed have no `task`.
 
+The MCP tool `route_preview` reads this memory to show a kept model but never extends it or writes the file. The same memory also holds the effort of a task when the call settings have [fixed effort per task](./call-configuration.md#fixed-effort-per-task) on.
+
 **Where to set and read it.**
 
 | Surface | Set | Read |
@@ -697,6 +804,21 @@ The consumption compared with the threshold is **input plus output tokens** (cac
 
 The last hour notified for each router is kept in [`data/quota-alert-state.json`](../reference/config-files.md#data-quota-alert-state).
 
+### Consumption alerts {#consumption-alerts}
+
+A router of kind `router` can warn when its traffic of the **last 60 minutes** goes over a threshold: `usageAlerts`, with two alerts that work on their own. Both are off until someone saves them on, and they never block or reorder a request.
+
+| Alert | What is compared with the threshold | Notification |
+|---|---|---|
+| `quotaRate` (`maxTokensPerHour`) | Weighted [quota tokens](../reference/quota-sources.md#quota-tokens) of the router's calls on quota models in the last 60 minutes | [`budget.quota_rate_exceeded`](./notifications.md) |
+| `cacheWrites` (`maxTokensPerMessage`) | Cache write tokens per client request in the last 60 minutes, judged only once at least 5 requests reported cache writes (the first request of a session writes the whole context) | [`budget.cache_writes_exceeded`](./notifications.md) |
+
+Every minute Routerly judges each alert that is on: one notification when the value goes over the threshold, the next only after it was measured under it again. A minute where the value cannot be measured changes nothing. Turning an alert off keeps its threshold.
+
+Set them with `routerly router edit <router> --alert-quota-tokens-per-hour 200000 --alert-cache-writes-per-message 30000` (`off` turns one off), `PUT /api/routers/:id` with `usageAlerts`, or the MCP tool `set_usage_alerts`; all writes need `router:write` (admin, operator). Read the state, the same the minute check uses, in `cacheQuota.usageAlerts` of `GET /api/usage?cacheQuota=1`, in `routerly report usage` and in the MCP tool `get_usage_summary`, all with `report:read`.
+
+**Difference with the hourly alert.** The [hourly alert](#quota-consumption) `quotaConsumptionAlert` counts raw input plus output tokens on quota models in the **current UTC hour**, and starts again at every hour. `quotaRate` counts **weighted** quota tokens (cache reads and writes at their weight) over a **sliding** 60 minutes, so a burst across two UTC hours is seen whole. Both can be on together; neither replaces the other.
+
 ### Moderation fallback
 
 Some providers refuse a request for content-policy reasons, and different providers have different policies. A router can switch to another model when this happens, so the client gets an answer instead of a refusal. This is a **per-router setting, off by default**, separate from the technical fallback above: a refusal is a verdict on the request, not an outage of the provider.
@@ -723,7 +845,7 @@ In both cases a refusal does not count against the model's health: it is not a f
 
 - The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
 - Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
-- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- Orchestrators delegate to their candidate routers (each uses its own setting): with the setting off on the candidate that refused, its refusal is the answer and the orchestrator does not try its next candidate; with it on, the next candidate can answer once the refusing router has no substitute left. A passthrough router has a single upstream, so the setting does not apply.
 - The memory of recent refusals lives in the service process and is lost on restart.
 
 **Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.

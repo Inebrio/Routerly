@@ -88,6 +88,43 @@ describe('report usage', () => {
     expect(text).toMatch(/openai\/gpt-6-luna\s*│\s*2\s*│\s*0\s*│\s*19,770\s*│\s*7,330\s*│\s*n\/a\s*│\s*240/);
   });
 
+  it('groups with --group-by and --compare through /api/usage/aggregate (ROUT-1100)', async () => {
+    const f = { calls: 4, errors: 1, inputTokens: 100, outputTokens: 10, cachedInputTokens: null, cacheCreationInputTokens: null, unknownCacheCalls: 4, unknownTokenCalls: 1, latencyMedianMs: 120, latencyP95Ms: 300, cost: null, unpricedCalls: 2 };
+    const delta = { ...f, calls: 3, cost: null };
+    mockApi.mockResolvedValue({
+      groupBy: 'token', window: { from: 'a', to: 'b' }, compareWindow: { from: 'c', to: 'd' },
+      totals: { ...f, previous: { ...f, calls: 1 }, delta },
+      rows: [{ key: 't1', ...f, previous: { ...f, calls: 1 }, delta }, { key: null, ...f, previous: { ...f, calls: 0 }, delta }],
+    });
+    const { out } = await run('usage', '--period', 'daily', '--group-by', 'token', '--compare', '--token', 't1,t2');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringMatching(/^\/api\/usage\/aggregate\?.*groupBy=token.*compare=previous/));
+    expect(mockApi.mock.calls[0]![1]).toContain('tokenIds=t1%2Ct2');
+    const text = stripAnsi(out.join('\n'));
+    expect(text).toMatch(/Router token\s*│\s*Calls/);
+    expect(text).toContain('(no router token)');
+    expect(text).toMatch(/\+3/);
+    expect(text).toContain('without a price');
+  });
+
+  it('prints the window the API read, ending now (ROUT-1007)', async () => {
+    const f = { calls: 1, errors: 0, inputTokens: 1, outputTokens: 1, cachedInputTokens: 0, cacheCreationInputTokens: 0, unknownCacheCalls: 0, unknownTokenCalls: 0, latencyMedianMs: 1, latencyP95Ms: 1, cost: 0, unpricedCalls: 0 };
+    mockApi.mockResolvedValue({
+      groupBy: 'token', window: { from: '2026-12-07T00:00:00.000Z', to: '2026-12-07T21:35:18.000Z' },
+      compareWindow: { from: '2026-12-06T02:24:42.000Z', to: '2026-12-06T23:59:59.999Z' },
+      totals: { ...f, previous: f, delta: f }, rows: [],
+    });
+    const text = stripAnsi((await run('usage', '--period', 'daily', '--group-by', 'token', '--compare')).out.join('\n'));
+    expect(text).toContain('Usage by token — 2026-12-07T00:00:00.000Z → 2026-12-07T21:35:18.000Z (UTC)');
+    expect(text).toContain('Compared with 2026-12-06T02:24:42.000Z → 2026-12-06T23:59:59.999Z');
+  });
+
+  it('refuses --compare without --group-by and an unknown group', async () => {
+    const { err } = await run('usage', '--compare');
+    expect(stripAnsi(err.join('\n'))).toContain('--compare needs --group-by');
+    expect((await run('usage', '--group-by', 'week')).err.join('\n')).toContain("unknown group 'week'");
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it('prints usage table with model breakdown', async () => {
     mockApi.mockResolvedValue(usageFixture);
     const { out } = await run('usage');
@@ -214,6 +251,88 @@ describe('report usage', () => {
     mockApi.mockResolvedValue(usageFixture);
     await run('usage', '--token', 'tok-1,tok-2');
     expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('tokenIds=tok-1%2Ctok-2'));
+  });
+
+  describe('cache and quota block (ROUT-1260)', () => {
+    const m = (over: Record<string, unknown> = {}) => ({
+      hitRate: null, callsWithoutCacheData: 0, requests: 0, requestsWithoutTrace: 0, cacheWriteTokensPerMessage: null, requestsWithCacheWrites: 0,
+      tasks: 0, callsWithoutTask: 0, modelSwitchesPerTask: null, routingCallsPerRequest: null, routingCallsWithoutTrace: 0,
+      quotaCalls: 0, quotaTokens: null, quotaTokensLastHour: null, quotaTokensPeakHour: null, quotaShare: null,
+      unweightedCalls: 0, unknownTokenCalls: 0, unclassifiedCalls: 0, ...over,
+    });
+    const full = m({ hitRate: 0.425, cacheWriteTokensPerMessage: 1200, modelSwitchesPerTask: 0.5, routingCallsPerRequest: 1, quotaTokens: 5000, quotaTokensLastHour: 300, quotaTokensPeakHour: { hour: '2026-12-07T10:00:00.000Z', tokens: 4000 }, quotaShare: 0.25, callsWithoutCacheData: 2, unweightedCalls: 1 });
+    const cacheQuota = { total: full, byRouter: { 'r-id-1': full }, byModel: { 'anthropic/claude': m({ callsWithoutCacheData: 3 }) } };
+
+    it('asks the API for cacheQuota and prints it per router and model, n/d for missing values', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
+      const text = stripAnsi((await run('usage')).out.join('\n'));
+      expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('cacheQuota=1'));
+      expect(text).toContain('Cache and quota');
+      expect(text).toContain('42.5% (2 excl.)');
+      expect(text).toContain('1,200');
+      expect(text).toContain('5,000 (1 excl.)');
+      expect(text).toContain('25.0%');
+      expect(text).toContain('2026-12-07 10:00 UTC: 4,000');
+      expect(text).toContain('r-id-1');
+      expect(text).toContain('anthropic/claude');
+      expect(text).toContain('n/d (3 excl.)');
+      expect(text).not.toMatch(/anthropic\/claude.*│ 0 /);
+    });
+
+    it('labels routers as name (id) and deleted models like the sibling tables', async () => {
+      mockApi.mockImplementation(async (_m: string, path: string) => path === '/api/routers'
+        ? [{ id: 'r-id-1', name: 'Main router' }]
+        : { ...usageFixture, deletedModelIds: ['anthropic/claude'], cacheQuota });
+      const text = stripAnsi((await run('usage')).out.join('\n'));
+      expect(text).toContain('Main router (r-id-1)');
+      expect(text).toContain('anthropic/claude (deleted)');
+    });
+
+    it('prints one line per saved consumption alert, with its state as the API judged it (ROUT-1275)', async () => {
+      const usageAlerts = {
+        'r-id-1': {
+          quotaRate: { enabled: true, threshold: 500, value: 585, exceeded: true },
+          cacheWrites: { enabled: false, threshold: 100, value: null, measuredRequests: 1, minRequests: 5, exceeded: null },
+        },
+        'r-id-2': { quotaRate: { enabled: true, threshold: 1000, value: 415, exceeded: null }, cacheWrites: { enabled: true, threshold: 300, value: 200, measuredRequests: 6, minRequests: 5, exceeded: false } },
+      };
+      mockApi.mockImplementation(async (_m: string, path: string) => path === '/api/routers'
+        ? [{ id: 'r-id-1', name: 'Main router' }]
+        : { ...usageFixture, cacheQuota: { ...cacheQuota, usageAlerts } });
+      const text = stripAnsi((await run('usage')).out.join('\n'));
+      expect(text).toContain('Consumption alerts (last 60 minutes)')
+      expect(text).toContain('Main router (r-id-1) · quota tokens per hour: 585 / 500 · over')
+      expect(text).toContain('Main router (r-id-1) · cache writes per message: n/d / 100 · n/d (fewer than 5 requests with cache writes) (off)')
+      expect(text).toContain('r-id-2 · quota tokens per hour: 415 / 1,000 · n/d (calls without weights or token counts)')
+      expect(text).toContain('r-id-2 · cache writes per message: 200 / 300 · ok')
+    });
+
+    it('no saved alert, no alert lines', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, cacheQuota: { ...cacheQuota, usageAlerts: {} } });
+      expect(stripAnsi((await run('usage')).out.join('\n'))).not.toContain('Consumption alerts');
+    });
+
+    it('--json returns the cacheQuota object as the API gave it', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
+      const { out } = await run('usage', '--json');
+      expect(JSON.parse(out.join('\n')).cacheQuota).toEqual(cacheQuota);
+    });
+
+    it('empty period prints the total with n/d, no error', async () => {
+      mockApi.mockResolvedValue({ ...usageFixture, summary: { ...usageFixture.summary, totalCalls: 0 }, cacheQuota: { total: m(), byRouter: {}, byModel: {} } });
+      const { out, err } = await run('usage');
+      const text = stripAnsi(out.join('\n'));
+      expect(text).toContain('No usage records');
+      expect(text).toMatch(/Cache and quota — total: hit rate n\/d/);
+      expect(err).toEqual([]);
+    });
+
+    it('403 without report:read prints the error and exits 1', async () => {
+      mockApi.mockRejectedValue(new Error('Forbidden: missing permission report:read'));
+      const { err } = await run('usage');
+      expect(err.join('\n')).toContain('report:read');
+      expect(process.exit).toHaveBeenCalledWith(1);
+    });
   });
 
   it('prints "no records" when totalCalls is 0', async () => {
@@ -612,6 +731,20 @@ describe('report calls', () => {
     const { err } = await run('calls', '--caller', 'garbage');
     expect(err.join('\n')).toContain("unknown caller 'garbage'");
     expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('--status is sent as the status filter and the HTTP column shows the status, n/a when unknown (ROUT-1098)', async () => {
+    mockApi.mockResolvedValue({ ...usageFixture, records: [
+      { ...usageFixture.records[0], outcome: 'error', errorStatus: 429 },
+      { ...usageFixture.records[0], outcome: 'error' },
+      { ...usageFixture.records[0], outcome: 'success' },
+    ] });
+    const { out } = await run('calls', '--status', '429,unknown');
+    expect(mockApi).toHaveBeenCalledWith('GET', expect.stringContaining('status=429%2Cunknown'));
+    const text = out.join('\n');
+    expect(text).toContain('HTTP');
+    expect(text).toContain('429');
+    expect(text).toContain('n/a');
   });
 
   it('appends --token filter as tokenIds', async () => {
@@ -1227,6 +1360,43 @@ describe('report trace-content', () => {
     expect(lines.find(l => l.includes('router: Fallback'))).toContain('(unchanged)');
   });
 
+  it('prints a streamed answer as one recomposed object and flags a cut stream (ROUT-892)', async () => {
+    const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: null, tool_calls: [{ id: 't', type: 'function', function: { name: 'weather', arguments: '{}' } }] }, finish_reason: 'tool_calls' }], usage: { total_tokens: 9 } };
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'response.postprocess', message: 'content:from-provider', details: { streamed: true }, content: { body } },
+      { phase: 'egress', message: 'content:returned', details: { streamed: true, interrupted: true }, content: { body } },
+    ] });
+    const lines = stripAnsi((await run('trace-content', 'u-1')).out.join('\n')).split('\n');
+    expect(lines.find(l => l.includes('content:from-provider'))).not.toContain('interrupted');
+    expect(lines.find(l => l.includes('content:returned'))).toContain('(stream interrupted: partial answer)');
+    expect(lines.filter(l => l.includes('"finish_reason": "tool_calls"'))).toHaveLength(2);
+    const json = (await run('trace-content', 'u-1', '--json')).out.join('\n');
+    expect(JSON.parse(json)[0].content.body).toEqual(body);
+  });
+
+  it('keeps the stream chunks out of the object, counts them, and lists them with --chunks (ROUT-892)', async () => {
+    const body = { object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'Ciao' }, finish_reason: 'stop' }] };
+    const chunks = [{ at: 120, data: '{"choices":[{"delta":{"content":"Ci"}}]}' }, { at: 135, data: '{"choices":[{"delta":{"content":"ao"}}]}' }];
+    mockApi.mockResolvedValue({ trace: [
+      { phase: 'response.postprocess', message: 'content:from-provider', details: { streamed: true }, content: { body, chunks: [chunks[0]] } },
+      { phase: 'egress', message: 'content:returned', details: { streamed: true }, content: { body, chunks, chunksTotal: 1500 } },
+    ] });
+    const plain = stripAnsi((await run('trace-content', 'u-1')).out.join('\n'));
+    expect(plain).not.toContain('"at": 120');
+    expect(plain).toContain('2 of 1500 stream chunks kept (--chunks to list them)');
+    expect(plain).not.toContain('changed since previous step'); // the same answer, chunk timings aside
+    const listed = stripAnsi((await run('trace-content', 'u-1', '--chunks')).out.join('\n'));
+    expect(listed).toContain('#2  +135 ms  {"choices":[{"delta":{"content":"ao"}}]}');
+    const json = JSON.parse((await run('trace-content', 'u-1', '--json')).out.join('\n'));
+    expect(json[1].content.chunks).toEqual(chunks);
+  });
+
+  it('surfaces a 403 on the record as an error exit', async () => {
+    mockApi.mockRejectedValue(new Error('Required permission: report:read'));
+    const { err } = await run('trace-content', 'u-1');
+    expect(stripAnsi(err.join('\n'))).toContain('report:read');
+  });
+
   it('says so when no text is available (capture off or no permission)', async () => {
     mockApi.mockResolvedValue({ trace: [{ message: 'model:success' }] });
     const { out } = await run('trace-content', 'u-1');
@@ -1286,6 +1456,22 @@ describe('report call-config (ROUT-841)', () => {
     expect(text).toContain('Thinking off (ds-e2e): a tool-call turn came back without its reasoning');
     expect(text).toContain('Thinking off (ds-e2e): the provider refused the request about reasoning_content, retried once');
     expect(text).not.toContain('No call configuration decision');
+  });
+  it('ROUT-1127: names an effort adjustment, by reason, and the skip reason of the call', async () => {
+    mockApi.mockResolvedValue({
+      callConfig: { tier: 'high', source: 'router', applied: { maxOutputTokens: 4096 }, skipped: [{ setting: 'effort', reason: 'tools_unsupported' }] },
+      trace: [
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', reason: 'tools_unsupported', requested: 'high', sent: 'none' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-5.5', reason: 'tools_unsupported', requested: 'low' } },
+        { message: 'compat:effort-adjusted', details: { modelId: 'azure/x', reason: 'upstream_400_retry', requested: 'low', sent: 'none' } },
+        { message: 'router:call-config', details: { tier: 'high', source: 'router', policies: [], desired: {} } },
+      ],
+    });
+    const text = stripAnsi((await run('call-config', 'abc')).out.join('\n'));
+    expect(text).toContain('Effort adjusted (openai/gpt-6-luna): asked effort high, sent none; the model takes no reasoning effort in a request with tools');
+    expect(text).toContain('Effort adjusted (openai/gpt-5.5): asked effort low, sent none (field removed);');
+    expect(text).toContain('Effort adjusted (azure/x): asked effort low, sent none; the provider refused function tools with a reasoning effort, retried once with effort none');
+    expect(text).toContain('not sent: effort (the model takes no effort in a request with tools)');
   });
   it('ROUT-1057: --json carries the compat decisions', async () => {
     const compatDetails = { modelId: 'ds-e2e', reason: 'upstream_400_retry' };

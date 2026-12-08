@@ -40,7 +40,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['Level', 'ID', 'State', 'Last fault', 'Failures', 'Opened at', 'Cooldown until', 'Lockout until']
+          head: ['Level', 'ID', 'State', 'Last fault', 'Failures', 'Opened at', 'Cooldown until', 'Reason', 'Window', 'Term source', 'Lockout until']
             .map(h => chalk.cyan(h)),
         });
         for (const e of snapshot.entries) {
@@ -53,6 +53,10 @@ Examples:
             String(e.failureCount),
             fmtTime(e.openedAt),
             fmtTime(e.cooldownUntil),
+            // ROUT-1200: why the pause exists and where its end comes from; a dash when the entry names none.
+            e.reason ?? chalk.gray('-'),
+            e.window ?? chalk.gray('-'),
+            e.origin ?? chalk.gray('-'),
             fmtTime(e.lockoutUntil),
           ]);
         }
