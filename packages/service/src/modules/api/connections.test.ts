@@ -2323,4 +2323,11 @@ describe('connection quota alertAt (ROUT-1294)', () => {
       stored[0]!.quota = prev
     }
   })
+
+  it('thresholds are stored in ascending order whatever order they come in, so every surface shows them alike (ROUT-1091)', async () => {
+    expect((await create('operator', { alertAt: [95, 50, 80] })).statusCode).toBe(201)
+    expect(written()!.at(-1)!['quota']).toEqual({ alertAt: [50, 80, 95] })
+    expect((await patch('operator', { header: true, alertAt: [80, 50] })).statusCode).toBe(200)
+    expect(written()![0]!['quota']).toEqual({ header: true, alertAt: [50, 80] })
+  })
 })
