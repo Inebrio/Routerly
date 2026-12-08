@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Hali",
         "modes": {
-          "score": "Alama pekee",
           "always": "Daima",
           "savings": "Akiba"
         },
         "modeHint": {
-          "score": "Hupa modeli iliyo kwenye akiba faida; uzito wake ni nafasi ya sera kwenye orodha.",
           "always": "Huweka mazungumzo kwenye modeli iliyoyahudumia muda wote akiba yake ni halali.",
           "savings": "Hubadilisha modeli tu wakati akiba inayotarajiwa inalipia kuandika upya muktadha."
         },

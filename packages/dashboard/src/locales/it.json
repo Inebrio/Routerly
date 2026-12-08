@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modalità",
         "modes": {
-          "score": "Solo punteggio",
           "always": "Sempre",
           "savings": "Risparmio"
         },
         "modeHint": {
-          "score": "Dà un vantaggio al modello in cache; il suo peso è la posizione della policy nella lista.",
           "always": "Tiene la conversazione sul modello che l'ha servita finché la sua cache è valida.",
           "savings": "Cambia modello solo quando il risparmio atteso ripaga la riscrittura del contesto."
         },

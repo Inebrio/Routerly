@@ -1,4 +1,4 @@
-import { inertiaConfigIssues, inertiaPolicyIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
+import { inertiaPolicyIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import type { ApiError, RoutingPolicy } from '../api';
 
@@ -21,7 +21,10 @@ export function llmTimeoutError(config: { timeoutMs?: unknown } | undefined): st
 export function policiesConfigError(policies: readonly RoutingPolicy[]): string | undefined {
   for (const p of policies) {
     if (p.type === 'window-pacing' && p.enabled && windowPacingConfigIssues(p.config).length > 0) return `${WP}.errors.invalid`;
-    if (p.type === 'inertia' && p.enabled && inertiaConfigIssues(p.config).length > 0) return `${IN}.errors.invalid`;
+    if (p.type === 'inertia' && p.enabled) {
+      const issues = inertiaPolicyIssues(p);
+      if (issues.length > 0) return issues.some(i => i.code === 'required') ? `${IN}.errors.modeRequired` : `${IN}.errors.invalid`;
+    }
     if (p.type === 'llm' && p.enabled) {
       const e = llmTimeoutError(p.config);
       if (e) return e;
@@ -61,8 +64,8 @@ const INERTIA_CODE_KEY: Record<InertiaIssue['code'], string> = {
 };
 
 /** An inertia problem ready to show, from the shared validator (same rules as the API and the CLI). */
-export function inertiaProblems(config: unknown): WindowPacingProblem[] {
-  return inertiaConfigIssues(config).map(inertiaProblem);
+export function inertiaProblems(policy: { enabled?: boolean; config?: unknown }): WindowPacingProblem[] {
+  return inertiaPolicyIssues(policy).map(inertiaProblem);
 }
 
 function inertiaProblem(i: InertiaIssue): WindowPacingProblem {

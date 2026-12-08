@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Rejim",
         "modes": {
-          "score": "Yalnız bal",
           "always": "Həmişə",
           "savings": "Qənaət"
         },
         "modeHint": {
-          "score": "Keşdəki modelə üstünlük verir; çəkisi siyasətin siyahıdakı yeridir.",
           "always": "Keşi etibarlı olduğu müddətcə söhbəti ona xidmət edən modeldə saxlayır.",
           "savings": "Modeli yalnız gözlənilən qənaət kontekstin yenidən yazılmasını ödədikdə dəyişir."
         },

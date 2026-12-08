@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Tilstand",
         "modes": {
-          "score": "Kun score",
           "always": "Altid",
           "savings": "Besparelse"
         },
         "modeHint": {
-          "score": "Giver modellen i cachen en fordel; vægten er politikkens placering på listen.",
           "always": "Holder samtalen på den model, der betjente den, så længe dens cache er gyldig.",
           "savings": "Skifter kun model, når den forventede besparelse betaler for at genskrive konteksten."
         },

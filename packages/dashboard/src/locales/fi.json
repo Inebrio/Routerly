@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Tila",
         "modes": {
-          "score": "Vain pisteet",
           "always": "Aina",
           "savings": "Säästö"
         },
         "modeHint": {
-          "score": "Antaa välimuistissa olevalle mallille edun; sen paino on käytännön sijainti luettelossa.",
           "always": "Pitää keskustelun mallissa, joka palveli sitä, niin kauan kuin sen välimuisti on voimassa.",
           "savings": "Vaihtaa mallia vain, kun odotettu säästö kattaa kontekstin uudelleenkirjoittamisen."
         },

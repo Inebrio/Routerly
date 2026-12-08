@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Modus",
         "modes": {
-          "score": "Bare poengsum",
           "always": "Alltid",
           "savings": "Besparelse"
         },
         "modeHint": {
-          "score": "Gir modellen i hurtigbufferen en fordel; vekten er policyens plass i listen.",
           "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
           "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
         },

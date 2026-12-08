@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mod",
         "modes": {
-          "score": "Doar scor",
           "always": "Întotdeauna",
           "savings": "Economie"
         },
         "modeHint": {
-          "score": "Oferă un avantaj modelului din cache; ponderea lui este poziția politicii în listă.",
           "always": "Ține conversația pe modelul care a servit-o cât timp cache-ul lui este valid.",
           "savings": "Schimbă modelul doar când economia așteptată plătește rescrierea contextului."
         },

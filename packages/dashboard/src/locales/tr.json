@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mod",
         "modes": {
-          "score": "Yalnızca puan",
           "always": "Her zaman",
           "savings": "Tasarruf"
         },
         "modeHint": {
-          "score": "Önbellekteki modele avantaj verir; ağırlığı politikanın listedeki sırasıdır.",
           "always": "Önbelleği geçerli olduğu sürece konuşmayı ona hizmet eden modelde tutar.",
           "savings": "Yalnızca beklenen tasarruf bağlamı yeniden yazmanın maliyetini karşıladığında model değiştirir."
         },

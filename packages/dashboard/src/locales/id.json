@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Hanya skor",
           "always": "Selalu",
           "savings": "Penghematan"
         },
         "modeHint": {
-          "score": "Memberi keunggulan pada model di cache; bobotnya adalah posisi kebijakan dalam daftar.",
           "always": "Menjaga percakapan pada model yang melayaninya selama cache-nya masih berlaku.",
           "savings": "Mengganti model hanya jika penghematan yang diharapkan menutup biaya menulis ulang konteks."
         },

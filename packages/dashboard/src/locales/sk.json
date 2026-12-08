@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Režim",
         "modes": {
-          "score": "Iba skóre",
           "always": "Vždy",
           "savings": "Úspora"
         },
         "modeHint": {
-          "score": "Dáva výhodu modelu vo vyrovnávacej pamäti; jej váha je pozícia pravidla v zozname.",
           "always": "Drží konverzáciu pri modeli, ktorý ju obslúžil, kým je jeho vyrovnávacia pamäť platná.",
           "savings": "Mení model len vtedy, keď očakávaná úspora zaplatí prepísanie kontextu."
         },

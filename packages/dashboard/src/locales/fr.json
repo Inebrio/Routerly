@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Score uniquement",
           "always": "Toujours",
           "savings": "Économies"
         },
         "modeHint": {
-          "score": "Donne un avantage au modèle en cache ; son poids est la position de la politique dans la liste.",
           "always": "Garde la conversation sur le modèle qui l'a servie tant que son cache est valide.",
           "savings": "Change de modèle seulement quand l'économie attendue paie la réécriture du contexte."
         },

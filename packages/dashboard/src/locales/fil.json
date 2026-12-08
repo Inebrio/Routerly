@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Puntos lang",
           "always": "Palagi",
           "savings": "Pagtitipid"
         },
         "modeHint": {
-          "score": "Nagbibigay ng kalamangan sa modelong nasa cache; ang bigat nito ay ang posisyon ng patakaran sa listahan.",
           "always": "Pinananatili ang usapan sa modelong sumagot dito habang balido pa ang cache nito.",
           "savings": "Nagpapalit lang ng modelo kapag ang inaasahang matitipid ay sapat sa muling pagsulat ng konteksto."
         },
