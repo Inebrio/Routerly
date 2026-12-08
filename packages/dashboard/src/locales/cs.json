@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Režim",
         "modes": {
-          "score": "Jen skóre",
           "always": "Vždy",
           "savings": "Úspora"
         },
         "modeHint": {
-          "score": "Dává výhodu modelu v mezipaměti; její váha je pozice zásady v seznamu.",
           "always": "Drží konverzaci u modelu, který ji obsloužil, dokud je jeho mezipaměť platná.",
           "savings": "Mění model jen tehdy, když očekávaná úspora zaplatí přepsání kontextu."
         },
@@ -2804,7 +2802,9 @@
       },
       "status": {
         "enabled": "Povoleno",
-        "disabled": "Zakázáno"
+        "disabled": "Zakázáno",
+        "paused": "Pozastaveno do {{time}}",
+        "modelsPaused": "Modely pozastaveny do {{time}}"
       },
       "actions": {
         "models": "Modely",
@@ -2918,15 +2918,8 @@
         "remove": "Odebrat",
         "add": "Přidat okno",
         "live": {
-          "title": "Aktuální čtení",
-          "desc": "Co Routerly aktuálně používá pro jednotlivá okna, po výše uvedených zdrojích. Zastaralá hodnota znamená, že upřednostněný zdroj vypršel a odpověď přišla od dalšího zdroje.",
           "loading": "Načítám měření...",
           "error": "Nepodařilo se načíst měření.",
-          "empty": "Zatím neznáme žádné okno: nebyl nalezen limit v hlavičkách, nic nebylo deklarováno a neexistuje modelový limit s poskytovatelem.",
-          "window": "Okno",
-          "usage": "Použito / limit",
-          "remaining": "Zbývá",
-          "resets": "Obnovení",
           "source": "Zdroj",
           "stale": "zastaralé",
           "unit_percent": "%",
@@ -2958,7 +2951,8 @@
             "price": "Podle ceny modelu",
             "unknown": "Bez ceny a nenastaveno"
           }
-        }
+        },
+        "readingsMoved": "Aktuální údaje a případná pauza kvůli limitu poskytovatele jsou na <pageLink>stránce připojení</pageLink>."
       },
       "copilot": {
         "termsNote": "Neoficiální integrace: API služby Copilot není veřejně zdokumentováno. Ověřte, že váš tarif a zásady vaší organizace dovolují použití přes bránu. Licence Copilot patří jedné osobě.",
@@ -3009,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Připojení nenalezeno."
+    },
+    "quota": {
+      "title": "Kvóta",
+      "desc": "Co Routerly právě čte pro každé okno poskytovatele tohoto připojení.",
+      "empty": "Žádné údaje: nepřišla žádná hlavička limitu a nic není deklarováno.",
+      "usedPercent": "Využito {{percent}} %",
+      "usedOf": "{{used}} z {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "Využito {{used}} {{unit}}",
+      "remaining": "Zbývá {{value}}",
+      "resets": "Obnoví se v {{time}}",
+      "pause": {
+        "connection": "Pozastaveno limitem poskytovatele do {{time}}.",
+        "models": "Modely pozastaveny limitem poskytovatele do {{time}}: {{models}}.",
+        "window": "Okno: {{window}}",
+        "source": "Zdroj: {{source}}",
+        "resume": "Obnovit nyní",
+        "confirm": "Ukončit pauzu {{label}} nyní? Pokud je limit poskytovatele stále dosažen, další volání bude odmítnuto a pauza začne znovu.",
+        "resumeFailed": "Připojení se nepodařilo obnovit."
+      }
     }
   },
   "models": {

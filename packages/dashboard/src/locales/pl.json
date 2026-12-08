@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Tryb",
         "modes": {
-          "score": "Tylko punktacja",
           "always": "Zawsze",
           "savings": "Oszczędność"
         },
         "modeHint": {
-          "score": "Daje przewagę modelowi w pamięci podręcznej; jej waga to pozycja polityki na liście.",
           "always": "Utrzymuje rozmowę na modelu, który ją obsłużył, dopóki jego pamięć podręczna jest ważna.",
           "savings": "Zmienia model tylko wtedy, gdy oczekiwana oszczędność pokrywa przepisanie kontekstu."
         },
@@ -2804,7 +2802,9 @@
       },
       "status": {
         "enabled": "Włączone",
-        "disabled": "Wyłączone"
+        "disabled": "Wyłączone",
+        "paused": "Wstrzymane do {{time}}",
+        "modelsPaused": "Modele wstrzymane do {{time}}"
       },
       "actions": {
         "models": "Modele",
@@ -2918,15 +2918,8 @@
         "remove": "Usuń",
         "add": "Dodaj okno",
         "live": {
-          "title": "Aktualne odczyty",
-          "desc": "Co Routerly używa aktualnie dla każdego okna, po źródłach powyżej. Nieaktualna wartość oznacza, że preferowane źródło wygasło i odpowiedź była udzielona przez kolejne źródło.",
           "loading": "Ładowanie odczytów...",
           "error": "Nie można załadować odczytów.",
-          "empty": "Jeszcze nie ma okna: nie zaobserwowano nagłówka limitu, nic nie zadeklarowano i nie ma ograniczenia modelowego z oknem dostawcy.",
-          "window": "Okno",
-          "usage": "Zużyte / limit",
-          "remaining": "Pozostało",
-          "resets": "Resetów",
           "source": "Źródło",
           "stale": "przestarzałe",
           "unit_percent": "%",
@@ -2958,7 +2951,8 @@
             "price": "Z ceny modelu",
             "unknown": "Brak ceny i nieustawione"
           }
-        }
+        },
+        "readingsMoved": "Bieżące odczyty i ewentualna pauza z powodu limitu dostawcy są na <pageLink>stronie połączenia</pageLink>."
       },
       "copilot": {
         "termsNote": "Nieoficjalna integracja: API usługi Copilot nie jest publicznie udokumentowane. Sprawdź, czy twój plan i zasady organizacji pozwalają na użycie przez bramę. Licencja Copilot jest dla jednej osoby.",
@@ -3009,6 +3003,25 @@
     },
     "detail": {
       "notFound": "Nie znaleziono połączenia."
+    },
+    "quota": {
+      "title": "Limit",
+      "desc": "Co Routerly odczytuje teraz dla każdego okna dostawcy tego połączenia.",
+      "empty": "Brak odczytów: nie odebrano nagłówka limitu i nic nie zadeklarowano.",
+      "usedPercent": "Użyto {{percent}}%",
+      "usedOf": "{{used}} z {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "Użyto {{used}} {{unit}}",
+      "remaining": "Pozostało {{value}}",
+      "resets": "Reset o {{time}}",
+      "pause": {
+        "connection": "Wstrzymane przez limit dostawcy do {{time}}.",
+        "models": "Modele wstrzymane przez limit dostawcy do {{time}}: {{models}}.",
+        "window": "Okno: {{window}}",
+        "source": "Źródło: {{source}}",
+        "resume": "Wznów teraz",
+        "confirm": "Zakończyć teraz pauzę {{label}}? Jeśli limit dostawcy jest nadal osiągnięty, następne wywołanie zostanie odrzucone, a pauza zacznie się od nowa.",
+        "resumeFailed": "Nie udało się wznowić połączenia."
+      }
     }
   },
   "models": {

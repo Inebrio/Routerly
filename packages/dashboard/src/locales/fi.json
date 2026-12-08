@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Tila",
         "modes": {
-          "score": "Vain pisteet",
           "always": "Aina",
           "savings": "Säästö"
         },
         "modeHint": {
-          "score": "Antaa välimuistissa olevalle mallille edun; sen paino on käytännön sijainti luettelossa.",
           "always": "Pitää keskustelun mallissa, joka palveli sitä, niin kauan kuin sen välimuisti on voimassa.",
           "savings": "Vaihtaa mallia vain, kun odotettu säästö kattaa kontekstin uudelleenkirjoittamisen."
         },
@@ -2802,7 +2800,9 @@
       },
       "status": {
         "enabled": "Käytössä",
-        "disabled": "Pois käytöstä"
+        "disabled": "Pois käytöstä",
+        "paused": "Tauolla klo {{time}} asti",
+        "modelsPaused": "Mallit tauolla klo {{time}} asti"
       },
       "actions": {
         "models": "Mallit",
@@ -2916,15 +2916,8 @@
         "remove": "Poista",
         "add": "Lisää ikkuna",
         "live": {
-          "title": "Nykyiset lukemat",
-          "desc": "Mitä Routerly käyttää tällä hetkellä kutakin ikkunaa kohti yllä olevien lähteiden jälkeen. Vanha arvo tarkoittaa, että ensisijainen lähde on vanhentunut ja seuraava vastasi.",
           "loading": "Ladataan lukemia...",
           "error": "Lukemien lataus epäonnistui.",
-          "empty": "Ei vielä ikkunaa tiedossa: ei ole havaittu rajoitusotsikoita, mitään ei ole ilmoitettu, eikä tarjoajan ikkunalla ole mallirajaa.",
-          "window": "Ikkuna",
-          "usage": "Käytetty / rajoitus",
-          "remaining": "Jäljellä",
-          "resets": "Nollaukset",
           "source": "Lähde",
           "stale": "vanhentunut",
           "unit_percent": "%",
@@ -2956,7 +2949,8 @@
             "price": "Mallin hinnasta",
             "unknown": "Ei hintaa eikä asetettu"
           }
-        }
+        },
+        "readingsMoved": "Nykyiset lukemat ja mahdollinen palveluntarjoajan rajan aiheuttama tauko ovat <pageLink>yhteyden sivulla</pageLink>."
       },
       "copilot": {
         "termsNote": "Epävirallinen integraatio: Copilotin rajapintaa ei ole julkisesti dokumentoitu. Varmista, että tilauksesi ja organisaatiosi käytäntö sallivat käytön yhdyskäytävän kautta. Copilot-lisenssi on yhdelle henkilölle.",
@@ -3007,6 +3001,25 @@
     },
     "detail": {
       "notFound": "Yhteyttä ei löytynyt."
+    },
+    "quota": {
+      "title": "Kiintiö",
+      "desc": "Mitä Routerly lukee juuri nyt tämän yhteyden kustakin palveluntarjoajan ikkunasta.",
+      "empty": "Ei lukemia: rajaotsaketta ei ole vastaanotettu eikä mitään ole ilmoitettu.",
+      "usedPercent": "{{percent}} % käytetty",
+      "usedOf": "{{used}} / {{limit}} {{unit}} ({{percent}} %)",
+      "usedOnly": "{{used}} {{unit}} käytetty",
+      "remaining": "{{value}} jäljellä",
+      "resets": "Nollautuu klo {{time}}",
+      "pause": {
+        "connection": "Keskeytetty palveluntarjoajan rajan vuoksi klo {{time}} asti.",
+        "models": "Mallit keskeytetty palveluntarjoajan rajan vuoksi klo {{time}} asti: {{models}}.",
+        "window": "Ikkuna: {{window}}",
+        "source": "Lähde: {{source}}",
+        "resume": "Jatka nyt",
+        "confirm": "Lopetetaanko yhteyden {{label}} tauko nyt? Jos palveluntarjoajan raja on yhä täynnä, seuraava kutsu hylätään ja tauko alkaa uudelleen.",
+        "resumeFailed": "Yhteyttä ei voitu jatkaa."
+      }
     }
   },
   "models": {

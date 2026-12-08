@@ -383,12 +383,10 @@
       "inertia": {
         "mode": "Mode",
         "modes": {
-          "score": "Puntos lang",
           "always": "Palagi",
           "savings": "Pagtitipid"
         },
         "modeHint": {
-          "score": "Nagbibigay ng kalamangan sa modelong nasa cache; ang bigat nito ay ang posisyon ng patakaran sa listahan.",
           "always": "Pinananatili ang usapan sa modelong sumagot dito habang balido pa ang cache nito.",
           "savings": "Nagpapalit lang ng modelo kapag ang inaasahang matitipid ay sapat sa muling pagsulat ng konteksto."
         },
@@ -2802,7 +2800,9 @@
       },
       "status": {
         "enabled": "Pinagana",
-        "disabled": "Naka-disable"
+        "disabled": "Naka-disable",
+        "paused": "Naka-pause hanggang {{time}}",
+        "modelsPaused": "Mga model na naka-pause hanggang {{time}}"
       },
       "actions": {
         "models": "Mga model",
@@ -2916,15 +2916,8 @@
         "remove": "Tanggalin",
         "add": "Magdagdag ng panahon",
         "live": {
-          "title": "Kasalukuyang pagbabasa",
-          "desc": "Kasalukuyang ginagamit ni Routerly para sa bawat panahon, pagkatapos ng mga pinagkukunan sa itaas. Kung luma ang halaga, nangangahulugang nag-expire ang napiling pinagmulan at sumagot ang susunod.",
           "loading": "Naglo-load ng mga pagbabasa...",
           "error": "Hindi ma-load ang mga pagbabasa.",
-          "empty": "Walang kilalang panahon hanggang ngayon: walang limit header na nakita, walang na-deklarang panahon, at walang modelong limit na may provider na panahon.",
-          "window": "Panahon",
-          "usage": "Ginamit / limit",
-          "remaining": "Natitira",
-          "resets": "Mga pag-reset",
           "source": "Pinagmulan",
           "stale": "luma",
           "unit_percent": "%",
@@ -2956,7 +2949,8 @@
             "price": "Mula sa presyo ng modelo",
             "unknown": "Walang presyo at hindi nakatakda"
           }
-        }
+        },
+        "readingsMoved": "Ang mga kasalukuyang reading at anumang pause dahil sa limit ng provider ay nasa <pageLink>pahina ng koneksyon</pageLink>."
       },
       "copilot": {
         "termsNote": "Hindi opisyal na integrasyon: walang pampublikong dokumentasyon ang Copilot API. Tiyaking pinapayagan ng iyong plan at patakaran ng organisasyon ang paggamit sa pamamagitan ng gateway. Ang isang Copilot license ay para sa isang tao.",
@@ -3007,6 +3001,25 @@
     },
     "detail": {
       "notFound": "Hindi mahanap ang koneksyon."
+    },
+    "quota": {
+      "title": "Quota",
+      "desc": "Ang binabasa ngayon ng Routerly para sa bawat window ng provider ng koneksyong ito.",
+      "empty": "Walang reading: wala pang natanggap na limit header at walang idineklara.",
+      "usedPercent": "{{percent}}% nagamit",
+      "usedOf": "{{used}} sa {{limit}} {{unit}} ({{percent}}%)",
+      "usedOnly": "{{used}} {{unit}} nagamit",
+      "remaining": "{{value}} natitira",
+      "resets": "Magre-reset sa {{time}}",
+      "pause": {
+        "connection": "Naka-pause dahil sa limit ng provider hanggang {{time}}.",
+        "models": "Mga model na naka-pause dahil sa limit ng provider hanggang {{time}}: {{models}}.",
+        "window": "Window: {{window}}",
+        "source": "Pinagmulan: {{source}}",
+        "resume": "Ituloy ngayon",
+        "confirm": "Tapusin na ngayon ang pause ng {{label}}? Kung naabot pa rin ang limit ng provider, tatanggihan ang susunod na tawag at magsisimula ulit ang pause.",
+        "resumeFailed": "Hindi maituloy ang koneksyon."
+      }
     }
   },
   "models": {
