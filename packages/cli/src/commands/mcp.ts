@@ -3,7 +3,8 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { createRequire } from 'node:module';
 import { api, ApiError } from '../api.js';
-import { requireAccount } from '../store.js';
+import { getCurrentAccount, requireAccount } from '../store.js';
+import { CLIENT_REGISTRY, buildMcpSnippet, mcpAddressReach, type McpTransport } from '@routerly/shared';
 import type { AccessToken, McpToolAccessKind } from '@routerly/shared';
 import { makeTokenCommand } from './token.js';
 
@@ -230,6 +231,84 @@ Examples:
       } catch (err) {
         fail(err);
       }
+    });
+
+  // ── mcp connect [client] ─────────────────────────────────────────────────────
+  // Prints the paste-ready configuration snippet for one client. It NEVER
+  // creates or reads tokens (ROUT-1285): without --token the snippet carries
+  // the placeholder, and the operator fills it with a token of their own.
+  cmd.command('connect [client]')
+    .description('Print the configuration snippet that connects a client to the Routerly MCP server')
+    .option('--transport <transport>', 'http (over the network) or stdio (on the Routerly machine)', 'http')
+    .option('--token <token>', 'Personal MCP token to embed (a placeholder is shown if omitted)')
+    .addHelpText('after', `
+The http address comes from the service (Public URL); if none is set the CLI falls back to the
+address it is logged in on. Create a token with: routerly token create <name> --for mcp
+
+Examples:
+  routerly mcp connect
+  routerly mcp connect claude-code
+  routerly mcp connect claude-desktop --transport stdio
+`)
+    .action(async (client: string | undefined, opts: { transport: string; token?: string }) => {
+      if (opts.transport !== 'http' && opts.transport !== 'stdio') {
+        console.error(chalk.red(`Invalid --transport "${opts.transport}". Use http or stdio.`));
+        process.exit(1);
+      }
+      const transport = opts.transport as McpTransport;
+      const mcpClients = CLIENT_REGISTRY.filter(c => c.modes.includes('mcp'));
+      if (!client) {
+        console.log('MCP clients:');
+        for (const c of mcpClients) console.log(`  ${c.id.padEnd(16)} ${c.label}`);
+        console.log(chalk.gray('\nUsage: routerly mcp connect <client> [--transport http|stdio] [--token <token>]'));
+        return;
+      }
+      const meta = mcpClients.find(c => c.id === client);
+      if (!meta) {
+        const known = CLIENT_REGISTRY.find(c => c.id === client);
+        console.error(chalk.red(`"${client}" is not an MCP client${known ? ` (it is one for ${known.modes.join('/')}, not for MCP)` : ''}.`));
+        console.error(`Supported MCP clients: ${mcpClients.map(c => c.id).join(', ')}`);
+        process.exit(1);
+      }
+      const token = opts.token ?? 'sk-rt-mcp-<IL_TUO_TOKEN>';
+      let baseUrl = '';
+      if (transport === 'http') {
+        try {
+          const res = await api<{ clients: { baseUrl: string }[] }>('GET', '/api/clients');
+          baseUrl = (res.clients[0]?.baseUrl ?? '').replace(/\/$/, '');
+        } catch (err) {
+          if (err instanceof ApiError && err.status === 401) {
+            console.error(chalk.red('Not signed in, or the session expired. Run: routerly auth login'));
+            process.exit(1);
+          }
+          if (err instanceof ApiError) fail(err);
+          const account = await getCurrentAccount().catch(() => null);
+          console.error(chalk.red(`Routerly non raggiungibile a ${account?.serverUrl ?? 'localhost'}.`));
+          process.exit(1);
+        }
+        if (!baseUrl) {
+          const account = await getCurrentAccount().catch(() => null);
+          baseUrl = (account?.serverUrl ?? '').replace(/\/$/, '');
+        }
+        if (!baseUrl) {
+          console.error(chalk.red('No Routerly address found. Set the Public URL in Settings > Gateway, or sign in with: routerly auth login --url <url>'));
+          process.exit(1);
+        }
+        try {
+          const reach = mcpAddressReach(baseUrl);
+          if (reach === 'loopback') console.log(chalk.yellow('Attenzione: questo indirizzo funziona solo su questa macchina; imposta il Public URL in Settings > Gateway.'));
+          else if (reach === 'private') console.log(chalk.yellow('Attenzione: questo indirizzo non è raggiungibile da altre macchine; i connettori remoti di claude.ai richiedono un indirizzo pubblico o un tunnel.'));
+          else if (reach === 'insecure') console.log(chalk.yellow('Attenzione: la connessione usa http in chiaro; il token viaggia senza cifratura. Considera un Public URL https.'));
+        } catch {
+          // An address the service stored that is not a valid http(s) URL: the
+          // snippet still prints; the classification cannot warn.
+        }
+      }
+      console.log(buildMcpSnippet(meta, baseUrl, token, transport));
+      if (transport === 'stdio') console.log(chalk.yellow('Nota: la configurazione stdio funziona solo sulla macchina dove gira Routerly.'));
+      if (meta.id === 'claude-desktop') console.log(chalk.gray('Se l\'app non trova il comando, sostituisci "command" con il percorso assoluto (which npx / which routerly; su Windows where npx.cmd).'));
+      if (!opts.token) console.log(chalk.gray('Sostituisci il segnaposto con un tuo token: routerly token create <name> --for mcp'));
+      console.log(chalk.gray('Guida completa per ogni client: docs/guides/mcp-clients.md'));
     });
 
   cmd.addCommand(makeTokenCommand(true));

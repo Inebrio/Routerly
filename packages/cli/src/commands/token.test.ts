@@ -161,3 +161,20 @@ describe('token revoke', () => {
     exitSpy.mockRestore();
   });
 });
+
+describe('token create --for mcp suggestion', () => {
+  it('suggests routerly mcp connect after creating an mcp token', async () => {
+    mockApi.mockResolvedValueOnce({ ...mcpRow, token: 'sk-rt-mcp-raw' });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'token', 'create', 'laptop', '--for', 'mcp']);
+    expect(lines.join('\n')).toContain('routerly mcp connect');
+  });
+
+  it('does not suggest it for an api token', async () => {
+    mockApi.mockResolvedValueOnce({ permissions: ['model:read'] });
+    mockApi.mockResolvedValueOnce({ ...row, token: 'sk-rt-api-raw' });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'token', 'create', 'ci', '--scope', 'read-only']);
+    expect(lines.join('\n')).not.toContain('routerly mcp connect');
+  });
+});

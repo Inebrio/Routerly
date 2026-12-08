@@ -406,3 +406,136 @@ describe('mcp token (deprecated alias of "routerly token --for mcp")', () => {
     expect(mockApi).toHaveBeenCalledWith('DELETE', '/api/me/access-tokens/tok-1');
   });
 });
+
+// ─── mcp connect ─────────────────────────────────────────────────────────────
+
+describe('mcp connect', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('lists the MCP clients when no client is given, without touching the network', async () => {
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect']);
+    const out = lines.join('\n');
+    for (const id of ['claude-code', 'claude-desktop', 'codex', 'chatgpt-desktop', 'opencode', 'openclaw', 'cursor', 'cline', 'zed']) {
+      expect(out, id).toContain(id);
+    }
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('prints the http snippet with the placeholder token and never mints one', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'https://routerly.example.com/' }] });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code']);
+    const out = lines.join('\n');
+    expect(out).toContain('sk-rt-mcp-<IL_TUO_TOKEN>');
+    expect(out).toContain('https://routerly.example.com');
+    expect(out).toContain('docs/guides/mcp-clients.md');
+    // The snippet command must never create a token for the account.
+    expect(mockApi.mock.calls.filter(c => String(c[1]).includes('access-tokens'))).toHaveLength(0);
+    // A public https address carries no reach warning.
+    expect(out).not.toContain('solo su questa macchina');
+    expect(out).not.toContain('tunnel');
+  });
+
+  it('stdio prints the local snippet with the local-only warning and no network call', async () => {
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code', '--transport', 'stdio']);
+    const out = lines.join('\n');
+    expect(out).toContain('routerly mcp serve');
+    expect(out).toContain('solo sulla macchina');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('--token replaces the placeholder in the snippet', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'https://routerly.example.com' }] });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code', '--token', 'sk-rt-mcp-given']);
+    const out = lines.join('\n');
+    expect(out).toContain('sk-rt-mcp-given');
+    expect(out).not.toContain('sk-rt-mcp-<IL_TUO_TOKEN>');
+  });
+
+  it('rejects an invalid --transport before any network call', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code', '--transport', 'carrier-pigeon'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('carrier-pigeon'));
+    exitSpy.mockRestore();
+  });
+
+  it('errors on an unknown client, listing the supported ones', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'mcp', 'connect', 'teleport'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('claude-code'));
+    exitSpy.mockRestore();
+  });
+
+  it('errors on a known but non-MCP client, listing the MCP alternatives', async () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'mcp', 'connect', 'continue'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    const err = (console.error as ReturnType<typeof vi.fn>).mock.calls.map(c => String(c[0])).join('\n');
+    expect(err).toContain('claude-code');
+    expect(err).toContain('zed');
+    exitSpy.mockRestore();
+  });
+
+  it('surfaces a 401 with an actionable message', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(401, 'unauthorized'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('auth login'));
+    exitSpy.mockRestore();
+  });
+
+  it('reports a network failure as unreachable, with no stack', async () => {
+    mockApi.mockRejectedValueOnce(new TypeError('fetch failed'));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    const err = (console.error as ReturnType<typeof vi.fn>).mock.calls.map(c => String(c[0])).join('\n');
+    expect(err).toContain('Routerly non raggiungibile a http://localhost:3000');
+    expect(err).not.toContain('at ');
+    expect(err).not.toContain('TypeError');
+    exitSpy.mockRestore();
+  });
+
+  it('falls back to the account serverUrl with a warning when the service reports no Public URL', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [] });
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code']);
+    const out = lines.join('\n');
+    expect(out).toContain('http://localhost:3000');
+    expect(out).toContain('imposta il Public URL');
+  });
+
+  it('warns on private and on insecure addresses', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'http://192.168.1.10:3000' }] });
+    let lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code']);
+    expect(lines.join('\n')).toContain('tunnel');
+
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'http://routerly.example.com' }] });
+    lines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-code']);
+    expect(lines.join('\n')).toContain('in chiaro');
+  });
+
+  it('claude-desktop gets the PATH hint in both transports', async () => {
+    mockApi.mockResolvedValueOnce({ clients: [{ baseUrl: 'https://routerly.example.com' }] });
+    const httpLines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-desktop']);
+    expect(httpLines.join('\n')).toContain('percorso assoluto');
+
+    const stdioLines = captureLog();
+    await makeCmd().parseAsync(['node', 'mcp', 'connect', 'claude-desktop', '--transport', 'stdio']);
+    expect(stdioLines.join('\n')).toContain('percorso assoluto');
+  });
+});
