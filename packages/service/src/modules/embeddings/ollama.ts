@@ -24,8 +24,17 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     });
 
     if (!response.ok) {
-      const body = await response.text();
-      throw new Error(`Ollama embedding request failed (${response.status}): ${body}`);
+      const text = await response.text();
+      let body: unknown;
+      try { body = JSON.parse(text); } catch { body = { error: { message: text } }; }
+      // Status, headers and body travel with the error, as for a completion: the resilience layer
+      // classifies a 400 as a bad request (not a connection fault), a 404 as a missing model and
+      // honours a 429's retry-after (ROUT-1086).
+      throw Object.assign(new Error(`Ollama embedding request failed (${response.status}): ${text}`), {
+        status: response.status,
+        headers: Object.fromEntries(response.headers.entries()),
+        error: body,
+      });
     }
 
     const json = (await response.json()) as OllamaEmbedResponse;

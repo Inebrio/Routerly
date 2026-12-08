@@ -21,6 +21,7 @@ import { piiModule } from '../pii/index.js'
 import { guardrailsModule } from '../guardrails/index.js'
 import { rewriteModule, backendFactory } from '../rewrite/index.js'
 import { contentSnapshots } from '../trace/snapshots.js'
+import { openTrace, setTraceAuxiliary } from '../trace/store.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import type { ChatCompletionResponse, GuardrailConfig, ModelConfig, PiiPolicy, RouterConfig, RewriteConfig, StreamChunk } from '@routerly/shared'
 
@@ -390,5 +391,54 @@ describe('orchestrator candidates run their request phases', () => {
     const fromProvider = emittedMessages(ctx).filter((e) => e.message === 'content:from-provider')
     expect(fromProvider).toHaveLength(1)
     expect(fromProvider[0]!.router?.id).toBe(a.id)
+  })
+})
+
+describe('orchestrator and the rule for accessory requests (ROUT-1221)', () => {
+  const rule = { enabled: true, serveWith: 'models' as const }
+  const accessory = (orch: RouterConfig): ProxyContext => {
+    const ctx = ctxFor(orch, 'You are a security monitor for autonomous AI coding agents.')
+    openTrace(ctx.traceId)
+    setTraceAuxiliary(ctx.traceId, 'classifier')
+    ctx.auxiliary = 'classifier'
+    return ctx
+  }
+
+  it('the candidate with the rule serves with its dedicated model, which is not one of its targets', async () => {
+    const reg = await buildPipeline()
+    const target = model(`m-${randomUUID()}`); const dedicated = model(`d-${randomUUID()}`)
+    await seed([target, dedicated])
+    const a = candidate(`r-${randomUUID()}`, target.id, { auxiliaryRequests: { ...rule, modelIds: [dedicated.id] } })
+    const orch = orchestratorOf([a])
+    await writeConfig('routers', [orch, a])
+    mockLlmChat.mockResolvedValue(response(dedicated.id))
+
+    const ctx = accessory(orch)
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toMatchObject({ kind: 'json' })
+    expect(mockLlmChat).toHaveBeenCalledTimes(1)
+    expect(sentTexts()[0]).toContain(dedicated.id)
+  })
+
+  it('what the rule dropped for a candidate that failed is back for the next one, which has no rule', async () => {
+    const reg = await buildPipeline()
+    const m1 = model(`m-${randomUUID()}`); const dedicated = model(`d-${randomUUID()}`); const m2 = model(`m-${randomUUID()}`)
+    await seed([m1, dedicated, m2])
+    const a = candidate(`r-${randomUUID()}`, m1.id, { auxiliaryRequests: { ...rule, modelIds: [dedicated.id] } })
+    const b = candidate(`r-${randomUUID()}`, m2.id)
+    const orch = orchestratorOf([a, b])
+    await writeConfig('routers', [orch, a, b])
+    mockLlmChat.mockRejectedValueOnce(new Error('down')).mockRejectedValueOnce(new Error('down')).mockResolvedValue(response(m2.id))
+
+    const ctx = accessory(orch)
+    const turn = { key: 'k' } as never; const loop = { continuation: false } as never
+    ctx.conversationTurn = turn; ctx.toolLoop = loop
+    await runOrchestrator(reg, orch, ctx)
+
+    expect(ctx.result).toMatchObject({ kind: 'json' })
+    expect(sentTexts()[2]).toContain(m2.id)
+    expect(ctx.conversationTurn).toBe(turn)
+    expect(ctx.toolLoop).toBe(loop)
   })
 })

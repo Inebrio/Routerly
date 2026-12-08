@@ -13,8 +13,8 @@ The Playground lets you send chat requests directly from the browser without wri
 
 ![Playground empty state showing the Token field, chat area, and Debug panel](../assets/screenshot-playground.png)
 
-1. Open **Playground** from the sidebar, or from a router's page (**Playground** button: the router's models and presets are loaded)
-2. Enter a **Router token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to. The Playground never picks a token for you: it sends only the token you paste
+1. Open **Playground** from the sidebar. Router pages have no Playground button: the Playground always starts without a router
+2. Enter a **Router token** in the Token field (top right): paste an `sk-rt-...` token from any router you have access to. The Playground never picks a token for you and never reads one from the URL: it sends only the token you paste. Without a token nothing is sent, and the page asks you to enter one. The router, its models and its presets are loaded from the token you paste. An **experiment token** works the same way: the Playground names the experiment, offers the models of its variant routers and sends the request to the experiment, which picks the variant and its model
 3. Type a message in the input box at the bottom and press **Send** (or `Enter`)
 
 ---
@@ -36,8 +36,11 @@ Use the **Single** / **Compare** toggle (top right) to switch between a single-m
 
 ### Model selector
 
-Offers the chat targets of the token's router that receive traffic. With no choice, the request names
-the first of them. When none receives traffic the page says so and **Send** is disabled.
+Offers the chat targets of the token's router that receive traffic. With no choice (**Auto**), the request
+asks for `routerly/ada` on a router, so the router chooses; on a passthrough router it names the first
+target. Choosing a model makes it the request's model, and so the
+[price ceiling](../concepts/routing.md#no-promotion-beyond-the-requested-model) of a router that inhibits
+costlier models. When no target receives traffic the page says so and **Send** is disabled.
 
 ### Model display
 
@@ -52,6 +55,16 @@ Responses stream in real time when the selected router's routing configuration s
 ### Image attachments
 
 Click the **Attach image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
+
+### Raw view
+
+Under each finished answer, **raw** switches from the rendered text to the technical view, and **rendered** switches back. It works the same in Single and Compare mode, for streamed and non-streamed replies.
+
+The raw view shows **one object**, the answer as a non-streaming call would have returned it, indented and coloured: the whole text, tool calls with their arguments, `finish_reason` and token usage (the Playground asks the stream to report usage; a value the provider did not send is absent, never zero). Line breaks inside text and code are drawn as line breaks and long lines wrap. **Copy** puts the object on the clipboard as valid JSON.
+
+For a streamed reply a second view, **Chunks (N)**, lists the `data:` payloads as received, each with its position and the time it arrived after the request was sent, 50 per page; **Copy** there copies one chunk per line. Chunks are never the default view and exist only for the current browser session; on the [call page](usage.md) the trace keeps them when the router captures content.
+
+A reply that is stopped, cut by a closed connection or ends with an error keeps what had arrived, marked **Interrupted**; the raw view says so above the object. A turn cut before any text is not sent back as history with the next message.
 
 ---
 
@@ -124,8 +137,7 @@ the same one the Usage page will show. Prompts and answers appear on the trace
 only for routers with **Trace content** enabled (Router → General); otherwise
 the trace is metadata only.
 
-The same two levels are shown on a router's **Test** tab, which runs the same
-Playground against that router.
+The same two levels are shown in the Playground for the router whose token you paste.
 
 ---
 
@@ -138,5 +150,5 @@ Click **Clear** to reset the message history. The system prompt (if any) is pres
 ## Limitations
 
 - The Playground does not save conversations after a page refresh.
-- Function-calling / tool-use responses are shown as raw JSON.
+- Tools cannot be defined from the Playground. A reply made of tool calls shows no text; the [raw view](#raw-view) shows the calls.
 - Audio and document inputs are not supported via the Playground UI.

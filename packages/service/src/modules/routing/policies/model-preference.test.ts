@@ -19,6 +19,17 @@ function makeInput(model: string, candidateIds: string[], config?: any): PolicyI
 }
 
 describe('modelPreferencePolicy', () => {
+  it('gives the bonus to a connection model named by its upstream name (ROUT-1029)', async () => {
+    const sonnet = { ...makeModel('anthropic-oauth/claude-sonnet-5-5'), upstreamModelId: 'claude-sonnet-5-5' }
+    const input = {
+      request: { model: 'claude-sonnet-5-5', messages: [] },
+      candidates: [{ model: sonnet }, { model: makeModel('anthropic-oauth/claude-haiku-5-5') }],
+    } as PolicyInput
+    const result = await modelPreferencePolicy(input)
+    expect(result.routing.find(r => r.model === 'anthropic-oauth/claude-sonnet-5-5')!.point).toBe(1.0)
+    expect(result.routing.find(r => r.model === 'anthropic-oauth/claude-haiku-5-5')!.point).toBe(0.0)
+  })
+
   it('abstains when model is routerly/ada (all scores equal)', async () => {
     const result = await modelPreferencePolicy(makeInput('routerly/ada', ['gpt-4o', 'claude-3']))
     expect(result.routing.every(r => r.point === 0.5)).toBe(true)

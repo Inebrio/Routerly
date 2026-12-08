@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { formatIntents, formatPolicyConfig, formatProfileRef, policyLines } from './policies.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { formatIntents, formatPolicyConfig, formatProfileRef, policyLines, updatePolicyList } from './policies.js';
 
 describe('policies helpers (ROUT-685)', () => {
   it('formats settings as key=value and absence as a dash', () => {
@@ -24,5 +24,71 @@ describe('policies helpers (ROUT-685)', () => {
   it('names a profile and lists policies', () => {
     expect(formatProfileRef({ id: 'p', label: 'Fast', version: 2, builtin: false })).toBe('Fast (p, v2)');
     expect(policyLines([{ type: 'health', enabled: true }, { type: 'llm', enabled: false, config: { m: 1 } }])).toEqual(['health (enabled) -', 'llm (disabled) m=1']);
+  });
+});
+
+// The enable/disable body shared by `router routing policy` and `profiles policy` (ROUT-1216).
+describe('updatePolicyList (ROUT-1216)', () => {
+  const exitAndCapture = () => {
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errs: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a: unknown[]) => { errs.push(a.map(String).join(' ')); });
+    return { exitSpy, errs };
+  };
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('enable adds the policy when the list has none', () => {
+    expect(updatePolicyList([{ type: 'health', enabled: true }], 'cheapest', true))
+      .toEqual([{ type: 'health', enabled: true }, { type: 'cheapest', enabled: true }]);
+  });
+
+  it('enable updates an existing entry and replaces the config only when given', () => {
+    const policies = [{ type: 'llm' as const, enabled: false, config: { model: 't/a' } }];
+    expect(updatePolicyList(policies, 'llm', true, '{"model":"t/b"}'))
+      .toEqual([{ type: 'llm', enabled: true, config: { model: 't/b' } }]);
+    expect(updatePolicyList(policies, 'llm', true))
+      .toEqual([{ type: 'llm', enabled: true, config: { model: 't/a' } }]);
+  });
+
+  it('does not mutate the list it was given', () => {
+    const policies = [{ type: 'health' as const, enabled: true }];
+    updatePolicyList(policies, 'health', false);
+    expect(policies).toEqual([{ type: 'health', enabled: true }]);
+  });
+
+  it('disable turns the entry off and keeps its config', () => {
+    expect(updatePolicyList([{ type: 'llm', enabled: true, config: { model: 't/a' } }], 'llm', false))
+      .toEqual([{ type: 'llm', enabled: false, config: { model: 't/a' } }]);
+  });
+
+  it('disable of a policy not in the list returns undefined', () => {
+    expect(updatePolicyList([{ type: 'health', enabled: true }], 'llm', false)).toBeUndefined();
+  });
+
+  it('invalid JSON in --config exits 1 with the twin message', () => {
+    const { exitSpy, errs } = exitAndCapture();
+    expect(() => updatePolicyList([], 'llm', true, 'not json')).toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('Invalid JSON in --config');
+  });
+
+  it('validates inertia config with the shared validator and exits 1 per field', () => {
+    const { exitSpy, errs } = exitAndCapture();
+    expect(() => updatePolicyList([], 'inertia', true, '{"mode":"bogus"}')).toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('config.mode: mode must be one of always, savings');
+  });
+
+  it('validates window-pacing config with the shared validator', () => {
+    const { exitSpy, errs } = exitAndCapture();
+    expect(() => updatePolicyList([], 'window-pacing', true, '{"gain":-1,"gian":1}')).toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('config.gain: gain must be between 0.1 and 10');
+    expect(errs.join('\n')).toContain('config.gian: unknown setting "gian"');
+  });
+
+  it('passes the config of other types through untouched', () => {
+    expect(updatePolicyList([], 'health', true, '{"whatever":true}'))
+      .toEqual([{ type: 'health', enabled: true, config: { whatever: true } }]);
   });
 });

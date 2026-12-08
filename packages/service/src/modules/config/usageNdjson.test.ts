@@ -22,7 +22,7 @@ vi.mock('node:fs/promises', async () => {
 
 const {
   secureUsageFile, readUsageNdjson, appendUsageRecordsNdjson, applyUsageRetention, usageSince,
-  stripStoredTraceContent, withStoredTraceContent, rewriteUsageRecords,
+  stripStoredTraceContent, withStoredTraceContent, rewriteUsageRecords, usageStats,
 } = await import('./usageNdjson.js');
 
 function makeRecord(id: string, at: number = Date.now()): UsageRecord {
@@ -493,5 +493,25 @@ describe('rewriteUsageRecords (one-off migrations)', () => {
     expect(n1!.id).toBe('n1');
     // idempotent: nothing left to select
     expect(await rewriteUsageRecords((r) => 'projectId' in r, (r) => r)).toBe(0);
+  });
+});
+
+describe('usageStats (ROUT-1243)', () => {
+  it('a missing file is 0 bytes, 0 records, no oldest', async () => {
+    expect(await usageStats()).toEqual({ bytes: 0, records: 0, oldestAt: null });
+  });
+
+  it('bytes are the size on disk and oldestAt is the minimum even when records arrive out of order', async () => {
+    const t = Date.UTC(2026, 10, 7, 10, 0, 0);
+    await appendUsageRecordsNdjson([makeRecord('a', t + 2000), makeRecord('b', t), makeRecord('c', t + 1000)]);
+    const stats = await usageStats();
+    expect(stats.records).toBe(3);
+    expect(stats.oldestAt).toBe(new Date(t).toISOString());
+    expect(stats.bytes).toBe((await stat(pathState.usage)).size);
+  });
+
+  it('an empty file has bytes 0 and no oldest', async () => {
+    await writeFile(pathState.usage, '');
+    expect(await usageStats()).toEqual({ bytes: 0, records: 0, oldestAt: null });
   });
 });

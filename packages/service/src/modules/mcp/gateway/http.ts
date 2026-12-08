@@ -4,7 +4,8 @@ import { CallToolRequestSchema, ListToolsRequestSchema, type CallToolResult } fr
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { ACCESS_TOKEN_PREFIX, MCP_GATEWAY_SECRET_PREFIX, type McpGatewayConfig, type McpGatewaySecret } from '@routerly/shared'
 import { extractRouterToken } from '../../auth/auth.js'
-import { readConfig, updateConfig } from '../../config/loader.js'
+import { readConfig } from '../../config/loader.js'
+import { touchLastUsed } from '../../config/touch-last-used.js'
 import { authenticateToken, hashToken, recordTokenUse } from '../../tokens/tokens.js'
 import { logAudit } from '../../audit/logger.js'
 import { callGatewayTool, listGatewayTools, type GatewayCaller } from './gateway.js'
@@ -18,21 +19,7 @@ import { callGatewayTool, listGatewayTools, type GatewayCaller } from './gateway
  *  3. no credential, only when the gateway is `open`: the call is recorded as anonymous.
  * Any other credential is a 401 that says nothing about which part was wrong.
  */
-const TOUCH_INTERVAL_MS = 60_000
-const lastTouch = new Map<string, number>()
-
 const rpcError = (code: number, message: string) => ({ jsonrpc: '2.0', error: { code, message }, id: null })
-
-async function touchSecret(gatewayId: string, secretId: string): Promise<void> {
-  const now = Date.now()
-  if (now - (lastTouch.get(secretId) ?? 0) < TOUCH_INTERVAL_MS) return
-  lastTouch.set(secretId, now)
-  await updateConfig('mcpGateways', (all) => {
-    const s = all.find((g) => g.id === gatewayId)?.secrets.find((x) => x.id === secretId)
-    if (s) s.lastUsedAt = new Date(now).toISOString()
-    return [...all]
-  }).catch(() => {})
-}
 
 type Resolved = { caller: GatewayCaller } | { unauthorized: true }
 
@@ -42,7 +29,12 @@ async function authenticate(gw: McpGatewayConfig, bearer: string | undefined): P
     const hash = hashToken(bearer)
     const secret: McpGatewaySecret | undefined = gw.secrets.find((s) => s.secretHash === hash)
     if (!secret || (secret.expiresAt && new Date(secret.expiresAt).getTime() <= Date.now())) return { unauthorized: true }
-    void touchSecret(gw.id, secret.id)
+    touchLastUsed('mcpGateways', secret.id, (all, at) => {
+      const entry = all.find((g) => g.id === gw.id)?.secrets.find((x) => x.id === secret.id)
+      if (!entry) return false
+      entry.lastUsedAt = at
+      return true
+    })
     return { caller: { kind: 'secret', secret } }
   }
   if (bearer.startsWith(ACCESS_TOKEN_PREFIX.mcp)) {

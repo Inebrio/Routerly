@@ -15,6 +15,7 @@
  * openAIChunksToAnthropicSSE — OpenAI stream chunks → Anthropic SSE event lines
  */
 
+import { readCacheUsage, type CacheUsage } from '../../lib/cache-usage.js'
 import type {
   AnthropicContentBlock,
   AnthropicStopReason,
@@ -212,6 +213,15 @@ function parseToolArguments(raw: string | undefined): Record<string, unknown> {
   }
 }
 
+/** Anthropic reports the input outside the cache and the cached tokens apart; chat completions count them all in the prompt. */
+function anthropicInputUsage(prompt: number, cache: CacheUsage): { input_tokens: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } {
+  return {
+    input_tokens: Math.max(0, prompt - (cache.cachedInputTokens ?? 0) - (cache.cacheCreationInputTokens ?? 0)),
+    ...(cache.cachedInputTokens !== undefined ? { cache_read_input_tokens: cache.cachedInputTokens } : {}),
+    ...(cache.cacheCreationInputTokens !== undefined ? { cache_creation_input_tokens: cache.cacheCreationInputTokens } : {}),
+  }
+}
+
 /**
  * Converts an OpenAI chat completion into a MessagesResponse (Anthropic format),
  * including `tool_use` blocks for any tool calls the model produced.
@@ -247,11 +257,8 @@ export function openAIToAnthropicResponse(response: any, upstreamModel: string, 
     stop_reason: toolCalls.length > 0 ? 'tool_use' : finishReasonToStopReason(choice?.finish_reason),
     stop_sequence: null,
     usage: {
-      input_tokens: response?.usage?.prompt_tokens ?? 0,
+      ...anthropicInputUsage(response?.usage?.prompt_tokens ?? 0, readCacheUsage(response?.usage)),
       output_tokens: response?.usage?.completion_tokens ?? 0,
-      ...(response?.usage?.prompt_tokens_details?.cached_tokens
-        ? { cache_read_input_tokens: response.usage.prompt_tokens_details.cached_tokens }
-        : {}),
     },
   };
 }
@@ -281,7 +288,7 @@ export async function* openAIChunksToAnthropicSSE(
   // OpenAI sends usage only in the final chunk, after message_start went out:
   // input tokens are reported in message_delta (Anthropic allows cumulative input_tokens there).
   let inputTokens = 0
-  let cachedTokens = 0
+  let cache: CacheUsage = {}
 
   const closeBlock = function* (): Generator<string> {
     if (open !== null) {
@@ -301,7 +308,7 @@ export async function* openAIChunksToAnthropicSSE(
           id: msgId, type: 'message', role: 'assistant', content: [],
           stop_reason: null, stop_sequence: null,
           model: chunk.model || requestedModel,
-          usage: { input_tokens: chunkAny.usage?.prompt_tokens ?? 0, output_tokens: 0 },
+          usage: { ...anthropicInputUsage(chunkAny.usage?.prompt_tokens ?? 0, readCacheUsage(chunkAny.usage)), output_tokens: 0 },
         },
       })
       yield sse('ping', { type: 'ping' })
@@ -309,7 +316,7 @@ export async function* openAIChunksToAnthropicSSE(
 
     if (chunkAny.usage?.completion_tokens) outputTokens = chunkAny.usage.completion_tokens
     if (chunkAny.usage?.prompt_tokens) inputTokens = chunkAny.usage.prompt_tokens
-    if (chunkAny.usage?.prompt_tokens_details?.cached_tokens) cachedTokens = chunkAny.usage.prompt_tokens_details.cached_tokens
+    cache = { ...cache, ...readCacheUsage(chunkAny.usage) }
 
     const delta = chunk.choices?.[0]?.delta
     const text = delta?.content
@@ -363,6 +370,6 @@ export async function* openAIChunksToAnthropicSSE(
   }
 
   const stopReason = sawToolCall ? 'tool_use' : finishReasonToStopReason(finish)
-  yield sse('message_delta', { type: 'message_delta', delta: { stop_reason: stopReason, stop_sequence: null }, usage: { ...(inputTokens ? { input_tokens: inputTokens } : {}), ...(cachedTokens ? { cache_read_input_tokens: cachedTokens } : {}), output_tokens: outputTokens } })
+  yield sse('message_delta', { type: 'message_delta', delta: { stop_reason: stopReason, stop_sequence: null }, usage: { ...(inputTokens ? anthropicInputUsage(inputTokens, cache) : {}), output_tokens: outputTokens } })
   yield sse('message_stop', { type: 'message_stop' })
 }

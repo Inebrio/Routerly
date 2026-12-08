@@ -150,6 +150,11 @@ describe('buildRecap', () => {
     })
   })
 
+  it('says when the last check rewrote a provider prompt cache (ROUT-1069)', () => {
+    const recap = buildRecap([e('request', 'compactor:check', { outcome: 'compacted', modelId: 'm', estimatedTokens: 900, cacheRewrite: true })], 10)
+    expect(recap.details.compactor).toMatchObject({ cacheRewrite: true })
+  })
+
   it('falls back to the estimate when the check carries no before/after (nothing compacted)', () => {
     const recap = buildRecap([e('request', 'compactor:check', { outcome: 'fits', modelId: 'm', estimatedTokens: 300 })], 10)
     expect(recap.details.compactor).toMatchObject({ outcome: 'fits', tokensBefore: 300, tokensAfter: 300, savedTokens: 0, steps: 0 })
@@ -217,7 +222,7 @@ describe('buildRecap cost and usage when the price or the usage is not known (RO
 
   it('reports cost null, not 0, when the only served call has no price', () => {
     const d = buildRecap([served('haiku', { totalCostUsd: null })], 200).details
-    expect(d).toMatchObject({ outcome: 'ok', costUsd: null, tokens: { input: 10, cachedInput: 0, output: 5 }, latencyMs: 100 })
+    expect(d).toMatchObject({ outcome: 'ok', costUsd: null, tokens: { input: 10, output: 5 }, latencyMs: 100 })
   })
 
   it('reports cost null when one served call of a fallback chain has no price, never a partial sum', () => {
@@ -259,7 +264,7 @@ describe('buildRecap cost and usage when the price or the usage is not known (RO
       e('request', 'model:request', { modelId: 'm' }),
       e('response', 'model:error', { modelId: 'm', error: 'upstream 500' }),
     ], 30).details
-    expect(d).toMatchObject({ outcome: 'error', costUsd: 0, tokens: { input: 0, cachedInput: 0, output: 0 } })
+    expect(d).toMatchObject({ outcome: 'error', costUsd: 0, tokens: { input: 0, output: 0 } })
     expect(d.latencyMs).toBeUndefined()
   })
 

@@ -80,6 +80,26 @@ describe('resilience command', () => {
       expect(output).toContain('3 entries');
     });
 
+    it('(no --json) shows the pause reason, window and term source when the entry names them (ROUT-1200)', async () => {
+      mockApi.mockResolvedValue({
+        entries: [
+          { key: { level: 'connection', id: 'anthropic' }, state: 'open', lastFault: 'rate-limit', failureCount: 1, cooldownUntil: 1_700_000_060_000, reason: 'provider-limit', window: 'unified-5h', origin: 'provider' },
+          { key: { level: 'model', id: 'gpt-4' }, state: 'half-open', lastFault: 'server', failureCount: 3, lockoutUntil: 1_700_000_300_000 },
+        ],
+        generatedAt: 1_700_000_100_000,
+      });
+      await makeResilienceCommand().parseAsync(['status'], { from: 'user' });
+      const output = (console.log as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]).join('\n');
+      expect(output).toContain('Reason');
+      expect(output).toContain('Window');
+      expect(output).toContain('Term source');
+      expect(output).toContain('provider-limit');
+      expect(output).toContain('unified-5h');
+      expect(output).toContain('provider');
+      // An entry without a provider limit shows a dash: absent stays absent (L12).
+      expect(output).toContain('-');
+    });
+
     it('uses the fallback color for an unrecognised state (no crash)', async () => {
       mockApi.mockResolvedValue({
         entries: [{ key: { level: 'connection', id: 'openai' }, state: 'unknown', failureCount: 0 }],

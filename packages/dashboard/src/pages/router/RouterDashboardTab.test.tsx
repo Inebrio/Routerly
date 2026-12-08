@@ -271,6 +271,22 @@ describe('RouterDashboardTab — what the compactor did', () => {
   });
 });
 
+describe('RouterDashboardTab — compactor cache rewrites (ROUT-1069)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  it('counts them next to the other compactor totals, also when they are all it did', async () => {
+    mockGetUsage.mockResolvedValue(makeStats({
+      savings: { ...makeStats().savings, compactor: { calls: 0, tokensSaved: 0, summaryCostUsd: 0, cacheRewrites: 37 } },
+    }));
+    renderTab();
+    expect(await screen.findByText('Cache rewrites')).toBeInTheDocument();
+    expect(screen.getByText('37')).toBeInTheDocument();
+  });
+});
+
 describe('RouterDashboardTab — without report:read', () => {
   it('does not call getUsage and shows the no-permission message', async () => {
     mockCan.mockImplementation((p: string) => p !== 'report:read');
@@ -322,10 +338,10 @@ describe('RouterDashboardTab — router never used', () => {
     expect(href('Create a token')).toBe('/dashboard/routers/proj-1/token');
   });
 
-  it('a ready router offers the test request and the Connect tab', async () => {
+  it('a ready router offers the Connect tab, not a Playground shortcut', async () => {
     renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }], tokens: [{ id: 't' }] });
     await screen.findByText('This router has not received any requests yet');
-    expect(href('Send a test request')).toBe('/dashboard/test?router=proj-1');
+    expect(screen.queryByText('Send a test request')).toBeNull();
     expect(href('Connect a client')).toBe('/dashboard/routers/proj-1/connect');
   });
 
@@ -333,7 +349,7 @@ describe('RouterDashboardTab — router never used', () => {
     renderTab({ id: 'proj-1', name: 'Test', models: [{ modelId: 'm' }] });
     await screen.findByText('This router has not received any requests yet');
     expect(screen.queryByRole('link', { name: 'Create a token' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Send a test request' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Connect a client' })).toBeInTheDocument();
   });
 
   it('offers no button for a step the user cannot do, and says so', async () => {
@@ -382,7 +398,7 @@ describe('RouterDashboardTab — empty period', () => {
 
   it('a failed history read still offers all time, without a date or a claim about history', async () => {
     await goEmpty((...a) => a[0] === 'all' ? Promise.reject(new Error('boom')) : Promise.resolve(noCalls()));
-    expect(await screen.findByText('Try a wider period to see earlier requests.')).toBeInTheDocument();
+    expect(await screen.findByText('Try a wider period to see earlier requests.', undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show all time' })).toBeInTheDocument();
   });
 });

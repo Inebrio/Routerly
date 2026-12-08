@@ -18,6 +18,14 @@ function guardrailModelRefs(src: RoutingModelSource): string[] {
   return ids.filter((id): id is string => typeof id === 'string' && id !== '');
 }
 
+/** Embedding model ids of `semantic-intent` policies: resolved through the registry too. */
+function semanticIntentModelRefs(src: RoutingModelSource): string[] {
+  return (src.policies ?? []).flatMap(p => {
+    const id = p.type === 'semantic-intent' ? (p.config as { embedding_model?: unknown } | undefined)?.embedding_model : undefined;
+    return typeof id === 'string' && id !== '' ? [id] : [];
+  });
+}
+
 /** Every model id used to *score* candidates: router-level fields and `llm` policy config. */
 export function routingModelRefs(src: RoutingModelSource): string[] {
   const ids = [src.routingModelId, ...(src.fallbackRoutingModelIds ?? [])];
@@ -35,17 +43,20 @@ export function routingModelRefs(src: RoutingModelSource): string[] {
  * 400 message, or `null` when valid.
  */
 export async function validateRoutingModels(next: RoutingModelSource, previous?: RoutingModelSource): Promise<string | null> {
-  const before = (src?: RoutingModelSource) => (src ? new Set([...routingModelRefs(src), ...guardrailModelRefs(src)]) : new Set<string>());
+  const before = (src?: RoutingModelSource) => (src ? new Set([...routingModelRefs(src), ...guardrailModelRefs(src), ...semanticIntentModelRefs(src)]) : new Set<string>());
   const already = before(previous);
   const routing = routingModelRefs(next).filter(id => !already.has(id));
   const guard = guardrailModelRefs(next).filter(id => !already.has(id));
-  const added = [...new Set([...routing, ...guard])];
+  const semantic = semanticIntentModelRefs(next).filter(id => !already.has(id));
+  const added = [...new Set([...routing, ...guard, ...semantic])];
   if (added.length === 0) return null;
   const byId = new Map((await listEffectiveModelsIncludingDisabled()).map(m => [m.id, m]));
   const unknown = routing.filter(id => !byId.has(id));
   if (unknown.length > 0) return `Routing model${unknown.length > 1 ? 's' : ''} not in the model registry: ${unknown.join(', ')}`;
   const unknownGuard = [...new Set(guard.filter(id => !byId.has(id)))];
   if (unknownGuard.length > 0) return `Guardrail model${unknownGuard.length > 1 ? 's' : ''} not in the model registry: ${unknownGuard.join(', ')}`;
+  const unknownSem = [...new Set(semantic.filter(id => !byId.has(id)))];
+  if (unknownSem.length > 0) return `Embedding model${unknownSem.length > 1 ? 's' : ''} not in the model registry: ${unknownSem.join(', ')}`;
   // anthropic-oauth models are allowed: the adapter sends the Claude Code identity Anthropic requires (ROUT-936).
   return null;
 }

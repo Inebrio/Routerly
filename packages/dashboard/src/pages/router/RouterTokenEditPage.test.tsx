@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { MemoryRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom';
 import { RouterTokenEditPage } from './RouterTokenEditPage';
 
 let mockCan = true;
@@ -41,6 +42,7 @@ const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 
 const mockToken = {
   id: 'tok-1',
+  revision: 'tr1',
   tokenSnippet: 'sk-rt-abcd',
   createdAt: '2024-01-01T00:00:00Z',
   labels: ['production'],
@@ -260,6 +262,7 @@ describe('RouterTokenEditPage — save', () => {
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
+      'tr1',
       expect.any(Array),
       expect.any(Array),
       expect.any(Object),
@@ -276,7 +279,7 @@ describe('RouterTokenEditPage — save', () => {
     await userEvent.selectOptions(modeSelect, 'disable');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
-      'proj-1', 'tok-1',
+      'proj-1', 'tok-1', 'tr1',
       [{ modelId: 'gpt-4', limitsMode: 'disable', limits: [] }],
       expect.any(Array), expect.any(Object), expect.any(Array),
     ));
@@ -292,6 +295,7 @@ describe('RouterTokenEditPage — save', () => {
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledWith(
       'proj-1',
       'tok-1',
+      'tr1',
       expect.any(Array),
       expect.any(Array),
       expect.any(Object),
@@ -651,7 +655,7 @@ describe('RouterTokenEditPage — rolling limit in token models (lines 67, 79)',
     await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
-    const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
+    const [, , , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, string | undefined, Array<{modelId: string; limits: unknown[]}>];
     // rowToLimit rolling was called → the saved limit should have rollingAmount
     expect(cleanedModels[0]!.limits[0]).toMatchObject({ windowType: 'rolling', rollingAmount: 6 });
   });
@@ -918,7 +922,7 @@ describe('RouterTokenEditPage — limitRowsToLimits filters empty values', () =>
     await userEvent.clear(valueInput);
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
-    const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: unknown[]}>];
+    const [, , , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, string | undefined, Array<{modelId: string; limits: unknown[]}>];
     // Empty value → filtered out → no limits passed
     expect(cleanedModels[0]!.limits).toHaveLength(0);
   });
@@ -1008,7 +1012,7 @@ describe('RouterTokenEditPage — rowToLimit rollingAmount NaN fallback (line 67
     await userEvent.clear(rollingInput);
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalled());
-    const [, , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, Array<{modelId: string; limits: Array<{rollingAmount: number}>}>];
+    const [, , , cleanedModels] = mockUpdateRouterToken.mock.calls[0] as [string, string, string | undefined, Array<{modelId: string; limits: Array<{rollingAmount: number}>}>];
     expect(cleanedModels[0]!.limits[0]!.rollingAmount).toBe(1);
   });
 });
@@ -1513,23 +1517,86 @@ describe('RouterTokenEditPage model rows (ROUT-899)', () => {
     models: [{ modelId: 'openai/gpt-4o' }, { modelId: 'ok' }, { modelId: 'off' }, { modelId: 'emb' }],
   };
 
-  it('lists routable targets (embedding too); a disabled one only when it has a saved override, with the notice', async () => {
+  it('lists every target; a blocked one stays listed with the reason, saved overrides keep their row (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue([m('openai/gpt-4o', { enabled: false }), m('ok'), m('off', { enabled: false }), m('emb', { capabilities: { embedding: true } })]);
     renderPage(router);
-    await waitFor(() => expect(screen.queryByText('off')).toBeNull());
+    await waitFor(() => expect(screen.getByText('off')).toBeInTheDocument());
     expect(screen.getByText('ok')).toBeInTheDocument();
     expect(screen.getByText('emb')).toBeInTheDocument();
     expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
-    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+    // the two blocked targets each carry the reason
+    expect(screen.getAllByTestId('blocked-model-notice')).toHaveLength(2);
     // unticking keeps the row until the save
     fireEvent.click(screen.getAllByRole('checkbox', { name: /openai\/gpt-4o/ })[0]!);
     expect(screen.getByText('openai/gpt-4o')).toBeInTheDocument();
   });
 
-  it('no selectable target: the shared notice', async () => {
+  it('no selectable target: the blocked target is listed with its reason (ROUT-1035)', async () => {
     mockGetModels.mockResolvedValue([m('off', { enabled: false })]);
     renderPage({ ...mockRouter, models: [{ modelId: 'off' }], tokens: [{ ...mockToken, models: [] }] });
-    expect(await screen.findByTestId('model-list-notice')).toBeInTheDocument();
-    expect(screen.queryByText('off')).toBeNull();
+    expect(await screen.findByText('off')).toBeInTheDocument();
+    expect(screen.getByTestId('blocked-model-notice')).toBeInTheDocument();
+  });
+});
+
+// ── revision conflict (ROUT-1257) ────────────────────────────────────────────
+
+describe('RouterTokenEditPage — revision conflict', () => {
+  const conflict = Object.assign(new Error('revision_conflict'), { status: 409, code: 'revision_conflict' });
+  const fresh = { ...mockRouter, tokens: [{ ...mockToken, revision: 'tr2', labels: ['fresh'] }] };
+
+  // Mirrors RouterLayout: real state, reloadRouter swaps the router and remounts the outlet.
+  function renderStateful(next: Record<string, unknown> = fresh) {
+    const reloadRouter = vi.fn();
+    function Layout() {
+      const [router, setRouter] = useState<Record<string, unknown>>(mockRouter);
+      const [key, setKey] = useState(0);
+      reloadRouter.mockImplementation(async () => { setRouter(next); setKey(k => k + 1); });
+      return <Outlet key={key} context={{ router, setRouter, reloadRouter }} />;
+    }
+    render(
+      <MemoryRouter initialEntries={['/dashboard/routers/proj-1/token/tok-1']}>
+        <Routes>
+          <Route path="/dashboard/routers/:id" element={<Layout />}>
+            <Route path="token/:tokenId" element={<RouterTokenEditPage />} />
+            <Route path="token" element={<NavBack />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+    return reloadRouter;
+  }
+  function NavBack() {
+    const nav = useNavigate();
+    return <button type="button" onClick={() => nav('/dashboard/routers/proj-1/token/tok-1')}>reopen</button>;
+  }
+  const save = async () => {
+    await waitFor(() => screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+  };
+
+  it('409 shows the notice and keeps the form; reload brings fresh values; next save uses the new revision', async () => {
+    mockUpdateRouterToken.mockRejectedValueOnce(conflict);
+    renderStateful();
+    await save();
+    await waitFor(() => screen.getByTestId('revision-conflict'));
+    expect(screen.getByText('production')).toBeTruthy();
+    expect(screen.queryByText('revision_conflict')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Reload current data/ }));
+    await waitFor(() => screen.getByText('fresh'));
+    expect(screen.queryByTestId('revision-conflict')).toBeNull();
+    await save();
+    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenLastCalledWith('proj-1', 'tok-1', 'tr2', expect.anything(), ['fresh'], expect.anything(), expect.anything()));
+  });
+
+  it('two consecutive saves use the revision from the previous response', async () => {
+    mockUpdateRouterToken.mockResolvedValueOnce({ ...mockToken, revision: 'tr9' });
+    renderStateful();
+    await save();
+    await userEvent.click(await screen.findByRole('button', { name: 'reopen' }));
+    await save();
+    await waitFor(() => expect(mockUpdateRouterToken).toHaveBeenCalledTimes(2));
+    expect(mockUpdateRouterToken.mock.calls[0]![2]).toBe('tr1');
+    expect(mockUpdateRouterToken.mock.calls[1]![2]).toBe('tr9');
   });
 });

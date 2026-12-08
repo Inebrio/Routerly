@@ -36,7 +36,7 @@ export const mcpHttpRoutes: FastifyPluginAsync = async (fastify) => {
 
     const container = fastify.kernel.container
     const registry = container.resolve(MCP_TOOLS)
-    const server = buildMcpServer(registry, container)
+    const server = buildMcpServer(registry, (options) => fastify.inject(options))
     const transport = new StreamableHTTPServerTransport({
       // Omitting sessionIdGenerator selects stateless mode (no session tracking).
       // enableJsonResponse returns a plain JSON HTTP response instead of an SSE

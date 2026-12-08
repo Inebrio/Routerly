@@ -15,10 +15,12 @@ export const SENTENCE_CASE_ALLOWED = [
   'English', 'Italian', 'Spanish', 'French', 'German', 'Portuguese', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic',
   'Dutch', 'Polish', 'Turkish', 'Greek', 'Hindi', 'Swedish',
   // ROUT-921: official names of external standards, brands and HTTP header names
-  'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'GitHub Copilot', 'Copilot', 'Microsoft 365 Copilot', 'Google Workspace', 'Google Cloud',
+  'Model Context Protocol', 'Server-Sent Events', 'Cloudflare', 'Authorization', 'X-Routerly-Signature', 'Retry-After', 'GitHub Copilot', 'Copilot', 'Microsoft 365 Copilot', 'Google Workspace', 'Google Cloud',
   // ROUT-626: sign-in systems and the protocol they speak.
   'Active Directory', 'Base DN', 'Bind DN', 'Windows',
   'Company SSO', 'Keycloak', 'Okta', 'Microsoft Entra ID', 'Microsoft Entra', 'Entra', 'Microsoft', 'Cognito', 'OpenID Connect',
+  // ROUT-1075: the official names of the three protocol APIs, exempt only as this list (a lone «Messages» is checked).
+  'Chat Completions, Messages, Responses', 'Chat Completions',
 ];
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Boundaries are Latin letters and digits: an Arabic or Hebrew prefix (وLM Studio) still matches the whole name.

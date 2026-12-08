@@ -20,7 +20,7 @@ Health status is shown inline in the same table as configuration. The **Health**
 ### Filtering and search
 
 - **Provider filter** -- dropdown to show models for a single provider (OpenAI, Anthropic, Ollama, etc.) or all providers.
-- **Status filter** -- Enabled, Disabled, New, Unavailable, Connection disabled, Orphan. Each model has one state, the same shown by its badge and by `routerly model list --status`. **Connection disabled** means the model itself is on but its connection is off, so it receives no traffic; **Enabled** lists only models that can receive traffic. Saving a router, profile or experiment that adds a model in any other state is refused with a message naming the model and the state.
+- **Status filter** -- Enabled, Disabled, New, Unavailable, Connection disabled, Orphan. Each model has one state, the same shown by its badge and by `routerly model list --status`. **Connection disabled** means the model itself is on but its connection is off, so it receives no traffic; **Enabled** lists only models that can receive traffic. Saving a router, profile or experiment that adds a model in any other state is refused with a message naming the model and the state. The model selectors of the dashboard (router targets, routing and decision policies, security rules, playground, optimizer, tokens, experiments) still list such a model, greyed out and not selectable, with its state, the reason and a link to the page that turns it back on (the connection for **Connection disabled**, the model otherwise): searching for a model of a disabled connection finds it and says why, instead of showing *No results*.
 - **Type filter** -- chat, embedding, realtime, audio, image... (only the types present).
 - **Search** -- text search by model ID, filtered live as you type.
 
@@ -40,6 +40,7 @@ Results are paginated at 20 models per page with the shared pager. The same tabl
 | **Context size** | Maximum context window tokens |
 | **Status** | `Healthy`, `Unavailable` -- based on recent error rate. Shows a neutral badge when no traffic has been recorded yet |
 | **Error rate (5m)** | Percentage of failed requests in the last 5 minutes |
+| **Tool error rate (5m)** | Percentage of failed requests that carried tools in the last 5 minutes, with the same status colour as the error rate. A dash when the model had no request with tools in that window (no data, not 0%) |
 | **P95 latency (5M)** | 95th-percentile response time in the last 5 minutes |
 | **Requests (1H)** | Total requests in the last hour |
 | **Last success** | Time of the most recent successful request |
@@ -65,7 +66,8 @@ The standalone Provider Health page has been merged into this page. `/dashboard/
    - **Context window** -- pre-filled for known models
    - **Pricing** -- input/output/cache prices per 1M tokens; pre-filled for known models
    - **Pricing tiers** -- add a tier for long-context pricing (e.g. Anthropic above 200k tokens)
-   - **Capabilities** -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, embedding, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. When a value comes from the catalog (not overridden), a line under the selector shows its source: the host name of the official page, as a link that opens in a new tab, or *Source not declared* when the catalog gives none. Only http(s) pages are shown; the line disappears once you override the capabilities. Decision is shown read-only, as an information notice that also says request and response text goes to the provider (pricing fields are optional for such a provider, since its price may not be published)
+   - **Model type** -- always visible: *Chat*, *Embedding* or *Decision*, a segmented control (arrow keys move the choice). A new model is preselected from what is known: the catalog entry's type, else what the model id reads as (an `embedding` id is Embedding), else Chat; typing an id by hand or picking a preset follows it until you pick a type, and a type you picked stays when you then change the preset; a clone starts from the source's type and an existing model shows its stored type. The type is saved as `kind` (always on create; on edit only when you change it, so a type nobody touched is not rewritten). Changing the type of a model already used in routers, profiles or experiments asks for confirmation before the write: the dialog lists the places using it (the same list the removal uses, each name a link that opens in a new tab) and the new type is sent only if you confirm; cancelling writes nothing, a model used nowhere saves without a dialog, and when the places cannot be read the error is shown and nothing is saved. *Decision* on a provider that is not TypeSafe makes the model answer decision questions through chat, with its confidence declared by the model itself; the form says so and that request and response text goes to that provider. A decision provider (TypeSafe) locks the type on *Decision* and says why. Without `model:write` (viewer) the type is shown read-only and nothing is sent. A type the service refuses (`kind_conflict`, `kind_not_supported`) is explained under the control.
+   - **Capabilities** (Chat only) -- one *Not declared / Yes / No* selector per capability (tools, thinking, vision, JSON, streaming, audio, reasoning effort, verbosity). *Not declared* keeps the model eligible (for reasoning effort and verbosity it means the built-in list used by [call configuration](../concepts/call-configuration.md) applies); *No* excludes it for requests that need the capability. When a value comes from the catalog (not overridden), a line under the selector shows its source: the host name of the official page, as a link that opens in a new tab, or *Source not declared* when the catalog gives none. Only http(s) pages are shown; the line disappears once you override the capabilities. Embedding and Decision models declare no chat capabilities. For a model of a decision provider (TypeSafe) the type is Decision and cannot change (pricing fields are optional for such a provider, since its price may not be published); see [Decision providers](../concepts/decision-providers.md)
 
      ![Edit model, Capabilities: tools and vision show their catalog source as a link to platform.openai.com; json shows Source not declared](../assets/screenshot-model-capability-source.png)
 
@@ -92,7 +94,8 @@ toggle, not a fixed API key + Base URL pair:
   message pointing you to the Connections page. Picking a `custom` connection
   that carries an upstream provider name fills the model's **Provider
   (upstream provider name)** field with it, so the model ID prefix follows the
-  connection.
+  connection; the same happens when the form is opened with **Add model** from
+  that connection.
 - **Custom** -- the classic inline **Base URL** and **API key** fields (plus
   the provider-specific fields for Azure/Bedrock/Vertex/web providers), typed
   directly into the model form. On save, Routerly creates or updates a
@@ -204,8 +207,8 @@ The page needs the `model:read` permission; without it the page shows a no-permi
 | **Model** | Model ID (sortable) |
 | **Provider** | Provider name (sortable) |
 | **Context** | Maximum context window, e.g. `128k`, `1.0M` (sortable) |
-| **Input /1M** | Input price per 1,000,000 tokens; `free` for zero-priced models (sortable) |
-| **Output /1M** | Output price per 1,000,000 tokens (sortable) |
+| **Input /1M** | Input price per 1,000,000 tokens; *free* (translated) for local models and a zero price (sortable) |
+| **Output /1M** | Output price per 1,000,000 tokens; *free* likewise, e.g. the output of embedding models (sortable) |
 
 Click any column header to sort ascending; click again to reverse. All five columns are sortable.
 
@@ -215,12 +218,15 @@ Click any column header to sort ascending; click again to reverse. All five colu
 - **Provider** -- multi-select dropdown; leave empty to show all providers
 - **Context** -- limit by context window size: All, &lt;32k, 32k–200k, 200k–1M, &gt;1M
 - **Price /1M** -- filter by input price tier: All, Free, &lt;$1, $1–$5, &gt;$5
-- **Show** -- All, Configured only (models already added to Routerly), Embedding only
+- **Show** -- All, Configured only (models already added to Routerly)
+- **Model type** -- a segmented control: All types, Chat, Embedding, Decision. Each row carries the same type badge as the Models table (shown for Embedding and Decision).
 
 Click **Reset filters** to clear all filters at once.
+
+In import mode, selecting models shows an **Import as** control next to the selection count: *As in catalog* (default, no type is sent, the service decides), *Chat*, *Embedding* or *Decision*. A chosen type is sent as `kind` to `POST /api/connections/:id/models/import` and applies to the whole batch; a refusal (`kind_conflict`, `kind_not_supported`) is explained in the notice. Import needs `connections:manage` and `model:write`; without them (viewer) there is no selection and no control.
 
 Opened from a connection (**Import from the catalog** on the Providers page) the page works in *import mode*: it shows only that connection's provider, with checkboxes for a multi-select import and **Already imported** for what the connection has. See [Connections › Import from the catalog](connections.md#import-from-the-catalog).
 
 Discovery does not show a cache price (`GET /api/providers` returns it, with the price bands) or the endpoint, and it does not group the same model offered by different providers: model ids differ per provider, so search for the model name and filter the providers you want to compare. A context window shown as `—` is not stated by the catalog. See [Compare prices across providers](../guides/compare-model-prices.md).
 
-Click **Add** next to any model, or anywhere else on its row, to open the new-model form with that model's details pre-filled. Pricing and context window are populated automatically from the catalog. You only need to supply the API key to complete registration.
+Click **Add** next to any model, or anywhere else on its row, to open the new-model form with that model's details pre-filled. Pricing, context window and the model type are populated automatically from the catalog. You only need to supply the API key to complete registration.

@@ -212,7 +212,7 @@ describe('RouterOrchestratorTab — candidates only (ROUT-937)', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Save candidates/i }));
     await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
     const payload = mockUpdateRouter.mock.calls[0]![1] as Record<string, unknown>;
-    expect(Object.keys(payload).sort()).toEqual(['candidates', 'models', 'name']);
+    expect(Object.keys(payload).sort()).toEqual(['candidates', 'models', 'name', 'revision']);
   });
 });
 

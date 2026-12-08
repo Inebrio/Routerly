@@ -12,7 +12,9 @@ import {
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { pickCallConfig } from './call-config.js';
+import { llmRoutingModels } from './llm-routing-models.js';
 import { CUSTOM_PROFILE_ID, resolveRoutingProfile } from './profiles/store.js';
+import { auxiliaryRuleOf } from './auxiliary-request.js';
 import { evaluatePrivacy, isActive, isClaimExpired, resolvePrivacyRequirements } from './privacy.js';
 
 type Destination = RouterPrivacyDiagnostics['destinations'][number];
@@ -39,8 +41,9 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
 
   for (const ref of router.models ?? []) add(ref.modelId, 'candidate');
   for (const p of policies.filter((p) => p.type === 'llm')) {
-    add(p.config?.routingModelId, 'routing-llm');
-    for (const id of p.config?.fallbackModelIds ?? router.fallbackRoutingModelIds ?? []) add(id, 'routing-llm');
+    const llm = llmRoutingModels(p.config, router);
+    add(llm.model, 'routing-llm');
+    for (const id of llm.fallbackModelIds) add(id, 'routing-llm');
   }
   // Guardrails that are switched off (ROUT-924) send nothing, so their models are not listed.
   for (const rule of router.securityEnabled === true ? router.guardrails?.rules ?? [] : []) {
@@ -64,6 +67,9 @@ async function destinationModels(router: RouterConfig): Promise<Array<{ modelId:
     for (const id of p.config?.fallbackModelIds ?? []) add(id, 'decision-policy');
   }
   for (const id of rankingModels(ranking)) add(id, 'ranking-decision');
+  // Accessory requests served by dedicated models (ROUT-1221): their text goes to these models. Routers of kind router only.
+  const auxiliary = auxiliaryRuleOf(router, 'other');
+  if (auxiliary?.serveWith === 'models') for (const id of auxiliary.modelIds ?? []) add(id, 'auxiliary-requests');
   return out;
 }
 

@@ -116,8 +116,10 @@ is recorded in the audit log under the token's name.
 ### Tokens
 
 One table, one row per token: name with the visible prefix, **Use**, **Scope**
-(`All your permissions`, or the number of permissions, with their names in the
-tooltip), **Created**, **Last used** (`Never used`), **Expires** (`No expiry`).
+(`All your permissions`, for MCP `All your permissions, read tools only`, or the
+number of permissions, with their names in the tooltip; a token that predates
+the [write scope rule](../concepts/mcp.md#write-scope) also says it can create
+router tokens), **Created**, **Last used** (`Never used`), **Expires** (`No expiry`).
 A token expiring within 7 days shows an **Expires soon** badge and an expired
 one **Expired**, and a notice above the table names them. The trash icon
 revokes a token after a confirmation, immediately.
@@ -131,8 +133,9 @@ To create one:
    most 365), optional for MCP
 5. Pick the **Permissions**: grouped by area and named in words, only the ones
    you hold, with **Read only**, **All my permissions** and **Clear**. Mandatory
-   for the management API; for MCP tick **Limit to some of my permissions**,
-   otherwise the token has all of them
+   for the management API; for MCP tick **Limit to some of my permissions** to
+   let the token change something (include the write permissions), otherwise it
+   only reads
 6. Click **Create token**
 
 The raw value appears once, on that page, with a **Copy** button. Copy it
@@ -146,11 +149,12 @@ without a detour through the docs. **Done** goes back to the tab.
 
 ### Tools your tokens expose
 
-A table of every tool an MCP client of yours can call: **Name**, **Scope**
-(`read` or `write`), **Description**, **Source module**, and the
-**Permission** that gates it. The list is filtered by your role, so it is
-exactly what your tokens expose, not the gateway's full catalogue. A role
-without any of the tool permissions sees an empty state here.
+A table of the tools your permissions open: **Name**, **Scope** (`read` or
+`write`), **Description**, **Source module**, the **Permission** that gates it,
+and **Available to** (*Every MCP token*, or *Only tokens with the permission in
+their scope*). When you have MCP tokens, **Tools for** picks one and shows
+exactly what that token can use; clearing it goes back to all the tools of your
+role. A role without any of the tool permissions sees an empty state here.
 
 ### Connect an MCP client
 
@@ -167,7 +171,8 @@ value is already filled in.
 **Any other client** closes the section with the two raw ways in:
 
 - **HTTP (remote)**: JSON-RPC 2.0 over Streamable HTTP at this instance's
-  `/mcp` endpoint, authenticated with
+  `/mcp` endpoint (the **Public URL** of the settings, when set; the same address
+  is used in the client snippets and in the CLI login command), authenticated with
   `Authorization: Bearer <your MCP token>`.
 - **stdio (local)**: run `routerly mcp serve`, which passes your token to the
   service. Running the service binary directly instead means setting

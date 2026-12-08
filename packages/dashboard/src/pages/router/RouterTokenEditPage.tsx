@@ -13,6 +13,7 @@ import { LabelInput } from './RouterTokenTab';
 import { SearchableSelect } from '../../components/SearchableSelect';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { useAuth } from '../../AuthContext';
+import { RevisionConflictNotice, isRevisionConflict } from '../../components/RevisionConflictNotice';
 
 // ── Limit helpers ─────────────────────────────────────────────────────────────
 type LimitRow = {
@@ -143,7 +144,9 @@ export function RouterTokenEditPage() {
   const canWrite = can('token:write') || can('router:write');
   const { id: routerId, tokenId } = useParams<{ id: string; tokenId: string }>();
   const navigate = useNavigate();
-  const { router, setRouter } = useRouter();
+  const { router, setRouter, reloadRouter } = useRouter();
+  const [conflict, setConflict] = useState(false);
+  const [reloading, setReloading] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
@@ -185,22 +188,25 @@ export function RouterTokenEditPage() {
   // Targets that receive traffic (any kind: limits apply to embeddings too); one with a saved
   // override stays, flagged, so it can still be read and removed.
   const rowOptions = routerModelOptions(models, (router.models ?? []).map(m => m.modelId), 'any', (editingToken.models ?? []).map(m => m.modelId));
-  const blockedOf = new Map(rowOptions.map(o => [o.value, o.blocked]));
-  const rows = (router.models ?? []).filter(m => blockedOf.has(m.modelId));
+  const optionOf = new Map(rowOptions.map(o => [o.value, o]));
+  const rows = (router.models ?? []).filter(m => optionOf.has(m.modelId));
 
   async function handleUpdate(e: React.FormEvent) {
     e.preventDefault(); setErr(''); setLoading(true);
-    if (!router || !routerId || !tokenId) return;
+    if (!router || !routerId || !tokenId || !editingToken) return;
     try {
       const cleanedModels = editModels.map(m => ({
         modelId: m.modelId,
         ...(m.limitsMode !== 'replace' ? { limitsMode: m.limitsMode } : {}),
         limits: limitRowsToLimits(m.limitRows),
       }));
-      const updated = await updateRouterToken(routerId, tokenId, cleanedModels, editLabels, editTags, editScopes);
+      const updated = await updateRouterToken(routerId, tokenId, editingToken.revision, cleanedModels, editLabels, editTags, editScopes);
       setRouter(p => p ? { ...p, tokens: p.tokens?.map(tok => tok.id === tokenId ? updated : tok) || [] } : p);
       navigate(`/dashboard/routers/${routerId}/token`);
-    } catch (e) { setErr(e instanceof Error ? e.message : t('routers.token.edit.errors.saveFailed')); }
+    } catch (e) {
+      if (isRevisionConflict(e)) setConflict(true);
+      else setErr(e instanceof Error ? e.message : t('routers.token.edit.errors.saveFailed'));
+    }
     finally { setLoading(false); }
   }
 
@@ -261,6 +267,7 @@ export function RouterTokenEditPage() {
         </p>
 
         <form onSubmit={handleUpdate}>
+          {conflict && <RevisionConflictNotice reloading={reloading} onReload={() => { setReloading(true); void reloadRouter().finally(() => setReloading(false)); }} />}
           {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
           {!canWrite && <div className="notice-info" style={{ marginBottom: 16 }}>{t('routers.token.edit.readOnly')}</div>}
 
@@ -337,7 +344,7 @@ export function RouterTokenEditPage() {
                   const override = editModels.find(m => m.modelId === pm.modelId);
                   const isEnabled = !!override;
                   const fullModel = models?.find(m => m.id === pm.modelId);
-                  const blocked = blockedOf.get(pm.modelId);
+                  const blocked = optionOf.get(pm.modelId)?.blocked;
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
                   const inheritedLabel = inheritedLimitLabel(t, pm as any, fullModel);
                   const activeCount = override?.limitRows.filter(r => r.value !== '').length ?? 0;
@@ -367,7 +374,7 @@ export function RouterTokenEditPage() {
                           </span>
                         )}
                       </label>
-                      {blocked && <div style={{ padding: '0 14px 10px' }}><BlockedModelNotice reason={blocked} /></div>}
+                      {blocked && <div style={{ padding: '0 14px 10px' }}><BlockedModelNotice reason={blocked} modelId={pm.modelId} connectionId={optionOf.get(pm.modelId)?.connectionId} /></div>}
 
                       {isEnabled && (
                         <div style={{ padding: '0 14px 14px' }}>

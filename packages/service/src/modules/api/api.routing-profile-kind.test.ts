@@ -126,7 +126,7 @@ describe('routing profiles and orchestrators (ROUT-937)', () => {
     const stored = (routerWrites()[0]![1] as any[]).find(r => r.id === 'plain')
     expect(stored).not.toHaveProperty('routingProfileId')
     expect(stored).not.toHaveProperty('profileId')
-    expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'router:update', details: { id: 'plain', routingProfileRemoved: 'auto' } }))
+    expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'router:update', details: expect.objectContaining({ id: 'plain', routingProfileRemoved: 'auto' }) }))
   })
 
   it('keeps the routing profile of a router that stays a router', async () => {

@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { ReadBuffer, serializeMessage } from '@modelcontextprotocol/sdk/shared/stdio.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
+import { onProcessStop } from '../../../lib/process-stop.js'
 
 // Our own transport instead of the SDK's StdioClientTransport: that one signals the direct child
 // only, so the grandchildren of a launcher (`npx`) would survive. Here every server is the leader
@@ -15,26 +16,10 @@ const STDERR_TAIL = 1024
 const groups = new Set<StdioProcessTransport>()
 export const activeStdioProcesses = () => groups.size
 
-/**
- * Runs first and steps aside: `signal-exit` (brought by proper-lockfile) re-raises a signal only
- * when it is the only handler, so a handler that stays registered would keep the service alive.
- */
-function onSignal(signal: NodeJS.Signals): void {
-  for (const g of groups) g.signal('SIGKILL')
-  process.removeListener(signal, onSignal)
-  // Nobody else handles this signal: give back the default behaviour (the process ends).
-  if (process.listenerCount(signal) === 0) return void process.kill(process.pid, signal)
-  // Someone else decides what happens next; stay armed in case the process lives on.
-  setImmediate(() => process.prependListener(signal, onSignal))
-}
-const onExit = () => { for (const g of groups) g.signal('SIGKILL') }
-let installed = false
+const killGroups = () => { for (const g of groups) g.signal('SIGKILL') }
+/** SIGKILL to every group still running when the service stops or exits. Safe to call twice. */
 export function installStdioExitHandlers(): void {
-  if (installed) return
-  installed = true
-  process.prependListener('SIGTERM', onSignal)
-  process.prependListener('SIGINT', onSignal)
-  process.on('exit', onExit)
+  onProcessStop(killGroups)
 }
 
 export interface StdioProcessParams {

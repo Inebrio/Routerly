@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import type { ResilienceFault, ResilienceKey, ResilienceStore } from '@routerly/shared'
 
 vi.mock('../provider/registry.js', () => ({ getProviderAdapter: vi.fn() }))
@@ -12,9 +12,10 @@ vi.mock('../provider/openai-oauth.js', () => ({ resolveOpenAIOAuthCredential: vi
 vi.mock('../provider/anthropic-web.js', () => ({ resolveAnthropicWebCredential: vi.fn() }))
 vi.mock('../provider/openai-web.js', () => ({ resolveOpenAIWebCredential: vi.fn() }))
 
-import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState } from './execute.js'
+import { llmChat, llmStream, llmMessages, loadEffectiveModel, BudgetExceededError, checkModelQuotaAlerts, resetQuotaAlertState, callerUsageFields } from './execute.js'
 import { setResilienceStore } from '../resilience/index.js'
 import { InMemoryResilienceStore } from '../resilience/store.js'
+import { resilienceKeys } from '../resilience/keys.js'
 import { getProviderAdapter } from '../provider/registry.js'
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js'
 import { trackUsage } from '../usage/tracker.js'
@@ -126,6 +127,14 @@ describe('llmChat', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
   })
 
+  it('gives up when the caller signal aborts, even if the adapter ignores it (ROUT-1118)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn(() => new Promise(() => {})) } as any)
+    const ctx = makeCtx({ callType: 'routing', signal: AbortSignal.timeout(50) })
+    await expect(llmChat({ messages: [] } as any, makeModel(), ctx)).rejects.toMatchObject({ name: 'TimeoutError' })
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
+  })
+
   it('tracks outcome timeout when the SDK request timeout fires', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const timeoutErr = Object.assign(new Error('Request timed out.'), { name: 'APIConnectionTimeoutError' })
@@ -149,6 +158,31 @@ describe('llmChat', () => {
     expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('moderationRefusal')
   })
 
+  it('tags a request with tools in the usage record, and a provider 400 on it as requestRejected (ROUT-1128)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const tools = [{ type: 'function', function: { name: 'f', parameters: {} } }]
+    const badRequest = Object.assign(new Error('400 Invalid tool schema'), { status: 400, headers: {}, error: { message: 'Invalid tool schema' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(badRequest) } as any)
+    await expect(llmChat({ messages: [], tools } as any, makeModel(), makeCtx())).rejects.toThrow('Invalid tool schema')
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', withTools: true, requestRejected: true }))
+
+    // The same 400 on a request without tools is an ordinary error: no tool flags at all.
+    mockTrackUsage.mockClear()
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow('Invalid tool schema')
+    const plain = mockTrackUsage.mock.calls[0]![0]
+    expect(plain).not.toHaveProperty('withTools')
+    expect(plain).not.toHaveProperty('requestRejected')
+  })
+
+  it('tags a successful request with tools as withTools, without requestRejected (ROUT-1128)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue({ choices: [], usage: { prompt_tokens: 1, completion_tokens: 1 } }) } as any)
+    await llmChat({ messages: [], tools: [{ type: 'function', function: { name: 'f' } }] } as any, makeModel(), makeCtx())
+    const record = mockTrackUsage.mock.calls.at(-1)![0]
+    expect(record).toHaveProperty('withTools', true)
+    expect(record).not.toHaveProperty('requestRejected')
+  })
+
   it('throws and tracks error when chatCompletion fails', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const mockAdapter = { chatCompletion: vi.fn().mockRejectedValue(new Error('provider down')) }
@@ -167,6 +201,39 @@ describe('llmChat', () => {
     await llmChat({ messages: [] } as any, makeModel(), ctx)
     expect(emitted.some(e => e.message === 'model:request')).toBe(true)
     expect(emitted.some(e => e.message === 'model:success')).toBe(true)
+  })
+
+  it('ROUT-1057: a compat decision of the provider lands in the call trace, on the request panel', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({
+      chatCompletion: vi.fn(async (_r: unknown, _m: unknown, opts: any) => {
+        opts.onCompat({ kind: 'thinking-disabled', reason: 'upstream_400_retry', modelId: 'm1' })
+        return makeChatResponse()
+      }),
+    } as any)
+
+    const emitted: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const entry = emitted.find(e => e.message === 'compat:thinking-disabled')
+    expect(entry).toBeDefined()
+    expect(entry.details).toEqual({ modelId: 'm1', reason: 'upstream_400_retry' })
+    expect(entry.panel).toBe(emitted.find(e => e.message === 'model:request').panel)
+  })
+
+  it('emits compat:effort-adjusted with what was asked and sent (ROUT-1127)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({
+      chatCompletion: vi.fn(async (_r: unknown, _m: unknown, opts: any) => {
+        opts.onCompat({ kind: 'effort-adjusted', reason: 'tools_unsupported', modelId: 'm1', requested: 'high', sent: 'none' })
+        return makeChatResponse()
+      }),
+    } as any)
+
+    const emitted: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const entry = emitted.find(e => e.message === 'compat:effort-adjusted')
+    expect(entry.details).toEqual({ modelId: 'm1', reason: 'tools_unsupported', requested: 'high', sent: 'none' })
+    expect(entry.panel).toBe(emitted.find(e => e.message === 'model:request').panel)
   })
 
   it('emits error trace when chatCompletion throws', async () => {
@@ -763,14 +830,14 @@ describe('llmChat — additional branches', () => {
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
     const ctx = makeCtx({ token: { id: 'tok-1', token: 'sk-rt-x', createdAt: new Date().toISOString() } })
     await llmChat({ messages: [] } as any, makeModel(), ctx)
-    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ tokenId: 'tok-1' }))
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ token: expect.objectContaining({ id: 'tok-1' }) }))
   })
 
   it('leaves tokenId off when the call carries no token', async () => {
     mockIsAllowed.mockResolvedValue(true)
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
     await llmChat({ messages: [] } as any, makeModel(), makeCtx())
-    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('tokenId')
+    expect(mockTrackUsage.mock.calls[0]![0].token).toBeUndefined()
   })
 
   it('lines 317-322: truthy endUserId/sessionId/tags/guardrailTriggered/piiRedacted in llmChat error trackUsage', async () => {
@@ -1036,8 +1103,7 @@ describe('llmMessages — additional branches', () => {
     expect(successEntry?.details?.tokensPerSec).toBe(0)
   })
 
-  it('emits cachedInputTokens as undefined in messages success when cachedInputTokens is 0 (line 499)', async () => {
-    // Line 499: cachedInputTokens > 0 ? cachedInputTokens : undefined — false branch
+  it('keeps a reported cachedInputTokens of 0 in the messages success entry', async () => {
     mockIsAllowed.mockResolvedValue(true)
     const emitted: any[] = []
     // makeMessagesResponse has cache_read_input_tokens: 0 → cachedInputTokens = 0
@@ -1045,7 +1111,7 @@ describe('llmMessages — additional branches', () => {
     const ctx = makeCtx({ emit: (e: any) => emitted.push(e) })
     await llmMessages({ messages: [] } as any, makeModel(), ctx)
     const successEntry = emitted.find(e => e.message === 'model:success')
-    expect(successEntry?.details?.cachedInputTokens).toBeUndefined()
+    expect(successEntry?.details?.cachedInputTokens).toBe(0)
   })
 
   it('uses model.cost.cachePerMillion in messages cost calculation when set (line 489)', async () => {
@@ -1876,14 +1942,40 @@ describe('handleProviderResult — resilience store integration (Task 7)', () =>
     )
   })
 
-  it('a failing routing (scoring) call is not recorded in the resilience store', async () => {
+  it('a failing routing (scoring) call is recorded in the resilience store like a completion (ROUT-1086)', async () => {
     const store = makeFakeStore(99)
     setResilienceStore(store)
     mockIsAllowedForRouting.mockResolvedValue(true)
-    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, error: { type: 'rate_limit_error' } })
+    const sdkErr = Object.assign(new Error('rate limited'), { status: 429, headers: { 'retry-after': '60' }, error: { type: 'rate_limit_error' } })
     mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(sdkErr) } as any)
     const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] } })
-    await expect(llmChat({ messages: [] } as any, makeModel('routing-no-health'), ctx)).rejects.toThrow('rate limited')
+    await expect(llmChat({ messages: [] } as any, makeModel('routing-health'), ctx)).rejects.toThrow('rate limited')
+    expect(store.records).toHaveLength(1)
+    expect(store.records[0]!.fault).toMatchObject({ category: 'rate-limit', retryAfterMs: 60000 })
+  })
+
+  it('a routing 400 is a request problem: lastFault only, no breaker, no cooldown (criterion 5)', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const badErr = Object.assign(new Error('bad request'), { status: 400, error: { type: 'invalid_request_error' } })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(badErr) } as any)
+    const model = makeModel('routing-400')
+    const ctx = makeCtx({ callType: 'routing', router: { ...makeRouter('other'), models: [] } })
+    for (let i = 0; i < 6; i++) await expect(llmChat({ messages: [] } as any, model, ctx)).rejects.toThrow('bad request')
+    expect(store.isAvailable({ level: 'connection', id: resilienceKeys(model).connection.id })).toBe(true)
+    expect(store.isAvailable({ level: 'model', id: model.id })).toBe(true)
+  })
+
+  it('our own deadline aborting a call is not recorded: the provider did not fail (criterion 5)', async () => {
+    const store = makeFakeStore(99)
+    setResilienceStore(store)
+    mockIsAllowedForRouting.mockResolvedValue(true)
+    const controller = new AbortController()
+    const abortErr = Object.assign(new Error('This operation was aborted'), { name: 'AbortError' })
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockImplementation(() => { controller.abort(); return Promise.reject(abortErr) }) } as any)
+    const ctx = makeCtx({ callType: 'routing', signal: controller.signal, router: { ...makeRouter('other'), models: [] } })
+    await expect(llmChat({ messages: [] } as any, makeModel('routing-deadline'), ctx)).rejects.toThrow('aborted')
     expect(store.records).toHaveLength(0)
   })
 
@@ -2222,3 +2314,147 @@ describe('connection breaker events (ROUT-985)', () => {
   })
 })
 
+describe('callerUsageFields (ROUT-1121)', () => {
+  it('carries the token, its experiment and every caller field to any usage write, streaming or not', () => {
+    const token = { id: 'tok-exp', token: 'sk', name: 'e', models: [], labels: [], tags: {}, scopes: [], createdAt: '', experiment: { id: 'exp-1', variantId: 'v-a' } }
+    const fields = callerUsageFields({
+      routerId: 'r', router: {} as never, callType: 'completion', token: token as never,
+      endUserId: 'u', sessionId: 's', tags: { env: 'x' }, guardrailTriggered: 'rule', piiRedacted: ['EMAIL'],
+    })
+    expect(fields).toEqual({ token, endUserId: 'u', sessionId: 's', tags: { env: 'x' }, guardrailTriggered: 'rule', piiRedacted: ['EMAIL'] })
+  })
+
+  it('keeps the token key even without a token, so a write cannot forget it', () => {
+    const fields = callerUsageFields({ routerId: 'r', router: {} as never, callType: 'completion' })
+    expect(fields).toHaveProperty('token', undefined)
+  })
+})
+
+// ─── errorStatus on the usage record (ROUT-1098) ──────────────────────────────
+
+describe('errorStatus on usage records (ROUT-1098)', () => {
+  const apiError = (status: number) => Object.assign(new Error(`${status} upstream said no`), { status, headers: {} })
+
+  it.each([429, 400, 503])('llmChat records the provider status %i', async (status) => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(apiError(status)) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: status }))
+  })
+
+  it.each([429, 400, 503])('llmStream records %i when the stream fails before the first chunk', async (status) => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* failStream() { throw apiError(status) }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(failStream()) } as any)
+    await expect(llmStream({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: status }))
+  })
+
+  it('llmStream records the status carried by a mid-stream error, never the 200 of the header', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* midFail() {
+      yield { choices: [{ delta: { content: 'a' } }] }
+      throw apiError(429)
+    }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(midFail()) } as any)
+    const result = await llmStream({ messages: [] } as any, makeModel(), makeCtx())
+    await expect(async () => { for await (const _ of result.chunks) { /* consume */ } }).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: 429 }))
+  })
+
+  it('leaves the status unknown when the error carries none, and on success', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(new Error('socket hang up')) } as any)
+    await expect(llmChat({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('errorStatus')
+
+    mockTrackUsage.mockClear()
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(makeChatResponse()) } as any)
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx())
+    expect(mockTrackUsage.mock.calls[0]![0]).not.toHaveProperty('errorStatus')
+  })
+
+  it('llmMessages records the provider status', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ messages: vi.fn().mockRejectedValue(apiError(503)) } as any)
+    await expect(llmMessages({ messages: [] } as any, makeModel(), makeCtx())).rejects.toThrow()
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'error', errorStatus: 503 }))
+  })
+})
+
+// ─── ROUT-1199: quota headers on errors and pause until the provider restores ─────────────
+describe('429 with Anthropic unified headers (ROUT-1199)', async () => {
+  const { APIError } = await import('@anthropic-ai/sdk')
+  const { getProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+  const NOW = Date.parse('2026-03-01T12:00:00Z')
+  const sec = (ms: number) => String(Math.floor(ms / 1000))
+  const A = 'anthropic-ratelimit-'
+  const conn = (id: string, extra: any = {}) => ({ ...makeModel(id), provider: 'anthropic', connectionId: 'c-oauth', ...extra })
+  const err429 = (headers: Record<string, string>) => APIError.generate(429, { type: 'error', error: { type: 'rate_limit_error', message: 'limit' } }, 'limit', headers as any)
+  const rejected5h = { [`${A}unified-status`]: 'rejected', [`${A}unified-reset`]: sec(NOW + 600_000), [`${A}unified-5h-utilization`]: '1', [`${A}unified-5h-reset`]: sec(NOW + 600_000), [`${A}unified-7d-utilization`]: '0.4', [`${A}unified-7d-reset`]: sec(NOW + 86_400_000) }
+  const entry = (s: InMemoryResilienceStore, level: 'connection' | 'model', id: string) => s.snapshot().entries.find((e) => e.key.level === level && e.key.id === id)
+
+  async function fail429(model: any, headers: Record<string, string>) {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockRejectedValue(err429(headers)) } as any)
+    await expect(llmChat({ messages: [] } as any, model, makeCtx())).rejects.toThrow()
+    return store
+  }
+
+  beforeEach(() => { mockIsAllowedForRouting.mockResolvedValue(true); clearProviderQuota(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW) })
+  afterEach(() => { vi.useRealTimers() })
+
+  it('A1/A2: an SDK APIError 429 records the readings and pauses the connection until the declared reset', async () => {
+    const store = await fail429(conn('anthropic-oauth/opus'), rejected5h)
+    expect([...getProviderQuota('c-oauth').keys()].sort()).toEqual(['unified-5h', 'unified-7d'])
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 600_000, reason: 'provider-limit', origin: 'provider', window: expect.any(String) })
+  })
+
+  it('A4: a family window rejected pauses only the called model', async () => {
+    const store = await fail429(conn('anthropic-oauth/opus'), { [`${A}unified-7d_opus-status`]: 'rejected', [`${A}unified-7d_opus-reset`]: sec(NOW + 900_000) })
+    expect(entry(store, 'model', 'anthropic-oauth/opus')).toMatchObject({ cooldownUntil: NOW + 900_000, window: 'unified-7d_opus', origin: 'provider' })
+    expect(entry(store, 'connection', 'c-oauth')).toBeUndefined()
+    expect(store.isAvailable({ level: 'model', id: 'anthropic-oauth/sonnet' })).toBe(true)
+    expect(store.isAvailable({ level: 'connection', id: 'c-oauth' })).toBe(true)
+  })
+
+  it('A3: without any header the connection pause doubles on consecutive 429', async () => {
+    const store = await fail429(conn('q-none'), {})
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 30_000, origin: 'backoff' })
+  })
+
+  it('A6: quota.header=false: the unified rejection is ignored, retry-after decides', async () => {
+    const store = await fail429(conn('q-off', { quotaHeader: false }), { ...rejected5h, 'retry-after': '45' })
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 45_000, origin: 'retry-after' })
+    expect(getProviderQuota('c-oauth').size).toBe(2) // the readings are still recorded
+  })
+
+  it('llmStream failing before the first chunk pauses the connection too', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowed.mockResolvedValue(true)
+    async function* fail() { throw err429(rejected5h) }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(fail()) } as any)
+    await expect(llmStream({ messages: [] } as any, conn('q-stream'), makeCtx())).rejects.toThrow()
+    expect(entry(store, 'connection', 'c-oauth')).toMatchObject({ cooldownUntil: NOW + 600_000, origin: 'provider' })
+    expect(getProviderQuota('c-oauth').has('unified-5h')).toBe(true)
+  })
+
+  it('llmMessages failing records the readings of the error answer', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ messages: vi.fn().mockRejectedValue(err429(rejected5h)) } as any)
+    await expect(llmMessages({ messages: [] } as any, conn('q-msg'), makeCtx())).rejects.toThrow()
+    expect(getProviderQuota('c-oauth').has('unified-5h')).toBe(true)
+  })
+
+  it('a successful answer never pauses, even when the headers say overage', async () => {
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockImplementation((() => ({ chatCompletion: vi.fn(async (_r: any, _m: any, o: any) => { o.onResponseHeaders?.(rejected5h); return makeChatResponse() }) })) as any)
+    await llmChat({ messages: [] } as any, conn('q-ok'), makeCtx())
+    expect(store.snapshot().entries.every((e) => e.cooldownUntil === undefined)).toBe(true)
+  })
+})

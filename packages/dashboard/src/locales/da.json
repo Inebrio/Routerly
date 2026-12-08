@@ -168,6 +168,9 @@
       "unpriced_other": "{{count}} kald uden pris er ikke medregnet",
       "tokensUnknown_one": "{{count}} kald uden tokenantal er ikke medregnet",
       "tokensUnknown_other": "{{count}} kald uden tokenantal er ikke medregnet",
+      "cacheLine": "Cache: {{read}} læst · {{written}} skrevet · {{uncached}} uden for cachen",
+      "cacheUnknown_one": "{{count}} kald uden cachedata",
+      "cacheUnknown_other": "{{count}} kald uden cachedata",
       "unknownCost": "Ingen kendt pris for disse kald",
       "savedVsAlways": "{{value}} sparet ({{percent}}%) mod altid {{model}}",
       "tokens": "Tokens",
@@ -197,7 +200,12 @@
       "notDownloaded": "{{label}} er ikke downloadet, så dette trin springes over ved hver anmodning. Download det, eller vælg en anden.",
       "progressOf": "{{loaded}} af {{total}} MB",
       "retry": "Prøv igen",
-      "startFailed": "Kunne ikke starte downloaden"
+      "startFailed": "Kunne ikke starte downloaden",
+      "cacheSafety": {
+        "tail-only": "Kun nye beskeder",
+        "moves-prefix": "Flytter præfikset"
+      },
+      "cacheHint": "På modeller med promptcache springes trin, der flytter præfikset, over, når routeren forhindrer omskrivning af cachen."
     },
     "routingPolicies": {
       "title": "Routingpolitikker",
@@ -207,6 +215,9 @@
       "removeIntent": "Fjern hensigt",
       "removeExample": "Fjern eksempel",
       "routingModels": "Routingmodeller",
+      "llmReservesHint": "Den første model er hovedmodellen. De øvrige er reserver, som prøves i rækkefølge, hvis hovedmodellen fejler, svarer noget ubrugeligt eller er for langsom.",
+      "llmInherited": "Model og reserver kommer fra routeren. Ændr listen her for at sætte dem på denne politik.",
+      "llmTimeoutRange": "Angiv et helt antal millisekunder mellem 500 og 120000.",
       "embeddingModels": "Embedding-modeller",
       "maxCompletionTokens": "Maks. completion-tokens",
       "maxPromptChars": "Maks. prompt-tegn",
@@ -239,7 +250,8 @@
         "model-preference": "Modelpræferencepolitik",
         "quota-first": "Quota-first-politik",
         "decision": "Beslutningsmodel",
-        "quota-reserve": "Kvotareservepolitik"
+        "quota-reserve": "Kvotareservepolitik",
+        "inertia": "Inertipolitik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -256,7 +268,8 @@
         "model-preference": "Når klienten anmoder om en specifik model (ikke routerly/ada), tildeles den model en konfigurerbar bonusscore. Når ingen præference udtrykkes, afstår politikken. Placeringen i listen styrer, hvor meget præferencen vægter mod andre politikker.",
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
         "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden $t(common.routingPolicies.settings.modeModels) scorer den hver kandidat; i tilstanden $t(common.routingPolicies.settings.modeIntents) genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
-        "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres."
+        "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres.",
+        "inertia": "Holder en samtale på den model, der stadig har dens kontekst i promptcachen, jo stærkere jo længere konteksten er, og holder op med at modarbejde et skift, når en anden models forventede besparelse overstiger prisen for at skrive konteksten igen. Uden en gyldig cache gør den ingenting."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -365,6 +378,30 @@
           "examples": "Intent {{intent}}: tilføj mindst ét eksempel.",
           "models": "Intent {{intent}}: vælg mindst én kandidatmodel.",
           "other": "$t(common.routingPolicies.labels.decision): værdien af {{field}} er ikke gyldig."
+        }
+      },
+      "inertia": {
+        "mode": "Tilstand",
+        "modes": {
+          "score": "Kun score",
+          "always": "Altid",
+          "savings": "Besparelse"
+        },
+        "modeHint": {
+          "score": "Giver modellen i cachen en fordel; vægten er politikkens placering på listen.",
+          "always": "Holder samtalen på den model, der betjente den, så længe dens cache er gyldig.",
+          "savings": "Skifter kun model, når den forventede besparelse betaler for at genskrive konteksten."
+        },
+        "ttlMinutes": "Cachens varighed (minutter)",
+        "fullStrengthTokens": "Kontekst ved fuld styrke (tokens)",
+        "expectedCalls": "Forventede kald",
+        "curve": "Fordelskurve",
+        "curveCaption": "Fordelen vokser med konteksten i cachen og er fuld fra {{tokens}} tokens.",
+        "curveTokens": "{{tokens}} tokens",
+        "errors": {
+          "invalid": "Inertiindstillingerne er ugyldige.",
+          "notAnInteger": "{{field}} skal være et heltal.",
+          "invalidMode": "Vælg en af de viste tilstande."
         }
       }
     },
@@ -482,15 +519,15 @@
         "oauthTokenLabel": "Abonnements-OAuth-token",
         "authFilePathLabel": "Sti til auth-fil",
         "oauthTokenPlaceholder": "sk-ant-oat01-…",
-        "authFilePathPlaceholder": "~/.codex/auth.json (standard)",
+        "authFilePathPlaceholder": "/sti/til/auth.json",
         "anthropicTitle": "Brug dit Claude Pro/Max-abonnement.",
         "anthropicRunCommandStep": "Kør denne kommando og kopier det token, den udskriver:",
         "anthropicPasteTokenStep": "Indsæt tokenet i feltet <em>abonnements-OAuth-token</em> nedenfor.",
         "termsNote": "Gendan det, når det udløber. Brug af abonnement via en gateway kan være i strid med udbyderens betingelser.",
         "openaiTitle": "Brug dit ChatGPT Plus/Pro-abonnement via Codex-appen.",
         "openaiLoginStep": "Log ind i Codex-desktopappen med din ChatGPT Plus/Pro-konto.",
-        "openaiAutoRefreshStep": "Routerly læser dit adgangstoken fra <code>~/.codex/auth.json</code> og opdaterer det automatisk. Ingen manuel kopiering nødvendig.",
-        "openaiAuthFilePathStep": "Lad feltet <em>sti til auth-fil</em> stå tomt for at bruge standarden, eller angiv en brugerdefineret sti, hvis din Codex-app gemmer auth andetsteds.",
+        "openaiAutoRefreshStep": "Tilslut din konto fra siden forbindelser: Routerly gemmer login i sin datamappe og fornyer det automatisk. Eller importer en Codex <code>auth.json</code> via dens sti.",
+        "openaiAuthFilePathStep": "Angiv <em>sti til auth-fil</em> for en eksisterende Codex-loginfil på Routerly-værten for at importere den.",
         "openaiTermsNote": "Brug af abonnement via en gateway kan være i strid med udbyderens betingelser.",
         "tokenWhitespace": "Tokenen indeholder mellemrum eller linjeskift. Indsæt hele tokenet igen uden dem."
       },
@@ -553,11 +590,28 @@
         "model": "model",
         "steps": "trin",
         "saved": "sparet",
-        "checks": "kontroller"
+        "checks": "kontroller",
+        "rules": "regler",
+        "triggered": "udløst",
+        "injected": "indsat",
+        "blockedBy": "blokeret af",
+        "request": "forespørgsel",
+        "response": "svar",
+        "status": {
+          "blocked": "Blokeret",
+          "error": "Fejl",
+          "incomplete": "Ufuldstændig",
+          "ok": "OK"
+        },
+        "unknown": "ukendt",
+        "turn": "TUR #{{n}}",
+        "attempts": "forsøg: {{n}}",
+        "applied": "anvendt",
+        "rolledBack": "rullet tilbage",
+        "skipped": "sprunget over"
       },
       "systemPrompt": "systemprompt",
       "responseText": "svartekst",
-      "responseJson": "svar-JSON",
       "cacheEmbeddingCall": "CACHE EMBEDDING-KALD",
       "fallbackAttempt": "fallback #{{attempt}}",
       "embeddingModel": "Embedding-model",
@@ -573,10 +627,6 @@
       "cacheMiss": "CACHE MISS",
       "excludedByLimits": "UDELUKKET AF GRÆNSER",
       "finalRanking": "ENDELIG RANGERING",
-      "toolLoopKept": {
-        "title": "Samme model under brug af værktøjer",
-        "text": "Værktøjsresultater i denne tur går til modellen valgt i første runde: {{model}}."
-      },
       "noRankingData": "Ingen rangeringsdata (posten kan være korrupt eller fra en ældre version)",
       "policyScores": "POLITIK-SCORER",
       "weight": "vægt {{value}}",
@@ -626,16 +676,18 @@
       "orchestratorRecap": "ORCHESTRATOR RANGERING",
       "capturedText": "Indfanget tekst",
       "compactor": {
-        "check": "COMPACTOR CHECK",
-        "step": "COMPACTOR {{id}}",
+        "check": "KOMPRIMERINGSTJEK",
+        "step": "KOMPRIMERING {{id}}",
         "model": "model",
-        "window": "window",
-        "target": "target",
-        "estimated": "estimated",
+        "window": "vindue",
+        "target": "mål",
+        "estimated": "anslået",
+        "triggerTokens": "kører over (tokens)",
+        "cacheRewrite": "omskrivning af cache",
         "thinkingStripped": "tænker fjernet",
         "summaryModel": "resumé model",
         "summaryCost": "resumé pris",
-        "cached": "cached"
+        "cached": "cachet"
       },
       "piiMasked": "PII MASKERET (reversibel)",
       "rewrite": {
@@ -651,7 +703,6 @@
         "messages": "Beskeder",
         "maxTokens": "Maks. tokens",
         "temperature": "Temperatur",
-        "cachedTokens": "Cachede tokens",
         "inputCost": "Inputomkostning",
         "outputCost": "Outputomkostning",
         "inputPerMillion": "Inputpris pr. million",
@@ -668,6 +719,9 @@
         "skipped": "beslutningsmodellen blev ikke spurgt ({{message}})"
       },
       "policyDetail": {
+        "toolRequest": "Forespørgsel med værktøjer",
+        "toolCalls": "Kald med værktøjer",
+        "toolErrorRate": "Fejlrate med værktøjer",
         "window": "Vindue",
         "expected": "Forventet brug",
         "used": "Brugt",
@@ -681,20 +735,37 @@
           "no_usable_window": "intet vindue at sammenligne med"
         },
         "score": "Score",
-        "confidence": "Confidence"
+        "confidence": "Confidence",
+        "comparedPrice": "Sammenlignet pris",
+        "priceFrom": "Priskilde",
+        "fromQuotaCost": "forbindelsens ækvivalente pris",
+        "fromModel": "modellens pris",
+        "fromProvider": "offentlig pris hos {{provider}}",
+        "cache": "Prompt-cache",
+        "noCache": "Ingen gyldig cache: politikken afstod",
+        "cachedModel": "Model i cachen",
+        "cacheAge": "Cachens alder",
+        "cacheTtl": "Cachens varighed",
+        "contextTokens": "Kontekst i cachen (tokens)",
+        "strength": "Styrke",
+        "rewriteCost": "Omkostning ved at genskrive konteksten",
+        "expectedSaving": "Forventet besparelse",
+        "switchWorthwhile": "Skift kan betale sig"
       },
       "decisionCode": {
         "no_model": "ingen beslutningsmodel konfigureret",
         "not_found": "model ikke fundet",
         "not_decision_model": "modellen er ikke en beslutningsmodel",
         "privacy_ineligible": "udelukket af privatlivskravene",
+        "budget_exhausted": "budget eller grænse nået",
         "timeout": "tidsgrænse nået",
         "unreachable": "tjenesten kan ikke nås",
         "upstream_error": "udbyderen svarede med en fejl",
         "unusable_answer": "svaret kunne ikke bruges",
         "few_candidates": "færre end to kandidater, intet at afgøre",
         "too_many_candidates": "flere end {{max}} kandidater",
-        "no_signal": "ingen politik skelner mellem kandidaterne"
+        "no_signal": "ingen politik skelner mellem kandidaterne",
+        "cooldown": "modellen er i pause"
       },
       "providerError": "Udbyderens svar",
       "quota": {
@@ -713,7 +784,24 @@
         "sourceDeclared": "Angivet",
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
-        "sourceHeader": "Udbyder-header"
+        "sourceHeader": "Udbyder-header",
+        "lastResortTitle": "Kvotemodeller sidst",
+        "lastResortBy": "Bruger en kvote: {{reason}}",
+        "lastResortLabel": "kvotemodeller sidst",
+        "reason": {
+          "subscription": "abonnement",
+          "flag": "markeret som kvotebaseret",
+          "declared-window": "angivet kvotevindue"
+        },
+        "chosenTitle": "Kvotemodel valgt",
+        "chosenBecause": "Valgt fordi: {{cause}}",
+        "cause": {
+          "requested": "klienten bad om det ved navn",
+          "tool-loop": "beholdt til opgavens værktøjstrin",
+          "only-candidate": "den eneste model, der kan betjene forespørgslen",
+          "no-alternative": "ingen anden model tilgængelig før den",
+          "ranked": "rangeret først af routeren, “kvotemodeller sidst” er slået fra"
+        }
       },
       "decisionPolicy": {
         "abstained": "Handlede ikke",
@@ -728,11 +816,164 @@
           "no_candidate": "Ingen model af den genkendte hensigt er aktiv på denne router."
         }
       },
+      "llmPolicy": {
+        "decidedBy": "Afgjort af",
+        "unavailable": "Ingen routingmodel gav et brugbart svar: politikken greb ikke ind."
+      },
       "panel": {
         "routerRequest": "Routerforespørgsel",
         "routerResponse": "Routersvar",
         "modelRequest": "Modelforespørgsel",
         "modelResponse": "Modelsvar"
+      },
+      "auxiliary": {
+        "title": "Hjælpeforespørgsel",
+        "byHeader": "Angivet af klienten med headeren for forespørgselsklasse.",
+        "bySignature": "Genkendt på begyndelsen af systemprompten.",
+        "semanticSkipped": "Blev ikke kørt: teksten i en hjælpeforespørgsel sendes ikke til en model.",
+        "first": "{{model}} prøves først; ingen model bestemmer rækkefølgen.",
+        "reason": {
+          "no_match": "Modellen, klienten beder om, er ikke blandt routerens modeller: routerens politikker, der ikke kalder en model, ordner dem.",
+          "not_valid": "Ingen foretrukken model kan betjene nu: routerens politikker, der ikke kalder en model, ordner dens modeller."
+        },
+        "served": {
+          "router": "Ingen foretrukken model kunne betjene: routerens politikker, der ikke kalder en model, valgte {{model}} uden AI-routing."
+        },
+        "preferred": "Foretrukne modeller",
+        "leftOut": "Udeladt",
+        "notValid": {
+          "unavailable": "ikke tilgængelig",
+          "not_chat": "ikke en chatmodel",
+          "costlier": "dyrere end den ønskede model",
+          "privacy": "udelukket af privatliv",
+          "resilience": "kredsløb åbent",
+          "limit": "over en grænse"
+        }
+      },
+      "resolvedModel": "Løst til",
+      "toolLoop": {
+        "task": "Opgavens fingeraftryk",
+        "kept": "Trinnet bliver på {{model}}.",
+        "releasedNoMemory": "Ingen model husket for opgaven (intet gemt, eller ubrugt i over 1 time): dirigeret igen.",
+        "releasedNotEligible": "{{model}} kan ikke betjene (fjernet, eller udelukket af privatliv, robusthed, grænser eller prisloftet): dirigeret igen.",
+        "releasedNoAnchor": "Brugerbeskeden, der åbner opgaven, mangler: intet huskes.",
+        "fallback": "{{pinned}} fejlede; {{served}} svarede og beholder opgaven.",
+        "failedError": "{{model}} returnerede en fejl.",
+        "failedBudget": "{{model}} har overskredet sit budget."
+      },
+      "cacheAffinity": {
+        "kept": "Samtalen forbliver på {{model}}, modellen der betjente den forrige tur.",
+        "keptSkipped": "Ikke spurgt, for at bevare den: {{policies}}.",
+        "resultKept": "Samtalen forbliver på {{model}}: ingen model blev bedt om at beslutte.",
+        "released": {
+          "limit": "{{model}} har nået en grænse, så samtalen dirigeres igen.",
+          "privacy": "{{model}} opfylder ikke privatlivskravene, så samtalen dirigeres igen.",
+          "resilience": "{{model}} er i nedkøling eller forbindelsen svigter, så samtalen dirigeres igen.",
+          "excluded_by_policy": "En politik udelukkede {{model}}, så samtalen dirigeres igen.",
+          "model_unavailable": "{{model}} er ikke længere tilgængelig for denne router, så samtalen dirigeres igen.",
+          "client_model": "Klienten bad om en anden model end {{model}}, så samtalen dirigeres igen.",
+          "demoted": "{{policies}} flyttede {{model}} til slutningen, så samtalen dirigeres igen."
+        },
+        "notApplied": {
+          "no_identity": "Ingen samtale kunne genkendes: ingen model beholdes.",
+          "no_state": "Ingen tidligere tur huskes (første tur, over 1 time, eller komprimeret historik): ingen model beholdes."
+        }
+      },
+      "compat": {
+        "title": "Ræsonnement slået fra",
+        "reason": {
+          "missing_reasoning": "En tidligere tur med værktøjskald har ingen ræsonnement at sende tilbage, så ræsonnementtilstanden er slået fra for dette kald.",
+          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra."
+        },
+        "effort": {
+          "title": "Indsats justeret",
+          "requested": "Anmodet indsats",
+          "sent": "Sendt indsats",
+          "none": "ingen anmodet",
+          "removed": "ingen (felt fjernet)"
+        },
+        "effortReason": {
+          "tools_unsupported": "Modellen accepterer ikke ræsonneringsindsats i en forespørgsel med værktøjer.",
+          "upstream_400_retry": "Udbyderen afviste værktøjer med en ræsonneringsindsats: kaldet blev gentaget én gang med indsats none."
+        }
+      },
+      "optimizerCache": {
+        "title": "Prompt-cachen",
+        "mode": {
+          "protected": "Præfiks bevaret",
+          "rewrite": "Omskrivning tilladt"
+        },
+        "reused": "Beskeder sendt som før",
+        "fresh": "Nye beskeder",
+        "mayBeLost": "Denne router forhindrer ikke omskrivning af cachen: det cachelagrede præfiks kan gå tabt."
+      },
+      "optimizerReason": {
+        "prompt-cache": "Sprunget over for at bevare prompt-cachen: dette trin omskriver starten af samtalen.",
+        "no-new-messages": "Ingen nye beskeder: alt var allerede sendt.",
+        "disabled": "Trin slået fra.",
+        "not-registered": "Denne optimering er ikke tilgængelig i denne version.",
+        "unsupported-request": "Denne forespørgsel har intet, trinnet kan arbejde på.",
+        "safety-gate": "Resultatet fjernede for meget, så originalen blev beholdt.",
+        "invalid-result": "Resultatet var ikke gyldigt, så originalen blev beholdt."
+      },
+      "promotionGuard": {
+        "title": "Ingen opgradering",
+        "requested": "Ønsket model",
+        "matched": "Model i denne router",
+        "ceiling": "Prisloft (gennemsnit af input og output)",
+        "perMillion": "{{price}} pr. 1M tokens",
+        "unknown": "Ukendt pris",
+        "noCeiling": "Den ønskede model har ingen pris: ingen model blev udeladt.",
+        "excluded": "Udeladt, fordi de koster mere",
+        "keptUnknown": "Beholdt, ukendt pris (kan ikke sammenlignes)"
+      },
+      "fallback": {
+        "title": "Reserveskift",
+        "failedModel": "Model, der fejlede",
+        "decision": "Næste trin",
+        "strategy": "Strategi",
+        "reason": "Årsag",
+        "retry": "Genforsøg nummer",
+        "wait": "Ventetid",
+        "unspecified": "ikke angivet",
+        "quota": "Skift til en kvotemodel",
+        "action": {
+          "retry": "Prøv samme model igen",
+          "next": "Prøv den næste model",
+          "abort": "Stop her",
+          "exhausted": "Ingen anden model at prøve"
+        }
+      },
+      "optimizerOutcome": {
+        "applied": "Anvendt",
+        "unchanged": "Uændret",
+        "skipped": "Sprunget over",
+        "rolled-back": "Rullet tilbage"
+      },
+      "compactorOutcome": {
+        "fits": "Passer",
+        "compacted": "Komprimeret",
+        "target-missed": "Mål ikke nået",
+        "unchecked": "Ikke kontrolleret",
+        "disabled": "Kontrol slået fra",
+        "noop": "Ingen ændring",
+        "skipped-class": "Sprunget over efter klasse",
+        "failed": "Mislykkedes",
+        "applied": "Anvendt",
+        "skipped": "Sprunget over"
+      },
+      "compactorReason": {
+        "last-candidate": "Der er ingen kandidat tilbage efter denne, så forespørgslen sendes, som den er.",
+        "exceeds-context-window": "Forespørgslen passer ikke i modellens kontekstvindue, så den næste kandidat prøves.",
+        "no-context-window": "Modellens kontekstvindue er ikke angivet.",
+        "over-window": "Stadig over kontekstvinduet efter komprimering.",
+        "disabled": "Politik slået fra.",
+        "not-implemented": "Denne politik er ikke tilgængelig i denne version.",
+        "no-gain": "Resultatet var ikke kortere, så det blev kasseret.",
+        "summary-model-not-configured": "Der er ikke valgt nogen resumémodel.",
+        "summary-timeout": "Resumémodellen svarede ikke i tide.",
+        "empty-summary": "Resumémodellen returnerede et tomt resumé.",
+        "no-valid-splice": "Resuméet kunne ikke indsættes i samtalen."
       }
     },
     "rankingAlgorithm": {
@@ -822,6 +1063,37 @@
       "output-tokens": "Output-tokens pr. minut",
       "input-tokens": "Input-tokens pr. minut",
       "unified-7d": "Ugentlig (7 dage)"
+    },
+    "responseView": {
+      "title": "Sammensat svar",
+      "viewLabel": "Visning af svaret",
+      "response": "Svar",
+      "chunks": "Fragmenter ({{n}})",
+      "chunksLabel": "Streamens fragmenter som modtaget",
+      "order": "Nr.",
+      "arrival": "Ankomst",
+      "chunk": "Fragment",
+      "total": "{{n}} fragmenter",
+      "interrupted": "Streamen stoppede før slutningen: dette var nået frem.",
+      "streamError": "Streamen rapporterede en fejl: {{message}}",
+      "noResponse": "Der blev ikke modtaget svardata.",
+      "noText": "Svaret indeholder ingen tekst.",
+      "interruptedBadge": "Afbrudt",
+      "connectionCut": "Forbindelsen blev lukket, før svaret var færdigt.",
+      "chunksNotStored": "Samlet igen fra streamen. De oprindelige bidder blev ikke gemt for dette kald.",
+      "chunksTruncated": "Sporingen gemmer de første {{kept}} af {{n}} bidder."
+    },
+    "cacheProtection": {
+      "skippedSteps": "Trin sprunget over på modeller med promptcache for at beskytte cachen: {{count}}.",
+      "unavailable": "Status for cachebeskyttelsen er ikke tilgængelig.",
+      "settingsLink": "Routerens cacheindstillinger"
+    },
+    "revisionConflict": {
+      "title": "Routeren blev ændret, efter denne side blev åbnet: intet blev gemt",
+      "partial": "Routeren blev ændret, efter denne side blev åbnet: en del af ændringerne blev gemt, resten ikke",
+      "discard": "Genindlæsning kasserer de ikke-gemte ændringer.",
+      "reload": "Genindlæs aktuelle data",
+      "reloadFailed": "De aktuelle data kunne ikke læses. Prøv igen."
     }
   },
   "profile": {
@@ -971,7 +1243,17 @@
           "scope": "Omfang",
           "description": "Beskrivelse",
           "sourceModule": "Kildemodul",
-          "permission": "Tilladelse"
+          "permission": "Tilladelse",
+          "availableTo": "Tilgængelig for"
+        },
+        "forLabel": "Værktøjer til",
+        "forPlaceholder": "Alle din rolles værktøjer",
+        "emptyToken": "Dette token giver ingen værktøjer.",
+        "tokenExpired": "Dette token er udløbet: det kan ikke længere bruge noget værktøj.",
+        "loadFailed": "Værktøjerne for dette token kunne ikke indlæses",
+        "access": {
+          "every-token": "Alle MCP-tokens",
+          "scoped-token": "Kun tokens med tilladelsen i deres omfang"
         }
       },
       "connect": {
@@ -1049,6 +1331,8 @@
       "scopeCount_one": "{{count}} tilladelse",
       "scopeCount_other": "{{count}} tilladelser",
       "scopeAll": "Alle dine tilladelser",
+      "scopeAllReadOnly": "Alle dine tilladelser, kun læseværktøjer",
+      "legacyRouterTokens": "Kan også oprette router-tokens (token oprettet før ændringen)",
       "neverUsed": "Aldrig brugt",
       "noExpiry": "Ingen udløbsdato",
       "expired": "Udløbet",
@@ -1092,7 +1376,7 @@
         "scopeLabel": "Tilladelser",
         "limitScope": "Begræns til nogle af mine tilladelser",
         "scopeHint": "Vælg mindst én. Token kan aldrig gøre mere, end du kan, og mister en tilladelse, så snart du mister den.",
-        "scopeAllHint": "Token har alle tilladelser fra din rolle og følger med, når den ændres.",
+        "scopeMcpReadOnlyHint": "Uden et valg kan tokenet kun læse. For at lade det ændre noget skal du begrænse tokenet og medtage skrivetilladelserne.",
         "noPermissions": "Din rolle har ingen tilladelser, der kan gives til en token. Spørg en administrator.",
         "creatingButton": "Opretter…",
         "createButton": "Opret token",
@@ -1175,7 +1459,26 @@
         "enable": "Aktiver",
         "disable": "Deaktiver"
       },
-      "noPermission": "Du har ikke tilladelse til at se indstillinger."
+      "noPermission": "Du har ikke tilladelse til at se indstillinger.",
+      "storage": {
+        "heading": "Lager til historik",
+        "readOnly": "Skrivebeskyttet. Størrelsen af historikfilerne og resultatet af den periodiske oprydning, der anvender opbevaringen.",
+        "usage": "Anmodningshistorik",
+        "activity": "Aktivitet",
+        "records_one": "{{formatted}} post",
+        "records_other": "{{formatted}} poster",
+        "since": "siden {{date}}",
+        "empty": "Tom, ingen poster",
+        "lastSweep": "Seneste oprydning",
+        "never": "Ikke kørt siden tjenesten startede",
+        "running": "Kører nu",
+        "removed": "{{date}} · fjernet: {{records}}",
+        "lastError": "Seneste fejl",
+        "loadFailed": "Kunne ikke læse historikkens lager.",
+        "retry": "Prøv igen",
+        "dataLoss": "Den nye opbevaring er strammere end den nuværende. Poster ud over den nye grænse slettes ved næste oprydning inden for et minut, og at fortryde ændringen bringer dem ikke tilbage.",
+        "dataLossConfirm": "Gem og slet poster"
+      }
     },
     "notifications": {
       "providers": {
@@ -1246,7 +1549,8 @@
         "systemPermissionsUnsafe": "System – Usikre filrettigheder",
         "quotaThresholdReached": "Budget – Model quota near limit",
         "quotaExhausted": "Budget – Model quota exhausted",
-        "quotaReset": "Budget – Model quota reset"
+        "quotaReset": "Budget – Model quota reset",
+        "quotaConsumptionHigh": "Budget – Højt kvoteforbrug"
       },
       "removeChannelTooltip": "Fjern kanal",
       "removeChannelConfirm": "Fjern kanal?",
@@ -1851,7 +2155,8 @@
         "columns": {
           "calls": "Anmodninger komprimeret",
           "tokensSaved": "Tokens sparet",
-          "summaryCost": "Opsummeringsomkostning"
+          "summaryCost": "Opsummeringsomkostning",
+          "cacheRewrites": "Omskrivninger af cache"
         },
         "hint": "Tokens fjernet fra forespørgsler, der ikke kunne være i modelvinduet. Opsummeringsomkostningen er hvad komprimererens egne opsummeringsopkald kostede; en cachet opsummering koster ingenting."
       },
@@ -1928,15 +2233,17 @@
         "moderationFallbackHint": "Når en udbyder afviser en anmodning af hensyn til indholdspolitikken (med en fejl eller en afvisningsmarkør i svaret), forsøges en anden model i denne router hos en anden udbyder (højst to). Fra: klienten modtager den oprindelige afvisning. Den afviste prompt sendes til erstatningsmodellen.",
         "moderationFallbackToggle": "Skift model ved moderationsafvisning",
         "keepModelInToolLoop": "Samme model under værktøjsbrug",
-        "keepModelInToolLoopHint": "Når modellen bruger et værktøj (for eksempel en websøgning), udfører klienten det og sender resultatet tilbage som en ny anmodning, så et svar kan tage flere runder. Til: hver runde går til den model, der blev valgt i første runde, uden routing igen, så svaret ikke skifter model undervejs og bliver hurtigere. Hvis den model ikke længere er tilgængelig, vælger routingen igen. Fra: hver runde rutes igen, og en anden model kan svare.",
-        "keepModelInToolLoopToggle": "Brug samme model i hver runde",
-        "allowCacheRewrites": "Tillad omskrivning af den cachede del af samtalen",
-        "allowCacheRewritesHint": "Optimeringsværktøjer og kompaktoren må omskrive den del af samtalen, der allerede er sendt til en udbyder med promptcache. Omskrivningen bryder cachen, så næste anmodning betaler fuld pris for den del. Fra: den del omskrives aldrig. Kræver tilladelsen til optimeringsværktøjer.",
-        "allowCacheRewritesToggle": "Tillad omskrivning af den cachede del",
-        "allowCacheRewritesNoPermission": "Du har brug for tilladelsen optimizers:manage for at ændre dette.",
-        "allowCostlierModels": "Tillad en dyrere model",
-        "allowCostlierModelsHint": "Routeren må betjene med en dyrere model end den klienten bad om. Fra: den betjener aldrig med en dyrere model end den bedte om.",
-        "allowCostlierModelsToggle": "Tillad betjening med en dyrere model",
+        "keepModelInToolLoopHint": "Værktøjstrin i en opgave bliver på én model i alle protokoller, så dens promptcache bevares. Fra: hvert trin dirigeres igen.",
+        "keepModelInToolLoopToggle": "Brug samme model til hvert værktøjstrin i en opgave",
+        "auxiliaryRequests": "Hjælpeforespørgsler uden AI-routing",
+        "auxiliaryRequestsHint": "Titler, resuméer og kommandotjek, som en kodeklient sender ved siden af arbejdet, går til den model, der er valgt her, uden at en model bestemmer. Fra: de routes som enhver forespørgsel.",
+        "auxiliaryRequestsToggle": "Betjen dem uden AI-routing",
+        "auxiliaryServeWith": "Hvem betjener dem",
+        "auxiliaryServeWithClient": "Modellen klienten beder om",
+        "auxiliaryServeWithModels": "Dedikeret model",
+        "auxiliaryServeWithRequired": "Vælg, hvem der betjener dem, for at gemme.",
+        "auxiliaryModelRequired": "Vælg den model, der betjener dem, for at gemme.",
+        "auxiliaryClassifierHint": "Modellen, der betjener dem, vurderer også sikkerheden af Claude Code-kommandoer i automatisk tilstand: en Claude-model anbefales.",
         "notificationChannels": "Notifikationskanaler",
         "notificationChannelsHint": "Send også denne routers begivenheder til disse kanaler, ud over de kanaler der matcher globalt.",
         "saveChanges": "Gem ændringer",
@@ -1945,7 +2252,22 @@
         "createPassthrough": "Opret passthrough",
         "quotaPriorityHint": "En prioritets-router bliver ved med at bruge en kvotebaseret model, også under reserven i politikken „$t(common.routingPolicies.labels.quota-reserve)“; under reserven prøver de øvrige routere pay-per-use-modellerne først. Det har kun betydning, når routeren bruger den politik.",
         "quotaPriority": "Kvotaprioritet",
-        "quotaPriorityToggle": "Prioritets-router til kvoten"
+        "quotaPriorityToggle": "Prioritets-router til kvoten",
+        "quotaLastResort": "Kvotemodeller sidst",
+        "quotaLastResortHint": "En model der bruger en kvote (et abonnement eller et angivet kvotevindue) kommer efter de andre modeller i denne router. Intet fjernes: er der kun kvotemodeller tilbage, betjenes de stadig. En model som anmodningen navngiver udtrykkeligt flyttes ikke.",
+        "quotaLastResortToggle": "Send kvotebaserede modeller sidst",
+        "quotaAlert": "Tokenadvarsel for kvotemodeller",
+        "quotaAlertHint": "Giver besked én gang pr. UTC-time, når tokens på kvotemodeller overstiger tærsklen.",
+        "quotaAlertToggle": "Giv besked over tærsklen",
+        "quotaAlertTokens": "Tokens pr. time",
+        "quotaAlertTokensInvalid": "Angiv et helt antal tokens pr. time, mindst 1.",
+        "inhibitCacheRewrites": "Cachelagret del af samtalen",
+        "inhibitCacheRewritesHint": "Til: optimeringer og komprimeringen lader det allerede sendte være uændret. Fra: optimeringer og komprimeringen må omskrive det, som en udbyder med promptcache allerede har modtaget; en tabt cache betales igen for hele konteksten til 1,25 gange inputprisen.",
+        "inhibitCacheRewritesToggle": "Forhindr omskrivning af den cachelagrede del",
+        "inhibitCacheRewritesNoPermission": "For at ændre dette kræves tilladelsen „{{permission}}“.",
+        "inhibitCostlierModels": "Dyrere modeller",
+        "inhibitCostlierModelsHint": "Til: modeller, der er dyrere end den, klienten bad om, udelades, også reservemodeller.",
+        "inhibitCostlierModelsToggle": "Forhindr levering af en dyrere model"
       }
     },
     "orchestrator": {
@@ -1991,6 +2313,7 @@
       "targetModels": {
         "heading": "Målmodeller",
         "hint": "Definer puljen af modeller, som politikkerne filtrerer og vælger fra. Valgfrie prompts instruerer AI-routeren om, hvornår hver model skal vælges.",
+        "orderHint": "Rækkefølgen ændrer ikke scorerne. Modeller med lige score prøves i denne rækkefølge efter den først valgte; i en passthrough-router bestemmer passthrough-postens placering standardadfærden.",
         "endpointModel": "Endpoint-model",
         "selectModel": "Vælg model",
         "promptDefinition": "Promptdefinition",
@@ -2033,6 +2356,17 @@
         "empty": "Ingen embedding-modeller til klienter.",
         "add": "Tilføj embedding-model",
         "remove": "Fjern embedding-model"
+      },
+      "warnings": {
+        "title": "Om den gemte konfiguration",
+        "sharesLlm": "Modellen, der vælger ruten, bruger samme {{provider}}-abonnement som nogle af routerens modeller. Når abonnementet er brugt op, stopper valg og svar sammen.",
+        "sharesCall": "Modellen i opkaldskonfigurationen bruger samme {{provider}}-abonnement som nogle af routerens modeller. Når abonnementet er brugt op, stopper begge sammen.",
+        "noReserveNone": "Modellen, der vælger ruten, er på et {{provider}}-abonnement og har ingen reservemodel. Når abonnementet er brugt op, stopper routingen.",
+        "noReserveSame": "Modellen, der vælger ruten, er på et {{provider}}-abonnement, og alle dens reservemodeller bruger samme forbindelse. Når abonnementet er brugt op, stopper routingen.",
+        "single": "Alle routerens modeller er på ét {{provider}}-abonnement. Når det er brugt op, er der intet tilbage, der kan svare.",
+        "models": "Modeller",
+        "suggested": "Reserve, du kan tilføje hos en anden udbyder",
+        "profile": "Politikken kommer fra den tildelte profil: ændr den i profilen."
       }
     },
     "optimizer": {
@@ -2088,7 +2422,8 @@
           "rolledBack": "Ændringen, dette trin producerede, blev rullet tilbage, så prompten nåede det næste trin uændret.",
           "skipped": "Dette trin kørte ikke: {{reason}}",
           "unchanged": "Dette trin lod prompten uændret."
-        }
+        },
+        "skipPromptCache": "det ville omskrive starten af samtalen, og prompt-cachen ville gå tabt"
       },
       "errors": {
         "assignFailed": "Kunne ikke tildele optimeringsprofil",
@@ -2312,6 +2647,8 @@
       },
       "target": "Mål (% af det valgte models vindue)",
       "summaryModel": "Sammendragsmodel",
+      "summaryFallbacks": "Reservemodeller til opsummering",
+      "summaryFallbacksHint": "Afprøves i rækkefølge, når opsummeringsmodellen fejler, timed ud eller ikke svarer.",
       "noSummaryModel": "Ingen sammendragsmodel",
       "class": {
         "lossless": "Uden tab",
@@ -2344,6 +2681,7 @@
         "always": "Politikkerne kører ved hver anmodning."
       },
       "modeDefault": "Standard: Kun hvis nødvendigt.",
+      "cacheHint": "Denne router forhindrer omskrivning af cachen: på modeller med promptcache kører komprimeringen kun over {{value}} % af kontekstvinduet.",
       "targetHint": "Standard {{value}}. Komprimeringen stopper, når anmodningen er under denne andel af vinduet.",
       "policy": {
         "clear-tool-results": {
@@ -2519,7 +2857,19 @@
       "oauth": {
         "unknown": "ukendt",
         "accountExpires": "Konto: {{account}} — udløber {{expires}}",
-        "unknownError": "Ukendt fejl"
+        "unknownError": "Ukendt fejl",
+        "connectTitle": "Tilslut din OpenAI-konto",
+        "connectDesc": "Log ind med den ChatGPT-konto, hvis abonnement Routerly skal bruge. Legitimationsoplysningerne gemmes i Routerlys datamappe og fornyes automatisk. Forbruget tælles mod ChatGPT-abonnementets kvote, ikke mod OpenAI API'et.",
+        "connectButton": "Tilslut konto",
+        "reconnectButton": "Tilslut kontoen igen",
+        "openUrl": "Åbn siden og indtast koden:",
+        "waiting": "Venter på godkendelse…",
+        "connected": "Kontoen er tilsluttet.",
+        "cancelLogin": "Annuller",
+        "retry": "Prøv igen",
+        "failed": "Login {{status}}",
+        "importTitle": "Importer en eksisterende Codex auth.json (avanceret)",
+        "importDesc": "Brug en Codex-loginfil, der allerede findes på Routerly-værten. Filen læses og opdateres på stedet, så Routerly-processen skal kunne læse og skrive den; Routerly fornyer tokenet i filen, hvilket kan logge Codex-appen ud, hvis den bruger samme fil."
       },
       "errors": {
         "notFound": "Forbindelse ikke fundet",
@@ -2589,6 +2939,25 @@
         "authorizeFirst": "Godkend med GitHub, før du gemmer.",
         "noAccess": "Denne konto har ikke adgang til GitHub Copilot.",
         "unreachable": "GitHub kunne ikke nås. Prøv igen."
+      },
+      "quotaBased": {
+        "label": "Kvotebaserede modeller",
+        "hint": "Ja: modellerne bruger en kvote (abonnement eller pakke). Nej: betaling pr. brug, også hos en abonnementsudbyder. Automatisk: afgøres af udbyderen og de angivne kvotevinduer.",
+        "auto": "Automatisk",
+        "yes": "Ja",
+        "no": "Nej"
+      },
+      "quotaCost": {
+        "title": "Ækvivalent pris",
+        "hint": "Læses af billigst-politikken og beslutningspolitikken. Tom: hver models offentlige API-pris.",
+        "input": "Input, USD pr. 1M tokens",
+        "output": "Output, USD pr. 1M tokens",
+        "placeholder": "listepris",
+        "errors": {
+          "both": "Angiv begge priser, eller lad begge stå tomme.",
+          "number": "Angiv et tal på 0 eller derover.",
+          "invalid": "Kontrollér den ækvivalente pris under avancerede indstillinger."
+        }
       }
     },
     "tree": {
@@ -2643,7 +3012,6 @@
         },
         "show": "Vis",
         "configured": "Konfigureret",
-        "embedding": "Embedding",
         "resetFilters": "Nulstil filtre"
       },
       "empty": {
@@ -2661,9 +3029,7 @@
       },
       "badges": {
         "configured": "Konfigureret",
-        "embedding": "embedding",
-        "runsLocally": "Kører lokalt",
-        "decision": "Decision"
+        "runsLocally": "Kører lokalt"
       },
       "pagination": {
         "prev": "Forrige",
@@ -2693,7 +3059,9 @@
         "present": "Allerede importeret",
         "enableNow": "Aktivér med det samme",
         "goToModels": "Gå til modellerne for denne forbindelse",
-        "readOnly": "Skrivebeskyttet: import kræver tilladelse til at administrere forbindelser og skrive modeller."
+        "readOnly": "Skrivebeskyttet: import kræver tilladelse til at administrere forbindelser og skrive modeller.",
+        "importAs": "Importér som",
+        "asCatalog": "Som i kataloget"
       }
     },
     "form": {
@@ -2793,10 +3161,6 @@
             "label": "JSON-output",
             "hint": "Strukturerede JSON-svar"
           },
-          "embedding": {
-            "label": "Embedding",
-            "hint": "Vektor-embeddings i stedet for chat"
-          },
           "streaming": {
             "label": "Streaming",
             "hint": "Token-streaming"
@@ -2877,7 +3241,29 @@
       },
       "saveChanges": "Gem ændringer",
       "createClone": "Opret klon",
-      "createModel": "Opret model"
+      "createModel": "Opret model",
+      "kind": {
+        "label": "Modeltype",
+        "options": {
+          "chat": "Chat",
+          "embedding": "Embedding",
+          "decision": "Beslutning"
+        },
+        "hints": {
+          "chat": "Besvarer chatanmodninger. Angiv nedenfor, hvad den understøtter.",
+          "embedding": "Genererer vektor-embeddings, ikke chatsvar.",
+          "decision": "Besvarer spørgsmål med foruddefinerede muligheder. Den kan ikke betjene chatanmodninger."
+        },
+        "lockedProvider": "Denne udbyder betjener kun beslutningsmodeller, så typen kan ikke ændres.",
+        "errors": {
+          "kind_conflict": "Typen er i konflikt med de kapabiliteter, der er angivet for denne model.",
+          "kind_not_supported": "Denne udbyder betjener kun beslutningsmodeller."
+        },
+        "inUse": {
+          "message": "Denne model bruges på disse steder. Ændring af typen påvirker dem:",
+          "confirm": "Skift type"
+        }
+      }
     },
     "page": {
       "title": "Modeller",
@@ -2951,6 +3337,7 @@
           "status": "Status",
           "circuit": "Afbryder",
           "errorRate": "Fejlrate (5 min)",
+          "toolErrorRate": "Fejlrate med værktøjer (5 min)",
           "p95Latency": "P95-svartid (1 time)",
           "requests": "Forespørgsler (1 time)",
           "lastSuccess": "Sidste succes",
@@ -3199,6 +3586,13 @@
       "callsMeasured": "{{count}} opkald målt",
       "callsMeasured_other": "{{count}} opkald målt",
       "empty": "Ingen opkald i dette vindue endnu. Peg en klient mod eksperimenttokenet for at starte sammenligningen.",
+      "countingRule": "Kun completion-kald foretaget med eksperimentets token tælles; kald foretaget med en routers token, også en af dens varianter, tælles ikke.",
+      "emptyWindow": {
+        "title": "Ingen completion-kald målt i denne periode",
+        "uncounted": "{{count}} post i dette eksperiment blev ikke talt: den er ikke et completion-kald fra klienten (for eksempel embeddings, lyd, billeder, rerank eller interne routing- og guardrail-kald) eller har ingen tildelt variant.",
+        "uncounted_other": "{{count}} poster i dette eksperiment blev ikke talt: de er ikke completion-kald fra klienten (for eksempel embeddings, lyd, billeder, rerank eller interne routing- og guardrail-kald) eller har ingen tildelt variant.",
+        "openToken": "Åbn eksperimentets token"
+      },
       "notConclusive": "Ikke afgørende endnu: hver variant kræver mindst {{minSamples}} opkald i dette vindue. ",
       "explanation": "Den bedste værdi i hvert par fremhæves: billigere pr. opkald, hurtigere, højere bedømmerscore. Procentdelen under en værdi er dens afstand fra det bedste alternativ. Bedømmerscoren er et løbende gennemsnit over eksperimentets hele livstid, så det er den eneste værdi, vinduet ikke begrænser.",
       "lowSample": "Lavt antal prøver",
@@ -3385,7 +3779,8 @@
         "forbidden": "Forbudt",
         "error": "Fejl"
       },
-      "refresh": "Opdater"
+      "refresh": "Opdater",
+      "withChanges": "Kun konfigurationsændringer"
     },
     "columns": {
       "timestamp": "Tidsstempel",
@@ -3401,7 +3796,201 @@
       "page": "Side {{page}} af {{totalPages}}",
       "total": "({{count}} i alt)"
     },
-    "noPermission": "Du har ikke tilladelse til at se revisionsloggen."
+    "noPermission": "Du har ikke tilladelse til at se revisionsloggen.",
+    "summary": {
+      "changed": "Ændret: {{fields}}",
+      "changedMore": "Ændret: {{fields}} og {{count}} mere",
+      "noChanges": "Gemt, intet ændret"
+    },
+    "actions": {
+      "router_update": "Router ændret",
+      "router_profiles_update": "Router-profiler ændret",
+      "profile_update": "Profil ændret",
+      "settings_update": "Indstillinger ændret"
+    },
+    "via": {
+      "session": "Dashboard",
+      "api_token": "API token",
+      "mcp": "MCP"
+    },
+    "entry": {
+      "title": "Revision post",
+      "back": "Tilbage til revisionslog",
+      "notFoundTitle": "Post ikke fundet",
+      "errorTitle": "Revisionsposten kunne ikke indlæses",
+      "notFoundBody": "Der findes ingen revisionspost {{id}}, eller den er uden for de routere, du kan se.",
+      "sections": {
+        "details": "Detaljer",
+        "changes": "Hvad ændrede sig"
+      },
+      "fields": {
+        "when": "Hvornår",
+        "via": "Fra",
+        "object": "Objekt",
+        "revertOf": "Ophæver",
+        "revertedBy": "Ophævet af"
+      },
+      "openEntry": "Åbn den ophævede post",
+      "settingsObject": "Indstillinger",
+      "noChanges": "Denne gemning ændrede ingenting, så der er intet at sammenligne."
+    },
+    "changes": {
+      "field": "Felt",
+      "before": "Før",
+      "after": "Efter",
+      "none": "Ingen ændringer"
+    },
+    "value": {
+      "notSet": "Ikke sat",
+      "notRecorded": "Værdi ikke registreret",
+      "removed": "(fjernet)",
+      "yes": "Ja",
+      "no": "Nej",
+      "none": "Ingen",
+      "complex": "Ændret"
+    },
+    "values": {
+      "mode": {
+        "redact": "Rediger",
+        "reversible": "Omvendelig"
+      },
+      "logLevel": {
+        "debug": "Fejlfinding",
+        "info": "Info",
+        "warn": "Advarsel",
+        "error": "Fejl"
+      },
+      "serveWith": {
+        "client-model": "Modellen klienten bad om",
+        "models": "En liste over modeller"
+      },
+      "fallbackStrategy": {
+        "next-best": "Næstbedste model",
+        "retry-after-cooldown": "Prøv igen efter afkøling",
+        "abort": "Stop"
+      }
+    },
+    "fields": {
+      "router": {
+        "name": "Navn",
+        "description": "Beskrivelse",
+        "kind": "Type",
+        "candidates": "Kandidat-routere",
+        "models": "Modeller",
+        "notifications": "Notifikationskanaler",
+        "routingProfileId": "Routing-profil",
+        "optimizerProfileId": "Optimeringsprofil",
+        "securityProfileId": "Sikkerhedsprofil",
+        "profileId": "Profil",
+        "securityEnabled": "Sikkerhed",
+        "optimizersEnabled": "Optimeringer"
+      },
+      "profile": {
+        "label": "Navn"
+      },
+      "settings": {
+        "notifications": "Notifikationer",
+        "integrations": "Integrationer",
+        "prometheusAuthToken": "Token til metriktilladelse",
+        "sso": "Single sign-on",
+        "port": "Port",
+        "host": "Vært",
+        "dashboardEnabled": "Dashboard",
+        "logLevel": "Logniveau",
+        "publicUrl": "Offentlig URL",
+        "channel": "Opdateringskanal",
+        "metricsEnabled": "Metrikker",
+        "telemetry": "Telemetri",
+        "requireMfa": "Krav om tofaktorgodkendelse",
+        "defaultLanguage": "Standard sprog",
+        "providerRepos": "Kilde til providerkatalog",
+        "usageRetention": "Bevaring af brug",
+        "traceContentRetentionHours": "Bevaring af trace-indhold",
+        "localLogin": "Lokal login"
+      },
+      "sub": {
+        "routingModelId": "Routingmodel",
+        "autoRouting": "$t(common.routingPolicies.autoRoutingLabel)",
+        "fallbackRoutingModelIds": "Fallback routingmodeller",
+        "policies": "Politikker",
+        "rankingAlgorithm": "$t(common.rankingAlgorithm.title)",
+        "rankingDecision": "Beslutningsmodelrangering",
+        "timeoutMs": "Timeout",
+        "guardrails": "Værn",
+        "pii": "PII-beskyttelse",
+        "optimizers": "Optimeringer",
+        "compactor": "$t(routers.compactor.title)",
+        "rewrite": "$t(routers.rewrite.title)",
+        "traceContent": "Sporingsindhold",
+        "moderationFallback": "Fallback for moderation",
+        "quotaPriority": "Kvotemodeller først",
+        "quotaLastResort": "Kvotemodeller som sidste udvej",
+        "quotaConsumptionAlert": "Kvoteforbrugsadvarsel",
+        "keepModelInToolLoop": "Behold modellen i værktøjssløjfen",
+        "auxiliaryRequests": "Supplerende forespørgsler",
+        "inhibitCacheRewrites": "Undgå cache-overskrivninger",
+        "inhibitCostlierModels": "Undgå dyrere modeller",
+        "callConfig": "Opkaldsindstillinger",
+        "privacyRequirements": "Privatlivskrav",
+        "exceptions": "Undtagelser",
+        "selector": "Vælger",
+        "fallbackStrategy": "Fallback-strategi",
+        "label": "Navn",
+        "enabled": "Aktiveret",
+        "config": "Indstillinger",
+        "type": "Type",
+        "model": "Model",
+        "modelId": "Model",
+        "modelIds": "Modeller",
+        "fallbackModelIds": "Fallback-modeller",
+        "routerId": "Router",
+        "prompt": "Prompt",
+        "limits": "Grænser",
+        "limitsMode": "Grænsetilstand",
+        "minConfidence": "Minimum tillid",
+        "serveWith": "Serveres med",
+        "channels": "Kanaler",
+        "detectInjection": "Registrer prompt-injektion",
+        "rules": "Regler",
+        "mode": "Tilstand",
+        "zeroRetention": "Ingen lagring",
+        "noTraining": "Ingen træning",
+        "regions": "Regioner",
+        "verifiedOnly": "Kun verificerede påstande",
+        "id": "ID",
+        "name": "Navn",
+        "action": "Handling",
+        "pattern": "Mønster",
+        "entities": "Enheder",
+        "policiesEnabled": "Politikker aktiveret"
+      }
+    },
+    "undo": {
+      "button": "Fortryd ændring",
+      "confirm": "Fortryd denne ændring? Felterne nedenfor får den værdi tilbage, de havde før, og en ny revisionspost registrerer fortrydelsen.",
+      "confirmButton": "Fortryd",
+      "confirmSecurityButton": "Fortryd og slå sikkerhed fra",
+      "goBack": "Tilbage til den tidligere værdi:",
+      "stay": "Forbliver som de er:",
+      "skipped": {
+        "redacted": "ikke registreret",
+        "not_revertible": "kan ikke fortrydes"
+      },
+      "securityOff": "Denne fortrydelse slår sikkerheden fra på denne router: guardrails og PII-beskyttelse stopper.",
+      "needsPermission": "For at fortryde denne ændring skal du have: {{permissions}}.",
+      "notRevertible": "Denne ændring kan ikke fortrydes.",
+      "done": "Ændring fortrudt.",
+      "openNew": "Åbn den nye post",
+      "conflict": "Konfigurationen er ændret efter denne post, så intet blev fortrudt. Ændr den i stedet ud fra dens nuværende tilstand.",
+      "conflictRemoved": "Objektet for denne ændring findes ikke længere, så intet blev fortrudt.",
+      "expected": "Forventet",
+      "current": "Nuværende",
+      "forbidden": "Du har ikke tilladelse til at fortryde denne ændring.",
+      "invalid": "Den tidligere konfiguration accepteres ikke længere: {{code}}",
+      "securityUnconfirmed": "Denne fortrydelse slår routerens sikkerhed fra og blev ikke bekræftet. Intet blev ændret.",
+      "failed": "Fortrydelse mislykkedes. Prøv igen.",
+      "confirmDataLossButton": "Fortryd og slet poster"
+    }
   },
   "usage": {
     "page": {
@@ -3445,7 +4034,14 @@
         "tag": "Tag",
         "sessionIdPlaceholder": "Enhver session",
         "endUserPlaceholder": "Enhver slutbruger",
-        "tagPlaceholder": "key=value"
+        "tagPlaceholder": "key=value",
+        "accessory": "Hjælpeforespørgsler",
+        "workOnly": "Kun arbejde",
+        "accessoryOnly": "Kun hjælpeforespørgsler",
+        "cacheSwitch": "Modelskift",
+        "cacheSwitchOn": "Kun modelskift",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Ukendt"
       },
       "caller": {
         "all": "Alle",
@@ -3476,7 +4072,9 @@
         "routerCallsHint": "Kald til modeller, Routerly foretager for at afgøre routing, ikke de routede forespørgsler",
         "guardrailCalls": "Barriere-opkald",
         "blockedCalls": "Blokerede opkald",
-        "errors": "Fejl"
+        "errors": "Fejl",
+        "cacheSwitch": "Modelskift",
+        "cacheSwitchRewritten": "{{tokens}} tokens skrevet igen i cachen"
       },
       "table": {
         "rank": "Rang",
@@ -3492,7 +4090,7 @@
         "costPer1k": "Omkostning/1K",
         "cost": "Omkostning (USD)",
         "bestCostPerformance": "Bedste omkostning-ydelse",
-        "deleted": "deleted"
+        "deleted": "slettet"
       },
       "recentCalls": {
         "title": "Seneste opkald",
@@ -3517,12 +4115,11 @@
         "loadFailed": "Kunne ikke indlæse post"
       },
       "sections": {
-        "identity": "Identitet",
         "tokensUnknown": "n/a",
-        "tokensAndCost": "Tokens og omkostning",
-        "performanceAndOutcome": "Ydelse og udfald",
         "traceLog": "Trace-log",
-        "compactor": "Compactor"
+        "compactor": "Compactor",
+        "cacheSwitch": "Modelskift",
+        "details": "Detaljer"
       },
       "fields": {
         "recordId": "Post-ID",
@@ -3532,6 +4129,9 @@
         "callType": "Opkaldstype",
         "requestType": "Forespørgselstype",
         "inputTokens": "Input-tokens",
+        "cacheRead": "Tokens læst fra cachen",
+        "cacheWrite": "Tokens skrevet til cachen",
+        "uncachedInput": "Inputtokens uden for cachen",
         "outputTokens": "Output-tokens",
         "totalTokens": "Tokens i alt",
         "costUsd": "Omkostning (USD)",
@@ -3547,25 +4147,193 @@
         "sessionId": "Session-ID",
         "endUser": "Slutbruger",
         "tags": "Tags",
-        "routedBy": "Dirigeret af"
+        "auxiliary": "Hjælpeforespørgsel",
+        "httpStatus": "HTTP status",
+        "httpStatusUnknown": "Ukendt"
       },
       "errorMessage": "Fejlmeddelelse",
       "eventCount": "{{count}} hændelse",
       "eventCount_other": "{{count}} hændelser",
       "noTrace": "Ingen trace tilgængelig. Trace-data registreres kun for nye opkald.",
-      "routedByException": "Passthrough-undtagelse",
       "compactor": {
-        "outcome": "Outcome",
+        "outcome": "Resultat",
         "model": "Model",
         "window": "Kontekstvindue",
-        "target": "Target",
+        "target": "Mål",
         "tokens": "Tokens før → efter",
-        "step": "Step",
+        "cacheRewrite": "Omskrivning af cache",
+        "step": "Trin",
         "noSteps": "Ingen kompakteringstrin afviklet.",
         "summaryModel": "Opsummeringsmodel",
         "summaryCost": "Opsummeringsomkostning",
-        "summaryCached": "cached"
+        "summaryCached": "cachet"
+      },
+      "cacheSwitch": {
+        "from": "Forrige model",
+        "context": "Cachet kontekst før",
+        "rewritten": "Tokens skrevet igen",
+        "cost": "Omkostning ved skiftet",
+        "reason": "Årsag",
+        "reasonModelChange": "Samtalen skiftede til en anden model inden for cachens levetid.",
+        "unknown": "n/a"
+      },
+      "noPermission": "Du har ikke tilladelse til at se kald."
+    },
+    "auxiliary": {
+      "kinds": {
+        "classifier": "Klassifikator",
+        "title": "Titel",
+        "summary": "Resumé",
+        "other": "Andet"
+      },
+      "badge": "Hjælpeforespørgsel: {{kind}}",
+      "badgeHint": "Praktiske opgaver, som en kodningsklient sender ved siden af dit arbejde"
+    },
+    "quota": {
+      "title": "Forbrug af kvotemodeller",
+      "hint": "Tokens på kvotemodeller pr. UTC-time, router og token. Model- og kaldsfiltre gælder ikke.",
+      "loadFailed": "Kvoteforbruget kunne ikke læses ({{error}}): tallene er ukendte.",
+      "empty": "Ingen kald til kvotemodeller i denne periode.",
+      "alertThreshold": "Denne time, tærskel {{tokens}}",
+      "alertUnknownCalls": "{{count}} kald uden tokenoptælling",
+      "alertUnknownCalls_other": "{{count}} kald uden tokenoptælling",
+      "state": {
+        "ok": "Under tærsklen",
+        "high": "Over tærsklen",
+        "unknown": "Ukendt",
+        "off": "Fra"
+      },
+      "table": {
+        "hour": "Time (UTC)",
+        "router": "Router",
+        "token": "Token",
+        "noToken": "Ingen token",
+        "cacheRead": "Cache læst",
+        "cacheWrite": "Cache skrevet"
+      },
+      "rowCount": "{{count}} række",
+      "rowCount_other": "{{count}} rækker",
+      "unclassified": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
+      "unclassified_other": "{{count}} kald brugte en slettet model eller forbindelse: ikke i summerne.",
+      "cards": {
+        "callsSub": "På kvotemodeller, i dette tidsrum",
+        "cacheWriteSub": "Del af inputtokens"
+      },
+      "chart": {
+        "titleHour": "Tokens pr. time (UTC)",
+        "titleDay": "Tokens pr. dag (UTC)",
+        "unknown": "Kald uden tokentælling: {{count}}. De er ikke med i diagrammet; et hul betyder, at intet blev målt."
+      },
+      "onlyUnclassified": "Forbrug ukendt. Kald, der brugte en slettet model eller forbindelse: {{count}}."
+    },
+    "summary": {
+      "title": "Opsummering af kaldet",
+      "rows": {
+        "request": "Anmodning",
+        "decision": "Beslutning",
+        "response": "Svar",
+        "cost": "Omkostning og besparelse",
+        "parent": "Del af"
+      },
+      "notRecorded": "ikke registreret",
+      "askedFor": "Bad om",
+      "askedNone": "Ingen model anmodet",
+      "auto": "routeren valgte modellen",
+      "messages": "Beskeder",
+      "tools": "Værktøjer",
+      "maxOutput": "Maks. output",
+      "thinking": "Ræsonnement",
+      "inputProvider": "Input-tokens (talt af udbyderen)",
+      "fromCache": "heraf fra cachen",
+      "estimateBefore": "Routerly-estimat før optimizers",
+      "estimateAfterOptimizers": "Routerly-estimat efter optimizers",
+      "estimateAfterCompactor": "Routerly-estimat efter compactoren",
+      "served": "Leveret",
+      "differs": "Anderledes end den ønskede model ({{model}})",
+      "reason": {
+        "exception": "en undtagelsesregel sendte kaldet hertil",
+        "client_model_required": "klienten angav denne model, og routeren kræver den",
+        "tool_loop_model_kept": "beholdt modellen fra den igangværende værktøjsløkke",
+        "auxiliary_request": "hjælpeforespørgsel, betjent af routerens regel uden AI-routing",
+        "cache_affinity": "samtalen bliver på denne model (cache-affinitet)",
+        "single_candidate": "den eneste model, der kunne svare",
+        "experiment": "valgt af et eksperiment",
+        "orchestrator": "valgt af en orkestrator",
+        "ranking_decision_model": "valgt af beslutningsmodellen",
+        "policy": "besluttet af politikken {{policy}}",
+        "tie": "uafgjort mellem politikker, afgjort af routeren",
+        "selector": "valgt af modelvælgeren",
+        "fallback_after_error": "reserve efter en fejl fra den forrige model",
+        "not_recorded": "beslutning ikke registreret (kaldet skrevet før routing-sporene)"
+      },
+      "attempts": "Forsøg",
+      "tie": "Modeller uden forskel",
+      "applied": "Kaldindstillinger",
+      "toolCalls": "Værktøjskald",
+      "stopReason": "Årsag til stop",
+      "providerTime": "Udbyderens tid",
+      "routingTime": "Routingtid (sum)",
+      "subscription": "Abonnement: betalt via kvote, ingen pris pr. kald",
+      "costUnknown": "Omkostning ikke tilgængelig",
+      "routingCost": "routing {{cost}}",
+      "quotaAfter": "Kvote efter kaldet (hele kontoen)",
+      "resets": "nulstilles {{at}}",
+      "optimizersSaved": "Sparet af optimizers (estimat)",
+      "optimizersCost": "Omkostning sparet af optimizers (estimat)",
+      "tokens": "tokens",
+      "compactorSaved": "Sparet af compactoren (estimat)",
+      "compactorWindow": "Compactorens vindue",
+      "compactorWindowOf": "{{model}}, {{window}} tokens",
+      "compactorSummaryCost": "Omkostning ved compactorens opsummering",
+      "cacheRead": "Læst fra cachen",
+      "cacheSaved": "Sparet af cachen (estimat)",
+      "comparisonTitle": "Sammenligning med den ønskede model",
+      "comparison": "Samme tokens til prisen for {{model}} (estimat): {{cost}}, {{delta}} ({{percent}} %)",
+      "cheaper": "mindre",
+      "dearer": "mere",
+      "gap": {
+        "auto": "routeren valgte modellen, intet at sammenligne",
+        "same_model": "den ønskede model svarede",
+        "subscription": "abonnementskald har ingen pris at sammenligne",
+        "cost_unknown": "omkostningen ved dette kald er ukendt",
+        "tokens_unknown": "udbyderen gav ingen token-tal",
+        "not_answered": "kaldet fik intet svar",
+        "requested_model_unknown": "den ønskede model er ikke i kataloget",
+        "requested_model_unpriced": "den ønskede model har ingen pris",
+        "not_comparable": "de to modeller kan ikke sammenlignes"
+      },
+      "ownCall": "Et kald, Routerly selv foretog for en klientanmodning.",
+      "openRequest": "Åbn anmodningen",
+      "routingCalls": {
+        "purpose": "Routingkald",
+        "tokens": "Tokens ind / ud",
+        "cost": "Omkostning"
+      },
+      "stopReasons": {
+        "stop": "Afsluttet",
+        "end_turn": "Afsluttet",
+        "tool_calls": "Kaldte værktøjer",
+        "tool_use": "Kaldte værktøjer",
+        "max_tokens": "Nåede outputgrænsen",
+        "length": "Nåede outputgrænsen",
+        "content_filter": "Stoppet af et indholdsfilter",
+        "refusal": "Afvist",
+        "stop_sequence": "Nåede en stopsekvens"
       }
+    },
+    "breakdown": {
+      "label": "Rangering efter",
+      "by": {
+        "model": "Model",
+        "token": "Token",
+        "router": "Router"
+      },
+      "compare": "Sammenlign med forrige periode",
+      "compareNeedsWindow": "Vælg en periode med startdato for at sammenligne.",
+      "previousEmpty": "Ingen kald i forrige periode: ændringer vises som n/a.",
+      "loadFailed": "Rangeringen kunne ikke læses ({{error}}): værdierne er ukendte.",
+      "empty": "Ingen kald i denne periode.",
+      "tokenRemoved": "Fjernet token"
     }
   },
   "timeline": {
@@ -3594,7 +4362,7 @@
       "title": "Requests",
       "empty": "Ingen anmodninger matcher disse filtre.",
       "loadFailedPrefix": "Indlæsning af tidslinjen mislykkedes:",
-      "retry": "Retry",
+      "retry": "Prøv igen",
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
       "fallback": "Fallback",
@@ -3607,7 +4375,10 @@
       "cost": "Cost",
       "gateway": "Gateway",
       "anonymous": "Anonym",
-      "byUser": "Personligt token"
+      "byUser": "Personligt token",
+      "cacheSwitch": "Modelskift",
+      "cacheSwitchHint": "Dette kald flyttede samtalen til en anden model: konteksten i cachen for {{model}} blev skrevet igen.",
+      "quotaFallback": "Skift til kvote"
     },
     "event": {
       "attemptN": "Attempt {{n}}",
@@ -4015,7 +4786,7 @@
             "description": "Vent 2 sekunder og prøv den samme model igen, højst to gange per anmodning, og gå derefter til den næste model. Modeller, som politikken „$t(common.routingPolicies.labels.health)“ har sat i cooldown, forsøges ikke igen."
           },
           "abort": {
-            "label": "Abort",
+            "label": "Afbryd",
             "description": "Stop ved første fejl og returner leverandørfejlen."
           }
         }
@@ -4148,7 +4919,8 @@
     "reason": {
       "client_kept": "klientværdien bevaret",
       "unsupported": "ikke understøttet af modellen",
-      "invalid": "ugyldig værdi"
+      "invalid": "ugyldig værdi",
+      "tools_unsupported": "modellen accepterer ikke effort med værktøjer"
     },
     "trace": {
       "title": "OPKALDSKONFIGURATION",
@@ -4168,7 +4940,8 @@
       "no": "nej",
       "policyStatus": {
         "failed": "mislykkedes",
-        "timeout": "tidsoverskridelse"
+        "timeout": "tidsoverskridelse",
+        "skipped": "sprunget over (hjælpeforespørgsel)"
       },
       "policyWeight": "vægt {{weight}}",
       "fallback": "Ingen politik svarede: niveauet baseret på indgående tokener blev brugt.",
@@ -4194,7 +4967,8 @@
       "attempts": "Forsøgte modeller",
       "inactive": {
         "no_policy": "Opkaldskonfiguration er slået til, men ingen politik er aktiv: anmodningen ændres ikke."
-      }
+      },
+      "fixedEffort": "Fast indsats"
     },
     "editProfile": "Rediger profil",
     "error": {
@@ -4279,6 +5053,19 @@
       "thresholds": "Token-tærskler",
       "output": "Grænse for output-token",
       "client": "Værdier, klienten allerede har sendt"
+    },
+    "effortReason": {
+      "first_round": "opgavens første trin",
+      "remembered": "bevaret fra opgaven",
+      "changed": "besluttet igen: konfigurationen er ændret",
+      "not_remembered": "ikke husket, besluttet normalt",
+      "unknown": "ukendt årsag"
+    },
+    "fixedEffort": {
+      "label": "Fast indsats pr. opgave",
+      "hint": "En opgaves værktøjstrin beholder indsatsen fra første runde; outputgrænse og detaljeringsgrad følger hver runde.",
+      "unused": "Ingen kolonne bestemmer indsatsen: indstillingen gælder, når du angiver en.",
+      "pinned": "{{option}} er slået til: runder fastlåst til modellen beholder allerede deres indsats; denne indstilling beholder den også, når modellen skifter."
     }
   },
   "privacy": {
@@ -4380,7 +5167,8 @@
         "semantic-intent": "$t(common.routingPolicies.labels.semantic-intent)",
         "call-config": "Kaldkonfiguration",
         "decision-policy": "$t(common.routingPolicies.labels.decision)",
-        "ranking-decision": "Rangering med beslutningsmodel"
+        "ranking-decision": "Rangering med beslutningsmodel",
+        "auxiliary-requests": "Hjælpeforespørgsler"
       },
       "passthrough": "Passthrough-forwarding er aldrig berettiget, mens privatlivskrav er aktive: den bruger klientens egne legitimationsoplysninger, så Routerly kan ikke kende dens plan, region eller opbevaring. Kun denne routers egne modeller er berettigede.",
       "intro": "Hver destination kontrolleres mod kravene ovenfor ved brug af de privatlivskrav, der er angivet på dens forbindelse eller model. Ukendte krav opfylder aldrig et krav.",
@@ -4440,7 +5228,8 @@
     "deleteAll": "Slet al fanget tekst"
   },
   "decision": {
-    "egressNotice": "Denne udbyder besvarer spørgsmål om indhold, så teksten i forespørgsler og svar, som en funktion sender til den, deles med denne tredjepart. Brug den kun, hvis din datapolitik tillader det."
+    "egressNotice": "Denne udbyder besvarer spørgsmål om indhold, så teksten i forespørgsler og svar, som en funktion sender til den, deles med denne tredjepart. Brug den kun, hvis din datapolitik tillader det.",
+    "egressNoticeViaChat": "Denne model svarer via en chatudbyder: teksten i anmodninger og svar sendes til den, og dens sikkerhed angives af modellen selv og er ikke målt. Brug den kun, hvis din datapolitik tillader det."
   },
   "mcpServers": {
     "title": "MCP servers",
@@ -4756,7 +5545,8 @@
     "model_not_selectable": "Disse modeller kan ikke modtage trafik: {{models}}. Aktivér dem under Modeller, eller vælg andre.",
     "api_key_required": "Ollama Cloud kræver en API-nøgle. Opret en på ollama.com/settings/keys",
     "authorization_expired": "GitHub-godkendelsen er udløbet eller tilbagekaldt. Godkend igen.",
-    "github_unreachable": "GitHub kunne ikke nås. Prøv igen."
+    "github_unreachable": "GitHub kunne ikke nås. Prøv igen.",
+    "revision_conflict": "Dette blev ændret, efter siden blev åbnet: intet blev gemt. Genindlæs siden for at se de aktuelle data."
   },
   "access": {
     "title": "Adgang",
@@ -4970,6 +5760,26 @@
       "testNeedsPassword": "Gem, eller indtast bind-adgangskoden igen, for at teste forbindelsen.",
       "groupsAttribute": "Gruppeattribut",
       "groupsAttributeHint": "Brugerattribut, der viser grupperne. Lad feltet være tomt for memberOf. Ignoreres, når der er angivet et basis-DN for grupper."
+    }
+  },
+  "resilience": {
+    "trace": {
+      "blockedTitle": "Model i pause",
+      "excludedTitle": "Udelukket under pausen",
+      "until": "Indtil",
+      "level": "Niveau",
+      "levels": {
+        "connection": "Forbindelse",
+        "model": "Model"
+      },
+      "reasons": {
+        "provider-limit": "Udbydergrænse"
+      },
+      "origins": {
+        "provider": "Gendannet af udbyderen",
+        "retry-after": "Retry-After fra udbyderen",
+        "backoff": "Progressiv ventetid"
+      }
     }
   }
 }

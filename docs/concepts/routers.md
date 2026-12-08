@@ -59,7 +59,9 @@ The landing tab: what routing saved against the Router's own target models, late
 
 Shows the Router name, the TTFT timeout, and the connection snippet (base URL and a masked token) ready to copy into your code. For an Orchestrator or a Passthrough router this tab also shows the kind-specific fields (candidates, or the `/passthrough/<slug>` base URL).
 
-For a Router kind, two switches sit next to the name, both off by default (ROUT-1065): **Allow rewriting the cached part** (the optimizers and the compactor may rewrite the part of the conversation already sent to a provider with prompt cache; needs `optimizers:manage`) and **Allow serving a costlier model** (the router may serve a model more expensive than the one the client asked for). They are stored as `allowCacheRewrites` and `allowCostlierModels`; a router saved before they existed reads both as off, and no migration turns them on.
+For a Router kind, **Advanced settings** also holds two limits, both off by default: **Inhibit rewriting the cached part** (the optimizers keep the part of the conversation already sent to a provider with prompt cache, and the compactor waits for the context limit before rewriting it; needs `optimizers:manage`, see [Prompt cache](./optimizers.md#prompt-cache)) and **Inhibit serving a costlier model** (the model the client asks for becomes a [price ceiling](./routing.md#no-promotion-beyond-the-requested-model)). They are stored as `inhibitCacheRewrites` and `inhibitCostlierModels`: nothing is inhibited until somebody sets one. Advanced settings opens by itself when one of them is on.
+
+For a Router kind, the setting `auxiliaryRequests` chooses the model that serves the auxiliary requests of a client (title, summary and the like): the model the client asked for, or dedicated chat models in order, the rest being reserves. It is off by default and is set in the dashboard (router **General** tab, **Accessory requests without AI routing**), with the API, the CLI (`router edit --auxiliary-requests`) or MCP (`set_auxiliary_requests`).
 
 ### Orchestrator
 

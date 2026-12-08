@@ -34,6 +34,7 @@ const ROUTER_CONFIG = {
 
 const RAW_VIEWER = 'sk-rt-mcp-viewer-token'
 const RAW_ADMIN = 'sk-rt-mcp-admin-token'
+const RAW_ADMIN_WRITE = 'sk-rt-mcp-admin-write-token'
 const RAW_EXPIRED = 'sk-rt-mcp-expired-token'
 
 function mcpToken(id: string, raw: string, expiresAt?: string): AccessToken {
@@ -68,7 +69,10 @@ const USERS = [
     passwordHash: 'x',
     roleId: 'admin',
     routerIds: ['proj-1'],
-    accessTokens: [mcpToken('tok-admin', RAW_ADMIN)],
+    accessTokens: [
+      mcpToken('tok-admin', RAW_ADMIN),
+      { ...mcpToken('tok-admin-write', RAW_ADMIN_WRITE), permissions: ['router:write', 'token:write'] },
+    ],
   },
 ] as unknown as UserConfig[]
 
@@ -158,14 +162,22 @@ describe('mcpHttpRoutes JSON-RPC', () => {
     expect(names).toContain('list_routers')
     // Viewer holds no router:write / token:write, so no write tool is listed.
     expect(names).not.toContain('create_router_token')
-    expect(names).not.toContain('toggle_model')
+    expect(names).not.toContain('update_router_config')
   })
 
-  it('lists the write tools for an admin token (200)', async () => {
+  it('lists no write tool for an admin token without a scope (200)', async () => {
     const res = await post(RAW_ADMIN, rpc('tools/list'))
     const names = JSON.parse(res.body).result.tools.map((t: { name: string }) => t.name)
+    expect(names).toContain('list_routers')
+    expect(names).not.toContain('create_router_token')
+  })
+
+  it('lists the write tools for an admin token scoped to them (200)', async () => {
+    const res = await post(RAW_ADMIN_WRITE, rpc('tools/list'))
+    const names = JSON.parse(res.body).result.tools.map((t: { name: string }) => t.name)
     expect(names).toContain('create_router_token')
-    expect(names).toContain('toggle_model')
+    expect(names).toContain('update_router_config')
+    expect(names).not.toContain('toggle_model')
   })
 
   it('calls a read tool (list_models) (200)', async () => {
@@ -179,7 +191,7 @@ describe('mcpHttpRoutes JSON-RPC', () => {
   it('returns an isError body (not an HTTP error) for a tool the role cannot use', async () => {
     const res = await post(
       RAW_VIEWER,
-      rpc('tools/call', { name: 'toggle_model', arguments: { modelId: 'openai/gpt-4o' } }),
+      rpc('tools/call', { name: 'update_router_config', arguments: { quotaPriority: true } }),
     )
     // HTTP call succeeds; the permission failure surfaces inside the JSON-RPC result.
     expect(res.statusCode).toBe(200)

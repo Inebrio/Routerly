@@ -71,17 +71,18 @@ describe('SecurityRulesEditor model selectors (ROUT-899)', () => {
   };
   beforeEach(() => { canReadModels = true; vi.mocked(getModels).mockClear(); vi.mocked(getModels).mockResolvedValue(models as never); });
 
-  it('judge: only routable chat models; a disabled saved judge and reserve stay with the notice', async () => {
+  const label = (row: string | null) => row?.split(/(?=Disabled|Connection disabled)/)[0];
+  it('judge: chat models only, the blocked ones listed with the reason (ROUT-1035); a disabled saved judge and reserve stay with the notice', async () => {
     show(topic({ modelId: 'off', fallbackModelIds: ['noconn'] }));
     await waitFor(() => expect(screen.getAllByTestId('blocked-model-notice')).toHaveLength(2));
     expect(screen.getByRole('combobox', { name: 'Judge model' })).toHaveTextContent('off');
-    expect(options('Judge model')).toEqual(['okopenai']);
+    expect(options('Judge model').map(label)).toEqual(['okopenai', 'offopenai', 'noconnopenai']);
   });
 
-  it('semantic: embedding models only, disabled one hidden and the saved one flagged', async () => {
+  it('semantic: embedding models only, the disabled one listed with the reason and the saved one flagged', async () => {
     show(semantic({ embeddingModelId: 'emb-off' }));
     await screen.findByTestId('blocked-model-notice');
-    expect(options('Embedding model')).toEqual(['embopenai']);
+    expect(options('Embedding model').map(label)).toEqual(['embopenai', 'emb-offopenai']);
   });
 
   it('read error: says so, keeps the saved value, judges nothing', async () => {

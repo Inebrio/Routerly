@@ -65,6 +65,14 @@ describe('token list', () => {
     expect(lines.join('\n')).toContain('laptop');
   });
 
+  it('says an unscoped mcp token only reads, and what it keeps from before the upgrade', async () => {
+    mockApi.mockResolvedValueOnce([mcpRow, { ...mcpRow, id: 'tok-3', name: 'old', legacyWriteTools: ['create_router_token'] }]);
+    const lines = captureLog();
+    await makeCmd().parseAsync(['node', 'token', 'list', '--for', 'mcp']);
+    expect(lines.join('\n')).toContain('all yours, read tools only');
+    expect(lines.join('\n')).toContain('(+ create_router_token kept)');
+  });
+
   it('marks tokens close to expiry with text, not only color', async () => {
     mockApi.mockResolvedValueOnce([{ ...row, expiresAt: new Date(Date.now() + 2 * 86_400_000).toISOString() }]);
     const lines = captureLog();

@@ -8,7 +8,17 @@ import { SearchableSelect } from './SearchableSelect';
 const WINDOWS = ['unified-5h', 'unified-7d', 'daily', 'monthly', 'requests', 'tokens', 'input-tokens'];
 /** Readable name of a provider quota window key (`monthly`, `unified-5h`, `requests`...); an unknown key shows as is. */
 export function quotaWindowLabel(t: TFunction, key: string): string {
-  return t(`common.quotaWindows.${key}`, { defaultValue: key });
+  const full = `common.quotaWindows.${key}`;
+  const direct = t(full);
+  if (direct && direct !== full) return direct;
+  // ROUT-1200: a family window (`unified-7d_opus`) is the base window plus a model family: label the base, keep the family name.
+  const sep = key.lastIndexOf('_');
+  if (sep > 0) {
+    const baseKey = `common.quotaWindows.${key.slice(0, sep)}`;
+    const base = t(baseKey);
+    if (base && base !== baseKey) return `${base} · ${key.slice(sep + 1)}`;
+  }
+  return key;
 }
 
 const SUB: React.CSSProperties = { display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: 4 };
@@ -27,6 +37,8 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.headerMaxAgeSec ? { headerMaxAgeSec: v.headerMaxAgeSec } : {}),
     ...(v.declared?.length ? { declared: v.declared } : {}),
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
+    // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
+    ...(v.weights ? { weights: v.weights } : {}),
   };
   return Object.keys(out).length ? out : null;
 }

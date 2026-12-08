@@ -221,6 +221,82 @@ to use it.
 
 ---
 
+## Prompt cache
+
+Providers with prompt cache (Anthropic, and any model that prices a cache read
+below its input price) bill the start of a conversation at a discount only while
+it is **byte for byte the same** as in the previous request. An optimizer that
+rewrites messages already sent breaks that match: the next request pays the full
+price for the whole prefix, which on a long conversation usually costs far more
+than the tokens the optimizer saved. A router can therefore inhibit that
+rewrite (`inhibitCacheRewrites`, off by default): its optimizers then protect
+the prefix.
+
+### Classification
+
+Every optimizer declares how it treats the prefix (`cacheSafety` in
+[`GET /api/optimizers`](../api/management.md#optimizers), shown on each row of
+the dashboard and in `routerly optimizers list`):
+
+| `cacheSafety` | Optimizers | Behaviour on a protected request |
+|---------------|------------|----------------------------------|
+| `tail-only` | `rtk`, `json-table`, `caveman`, `llmlingua-2` | Rewrites each message on its own, so it runs on the **new messages** only |
+| `moves-prefix` | `session-dedup`, `ccr`, `headroom`, `relevance` | Drops, merges or condenses earlier messages, so it is **skipped** (`optimizer:step` with `reason: prompt-cache`) |
+
+### When the prefix is protected
+
+The mode is decided per request:
+
+| Mode | When | What happens |
+|------|------|--------------|
+| `none` | No provider with prompt cache can serve the request | Optimizers work on the whole conversation, as configured |
+| `protected` | A provider with prompt cache can serve it and the router inhibits cache rewrites (`inhibitCacheRewrites: true`) | Messages already sent go out unchanged; `tail-only` steps work on the new ones; `moves-prefix` steps are skipped |
+| `rewrite` | A provider with prompt cache can serve it and the router does not inhibit cache rewrites (the default) | Every step runs on the whole conversation. The trace and the preview say the cache may be lost |
+
+When the request names a model Routerly knows, that model decides. When it names
+a virtual or unknown model, any candidate could serve it, so one candidate with
+prompt cache is enough. An orchestrator counts the models of its candidate
+routers, and the pass-through entry counts as a provider with prompt cache.
+
+The [compactor](./compactor.md#prompt-cache) follows the same switch, but decides
+per attempt, from the model actually about to be called: on a protected attempt it
+puts the remembered prefix back and waits for the context limit before rewriting it.
+
+Saved step settings are never changed: the mode only decides which messages and
+which steps take part in a given request. The switch is described under
+[Routers](./routers.md) and needs `optimizers:manage`.
+
+### What is remembered between turns
+
+As soon as the provider accepts a request, before the answer is relayed to the
+client, Routerly remembers, for that router, token and conversation, a hash of every message the client sent and, only where it
+differs, the message actually forwarded (after the optimizers and the
+compactor). On the next turn the messages the client repeats are replaced with
+what was forwarded, so the prefix is identical, and only the messages added since
+are optimized. Cache markers (`cache_control`) are taken from the current
+request, so they never pile up past the provider's limit.
+Because it is remembered before the client sees the answer, a client that sends
+its next turn the moment an answer ends (an agent in a tool loop) always finds
+the previous turn.
+
+This memory is held in the service process only:
+
+- It is never written to disk and no endpoint exposes it.
+- An entry expires one hour after the conversation's last accepted request. At
+  most 1,000 conversations and 32 million characters of rewritten text are kept;
+  the oldest go first.
+- A request the provider refuses, or that a guardrail blocks, is not remembered.
+- After a restart, an expiry, or when the client edits the conversation, the
+  unrecognized part is treated as new: `tail-only` steps rewrite it (they are
+  deterministic, so unchanged settings produce the same bytes as before) and
+  `moves-prefix` steps stay skipped. Nothing fails.
+- Changing the pipeline mid-conversation applies to the messages added from then
+  on; those already sent keep their form.
+
+Savings recorded on a protected request count only the new messages: the
+reduction already applied to the replayed prefix is not counted again, so the
+reported figure is a lower bound.
+
 ## Languages
 
 Two of the three text-compression steps are language-bound, and the split is
@@ -249,8 +325,11 @@ handle and skip what they cannot.
 
 **Routerly does not record prompts.** The optimizer pipeline reads a
 request, rewrites it in memory, and forwards it. No message body is
-buffered, persisted, or exposed by any endpoint. The usage log stores token
-counts and never message text.
+persisted or exposed by any endpoint, and the usage log stores token counts and
+never message text. The one thing kept between requests is the rewritten part of
+a conversation sent to a provider with prompt cache, held in process memory for
+at most an hour so that the next turn can repeat it (see
+[Prompt cache](#prompt-cache)).
 
 Preview material is synthetic: the sample conversations offered by the
 dashboard and by `routerly optimizers preview --fixture` ship with Routerly
@@ -271,7 +350,8 @@ rolled back. The request continues with the pre-optimizer content
 untouched. `lossless` optimizers skip the safety gate (they have no lossy
 budget to police) but still carry their own `validate()` backstop.
 `recoverable` optimizers restore a stashed pre-optimize snapshot on any
-`validate()` failure.
+`validate()` failure. On a [protected](#prompt-cache) request the gate and the
+rollback look at the new messages only.
 
 Every optimizer call (`optimize`) is wrapped in a try/catch with snapshot
 rollback in `core.ts`: an optimizer that throws can never break or alter a
@@ -431,3 +511,5 @@ When a request reaches a candidate router through an orchestrator, the candidate
 left it, exactly as for a direct call to that candidate. Each candidate's own optimizer switch and steps decide; a candidate that fails
 hands the next one the request without the optimizer changes of the failed one. Savings are attributed to the candidate that served the
 request.
+[Prompt cache](#prompt-cache) protection applies at each level on its own: the orchestrator and each candidate remember what their own
+steps produced, and only the candidate that served the request remembers it.

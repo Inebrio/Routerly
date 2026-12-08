@@ -3,17 +3,23 @@ import { MCP_TOOLS } from '../../core/tokens.js'
 import { readConfig, writeConfig } from '../config/loader.js'
 import { migrateMcpGateway } from './gateway/migrate.js'
 import { createMcpToolRegistry, type McpToolEntry } from './registry.js'
-import { startStdioServer } from './stdio.js'
 import {
   listModelsTool,
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, toggleModelTool } from './tools/write.js'
+import { createRouterTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setQuotaWeightsTool, setModelKindTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
+import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
+import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -21,11 +27,45 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   getModelInstanceTool,
   routePreviewTool,
   usageSummaryTool,
+  getCallTool,
   budgetStatusTool,
   metricsSnapshotTool,
+  modelHealthTool,
   listRoutersTool,
+  getRouterTool,
+  getRouterConfigTool,
+  listProfilesTool,
+  getProfileTool,
+  listConnectionsTool,
+  getQuotaConsumptionTool,
+  listRequestsTool,
+  listErrorsTool,
+  getRequestTool,
   createRouterTokenTool,
-  toggleModelTool,
+  reorderRouterModelsTool,
+  setRouterQuotaLastResortTool,
+  setRouterFixedEffortTool,
+  setConnectionQuotaCostTool,
+  setQuotaWeightsTool,
+  setModelKindTool,
+  setRouterQuotaConsumptionAlertTool,
+  getRouterCacheSettingsTool,
+  setRouterCacheSettingsTool,
+  setAuxiliaryRequestsTool,
+  getRouterRoutingTool,
+  setRoutingModelsTool,
+  setSummaryFallbackModelsTool,
+  setInertiaPolicyTool,
+  updateRouterConfigTool,
+  listConfigChangesTool,
+  revertConfigChangeTool,
+  getSettingsTool,
+  updateSettingsTool,
+  listExperimentsTool,
+  getExperimentMetricsTool,
+  setProfilePolicyTool,
+  setRouterProfilesTool,
+  updateProfileTool,
 ]
 
 /**
@@ -66,13 +106,6 @@ export const mcpModule: RouterlyModule = defineModule({
       if (container.has(tool.requires)) {
         registry.contribute({ id: tool.name, value: tool })
       }
-    }
-
-    // Opt-in local stdio transport. Off by default so normal HTTP boot never
-    // attaches stdin listeners. connect() resolves once the transport starts,
-    // not when the session ends, so this await does not block boot.
-    if (process.env['ROUTERLY_MCP_STDIO'] === '1') {
-      await startStdioServer(registry, container)
     }
   },
 })
