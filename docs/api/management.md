@@ -465,19 +465,35 @@ on top of it to make models routable.
 ### List connections
 
 ```
-GET /api/connections
+GET /api/connections[?quota=1]
 ```
 
-**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`)
+**Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`: admin, operator and viewer)
 
 **Response `200`:** array of connections with `credentials` always `undefined` (never returned by any connections endpoint, on any provider `supportLevel`). `resolvedEndpoint` (read-only) is the endpoint the connection really uses: its own `endpoint`, or the provider default when none was set (e.g. `http://localhost:20128/v1` for `omniroute`); absent when neither exists.
 ```json
 [
-  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true, "resolvedEndpoint": "https://api.openai.com/v1" }
+  { "id": "conn-uuid", "providerId": "openai", "label": "Main OpenAI", "enabled": true, "resolvedEndpoint": "https://api.openai.com/v1", "pause": null }
 ]
 ```
 
+Each connection carries `pause`, the [connection pause](#connection-pause) derived from the live resilience state (never saved; a `pause` sent to `POST` or `PATCH` is ignored). With `?quota=1` each connection also carries `windows`, the same list and field names as `GET /api/connections/{id}/quota`; without the parameter `windows` is absent and the answer stays light.
+
 **Errors**: `403` insufficient permissions
+
+#### Connection pause
+
+`pause` is `null` when the connection is not paused by a provider limit, otherwise:
+
+```json
+{ "until": "2026-12-08T15:00:00.000Z", "window": "unified-5h", "source": "provider", "scope": "connection" }
+```
+
+- `until`: end of the pause, ISO 8601 UTC. `window`: the rejected quota window, when the provider named one. `source`: what set the end, `provider` (the provider's reset), `retry-after` or `backoff` (no provider data).
+- `scope: "connection"`: the account itself is paused. `scope: "models"`: only some of its models are (a family window such as `unified-7d_opus`); `modelIds` lists them, sorted, and `until`/`window`/`source` are those of the farthest end. A connection pause wins over the model pauses.
+- A lockout, an open circuit breaker or a cooldown without `reason` is not a quota pause.
+- When the resilience module is off the field is **absent**: the state is unknown, never "not paused". A disabled connection still reports its pause.
+- Resume with `POST /api/resilience/reset { "level": "connection", "id": "<id>", "includeModels": true }` (see [Resilience state](#resilience-state)).
 
 ### Create connection
 
@@ -590,7 +606,7 @@ They also accept `quotaCost` (`{ "inputPerMillion": 15, "outputPerMillion": 75 }
 
 An invalid body of `POST` or `PATCH /api/connections` answers `400` `{ "error": "validation_failed", "message": "Invalid connection", "fields": [{ "path": "quotaCost.outputPerMillion", "message": "..." }] }` (until this release: `{ "error": { "formErrors", "fieldErrors" } }`).
 
-They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow?, weights? }`, `null` on `PATCH` clears it, weights included; `quota` is replaced as a whole, so a `PATCH` that changes only the weights sends the rest of the saved quota with them; same error contract, 400 on a bad window or a `units` window without `limit`). `weights` (`{ input?, output?, cacheRead?, cacheWrite? }`, numbers `>= 0`, 0 valid, no other key) are the [quota weights](../reference/quota-sources.md#quota-weights): a negative or non-numeric value answers `400 validation_failed` with `fields` such as `quota.weights.input`. They never make a connection quota-based. Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }], weights: [{ modelId, input, output, cacheRead, cacheWrite }] }`: the reading that answers for each window after the source chain, and for each model of the connection the four effective quota weights, each `{ value, origin, priceProvider? }` with `origin` `set` (on the connection), `price` (ratio of the model price to its input price; `priceProvider` names the pay-per-use twin whose list price was used) or `unknown` (`value: null`).
+They also accept `quota` (`{ header?, headerMaxAgeSec?, declared?[], freeWindow?, weights? }`, `null` on `PATCH` clears it, weights included; `quota` is replaced as a whole, so a `PATCH` that changes only the weights sends the rest of the saved quota with them; same error contract, 400 on a bad window or a `units` window without `limit`). `weights` (`{ input?, output?, cacheRead?, cacheWrite? }`, numbers `>= 0`, 0 valid, no other key) are the [quota weights](../reference/quota-sources.md#quota-weights): a negative or non-numeric value answers `400 validation_failed` with `fields` such as `quota.weights.input`. They never make a connection quota-based. Sources, order and expiry: [real-quota sources](../reference/quota-sources.md). Limit snapshots add `quotaSource` and `stale` for limits with a `providerWindow`. `GET /api/connections/{id}/quota` (`connections:read`, `404` for an unknown connection) answers `{ windows: [{ window, kind, unit, limit, used, remaining, resetsAt?, readAt, validUntil?, origin, stale }], weights: [{ modelId, input, output, cacheRead, cacheWrite }] }`: the reading that answers for each window after the source chain, and for each model of the connection the four effective quota weights, each `{ value, origin, priceProvider? }` with `origin` `set` (on the connection), `price` (ratio of the model price to its input price; `priceProvider` names the pay-per-use twin whose list price was used) or `unknown` (`value: null`). The answer also carries `pause`, the [connection pause](#connection-pause) (`null`, an object, or absent when the resilience module is off). An empty `windows` means no reading, never 0%.
 
 ### OpenAI account login
 
@@ -4341,6 +4357,16 @@ Requires `resilience:read` (admin only among the built-in roles; operator and vi
 ```
 
 `reason`, `window` and `origin` are present only on a pause started by a provider limit (ROUT-1200): `reason` is `provider-limit`, `window` names the rejected quota window (`unified-5h`, a family window such as `unified-7d_opus`, ...), and `origin` says what set the end — `provider` (the provider's own reset), `retry-after` (the `Retry-After` header won) or `backoff` (no provider data: 30 s doubled on every consecutive fault up to 15 min). The MCP tool `get_model_health` returns the same list under `resilience` when its token holds `resilience:read`.
+
+#### Reset resilience state
+
+```
+POST /api/resilience/reset
+```
+
+Requires `resilience:manage` (admin only among the built-in roles; operator, viewer and a token without the permission get `403`). Body `{}` resets every entry; `{ "level": "connection" | "model", "id": "<id>" }` resets one key (both or neither, else `400`). Answer `{ "ok": true }`.
+
+`includeModels: true` (only with `level: "connection"`, else `400`) also ends the provider-limit pauses of the models of that connection: only the pause of each model is removed, a lockout or breaker of another cause on the same model stays, and models of other connections are untouched. The answer is then `{ "ok": true, "modelIds": ["..."] }` with the models whose pause ended (sorted, `[]` when none), and the audit entry `resilience:reset` carries `modelIds`. Without `includeModels` the answer and the behaviour are unchanged (the model pauses stay). The MCP tool `resume_connection` sends `includeModels: true`.
 
 ### Get provider health
 

@@ -166,8 +166,11 @@ List all configured provider connections.
 - **Label** - unique name of the connection
 - **Endpoint** - custom endpoint, or `-` if using the provider default
 - **Enabled** - `yes` / `no`
+- **Catalog sync** - catalog sync setting
+- **Quota** - one line per quota window: `<window> <used>` (a percentage, or `used/limit <unit>` for `requests`, `tokens`...) and `· reset <local time>`; `no reading` when no window is known (never 0%)
+- **Paused until** - end of the provider-limit pause in local time, `(models: n)` when only some models are paused, `-` when not paused, `unknown` when the resilience module is off
 
-Credentials are never printed, in the table or in `--json` output.
+The command reads `GET /api/connections?quota=1`. `--json` prints that array (with `windows` and `pause`, the API field names). Credentials are never printed, in the table or in `--json` output.
 
 ```bash
 routerly connections list
@@ -287,7 +290,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 
 `connections add` and `connections edit` accept `--catalog-sync` / `--no-catalog-sync`. `connections list` and `show` display the setting.
 
-`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used, limit, remaining, reset, source (`header | declared | measured`) and a `(stale)` marker. See [real-quota sources](../reference/quota-sources.md).
+`connections add` and `connections edit` accept `--quota <json|@file>` (header, headerMaxAgeSec, declared windows, freeWindow, weights) and `edit` accepts `--clear-quota` (it removes the quota weights too); both accept `--quota-based` / `--no-quota-based` (the connection's models draw on a quota or are pay-per-use; `edit --clear-quota-based` goes back to automatic, decided by the provider and the declared windows, see [quota models last](../concepts/routing.md#quota-models-last-quotalastresort)); `show` prints a "Quota sources" section; `connections quota <connection> [--json]` lists the windows with used (with the unit), limit, remaining, reset in local time, source (`header | declared | measured`) and a `(stale)` marker; with no window it says no quota window is known (never 0%). A paused connection first prints `Paused until <local time> · window <w> · source <s>` (`· models: a, b` when only some models are paused) and `Resume now: routerly resilience reset --level connection --id <id> --include-models`; `Pause state unknown` when the resilience module is off. `--json` prints the API body (`windows`, `weights`, `pause`). See [real-quota sources](../reference/quota-sources.md).
 
 ### `routerly connections catalog`
 
@@ -2068,6 +2071,7 @@ routerly resilience reset [options]
 |--------|-------------|
 | `--level <level>` | Resilience level: `connection` or `model` (requires `--id`) |
 | `--id <id>` | ID within the given level (requires `--level`) |
+| `--include-models` | With `--level connection`: also end the provider-limit pauses of the connection's models (a lockout of another cause stays); prints `Model pauses ended: a, b`. Refused before any call with another level |
 
 Resets circuit-breaker state back to `closed` and clears the `health` routing policy demotion: failed calls recorded before the reset no longer count for the affected models (the reset is held in memory, a service restart reads the health window again). Omit both flags to reset every tracked entry; pass both together to reset a single key. Passing only one of `--level`/`--id` is rejected with an error (both-or-neither).
 
@@ -2076,6 +2080,7 @@ Examples:
 ```
 routerly resilience reset
 routerly resilience reset --level connection --id openai
+routerly resilience reset --level connection --id c1 --include-models
 routerly resilience reset --level model --id gpt-4
 ```
 
