@@ -197,6 +197,18 @@ describe('connection quota alerts: exhaustion and reset', () => {
     await vi.advanceTimersByTimeAsync(RESET1 - NOW + 1)
     await flushConnectionQuotaAlerts()
     expect(events()).toEqual(['budget.quota_exhausted', 'budget.quota_reset'])
+    // The overall claim names a connection window: no model in the details.
+    expect(calls()[0]).not.toHaveProperty('modelId')
+    expect(calls()[1]).not.toHaveProperty('modelId')
+  })
+
+  it('a slow event sink does not hold back the next evaluation', async () => {
+    let release!: () => void
+    vi.mocked(emitEvent).mockImplementationOnce(() => new Promise<void>(r => { release = r }))
+    await read(h5(55))
+    await read(h5(85))
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_threshold_reached'])
+    release()
   })
 
   it('a deleted connection drops its pending reset', async () => {

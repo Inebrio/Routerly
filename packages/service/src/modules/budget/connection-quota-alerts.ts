@@ -62,11 +62,12 @@ async function target(connectionId: string): Promise<Target | undefined> {
   return c && alertAt.length ? { connectionId, connectionLabel: c.label, providerId: c.providerId, alertAt } : undefined;
 }
 
-function emit(t: Target, event: string, severity: NotificationSeverity, window: string, extra: Record<string, unknown>, modelId?: string): Promise<void> {
-  return emitEvent(event, severity, {
+/** Sends without waiting: state is marked before, so a slow channel never holds back the next evaluation. `modelId` only for a family window. */
+function emit(t: Target, event: string, severity: NotificationSeverity, window: string, extra: Record<string, unknown>, modelId?: string): void {
+  emitEvent(event, severity, {
     connectionId: t.connectionId, connectionLabel: t.connectionLabel, providerId: t.providerId, window,
-    ...extra, source: 'provider', ...(window.includes('_') && modelId ? { modelId } : {}),
-  });
+    ...extra, source: 'provider', ...(modelId ? { modelId } : {}),
+  }).catch(err => console.warn('[budget] connection quota alert not sent:', (err as Error).message));
 }
 
 function stop(p: Period | undefined): void {
@@ -83,7 +84,7 @@ function arm(connectionId: string, window: string, p: Period): void {
     if (periods.get(keyOf(connectionId, window)) !== p || p.done) return;
     p.done = true;
     const t = await target(connectionId);
-    if (t) await emit(t, 'budget.quota_reset', 'info', window, { resetsAt: new Date(p.resetsAt).toISOString() }, p.modelId);
+    if (t) emit(t, 'budget.quota_reset', 'info', window, { resetsAt: new Date(p.resetsAt).toISOString() }, p.modelId);
   }), delay);
   p.timer.unref?.();
 }
@@ -116,7 +117,7 @@ export function onQuotaReadings(connectionId: string, changes: QuotaChange[]): v
         // A period this process saw counts only the alerts it sent; one known only from the limits file (restart) falls back to its last reading.
         const alerted = old ? !old.done && (old.fired.size > 0 || old.exhausted) : pctOf(prev) >= t.alertAt[0]!;
         if (old) old.done = true;
-        if (alerted) await emit(t, 'budget.quota_reset', 'info', window, { pct: Math.round(pctOf(next)), resetsAt: new Date(prevReset).toISOString() }, next.modelId);
+        if (alerted) emit(t, 'budget.quota_reset', 'info', window, { pct: Math.round(pctOf(next)), resetsAt: new Date(prevReset).toISOString() }, next.modelId);
       }
       if (!p || !near(p.resetsAt, nextReset) || p.done) p = openPeriod(key, nextReset, next.modelId);
       const start = prev && prevReset !== undefined && near(prevReset, nextReset) ? pctOf(prev) : 0;
@@ -125,7 +126,7 @@ export function onQuotaReadings(connectionId: string, changes: QuotaChange[]): v
       if (!crossed.length) continue;
       for (const s of crossed) p.fired.add(s);
       arm(connectionId, window, p);
-      await emit(t, 'budget.quota_threshold_reached', 'warning', window, {
+      emit(t, 'budget.quota_threshold_reached', 'warning', window, {
         pct: Math.round(now), threshold: crossed.at(-1), resetsAt: next.resetsAt.toISOString(),
       }, next.modelId);
     }
@@ -139,17 +140,19 @@ export function onProviderLimitPause(model: ModelConfig, fault: ResilienceFault)
   for (const f of [fault, fault.modelPause]) {
     if (f?.origin !== 'provider' || !f.window || f.resetAt === undefined) continue;
     const { window, resetAt } = f;
+    // A family window pauses the model (scope model, or the model pause next to a connection one); `five_hour` names a connection window.
+    const familyModel = f === fault.modelPause || fault.scope === 'model' ? model.id : undefined;
     enqueue(async () => {
       const t = await target(connectionId);
       if (!t) return;
       const key = keyOf(connectionId, window);
       let p = periods.get(key);
-      if (!p || !near(p.resetsAt, resetAt)) p = openPeriod(key, resetAt, model.id);
+      if (!p || !near(p.resetsAt, resetAt)) p = openPeriod(key, resetAt, familyModel);
       if (p.exhausted || p.done) return;
       p.exhausted = true;
-      p.modelId ??= model.id;
+      if (familyModel) p.modelId ??= familyModel;
       arm(connectionId, window, p);
-      await emit(t, 'budget.quota_exhausted', 'critical', window, { pct: 100, resetsAt: new Date(p.resetsAt).toISOString() }, model.id);
+      emit(t, 'budget.quota_exhausted', 'critical', window, { pct: 100, resetsAt: new Date(p.resetsAt).toISOString() }, familyModel);
     });
   }
 }
