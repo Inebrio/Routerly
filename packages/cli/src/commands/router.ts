@@ -251,7 +251,7 @@ async function printSecurityPipeline(routerId: string): Promise<void> {
 function printPolicyTable(policies: RoutingPolicy[]): void {
   const table = new Table({ head: ['#', 'Policy', 'Enabled', 'Config'].map(h => chalk.cyan(h)) });
   policies.forEach((p, i) => {
-    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config, p.type)]);
+    table.push([i + 1, p.type, p.enabled ? chalk.green('✓') : chalk.gray('—'), formatPolicyConfig(p.config, p.type, p.enabled)]);
   });
   console.log(table.toString());
 }

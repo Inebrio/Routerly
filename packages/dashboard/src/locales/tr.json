@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mod",
+        "modePlaceholder": "Bir mod seçin",
         "modes": {
           "always": "Her zaman",
           "savings": "Tasarruf"
         },
         "modeHint": {
+          "none": "Sohbete hizmet eden modelle ne yapılacağını seçin.",
           "always": "Önbelleği geçerli olduğu sürece konuşmayı ona hizmet eden modelde tutar.",
           "savings": "Yalnızca beklenen tasarruf bağlamı yeniden yazmanın maliyetini karşıladığında model değiştirir."
         },

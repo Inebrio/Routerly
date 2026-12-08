@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Pilih mode",
         "modes": {
           "always": "Selalu",
           "savings": "Penghematan"
         },
         "modeHint": {
+          "none": "Pilih apa yang dilakukan dengan model yang melayani percakapan.",
           "always": "Menjaga percakapan pada model yang melayaninya selama cache-nya masih berlaku.",
           "savings": "Mengganti model hanya jika penghematan yang diharapkan menutup biaya menulis ulang konteks."
         },

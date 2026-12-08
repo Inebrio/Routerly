@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mode",
+        "modePlaceholder": "Choose a mode",
         "modes": {
           "always": "Always",
           "savings": "Savings"
         },
         "modeHint": {
+          "none": "Choose what to do with the model that served the conversation.",
           "always": "Keeps the conversation on the model that served it while its cache is valid.",
           "savings": "Switches model only when the expected saving pays for rewriting the context."
         },

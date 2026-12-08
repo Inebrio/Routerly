@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Läge",
+        "modePlaceholder": "Välj ett läge",
         "modes": {
           "always": "Alltid",
           "savings": "Besparing"
         },
         "modeHint": {
+          "none": "Välj vad som ska hända med modellen som betjänade konversationen.",
           "always": "Håller kvar konversationen på modellen som betjänade den så länge dess cache är giltig.",
           "savings": "Byter modell bara när den förväntade besparingen betalar för att skriva om kontexten."
         },

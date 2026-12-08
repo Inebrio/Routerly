@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modo",
+        "modePlaceholder": "Elige un modo",
         "modes": {
           "always": "Siempre",
           "savings": "Ahorro"
         },
         "modeHint": {
+          "none": "Elige qué hacer con el modelo que atendió la conversación.",
           "always": "Mantiene la conversación en el modelo que la atendió mientras su caché sea válida.",
           "savings": "Cambia de modelo solo cuando el ahorro esperado compensa reescribir el contexto."
         },

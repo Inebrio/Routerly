@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Modus",
+        "modePlaceholder": "Kies een modus",
         "modes": {
           "always": "Altijd",
           "savings": "Besparing"
         },
         "modeHint": {
+          "none": "Kies wat er gebeurt met het model dat het gesprek bediende.",
           "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
           "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
         },

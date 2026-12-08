@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Mód",
+        "modePlaceholder": "Válasszon módot",
         "modes": {
           "always": "Mindig",
           "savings": "Megtakarítás"
         },
         "modeHint": {
+          "none": "Válassza ki, mi történjen a beszélgetést kiszolgáló modellel.",
           "always": "A beszélgetést annál a modellnél tartja, amely kiszolgálta, amíg a gyorsítótára érvényes.",
           "savings": "Csak akkor vált modellt, ha a várt megtakarítás fedezi a kontextus újraírását."
         },

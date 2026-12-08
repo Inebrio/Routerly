@@ -382,11 +382,13 @@
       },
       "inertia": {
         "mode": "Chế độ",
+        "modePlaceholder": "Chọn một chế độ",
         "modes": {
           "always": "Luôn luôn",
           "savings": "Tiết kiệm"
         },
         "modeHint": {
+          "none": "Chọn cách xử lý mô hình đã phục vụ cuộc trò chuyện.",
           "always": "Giữ cuộc hội thoại ở mô hình đã phục vụ nó khi bộ nhớ đệm còn hiệu lực.",
           "savings": "Chỉ đổi mô hình khi khoản tiết kiệm dự kiến bù được chi phí ghi lại ngữ cảnh."
         },
