@@ -4081,6 +4081,8 @@
         "allRouters": "Todos los enrutadores",
         "allModels": "Todos los modelos",
         "allTokens": "Todos los tokens",
+        "experiment": "Experimento",
+        "allExperiments": "Todos los experimentos",
         "resetFilters": "Restablecer filtros",
         "all": "Todos",
         "success": "Éxito",

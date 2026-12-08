@@ -4080,6 +4080,8 @@
         "allRouters": "Az összes útválasztó",
         "allModels": "Az összes modell",
         "allTokens": "Az összes token",
+        "experiment": "Kísérlet",
+        "allExperiments": "Minden kísérlet",
         "resetFilters": "Szűrők visszaállítása",
         "all": "Összes",
         "success": "Siker",

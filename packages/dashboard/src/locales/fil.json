@@ -4080,6 +4080,8 @@
         "allRouters": "Lahat ng router",
         "allModels": "Lahat ng model",
         "allTokens": "Lahat ng token",
+        "experiment": "Eksperimento",
+        "allExperiments": "Lahat ng eksperimento",
         "resetFilters": "I-reset ang mga filter",
         "all": "Lahat",
         "success": "Tagumpay",

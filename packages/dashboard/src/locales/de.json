@@ -4080,6 +4080,8 @@
         "allRouters": "Alle Router",
         "allModels": "Alle Modelle",
         "allTokens": "Alle Tokens",
+        "experiment": "Experiment",
+        "allExperiments": "Alle Experimente",
         "resetFilters": "Filter zurücksetzen",
         "all": "Alle",
         "success": "Erfolg",

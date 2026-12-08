@@ -3927,6 +3927,7 @@ routerly report usage [options]
 | `--session-id <id>` | Filter by session ID |
 | `--end-user <id>` | Filter by end-user ID |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--tag <key=value>` | Filter by tag |
 | `--cache-switch` | Only calls that moved their conversation to another model while its context was cached. Adds a line with the tokens rewritten and their cost (`n/d` when unknown) |
 | `--json` | JSON output |
@@ -3974,7 +3975,7 @@ The `--json` output includes these fields in `summary`:
 | `guardrailCost` | number | USD cost of guardrail judge calls |
 | `blockedCalls` | number | Requests blocked before reaching a model (zero cost) |
 
-Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
+Models deleted from the configuration keep their history in the per-model breakdown and are shown as `<model> (deleted)`. The `--json` output lists them in `deletedModelIds`. Experiments deleted from the configuration that still have calls in the window are listed in `deletedExperimentIds` of the `--json` output, and `--experiment <id>` still filters their calls. Detection needs records written against a configured model (from 0.6.1 this includes models without prices); passthrough client model strings are never flagged. Older records of a deleted model without a price snapshot are not marked, but still count in the totals.
 
 ### `routerly report quota-consumption`
 
@@ -3990,6 +3991,7 @@ routerly report quota-consumption [options]
 | `--from <date>` / `--to <date>` | Range of `--period custom` |
 | `--router <name\|id>` | Filter to one router (an unknown router exits with an error) |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--json` | The response of [`GET /api/usage/quota-consumption`](../api/management.md#quota-consumption) |
 
 Columns: hour (UTC), router, token, calls, input tokens, cache read, cache write, output tokens, followed by a total. The two cache columns are part of the input. A removed router or token is marked `(deleted)`. A window with only calls of deleted models or connections says that the consumption is unknown. The series over time of the response is shown by `--json`. A row whose calls report no token counts shows `n/a`, and a note says how many calls the sums leave out or could not be classified. **Alerts (current hour)** lists every router that has an alert: threshold, consumption and state. Routers are shown by id to a role without `router:read`. Requires `report:read`.
@@ -4015,6 +4017,7 @@ routerly report calls [options]
 | `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--caller <caller>` | Filter by who made the call: `routing`, `completion`, `guardrail`, `judge`, `compaction` |
 | `--token <id>` | Filter by router token ID, comma-separated for several |
+| `--experiment <id>` | Filter by experiment ID (`routerly experiments list`): the calls made with its token (also older calls that carry only the token), comma-separated for several |
 | `--status <list>` | Only failed calls with these HTTP statuses, comma-separated (`429,503`); `unknown` selects failed calls with no recorded status. An invalid value exits with the service's error |
 | `--from <iso>` | Only calls from this instant, ISO 8601 (`2026-12-01T10:00:00Z`); a date-time without a zone is UTC, a bare date starts that day |
 | `--to <iso>` | Only calls up to this instant, ISO 8601; a bare date ends that day |
@@ -4188,6 +4191,7 @@ routerly report timeline [id] [options]
 | `--period <p>` | `daily`, `weekly`, `monthly` (default) or `all` |
 | `--router <name\|id>` | Filter by router |
 | `--session-id <id>` / `--end-user <id>` / `--token <id>` | Filter by session, end user or router token |
+| `--experiment <id>` | Only requests made with the token of these experiments, comma-separated for several |
 | `--model <id>` / `--type <type>` / `--tag <key=value>` | Only requests that used this model (comma-separated for several), asked for this request type, or carry this tag |
 | `--auxiliary <value>` | [Accessory requests](../concepts/routing.md#accessory-requests): `all`, `only`, `exclude` (work only), `classifier`, `title`, `summary`, `other`; an unknown value exits with an error |
 | `--kind <kind>` | Only requests holding this event kind: `attempt`, `routing`, `guardrail`, `judge`, `compaction`, `mcp`, `proxy` |

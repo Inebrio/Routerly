@@ -4082,6 +4082,8 @@
         "allRouters": "Všechny routery",
         "allModels": "Všechny modely",
         "allTokens": "Všechny tokeny",
+        "experiment": "Experiment",
+        "allExperiments": "Všechny experimenty",
         "resetFilters": "Reset filtrů",
         "all": "Vše",
         "success": "Úspěch",

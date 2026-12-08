@@ -38,6 +38,25 @@ export function periodWindow(period: string, from?: string, to?: string): { sinc
 /** Comma-separated query value → set of trimmed non-empty items (null when absent). */
 export const csvSet = (s?: string) => (s ? new Set(s.split(',').map(v => v.trim()).filter(Boolean)) : null);
 
+/** What experimentFilter reads of an experiment: its id and the ids of its tokens. */
+export type ExperimentTokens = readonly { id: string; tokens?: readonly { id: string }[] | undefined }[];
+
+/**
+ * Whether a call belongs to one of the experiments asked (ROUT-1021), null when none is asked. A call belongs to an
+ * experiment when it carries its id or, for the records experiment-attribution-rout-1038 left without one (variant
+ * not unique), came in on one of its tokens. A deleted experiment has no tokens left: only its attributed calls match.
+ * One definition for /api/usage, /api/usage/aggregate, /api/timeline and /api/usage/quota-consumption.
+ */
+export function experimentFilter(
+  experimentIds: Set<string> | null | undefined,
+  experiments: ExperimentTokens,
+): ((r: { experimentId?: string | undefined; tokenId?: string | undefined }) => boolean) | null {
+  if (!experimentIds) return null;
+  const experimentTokenIds = new Set(experiments.filter(e => experimentIds.has(e.id)).flatMap(e => (e.tokens ?? []).map(t => t.id)));
+  return r => (r.experimentId !== undefined && experimentIds.has(r.experimentId))
+    || (r.tokenId !== undefined && experimentTokenIds.has(r.tokenId));
+}
+
 /** The filters of GET /api/usage, as the query carries them. */
 export interface UsageFilter {
   window: { since: Date; until: Date };
@@ -45,6 +64,10 @@ export interface UsageFilter {
   routerIds?: string | undefined;
   modelIds?: string | undefined;
   tokenIds?: string | undefined;
+  /** Experiments whose token the call came in on (ROUT-1021). */
+  experimentIds?: string | undefined;
+  /** The configured experiments, read for their tokens when experimentIds is set (see experimentFilter). */
+  experiments?: ExperimentTokens | undefined;
   callType?: string | undefined;
   requestType?: string | undefined;
   auxiliary?: string | undefined;
@@ -84,11 +107,13 @@ export function filterWindow(records: UsageRecord[], f: UsageFilter): UsageRecor
     });
 }
 
-/** Model, router token (which client the call came in on, T211) and outcome. */
+/** Model, router token (which client the call came in on, T211), experiment (ROUT-1021) and outcome. */
 export function filterModelTokenOutcome(records: UsageRecord[], f: UsageFilter): UsageRecord[] {
   const modelIdSet = csvSet(f.modelIds);
   const tokenIdSet = csvSet(f.tokenIds);
+  const ofExperiment = experimentFilter(csvSet(f.experimentIds), f.experiments ?? []);
   return records.filter(r => {
+    if (ofExperiment && !ofExperiment(r)) return false;
     if (modelIdSet && !modelIdSet.has(r.modelId)) return false;
     if (tokenIdSet && !(r.tokenId !== undefined && tokenIdSet.has(r.tokenId))) return false;
     if (!f.outcome || f.outcome === 'all') return true;

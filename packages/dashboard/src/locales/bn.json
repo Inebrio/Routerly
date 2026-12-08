@@ -4080,6 +4080,8 @@
         "allRouters": "সমস্ত রাউটার",
         "allModels": "সমস্ত মডেল",
         "allTokens": "সমস্ত টোকেন",
+        "experiment": "পরীক্ষা",
+        "allExperiments": "সব পরীক্ষা",
         "resetFilters": "ফিল্টার রিসেট করুন",
         "all": "সব",
         "success": "সাফল্য",

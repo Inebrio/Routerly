@@ -4081,6 +4081,8 @@
         "allRouters": "Todos os routers",
         "allModels": "Todos os modelos",
         "allTokens": "Todos os tokens",
+        "experiment": "Experiência",
+        "allExperiments": "Todas as experiências",
         "resetFilters": "Reiniciar filtros",
         "all": "Todos",
         "success": "Sucesso",

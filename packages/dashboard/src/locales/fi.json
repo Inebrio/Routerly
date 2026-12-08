@@ -4080,6 +4080,8 @@
         "allRouters": "Kaikki reitittimet",
         "allModels": "Kaikki mallit",
         "allTokens": "Kaikki tokenit",
+        "experiment": "Kokeilu",
+        "allExperiments": "Kaikki kokeilut",
         "resetFilters": "Nollaa suodattimet",
         "all": "Kaikki",
         "success": "Onnistui",

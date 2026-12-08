@@ -4082,6 +4082,8 @@
         "allRouters": "Все маршрутизаторы",
         "allModels": "Все модели",
         "allTokens": "Все токены",
+        "experiment": "Эксперимент",
+        "allExperiments": "Все эксперименты",
         "resetFilters": "Сбросить фильтры",
         "all": "Все",
         "success": "Успех",

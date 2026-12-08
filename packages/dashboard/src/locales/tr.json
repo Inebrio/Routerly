@@ -4080,6 +4080,8 @@
         "allRouters": "Tüm yönlendiriciler",
         "allModels": "Tüm modeller",
         "allTokens": "Tüm jetonlar",
+        "experiment": "Deney",
+        "allExperiments": "Tüm deneyler",
         "resetFilters": "Filtreleri sıfırla",
         "all": "Tümü",
         "success": "Başarı",

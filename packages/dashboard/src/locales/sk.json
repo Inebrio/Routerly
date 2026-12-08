@@ -4082,6 +4082,8 @@
         "allRouters": "Všetky smerovacie moduly",
         "allModels": "Všetky modely",
         "allTokens": "Všetky tokeny",
+        "experiment": "Experiment",
+        "allExperiments": "Všetky experimenty",
         "resetFilters": "Resetovať filtre",
         "all": "Všetky",
         "success": "Úspech",

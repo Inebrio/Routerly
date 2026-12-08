@@ -4080,6 +4080,8 @@
         "allRouters": "همه روترها",
         "allModels": "همه مدل‌ها",
         "allTokens": "همه توکن‌ها",
+        "experiment": "آزمایش",
+        "allExperiments": "همه آزمایش‌ها",
         "resetFilters": "بازنشانی فیلترها",
         "all": "همه",
         "success": "موفق",

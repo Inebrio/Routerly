@@ -4081,6 +4081,8 @@
         "allRouters": "כל הנתבים",
         "allModels": "כל המודלים",
         "allTokens": "כל הטוקנים",
+        "experiment": "ניסוי",
+        "allExperiments": "כל הניסויים",
         "resetFilters": "אפס מסננים",
         "all": "הכל",
         "success": "הצלחה",
