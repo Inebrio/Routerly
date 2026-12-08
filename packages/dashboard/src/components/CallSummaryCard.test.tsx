@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import type { CallSummary } from '@routerly/shared';
+import type { CallSummary, RoutingPurpose } from '@routerly/shared';
 import { CallSummaryCard } from './CallSummaryCard';
 import type { UsageRecord } from '../api';
 
@@ -82,6 +82,14 @@ describe('CallSummaryCard (ROUT-1104)', () => {
   it('routing calls are a table that is always visible', () => {
     show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, routing: { costUsd: 0.001, calls: [{ recordId: 'x1', purpose: 'llm', modelId: 'm-small', inputTokens: 10, outputTokens: 2, costUsd: 0.001, latencyMs: 300, outcome: 'success', policyWeight: 1 }] } } }));
     expect(within(screen.getByTestId('summary-routing-calls')).getByText('m-small')).toBeTruthy();
+  });
+
+  it('every routing purpose is named in words, call configuration and ranking included (ROUT-1000)', () => {
+    const call = (recordId: string, purpose: RoutingPurpose) => ({ recordId, purpose, modelId: 'm-small', inputTokens: 10, outputTokens: 2, costUsd: 0.001, latencyMs: 300, outcome: 'success', policyWeight: null });
+    show(base({ cost: { billing: 'pay_per_use', costUsd: 0.01, routing: { costUsd: 0.002, calls: [call('x1', 'call-config'), call('x2', 'ranking')] } } }));
+    const table = screen.getByTestId('summary-routing-calls');
+    expect(within(table).getByText('Call configuration')).toBeTruthy();
+    expect(within(table).getByText('Decision-model ranking')).toBeTruthy();
   });
 
   it('comparison with the requested model is an estimate; a gap is explained', () => {
