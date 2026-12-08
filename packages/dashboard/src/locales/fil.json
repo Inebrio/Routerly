@@ -748,6 +748,7 @@
         "cacheTtl": "Tagal ng cache",
         "contextTokens": "Kontekstong nasa cache (token)",
         "strength": "Lakas",
+        "unpaidRewrite": "Muling pagsulat na hindi nabawi",
         "rewriteCost": "Gastos sa muling pagsulat ng konteksto",
         "expectedSaving": "Inaasahang matitipid",
         "switchWorthwhile": "Sulit magpalit"

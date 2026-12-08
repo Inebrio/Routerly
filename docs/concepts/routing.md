@@ -250,14 +250,13 @@ Keeps a conversation on the model that still holds its context in the provider's
 
 | Candidate | Point |
 |---|---|
-| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s` (own cached tokens) |
-| Does not hold it, switching is worthwhile (`S > R`) | `0.5` |
-| Does not hold it, switching is not worthwhile | `0.5 - 0.5 x s` |
+| Does not hold the context | `0.5 - 0.5 x s x d`, with `d = clamp((R - S) / R, 0, 1)` |
+| Holds the context in cache (and has a prompt cache) | `0.5 + 0.5 x s x k x d*`, with `k = min(1, own cached tokens / context)` and `d*` the smallest `d` among the candidates that do not hold it (1 when there is none) |
 | No valid cache for the conversation | `0.5` for everyone (the policy abstains) |
 
-`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored: `unscored` with `price_unknown`.
+`R` = `context` x the candidate's cache-write price (its input price when none is set). `S` = (steady cost of the cheapest model that holds the cache - steady cost of the candidate) x `expectedCalls`, where steady cost = `context` x cache-read price + the estimated output x output price; the estimated output is `min(max_tokens, 4096)`, or 1024 when the request sets none. `d` is the share of the rewrite that the saving leaves unpaid: 1 when switching saves nothing, 0 when the saving covers the rewrite. The point is continuous: as `S` approaches `R` both sides approach 0.5, and once a switch pays for itself (`d* = 0`) staying has no advantage left, so the other policies decide. A model without prompt cache never gets the advantage. A model whose price is needed and unknown is not scored (`unscored` with `price_unknown`) and does not count for `d*`.
 
-The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength`, and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile`; without a valid cache every candidate has `reason: "no_cache"`.
+The trace (`policy:result:inertia`) carries, per candidate, `detail`: `cachedModel`, `cacheAgeSeconds`, `ttlSeconds`, `contextTokens`, `strength` (`s`, or `s x k` for a model that holds the cache), `unpaidRewrite` (`d`, or `d*` for a model that holds the cache), and for the others `rewriteCost`, `expectedSaving` (USD) and `switchWorthwhile` (`S > R`); without a valid cache every candidate has `reason: "no_cache"`.
 
 **Config (optional, every field has a default; unknown keys are rejected):**
 

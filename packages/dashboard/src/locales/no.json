@@ -748,6 +748,7 @@
         "cacheTtl": "Hurtigbufferens varighet",
         "contextTokens": "Kontekst i hurtigbufferen (tokens)",
         "strength": "Styrke",
+        "unpaidRewrite": "Omskriving som ikke tjenes inn",
         "rewriteCost": "Kostnad for å skrive om konteksten",
         "expectedSaving": "Forventet besparelse",
         "switchWorthwhile": "Bytte lønner seg"

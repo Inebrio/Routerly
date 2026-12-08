@@ -748,6 +748,7 @@
         "cacheTtl": "कॅशचा कालावधी",
         "contextTokens": "कॅशमधील संदर्भ (टोकन)",
         "strength": "ताकद",
+        "unpaidRewrite": "वसूल न झालेले पुनर्लेखन",
         "rewriteCost": "संदर्भ पुन्हा लिहिण्याचा खर्च",
         "expectedSaving": "अपेक्षित बचत",
         "switchWorthwhile": "बदल फायदेशीर"

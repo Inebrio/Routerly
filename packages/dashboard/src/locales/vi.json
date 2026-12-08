@@ -748,6 +748,7 @@
         "cacheTtl": "Thời hạn bộ nhớ đệm",
         "contextTokens": "Ngữ cảnh trong bộ nhớ đệm (token)",
         "strength": "Độ mạnh",
+        "unpaidRewrite": "Phần ghi lại chưa bù được",
         "rewriteCost": "Chi phí ghi lại ngữ cảnh",
         "expectedSaving": "Tiết kiệm dự kiến",
         "switchWorthwhile": "Đáng đổi"

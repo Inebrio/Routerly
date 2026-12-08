@@ -748,6 +748,7 @@
         "cacheTtl": "Doba mezipaměti",
         "contextTokens": "Kontext v mezipaměti (tokeny)",
         "strength": "Síla",
+        "unpaidRewrite": "Nesplacené přepsání",
         "rewriteCost": "Náklady na přepsání kontextu",
         "expectedSaving": "Očekávaná úspora",
         "switchWorthwhile": "Změna se vyplatí"

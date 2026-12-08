@@ -748,6 +748,7 @@
         "cacheTtl": "משך המטמון",
         "contextTokens": "הקשר במטמון (טוקנים)",
         "strength": "עוצמה",
+        "unpaidRewrite": "כתיבה מחדש שלא הוחזרה",
         "rewriteCost": "עלות כתיבת ההקשר מחדש",
         "expectedSaving": "חיסכון צפוי",
         "switchWorthwhile": "ההחלפה משתלמת"

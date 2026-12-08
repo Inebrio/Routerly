@@ -748,6 +748,7 @@
         "cacheTtl": "Muda wa akiba",
         "contextTokens": "Muktadha ulio kwenye akiba (tokeni)",
         "strength": "Nguvu",
+        "unpaidRewrite": "Uandishi upya usiorejeshwa",
         "rewriteCost": "Gharama ya kuandika upya muktadha",
         "expectedSaving": "Akiba inayotarajiwa",
         "switchWorthwhile": "Inafaa kubadilisha"

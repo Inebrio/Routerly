@@ -12,11 +12,13 @@ import { CACHE_TTL_ONE_HOUR_MS, conversationTurnOf, type ConversationTurn } from
  * same one that flags the `cacheSwitch` of a call. Never excludes.
  *
  *   s = min(1, context / fullStrengthTokens)
- *   in cache:          0.5 + 0.5·s
- *   others:            0.5 when the saving S beats the rewrite cost R, else 0.5 − 0.5·s
+ *   others:            0.5 − 0.5·s·d(c),  d(c) = clamp((R − S) / R, 0, 1)  (share of the rewrite the saving leaves unpaid)
+ *   in cache:          0.5 + 0.5·s·k·d*,  k = min(1, own cached tokens / context), d* = min d(c) over the scored others (1 when none)
  *   R = context × cache-write price (input price when none)
  *   S = (steady cost of the cheapest cached model − steady cost of the candidate) × expectedCalls
  *   steady cost = context × cache-read price + estimated output × output price
+ * Continuous: as S approaches R both sides approach 0.5; a switch that pays (d* = 0) cancels the advantage of staying, and the
+ * other policies decide (ROUT-1053).
  *
  * Modes (ROUT-1214). `savings`: with a warm cache the candidates for which the switch does not pay (or whose price is unknown) are
  * demoted, never excluded. `always`: the routing engine holds the model that served the conversation (router.ts); this policy still
@@ -88,7 +90,6 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
   const { valid, context, ttlMs, byId } = validCacheEntries(models, turn, settings, now);
   if (valid.length === 0 || context === 0) return { routing: models.map(m => ({ model: m.id, point: NEUTRAL, detail: { reason: 'no_cache' } })), unscored: [] };
 
-  const strengthOf = (tokens: number) => inertiaStrength(tokens, settings.fullStrengthTokens);
   const out = estimatedOutput(input.request);
   const steady = (m: ModelConfig): number | null => {
     const p = pricesOf(m, context);
@@ -99,28 +100,34 @@ export function inertiaScores(input: InertiaInput): { routing: PolicyRoutingEntr
   const reference = stay?.c ?? [...valid].sort((a, b) => b.contextTokens - a.contextTokens)[0]!;
   const common = (c: { model: string; ts: number }) => ({ cachedModel: c.model, cacheAgeSeconds: Math.round((now - c.ts) / 1000), ttlSeconds: Math.round(ttlMs / 1000), contextTokens: context });
 
+  const s = inertiaStrength(context, settings.fullStrengthTokens);
   const routing: PolicyRoutingEntry[] = [];
   const unscored: { model: string; reason: string }[] = [];
   const demotes: string[] = [];
+  const held: { m: ModelConfig; own: (typeof valid)[number] }[] = [];
+  let bestUnpaid = 1;
   for (const m of models) {
     const own = valid.find(c => c.model === m.id);
-    if (own) {
-      const s = strengthOf(own.contextTokens);
-      routing.push({ model: m.id, point: round(NEUTRAL + NEUTRAL * s), detail: { ...common(own), strength: round(s) } });
-      continue;
-    }
-    const s = strengthOf(context);
+    if (own) { held.push({ m, own }); routing.push({ model: m.id, point: NEUTRAL }); continue; }
     const p = pricesOf(m, context);
     const candidateSteady = steady(m);
     if (!p || candidateSteady === null || stay === undefined) { unscored.push({ model: m.id, reason: 'price_unknown' }); demotes.push(m.id); continue; }
     const rewriteCost = rewriteCostOf(m, context) ?? 0;
     const expectedSaving = (stay.cost! - candidateSteady) * settings.expectedCalls;
     const worthwhile = expectedSaving > rewriteCost;
+    // A free rewrite is repaid by any positive saving.
+    const unpaid = rewriteCost > 0 ? Math.min(1, Math.max(0, (rewriteCost - expectedSaving) / rewriteCost)) : (expectedSaving > 0 ? 0 : 1);
+    bestUnpaid = Math.min(bestUnpaid, unpaid);
     if (!worthwhile) demotes.push(m.id);
     routing.push({
-      model: m.id, point: worthwhile ? NEUTRAL : round(NEUTRAL - NEUTRAL * s),
-      detail: { ...common(reference), strength: round(s), rewriteCost: round(rewriteCost, 6), expectedSaving: round(expectedSaving, 6), switchWorthwhile: worthwhile },
+      model: m.id, point: round(NEUTRAL - NEUTRAL * s * unpaid),
+      detail: { ...common(reference), strength: round(s), unpaidRewrite: round(unpaid), rewriteCost: round(rewriteCost, 6), expectedSaving: round(expectedSaving, 6), switchWorthwhile: worthwhile },
     });
+  }
+  // A cached model's point needs the best switch on offer, known only now.
+  for (const { m, own } of held) {
+    const sk = s * Math.min(1, own.contextTokens / context);
+    Object.assign(routing.find(e => e.model === m.id)!, { point: round(NEUTRAL + NEUTRAL * sk * bestUnpaid), detail: { ...common(own), strength: round(sk), unpaidRewrite: round(bestUnpaid) } });
   }
   return { routing, unscored, ...(settings.mode === 'savings' && demotes.length > 0 ? { demotes } : {}) };
 }

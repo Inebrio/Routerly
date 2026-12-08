@@ -748,6 +748,7 @@
         "cacheTtl": "కాష్ వ్యవధి",
         "contextTokens": "కాష్‌లోని సందర్భం (టోకెన్లు)",
         "strength": "బలం",
+        "unpaidRewrite": "తిరిగి రాని మళ్లీ రాత ఖర్చు",
         "rewriteCost": "సందర్భాన్ని మళ్లీ రాసే ఖర్చు",
         "expectedSaving": "ఆశించిన ఆదా",
         "switchWorthwhile": "మార్పు లాభదాయకం"

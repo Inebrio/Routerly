@@ -748,6 +748,7 @@
         "cacheTtl": "مدة الذاكرة المؤقتة",
         "contextTokens": "السياق المخزَّن (رموز)",
         "strength": "القوة",
+        "unpaidRewrite": "إعادة الكتابة غير المسترَدّة",
         "rewriteCost": "تكلفة إعادة كتابة السياق",
         "expectedSaving": "التوفير المتوقع",
         "switchWorthwhile": "التغيير مُجدٍ"

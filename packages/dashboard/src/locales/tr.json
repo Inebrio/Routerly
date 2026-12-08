@@ -748,6 +748,7 @@
         "cacheTtl": "Önbellek süresi",
         "contextTokens": "Önbellekteki bağlam (token)",
         "strength": "Güç",
+        "unpaidRewrite": "Karşılanmayan yeniden yazma",
         "rewriteCost": "Bağlamı yeniden yazma maliyeti",
         "expectedSaving": "Beklenen tasarruf",
         "switchWorthwhile": "Değiştirmeye değer"

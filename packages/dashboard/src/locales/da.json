@@ -748,6 +748,7 @@
         "cacheTtl": "Cachens varighed",
         "contextTokens": "Kontekst i cachen (tokens)",
         "strength": "Styrke",
+        "unpaidRewrite": "Genskrivning, der ikke tjenes ind",
         "rewriteCost": "Omkostning ved at genskrive konteksten",
         "expectedSaving": "Forventet besparelse",
         "switchWorthwhile": "Skift kan betale sig"

@@ -748,6 +748,7 @@
         "cacheTtl": "Czas pamięci podręcznej",
         "contextTokens": "Kontekst w pamięci podręcznej (tokeny)",
         "strength": "Siła",
+        "unpaidRewrite": "Niespłacone przepisanie",
         "rewriteCost": "Koszt przepisania kontekstu",
         "expectedSaving": "Oczekiwana oszczędność",
         "switchWorthwhile": "Zmiana się opłaca"

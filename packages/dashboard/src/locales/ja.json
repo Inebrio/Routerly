@@ -748,6 +748,7 @@
         "cacheTtl": "キャッシュの期間",
         "contextTokens": "キャッシュ内のコンテキスト（トークン）",
         "strength": "強度",
+        "unpaidRewrite": "回収できない再書き込み",
         "rewriteCost": "コンテキスト再書き込みのコスト",
         "expectedSaving": "期待される節約",
         "switchWorthwhile": "切り替える価値あり"

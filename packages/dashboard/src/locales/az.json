@@ -748,6 +748,7 @@
         "cacheTtl": "Keşin müddəti",
         "contextTokens": "Keşdəki kontekst (token)",
         "strength": "Güc",
+        "unpaidRewrite": "Ödənilməmiş yenidən yazma",
         "rewriteCost": "Kontekstin yenidən yazılması xərci",
         "expectedSaving": "Gözlənilən qənaət",
         "switchWorthwhile": "Dəyişməyə dəyər"

@@ -196,6 +196,20 @@ describe('inertia savings with the provider cache counters', () => {
     expect(points.find(p => p.model === cheap.id)!.detail).toMatchObject({ switchWorthwhile: false, rewriteCost: expect.any(Number) })
   }, 60_000)
 
+  // At full strength a switch that repays the rewrite cancels the advantage of staying: the next policy decides (with and without mode).
+  it.each([{ mode: 'savings' }, {}])('a cheaper model that repays the rewrite at full strength serves the next task (%o)', async (mode) => {
+    const dear = priced('dear', 4); const cheap = priced('cheap', 0.4)
+    const router = await seed([dear, cheap], [P('inertia', { ...mode, fullStrengthTokens: 1000, expectedCalls: 100 }), P('cheapest')])
+    const conv = uid('conv')
+    expect((await call(router, conv, history(1))).modelId).toBe(dear.id)
+    await setModels(router, [{ modelId: dear.id }, { modelId: cheap.id }])
+    const rec = await call(router, conv, history(2))
+    expect(rec.modelId).toBe(cheap.id)
+    const points = inertiaOf(rec)
+    expect(points.find(p => p.model === dear.id)).toMatchObject({ point: 0.5, detail: { cachedModel: dear.id, strength: 1, unpaidRewrite: 0 } })
+    expect(points.find(p => p.model === cheap.id)).toMatchObject({ point: 0.5, detail: { switchWorthwhile: true, unpaidRewrite: 0 } })
+  }, 60_000)
+
   it('without a cache breakpoint the provider caches nothing: no advantage, the cheaper model serves', async () => {
     const dear = priced('dear', 4); const cheap = priced('cheap', 2)
     const router = await seed([dear, cheap], [SAVINGS, P('cheapest')])

@@ -748,6 +748,7 @@
         "cacheTtl": "缓存时长",
         "contextTokens": "缓存中的上下文（token）",
         "strength": "强度",
+        "unpaidRewrite": "未回本的重写",
         "rewriteCost": "重写上下文的成本",
         "expectedSaving": "预计节省",
         "switchWorthwhile": "值得切换"
