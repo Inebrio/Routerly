@@ -1,3 +1,6 @@
+import { needsAllowHttp } from './address-reach.js';
+import type { McpTransport } from '../types/mcp-gateway.js';
+
 export type SupportState = 'documented' | 'auto-configurable' | 'launchable' | 'partial' | 'stale';
 export type WireFormat = 'openai' | 'anthropic';
 
@@ -343,9 +346,17 @@ export function buildSnippet(meta: ClientMeta, baseUrl: string, token: string): 
  *
  * `mcpToken` is a personal MCP token (`sk-rt-mcp-…`), never a router token:
  * the MCP surface only accepts the former.
+ *
+ * `transport` picks between the network snippet (`http`, the default: the
+ * client connects to the endpoint) and the local one (`stdio`: the client
+ * spawns `routerly mcp serve` on this machine). The stdio output ignores
+ * `baseUrl`; `needsAllowHttp` decides the mcp-remote flag for Claude Desktop.
  */
-export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: string): string {
+export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: string, transport: McpTransport = 'http'): string {
   if (!meta.modes.includes('mcp')) return '';
+
+  if (transport === 'stdio') return buildMcpStdioSnippet(meta, mcpToken);
+
   const endpoint = `${normalize(baseUrl)}/mcp`;
 
   switch (meta.id) {
@@ -353,15 +364,20 @@ export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: str
       return `claude mcp add --transport http routerly ${endpoint} \\\n  --header "Authorization: Bearer ${mcpToken}"`;
     }
     case 'claude-desktop': {
-      // The desktop app spawns a local command, so it goes through the CLI's
-      // stdio bridge and reads the token from the environment.
+      // The desktop app cannot speak to a remote URL by itself, so it spawns
+      // mcp-remote, which bridges stdio to the endpoint. The token lives in
+      // the env (no spaces allowed in args, and never a fixed PATH: it would
+      // break Windows and Linux).
+      const args = ['-y', 'mcp-remote', endpoint];
+      if (needsAllowHttp(`${normalize(baseUrl)}`)) args.push('--allow-http');
+      args.push('--header', 'Authorization:${ROUTERLY_MCP_AUTH}');
       return JSON.stringify(
         {
           mcpServers: {
             routerly: {
-              command: 'routerly',
-              args: ['mcp', 'serve'],
-              env: { ROUTERLY_MCP_TOKEN: mcpToken },
+              command: 'npx',
+              args,
+              env: { ROUTERLY_MCP_AUTH: `Bearer ${mcpToken}` },
             },
           },
         },
@@ -448,6 +464,108 @@ export function buildMcpSnippet(meta: ClientMeta, baseUrl: string, mcpToken: str
         {
           context_servers: {
             routerly: { url: endpoint, headers: { Authorization: `Bearer ${mcpToken}` } },
+          },
+        },
+        null,
+        2
+      );
+    }
+    default: {
+      return '';
+    }
+  }
+}
+
+/**
+ * The local (stdio) variants: every MCP client spawning `routerly mcp serve`
+ * on this machine, token via the environment. The exact formats are the ones
+ * already in docs/guides/mcp-clients.md, matrix fixed in ROUT-1285's plan.
+ */
+function buildMcpStdioSnippet(meta: ClientMeta, mcpToken: string): string {
+  switch (meta.id) {
+    case 'claude-code': {
+      return `claude mcp add --transport stdio routerly --env ROUTERLY_MCP_TOKEN=${mcpToken} -- routerly mcp serve`;
+    }
+    case 'claude-desktop': {
+      return JSON.stringify(
+        {
+          mcpServers: {
+            routerly: { command: 'routerly', args: ['mcp', 'serve'], env: { ROUTERLY_MCP_TOKEN: mcpToken } },
+          },
+        },
+        null,
+        2
+      );
+    }
+    case 'codex': {
+      return `codex mcp add routerly --env ROUTERLY_MCP_TOKEN=${mcpToken} -- routerly mcp serve`;
+    }
+    case 'chatgpt-desktop': {
+      // Same TOML as Codex, but the app has no shell to export variables in,
+      // so the token goes in the entry's env table.
+      return [
+        '[mcp_servers.routerly]',
+        'command = "routerly"',
+        'args = ["mcp", "serve"]',
+        '',
+        '[mcp_servers.routerly.env]',
+        `ROUTERLY_MCP_TOKEN = "${mcpToken}"`,
+      ].join('\n');
+    }
+    case 'opencode': {
+      return JSON.stringify(
+        {
+          $schema: 'https://opencode.ai/config.json',
+          mcp: {
+            routerly: {
+              type: 'local',
+              command: ['routerly', 'mcp', 'serve'],
+              enabled: true,
+              environment: { ROUTERLY_MCP_TOKEN: mcpToken },
+            },
+          },
+        },
+        null,
+        2
+      );
+    }
+    case 'openclaw': {
+      return `openclaw mcp add routerly --command routerly --arg mcp --arg serve --env ROUTERLY_MCP_TOKEN=${mcpToken}`;
+    }
+    case 'cursor': {
+      return JSON.stringify(
+        {
+          mcpServers: {
+            routerly: { command: 'routerly', args: ['mcp', 'serve'], env: { ROUTERLY_MCP_TOKEN: mcpToken } },
+          },
+        },
+        null,
+        2
+      );
+    }
+    case 'cline': {
+      return JSON.stringify(
+        {
+          mcpServers: {
+            routerly: {
+              type: 'stdio',
+              command: 'routerly',
+              args: ['mcp', 'serve'],
+              env: { ROUTERLY_MCP_TOKEN: mcpToken },
+              disabled: false,
+              autoApprove: [],
+            },
+          },
+        },
+        null,
+        2
+      );
+    }
+    case 'zed': {
+      return JSON.stringify(
+        {
+          context_servers: {
+            routerly: { command: { path: 'routerly', args: ['mcp', 'serve'], env: { ROUTERLY_MCP_TOKEN: mcpToken } } },
           },
         },
         null,
