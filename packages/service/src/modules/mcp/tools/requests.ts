@@ -23,7 +23,7 @@ function requestView(r: Record<string, unknown>): Record<string, unknown> {
     cachedInputTokens: r['cachedInputTokens'] ?? null,
     cacheCreationInputTokens: r['cacheCreationInputTokens'] ?? null,
     // Old non-streamed records stored their whole latency as ttft (ROUT-1297).
-    ttftMs: streamedTtftMs(r as { ttftMs?: number; latencyMs: number }) ?? null,
+    ttftMs: streamedTtftMs(r as { ttftMs?: number; latencyMs: number; outputChunks?: number }) ?? null,
     cost: r['cost'] ?? null,
   }
 }

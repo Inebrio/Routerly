@@ -174,7 +174,9 @@ describe('buildCallSummary: total latency, first token and generation speed (ROU
     const old = buildCallSummary(rec({ ttftMs: 800, trace: [received] }), [], models).response;
     expect(old).toMatchObject({ tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' });
     expect(old.ttftMs).toBeUndefined();
-    expect(buildCallSummary(streamed({ ttftMs: 4000, outputChunks: 3 }), [], models).response.tokensPerSecUnavailable).toBe('single_chunk');
+    const single = buildCallSummary(streamed({ ttftMs: 4000, outputChunks: 3 }), [], models).response;
+    expect(single).toMatchObject({ tokensPerSecUnavailable: 'single_chunk', ttftMs: 4000 });
+    expect(single.ttftUnavailable).toBeUndefined();
   });
 
   it('lane that does not measure the first token: not_measured', () => {

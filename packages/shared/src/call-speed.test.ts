@@ -94,4 +94,6 @@ describe('streamedTtftMs', () => {
   it('drops a ttft equal to the latency (old non-streamed record)', () => expect(streamedTtftMs({ ttftMs: 2000, latencyMs: 2000 })).toBeUndefined());
   it('drops a ttft above the latency', () => expect(streamedTtftMs({ ttftMs: 2100, latencyMs: 2000 })).toBeUndefined());
   it('absent stays absent', () => expect(streamedTtftMs({ latencyMs: 2000 })).toBeUndefined());
+  it('keeps a measured ttft equal to the latency on a new streamed record (output chunks counted)', () =>
+    expect(streamedTtftMs({ ttftMs: 2000, latencyMs: 2000, outputChunks: 1 })).toBe(2000));
 });

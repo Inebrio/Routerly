@@ -47,7 +47,10 @@ export function outputTokensPerSec(c: CallSpeedInput): { value: number } | { una
   return { value: Math.round((streamedTokens / ((c.latencyMs - c.ttftMs) / 1000)) * 10) / 10 };
 }
 
-/** A record's time to first token only when it was streamed: old non-streamed records stored `ttftMs = latencyMs`. */
-export function streamedTtftMs(r: { ttftMs?: number; latencyMs: number }): number | undefined {
-  return r.ttftMs !== undefined && r.ttftMs < r.latencyMs ? r.ttftMs : undefined;
+/**
+ * A record's time to first token only when it was streamed. Records before 0.6.2 (no `outputChunks`) stored
+ * `ttftMs = latencyMs` on non-streamed answers; a newer record's ttft is always a measure, even at the very end.
+ */
+export function streamedTtftMs(r: { ttftMs?: number; latencyMs: number; outputChunks?: number }): number | undefined {
+  return r.ttftMs !== undefined && (r.outputChunks !== undefined || r.ttftMs < r.latencyMs) ? r.ttftMs : undefined;
 }
