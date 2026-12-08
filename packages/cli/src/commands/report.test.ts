@@ -279,6 +279,15 @@ describe('report usage', () => {
       expect(text).not.toMatch(/anthropic\/claude.*│ 0 /);
     });
 
+    it('labels routers as name (id) and deleted models like the sibling tables', async () => {
+      mockApi.mockImplementation(async (_m: string, path: string) => path === '/api/routers'
+        ? [{ id: 'r-id-1', name: 'Main router' }]
+        : { ...usageFixture, deletedModelIds: ['anthropic/claude'], cacheQuota });
+      const text = stripAnsi((await run('usage')).out.join('\n'));
+      expect(text).toContain('Main router (r-id-1)');
+      expect(text).toContain('anthropic/claude (deleted)');
+    });
+
     it('--json returns the cacheQuota object as the API gave it', async () => {
       mockApi.mockResolvedValue({ ...usageFixture, cacheQuota });
       const { out } = await run('usage', '--json');
