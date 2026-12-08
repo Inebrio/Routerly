@@ -106,9 +106,19 @@ Common status codes:
 | Code | Cause |
 |------|-------|
 | `401` | Missing or invalid router token |
-| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane). Also when every candidate was tried or removed and a candidate failed with a rate limit or is in cooldown: the client retries after `Retry-After` |
+| `429` | Budget exhausted: every model of the router is over a limit (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane). Also when every model is paused by a limit its provider declared (`rate_limit_error`, code `provider_limit_paused`, see below), and when every candidate was tried or removed and a candidate failed with a rate limit or is in cooldown: the client retries after `Retry-After` |
 | `503` | No model passed the routing filters (all excluded, for example by capability or health), or every candidate failed with a transient error (timeout, 5xx, network): the client retries after `Retry-After` |
 | `504` | Provider timeout |
+
+#### Provider limit: every model paused (ROUT-1089)
+
+When the provider declared the end of a pause (a quota window header such as Anthropic's unified `7d` window, or `Retry-After`), the connection is not called until then, not even as a last resort. A pause Routerly chose itself (progressive wait without data from the provider) keeps the last-resort fallback. If every model of the router is paused this way, nothing is sent upstream and the client gets `429` with `retry-after` in seconds until the first reset, on `/v1/messages`, `/v1/chat/completions` and `/v1/responses`, streaming or not:
+
+```json
+{ "type": "error", "error": { "type": "rate_limit_error", "message": "Provider usage limit reached on connection \"Claude Max\" (window unified-7d, resets at 2026-12-10T08:00:00.000Z): no model of this router can serve the request until then. Retry after 2026-12-10T08:00:00.000Z." } }
+```
+
+On the OpenAI-shaped endpoints the body is `{ "error": { "message": "…", "type": "rate_limit_error", "param": null, "code": "provider_limit_paused" } }`. The message names each paused connection (its label), the quota window when the provider named one and the reset in ISO 8601 UTC. A model of another connection that is free serves the request instead. The usage row is an error with status `429` and code `provider_limit_paused`; the trace has `resilience:exhausted` (`paused`: model, connection, `until`, `window`, `origin`; `retryAfter`; the client message). The pause ends by itself at the declared time; `POST /api/resilience/reset` (or `routerly resilience reset`) ends it at once. The same applies when the client names the model with `model-preference` `required`. When a provider's own `429` is returned to the client because no alternative is left and it has no `Retry-After`, Routerly adds one from the reset the same answer declared.
 
 When every candidate of a router has been tried and none answered, the status is decided by the whole request, not by the last attempt (ROUT-1002). A transient failure of any candidate (429, 408, 5xx, network) or a cooldown that removed a candidate gives a retriable status (`429` or `503`) with `Retry-After`. Only when no candidate failed transiently is the last deterministic answer of a provider (`400`, `401`, `403`, `404`, `413`, `422`) returned.
 

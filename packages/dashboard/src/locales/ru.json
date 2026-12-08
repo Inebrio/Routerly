@@ -4336,7 +4336,8 @@
         "content_filter": "Остановлен фильтром контента",
         "refusal": "Отказ",
         "stop_sequence": "Достигнута стоп-последовательность"
-      }
+      },
+      "notServed": "Ни одна модель не вызвана: {{cause}}"
     },
     "breakdown": {
       "label": "Рейтинг по",
@@ -4351,6 +4352,11 @@
       "loadFailed": "Не удалось прочитать рейтинг ({{error}}): значения неизвестны.",
       "empty": "В этом периоде нет вызовов.",
       "tokenRemoved": "Удалённый токен"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Лимит провайдера: подключение приостановлено",
+      "no_models_available": "Нет доступной модели",
+      "all_models_excluded_by_policies": "Все модели исключены политиками"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5832,11 @@
         "provider": "Восстановлено провайдером",
         "retry-after": "Retry-After от провайдера",
         "backoff": "Прогрессивная задержка"
-      }
+      },
+      "exhaustedTitle": "Нет доступной модели: лимит провайдера",
+      "resetsAt": "Сброс в",
+      "retryAfter": "Retry-After, отправленный клиенту: {{seconds}} с",
+      "clientMessage": "Сообщение клиенту"
     }
   }
 }

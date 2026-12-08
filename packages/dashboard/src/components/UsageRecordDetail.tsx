@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { policyWord, traceWord } from '../utils/traceWords';
-import { localizeRuleText, piiEntityName } from './TraceEntryRenderer';
+import { errorCodeLabel, localizeRuleText, piiEntityName } from './TraceEntryRenderer';
 import { requestTypeLabel, uncachedInputTokens } from '@routerly/shared';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
 import type { Router, UsageRecord } from '../api';
@@ -106,7 +106,7 @@ export function UsageRecordDetail({ record, routers }: { record: UsageRecord; ro
               {t('usage.record.errorMessage')}
             </div>
             <pre style={{ margin: 0, fontSize: '0.82rem', color: 'var(--danger)', whiteSpace: 'pre-wrap', fontFamily: 'monospace' }}>
-              {record.errorMessage}
+              {errorCodeLabel(t, record.errorMessage)}
             </pre>
           </div>
         )}

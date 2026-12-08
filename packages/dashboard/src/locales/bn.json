@@ -4334,7 +4334,8 @@
         "content_filter": "কনটেন্ট ফিল্টার থামিয়েছে",
         "refusal": "প্রত্যাখ্যাত",
         "stop_sequence": "স্টপ সিকোয়েন্সে পৌঁছেছে"
-      }
+      },
+      "notServed": "কোনো মডেল কল করা হয়নি: {{cause}}"
     },
     "breakdown": {
       "label": "র‍্যাংকিং অনুযায়ী",
@@ -4349,6 +4350,11 @@
       "loadFailed": "র‍্যাংকিং পড়া যায়নি ({{error}}): মানগুলো অজানা।",
       "empty": "এই সময়কালে কোনো কল নেই।",
       "tokenRemoved": "সরানো টোকেন"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "প্রদানকারীর সীমা: সংযোগ বিরতিতে",
+      "no_models_available": "কোনো মডেল উপলভ্য নেই",
+      "all_models_excluded_by_policies": "নীতিগুলি সব মডেল বাদ দিয়েছে"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "প্রোভাইডার দ্বারা ঘোষিত পুনরুদ্ধার",
         "retry-after": "প্রোভাইডার থেকে Retry-After",
         "backoff": "ক্রমবর্ধমান অপেক্ষা"
-      }
+      },
+      "exhaustedTitle": "কোনো মডেল উপলভ্য নেই: প্রদানকারীর সীমা",
+      "resetsAt": "রিসেটের সময়",
+      "retryAfter": "ক্লায়েন্টকে পাঠানো Retry-After: {{seconds}} সে",
+      "clientMessage": "ক্লায়েন্টের জন্য বার্তা"
     }
   }
 }

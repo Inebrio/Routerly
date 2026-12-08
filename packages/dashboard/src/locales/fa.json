@@ -4334,7 +4334,8 @@
         "content_filter": "فیلتر محتوا متوقف کرد",
         "refusal": "رد شد",
         "stop_sequence": "به دنبالهٔ توقف رسید"
-      }
+      },
+      "notServed": "هیچ مدلی فراخوانی نشد: {{cause}}"
     },
     "breakdown": {
       "label": "رتبه‌بندی بر اساس",
@@ -4349,6 +4350,11 @@
       "loadFailed": "خواندن رتبه‌بندی ممکن نشد ({{error}}): مقدارها نامعلوم هستند.",
       "empty": "در این دوره فراخوانی وجود ندارد.",
       "tokenRemoved": "توکن حذف‌شده"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "محدودیت ارائه‌دهنده: اتصال متوقف شده",
+      "no_models_available": "هیچ مدلی در دسترس نیست",
+      "all_models_excluded_by_policies": "همه مدل‌ها توسط سیاست‌ها کنار گذاشته شدند"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "بازگردانی اعلام‌شده توسط ارائه‌دهنده",
         "retry-after": "Retry-After از ارائه‌دهنده",
         "backoff": "تاخیر تدریجی"
-      }
+      },
+      "exhaustedTitle": "هیچ مدلی در دسترس نیست: محدودیت ارائه‌دهنده",
+      "resetsAt": "بازنشانی در",
+      "retryAfter": "Retry-After ارسال‌شده به کلاینت: {{seconds}} ثانیه",
+      "clientMessage": "پیام به کلاینت"
     }
   }
 }

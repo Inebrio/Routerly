@@ -32,6 +32,27 @@ import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
 import { getMetricsSnapshot, percentile } from '../../observability/metrics-snapshot.js'
 import type { McpToolEntry } from '../registry.js'
+import type { ResilienceStore } from '@routerly/shared'
+import { getResilienceStore } from '../../resilience/index.js'
+import { ProviderLimitPausedError, providerPauseMessage, retryAfterSeconds } from '../../resilience/provider-pause.js'
+
+/**
+ * The live resilience state, read-only, for a preview (ROUT-1089): cooled-down models are left out as on a real
+ * request, but no half-open probe is spent (a breaker in probe stays demoted) and nothing is recorded.
+ * Undefined where the service store does not run (stdio): nothing is filtered.
+ */
+function previewResilienceStore(): ResilienceStore | undefined {
+  const live = getResilienceStore()
+  if (!live) return undefined
+  return {
+    snapshot: () => live.snapshot(),
+    isAvailable: (key) => live.isAvailable(key),
+    tryProbe: () => false,
+    record: () => {},
+    recordSuccess: () => {},
+    reset: () => {},
+  }
+}
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 import { badInstant, csv } from './requests.js'
 import { knownCost, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
@@ -130,7 +151,7 @@ export const getModelInstanceTool: McpToolEntry = {
 export const routePreviewTool: McpToolEntry = {
   name: 'route_preview',
   description:
-    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). callConfig.fixedEffortPerTask (true or false, false when unset) says whether the configuration in force (the linked routing profile\'s, else the router\'s) keeps the effort of the first step of a task on its later tool-loop steps; the preview neither reads nor writes that memory. For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). With auxiliary (classifier, title, summary or other) the preview simulates an accessory request: when the router (kind router) has auxiliaryRequests enabled the order is the one of that rule (dedicated or requested model first, no routing model called, no call configuration, compactor or optimizer), with the router:auxiliary trace entry (kind, mode, preferred, served or the reason it did not, and why each model was left out) and the auxiliary_request note on router:result; with the rule off it is routed as before. Ignored for an orchestrator. With tokenId (the id of a token of this router, never its secret; optional conversationId) the preview reads the conversation memory the real calls of that token wrote, so inertia mode always shows the held model (router:cache-affinity kept); the memory is only read, never written; a tokenId that is not a token of this router (or has expired) is an error and nothing is previewed. Without tokenId the memory looked up is the one of calls without a token. No secrets are returned.',
+    'Preview which model(s) a router would route a request to (ordered candidates + reasoning trace). When model names a model of a router that inhibits costlier models (inhibitCostlierModels true), candidates with a higher average price are left out, as on a real request, and the trace has a router:promotion-guard entry (requested, matched, ceiling, excluded with price, priceUnknown), repeated as the promotionGuard field; when every candidate is excluded the result is models: [] with refused and promotionGuard. Models paused by a cooldown or lockout are left out as on a real request (the live state is only read: no breaker probe is spent); when every model is paused by a limit its provider declared (quota window or Retry-After), the result is models: [] with refused (the text of the 429 the client gets) and providerLimitPaused: { paused: [{ modelId, connection, until (epoch ms), window?, origin }], retryAfter (seconds) }. When the router has an enabled call configuration, also returns callConfig: the complexity tier and the effort / max output tokens / verbosity chosen for it, plus what each candidate would apply or skip (tools are not part of the preview input). callConfig.fixedEffortPerTask (true or false, false when unset) says whether the configuration in force (the linked routing profile\'s, else the router\'s) keeps the effort of the first step of a task on its later tool-loop steps; the preview neither reads nor writes that memory. For routers of kind router, each candidate also carries a dry compactor decision (fits, would-compact, would-skip, unchecked or disabled) from the estimated input size and the candidate context window; nothing is compacted. On a candidate with prompt cache of a router that inhibits cache rewrites (inhibitCacheRewrites true) the decision also carries cacheProtected and triggerTokens: modes always and over-threshold wait until the request is close to the context limit (90% of the window, or the target when higher). For routers of kind orchestrator, returns kind, rankingAlgorithm and candidates (rank, routerId, name, score, same order as the runtime orchestrator:recap) plus skipped candidates (deleted or not of kind router); the per-candidate budget gate is not evaluated. When the router has enabled optimizer steps, also returns optimizerCache: mode (none, no candidate with prompt cache; protected, the prefix already sent is kept and moves-prefix steps are skipped; rewrite, the router does not inhibit cache rewrites, the default) and each enabled step with cacheSafety and skipped. Does not call any provider, except the models the routing itself asks: the decision model of the decision-model ranking or of the decision routing policy, and the llm routing policy model (those calls are billed as routing). With auxiliary (classifier, title, summary or other) the preview simulates an accessory request: when the router (kind router) has auxiliaryRequests enabled the order is the one of that rule (dedicated or requested model first, no routing model called, no call configuration, compactor or optimizer), with the router:auxiliary trace entry (kind, mode, preferred, served or the reason it did not, and why each model was left out) and the auxiliary_request note on router:result; with the rule off it is routed as before. Ignored for an orchestrator. With tokenId (the id of a token of this router, never its secret; optional conversationId) the preview reads the conversation memory the real calls of that token wrote, so inertia mode always shows the held model (router:cache-affinity kept); the memory is only read, never written; a tokenId that is not a token of this router (or has expired) is an error and nothing is previewed. Without tokenId the memory looked up is the one of calls without a token. No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -207,8 +228,12 @@ export const routePreviewTool: McpToolEntry = {
     try {
       result = await routeRequest(request, resolved.router, undefined, (entry) => {
         if (entry.message === 'router:promotion-guard') promotionGuard = entry.details as unknown as PromotionGuardTrace
-      }, undefined, undefined, undefined, undefined, undefined, undefined, auxiliary)
+      }, undefined, undefined, undefined, previewResilienceStore(), undefined, undefined, auxiliary)
     } catch (err) {
+      // Every model paused by a limit its provider declared (ROUT-1089): the same refusal a real request gets, nothing called.
+      if (err instanceof ProviderLimitPausedError) {
+        return jsonResult({ models: [], refused: providerPauseMessage(err.paused), providerLimitPaused: { paused: err.paused, retryAfter: retryAfterSeconds(err.paused) }, ...(optimizerCache ? { optimizerCache } : {}) })
+      }
       const message = err instanceof Error ? err.message : String(err)
       if (!promotionGuard || !message.includes(COSTLIER_EXCLUDED)) throw err
       return jsonResult({ models: [], refused: message, promotionGuard, ...(optimizerCache ? { optimizerCache } : {}) })

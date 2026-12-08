@@ -4334,7 +4334,8 @@
         "content_filter": "コンテンツフィルターで停止",
         "refusal": "拒否",
         "stop_sequence": "停止シーケンスに到達"
-      }
+      },
+      "notServed": "呼び出したモデルなし: {{cause}}"
     },
     "breakdown": {
       "label": "ランキングの基準",
@@ -4349,6 +4350,11 @@
       "loadFailed": "ランキングを読み込めませんでした ({{error}}): 値は不明です。",
       "empty": "この期間に呼び出しはありません。",
       "tokenRemoved": "削除されたトークン"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "プロバイダーの上限: 接続を一時停止中",
+      "no_models_available": "利用可能なモデルなし",
+      "all_models_excluded_by_policies": "ポリシーによりすべてのモデルを除外"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "プロバイダによって宣言された起点を復元",
         "retry-after": "プロバイダからの Retry-After",
         "backoff": "段階的な待機"
-      }
+      },
+      "exhaustedTitle": "利用可能なモデルなし: プロバイダーの上限",
+      "resetsAt": "リセット時刻",
+      "retryAfter": "クライアントに送信した Retry-After: {{seconds}} 秒",
+      "clientMessage": "クライアントへのメッセージ"
     }
   }
 }

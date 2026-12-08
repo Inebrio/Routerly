@@ -4373,7 +4373,8 @@
         "content_filter": "Fermata da un filtro di contenuto",
         "refusal": "Rifiutata",
         "stop_sequence": "Sequenza di stop raggiunta"
-      }
+      },
+      "notServed": "Nessun modello chiamato: {{cause}}"
     },
     "breakdown": {
       "label": "Classifica per",
@@ -4388,6 +4389,11 @@
       "loadFailed": "Impossibile leggere la classifica ({{error}}): i valori sono sconosciuti.",
       "empty": "Nessuna chiamata in questo periodo.",
       "tokenRemoved": "Token rimosso"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limite del fornitore: connessione in pausa",
+      "no_models_available": "Nessun modello disponibile",
+      "all_models_excluded_by_policies": "Tutti i modelli esclusi dalle policy"
     }
   },
   "cacheQuota": {
@@ -5863,7 +5869,11 @@
         "provider": "Ripristino dichiarato dal fornitore",
         "retry-after": "Retry-After del fornitore",
         "backoff": "Attesa progressiva"
-      }
+      },
+      "exhaustedTitle": "Nessun modello disponibile: limite del fornitore",
+      "resetsAt": "Ripristino",
+      "retryAfter": "Retry-After inviato al client: {{seconds}} s",
+      "clientMessage": "Messaggio al client"
     }
   }
 }

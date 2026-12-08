@@ -4334,7 +4334,8 @@
         "content_filter": "Stoppad av ett innehållsfilter",
         "refusal": "Avvisad",
         "stop_sequence": "Nådde en stoppsekvens"
-      }
+      },
+      "notServed": "Ingen modell anropad: {{cause}}"
     },
     "breakdown": {
       "label": "Rangordning efter",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Rangordningen kunde inte läsas ({{error}}): värdena är okända.",
       "empty": "Inga anrop i den här perioden.",
       "tokenRemoved": "Borttagen token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Leverantörens gräns: anslutningen pausad",
+      "no_models_available": "Ingen modell tillgänglig",
+      "all_models_excluded_by_policies": "Alla modeller uteslutna av policyerna"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Återställs enligt leverantören",
         "retry-after": "Retry-After från leverantören",
         "backoff": "Progressiv väntan"
-      }
+      },
+      "exhaustedTitle": "Ingen modell tillgänglig: leverantörens gräns",
+      "resetsAt": "Återställs kl.",
+      "retryAfter": "Retry-After skickat till klienten: {{seconds}} s",
+      "clientMessage": "Meddelande till klienten"
     }
   }
 }

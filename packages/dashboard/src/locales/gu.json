@@ -4334,7 +4334,8 @@
         "content_filter": "કન્ટેન્ટ ફિલ્ટરે અટકાવ્યું",
         "refusal": "નકારાયું",
         "stop_sequence": "સ્ટોપ સિક્વન્સ પર પહોંચ્યો"
-      }
+      },
+      "notServed": "કોઈ મોડેલ કૉલ થયું નથી: {{cause}}"
     },
     "breakdown": {
       "label": "આના આધારે ક્રમ",
@@ -4349,6 +4350,11 @@
       "loadFailed": "ક્રમ વાંચી શકાયો નથી ({{error}}): મૂલ્યો અજ્ઞાત છે.",
       "empty": "આ સમયગાળામાં કોઈ કૉલ નથી.",
       "tokenRemoved": "દૂર કરેલ ટોકન"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "પ્રદાતાની મર્યાદા: કનેક્શન થોભાવેલ",
+      "no_models_available": "કોઈ મોડેલ ઉપલબ્ધ નથી",
+      "all_models_excluded_by_policies": "નીતિઓએ બધા મોડેલ બાકાત કર્યા"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "પ્રોવાઈડર દ્વારા જાહેર કરેલ પુનઃસ્થાપન",
         "retry-after": "પ્રોવાઈડર દ્વારા Retry-After",
         "backoff": "પ્રગતિશીલ રાહ"
-      }
+      },
+      "exhaustedTitle": "કોઈ મોડેલ ઉપલબ્ધ નથી: પ્રદાતાની મર્યાદા",
+      "resetsAt": "રીસેટનો સમય",
+      "retryAfter": "ક્લાયન્ટને મોકલેલ Retry-After: {{seconds}} સે",
+      "clientMessage": "ક્લાયન્ટ માટે સંદેશ"
     }
   }
 }

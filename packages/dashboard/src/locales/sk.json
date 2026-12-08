@@ -4336,7 +4336,8 @@
         "content_filter": "Zastavené filtrom obsahu",
         "refusal": "Odmietnuté",
         "stop_sequence": "Dosiahnutá zastavovacia sekvencia"
-      }
+      },
+      "notServed": "Nebol volaný žiadny model: {{cause}}"
     },
     "breakdown": {
       "label": "Poradie podľa",
@@ -4351,6 +4352,11 @@
       "loadFailed": "Poradie sa nepodarilo načítať ({{error}}): hodnoty sú neznáme.",
       "empty": "V tomto období nie sú žiadne volania.",
       "tokenRemoved": "Odstránený token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Limit poskytovateľa: pripojenie pozastavené",
+      "no_models_available": "Žiadny model nie je k dispozícii",
+      "all_models_excluded_by_policies": "Všetky modely vylúčené pravidlami"
     }
   },
   "cacheQuota": {
@@ -5826,7 +5832,11 @@
         "provider": "Poskytovateľom deklarované",
         "retry-after": "Retry-After od poskytovateľa",
         "backoff": "Postupné čakanie"
-      }
+      },
+      "exhaustedTitle": "Žiadny model nie je k dispozícii: limit poskytovateľa",
+      "resetsAt": "Obnovenie o",
+      "retryAfter": "Retry-After odoslaný klientovi: {{seconds}} s",
+      "clientMessage": "Správa pre klienta"
     }
   }
 }

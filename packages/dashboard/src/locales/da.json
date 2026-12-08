@@ -4334,7 +4334,8 @@
         "content_filter": "Stoppet af et indholdsfilter",
         "refusal": "Afvist",
         "stop_sequence": "Nåede en stopsekvens"
-      }
+      },
+      "notServed": "Ingen model kaldt: {{cause}}"
     },
     "breakdown": {
       "label": "Rangering efter",
@@ -4349,6 +4350,11 @@
       "loadFailed": "Rangeringen kunne ikke læses ({{error}}): værdierne er ukendte.",
       "empty": "Ingen kald i denne periode.",
       "tokenRemoved": "Fjernet token"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "Udbyderens grænse: forbindelse sat på pause",
+      "no_models_available": "Ingen model tilgængelig",
+      "all_models_excluded_by_policies": "Alle modeller udelukket af politikkerne"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "Gendannet af udbyderen",
         "retry-after": "Retry-After fra udbyderen",
         "backoff": "Progressiv ventetid"
-      }
+      },
+      "exhaustedTitle": "Ingen model tilgængelig: udbyderens grænse",
+      "resetsAt": "Nulstilles kl.",
+      "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
+      "clientMessage": "Besked til klienten"
     }
   }
 }

@@ -5,7 +5,8 @@ import { readConfig } from '../config/loader.js';
 import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
 import type { LimitSnapshot } from '../budget/budget.js';
-import { filterAvailable, type ResilienceExclusion } from '../resilience/filter.js';
+import { filterAvailable, isDeclaredPause, type ResilienceExclusion } from '../resilience/filter.js';
+import { ProviderLimitPausedError, retryAfterSeconds, type PausedCandidate } from '../resilience/provider-pause.js';
 import type { CandidateModel } from './policies/types.js';
 import { contextPolicy } from './policies/context.js';
 import { cheapestPolicy } from './policies/cheapest.js';
@@ -333,11 +334,30 @@ export async function scoreCandidates(
   let resilienceExcluded: ResilienceExclusion[] = [];
   if (store) {
     const { available, excluded } = filterAvailable(candidates, store);
+    const before = candidates;
     candidates = available;
     resilienceExcluded = excluded;
     if (excluded.length > 0) {
       resilienceTraceEntry = te('router-request', 'resilience:excluded', { excluded });
       emit?.(resilienceTraceEntry);
+    }
+    // Every candidate is paused by a limit its provider declared (no last resort for those, ROUT-1089): nothing is called.
+    if (candidates.length === 0 && excluded.length > 0 && excluded.every(isDeclaredPause)) {
+      const connections = await readConfig('connections');
+      const paused: PausedCandidate[] = excluded.map(e => {
+        const model = before.find(c => c.model.id === e.modelId)?.model;
+        const connectionId = (model as { connectionId?: string } | undefined)?.connectionId;
+        return {
+          modelId: e.modelId,
+          connection: connections.find(x => x.id === connectionId)?.label ?? connectionId ?? model?.provider ?? e.modelId,
+          until: e.until!,
+          ...(e.limit?.window ? { window: e.limit.window } : {}),
+          origin: e.limit!.origin!,
+        };
+      });
+      const error = new ProviderLimitPausedError(paused);
+      emit?.(te('router-response', 'resilience:exhausted', { code: 'provider_limit_paused', paused, retryAfter: retryAfterSeconds(paused), message: error.message.slice('provider_limit_paused: '.length) }));
+      throw error;
     }
   }
 

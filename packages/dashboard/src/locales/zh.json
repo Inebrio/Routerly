@@ -4334,7 +4334,8 @@
         "content_filter": "被内容过滤器停止",
         "refusal": "已拒绝",
         "stop_sequence": "达到停止序列"
-      }
+      },
+      "notServed": "未调用任何模型：{{cause}}"
     },
     "breakdown": {
       "label": "排名依据",
@@ -4349,6 +4350,11 @@
       "loadFailed": "无法读取排名（{{error}}）：数值未知。",
       "empty": "此时段没有调用。",
       "tokenRemoved": "已移除的令牌"
+    },
+    "errorCodes": {
+      "provider_limit_paused": "提供商限额：连接已暂停",
+      "no_models_available": "无可用模型",
+      "all_models_excluded_by_policies": "所有模型均被策略排除"
     }
   },
   "cacheQuota": {
@@ -5824,7 +5830,11 @@
         "provider": "由提供商声明的来源",
         "retry-after": "来自提供商的 Retry-After",
         "backoff": "渐进式等待"
-      }
+      },
+      "exhaustedTitle": "无可用模型：提供商限额",
+      "resetsAt": "重置时间",
+      "retryAfter": "发送给客户端的 Retry-After：{{seconds}} 秒",
+      "clientMessage": "发给客户端的消息"
     }
   }
 }
