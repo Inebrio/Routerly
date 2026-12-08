@@ -1,6 +1,9 @@
 import { clearCopilotSessions } from '../provider/github-copilot.js'
 import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vitest'
 import Fastify from 'fastify'
+import { InMemoryResilienceStore } from '../resilience/store.js'
+import { setResilienceStore } from '../resilience/index.js'
+import { getProviderQuota, recordProviderQuota } from '../budget/provider-quota.js'
 
 vi.mock('../config/loader.js', () => {
   const readConfig = vi.fn()
@@ -851,6 +854,27 @@ describe('DELETE /api/connections/:id', () => {
     const res = await app.inject({ method: 'DELETE', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' } })
     await app.close()
     expect(res.statusCode).toBe(204)
+  })
+
+  it('takes the connection quota readings and declared pause with it (ROUT-1092)', async () => {
+    const app = await buildApp()
+    const store = new InMemoryResilienceStore()
+    setResilienceStore(store)
+    store.record({ level: 'connection', id: 'c1' }, { category: 'rate-limit', resetAt: Date.now() + 3_600_000, window: 'unified-7d', origin: 'provider' })
+    recordProviderQuota('c1', { 'anthropic-ratelimit-unified-7d-utilization': '1', 'anthropic-ratelimit-unified-7d-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [testUser]
+      if (type === 'roles') return [{ id: 'test-role', name: 'Test', permissions: ['connections:manage'] }]
+      if (type === 'connections') return [{ id: 'c1', providerId: 'anthropic', label: 'Main', credentials: {}, enabled: true }]
+      return []
+    })
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    const res = await app.inject({ method: 'DELETE', url: '/api/connections/c1', headers: { authorization: 'Bearer valid-jwt-token' } })
+    await app.close()
+    setResilienceStore(undefined)
+    expect(res.statusCode).toBe(204)
+    expect(store.snapshot().entries).toEqual([])
+    expect(getProviderQuota('c1').size).toBe(0)
   })
 
   it('returns 409 listing models when the connection is in use', async () => {
