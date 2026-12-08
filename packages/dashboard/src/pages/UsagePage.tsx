@@ -158,7 +158,7 @@ export function UsagePage() {
   }, []);
 
   useEffect(() => {
-    getRouters().then(setRouters).catch(console.error);
+    if (can('router:read')) getRouters().then(setRouters).catch(console.error);
     // ponytail: fetch stable model list once for filter options so the dropdown
     // does not collapse when a model filter is active (server-filtered records
     // would otherwise shrink the option list)
