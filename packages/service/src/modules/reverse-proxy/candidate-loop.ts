@@ -127,10 +127,14 @@ export async function runCandidateLoop<T>(
   onExhausted();
 }
 
-/** True when a candidate other than the current one has not been tried yet (loop order: weight, descending). */
-export function hasLaterCandidate(ctx: ProxyContext): boolean {
+/**
+ * True when something else can still answer this request: a model of the router not tried yet (loop
+ * order: weight, descending) or, under an Orchestrator, a later candidate Router (ROUT-947).
+ */
+export async function hasLaterCandidate(ctx: ProxyContext): Promise<boolean> {
   const ordered = [...(ctx.candidates ?? [])].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))
-  return ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1
+  if (ordered.findIndex((c) => c === ctx.attempt?.candidate) < ordered.length - 1) return true
+  return (await ctx.laterRouterAvailable?.()) ?? false
 }
 
 /**

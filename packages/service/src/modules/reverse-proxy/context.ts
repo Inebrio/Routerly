@@ -91,6 +91,16 @@ export interface ProxyContext {
    * plain Router.
    */
   orchestratorId?: string
+  /**
+   * Set by `forwardToRouter` on a candidate's view (ROUT-947): true when a later candidate Router of the
+   * Orchestrator can still be tried. Absent on a direct call. Read through `hasLaterCandidate`.
+   */
+  laterRouterAvailable?: () => Promise<boolean>
+  /**
+   * Set by the moderation fallback when the router refused with "switch model on moderation refusal" off
+   * (ROUT-947): the refusal is the answer, so an Orchestrator does not try its next candidate either.
+   */
+  refusalFinal?: true
   /** Internal: this routing pass found no destination satisfying the privacy requirements (never reaches a client or trace). */
   privacyBlocked?: boolean
   /** Set by routing.prepare when a passthrough exception rule picked the target; read into usage records. */

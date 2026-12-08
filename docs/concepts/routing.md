@@ -846,7 +846,7 @@ In both cases a refusal does not count against the model's health: it is not a f
 
 - The refused prompt **is sent to the substitute model**. Enable the setting only if that is acceptable for your data; the substitute is always one of the models already in the router, so it is already authorised for it.
 - Guardrails, PII handling and budgets apply again on the substitute, exactly as for any other candidate.
-- Orchestrators delegate to their candidate routers (each uses its own setting); a passthrough router has a single upstream, so the setting does not apply.
+- Orchestrators delegate to their candidate routers (each uses its own setting): with the setting off on the candidate that refused, its refusal is the answer and the orchestrator does not try its next candidate; with it on, the next candidate can answer once the refusing router has no substitute left. A passthrough router has a single upstream, so the setting does not apply.
 - The memory of recent refusals lives in the service process and is lost on restart.
 
 **Where it shows.** Each switch is recorded in the request trace as `router:moderation_fallback` (original model, substitute, reason) and in the [audit log](../dashboard/settings.md) as `proxy:moderation_fallback`. The cost of the request is attributed to the model that answered; the refused attempt of a stream is read to the end so its usage is still counted.
