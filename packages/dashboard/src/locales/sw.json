@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Hali",
-        "modePlaceholder": "Chagua hali",
         "modes": {
-          "always": "Daima",
-          "savings": "Akiba"
+          "always": "Usibadale modeli katika mazungumzo kamwe",
+          "savings": "Badilisha tu ikiwa akiba inashinda gharama"
         },
         "modeHint": {
           "none": "Chagua cha kufanya na modeli iliyohudumia mazungumzo.",
           "always": "Huweka mazungumzo kwenye modeli iliyoyahudumia muda wote akiba yake ni halali.",
-          "savings": "Hubadilisha modeli tu wakati akiba inayotarajiwa inalipia kuandika upya muktadha."
+          "savings": "Hubadili modeli tu wakati akiba inayotarajiwa inalipa upya kuandika muktadha; modeli zisizolipa hushuka chini ya orodha, hazitupwi kamwe."
         },
         "ttlMinutes": "Muda wa akiba (dakika)",
         "fullStrengthTokens": "Muktadha kwa nguvu kamili (tokeni)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} lazima iwe namba kamili.",
           "invalidMode": "Chagua mojawapo ya hali zilizoorodheshwa.",
           "modeRequired": "Chagua hali ili kuwasha sera."
+        },
+        "ttlMinutesHint": {
+          "always": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho.",
+          "savings": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho."
         }
       }
     },
@@ -4231,7 +4234,18 @@
         "cost": "Gharama ya mabadiliko",
         "reason": "Sababu",
         "reasonModelChange": "Mazungumzo yalihamia modeli nyingine ndani ya muda wa hifadhi.",
-        "unknown": "haipatikani"
+        "unknown": "haipatikani",
+        "pinReleased": "Shikio limeachiliwa",
+        "pinReleasedReasons": {
+          "limit": "Kikomo kimefikiwa",
+          "privacy": "Faragha",
+          "resilience": "Mtoaji anapoa au anashindwa",
+          "excluded_by_policy": "Imetupwa kwa sera",
+          "model_unavailable": "Modeli haipatikani tena",
+          "client_model": "Mteja aliomba modeli nyingine",
+          "demoted": "Imeshushwa na sera",
+          "upstream_failed": "Modeli iliyoshikiliwa imeshindwa"
+        }
       },
       "noPermission": "Huna ruhusa ya kuona miito."
     },

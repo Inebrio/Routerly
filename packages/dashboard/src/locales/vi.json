@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Chế độ",
-        "modePlaceholder": "Chọn một chế độ",
         "modes": {
-          "always": "Luôn luôn",
-          "savings": "Tiết kiệm"
+          "always": "Không bao giờ đổi mô hình trong cuộc trò chuyện",
+          "savings": "Chỉ đổi nếu khoản tiết kiệm vượt chi phí"
         },
         "modeHint": {
           "none": "Chọn cách xử lý mô hình đã phục vụ cuộc trò chuyện.",
           "always": "Giữ cuộc hội thoại ở mô hình đã phục vụ nó khi bộ nhớ đệm còn hiệu lực.",
-          "savings": "Chỉ đổi mô hình khi khoản tiết kiệm dự kiến bù được chi phí ghi lại ngữ cảnh."
+          "savings": "Chỉ đổi mô hình khi khoản tiết kiệm dự kiến trang trải chi phí viết lại ngữ cảnh; mô hình không trang trải được sẽ rơi xuống cuối danh sách, không bao giờ bị loại."
         },
         "ttlMinutes": "Thời hạn bộ nhớ đệm (phút)",
         "fullStrengthTokens": "Ngữ cảnh ở mức tối đa (token)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} phải là số nguyên.",
           "invalidMode": "Chọn một trong các chế độ được liệt kê.",
           "modeRequired": "Chọn một chế độ để bật chính sách."
+        },
+        "ttlMinutesHint": {
+          "always": "Mô hình được giữ bao lâu sau lần gọi cuối.",
+          "savings": "Mô hình được giữ bao lâu sau lần gọi cuối."
         }
       }
     },
@@ -4231,7 +4234,18 @@
         "cost": "Chi phí đổi",
         "reason": "Lý do",
         "reasonModelChange": "Cuộc trò chuyện đã chuyển sang mô hình khác trong thời gian lưu đệm.",
-        "unknown": "không có"
+        "unknown": "không có",
+        "pinReleased": "Đã nhả ràng buộc",
+        "pinReleasedReasons": {
+          "limit": "Đã đạt hạn mức",
+          "privacy": "Quyền riêng tư",
+          "resilience": "Nhà cung cấp đang hạ nhiệt hoặc lỗi",
+          "excluded_by_policy": "Bị loại theo chính sách",
+          "model_unavailable": "Mô hình không còn khả dụng",
+          "client_model": "Khách hàng yêu cầu mô hình khác",
+          "demoted": "Bị giảm cấp theo chính sách",
+          "upstream_failed": "Mô hình đang giữ đã lỗi"
+        }
       },
       "noPermission": "Bạn không có quyền xem các lệnh gọi."
     },

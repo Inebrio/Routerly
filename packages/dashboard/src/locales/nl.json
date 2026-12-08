@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Modus",
-        "modePlaceholder": "Kies een modus",
         "modes": {
-          "always": "Altijd",
-          "savings": "Besparing"
+          "always": "Nooit het model in het gesprek wijzigen",
+          "savings": "Alleen wijzigen als de besparing de kosten overtreft"
         },
         "modeHint": {
           "none": "Kies wat er gebeurt met het model dat het gesprek bediende.",
           "always": "Houdt het gesprek bij het model dat het bediende zolang de cache geldig is.",
-          "savings": "Wisselt alleen van model als de verwachte besparing het herschrijven van de context terugverdient."
+          "savings": "Wijzigt het model alleen wanneer de verwachte besparing het herschrijven van de context betaalt; modellen die dat niet betalen zakken naar onderen van de lijst, nooit uitgesloten."
         },
         "ttlMinutes": "Cacheduur (minuten)",
         "fullStrengthTokens": "Context bij volle sterkte (tokens)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} moet een geheel getal zijn.",
           "invalidMode": "Kies een van de vermelde modi.",
           "modeRequired": "Kies een modus om het beleid in te schakelen."
+        },
+        "ttlMinutesHint": {
+          "always": "Hoe lang het model wordt vastgehouden na het laatste gesprek.",
+          "savings": "Hoe lang het model wordt vastgehouden na het laatste gesprek."
         }
       }
     },
@@ -4231,7 +4234,18 @@
         "cost": "Kosten van de wijziging",
         "reason": "Reden",
         "reasonModelChange": "Het gesprek ging binnen de levensduur van de cache naar een ander model.",
-        "unknown": "n.v.t."
+        "unknown": "n.v.t.",
+        "pinReleased": "Vastgehouden opgeheven",
+        "pinReleasedReasons": {
+          "limit": "Limiet bereikt",
+          "privacy": "Privacy",
+          "resilience": "Aanbieder koelt af of faalt",
+          "excluded_by_policy": "Uitgesloten door beleid",
+          "model_unavailable": "Model niet meer beschikbaar",
+          "client_model": "Kliënt vroeg om een ander model",
+          "demoted": "Gedegradeerd door beleidsregels",
+          "upstream_failed": "Vastgehouden model mislukt"
+        }
       },
       "noPermission": "Je hebt geen toestemming om aanroepen te bekijken."
     },

@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Modus",
-        "modePlaceholder": "Modus wählen",
         "modes": {
-          "always": "Immer",
-          "savings": "Einsparung"
+          "always": "Das Modell in der Unterhaltung nie wechseln",
+          "savings": "Nur wechseln, wenn die Ersparnis die Kosten übersteigt"
         },
         "modeHint": {
           "none": "Wähle, was mit dem Modell geschehen soll, das die Unterhaltung bedient hat.",
           "always": "Hält die Unterhaltung beim Modell, das sie bedient hat, solange dessen Cache gültig ist.",
-          "savings": "Wechselt das Modell nur, wenn die erwartete Einsparung das Neuschreiben des Kontexts bezahlt."
+          "savings": "Wechselt das Modell nur, wenn die erwartete Einsparung das Neuschreiben des Kontexts bezahlt; Modelle, die es nicht bezahlen, rutschen ans Ende der Liste, werden aber nie ausgeschlossen."
         },
         "ttlMinutes": "Cache-Dauer (Minuten)",
         "fullStrengthTokens": "Kontext bei voller Stärke (Token)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} muss eine ganze Zahl sein.",
           "invalidMode": "Wähle einen der aufgeführten Modi.",
           "modeRequired": "Wählen Sie einen Modus, um die Richtlinie einzuschalten."
+        },
+        "ttlMinutesHint": {
+          "always": "Wie lange das Modell nach dem letzten Aufruf behalten wird.",
+          "savings": "Wie lange das Modell nach dem letzten Aufruf behalten wird."
         }
       }
     },
@@ -4231,7 +4234,18 @@
         "cost": "Kosten des Wechsels",
         "reason": "Grund",
         "reasonModelChange": "Die Unterhaltung wechselte innerhalb der Cache-Laufzeit auf ein anderes Modell.",
-        "unknown": "k. A."
+        "unknown": "k. A.",
+        "pinReleased": "Festhaltung aufgehoben",
+        "pinReleasedReasons": {
+          "limit": "Limit erreicht",
+          "privacy": "Privatsphäre",
+          "resilience": "Anbieter kühlt ab oder fällt aus",
+          "excluded_by_policy": "Durch Richtlinie ausgeschlossen",
+          "model_unavailable": "Modell nicht mehr verfügbar",
+          "client_model": "Client forderte ein anderes Modell an",
+          "demoted": "Durch Richtlinien herabgestuft",
+          "upstream_failed": "Festgehaltenes Modell fehlgeschlagen"
+        }
       },
       "noPermission": "Du hast keine Berechtigung, Aufrufe anzusehen."
     },

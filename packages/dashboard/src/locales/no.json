@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Modus",
-        "modePlaceholder": "Velg en modus",
         "modes": {
-          "always": "Alltid",
-          "savings": "Besparelse"
+          "always": "Aldri bytt modell i samtalen",
+          "savings": "Bytt kun hvis besparelsen overstiger kostnaden"
         },
         "modeHint": {
           "none": "Velg hva som skal skje med modellen som betjente samtalen.",
           "always": "Holder samtalen på modellen som betjente den så lenge hurtigbufferen er gyldig.",
-          "savings": "Bytter modell bare når den forventede besparelsen betaler for å skrive om konteksten."
+          "savings": "Bytter modell bare når den forventede besparelsen betaler omskrivingen av konteksten; modeller som ikke betaler den ryker til bunnen av listen, aldri ekskludert."
         },
         "ttlMinutes": "Hurtigbufferens varighet (minutter)",
         "fullStrengthTokens": "Kontekst ved full styrke (tokens)",
@@ -403,6 +402,10 @@
           "notAnInteger": "{{field}} må være et heltall.",
           "invalidMode": "Velg en av modusene i listen.",
           "modeRequired": "Velg en modus for å slå på policyen."
+        },
+        "ttlMinutesHint": {
+          "always": "Hvor lenge modellen beholdes etter det siste kallet.",
+          "savings": "Hvor lenge modellen beholdes etter det siste kallet."
         }
       }
     },
@@ -4231,7 +4234,18 @@
         "cost": "Kostnad for endringen",
         "reason": "Årsak",
         "reasonModelChange": "Samtalen gikk over til en annen modell innenfor hurtigbufferens levetid.",
-        "unknown": "ikke tilgjengelig"
+        "unknown": "ikke tilgjengelig",
+        "pinReleased": "Hold frigitt",
+        "pinReleasedReasons": {
+          "limit": "Grense nådd",
+          "privacy": "Personvern",
+          "resilience": "Leverandør kjøles ned eller feiler",
+          "excluded_by_policy": "Ekskludert av policy",
+          "model_unavailable": "Modell ikke lenger tilgjengelig",
+          "client_model": "Klienten ba om en annen modell",
+          "demoted": "Nedgradert av politikker",
+          "upstream_failed": "Holdt modell feilet"
+        }
       },
       "noPermission": "Du har ikke tillatelse til å se kall."
     },

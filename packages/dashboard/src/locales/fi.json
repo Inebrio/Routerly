@@ -382,15 +382,14 @@
       },
       "inertia": {
         "mode": "Tila",
-        "modePlaceholder": "Valitse tila",
         "modes": {
-          "always": "Aina",
-          "savings": "Säästö"
+          "always": "Älä vaihda mallia keskustelussa koskaan",
+          "savings": "Vaihda vain jos säästö ylittää kustannuksen"
         },
         "modeHint": {
           "none": "Valitse, mitä keskustelua palvelleelle mallille tehdään.",
           "always": "Pitää keskustelun mallissa, joka palveli sitä, niin kauan kuin sen välimuisti on voimassa.",
-          "savings": "Vaihtaa mallia vain, kun odotettu säästö kattaa kontekstin uudelleenkirjoittamisen."
+          "savings": "Vaihtaa mallin vain kun odotettu säästö kattaa kontekstin uudelleenkirjoittamisen; mallit jotka eivät kata sitä siirtyvät listan loppuun, eivät koskaan poisteta."
         },
         "ttlMinutes": "Välimuistin kesto (minuuttia)",
         "fullStrengthTokens": "Konteksti täydellä voimalla (tokenia)",
@@ -403,6 +402,10 @@
           "notAnInteger": "Kentän {{field}} on oltava kokonaisluku.",
           "invalidMode": "Valitse jokin luetelluista tiloista.",
           "modeRequired": "Valitse tila ottaaksesi käytännön käyttöön."
+        },
+        "ttlMinutesHint": {
+          "always": "Kuinka kauan mallia pidetään viimeisen kutsun jälkeen.",
+          "savings": "Kuinka kauan mallia pidetään viimeisen kutsun jälkeen."
         }
       }
     },
@@ -4231,7 +4234,18 @@
         "cost": "Vaihdon kustannus",
         "reason": "Syy",
         "reasonModelChange": "Keskustelu siirtyi toiseen malliin välimuistin voimassaoloaikana.",
-        "unknown": "ei saatavilla"
+        "unknown": "ei saatavilla",
+        "pinReleased": "Pito vapautettu",
+        "pinReleasedReasons": {
+          "limit": "Raja saavutettu",
+          "privacy": "Yksityisyys",
+          "resilience": "Palveluntarjoaja jäähtyy tai vioittuu",
+          "excluded_by_policy": "Käytännön mukaan suljettu",
+          "model_unavailable": "Malli ei ole enää saatavilla",
+          "client_model": "Asiakas pyysi toista mallia",
+          "demoted": "Asetusten heikentämä",
+          "upstream_failed": "Pidetty malli vioittui"
+        }
       },
       "noPermission": "Sinulla ei ole oikeutta nähdä kutsuja."
     },
