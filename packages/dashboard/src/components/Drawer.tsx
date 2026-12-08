@@ -38,7 +38,17 @@ export function Drawer({ label, title, onClose, footer, wide, children }: Props)
 
   return (
     <div className="drawer-overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={wide ? 'drawer drawer-wide' : 'drawer'} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={panel}>
+      <div className={wide ? 'drawer drawer-wide' : 'drawer'} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={panel}
+        onKeyDown={e => {
+          // Keep Tab inside the panel: the page behind is covered.
+          if (e.key !== 'Tab' || !panel.current) return;
+          const items = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+          const first = items[0], last = items[items.length - 1];
+          if (!first || !last) return;
+          const active = document.activeElement;
+          if (e.shiftKey && (active === first || active === panel.current)) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+        }}>
         <div className="drawer-header">
           <div className="drawer-title">{title}</div>
           <button type="button" className="btn-icon" onClick={onClose} aria-label={t('common.closePanel')} title={t('common.closePanel')}><X size={16} /></button>
