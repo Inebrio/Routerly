@@ -519,3 +519,21 @@ describe('ROUT-1298 call detail translated in every locale', () => {
     }
   });
 });
+
+// ROUT-1315: the manual token value field and the experiment token page are translated in every locale.
+describe('Token value texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const read = (f: string) => Object.fromEntries(flat(JSON.parse(readFileSync(join(dir, f), 'utf-8'))));
+  const en = Object.entries(read('en.json')).filter(([k]) => k.startsWith('tokenValue.') || k.startsWith('experiments.tokenCreate.'));
+  const vars = (s: string) => (s.match(/\{\{\w+\}\}/g) ?? []).sort().join();
+  it('covers the new keys', () => expect(en.length).toBe(20));
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    it(`${file.replace(/\.json$/, '')}: no text left in English, same placeholders`, () => {
+      const loc = read(file);
+      expect(en.filter(([k, v]) => loc[k] === v).map(([k]) => k)).toEqual([]);
+      expect(en.filter(([k, v]) => typeof loc[k] !== 'string' || vars(loc[k]!) !== vars(v)).map(([k]) => k)).toEqual([]);
+    });
+  }
+});

@@ -3714,6 +3714,13 @@
         "created": "Yaradıldı",
         "lastUsed": "Sonuncu istifadə"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Tokenlərə qayıt",
+      "title": "Yeni eksperiment tokeni",
+      "subtitle": "Tam token yalnız yaradıldıqdan sonra bir dəfə göstərilir — onu təhlükəsiz saxlayın.",
+      "createButton": "Token yarat",
+      "done": "Hazır"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Sıfırlanma vaxtı",
       "retryAfter": "Müştəriyə göndərilən Retry-After: {{seconds}} san",
       "clientMessage": "Müştəriyə mesaj"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Token dəyəri",
+    "generate": "Avtomatik yarat",
+    "manual": "Dəyər daxil et",
+    "label": "Dəyər",
+    "hint": "{{prefix}} ilə başlayır, sonra ən azı {{min}} simvol. İfşa olunduğu üçün ləğv edilmiş dəyəri təkrar istifadə etməyin.",
+    "show": "Dəyəri göstər",
+    "hide": "Dəyəri gizlət",
+    "issues": {
+      "token_invalid_chars": "Yalnız hərf, rəqəm, \"_\" və \"-\" istifadə edin: boşluq və ya başqa simvol olmasın.",
+      "token_prefix_required": "Dəyər \"{{prefix}}\" ilə başlamalıdır.",
+      "token_prefix_reserved": "Bu prefiks başqa giriş məlumatları üçün ayrılıb ({{prefixes}}).",
+      "token_too_short": "Çox qısadır: \"{{prefix}}\" sonra ən azı {{min}} simvol lazımdır.",
+      "token_too_long": "Çox uzundur: cəmi ən çox {{max}} simvol.",
+      "token_weak": "Çox proqnozlaşdırılandır: ən azı {{distinct}} fərqli simvol işlədin, ardıcıl {{run}} eyni və ya ardıcıl simvol olmasın və dəyər təsadüfi olsun.",
+      "token_taken": "Bu dəyər artıq istifadə olunur. Başqasını seçin.",
+      "validation_failed": "Dəyər etibarsızdır. Yoxlayıb yenidən cəhd edin."
     }
   }
 }

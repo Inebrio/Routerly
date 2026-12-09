@@ -3715,6 +3715,13 @@
         "created": "Creat",
         "lastUsed": "Utilizat ultima dată"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Înapoi la tokenuri",
+      "title": "Token nou pentru experiment",
+      "subtitle": "Tokenul complet este afișat doar o dată după creare — stochează-l în siguranță.",
+      "createButton": "Creează token",
+      "done": "Gata"
     }
   },
   "overview": {
@@ -6002,6 +6009,25 @@
       "resetsAt": "Resetare la",
       "retryAfter": "Retry-After trimis clientului: {{seconds}} s",
       "clientMessage": "Mesaj către client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Valoarea tokenului",
+    "generate": "Generează automat",
+    "manual": "Introdu o valoare",
+    "label": "Valoare",
+    "hint": "Începe cu {{prefix}}, apoi cel puțin {{min}} caractere. Nu refolosi o valoare revocată pentru că a fost expusă.",
+    "show": "Arată valoarea",
+    "hide": "Ascunde valoarea",
+    "issues": {
+      "token_invalid_chars": "Folosește doar litere, cifre, \"_\" și \"-\": fără spații sau alte simboluri.",
+      "token_prefix_required": "Valoarea trebuie să înceapă cu \"{{prefix}}\".",
+      "token_prefix_reserved": "Acest prefix este rezervat altor credențiale ({{prefixes}}).",
+      "token_too_short": "Prea scurtă: sunt necesare cel puțin {{min}} caractere după \"{{prefix}}\".",
+      "token_too_long": "Prea lungă: cel mult {{max}} caractere în total.",
+      "token_weak": "Prea previzibilă: folosește cel puțin {{distinct}} caractere diferite, fără {{run}} caractere identice sau consecutive la rând, și o valoare aleatorie.",
+      "token_taken": "Această valoare este deja folosită. Alege alta.",
+      "validation_failed": "Valoarea nu este validă. Verific-o și încearcă din nou."
     }
   }
 }

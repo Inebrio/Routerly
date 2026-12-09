@@ -3714,6 +3714,13 @@
         "created": "Ginawa",
         "lastUsed": "Huling ginamit"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Bumalik sa mga token",
+      "title": "Bagong token ng eksperimento",
+      "subtitle": "Ang buong token ay ipapakita lamang nang isang beses pagkatapos gawin — imbakin ito nang ligtas.",
+      "createButton": "Gumawa ng token",
+      "done": "Tapos"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Mare-reset sa",
       "retryAfter": "Retry-After na ipinadala sa client: {{seconds}} s",
       "clientMessage": "Mensahe sa client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Halaga ng token",
+    "generate": "Awtomatikong gumawa",
+    "manual": "Maglagay ng halaga",
+    "label": "Halaga",
+    "hint": "Nagsisimula sa {{prefix}}, kasunod ang hindi bababa sa {{min}} na character. Huwag gamitin muli ang halagang binawi dahil nalantad.",
+    "show": "Ipakita ang halaga",
+    "hide": "Itago ang halaga",
+    "issues": {
+      "token_invalid_chars": "Gumamit lang ng mga titik, numero, \"_\" at \"-\": walang espasyo o ibang simbolo.",
+      "token_prefix_required": "Dapat magsimula ang halaga sa \"{{prefix}}\".",
+      "token_prefix_reserved": "Nakalaan ang prefix na ito sa ibang kredensyal ({{prefixes}}).",
+      "token_too_short": "Masyadong maikli: kailangan ng hindi bababa sa {{min}} na character pagkatapos ng \"{{prefix}}\".",
+      "token_too_long": "Masyadong mahaba: hanggang {{max}} na character lang sa kabuuan.",
+      "token_weak": "Masyadong mahuhulaan: gumamit ng hindi bababa sa {{distinct}} na magkakaibang character, walang {{run}} magkakapareho o magkakasunod na character nang tuloy-tuloy, at random na halaga.",
+      "token_taken": "Ginagamit na ang halagang ito. Pumili ng iba.",
+      "validation_failed": "Hindi wasto ang halaga. Suriin ito at subukang muli."
     }
   }
 }
