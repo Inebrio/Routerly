@@ -1,7 +1,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
-import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
+import { AUXILIARY_FILTERS, AUXILIARY_KINDS, CALL_TYPES, REQUEST_TYPES, TIMELINE_EVENT_KINDS, auxiliaryKindLabel, isAuxiliaryFilter, optimizerLabel, requestTypeLabel, type AppliedCallConfig, type CallSummary, type ExperimentConfig, type AuxiliaryKind, type CacheTotals, type CacheSwitchStat, type CacheQuotaMetrics, type CacheQuotaSummary, type RequestType, type SavingsSummary, type TimelineEvent, type TimelineGroup, type UsageSeries, type InFlightRequest, type QuotaAlertStatus, type QuotaConsumptionResponse, type TokenTotals, USAGE_GROUP_BY, type UsageGroupBy, type UsageAggregateResponse, type UsageAggregateRow } from '@routerly/shared';
 import { api } from '../api.js';
 import { fmtUsd } from '../lib/fmt.js';
 import { callSummaryLines } from '../lib/call-summary.js';
@@ -125,6 +125,8 @@ interface UsageResponse {
     tokenId?: string;
     /** Experiment the call was routed by, when it came in on an experiment token. */
     experimentId?: string;
+    /** Variant that served it; absent when not recorded (older calls left with only the experiment's token). */
+    experimentVariantId?: string;
     modelId: string;
     inputTokens: number;
     outputTokens: number;
@@ -383,13 +385,20 @@ function printEmptyHints(period: string, router?: string): void {
   if (router) console.log(chalk.gray('Calls appear here after a client sends a request through this router: see `routerly clients list` to connect one.'));
 }
 
-/** Experiment names for `report calls` (ROUT-1304); a caller without `experiments:read` sees the ids. */
-async function experimentNames(): Promise<Map<string, string>> {
+/**
+ * Experiment and variant names for `report calls` (ROUT-1304, ROUT-1022). A variant is named as the dashboard
+ * badge does: its own name, else its router's. A caller without `experiments:read` sees the ids.
+ */
+async function experimentNames(): Promise<{ experiments: Map<string, string>; variants: Map<string, string> }> {
   try {
-    const experiments = await api<{ id: string; name: string }[]>('GET', '/api/experiments');
-    return new Map(experiments.map(e => [e.id, e.name]));
+    const list = await api<Pick<ExperimentConfig, 'id' | 'name' | 'variants'>[]>('GET', '/api/experiments');
+    const routers = list.some(e => e.variants.some(v => !v.name)) ? await routerNames() : new Map<string, string>();
+    return {
+      experiments: new Map(list.map(e => [e.id, e.name])),
+      variants: new Map(list.flatMap(e => e.variants.map(v => [v.id, v.name ?? routers.get(v.routerId) ?? v.id] as const))),
+    };
   } catch {
-    return new Map();
+    return { experiments: new Map(), variants: new Map() };
   }
 }
 
@@ -752,12 +761,12 @@ Examples:
           ]);
         }
 
-        const experiments = limited.some(r => r.experimentId) ? await experimentNames() : new Map<string, string>();
+        const { experiments, variants } = limited.some(r => r.experimentId) ? await experimentNames() : { experiments: new Map<string, string>(), variants: new Map<string, string>() };
         for (const r of limited) {
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
           table.push([
             new Date(r.timestamp).toLocaleString(),
-            [r.routerId.slice(0, 8), ...(r.experimentId ? [chalk.dim(`experiment ${experiments.get(r.experimentId) ?? r.experimentId}`)] : [])].join('\n'),
+            [r.routerId.slice(0, 8), ...(r.experimentId ? [chalk.dim(`experiment ${experiments.get(r.experimentId) ?? r.experimentId}, variant ${r.experimentVariantId ? variants.get(r.experimentVariantId) ?? r.experimentVariantId : 'not recorded'}`)] : [])].join('\n'),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
             [r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId, ...cacheSwitchLines(r.cacheSwitch)].join('\n'),

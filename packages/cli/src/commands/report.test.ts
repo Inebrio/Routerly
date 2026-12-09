@@ -637,7 +637,7 @@ describe('report calls', () => {
 
   it('adds a dimmed experiment line in the Router cell, named when /api/experiments answers (ROUT-1304)', async () => {
     const data = { ...usageFixture, records: [{ ...usageFixture.records[0], experimentId: 'exp-1234-5678', experimentVariantId: 'v-a' }, usageFixture.records[0]] };
-    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? [{ id: 'exp-1234-5678', name: 'Prompt A vs B' }] : data));
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? [{ id: 'exp-1234-5678', name: 'Prompt A vs B', variants: [] }] : data));
     const text = stripAnsi((await run('calls')).out.join('\n'));
     expect(text).toContain('experiment Prompt A vs B');
     expect(text.split('\n').filter((l) => l.includes('experiment '))).toHaveLength(1);
@@ -650,8 +650,27 @@ describe('report calls', () => {
       return data;
     });
     const { out, err } = await run('calls');
-    expect(stripAnsi(out.join('\n'))).toContain('experiment exp-1234');
+    expect(stripAnsi(out.join('\n'))).toContain('experiment exp-1234, variant v-a');
+    expect(mockApi.mock.calls.map((c) => c[1])).not.toContain('/api/routers');
     expect(err).toEqual([]);
+  });
+
+  it('names the variant next to the experiment: its own name, else its router, else not recorded (ROUT-1022)', async () => {
+    const base = usageFixture.records[0];
+    const data = { ...usageFixture, records: [
+      { ...base, experimentId: 'e1', experimentVariantId: 'v-a' },
+      { ...base, experimentId: 'e1', experimentVariantId: 'v-b' },
+      { ...base, experimentId: 'e1' },
+    ] };
+    mockApi.mockImplementation(async (_m: string, url: string) => {
+      if (url === '/api/experiments') return [{ id: 'e1', name: 'Prompt A vs B', variants: [{ id: 'v-a', routerId: 'rt-a', name: 'Arm A' }, { id: 'v-b', routerId: 'rt-b' }] }];
+      if (url === '/api/routers') return [{ id: 'rt-b', name: 'Router B' }];
+      return data;
+    });
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment Prompt A vs B, variant Arm A');
+    expect(text).toContain('experiment Prompt A vs B, variant Router B');
+    expect(text).toContain('experiment Prompt A vs B, variant not recorded');
   });
 
   it('does not read /api/experiments when no call of the page came from an experiment (ROUT-1304)', async () => {
