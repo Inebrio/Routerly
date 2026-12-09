@@ -2,7 +2,8 @@ import { QUOTA_RESERVE_DEFAULT_PERCENT, type QuotaWindowStatus } from '@routerly
 import type { PolicyFn } from './types.js';
 import { getConnectionQuotaWindows } from '../../budget/budget.js';
 import { readConfig } from '../../config/loader.js';
-import { averagePricePerMillion } from '../../../lib/cost.js';
+import { averagePricePerMillion, ratesFor } from '../../../lib/cost.js';
+import { estimateInputTokens } from '../request-content.js';
 
 /**
  * Policy: quota-reserve (ROUT-573)
@@ -17,7 +18,7 @@ import { averagePricePerMillion } from '../../../lib/cost.js';
  * its job. No window or a failed read = unknown quota: the candidate is untouched (ARCHITECTURE 5).
  * Every point is 0.5, so the policy abstains from the weighted mean; its only effect is `demotes`.
  */
-export const quotaReservePolicy: PolicyFn = async ({ candidates, config, routerId, log }) => {
+export const quotaReservePolicy: PolicyFn = async ({ request, candidates, config, routerId, log, at = new Date() }) => {
   const cfg = config as { reservePercent?: unknown } | undefined;
   const reserve = typeof cfg?.reservePercent === 'number' && Number.isFinite(cfg.reservePercent)
     ? Math.min(100, Math.max(0, cfg.reservePercent)) : QUOTA_RESERVE_DEFAULT_PERCENT;
@@ -46,17 +47,18 @@ export const quotaReservePolicy: PolicyFn = async ({ candidates, config, routerI
     return { model: c.model, tight: quota[i]!, share: shares[i]! };
   }));
 
-  const at = new Date();
+  const inputTokens = estimateInputTokens(request);
+  const priceOf = (cost: Parameters<typeof ratesFor>[0] | undefined) => averagePricePerMillion(cost ? ratesFor(cost, inputTokens, at) : undefined, at);
   const isDemoted = (r: Row) => !priority && r.share !== null && r.share < reserve;
   // Cheapest pay-per-use candidate: what the call costs when it moves off the quota.
-  const alt = rows.filter(r => r.tight === null).map(r => averagePricePerMillion(r.model.cost, at)).filter((v): v is number => v !== null);
+  const alt = rows.filter(r => r.tight === null).map(r => priceOf(r.model.cost)).filter((v): v is number => v !== null);
   const bestPay = alt.length ? Math.min(...alt) : null;
 
   const routing = rows.map(r => {
     const base = { model: r.model.id, point: 0.5 };
     if (!r.tight || r.share === null) return base;
     const demoted = isDemoted(r);
-    const own = averagePricePerMillion(r.model.cost, at);
+    const own = priceOf(r.model.cost);
     return {
       ...base,
       quota_source: r.tight.origin,

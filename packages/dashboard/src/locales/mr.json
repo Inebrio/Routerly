@@ -754,6 +754,7 @@
         "score": "स्कोअर",
         "confidence": "विश्वासार्हता",
         "comparedPrice": "तुलना केलेली किंमत",
+        "priceWindow": "दिवसाच्या वेळेनुसार किंमत",
         "priceFrom": "किंमतीचा स्रोत",
         "fromQuotaCost": "कनेक्शनचा समतुल्य खर्च",
         "fromModel": "मॉडेलची किंमत",

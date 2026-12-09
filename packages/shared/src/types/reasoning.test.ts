@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, ollamaThinkingLevels, type DetectedDefaults } from './reasoning.js';
+import { thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, ollamaThinkingLevels, effectiveReasoning, type DetectedDefaults } from './reasoning.js';
 
 const at = '2026-12-09T00:00:00.000Z';
 const notReasoning: DetectedDefaults = { thinking: false, source: 'ollama', at };
@@ -50,5 +50,31 @@ describe('reasoningSettingError', () => {
   it('accepts anything when nothing was detected (non-Ollama, never reached)', () => {
     expect(reasoningSettingError({ thinking: true, thinkingLevel: 'high' }, undefined, undefined)).toBeNull();
     expect(reasoningSettingError(undefined, { thinking: true }, notReasoning)).toBeNull();
+  });
+});
+
+const det_ = (thinking: boolean, levels?: DetectedDefaults['levels']): DetectedDefaults =>
+  ({ thinking, ...(levels ? { levels } : {}), source: 'ollama', at });
+
+describe('effectiveReasoning', () => {
+  it('detected not reasoning: unsupported, no levels', () => {
+    expect(effectiveReasoning({ detectedDefaults: det_(false) })).toMatchObject({ supported: false, levels: null, origin: 'detected', default: false, defaultLevel: null, storedIgnored: false });
+  });
+  it('detected with levels exposes them; without levels they stay undeclared', () => {
+    expect(effectiveReasoning({ detectedDefaults: det_(true, ['low', 'high']) })).toMatchObject({ supported: true, levels: ['low', 'high'], origin: 'detected' });
+    expect(effectiveReasoning({ detectedDefaults: det_(true) })).toMatchObject({ supported: true, levels: null, origin: 'detected' });
+  });
+  it('no detection: catalog value, else unknown', () => {
+    expect(effectiveReasoning({ catalogCapabilities: { thinking: true } })).toMatchObject({ supported: true, levels: null, origin: 'catalog', defaultOrigin: 'catalog' });
+    expect(effectiveReasoning({})).toMatchObject({ supported: null, levels: null, origin: 'unset', defaultOrigin: 'unset', default: false });
+  });
+  it('a manual pin sets defaultOrigin but never the support', () => {
+    expect(effectiveReasoning({ stored: { thinking: true, thinkingLevel: 'high' }, capabilitiesPinned: true }))
+      .toMatchObject({ supported: null, origin: 'unset', default: true, defaultLevel: 'high', defaultOrigin: 'manual', storedIgnored: false });
+  });
+  it('flags a stored value the detection excludes', () => {
+    expect(effectiveReasoning({ stored: { thinking: true }, detectedDefaults: det_(false) })).toMatchObject({ default: true, storedIgnored: true });
+    expect(effectiveReasoning({ stored: { thinkingLevel: 'high' }, detectedDefaults: det_(true, ['low']) })).toMatchObject({ defaultLevel: 'high', storedIgnored: true });
+    expect(effectiveReasoning({ stored: { thinkingLevel: 'low' }, detectedDefaults: det_(true, ['low']) }).storedIgnored).toBe(false);
   });
 });

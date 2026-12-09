@@ -1,4 +1,4 @@
-import { cacheTotals, USAGE_GROUP_BY, currentPrice } from '@routerly/shared'
+import { cacheTotals, effectiveReasoning, USAGE_GROUP_BY, currentPrice } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest, ExperimentConfig, McpManagementApi } from '@routerly/shared'
 import {
@@ -12,7 +12,7 @@ import {
 import { isModelRoutable, modelStatus, servingKind, SELECTABLE_KINDS, callConfigInactiveReason, activeCompactor, isDecisionModel, modelHasPromptCache, optimizerCacheMode, AUXILIARY_FILTERS, AUXILIARY_KINDS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared'
 import type { PromotionGuardTrace } from '@routerly/shared'
 import { COSTLIER_EXCLUDED } from '../../routing/promotion-guard.js'
-import type { EffectiveModel, ProviderConnection, RouterConfig } from '@routerly/shared'
+import type { EffectiveModel, ModelCapabilities, ProviderConnection, RouterConfig } from '@routerly/shared'
 import { listEffectiveModelsIncludingDisabled } from '../../provider/list-effective.js'
 import { applyProfiles, resolveRoutingProfile } from '../../routing/profiles/store.js'
 import { previewOptimizerCache } from '../../optimizers/prompt-cache.js'
@@ -63,7 +63,8 @@ import { knownCost, unknownTokenCalls, unpricedCalls } from '../../usage/timelin
 /** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
 
-const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
+// `stored` = the capabilities as saved (the effective model's are already clamped by the detection).
+const publicModel = (m: EffectiveModel, connections: ProviderConnection[], stored: ModelCapabilities | undefined = m.capabilities) => {
   // Quota models only (ROUT-1061): why, and the price the `cheapest` and `decision` policies read for them.
   const quota = resolveQuotaPrice(m, connections.find((c) => c.id === m.connectionId))
   return {
@@ -80,6 +81,14 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
     kind: servingKind({ id: m.upstreamModelId || m.id, capabilities: m.capabilities }),
     // Kept for older clients (ROUT-1105): same answer as kind === 'decision'.
     ...(isDecisionModel(m) ? { decision: true } : {}),
+    // Reasoning (ROUT-1324): what the upstream declares, and the one reading of it with the default set by hand.
+    ...(m.detectedDefaults ? { detected: m.detectedDefaults } : {}),
+    effective: effectiveReasoning({
+      stored,
+      detectedDefaults: m.detectedDefaults,
+      catalogCapabilities: m.catalogDefaults?.capabilities,
+      capabilitiesPinned: m.fieldOverrides?.capabilities === true,
+    }),
   }
 }
 
@@ -112,8 +121,9 @@ export const listModelsTool: McpToolEntry = {
     const { kind } = (input ?? {}) as { kind?: string }
     if (kind !== undefined && !(SELECTABLE_KINDS as readonly string[]).includes(kind)) return errorResult(`kind must be one of: ${SELECTABLE_KINDS.join(', ')}`)
     // read-only management listing: show disabled-connection models too
-    const [models, connections] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('connections')])
-    const listed = models.map((m) => publicModel(m, connections))
+    const [models, connections, instances] = await Promise.all([listEffectiveModelsIncludingDisabled(), readConfig('connections'), readConfig('instances')])
+    const stored = new Map(instances.map((i) => [i.id, i.capabilities]))
+    const listed = models.map((m) => publicModel(m, connections, stored.get(m.id)))
     return jsonResult(kind === undefined ? listed : listed.filter((m) => m.kind === kind))
   },
 }
@@ -126,7 +136,7 @@ export const listModelsTool: McpToolEntry = {
 export const getModelInstanceTool: McpToolEntry = {
   name: 'get_model',
   description:
-    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind, pricingSchedule and currentPrice when the model has a price).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind, pricingSchedule and currentPrice when the model has a price, and for reasoning detected and effective: supported, levels, default, defaultLevel, origin, defaultOrigin, storedIgnored).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string' } },
@@ -142,7 +152,8 @@ export const getModelInstanceTool: McpToolEntry = {
     const models = await listEffectiveModelsIncludingDisabled()
     const m = models.find((x) => x.id === id)
     if (!m) return errorResult(`Model not found: ${String(id)}`)
-    return jsonResult(publicModel(m, await readConfig('connections')))
+    const stored = (await readConfig('instances')).find((i) => i.id === m.id)?.capabilities
+    return jsonResult(publicModel(m, await readConfig('connections'), stored))
   },
 }
 

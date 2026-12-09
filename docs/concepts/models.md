@@ -149,6 +149,8 @@ The probe runs when an Ollama model is created (`POST /api/models`, `POST /api/i
 
 If Ollama cannot be reached, times out, refuses the key or does not know the model, nothing fails: the previous `detectedDefaults` stays, and the explicit sync reports the reason (`offline`, `timeout`, `unauthorized`, `not_found`, `bad_response`). When the first model of a connection finds the server down (`offline`, `timeout`, `unauthorized`), the other models of that connection are not called, so a stopped Ollama costs one timeout.
 
+`GET /api/models` and `GET /api/models/:id` show the answer as `detected` and, always, `effective` (`supported`, `levels`, `default`, `defaultLevel`, `origin`, `defaultOrigin`, `storedIgnored`). **Detect again** is `POST /api/models/:id/detect` (MCP `detect_model_reasoning`, permission `model:write`): it answers with the new value, or with the reason when Ollama does not answer. A manual default is set with `PUT /api/models/:id` (MCP `set_model_thinking`); a model Ollama declares as not reasoning refuses `thinking: true` and any level, and a level outside the detected `levels` is refused (`400 validation_failed`). A value saved before the detection and now excluded is kept, not applied (`storedIgnored`), and does not block other edits.
+
 The probe never turns reasoning on and never changes `capabilities` or `fieldOverrides`: detecting that a model *can* reason is not the choice to make it reason. The default stays manual:
 
 - `capabilities.thinking` — reasoning on or off by default (as before).
@@ -176,7 +178,7 @@ The kind is not a field of its own: it is read from the `embedding` and `decisio
 
 - CLI: `routerly model add|edit --kind chat|embedding|decision`, `routerly connections import <connection> <models...> --kind embedding`. `routerly model list --kind embedding` filters; the *Type* column and the *Kind* line of `model show` display it.
 - API: `kind` on `POST /api/models`, `PUT /api/models/:id`, `POST`/`PATCH /api/instances` and `POST /api/connections/:id/models/import` (one kind for every selected model). Details: [Management API](../api/management.md#model-kind).
-- MCP: `set_model_kind` and `set_model_price_schedule` (permission `model:write`); `list_models` and `get_model` answer `kind`; `test_model` (permission `model:read`) runs the same probe as **Test**, reports it and stores nothing.
+- MCP: `set_model_kind`, `set_model_thinking`, `detect_model_reasoning` and `set_model_price_schedule` (permission `model:write`); `list_models` and `get_model` answer `kind`, `detected`, `effective`, `pricingSchedule` and `currentPrice`; `test_model` (permission `model:read`) runs the same probe as **Test**, reports it and stores nothing.
 
 Rules:
 

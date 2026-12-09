@@ -754,6 +754,7 @@
         "score": "スコア",
         "confidence": "信頼度",
         "comparedPrice": "比較した価格",
+        "priceWindow": "時間帯別価格",
         "priceFrom": "価格の出どころ",
         "fromQuotaCost": "接続の換算コスト",
         "fromModel": "モデルの価格",

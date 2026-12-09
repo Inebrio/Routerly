@@ -754,6 +754,7 @@
         "score": "امتیاز",
         "confidence": "اطمینان",
         "comparedPrice": "قیمت مقایسه‌شده",
+        "priceWindow": "قیمت بر اساس ساعت روز",
         "priceFrom": "منبع قیمت",
         "fromQuotaCost": "هزینه معادل اتصال",
         "fromModel": "قیمت مدل",

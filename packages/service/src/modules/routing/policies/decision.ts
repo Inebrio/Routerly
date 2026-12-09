@@ -8,7 +8,7 @@
  * Both abstain when they cannot judge and never throw: an abstention scores nobody (empty routing, every candidate
  * `unscored` with the reason code), so the trace shows no point and the engine counts the policy as abstained (ROUT-995).
  */
-import { CALL_POLICY_DEFAULT_TIMEOUT_MS, DECISION_POLICY_MIN_CONFIDENCE, hasPrice, type DecisionPolicyConfig, type ModelConfig, type ProviderConnection, type RouterConfig } from '@routerly/shared';
+import { activeWindow, windowLabel, CALL_POLICY_DEFAULT_TIMEOUT_MS, DECISION_POLICY_MIN_CONFIDENCE, hasPrice, type DecisionPolicyConfig, type ModelConfig, type ProviderConnection, type RouterConfig } from '@routerly/shared';
 import { isUsableTier } from '../../../lib/cost.js';
 import { decisionPolicyConfigSchema } from '../../api/ranking-decision.js';
 import { readConfig } from '../../config/loader.js';
@@ -30,30 +30,33 @@ const NONE = 'none';
  * A quota model (ROUT-1049) states the equivalent price `cheapest` compares (`resolveQuotaPrice`): the 0 of a
  * subscription entry means "included in the plan", and a deciding model told "free" would always prefer it.
  */
-function describePrice(model: ModelConfig, connection: ProviderConnection | undefined): string {
-  const quota = resolveQuotaPrice(model, connection);
+function describePrice(model: ModelConfig, connection: ProviderConnection | undefined, at: Date): string {
+  const quota = resolveQuotaPrice(model, connection, at);
   if (quota !== null) {
     const price = quota.priceUnknown ? 'price unknown' : `equivalent price ${quota.pricePerMillion} USD per 1M tokens (input/output average)`;
     return `included in a subscription quota that every call consumes, ${price}`;
   }
   if (!hasPrice(model)) return 'price not tracked';
-  const { inputPerMillion, outputPerMillion, pricingTiers } = model.cost;
+  // The time-of-day window active at the request start replaces the base price and tiers (ROUT-1323).
+  const active = activeWindow(model.cost, at)?.window;
+  const { inputPerMillion, outputPerMillion, pricingTiers } = active ?? model.cost;
   const base = inputPerMillion === 0 && outputPerMillion === 0 ? 'free' : `input ${inputPerMillion} / output ${outputPerMillion} USD per 1M tokens`;
   const tiers = (pricingTiers ?? []).filter(isUsableTier).sort((a, b) => a.above - b.above)
     .map(t => `above ${t.above} tokens: ${t.inputPerMillion} / ${t.outputPerMillion}`);
-  return tiers.length ? `${base}, ${tiers.join(', ')}` : base;
+  const priced = tiers.length ? `${base}, ${tiers.join(', ')}` : base;
+  return active ? `${priced} (time-of-day window ${windowLabel(active)})` : priced;
 }
 
 const connectionIdOf = (model: ModelConfig): string | undefined => (model as ModelConfig & { connectionId?: string }).connectionId;
 
 /** What the deciding model knows of a candidate: facts already in the config plus the operator guidance. No credential or endpoint. */
-function describe({ model, prompt }: CandidateModel, connections: ProviderConnection[]): string {
+function describe({ model, prompt }: CandidateModel, connections: ProviderConnection[], at: Date): string {
   const caps = (['vision', 'tools', 'thinking'] as const).filter(k => model.capabilities?.[k]) as string[];
   if (model.contextWindow) caps.push(`context ${model.contextWindow} tokens`);
   return [
     `${model.name || model.id}: ${prompt ? `operator guidance "${prompt.slice(0, GUIDANCE_MAX_CHARS)}"` : 'no operator guidance'}`,
     `provider ${model.provider}`,
-    `price ${describePrice(model, connections.find(c => c.id === connectionIdOf(model)))}`,
+    `price ${describePrice(model, connections.find(c => c.id === connectionIdOf(model)), at)}`,
     ...(caps.length ? [`capabilities: ${caps.join(', ')}`] : []),
   ].join('; ');
 }
@@ -94,7 +97,7 @@ function requestState(request: PolicyInput['request'], auxiliary: PolicyInput['a
 async function judgeModels(input: PolicyInput, config: DecisionPolicyConfig): Promise<PolicyOutput> {
   const { request, candidates, routerId, token, traceId, privacy, emit, log } = input;
   const connections = candidates.some(c => connectionIdOf(c.model)) ? await readConfig('connections') : [];
-  const descriptions = candidates.map(c => describe(c, connections));
+  const descriptions = candidates.map(c => describe(c, connections, input.at ?? new Date()));
   const state = `${requestState(request, input.auxiliary)}\n\nCandidates:\n${descriptions.map((d, i) => `c${i} = ${d}`).join('\n')}`;
   const questions: Record<string, DecisionQuestion> = Object.fromEntries(descriptions.map((d, i) => [`s${i}`, {
     type: 'score' as const,

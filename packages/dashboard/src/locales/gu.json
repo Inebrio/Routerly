@@ -754,6 +754,7 @@
         "score": "સ્કોર",
         "confidence": "વિશ્વાસ",
         "comparedPrice": "સરખાવેલી કિંમત",
+        "priceWindow": "દિવસના સમય મુજબ કિંમત",
         "priceFrom": "કિંમતનો સ્રોત",
         "fromQuotaCost": "જોડાણનો સમકક્ષ ખર્ચ",
         "fromModel": "મોડેલની કિંમત",

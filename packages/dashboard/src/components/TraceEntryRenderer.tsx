@@ -293,7 +293,7 @@ function FallbackBox({ details: d }: { details: any }) {
 
 const PCT = (v: unknown) => `${Math.round(Number(v) * 100)}%`;
 
-const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider',
+const POLICY_DETAIL_KNOWN = new Set(['reason', 'window', 'expected', 'used', 'quota_source', 'stale', 'config_invalid', 'kind', 'score', 'confidence', 'intent', 'requestClass', 'classCalls', 'classErrorRate', 'costFrom', 'pricePerMillion', 'priceProvider', 'priceWindow', 'avgCostPerMillion',
   'cachedModel', 'cacheAgeSeconds', 'ttlSeconds', 'contextTokens', 'strength', 'unpaidRewrite', 'rewriteCost', 'expectedSaving', 'switchWorthwhile']);
 /** Row fields that are not facts: the score itself. */
 const POLICY_ROW_OWN = new Set(['model', 'point', 'contribution', 'priceUnknown', 'detail']);
@@ -331,9 +331,10 @@ function PolicyDetailFacts({ detail }: { detail: Record<string, unknown> }) {
     if (detail.classCalls != null) items.push([d('toolCalls'), String(detail.classCalls)]);
     if (detail.classErrorRate != null) items.push([d('toolErrorRate'), PCT(detail.classErrorRate)]);
   }
-  // Cheapest on a quota model (ROUT-1061): the equivalent price it compared and where it comes from.
+  // Cheapest (ROUT-1061, ROUT-1323): the price it compared, the time-of-day window it came from and, on a quota model, its source.
+  if (detail.pricePerMillion != null) items.push([d('comparedPrice'), t('common.trace.promotionGuard.perMillion', { price: formatBudgetUsd(Number(detail.pricePerMillion)) })]);
+  if (detail.priceWindow != null) items.push([d('priceWindow'), String(detail.priceWindow)]);
   if (detail.costFrom != null) {
-    if (detail.pricePerMillion != null) items.push([d('comparedPrice'), t('common.trace.promotionGuard.perMillion', { price: formatBudgetUsd(Number(detail.pricePerMillion)) })]);
     items.push([d('priceFrom'), detail.costFrom === 'quotaCost' ? d('fromQuotaCost')
       : detail.priceProvider != null ? t('common.trace.policyDetail.fromProvider', { provider: String(detail.priceProvider) }) : d('fromModel')]);
   }
