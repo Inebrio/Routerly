@@ -22,9 +22,28 @@ export class KdfBusyError extends Error {
   constructor() { super('config_transfer_busy'); }
 }
 
-/** A decryption that failed: wrong passphrase, changed header or ciphertext, unknown parameters. One cause for all. */
+/** A decryption that failed: wrong passphrase, changed header or ciphertext. One cause for both. */
 export class SecretsDecryptError extends Error {
   constructor() { super('secrets_decrypt_failed'); }
+}
+
+/** The file asks for a KDF or cipher this version does not run, or a cost beyond `KDF_LIMITS`: unsupported, not a wrong passphrase. */
+export class KdfParamsError extends Error {
+  constructor() { super('kdf_params_unsupported'); }
+}
+
+/** What an imported file may ask of scrypt (the file is untrusted): 128 * N * r stays within MAXMEM. */
+export const KDF_LIMITS = { maxN: 2 ** 20, maxR: 16, maxP: 4, saltBytes: [16, 64] } as const;
+
+function assertKdfParams(s: ConfigExportSecrets): void {
+  const { N, r, p, salt } = s.kdf ?? ({} as Partial<ConfigExportSecrets['kdf']>);
+  const ints = [N, r, p].every(v => Number.isInteger(v));
+  const saltLen = typeof salt === 'string' ? Buffer.from(salt, 'base64').length : -1;
+  if (s.kdf?.name !== 'scrypt' || s.cipher?.name !== 'aes-256-gcm' || !ints
+    || N! < 2 || N! > KDF_LIMITS.maxN || (N! & (N! - 1)) !== 0 || r! < 1 || r! > KDF_LIMITS.maxR || p! < 1 || p! > KDF_LIMITS.maxP
+    || saltLen < KDF_LIMITS.saltBytes[0] || saltLen > KDF_LIMITS.saltBytes[1]) {
+    throw new KdfParamsError();
+  }
 }
 
 let tail: Promise<void> = Promise.resolve();
@@ -87,15 +106,15 @@ export async function sealSecrets(
   };
 }
 
-/** Decrypts `doc.secrets` (for the import). Any failure is a `SecretsDecryptError`; a busy slot is a `KdfBusyError`. */
+/**
+ * Decrypts `doc.secrets` (for the import). Parameters this version does not run are a `KdfParamsError`, checked
+ * before any derivation; every other failure is a `SecretsDecryptError`; a busy slot is a `KdfBusyError`.
+ */
 export async function openSecrets(doc: ConfigExportDocument, passphrase: string, waitMs?: number): Promise<ConfigExportSecretPayload> {
   const s = doc.secrets;
-  if (!s || s.kdf?.name !== 'scrypt' || s.cipher?.name !== 'aes-256-gcm') throw new SecretsDecryptError();
-  // The file is untrusted: bound the cost it may ask for (N up to 2^20, r up to 32, p up to 16).
+  if (!s || typeof s !== 'object') throw new KdfParamsError();
+  assertKdfParams(s);
   const { N, r, p } = s.kdf;
-  if (![N, r, p].every(Number.isInteger) || N < 2 || N > 2 ** 20 || (N & (N - 1)) !== 0 || r < 1 || r > 32 || p < 1 || p > 16) {
-    throw new SecretsDecryptError();
-  }
   if (typeof s.kdf.salt !== 'string' || typeof s.cipher.iv !== 'string' || typeof s.cipher.tag !== 'string' || typeof s.data !== 'string') {
     throw new SecretsDecryptError();
   }
