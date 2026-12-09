@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
 import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
-import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind } from '@routerly/shared';
+import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind, isSubscriptionModel } from '@routerly/shared';
 import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -46,7 +46,6 @@ type ProviderModel = {
 // ── Constants ──────────────────────────────────────────────────────────────────
 // Label keys (translated at render time via t()) — reuses the identical option
 // sets already defined under routers.token.edit.* for limit metric/period/unit.
-const SUBSCRIPTION_PROVIDERS = ['anthropic-oauth', 'openai-oauth', 'github-copilot'];
 const PROVIDER_LABEL_KEYS: Partial<Record<string, string>> = {
   'anthropic-oauth': 'models.form.providerLabels.anthropicOauth',
   'openai-oauth': 'models.form.providerLabels.openaiOauth',
@@ -1226,7 +1225,7 @@ export function ModelFormPage() {
               </div>
             </div>
 
-            {SUBSCRIPTION_PROVIDERS.includes(form.provider) && !Number(form.inputPerMillion) && !Number(form.outputPerMillion) && <p className="section-desc">{t('models.form.pricing.subscriptionHint')}</p>}
+            {isSubscriptionModel({ provider: form.provider, cost: { inputPerMillion: Number(form.inputPerMillion), outputPerMillion: Number(form.outputPerMillion), cachePerMillion: Number(form.cachePerMillion), cacheWritePerMillion: Number(form.cacheWritePerMillion) } }) && tierRows.every(r => !Number(r.input) && !Number(r.output) && !Number(r.cache)) && <p className="section-desc">{t('models.form.pricing.subscriptionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cacheWritePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cacheWritePerMillion" /></label>

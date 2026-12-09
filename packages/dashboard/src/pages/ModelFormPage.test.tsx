@@ -4402,3 +4402,28 @@ describe('ModelFormPage — Ollama reasoning (ROUT-1329)', () => {
     expect((screen.getByRole('radio', { name: 'None' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe('ModelFormPage — subscription price hint (ROUT-1148)', () => {
+  const HINT = /A price other than 0 makes the calls count/;
+
+  it('shows the hint for a subscription provider model priced 0', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'anthropic-oauth/claude-x', provider: 'anthropic-oauth', cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
+    renderPage('/dashboard/models/anthropic-oauth%2Fclaude-x');
+    expect(await screen.findByText(HINT)).toBeTruthy();
+  });
+
+  it('hides the hint when any price is above 0, cache included (same rule as the service)', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ id: 'anthropic-oauth/claude-x', provider: 'anthropic-oauth', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: 0.3 } })]);
+    renderPage('/dashboard/models/anthropic-oauth%2Fclaude-x');
+    await screen.findByRole('heading', { name: /Edit model/ });
+    await waitFor(() => expect((screen.getAllByRole('combobox')[0] as HTMLSelectElement).value).toBe('anthropic-oauth'));
+    expect(screen.queryByText(HINT)).toBeNull();
+  });
+
+  it('hides the hint for a pay-per-use provider priced 0', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ cost: { inputPerMillion: 0, outputPerMillion: 0 } })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await screen.findByRole('heading', { name: /Edit model/ });
+    expect(screen.queryByText(HINT)).toBeNull();
+  });
+});
