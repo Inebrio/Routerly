@@ -57,6 +57,8 @@ export interface PolicyInput {
   inertia?: { config: unknown };
   /** Effective privacy requirements of the call (router + profile + orchestrator); present only when active. Policies that send content to a model must honour them. */
   privacy?: PrivacyRequirements;
+  /** Start of the request (ROUT-1323): every policy prices models at the time-of-day window active then. Absent = now. */
+  at?: Date;
 }
 
 /** Output standard restituito da ogni policy */

@@ -754,6 +754,7 @@
         "score": "اسکور",
         "confidence": "اعتماد",
         "comparedPrice": "موازنہ شدہ قیمت",
+        "priceWindow": "دن کے وقت کے مطابق قیمت",
         "priceFrom": "قیمت کا ماخذ",
         "fromQuotaCost": "کنکشن کی مساوی لاگت",
         "fromModel": "ماڈل کی قیمت",

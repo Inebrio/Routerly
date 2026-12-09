@@ -754,6 +754,7 @@
         "score": "Puntuación",
         "confidence": "Confianza",
         "comparedPrice": "Precio comparado",
+        "priceWindow": "Precio por franja horaria",
         "priceFrom": "Origen del precio",
         "fromQuotaCost": "coste equivalente de la conexión",
         "fromModel": "precio del modelo",

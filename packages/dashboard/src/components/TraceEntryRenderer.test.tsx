@@ -2615,3 +2615,20 @@ describe('errorCodeLabel (ROUT-1089)', () => {
     expect(errorCodeLabel(i18n.t, '429 Too many requests')).toBe('429 Too many requests');
   });
 });
+
+describe('policy:result:cheapest with time-of-day prices (ROUT-1323)', () => {
+  it('shows the price compared and the active window, never the raw keys; no window row without one', () => {
+    render(<TraceEntryRenderer entry={{ message: 'policy:result:cheapest', details: { type: 'cheapest', weight: 1, routing: [
+      { model: 'ds', point: 1, contribution: 1, avgCostPerMillion: 1.32, detail: { pricePerMillion: 1.32, priceWindow: 'off-peak' } },
+      { model: 'hk', point: 0.88, contribution: 0.88, avgCostPerMillion: 1.5, detail: { pricePerMillion: 1.5 } },
+    ] } }} />);
+    const rows = screen.getAllByTestId('policy-result-row').map(r => r.textContent ?? '');
+    expect(rows[0]).toContain('Price compared');
+    expect(rows[0]).toContain('$1.32');
+    expect(rows[0]).toContain('Time-of-day price');
+    expect(rows[0]).toContain('off-peak');
+    expect(rows[1]).toContain('$1.5');
+    expect(rows[1]).not.toContain('Time-of-day price');
+    expect(rows.join()).not.toMatch(/avgCostPerMillion|pricePerMillion|priceWindow/);
+  });
+});

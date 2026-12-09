@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confidence",
         "comparedPrice": "Inihambing na presyo",
+        "priceWindow": "Presyo ayon sa oras ng araw",
         "priceFrom": "Pinagmulan ng presyo",
         "fromQuotaCost": "katumbas na gastos ng koneksyon",
         "fromModel": "presyo ng modelo",

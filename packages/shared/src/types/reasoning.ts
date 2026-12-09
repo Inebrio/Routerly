@@ -76,3 +76,58 @@ export function reasoningSettingError(
   }
   return null;
 }
+
+/** Where the support answer (`supported`, `levels`) comes from: the probe, the catalog, or nowhere. */
+export type ReasoningOrigin = 'detected' | 'catalog' | 'unset';
+/** Where the default (`default`, `defaultLevel`) comes from: pinned by the operator, the catalog, or not declared. */
+export type ReasoningDefaultOrigin = 'manual' | 'catalog' | 'unset';
+
+/** What a model offers for reasoning and what it defaults to (ROUT-1324); shared by the API, MCP, CLI and dashboard. */
+export interface EffectiveReasoning {
+  /** Whether the model reasons: detected, else the catalog, else `null` (unknown). The operator never decides it. */
+  supported: boolean | null;
+  /** The levels the model offers; `null` = not declared (on/off or unknown, never guessed). */
+  levels: ThinkingLevel[] | null;
+  origin: ReasoningOrigin;
+  /** Stored `capabilities.thinking === true`: an absent value is off, nothing is on by a hidden default. */
+  default: boolean;
+  defaultLevel: ThinkingLevel | null;
+  defaultOrigin: ReasoningDefaultOrigin;
+  /** The stored default is excluded by the detection, so the runtime clamp drops it (same predicates). */
+  storedIgnored: boolean;
+}
+
+/**
+ * `stored` = the capabilities as saved on the instance (before the runtime clamp), the other fields are the
+ * instance's own. One rule for every surface, built on the same predicates as the clamp and the write rule.
+ */
+export function effectiveReasoning(input: {
+  stored?: ModelCapabilities | undefined;
+  detectedDefaults?: DetectedDefaults | undefined;
+  catalogCapabilities?: ModelCapabilities | undefined;
+  capabilitiesPinned?: boolean | undefined;
+}): EffectiveReasoning {
+  const { stored, detectedDefaults: detected, catalogCapabilities: catalog } = input;
+  let supported: boolean | null = null;
+  let levels: ThinkingLevel[] | null = null;
+  let origin: ReasoningOrigin = 'unset';
+  if (detected) {
+    supported = detected.thinking;
+    levels = detected.thinking && detected.levels ? [...detected.levels] : null;
+    origin = 'detected';
+  } else if (catalog?.thinking !== undefined) {
+    supported = catalog.thinking;
+    origin = 'catalog';
+  }
+  const level = stored?.thinkingLevel;
+  return {
+    supported,
+    levels,
+    origin,
+    default: stored?.thinking === true,
+    defaultLevel: level ?? null,
+    defaultOrigin: input.capabilitiesPinned ? 'manual' : catalog ? 'catalog' : 'unset',
+    storedIgnored: (stored?.thinking === true && !thinkingAllowed(detected))
+      || (level !== undefined && !thinkingLevelAllowed(level, detected)),
+  };
+}

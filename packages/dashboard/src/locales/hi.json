@@ -754,6 +754,7 @@
         "score": "स्कोर",
         "confidence": "विश्वास",
         "comparedPrice": "तुलना की गई कीमत",
+        "priceWindow": "दिन के समय के अनुसार मूल्य",
         "priceFrom": "कीमत का स्रोत",
         "fromQuotaCost": "कनेक्शन की समतुल्य लागत",
         "fromModel": "मॉडल की कीमत",

@@ -754,6 +754,7 @@
         "score": "Резултат",
         "confidence": "Увереност",
         "comparedPrice": "Сравнена цена",
+        "priceWindow": "Цена според часа",
         "priceFrom": "Източник на цената",
         "fromQuotaCost": "еквивалентна цена на връзката",
         "fromModel": "цена на модела",

@@ -29,7 +29,7 @@ import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
+import { effectiveReasoning, supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -53,7 +53,7 @@ import { deleteInstances, findModelUsages } from './instance-delete.js';
 
 const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
-import { isOllamaProvider, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
+import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
 import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
@@ -356,17 +356,27 @@ function pinKind(overrides: Partial<Record<CatalogField, boolean>> | undefined, 
 const MODEL_SAFE_FIELDS = [
   'id', 'name', 'provider', 'connectionId', 'endpoint', 'upstreamModelId',
   'cost', 'contextWindow', 'limits', 'globalThresholds', 'capabilities', 'timeout',
-  'fieldOverrides', 'catalogDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance', 'connectionEnabled',
+  'fieldOverrides', 'catalogDefaults', 'detectedDefaults', 'privacy', 'effectivePrivacy', 'enabled', 'source', 'isNew', 'unavailable', 'unavailableBy', 'orphan', 'conformance', 'connectionEnabled',
   // Non-secret connection config fields (identifiers/region/resource names, not credentials)
   'awsAccessKeyId', 'awsRegion', 'azureResourceName', 'azureDeploymentId', 'azureApiVersion',
   'vertexProjectId', 'vertexLocation',
 ] as const satisfies readonly (keyof EffectiveModel)[];
 
-function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
+/** `stored` = the instance's capabilities before the runtime clamp (the effective model's are already clamped). */
+function redactModelSecrets(model: EffectiveModel, stored: ModelCapabilities | undefined = model.capabilities): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const f of MODEL_SAFE_FIELDS) {
     if (model[f] !== undefined) out[f] = model[f];
   }
+  // What the upstream declares about reasoning (ROUT-1324): `detected` is the probe's answer, `effective` the one shared reading of it.
+  delete out['detectedDefaults'];
+  if (model.detectedDefaults !== undefined) out['detected'] = model.detectedDefaults;
+  out['effective'] = effectiveReasoning({
+    stored,
+    detectedDefaults: model.detectedDefaults,
+    catalogCapabilities: model.catalogDefaults?.capabilities,
+    capabilitiesPinned: model.fieldOverrides?.capabilities === true,
+  });
   out['enabled'] = model.enabled !== false;
   // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
   out['capabilities'] = model.capabilities ?? null;
@@ -1182,7 +1192,49 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const orphans = await listOrphanModels();
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
     const all = [...models, ...orphans];
-    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(redactModelSecrets));
+    const stored = new Map((await readConfig('instances')).map(i => [i.id, i.capabilities]));
+    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(m => redactModelSecrets(m, stored.get(m.id))));
+  });
+
+  // One model, same shape as the list entry (ROUT-1324). An orphan is shown too, like in the list.
+  fastify.get<{ Params: { id: string } }>('/api/models/:id', async (req, reply) => {
+    if (!requirePerm(req, 'model:read', reply)) return;
+    const model = (await loadEffectiveModel(req.params.id)) ?? (await listOrphanModels()).find(m => m.id === req.params.id);
+    if (!model) return reply.status(404).send({ error: 'Not found' });
+    const stored = (await readConfig('instances')).find(i => i.id === req.params.id)?.capabilities;
+    return reply.send(redactModelSecrets(model, stored));
+  });
+
+  // Runs the Ollama reasoning probe again for one model (ROUT-1324). Writes `detectedDefaults` only, never the capabilities.
+  fastify.post<{ Params: { id: string } }>('/api/models/:id/detect', async (req, reply) => {
+    if (!requirePerm(req, 'model:write', reply)) return;
+    const id = req.params.id;
+    const instance = (await readConfig('instances')).find(i => i.id === id);
+    if (!instance) return reply.status(404).send({ error: 'Not found' });
+    const connection = (await readConfig('connections')).find(c => c.id === instance.connectionId);
+    if (!connection) return reply.status(409).send({ error: ORPHAN_MESSAGE });
+    if (!isOllamaProvider(connection.providerId)) {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Reasoning detection is available for Ollama models only', fields: [{ path: 'id', message: 'not an Ollama model' }] });
+    }
+    if (connection.enabled === false) return reply.status(409).send({ error: 'The connection of this model is disabled: enable it to probe the model' });
+    const summary = await refreshDetectedReasoning({ modelIds: [id] });
+    const failure = summary.failed.find(f => f.modelId === id);
+    if (failure) {
+      audit(req, 'model:detect', 'error', { id, reason: failure.reason });
+      return reply.status(502).send({ error: 'detect_failed', reason: failure.reason, message: `Ollama did not answer the reasoning probe (${failure.reason}); the previous detected value is kept` });
+    }
+    const updated = (await readConfig('instances')).find(i => i.id === id) ?? instance;
+    audit(req, 'model:detect', 'success', { id, changed: summary.detected.includes(id) });
+    return reply.send({
+      changed: summary.detected.includes(id),
+      detected: updated.detectedDefaults ?? null,
+      effective: effectiveReasoning({
+        stored: updated.capabilities,
+        detectedDefaults: updated.detectedDefaults,
+        catalogCapabilities: updated.catalogDefaults?.capabilities,
+        capabilitiesPinned: updated.fieldOverrides?.capabilities === true,
+      }),
+    });
   });
 
   // Bulk enable/disable. Acting on a model clears its `isNew` mark. All-or-nothing: one unknown id writes nothing.
@@ -1206,7 +1258,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const connections = new Map((await readConfig('connections')).map(c => [c.id, c]));
     const models = updated.filter(i => target.has(i.id) && connections.has(i.connectionId))
       .map(i => resolveEffectiveModel(i, connections.get(i.connectionId)!));
-    return reply.send({ models: models.map(redactModelSecrets) });
+    const stored = new Map(updated.map(i => [i.id, i.capabilities]));
+    return reply.send({ models: models.map(m => redactModelSecrets(m, stored.get(m.id))) });
   });
 
   fastify.post<{
@@ -1370,7 +1423,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
-    return reply.status(201).send(redactModelSecrets(effective));
+    return reply.status(201).send(redactModelSecrets(effective, instance.capabilities));
   });
 
   fastify.put<{
@@ -1643,7 +1696,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // A new kind on a model in use is saved, and the routers, profiles and experiments that use it are named (ROUT-1106).
     const usages = instanceKind(existing, existingConn?.providerId) !== instanceKind(instance, provider) ? await findModelUsages([...new Set([req.params.id, newId])]) : [];
     const warnings = usages.length ? [{ code: 'kind_changed_in_use', message: `The model is used by: ${[...new Set(usages.map(u => u.name))].join(', ')}`, usages }] : undefined;
-    return reply.send({ ...redactModelSecrets(effective), ...(warnings ? { warnings } : {}) });
+    return reply.send({ ...redactModelSecrets(effective, instance.capabilities), ...(warnings ? { warnings } : {}) });
   });
 
   fastify.get<{ Params: { id: string } }>('/api/models/:id/apikey', async (req, reply) => {

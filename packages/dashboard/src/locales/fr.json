@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confiance",
         "comparedPrice": "Prix comparé",
+        "priceWindow": "Prix selon la plage horaire",
         "priceFrom": "Origine du prix",
         "fromQuotaCost": "coût équivalent de la connexion",
         "fromModel": "prix du modèle",

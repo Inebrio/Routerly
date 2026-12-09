@@ -122,6 +122,8 @@ The routing trace records the algorithm used: `router:profile` carries
 
 Selects the model with the lowest estimated cost for the current request. Estimation is based on registered pricing and the input token count. Output tokens are estimated at a configurable multiplier.
 
+**Price at the time of the request.** The price compared is the average of the input and output price that would bill the call: the [time-of-day price window](models.md#price-windows) active when the request starts (one instant for the whole ranking), then the pricing tier reached by the estimated input size (about 4 characters per token), else the base price. Outside every window the base price applies. Every row of the trace shows the price compared and, when a window is active, its name (`detail.pricePerMillion`, `detail.priceWindow`; in the call detail: *Price compared* and *Time-of-day price*). `quota-reserve`, `inertia`, the promotion ceiling and the price the [`decision`](#decision) policy describes use the same instant.
+
 **A price of 0 is free; a price that is not configured is unknown.** A model whose price is explicitly 0 (for example a local Ollama model) costs nothing: it scores 1.0 and is never excluded, and paid models score at most 0.5 next to it. A model whose price is missing or not a number (input or output price absent, `NaN`, negative) is *not* treated as free: it is left out of the cost comparison, gets the neutral score 0.5 and its entry in the routing trace carries `priceUnknown: true`. It is never excluded either, so an unpriced model cannot win on cost alone. Give it a price (0 if it really is free) to take part in the comparison. A model whose provider publishes no price (for example the virtual OmniRoute aliases such as `auto`) is saved as *price not tracked* (no `cost`), so it gets the neutral score as well; it is never stored as 0.
 
 #### Quota models: the equivalent price {#quota-cost}
@@ -512,7 +514,7 @@ the fallback of the router.
 
 A Router of kind `router` can inhibit costlier models (`inhibitCostlierModels: true`, off by default; `routerly router edit <router> --inhibit-costlier-models`, or **Inhibit serving a costlier model** under the router's Advanced settings in the dashboard). The model the client asks for is then a price ceiling: the router may answer with that model or with one that costs the same or less, never with a costlier one. Without the switch nothing is capped.
 
-**Price compared.** The average of the base input and output price per million tokens, the same figure the [`cheapest`](#cheapest) policy uses. Pricing tiers are not applied. `0` is a free model.
+**Price compared.** The average of the input and output price per million tokens of the time-of-day window active when the request starts (else the base price). Pricing tiers are not applied. `0` is a free model.
 
 **Which name sets the ceiling.** The requested name is looked up among the models of the Router, switched-off ones included, by the first of these that finds any:
 

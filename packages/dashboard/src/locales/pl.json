@@ -754,6 +754,7 @@
         "score": "Wynik",
         "confidence": "Pewność",
         "comparedPrice": "Porównywana cena",
+        "priceWindow": "Cena według pory dnia",
         "priceFrom": "Źródło ceny",
         "fromQuotaCost": "koszt zastępczy połączenia",
         "fromModel": "cena modelu",
