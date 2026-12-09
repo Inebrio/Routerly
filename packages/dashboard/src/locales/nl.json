@@ -3343,6 +3343,21 @@
           "message": "Dit model wordt op deze plekken gebruikt. Het wijzigen van het type heeft invloed erop:",
           "confirm": "Type wijzigen"
         }
+      },
+      "reasoning": {
+        "title": "Redeneren",
+        "badgeDetected": "Gedetecteerd door Ollama",
+        "badgeManual": "Handmatig ingesteld",
+        "supported": "ondersteund",
+        "supportedLevels": "ondersteund (niveaus {{levels}})",
+        "notDetected": "niet gedetecteerd",
+        "ignored": "Ollama meldt dat dit model niet redeneert: de opgeslagen waarde wordt genegeerd",
+        "redetect": "Opnieuw detecteren",
+        "detecting": "Detecteren…",
+        "detectFailed": "Detectie mislukt",
+        "levelLabel": "Standaardniveau voor redeneren",
+        "levelNone": "Geen",
+        "levelHint": "Gebruikt als een verzoek geen niveau kiest. Laat op Geen staan om het model te laten beslissen."
       }
     },
     "page": {

@@ -3343,6 +3343,21 @@
           "message": "Ezt a modellt ezeken a helyeken használjuk. A típus módosítása érinti őket:",
           "confirm": "Típus módosítása"
         }
+      },
+      "reasoning": {
+        "title": "Gondolkodás",
+        "badgeDetected": "Az Ollama észlelte",
+        "badgeManual": "Kézzel beállítva",
+        "supported": "támogatott",
+        "supportedLevels": "támogatott ({{levels}} szintek)",
+        "notDetected": "nem észlelt",
+        "ignored": "Az Ollama szerint ez a modell nem gondolkodik: a mentett érték figyelmen kívül marad",
+        "redetect": "Észlelés újra",
+        "detecting": "Észlelés…",
+        "detectFailed": "Az észlelés sikertelen",
+        "levelLabel": "Alapértelmezett gondolkodási szint",
+        "levelNone": "Nincs",
+        "levelHint": "Akkor használatos, ha a kérés nem választ szintet. Hagyja Nincs értéken, a modell dönt."
       }
     },
     "page": {

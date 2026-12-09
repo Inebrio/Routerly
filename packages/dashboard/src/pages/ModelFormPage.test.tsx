@@ -9,6 +9,7 @@ vi.mock('../api', () => ({
   createModel: vi.fn(),
   updateModel: vi.fn(),
   getModelUsages: vi.fn(),
+  detectModelReasoning: vi.fn(),
   testOpenAIOAuth: vi.fn(),
   testModel: vi.fn(),
   getProviders: vi.fn(),
@@ -49,7 +50,7 @@ vi.mock('react-router-dom', async (importActual) => {
   return { ...actual, useNavigate: () => mockNavigate };
 });
 
-import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages } from '../api';
+import { getModels, getModelLimits, getProviders, createModel, updateModel, testOpenAIOAuth, testModel, getConnections, getProviderDescriptors, getModelUsages, detectModelReasoning } from '../api';
 const mockGetModels = vi.mocked(getModels as () => Promise<unknown>);
 const mockGetModelUsages = vi.mocked(getModelUsages);
 const mockGetProviders = vi.mocked(getProviders);
@@ -4298,5 +4299,92 @@ describe('ModelFormPage — type change on a model in use (ROUT-1211)', () => {
     await waitFor(() => expect(kindState()).toBe('Chat'));
     fireEvent.submit(document.querySelector('form')!);
     expect(mockGetModelUsages).not.toHaveBeenCalled();
+  });
+});
+
+describe('ModelFormPage — Ollama reasoning (ROUT-1329)', () => {
+  const eff = (o: Record<string, unknown> = {}) => ({ supported: true, levels: ['low', 'medium', 'high'], origin: 'detected', default: false, defaultLevel: null, defaultOrigin: 'unset', storedIgnored: false, ...o });
+  const ollama = (effective: unknown, extra: Record<string, unknown> = {}) =>
+    makeModel({ id: 'ollama/gpt-oss', provider: 'ollama', endpoint: 'http://localhost:11434/v1', effective, ...extra });
+  const open = async (m: unknown) => {
+    mockGetModels.mockResolvedValue([m]);
+    renderPage('/dashboard/models/ollama%2Fgpt-oss');
+  };
+
+  afterEach(() => { denied.length = 0; });
+
+  it('shows the detected support with its levels and the detected badge', async () => {
+    await open(ollama(eff()));
+    const row = await screen.findByTestId('reasoning-row');
+    expect(row.textContent).toContain('supported (levels low, medium, high)');
+    expect(row.textContent).toContain('Detected by Ollama');
+    expect(row.textContent).not.toContain('Set by hand');
+  });
+
+  it('says not detected when Ollama has not answered, and shows Set by hand when pinned', async () => {
+    await open(ollama(eff({ supported: null, levels: null, origin: 'unset' }), { fieldOverrides: { capabilities: true } }));
+    const row = await screen.findByTestId('reasoning-row');
+    expect(row.textContent).toContain('not detected');
+    expect(row.textContent).toContain('Set by hand');
+    expect(row.textContent).not.toContain('Detected by Ollama');
+  });
+
+  it('hides the row and the thinking toggle for a non-reasoning model, with a note only when a stored value is ignored', async () => {
+    await open(ollama(eff({ supported: false, levels: null })));
+    await waitFor(() => expect(screen.getByText('Tool calling')).toBeTruthy());
+    expect(screen.queryByTestId('reasoning-row')).toBeNull();
+    expect(screen.queryByText('Thinking')).toBeNull();
+  });
+
+  it('notes the ignored stored value of a non-reasoning model and saves without reasoning defaults', async () => {
+    const user = userEvent.setup();
+    await open(ollama(eff({ supported: false, levels: null, storedIgnored: true }), { capabilities: { thinking: true, thinkingLevel: 'high', tools: true } }));
+    const row = await screen.findByTestId('reasoning-row');
+    expect(row.textContent).toContain('the stored value is ignored');
+    expect(screen.queryByTestId('reasoning-advanced')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    const sent = (mockUpdateModel.mock.calls[0]![1] as { capabilities: Record<string, unknown> }).capabilities;
+    expect(sent).toEqual({ tools: true });
+  });
+
+  it('is absent for a non-Ollama model', async () => {
+    mockGetModels.mockResolvedValue([makeModel({ effective: eff() })]);
+    renderPage('/dashboard/models/openai%2Fgpt-5.2');
+    await waitFor(() => expect(screen.getByText('Tool calling')).toBeTruthy());
+    expect(screen.queryByTestId('reasoning-row')).toBeNull();
+  });
+
+  it('Detect again updates the row; a failure shows the message', async () => {
+    const user = userEvent.setup();
+    await open(ollama(eff({ supported: null, levels: null, origin: 'unset' })));
+    vi.mocked(detectModelReasoning).mockRejectedValueOnce(new Error('Ollama did not answer'));
+    await user.click(await screen.findByRole('button', { name: 'Detect again' }));
+    expect(await screen.findByText('Ollama did not answer')).toBeTruthy();
+    vi.mocked(detectModelReasoning).mockResolvedValueOnce({ changed: true, effective: eff({ levels: ['low'] }) } as never);
+    await user.click(screen.getByRole('button', { name: 'Detect again' }));
+    await waitFor(() => expect(screen.getByTestId('reasoning-row').textContent).toContain('supported (levels low)'));
+  });
+
+  it('the default level is in the closed advanced settings, offers only the detected levels, and starts empty', async () => {
+    const user = userEvent.setup();
+    await open(ollama(eff({ levels: ['low', 'high'] })));
+    await screen.findByTestId('reasoning-row');
+    expect(screen.queryByRole('radio', { name: 'low' })).toBeNull();
+    await user.click(within(screen.getByTestId('reasoning-advanced')).getByRole('button', { name: /advanced/i }));
+    expect(screen.queryByRole('radio', { name: 'medium' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'None' }).getAttribute('aria-checked')).toBe('true');
+    await user.click(screen.getByRole('radio', { name: 'high' }));
+    await user.click(screen.getByRole('button', { name: /save/i }));
+    await waitFor(() => expect(mockUpdateModel).toHaveBeenCalled());
+    expect((mockUpdateModel.mock.calls[0]![1] as { capabilities: Record<string, unknown> }).capabilities).toEqual({ thinkingLevel: 'high' });
+  });
+
+  it('without model:write: no Detect again button and the level is read only', async () => {
+    denied.push('model:write');
+    await open(ollama(eff()));
+    await screen.findByTestId('reasoning-row');
+    expect(screen.queryByRole('button', { name: 'Detect again' })).toBeNull();
+    expect((screen.getByRole('radio', { name: 'None' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

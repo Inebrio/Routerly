@@ -3343,6 +3343,21 @@
           "message": "Modeli hii inatumika mahali hapa. Kubadilisha aina yake kutawaathiri:",
           "confirm": "Badilisha aina"
         }
+      },
+      "reasoning": {
+        "title": "Fikra",
+        "badgeDetected": "Imegunduliwa na Ollama",
+        "badgeManual": "Imewekwa kwa mkono",
+        "supported": "inatumika",
+        "supportedLevels": "inatumika (viwango {{levels}})",
+        "notDetected": "haijagunduliwa",
+        "ignored": "Ollama inasema modeli hii haifikirii: thamani iliyohifadhiwa inapuuzwa",
+        "redetect": "Gundua tena",
+        "detecting": "Inagundua…",
+        "detectFailed": "Kugundua kumeshindwa",
+        "levelLabel": "Kiwango chaguomsingi cha fikra",
+        "levelNone": "Hakuna",
+        "levelHint": "Hutumika ombi lisipochagua kiwango. Acha Hakuna ili modeli iamue."
       }
     },
     "page": {

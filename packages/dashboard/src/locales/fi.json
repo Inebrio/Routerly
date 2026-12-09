@@ -3343,6 +3343,21 @@
           "message": "Tämä malli on käytössä näissä paikoissa. Sen tyypin muuttaminen vaikuttaa niihin:",
           "confirm": "Vaihda tyyppi"
         }
+      },
+      "reasoning": {
+        "title": "Päättely",
+        "badgeDetected": "Ollaman tunnistama",
+        "badgeManual": "Asetettu käsin",
+        "supported": "tuettu",
+        "supportedLevels": "tuettu (tasot {{levels}})",
+        "notDetected": "ei tunnistettu",
+        "ignored": "Ollama ilmoittaa, ettei malli päättele: tallennettu arvo ohitetaan",
+        "redetect": "Tunnista uudelleen",
+        "detecting": "Tunnistetaan…",
+        "detectFailed": "Tunnistus epäonnistui",
+        "levelLabel": "Päättelyn oletustaso",
+        "levelNone": "Ei mitään",
+        "levelHint": "Käytetään, kun pyyntö ei valitse tasoa. Jätä arvoon Ei mitään, niin malli päättää."
       }
     },
     "page": {

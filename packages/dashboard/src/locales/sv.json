@@ -3343,6 +3343,21 @@
           "message": "Denna modell används på dessa platser. Att ändra typen påverkar dem:",
           "confirm": "Ändra typ"
         }
+      },
+      "reasoning": {
+        "title": "Resonemang",
+        "badgeDetected": "Upptäckt av Ollama",
+        "badgeManual": "Inställt manuellt",
+        "supported": "stöds",
+        "supportedLevels": "stöds (nivåer {{levels}})",
+        "notDetected": "inte upptäckt",
+        "ignored": "Ollama anger att modellen inte resonerar: det sparade värdet ignoreras",
+        "redetect": "Upptäck igen",
+        "detecting": "Upptäcker…",
+        "detectFailed": "Upptäckten misslyckades",
+        "levelLabel": "Standardnivå för resonemang",
+        "levelNone": "Ingen",
+        "levelHint": "Används när en begäran inte väljer nivå. Lämna på Ingen så avgör modellen."
       }
     },
     "page": {

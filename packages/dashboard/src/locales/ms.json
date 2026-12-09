@@ -3343,6 +3343,21 @@
           "message": "Model ini digunakan di tempat-tempat ini. Menukar jenisnya akan menjejaskannya:",
           "confirm": "Tukar jenis"
         }
+      },
+      "reasoning": {
+        "title": "Penaakulan",
+        "badgeDetected": "Dikesan oleh Ollama",
+        "badgeManual": "Ditetapkan secara manual",
+        "supported": "disokong",
+        "supportedLevels": "disokong (tahap {{levels}})",
+        "notDetected": "tidak dikesan",
+        "ignored": "Ollama menyatakan model ini tidak bernaakul: nilai tersimpan diabaikan",
+        "redetect": "Kesan semula",
+        "detecting": "Mengesan…",
+        "detectFailed": "Pengesanan gagal",
+        "levelLabel": "Tahap penaakulan lalai",
+        "levelNone": "Tiada",
+        "levelHint": "Digunakan apabila permintaan tidak memilih tahap. Biarkan Tiada supaya model yang memutuskan."
       }
     },
     "page": {

@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom';
 import { Plus, X, ChevronDown, ArrowLeft, FlaskConical, ExternalLink } from 'lucide-react';
-import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
-import { CAPABILITY_KEYS, normalizeCapabilities, servingKind, capabilitiesForKind } from '@routerly/shared';
+import { getModels, getModelLimits, type LimitStatus, createModel, updateModel, getModelUsages, testOpenAIOAuth, testModel, detectModelReasoning, getProviders, getProviderDescriptors, getConnections, type Model, type ModelCapabilities, type PricingTier, type Limit, type LimitMetric, type LimitPeriod, type RollingUnit, type CatalogEntry, type ProviderCatalog, type Connection } from '../api';
+import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, capabilitiesForKind } from '@routerly/shared';
+import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { UsageList } from '../components/UsageList';
@@ -12,6 +13,8 @@ import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '.
 import { SearchableSelect } from '../components/SearchableSelect';
 import { TriStateToggle } from '../components/TriStateToggle';
 import { SegmentedChoice } from '../components/SegmentedChoice';
+import { AdvancedSettings } from '../components/AdvancedSettings';
+import { ReadOnlyContext } from '../components/readOnlyContext';
 import { useAuth } from '../AuthContext';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { ConnectionCredentialsFields, oauthTokenBlocksSave } from '../components/ConnectionCredentialsFields';
@@ -311,6 +314,10 @@ export function ModelFormPage() {
   // Where the model is used, when a type change must be confirmed before the write (ROUT-1211).
   const [kindUsages, setKindUsages] = useState<ModelUsage[] | null>(null);
   const [fieldOverrides, setFieldOverrides] = useState<Record<string, boolean>>({});
+  // What Ollama says about the model's reasoning (ROUT-1329); read from the service, never computed here.
+  const [effective, setEffective] = useState<EffectiveReasoning | undefined>(undefined);
+  const [detecting, setDetecting] = useState(false);
+  const [detectError, setDetectError] = useState('');
   const [catalogDefaults, setCatalogDefaults] = useState<Model['catalogDefaults']>(undefined);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [connMode, setConnMode] = useState<'preconfigured' | 'custom'>('custom');
@@ -324,6 +331,18 @@ export function ModelFormPage() {
   const isCompatible = compatibleProviders.includes(form.provider);
   const isDecisionProvider = decisionProviders.includes(form.provider);
   const canWrite = can('model:write');
+  const isOllama = form.provider === 'ollama' || form.provider === 'ollama-cloud';
+  // Ollama says the model does not reason: no reasoning controls, only a note when a stored value is ignored.
+  const reasoningHidden = isOllama && effective?.supported === false;
+  const showReasoning = Boolean(editingModelId) && isOllama && kind === 'chat' && effective !== undefined && (!reasoningHidden || effective.storedIgnored);
+
+  async function redetect() {
+    if (!editingModelId) return;
+    setDetecting(true); setDetectError('');
+    try { setEffective((await detectModelReasoning(editingModelId)).effective); }
+    catch (e) { setDetectError(e instanceof Error ? e.message : t('models.form.reasoning.detectFailed')); }
+    finally { setDetecting(false); }
+  }
   // The model's own privacy override; undefined until touched, then a save keeps the stored value.
   const [privacy, setPrivacy] = useState<PrivacyMetadata | undefined>(undefined);
 
@@ -649,6 +668,7 @@ export function ModelFormPage() {
     setKind(storedKind);
     setInitialKind(storedKind);
     setFieldOverrides(model.fieldOverrides ? { ...model.fieldOverrides } as Record<string, boolean> : {});
+    setEffective(model.effective);
     setPrivacy(model.privacy);
     setCatalogDefaults(model.catalogDefaults);
     setErr('');
@@ -787,7 +807,9 @@ export function ModelFormPage() {
     const effKind: SelectableKind = isDecisionProvider ? 'decision' : kind;
     const sendKind = !editingModelId || effKind !== initialKind;
     setKindError('');
-    const sentCaps = capabilitiesForKind(effKind === 'chat' ? caps : {}, effKind, form.id.trim()) ?? {};
+    // A model Ollama says does not reason takes no reasoning default (the write rule would refuse it).
+    const { thinking: _t, thinkingLevel: _l, ...capsNoReasoning } = caps;
+    const sentCaps = capabilitiesForKind(effKind === 'chat' ? (reasoningHidden ? capsNoReasoning : caps) : {}, effKind, form.id.trim()) ?? {};
 
     // Changing the type of a model in use: the places using it are shown and confirmed before the write (ROUT-1211).
     if (editingModelId && sendKind && canWrite && !opts.confirmed) {
@@ -1078,7 +1100,7 @@ export function ModelFormPage() {
                 const stateLabels = { unset: t('models.form.capabilities.notDeclared'), yes: t('models.form.capabilities.yes'), no: t('models.form.capabilities.no') };
                 return (
                   <ul className="capability-list">
-                    {EDITABLE_CAPABILITY_KEYS.map(k => {
+                    {EDITABLE_CAPABILITY_KEYS.filter(k => !(k === 'thinking' && reasoningHidden)).map(k => {
                       const label = t(`models.form.capabilities.items.${k}.label`);
                       const hint = t(`models.form.capabilities.items.${k}.hint`);
                       const proposed = catalogCaps[k];
@@ -1116,6 +1138,56 @@ export function ModelFormPage() {
                   </ul>
                 );
               })()}
+              {showReasoning && effective && (
+                <>
+                  <ul className="capability-list" style={{ marginTop: 12 }}>
+                  <li className="capability-row" data-testid="reasoning-row">
+                    <div className="capability-text">
+                      <span className="capability-name">
+                        {t('models.form.reasoning.title')}
+                        {effective.origin === 'detected' && <span className="capability-catalog">{t('models.form.reasoning.badgeDetected')}</span>}
+                        {fieldOverrides.capabilities && <span className="capability-catalog">{t('models.form.reasoning.badgeManual')}</span>}
+                      </span>
+                      <span className="capability-hint">
+                        {reasoningHidden ? t('models.form.reasoning.ignored')
+                          : effective.supported === null ? t('models.form.reasoning.notDetected')
+                          : effective.levels ? t('models.form.reasoning.supportedLevels', { levels: effective.levels.join(', ') })
+                          : t('models.form.reasoning.supported')}
+                      </span>
+                      {detectError && <span className="form-error" role="alert">{detectError}</span>}
+                    </div>
+                    {canWrite && (
+                      <button type="button" className="btn btn-secondary" style={{ justifySelf: 'end' }} onClick={redetect} disabled={detecting}>
+                        {detecting ? t('models.form.reasoning.detecting') : t('models.form.reasoning.redetect')}
+                      </button>
+                    )}
+                  </li>
+                  </ul>
+                  {!reasoningHidden && (
+                    <ReadOnlyContext.Provider value={!canWrite}>
+                    <AdvancedSettings testId="reasoning-advanced">
+                      <div className="form-group">
+                        <label className="form-label" id="reasoning-level-label">{t('models.form.reasoning.levelLabel')}</label>
+                        <SegmentedChoice<ThinkingLevel | 'none'>
+                          label={t('models.form.reasoning.levelLabel')}
+                          options={[{ key: 'none', label: t('models.form.reasoning.levelNone'), tone: 'is-unset' }, ...(effective.levels ?? THINKING_LEVELS).map(l => ({ key: l, label: l }))]}
+                          value={caps.thinkingLevel ?? 'none'}
+                          disabled={!canWrite}
+                          onChange={v => {
+                            setCaps(c => {
+                              const { thinkingLevel: _x, ...rest } = c;
+                              return v === 'none' ? rest : { ...rest, thinkingLevel: v };
+                            });
+                            setOverride('capabilities', true);
+                          }}
+                        />
+                        <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: 4 }}>{t('models.form.reasoning.levelHint')}</div>
+                      </div>
+                    </AdvancedSettings>
+                    </ReadOnlyContext.Provider>
+                  )}
+                </>
+              )}
             </>
             )}
           </div>

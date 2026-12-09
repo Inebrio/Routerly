@@ -3344,6 +3344,21 @@
           "message": "Este modelo se usa en estos lugares. Cambiar su tipo los afecta:",
           "confirm": "Cambiar tipo"
         }
+      },
+      "reasoning": {
+        "title": "Razonamiento",
+        "badgeDetected": "Detectado por Ollama",
+        "badgeManual": "Definido a mano",
+        "supported": "compatible",
+        "supportedLevels": "compatible (niveles {{levels}})",
+        "notDetected": "no detectado",
+        "ignored": "Ollama indica que este modelo no razona: el valor guardado se ignora",
+        "redetect": "Detectar de nuevo",
+        "detecting": "Detectando…",
+        "detectFailed": "La detección ha fallado",
+        "levelLabel": "Nivel de razonamiento predeterminado",
+        "levelNone": "Ninguno",
+        "levelHint": "Se usa cuando una solicitud no elige nivel. Deje Ninguno para que decida el modelo."
       }
     },
     "page": {

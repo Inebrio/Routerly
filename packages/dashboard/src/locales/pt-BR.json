@@ -3344,6 +3344,21 @@
           "message": "Este modelo é usado nesses lugares. Mudar o tipo os afeta:",
           "confirm": "Mudar tipo"
         }
+      },
+      "reasoning": {
+        "title": "Raciocínio",
+        "badgeDetected": "Detectado pelo Ollama",
+        "badgeManual": "Definido manualmente",
+        "supported": "compatível",
+        "supportedLevels": "compatível (níveis {{levels}})",
+        "notDetected": "não detectado",
+        "ignored": "O Ollama informa que este modelo não raciocina: o valor salvo é ignorado",
+        "redetect": "Detectar novamente",
+        "detecting": "Detectando…",
+        "detectFailed": "Falha na detecção",
+        "levelLabel": "Nível de raciocínio padrão",
+        "levelNone": "Nenhum",
+        "levelHint": "Usado quando uma requisição não escolhe um nível. Deixe em Nenhum para o modelo decidir."
       }
     },
     "page": {

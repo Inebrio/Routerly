@@ -3343,6 +3343,21 @@
           "message": "Denne model bruges på disse steder. Ændring af typen påvirker dem:",
           "confirm": "Skift type"
         }
+      },
+      "reasoning": {
+        "title": "Ræsonnement",
+        "badgeDetected": "Registreret af Ollama",
+        "badgeManual": "Indstillet manuelt",
+        "supported": "understøttet",
+        "supportedLevels": "understøttet (niveauer {{levels}})",
+        "notDetected": "ikke registreret",
+        "ignored": "Ollama oplyser, at modellen ikke ræsonnerer: den gemte værdi ignoreres",
+        "redetect": "Registrer igen",
+        "detecting": "Registrerer…",
+        "detectFailed": "Registreringen mislykkedes",
+        "levelLabel": "Standardniveau for ræsonnement",
+        "levelNone": "Ingen",
+        "levelHint": "Bruges, når en forespørgsel ikke vælger niveau. Lad stå på Ingen, så modellen bestemmer."
       }
     },
     "page": {

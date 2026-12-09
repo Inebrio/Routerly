@@ -3343,6 +3343,21 @@
           "message": "This model is used in these places. Changing its type affects them:",
           "confirm": "Change type"
         }
+      },
+      "reasoning": {
+        "title": "Reasoning support",
+        "badgeDetected": "Detected by Ollama",
+        "badgeManual": "Set by hand",
+        "supported": "supported",
+        "supportedLevels": "supported (levels {{levels}})",
+        "notDetected": "not detected",
+        "ignored": "Ollama says this model does not reason: the stored value is ignored",
+        "redetect": "Detect again",
+        "detecting": "Detecting…",
+        "detectFailed": "Detection failed",
+        "levelLabel": "Default reasoning level",
+        "levelNone": "None",
+        "levelHint": "Used when a request does not choose a level. Leave on None to let the model decide."
       }
     },
     "page": {

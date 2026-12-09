@@ -3344,6 +3344,21 @@
           "message": "מודל זה בשימוש במקומות אלה. שינוי הסוג ישפיע עליהם:",
           "confirm": "שנה סוג"
         }
+      },
+      "reasoning": {
+        "title": "הסקה",
+        "badgeDetected": "זוהה על ידי Ollama",
+        "badgeManual": "הוגדר ידנית",
+        "supported": "נתמך",
+        "supportedLevels": "נתמך (רמות {{levels}})",
+        "notDetected": "לא זוהה",
+        "ignored": "Ollama מדווח שהמודל הזה לא מסיק: הערך השמור מתעלמים ממנו",
+        "redetect": "זהה מחדש",
+        "detecting": "מזהה…",
+        "detectFailed": "הזיהוי נכשל",
+        "levelLabel": "רמת הסקה ברירת מחדל",
+        "levelNone": "ללא",
+        "levelHint": "משמש כשבקשה לא בוחרת רמה. השאירו על ללא כדי שהמודל יחליט."
       }
     },
     "page": {

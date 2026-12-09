@@ -3343,6 +3343,21 @@
           "message": "このモデルはこれらの場所で使用されています。タイプを変更すると影響します:",
           "confirm": "タイプを変更"
         }
+      },
+      "reasoning": {
+        "title": "推論",
+        "badgeDetected": "Ollama が検出",
+        "badgeManual": "手動で設定",
+        "supported": "対応",
+        "supportedLevels": "対応 (レベル {{levels}})",
+        "notDetected": "未検出",
+        "ignored": "Ollama はこのモデルが推論しないと報告しています。保存済みの値は無視されます",
+        "redetect": "再検出",
+        "detecting": "検出中…",
+        "detectFailed": "検出に失敗しました",
+        "levelLabel": "既定の推論レベル",
+        "levelNone": "なし",
+        "levelHint": "リクエストがレベルを選ばないときに使われます。モデルに任せるには「なし」のままにします。"
       }
     },
     "page": {

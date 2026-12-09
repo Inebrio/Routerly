@@ -3344,6 +3344,21 @@
           "message": "Ce modèle est utilisé dans ces endroits. Changer son type les affecte :",
           "confirm": "Changer le type"
         }
+      },
+      "reasoning": {
+        "title": "Raisonnement",
+        "badgeDetected": "Détecté par Ollama",
+        "badgeManual": "Défini à la main",
+        "supported": "pris en charge",
+        "supportedLevels": "pris en charge (niveaux {{levels}})",
+        "notDetected": "non détecté",
+        "ignored": "Ollama indique que ce modèle ne raisonne pas : la valeur enregistrée est ignorée",
+        "redetect": "Détecter à nouveau",
+        "detecting": "Détection en cours…",
+        "detectFailed": "Échec de la détection",
+        "levelLabel": "Niveau de raisonnement par défaut",
+        "levelNone": "Aucun",
+        "levelHint": "Utilisé quand une requête ne choisit pas de niveau. Laissez sur Aucun pour que le modèle décide."
       }
     },
     "page": {

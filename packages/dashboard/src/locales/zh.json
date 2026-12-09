@@ -3343,6 +3343,21 @@
           "message": "此模型在这些位置使用。更改类型将影响它们：",
           "confirm": "更改类型"
         }
+      },
+      "reasoning": {
+        "title": "推理",
+        "badgeDetected": "由 Ollama 检测",
+        "badgeManual": "手动设置",
+        "supported": "支持",
+        "supportedLevels": "支持（级别 {{levels}}）",
+        "notDetected": "未检测到",
+        "ignored": "Ollama 表示该模型不进行推理：已保存的值将被忽略",
+        "redetect": "重新检测",
+        "detecting": "检测中…",
+        "detectFailed": "检测失败",
+        "levelLabel": "默认推理级别",
+        "levelNone": "无",
+        "levelHint": "请求未指定级别时使用。保持“无”则由模型决定。"
       }
     },
     "page": {

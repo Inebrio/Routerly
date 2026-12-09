@@ -3343,6 +3343,21 @@
           "message": "이 모델은 이 위치에서 사용 중입니다. 타입을 변경하면 영향을 줍니다:",
           "confirm": "타입 변경"
         }
+      },
+      "reasoning": {
+        "title": "추론",
+        "badgeDetected": "Ollama가 감지함",
+        "badgeManual": "수동으로 설정",
+        "supported": "지원됨",
+        "supportedLevels": "지원됨 (수준 {{levels}})",
+        "notDetected": "감지되지 않음",
+        "ignored": "Ollama가 이 모델은 추론하지 않는다고 알려 줍니다. 저장된 값은 무시됩니다",
+        "redetect": "다시 감지",
+        "detecting": "감지 중…",
+        "detectFailed": "감지 실패",
+        "levelLabel": "기본 추론 수준",
+        "levelNone": "없음",
+        "levelHint": "요청이 수준을 고르지 않을 때 사용됩니다. 모델이 정하게 하려면 없음으로 두세요."
       }
     },
     "page": {

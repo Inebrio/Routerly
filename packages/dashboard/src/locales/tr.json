@@ -3343,6 +3343,21 @@
           "message": "Bu model bu yerlerde kullanılıyor. Türünü değiştirmek bunları etkiler:",
           "confirm": "Türü değiştir"
         }
+      },
+      "reasoning": {
+        "title": "Muhakeme",
+        "badgeDetected": "Ollama tarafından algılandı",
+        "badgeManual": "Elle ayarlandı",
+        "supported": "destekleniyor",
+        "supportedLevels": "destekleniyor (düzeyler {{levels}})",
+        "notDetected": "algılanmadı",
+        "ignored": "Ollama bu modelin muhakeme yapmadığını bildiriyor: kayıtlı değer yok sayılır",
+        "redetect": "Yeniden algıla",
+        "detecting": "Algılanıyor…",
+        "detectFailed": "Algılama başarısız",
+        "levelLabel": "Varsayılan muhakeme düzeyi",
+        "levelNone": "Yok",
+        "levelHint": "Bir istek düzey seçmediğinde kullanılır. Modelin karar vermesi için Yok bırakın."
       }
     },
     "page": {
