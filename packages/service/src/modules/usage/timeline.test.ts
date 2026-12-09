@@ -165,6 +165,15 @@ describe('groupTimeline', () => {
     expect(plain).not.toHaveProperty('experimentVariantId');
   });
 
+  it('recognises a request left with only the experiment token by the attribution migration (ROUT-1022)', () => {
+    const experiments = [{ id: 'e1', tokens: [{ id: 'tk-exp' }] }];
+    const [g] = groupTimeline([rec({ traceId: 't', tokenId: 'tk-exp' })], [], experiments);
+    expect(g).toMatchObject({ experimentId: 'e1' });
+    expect(g).not.toHaveProperty('experimentVariantId');
+    const [other] = groupTimeline([rec({ traceId: 't2', tokenId: 'tk-router' })], [], experiments);
+    expect(other).not.toHaveProperty('experimentId');
+  });
+
   it('orders groups most recent first', () => {
     const groups = groupTimeline([], [act({ id: 'old', timestamp: '2026-01-01T09:00:00.000Z' }), act({ id: 'new', timestamp: '2026-01-01T12:00:00.000Z' })]);
     expect(groups.map((g) => g.id)).toEqual(['new', 'old']);

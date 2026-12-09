@@ -387,18 +387,20 @@ function printEmptyHints(period: string, router?: string): void {
 
 /**
  * Experiment and variant names for `report calls` (ROUT-1304, ROUT-1022). A variant is named as the dashboard
- * badge does: its own name, else its router's. A caller without `experiments:read` sees the ids.
+ * badge does: its own name, else its router's. `byToken` maps each experiment token to its experiment, for the calls
+ * the attribution migration left with only the token. A caller without `experiments:read` sees the ids.
  */
-async function experimentNames(): Promise<{ experiments: Map<string, string>; variants: Map<string, string> }> {
+async function experimentNames(): Promise<{ experiments: Map<string, string>; variants: Map<string, string>; byToken: Map<string, string> }> {
   try {
-    const list = await api<Pick<ExperimentConfig, 'id' | 'name' | 'variants'>[]>('GET', '/api/experiments');
+    const list = await api<Pick<ExperimentConfig, 'id' | 'name' | 'variants' | 'tokens'>[]>('GET', '/api/experiments');
     const routers = list.some(e => e.variants.some(v => !v.name)) ? await routerNames() : new Map<string, string>();
     return {
       experiments: new Map(list.map(e => [e.id, e.name])),
       variants: new Map(list.flatMap(e => e.variants.map(v => [v.id, v.name ?? routers.get(v.routerId) ?? v.id] as const))),
+      byToken: new Map(list.flatMap(e => (e.tokens ?? []).map(t => [t.id, e.id] as const))),
     };
   } catch {
-    return { experiments: new Map(), variants: new Map() };
+    return { experiments: new Map(), variants: new Map(), byToken: new Map() };
   }
 }
 
@@ -761,12 +763,14 @@ Examples:
           ]);
         }
 
-        const { experiments, variants } = limited.some(r => r.experimentId) ? await experimentNames() : { experiments: new Map<string, string>(), variants: new Map<string, string>() };
+        // Read only when the page has an experiment call, or is filtered by experiment (it may hold calls known by token only).
+        const { experiments, variants, byToken } = opts.experiment || limited.some(r => r.experimentId) ? await experimentNames() : { experiments: new Map<string, string>(), variants: new Map<string, string>(), byToken: new Map<string, string>() };
         for (const r of limited) {
+          const experimentId = r.experimentId ?? (r.tokenId ? byToken.get(r.tokenId) : undefined);
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
           table.push([
             new Date(r.timestamp).toLocaleString(),
-            [r.routerId.slice(0, 8), ...(r.experimentId ? [chalk.dim(`experiment ${experiments.get(r.experimentId) ?? r.experimentId}, variant ${r.experimentVariantId ? variants.get(r.experimentVariantId) ?? r.experimentVariantId : 'not recorded'}`)] : [])].join('\n'),
+            [r.routerId.slice(0, 8), ...(experimentId ? [chalk.dim(`experiment ${experiments.get(experimentId) ?? experimentId}, variant ${r.experimentVariantId ? variants.get(r.experimentVariantId) ?? r.experimentVariantId : 'not recorded'}`)] : [])].join('\n'),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
             [r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId, ...cacheSwitchLines(r.cacheSwitch)].join('\n'),

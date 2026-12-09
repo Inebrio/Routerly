@@ -159,6 +159,18 @@ describe('GET /api/timeline', () => {
     expect((await get('/api/timeline?period=all&experimentIds=e1&tokenIds=tk1')).json().groups).toEqual([])
   })
 
+  it('names the experiment of a call left with only its token, with or without the filter, so the list can mark it (ROUT-1022)', async () => {
+    const usage = fallbackUsage().map((r: any) => (r.id === 'solo' ? { ...r, tokenId: 'xt1' } : r))
+    setupData(usage, [], [{ id: 'e1', name: 'E1', tokens: [{ id: 'xt1' }] }])
+    for (const q of ['', '&experimentIds=e1']) {
+      const g = (await get(`/api/timeline?period=all${q}`)).json().groups.find((x: any) => x.id === 'solo')
+      expect(g.experimentId).toBe('e1')
+      expect(g).not.toHaveProperty('experimentVariantId')
+    }
+    expect((await get('/api/timeline/solo')).json().experimentId).toBe('e1')
+    expect((await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'tr1')).not.toHaveProperty('experimentId')
+  })
+
   it('unknown cost is null, never 0 (AC4)', async () => {
     setupData(fallbackUsage())
     const g = (await get('/api/timeline?period=all')).json().groups.find((x: any) => x.id === 'solo')
