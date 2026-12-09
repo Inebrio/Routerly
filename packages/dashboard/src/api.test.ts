@@ -1631,3 +1631,30 @@ it('omits optional filters and sends empty or explicit optimizer and resilience 
   await a.resetResilience({ level: 'model', id: 'm1' });
   expect(JSON.parse(vi.mocked(fetch).mock.lastCall![1]!.body as string)).toEqual({ level: 'model', id: 'm1' });
 });
+
+// ── Configuration export and import (ROUT-1311) ───────────────────────────────
+
+describe('configuration export and import', () => {
+  const lastCall = () => vi.mocked(fetch).mock.calls.at(-1)! as unknown as [string, RequestInit];
+
+  it('posts the export request, the preview and the import', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockRes(200, {})));
+    const { exportConfig, previewConfigImport, importConfig } = await import('./api');
+    await exportConfig({ sections: ['models'] });
+    expect(lastCall()[0]).toBe('/api/config/export');
+    expect(JSON.parse(lastCall()[1].body as string)).toEqual({ sections: ['models'] });
+    await previewConfigImport({ document: { a: 1 }, ignoreSecrets: true });
+    expect(lastCall()[0]).toBe('/api/config/import/preview');
+    expect(lastCall()[1].method).toBe('POST');
+    await importConfig({ document: {}, baseRevision: 'r1', resolutions: { 'models:m': 'replace' } });
+    expect(lastCall()[0]).toBe('/api/config/import');
+    expect(JSON.parse(lastCall()[1].body as string)).toMatchObject({ baseRevision: 'r1', resolutions: { 'models:m': 'replace' } });
+  });
+
+  it('keeps the body of a refusal: a failed import reports what it applied', async () => {
+    const body = { error: 'config_import_failed', message: 'x', outcome: 'partial', applied: [] };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockRes(422, body)));
+    const { importConfig } = await import('./api');
+    await expect(importConfig({ document: {}, baseRevision: 'r' })).rejects.toMatchObject({ status: 422, code: 'config_import_failed', body });
+  });
+});
