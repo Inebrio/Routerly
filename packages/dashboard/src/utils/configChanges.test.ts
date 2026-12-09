@@ -104,3 +104,33 @@ describe('entrySummary', () => {
     expect([changeScope('settings:update'), changeScope('profile:update'), changeScope('router:profiles:update')]).toEqual(['settings', 'profile', 'router']);
   });
 });
+
+// ROUT-1311: the import preview shows any exported field, nested ones included, in words.
+describe('every exported configuration field has a label', () => {
+  const NESTED = `providerId providerName endpoint privacy retention value source verifiedAt expiresAt reference training region
+    catalogSync quota header headerMaxAgeSec declared window unit used limit resetsAt declaredAt ttlSec freeWindow weights input
+    output cacheRead cacheWrite alertAt quotaBased quotaCost inputPerMillion outputPerMillion connectionId upstreamModelId cost
+    cachePerMillion cacheWritePerMillion pricingTiers metric above pricingSchedule days from to timezone contextWindow timeout
+    windowType sessionHours periodDays anchorDate period rollingAmount rollingUnit unitsPerCall scope providerWindow capabilities
+    tools functionCalling thinking thinkingLevel vision json embedding streaming audio reasoningEffort verbosity decision
+    fieldOverrides catalogDefaults stripParams capabilitySources description parentId routerIds kind clientValues effort
+    maxOutputTokens tiers low medium high thresholds mediumFromTokens highFromTokens mediumFromOutputTokens
+    highFromOutputTokens fixedEffortPerTask baseId steps threshold target patterns embeddingModelId examples allowedTopics
+    systemPrompt block log blockMessage useJudgeResponse inject customPatterns outputBufferSize slug candidates models daily
+    weekly monthly notifications routingProfileId optimizerProfileId securityProfileId securityEnabled profileId
+    optimizersEnabled contextCheck targetPercent summaryModelId summaryFallbackModelIds keep backend intensity maxInputChars
+    maxOutputChars maxExtraCostUsd streamBufferMaxChars streamBufferTimeoutMs reasoningOutput tokensPerHour usageAlerts
+    quotaRate maxTokensPerHour cacheWrites maxTokensPerMessage match targetModelId rotation stickyKey variants weight judge
+    criteria sampleRate minSamplesPerVariant`.split(/\s+/);
+
+  it('none falls back to the humanized key', () => {
+    expect(NESTED.filter(k => !i18n.exists(`audit.fields.sub.${k}`))).toEqual([]);
+  });
+
+  it('names the routers of a spend group and the models of a fallback', () => {
+    const [row] = rows([{ field: 'routerIds', before: [], after: ['r1'] }], { routers: [{ id: 'r1', name: 'Main' }] });
+    expect(row).toMatchObject({ before: 'None', after: 'Main' });
+    const [m] = rows([{ field: 'summaryModelId', before: 'a', after: 'b' }], { models: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }] });
+    expect(m).toMatchObject({ before: 'A', after: 'B' });
+  });
+});

@@ -48,7 +48,8 @@ export function fieldLabel(t: TFunction, scope: ChangeScope, field: string): str
 
 const subLabel = (t: TFunction, key: string): string => t(`audit.fields.sub.${key}`, { defaultValue: humanize(key) });
 
-const MODEL_KEYS = new Set(['modelId', 'model', 'routingModelId', 'modelIds', 'fallbackRoutingModelIds', 'fallbackModelIds']);
+const MODEL_KEYS = new Set(['modelId', 'model', 'routingModelId', 'modelIds', 'fallbackRoutingModelIds', 'fallbackModelIds',
+  'summaryModelId', 'summaryFallbackModelIds', 'targetModelId', 'embeddingModelId']);
 const PROFILE_KEYS = new Set(['routingProfileId', 'optimizerProfileId', 'securityProfileId', 'profileId']);
 /** Keys that identify an element of a list of objects, strongest first. */
 const ITEM_KEYS = ['id', 'modelId', 'routerId', 'userId', 'type', 'name', 'label'] as const;
@@ -104,7 +105,7 @@ function scalar(ctx: ChangeContext, key: string, v: unknown, inPolicy: boolean):
   if (typeof v !== 'string') return String(v);
   if (MODEL_KEYS.has(key)) return modelName(ctx, v);
   if (PROFILE_KEYS.has(key)) return profileName(ctx, v);
-  if (key === 'routerId') return routerName(ctx, v);
+  if (key === 'routerId' || key === 'routerIds') return routerName(ctx, v);
   if (key === 'channels') return channelName(ctx, v);
   if (key === 'type' && inPolicy) return policyLabel(t, v);
   if (key === 'kind' && /^[\w-]+$/.test(v)) return t(`routers.general.kind.${v}.label`, { defaultValue: v });
