@@ -219,6 +219,16 @@ describe('ModelDiscoveryPage — loaded state', () => {
     });
   });
 
+  it('ROUT-1353: a subscription entry shows the label, not "free", and is not in the Free filter', async () => {
+    mockGetCatalog.mockResolvedValue([makeEntry({ id: 'sub-model', billing: 'subscription', pricing: { inputPer1kTokens: 0, outputPer1kTokens: 0 } })]);
+    renderPage();
+    await waitFor(() => expect(screen.queryByText('sub-model')).not.toBeNull());
+    expect(screen.getAllByText('Included in the subscription').length).toBe(2);
+    expect(screen.queryByText('free')).toBeNull();
+    await userEvent.click(screen.getByText('Free'));
+    await waitFor(() => expect(screen.queryByText('sub-model')).toBeNull());
+  });
+
   it('ROUT-547: an entry with no published price says "Not tracked" in both price columns, not 0 and not free', async () => {
     mockGetCatalog.mockResolvedValue([makeEntry({ id: 'auto/best-coding', pricing: null })]);
     renderPage();

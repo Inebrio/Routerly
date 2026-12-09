@@ -3298,7 +3298,8 @@
         "decisionHint": "Jika dikosongkan, harga tidak dilacak: panggilannya tidak memiliki harga.",
         "untracked": "Harga tidak dilacak",
         "untrackedHint": "Untuk model virtual tanpa harga yang dipublikasikan (misalnya alias OmniRoute). Tidak sama dengan gratis (0).",
-        "untrackedLimits": "Panggilan ke model ini tidak memiliki harga dan tidak dihitung dalam batas biaya. Batas token dan permintaan tetap berlaku."
+        "untrackedLimits": "Panggilan ke model ini tidak memiliki harga dan tidak dihitung dalam batas biaya. Batas token dan permintaan tetap berlaku.",
+        "subscriptionHint": "Harga selain 0 membuat panggilan dihitung dalam batas biaya dan peringkat."
       },
       "tiers": {
         "title": "Lanjutan — Tingkatan harga",

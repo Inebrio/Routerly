@@ -3298,7 +3298,8 @@
         "decisionHint": "Leeg gelaten wordt de prijs niet bijgehouden: de aanroepen krijgen geen prijs.",
         "untracked": "Prijs niet bijgehouden",
         "untrackedHint": "Voor virtuele modellen zonder gepubliceerde prijs (bijvoorbeeld de OmniRoute-aliassen). Niet hetzelfde als gratis (0).",
-        "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden."
+        "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden.",
+        "subscriptionHint": "Een andere prijs dan 0 laat de aanroepen meetellen in kostenlimieten en ranking."
       },
       "tiers": {
         "title": "Geavanceerd - prijstrappen",

@@ -3300,7 +3300,8 @@
         "decisionHint": "Ponechána prázdná znamenají, že se cena nesleduje: volání nemají cenu.",
         "untracked": "Cena se nesleduje",
         "untrackedHint": "Pro virtuální modely bez zveřejněné ceny (například aliasy OmniRoute). Není to totéž co zdarma (0).",
-        "untrackedLimits": "Volání tohoto modelu nemají cenu a nezapočítávají se do nákladových limitů. Limity tokenů a požadavků platí dál."
+        "untrackedLimits": "Volání tohoto modelu nemají cenu a nezapočítávají se do nákladových limitů. Limity tokenů a požadavků platí dál.",
+        "subscriptionHint": "Cena jiná než 0 způsobí, že se volání počítají do nákladových limitů a pořadí."
       },
       "tiers": {
         "title": "Pokročilé — Cenové úrovně",

@@ -3298,7 +3298,8 @@
         "decisionHint": "Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
         "untracked": "Az ár nem követett",
         "untrackedHint": "Közzétett ár nélküli virtuális modellekhez (például az OmniRoute aliasai). Nem azonos az ingyenessel (0).",
-        "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek."
+        "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek.",
+        "subscriptionHint": "A 0-tól eltérő ár miatt a hívások beleszámítanak a költséghatárokba és a rangsorolásba."
       },
       "tiers": {
         "title": "Fejlett – Ár szintek",

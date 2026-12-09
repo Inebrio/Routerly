@@ -42,7 +42,7 @@ const toolsOf = (s: McpServerConfig) => s.discovered?.tools ?? []
 /** One tool as offered by a gateway: exposed ∩ switched on at the server ∩ discovered ∩ in the caller's scope. */
 function offered(gw: McpGatewayConfig, servers: McpServerConfig[], caller: GatewayCaller) {
   const scope = caller.kind === 'secret' ? caller.secret.scope : undefined
-  return servers.filter((s) => s.enabled && gw.exposes[s.id]).flatMap((s) =>
+  return servers.filter((s) => s.enabled && gw.servers?.includes(s.id) && gw.exposes[s.id]).flatMap((s) =>
     toolsOf(s)
       .filter((t) => s.tools[t.name]?.enabled && gw.exposes[s.id]!.includes(t.name) && (!scope || scope[s.id]?.includes(t.name)))
       .map((t) => ({ server: s, tool: t })))

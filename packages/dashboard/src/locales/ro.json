@@ -3299,7 +3299,8 @@
         "decisionHint": "Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
         "untracked": "Preț neurmărit",
         "untrackedHint": "Pentru modele virtuale fără preț publicat (de exemplu aliasurile OmniRoute). Nu înseamnă același lucru cu gratuit (0).",
-        "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare."
+        "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare.",
+        "subscriptionHint": "Un preț diferit de 0 face ca apelurile să conteze în limitele de cost și în clasament."
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",

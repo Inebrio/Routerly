@@ -46,6 +46,7 @@ type ProviderModel = {
 // ── Constants ──────────────────────────────────────────────────────────────────
 // Label keys (translated at render time via t()) — reuses the identical option
 // sets already defined under routers.token.edit.* for limit metric/period/unit.
+const SUBSCRIPTION_PROVIDERS = ['anthropic-oauth', 'openai-oauth', 'github-copilot'];
 const PROVIDER_LABEL_KEYS: Partial<Record<string, string>> = {
   'anthropic-oauth': 'models.form.providerLabels.anthropicOauth',
   'openai-oauth': 'models.form.providerLabels.openaiOauth',
@@ -1225,6 +1226,7 @@ export function ModelFormPage() {
               </div>
             </div>
 
+            {SUBSCRIPTION_PROVIDERS.includes(form.provider) && !Number(form.inputPerMillion) && !Number(form.outputPerMillion) && <p className="section-desc">{t('models.form.pricing.subscriptionHint')}</p>}
             <div className="grid-3">
               <div className="form-group">
                 <label className="form-label">{t('models.form.pricing.cacheWritePerMillion')} <span style={{ color: 'var(--text-muted)' }}>{t('models.form.pricing.optional')}</span><FieldBadge field="cacheWritePerMillion" /></label>

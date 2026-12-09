@@ -3298,7 +3298,8 @@
         "decisionHint": "Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
         "untracked": "Không theo dõi giá",
         "untrackedHint": "Dành cho mô hình ảo không có giá công bố (ví dụ các bí danh của OmniRoute). Không giống với miễn phí (0).",
-        "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."
+        "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng.",
+        "subscriptionHint": "Giá khác 0 khiến các lệnh gọi được tính vào giới hạn chi phí và xếp hạng."
       },
       "tiers": {
         "title": "Nâng cao - tầng định giá",

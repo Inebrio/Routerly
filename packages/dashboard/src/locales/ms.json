@@ -3298,7 +3298,8 @@
         "decisionHint": "Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
         "untracked": "Harga tidak dijejaki",
         "untrackedHint": "Untuk model maya tanpa harga yang diterbitkan (contohnya alias OmniRoute). Tidak sama dengan percuma (0).",
-        "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai."
+        "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai.",
+        "subscriptionHint": "Harga selain 0 menjadikan panggilan dikira dalam had kos dan kedudukan."
       },
       "tiers": {
         "title": "Lanjutan — Tingkat harga",

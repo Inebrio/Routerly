@@ -145,6 +145,7 @@ describe('/api/mcp-servers', () => {
     expect(del.statusCode).toBe(204)
     expect(written()).toEqual([])
     expect(mockWrite.mock.calls.some((c) => c[0] === 'mcpGateways')).toBe(true)
+    // members: see mcp-gateways.test (deleted server leaves g.servers)
   })
 
   it('discover reports an unreachable upstream as 502 mcp_server_unreachable', async () => {

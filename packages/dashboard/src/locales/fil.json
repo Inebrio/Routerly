@@ -3298,7 +3298,8 @@
         "decisionHint": "Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
         "untracked": "Hindi sinusubaybayan ang presyo",
         "untrackedHint": "Para sa mga virtual na modelo na walang nailathalang presyo (halimbawa, ang mga alias ng OmniRoute). Hindi ito katumbas ng libre (0).",
-        "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request."
+        "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request.",
+        "subscriptionHint": "Ang presyong hindi 0 ay magpapabilang sa mga tawag sa cost limit at ranking."
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",

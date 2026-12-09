@@ -3299,7 +3299,8 @@
         "decisionHint": "Si se dejan vacíos, el precio no se sigue: sus llamadas no tienen precio.",
         "untracked": "Precio sin seguimiento",
         "untrackedHint": "Para modelos virtuales sin precio publicado (por ejemplo los alias de OmniRoute). No equivale a gratuito (0).",
-        "untrackedLimits": "Las llamadas a este modelo no tienen precio y no cuentan en los límites de coste. Los límites de tokens y de solicitudes siguen aplicándose."
+        "untrackedLimits": "Las llamadas a este modelo no tienen precio y no cuentan en los límites de coste. Los límites de tokens y de solicitudes siguen aplicándose.",
+        "subscriptionHint": "Un precio distinto de 0 hace que las llamadas cuenten en los límites de coste y en el ranking."
       },
       "tiers": {
         "title": "Avanzado — Niveles de precio",

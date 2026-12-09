@@ -8,6 +8,7 @@ import {
 } from '../api';
 import { useRowSelection } from '../hooks/useRowSelection';
 import { ConfirmDialog } from './ConfirmDialog';
+import { CostValue } from './CostValue';
 import { UsageList } from './UsageList';
 import { Pagination } from './Pagination';
 import { EmptyState } from './EmptyState';
@@ -414,9 +415,9 @@ export function ModelTable({
                           {m.isNew && m.enabled === false && m.unavailable && <span className="badge badge-completion">{t('models.page.status.new')}</span>}
                         </div>
                       </td>
-                      <td>{m.cost ? price(m.cost.inputPerMillion) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{m.cost ? price(m.cost.outputPerMillion) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
-                      <td>{price(m.cost?.cachePerMillion)}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.inputPerMillion} billing={m.billing} /> : price(m.cost.inputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.cost ? (m.billing ? <CostValue usd={m.cost.outputPerMillion} billing={m.billing} /> : price(m.cost.outputPerMillion)) : <span className="text-muted" style={{ whiteSpace: 'nowrap' }} title={t('models.table.untrackedHint')}>{t('models.table.untracked')}</span>}</td>
+                      <td>{m.billing ? <span className="text-muted">—</span> : price(m.cost?.cachePerMillion)}</td>
                       <td>{m.contextWindow ? `${(m.contextWindow / 1000).toFixed(0)}k` : <span className="text-muted">—</span>}</td>
                       <td>{m && !m.orphan && (r.kind === 'chat' || r.kind === 'unknown') ? conformanceCell(m) : <span className="text-muted">—</span>}</td>
                       <td>{usable && !m?.orphan ? testCell(r.key) : <span className="text-muted">—</span>}</td>

@@ -27,7 +27,7 @@ const tok = (raw: string, id: string, perms?: string[]) => ({ id, name: id, audi
 
 function gateway(over: Partial<McpGatewayConfig> = {}): McpGatewayConfig {
   return {
-    id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo'] }, createdAt: 'x',
+    id: 'main', label: 'Main', enabled: true, access: 'secrets', servers: ['demo'], exposes: { demo: ['echo'] }, createdAt: 'x',
     secrets: [
       { id: 's1', name: 'Claude', secretHash: hashToken(RAW), snippet: RAW.slice(0, 14), createdAt: 'x' },
       { id: 's2', name: 'Old', secretHash: hashToken(RAW_EXPIRED), snippet: RAW_EXPIRED.slice(0, 14), createdAt: 'x', expiresAt: '2000-01-01T00:00:00.000Z' },
