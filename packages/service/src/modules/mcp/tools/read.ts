@@ -59,7 +59,7 @@ function previewResilienceStore(): ResilienceStore | undefined {
 }
 import { apiResult, errorResult, jsonResult, resolveRouter, ROUTER_ID_PROPERTY } from './context.js'
 import { badInstant, csv } from './requests.js'
-import { knownCost, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
+import { knownCost, subscriptionFields, unknownTokenCalls, unpricedCalls } from '../../usage/timeline.js'
 
 /** Same status as the CLI (`unavailable` carries its reason): what an agent needs to know before picking a model. */
 const statusText = (m: EffectiveModel): string => m.unavailable ? `unavailable (${m.unavailable})` : modelStatus(m)
@@ -357,7 +357,7 @@ async function readCacheQuota(api: McpManagementApi, routerIds: string[], from: 
 export const usageSummaryTool: McpToolEntry = {
   name: 'get_usage_summary',
   description:
-    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
+    "Summarize usage over a trailing window (default 24 hours, windowHours) or a from/to window (ISO 8601, a date-time without zone is UTC), for one router (routerId) or all the routers this token reaches: call count, cost in USD (null when no call has a known cost, never 0; unpricedCalls and unknownTokenCalls count the calls left out; a successful call included in a subscription costs a known 0, never unpriced), subscriptionCalls (successful calls included in a subscription: a subscription provider, no price above 0) and subscriptionOnly (there are successful calls and all are included in a subscription; false when there are none), input/output tokens, prompt-cache reads, writes and input outside the cache (null when no call reported them) with the number of calls without cache data, cacheSwitch (calls that moved a conversation to another model, tokens written again and their cost), and byAuxiliary, the calls of accessory requests (classifier, title, summary, other) in the window, and cacheQuota: the cache and quota measures of GET /api/usage?cacheQuota=1 (total, byRouter, byModel: hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, of the period and at the peak hour, share of the connection; null when there is nothing to measure, never 0, with the calls each measure leaves out; usageAlerts: per router, each saved consumption alert over the last 60 minutes whatever the window: enabled, threshold, value and exceeded, true, false or null when it cannot be measured). `auxiliary` narrows the totals. With groupBy (hour, day, model, token or router), tokenIds (router token ids, to tell clients apart), experimentIds (only the calls made with the token of these experiments) or compare ('previous': the window just before, as long as this one) the answer is the usage aggregate of GET /api/usage/aggregate: one row per group with calls, errors, tokens, cache, median and p95 latency, cost and, with compare, the previous figures and the difference. Requires the 'report:read' permission.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -417,16 +417,21 @@ export const usageSummaryTool: McpToolEntry = {
     const cq = await readCacheQuota(api, routerIds, new Date(since).toISOString(), to, auxiliary)
     if ('error' in cq) return cq.error
     const records = await readUsageRecords({ sinceMs: since })
-    const inWindow = records.filter((r) => mine.has(r.routerId) && !(Date.parse(r.timestamp) > until))
+    const inWindow = withBilling(records.filter((r) => mine.has(r.routerId) && !(Date.parse(r.timestamp) > until)), {
+      instances: await readConfig('instances'), connections: await readConfig('connections'),
+    })
     const scoped = inWindow.filter((r) => matchesAuxiliary(r, auxiliary))
-    const cost = knownCost(scoped)
+    // Cost and unpriced calls count the successful calls only, as GET /api/usage does (ROUT-1338).
+    const answered = scoped.filter((r) => r.outcome === 'success')
+    const cost = knownCost(answered)
     return jsonResult({
       ...(routerIds.length === 1 ? { routerId: routerIds[0] } : { routerIds }),
       ...(from !== undefined ? { from, ...(to !== undefined ? { to } : {}) } : { windowHours }),
       count: scoped.length,
       // Unknown stays unknown (ROUT-1100): a call without a price is counted in unpricedCalls, not summed as 0.
       cost: cost === null ? null : +cost.toFixed(6),
-      unpricedCalls: unpricedCalls(scoped),
+      unpricedCalls: unpricedCalls(answered),
+      ...subscriptionFields(answered),
       unknownTokenCalls: unknownTokenCalls(scoped),
       inputTokens: scoped.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: scoped.reduce((s, r) => s + r.outputTokens, 0),
@@ -744,7 +749,7 @@ export const listExperimentsTool: McpToolEntry = {
 export const getExperimentMetricsTool: McpToolEntry = {
   name: 'get_experiment_metrics',
   description:
-    'Per-variant metrics of one experiment, the same JSON as GET /api/experiments/:id/metrics (totalCalls, uncountedRecords, variants, ready). Optional from/to (ISO 8601) bound the window.',
+    'Per-variant metrics of one experiment, the same JSON as GET /api/experiments/:id/metrics (totalCalls, uncountedRecords, subscriptionCalls and subscriptionOnly for the experiment and each variant, variants, ready). Optional from/to (ISO 8601) bound the window.',
   inputSchema: {
     type: 'object',
     properties: {

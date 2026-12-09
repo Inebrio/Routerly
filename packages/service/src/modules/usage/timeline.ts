@@ -28,6 +28,7 @@ function usageEvent(r: UsageRecord): TimelineEvent {
     durationMs: r.latencyMs,
     ...(streamedTtftMs(r) !== undefined ? { ttftMs: streamedTtftMs(r)! } : {}),
     cost: r.cost ?? null,
+    ...(r.billing ? { billing: r.billing } : {}),
     inputTokens: r.inputTokens,
     outputTokens: r.outputTokens,
     ...(r.tokensUnknown ? { tokensUnknown: true as const } : {}),
@@ -64,7 +65,7 @@ function activityEvent(a: ActivityRecord): TimelineEvent {
  * calls count. Null (not 0) when every cost is unknown.
  */
 function sumCost(events: TimelineEvent[]): number | null {
-  if (events.every((e) => e.cost === null)) return null;
+  if (events.every((e) => e.cost === null && !inSubscription(e))) return null;
   return events.reduce((s, e) => (e.outcome === 'success' ? s + (e.cost ?? 0) : s), 0);
 }
 
@@ -105,6 +106,7 @@ function buildGroup(
     ...(events.some((e) => e.clientAborted) ? { clientAborted: true as const } : {}),
     correlated,
     cost: sumCost(events),
+    ...subscriptionFields(events.filter((e) => e.recordId !== undefined)),
     events,
   };
 }
@@ -186,16 +188,32 @@ export function filterGroups(groups: TimelineGroup[], f: { kind?: string | undef
   return out;
 }
 
+/** What the subscription rules read of a call: a record or a timeline event. */
+type Billed = { cost?: number | null; tokensUnknown?: boolean; billing?: 'subscription'; outcome?: string };
+
+/**
+ * A call included in a subscription (ROUT-1338): `billing` says so and it answered. A failed or blocked call is
+ * never one, so a subscription provider's error leaves the cost as unknown as it was. A set that holds only
+ * successful calls (the usual one) may omit `outcome`.
+ */
+function inSubscription(c: Billed): boolean {
+  return c.billing === 'subscription' && (c.outcome === undefined || c.outcome === 'success');
+}
+
 /**
  * Cost of a set of successful calls, the one rule /api/usage and the timeline
  * share (ROUT-778): the known costs summed, null when there are calls and none
  * of them has a known cost. A zero there would claim the traffic was free.
+ * A call included in a subscription with no stored cost is a known 0 (ROUT-1338).
  */
-export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): number | null {
+export function knownCost(calls: ReadonlyArray<Billed>): number | null {
   let sum = 0;
   let known = false;
   for (const c of calls) {
-    if (c.cost == null) continue;
+    if (c.cost == null) {
+      if (inSubscription(c)) known = true;
+      continue;
+    }
     sum += c.cost;
     known = true;
   }
@@ -206,9 +224,26 @@ export function knownCost(calls: ReadonlyArray<{ cost?: number | null }>): numbe
  * Successful calls left out of a cost total because their price is unknown (QUALITY-DEBT: partial totals say so).
  * A call whose tokens the provider did not report (ROUT-663) also has no cost, but the cause is the
  * missing token count, not the price: it is counted by `unknownTokenCalls`, never here.
+ * A call included in a subscription has no price to know (ROUT-1338): it is never here.
  */
-export function unpricedCalls(calls: ReadonlyArray<{ cost?: number | null; tokensUnknown?: boolean }>): number {
-  return calls.filter((c) => c.cost == null && !c.tokensUnknown).length;
+export function unpricedCalls(calls: ReadonlyArray<Billed>): number {
+  return calls.filter((c) => c.cost == null && !c.tokensUnknown && !inSubscription(c)).length;
+}
+
+/** Successful calls included in a subscription (ROUT-1338), read from `billing` of the records `withBilling` returns. */
+export function subscriptionCalls(calls: ReadonlyArray<Billed>): number {
+  return calls.filter(inSubscription).length;
+}
+
+/** True when there are successful calls and every one is included in a subscription: false on an empty set, never true by vacuity. */
+export function subscriptionOnly(calls: ReadonlyArray<Billed>): boolean {
+  const answered = calls.filter((c) => c.outcome === undefined || c.outcome === 'success');
+  return answered.length > 0 && answered.every((c) => c.billing === 'subscription');
+}
+
+/** The two subscription fields every aggregate carries, over the calls it counted. */
+export function subscriptionFields(calls: ReadonlyArray<Billed>): { subscriptionCalls: number; subscriptionOnly: boolean } {
+  return { subscriptionCalls: subscriptionCalls(calls), subscriptionOnly: subscriptionOnly(calls) };
 }
 
 /** Successful calls left out of token and cost totals because the provider reported no token count (ROUT-663). */
@@ -269,7 +304,7 @@ export function timelineTotals(groups: TimelineGroup[]) {
   }
   return {
     groups: groups.length, requests, events, cost: knownCost(succeeded),
-    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), eventsByKind,
+    unpricedCalls: unpricedCalls(succeeded), unknownTokenCalls: unknownTokenCalls(succeeded), ...subscriptionFields(succeeded), eventsByKind,
   };
 }
 
@@ -289,5 +324,6 @@ export function requestSummary(group: TimelineGroup, records: UsageRecord[]): Ti
     models: [...new Set(usage.flatMap((e) => (e.modelId ? [e.modelId] : [])))],
     tokens,
     unpricedCalls: unpricedCalls(usage.filter((e) => e.outcome === 'success')),
+    ...subscriptionFields(usage),
   };
 }

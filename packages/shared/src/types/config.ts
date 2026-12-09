@@ -2767,6 +2767,10 @@ export interface UsageByModelEntry {
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
+  /** Successful calls included in a subscription (ROUT-1338). Optional like `unknownTokenCalls`: the service always sends both, older fixtures do not. */
+  subscriptionCalls?: number;
+  /** There are successful calls and all are included in a subscription. */
+  subscriptionOnly?: boolean;
   errors: number;
   /** `errors` split by HTTP status; `unknown` for failed calls with no recorded status (ROUT-1098). Sums to `errors`. */
   errorsByStatus: Record<string, number>;

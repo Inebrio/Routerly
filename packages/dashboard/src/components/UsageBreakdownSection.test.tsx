@@ -10,7 +10,7 @@ const mockGet = vi.mocked(getUsageAggregate);
 
 const fig = (over: Partial<UsageAggregateFigures> = {}): UsageAggregateFigures => ({
   calls: 10, errors: 1, inputTokens: 1000, outputTokens: 200, cachedInputTokens: null, cacheCreationInputTokens: null, unknownCacheCalls: 0,
-  unknownTokenCalls: 0, latencyMedianMs: 100, latencyP95Ms: 200, cost: 0.5, unpricedCalls: 0, ...over,
+  unknownTokenCalls: 0, latencyMedianMs: 100, latencyP95Ms: 200, cost: 0.5, unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false, ...over,
 });
 const row = (key: string | null, over: Partial<UsageAggregateRow> = {}): UsageAggregateRow => ({ ...fig(), key, ...over });
 const body = (rows: UsageAggregateRow[], over: Partial<UsageAggregateResponse> = {}): UsageAggregateResponse => ({
