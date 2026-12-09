@@ -124,8 +124,8 @@ describe('listModelsTool', () => {
     const parsed = JSON.parse(res.content[0]!.text)
     const effective = { supported: null, levels: null, origin: 'unset', default: false, defaultLevel: null, defaultOrigin: 'unset', storedIgnored: false }
     expect(parsed).toEqual([
-      { id: 'openai/gpt-4o', provider: 'openai', contextWindow: 128000, enabled: true, status: 'enabled', kind: 'chat', effective },
-      { id: 'anthropic/claude', provider: 'anthropic', contextWindow: 200000, enabled: true, status: 'enabled', kind: 'chat', effective },
+      { id: 'openai/gpt-4o', provider: 'openai', contextWindow: 128000, enabled: true, status: 'enabled', kind: 'chat', effective, currentPrice: { inputPerMillion: 2.5, outputPerMillion: 10 } },
+      { id: 'anthropic/claude', provider: 'anthropic', contextWindow: 200000, enabled: true, status: 'enabled', kind: 'chat', effective, currentPrice: { inputPerMillion: 2.5, outputPerMillion: 10 } },
     ])
   })
 
@@ -180,7 +180,7 @@ describe('getModelInstanceTool', () => {
       contextWindow: 128000,
       enabled: true,
       status: 'enabled',
-      kind: 'chat',
+      kind: 'chat', currentPrice: { inputPerMillion: 2.5, outputPerMillion: 10 },
       effective: { supported: null, levels: null, origin: 'unset', default: false, defaultLevel: null, defaultOrigin: 'unset', storedIgnored: false },
     })
     expectNoSecrets(res.content[0]!.text, [SECRET_KEY, SECRET_CF])
