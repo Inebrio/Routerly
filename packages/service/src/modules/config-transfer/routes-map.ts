@@ -25,7 +25,7 @@ export const MODEL_IMPORT_STEPS: Record<keyof ModelInstance, Step | 'state'> = {
   limits: 'post', privacy: 'post', capabilities: 'post',
   enabled: 'state',
   fieldOverrides: 'none', catalogDefaults: 'none', source: 'none',
-  conformance: 'none', isNew: 'none', unavailable: 'none', unavailableBy: 'none', autoDisabled: 'none',
+  conformance: 'none', isNew: 'none', detectedDefaults: 'none', unavailable: 'none', unavailableBy: 'none', autoDisabled: 'none',
 };
 
 export const SPEND_GROUP_IMPORT_STEPS: Record<keyof SpendGroupConfig, Step> = {
@@ -51,7 +51,7 @@ export const ROUTER_IMPORT_STEPS: Record<keyof RouterConfig, RouterStep> = {
   notifications: 'put', traceContent: 'put', moderationFallback: 'put', keepModelInToolLoop: 'put', exceptions: 'put',
   routingProfileId: 'profiles', optimizerProfileId: 'profiles', securityProfileId: 'profiles',
   tokens: 'tokens',
-  description: 'none', profileId: 'none',
+  description: 'none', profileId: 'none', reasoningOutput: 'none',
   members: 'none', playgroundPresets: 'none', effectiveRouting: 'none', routingWarnings: 'none', revision: 'none',
 };
 
@@ -76,6 +76,7 @@ export const NOT_IMPORTABLE_REASON: Partial<Record<ConfigExportSection, Record<s
   routers: {
     description: 'no route writes a router description',
     profileId: 'deprecated: migrated to routingProfileId at startup',
+    reasoningOutput: 'no route writes it yet: the router API takes it with ROUT-1335',
   },
   models: {
     fieldOverrides: 'set by the route from the capabilities, not taken from the body',
