@@ -98,6 +98,7 @@ describe('mcp module', () => {
         'list_profiles',
         'get_profile',
         'create_router_token',
+        'clone_router',
         'create_experiment_token',
         'reorder_router_models',
         'set_router_quota_last_resort',

@@ -787,6 +787,16 @@ Candidate limit spec format (repeatable, requires a matching `--candidate`):
 ```
 Metrics: `cost | calls | input_tokens | output_tokens | total_tokens` · Periods: `hourly | daily | weekly | monthly | yearly` · Units: `second | minute | hour | day | week | month`
 
+### `routerly router clone`
+
+```bash
+routerly router clone <router> [--name <name>] [--json]
+```
+
+Copies a router, orchestrator or passthrough router through `POST /api/routers/:id/clone` (`<router>` is a name or id). The copy is named `<name> copy` (numbered when taken) unless `--name` is given, gets a new token shown once (a passthrough router without a real model gets none), has the caller as only member, and does not copy spend groups or token limits. `--json` prints the copy and its token.
+
+Needs `router:write` (admin and operator; a viewer gets 403), plus `optimizers:manage` / `trace:capture` when the source uses optimizers or trace content (the error names the permission). A taken `--name` fails with 409 `router_name_taken`. The MCP equivalent is `clone_router`, which issues no token.
+
 ### `routerly router edit`
 
 ```

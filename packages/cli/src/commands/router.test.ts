@@ -5915,3 +5915,51 @@ describe('router writes do not send the policies they do not change (ROUT-1270)'
     mockApi.mockReset();
   });
 });
+
+// ─── router clone (ROUT-1343) ────────────────────────────────────────────────
+
+describe('router clone', () => {
+  let exit: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('posts to the clone route with an explicit issueToken and prints the token once', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, id: 'p2', name: 'copy', kind: 'orchestrator', token: 'sk-rt-new' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'clone', 'my-api', '--name', 'copy']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers/proj-1/clone', { issueToken: true, name: 'copy' });
+    const out = lines.join('\n');
+    expect(out).toContain('p2');
+    expect(out).toContain('orchestrator');
+    expect(out).toContain('sk-rt-new');
+  });
+
+  it('omits the name by default and prints JSON with --json', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, id: 'p2', token: 'sk-rt-new' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'clone', 'proj-1', '--json']);
+    expect(mockApi).toHaveBeenLastCalledWith('POST', '/api/routers/proj-1/clone', { issueToken: true });
+    expect(JSON.parse(lines.join('\n'))).toMatchObject({ id: 'p2', token: 'sk-rt-new' });
+  });
+
+  it('says no token when the route issues none (passthrough)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce({ ...baseRouter, id: 'p2', kind: 'passthrough' });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'clone', 'my-api']);
+    expect(lines.join('\n')).toContain('No token issued');
+  });
+
+  it.each([[403, 'Required permission: router:write'], [409, 'Router name "x" already in use']])('shows the %i message and exits 1', async (status, msg) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(status, msg));
+    const err: string[] = [];
+    vi.mocked(console.error).mockImplementation((...a) => { err.push(a.join(' ')); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'clone', 'my-api'])).rejects.toThrow('exit');
+    expect(err.join('\n')).toContain(msg);
+    expect(exit).toHaveBeenCalledWith(1);
+  });
+});
