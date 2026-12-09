@@ -488,6 +488,7 @@ Seen by the ROUT-945 test on 28/11/2026 (/opt/routerly/evidence/ROUT-945/); not 
 
 ## Added by ROUT-649 (Ollama Cloud, 28/11/2026)
 - Ollama Cloud with a real key — not verified: the positive chat and embedding call against ollama.com with a real key has not run (no key in the secrets). Carlo (28/11): integrate without it; the proof is the mock server (`provider-mocks`, `ollama-cloud` route) and the real 401 of an invalid key. Where: `tools/provider-mocks`, `packages/service/src/modules/provider/ollama.ts`. Status: open, run it with a real key before a UAT claim.
+- Ollama `/api/show` (ROUT-1322) — the reasoning probe was proven against the provider mock (`/api/show` route) and fixture bodies, not against a real Ollama nor ollama.com with a real key; ollama.com does not document `/api/show` for the cloud (a 404 there is reported `not_found` and changes nothing). The levels table (`ollamaThinkingLevels`, only `gptoss`) is not proven on every model of the architecture. Where: `packages/service/src/modules/provider/ollama-detect.ts`, `packages/shared/src/types/reasoning.ts`. Status: open, check on taz and with a cloud key before a UAT claim.
 - Local Ollama placeholder text — the credential field of a local `ollama` connection shows «not required for local models» in English in every language, and the adapter still sends the placeholder key `ollama` as Bearer. Where: `packages/dashboard/src/components/ConnectionCredentialsFields.tsx`. Status: open.
 
 ## Added by ROUT-695 (Microsoft 365 Copilot agent, 29/11/2026)

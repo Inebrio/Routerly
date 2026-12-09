@@ -320,6 +320,38 @@ describe('syncModelsFromCatalog', () => {
     });
   });
 
+  describe('reasoning defaults and the Ollama detection (ROUT-1322)', () => {
+    const detected = { thinking: false, source: 'ollama' as const, at: '2026-12-09T00:00:00.000Z' };
+
+    it('without the pin the catalog replaces capabilities but keeps thinkingLevel and detectedDefaults', async () => {
+      const m = makeModel({ capabilities: { thinking: true, thinkingLevel: 'high' }, detectedDefaults: { ...detected, thinking: true } });
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 30, output: 60, capabilities: { tools: true, thinking: false } }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ tools: true, thinking: false, thinkingLevel: 'high' });
+      expect(written().detectedDefaults).toEqual({ ...detected, thinking: true });
+    });
+
+    it('with the pin nothing of the reasoning settings changes', async () => {
+      const m = makeModel({ capabilities: { thinking: true, thinkingLevel: 'low' }, fieldOverrides: { capabilities: true }, detectedDefaults: detected });
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 60, capabilities: { tools: true } }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ thinking: true, thinkingLevel: 'low' });
+      expect(written().fieldOverrides).toEqual({ capabilities: true });
+      expect(written().detectedDefaults).toEqual(detected);
+    });
+
+    it('a stored thinking clamped at runtime does not make every tick rewrite the file', async () => {
+      const entry = { id: 'gpt-4', input: 30, output: 60, capabilities: { thinking: true } };
+      const m = makeModel({ capabilities: { thinking: true }, detectedDefaults: detected, catalogDefaults: toCatalogDefaults(entry as never) });
+      mockGet.mockResolvedValue(openaiCatalog([entry]));
+      mockModels([m]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(false);
+      expect(mockWriteConfig).not.toHaveBeenCalled();
+    });
+  });
+
   describe('field override respect', () => {
     it('skips inputPerMillion when overridden (fieldOverrides-pinned value survives a sync tick)', async () => {
       const m = makeModel({ cost: { inputPerMillion: 99, outputPerMillion: 20 }, fieldOverrides: { inputPerMillion: true } });

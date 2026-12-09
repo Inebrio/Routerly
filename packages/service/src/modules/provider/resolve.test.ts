@@ -139,3 +139,30 @@ describe('resolveEffectiveModel', () => {
     expect(resolveEffectiveModel(inst, mk('openai')).capabilities).toEqual({ json: true });
   });
 });
+
+describe('reasoning clamp from the Ollama detection (ROUT-1322)', () => {
+  const conn: ProviderConnection = { id: 'c1', providerId: 'ollama', label: 'o', credentials: {}, enabled: true };
+  const at = '2026-12-09T00:00:00.000Z';
+  const resolve = (capabilities: ModelInstance['capabilities'], detectedDefaults?: ModelInstance['detectedDefaults']) => {
+    const inst: ModelInstance = { id: 'o/m', connectionId: 'c1', upstreamModelId: 'm', contextWindow: 0, ...(capabilities ? { capabilities } : {}), ...(detectedDefaults ? { detectedDefaults } : {}) };
+    const before = structuredClone(inst);
+    const eff = resolveEffectiveModel(inst, conn);
+    expect(inst).toEqual(before); // the stored instance is never changed
+    return eff;
+  };
+
+  it('a model Ollama declares not reasoning runs without thinking nor level', () => {
+    const eff = resolve({ thinking: true, thinkingLevel: 'high', tools: true }, { thinking: false, source: 'ollama', at });
+    expect(eff.capabilities).toEqual({ thinking: false, tools: true });
+    expect(eff.detectedDefaults).toEqual({ thinking: false, source: 'ollama', at });
+  });
+  it('a level outside the detected levels is dropped, a listed one kept', () => {
+    expect(resolve({ thinking: true, thinkingLevel: 'high' }, { thinking: true, levels: ['low'], source: 'ollama', at }).capabilities).toEqual({ thinking: true });
+    expect(resolve({ thinkingLevel: 'medium' }, { thinking: true, levels: ['low', 'medium', 'high'], source: 'ollama', at }).capabilities).toEqual({ thinkingLevel: 'medium' });
+  });
+  it('unknown levels or no detection change nothing', () => {
+    expect(resolve({ thinking: true, thinkingLevel: 'high' }, { thinking: true, source: 'ollama', at }).capabilities).toEqual({ thinking: true, thinkingLevel: 'high' });
+    expect(resolve({ thinking: true, thinkingLevel: 'high' }).capabilities).toEqual({ thinking: true, thinkingLevel: 'high' });
+    expect(resolve({ thinking: false }, { thinking: false, source: 'ollama', at }).capabilities).toEqual({ thinking: false });
+  });
+});
