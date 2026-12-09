@@ -1493,7 +1493,7 @@ needs its read permission, as for the export; opening the `secrets` block also n
       "notes": [{ "note": "not_importable", "fields": ["description"] }],
       "tokens": { "add": 1, "skipped": [{ "id": "t-2", "code": "token_in_use" }] } },
     { "section": "spendGroups", "id": "g-1", "name": "Team", "action": "conflict", "code": "reference_missing",
-      "detail": [{ "path": "routerIds[0]", "message": "\"r-9\" is neither in the file nor on this instance" }] }
+      "detail": [{ "path": "routerIds[0]", "message": "\"r-9\" is neither in the file nor on this instance", "ref": { "section": "routers", "id": "r-9" } }] }
   ],
   "counts": { "create": 0, "update": 1, "unchanged": 1, "conflict": 1 },
   "baseRevision": "9f2c…64 hex characters",
@@ -1505,7 +1505,7 @@ needs its read permission, as for the export; opening the `secrets` block also n
 |-------|---------|
 | `items[]` | One per element of the file, in file order (`connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`). `id` is the file's id, or `<section>[<index>]` when the element has none; `name` is its name or label |
 | `action` | `create` (id not on the instance), `update` (same id, different fields or new tokens), `unchanged`, `conflict` |
-| `code` | Only with `conflict`, the first that applies: `invalid`, `not_in_scope`, `reference_missing`, `name_exists`, `router_in_other_group`. `detail` gives the field path and a fixed message |
+| `code` | Only with `conflict`, the first that applies: `invalid`, `not_in_scope`, `reference_missing`, `name_exists`, `router_in_other_group`. `detail` gives the field path, a fixed message and, with `reference_missing` and `router_in_other_group`, `ref` (`{ section, id }`): the element that is missing or already held |
 | `changes` | With `update`: the changed fields with `before` and `after`. A changed credential is `{ "field": "credentials", "redacted": true }`, never a value |
 | `notes` | `credentials_required` (a new connection that cannot work without its secret credentials: created disabled), `not_importable` (fields no route writes, listed in `fields`), `token_in_use` (tokens left out, ids in `fields`) |
 | `tokens` | Routers and experiments, when the file's secrets were opened: how many tokens will be added and which are left out. Never a value |

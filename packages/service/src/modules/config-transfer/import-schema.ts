@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_SECTIONS, CONFIG_EXPORT_VERSION,
-  type ConfigExportDocument, type ConfigExportSection,
+  type ConfigExportDocument, type ConfigExportSection, type ConfigImportRef,
 } from '@routerly/shared';
 import { ID_RE, idSchema, instanceIdSchema } from '../api/config-import.js';
 import { isKnownProvider } from '../provider/descriptor.js';
@@ -13,7 +13,7 @@ import { isKnownProvider } from '../provider/descriptor.js';
  * is `invalid` for that element only, the rest of the file still previews. The full validation stays the route's.
  */
 
-export type ImportDetail = { path: string; message: string };
+export type ImportDetail = { path: string; message: string; ref?: ConfigImportRef };
 export type ImportRefusal = { status: 400 | 422; body: { error: string; message: string; fields?: ImportDetail[] } };
 export type ParsedImport =
   | { ok: true; doc: ConfigExportDocument; invalid: Map<string, ImportDetail[]> }
