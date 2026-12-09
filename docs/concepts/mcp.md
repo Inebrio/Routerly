@@ -243,6 +243,10 @@ disabled). To move secrets use [`routerly export` and `routerly import`](../cli/
 
 The scope of a token that imports names `config:import` plus what the routes ask: for a file with every section
 `connections:read,connections:manage,model:write,spend-groups:read,spend-groups:manage,profiles:read,profiles:manage,router:read,router:write,token:write,experiments:read,experiments:manage`.
+Add `optimizers:manage`, `trace:capture` or `notification:write` when the file sets the fields those routes protect
+(optimizers and compactor, trace content, notifications); a router export often does. The preview does not check them:
+without one, the import fails with `422 config_import_failed`, the refusal names the missing permission and what was
+already created is removed again.
 `export_config` needs `config:export` and the read permissions only.
 
 ### Router revision {#router-revision}

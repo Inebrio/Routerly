@@ -4836,7 +4836,7 @@ standard output.
 | `--sections <names>` | Comma-separated: `connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`. Default: all |
 | `--with-tokens` | Include router and experiment tokens, encrypted with a passphrase |
 | `--with-credentials` | Include provider credentials, encrypted with a passphrase |
-| `-o, --output <file>` | Write to a file readable only by you (mode `0600`); an existing file is replaced |
+| `-o, --output <file>` | Write to a file readable only by you (mode `0600`); an existing file is replaced, also when reached through a link; a pipe or a device (`/dev/stdout`) is written into and keeps its own permissions |
 
 With either secret option the passphrase is asked twice on the terminal, without echo, or read from the
 `ROUTERLY_CONFIG_PASSPHRASE` environment variable. It is never an argument. Needs `config:export`, the read permission

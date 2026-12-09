@@ -1,4 +1,4 @@
-import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { Command, Option } from 'commander';
 import chalk from 'chalk';
@@ -29,10 +29,14 @@ async function readPassphrase(confirm: boolean): Promise<string> {
 
 /** Written aside with mode 0600 and renamed: the content is never readable with the permissions of an older file. */
 function writePrivate(path: string, content: string): void {
-  const temp = `${path}.${randomBytes(6).toString('hex')}.tmp`;
+  const target = statSync(path, { throwIfNoEntry: false });
+  // A pipe, a device or a broken link is written through: renaming over it would destroy it.
+  if (target ? !target.isFile() : lstatSync(path, { throwIfNoEntry: false })) return writeFileSync(path, content, { mode: 0o600 });
+  const dest = target ? realpathSync(path) : path;
+  const temp = `${dest}.${randomBytes(6).toString('hex')}.tmp`;
   try {
     writeFileSync(temp, content, { flag: 'wx', mode: 0o600 });
-    renameSync(temp, path);
+    renameSync(temp, dest);
   } catch (err) {
     rmSync(temp, { force: true });
     throw err;

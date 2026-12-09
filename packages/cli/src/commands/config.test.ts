@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { chmodSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -104,6 +105,40 @@ describe('routerly export', () => {
     expect(statSync(file).mode & 0o777).toBe(0o600);
     expect(readdirSync(dir)).toEqual(['c.json']);
     expect(out).toEqual([]);
+  });
+
+  it('-o on a named pipe writes into it and leaves it a pipe', async () => {
+    const pipe = join(dir, 'p');
+    execFileSync('mkfifo', [pipe]);
+    const reader = spawn('cat', [pipe]);
+    let read = '';
+    reader.stdout.on('data', chunk => { read += chunk; });
+    const closed = new Promise(resolve => reader.on('close', resolve));
+    await exp('-o', pipe);
+    expect(lstatSync(pipe).isFIFO()).toBe(true);
+    await closed;
+    expect(JSON.parse(read)).toEqual(DOC);
+    expect(readdirSync(dir)).toEqual(['p']);
+  });
+
+  it('-o on a link to a device keeps the link', async () => {
+    const link = join(dir, 'null');
+    symlinkSync('/dev/null', link);
+    await exp('-o', link);
+    expect(lstatSync(link).isSymbolicLink()).toBe(true);
+    expect(readdirSync(dir)).toEqual(['null']);
+  });
+
+  it.each([['an existing', true], ['a missing', false]])('-o on a link to %s file writes the file and keeps the link', async (_name, exists) => {
+    const file = join(dir, 'c.json');
+    const link = join(dir, 'link');
+    if (exists) { writeFileSync(file, 'old'); chmodSync(file, 0o644); }
+    symlinkSync(file, link);
+    await exp('-o', link);
+    expect(lstatSync(link).isSymbolicLink()).toBe(true);
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual(DOC);
+    expect(statSync(file).mode & 0o777).toBe(0o600);
+    expect(readdirSync(dir).sort()).toEqual(['c.json', 'link']);
   });
 
   it('-o in a missing folder exits 1', async () => {
