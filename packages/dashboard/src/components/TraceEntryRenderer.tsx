@@ -10,7 +10,8 @@ import { privacyRequirementsText } from './PrivacyRequirementsEditor';
 import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyLabel, routingPurposeLabel } from './RoutingPoliciesEditor';
 import { ruleSideText } from './SecurityRulesEditor';
-import { formatCallCost, formatDuration } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
+import { formatDuration } from '../utils/traceUtils';
 import { formatBudgetUsd, optimizerLabel, PIN_RELEASE_REASONS, type GuardrailRule, type PromotionGuardTrace } from '@routerly/shared';
 import { classWord, policyWord, traceWord } from '../utils/traceWords';
 
@@ -1498,7 +1499,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
               ...(e.details?.inputTokens != null ? [[t('usage.record.fields.inputTokens'), String(e.details.inputTokens)] as [string, React.ReactNode]] : []),
               ...(e.details?.outputTokens != null ? [[t('usage.record.fields.outputTokens'), String(e.details.outputTokens)] as [string, React.ReactNode]] : []),
               // Routing cost, never the client's spend (ROUT-246). Null = price not tracked: a dash, not a missing row.
-              ...('totalCostUsd' in (e.details ?? {}) ? [[t('usage.record.fields.costUsd'), formatCallCost(e.details?.totalCostUsd as number | null)] as [string, React.ReactNode]] : []),
+              ...('totalCostUsd' in (e.details ?? {}) ? [[t('usage.record.fields.costUsd'), <CostValue usd={e.details?.totalCostUsd as number | null} billing={e.details?.billing === 'subscription' ? 'subscription' : undefined} />] as [string, React.ReactNode]] : []),
             ]} />
             {/* The badge already says "too slow"; any other failure gets its cause in words. */}
             {failed && status !== 'timeout' && e.details?.error && (

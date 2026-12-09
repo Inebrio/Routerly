@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Gumagana lang ang address na ito sa iyong lokal na network, at hindi ito naaabot ng mga remote connector ng claude.ai. Hilingin sa isang administrator na itakda ang pampublikong URL ($t(settings.title) › $t(settings.tabs.general)) o gumamit ng tunnel.",
       "insecureNotice": "Gumagamit ang address na ito ng simpleng HTTP, kaya bukas na teksto ang pagpapadala ng token. Magtakda ng <settingsLink>pampublikong URL</settingsLink> na https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Gumagamit ang address na ito ng simpleng HTTP, kaya bukas na teksto ang pagpapadala ng token. Hilingin sa isang administrator na magtakda ng pampublikong URL na https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Kasama sa subscription",
+      "subscriptionHint": "Ang mga tawag sa subscription ay hindi sinisingil kada gamit: may fixed na bayad ang plano.",
+      "plusSubscription": "+ subscription",
+      "subscriptionCalls": "{{count}} tawag na kasama sa subscription",
+      "subscriptionCalls_other": "{{count}} tawag na kasama sa subscription"
     }
   },
   "profile": {

@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "이 주소는 로컬 네트워크에서만 작동하며 claude.ai 원격 커넥터는 접근할 수 없습니다. 관리자에게 공개 URL 지정($t(settings.title) › $t(settings.tabs.general)) 또는 터널 사용을 요청하세요.",
       "insecureNotice": "이 주소는 일반 HTTP를 사용하므로 토큰이 평문으로 전송됩니다. https <settingsLink>공개 URL</settingsLink>을 지정하세요($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "이 주소는 일반 HTTP를 사용하므로 토큰이 평문으로 전송됩니다. 관리자에게 https 공개 URL 지정을 요청하세요($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "구독에 포함됨",
+      "subscriptionHint": "구독 호출은 사용량에 따라 청구되지 않습니다. 요금제는 정액입니다.",
+      "plusSubscription": "+ 구독",
+      "subscriptionCalls": "호출 {{count}}건이 구독에 포함됨",
+      "subscriptionCalls_other": "호출 {{count}}건이 구독에 포함됨"
     }
   },
   "profile": {

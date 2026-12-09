@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Този адрес работи само в локалната ви мрежа и отдалечените конектори на claude.ai не го достигат. Помолете администратор да зададе публичния URL ($t(settings.title) › $t(settings.tabs.general)) или да използва тунел.",
       "insecureNotice": "Този адрес използва обикновен HTTP, така че токенът се предава в явен текст. Задайте <settingsLink>публичен URL</settingsLink> с https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Този адрес използва обикновен HTTP, така че токенът се предава в явен текст. Помолете администратор да зададе публичен URL с https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Включено в абонамента",
+      "subscriptionHint": "Заявките по абонамент не се таксуват на употреба: планът има фиксирана цена.",
+      "plusSubscription": "+ абонамент",
+      "subscriptionCalls": "{{count}} заявка е включена в абонамента",
+      "subscriptionCalls_other": "{{count}} заявки са включени в абонамента"
     }
   },
   "profile": {

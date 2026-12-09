@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "ที่อยู่นี้ใช้ได้เฉพาะในเครือข่ายภายในของคุณ และตัวเชื่อมต่อระยะไกลของ claude.ai เข้าถึงไม่ได้ ขอให้ผู้ดูแลระบบตั้งค่า URL สาธารณะ ($t(settings.title) › $t(settings.tabs.general)) หรือใช้ทันเนล",
       "insecureNotice": "ที่อยู่นี้ใช้ HTTP ธรรมดา โทเค็นจึงถูกส่งเป็นข้อความที่อ่านได้ ตั้งค่า <settingsLink>URL สาธารณะ</settingsLink> แบบ https ($t(settings.title) › $t(settings.tabs.general))",
       "insecureNoticeNoAccess": "ที่อยู่นี้ใช้ HTTP ธรรมดา โทเค็นจึงถูกส่งเป็นข้อความที่อ่านได้ ขอให้ผู้ดูแลระบบตั้งค่า URL สาธารณะแบบ https ($t(settings.title) › $t(settings.tabs.general))"
+    },
+    "cost": {
+      "subscription": "รวมอยู่ในการสมัครสมาชิก",
+      "subscriptionHint": "การเรียกใช้ภายใต้การสมัครสมาชิกไม่คิดเงินตามการใช้งาน: แผนมีค่าบริการคงที่",
+      "plusSubscription": "+ การสมัครสมาชิก",
+      "subscriptionCalls": "{{count}} การเรียกใช้รวมอยู่ในการสมัครสมาชิก",
+      "subscriptionCalls_other": "{{count}} การเรียกใช้รวมอยู่ในการสมัครสมาชิก"
     }
   },
   "profile": {

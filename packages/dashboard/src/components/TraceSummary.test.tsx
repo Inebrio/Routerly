@@ -199,9 +199,16 @@ describe('TraceSummary cost (ROUT-986)', () => {
     render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: null })} />);
     expect(screen.queryByText('$0.000')).toBeNull();
     const dash = screen.getAllByText('—').find(el => el.getAttribute('title') !== null)!;
-    expect(dash.style.color).toBe('var(--text-muted)');
+    expect((dash.closest('[style]') as HTMLElement).style.color).toBe('var(--text-muted)');
     expect(dash.getAttribute('title')).not.toBeNull();
   });
+
+  it('shows the subscription label for a turn and an overhead on a subscription (ROUT-1351)', () => {
+    render(<TraceSummary trace={recap({ outcome: 'ok', costUsd: 0, billing: 'subscription', overhead: { calls: 1, costUsd: 0, billing: 'subscription' } })} />);
+    expect(screen.getAllByText('Included in the subscription').length).toBe(2);
+    expect(screen.queryByText('$0.000')).toBeNull();
+  });
+
 });
 
 // ROUT-986 / L5: the card labels follow the dashboard language, never English on an Italian page.

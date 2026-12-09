@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Alamat ini hanya berfungsi di jaringan lokal Anda, dan konektor jarak jauh claude.ai tidak dapat menjangkaunya. Minta administrator untuk mengatur URL publik ($t(settings.title) › $t(settings.tabs.general)) atau menggunakan tunnel.",
       "insecureNotice": "Alamat ini memakai HTTP biasa, jadi token dikirim sebagai teks biasa. Atur <settingsLink>URL publik</settingsLink> dengan https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Alamat ini memakai HTTP biasa, jadi token dikirim sebagai teks biasa. Minta administrator untuk mengatur URL publik dengan https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Termasuk dalam langganan",
+      "subscriptionHint": "Panggilan langganan tidak ditagih per pemakaian: paket memiliki biaya tetap.",
+      "plusSubscription": "+ langganan",
+      "subscriptionCalls": "{{count}} panggilan termasuk dalam langganan",
+      "subscriptionCalls_other": "{{count}} panggilan termasuk dalam langganan"
     }
   },
   "profile": {
