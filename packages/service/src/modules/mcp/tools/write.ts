@@ -50,6 +50,38 @@ export const createRouterTokenTool: McpToolEntry = {
   },
 }
 
+/**
+ * clone_router (ROUT-1343): a copy of a router through POST /api/routers/:id/clone,
+ * so the exclusions, the default name, the extra permissions (optimizers:manage,
+ * trace:capture), the 409 and the audit are the route's own. issueToken is false:
+ * the raw token is never returned to an MCP client.
+ */
+export const cloneRouterTool: McpToolEntry = {
+  name: 'clone_router',
+  description:
+    "Copy a router (router, orchestrator or passthrough) into a new one. `name` is optional (default: the source name plus ' copy', numbered when taken). Spend groups and token limits are not copied, and no token is issued: create one with create_router_token, the CLI or the dashboard. Returns the id, name and kind of the copy. Errors carry the API status and code (403 naming the permission, 409 router_name_taken). Requires the 'router:write' permission (plus 'optimizers:manage' or 'trace:capture' when the source uses them).",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      name: { type: 'string', description: 'Name of the copy. Omitted, a default name is generated.' },
+    },
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { routerId, name } = (input ?? {}) as { routerId?: string; name?: string }
+    const resolved = resolveRouter(authCtx, routerId)
+    if ('error' in resolved) return resolved.error
+    const res = await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/clone`, { body: { ...(name !== undefined ? { name } : {}), issueToken: false } })
+    if (res.status >= 400) return apiResult(res)
+    const created = res.body as { id: string; name: string; kind?: string }
+    return jsonResult({ id: created.id, name: created.name, kind: created.kind ?? 'router', message: 'Spend groups and token limits are not copied and no token was issued: create one with create_router_token, the CLI or the dashboard.' })
+  },
+}
+
 /** create_experiment_token (ROUT-1314): a token on an experiment through POST /api/experiments/:id/tokens. */
 export const createExperimentTokenTool: McpToolEntry = {
   name: 'create_experiment_token',
