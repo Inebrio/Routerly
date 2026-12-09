@@ -20,6 +20,7 @@ import { writeConfig, appendUsageRecord } from '../config/loader.js'
 import { readUsageRecords } from '../usage/usageStore.js'
 import { trackUsage } from '../usage/tracker.js'
 import { isAllowedForRoutingModel } from '../budget/budget.js'
+import { cloneRouterConfig } from '../api/router-clone.js'
 import { splitModelsIntoInstancesConnections } from '../../test-support/effective-models.js'
 import type { ChatCompletionResponse, ModelConfig, OrchestratorCandidateRef, RouterConfig, UsageRecord } from '@routerly/shared'
 
@@ -380,5 +381,24 @@ describe('orchestrator forwarding (RTR-02 task 3)', () => {
     await openaiAttempt.run(buildCtx(orchestrator))
 
     expect(seen).toEqual([piiPolicies])
+  })
+
+  it('ROUT-1342: a copy of an orchestrator routes to the same candidate, under its own token', async () => {
+    buildPipeline()
+    const model = makeModel(`m-${randomUUID()}`)
+    await seedModels([model])
+    const router = makeRouter(`r-${randomUUID()}`, [model.id])
+    const orchestrator = { ...makeOrchestrator(`o-${randomUUID()}`, [{ routerId: router.id }]), tokens: [{ id: 'old', token: 'sk-rt-old', createdAt: '' }] }
+    const { router: copy, rawToken } = cloneRouterConfig(orchestrator, { name: 'copy', userId: 'u1' })
+    await writeConfig('routers', [orchestrator, router, copy])
+    const response = makeResponse(model.id)
+    mockLlmChat.mockResolvedValueOnce(response)
+
+    const ctx = buildCtx(copy)
+    await openaiAttempt.run(ctx)
+
+    expect(ctx.result).toEqual({ kind: 'json', body: response })
+    expect(copy.tokens.map(t => t.token)).toEqual([rawToken])
+    expect(copy.tokens.some(t => t.token === 'sk-rt-old')).toBe(false)
   })
 })

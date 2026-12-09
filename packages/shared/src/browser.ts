@@ -236,6 +236,7 @@ export type {
 
 export type { RoutingCandidate, RoutingResponse } from './types/routing.js';
 export { API_ERROR_CODES } from './types/api-errors.js';
+export { cloneName, sameNameScope, routerClonePermissions } from './types/router-clone.js';
 export { ROUTER_TOKEN_PREFIX, INTERNAL_KEY_PREFIX, ROUTER_TOKEN_RESERVED_PREFIXES, ROUTER_TOKEN_MIN_BODY, ROUTER_TOKEN_MAX_LENGTH, ROUTER_TOKEN_MIN_ENTROPY_BITS, ROUTER_TOKEN_MIN_DISTINCT, ROUTER_TOKEN_MAX_RUN, ROUTER_TOKEN_ISSUE_MESSAGE, routerTokenIssue } from './router-token.js';
 export type { RouterTokenIssue } from './router-token.js';
 export type { ApiErrorCode, ApiErrorField, ApiErrorBody } from './types/api-errors.js';
