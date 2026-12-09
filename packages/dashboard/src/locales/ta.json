@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "மாறுபாடு",
         "variantNotRecorded": "பதிவு செய்யப்படவில்லை",
+        "deleted": "சோதனை நீக்கப்பட்டது",
+        "variantDeleted": "மாறுபாடு நீக்கப்பட்டது",
         "variantRouter": "பெருந்தொழில் ரவுடர்",
         "model": "முடிவெடுத்த மாதிரி",
         "pick": {

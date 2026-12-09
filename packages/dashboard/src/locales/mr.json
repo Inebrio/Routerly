@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "प्रकार",
         "variantNotRecorded": "नोंदवलेले नाही",
+        "deleted": "प्रयोग हटवला",
+        "variantDeleted": "प्रकार हटवला",
         "variantRouter": "प्रकार राउटर",
         "model": "परिणामी मॉडेल",
         "pick": {

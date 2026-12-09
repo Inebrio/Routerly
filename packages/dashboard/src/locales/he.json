@@ -4479,6 +4479,8 @@
       "experiment": {
         "variant": "גרסה",
         "variantNotRecorded": "לא נרשמה",
+        "deleted": "ניסוי שנמחק",
+        "variantDeleted": "גרסה שנמחקה",
         "variantRouter": "נתב גרסה",
         "model": "מודל תוצאתי",
         "pick": {

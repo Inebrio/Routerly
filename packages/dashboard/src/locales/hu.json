@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Variáns",
         "variantNotRecorded": "nincs rögzítve",
+        "deleted": "Törölt kísérlet",
+        "variantDeleted": "törölt variáns",
         "variantRouter": "Variáns router",
         "model": "Eredmény modell",
         "pick": {

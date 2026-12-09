@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Varian",
         "variantNotRecorded": "tidak tercatat",
+        "deleted": "Eksperimen dihapus",
+        "variantDeleted": "varian dihapus",
         "variantRouter": "Router varian",
         "model": "Model yang dihasilkan",
         "pick": {

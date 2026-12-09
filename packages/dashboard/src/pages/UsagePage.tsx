@@ -318,13 +318,13 @@ export function UsagePage() {
   }, [routers, routerIds]);
 
   // Experiments run on their own tokens (ROUT-1021): picking one isolates its calls and totals. A deleted experiment
-  // with calls in the window (deletedExperimentIds) is listed as "<id> (deleted)", like a deleted model; an id kept in
+  // with calls in the window (deletedExperimentIds) is listed in words with a short id to tell several apart; an id kept in
   // the stored filter and known nowhere else stays listed by id, so the filter can still be removed.
   const experimentOptions = useMemo(() => {
     // Same permission as the list of experiments: without experiments:read the filter is not offered at all.
     const deleted = can('experiments:read') ? stats?.deletedExperimentIds ?? [] : [];
     const known = experiments.map(e => ({ value: e.id, label: e.name }));
-    const gone = deleted.filter(id => !experiments.some(e => e.id === id)).map(id => ({ value: id, label: `${id} (${t('usage.page.table.deleted')})` }));
+    const gone = deleted.filter(id => !experiments.some(e => e.id === id)).map(id => ({ value: id, label: `${t('usage.detail.experiment.deleted')} · ${id.slice(0, 8)}` }));
     const stored = experimentIds.filter(id => !experiments.some(e => e.id === id) && !deleted.includes(id)).map(id => ({ value: id, label: id }));
     return [...known, ...gone, ...stored];
   }, [experiments, experimentIds, stats, t, can]);

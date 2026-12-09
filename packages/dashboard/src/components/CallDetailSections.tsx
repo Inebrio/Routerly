@@ -144,12 +144,12 @@ export function ExperimentSection({ s, routers }: { s: CallSummary; routers: Rou
   const noPermission = !e.deleted && e.name === undefined;
   const items: FactItem[] = [];
   items.push([t('usage.page.filters.experiment'), e.deleted
-    ? <Mono key="e">{`${e.id} (${t('usage.page.table.deleted')})`}</Mono>
+    ? <span key="e" title={e.id}>{t('usage.detail.experiment.deleted')}</span>
     : noPermission ? <Unavailable key="e" code="no_permission" />
       : <Link key="e" to={`/dashboard/routers/experiments/${encodeURIComponent(e.id)}`}>{e.name}</Link>]);
   items.push([t('usage.detail.experiment.variant'), e.variantId === undefined
     ? t('usage.detail.experiment.variantNotRecorded')
-    : e.variantDeleted ? <Mono key="v">{`${e.variantId} (${t('usage.page.table.deleted')})`}</Mono>
+    : e.variantDeleted ? <span key="v" title={e.variantId}>{t('usage.detail.experiment.variantDeleted')}</span>
       : e.variantName !== undefined ? e.variantName : noPermission ? <Unavailable key="v" code="no_permission" /> : <Mono key="v">{e.variantId}</Mono>]);
   const router = routers.find(r => r.id === e.routerId);
   items.push([t('usage.detail.experiment.variantRouter'), router

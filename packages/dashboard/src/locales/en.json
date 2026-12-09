@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Variant",
         "variantNotRecorded": "not recorded",
+        "deleted": "Experiment deleted",
+        "variantDeleted": "variant deleted",
         "variantRouter": "Variant router",
         "model": "Resulting model",
         "pick": {

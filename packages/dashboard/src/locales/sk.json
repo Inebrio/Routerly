@@ -4480,6 +4480,8 @@
       "experiment": {
         "variant": "Varianta",
         "variantNotRecorded": "nezaznamenaná",
+        "deleted": "Experiment odstránený",
+        "variantDeleted": "varianta odstránená",
         "variantRouter": "Varianta router",
         "model": "Výsledný model",
         "pick": {

@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Varyant",
         "variantNotRecorded": "kaydedilmedi",
+        "deleted": "Deney silindi",
+        "variantDeleted": "varyant silindi",
         "variantRouter": "Varyant router",
         "model": "Sonuç modeli",
         "pick": {

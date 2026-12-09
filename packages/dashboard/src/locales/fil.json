@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Variant",
         "variantNotRecorded": "hindi naitala",
+        "deleted": "Binurang eksperimento",
+        "variantDeleted": "binurang variant",
         "variantRouter": "Variant router",
         "model": "Nabubuong modelo",
         "pick": {

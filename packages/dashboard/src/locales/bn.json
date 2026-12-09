@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "বৈচিত্র্য",
         "variantNotRecorded": "নথিভুক্ত নয়",
+        "deleted": "পরীক্ষা মুছে ফেলা হয়েছে",
+        "variantDeleted": "বৈচিত্র্য মুছে ফেলা হয়েছে",
         "variantRouter": "বৈচিত্র্য রাউটার",
         "model": "ফলস্বরূপ মডেল",
         "pick": {

@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "نسخه",
         "variantNotRecorded": "ثبت نشده",
+        "deleted": "آزمایش حذف‌شده",
+        "variantDeleted": "نسخهٔ حذف‌شده",
         "variantRouter": "مسیر یاب نسخه",
         "model": "مدل حاصل",
         "pick": {

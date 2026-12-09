@@ -101,14 +101,17 @@ export function ExperimentBadge({ id, variantId, names }: { id: string; variantI
   const { t } = useTranslation();
   const label = t('usage.page.filters.experiment');
   const known = names?.[id];
-  const parts = [label];
-  if (names) {
-    const deleted = t('usage.page.table.deleted');
-    parts.push(known ? known.name : `${id} (${deleted})`);
-    // A variant no longer in the experiment reads as the call detail says it: its id, deleted.
-    if (variantId) parts.push(known?.variants[variantId] ?? `${variantId} (${deleted})`);
+  // What no longer exists says so in words; its generated ids stay in the title, never as content (DESIGN.md 4).
+  if (names && !known) {
+    return <span className="badge badge-neutral" data-testid="experiment-badge" title={[id, variantId].filter(Boolean).join(' · ')}>{t('usage.detail.experiment.deleted')}</span>;
   }
-  return <span className="badge badge-neutral" data-testid="experiment-badge">{parts.join(' · ')}</span>;
+  const parts = [label];
+  const variantGone = !!known && !!variantId && known.variants[variantId] === undefined;
+  if (known) {
+    parts.push(known.name);
+    if (variantId) parts.push(known.variants[variantId] ?? t('usage.detail.experiment.variantDeleted'));
+  }
+  return <span className="badge badge-neutral" data-testid="experiment-badge" title={variantGone ? variantId : undefined}>{parts.join(' · ')}</span>;
 }
 
 function GroupCard({ g, routerName, experimentNames }: { g: TimelineGroup; routerName: string | undefined; experimentNames: ExperimentNames | undefined }) {

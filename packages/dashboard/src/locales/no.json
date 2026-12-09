@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Variant",
         "variantNotRecorded": "ikke registrert",
+        "deleted": "Eksperiment slettet",
+        "variantDeleted": "variant slettet",
         "variantRouter": "Variant router",
         "model": "Resultatmodell",
         "pick": {

@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "변형",
         "variantNotRecorded": "기록되지 않음",
+        "deleted": "삭제된 실험",
+        "variantDeleted": "삭제된 변형",
         "variantRouter": "변형 라우터",
         "model": "결과 모델",
         "pick": {

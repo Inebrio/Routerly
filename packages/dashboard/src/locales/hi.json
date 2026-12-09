@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "वैरिएंट",
         "variantNotRecorded": "दर्ज नहीं",
+        "deleted": "प्रयोग हटाया गया",
+        "variantDeleted": "वैरिएंट हटाया गया",
         "variantRouter": "वैरिएंट router",
         "model": "परिणामी मॉडल",
         "pick": {

@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "Biến thể",
         "variantNotRecorded": "chưa ghi nhận",
+        "deleted": "Thử nghiệm đã xóa",
+        "variantDeleted": "biến thể đã xóa",
         "variantRouter": "Router biến thể",
         "model": "Mô hình kết quả",
         "pick": {

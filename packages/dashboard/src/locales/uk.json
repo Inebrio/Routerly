@@ -4480,6 +4480,8 @@
       "experiment": {
         "variant": "Варіант",
         "variantNotRecorded": "не записано",
+        "deleted": "Експеримент видалено",
+        "variantDeleted": "варіант видалено",
         "variantRouter": "Варіант router",
         "model": "Результуюча модель",
         "pick": {

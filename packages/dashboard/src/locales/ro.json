@@ -4479,6 +4479,8 @@
       "experiment": {
         "variant": "Variantă",
         "variantNotRecorded": "neînregistrată",
+        "deleted": "Experiment șters",
+        "variantDeleted": "variantă ștearsă",
         "variantRouter": "Variantă router",
         "model": "Modelul rezultat",
         "pick": {

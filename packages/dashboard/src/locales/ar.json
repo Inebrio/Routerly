@@ -4482,6 +4482,8 @@
       "experiment": {
         "variant": "المتغير",
         "variantNotRecorded": "غير مسجّل",
+        "deleted": "تجربة محذوفة",
+        "variantDeleted": "متغير محذوف",
         "variantRouter": "موجه المتغير",
         "model": "نموذج الناتج",
         "pick": {

@@ -4478,6 +4478,8 @@
       "experiment": {
         "variant": "مختلفہ",
         "variantNotRecorded": "درج نہیں",
+        "deleted": "تجربہ حذف شدہ",
+        "variantDeleted": "مختلفہ حذف شدہ",
         "variantRouter": "مختلفہ router",
         "model": "نتیجہ ماڈل",
         "pick": {
