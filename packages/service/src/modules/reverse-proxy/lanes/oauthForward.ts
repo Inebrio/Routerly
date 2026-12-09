@@ -118,6 +118,26 @@ const SUBSCRIPTION_UNSUPPORTED_BETA = /^context-1m-/;
 export const upstreamModelName: (model: ModelConfig) => string = bareUpstreamName;
 
 /**
+ * Blocks a gateway-made answer leaves in the history that Anthropic refuses (ROUT-1334): `thinking` with an
+ * empty or missing signature (the gateway signs nothing) and empty `text`. Signed thinking and
+ * `redacted_thinking` stay. An assistant message left empty keeps one minimal text block. Messages with
+ * nothing to drop are returned as they are (same array when none changes).
+ */
+export function dropUnsignedThinking(messages: unknown): unknown {
+  if (!Array.isArray(messages)) return messages;
+  let changed = false;
+  const out = messages.map((m: { role?: unknown; content?: unknown }) => {
+    if (m?.role !== 'assistant' || !Array.isArray(m.content)) return m;
+    const kept = m.content.filter((b: { type?: unknown; signature?: unknown; text?: unknown }) =>
+      !(b?.type === 'thinking' && !(typeof b.signature === 'string' && b.signature)) && !(b?.type === 'text' && b.text === ''));
+    if (kept.length === m.content.length) return m;
+    changed = true;
+    return { ...m, content: kept.length ? kept : [{ type: 'text', text: '(no content)' }] };
+  });
+  return changed ? out : messages;
+}
+
+/**
  * Serialize the outbound body, replacing the `model` field with the upstream
  * model id (OAuth/API-key scopes don't always cover the client-supplied id).
  * Everything else is forwarded verbatim.
@@ -139,9 +159,11 @@ function rewriteBodyModel(rawBody: unknown, model: ModelConfig, settings?: CallS
   const body = parsed as Record<string, unknown>;
   // Router-chosen call settings (already gated for this model); with none, the output is unchanged.
   const outputConfig = body.output_config as Record<string, unknown> | undefined;
+  const messages = dropUnsignedThinking(body.messages);
   return JSON.stringify({
     ...body,
     model: upstreamModel,
+    ...(messages !== body.messages ? { messages } : {}),
     ...(settings?.effort ? { output_config: { ...outputConfig, effort: settings.effort } } : {}),
     ...(settings?.maxOutputTokens !== undefined ? { max_tokens: settings.maxOutputTokens } : {}),
   });
