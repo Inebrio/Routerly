@@ -529,6 +529,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = connectionSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid connection', parsed.error));
+    // The configuration import keeps the id, which may be `conn-for-<model id>` (instance id rule, ROUT-1319).
+    const imp = importFields(req, { instance: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
 
     const connections = await readConfig('connections');
     const resolved = resolveConnectionLabel(
@@ -544,10 +547,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
     const invalid = await authFileProblem(parsed.data.providerId, credentials, authFileField(input));
     if (invalid) return reply.status(400).send(invalid);
-    const missing = missingCredentialBody(parsed.data.providerId, credentials);
+    // An imported connection whose file carries no secret is created disabled (L12): it asks for the credential later.
+    const missing = imp && parsed.data.enabled === false ? null : missingCredentialBody(parsed.data.providerId, credentials);
     if (missing) return reply.status(400).send(missing);
     const connection = {
-      id: uuidv4(),
+      id: imp?.id ?? uuidv4(),
       ...parsed.data,
       label: resolved.label,
       credentials,
@@ -557,11 +561,25 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete connection.quota;
     if (parsed.data.quotaBased === null) delete connection.quotaBased;
     if (parsed.data.quotaCost === null) delete connection.quotaCost;
-    connections.push(connection);
-    await writeConfig('connections', connections);
+    if (imp) {
+      // Under the file lock, so the imported id is checked against the list it lands in.
+      try {
+        await updateConfig('connections', (current) => {
+          assertIdFree(current, connection.id);
+          return [...current, connection];
+        });
+      } catch (e) {
+        if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+        throw e;
+      }
+    } else {
+      connections.push(connection);
+      await writeConfig('connections', connections);
+    }
     if (input.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:create', 'success', { id: connection.id });
-    const sync = connection.catalogSync ? await syncConnection(req, connection.id) : emptySync();
+    // The import brings the connection's models from the file: a sync would add others.
+    const sync = connection.catalogSync && !imp ? await syncConnection(req, connection.id) : emptySync();
     return reply.status(201).send({ ...redactConnection(connection), sync });
   });
 

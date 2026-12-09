@@ -14,7 +14,7 @@ export type RouterStep = 'id' | 'post' | 'put' | 'profiles' | 'tokens' | 'none';
 export type Step = 'id' | 'post' | 'patch' | 'none';
 
 export const CONNECTION_IMPORT_STEPS: Record<keyof ProviderConnection, Step> = {
-  // The connection POST keeps the id in import context from ROUT-1319 (B1).
+  // The connection POST keeps the id in import context (ROUT-1319).
   id: 'id', providerId: 'post', providerName: 'post', label: 'post', endpoint: 'post', enabled: 'post', privacy: 'post',
   catalogSync: 'post', quota: 'post', quotaBased: 'post', quotaCost: 'post', credentials: 'post',
   catalogSeen: 'none',

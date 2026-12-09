@@ -92,8 +92,6 @@ const tokens = [{ id: 'tk-1', token: 'sk-rt-roundtrip-token-0001', createdAt: '2
 type Case = {
   section: ConfigExportSection; file: string; url: string; id: string
   element: Record<string, unknown>
-  /** How the stored element is found when the POST does not keep the id yet (connections, ROUT-1319 B1). */
-  findBy?: (e: any) => boolean
   /** Fields the stored form keeps in another shape: compared with this value. */
   stored?: Record<string, unknown>
 }
@@ -101,7 +99,6 @@ type Case = {
 const CASES: Case[] = [
   {
     section: 'connections', file: 'connections', url: '/api/connections', id: 'c-rt',
-    findBy: (e) => e.label === 'Round trip',
     element: {
       providerId: 'openai', providerName: 'Acme', label: 'Round trip', endpoint: 'https://llm.example.com/v1', enabled: false,
       privacy: { retention: { value: 'zero', source: 'operator', verifiedAt: '2026-01-01' } }, catalogSync: false,
@@ -194,7 +191,7 @@ describe('routes-map round trip: each field reaches the stored element through t
       const { post, update, profiles, state } = split(c.section, c.element)
       const created = await injectForImport((o) => a.inject(o), { userId: 'admin', via: 'session' }, { url: c.url, body: { ...post, id: c.id } })
       expect(created.statusCode, created.payload).toBeLessThan(300)
-      const find = () => (store[c.file] as any[]).find(c.findBy ?? ((e) => e.id === c.id))
+      const find = () => (store[c.file] as any[]).find((e) => e.id === c.id)
       const id = find().id
       if (Object.keys(update).length > 0) {
         const method = c.section === 'routers' ? 'PUT' : 'PATCH'
@@ -212,8 +209,7 @@ describe('routes-map round trip: each field reaches the stored element through t
       }
       await a.close()
       const saved = find()
-      // ROUT-1319 (B1) makes the connection POST keep the imported id; until then it is generated.
-      if (c.section !== 'connections') expect(saved.id).toBe(c.id)
+      expect(saved.id).toBe(c.id)
       for (const [field, value] of Object.entries(c.element)) {
         if (value === undefined) continue
         if (field === 'credentials') expect(saved.credentials, field).toMatchObject(value as object)
