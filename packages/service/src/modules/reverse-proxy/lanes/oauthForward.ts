@@ -118,15 +118,6 @@ const SUBSCRIPTION_UNSUPPORTED_BETA = /^context-1m-/;
 export const upstreamModelName: (model: ModelConfig) => string = bareUpstreamName;
 
 /**
- * Serialize the outbound body, replacing the `model` field with the upstream
- * model id (OAuth/API-key scopes don't always cover the client-supplied id).
- * Everything else is forwarded verbatim.
- *
- * If the body is a string that is not valid JSON, there is no `model` field to
- * rewrite — forward it byte-verbatim (wire-transparency contract). This is a
- * deliberate pass-through, not a catch-all that hides serialization bugs.
- */
-/**
  * Blocks a gateway-made answer leaves in the history that Anthropic refuses (ROUT-1334): `thinking` with an
  * empty or missing signature (the gateway signs nothing) and empty `text`. Signed thinking and
  * `redacted_thinking` stay. An assistant message left empty keeps one minimal text block. Messages with
@@ -146,6 +137,15 @@ export function dropUnsignedThinking(messages: unknown): unknown {
   return changed ? out : messages;
 }
 
+/**
+ * Serialize the outbound body, replacing the `model` field with the upstream
+ * model id (OAuth/API-key scopes don't always cover the client-supplied id).
+ * Everything else is forwarded verbatim.
+ *
+ * If the body is a string that is not valid JSON, there is no `model` field to
+ * rewrite — forward it byte-verbatim (wire-transparency contract). This is a
+ * deliberate pass-through, not a catch-all that hides serialization bugs.
+ */
 function rewriteBodyModel(rawBody: unknown, model: ModelConfig, settings?: CallSettings): string {
   const upstreamModel = upstreamModelName(model);
   let parsed: unknown = rawBody;

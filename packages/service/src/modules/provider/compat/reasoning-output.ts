@@ -49,7 +49,7 @@ export function reasoningOnlyOf(resp: unknown): ReasoningOnly | undefined {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider payload
   const m = (resp as any)?.choices?.[0]?.message;
   const reasoning = reasoningOf(m);
-  if (!reasoning || (typeof m?.content === 'string' && m.content) || m?.tool_calls?.length) return undefined;
+  if (!reasoning || m?.content?.length || m?.tool_calls?.length) return undefined; // string or parts list
   return { reasoningChars: reasoning.length };
 }
 

@@ -1707,7 +1707,7 @@ export interface RouterConfig {
    */
   traceContent?: boolean;
   /**
-   * Where the model's reasoning reaches the client (ROUT-1045). Absent = as the provider sends it (no conversion).
+   * Where the model's reasoning reaches the client (ROUT-1334). Absent = as the provider sends it (no conversion).
    * `standard` = the standard field of each endpoint: `reasoning_content` on chat completions, `thinking`
    * blocks on /v1/messages, `reasoning` items on /v1/responses. `hide` = removed (applied by ROUT-1335).
    */

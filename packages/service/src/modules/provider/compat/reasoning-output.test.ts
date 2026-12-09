@@ -73,6 +73,7 @@ describe('reasoning only', () => {
     expect(reasoningOnlyOf({ choices: [{ message: { content: 'x', reasoning: 'abc' } }] })).toBeUndefined()
     expect(reasoningOnlyOf({ choices: [{ message: { content: '', reasoning: 'a', tool_calls: [{ id: 't' }] } }] })).toBeUndefined()
     expect(reasoningOnlyOf({ choices: [{ message: { content: '' } }] })).toBeUndefined()
+    expect(reasoningOnlyOf({ choices: [{ message: { content: [{ type: 'text', text: 'x' }], reasoning: 'a' } }] })).toBeUndefined()
   })
 
   it('reports a stream with reasoning and no answer once it ends', async () => {

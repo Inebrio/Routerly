@@ -110,6 +110,8 @@ Providers name the reasoning of a chat answer differently: `reasoning_content` (
 
 Next turn: a client sends the reasoning back. Chat providers ignore it (`thinking` blocks and `reasoning` items have no chat equivalent and are dropped). Toward native Anthropic (API key and OAuth), `thinking` blocks with an empty or missing `signature` and empty `text` blocks are removed from assistant messages, and an assistant message left empty gets one `(no content)` text block; signed `thinking` and `redacted_thinking` blocks are forwarded unchanged.
 
+PII output policies and response guardrails do not scan the reasoning (see the security coverage matrix): with `standard`, what the model wrote while reasoning reaches the client as it is.
+
 ### 4. System prompt forms
 
 | Provider | Form | Multiple system messages | Source |
