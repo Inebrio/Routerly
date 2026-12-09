@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Denne adressen fungerer bare på det lokale nettverket ditt, og eksterne koblinger i claude.ai når den ikke. Be en administrator om å angi den offentlige URL-en ($t(settings.title) › $t(settings.tabs.general)) eller bruke en tunnel.",
       "insecureNotice": "Denne adressen bruker vanlig HTTP, så tokenet sendes i klartekst. Angi en https-<settingsLink>offentlig URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Denne adressen bruker vanlig HTTP, så tokenet sendes i klartekst. Be en administrator om å angi en offentlig https-URL ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inkludert i abonnementet",
+      "subscriptionHint": "Kall på et abonnement belastes ikke per bruk: planen har en fast pris.",
+      "plusSubscription": "+ abonnement",
+      "subscriptionCalls": "{{count}} kall inkludert i abonnementet",
+      "subscriptionCalls_other": "{{count}} kall inkludert i abonnementet"
     }
   },
   "profile": {

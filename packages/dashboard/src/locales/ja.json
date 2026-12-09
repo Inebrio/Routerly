@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "このアドレスはローカルネットワーク内でのみ使え、claude.ai のリモートコネクタからは到達できません。公開URLの設定（$t(settings.title) › $t(settings.tabs.general)）またはトンネルの利用を管理者に依頼してください。",
       "insecureNotice": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
       "insecureNoticeNoAccess": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の公開URLの設定を管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
+    },
+    "cost": {
+      "subscription": "サブスクリプションに含まれる",
+      "subscriptionHint": "サブスクリプションの呼び出しは従量課金されません。プランは定額です。",
+      "plusSubscription": "+ サブスクリプション",
+      "subscriptionCalls": "{{count}}件の呼び出しがサブスクリプションに含まれる",
+      "subscriptionCalls_other": "{{count}}件の呼び出しがサブスクリプションに含まれる"
     }
   },
   "profile": {

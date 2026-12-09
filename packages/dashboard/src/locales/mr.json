@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "हा पत्ता फक्त तुमच्या स्थानिक नेटवर्कवर काम करतो आणि claude.ai चे रिमोट कनेक्टर त्यापर्यंत पोहोचू शकत नाहीत. प्रशासकाला सार्वजनिक URL सेट करण्यास ($t(settings.title) › $t(settings.tabs.general)) किंवा टनेल वापरण्यास सांगा.",
       "insecureNotice": "हा पत्ता साधा HTTP वापरतो, त्यामुळे टोकन उघड्या मजकुरात जातो. https असलेला <settingsLink>सार्वजनिक URL</settingsLink> सेट करा ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "हा पत्ता साधा HTTP वापरतो, त्यामुळे टोकन उघड्या मजकुरात जातो. प्रशासकाला https असलेला सार्वजनिक URL सेट करण्यास सांगा ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "सबस्क्रिप्शनमध्ये समाविष्ट",
+      "subscriptionHint": "सबस्क्रिप्शनच्या कॉलसाठी वापरानुसार शुल्क लागत नाही: प्लॅनचे शुल्क निश्चित आहे.",
+      "plusSubscription": "+ सबस्क्रिप्शन",
+      "subscriptionCalls": "{{count}} कॉल सबस्क्रिप्शनमध्ये समाविष्ट",
+      "subscriptionCalls_other": "{{count}} कॉल सबस्क्रिप्शनमध्ये समाविष्ट"
     }
   },
   "profile": {

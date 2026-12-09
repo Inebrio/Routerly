@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "ఈ చిరునామా మీ లోకల్ నెట్‌వర్క్‌లో మాత్రమే పనిచేస్తుంది, claude.ai రిమోట్ కనెక్టర్లు దీన్ని చేరుకోలేవు. పబ్లిక్ URL సెట్ చేయమని ($t(settings.title) › $t(settings.tabs.general)) లేదా టన్నెల్ ఉపయోగించమని నిర్వాహకుడిని అడగండి.",
       "insecureNotice": "ఈ చిరునామా సాధారణ HTTP ని ఉపయోగిస్తుంది, కాబట్టి టోకెన్ స్పష్టమైన టెక్స్ట్‌గా ప్రయాణిస్తుంది. https తో <settingsLink>పబ్లిక్ URL</settingsLink> సెట్ చేయండి ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "ఈ చిరునామా సాధారణ HTTP ని ఉపయోగిస్తుంది, కాబట్టి టోకెన్ స్పష్టమైన టెక్స్ట్‌గా ప్రయాణిస్తుంది. https తో పబ్లిక్ URL సెట్ చేయమని నిర్వాహకుడిని అడగండి ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "సబ్‌స్క్రిప్షన్‌లో చేర్చబడింది",
+      "subscriptionHint": "సబ్‌స్క్రిప్షన్ కాల్స్‌కు వినియోగం ప్రకారం ఛార్జ్ ఉండదు: ప్లాన్‌కు స్థిర రుసుము ఉంది.",
+      "plusSubscription": "+ సబ్‌స్క్రిప్షన్",
+      "subscriptionCalls": "{{count}} కాల్ సబ్‌స్క్రిప్షన్‌లో చేర్చబడింది",
+      "subscriptionCalls_other": "{{count}} కాల్స్ సబ్‌స్క్రిప్షన్‌లో చేర్చబడ్డాయి"
     }
   },
   "profile": {

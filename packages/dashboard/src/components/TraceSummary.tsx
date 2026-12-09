@@ -15,6 +15,7 @@ import { AlertTriangle, CheckCircle2, ChevronRight, Minimize2, Route, ShieldAler
 import type { TraceEntry } from '../api';
 import { formatCost, formatDuration, formatTokens, formatTokensPerSec } from '../utils/traceUtils';
 import { isCaptureMode } from '../utils/captureMode';
+import { CostValue } from './CostValue';
 import { traceWord } from '../utils/traceWords';
 
 // Fixed placeholders shown instead of real measured timings while capturing documentation
@@ -57,7 +58,7 @@ function Metric({ label, value, accent }: { label: string; value: string; accent
 
 /** One pipeline concern: an icon, a title, and the counters it reported. */
 function Section({ icon: Icon, title, color, items }: {
-  icon: typeof ShieldCheck; title: string; color: string; items: Array<[string, string]>;
+  icon: typeof ShieldCheck; title: string; color: string; items: Array<[string, ReactNode]>;
 }) {
   return (
     <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', padding: '8px 12px' }}>
@@ -151,7 +152,7 @@ export function TraceCounters({ d }: { d: Record<string, unknown> }) {
             color="#8b5cf6"
             items={[
               [t('common.trace.summary.calls'), String(num(overhead.calls) ?? 0)],
-              [t('common.trace.summary.cost'), formatCost(num(overhead.costUsd))],
+              [t('common.trace.summary.cost'), <CostValue usd={num(overhead.costUsd)} billing={overhead.billing === 'subscription' ? 'subscription' : undefined} format={formatCost} />],
             ]}
           />
         )}
@@ -203,6 +204,7 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
   const tokens = obj(d.tokens);
   // Web providers report no usage: the recap marks it and the card says "n/a", never 0 (ROUT-663).
   const unknown = d.tokensUnknown === true ? t('usage.record.sections.tokensUnknown') : null;
+  const subscription = d.billing === 'subscription';
   const cached = num(tokens?.cachedInput) ?? 0;
   const attempts = num(d.attempts) ?? 0;
 
@@ -249,12 +251,11 @@ export function TraceSummary({ trace, turn, collapsible = false, defaultOpen = t
           <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatDuration(isCaptureMode() ? CAPTURE_DURATION_MS : num(d.durationMs))}
           </span>
-          {/* A price not tracked is a dash, never a green $0.000 (ROUT-986). */}
+          {/* A price not tracked is a dash, never a green $0.000 (ROUT-986); a subscription says so (ROUT-1351). */}
           <span
-            title={num(d.costUsd) === null && !unknown ? t('models.table.untrackedHint') : undefined}
-            style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown || num(d.costUsd) === null ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}
+            style={{ fontSize: '0.78rem', fontWeight: 600, color: unknown || num(d.costUsd) === null || subscription ? 'var(--text-muted)' : '#4ade80', fontVariantNumeric: 'tabular-nums' }}
           >
-            {unknown ?? formatCost(num(d.costUsd))}
+            {unknown ?? <CostValue usd={num(d.costUsd)} billing={subscription ? 'subscription' : undefined} format={formatCost} />}
           </span>
         </span>
       </div>

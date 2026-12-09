@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "此地址仅在你的局域网内有效，claude.ai 的远程连接器无法访问它。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）或使用隧道。",
       "insecureNotice": "此地址使用未加密的 HTTP，令牌会以明文传输。请填写 https 的<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)）。",
       "insecureNoticeNoAccess": "此地址使用未加密的 HTTP，令牌会以明文传输。请让管理员填写 https 的公共URL（$t(settings.title) › $t(settings.tabs.general)）。"
+    },
+    "cost": {
+      "subscription": "已包含在订阅中",
+      "subscriptionHint": "订阅内的调用不按用量计费：套餐为固定费用。",
+      "plusSubscription": "+ 订阅",
+      "subscriptionCalls": "{{count}} 次调用已包含在订阅中",
+      "subscriptionCalls_other": "{{count}} 次调用已包含在订阅中"
     }
   },
   "profile": {

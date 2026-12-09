@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Địa chỉ này chỉ hoạt động trong mạng cục bộ của bạn và trình kết nối từ xa của claude.ai không truy cập được. Hãy nhờ quản trị viên đặt URL công khai ($t(settings.title) › $t(settings.tabs.general)) hoặc dùng đường hầm.",
       "insecureNotice": "Địa chỉ này dùng HTTP thường, nên token được gửi dưới dạng văn bản rõ. Hãy đặt <settingsLink>URL công khai</settingsLink> dùng https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Địa chỉ này dùng HTTP thường, nên token được gửi dưới dạng văn bản rõ. Hãy nhờ quản trị viên đặt URL công khai dùng https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Đã gồm trong gói đăng ký",
+      "subscriptionHint": "Lệnh gọi theo gói đăng ký không tính phí theo mức dùng: gói có phí cố định.",
+      "plusSubscription": "+ gói đăng ký",
+      "subscriptionCalls": "{{count}} lệnh gọi đã gồm trong gói đăng ký",
+      "subscriptionCalls_other": "{{count}} lệnh gọi đã gồm trong gói đăng ký"
     }
   },
   "profile": {

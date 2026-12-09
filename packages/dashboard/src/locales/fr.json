@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Cette adresse ne fonctionne que sur votre réseau local et les connecteurs distants de claude.ai ne peuvent pas la joindre. Demandez à un administrateur de définir l'URL publique ($t(settings.title) › $t(settings.tabs.general)) ou d'utiliser un tunnel.",
       "insecureNotice": "Cette adresse utilise HTTP simple : le jeton circule en clair. Définissez une <settingsLink>URL publique</settingsLink> en https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Cette adresse utilise HTTP simple : le jeton circule en clair. Demandez à un administrateur de définir une URL publique en https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inclus dans l'abonnement",
+      "subscriptionHint": "Les appels d'un abonnement ne sont pas facturés à l'usage : le forfait a un tarif fixe.",
+      "plusSubscription": "+ abonnement",
+      "subscriptionCalls": "{{count}} appel inclus dans l'abonnement",
+      "subscriptionCalls_other": "{{count}} appels inclus dans l'abonnement"
     }
   },
   "profile": {

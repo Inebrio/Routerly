@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Anwani hii inafanya kazi tu kwenye mtandao wako wa ndani, na viunganishi vya mbali vya claude.ai haviwezi kuifikia. Mwombe msimamizi aweke URL ya hadharani ($t(settings.title) › $t(settings.tabs.general)) au atumie handaki.",
       "insecureNotice": "Anwani hii inatumia HTTP ya kawaida, kwa hiyo tokeni husafiri kama maandishi wazi. Weka <settingsLink>URL ya hadharani</settingsLink> ya https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Anwani hii inatumia HTTP ya kawaida, kwa hiyo tokeni husafiri kama maandishi wazi. Mwombe msimamizi aweke URL ya hadharani ya https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Imejumuishwa kwenye usajili",
+      "subscriptionHint": "Miito ya usajili haitozwi kwa matumizi: mpango una ada maalum.",
+      "plusSubscription": "+ usajili",
+      "subscriptionCalls": "simu {{count}} imejumuishwa kwenye usajili",
+      "subscriptionCalls_other": "simu {{count}} zimejumuishwa kwenye usajili"
     }
   },
   "profile": {

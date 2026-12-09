@@ -36,18 +36,18 @@ export const WEB_PROVIDER_INSTRUCTIONS: Record<WebProvider, React.ReactNode> = {
 // Subscription providers store a long-lived OAuth token (Flow A) instead of an
 // API key. The token is used verbatim as the upstream credential; the calling
 // client must be a first-party-compatible client (e.g. Claude Code).
-export const SUBSCRIPTION_PROVIDERS = ['anthropic-oauth', 'openai-oauth'] as const;
-export type SubscriptionProvider = typeof SUBSCRIPTION_PROVIDERS[number];
-export const isSubscriptionProvider = (p: string): p is SubscriptionProvider =>
-  (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(p);
+export const OAUTH_TOKEN_PROVIDERS = ['anthropic-oauth', 'openai-oauth'] as const;
+export type OAuthTokenProvider = typeof OAUTH_TOKEN_PROVIDERS[number];
+export const isOAuthTokenProvider = (p: string): p is OAuthTokenProvider =>
+  (OAUTH_TOKEN_PROVIDERS as readonly string[]).includes(p);
 
-export function subscriptionTokenLabel(t: TFunction, p: SubscriptionProvider): string {
+export function subscriptionTokenLabel(t: TFunction, p: OAuthTokenProvider): string {
   return p === 'anthropic-oauth'
     ? t('common.connectionFields.subscriptionProvider.oauthTokenLabel')
     : t('common.connectionFields.subscriptionProvider.authFilePathLabel');
 }
 
-export function subscriptionTokenPlaceholder(t: TFunction, p: SubscriptionProvider): string {
+export function subscriptionTokenPlaceholder(t: TFunction, p: OAuthTokenProvider): string {
   return p === 'anthropic-oauth'
     ? t('common.connectionFields.subscriptionProvider.oauthTokenPlaceholder')
     : t('common.connectionFields.subscriptionProvider.authFilePathPlaceholder');
@@ -105,7 +105,7 @@ export function CopyCode({ text }: { text: string }) {
 
 const emComponents = { em: <em /> };
 
-export const SUBSCRIPTION_INSTRUCTIONS: Record<SubscriptionProvider, React.ReactNode> = {
+export const SUBSCRIPTION_INSTRUCTIONS: Record<OAuthTokenProvider, React.ReactNode> = {
   'anthropic-oauth': (
     <>
       <strong><Trans i18nKey="common.connectionFields.subscriptionProvider.anthropicTitle" /></strong>
@@ -219,7 +219,7 @@ export function ConnectionCredentialsFields(props: Props) {
         </div>
       )}
 
-      {isSubscriptionProvider(provider) && (
+      {isOAuthTokenProvider(provider) && (
         <div style={{
           display: 'flex', gap: 10, padding: '12px 14px', marginBottom: 16,
           background: 'color-mix(in srgb, var(--color-warning, #f59e0b) 10%, transparent)',
@@ -228,7 +228,7 @@ export function ConnectionCredentialsFields(props: Props) {
         }}>
           <span style={{ fontSize: '1rem', flexShrink: 0 }}>ℹ️</span>
           <div style={{ fontSize: '0.82rem', lineHeight: 1.6, color: 'var(--text-primary)' }}>
-            <p style={{ margin: 0 }}>{SUBSCRIPTION_INSTRUCTIONS[provider as SubscriptionProvider]}</p>
+            <p style={{ margin: 0 }}>{SUBSCRIPTION_INSTRUCTIONS[provider as OAuthTokenProvider]}</p>
           </div>
         </div>
       )}
@@ -248,7 +248,7 @@ export function ConnectionCredentialsFields(props: Props) {
           <label className="form-label">
             {isWebProvider(provider)
               ? webProviderTokenLabel(t, provider)
-              : isSubscriptionProvider(provider)
+              : isOAuthTokenProvider(provider)
               ? subscriptionTokenLabel(t, provider)
               : t('common.connectionFields.apiKeyTokenLabel')}
           </label>
@@ -291,7 +291,7 @@ export function ConnectionCredentialsFields(props: Props) {
                   provider === 'openai-oauth' ? (editing ? 'Leave blank to keep existing path' : '/path/to/auth.json')
                   : editing ? 'Leave blank to keep existing key'
                   : isWebProvider(provider) ? webProviderTokenPlaceholder(t, provider)
-                  : isSubscriptionProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
+                  : isOAuthTokenProvider(provider) ? subscriptionTokenPlaceholder(t, provider)
                   : provider === 'ollama' ? 'not required for local models'
                   : provider === 'ollama-cloud' ? t('common.connectionFields.ollamaCloud.keyPlaceholder')
                   : provider === 'minimax' ? t('common.connectionFields.minimax.keyPlaceholder')

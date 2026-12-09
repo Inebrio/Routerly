@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Tato adresa funguje jen ve vaší místní síti a vzdálené konektory claude.ai ji nedosáhnou. Požádejte správce, aby nastavil veřejnou URL ($t(settings.title) › $t(settings.tabs.general)) nebo použil tunel.",
       "insecureNotice": "Tato adresa používá prosté HTTP, takže token putuje jako čitelný text. Nastavte <settingsLink>veřejnou URL</settingsLink> s https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Tato adresa používá prosté HTTP, takže token putuje jako čitelný text. Požádejte správce, aby nastavil veřejnou URL s https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Zahrnuto v předplatném",
+      "subscriptionHint": "Volání v rámci předplatného se neúčtují podle spotřeby: plán má pevnou cenu.",
+      "plusSubscription": "+ předplatné",
+      "subscriptionCalls": "{{count}} volání zahrnuto v předplatném",
+      "subscriptionCalls_other": "{{count}} volání zahrnuto v předplatném"
     }
   },
   "profile": {

@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Tämä osoite toimii vain lähiverkossasi, eivätkä claude.ai:n etäliittimet tavoita sitä. Pyydä ylläpitäjää asettamaan julkinen URL ($t(settings.title) › $t(settings.tabs.general)) tai käyttämään tunnelia.",
       "insecureNotice": "Tämä osoite käyttää salaamatonta HTTP:tä, joten tunnus kulkee selväkielisenä. Aseta https-muotoinen <settingsLink>julkinen URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Tämä osoite käyttää salaamatonta HTTP:tä, joten tunnus kulkee selväkielisenä. Pyydä ylläpitäjää asettamaan https-muotoinen julkinen URL ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Sisältyy tilaukseen",
+      "subscriptionHint": "Tilauksen kutsuja ei veloiteta käytön mukaan: paketilla on kiinteä hinta.",
+      "plusSubscription": "+ tilaus",
+      "subscriptionCalls": "{{count}} kutsu sisältyy tilaukseen",
+      "subscriptionCalls_other": "{{count}} kutsua sisältyy tilaukseen"
     }
   },
   "profile": {

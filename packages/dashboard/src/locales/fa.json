@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "این نشانی فقط در شبکهٔ محلی شما کار می‌کند و رابط‌های راه دور claude.ai به آن نمی‌رسند. از یک مدیر بخواهید نشانی عمومی را تعیین کند ($t(settings.title) › $t(settings.tabs.general)) یا از تونل استفاده کند.",
       "insecureNotice": "این نشانی از HTTP ساده استفاده می‌کند، پس توکن به‌صورت متن آشکار منتقل می‌شود. یک <settingsLink>نشانی عمومی</settingsLink> با https تعیین کنید ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "این نشانی از HTTP ساده استفاده می‌کند، پس توکن به‌صورت متن آشکار منتقل می‌شود. از یک مدیر بخواهید یک نشانی عمومی با https تعیین کند ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "شامل اشتراک",
+      "subscriptionHint": "تماس‌های اشتراکی بر اساس مصرف هزینه نمی‌شوند: طرح هزینه ثابت دارد.",
+      "plusSubscription": "+ اشتراک",
+      "subscriptionCalls": "{{count}} تماس شامل اشتراک",
+      "subscriptionCalls_other": "{{count}} تماس شامل اشتراک"
     }
   },
   "profile": {

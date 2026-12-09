@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "આ સરનામું ફક્ત તમારા સ્થાનિક નેટવર્ક પર જ કામ કરે છે અને claude.ai ના રિમોટ કનેક્ટર તેના સુધી પહોંચી શકતા નથી. કોઈ એડમિનિસ્ટ્રેટરને જાહેર URL સેટ કરવા ($t(settings.title) › $t(settings.tabs.general)) અથવા ટનલ વાપરવા કહો.",
       "insecureNotice": "આ સરનામું સાદું HTTP વાપરે છે, તેથી ટોકન ખુલ્લા લખાણમાં જાય છે. https વાળું <settingsLink>જાહેર URL</settingsLink> સેટ કરો ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "આ સરનામું સાદું HTTP વાપરે છે, તેથી ટોકન ખુલ્લા લખાણમાં જાય છે. કોઈ એડમિનિસ્ટ્રેટરને https વાળું જાહેર URL સેટ કરવા કહો ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "સબ્સ્ક્રિપ્શનમાં સામેલ",
+      "subscriptionHint": "સબ્સ્ક્રિપ્શનના કૉલ ઉપયોગ મુજબ ચાર્જ થતા નથી: પ્લાનની નિશ્ચિત ફી છે.",
+      "plusSubscription": "+ સબ્સ્ક્રિપ્શન",
+      "subscriptionCalls": "{{count}} કૉલ સબ્સ્ક્રિપ્શનમાં સામેલ",
+      "subscriptionCalls_other": "{{count}} કૉલ સબ્સ્ક્રિપ્શનમાં સામેલ"
     }
   },
   "profile": {

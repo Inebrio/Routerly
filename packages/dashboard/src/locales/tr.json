@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Bu adres yalnızca yerel ağınızda çalışır ve claude.ai uzak bağlayıcıları ona ulaşamaz. Bir yöneticiden genel URL'yi belirlemesini ($t(settings.title) › $t(settings.tabs.general)) veya bir tünel kullanmasını isteyin.",
       "insecureNotice": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. https ile bir <settingsLink>genel URL</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. Bir yöneticiden https ile bir genel URL belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Aboneliğe dahil",
+      "subscriptionHint": "Abonelik çağrıları kullanıma göre ücretlendirilmez: planın sabit bir ücreti vardır.",
+      "plusSubscription": "+ abonelik",
+      "subscriptionCalls": "{{count}} çağrı aboneliğe dahil",
+      "subscriptionCalls_other": "{{count}} çağrı aboneliğe dahil"
     }
   },
   "profile": {
