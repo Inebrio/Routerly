@@ -32,7 +32,7 @@ AuxiliaryKind,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
-import { outputTokensPerSec, reasoningTextOf, reasoningUsage } from '@routerly/shared';
+import { createResponseAssembler, outputTokensPerSec, reasoningTextOf, reasoningUsage } from '@routerly/shared';
 import { isOllamaProvider } from '../provider/ollama-detect.js';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
@@ -565,6 +565,18 @@ export async function llmChat(
   const { req, res } = getPanels(callType);
 
   model = (await loadEffectiveModel(model.id)) ?? model;
+
+  // Ollama (ROUT-1333): always streamed upstream, so the router timeout bounds the first chunk (not a long
+  // reasoning phase) and the record carries the TTFTs. llmStream does budget, trace, usage and breaker.
+  if (isOllamaProvider(model.provider)) {
+    const { chunks } = await llmStream(request, model, ctx);
+    const assembler = createResponseAssembler();
+    for await (const chunk of chunks) assembler.push(chunk);
+    const { response } = assembler.result();
+    if (response === undefined) throw new Error('Empty response from Ollama stream');
+    return response as unknown as ChatCompletionResponse;
+  }
+
   request = withMaxOutputTokens(request, ctx);
 
   await checkBudget(model, ctx);

@@ -2608,7 +2608,8 @@ describe('reasoning tokens and answer first token (ROUT-1330)', () => {
   })
 
   describe('not streamed (llmChat)', () => {
-    async function chat(message: any, usageField: any, model: any = ollama()) {
+    // Ollama is always streamed (ROUT-1333): the non-streamed measure is only for the other providers.
+    async function chat(message: any, usageField: any, model: any = makeModel()) {
       mockIsAllowed.mockResolvedValue(true)
       const response = { id: 'c', choices: [{ index: 0, message: { role: 'assistant', ...message }, finish_reason: 'stop' }], usage: usageField }
       mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValue(response) } as any)
@@ -2621,13 +2622,87 @@ describe('reasoning tokens and answer first token (ROUT-1330)', () => {
       for (const k of ['ttftMs', 'answerTtftMs', 'outputChunks', 'answerChunks']) expect(record).not.toHaveProperty(k)
     })
     it('the provider count wins', async () => {
-      const record = await chat({ content: 'abcd', reasoning: 'x' }, { prompt_tokens: 5, completion_tokens: 16, completion_tokens_details: { reasoning_tokens: 9 } }, makeModel())
+      const record = await chat({ content: 'abcd', reasoning: 'x' }, { prompt_tokens: 5, completion_tokens: 16, completion_tokens_details: { reasoning_tokens: 9 } })
       expect(record).toMatchObject({ reasoningTokens: 9, reasoningTokensSource: 'provider' })
     })
-    it('Ollama without reasoning text: 0; another provider: absent; no usage: absent', async () => {
-      expect(await chat({ content: 'abcd' }, { prompt_tokens: 5, completion_tokens: 2 })).toMatchObject({ reasoningTokens: 0, reasoningTokensSource: 'estimate' })
-      expect(await chat({ content: 'abcd' }, { prompt_tokens: 5, completion_tokens: 2 }, makeModel())).not.toHaveProperty('reasoningTokens')
+    it('without reasoning text: absent; no usage: absent', async () => {
+      expect(await chat({ content: 'abcd' }, { prompt_tokens: 5, completion_tokens: 2 })).not.toHaveProperty('reasoningTokens')
       expect(await chat({ content: 'abcd', reasoning: 'x' }, undefined)).not.toHaveProperty('reasoningTokens')
     })
+  })
+})
+
+// ─── llmChat su Ollama: sempre in streaming (ROUT-1333) ───────────────────────
+
+describe('llmChat on Ollama', () => {
+  const ollama = () => ({ ...makeModel(), provider: 'ollama' })
+  const usageChunk = { choices: [], usage: { prompt_tokens: 10, completion_tokens: 8 } }
+
+  it('streams upstream and rebuilds the chat.completion shape with reasoning, tool calls and usage', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const chat = vi.fn()
+    const sc = vi.fn().mockReturnValue(makeStream(
+      { id: 'c1', choices: [{ index: 0, delta: { role: 'assistant', reasoning: 'thinking ' } }] },
+      { id: 'c1', choices: [{ index: 0, delta: { reasoning: 'hard' } }] },
+      { id: 'c1', choices: [{ index: 0, delta: { content: 'Hel' } }] },
+      { id: 'c1', choices: [{ index: 0, delta: { content: 'lo', tool_calls: [{ index: 0, id: 't1', type: 'function', function: { name: 'f', arguments: '{"a"' } }] } }] },
+      { id: 'c1', choices: [{ index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: ':1}' } }] }, finish_reason: 'tool_calls' }] },
+      usageChunk,
+    ))
+    mockGetProvider.mockReturnValue({ chatCompletion: chat, streamCompletion: sc } as any)
+
+    const res: any = await llmChat({ messages: [] } as any, ollama(), makeCtx({ signal: new AbortController().signal }))
+    expect(chat).not.toHaveBeenCalled()
+    expect(sc.mock.calls[0]![0].stream_options).toEqual({ include_usage: true })
+    expect(sc.mock.calls[0]![2].signal).toBeDefined()
+    const msg = res.choices[0].message
+    expect(msg.content).toBe('Hello')
+    expect(msg.reasoning).toBe('thinking hard')
+    expect(msg.tool_calls[0].function).toEqual({ name: 'f', arguments: '{"a":1}' })
+    expect(res.choices[0].finish_reason).toBe('tool_calls')
+    expect(res.usage.completion_tokens).toBe(8)
+    const rec = mockTrackUsage.mock.calls.at(-1)![0]
+    expect(rec).toMatchObject({ outcome: 'success', outputTokens: 8 })
+    expect(rec.ttftMs).toBeTypeOf('number')
+    expect(rec.answerTtftMs).toBeTypeOf('number')
+    expect(rec.reasoningTokens).toBeGreaterThan(0)
+  })
+
+  it('does not time out while reasoning: the timeout bounds the first chunk only', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* slow() {
+      yield { choices: [{ delta: { reasoning: 'r' } }] }
+      await new Promise((r) => setTimeout(r, 120))
+      yield { choices: [{ delta: { content: 'done' } }], }
+      yield usageChunk
+    }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(slow()) } as any)
+    const ctx = makeCtx({ router: { ...makeRouter(), timeoutMs: 50 } })
+    const res: any = await llmChat({ messages: [] } as any, ollama(), ctx)
+    expect(res.choices[0].message.content).toBe('done')
+  })
+
+  it('times out when no chunk arrives', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue({ [Symbol.asyncIterator]: () => ({ next: () => new Promise(() => {}), return: async () => ({ done: true }) }) }) } as any)
+    const ctx = makeCtx({ router: { ...makeRouter(), timeoutMs: 50 } })
+    await expect(llmChat({ messages: [] } as any, ollama(), ctx)).rejects.toThrow(/timeout/i)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'timeout' }))
+  })
+
+  it('propagates a mid-stream error', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    async function* bad() { yield { choices: [{ delta: { content: 'a' } }] }; throw new Error('boom') }
+    mockGetProvider.mockReturnValue({ streamCompletion: vi.fn().mockReturnValue(bad()) } as any)
+    await expect(llmChat({ messages: [] } as any, ollama(), makeCtx())).rejects.toThrow('boom')
+  })
+
+  it('keeps ollama-cloud on the same path', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const sc = vi.fn().mockReturnValue(makeStream({ choices: [{ delta: { content: 'x' }, finish_reason: 'stop' }] }, usageChunk))
+    mockGetProvider.mockReturnValue({ streamCompletion: sc } as any)
+    const res: any = await llmChat({ messages: [] } as any, { ...makeModel(), provider: 'ollama-cloud' }, makeCtx())
+    expect(res.choices[0].message.content).toBe('x')
+    expect(sc).toHaveBeenCalled()
   })
 })
