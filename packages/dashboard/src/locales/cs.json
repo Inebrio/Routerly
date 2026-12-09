@@ -804,6 +804,7 @@
         "demoted": "Přesunuto na konec",
         "priority": "Prioritní router",
         "sourceHeader": "Hlavička poskytovatele",
+        "sourceProvider": "Poskytovatel",
         "lastResortTitle": "Modely s kvótou až nakonec",
         "lastResortBy": "Čerpá kvótu: {{reason}}",
         "lastResortLabel": "modely s kvótou až nakonec",

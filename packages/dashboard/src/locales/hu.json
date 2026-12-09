@@ -804,6 +804,7 @@
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
         "sourceHeader": "Szolgáltató fejléc",
+        "sourceProvider": "Szolgáltató",
         "lastResortTitle": "Kvótás modellek a végére",
         "lastResortBy": "Kvótát használ: {{reason}}",
         "lastResortLabel": "kvótás modellek a végére",

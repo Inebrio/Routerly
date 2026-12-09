@@ -389,7 +389,7 @@ export interface CatalogEntry {
 }
 
 /** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
-export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; quotaSource?: 'header' | 'declared' | 'measured'; stale?: boolean; scope?: 'global'; reference?: string }
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; quotaSource?: 'provider' | 'header' | 'declared' | 'measured'; stale?: boolean; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 /** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */

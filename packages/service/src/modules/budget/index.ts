@@ -2,6 +2,7 @@ import { defineModule, type Processor, type RouterlyModule } from '../../core/in
 import { BUDGET, PROXY_PIPELINE } from '../../core/tokens.js'
 import type { ProxyContext } from '../reverse-proxy/context.js'
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
+import { startProviderPoller, stopProviderPoller } from './provider-read.js'
 
 const upstream: Processor<ProxyContext> = {
   id: 'budget.upstream',
@@ -47,5 +48,14 @@ export const budgetModule: RouterlyModule = defineModule({
   register({ container }) {
     container.register(BUDGET, { isAllowed, getViolatedLimits, getLimitUsageSnapshot })
     container.resolve(PROXY_PIPELINE).contribute(upstream)
+  },
+
+  // Provider quota reads (ROUT-1362). Not in `routerly mcp serve`: the running service already reads.
+  start() {
+    if (process.env['ROUTERLY_MCP_STDIO'] !== '1') startProviderPoller()
+  },
+
+  stop() {
+    stopProviderPoller()
   },
 })

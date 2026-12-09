@@ -804,6 +804,7 @@
         "demoted": "చివరి స్థానానికి తరలించబడింది",
         "priority": "ప్రాధాన్యత రౌటర్",
         "sourceHeader": "ప్రొవाइडర్ హెడర్",
+        "sourceProvider": "ప్రొవైడర్",
         "lastResortTitle": "కోటా ఆధారిత మోడల్స్ చివరలో",
         "lastResortBy": "కోటాను వినియోగిస్తుంది: {{reason}}",
         "lastResortLabel": "కోటా ఆధారిత మోడల్స్ చివరలో",

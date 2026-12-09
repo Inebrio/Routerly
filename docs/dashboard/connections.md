@@ -55,7 +55,7 @@ reason, when catalog sync is off) and **Remove**.
 
 **Quota** (everyone with `connections:read`, always visible, under the toolbar and above the models;
 ROUT-1278) shows what Routerly reads right now for each provider window of the connection, one card per
-window: its name, where the value comes from (response header, declared, measured) with a **stale** badge
+window: its name, where the value comes from (provider, response header, declared, measured) with a **stale** badge
 (Italian «non aggiornata») when a preferred source had expired and an older one is shown, a bar with the share
 used (`percent` windows; requests, tokens, USD and units when the limit is known; always the accent colour, no
 thresholds), the used amount with its unit and a **Limit reached** badge once nothing is left, what is left and

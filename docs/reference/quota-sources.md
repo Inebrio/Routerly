@@ -6,16 +6,16 @@ Routerly can read how much quota a provider account has left and use it instead 
 
 For a window key such as `unified-5h`, the first valid source answers:
 
-1. `provider`: a value read from a provider endpoint. Not implemented: no documented endpoint usable with the credentials already on a connection (see the catalog below).
+1. `provider`: a value read from the provider's own endpoint, on a timer ([provider read](#provider-read)). Off unless `quota.provider.enabled`; valid for `quota.provider.maxAgeSec` after it was read and never past the reset. No provider has a reader yet, so today every window comes from the sources below.
 2. `header`: the provider's limit headers on every response, streaming or not. Valid until the provider's reset, or `quota.headerMaxAgeSec` after it was read.
 3. `declared`: a reading the operator typed in (`quota.declared[]`). Valid until its `resetsAt` or `declaredAt + ttlSec` (default 24 h).
 4. `measured`: Routerly's own usage records (the estimate used before this feature). Always available.
 
-A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` in the `detail` of each candidate's entry (the tightest limit), and so does [`window-pacing`](../concepts/routing.md#window-pacing) for its tightest window; the dashboard shows them in the call's detail in Usage.
+A source that has a value that is no longer valid is skipped and the answer is marked `stale`. Absent sources are skipped silently (`stale` false). Every limit snapshot of a limit with a `providerWindow` carries `quotaSource` (`provider | header | declared | measured`) and `stale`; the `budget-remaining` routing trace reports them as `quota_source` and `stale` in the `detail` of each candidate's entry (the tightest limit), and so does [`window-pacing`](../concepts/routing.md#window-pacing) for its tightest window; the dashboard shows them in the call's detail in Usage.
 
 ## `ProviderQuotaSource` (reading the windows)
 
-A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid, with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The header and declared sources are built in; a provider source, once a channel is verified, goes in front of them without touching the rest.
+A source is an optional, replaceable object (`modules/budget/quota-source.ts`): `{ origin, readings(ctx, now) }`. For a connection it returns, per window (session, day, week, month, rolling), a reading with: `window`, `kind`, `unit` (`percent | requests | tokens | usd | units`), `limit`, `used`, `remaining`, `resetsAt`, `readAt`, `validUntil` and `origin`. `resolveQuotaWindow` walks the sources in the order above and returns the first reading that is still valid, with `stale`; `listQuotaWindows` does it for every window any source knows. A window with no valid reading in any source is left out (no data is not guessed). The provider, header and declared sources are built in.
 
 Read it:
 - API `GET /api/connections/{id}/quota` (`connections:read`) returns `{ windows: [...], weights: [...] }`: one `windows` entry per window with the fields above plus `stale`, and the [effective quota weights](#quota-weights) of each model of the connection. The `measured` entries come from the limits with a `providerWindow` of the connection's models (first limit per window).
@@ -42,7 +42,31 @@ Read it:
 
 `--clear-quota` (or `"quota": null`) removes the whole object, quota weights included.
 
-No source performs an extra call to the provider, so there is no read cache or read frequency to configure; `headerMaxAgeSec` and `ttlSec` bound how old a value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
+Only the [provider read](#provider-read) performs an extra call to the provider; `headerMaxAgeSec` and `ttlSec` bound how old a header or declared value may be. Credentials are never read from anywhere but the connection, and no header that carries a credential is kept.
+
+## Provider read
+
+```json
+{ "provider": { "enabled": true, "intervalSec": 60, "maxAgeSec": 180, "historyHours": 168 } }
+```
+
+| Field | Default | Range | Meaning |
+|---|---|---|---|
+| `enabled` | off | | Read the account's quota from the provider's endpoint. Absent or `false` = never called, and the connection behaves as without this block. |
+| `intervalSec` | 60 | 30-3600 | Seconds between two reads. |
+| `maxAgeSec` | 3 x `intervalSec`, at least 180 | 1 s - 31 days | How long a read answers. A value below the interval makes the window stale between two reads. |
+| `historyHours` | 168 | 1-744 | How long the samples of each window are kept. |
+
+A value out of range or an unknown key is a `400 validation_failed` with `fields` (`quota.provider.intervalSec`, ...). Set it with the whole `quota` object (`connections:manage`: admin, operator): API `PATCH /api/connections/{id}`, CLI `connections edit --quota`. The dashboard connection form keeps the saved block; it does not edit it yet.
+
+How it runs (`modules/budget/provider-read.ts`):
+
+- A reader per provider answers the windows (`window`, `unit`, `limit`, `used`, `resetsAt`); Routerly stamps `origin`, `readAt` and `validUntil`. **No reader ships yet**, so enabling the block changes nothing today.
+- One read per connection, shared by every router, never one per request. A check every 5 s starts the reads that are due; a read already running is not repeated. Only enabled connections with `enabled: true` are read; `routerly mcp serve` reads nothing.
+- A read has 10 s. A failure keeps the last value until it expires, then the chain falls back to header, declared and measured; no request fails. The wait doubles from the interval to 15 minutes (or the interval, when longer) and goes back to the interval after a success.
+- Each connection has a read state: `disabled`, `unsupported` (no reader), `ok`, `stale` (the last value expired), `unavailable` (never read), with the last and next read time and the error category: `auth`, `timeout`, `network`, `invalid_response`, `rate_limited`. Only the category is kept and logged, never the provider's text. The state is not on the API, CLI or dashboard yet.
+- Turning the block off, disabling or deleting the connection, or changing its provider, endpoint or credentials drops the last read and its samples.
+- The last read and one sample per window every 5 minutes (at most 2100, no older than `historyHours`) are saved in [`data/provider-limits.json`](./config-files.md#data-provider-limits) and read back at start with their original times: a value still valid answers at once, and the interval is respected across the restart (a running backoff starts again).
 
 ## Quota weights
 
@@ -79,7 +103,7 @@ Without a `revision` on connections, two writes of the same connection's quota a
 
 ## Quota alerts
 
-`quota.alertAt` is the list of percentages at which the connection's subscription windows raise a notification: `{ "alertAt": [50, 80, 95] }`. Whole numbers from 1 to 100, at most 10, no repeats; anything else is a `400 validation_failed` with `fields` (`quota.alertAt[0]`, ..., the index in the list as sent). They are stored in ascending order, whatever order they come in. Absent or `[]` means no alert from the connection at all, not even exhaustion or reset: nothing is on until the operator sets thresholds, and existing connections need no migration. With `quota.header: false` the connection raises none of the three events either, even with thresholds saved: its limit headers are the only source of the windows' percentages (ROUT-1091).
+`quota.alertAt` is the list of percentages at which the connection's subscription windows raise a notification: `{ "alertAt": [50, 80, 95] }`. Whole numbers from 1 to 100, at most 10, no repeats; anything else is a `400 validation_failed` with `fields` (`quota.alertAt[0]`, ..., the index in the list as sent). They are stored in ascending order, whatever order they come in. Absent or `[]` means no alert from the connection at all, not even exhaustion or reset: nothing is on until the operator sets thresholds, and existing connections need no migration. With `quota.header: false` and no [provider read](#provider-read) the connection raises none of the three events either, even with thresholds saved: nothing reads the windows' percentages (ROUT-1091). The limit headers and the provider read feed the same window and each threshold, and each reset, is announced once: the previous reading is the latest of the two, and a reading of an older period than that is ignored.
 
 Only the subscription windows read in percent count: `unified-5h` (5-hour session), `unified-7d` (7 days), and the family windows `unified-7d_<family>` (7 days of one model family). The per-minute API limits (`requests`, `tokens`, ...) refill all the time and never alert.
 

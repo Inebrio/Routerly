@@ -804,6 +804,7 @@
         "demoted": "siirretty viimeiseksi",
         "priority": "Prioriteettireititin",
         "sourceHeader": "Tarjoajan otsikko",
+        "sourceProvider": "Palveluntarjoaja",
         "lastResortTitle": "Kiintiömallit viimeisinä",
         "lastResortBy": "Käyttää kiintiötä: {{reason}}",
         "lastResortLabel": "kiintiömallit viimeisinä",

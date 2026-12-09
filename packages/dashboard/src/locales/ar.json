@@ -804,6 +804,7 @@
         "demoted": "نُقل للمركز الأخير",
         "priority": "router ذو الأولوية",
         "sourceHeader": "رأس المزود",
+        "sourceProvider": "المزود",
         "lastResortTitle": "النماذج المعتمدة على الحصة في الأخير",
         "lastResortBy": "يستهلك حصة: {{reason}}",
         "lastResortLabel": "النماذج المعتمدة على الحصة في الأخير",
