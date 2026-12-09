@@ -113,3 +113,36 @@ export interface ConfigImportPreview {
   /** `none` = the file has no secrets block, `opened` = decrypted with the passphrase, `ignored` = left out on request. */
   secrets: 'none' | 'opened' | 'ignored';
 }
+
+/**
+ * Body of `POST /api/config/import` (ROUT-1319): the preview request plus the `baseRevision` the preview answered.
+ * `replace` (update existing elements) arrives with ROUT-1320; until then only `skip` is accepted.
+ */
+export interface ConfigImportRequest extends ConfigImportPreviewRequest {
+  baseRevision: string;
+  onConflict?: 'skip';
+  /** Per element, keyed `<section>:<id>`: `skip` leaves a new element out (its dependents become `reference_missing`). */
+  resolutions?: Record<string, 'skip'>;
+}
+
+/** Why an element of the file was not written. */
+export type ConfigImportSkipReason = ConfigImportConflictCode | 'update_needs_replace' | 'not_selected';
+
+export interface ConfigImportResult {
+  /** `success` = no step failed; `rolled_back` = a step failed and every creation was undone; `partial` = some could not be. */
+  outcome: 'success' | 'rolled_back' | 'partial';
+  /** Elements created, with the route steps done (`POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`). */
+  applied: { section: ConfigExportSection; id: string; name?: string; steps: string[] }[];
+  /** Elements left out; the `unchanged` ones are only counted. */
+  skipped: { section: ConfigExportSection; id: string; name?: string; reason: ConfigImportSkipReason; detail?: { path: string; message: string }[] }[];
+  /** Tokens left out of a created router or experiment because their value or id is held elsewhere. */
+  tokensSkipped: { section: 'routers' | 'experiments'; owner: string; id: string; code: 'token_in_use' }[];
+  /** The step that stopped the import: the route's status and error body. */
+  failed?: { section: ConfigExportSection; id: string; name?: string; step: string; status: number; error: unknown };
+  rolledBack: { section: ConfigExportSection; id: string }[];
+  /** Creations left in place: changed by someone else since the import wrote them, or their DELETE was refused. */
+  notRolledBack: { section: ConfigExportSection; id: string; reason: 'changed_since_import' | 'delete_failed'; status?: number; /** Copy of the element's file taken before the import. */ backup?: string }[];
+  /** Copies of the configuration files taken before the first write (paths on the server). */
+  backups: string[];
+  counts: { applied: number; skipped: number; unchanged: number; failed: number; rolledBack: number; notRolledBack: number };
+}

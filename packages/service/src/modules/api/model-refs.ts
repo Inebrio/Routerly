@@ -1,6 +1,7 @@
 import { PASSTHROUGH_MODEL_ID, modelStatus, type ApiErrorBody, type EffectiveModel, type ModelStatus } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled, listOrphanModels } from '../provider/list-effective.js';
+import { inConfigImport } from '../mcp/management-client.js';
 
 /**
  * Keys that name an entity, never a model reference. Only when the value is text: an object under such a key is a
@@ -72,6 +73,8 @@ function reason(model: EffectiveModel, status: Exclude<ModelStatus, 'enabled'>, 
  * Unknown ids are not this check's business, and the passthrough sentinel is not a model.
  */
 export async function modelNotSelectableBody(submitted: unknown, stored?: unknown): Promise<ApiErrorBody | undefined> {
+  // The configuration import recreates resources as the exporting instance held them, disabled models included.
+  if (inConfigImport()) return undefined;
   const [models, orphans] = await Promise.all([listEffectiveModelsIncludingDisabled(), listOrphanModels()]);
   const blocked = new Map([...models, ...orphans].filter(m => modelStatus(m) !== 'enabled' && m.id !== PASSTHROUGH_MODEL_ID).map(m => [m.id, m]));
   if (blocked.size === 0) return undefined;

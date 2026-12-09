@@ -2,7 +2,7 @@ import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
   CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_SECTIONS, CONFIG_EXPORT_VERSION, CONFIG_IMPORT_MAX_BYTES, CONFIG_PASSPHRASE_MIN_LENGTH,
-  type ConfigExportDocument, type ConfigExportSecretPayload, type ConfigExportSection, type ConfigImportPreview, type Permission,
+  type ConfigExportDocument, type ConfigExportSecretPayload, type ConfigExportSection, type ConfigImportPreview, type ConfigImportResult, type Permission,
 } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { inRouterScope } from '../api/api.js';
@@ -13,6 +13,7 @@ import { buildSecretPayload, buildSections, CredentialUnreadableError, secretCre
 import { KdfBusyError, KdfParamsError, openSecrets, sealSecrets, SecretsDecryptError } from './crypto.js';
 import { parseImportDocument, secretPayloadSchema } from './import-schema.js';
 import { planImport } from './plan.js';
+import { applyImport, ImportBackupError } from './apply.js';
 
 /** Paths the service logger censors: the passphrase never reaches a log line, whatever logs the request. */
 export const PASSPHRASE_LOG_REDACT = [
@@ -89,6 +90,85 @@ async function readState(): Promise<ExportState> {
 /** 400 of the error contract; the messages are fixed or zod's, which never quote the value sent. */
 const invalid = (reply: FastifyReply, fields: { path: string; message: string }[]) =>
   reply.status(400).send({ error: 'validation_failed', message: fields.map(f => `${f.path}: ${f.message}`).join('; '), fields });
+
+const importSchema = previewSchema.extend({
+  baseRevision: z.string().min(1),
+  onConflict: z.enum(['skip', 'replace']).optional(),
+  resolutions: z.record(z.string(), z.enum(['skip', 'replace'])).optional(),
+}).strict();
+
+/** One import at a time in this process: the state is read, compared and written inside the queue. */
+let importTail: Promise<unknown> = Promise.resolve();
+function importQueue<T>(fn: () => Promise<T>): Promise<T> {
+  const run = importTail.then(fn, fn);
+  importTail = run.catch(() => undefined);
+  return run;
+}
+
+/**
+ * The checks the preview and the import share, in their order: permission, body, document, read permission of each
+ * section, passphrase, secrets permission, opening of the secrets. Sends the refusal and returns null, or what the plan needs.
+ */
+async function prepareImport<S extends typeof previewSchema | typeof importSchema>(
+  req: FastifyRequest, reply: FastifyReply, schema: S,
+  /** Refusals of the request itself, checked before the passphrase work (key derivation holds the shared slot). */
+  refuse?: (data: z.infer<S>, doc: ConfigExportDocument) => { path: string; message: string }[],
+): Promise<{
+  data: z.infer<S>;
+  planInput: Omit<Parameters<typeof planImport>[0], 'state'>;
+  secretsState: ConfigImportPreview['secrets'];
+} | null> {
+  if (!has(req, 'config:import')) { forbidden(req, reply, ['config:import']); return null; }
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) { invalid(reply, parsed.error.issues.map(i => ({ path: i.path.join('.') || 'body', message: i.message }))); return null; }
+  const { passphrase, ignoreSecrets = false } = parsed.data;
+  const file = parseImportDocument(parsed.data.document);
+  if (!file.ok) { reply.status(file.status).send(file.body); return null; }
+  const doc = file.doc;
+  const refused = refuse?.(parsed.data as z.infer<S>, doc) ?? [];
+  if (refused.length > 0) { invalid(reply, refused); return null; }
+
+  const unreadable = CONFIG_EXPORT_SECTIONS.filter(s => doc.sections.includes(s) && !has(req, SECTION_PERMISSION[s]));
+  if (unreadable.length > 0) {
+    forbidden(req, reply, [...new Set(unreadable.map(s => SECTION_PERMISSION[s]))],
+      unreadable.map(s => ({ path: `document.sections.${s}`, message: `requires ${SECTION_PERMISSION[s]}` })));
+    return null;
+  }
+  const hasSecrets = doc.secrets !== undefined;
+  if (passphrase !== undefined && !hasSecrets) { invalid(reply, [{ path: 'passphrase', message: 'only accepted with a file that contains secrets' }]); return null; }
+  if (passphrase !== undefined && ignoreSecrets) { invalid(reply, [{ path: 'ignoreSecrets', message: 'not accepted together with a passphrase' }]); return null; }
+  if (hasSecrets && !ignoreSecrets && passphrase === undefined) {
+    invalid(reply, [{ path: 'passphrase', message: 'required for a file with secrets, or send ignoreSecrets: true' }]);
+    return null;
+  }
+  const opening = hasSecrets && !ignoreSecrets;
+  if (opening && !has(req, 'config:secrets')) { forbidden(req, reply, ['config:secrets']); return null; }
+
+  let secrets: ConfigExportSecretPayload | null = null;
+  if (opening) {
+    try {
+      secrets = await openSecrets(doc, passphrase!);
+    } catch (e) {
+      if (e instanceof KdfBusyError) { busy(reply); return null; }
+      if (e instanceof KdfParamsError) { reply.status(422).send({ error: 'config_import_unsupported', message: 'The secrets block uses parameters this version does not accept' }); return null; }
+      if (e instanceof SecretsDecryptError) { reply.status(422).send(BAD_PASSPHRASE); return null; }
+      throw e;
+    }
+    if (!secretPayloadSchema.safeParse(secrets).success) {
+      reply.status(422).send({ error: 'config_import_unsupported', message: 'The secrets block holds data of a shape this version does not read' });
+      return null;
+    }
+  }
+  return {
+    data: parsed.data as z.infer<S>,
+    planInput: {
+      doc, invalid: file.invalid, secrets,
+      inScope: (routerId: string) => inRouterScope(req, routerId),
+      instanceCredentials: (c) => { try { return secretCredentials(c); } catch { return null; } },
+    },
+    secretsState: opening ? 'opened' : hasSecrets ? 'ignored' : 'none',
+  };
+}
 
 export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
   // Errors Fastify raises before a handler runs, in the error contract: a file over the route's limit and a body that
@@ -187,49 +267,90 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
    * Shows instance values, so it needs the read permission of every section of the file, as the export does.
    */
   fastify.post<{ Body: unknown }>('/api/config/import/preview', { bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req, reply) => {
-    if (!has(req, 'config:import')) return forbidden(req, reply, ['config:import']);
-    const parsed = previewSchema.safeParse(req.body ?? {});
-    if (!parsed.success) return invalid(reply, parsed.error.issues.map(i => ({ path: i.path.join('.') || 'body', message: i.message })));
-    const { passphrase, ignoreSecrets = false } = parsed.data;
-    const file = parseImportDocument(parsed.data.document);
-    if (!file.ok) return reply.status(file.status).send(file.body);
-    const doc = file.doc;
+    const ready = await prepareImport(req, reply, previewSchema);
+    if (!ready) return reply;
+    const plan = planImport({ ...ready.planInput, state: await readState() });
+    const body: ConfigImportPreview = { ...plan, secrets: ready.secretsState };
+    return reply.header('cache-control', 'no-store').send(body);
+  });
 
-    const unreadable = CONFIG_EXPORT_SECTIONS.filter(s => doc.sections.includes(s) && !has(req, SECTION_PERMISSION[s]));
-    if (unreadable.length > 0) {
-      return forbidden(req, reply, [...new Set(unreadable.map(s => SECTION_PERMISSION[s]))],
-        unreadable.map(s => ({ path: `document.sections.${s}`, message: `requires ${SECTION_PERMISSION[s]}` })));
-    }
-    const hasSecrets = doc.secrets !== undefined;
-    if (passphrase !== undefined && !hasSecrets) return invalid(reply, [{ path: 'passphrase', message: 'only accepted with a file that contains secrets' }]);
-    if (passphrase !== undefined && ignoreSecrets) return invalid(reply, [{ path: 'ignoreSecrets', message: 'not accepted together with a passphrase' }]);
-    if (hasSecrets && !ignoreSecrets && passphrase === undefined) {
-      return invalid(reply, [{ path: 'passphrase', message: 'required for a file with secrets, or send ignoreSecrets: true' }]);
-    }
-    const opening = hasSecrets && !ignoreSecrets;
-    if (opening && !has(req, 'config:secrets')) return forbidden(req, reply, ['config:secrets']);
+  /**
+   * Applies a file (ROUT-1319): the same checks as the preview, then, one import at a time, the plan computed again on
+   * the current state; a state other than the preview's is a 409 with no write. The elements are created through the
+   * management routes as the caller, and undone if a step fails.
+   */
+  fastify.post<{ Body: unknown }>('/api/config/import', { bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req, reply) => {
+    const ready = await prepareImport(req, reply, importSchema, (data, file) => {
+      const fields = data.onConflict === 'replace' ? [{ path: 'onConflict', message: 'replace is not available yet' }] : [];
+      const keys = new Set(CONFIG_EXPORT_SECTIONS.flatMap(s => ((file[s] ?? []) as Array<{ id?: unknown }>).map(e => `${s}:${String(e.id)}`)));
+      for (const [key, choice] of Object.entries(data.resolutions ?? {})) {
+        if (choice === 'replace') fields.push({ path: `resolutions.${key}`, message: 'replace is not available yet' });
+        // A key that names nothing would silently import what the user meant to leave out.
+        else if (!keys.has(key)) fields.push({ path: `resolutions.${key}`, message: 'no element of the file has this <section>:<id>' });
+      }
+      return fields;
+    });
+    if (!ready) return reply;
+    const { baseRevision, resolutions = {} } = ready.data;
+    const { doc } = ready.planInput;
 
-    let secrets: ConfigExportSecretPayload | null = null;
-    if (opening) {
+    // Elements left out on request are taken off the file, so what points at them is a reference_missing conflict.
+    const notSelected: { section: ConfigExportSection; id: string; name?: string }[] = [];
+    const filtered = { ...doc } as ConfigExportDocument;
+    for (const s of CONFIG_EXPORT_SECTIONS) {
+      const list = doc[s] as Array<Record<string, unknown>> | undefined;
+      if (!list) continue;
+      (filtered as unknown as Record<string, unknown>)[s] = list.filter((e) => {
+        const left = typeof e.id === 'string' && resolutions[`${s}:${e.id}`] === 'skip';
+        const name = typeof e.name === 'string' ? e.name : typeof e.label === 'string' ? e.label : undefined;
+        if (left) notSelected.push({ section: s, id: e.id as string, ...(name !== undefined ? { name } : {}) });
+        return !left;
+      });
+    }
+    const details = {
+      sections: doc.sections, onConflict: 'skip', withSecrets: ready.secretsState === 'opened',
+    };
+
+    return importQueue(async () => {
+      const state = await readState();
+      // The file elements' indexes moved with the filter: the invalid map is keyed on them, so it is rebuilt.
+      const reparsed = parseImportDocument(filtered);
+      const plan = planImport({ ...ready.planInput, doc: filtered, invalid: reparsed.ok ? reparsed.invalid : ready.planInput.invalid, state });
+      if (plan.baseRevision !== baseRevision) {
+        audit(req, 'config:import', 'error', { ...details, stale: true });
+        return reply.status(409).send({
+          error: 'config_import_stale',
+          message: 'The configuration changed after the preview: preview the file again',
+          baseRevision: plan.baseRevision,
+        });
+      }
+      let result: ConfigImportResult;
       try {
-        secrets = await openSecrets(doc, passphrase!);
+        result = await applyImport({
+          plan, doc: filtered, secrets: ready.planInput.secrets, notSelected, dispatch: (o) => fastify.inject(o),
+          caller: { userId: req.dashUser!.id, ...(req.authVia?.tokenId ? { tokenId: req.authVia.tokenId } : {}), via: req.authVia?.via ?? 'session' },
+        });
       } catch (e) {
-        if (e instanceof KdfBusyError) return busy(reply);
-        if (e instanceof KdfParamsError) return reply.status(422).send({ error: 'config_import_unsupported', message: 'The secrets block uses parameters this version does not accept' });
-        if (e instanceof SecretsDecryptError) return reply.status(422).send(BAD_PASSPHRASE);
+        if (e instanceof ImportBackupError) {
+          audit(req, 'config:import', 'error', { ...details, backupFailed: e.file });
+          return reply.status(500).send({ error: 'config_backup_failed', message: `The copy of ${e.file} could not be written: nothing was imported` });
+        }
         throw e;
       }
-      if (!secretPayloadSchema.safeParse(secrets).success) {
-        return reply.status(422).send({ error: 'config_import_unsupported', message: 'The secrets block holds data of a shape this version does not read' });
+      audit(req, 'config:import', result.failed ? 'error' : 'success', {
+        ...details, counts: result.counts, backups: result.backups, outcome: result.outcome,
+        ...(result.failed ? { failed: { section: result.failed.section, id: result.failed.id, step: result.failed.step, status: result.failed.status } } : {}),
+      });
+      if (result.failed) {
+        return reply.status(422).header('cache-control', 'no-store').send({
+          error: 'config_import_failed',
+          message: result.outcome === 'rolled_back'
+            ? 'A step of the import failed: every element it created was removed'
+            : 'A step of the import failed: some created elements were left in place',
+          ...result,
+        });
       }
-    }
-
-    const plan = planImport({
-      doc, invalid: file.invalid, secrets, state: await readState(),
-      inScope: (routerId: string) => inRouterScope(req, routerId),
-      instanceCredentials: (c) => { try { return secretCredentials(c); } catch { return null; } },
+      return reply.header('cache-control', 'no-store').send(result);
     });
-    const body: ConfigImportPreview = { ...plan, secrets: opening ? 'opened' : hasSecrets ? 'ignored' : 'none' };
-    return reply.header('cache-control', 'no-store').send(body);
   });
 };

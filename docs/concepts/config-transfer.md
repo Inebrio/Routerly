@@ -94,7 +94,8 @@ Keep a file with secrets as you would keep the tokens themselves: whoever has th
 The import creates each entry through the same API route as the dashboard, with the permissions, validation and audit
 of that route, and keeps what other entries and clients refer to:
 
-- the `id` of routers, profiles, spend groups, experiments and models, so references between sections still match;
+- the `id` of connections, models, routers, profiles, spend groups and experiments, so references between sections
+  still match (a connection id can be free text, as the dedicated `conn-for-<model>` connections are);
 - the tokens of routers and experiments (when the file carries secrets): clients keep working with the same token. An
   expired token stays expired. Without secrets, routers and experiments are created with no token;
 - the slug of a passthrough router, which is part of its client URL.
@@ -133,6 +134,13 @@ applied only when the import is told to replace: by default the instance keeps w
 - `token_in_use`: tokens whose value or id is already held by another router or experiment, or by an earlier element of
   the file. They are left out; the element is still imported.
 
+**What a second export holds.** Exporting right after an import gives the same elements, with the same ids, values,
+tokens and secrets, for every field the import can write. It can differ in what the instance itself fills in or no route
+writes: a router's `description` and legacy `slug` on a router that is not a passthrough, `autoRouting` and
+`quotaLastResort` (the route stores its defaults on a new router), a model's `catalogDefaults` and `source` (written by
+the catalog sync), a connection's `catalogSync: false`. The `not_importable` note above lists the ones that carry a value.
+A model whose price is not tracked (`cost: {}`, the form the catalog stores) is imported as it is.
+
 **Secrets.** A file with a `secrets` block needs the export passphrase and `config:secrets`, or `ignoreSecrets: true`
 to preview the clear part only. A wrong passphrase and a file changed after the export give the same answer. A file
 whose key derivation asks for more than this version accepts (scrypt N above 2^20, r above 16, p above 4, a salt outside
@@ -143,6 +151,48 @@ of the file's sections and of the sections they refer to (models need connection
 models, profiles and routers, spend groups need routers, experiments need routers and models), plus a hash of each
 router and experiment token and of each connection's stored credentials. The import computes it again and refuses to apply a preview made on a different state.
 Traffic does not change it.
+
+## Import
+
+`POST /api/config/import` applies a file. It runs the same checks as the preview, then, one import at a time, computes
+the plan again on the current state: if the `baseRevision` of the preview no longer matches, the answer is
+`409 config_import_stale` and nothing is written. Preview the file again and import with the new `baseRevision`.
+
+**What is written.** Only the `create` elements, through the same API routes as the dashboard and as the importing
+user: each route checks its own permission, router assignment and validation, and records its own audit entry. The
+order is connections, models, profiles, routers (an orchestrator after the routers it names), spend groups (a parent
+before its children) and experiments. An element can take more than one route: a router is created, then its
+update-only fields (`notifications`, `traceContent`, `moderationFallback`, `keepModelInToolLoop`, `exceptions`) are
+saved, then its profiles are bound; a profile's `traceContent` is saved after its creation; a model's `enabled` is set
+for all the models at once. A connection created from the import keeps its id and does not start its catalog sync (the
+file brings its models); one marked `credentials_required` is created disabled. The import recreates references the
+exporting instance already held, so a router may name a model that is disabled, as it did there.
+
+**What is left out.** `unchanged` elements are only counted. `update` elements are skipped with
+`update_needs_replace`: replacing existing elements is not available yet. Elements in `conflict` are skipped with
+their code. `resolutions: { "<section>:<id>": "skip" }` leaves a new element out on request (`not_selected`); whatever
+refers to it becomes `reference_missing`. Tokens whose value or id is already held elsewhere are left out of the router
+or experiment and listed in `tokensSkipped`.
+
+**Copies.** Before the first write, the import copies every configuration file the creations or their undo can touch
+(`<file>.json.bak-import-<time>` next to the file, one copy per file per import) and lists them in `backups`. If a copy
+cannot be written, nothing is imported (`500 config_backup_failed`). An import that creates nothing makes no copy.
+
+**Undo.** When a step fails (a route refuses it, for example because the importing user lacks the permission of a
+section), the import stops and deletes what it created, in reverse order, through the DELETE routes. Before deleting an
+element it reads it again: if someone changed it since the import wrote it, it is left in place and reported as
+`changed_since_import` with the copy of its file. A DELETE the route refuses (a model still used by a router that was
+kept) is reported as `delete_failed` and the undo goes on with the rest. Between the second read and the DELETE there is
+a window of a few milliseconds in which a change by someone else is not seen. The comparison covers the element itself
+(credentials and token values included): a DELETE route also tidies the elements that pointed at the deleted one (a
+router leaves its spend group, a group's children move to its parent), as it does when a user deletes it. The copies are
+the last resort; they are kept until you remove them.
+
+The answer lists `applied` (with the route steps of each element), `skipped` with the reason, `tokensSkipped`,
+`failed`, `rolledBack`, `notRolledBack`, `backups` and `counts`. `outcome` is `success`, `rolled_back` (a step failed
+and every creation was undone) or `partial` (some could not be undone). Each import is recorded in the audit log as
+`config:import` with the sections, the counts, whether secrets were opened, the copies and the outcome; never the
+passphrase, a token or a credential.
 
 ---
 
@@ -156,7 +206,11 @@ Traffic does not change it.
 
 Custom roles do not receive these permissions on their own: add them to the role if it needs them. Every export is
 recorded in the [audit log](../dashboard/settings.md#audit-log) as `config:export` with the sections and whether secrets were
-included.
+included, every import as `config:import`. Importing also needs the write permission of each route it calls
+(`connections:manage`, `model:write`, `profiles:manage`, `router:write`, `spend-groups:manage`, `experiments:manage`, plus
+`trace:capture`, `notification:write` or `optimizers:manage` when the file sets the fields those routes protect): a
+route that refuses undoes the import.
 
 See [`POST /api/config/export`](../api/management.md#configuration-export) and
-[`POST /api/config/import/preview`](../api/management.md#import-preview) for the API.
+[`POST /api/config/import/preview`](../api/management.md#import-preview) and
+[`POST /api/config/import`](../api/management.md#import-a-configuration-file) for the API.
