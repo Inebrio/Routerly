@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import Fastify from 'fastify'
+import { API_ERROR_CODES } from '@routerly/shared'
 import { Writable } from 'node:stream'
 
 // In-memory stand-in for the config store (same pattern as spend-groups.test.ts).
@@ -415,6 +416,12 @@ describe('import preview: errors', () => {
     const broken = await previewRaw(as('admin'), '{"document": {"format": ')
     expect(broken.status).toBe(400)
     expect(broken.body).toEqual({ error: 'validation_failed', message: 'body: not valid JSON', fields: [{ path: 'body', message: 'not valid JSON' }] })
+  })
+
+  it('every error code of the preview is in the shared contract', () => {
+    for (const code of ['config_import_unsupported', 'config_import_bad_passphrase', 'payload_too_large', 'config_transfer_busy', 'validation_failed']) {
+      expect(API_ERROR_CODES).toContain(code)
+    }
   })
 
   it('a busy slot is 429 config_transfer_busy with Retry-After', async () => {

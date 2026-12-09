@@ -1441,6 +1441,69 @@ a token is the stored token without `lastUsedAt` and `revision`, credentials are
 Audit action: `config:export`, with `details` `{ sections, withSecrets, includeTokens, includeCredentials }`
 (`result: error` and `connectionId` on `config_credential_unreadable`).
 
+### Import preview
+
+Says what importing an export file would do on this instance, element by element, **without writing anything**
+(no configuration file, no audit entry). See [Import preview](../concepts/config-transfer.md#import-preview) for the
+meaning of each action, code and note.
+
+```
+POST /api/config/import/preview
+```
+
+**Auth**: `Authorization: Bearer <jwt>` or a personal access token (requires `config:import`; each section of the file
+needs its read permission, as for the export; opening the `secrets` block also needs `config:secrets`)
+
+```json
+{ "document": { "format": "routerly-config", "version": 1, "...": "..." }, "passphrase": "the export passphrase" }
+```
+
+| Field | Meaning |
+|-------|---------|
+| `document` | The export file, as JSON. Required. The whole request is at most 10 MB |
+| `passphrase` | Opens the file's `secrets` block. Required for a file with secrets unless `ignoreSecrets` is `true`; refused for a file without secrets. Never stored, logged or returned |
+| `ignoreSecrets` | `true` previews the clear part only: routers and experiments without their tokens, connections without their secret credentials. Not together with `passphrase` |
+
+```json
+{
+  "items": [
+    { "section": "connections", "id": "c-1", "name": "OpenAI prod", "action": "unchanged" },
+    { "section": "routers", "id": "r-1", "name": "Support", "action": "update",
+      "changes": [{ "field": "timeoutMs", "before": 60000, "after": 30000 }],
+      "notes": [{ "note": "not_importable", "fields": ["description"] }],
+      "tokens": { "add": 1, "skipped": [{ "id": "t-2", "code": "token_in_use" }] } },
+    { "section": "spendGroups", "id": "g-1", "name": "Team", "action": "conflict", "code": "reference_missing",
+      "detail": [{ "path": "routerIds[0]", "message": "\"r-9\" is neither in the file nor on this instance" }] }
+  ],
+  "counts": { "create": 0, "update": 1, "unchanged": 1, "conflict": 1 },
+  "baseRevision": "9f2c…64 hex characters",
+  "secrets": "opened"
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `items[]` | One per element of the file, in file order (`connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`). `id` is the file's id, or `<section>[<index>]` when the element has none; `name` is its name or label |
+| `action` | `create` (id not on the instance), `update` (same id, different fields or new tokens), `unchanged`, `conflict` |
+| `code` | Only with `conflict`, the first that applies: `invalid`, `not_in_scope`, `reference_missing`, `name_exists`, `router_in_other_group`. `detail` gives the field path and a fixed message |
+| `changes` | With `update`: the changed fields with `before` and `after`. A changed credential is `{ "field": "credentials", "redacted": true }`, never a value |
+| `notes` | `credentials_required` (a new connection that cannot work without its secret credentials: created disabled), `not_importable` (fields no route writes, listed in `fields`), `token_in_use` (tokens left out, ids in `fields`) |
+| `tokens` | Routers and experiments, when the file's secrets were opened: how many tokens will be added and which are left out. Never a value |
+| `baseRevision` | sha256 of the instance state the preview depends on; the import refuses a different one |
+| `secrets` | `none` (the file has no secrets block), `opened`, `ignored` |
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `validation_failed` | Missing `document`, unknown field, a broken file structure (`fields` names the place: `document.sections`, `document.routers`, ...), secrets without `passphrase` or `ignoreSecrets`, `passphrase` without secrets, `passphrase` with `ignoreSecrets`, a body that is not JSON |
+| 401 | | No session or token |
+| 403 | `forbidden` | Missing `config:import`, a section's read permission (`fields` names `document.sections.<section>`), or `config:secrets` to open the secrets |
+| 413 | `payload_too_large` | The request is larger than 10 MB |
+| 422 | `config_import_unsupported` | Not a Routerly configuration file, a `version` this Routerly does not read, a secrets block of another shape, or key-derivation parameters beyond the accepted bounds (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes) |
+| 422 | `config_import_bad_passphrase` | Wrong passphrase or a file changed after the export: one fixed message for both |
+| 429 | `config_transfer_busy` | Another export or import held the decryption slot for 30 seconds; retry after `Retry-After` seconds |
+
+An element with a malformed id or base field is not an error of the request: it is an item with `code: invalid`.
+
 ---
 
 ## Experiments
