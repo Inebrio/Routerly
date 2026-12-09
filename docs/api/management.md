@@ -1932,8 +1932,22 @@ unmapped or managed elsewhere) but listed in a `warnings` string array on the
 response, e.g. `Model "nope/x" is not in the model registry`. The field is
 absent when every model is registered. `PUT /api/routers/:id` behaves the same.
 
-**Errors**: `400` empty name · `400` invalid `timeoutMs` · `409` a router with
-that name already exists · `403` insufficient permissions
+**Errors**: `400` empty name · `400` invalid `timeoutMs` · `409`
+`router_name_taken` (a router with that name already exists, see below) · `403`
+insufficient permissions
+
+Name rule, the same on create, update and [clone](#clone-router): names are
+compared without case and surrounding spaces, among routers and orchestrators
+together, and among passthrough routers on their own (a passthrough and a
+router may share a name). A taken name is `409` in the error contract:
+
+```json
+{
+  "error": "router_name_taken",
+  "message": "A router named \"My app\" already exists",
+  "fields": [{ "path": "name", "message": "A router named \"My app\" already exists" }]
+}
+```
 
 For a router created with `kind: "passthrough"` (see
 [Concepts: Architecture](../concepts/architecture.md#router-orchestrator-passthrough)),
@@ -1943,6 +1957,62 @@ real target model present in the submitted `models`, alongside the fixed
 pass-through entry — instead of `tokens[]` being left empty unconditionally.
 A passthrough router created with only the pass-through entry, the previous
 default, still gets no token.
+
+### Clone router {#clone-router}
+
+```
+POST /api/routers/:id/clone
+```
+
+```json
+{ "name": "My app, staging", "issueToken": true }
+```
+
+Both fields are optional. `name` is the name of the copy: a string that is not
+empty after trimming, with no length limit of its own. Without it the copy is
+called `<source name> copy`, then `<source name> copy 2`, `copy 3`, ... until
+the name is free (always in English: a client that wants another language sends
+the name). `issueToken: false` creates the copy without a token; any other
+value than a boolean is `400 validation_failed`.
+
+**Response `201`**: the same body as [Create router](#create-router) (`token` in
+clear text once, `warnings` for model ids not in the registry), for a router,
+an orchestrator and a passthrough router. The copy is a new router, written
+under one lock together with the name check, so two parallel requests never
+get the same name: with the default name they get `copy` and `copy 2`, with the
+same explicit name one is `201` and the other `409`.
+
+| Of the copy | Value |
+|---|---|
+| `id`, `name` | new; `name` as above |
+| `slug` (passthrough) | new and free, built from the new name (`pt-copy`, `pt-copy-2`) |
+| `tokens` | one new token with no limits, labels, scopes or expiry, as on creation; none when `issueToken` is `false`, or for a passthrough router without a real model. The tokens of the source are not copied and do not open the copy |
+| `members` | only the caller (the owner of an API token), as `admin`, origin `creator`; the members of the source are not copied |
+| `revision`, `effectiveRouting`, `routingWarnings` | not stored: derived on every read, like on any router |
+| everything else | copied as stored, deeply: kind, models, candidates of an orchestrator, policies, profiles, guardrails and PII, optimizers, Compactor, Rewrite, call configuration, privacy requirements, notifications, playground presets, switches, passthrough exceptions. Nothing is defaulted: a field the source does not have is not on the copy, and a switch that is off stays off |
+
+Spend groups and the limits of the source's tokens are not copied: the copy
+belongs to no spend group and its token has no limits.
+
+**Permissions**: `router:write`, plus the permissions of what the source
+carries, so a copy never gives a role something it could not set itself:
+`optimizers:manage` when the source has optimizer steps, `optimizersEnabled`,
+an enabled Compactor or Rewrite, or `inhibitCacheRewrites: true`, and
+`trace:capture` when `traceContent` is `true`. A value that is off or empty
+needs nothing. The check runs on the source as it is when the copy is written;
+a missing permission is `403` (`Required permission: <name>`) and nothing is
+written. Roles: `admin` holds all of them; the built-in `operator` holds `router:write` and
+`optimizers:manage` but not `trace:capture`, so it cannot copy a router with trace
+content on; a read-only role gets `403`; an API token needs the permissions in its scope. A user limited to some
+routers can clone only a router of its scope (`403 router_not_assigned`
+otherwise) and sees the copy, of which it is the only member. For an orchestrator the candidates are copied as they are; the response
+shows them to a limited user like any other read of that orchestrator.
+
+**Audit**: `router:clone` with `{ id, sourceId }`; event `config.router_created`.
+
+**Errors**: `404 router_not_found` · `400 validation_failed` (`name` empty,
+`issueToken` not a boolean) · `400` an orchestrator candidate that no longer
+exists · `409 router_name_taken` (explicit `name` in use) · `403` as above.
 
 ### Update router
 
