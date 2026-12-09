@@ -3,14 +3,19 @@ import type { QuotaUnit, ResilienceStore } from '@routerly/shared';
 import { writeFileAtomic, writeFileAtomicSync } from '../../lib/atomic-file.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { onProcessStop } from '../../lib/process-stop.js';
-import { allProviderQuota, forgetProviderQuota, QUOTA_UNITS, restoreProviderQuota, type ProviderQuota } from '../budget/provider-quota.js';
+import {
+  allProviderQuota, allProviderReads, forgetProviderQuota, QUOTA_UNITS, restoreProviderQuota, restoreProviderRead,
+  type ProviderQuota, type ProviderReadWindow, type QuotaSample,
+} from '../budget/provider-quota.js';
 import type { DeclaredPause, InMemoryResilienceStore } from './store.js';
 
 /**
  * What the provider told about an account survives a restart (ROUT-1092): the quota readings per
  * connection (`budget/provider-quota.ts`) and the pauses whose end the provider declared (origin
- * `provider` or `retry-after`), in `data/provider-limits.json`. Only numbers, window keys, ids and
- * times: no header, no credential, no content. Breakers, lockouts and doubling pauses stay in memory.
+ * `provider` or `retry-after`), in `data/provider-limits.json`. Since ROUT-1362 also the last read of
+ * the provider's own endpoint per connection and its series of samples (section `provider`). Only
+ * numbers, window keys, ids and times: no header, no credential, no content. Breakers, lockouts and
+ * doubling pauses stay in memory.
  *
  * Read at start (ended pauses dropped), written atomically at most every WRITE_DELAY_MS when it
  * changed, right after a reset or a deleted connection, and when the process stops. A missing file
@@ -25,7 +30,10 @@ const MAX_PAUSE_MS = 8 * 86_400_000;
 
 interface ReadingRow { unit: QuotaUnit; limit: number; used: number; resetsAt: number; readAt: number; modelId?: string }
 interface PauseRow { level: 'connection' | 'model'; id: string; until: number; origin: DeclaredPause['origin']; window?: string; fault: DeclaredPause['fault'] }
-interface LimitsFile { version: 1; readings: Record<string, Record<string, ReadingRow>>; pauses: PauseRow[] }
+/** A sample is the triple `[at, used, resetsAt]`: a series holds up to a few thousand of them. */
+type SampleRow = [number, number, number | null];
+interface ProviderRow { readAt: number; windows: Record<string, ProviderReadWindow>; history: Record<string, SampleRow[]> }
+interface LimitsFile { version: 1; readings: Record<string, Record<string, ReadingRow>>; pauses: PauseRow[]; provider?: Record<string, ProviderRow> }
 
 let store: InMemoryResilienceStore | undefined;
 let lastBody: string | undefined;
@@ -45,7 +53,15 @@ function body(): string {
   const pauses: PauseRow[] = (store?.declaredPauses() ?? []).map(p => ({
     level: p.key.level, id: p.key.id, until: p.until, origin: p.origin, ...(p.window !== undefined ? { window: p.window } : {}), fault: p.fault,
   }));
-  return JSON.stringify({ version: 1, readings, pauses } satisfies LimitsFile);
+  const provider: Record<string, ProviderRow> = {};
+  for (const [conn, read] of allProviderReads()) {
+    provider[conn] = {
+      readAt: read.readAt,
+      windows: Object.fromEntries(read.windows),
+      history: Object.fromEntries([...read.history].map(([w, series]) => [w, series.map((s): SampleRow => [s.at, s.used, s.resetsAt ?? null])])),
+    };
+  }
+  return JSON.stringify({ version: 1, readings, pauses, ...(Object.keys(provider).length ? { provider } : {}) } satisfies LimitsFile);
 }
 
 const warnWrite = (err: unknown) => console.warn(`[resilience] ${FILE} could not be written:`, (err as Error).message);
@@ -94,6 +110,32 @@ function toPause(p: Partial<PauseRow> | null | undefined, now: number): Declared
   return { key: { level: p.level, id: p.id }, until: Math.min(p.until, now + MAX_PAUSE_MS), origin: p.origin, fault: p.fault, ...(p.window !== undefined ? { window: p.window } : {}) };
 }
 
+function toReadWindow(r: Partial<ProviderReadWindow> | null | undefined): ProviderReadWindow | undefined {
+  if (!r || !QUOTA_UNITS.includes(r.unit as QuotaUnit) || !num(r.limit) || !num(r.used)) return undefined;
+  if (r.resetsAt !== undefined && !num(r.resetsAt)) return undefined;
+  return { unit: r.unit!, limit: r.limit, used: r.used, ...(r.resetsAt !== undefined ? { resetsAt: r.resetsAt } : {}) };
+}
+
+const toSample = (r: unknown): QuotaSample[] =>
+  Array.isArray(r) && num(r[0]) && num(r[1]) ? [{ at: r[0], used: r[1], ...(num(r[2]) ? { resetsAt: r[2] } : {}) }] : [];
+
+function loadProviderReads(section: Record<string, ProviderRow> | undefined): void {
+  for (const [conn, row] of Object.entries(section ?? {})) {
+    if (!num(row?.readAt)) continue;
+    const windows = new Map<string, ProviderReadWindow>();
+    for (const [w, r] of Object.entries(row.windows ?? {})) {
+      const q = toReadWindow(r);
+      if (q) windows.set(w, q);
+    }
+    const history = new Map<string, QuotaSample[]>();
+    for (const [w, series] of Object.entries(row.history ?? {})) {
+      const samples = Array.isArray(series) ? series.flatMap(toSample) : [];
+      if (samples.length) history.set(w, samples);
+    }
+    restoreProviderRead(conn, { readAt: row.readAt, windows, history });
+  }
+}
+
 function load(target: InMemoryResilienceStore): void {
   let raw: string;
   try {
@@ -116,6 +158,7 @@ function load(target: InMemoryResilienceStore): void {
       const pause = toPause(p, now);
       if (pause) target.restorePause(pause);
     }
+    loadProviderReads(file.provider);
     lastBody = raw;
   } catch {
     // The parse error is not printed: it quotes the content.

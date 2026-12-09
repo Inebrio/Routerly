@@ -28,6 +28,7 @@ import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { forgetConnectionLimits } from '../resilience/limits-file.js';
+import { forgetProviderRead } from '../budget/provider-quota.js';
 import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { connectionPause } from '../resilience/pause.js';
 import {
@@ -645,9 +646,15 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete updated.quota;
     if (parsed.data.quotaBased === null) delete updated.quotaBased;
     if (parsed.data.quotaCost === null) delete updated.quotaCost;
-    const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
+    const before = connections[index]!;
+    const catalogSyncTurnedOn = updated.catalogSync === true && before.catalogSync !== true;
+    // Another account or endpoint: what was read there says nothing about this one (ROUT-1362).
+    const accountChanged = updated.providerId !== before.providerId
+      || (updated.endpoint || '') !== (before.endpoint || '')
+      || JSON.stringify(updated.credentials) !== JSON.stringify(before.credentials);
     connections[index] = updated;
     await writeConfig('connections', connections);
+    if (accountChanged) forgetProviderRead(updated.id);
     if (input?.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vite
 import Fastify from 'fastify'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { setResilienceStore } from '../resilience/index.js'
-import { getProviderQuota, recordProviderQuota } from '../budget/provider-quota.js'
+import { clearProviderQuota, getProviderQuota, getProviderRead, recordProviderQuota, recordProviderRead } from '../budget/provider-quota.js'
 
 vi.mock('../config/loader.js', () => {
   const readConfig = vi.fn()
@@ -1474,6 +1474,30 @@ describe('catalog sync on connections (ROUT-437)', () => {
       expect(res.json().error).toBe('validation_failed')
       expect(JSON.stringify(res.json().fields)).toContain(field)
       expect(mockWriteConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+    })
+
+    it.each([
+      [{ credentials: { apiKey: 'sk-new' } }, false],
+      [{ endpoint: 'https://other.test/v1' }, false],
+      [{ providerId: 'anthropic' }, false],
+      [{ credentials: {} }, true],
+      [{ label: 'renamed', endpoint: '' }, true],
+    ])('PATCH %j keeps the provider read of the connection: %s (ROUT-1362)', async (payload, kept) => {
+      recordProviderRead('c1', [{ window: 'unified-7d', unit: 'percent', limit: 100, used: 40 }])
+      seed(['connections:manage'], { connections: [conn({ credentials: { apiKey: 'sk-old' } })] })
+      expect((await patch(payload)).statusCode).toBe(200)
+      expect(getProviderRead('c1') !== undefined).toBe(kept)
+    })
+
+    it('GET quota shows a provider read with origin provider, and no credential (ROUT-1362)', async () => {
+      const app = await buildApp()
+      recordProviderRead('c1', [{ window: 'unified-7d', unit: 'percent', limit: 100, used: 55 }])
+      seed(['connections:read'], { connections: [conn({ credentials: { apiKey: 'sk-top-secret' }, quota: { provider: { enabled: true } } })] })
+      const res = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(res.json().windows).toEqual([expect.objectContaining({ window: 'unified-7d', origin: 'provider', used: 55, remaining: 45, stale: false })])
+      expect(res.body).not.toContain('sk-top-secret')
+      await app.close()
+      clearProviderQuota()
     })
 
     it('PATCH quota needs connections:manage', async () => {
