@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
+        "reasoningOutput": "Resonemang som visas för klienten",
+        "reasoningOutputHint": "Modeller som resonerar skickar resonemanget separat från svaret. Välj hur klienten tar emot det. usage visar alltid det som spåret har sparat.",
+        "reasoningOutputChoice": {
+          "provider": "Som leverantören skickar det",
+          "standard": "Standardfält",
+          "hide": "Dölj för klienten"
+        },
         "auxiliaryRequests": "Hjälpförfrågningar utan AI-routning",
         "auxiliaryRequestsHint": "Titlar, sammanfattningar och kommandokontroller som en kodklient skickar bredvid arbetet går till modellen som väljs här, utan att en modell bestämmer. Av: de routas som alla förfrågningar.",
         "auxiliaryRequestsToggle": "Betjäna dem utan AI-routning",
@@ -4433,6 +4440,7 @@
         "request": "Begäran: vad klienten bad om",
         "decision": "Routerbeslut: vilken modell och varför",
         "provider": "Provider-anrop: hur den svarade",
+        "reasoning": "Resonemang: hur modellen kom fram till svaret",
         "optimizations": "Optimeringar: vad Routerly ändrade i begäran",
         "cost": "Kostnad: vad det kostade",
         "technical": "Teknisk data",
@@ -4470,6 +4478,10 @@
           "router": "vald av routern",
           "profile": "satt av profilen"
         }
+      },
+      "reasoning": {
+        "notStored": "Modellen resonerade ({{tokens}} tokens). Texten sparas inte eftersom den här routern inte registrerar innehåll: aktivera «Spårinnehåll» i routerns avancerade inställningar.",
+        "hint": "Modellens resonemang sparat i spåret. Det ingår inte i svaret."
       },
       "provider": {
         "name": "Provider",

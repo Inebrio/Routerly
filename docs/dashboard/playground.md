@@ -56,6 +56,10 @@ Responses stream in real time when the selected router's routing configuration s
 
 Click the **Attach image** button (or paste an image) to include image content in your message. This requires the routed model to have the `vision` capability.
 
+### Reasoning
+
+When the model reasons, the Playground shows its reasoning in a **Reasoning** block above the answer, never mixed with it. The block is open while the answer streams and folds once the answer is complete; the answer is always in view. It reads the field of any endpoint (`reasoning_content`, `reasoning` or `thinking`) and, for models that write it inside the answer, a leading `<think>…</think>` (shown apart in the Playground only; what the client receives is unchanged). With the router's **Hide from the client** the service sends no reasoning, so the block does not appear; with **Standard field** it shows. Set it in [Router → General](routers.md#general-tab). The reasoning of the stored call is on its [Usage](usage.md) page whatever the setting.
+
 ### Raw view
 
 Under each finished answer, **raw** switches from the rendered text to the technical view, and **rendered** switches back. It works the same in Single and Compare mode, for streamed and non-streamed replies.

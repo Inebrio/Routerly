@@ -38,6 +38,7 @@ routerly mcp-server tool enable echo echo
 
 ```bash
 routerly mcp-gateway add demo --label "Demo"
+routerly mcp-gateway server add demo echo             # un server deve essere membro prima di esporne gli strumenti
 routerly mcp-gateway expose demo echo/echo
 routerly mcp-gateway secret add demo "Il mio client"   # stampa il valore UNA SOLA VOLTA: copialo
 ```
