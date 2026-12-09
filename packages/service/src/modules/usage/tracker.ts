@@ -1,5 +1,5 @@
 import type { AppliedCallConfig, AuxiliaryKind, UsageRecord, CallType, CompactorCallStat, OptimizerCallStat, RequestType, RoutingPurpose } from '@routerly/shared';
-import { SUBSCRIPTION_PROVIDERS, outputTokensPerSec } from '@routerly/shared';
+import { SUBSCRIPTION_PROVIDERS, isSubscriptionModel, outputTokensPerSec } from '@routerly/shared';
 import { redactSecrets } from '../../lib/redact-secrets.js';
 import { appendUsageRecord } from '../config/loader.js';
 import { calculateCost, ratesFor } from '../../lib/cost.js';
@@ -105,10 +105,11 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
   const model = params.model;
   // Subscription connections say so, and carry the quota the provider reported on this call (ROUT-1102).
   // The window is the call itself: readings stamped after the call started and before it was recorded.
-  const billing = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) ? 'subscription' as const : undefined;
+  // Billing needs no price above 0; the quota stays tied to the provider, so a priced oauth model still records its windows.
+  const billing = model && isSubscriptionModel(model) ? 'subscription' as const : undefined;
   const connectionId = (model as { connectionId?: string } | undefined)?.connectionId;
   const startedAt = params.startedAt ?? Date.now() - params.latencyMs;
-  const quota = billing && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
+  const quota = model && (SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider) && connectionId ? quotaReadSince(connectionId, Date.now() - params.latencyMs) : [];
   const at = new Date(startedAt);
 
   // Calculate input/output cost breakdown for reporting. Only meaningful when a
@@ -216,7 +217,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.callConfig ? { callConfig: params.callConfig } : {}),
     ...(cacheSwitch ? { cacheSwitch } : {}),
     ...(billing ? { billing } : {}),
-    ...(billing && quota.length > 0 ? { quota } : {}),
+    ...(quota.length > 0 ? { quota } : {}),
     ...(params.purpose && params.callType === 'routing' ? { purpose: params.purpose } : {}),
     ...(params.stopReason !== undefined ? { stopReason: params.stopReason } : {}),
     ...(params.toolCalls !== undefined ? { toolCalls: params.toolCalls } : {}),

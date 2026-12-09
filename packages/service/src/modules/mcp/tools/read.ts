@@ -1,4 +1,4 @@
-import { cacheTotals, effectiveReasoning, USAGE_GROUP_BY, currentPrice } from '@routerly/shared'
+import { cacheTotals, effectiveReasoning, USAGE_GROUP_BY, currentPrice, isSubscriptionModel } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest, ExperimentConfig, McpManagementApi } from '@routerly/shared'
 import {
@@ -29,6 +29,7 @@ import { resolveQuotaPrice } from '../../routing/quota-price.js'
 import { estimateInputTokens } from '../../routing/request-content.js'
 import { previewCompactorDecision } from '../../compactor/preview.js'
 import { readUsageRecords } from '../../usage/usageStore.js'
+import { withBilling } from '../../usage/billing.js'
 import { buildCallSummary } from '../../usage/call-summary.js'
 import { computeModelHealth } from '../../resilience/model-health.js'
 import { getLimitUsageSnapshot } from '../../budget/budget.js'
@@ -77,6 +78,8 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[], store
     ...(m.cost?.pricingSchedule?.length ? { pricingSchedule: m.cost.pricingSchedule } : {}),
     ...(m.cost ? { currentPrice: currentPrice(m.cost, new Date()) } : {}),
     ...(quota ? { quota } : {}),
+    // A subscription model says so (ROUT-1337); a pay-per-use model has no field.
+    ...(isSubscriptionModel(m) ? { billing: 'subscription' as const } : {}),
     // What the model is served as (ROUT-1106): chat, embedding or decision.
     kind: servingKind({ id: m.upstreamModelId || m.id, capabilities: m.capabilities }),
     // Kept for older clients (ROUT-1105): same answer as kind === 'decision'.
@@ -108,7 +111,7 @@ const QUOTA_FIELD_TEXT =
 export const listModelsTool: McpToolEntry = {
   name: 'list_models',
   description:
-    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status, kind: chat, embedding or decision). Optional kind filters the list.' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'List the models configured on this Routerly gateway (id, provider, context window, enabled, status, kind: chat, embedding or decision; billing: subscription only on a model served by a subscription provider with no price above 0). Optional kind filters the list.' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { kind: { type: 'string', enum: [...SELECTABLE_KINDS], description: 'Only models of this kind.' } },
@@ -136,7 +139,7 @@ export const listModelsTool: McpToolEntry = {
 export const getModelInstanceTool: McpToolEntry = {
   name: 'get_model',
   description:
-    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind, pricingSchedule and currentPrice when the model has a price, and for reasoning detected and effective: supported, levels, default, defaultLevel, origin, defaultOrigin, storedIgnored).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind, billing: subscription when the model is a subscription model, pricingSchedule and currentPrice when the model has a price, and for reasoning detected and effective: supported, levels, default, defaultLevel, origin, defaultOrigin, storedIgnored).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string' } },
@@ -458,7 +461,9 @@ export const getCallTool: McpToolEntry = {
     const { id } = (input ?? {}) as { id?: string }
     if (typeof id !== 'string' || id === '') return errorResult('id is required')
     const reachable = new Set(authCtx.routers.map((r) => r.id))
-    const records = (await readUsageRecords()).filter((r) => reachable.has(r.routerId))
+    const records = withBilling((await readUsageRecords()).filter((r) => reachable.has(r.routerId)), {
+      instances: await readConfig('instances'), connections: await readConfig('connections'),
+    })
     const record = records.find((r) => r.id === id) ?? records.find((r) => r.traceId === id)
     if (!record) return errorResult(`Call not found: ${id}`)
     const { id: recordId, timestamp, routerId, modelId, callType, outcome, traceId } = record

@@ -7,6 +7,7 @@ import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { pingTelemetry } from '../telemetry/telemetry.js';
+import { withBilling } from '../usage/billing.js';
 import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { checkPermissions, fixPermissions, isBypassActive } from '../config/permission-guard.js';
@@ -17,7 +18,7 @@ import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
-import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, currentPrice } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, currentPrice, isSubscriptionModel } from '@routerly/shared';
 import type { PriceWindow } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
@@ -365,6 +366,8 @@ function redactModelSecrets(model: EffectiveModel, stored: ModelCapabilities | u
     capabilitiesPinned: model.fieldOverrides?.capabilities === true,
   });
   out['enabled'] = model.enabled !== false;
+  // Only subscription models say so (ROUT-1337); a pay-per-use model has no field.
+  if (isSubscriptionModel(model)) out['billing'] = 'subscription';
   // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
   out['capabilities'] = model.capabilities ?? null;
   const price = currentPrice(model.cost, new Date());
@@ -674,7 +677,8 @@ function notAssigned(reply: FastifyReply) {
 async function scopedUsage(req: FastifyRequest) {
   const ids = req.dashUser?.routerIds;
   const records = await readConfig('usage');
-  return ids ? records.filter(r => ids.has(r.routerId)) : records;
+  const [instances, connections] = await Promise.all([readConfig('instances'), readConfig('connections')]);
+  return withBilling(ids ? records.filter(r => ids.has(r.routerId)) : records, { instances, connections });
 }
 
 function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply, alsoAllowed: Permission[] = []): boolean {

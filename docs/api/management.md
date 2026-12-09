@@ -218,6 +218,7 @@ GET /api/models?status=enabled
 Each entry includes `connectionId`; secret fields (`apiKey`, `cfClearance`,
 and the other provider-specific credential fields) are always redacted, use
 [Get Model API key](#get-model-api-key) to read the plaintext key.
+`billing: "subscription"` is present only on a subscription model: a provider of `anthropic-oauth`, `openai-oauth` or `github-copilot` with no price above 0 (base, cache, tiers or time-of-day windows); any other model has no `billing` field. The catalog lists (`GET /api/models/catalog`, `GET /api/connections/:id/catalog`) carry it on the same rule, from the catalog price.
 `GET /api/models/:id` (requires `model:read`) returns one model with the same shape as a list entry (`404` for an unknown id; a model whose connection is gone is shown, as in the list).
 `detected` (Ollama models probed at least once) is what the server declares about reasoning: `{ thinking, levels?, source: "ollama", at }`; it is read only and never accepted on input, and a `PUT` never drops it. `effective` is the one reading of it, always present: `supported` (`true`/`false`/`null` = unknown: detected, else the catalog), `levels` (`null` = not declared), `origin` (`detected`, `catalog`, `unset`), `default` and `defaultLevel` (the values saved in `capabilities`; nothing is on unless set), `defaultOrigin` (`manual` when the capabilities are pinned, `catalog`, `unset`) and `storedIgnored` (`true` when the saved default is excluded by the detection, so it is not applied; `capabilities` then shows the value applied).
 `connectionEnabled` is `false` when the model's connection is disabled (read only, never accepted on input).
@@ -3198,6 +3199,8 @@ GET /api/usage/:id
 ```
 
 Requires `report:read`. Returns the full usage record, with `uncachedInputTokens` when the cache was measured (see [Query usage records](#usage)).
+
+`billing: "subscription"` on a record (here and in `GET /api/usage`) is read by one rule, and `usage.ndjson` is never rewritten. A subscription model is one of a subscription provider (`anthropic-oauth`, `openai-oauth`, `github-copilot`) with no price above 0. A record written with `billing` but a price above 0 is returned without it. A record without the field is returned with it when its instance still exists, the connection of that instance is a subscription provider today, and the call was priced at 0 (or, with no stored price, the model was resolved). A deleted model, a passthrough call and an instance moved to another provider stay as stored.
 
 `:id` is matched against the record id first, then against its `traceId`. That second lookup is what makes a notification carrying only a trace id link straight to the request that produced it.
 

@@ -1,3 +1,4 @@
+import { catalogListEntry } from './sync.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
@@ -1006,5 +1007,15 @@ describe('catalog entry without a price (ROUT-547)', () => {
     const out = written();
     expect(out).toBeDefined();
     expect(out).not.toHaveProperty('cost');
+  });
+});
+
+describe('catalogListEntry billing (ROUT-1337)', () => {
+  it('says subscription for a subscription provider without a price (or at 0), never for a priced model or another provider', () => {
+    expect(catalogListEntry('github-copilot', { id: 'gpt-4o' })).toMatchObject({ billing: 'subscription' });
+    expect(catalogListEntry('anthropic-oauth', { id: 'a', input: 0, output: 0 })).toMatchObject({ billing: 'subscription' });
+    expect(catalogListEntry('anthropic-oauth', { id: 'a', input: 3, output: 15 })).not.toHaveProperty('billing');
+    expect(catalogListEntry('anthropic-oauth', { id: 'a', input: 0, output: 0, pricingTiers: [{ metric: 'context_tokens', above: 1, input: 2, output: 2 }] })).not.toHaveProperty('billing');
+    expect(catalogListEntry('ollama', { id: 'l', input: 0, output: 0 })).not.toHaveProperty('billing');
   });
 });

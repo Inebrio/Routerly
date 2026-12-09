@@ -1,4 +1,4 @@
-import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind } from '@routerly/shared';
+import { routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind, isSubscriptionModel } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
@@ -85,6 +85,8 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     pricing: m.input !== undefined && m.output !== undefined ? { inputPer1kTokens: m.input / 1000, outputPer1kTokens: m.output / 1000 } : null,
     // Price tiers by input size (ROUT-975: MiniMax-M3 above 512k input tokens), listed so the tier is visible before import.
     ...(m.pricingTiers?.length ? { pricingTiers: m.pricingTiers.map(t => ({ metric: t.metric, above: t.above, inputPer1kTokens: t.input / 1000, outputPer1kTokens: t.output / 1000 })) } : {}),
+    // Only subscription models say so (ROUT-1337): a subscription provider and no price above 0 in the catalog.
+    ...(isSubscriptionModel({ provider, cost: toCatalogDefaults(m) }) ? { billing: 'subscription' as const } : {}),
     local: provider === 'ollama',
     // `kind` is the one answer (ROUT-1106); `embedding` and `decision` stay for older clients.
     kind: servingKind(m),

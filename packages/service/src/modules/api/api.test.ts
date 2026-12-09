@@ -18273,3 +18273,90 @@ describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
     }
   })
 })
+
+// ─── billing on models and usage records (ROUT-1337) ─────────────────────────
+
+describe('subscription billing on models and usage records (ROUT-1337)', () => {
+  const connections = [
+    { id: 'c-oauth', providerId: 'anthropic-oauth', label: 'Claude', credentials: { apiKey: 'static-bearer' }, enabled: true },
+    { id: 'c-openai', providerId: 'openai', label: 'OpenAI', credentials: { apiKey: 'k' }, endpoint: 'https://api.openai.com/v1', enabled: true },
+  ]
+  const instances = [
+    { id: 'sub', connectionId: 'c-oauth', upstreamModelId: 'claude-sonnet', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 200000 },
+    { id: 'paid-oauth', connectionId: 'c-oauth', upstreamModelId: 'claude-opus', cost: { inputPerMillion: 0, outputPerMillion: 0, pricingTiers: [{ metric: 'context_tokens', above: 200000, inputPerMillion: 5, outputPerMillion: 20 }] }, contextWindow: 200000 },
+    { id: 'gpt', connectionId: 'c-openai', upstreamModelId: 'gpt-4', cost: { inputPerMillion: 0, outputPerMillion: 0 }, contextWindow: 8000 },
+  ]
+  const base = { timestamp: new Date().toISOString(), routerId: 'p1', outcome: 'success', callType: 'completion', inputTokens: 10, outputTokens: 5, latencyMs: 100 }
+  const records = [
+    { ...base, id: 'old-paid', modelId: 'paid-oauth', billing: 'subscription', cost: 0.5, priceInput: 5, priceOutput: 20 },
+    { ...base, id: 'old-free', modelId: 'sub', cost: 0, priceInput: 0, priceOutput: 0 },
+    { ...base, id: 'free-gpt', modelId: 'gpt', cost: 0, priceInput: 0, priceOutput: 0 },
+    { ...base, id: 'gone', modelId: 'deleted', cost: 0, priceInput: 0, priceOutput: 0 },
+  ]
+  const setup = (usage: unknown[] = records) => {
+    setupAdminAuth()
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      if (t === 'usage') return usage
+      return []
+    })
+  }
+  const get = async (url: string) => {
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url, headers: adminAuthHeaders() })
+    await app.close()
+    return res
+  }
+
+  it('GET /api/usage/:id reads billing by the rule, from a copy: the mirror is not changed', async () => {
+    setup()
+    const before = JSON.stringify(records)
+    expect((await get('/api/usage/old-paid')).json().billing).toBeUndefined()
+    expect((await get('/api/usage/old-free')).json().billing).toBe('subscription')
+    expect((await get('/api/usage/free-gpt')).json().billing).toBeUndefined()
+    expect((await get('/api/usage/gone')).json().billing).toBeUndefined()
+    expect(JSON.stringify(records)).toBe(before)
+  })
+
+  it('GET /api/usage lists the same read; the call summary shows the cost of a paid record', async () => {
+    setup()
+    const list = (await get('/api/usage')).json()
+    const rows = (Array.isArray(list) ? list : list.records ?? list.items) as Array<{ id: string; billing?: string }>
+    expect(rows.find(r => r.id === 'old-paid')!.billing).toBeUndefined()
+    expect(rows.find(r => r.id === 'old-free')!.billing).toBe('subscription')
+    const summary = (await get('/api/usage/old-paid')).json().summary
+    expect(summary.cost.costUsd).toBe(0.5)
+    expect(summary.cost.billing).toBe('pay_per_use')
+  })
+
+  it('GET /api/models and /api/models/:id carry billing for subscription models only', async () => {
+    setup()
+    const list = (await get('/api/models')).json() as Array<{ id: string; billing?: string }>
+    expect(list.find(m => m.id === 'sub')!.billing).toBe('subscription')
+    expect(list.find(m => m.id === 'paid-oauth')!.billing).toBeUndefined()
+    expect(list.find(m => m.id === 'gpt')!.billing).toBeUndefined()
+    expect((await get('/api/models/sub')).json().billing).toBe('subscription')
+    expect((await get('/api/models/gpt')).json().billing).toBeUndefined()
+  })
+
+  it('a role without model:read or report:read gets 403 on the same endpoints', async () => {
+    const user = { id: 'np-id', email: 'np@example.com', passwordHash: 'h', roleId: 'noperm', routerIds: [] }
+    vi.mocked(mockVerifyToken).mockReturnValue({ sub: 'np-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [user]
+      if (t === 'roles') return [{ id: 'noperm', name: 'NoP', permissions: [] }]
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      if (t === 'usage') return records
+      return []
+    })
+    const app = await buildApp()
+    for (const url of ['/api/models', '/api/models/sub', '/api/models/catalog', '/api/connections/c-oauth/catalog', '/api/usage', '/api/usage/old-free']) {
+      expect((await app.inject({ method: 'GET', url, headers: { authorization: 'Bearer tok' } })).statusCode, url).toBe(403)
+    }
+    await app.close()
+  })
+})
