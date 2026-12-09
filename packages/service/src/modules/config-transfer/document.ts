@@ -30,7 +30,7 @@ export const SPEND_GROUP_EXPORT_FIELDS: Record<keyof SpendGroupConfig, FieldUse>
   createdAt: 'skip',
 };
 
-type AnyProfileKey = keyof Profile | keyof Extract<Profile, { kind: 'routing' }> | keyof Extract<Profile, { kind: 'optimizer' }> | keyof Extract<Profile, { kind: 'security' }>;
+export type AnyProfileKey = keyof Profile | keyof Extract<Profile, { kind: 'routing' }> | keyof Extract<Profile, { kind: 'optimizer' }> | keyof Extract<Profile, { kind: 'security' }>;
 export const PROFILE_EXPORT_FIELDS: Record<AnyProfileKey, FieldUse> = {
   id: 'export', kind: 'export', label: 'export', baseId: 'export', policies: 'export', selector: 'export',
   fallbackStrategy: 'export', callConfig: 'export', privacyRequirements: 'export', rankingAlgorithm: 'export',
