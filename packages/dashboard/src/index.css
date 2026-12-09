@@ -530,6 +530,8 @@ a.stat-card:hover {
 
 /* ─── Table ──────────────────────────────────────────────────────────────── */
 .table-wrap {
+  /* Positioned so a visually hidden (absolute) cell stays inside the scroll area instead of widening the page. */
+  position: relative;
   overflow-x: auto;
   border-radius: var(--radius);
   border: 1px solid var(--border);
