@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
         "reasoningOutput": "Reasoning shown to the client",
-        "reasoningOutputHint": "Models that reason send their reasoning separately from the answer. Choose how a client receives it. Usage always shows what the trace kept.",
+        "reasoningOutputHint": "Models that reason send their reasoning separately from the answer. Choose how a client receives it. usage always shows what the trace kept.",
         "reasoningOutputChoice": {
           "provider": "As the provider sends it",
           "standard": "Standard field",
@@ -4480,7 +4480,7 @@
         }
       },
       "reasoning": {
-        "notStored": "The model reasoned ({{tokens}} tokens). The text is not stored because this router does not record contents: turn on Trace content in the router's Advanced settings.",
+        "notStored": "The model reasoned ({{tokens}} tokens). The text is not stored because this router does not record contents: turn on trace content in the router's advanced settings.",
         "hint": "Reasoning of the model, kept in the trace. It is not part of the answer."
       },
       "provider": {

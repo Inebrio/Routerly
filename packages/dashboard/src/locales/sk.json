@@ -2279,7 +2279,7 @@
         "keepModelInToolLoopHint": "Kroky s nástrojmi v rámci úlohy zostávajú na jednom modeli vo všetkých protokoloch a zachovávajú jeho vyrovnávaciu pamäť promptu. Vypnuté: každý krok sa smeruje znova.",
         "keepModelInToolLoopToggle": "Použiť rovnaký model pre každý krok s nástrojom v úlohe",
         "reasoningOutput": "Uvažovanie zobrazené klientovi",
-        "reasoningOutputHint": "Modely, ktoré uvažujú, posielajú uvažovanie oddelene od odpovede. Vyberte, ako ho klient dostane. Usage vždy ukazuje to, čo si stopa uchovala.",
+        "reasoningOutputHint": "Modely, ktoré uvažujú, posielajú uvažovanie oddelene od odpovede. Vyberte, ako ho klient dostane. usage vždy ukazuje to, čo si stopa uchovala.",
         "reasoningOutputChoice": {
           "provider": "Tak, ako ho posiela poskytovateľ",
           "standard": "Štandardné pole",

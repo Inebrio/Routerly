@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Tapşırığın alət addımları bütün protokollarda bir modeldə qalır və onun sorğu keşi saxlanılır. Söndürülüb: hər addım yenidən yönləndirilir.",
         "keepModelInToolLoopToggle": "Tapşırığın hər alət addımı üçün eyni modeli saxla",
         "reasoningOutput": "Müştəriyə göstərilən əsaslandırma",
-        "reasoningOutputHint": "Əsaslandıran modellər əsaslandırmanı cavabdan ayrı göndərir. Müştərinin onu necə alacağını seçin. Usage izin saxladığını həmişə göstərir.",
+        "reasoningOutputHint": "Əsaslandıran modellər əsaslandırmanı cavabdan ayrı göndərir. Müştərinin onu necə alacağını seçin. usage izin saxladığını həmişə göstərir.",
         "reasoningOutputChoice": {
           "provider": "Provayderin göndərdiyi kimi",
           "standard": "Standart sahə",

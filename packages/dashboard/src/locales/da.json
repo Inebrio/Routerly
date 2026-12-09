@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Værktøjstrin i en opgave bliver på én model i alle protokoller, så dens promptcache bevares. Fra: hvert trin dirigeres igen.",
         "keepModelInToolLoopToggle": "Brug samme model til hvert værktøjstrin i en opgave",
         "reasoningOutput": "Ræsonnement vist til klienten",
-        "reasoningOutputHint": "Modeller, der ræsonnerer, sender ræsonnementet adskilt fra svaret. Vælg, hvordan en klient modtager det. Usage viser altid det, sporet har gemt.",
+        "reasoningOutputHint": "Modeller, der ræsonnerer, sender ræsonnementet adskilt fra svaret. Vælg, hvordan en klient modtager det. usage viser altid det, sporet har gemt.",
         "reasoningOutputChoice": {
           "provider": "Som udbyderen sender det",
           "standard": "Standardfelt",

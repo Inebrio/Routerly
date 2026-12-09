@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
         "reasoningOutput": "Lập luận hiển thị cho máy khách",
-        "reasoningOutputHint": "Các mô hình lập luận gửi phần lập luận tách khỏi câu trả lời. Chọn cách máy khách nhận nó. Usage luôn hiển thị những gì trace đã lưu.",
+        "reasoningOutputHint": "Các mô hình lập luận gửi phần lập luận tách khỏi câu trả lời. Chọn cách máy khách nhận nó. usage luôn hiển thị những gì trace đã lưu.",
         "reasoningOutputChoice": {
           "provider": "Như nhà cung cấp gửi",
           "standard": "Trường chuẩn",

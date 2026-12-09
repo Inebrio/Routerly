@@ -2279,7 +2279,7 @@
         "keepModelInToolLoopHint": "Kroki z narzędziami w ramach zadania pozostają przy jednym modelu we wszystkich protokołach, co zachowuje jego pamięć podręczną promptu. Wyłączone: każdy krok jest kierowany od nowa.",
         "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdym kroku z narzędziem w zadaniu",
         "reasoningOutput": "Rozumowanie pokazywane klientowi",
-        "reasoningOutputHint": "Modele rozumujące wysyłają rozumowanie osobno od odpowiedzi. Wybierz, jak klient je otrzymuje. Usage zawsze pokazuje to, co zachował ślad.",
+        "reasoningOutputHint": "Modele rozumujące wysyłają rozumowanie osobno od odpowiedzi. Wybierz, jak klient je otrzymuje. usage zawsze pokazuje to, co zachował ślad.",
         "reasoningOutputChoice": {
           "provider": "Tak, jak wysyła je dostawca",
           "standard": "Pole standardowe",

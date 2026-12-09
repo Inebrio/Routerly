@@ -2278,7 +2278,7 @@
         "keepModelInToolLoopHint": "Os passos com ferramentas de uma tarefa mantêm-se num único modelo, em todos os protocolos, conservando a cache de prompt. Desligado: cada passo é encaminhado de novo.",
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em cada passo com ferramentas de uma tarefa",
         "reasoningOutput": "Raciocínio mostrado ao cliente",
-        "reasoningOutputHint": "Os modelos que raciocinam enviam o raciocínio separado da resposta. Escolha como o cliente o recebe. O Usage mostra sempre o que o trace guardou.",
+        "reasoningOutputHint": "Os modelos que raciocinam enviam o raciocínio separado da resposta. Escolha como o cliente o recebe. O usage mostra sempre o que o trace guardou.",
         "reasoningOutputChoice": {
           "provider": "Como o fornecedor o envia",
           "standard": "Campo padrão",

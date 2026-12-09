@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
         "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
         "reasoningOutput": "İstemciye gösterilen akıl yürütme",
-        "reasoningOutputHint": "Akıl yürüten modeller akıl yürütmeyi yanıttan ayrı gönderir. İstemcinin onu nasıl alacağını seçin. Usage her zaman izin sakladığını gösterir.",
+        "reasoningOutputHint": "Akıl yürüten modeller akıl yürütmeyi yanıttan ayrı gönderir. İstemcinin onu nasıl alacağını seçin. usage her zaman izin sakladığını gösterir.",
         "reasoningOutputChoice": {
           "provider": "Sağlayıcının gönderdiği gibi",
           "standard": "Standart alan",

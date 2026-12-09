@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas tetap pada satu model, di semua protokol, sehingga cache prompt-nya terjaga. Mati: setiap langkah dirutekan ulang.",
         "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap langkah alat dalam tugas",
         "reasoningOutput": "Penalaran yang ditampilkan ke klien",
-        "reasoningOutputHint": "Model yang bernalar mengirim penalarannya terpisah dari jawaban. Pilih bagaimana klien menerimanya. Usage selalu menampilkan apa yang disimpan trace.",
+        "reasoningOutputHint": "Model yang bernalar mengirim penalarannya terpisah dari jawaban. Pilih bagaimana klien menerimanya. usage selalu menampilkan apa yang disimpan trace.",
         "reasoningOutputChoice": {
           "provider": "Seperti yang dikirim penyedia",
           "standard": "Kolom standar",

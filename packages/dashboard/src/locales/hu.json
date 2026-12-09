@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Egy feladat eszközlépései minden protokollon egyetlen modellnél maradnak, így megmarad a promptgyorsítótára. Kikapcsolva: minden lépés újra útválasztásra kerül.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell a feladat minden eszközlépésénél",
         "reasoningOutput": "Az ügyfélnek mutatott gondolatmenet",
-        "reasoningOutputHint": "A gondolkodó modellek a gondolatmenetet a válaszól külön küldik. Válassza ki, hogyan kapja meg az ügyfél. A Usage mindig azt mutatja, amit a nyomkövetés megőrzött.",
+        "reasoningOutputHint": "A gondolkodó modellek a gondolatmenetet a válaszól külön küldik. Válassza ki, hogyan kapja meg az ügyfél. A usage mindig azt mutatja, amit a nyomkövetés megőrzött.",
         "reasoningOutputChoice": {
           "provider": "Ahogy a szolgáltató küldi",
           "standard": "Szabványos mező",

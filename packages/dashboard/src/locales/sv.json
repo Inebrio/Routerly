@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
         "reasoningOutput": "Resonemang som visas för klienten",
-        "reasoningOutputHint": "Modeller som resonerar skickar resonemanget separat från svaret. Välj hur klienten tar emot det. Usage visar alltid det som spåret har sparat.",
+        "reasoningOutputHint": "Modeller som resonerar skickar resonemanget separat från svaret. Välj hur klienten tar emot det. usage visar alltid det som spåret har sparat.",
         "reasoningOutputChoice": {
           "provider": "Som leverantören skickar det",
           "standard": "Standardfält",

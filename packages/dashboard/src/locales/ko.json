@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
         "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
         "reasoningOutput": "클라이언트에 표시되는 추론",
-        "reasoningOutputHint": "추론하는 모델은 답변과 별도로 추론을 보냅니다. 클라이언트가 이를 받는 방식을 선택하세요. Usage에는 트레이스가 보관한 내용이 항상 표시됩니다.",
+        "reasoningOutputHint": "추론하는 모델은 답변과 별도로 추론을 보냅니다. 클라이언트가 이를 받는 방식을 선택하세요. usage에는 트레이스가 보관한 내용이 항상 표시됩니다.",
         "reasoningOutputChoice": {
           "provider": "공급자가 보내는 그대로",
           "standard": "표준 필드",

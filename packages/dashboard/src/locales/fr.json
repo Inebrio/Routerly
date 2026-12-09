@@ -2278,7 +2278,7 @@
         "keepModelInToolLoopHint": "Les étapes avec outils d'une tâche restent sur un seul modèle, sur tous les protocoles, ce qui conserve son cache de prompt. Désactivé : chaque étape est routée de nouveau.",
         "keepModelInToolLoopToggle": "Garder le même modèle pour chaque étape avec outil d'une tâche",
         "reasoningOutput": "Raisonnement montré au client",
-        "reasoningOutputHint": "Les modèles qui raisonnent envoient leur raisonnement séparément de la réponse. Choisissez comment le client le reçoit. Usage affiche toujours ce que la trace a conservé.",
+        "reasoningOutputHint": "Les modèles qui raisonnent envoient leur raisonnement séparément de la réponse. Choisissez comment le client le reçoit. usage affiche toujours ce que la trace a conservé.",
         "reasoningOutputChoice": {
           "provider": "Tel que le fournisseur l'envoie",
           "standard": "Champ standard",

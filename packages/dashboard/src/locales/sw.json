@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Hatua za zana za kazi moja hubaki kwenye modeli moja, katika itifaki zote, na hivyo kuhifadhi akiba yake ya kidokezo. Imezimwa: kila hatua inaelekezwa upya.",
         "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila hatua ya zana ya kazi",
         "reasoningOutput": "Hoja inayoonyeshwa kwa mteja",
-        "reasoningOutputHint": "Miundo inayotoa hoja hutuma hoja hiyo kando na jibu. Chagua mteja ainapokea. Usage daima huonyesha kile ufuatiliaji ulichohifadhi.",
+        "reasoningOutputHint": "Miundo inayotoa hoja hutuma hoja hiyo kando na jibu. Chagua mteja ainapokea. usage daima huonyesha kile ufuatiliaji ulichohifadhi.",
         "reasoningOutputChoice": {
           "provider": "Kama mtoa huduma anavyotuma",
           "standard": "Sehemu ya kawaida",

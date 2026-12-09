@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Die Tool-Schritte einer Aufgabe bleiben in allen Protokollen bei einem Modell und behalten dessen Prompt-Cache. Aus: Jeder Schritt wird neu geroutet.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jeden Tool-Schritt einer Aufgabe beibehalten",
         "reasoningOutput": "Dem Client angezeigtes Reasoning",
-        "reasoningOutputHint": "Modelle, die Reasoning betreiben, senden es getrennt von der Antwort. Wählen Sie, wie ein Client es erhält. Usage zeigt immer, was die Trace gespeichert hat.",
+        "reasoningOutputHint": "Modelle, die Reasoning betreiben, senden es getrennt von der Antwort. Wählen Sie, wie ein Client es erhält. usage zeigt immer, was die Trace gespeichert hat.",
         "reasoningOutputChoice": {
           "provider": "Wie der Anbieter es sendet",
           "standard": "Standardfeld",

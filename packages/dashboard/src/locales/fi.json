@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
         "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
         "reasoningOutput": "Asiakkaalle näytettävä päättely",
-        "reasoningOutputHint": "Päättelevät mallit lähettävät päättelyn erillään vastauksesta. Valitse, miten asiakas sen vastaanottaa. Usage näyttää aina sen, minkä jälki on säilyttänyt.",
+        "reasoningOutputHint": "Päättelevät mallit lähettävät päättelyn erillään vastauksesta. Valitse, miten asiakas sen vastaanottaa. usage näyttää aina sen, minkä jälki on säilyttänyt.",
         "reasoningOutputChoice": {
           "provider": "Sellaisena kuin palveluntarjoaja sen lähettää",
           "standard": "Vakiokenttä",

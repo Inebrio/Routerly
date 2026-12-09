@@ -2278,7 +2278,7 @@
         "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
         "reasoningOutput": "Raționamentul afișat clientului",
-        "reasoningOutputHint": "Modelele care raționează trimit raționamentul separat de răspuns. Alegeți cum îl primește clientul. Usage arată mereu ce a păstrat urma.",
+        "reasoningOutputHint": "Modelele care raționează trimit raționamentul separat de răspuns. Alegeți cum îl primește clientul. usage arată mereu ce a păstrat urma.",
         "reasoningOutputChoice": {
           "provider": "Așa cum îl trimite furnizorul",
           "standard": "Câmp standard",

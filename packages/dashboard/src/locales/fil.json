@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
         "reasoningOutput": "Reasoning na ipinapakita sa client",
-        "reasoningOutputHint": "Ang mga modelong nagre-reason ay ipinapadala ang reasoning nang hiwalay sa sagot. Piliin kung paano ito tatanggapin ng client. Laging ipinapakita ng Usage ang itinago ng trace.",
+        "reasoningOutputHint": "Ang mga modelong nagre-reason ay ipinapadala ang reasoning nang hiwalay sa sagot. Piliin kung paano ito tatanggapin ng client. Laging ipinapakita ng usage ang itinago ng trace.",
         "reasoningOutputChoice": {
           "provider": "Gaya ng ipinapadala ng provider",
           "standard": "Standard na field",

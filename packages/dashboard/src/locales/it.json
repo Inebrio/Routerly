@@ -2316,7 +2316,7 @@
         "keepModelInToolLoopHint": "I passaggi con strumenti di un compito restano su un solo modello, su tutti i protocolli, conservando la cache del prompt. Spento: ogni passaggio viene instradato di nuovo.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i passaggi di un compito",
         "reasoningOutput": "Ragionamento mostrato al client",
-        "reasoningOutputHint": "I modelli che ragionano inviano il ragionamento separato dalla risposta. Scegli come lo riceve un client. In Usage si vede sempre quanto il trace ha conservato.",
+        "reasoningOutputHint": "I modelli che ragionano inviano il ragionamento separato dalla risposta. Scegli come lo riceve un client. In usage si vede sempre quanto il trace ha conservato.",
         "reasoningOutputChoice": {
           "provider": "Come arriva dal provider",
           "standard": "Campo standard",

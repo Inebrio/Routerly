@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
         "reasoningOutput": "Redenering getoond aan de client",
-        "reasoningOutputHint": "Modellen die redeneren sturen hun redenering los van het antwoord. Kies hoe een client die ontvangt. Usage toont altijd wat de trace heeft bewaard.",
+        "reasoningOutputHint": "Modellen die redeneren sturen hun redenering los van het antwoord. Kies hoe een client die ontvangt. usage toont altijd wat de trace heeft bewaard.",
         "reasoningOutputChoice": {
           "provider": "Zoals de provider het stuurt",
           "standard": "Standaardveld",

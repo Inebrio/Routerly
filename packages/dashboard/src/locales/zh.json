@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "同一任务的工具步骤在所有协议上都固定使用一个模型，从而保留其提示缓存。关闭：每个步骤都重新路由。",
         "keepModelInToolLoopToggle": "任务的每个工具步骤都使用同一模型",
         "reasoningOutput": "向客户端显示的推理",
-        "reasoningOutputHint": "会推理的模型会把推理与回答分开发送。选择客户端如何接收。Usage 始终显示追踪所保留的内容。",
+        "reasoningOutputHint": "会推理的模型会把推理与回答分开发送。选择客户端如何接收。usage 始终显示追踪所保留的内容。",
         "reasoningOutputChoice": {
           "provider": "按提供商发送的原样",
           "standard": "标准字段",

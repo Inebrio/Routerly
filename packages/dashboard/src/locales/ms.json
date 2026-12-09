@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas kekal pada satu model, merentas semua protokol, supaya cache gesaannya terpelihara. Mati: setiap langkah dihalakan semula.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap langkah alat dalam tugas",
         "reasoningOutput": "Penaakulan yang dipaparkan kepada klien",
-        "reasoningOutputHint": "Model yang bernaakul menghantar penaakulan secara berasingan daripada jawapan. Pilih cara klien menerimanya. Usage sentiasa memaparkan apa yang disimpan oleh trace.",
+        "reasoningOutputHint": "Model yang bernaakul menghantar penaakulan secara berasingan daripada jawapan. Pilih cara klien menerimanya. usage sentiasa memaparkan apa yang disimpan oleh trace.",
         "reasoningOutputChoice": {
           "provider": "Seperti yang dihantar penyedia",
           "standard": "Medan standard",

@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
         "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
         "reasoningOutput": "クライアントに表示する推論",
-        "reasoningOutputHint": "推論するモデルは、回答とは別に推論を送ります。クライアントがそれをどう受け取るかを選択します。Usage にはトレースが保持した内容が常に表示されます。",
+        "reasoningOutputHint": "推論するモデルは、回答とは別に推論を送ります。クライアントがそれをどう受け取るかを選択します。usage にはトレースが保持した内容が常に表示されます。",
         "reasoningOutputChoice": {
           "provider": "プロバイダーが送るまま",
           "standard": "標準フィールド",

@@ -2277,7 +2277,7 @@
         "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
         "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
         "reasoningOutput": "Resonnering vist til klienten",
-        "reasoningOutputHint": "Modeller som resonnerer sender resonneringen atskilt fra svaret. Velg hvordan klienten mottar den. Usage viser alltid det sporet har lagret.",
+        "reasoningOutputHint": "Modeller som resonnerer sender resonneringen atskilt fra svaret. Velg hvordan klienten mottar den. usage viser alltid det sporet har lagret.",
         "reasoningOutputChoice": {
           "provider": "Slik leverandøren sender den",
           "standard": "Standardfelt",
