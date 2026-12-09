@@ -3291,7 +3291,8 @@
         "decisionHint": "Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
         "untracked": "Hintaa ei seurata",
         "untrackedHint": "Virtuaalimalleille, joilla ei ole julkaistua hintaa (esimerkiksi OmniRoute-aliakset). Ei sama kuin ilmainen (0).",
-        "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen."
+        "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen.",
+        "subscriptionHint": "Muu hinta kuin 0 saa kutsut lasketuksi kustannusrajoihin ja järjestykseen."
       },
       "tiers": {
         "title": "Lisäasetukset — Hinnoitteluportaat",

@@ -732,6 +732,20 @@ describe('ModelFormPage — provider-specific fields', () => {
     expect(testBtn).toBeTruthy();
   });
 
+  it('ROUT-1353: a subscription provider with price 0 shows the price hint, a pay-per-use provider does not', async () => {
+    renderPage('/dashboard/models/new?provider=openai-oauth');
+    await waitFor(() => expect(screen.queryByText(/A price other than 0 makes the calls count/)).not.toBeNull());
+  });
+
+  it('ROUT-1353: no price hint for a pay-per-use provider', async () => {
+    renderPage('/dashboard/models/new?provider=ollama');
+    await waitFor(() => {
+      const all = screen.getAllByRole('combobox') as HTMLSelectElement[];
+      if (all[0]!.value !== 'ollama') throw new Error('not yet');
+    });
+    expect(screen.queryByText(/A price other than 0 makes the calls count/)).toBeNull();
+  });
+
   it('ollama shows "not required for local models" placeholder for api key', async () => {
     renderPage('/dashboard/models/new?provider=ollama');
 

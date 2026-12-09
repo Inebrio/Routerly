@@ -317,6 +317,8 @@ export interface ModelCapabilities {
 }
 
 export interface Model {
+  /** 'subscription' when the model is included in a subscription (set by the service; absent = pay per use). */
+  billing?: 'subscription';
   id: string; name: string; provider: string; endpoint: string;
   /** Present when the model is bound to a connection (shared or dedicated). */
   connectionId?: string;
@@ -370,6 +372,8 @@ export const setModelsEnabled = (ids: string[], enabled: boolean) =>
   request<{ models: Model[] }>('/models/state', { method: 'POST', body: JSON.stringify({ ids, enabled }) });
 
 export interface CatalogEntry {
+  /** 'subscription' when the model is included in a subscription (set by the service). */
+  billing?: 'subscription';
   id: string;
   provider: string;
   name: string;

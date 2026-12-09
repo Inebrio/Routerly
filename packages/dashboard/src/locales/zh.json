@@ -3291,7 +3291,8 @@
         "decisionHint": "留空时不追踪价格:其调用不计价。",
         "untracked": "不追踪价格",
         "untrackedHint": "适用于没有公开价格的虚拟模型(例如 OmniRoute 别名)。与免费(0)不同。",
-        "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。"
+        "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。",
+        "subscriptionHint": "设置非 0 的价格后，调用会计入成本限额和排名。"
       },
       "tiers": {
         "title": "高级 - 定价等级",

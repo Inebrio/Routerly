@@ -3291,7 +3291,8 @@
         "decisionHint": "Boş qalsa, qiymət izlənmir: çağırışların qiyməti olmur.",
         "untracked": "Qiymət izlənmir",
         "untrackedHint": "Dərc olunmuş qiyməti olmayan virtual modellər üçün (məsələn, OmniRoute ləqəbləri). Pulsuz (0) ilə eyni deyil.",
-        "untrackedLimits": "Bu modelə çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Token və sorğu limitləri yenə də qüvvədədir."
+        "untrackedLimits": "Bu modelə çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Token və sorğu limitləri yenə də qüvvədədir.",
+        "subscriptionHint": "0-dan fərqli qiymət çağırışları xərc limitlərində və reytinqdə nəzərə alır."
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",

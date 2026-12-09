@@ -292,6 +292,20 @@ describe('ModelsPage — models list', () => {
     expect(cells('free').slice(5, 7)).toEqual(['$0', '$0']);
   });
 
+  it('ROUT-1353: a subscription model shows the label, a local free model keeps $0, a priced oauth model shows the amount', async () => {
+    mockGetModels.mockResolvedValue([
+      makeModel({ id: 'sub', billing: 'subscription', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: null } }),
+      makeModel({ id: 'local', cost: { inputPerMillion: 0, outputPerMillion: 0, cachePerMillion: null } }),
+      makeModel({ id: 'paid-oauth', cost: { inputPerMillion: 3, outputPerMillion: 9, cachePerMillion: null } }),
+    ]);
+    renderPage();
+    await waitFor(() => screen.getByText('sub'));
+    const cells = (id: string) => Array.from(screen.getByText(id).closest('tr')!.querySelectorAll('td')).map(td => td.textContent);
+    expect(cells('sub').slice(5, 8)).toEqual(['Included in the subscription', 'Included in the subscription', '—']);
+    expect(cells('local').slice(5, 7)).toEqual(['$0', '$0']);
+    expect(cells('paid-oauth').slice(5, 7)).toEqual(['$3', '$9']);
+  });
+
   it('sorts by provider when Provider header clicked', async () => {
     mockGetModels.mockResolvedValue([
       makeModel({ id: 'z-model', provider: 'openai' }),

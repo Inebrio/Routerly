@@ -3293,7 +3293,8 @@
         "decisionHint": "Pozostawione puste oznaczają brak śledzenia ceny: wywołania nie mają ceny.",
         "untracked": "Cena bez śledzenia",
         "untrackedHint": "Dla modeli wirtualnych bez opublikowanej ceny (na przykład aliasy OmniRoute). To nie to samo co bezpłatny (0).",
-        "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują."
+        "untrackedLimits": "Wywołania tego modelu nie mają ceny i nie liczą się do limitów kosztów. Limity tokenów i żądań nadal obowiązują.",
+        "subscriptionHint": "Cena inna niż 0 sprawia, że wywołania liczą się do limitów kosztów i rankingu."
       },
       "tiers": {
         "title": "Zaawansowane - poziomy cen",
