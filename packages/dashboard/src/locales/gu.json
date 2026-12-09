@@ -1088,7 +1088,9 @@
       "monthly": "માસિક",
       "output-tokens": "પ્રતિ મિનિટ આઉટપુટ ટોકન",
       "input-tokens": "પ્રતિ મિનિટ ઇનપુટ ટોકન",
-      "unified-7d": "સાપ્તાહિક (7 દિવસ)"
+      "unified-7d": "સાપ્તાહિક (7 દિવસ)",
+      "balance": "પ્રીપેઇડ બેલેન્સ",
+      "balance_cny": "પ્રીપેઇડ બેલેન્સ (CNY)"
     },
     "responseView": {
       "title": "ફરી જોડેલો જવાબ",
@@ -3337,7 +3339,8 @@
         "globalScope": "બધા રાઉટર્સ દ્વારા શેર કરેલ (પ્રદાતા કોટા)",
         "global": "બધા રાઉટર્સ",
         "providerWindow": "પ્રદાતા વિન્ડો (વાસ્તવિક ડેટા)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "મર્યાદાનું મૂલ્ય એ ખાતામાં રાખવાનું લઘુત્તમ USD બેલેન્સ છે."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max સંધારણ)",

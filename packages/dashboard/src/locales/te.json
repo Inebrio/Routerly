@@ -1088,7 +1088,9 @@
       "monthly": "నెలవారీ",
       "output-tokens": "నిమిషానికి అవుట్‌పుట్ టోకెన్లు",
       "input-tokens": "నిమిషానికి ఇన్‌పుట్ టోకెన్లు",
-      "unified-7d": "వారపు (7 రోజులు)"
+      "unified-7d": "వారపు (7 రోజులు)",
+      "balance": "ప్రీపెయిడ్ బ్యాలెన్స్",
+      "balance_cny": "ప్రీపెయిడ్ బ్యాలెన్స్ (CNY)"
     },
     "responseView": {
       "title": "తిరిగి కూర్చిన ప్రతిస్పందన",
@@ -3337,7 +3339,8 @@
         "globalScope": "అన్ని రౌటర్లు పంచుకుంటాయి (ప్రొవైడర్ కోటా)",
         "global": "అన్ని రౌటర్లు",
         "providerWindow": "ప్రొవైడర్ విండో (నిజమైన డేటా)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "పరిమితి విలువ అంటే ఖాతాలో ఉంచవలసిన కనీస USD బ్యాలెన్స్."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max సదస్సు)",

@@ -150,6 +150,20 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 
 ---
 
+### Prepaid balance floor
+
+A model limit with `metric: "cost"` and `providerWindow: "balance"` keeps money on a prepaid account: `value` is the **minimum balance in USD**, and the model stops when the balance read is at or under it. The window type of the limit does not matter (a balance has no reset).
+
+```json
+{ "metric": "cost", "windowType": "period", "period": "monthly", "value": 5, "providerWindow": "balance" }
+```
+
+- The balance comes from the [provider read](../reference/quota-sources.md#readers), or from a declared `balance` window in USD.
+- The limit status reads `monthly (balance, minimum $5)`: `value` is what can be spent above the floor, counted from the [derived or real ceiling](../reference/quota-sources.md#prepaid-balance), `current` what was spent of it, `remaining` the balance minus the floor.
+- **An unknown balance never stops a model**: nothing read yet, the reading expired with the endpoint down, or a value not in USD (`monthly (balance unknown)`). Routerly's own spend is not used as a substitute. Add a period budget when you also need a cap that holds without the provider.
+- Any other metric with `providerWindow: "balance"` is refused with `400`.
+- An OpenRouter key whose cap resets daily, weekly or monthly has no `balance`: set the limit on `daily`, `weekly` or `monthly`.
+
 ## Limit modes (per-router and per-token budgets)
 
 The `limitsMode` of a router entry or a token entry controls how its limits interact with the level above (model, then router). A level with no limits and no mode is transparent:

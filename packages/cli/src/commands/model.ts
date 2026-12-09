@@ -187,7 +187,7 @@ async function promptLimits(existing: Limit[] = []): Promise<Limit[]> {
       const q = await ask([
         ...(metric === 'provider_units' ? [{ type: 'input', name: 'unitsPerCall', message: 'Units per call (e.g. premium-request multiplier):', default: '1', validate: (v: string) => parseFloat(v) > 0 || 'Must be > 0' }] : []),
         { type: 'confirm', name: 'global', message: 'Provider quota shared by every router (count across all routers)?', default: true },
-        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; empty = estimate only):', default: '' },
+        { type: 'input', name: 'providerWindow', message: 'Provider window to read real data from (e.g. unified-5h; balance = prepaid account, cost metric only, value = USD to keep; empty = estimate only):', default: '' },
       ]);
       if (q.unitsPerCall !== undefined) limitEntry.unitsPerCall = parseFloat(q.unitsPerCall);
       if (q.global) limitEntry.scope = 'global';

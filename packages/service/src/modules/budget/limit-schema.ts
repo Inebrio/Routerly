@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { quotaWindowKind } from '@routerly/shared';
 
 /** Validation of a usage limit (model, catalog, connection instance). */
 export const limitSchema = z.object({
@@ -17,6 +18,7 @@ export const limitSchema = z.object({
   reference: z.string().max(500).optional(),
 }).superRefine((l, ctx) => {
   const need = (ok: boolean, path: string, msg: string) => { if (!ok) ctx.addIssue({ code: 'custom', path: [path], message: msg }); };
+  if (l.providerWindow && quotaWindowKind(l.providerWindow) === 'balance') need(l.metric === 'cost', 'metric', 'a balance limit is a minimum amount in USD: metric must be "cost"');
   if (l.windowType === 'session') need(l.sessionHours !== undefined, 'sessionHours', 'sessionHours is required for a session limit');
   if (l.windowType === 'days') {
     need(l.periodDays !== undefined, 'periodDays', 'periodDays is required for a days limit');

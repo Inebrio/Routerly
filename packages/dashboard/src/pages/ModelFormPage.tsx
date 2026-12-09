@@ -77,6 +77,9 @@ type LimitRow = {
 /** Quota fields only apply to provider units and to session / N-day windows (same rule as the CLI wizard). */
 const isQuotaRow = (r: Pick<LimitRow, 'metric' | 'windowType'>) => r.metric === 'provider_units' || r.windowType === 'session' || r.windowType === 'days';
 
+/** A cost limit can name a window too (`balance`, ROUT-1366); a window already set is never hidden nor dropped on save. */
+const hasProviderWindow = (r: LimitRow) => isQuotaRow(r) || r.metric === 'cost' || !!r.providerWindow;
+
 const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'cost',          labelKey: 'routers.token.edit.limitMetric.cost'         },
   { value: 'calls',         labelKey: 'routers.token.edit.limitMetric.calls'        },
@@ -116,7 +119,7 @@ function rowToLimit(r: LimitRow): Limit {
     ...base,
     ...(r.metric === 'provider_units' ? { unitsPerCall: parseFloat(r.unitsPerCall ?? '1') || 1 } : {}),
     ...(q && r.global ? { scope: 'global' as const } : {}),
-    ...(q && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(hasProviderWindow(r) && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
     ...(r.reference ? { reference: r.reference } : {}),
   };
 }
@@ -1430,7 +1433,7 @@ export function ModelFormPage() {
                         style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
                         <X size={16} />
                       </button>
-                      {isQuotaRow(lim) && (
+                      {hasProviderWindow(lim) && (
                         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                           {lim.metric === 'provider_units' && (
                             <div className="form-group" style={{ margin: 0 }}>
@@ -1440,16 +1443,21 @@ export function ModelFormPage() {
                                 onChange={e => upd({ unitsPerCall: e.target.value })} style={{ width: 90 }} />
                             </div>
                           )}
-                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
-                            <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
-                            {t('models.form.limits.globalScope')}
-                          </label>
+                          {isQuotaRow(lim) && (
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
+                              <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
+                              {t('models.form.limits.globalScope')}
+                            </label>
+                          )}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerWindow')}</label>
-                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder="unified-5h"
+                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder={isQuotaRow(lim) ? 'unified-5h' : 'balance'}
                               aria-label={t('models.form.limits.providerWindow')}
                               onChange={e => upd({ providerWindow: e.target.value })} style={{ width: 140 }} />
                           </div>
+                          {lim.providerWindow?.trim() === 'balance' && (
+                            <span style={{ flexBasis: '100%', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.balanceFloor')}</span>
+                          )}
                           {lim.reference && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.reference')}: {lim.reference}</span>}
                         </div>
                       )}

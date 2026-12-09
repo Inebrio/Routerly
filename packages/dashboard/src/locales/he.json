@@ -1088,7 +1088,9 @@
       "monthly": "חודשי",
       "output-tokens": "טוקני פלט לדקה",
       "input-tokens": "טוקני קלט לדקה",
-      "unified-7d": "שבועי (7 ימים)"
+      "unified-7d": "שבועי (7 ימים)",
+      "balance": "יתרה ששולמה מראש",
+      "balance_cny": "יתרה ששולמה מראש (CNY)"
     },
     "responseView": {
       "title": "תגובה מורכבת מחדש",
@@ -3338,7 +3340,8 @@
         "globalScope": "משותף לכל ה-routers (מכסת ספק)",
         "global": "כל ה-routers",
         "providerWindow": "חלון הספק (נתונים אמיתיים)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "ערך המגבלה הוא היתרה המינימלית בדולר אמריקאי שיש להשאיר בחשבון."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (מנוי Pro/Max)",

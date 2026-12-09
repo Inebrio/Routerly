@@ -1088,7 +1088,9 @@
       "monthly": "Месячное",
       "output-tokens": "Выходных токенов в минуту",
       "input-tokens": "Входных токенов в минуту",
-      "unified-7d": "Недельное (7 дней)"
+      "unified-7d": "Недельное (7 дней)",
+      "balance": "Предоплаченный баланс",
+      "balance_cny": "Предоплаченный баланс (CNY)"
     },
     "responseView": {
       "title": "Собранный ответ",
@@ -3339,7 +3341,8 @@
         "globalScope": "Общая для всех роутеров (квота провайдера)",
         "global": "все роутеры",
         "providerWindow": "Окно провайдера (реальные данные)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Значение лимита — это минимальный остаток в USD, который нужно сохранять на счёте."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max подписка)",

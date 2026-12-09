@@ -1088,7 +1088,9 @@
       "monthly": "Mensile",
       "output-tokens": "Token in uscita al minuto",
       "input-tokens": "Token in ingresso al minuto",
-      "unified-7d": "Settimanale (7 giorni)"
+      "unified-7d": "Settimanale (7 giorni)",
+      "balance": "Saldo prepagato",
+      "balance_cny": "Saldo prepagato (CNY)"
     },
     "responseView": {
       "title": "Risposta ricomposta",
@@ -3376,7 +3378,8 @@
         "globalScope": "Condiviso da tutti i router (quota del provider)",
         "global": "tutti i router",
         "providerWindow": "Finestra del provider (dati reali)",
-        "reference": "Fonte"
+        "reference": "Fonte",
+        "balanceFloor": "Il valore del limite è il saldo minimo in USD da conservare sull’account."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abbonamento Pro/Max)",

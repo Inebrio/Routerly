@@ -63,6 +63,13 @@ describe('quotaReservePolicy', () => {
     expect(pay.routing[1]).toEqual({ model: 'p', point: 0.5 })
   })
 
+  it('a prepaid balance is not a quota window: never demoted (ROUT-1366)', async () => {
+    byConn({ cp: [win('balance', 1, { kind: 'balance', unit: 'usd' })] })
+    const out = await run(false)
+    expect(out.demotes).toBeUndefined()
+    expect(out.routing[1]).toEqual({ model: 'p', point: 0.5 })
+  })
+
   it('declared monthly counts as quota', async () => {
     byConn({ cq: [win('monthly', 10)] })
     expect((await run(false)).demotes).toEqual(['q'])

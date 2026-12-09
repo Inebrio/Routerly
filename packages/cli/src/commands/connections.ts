@@ -666,13 +666,16 @@ Examples:
 
   // ── connections quota ──
   cmd.command('quota <idOrLabel>')
-    .description('Show the real-quota windows of a connection with their source (header, declared, measured) and whether it is stale')
+    .description('Show the real-quota windows of a connection with their source (provider, header, declared, measured) and whether it is stale')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
   routerly connections quota c1
   routerly connections quota c1 --json
-Sources are tried in order: header, declared, measured. A value past its validity is skipped (stale).
+Sources are tried in order: provider, header, declared, measured. A value past its validity is skipped (stale).
+A "balance" window is the money left on a prepaid account; its limit may be derived (highest balance since the last top-up).
+To stop a model under a minimum balance, give it a cost limit with providerWindow "balance" (value = USD to keep):
+  routerly model edit <id> --limits-json '[{"metric":"cost","windowType":"period","period":"monthly","value":5,"providerWindow":"balance"}]'
 Reset times are in local time. A connection paused by a provider limit shows the end of the pause and the command to resume it.
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
