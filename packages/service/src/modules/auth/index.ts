@@ -3,7 +3,6 @@ import { AUTH } from '../../core/tokens.js';
 import { signToken, verifyToken, createSessionToken, generateRawToken } from './jwt.js';
 import { extractRouterToken, resolveRouterByToken } from './auth.js';
 import { getEffectiveRoles } from './roles.js';
-import { auditStoredTokens } from '../tokens/router-token.js';
 
 /**
  * Auth module: owns the real auth implementation (jwt.ts, auth.ts, roles.ts)
@@ -23,9 +22,5 @@ export const authModule = defineModule({
       resolveRouterByToken,
       getEffectiveRoles,
     });
-  },
-  // Hand-edited routers.json / experiments.json bypass the routes' token checks: log what they let through (ROUT-1026).
-  async start() {
-    await auditStoredTokens().catch(err => console.error('[tokens] stored token check failed:', (err as Error).message));
   },
 });

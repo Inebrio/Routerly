@@ -7,6 +7,7 @@ import { migrateCompactorClasses } from './migrate-compactor-classes.js'
 import { migrateOmniroute } from './migrate-omniroute.js'
 import { migrateCallConfigPolicies } from './migrate-call-config-policies.js'
 import { runOnce } from './run-once.js'
+import { auditStoredTokens } from '../tokens/router-token.js'
 import {
   migrateProjectConfigs,
   migrateSettings,
@@ -117,5 +118,10 @@ export const configModule = defineModule({
   },
   register({ container }) {
     container.register(CONFIG_STORE, { readConfig, writeConfig, appendUsageRecord })
+  },
+  // After every module's migrations: hand-edited routers.json / experiments.json bypass the
+  // routes' token checks, so log what they let through (ROUT-1026). Never stops the boot.
+  async start() {
+    await auditStoredTokens().catch((err) => console.error('[tokens] stored token check failed:', (err as Error).message))
   },
 })
