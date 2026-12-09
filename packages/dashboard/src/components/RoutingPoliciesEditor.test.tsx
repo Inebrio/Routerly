@@ -590,3 +590,29 @@ describe('policy order buttons', () => {
     screen.getAllByRole('button', { name: /move .*(up|down)/i }).forEach(b => expect(b).toBeDisabled());
   });
 });
+
+describe('policy order: handle drag and buttons give the same array (ROUT-1346)', () => {
+  const three = () => ['health', 'cheapest', 'context'].map(type => ({ internalId: mkPolicyId(), type, enabled: true }) as PolicyItem);
+  const rows = () => Array.from(document.querySelectorAll('li.sortable-row'));
+
+  it('dragging the handle of the first row onto the last gives what the buttons give', () => {
+    const initial = three();
+    const { unmount } = render(<MemoryRouter><Harness initial={initial} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Move item 1 down' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move item 2 down' }));
+    const byButtons = latest.map(p => p.type);
+    unmount();
+    render(<MemoryRouter><Harness initial={initial} /></MemoryRouter>);
+    fireEvent.mouseDown(rows()[0]!.querySelector('.sortable-handle')!);
+    fireEvent.dragOver(rows()[2]!);
+    fireEvent.drop(rows()[2]!);
+    expect(latest.map(p => p.type)).toEqual(byButtons);
+    expect(byButtons).toEqual(['cheapest', 'context', 'health']);
+  });
+
+  it('first row cannot go up, last cannot go down', () => {
+    render(<MemoryRouter><Harness initial={three()} /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: 'Move item 1 up' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move item 3 down' })).toBeDisabled();
+  });
+});
