@@ -7,7 +7,7 @@ vi.mock('../config/loader.js', () => ({
   updateConfig: vi.fn(),
 }))
 
-import authPlugin, { extractRouterToken } from './auth.js'
+import authPlugin, { extractRouterToken, resolveRouterByToken } from './auth.js'
 import { readConfig, updateConfig, writeConfig } from '../config/loader.js'
 import { updateConfigVia } from '../../test-support/update-config.js'
 import { resetLastTouch } from '../config/touch-last-used.js'
@@ -64,6 +64,21 @@ describe('extractRouterToken', () => {
     expect(extractRouterToken({})).toBeNull()
     expect(extractRouterToken({ authorization: 'Basic x' })).toBeNull()
     expect(extractRouterToken({ 'x-api-key': '   ' })).toBeNull()
+  })
+})
+
+describe('resolveRouterByToken', () => {
+  it('with a value held by two routers (hand-edited file) keeps the first and warns once, without the value', async () => {
+    const twin = { ...testRouter, id: 'proj-2', tokens: [{ id: 'tk-2', token: 'valid-token-123' } as any] }
+    const first = { ...testRouter, tokens: [{ ...testRouter.tokens![0], id: 'tk-1' } as any] }
+    mockReadConfig.mockResolvedValue([first, twin] as never)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect((await resolveRouterByToken('valid-token-123'))?.router.id).toBe('proj-1')
+    expect((await resolveRouterByToken('valid-token-123'))?.router.id).toBe('proj-1')
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain('router proj-1 token tk-1, router proj-2 token tk-2')
+    expect(warn.mock.calls[0]![0]).not.toContain('valid-token-123')
+    warn.mockRestore()
   })
 })
 

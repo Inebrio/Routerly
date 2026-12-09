@@ -93,7 +93,7 @@ export function RouterTokenCreatePage() {
                 {t('routers.token.create.tokenCreated')}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div className="token-box" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>
+                <div className="token-box" dir="ltr" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>
                   {revealedToken}
                 </div>
                 <button className="btn btn-secondary" onClick={() => copyToClipboard(revealedToken)} style={{ flexShrink: 0 }}>

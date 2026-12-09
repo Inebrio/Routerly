@@ -54,6 +54,11 @@ describe('RouterTokenValueField', () => {
     expect(screen.getByTestId('blocks').textContent).toBe('true');
   });
 
+  it('the value reads left to right even with an RTL dashboard (ROUT-1026)', () => {
+    render(<Harness />);
+    expect(screen.getByLabelText('Value')).toHaveAttribute('dir', 'ltr');
+  });
+
   it('a valid value shows no message and does not block; outer spaces are ignored', () => {
     render(<Harness />);
     type(`  ${VALID}  `);

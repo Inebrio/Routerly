@@ -3,7 +3,7 @@ import { fastifyPlugin as fp } from 'fastify-plugin';
 import type { RouterConfig, RouterToken } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { touchLastUsed } from '../config/touch-last-used.js';
-import { findByToken } from '../tokens/router-token.js';
+import { findAllByToken, warnDuplicateMatchOnce } from '../tokens/router-token.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 import { resolveExperimentRequest } from '../experiments/resolve.js';
@@ -51,12 +51,9 @@ export async function resolveRouterByToken(
 ): Promise<{ router: RouterConfig; token: RouterToken } | null> {
   const routers = await readConfig('routers');
   // Constant time (ROUT-1313): every stored token is compared, the loop never stops at the match.
-  let hit: { router: RouterConfig; token: RouterToken } | null = null;
-  for (const router of routers) {
-    const token = findByToken(router.tokens ?? [], incomingToken);
-    if (token && !hit) hit = { router, token };
-  }
-  return hit;
+  const hits = routers.flatMap(router => findAllByToken(router.tokens ?? [], incomingToken).map(token => ({ router, token })));
+  if (hits.length > 1) warnDuplicateMatchOnce(hits.map(h => `router ${h.router.id} token ${h.token.id}`));
+  return hits[0] ?? null;
 }
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {

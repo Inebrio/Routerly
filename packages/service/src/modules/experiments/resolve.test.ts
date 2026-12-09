@@ -60,6 +60,17 @@ describe('resolveExperimentByToken', () => {
     stub([experiment()]);
     expect(await resolveExperimentByToken('sk-rt-other')).toBeNull();
   });
+
+  it('with a value held twice (hand-edited file) keeps the first holder and warns once, without the value', async () => {
+    stub([experiment(), experiment({ id: 'exp-2', tokens: [{ id: 'tok-2', token: 'sk-rt-exp', createdAt: '2026-08-01T00:00:00.000Z' }] })]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect((await resolveExperimentByToken('sk-rt-exp'))?.experiment.id).toBe('exp-1');
+    expect((await resolveExperimentByToken('sk-rt-exp'))?.experiment.id).toBe('exp-1');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]![0]).toContain('experiment exp-1 token tok-1, experiment exp-2 token tok-2');
+    expect(warn.mock.calls[0]![0]).not.toContain('sk-rt-exp');
+    warn.mockRestore();
+  });
 });
 
 describe('resolveExperimentRequest', () => {

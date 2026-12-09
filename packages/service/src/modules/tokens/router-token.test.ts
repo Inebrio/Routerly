@@ -11,7 +11,7 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn() }))
 
 import { routerTokenIssue } from '@routerly/shared'
 import { readConfig } from '../config/loader.js'
-import { generateRouterToken, sameToken, findByToken, tokenTaken, withTokenLock } from './router-token.js'
+import { generateRouterToken, sameToken, findByToken, findAllByToken, tokenTaken, withTokenLock, storedTokenWarnings, auditStoredTokens, warnDuplicateMatchOnce } from './router-token.js'
 
 const mockRead = vi.mocked(readConfig as (k: string) => Promise<any>)
 beforeEach(() => { cryptoSpy.timingSafeEqual.mockClear(); cryptoSpy.randomBytes.mockClear() })
@@ -87,5 +87,54 @@ describe('withTokenLock', () => {
   it('is the same queue the configuration import takes, so imported and typed tokens exclude each other', async () => {
     const { queueTokenWrite } = await import('../api/config-import.js')
     expect(queueTokenWrite).toBe(withTokenLock)
+  })
+})
+
+describe('stored token check (hand-edited files, ROUT-1026)', () => {
+  const dup = `sk-rt-${'0123456789abcdef'.repeat(2)}dup`
+  const files: Record<string, any[]> = {
+    routers: [{ id: 'r1', tokens: [{ id: 't1', token: dup }, { id: 't2', token: 'sk-rt-api-handmade-value-0123456789' }] }, { id: 'r2' }],
+    experiments: [{ id: 'e1', tokens: [{ id: 't9', token: dup }, { id: 't10', token: 42 }] }],
+  }
+
+  it('logs one line per duplicated value and per reserved prefix, with ids and never the value', async () => {
+    mockRead.mockImplementation(async (k) => files[k] ?? [])
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const lines = await auditStoredTokens()
+    expect(lines).toHaveLength(2)
+    expect(lines.find(l => l.includes('2 times'))).toContain('router r1 token t1, experiment e1 token t9')
+    expect(lines.find(l => l.includes('"sk-rt-api-"'))).toContain('router r1 token t2')
+    for (const l of lines) {
+      expect(l).not.toContain(dup)
+      expect(l).not.toContain('handmade')
+    }
+    expect(warn).toHaveBeenCalledTimes(2)
+    warn.mockRestore()
+  })
+
+  it('is silent on clean files', () => {
+    expect(storedTokenWarnings([{ kind: 'router', id: 'r1', tokens: [{ id: 'a', token: generateRouterToken() }] }, { kind: 'experiment', id: 'e1', tokens: [{ id: 'b', token: generateRouterToken() }] }])).toEqual([])
+  })
+
+  it('flags every reserved prefix', () => {
+    const tokens = ['sk-rt-mcp-', 'sk-rt-api-', 'sk-rt-mcpgw-', 'sk-rt-int-'].map((p, i) => ({ id: `t${i}`, token: `${p}x` }))
+    expect(storedTokenWarnings([{ kind: 'router', id: 'r', tokens }])).toHaveLength(4)
+  })
+})
+
+describe('findAllByToken / warnDuplicateMatchOnce', () => {
+  it('returns every holder of a value, comparing all entries', () => {
+    const entries = [{ token: 'sk-rt-1' }, { token: 'sk-rt-2' }, { token: 'sk-rt-1' }]
+    expect(findAllByToken(entries, 'sk-rt-1')).toEqual([entries[0], entries[2]])
+    expect(cryptoSpy.timingSafeEqual).toHaveBeenCalledTimes(3)
+  })
+
+  it('warns once per set of holders', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    warnDuplicateMatchOnce(['router a token 1', 'router b token 2'])
+    warnDuplicateMatchOnce(['router a token 1', 'router b token 2'])
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain('router a token 1, router b token 2')
+    warn.mockRestore()
   })
 })

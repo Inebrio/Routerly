@@ -73,7 +73,7 @@ export function ExperimentTokenCreatePage() {
               {t('experiments.token.created')}
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div className="token-box" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{revealed}</div>
+              <div className="token-box" dir="ltr" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{revealed}</div>
               <button className="btn btn-secondary" onClick={() => copyToken(revealed)} style={{ flexShrink: 0 }}>
                 {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? t('experiments.token.copied') : t('experiments.token.copy')}
               </button>

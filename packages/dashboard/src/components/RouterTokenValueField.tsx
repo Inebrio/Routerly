@@ -68,7 +68,7 @@ export function RouterTokenValueField({ mode, onModeChange, value, onChange, ser
             </button>
           )}
         >
-          <input className="form-input mono" type={shown ? 'text' : 'password'} autoComplete="off" spellCheck={false}
+          <input className="form-input mono" dir="ltr" type={shown ? 'text' : 'password'} autoComplete="off" spellCheck={false}
             value={value} onChange={e => onChange(e.target.value)} disabled={disabled} style={{ flex: 1 }} />
         </FormField>
       )}
