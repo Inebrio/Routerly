@@ -635,10 +635,10 @@ export async function llmChat(
     const plainInput = inputTokens - cachedTokens - cacheCreationTokens;
     // ponytail: input/output splits below are display-only for the trace panel; the
     // authoritative total is calculateCost (single cost implementation, cache-creation aware).
-    const rates = model.cost && ratesFor(model.cost, inputTokens);
+    const rates = model.cost && ratesFor(model.cost, inputTokens, new Date(t0));
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedTokens, cacheCreationTokens);
+    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cachedTokens, cacheCreationTokens);
     const outcome = chatOutcome(response);
 
     emit?.({
@@ -670,6 +670,7 @@ export async function llmChat(
     });
 
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
       routerId,
@@ -704,6 +705,7 @@ export async function llmChat(
     if (ctx.signal?.aborted !== true) handleProviderResult(model, false, fault, routerId, log);
 
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request, fault),
       ...callerUsageFields(ctx),
       routerId,
@@ -833,6 +835,7 @@ export async function llmStream(
     const fault = faultFromError(model, err);
     handleProviderResult(model, false, fault, routerId, log);
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request, fault),
       ...callerUsageFields(ctx),
       routerId, model, inputTokens: 0, outputTokens: 0, latencyMs,
@@ -960,10 +963,10 @@ export async function llmStream(
 
         // Calculate costs
         const plainInput = inputTokens - (cache.cachedInputTokens ?? 0) - (cache.cacheCreationInputTokens ?? 0);
-        const rates = model.cost && ratesFor(model.cost, inputTokens);
+        const rates = model.cost && ratesFor(model.cost, inputTokens, new Date(t0));
         const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
         const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
+        const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cache.cachedInputTokens, cache.cacheCreationInputTokens);
 
         emit?.({
           panel: res,
@@ -995,6 +998,7 @@ export async function llmStream(
       }
       if (outcome === 'success') handleProviderResult(model, true, undefined, routerId, log);
       await trackUsage({
+        startedAt: t0,
         ...toolUsageFlags(request),
         ...callerUsageFields(ctx),
         routerId, model, inputTokens, outputTokens, latencyMs, ...streamed,
@@ -1068,10 +1072,10 @@ export async function llmMessages(
     const outputTokens = response.usage.output_tokens;
 
     const plainInput = inputTokens - cachedInputTokens - cacheCreationInputTokens;
-    const rates = model.cost && ratesFor(model.cost, inputTokens);
+    const rates = model.cost && ratesFor(model.cost, inputTokens, new Date(t0));
     const inputCostUsd = rates ? (plainInput / 1_000_000) * rates.inputPerMillion : undefined;
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
-    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cachedInputTokens, cacheCreationInputTokens);
+    const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cachedInputTokens, cacheCreationInputTokens);
     const outcome = messagesOutcome(response);
 
     emit?.({
@@ -1095,6 +1099,7 @@ export async function llmMessages(
     });
 
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request),
       ...callerUsageFields(ctx),
       routerId,
@@ -1125,6 +1130,7 @@ export async function llmMessages(
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
     emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     await trackUsage({
+      startedAt: t0,
       ...toolUsageFlags(request, faultFromError(model, err)),
       ...callerUsageFields(ctx),
       routerId,

@@ -4524,6 +4524,8 @@
       "experiment": {
         "variant": "Variante",
         "variantNotRecorded": "non registrata",
+        "deleted": "Esperimento eliminato",
+        "variantDeleted": "variante eliminata",
         "variantRouter": "Router della variante",
         "model": "Modello risultante",
         "pick": {

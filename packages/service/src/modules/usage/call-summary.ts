@@ -10,6 +10,7 @@ import type { CallDecisionReason, CallSummary, CallSummaryGap, CallSummaryRoutin
 import { outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
 import { buildRecap } from '../trace/recap.js';
 import { computeSavings } from './savings.js';
+import { experimentIdOf } from './filter.js';
 
 type Details = Record<string, unknown>;
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
@@ -151,10 +152,7 @@ export interface CallSummaryExperiments {
  * absent. Without `ctx` only the ids are known: no names, and nothing can be said deleted.
  */
 function experimentOf(r: UsageRecord, ctx: CallSummaryExperiments | undefined): CallSummary['experiment'] {
-  const byToken = r.experimentId === undefined && r.tokenId !== undefined
-    ? ctx?.experiments.find((e) => e.tokens?.some((t) => t.id === r.tokenId))
-    : undefined;
-  const id = r.experimentId ?? byToken?.id;
+  const id = experimentIdOf(r, ctx?.experiments ?? []);
   if (id === undefined) return undefined;
   const exp = ctx?.experiments.find((e) => e.id === id);
   const variant = r.experimentVariantId !== undefined ? exp?.variants.find((v) => v.id === r.experimentVariantId) : undefined;

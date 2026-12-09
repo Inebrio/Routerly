@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "Variant",
         "variantNotRecorded": "qeyd olunmayıb",
+        "deleted": "Eksperiment silinib",
+        "variantDeleted": "variant silinib",
         "variantRouter": "Variant yönlendirici",
         "model": "Nəticə modeli",
         "pick": {

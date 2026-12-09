@@ -81,10 +81,11 @@ describe('OllamaAdapter.chatCompletion', () => {
     expect(mockCreate.mock.calls[3]![0].reasoning_effort).toBeUndefined()
   })
 
-  it('falls back to the /v1 reasoning field when content is empty and thinking is off', async () => {
+  it('keeps the /v1 reasoning field apart when content is empty (ROUT-1334)', async () => {
     mockCreate.mockResolvedValue({ choices: [{ message: { role: 'assistant', content: '', reasoning: 'thought' }, finish_reason: 'length' }], usage: {} })
     const result = await adapter.chatCompletion({ model: 'auto', messages: [] }, makeModel('qwen3.5:9b'))
-    expect(result.choices[0]!.message.content).toBe('thought')
+    expect(result.choices[0]!.message.content).toBe('')
+    expect((result.choices[0]!.message as any).reasoning).toBe('thought')
   })
 
   it('strips model id prefix for upstream call', async () => {
@@ -108,14 +109,15 @@ describe('OllamaAdapter.chatCompletion', () => {
     expect(call.think).toBeUndefined() // not set to false when thinking enabled
   })
 
-  it('falls back thinking content to content field when thinking disabled', async () => {
+  it('never puts native thinking in place of the answer (ROUT-1334)', async () => {
     mockCreate.mockResolvedValue({
       choices: [{ message: { role: 'assistant', content: '', thinking: 'I thought about it' }, finish_reason: 'stop' }],
       usage: { prompt_tokens: 1, completion_tokens: 1 },
     })
 
     const result = await adapter.chatCompletion({ model: 'auto', messages: [] }, makeModel())
-    expect(result.choices[0]!.message.content).toBe('I thought about it')
+    expect(result.choices[0]!.message.content).toBe('')
+    expect((result.choices[0]!.message as any).thinking).toBe('I thought about it')
   })
 
   it('does not fallback thinking when content is present', async () => {
@@ -145,7 +147,7 @@ describe('OllamaAdapter.streamCompletion', () => {
     expect(received[0].choices[0].delta.content).toBe('Hello')
   })
 
-  it('remaps thinking-only delta to content when thinking disabled', async () => {
+  it('passes a thinking-only delta through untouched (ROUT-1334)', async () => {
     const chunks = [
       { choices: [{ delta: { thinking: 'Let me think', content: undefined } }] },
     ]
@@ -157,15 +159,15 @@ describe('OllamaAdapter.streamCompletion', () => {
     for await (const chunk of adapter.streamCompletion({ model: 'auto', messages: [] }, makeModel())) {
       received.push(chunk)
     }
-    expect(received[0].choices[0].delta.content).toBe('Let me think')
-    expect(received[0].choices[0].delta.thinking).toBeUndefined()
+    expect(received[0].choices[0].delta.content).toBeUndefined()
+    expect(received[0].choices[0].delta.thinking).toBe('Let me think')
   })
 
-  it('remaps a /v1 reasoning-only delta to content when thinking disabled (ROUT-1017)', async () => {
+  it('passes a /v1 reasoning-only delta through untouched (ROUT-1334)', async () => {
     mockCreate.mockResolvedValue((async function* () { yield { choices: [{ delta: { reasoning: 'Hmm' } }] } })())
     const received: any[] = []
     for await (const chunk of adapter.streamCompletion({ model: 'auto', messages: [] }, makeModel('qwen3.5:9b'))) received.push(chunk)
-    expect(received[0].choices[0].delta).toEqual({ content: 'Hmm' })
+    expect(received[0].choices[0].delta).toEqual({ reasoning: 'Hmm' })
   })
 
   it('does not remap thinking-only delta when thinking is enabled', async () => {

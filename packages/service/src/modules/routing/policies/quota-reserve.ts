@@ -46,16 +46,17 @@ export const quotaReservePolicy: PolicyFn = async ({ candidates, config, routerI
     return { model: c.model, tight: quota[i]!, share: shares[i]! };
   }));
 
+  const at = new Date();
   const isDemoted = (r: Row) => !priority && r.share !== null && r.share < reserve;
   // Cheapest pay-per-use candidate: what the call costs when it moves off the quota.
-  const alt = rows.filter(r => r.tight === null).map(r => averagePricePerMillion(r.model.cost)).filter((v): v is number => v !== null);
+  const alt = rows.filter(r => r.tight === null).map(r => averagePricePerMillion(r.model.cost, at)).filter((v): v is number => v !== null);
   const bestPay = alt.length ? Math.min(...alt) : null;
 
   const routing = rows.map(r => {
     const base = { model: r.model.id, point: 0.5 };
     if (!r.tight || r.share === null) return base;
     const demoted = isDemoted(r);
-    const own = averagePricePerMillion(r.model.cost);
+    const own = averagePricePerMillion(r.model.cost, at);
     return {
       ...base,
       quota_source: r.tight.origin,

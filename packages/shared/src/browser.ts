@@ -20,6 +20,11 @@ export {
 // The one definition of a quota model (ROUT-1059): pure, so the dashboard asks the same question as the service.
 export { SUBSCRIPTION_PROVIDERS, quotaModelReason, isQuotaModel } from './quota-model.js';
 export type { QuotaModelReason } from './quota-model.js';
+// Time-of-day prices (ROUT-1041): pure, so the dashboard reads the same window as the service.
+export { activeWindow, nextPriceChange, validatePricingSchedule, usableSchedule, windowLabel, isUsableTier } from './pricing-schedule.js';
+export type { PricingScheduleIssue } from './pricing-schedule.js';
+export { PRICE_WINDOW_DAYS } from './types/config.js';
+export type { PriceWindow, PriceWindowDay } from './types/config.js';
 // The gateway address rule (ROUT-1282): pure, so the dashboard judges loopback the same way as the service.
 export { resolveGatewayUrl, isLoopbackUrl } from './gateway-url.js';
 export type { GatewayUrl } from './gateway-url.js';
@@ -266,3 +271,5 @@ export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 // The one precedence of the AI routing policy, read by the dashboard editor too (ROUT-1120)
 export { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from './llm-routing-models.js';
 export type { LlmRoutingModels } from './llm-routing-models.js';
+export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError } from './types/reasoning.js';
+export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary } from './types/reasoning.js';

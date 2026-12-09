@@ -211,6 +211,7 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       ...(env.privacy !== undefined ? { privacyExtra: env.privacy } : {}),
     };
     const reasoning = isReasoningModel(model);
+    const startedAt = new Date();
     const response = await deps.chat(
       {
         model: model.id,
@@ -256,7 +257,7 @@ function llmRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps: Cal
       model: model.id,
       inputTokens,
       outputTokens,
-      ...(response.usage ? (c => (c === null ? {} : { costUsd: c }))(calculateCost(inputTokens, outputTokens, model)) : {}),
+      ...(response.usage ? (c => (c === null ? {} : { costUsd: c }))(calculateCost(inputTokens, outputTokens, model, startedAt)) : {}),
     };
   };
 }
@@ -323,7 +324,7 @@ function decisionRunner(request: ChatCompletionRequest, env: CallPolicyEnv, deps
       model: model.id,
       inputTokens: outcome.result.inputTokens,
       outputTokens: outcome.result.outputTokens,
-      ...(cost => (cost === null ? {} : { costUsd: cost }))(calculateCost(outcome.result.inputTokens, outcome.result.outputTokens, model)),
+      ...(cost => (cost === null ? {} : { costUsd: cost }))(calculateCost(outcome.result.inputTokens, outcome.result.outputTokens, model, new Date(Date.now() - outcome.result.latencyMs))),
     };
   };
 }

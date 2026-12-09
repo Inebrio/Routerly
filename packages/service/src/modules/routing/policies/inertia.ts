@@ -52,7 +52,7 @@ function estimatedOutput(request: { max_tokens?: number; max_completion_tokens?:
 /** Cost of the context at the model's prices, or null when the model has no price. */
 function pricesOf(model: ModelConfig, context: number) {
   if (!model.cost) return null;
-  const r = ratesFor(model.cost, context);
+  const r = ratesFor(model.cost, context, new Date());
   const cached = modelHasPromptCache(model);
   return {
     write: (cached ? (model.cost.cacheWritePerMillion ?? r.inputPerMillion) : r.inputPerMillion) / MILLION,

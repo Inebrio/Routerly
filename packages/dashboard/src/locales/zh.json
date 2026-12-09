@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "变体",
         "variantNotRecorded": "未记录",
+        "deleted": "已删除的实验",
+        "variantDeleted": "已删除的变体",
         "variantRouter": "变体 router",
         "model": "结果模型",
         "pick": {

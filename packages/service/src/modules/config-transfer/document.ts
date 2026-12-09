@@ -23,6 +23,8 @@ export const MODEL_EXPORT_FIELDS: Record<keyof ModelInstance, FieldUse> = {
   timeout: 'export', limits: 'export', capabilities: 'export', fieldOverrides: 'export', privacy: 'export', enabled: 'export',
   catalogDefaults: 'export', source: 'export',
   conformance: 'skip', isNew: 'skip', unavailable: 'skip', unavailableBy: 'skip', autoDisabled: 'skip',
+  // Read from the server it runs against: the target installation probes it again (ROUT-1322).
+  detectedDefaults: 'skip',
 };
 
 export const SPEND_GROUP_EXPORT_FIELDS: Record<keyof SpendGroupConfig, FieldUse> = {
@@ -44,7 +46,7 @@ export const ROUTER_EXPORT_FIELDS: Record<keyof RouterConfig, FieldUse> = {
   rankingAlgorithm: 'export', rankingDecision: 'export', models: 'export', timeoutMs: 'export', guardrails: 'export',
   pii: 'export', notifications: 'export', routingProfileId: 'export', optimizerProfileId: 'export',
   securityProfileId: 'export', securityEnabled: 'export', profileId: 'export', optimizersEnabled: 'export',
-  optimizers: 'export', compactor: 'export', rewrite: 'export', traceContent: 'export', moderationFallback: 'export',
+  optimizers: 'export', compactor: 'export', rewrite: 'export', traceContent: 'export', reasoningOutput: 'export', moderationFallback: 'export',
   quotaPriority: 'export', quotaLastResort: 'export', quotaConsumptionAlert: 'export', usageAlerts: 'export',
   keepModelInToolLoop: 'export', auxiliaryRequests: 'export', inhibitCacheRewrites: 'export',
   inhibitCostlierModels: 'export', callConfig: 'export', privacyRequirements: 'export', exceptions: 'export',

@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "ตัวแปร",
         "variantNotRecorded": "ไม่ได้บันทึก",
+        "deleted": "การทดลองถูกลบ",
+        "variantDeleted": "ตัวแปรถูกลบ",
         "variantRouter": "ตัวแปร router",
         "model": "โมเดลที่ได้ผลลัพธ์",
         "pick": {

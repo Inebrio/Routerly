@@ -5,10 +5,11 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
+import { PRICE_WINDOW_DAYS } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
-import { validationFailedBody } from './schemas.js';
+import { validationFailedBody, pricingScheduleError } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
@@ -18,7 +19,8 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
-import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
+import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
@@ -440,12 +442,26 @@ const pricingTierSchema = z.object({
   cachePerMillion: z.number().optional(),
 });
 
+const priceWindowSchema = z.object({
+  label: z.string().optional(),
+  days: z.array(z.enum(PRICE_WINDOW_DAYS)).optional(),
+  from: z.string(),
+  to: z.string(),
+  timezone: z.string(),
+  inputPerMillion: z.number(),
+  outputPerMillion: z.number(),
+  cachePerMillion: z.number().optional(),
+  cacheWritePerMillion: z.number().optional(),
+  pricingTiers: z.array(pricingTierSchema).optional(),
+});
+
 const tokenCostSchema = z.object({
   inputPerMillion: z.number(),
   outputPerMillion: z.number(),
   cachePerMillion: z.number().optional(),
   cacheWritePerMillion: z.number().optional(),
   pricingTiers: z.array(pricingTierSchema).optional(),
+  pricingSchedule: z.array(priceWindowSchema).optional(),
 });
 
 const instanceSchema = z.object({
@@ -675,6 +691,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: 'catalog_sync_disabled', message: 'Catalog sync is off for this connection' });
     }
     const summary = await syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId: connection.id, actor: syncActor(req) });
+    // Ollama: the reasoning probe runs with the sync and reports in the summary; it never fails the sync (ROUT-1322).
+    if (isOllamaProvider(connection.providerId)) {
+      summary.reasoning = await refreshDetectedReasoning({ connectionId: connection.id })
+        .catch(() => ({ detected: [], unchanged: [], failed: [] }));
+    }
     // The sync audits itself when it changed something; an explicit run that found nothing is still recorded.
     if (!summary.added.length && !summary.unavailable.length && !summary.restored.length && !summary.skipped.length) {
       audit(req, 'catalog:sync', 'success', { ...summary, connectionId: connection.id });
@@ -783,6 +804,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       return added.length ? next : instances;
     });
     audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
+    if (added.length && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: added }, req.log);
     return reply.send({ added, skipped });
   });
 
@@ -833,7 +855,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = instanceSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
+    // The same check as /api/models and the catalog sync (ROUT-1041): a bad window is never stored silently.
+    const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
+    if (scheduleError) return reply.status(400).send(scheduleError);
 
     // The configuration import keeps the instance id, `<connection slug>/<upstream>` (ROUT-1316).
     const imp = importFields(req, { instance: true });
@@ -863,13 +888,16 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       throw e;
     }
     audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [instance.id] }, req.log);
     return reply.send(withKindField(instance, connections));
   });
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = instancePatchSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
+    const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
+    if (scheduleError) return reply.status(400).send(scheduleError);
 
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);
@@ -887,11 +915,18 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    const existing = instances[index]!;
+    // The detection is about this connection and upstream model: a rebind drops it until the new probe.
+    const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
+    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
+    if (reasoningErr) return reply.status(400).send(reasoningErr);
+    if (rebound) delete updated.detectedDefaults;
     if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
     if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (rebound && connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [updated.id] }, req.log);
     return reply.send(withKindField(updated, connections));
   });
 

@@ -164,6 +164,7 @@ export const llmSummary: PolicyRun = async ({ ctx, messages, keep, budget, repor
     const timeout = Math.min(SUMMARY_TIMEOUT_MS, left)
     let timer: NodeJS.Timeout | undefined
     let response: Awaited<ReturnType<typeof llmChat>>
+    const startedAt = new Date()
     try {
       response = await Promise.race([
         llmChat(
@@ -191,7 +192,7 @@ export const llmSummary: PolicyRun = async ({ ctx, messages, keep, budget, repor
     const outputTokens = response.usage?.completion_tokens ?? 0
     const details = response.usage?.prompt_tokens_details as { cached_tokens?: number; cache_creation_tokens?: number } | undefined
     // ponytail: a summary model without a tracked price reports 0 in the compactor stat (the usage record of the call itself is null); make the stat nullable if the report must tell them apart
-    stat(candidateId, calculateCost(inputTokens, outputTokens, model, details?.cached_tokens ?? 0, details?.cache_creation_tokens ?? 0) ?? 0, false, inputTokens, outputTokens)
+    stat(candidateId, calculateCost(inputTokens, outputTokens, model, startedAt, details?.cached_tokens ?? 0, details?.cache_creation_tokens ?? 0) ?? 0, false, inputTokens, outputTokens)
 
     const summary = response.choices?.[0]?.message?.content
     if (typeof summary !== 'string' || !summary.trim()) {

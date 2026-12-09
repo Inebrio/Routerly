@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from '../routing/llm-routing-models.js';
-import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH } from '@routerly/shared';
+import { COMPACTOR_POLICY_IDS, REWRITE_BACKENDS, REWRITE_INTENSITIES, type RoutingPolicy, LLMLINGUA_CHECKPOINTS, OPTIMIZER_CATALOG, type OptimizerId, windowPacingConfigIssues, inertiaPolicyIssues, USAGE_GROUP_BY, AUXILIARY_SERVE_WITH, validatePricingSchedule, type TokenCost } from '@routerly/shared';
 
 /**
  * Zod schemas for the router config shapes that more than one route file has
@@ -306,3 +306,14 @@ export function validationFailedBody(message: string, error: z.ZodError, prefix?
 
 /** ROUT-1235: an old sentence error of the router and profile routes with the error contract's `fields` added; `error` keeps the sentence its clients read. */
 export const withFields = (error: string, paths: string[], message: string, code?: 'validation_failed') => ({ error, ...(code ? { code } : {}), fields: paths.map(path => ({ path, message })) });
+
+/**
+ * The 400 body for a cost whose time-of-day windows are invalid (ROUT-1041), or null. One check shared with
+ * /api/models and /api/instances (`validatePricingSchedule`); every problem is listed in `fields`.
+ */
+export function pricingScheduleError(cost: TokenCost | undefined): { error: string; message: string; fields: { path: string; message: string }[] } | null {
+  const issues = validatePricingSchedule(cost);
+  if (!issues.length) return null;
+  const first = issues.find(i => i.code === 'validation_failed') ?? issues[0]!;
+  return { error: first.code, message: first.message, fields: issues.map(({ path, message }) => ({ path, message })) };
+}

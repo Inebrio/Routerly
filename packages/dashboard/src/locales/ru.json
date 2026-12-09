@@ -4487,6 +4487,8 @@
       "experiment": {
         "variant": "Вариант",
         "variantNotRecorded": "не записан",
+        "deleted": "Эксперимент удалён",
+        "variantDeleted": "вариант удалён",
         "variantRouter": "Вариант router",
         "model": "Результирующая модель",
         "pick": {

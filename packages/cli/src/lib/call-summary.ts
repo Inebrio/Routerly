@@ -49,7 +49,7 @@ const PICK_TEXT: Record<ExperimentPickReason, string> = {
 
 /** The Experiment section (ROUT-1304): names when the caller may read experiments (routers: names from GET /api/routers), ids otherwise. */
 function experimentLines(x: NonNullable<CallSummary['experiment']>, routers: ReadonlyMap<string, string>): string[] {
-  const variant = x.variantId === undefined ? 'not recorded' : `${x.variantName ?? x.variantId}${x.variantDeleted ? ' (removed)' : ''}`;
+  const variant = x.variantId === undefined ? 'not recorded' : `${x.variantName ?? x.variantId}${x.variantDeleted ? ' (deleted)' : ''}`;
   const router = routers.get(x.routerId) ?? x.routerId;
   // A variant without a name of its own already carries its router's name: not said twice.
   return [

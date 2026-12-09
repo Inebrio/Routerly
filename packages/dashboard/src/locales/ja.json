@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "バリアント",
         "variantNotRecorded": "未記録",
+        "deleted": "削除済みの実験",
+        "variantDeleted": "削除済みのバリアント",
         "variantRouter": "バリアントルーター",
         "model": "結果モデル",
         "pick": {
