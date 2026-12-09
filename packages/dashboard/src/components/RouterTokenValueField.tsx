@@ -20,11 +20,14 @@ export function routerTokenValueBlocks(mode: RouterTokenMode, value: string): bo
   return !v || routerTokenIssue(v) !== null;
 }
 
+/** Left-to-right isolate: keeps a prefix such as "sk-rt-" in order (trailing dash included) inside right-to-left sentences. */
+const ltr = (v: string) => `\u2066${v}\u2069`;
+
 /** A token rule code (local or from the service) in the user's language; undefined for any other code. */
 export function routerTokenErrorText(t: TFunction, code: string | undefined): string | undefined {
   if (!code || !ISSUE_CODES.has(code)) return undefined;
   return t(`tokenValue.issues.${code}`, {
-    prefix: ROUTER_TOKEN_PREFIX, prefixes: ROUTER_TOKEN_RESERVED_PREFIXES.join(', '), min: ROUTER_TOKEN_MIN_BODY,
+    prefix: ltr(ROUTER_TOKEN_PREFIX), prefixes: ROUTER_TOKEN_RESERVED_PREFIXES.map(ltr).join(', '), min: ROUTER_TOKEN_MIN_BODY,
     max: ROUTER_TOKEN_MAX_LENGTH, distinct: ROUTER_TOKEN_MIN_DISTINCT, run: ROUTER_TOKEN_MAX_RUN + 1, bits: ROUTER_TOKEN_MIN_ENTROPY_BITS,
   });
 }
@@ -59,7 +62,7 @@ export function RouterTokenValueField({ mode, onModeChange, value, onChange, ser
       {mode === 'manual' && (
         <FormField
           label={t('tokenValue.label')}
-          hint={t('tokenValue.hint', { prefix: ROUTER_TOKEN_PREFIX, min: ROUTER_TOKEN_MIN_BODY })}
+          hint={t('tokenValue.hint', { prefix: ltr(ROUTER_TOKEN_PREFIX), min: ROUTER_TOKEN_MIN_BODY })}
           error={error}
           suffix={(
             <button type="button" className="btn-icon" onClick={() => setShown(s => !s)} disabled={disabled}
@@ -68,7 +71,7 @@ export function RouterTokenValueField({ mode, onModeChange, value, onChange, ser
             </button>
           )}
         >
-          <input className="form-input mono" type={shown ? 'text' : 'password'} autoComplete="off" spellCheck={false}
+          <input className="form-input mono" dir="ltr" type={shown ? 'text' : 'password'} autoComplete="off" spellCheck={false}
             value={value} onChange={e => onChange(e.target.value)} disabled={disabled} style={{ flex: 1 }} />
         </FormField>
       )}

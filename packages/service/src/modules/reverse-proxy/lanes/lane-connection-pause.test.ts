@@ -52,8 +52,9 @@ function setup(protocol: 'openai' | 'anthropic', connections: unknown[]) {
 }
 
 describe.each(['openai', 'anthropic'] as const)('%s lane after an account 429 (ROUT-1034)', (protocol) => {
-  beforeEach(() => runPhase.mockReset())
-  afterEach(() => setResilienceStore(undefined))
+  // The request runs the day before RESET: with the real clock the fixed reset falls in the past and nothing pauses.
+  beforeEach(() => { runPhase.mockReset(); vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(RESET - 20 * 3_600_000) })
+  afterEach(() => { setResilienceStore(undefined); vi.useRealTimers() })
 
   it('makes one call on the paused connection, then moves to another connection', async () => {
     const { ctx, calls } = setup(protocol, [{ id: 'c1', label: 'Anthropic Fabio', providerId: 'anthropic' }, { id: 'c2', providerId: 'deepseek' }])
