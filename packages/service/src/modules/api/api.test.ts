@@ -18233,10 +18233,11 @@ describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
     expect(ok.res.statusCode).toBe(200)
   })
 
-  it('a partial price keeps the windows; a full price or [] removes them', async () => {
+  it('windows are removed only by []: a partial or full price keeps them (clients that do not know the field)', async () => {
     const stored = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] }
     expect((await put({ cost: { outputPerMillion: 1.5 } }, { cost: stored })).saved!.cost).toEqual({ ...stored, outputPerMillion: 1.5 })
-    expect((await put({ cost: { inputPerMillion: 1, outputPerMillion: 2 } }, { cost: stored })).saved!.cost).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+    // The dashboard model form sends input and output on every save.
+    expect((await put({ inputPerMillion: 1, outputPerMillion: 2, fieldOverrides: { pricingSchedule: true } }, { cost: stored })).saved!.cost).toEqual({ ...stored, inputPerMillion: 1, outputPerMillion: 2 })
     expect((await put({ cost: { pricingSchedule: [] } }, { cost: stored })).saved!.cost).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2 })
   })
 

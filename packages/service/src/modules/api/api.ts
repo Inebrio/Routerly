@@ -256,8 +256,8 @@ function hoistNestedCost(body: Record<string, unknown>): string | null {
  * The stored `cost` of a POST/PUT (ROUT-547). Absent cost = price not tracked, never 0. `cost: null` (hoisted to
  * `priceUntracked`) removes it. A price needs input AND output: one without the other (and none stored) is a 400
  * with `fields`. PUT merges onto the stored cost: an omitted field is unchanged, `cachePerMillion: null` removes it,
- * a full pricing body (input+output) replaces the tiers and the time windows (they are relative to the list price
- * being rewritten); `pricingSchedule: []` removes the windows.
+ * a full pricing body (input+output) replaces the tiers; time windows are kept unless `pricingSchedule` is sent
+ * (`[]` removes them).
  */
 export function buildCost(
   body: { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; pricingSchedule?: PriceWindow[]; priceUntracked?: boolean },
@@ -279,7 +279,9 @@ export function buildCost(
   const fullBody = body.inputPerMillion !== undefined && body.outputPerMillion !== undefined;
   const cache = body.cachePerMillion === undefined ? _c : body.cachePerMillion ?? undefined;
   const tiers = body.pricingTiers !== undefined ? body.pricingTiers : fullBody ? undefined : _t;
-  const schedule = body.pricingSchedule !== undefined ? body.pricingSchedule : fullBody ? undefined : _s;
+  // Unlike the tiers, a full price keeps the windows: only `[]` removes them, so a client that does not know
+  // the field (an older dashboard or CLI sends input+output on every save) never drops them silently.
+  const schedule = body.pricingSchedule !== undefined ? body.pricingSchedule : _s;
   const cacheWrite = body.cacheWritePerMillion ?? (rest as TokenCost).cacheWritePerMillion;
   return {
     cost: {
