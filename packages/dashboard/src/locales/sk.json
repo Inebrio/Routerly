@@ -884,7 +884,8 @@
         "title": "Uvažovanie vypnuté",
         "reason": {
           "missing_reasoning": "Predchádzajúci ťah s volaniami nástrojov nemá uvažovanie na vrátenie, preto je režim uvažovania pre toto volanie vypnutý.",
-          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania."
+          "upstream_400_retry": "Poskytovateľ požiadavku odmietol pre chýbajúce uvažovanie: volanie bolo raz zopakované s vypnutým režimom uvažovania.",
+          "next_turn_needs_reasoning": "Ďalší ťah potrebuje bloky uvažovania tejto odpovede (rozšírené myslenie s nástrojmi), preto sa skrytie nepoužilo."
         },
         "effort": {
           "title": "Úsilie upravené",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model pri požiadavke s nástrojmi neprijíma úsilie uvažovania.",
           "upstream_400_retry": "Poskytovateľ odmietol nástroje s úsilím uvažovania: volanie sa raz zopakovalo s úsilím none."
-        }
+        },
+        "hideSkipped": "Uvažovanie nebolo skryté"
       },
       "optimizerCache": {
         "title": "Vyrovnávacia pamäť promptu",

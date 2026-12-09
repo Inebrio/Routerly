@@ -19,6 +19,7 @@ import { reportFallbackUsed } from '../fallback-used.js'
 import { traceEgress, traceReasoningOnly } from '../helpers.js'
 import { reasoningOnlyOf, reasoningToClient, tapReasoningOnly } from '../../provider/compat/reasoning-output.js'
 import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughOptions, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
+import { hideAppliesToAnthropic } from './anthropicHide.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
 import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../../pii/reversible.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
@@ -85,10 +86,19 @@ function passthroughTrace(ctx: ProxyContext): PassthroughTrace {
   return { traceId: ctx.traceId, ...(ctx.emit ? { emit: ctx.emit } : {}), ...(ctx.captureContent ? { captureContent: true } : {}) }
 }
 
-function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig | undefined): PassthroughOptions {
+/** `reasoningOutput: 'hide'`, unless the next turn needs the reasoning (then it says so in the trace). */
+function hideReasoning(ctx: ProxyContext, modelId: string): boolean {
+  if (ctx.router.reasoningOutput !== 'hide') return false
+  if (hideAppliesToAnthropic(ctx.original as MessagesRequest)) return true
+  ctx.emit?.({ panel: 'request', message: 'compat:reasoning-hide-skipped', details: { reason: 'next_turn_needs_reasoning', modelId } })
+  return false
+}
+
+function passthroughOptions(ctx: ProxyContext, callSettings: AppliedCallConfig | undefined, modelId: string): PassthroughOptions {
   return {
     attribution: usageAttribution(ctx),
     scrub: outputScrub(ctx),
+    hide: hideReasoning(ctx, modelId),
     callSettings,
     trace: passthroughTrace(ctx),
     // The answer is relayed to the client inside this phase, before response.postprocess:
@@ -160,7 +170,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic-oauth') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      const sent = await forwardAnthropicOAuth(req, reply, liveModel, passthroughOptions(ctx, callSettings))
+      const sent = await forwardAnthropicOAuth(req, reply, liveModel, passthroughOptions(ctx, callSettings, liveModel.id))
       if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return
@@ -172,7 +182,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
     if (model.provider === 'anthropic') {
       ctx.passthrough = true
       const liveModel = (await loadEffectiveModel(model.id)) ?? model
-      const sent = await forwardAnthropicApiKey(req, reply, liveModel, passthroughOptions(ctx, callSettings))
+      const sent = await forwardAnthropicApiKey(req, reply, liveModel, passthroughOptions(ctx, callSettings, liveModel.id))
       if (deferredFailure(ctx, sent)) { ctx.passthrough = false; return }
       ctx.result = { kind: 'passthrough' }
       return

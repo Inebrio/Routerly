@@ -884,7 +884,8 @@
         "title": "Redenering uitgeschakeld",
         "reason": {
           "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
-          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit.",
+          "next_turn_needs_reasoning": "De volgende beurt heeft de redeneerblokken van dit antwoord nodig (uitgebreid denken met tools), dus verbergen is niet toegepast."
         },
         "effort": {
           "title": "Inspanning aangepast",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Het model accepteert geen redeneerinspanning in een verzoek met tools.",
           "upstream_400_retry": "De provider weigerde tools met een redeneerinspanning: de aanroep is één keer herhaald met inspanning none."
-        }
+        },
+        "hideSkipped": "Redenering niet verborgen"
       },
       "optimizerCache": {
         "title": "Promptcache",

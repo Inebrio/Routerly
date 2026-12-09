@@ -884,7 +884,8 @@
         "title": "Naka-off ang reasoning",
         "reason": {
           "missing_reasoning": "Walang reasoning na maibabalik mula sa naunang turn na may tool calls, kaya naka-off ang reasoning mode para sa tawag na ito.",
-          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode."
+          "upstream_400_retry": "Tinanggihan ng provider ang request dahil sa kulang na reasoning: inulit nang isang beses ang tawag na naka-off ang reasoning mode.",
+          "next_turn_needs_reasoning": "Kailangan ng susunod na turno ang mga bloke ng pangangatwiran ng sagot na ito (extended thinking na may mga tool), kaya hindi inilapat ang pagtatago."
         },
         "effort": {
           "title": "Inayos ang effort",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Hindi tumatanggap ang model ng reasoning effort sa request na may tools.",
           "upstream_400_retry": "Tinanggihan ng provider ang mga tool na may reasoning effort: inulit nang isang beses ang tawag na may effort none."
-        }
+        },
+        "hideSkipped": "Hindi itinago ang pangangatwiran"
       },
       "optimizerCache": {
         "title": "Cache ng prompt",

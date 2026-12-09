@@ -884,7 +884,8 @@
         "title": "Raționamentul este dezactivat",
         "reason": {
           "missing_reasoning": "O tură anterioară cu apeluri de unelte nu are raționament de trimis înapoi, deci modul de raționament este dezactivat pentru acest apel.",
-          "upstream_400_retry": "Furnizorul a refuzat cererea din cauza raționamentului lipsă: apelul a fost reluat o dată cu modul de raționament dezactivat."
+          "upstream_400_retry": "Furnizorul a refuzat cererea din cauza raționamentului lipsă: apelul a fost reluat o dată cu modul de raționament dezactivat.",
+          "next_turn_needs_reasoning": "Următorul tur are nevoie de blocurile de raționament ale acestui răspuns (gândire extinsă cu instrumente), deci ascunderea nu a fost aplicată."
         },
         "effort": {
           "title": "Efort ajustat",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Modelul nu acceptă efort de raționament într-o cerere cu instrumente.",
           "upstream_400_retry": "Furnizorul a refuzat instrumentele cu efort de raționament: apelul a fost repetat o dată cu efort none."
-        }
+        },
+        "hideSkipped": "Raționament neascuns"
       },
       "optimizerCache": {
         "title": "Memoria cache de prompt",

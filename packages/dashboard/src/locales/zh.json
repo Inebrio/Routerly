@@ -884,7 +884,8 @@
         "title": "已关闭推理",
         "reason": {
           "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
-          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。",
+          "next_turn_needs_reasoning": "下一轮需要本次回答的推理块（带工具的扩展思考），因此未应用隐藏。"
         },
         "effort": {
           "title": "已调整推理强度",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "该模型在带工具的请求中不接受推理强度。",
           "upstream_400_retry": "提供方拒绝了带推理强度的工具：已用强度 none 重试一次。"
-        }
+        },
+        "hideSkipped": "推理未隐藏"
       },
       "optimizerCache": {
         "title": "提示缓存",

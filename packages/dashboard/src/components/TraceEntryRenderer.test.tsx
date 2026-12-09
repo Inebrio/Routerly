@@ -1642,6 +1642,17 @@ describe('TraceEntryRenderer — compat thinking off (ROUT-1057)', () => {
   });
 });
 
+describe('TraceEntryRenderer — reasoning hide skipped (ROUT-1341)', () => {
+  it('names the reason in words and the model, never the raw key', () => {
+    const { container } = render(<TraceEntryRenderer entry={{ message: 'compat:reasoning-hide-skipped', details: { modelId: 'anthropic/m', reason: 'next_turn_needs_reasoning' } }} />);
+    expect(screen.getByText('Reasoning not hidden')).toBeTruthy();
+    expect(screen.getByText(/needs the reasoning blocks of this answer/)).toBeTruthy();
+    expect(container.textContent).toContain('anthropic/m');
+    expect(container.textContent).not.toContain('compat:reasoning-hide-skipped');
+    cleanup();
+  });
+});
+
 describe('TraceEntryRenderer — compat effort adjusted (ROUT-1129)', () => {
   const entry = (details: Record<string, unknown>) => ({ message: 'compat:effort-adjusted', details: { modelId: 'openai/gpt-6-luna', ...details } });
 
