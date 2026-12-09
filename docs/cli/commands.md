@@ -2614,7 +2614,7 @@ Downloading. Run `routerly optimizers model` again to check progress.
 ```
 
 The `runtime:` line is `ready`, `not installed`, or `installed, cannot load on
-this host (<error>)` (a glibc-only native library on Alpine/musl). In the last
+this host (<error>)` (a glibc-only native library on a musl host). In the last
 two no download is possible and `--install` fails with `optimizer_runtime_unavailable`.
 
 `(default)` marks the checkpoint a step with no checkpoint of its own runs
