@@ -3714,6 +3714,13 @@
         "created": "作成日時",
         "lastUsed": "最後に使用された"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "トークンに戻る",
+      "title": "新しい実験トークン",
+      "subtitle": "完全なトークンは作成後1回だけ表示されます — 安全に保存してください。",
+      "createButton": "トークン作成",
+      "done": "完了"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "リセット時刻",
       "retryAfter": "クライアントに送信した Retry-After: {{seconds}} 秒",
       "clientMessage": "クライアントへのメッセージ"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "トークンの値",
+    "generate": "自動生成",
+    "manual": "値を入力",
+    "label": "値",
+    "hint": "{{prefix}} で始まり、その後に {{min}} 文字以上が必要です。漏洩により失効した値は再利用しないでください。",
+    "show": "値を表示",
+    "hide": "値を隠す",
+    "issues": {
+      "token_invalid_chars": "使用できるのは英字、数字、「_」、「-」のみです。空白やその他の記号は使えません。",
+      "token_prefix_required": "値は「{{prefix}}」で始める必要があります。",
+      "token_prefix_reserved": "このプレフィックスは他の認証情報用に予約されています（{{prefixes}}）。",
+      "token_too_short": "短すぎます：「{{prefix}}」の後に {{min}} 文字以上必要です。",
+      "token_too_long": "長すぎます：全体で最大 {{max}} 文字です。",
+      "token_weak": "推測されやすすぎます：{{distinct}} 種類以上の文字を使い、同じ文字や連続した文字を {{run}} 個続けず、ランダムな値にしてください。",
+      "token_taken": "この値はすでに使用されています。別の値を選んでください。",
+      "validation_failed": "値が無効です。確認してもう一度お試しください。"
     }
   }
 }

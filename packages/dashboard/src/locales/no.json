@@ -3714,6 +3714,13 @@
         "created": "Opprettet",
         "lastUsed": "Sist brukt"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Tilbake til tokener",
+      "title": "Nytt eksperimenttoken",
+      "subtitle": "Full token vises bare en gang etter opprettelse - lagre den sikkert.",
+      "createButton": "Opprett token",
+      "done": "Ferdig"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Tilbakestilles kl.",
       "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
       "clientMessage": "Melding til klienten"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Tokenverdi",
+    "generate": "Generer automatisk",
+    "manual": "Skriv inn en verdi",
+    "label": "Verdi",
+    "hint": "Starter med {{prefix}}, deretter minst {{min}} tegn. Ikke gjenbruk en verdi som er tilbakekalt fordi den ble eksponert.",
+    "show": "Vis verdi",
+    "hide": "Skjul verdi",
+    "issues": {
+      "token_invalid_chars": "Bruk bare bokstaver, sifre, \"_\" og \"-\": ingen mellomrom eller andre symboler.",
+      "token_prefix_required": "Verdien må starte med \"{{prefix}}\".",
+      "token_prefix_reserved": "Dette prefikset er reservert for annen påloggingsinformasjon ({{prefixes}}).",
+      "token_too_short": "For kort: det trengs minst {{min}} tegn etter \"{{prefix}}\".",
+      "token_too_long": "For lang: høyst {{max}} tegn totalt.",
+      "token_weak": "For forutsigbar: bruk minst {{distinct}} ulike tegn, ingen {{run}} like eller påfølgende tegn etter hverandre og en tilfeldig verdi.",
+      "token_taken": "Denne verdien er allerede i bruk. Velg en annen.",
+      "validation_failed": "Verdien er ugyldig. Kontroller den og prøv igjen."
     }
   }
 }

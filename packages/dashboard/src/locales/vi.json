@@ -3714,6 +3714,13 @@
         "created": "Được tạo",
         "lastUsed": "Sử dụng lần cuối"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Quay lại token",
+      "title": "Token thử nghiệm mới",
+      "subtitle": "Token đầy đủ được hiển thị chỉ một lần sau khi tạo - lưu trữ nó một cách an toàn.",
+      "createButton": "Tạo token",
+      "done": "Hoàn tất"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Đặt lại lúc",
       "retryAfter": "Retry-After gửi cho client: {{seconds}} giây",
       "clientMessage": "Thông báo cho client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Giá trị token",
+    "generate": "Tạo tự động",
+    "manual": "Nhập giá trị",
+    "label": "Giá trị",
+    "hint": "Bắt đầu bằng {{prefix}}, sau đó ít nhất {{min}} ký tự. Không dùng lại giá trị đã bị thu hồi vì bị lộ.",
+    "show": "Hiện giá trị",
+    "hide": "Ẩn giá trị",
+    "issues": {
+      "token_invalid_chars": "Chỉ dùng chữ cái, chữ số, \"_\" và \"-\": không có khoảng trắng hay ký hiệu khác.",
+      "token_prefix_required": "Giá trị phải bắt đầu bằng \"{{prefix}}\".",
+      "token_prefix_reserved": "Tiền tố này được dành cho thông tin xác thực khác ({{prefixes}}).",
+      "token_too_short": "Quá ngắn: cần ít nhất {{min}} ký tự sau \"{{prefix}}\".",
+      "token_too_long": "Quá dài: tổng cộng tối đa {{max}} ký tự.",
+      "token_weak": "Quá dễ đoán: dùng ít nhất {{distinct}} ký tự khác nhau, không có {{run}} ký tự giống nhau hoặc liên tiếp nối nhau, và dùng giá trị ngẫu nhiên.",
+      "token_taken": "Giá trị này đã được sử dụng. Hãy chọn giá trị khác.",
+      "validation_failed": "Giá trị không hợp lệ. Hãy kiểm tra và thử lại."
     }
   }
 }

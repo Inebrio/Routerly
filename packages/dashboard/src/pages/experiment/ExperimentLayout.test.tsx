@@ -38,6 +38,7 @@ function renderAt(path: string) {
           <Route index element={<Probe />} />
           <Route path="config" element={<Probe />} />
           <Route path="metrics" element={<div>metrics tab</div>} />
+          <Route path="token/new" element={<div>new token page</div>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -64,6 +65,13 @@ describe('ExperimentLayout', () => {
     await waitFor(() => expect(screen.getByTestId('probe')).toBeInTheDocument());
     expect(screen.getByRole('tab', { name: /metrics/i })).toHaveAttribute('href', '/dashboard/routers/experiments/exp-1/metrics');
     expect(screen.getByRole('tab', { name: /token/i })).toHaveAttribute('href', '/dashboard/routers/experiments/exp-1/token');
+  });
+
+  it('the new token page keeps the Token tab active (ROUT-1315)', async () => {
+    renderAt('/dashboard/routers/experiments/exp-1/token/new');
+    await waitFor(() => expect(screen.getByText('new token page')).toBeInTheDocument());
+    expect(screen.getByRole('tab', { name: /token/i }).className).toContain('active');
+    expect(screen.getByRole('tab', { name: /metrics/i }).className).not.toContain('active');
   });
 
   it('clone loads the source for the create form without making it an existing experiment (ROUT-1024)', async () => {

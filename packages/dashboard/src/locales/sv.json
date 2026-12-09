@@ -3714,6 +3714,13 @@
         "created": "Skapad",
         "lastUsed": "Senast använd"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Tillbaka till tokens",
+      "title": "Nytt experimenttoken",
+      "subtitle": "Det fullständiga tokenets visas endast en gång efter skapandet — lagra det säkert.",
+      "createButton": "Skapa token",
+      "done": "Färdig"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Återställs kl.",
       "retryAfter": "Retry-After skickat till klienten: {{seconds}} s",
       "clientMessage": "Meddelande till klienten"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Tokenvärde",
+    "generate": "Generera automatiskt",
+    "manual": "Ange ett värde",
+    "label": "Värde",
+    "hint": "Börjar med {{prefix}}, därefter minst {{min}} tecken. Återanvänd inte ett värde som återkallats för att det exponerats.",
+    "show": "Visa värde",
+    "hide": "Dölj värde",
+    "issues": {
+      "token_invalid_chars": "Använd bara bokstäver, siffror, \"_\" och \"-\": inga mellanslag eller andra symboler.",
+      "token_prefix_required": "Värdet måste börja med \"{{prefix}}\".",
+      "token_prefix_reserved": "Det här prefixet är reserverat för andra inloggningsuppgifter ({{prefixes}}).",
+      "token_too_short": "För kort: minst {{min}} tecken behövs efter \"{{prefix}}\".",
+      "token_too_long": "För långt: högst {{max}} tecken totalt.",
+      "token_weak": "För förutsägbart: använd minst {{distinct}} olika tecken, inga {{run}} lika eller på varandra följande tecken i rad och ett slumpmässigt värde.",
+      "token_taken": "Det här värdet används redan. Välj ett annat.",
+      "validation_failed": "Värdet är ogiltigt. Kontrollera det och försök igen."
     }
   }
 }
