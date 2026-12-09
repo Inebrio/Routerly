@@ -804,6 +804,7 @@
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
         "sourceHeader": "Udbyder-header",
+        "sourceProvider": "Udbyder",
         "lastResortTitle": "Kvotemodeller sidst",
         "lastResortBy": "Bruger en kvote: {{reason}}",
         "lastResortLabel": "kvotemodeller sidst",

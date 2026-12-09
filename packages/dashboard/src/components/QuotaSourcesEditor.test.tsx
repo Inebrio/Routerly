@@ -46,6 +46,10 @@ describe('quotaForSave / quotaSourcesInvalid', () => {
     expect(quotaForSave({ weights: { output: 5, cacheRead: 0 } })).toEqual({ weights: { output: 5, cacheRead: 0 } });
     expect(quotaForSave({ declared: [decl], weights: { input: 1 } })).toEqual({ declared: [decl], weights: { input: 1 } });
   });
+  it('keeps the provider read settings set elsewhere, so saving the form never drops them (ROUT-1362)', () => {
+    expect(quotaForSave({ provider: { enabled: true, intervalSec: 120 } })).toEqual({ provider: { enabled: true, intervalSec: 120 } });
+    expect(quotaForSave({ declared: [decl], provider: { enabled: false } })).toEqual({ declared: [decl], provider: { enabled: false } });
+  });
   it('a units window without limit is invalid', () => {
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units' }] })).toBe(true);
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units', limit: 10 }] })).toBe(false);

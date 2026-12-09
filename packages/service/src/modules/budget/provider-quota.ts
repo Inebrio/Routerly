@@ -1,5 +1,5 @@
-import type { ModelConfig, QuotaUnit, ResilienceFault, UsageQuotaReading } from '@routerly/shared';
-import { forgetConnectionQuotaAlerts, onQuotaReadings, type QuotaChange } from './connection-quota-alerts.js';
+import type { ModelConfig, QuotaReading, QuotaUnit, ResilienceFault, UsageQuotaReading } from '@routerly/shared';
+import { forgetConnectionQuotaAlerts, onQuotaReadings, SAME_PERIOD_MS, type QuotaChange } from './connection-quota-alerts.js';
 
 /**
  * Quota data reported by the provider itself, read from the response headers of
@@ -92,7 +92,7 @@ export function recordProviderQuota(connectionId: string, headers: Record<string
   const changes: QuotaChange[] = [];
   for (const [k, v] of parsed) {
     const next = modelId !== undefined && k.includes('_') ? { ...v, modelId } : v;
-    changes.push({ window: k, prev: cur.get(k), next });
+    changes.push({ window: k, prev: cur.get(k), next, other: asQuota(reads.get(connectionId), k) });
     cur.set(k, next);
   }
   store.set(connectionId, cur);
@@ -121,6 +121,97 @@ export function quotaReadSince(connectionId: string, sinceMs: number): UsageQuot
     out.push({ window, unit: q.unit, used: q.used, limit: q.limit, resetsAt: q.resetsAt.toISOString(), readAt: new Date(q.readAt).toISOString() });
   }
   return out;
+}
+
+// ─── Reads of the provider's own endpoint (ROUT-1362) ───────────────────────
+
+/** Every unit a window can have, to check what comes from a reader or the limits file. */
+export const QUOTA_UNITS: readonly QuotaUnit[] = ['percent', 'requests', 'tokens', 'usd', 'units'];
+
+/** One window as a reader returns it: Routerly stamps the origin and the times, a reader cannot declare them. */
+export type ReaderReading = Pick<QuotaReading, 'window' | 'unit' | 'limit' | 'used' | 'resetsAt'>;
+
+export interface ProviderReadWindow { unit: QuotaUnit; limit: number; used: number; resetsAt?: number }
+/** One point of a window's series, for pacing over time. */
+export interface QuotaSample { at: number; used: number; resetsAt?: number }
+export interface ProviderRead {
+  /** When Routerly read it (epoch ms) */
+  readAt: number;
+  windows: Map<string, ProviderReadWindow>;
+  history: Map<string, QuotaSample[]>;
+}
+
+const SAMPLE_SLOT_MS = 300_000;
+/** 7 days of one sample per slot, rounded up. */
+const MAX_SAMPLES = 2100;
+export const DEFAULT_HISTORY_HOURS = 168;
+
+/** Last successful read per connection: one read replaces every window of the previous one. */
+const reads = new Map<string, ProviderRead>();
+/** Bumped on every forget: a read that was running when it happened is discarded. */
+const generations = new Map<string, number>();
+
+/** Whether two readings of a window belong to the same period. */
+const samePeriod = (a: number | undefined, b: number | undefined) =>
+  a === undefined || b === undefined ? a === b : Math.abs(a - b) <= SAME_PERIOD_MS;
+
+/** A window of a provider read in the shape of a header reading, for the threshold alerts; they need the reset. */
+function asQuota(read: ProviderRead | undefined, window: string): ProviderQuota | undefined {
+  const w = read?.windows.get(window);
+  return w?.resetsAt === undefined ? undefined : { unit: w.unit, limit: w.limit, used: w.used, resetsAt: new Date(w.resetsAt), readAt: read!.readAt };
+}
+
+export function recordProviderRead(connectionId: string, readings: ReaderReading[], historyHours = DEFAULT_HISTORY_HOURS, now = Date.now()): void {
+  const before = reads.get(connectionId);
+  const history = before?.history ?? new Map<string, QuotaSample[]>();
+  const windows = new Map<string, ProviderReadWindow>();
+  for (const r of readings) {
+    const w: ProviderReadWindow = { unit: r.unit, limit: r.limit, used: r.used, ...(r.resetsAt !== undefined ? { resetsAt: Date.parse(r.resetsAt) } : {}) };
+    windows.set(r.window, w);
+    const series = history.get(r.window) ?? [];
+    const last = series.at(-1);
+    // One sample per slot: the last one is updated, except across a reset.
+    if (last && Math.floor(last.at / SAMPLE_SLOT_MS) === Math.floor(now / SAMPLE_SLOT_MS) && samePeriod(last.resetsAt, w.resetsAt)) series.pop();
+    series.push({ at: now, used: w.used, ...(w.resetsAt !== undefined ? { resetsAt: w.resetsAt } : {}) });
+    history.set(r.window, series);
+  }
+  for (const [window, series] of history) {
+    const kept = series.filter(s => s.at >= now - historyHours * 3_600_000).slice(-MAX_SAMPLES);
+    if (kept.length) history.set(window, kept);
+    else history.delete(window);
+  }
+  const read: ProviderRead = { readAt: now, windows, history };
+  reads.set(connectionId, read);
+  const changes: QuotaChange[] = [...windows.keys()].flatMap(window => {
+    const next = asQuota(read, window);
+    return next ? [{ window, prev: asQuota(before, window), next, other: store.get(connectionId)?.get(window) }] : [];
+  });
+  onQuotaReadings(connectionId, changes, 'provider');
+}
+
+export function getProviderRead(connectionId: string): Readonly<ProviderRead> | undefined {
+  return reads.get(connectionId);
+}
+
+export function quotaSamples(connectionId: string, window: string): readonly QuotaSample[] {
+  return reads.get(connectionId)?.history.get(window) ?? [];
+}
+
+export function allProviderReads(): ReadonlyMap<string, ProviderRead> {
+  return reads;
+}
+
+/** Puts back a read from the limits file at start; a newer one already in memory stays. */
+export function restoreProviderRead(connectionId: string, read: ProviderRead): void {
+  if ((reads.get(connectionId)?.readAt ?? -Infinity) < read.readAt) reads.set(connectionId, read);
+}
+
+export const providerReadGeneration = (connectionId: string): number => generations.get(connectionId) ?? 0;
+
+/** The read and its series belong to one account: turned off, deleted or changed credentials drop them. */
+export function forgetProviderRead(connectionId: string): void {
+  reads.delete(connectionId);
+  generations.set(connectionId, providerReadGeneration(connectionId) + 1);
 }
 
 // ─── Pause until the provider restores (ROUT-1199) ───────────────────────────
@@ -215,10 +306,12 @@ export function restoreProviderQuota(connectionId: string, window: string, q: Pr
 /** A deleted connection takes its readings with it. */
 export function forgetProviderQuota(connectionId: string): void {
   store.delete(connectionId);
+  forgetProviderRead(connectionId);
   forgetConnectionQuotaAlerts(connectionId);
 }
 
 /** Test helper. */
 export function clearProviderQuota(): void {
   store.clear();
+  reads.clear();
 }

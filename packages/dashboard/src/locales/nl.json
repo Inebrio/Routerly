@@ -804,6 +804,7 @@
         "demoted": "als laatste verplaatst",
         "priority": "Prioriteitsrouter",
         "sourceHeader": "Provider-koptekst",
+        "sourceProvider": "Provider",
         "lastResortTitle": "Quotamodellen als laatste",
         "lastResortBy": "Verbruikt een quota: {{reason}}",
         "lastResortLabel": "quotamodellen als laatste",

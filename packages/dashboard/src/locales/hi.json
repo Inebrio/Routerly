@@ -804,6 +804,7 @@
         "demoted": "सबसे अंत में बदला गया",
         "priority": "प्राथमिक router",
         "sourceHeader": "प्रदाता शीर्षक",
+        "sourceProvider": "प्रदाता",
         "lastResortTitle": "कोटा वाले मॉडल अंत में",
         "lastResortBy": "कोटा खर्च करता है: {{reason}}",
         "lastResortLabel": "कोटा वाले मॉडल अंत में",

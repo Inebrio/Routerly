@@ -804,6 +804,7 @@
         "demoted": "преместен на последно място",
         "priority": "Приоритетен router",
         "sourceHeader": "Заглавие на доставчика",
+        "sourceProvider": "Доставчик",
         "lastResortTitle": "Модели с квота в края",
         "lastResortBy": "Изразходва квота: {{reason}}",
         "lastResortLabel": "модели с квота в края",

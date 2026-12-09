@@ -804,6 +804,7 @@
         "demoted": "ถูกย้ายไปอยู่ท้ายสุด",
         "priority": "เราเตอร์ลำดับความสำคัญ",
         "sourceHeader": "ส่วนหัวของผู้ให้บริการ",
+        "sourceProvider": "ผู้ให้บริการ",
         "lastResortTitle": "โมเดลที่ใช้โควตาไว้ท้ายสุด",
         "lastResortBy": "ใช้โควตา: {{reason}}",
         "lastResortLabel": "โมเดลที่ใช้โควตาไว้ท้ายสุด",

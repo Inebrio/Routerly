@@ -59,6 +59,8 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.headerMaxAgeSec ? { headerMaxAgeSec: v.headerMaxAgeSec } : {}),
     ...(v.declared?.length ? { declared: v.declared } : {}),
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
+    // Not edited here either: kept as it is (ROUT-1362).
+    ...(v.provider ? { provider: v.provider } : {}),
     // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
     // A weight left empty is not sent: it follows the model price again (ROUT-1258).
     ...(alertsForSave(v.alertAt).length ? { alertAt: alertsForSave(v.alertAt) } : {}),

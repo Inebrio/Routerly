@@ -804,6 +804,7 @@
         "demoted": "перенесено останніми",
         "priority": "Пріоритетний маршрутизатор",
         "sourceHeader": "Заголовок провайдера",
+        "sourceProvider": "Провайдер",
         "lastResortTitle": "Моделі за квотою в кінці",
         "lastResortBy": "Витрачає квоту: {{reason}}",
         "lastResortLabel": "моделі за квотою в кінці",

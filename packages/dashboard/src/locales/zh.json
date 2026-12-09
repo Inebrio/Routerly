@@ -804,6 +804,7 @@
         "demoted": "置于末尾",
         "priority": "优先路由",
         "sourceHeader": "提供商头部",
+        "sourceProvider": "提供商",
         "lastResortTitle": "配额模型置后",
         "lastResortBy": "消耗配额：{{reason}}",
         "lastResortLabel": "配额模型置后",

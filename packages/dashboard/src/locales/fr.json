@@ -804,6 +804,7 @@
         "demoted": "déplacé en dernier",
         "priority": "Routeur prioritaire",
         "sourceHeader": "En-tête du fournisseur",
+        "sourceProvider": "Fournisseur",
         "lastResortTitle": "Modèles à quota en dernier",
         "lastResortBy": "Consomme un quota : {{reason}}",
         "lastResortLabel": "modèles à quota en dernier",

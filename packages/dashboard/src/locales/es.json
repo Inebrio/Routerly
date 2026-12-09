@@ -804,6 +804,7 @@
         "demoted": "movido al último",
         "priority": "router de prioridad",
         "sourceHeader": "Encabezado del proveedor",
+        "sourceProvider": "Proveedor",
         "lastResortTitle": "Modelos con cuota al final",
         "lastResortBy": "Consume una cuota: {{reason}}",
         "lastResortLabel": "modelos con cuota al final",

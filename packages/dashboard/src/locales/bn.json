@@ -804,6 +804,7 @@
         "demoted": "শেষে স্থানান্তরিত",
         "priority": "প্রাধান্য router",
         "sourceHeader": "প্রদানকারী হেডার",
+        "sourceProvider": "সরবরাহকারী",
         "lastResortTitle": "কোটাভিত্তিক মডেল শেষে",
         "lastResortBy": "কোটা খরচ করে: {{reason}}",
         "lastResortLabel": "কোটাভিত্তিক মডেল শেষে",

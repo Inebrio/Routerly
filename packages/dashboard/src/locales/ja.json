@@ -804,6 +804,7 @@
         "demoted": "最後に移動",
         "priority": "優先 router",
         "sourceHeader": "提供元ヘッダ",
+        "sourceProvider": "プロバイダ",
         "lastResortTitle": "クォータ対象のモデルを最後に",
         "lastResortBy": "クォータを消費: {{reason}}",
         "lastResortLabel": "クォータ対象のモデルを最後に",

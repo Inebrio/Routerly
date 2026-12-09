@@ -804,6 +804,7 @@
         "demoted": "presunuté na koniec",
         "priority": "Prioritný smerovač",
         "sourceHeader": "Hlavička poskytovateľa",
+        "sourceProvider": "Poskytovateľ",
         "lastResortTitle": "Modely s kvótou až nakoniec",
         "lastResortBy": "Čerpá kvótu: {{reason}}",
         "lastResortLabel": "modely s kvótou až nakoniec",

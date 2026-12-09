@@ -804,6 +804,7 @@
         "demoted": "가장 나중으로 이동됨",
         "priority": "우선 라우터",
         "sourceHeader": "프로바이더 헤더",
+        "sourceProvider": "제공자",
         "lastResortTitle": "쿼터 기반 모델을 맨 뒤로",
         "lastResortBy": "쿼터를 소모: {{reason}}",
         "lastResortLabel": "쿼터 기반 모델을 맨 뒤로",

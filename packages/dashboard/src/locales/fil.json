@@ -804,6 +804,7 @@
         "demoted": "Inilipat bilang huli",
         "priority": "Router na may prayoridad",
         "sourceHeader": "Header ng provider",
+        "sourceProvider": "Tagapagbigay",
         "lastResortTitle": "Mga modelong may quota sa huli",
         "lastResortBy": "Gumagamit ng quota: {{reason}}",
         "lastResortLabel": "mga modelong may quota sa huli",

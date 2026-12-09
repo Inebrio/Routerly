@@ -804,6 +804,7 @@
         "demoted": "הועבר לאחרון",
         "priority": "נתב עדיפות",
         "sourceHeader": "כותרת הספק",
+        "sourceProvider": "ספק",
         "lastResortTitle": "מודלים מבוססי מכסה בסוף",
         "lastResortBy": "צורך מכסה: {{reason}}",
         "lastResortLabel": "מודלים מבוססי מכסה בסוף",

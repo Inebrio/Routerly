@@ -804,6 +804,7 @@
         "demoted": "Zuletzt verschoben",
         "priority": "Prioritätsrouter",
         "sourceHeader": "Anbieter-Header",
+        "sourceProvider": "Anbieter",
         "lastResortTitle": "Kontingentmodelle zuletzt",
         "lastResortBy": "Verbraucht ein Kontingent: {{reason}}",
         "lastResortLabel": "Kontingentmodelle zuletzt",

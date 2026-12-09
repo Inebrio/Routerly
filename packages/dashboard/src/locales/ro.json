@@ -804,6 +804,7 @@
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
         "sourceHeader": "Antet furnizorului",
+        "sourceProvider": "Furnizor",
         "lastResortTitle": "Modele cu cotă la final",
         "lastResortBy": "Consumă o cotă: {{reason}}",
         "lastResortLabel": "modele cu cotă la final",

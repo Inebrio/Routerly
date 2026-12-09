@@ -804,6 +804,7 @@
         "demoted": "moved last",
         "priority": "Priority router",
         "sourceHeader": "Provider header",
+        "sourceProvider": "Provider",
         "lastResortTitle": "Quota models last",
         "lastResortBy": "Draws on a quota: {{reason}}",
         "lastResortLabel": "quota models last",

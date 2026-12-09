@@ -804,6 +804,7 @@
         "demoted": "được đẩy xuống cuối",
         "priority": "router ưu tiên",
         "sourceHeader": "Tiêu đề nhà cung cấp",
+        "sourceProvider": "Nhà cung cấp",
         "lastResortTitle": "Mô hình theo hạn ngạch xếp cuối",
         "lastResortBy": "Tiêu hao hạn ngạch: {{reason}}",
         "lastResortLabel": "mô hình theo hạn ngạch xếp cuối",

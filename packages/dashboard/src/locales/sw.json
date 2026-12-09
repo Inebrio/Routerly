@@ -804,6 +804,7 @@
         "demoted": "alihamishwa mwisho",
         "priority": "Router wa kipaumbele",
         "sourceHeader": "Kichwa cha mtoa huduma",
+        "sourceProvider": "Mtoa huduma",
         "lastResortTitle": "Miundo ya quota mwisho",
         "lastResortBy": "Inatumia quota: {{reason}}",
         "lastResortLabel": "miundo ya quota mwisho",

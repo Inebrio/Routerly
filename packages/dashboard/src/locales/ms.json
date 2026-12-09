@@ -804,6 +804,7 @@
         "demoted": "diturunkan terakhir",
         "priority": "Router keutamaan",
         "sourceHeader": "Header penyedia",
+        "sourceProvider": "Pembekal",
         "lastResortTitle": "Model berasaskan kuota di hujung",
         "lastResortBy": "Menggunakan kuota: {{reason}}",
         "lastResortLabel": "model berasaskan kuota di hujung",

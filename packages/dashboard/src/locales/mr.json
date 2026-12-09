@@ -804,6 +804,7 @@
         "demoted": "शेवटला हलवले",
         "priority": "प्राधान्य router",
         "sourceHeader": "प्रदाता हेडर",
+        "sourceProvider": "प्रदाता",
         "lastResortTitle": "कोटा असलेली मॉडेल शेवटी",
         "lastResortBy": "कोटा वापरते: {{reason}}",
         "lastResortLabel": "कोटा असलेली मॉडेल शेवटी",

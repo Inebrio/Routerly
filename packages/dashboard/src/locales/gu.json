@@ -804,6 +804,7 @@
         "demoted": "છેલ્લે સ્થાનાંતરિત",
         "priority": "પ્રાથમિક router",
         "sourceHeader": "પ્રદાતા હેડર",
+        "sourceProvider": "પ્રદાતા",
         "lastResortTitle": "ક્વોટા આધારિત મોડેલ છેલ્લે",
         "lastResortBy": "ક્વોટા વાપરે છે: {{reason}}",
         "lastResortLabel": "ક્વોટા આધારિત મોડેલ છેલ્લે",

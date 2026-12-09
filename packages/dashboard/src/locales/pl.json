@@ -804,6 +804,7 @@
         "demoted": "Przesunięty na ostatnie miejsce",
         "priority": "Priorytet router",
         "sourceHeader": "Nagłówek dostawcy",
+        "sourceProvider": "Dostawca",
         "lastResortTitle": "Modele z limitem na końcu",
         "lastResortBy": "Zużywa limit: {{reason}}",
         "lastResortLabel": "modele z limitem na końcu",
