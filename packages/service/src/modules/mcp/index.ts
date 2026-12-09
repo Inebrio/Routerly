@@ -22,6 +22,8 @@ import { createRouterTokenTool, cloneRouterTool, createExperimentTokenTool, setA
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
 import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getConnectionQuotaTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
 
+import { applyConfigImportTool, exportConfigTool, previewConfigImportTool } from './tools/config-transfer.js'
+
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
   listModelsTool,
@@ -77,6 +79,9 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setProfilePolicyTool,
   setRouterProfilesTool,
   updateProfileTool,
+  exportConfigTool,
+  previewConfigImportTool,
+  applyConfigImportTool,
 ]
 
 /**

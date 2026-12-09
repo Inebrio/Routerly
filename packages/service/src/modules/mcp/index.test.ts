@@ -136,6 +136,9 @@ describe('mcp module', () => {
         'update_settings',
         'list_experiments',
         'get_experiment_metrics',
+        'export_config',
+        'preview_config_import',
+        'apply_config_import',
       ].sort(),
     )
   })

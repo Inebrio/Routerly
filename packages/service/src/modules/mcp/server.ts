@@ -126,7 +126,7 @@ export function buildMcpServer(registry: McpToolRegistry, dispatch: McpDispatch)
       try {
         outcome = JSON.parse((result.content[0] as { text: string }).text)
       } catch { /* non-JSON result: audit the target only */ }
-      await auditCall('success', { ...target, ...(outcome && typeof outcome === 'object' ? { result: outcome } : {}) })
+      await auditCall('success', { ...target, ...(outcome && typeof outcome === 'object' ? { result: tool.auditResult?.(outcome) ?? outcome } : {}) })
     }
     return result
   })
