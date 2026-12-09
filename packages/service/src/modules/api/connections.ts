@@ -6,7 +6,8 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
-import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
+import { assertIdFree, importFields, isRefusal } from './config-import.js';
 import { validationFailedBody } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
@@ -815,6 +816,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     const parsed = instanceSchema.safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
 
+    // The configuration import keeps the instance id, `<connection slug>/<upstream>` (ROUT-1316).
+    const imp = importFields(req, { instance: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
     const { capabilities, kind, ...data } = parsed.data;
     const connections = await readConfig('connections');
     const connection = connections.find(c => c.id === data.connectionId);
@@ -823,15 +827,22 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: data.upstreamModelId, provider: connection?.providerId, create: true,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
-    const instances = await readConfig('instances');
     const stored = kindRes.capabilities;
     const instance = {
-      id: uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}),
+      id: imp?.id ?? uuidv4(), ...data, ...(stored ? { capabilities: stored } : {}),
       ...(kindRes.pin ? { fieldOverrides: { capabilities: true } } : {}),
     } as ModelInstance;
     if (parsed.data.privacy === null) delete instance.privacy;
-    instances.push(instance);
-    await writeConfig('instances', instances);
+    // Under the file lock, so an imported id is checked against the list it lands in.
+    try {
+      await updateConfig('instances', (instances) => {
+        if (imp) assertIdFree(instances, imp.id);
+        return [...instances, instance];
+      });
+    } catch (e) {
+      if (e instanceof ConfigUpdateAbort) return reply.status(e.status).send(e.body);
+      throw e;
+    }
     audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
     return reply.send(withKindField(instance, connections));
   });

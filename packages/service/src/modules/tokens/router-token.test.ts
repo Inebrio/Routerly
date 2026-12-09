@@ -83,4 +83,9 @@ describe('withTokenLock', () => {
     expect(await fast).toBe(3)
     expect(order).toEqual(['a:start', 'a:end', 'b', 'c'])
   })
+
+  it('is the same queue the configuration import takes, so imported and typed tokens exclude each other', async () => {
+    const { queueTokenWrite } = await import('../api/config-import.js')
+    expect(queueTokenWrite).toBe(withTokenLock)
+  })
 })

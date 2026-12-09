@@ -89,6 +89,22 @@ Keep a file with secrets as you would keep the tokens themselves: whoever has th
 
 ---
 
+## Identities kept by the import
+
+The import creates each entry through the same API route as the dashboard, with the permissions, validation and audit
+of that route, and keeps what other entries and clients refer to:
+
+- the `id` of routers, profiles, spend groups, experiments and models, so references between sections still match;
+- the tokens of routers and experiments (when the file carries secrets): clients keep working with the same token. An
+  expired token stays expired. Without secrets, routers and experiments are created with no token;
+- the slug of a passthrough router, which is part of its client URL.
+
+An id already in use is refused with `409 id_taken`, a token already used by another router or experiment with
+`409 token_in_use`, a passthrough slug in use with `409 slug_taken`. Only the import can choose ids and tokens: an `id`,
+`tokens` or `slug` sent to these routes by a session, an API token or an MCP tool is ignored.
+
+---
+
 ## Permissions
 
 | Permission | Allows | Built-in roles |

@@ -145,7 +145,8 @@ describe('ConnectClientPage', () => {
     mockGetClients.mockResolvedValue(makeClients());
     const { unmount } = renderPage('codex');
     await waitFor(() => expect(screen.getByText('MCP server')).toBeTruthy());
-    expect(screen.getByText(/<YOUR_MCP_TOKEN>/)).toBeTruthy();
+    // The snippet waits for the gateway address (spinner first).
+    expect(await screen.findByText(/<YOUR_MCP_TOKEN>/)).toBeTruthy();
     // Same guide as the token pages, locked to this client: transport choice, no client picker.
     expect(screen.getByRole('radiogroup', { name: 'Connection' })).toBeTruthy();
     expect(screen.queryByLabelText('MCP client')).toBeNull();

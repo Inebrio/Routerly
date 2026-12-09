@@ -80,6 +80,7 @@ import { assertRevision, memberRevision, routerRevision, takeRevision, tokenRevi
 import { diffConfig, recordChange, revertConflictBody, expectedMismatch, ROUTER_CHANGE_FIELDS, SETTINGS_CHANGE_FIELDS, type AuthVia } from '../audit/config-changes.js';
 import { authenticateToken, authenticateTokenById, rolePermissions, recordTokenUse, audienceOf, routerScope, type TokenAuth } from '../tokens/tokens.js';
 import { consumeInternalKey, injectAsCaller, INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
+import { assertIdFree, assertTokensFree, importFields, importToken, isRefusal, queueTokenWrite } from './config-import.js';
 import { getOptimizerRegistry } from '../optimizers/registry.js';
 import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
@@ -564,6 +565,8 @@ declare module 'fastify' {
     tokenExpiresAt?: string;
     /** How the caller authenticated, for the audit trail (ROUT-1204). Absent = a dashboard session. */
     authVia?: AuthVia;
+    /** Set only on a creation call of the configuration import (ROUT-1316, see injectForImport). */
+    configImport?: boolean;
   }
 }
 
@@ -1057,6 +1060,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       // MCP in-process call (ROUT-1093). The use of the token is already recorded at the MCP entry.
       const call = consumeInternalKey(jwtToken, req.method, req.url);
       if (!call) return unauth();
+      if (call.configImport) req.configImport = true;
       if (!call.tokenId) {
         // An undo called by a dashboard session (ROUT-1205): acts as the user, with the role's permissions.
         const user = (await readConfig('users')).find(u => u.id === call.userId);
@@ -1893,6 +1897,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
   }>('/api/routers', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply)) return;
+    // The configuration import keeps the router's id, tokens and passthrough slug (ROUT-1316).
+    const imp = importFields(req, { tokens: true });
+    if (isRefusal(imp)) return reply.status(imp.status).send(imp.body);
     // Hourly token alert on quota models (ROUT-1062): null and absent both mean no alert on creation.
     const parsedQuotaAlert = quotaConsumptionAlertSchema.nullish().safeParse(req.body.quotaConsumptionAlert);
     if (!parsedQuotaAlert.success) return reply.status(400).send(validationFailedBody('Invalid quotaConsumptionAlert', parsedQuotaAlert.error, 'quotaConsumptionAlert'));
@@ -2029,14 +2036,19 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // been added to the list, in which case that model is scored/authenticated
     // like any other router's model and needs a Routerly-issued token (PR-E AC1).
     const hasRealModel = submittedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
-    const rawToken = (kind !== 'passthrough' || hasRealModel)
+    // An import never mints one: the file's tokens, or none for an export without secrets.
+    const rawToken = !imp && (kind !== 'passthrough' || hasRealModel)
       ? generateRouterToken()
       : undefined;
+    const importSlug = imp && kind === 'passthrough' ? (req.body as { slug?: unknown }).slug : undefined;
+    if (importSlug !== undefined && (typeof importSlug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(importSlug))) {
+      return reply.status(400).send({ error: 'validation_failed', message: 'Invalid slug', fields: [{ path: 'slug', message: 'lowercase letters, digits and single dashes' }] });
+    }
 
     const router: RouterConfig = {
-      id: uuidv4(),
+      id: imp?.id ?? uuidv4(),
       name: trimmedName,
-      tokens: rawToken === undefined ? [] : [{
+      tokens: imp ? imp.tokens : rawToken === undefined ? [] : [{
         id: uuidv4(),
         token: rawToken,
         tokenSnippet: rawToken.substring(0, 10),
@@ -2087,7 +2099,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const notSelectable = await modelNotSelectableBody({ ...req.body, exceptions: undefined });
     if (notSelectable) return reply.status(400).send(notSelectable);
     let createdRouter: RouterConfig = router;
-    const finalRouters = await updateConfig('routers', (routers) => {
+    const write = () => updateConfig('routers', async (routers) => {
+      if (imp) {
+        assertIdFree(routers, imp.id);
+        assertTokensFree(imp.tokens, routers, await readConfig('experiments'));
+      }
       // Passthrough names are scoped to Passthroughs only — a Passthrough is
       // reached by slug, not by name, so it never needs to avoid colliding with
       // a plain Router or Orchestrator name. Router/Orchestrator uniqueness
@@ -2105,11 +2121,16 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const modelsError = validatePassthroughModels({ kind, models: normalizedModels });
       if (modelsError) throw new ConfigUpdateAbort(modelsError.status, { error: modelsError.message });
       if (kind === 'passthrough') {
-        const slug = suggestRouterSlug(trimmedName, routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? ''));
+        const taken = routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? '');
+        if (typeof importSlug === 'string' && taken.includes(importSlug)) {
+          throw new ConfigUpdateAbort(409, { error: 'slug_taken', message: `The slug "${importSlug}" is already in use`, fields: [{ path: 'slug', message: 'already in use' }] });
+        }
+        const slug = typeof importSlug === 'string' ? importSlug : suggestRouterSlug(trimmedName, taken);
         createdRouter = { ...router, slug };
       }
       return [...routers, createdRouter];
     });
+    const finalRouters = await (imp ? queueTokenWrite(write) : write());
     void emitEvent('config.router_created', 'info', { routerId: createdRouter.id, name: createdRouter.name }, { routerId: createdRouter.id, log: req.log });
     audit(req, 'router:create', 'success', { id: createdRouter.id });
     if (createdRouter.securityEnabled === true) audit(req, 'security:enable', 'success', { id: createdRouter.id });
@@ -2759,6 +2780,22 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post<{ Params: { id: string }, Body: { token?: string; labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string } }>('/api/routers/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
+
+    // The import adds a token with its own value and id to an existing router (replace, ROUT-1316).
+    const imported = importToken(req);
+    if (isRefusal(imported)) return reply.status(imported.status).send(imported.body);
+    if (imported) {
+      await queueTokenWrite(() => updateConfig('routers', async (routers) => {
+        const index = routers.findIndex(p => p.id === req.params.id);
+        if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        assertTokensFree([imported], routers, await readConfig('experiments'));
+        const next = [...routers];
+        next[index] = { ...routers[index]!, tokens: [...(routers[index]!.tokens ?? []), imported] };
+        return next;
+      }));
+      audit(req, 'token:create', 'success', { routerId: req.params.id, source: 'import' });
+      return reply.send({ token: imported.token, tokenInfo: { ...imported, token: undefined, revision: tokenRevision(imported) } });
+    }
 
     const parsed = createTokenBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token request', parsed.error));
