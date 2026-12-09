@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Ez a cím csak a helyi hálózaton működik, és a claude.ai távoli összekötői nem érik el. Kérje meg egy rendszergazdát, hogy állítsa be a nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general)), vagy használjon alagutat.",
       "insecureNotice": "Ez a cím sima HTTP-t használ, így a token titkosítatlanul utazik. Állítson be https-es <settingsLink>nyilvános URL-t</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Ez a cím sima HTTP-t használ, így a token titkosítatlanul utazik. Kérje meg egy rendszergazdát, hogy állítson be https-es nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Az előfizetés tartalmazza",
+      "subscriptionHint": "Az előfizetéses hívásokat nem használat szerint számlázzák: a csomagnak fix díja van.",
+      "plusSubscription": "+ előfizetés",
+      "subscriptionCalls": "{{count}} hívást tartalmaz az előfizetés",
+      "subscriptionCalls_other": "{{count}} hívást tartalmaz az előfizetés"
     }
   },
   "profile": {

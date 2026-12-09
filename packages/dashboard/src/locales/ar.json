@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "هذا العنوان يعمل فقط على شبكتك المحلية، ولا تستطيع الموصلات البعيدة في claude.ai الوصول إليه. اطلب من مسؤول تعيين عنوان URL العام ($t(settings.title) › $t(settings.tabs.general)) أو استخدام نفق.",
       "insecureNotice": "هذا العنوان يستخدم HTTP غير المشفّر، لذا ينتقل الرمز كنص واضح. عيّن <settingsLink>عنوان URL عامًا</settingsLink> بـ https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "هذا العنوان يستخدم HTTP غير المشفّر، لذا ينتقل الرمز كنص واضح. اطلب من مسؤول تعيين عنوان URL عام بـ https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "مشمول في الاشتراك",
+      "subscriptionHint": "لا تُحتسب مكالمات الاشتراك حسب الاستخدام: للخطة رسم ثابت.",
+      "plusSubscription": "+ اشتراك",
+      "subscriptionCalls": "{{count}} مكالمة مشمولة في الاشتراك",
+      "subscriptionCalls_other": "{{count}} مكالمات مشمولة في الاشتراك"
     }
   },
   "profile": {

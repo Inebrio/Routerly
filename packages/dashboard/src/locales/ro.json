@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Această adresă funcționează doar în rețeaua dvs. locală, iar conectorii la distanță ai claude.ai nu pot ajunge la ea. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general)) sau să folosească un tunel.",
       "insecureNotice": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Setați un <settingsLink>URL public</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Cereți unui administrator să seteze un URL public https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inclus în abonament",
+      "subscriptionHint": "Apelurile dintr-un abonament nu se taxează la consum: planul are un tarif fix.",
+      "plusSubscription": "+ abonament",
+      "subscriptionCalls": "{{count}} apel inclus în abonament",
+      "subscriptionCalls_other": "{{count}} apeluri incluse în abonament"
     }
   },
   "profile": {

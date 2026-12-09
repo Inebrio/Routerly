@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Dit adres werkt alleen in je lokale netwerk en externe connectors van claude.ai kunnen het niet bereiken. Vraag een beheerder de openbare URL in te stellen ($t(settings.title) › $t(settings.tabs.general)) of een tunnel te gebruiken.",
       "insecureNotice": "Dit adres gebruikt gewoon HTTP, dus het token gaat onversleuteld over het netwerk. Stel een https-<settingsLink>openbare URL</settingsLink> in ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Dit adres gebruikt gewoon HTTP, dus het token gaat onversleuteld over het netwerk. Vraag een beheerder een openbare https-URL in te stellen ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inbegrepen in het abonnement",
+      "subscriptionHint": "Aanroepen binnen een abonnement worden niet per gebruik gefactureerd: het plan heeft een vast tarief.",
+      "plusSubscription": "+ abonnement",
+      "subscriptionCalls": "{{count}} aanroep inbegrepen in het abonnement",
+      "subscriptionCalls_other": "{{count}} aanroepen inbegrepen in het abonnement"
     }
   },
   "profile": {

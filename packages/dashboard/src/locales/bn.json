@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "এই ঠিকানাটি শুধু আপনার লোকাল নেটওয়ার্কে কাজ করে এবং claude.ai-এর রিমোট কানেক্টর এতে পৌঁছাতে পারে না। একজন অ্যাডমিনিস্ট্রেটরকে সর্বজনীন URL সেট করতে ($t(settings.title) › $t(settings.tabs.general)) বা টানেল ব্যবহার করতে বলুন।",
       "insecureNotice": "এই ঠিকানাটি সাধারণ HTTP ব্যবহার করে, তাই টোকেন খোলা টেক্সটে যায়। https সহ একটি <settingsLink>সর্বজনীন URL</settingsLink> সেট করুন ($t(settings.title) › $t(settings.tabs.general))।",
       "insecureNoticeNoAccess": "এই ঠিকানাটি সাধারণ HTTP ব্যবহার করে, তাই টোকেন খোলা টেক্সটে যায়। একজন অ্যাডমিনিস্ট্রেটরকে https সহ একটি সর্বজনীন URL সেট করতে বলুন ($t(settings.title) › $t(settings.tabs.general))।"
+    },
+    "cost": {
+      "subscription": "সাবস্ক্রিপশনের অন্তর্ভুক্ত",
+      "subscriptionHint": "সাবস্ক্রিপশনের কল ব্যবহার অনুযায়ী চার্জ হয় না: প্ল্যানের নির্দিষ্ট ফি আছে।",
+      "plusSubscription": "+ সাবস্ক্রিপশন",
+      "subscriptionCalls": "{{count}}টি কল সাবস্ক্রিপশনের অন্তর্ভুক্ত",
+      "subscriptionCalls_other": "{{count}}টি কল সাবস্ক্রিপশনের অন্তর্ভুক্ত"
     }
   },
   "profile": {

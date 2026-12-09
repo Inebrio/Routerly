@@ -17,8 +17,8 @@ import { EmptyState } from '../components/EmptyState';
 import { ResponseObjectView } from '../components/ResponseObjectView';
 import { createChatReply, StreamCutError, type RawReply } from '../utils/chatReply';
 import { Toggle } from '../components/Toggle';
+import { CostValue } from '../components/CostValue';
 import { isCaptureMode } from '../utils/captureMode.js';
-import { formatCost } from '../utils/traceUtils';
 import { uuid } from '../utils/uuid';
 import { clampDebugWidth, maxDebugWidth, minDebugWidth, DEBUG_DEFAULT } from '../utils/debugPanelLayout.js';
 import { useModelList } from '../hooks/useModelList.js';
@@ -49,6 +49,8 @@ interface Message {
   outputTokens?: number;
   /** Completion cost of the turn from its trace recap (ROUT-986): null when the price is not tracked, absent when there is no recap. */
   costUsd?: number | null | undefined;
+  /** 'subscription' when the turn's recap says every call was included in a subscription; absent = pay per use. */
+  billing?: 'subscription' | undefined;
   /** Guardrail judge token usage for this turn, summed from the trace (shown even when blocked). */
   guardrailInputTokens?: number;
   guardrailOutputTokens?: number;
@@ -88,20 +90,24 @@ function recapCost(entries: unknown[] | undefined): number | null | undefined {
   return usd === null ? null : typeof usd === 'number' ? usd : undefined;
 }
 
+/** How many of the turns are on a subscription, and whether all of them are: what CostValue needs for a total. */
+function subscriptionShare(turns: Array<{ billing?: 'subscription' | undefined }>) {
+  const subscriptionCalls = turns.filter(m => m.billing === 'subscription').length;
+  return { subscriptionCalls, subscriptionOnly: subscriptionCalls > 0 && subscriptionCalls === turns.length };
+}
+
+/** Subscription billing of one turn, read from the same recap as its cost. */
+function recapBilling(entries: unknown[] | undefined): 'subscription' | undefined {
+  const recap = (entries as TraceEntry[] | undefined)?.find(e => e.message === 'trace:recap');
+  return recap?.details.billing === 'subscription' ? 'subscription' : undefined;
+}
+
 /** Total of several turns: null if one turn is not tracked, undefined if no turn has a cost. */
 function sumCost(values: Array<number | null | undefined>): number | null | undefined {
   const known = values.filter((v): v is number | null => v !== undefined);
   if (known.length === 0) return undefined;
   if (known.includes(null)) return null;
   return (known as number[]).reduce((total, v) => total + v, 0);
-}
-
-/** The cost of a turn: formatCost for a known value, a muted dash with the reason for a price not tracked, nothing without a cost. */
-function CostValue({ usd }: { usd: number | null | undefined }) {
-  const { t } = useTranslation();
-  if (usd === undefined) return null;
-  if (usd === null) return <span className="text-muted" title={t('models.table.untrackedHint')}>—</span>;
-  return <>{formatCost(usd)}</>;
 }
 
 /** A warning next to the figures of a turn. */
@@ -283,7 +289,7 @@ function ComparePanel({
       // The cost comes from the same entries the trace card reads, so it is written once they are known (ROUT-986).
       const costUsd = recapCost(traceEntries);
       const raw = reply.raw();
-      putTurn({ role: 'assistant', content: finalContent, model: modelName, inputTokens, outputTokens, latencyMs, costUsd, ...(raw ? { raw } : {}) });
+      putTurn({ role: 'assistant', content: finalContent, model: modelName, inputTokens, outputTokens, latencyMs, costUsd, billing: recapBilling(traceEntries), ...(raw ? { raw } : {}) });
       setTraceHistory(prev => [...prev, traceEntries]);
     } catch (e) {
       const stopped = e instanceof Error && e.name === 'AbortError';
@@ -349,7 +355,7 @@ function ComparePanel({
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', paddingTop: 4, borderTop: '1px solid var(--border)', fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
                     <span>temp: {params.temperature ?? '—'}</span>
                     <span>↑{totalIn} ↓{totalOut} tok</span>
-                    <span><CostValue usd={sumCost(assistantMsgs.map(m => m.costUsd))} /></span>
+                    <span><CostValue usd={sumCost(assistantMsgs.map(m => m.costUsd))} {...subscriptionShare(assistantMsgs)} /></span>
                   </div>
                 )}
               </div>
@@ -384,7 +390,7 @@ function ComparePanel({
                             {(msg.inputTokens || msg.outputTokens) ? (
                               /* v8 ignore next 3 */
                               <span style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 4px', fontFamily: 'monospace' }}>
-                                ↑{msg.inputTokens ?? 0} ↓{msg.outputTokens ?? 0} tok{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} /></>}
+                                ↑{msg.inputTokens ?? 0} ↓{msg.outputTokens ?? 0} tok{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} billing={msg.billing} /></>}
                               </span>
                             ) : null}
                             {msg.raw?.interrupted && <TurnBadge testId="interrupted-badge" label={t('common.responseView.interruptedBadge')} />}
@@ -784,7 +790,7 @@ export function TestPage() {
       const raw = reply.raw();
       putTurn({
         role: 'assistant', content: finalContent, model: modelName,
-        inputTokens, outputTokens, latencyMs, costUsd: recapCost(traceEntries),
+        inputTokens, outputTokens, latencyMs, costUsd: recapCost(traceEntries), billing: recapBilling(traceEntries),
         ...(raw ? { raw } : {}),
         ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
         ...(blocked ? { blocked } : {}),
@@ -1171,7 +1177,7 @@ export function TestPage() {
                           {isAssistant && (msg.inputTokens || msg.outputTokens) ? (
                             /* v8 ignore next 3 */
                             <span style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 4, padding: '1px 5px', fontFamily: 'monospace' }}>
-                              tokens: {(msg.inputTokens ?? 0) + (msg.outputTokens ?? 0)}{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} /></>}
+                              tokens: {(msg.inputTokens ?? 0) + (msg.outputTokens ?? 0)}{msg.costUsd !== undefined && <> | <CostValue usd={msg.costUsd} billing={msg.billing} /></>}
                             </span>
                           ) : null}
                           {isAssistant && (msg.guardrailInputTokens || msg.guardrailOutputTokens) ? (

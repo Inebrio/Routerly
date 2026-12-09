@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "இந்த முகவரி உங்கள் உள்ளூர் நெட்வொர்க்கில் மட்டுமே செயல்படும், claude.ai தொலை இணைப்பிகள் இதை அடைய முடியாது. பொது URL ஐ அமைக்க ($t(settings.title) › $t(settings.tabs.general)) அல்லது டனலைப் பயன்படுத்த ஒரு நிர்வாகியிடம் கேளுங்கள்.",
       "insecureNotice": "இந்த முகவரி சாதாரண HTTP ஐப் பயன்படுத்துகிறது, எனவே டோக்கன் வெளிப்படையான உரையாகச் செல்கிறது. https உடன் ஒரு <settingsLink>பொது URL</settingsLink> ஐ அமைக்கவும் ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "இந்த முகவரி சாதாரண HTTP ஐப் பயன்படுத்துகிறது, எனவே டோக்கன் வெளிப்படையான உரையாகச் செல்கிறது. https உடன் பொது URL ஐ அமைக்க ஒரு நிர்வாகியிடம் கேளுங்கள் ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "சந்தாவில் சேர்க்கப்பட்டது",
+      "subscriptionHint": "சந்தா அழைப்புகளுக்கு பயன்பாட்டின்படி கட்டணம் இல்லை: திட்டத்திற்கு நிலையான கட்டணம் உண்டு.",
+      "plusSubscription": "+ சந்தா",
+      "subscriptionCalls": "{{count}} அழைப்பு சந்தாவில் சேர்க்கப்பட்டது",
+      "subscriptionCalls_other": "{{count}} அழைப்புகள் சந்தாவில் சேர்க்கப்பட்டன"
     }
   },
   "profile": {

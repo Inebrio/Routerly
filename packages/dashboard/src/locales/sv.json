@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Den här adressen fungerar bara i ditt lokala nätverk, och fjärranslutningar i claude.ai når den inte. Be en administratör att ange den offentliga URL:en ($t(settings.title) › $t(settings.tabs.general)) eller använda en tunnel.",
       "insecureNotice": "Den här adressen använder vanlig HTTP, så token skickas i klartext. Ange en <settingsLink>offentlig URL</settingsLink> med https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Den här adressen använder vanlig HTTP, så token skickas i klartext. Be en administratör att ange en offentlig URL med https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Ingår i prenumerationen",
+      "subscriptionHint": "Anrop på en prenumeration debiteras inte per användning: planen har en fast avgift.",
+      "plusSubscription": "+ prenumeration",
+      "subscriptionCalls": "{{count}} anrop ingår i prenumerationen",
+      "subscriptionCalls_other": "{{count}} anrop ingår i prenumerationen"
     }
   },
   "profile": {

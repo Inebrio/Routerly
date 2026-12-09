@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "یہ پتہ صرف آپ کے مقامی نیٹ ورک پر کام کرتا ہے اور claude.ai کے ریموٹ کنیکٹر اس تک نہیں پہنچ سکتے۔ کسی منتظم سے عوامی URL سیٹ کرنے ($t(settings.title) › $t(settings.tabs.general)) یا ٹنل استعمال کرنے کو کہیں۔",
       "insecureNotice": "یہ پتہ سادہ HTTP استعمال کرتا ہے، اس لیے ٹوکن کھلے متن میں جاتا ہے۔ https والا <settingsLink>عوامی URL</settingsLink> سیٹ کریں ($t(settings.title) › $t(settings.tabs.general))۔",
       "insecureNoticeNoAccess": "یہ پتہ سادہ HTTP استعمال کرتا ہے، اس لیے ٹوکن کھلے متن میں جاتا ہے۔ کسی منتظم سے https والا عوامی URL سیٹ کرنے کو کہیں ($t(settings.title) › $t(settings.tabs.general))۔"
+    },
+    "cost": {
+      "subscription": "سبسکرپشن میں شامل",
+      "subscriptionHint": "سبسکرپشن کی کالز استعمال کے حساب سے چارج نہیں ہوتیں: پلان کی فیس مقرر ہے۔",
+      "plusSubscription": "+ سبسکرپشن",
+      "subscriptionCalls": "{{count}} کال سبسکرپشن میں شامل",
+      "subscriptionCalls_other": "{{count}} کالز سبسکرپشن میں شامل"
     }
   },
   "profile": {

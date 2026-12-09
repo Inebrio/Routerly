@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "כתובת זו פועלת רק ברשת המקומית שלכם, ומחברים מרוחקים של claude.ai אינם מגיעים אליה. בקשו ממנהל להגדיר את כתובת ה-URL הציבורית ($t(settings.title) › $t(settings.tabs.general)) או להשתמש במנהרה.",
       "insecureNotice": "כתובת זו משתמשת ב-HTTP רגיל, ולכן האסימון עובר כטקסט גלוי. הגדירו <settingsLink>כתובת URL ציבורית</settingsLink> עם https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "כתובת זו משתמשת ב-HTTP רגיל, ולכן האסימון עובר כטקסט גלוי. בקשו ממנהל להגדיר כתובת URL ציבורית עם https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "כלול במנוי",
+      "subscriptionHint": "קריאות במנוי אינן מחויבות לפי שימוש: לתוכנית יש תשלום קבוע.",
+      "plusSubscription": "+ מנוי",
+      "subscriptionCalls": "קריאה {{count}} כלולה במנוי",
+      "subscriptionCalls_other": "{{count}} קריאות כלולות במנוי"
     }
   },
   "profile": {

@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Ten adres działa tylko w twojej sieci lokalnej, a zdalne konektory claude.ai do niego nie docierają. Poproś administratora o ustawienie publicznego adresu URL ($t(settings.title) › $t(settings.tabs.general)) lub użycie tunelu.",
       "insecureNotice": "Ten adres używa zwykłego HTTP, więc token jest przesyłany jawnym tekstem. Ustaw <settingsLink>publiczny adres URL</settingsLink> z https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Ten adres używa zwykłego HTTP, więc token jest przesyłany jawnym tekstem. Poproś administratora o ustawienie publicznego adresu URL z https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Wliczone w subskrypcję",
+      "subscriptionHint": "Wywołania w ramach subskrypcji nie są rozliczane za użycie: plan ma stałą opłatę.",
+      "plusSubscription": "+ subskrypcja",
+      "subscriptionCalls": "{{count}} wywołanie wliczone w subskrypcję",
+      "subscriptionCalls_other": "{{count}} wywołań wliczonych w subskrypcję"
     }
   },
   "profile": {
