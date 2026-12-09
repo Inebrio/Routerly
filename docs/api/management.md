@@ -1536,7 +1536,9 @@ POST /api/config/import
 ```
 
 **Auth**: as the [preview](#import-preview) (`config:import`, the read permission of each section of the file,
-`config:secrets` to open the secrets), plus the write permission of each route the import calls.
+`config:secrets` to open the secrets), plus the write permission of each route the import calls (replacing a router also needs
+`router:write` and the router in your assignment; a connection, model, profile, spend group or experiment needs the permission
+of its own edit route).
 
 ```json
 { "document": { "format": "routerly-config", "...": "..." }, "passphrase": "the export passphrase",
@@ -1547,8 +1549,8 @@ POST /api/config/import
 |-------|---------|
 | `document`, `passphrase`, `ignoreSecrets` | As for the preview |
 | `baseRevision` | Required: the `baseRevision` of the preview the user confirmed |
-| `onConflict` | `skip` (default): existing elements that differ are left as they are. `replace` is not available yet (400) |
-| `resolutions` | Per element, `<section>:<id>` → `skip`: leave a new element out. `replace` is not available yet (400) |
+| `onConflict` | `skip` (default): existing elements that differ are left as they are. `replace`: update them with the file's version (see [Replacing existing elements](../concepts/config-transfer.md#replacing-existing-elements)) |
+| `resolutions` | Per element, `<section>:<id>` → `skip` or `replace`; wins over `onConflict`. `skip`: leave a new element out, or an existing one as it is. `replace`: update an existing element. A conflicting element is never written |
 
 ```json
 {
@@ -1569,17 +1571,17 @@ POST /api/config/import
 | Field | Meaning |
 |-------|---------|
 | `outcome` | `success`, `rolled_back` (a step failed, every creation undone), `partial` (some creations could not be undone) |
-| `applied[]` | Elements created, with the route steps done: `POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`. Empty when the import was undone |
+| `applied[]` | Elements created or replaced, with the route steps done: `POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`, `POST token`. `updated: true` marks a replaced element, `notClearable` its fields the update route cannot write or empty (left as they are). Empty when the import was undone |
 | `skipped[]` | Elements left out: `reason` is `update_needs_replace`, `not_selected` or a conflict code of the preview. `unchanged` elements are only counted |
 | `tokensSkipped[]` | Tokens left out of a created router or experiment (value or id held elsewhere). Never a value |
 | `failed` | The step that stopped the import: `section`, `id`, `step`, the route's `status` and its `error` body |
-| `rolledBack[]`, `notRolledBack[]` | Creations undone, and those left in place: `changed_since_import` (changed by someone else since the import wrote it) or `delete_failed` (with the route's `status`), each with the `backup` of its file |
+| `rolledBack[]`, `notRolledBack[]` | Changes undone (creations deleted, replaced elements put back), and those left in place: `changed_since_import` (changed by someone else since the import wrote it), `delete_failed` (with the route's `status`) or `restore_failed` (the route refused with `status`, or `fields` cannot be emptied), each with the `backup` of its file |
 | `backups[]` | Copies of the configuration files taken before the first write |
 
 | Status | `error` | When |
 |--------|---------|------|
 | 200 | | No step failed |
-| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision`, `replace` in `onConflict` or `resolutions`, and a `resolutions` key that names no element of the file. Checked before the secrets are opened |
+| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision`, an `onConflict` or `resolutions` value other than `skip` and `replace`, and a `resolutions` key that names no element of the file. Checked before the secrets are opened |
 | 401 | | No session or token |
 | 403 | `forbidden` | As for the preview |
 | 409 | `config_import_stale` | The state changed after the preview; `baseRevision` gives the current one. Nothing was written |
@@ -2987,6 +2989,7 @@ The `summary` object breaks down calls and cost by sub-activity type:
 | `latencyMedianMs` / `latencyP95Ms` | Response time distribution over successful client calls. Routing and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | `ttftMedianMs` / `ttftP95Ms` | Time-to-first-token distribution over the same calls, streamed ones only. A record written before 0.6.2 stored its whole latency as `ttftMs` on a non-streamed answer: such a record (`ttftMs >= latencyMs`) is left out |
 | `ttftSamples` | Calls backing the TTFT figures. `ttftMs` is optional on the record, so this can be lower than `successCalls` |
+| `answerTtftMedianMs` / `answerTtftP95Ms` / `answerTtftSamples` | The same distribution for the time to the first chunk of the **answer** (`answerTtftMs`, see [Latency and speed of a call](#call-latency-speed)), over the calls that measured it only: a record written before 0.6.2, a call that was not streamed and a call that sent no answer are left out, never counted as 0 |
 
 `totalCost` and the `*Cost` fields cover successful calls and are `null` when the window has successful calls but none of them has a known price (an unpriced model, passthrough traffic). A client must show that as unknown, never as `0`. Known costs are summed and unknown ones skipped, so a window that mixes the two returns the known part, and `unpricedCalls` counts the successful calls it left out. `GET /api/timeline` `totals.cost` and `totals.unpricedCalls` follow the same rule.
 
@@ -3425,7 +3428,7 @@ The response adds `summary` (ROUT-1103), computed by the service on every read f
 | `request` (client calls) | `model` asked and `auto` (the router chose), `messages`, `tools`, `stream`; `inputTokens`, `cachedInputTokens`, `cacheCreationInputTokens` counted by the provider; `estimate` (`before`, `afterOptimizers`, `afterCompactor`: Routerly's own estimate, about 4 characters a token, text and thinking counted, a different measure from `inputTokens`, never to be subtracted from it; `partial`: `true` when the request carries content the estimate cannot count, images, documents, files or redacted thinking, `null` on traces written before 0.6.2); `effort`, `verbosity`, `maxOutputTokens`, `thinking` as the client sent them |
 | `decision` (client calls) | `servedModel`, `changed` (`true`, `false`, `"unknown"`; `true` also when the client named a model this router does not serve, the virtual `routerly/ada` excepted), `reason` (`exception`, `client_model_required`, `tool_loop_model_kept`, `cache_affinity`, `single_candidate`, `orchestrator`, `ranking_decision_model`, `policy`, `tie`, `selector`, `fallback_after_error`, `not_recorded`, `not_served`: Routerly refused the call before calling any model, e.g. `provider_limit_paused`, and `servedModel` is only the router model the row is filed under), `decisivePolicy` (the routing policy with the largest weight x score difference of the served model over the second, from `router:recap`; no threshold), `tie`, `attempts`, `tier`, `applied`, `skipped`, `effortReason` (with [fixed effort per task](../concepts/call-configuration.md#fixed-effort-per-task) on: `first_round`, `remembered`, `changed`, `not_remembered`; absent when the option is off) |
 | `experiment` (client calls routed by an experiment) | `id`, `variantId` (absent on a call the 0.6.x attribution migration left with only the experiment's token: such a call is recognised by its token), `routerId` (the router of the variant, the orchestrator when the call went through one), `pick`: why the rotation drew the variant, `only_variant` (one usable variant), `round_robin` (the cursor's turn), `weighted_draw` (drawn by weight), `sticky_kept` (the caller keeps the variant it had), `sticky_first_draw` (the caller's first call, drawn by weight and remembered), `sticky_no_key` (sticky rotation, but the request carried nothing to recognise the caller: drawn by weight, not remembered); absent on calls recorded before the reason was stored. `name` and `variantName` (the variant's name, else its router's) only when the caller holds `experiments:read` (admin, operator, viewer); `deleted` and `variantDeleted` when the experiment or the variant no longer exists. On these calls `decision.reason` is the router's own reason: the experiment picks the router, the router picks the model |
-| `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs` (the provider call), `totalMs`, `totalUnavailable`, `ttftMs`, `ttftUnavailable`, `tokensPerSec`, `tokensPerSecUnavailable`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId`. See [Latency and speed of a call](#call-latency-speed) |
+| `response` | `outcome`, `error`, `outputTokens`, `stopReason`, `toolCalls`, `providerMs` (the provider call), `totalMs`, `totalUnavailable`, `ttftMs`, `ttftUnavailable`, `answerTtftMs`, `answerTtftUnavailable`, `reasoningMs`, `reasoningMsUnavailable`, `reasoningTokens`, `reasoningTokensSource`, `tokensPerSec`, `tokensPerSecUnavailable`, `routingMs` (the sum of the routing calls, which may overlap), `provider`, `modelId`. See [Latency and speed of a call](#call-latency-speed) |
 | `cost` | `billing` (`subscription` or `pay_per_use`), `costUsd` (`null` when unknown, and always for a subscription, which is paid by quota: never `0`), `quota`, `optimizers` and `compactor` (`savedTokens` and `percent`, both against the same estimate), `cache`, `comparison` (the same call repriced on the requested model, as in the savings report, or `{ gap }`: `not_answered` (checked first: a call that got no answer is never compared), `auto`, `same_model`, `subscription`, `cost_unknown`, `tokens_unknown`, `requested_model_unknown`, `requested_model_unpriced`), `routing` (`calls` with `purpose`, model, tokens, cost, latency and `policyWeight`; `costUsd`), `requestTotalUsd`, `requestTotalExcludes`, `requestTotalCalls` (see [Total cost of the request](#call-request-total)) |
 
 The record itself carries the prices the call was billed at: `priceInput` and `priceOutput` (USD per 1M tokens, after tiers and windows) and, when a [price window](../concepts/models.md#price-windows) applied, `priceWindow` (its label, or `from-to timezone`). Absent `priceWindow` = base price; records written before 0.6.2 never have it.
@@ -3450,7 +3453,11 @@ All values are recomputed on every read from the raw fields of the record, so re
 | `single_chunk` | Streamed, but the output came in a single chunk (or the first chunk at the end): no measurable generation time |
 | `not_recorded` | A streamed record written before 0.6.2, which did not count its output chunks: its speed cannot be told apart from a single late chunk, so it is not recomputed |
 
-The usage record itself carries `ttftMs`, `outputChunks` (number of output chunks, same definition) and `hiddenReasoningTokens` only for streamed calls, and `tokensPerSec` only when it is measurable. Before 0.6.2 `tokensPerSec` was `(input + output) / latency` and non-streamed records stored `ttftMs` equal to `latencyMs`: those stored values are never read by any calculation.
+- `answerTtftMs`: from the start of the provider call to the first chunk of the **answer**: non-empty `content` or a tool call, not reasoning. A chunk that carries both reasoning and answer is an answer chunk. `ttftMs` stays the first chunk of any kind, so on a model that reasons `ttftMs` is the first reasoning chunk and `answerTtftMs` comes later; on a model that does not reason they are equal. Absent with `answerTtftUnavailable`, the first that holds: `no_output` (the call failed or produced no output token), `not_streamed` (not streamed, or an old record with `ttftMs` and no `outputChunks`), `no_answer` (streamed, only reasoning arrived), `not_measured` (a record written before the answer time existed).
+- `reasoningMs`: `answerTtftMs - ttftMs`, computed on read: the time the model spent reasoning before it answered. Absent with `reasoningMsUnavailable`: the reason of `answerTtftUnavailable`, or `hidden` when the provider did not stream its reasoning (`hiddenReasoningTokens`), so the answer time is not a reasoning time.
+- `reasoningTokens`: a **subset** of `outputTokens` (never added to it), with `reasoningTokensSource`: `provider` when the provider reported `completion_tokens_details.reasoning_tokens` (capped at the output total), `estimate` otherwise: the output total, as the provider counted it, split by the share of reasoning in what was received. A stream counts chunks (Ollama sends one token per chunk), a non-streamed answer counts the characters of the returned reasoning and answer text; no token is invented and the total does not change. The estimate is exact only when chunks carry the same number of tokens: providers that send several tokens per chunk make it approximate, and it is always shown as an estimate. A call that failed, a provider with no token counts (web) and a provider that sent neither reasoning text nor a count carry no `reasoningTokens` (not measured, never 0); `ollama` and `ollama-cloud` with no reasoning text carry `0`, because their reasoning is always visible. Records written before 0.6.2 carry none of these fields.
+
+The usage record itself carries `ttftMs`, `outputChunks` (number of output chunks, same definition), `answerTtftMs`, `answerChunks` (chunks of the answer, 0 when only reasoning arrived) and `hiddenReasoningTokens` only for streamed calls, `reasoningTokens` and `reasoningTokensSource` when measured (streamed or not), and `tokensPerSec` only when it is measurable. Before 0.6.2 `tokensPerSec` was `(input + output) / latency` and non-streamed records stored `ttftMs` equal to `latencyMs`: those stored values are never read by any calculation.
 
 #### Total cost of the request {#call-request-total}
 

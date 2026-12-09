@@ -8,6 +8,7 @@
  */
 import type { CallDecisionReason, CallSummary, CallSummaryGap, CallSummaryRoutingCall, ExperimentConfig, ModelConfig, RoutingPurpose, TraceEntry, UsageRecord } from '@routerly/shared';
 import { outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
+import type { AnswerTtftUnavailable } from '@routerly/shared';
 import { buildRecap } from '../trace/recap.js';
 import { computeSavings } from './savings.js';
 import { experimentIdOf } from './filter.js';
@@ -107,15 +108,25 @@ function comparison(r: UsageRecord, requested: string | undefined, models: Model
  * Total latency, first token and generation speed (ROUT-1297), recomputed on read from the raw fields: the speed
  * stored by records before 0.6.2 is never read. `stream` is the client's request; Routerly's own calls never stream.
  */
-function timing(r: UsageRecord, stream: boolean | null, own: boolean): Pick<CallSummary['response'], 'totalMs' | 'totalUnavailable' | 'ttftMs' | 'ttftUnavailable' | 'tokensPerSec' | 'tokensPerSecUnavailable'> {
+function timing(r: UsageRecord, stream: boolean | null, own: boolean): Pick<CallSummary['response'], 'totalMs' | 'totalUnavailable' | 'ttftMs' | 'ttftUnavailable' | 'tokensPerSec' | 'tokensPerSecUnavailable' | 'answerTtftMs' | 'answerTtftUnavailable' | 'reasoningMs' | 'reasoningMsUnavailable' | 'reasoningTokens' | 'reasoningTokensSource'> {
   const recapMs = num((r.trace ?? []).filter((e) => e.message === 'trace:recap').at(-1)?.details?.durationMs);
   const speed = outputTokensPerSec({ ...r, stream, tokensUnknown: r.tokensUnknown === true });
   const ttft = streamedTtftMs(r);
   const noOutput = r.outcome !== 'success' || (!r.tokensUnknown && r.outputTokens <= 0);
+  // First reason that holds (ROUT-1330): no_output, not_streamed, no_answer (streamed, reasoning only), not_measured.
+  const answerGap: AnswerTtftUnavailable | undefined = r.answerTtftMs !== undefined ? undefined
+    : noOutput ? 'no_output'
+    : stream === false || (r.ttftMs !== undefined && ttft === undefined) ? 'not_streamed'
+    : r.outputChunks !== undefined && r.answerChunks === 0 ? 'no_answer'
+    : 'not_measured';
+  const reasoningMsGap = answerGap ?? (r.hiddenReasoningTokens ? 'hidden' as const : ttft === undefined ? 'not_measured' as const : undefined);
   return {
     ...(own ? { totalMs: null, totalUnavailable: 'own_call' as const } : recapMs !== undefined ? { totalMs: recapMs } : { totalMs: null, totalUnavailable: 'no_trace' as const }),
     ...(ttft !== undefined ? { ttftMs: ttft }
       : { ttftUnavailable: noOutput ? 'no_output' as const : stream === false || r.ttftMs !== undefined ? 'not_streamed' as const : 'not_measured' as const }),
+    ...(r.answerTtftMs !== undefined ? { answerTtftMs: r.answerTtftMs } : answerGap ? { answerTtftUnavailable: answerGap } : {}),
+    ...(reasoningMsGap === undefined && r.answerTtftMs !== undefined && ttft !== undefined ? { reasoningMs: Math.max(0, r.answerTtftMs - ttft) } : reasoningMsGap ? { reasoningMsUnavailable: reasoningMsGap } : {}),
+    ...(r.reasoningTokens !== undefined ? { reasoningTokens: r.reasoningTokens, ...(r.reasoningTokensSource ? { reasoningTokensSource: r.reasoningTokensSource } : {}) } : {}),
     ...('value' in speed ? { tokensPerSec: speed.value } : { tokensPerSec: null, tokensPerSecUnavailable: speed.unavailable }),
   };
 }

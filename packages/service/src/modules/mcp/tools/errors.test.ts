@@ -50,3 +50,23 @@ describe('list_errors (ROUT-1098)', () => {
     expect(e.request).toHaveBeenCalledWith('GET', '/api/usage', { query: expect.objectContaining({ status: sent }) })
   })
 })
+
+describe('list_requests: reasoning fields (ROUT-1330)', () => {
+  const rec = { id: 'r1', timestamp: 't', routerId: TEST_MCP_ROUTER.id, modelId: 'm1', outcome: 'success', inputTokens: 1, outputTokens: 40, latencyMs: 9000 }
+  const list = async (records: object[]) => JSON.parse((await listRequestsTool.handler({}, mcpAuthContext(), fakeApi(200, { ...body, records }) as never)).content[0]!.text).records
+  it('shows reasoningTokens, its source and answerTtftMs next to ttftMs; null when not measured, never 0', async () => {
+    const [full, old] = await list([
+      { ...rec, ttftMs: 100, outputChunks: 9, answerTtftMs: 3000, reasoningTokens: 30, reasoningTokensSource: 'estimate' },
+      { ...rec, id: 'r2', ttftMs: 100, outputChunks: 9 },
+    ])
+    expect(full).toMatchObject({ ttftMs: 100, answerTtftMs: 3000, reasoningTokens: 30, reasoningTokensSource: 'estimate' })
+    expect(old).toMatchObject({ ttftMs: 100, answerTtftMs: null, reasoningTokens: null, reasoningTokensSource: null })
+  })
+  it('a token without report:read is refused (list_requests and get_call)', async () => {
+    const { getCallTool } = await import('./read.js')
+    const noReport = mcpAuthContext({ permissions: ['router:read'] as never })
+    expect(toolAccess(listRequestsTool, noReport).status).toBe('no_permission')
+    expect(toolAccess(getCallTool, noReport).status).toBe('no_permission')
+    expect(toolAccess(getCallTool, mcpAuthContext()).status).toBe('ok')
+  })
+})

@@ -127,6 +127,16 @@ describe('computeExperimentMetrics', () => {
     expect(m.variants[0]!.avgTtftMs).toBe(200);
   });
 
+  it('averages the answer ttft over the records that measured it only (ROUT-1330)', () => {
+    const m = computeExperimentMetrics(experiment(), [
+      record({ ttftMs: 100, answerTtftMs: 1000, latencyMs: 5000 }),
+      record({ ttftMs: 100, answerTtftMs: 3000, latencyMs: 5000 }),
+      record({ ttftMs: 100, latencyMs: 5000 }),
+    ]);
+    expect(m.variants[0]!.avgAnswerTtftMs).toBe(2000);
+    expect(computeExperimentMetrics(experiment(), [record({ ttftMs: 100 })]).variants[0]).not.toHaveProperty('avgAnswerTtftMs');
+  });
+
   it('ignores the ttft an old non-streamed record stored as its whole latency (ROUT-1297)', () => {
     const m = computeExperimentMetrics(experiment(), [
       record({ ttftMs: 100, latencyMs: 1000 }),

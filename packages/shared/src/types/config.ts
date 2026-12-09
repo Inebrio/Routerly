@@ -2628,6 +2628,21 @@ export interface UsageRecord {
    */
   hiddenReasoningTokens?: number;
   /**
+   * Time to the first chunk of the ANSWER (text or tool call), from the provider call start. Streaming only; absent when
+   * the model sent no answer chunk (reasoning only), when not streamed and on records before ROUT-1330. `ttftMs` stays
+   * the first chunk of any kind, so `answerTtftMs - ttftMs` is the time spent reasoning.
+   */
+  answerTtftMs?: number;
+  /** Answer chunks of a streamed call, 0 allowed (reasoning only). Written with `outputChunks`; absent on older records and when not streamed. */
+  answerChunks?: number;
+  /**
+   * Reasoning tokens, a SUBSET of `outputTokens` (never added to it). Absent = not measured, never an invented 0.
+   * `reasoningTokensSource`: `provider` (reported by the provider) or `estimate` (output total split by the share of
+   * reasoning in what was received).
+   */
+  reasoningTokens?: number;
+  reasoningTokensSource?: 'provider' | 'estimate';
+  /**
    * Generation speed: outputTokens / ((latencyMs - ttftMs) / 1000), shared `outputTokensPerSec` (ROUT-1297).
    * Written only when measurable. Records written before 0.6.2 stored (input + output) / latency: never read it,
    * recompute from the raw fields.

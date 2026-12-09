@@ -208,6 +208,8 @@ export interface ExperimentVariantMetrics {
   p95LatencyMs: number;
   /** Average time to first token, over the streamed calls only. Absent when none streamed. */
   avgTtftMs?: number;
+  /** Average time to the first chunk of the answer, over the streamed calls that sent one. Absent when none did. */
+  avgAnswerTtftMs?: number;
   /**
    * Answers the judge scored, `0` when the judge is off. Read from the running
    * tally on the experiment, so unlike every other figure here it covers the

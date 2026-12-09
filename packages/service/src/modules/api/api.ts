@@ -3482,6 +3482,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const clientCalls = filtered.filter(r => r.outcome === 'success' && isCompletionCall(r.callType));
     const latencySamples = clientCalls.map(r => r.latencyMs).filter((n): n is number => typeof n === 'number');
     const ttftSamples = clientCalls.map(streamedTtftMs).filter((n): n is number => typeof n === 'number');
+    // Time to the first chunk of the ANSWER (ROUT-1330): only records that measured it, none inferred from ttftMs.
+    const answerTtftSamples = clientCalls.map(r => r.answerTtftMs).filter((n): n is number => typeof n === 'number');
 
     // Savings layer (T61) — opt-in: the usage page polls this route every 2s and
     // never shows savings, so only the pages that ask pay for the counterfactual.
@@ -3561,6 +3563,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         completionSubscriptionCalls: completionSub.subscriptionCalls, completionSubscriptionOnly: completionSub.subscriptionOnly,
         latencyMedianMs: median(latencySamples), latencyP95Ms: p95(latencySamples),
         ttftMedianMs: median(ttftSamples), ttftP95Ms: p95(ttftSamples), ttftSamples: ttftSamples.length,
+        answerTtftMedianMs: median(answerTtftSamples), answerTtftP95Ms: p95(answerTtftSamples), answerTtftSamples: answerTtftSamples.length,
         cacheSwitch: cacheSwitchSummary(filtered),
       },
       byModel,
