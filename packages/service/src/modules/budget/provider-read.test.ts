@@ -170,7 +170,7 @@ describe('provider readers and poller (ROUT-1362)', () => {
     budgetModule.start!({} as never);
     await vi.advanceTimersByTimeAsync(5_000);
     expect(read).toHaveBeenCalledTimes(1);
-    await budgetModule.stop!({} as never);
+    await budgetModule.stop!();
     await vi.advanceTimersByTimeAsync(600_000);
     expect(read).toHaveBeenCalledTimes(1);
   });
