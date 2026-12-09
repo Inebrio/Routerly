@@ -5,6 +5,7 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
+import { validatePricingSchedule, PRICE_WINDOW_DAYS } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
@@ -410,12 +411,29 @@ const pricingTierSchema = z.object({
   cachePerMillion: z.number().optional(),
 });
 
+const priceWindowSchema = z.object({
+  label: z.string().optional(),
+  days: z.array(z.enum(PRICE_WINDOW_DAYS)).optional(),
+  from: z.string(),
+  to: z.string(),
+  timezone: z.string(),
+  inputPerMillion: z.number(),
+  outputPerMillion: z.number(),
+  cachePerMillion: z.number().optional(),
+  cacheWritePerMillion: z.number().optional(),
+  pricingTiers: z.array(pricingTierSchema).optional(),
+});
+
 const tokenCostSchema = z.object({
   inputPerMillion: z.number(),
   outputPerMillion: z.number(),
   cachePerMillion: z.number().optional(),
   cacheWritePerMillion: z.number().optional(),
   pricingTiers: z.array(pricingTierSchema).optional(),
+  pricingSchedule: z.array(priceWindowSchema).optional(),
+}).superRefine((cost, ctx) => {
+  // The same check as /api/models and the catalog sync (ROUT-1041): a bad window is never stored silently.
+  for (const issue of validatePricingSchedule(cost as Parameters<typeof validatePricingSchedule>[0])) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `${issue.path}: ${issue.message}` });
 });
 
 const instanceSchema = z.object({

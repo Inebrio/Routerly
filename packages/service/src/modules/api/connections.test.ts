@@ -971,6 +971,17 @@ describe('POST /api/instances', () => {
     await app.close()
     expect(res.statusCode).toBe(400)
   })
+  it('keeps a valid price schedule and rejects an invalid one, never dropping it silently (ROUT-1041)', async () => {
+    const window = { label: 'off-peak', from: '16:30', to: '00:30', timezone: 'UTC', inputPerMillion: 0.5, outputPerMillion: 1 }
+    const app = await buildApp()
+    const ok = await app.inject({ method: 'POST', url: '/api/instances', headers: auth('connections:manage'), payload: { ...validBody, cost: { ...validBody.cost, pricingSchedule: [window] } } })
+    const bad = await app.inject({ method: 'POST', url: '/api/instances', headers: auth('connections:manage'), payload: { ...validBody, cost: { ...validBody.cost, pricingSchedule: [{ ...window, timezone: 'Mars/Base' }] } } })
+    await app.close()
+    expect(ok.statusCode).toBe(200)
+    expect(JSON.parse(ok.body).cost.pricingSchedule).toEqual([window])
+    expect(bad.statusCode).toBe(400)
+    expect(bad.body).toContain('cost.pricingSchedule[0].timezone')
+  })
 })
 
 // ─── PATCH /api/instances/:id ─────────────────────────────────────────────────

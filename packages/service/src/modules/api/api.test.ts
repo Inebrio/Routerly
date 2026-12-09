@@ -18179,3 +18179,94 @@ describe('router quotaLastResort (ROUT-1059)', () => {
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })
+
+// ─── Time-of-day price windows (ROUT-1041) ──────────────────────────────────
+
+describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
+  const offPeak = { label: 'off-peak', from: '16:30', to: '00:30', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }
+  const tier = { metric: 'context_tokens', above: 100000, inputPerMillion: 2, outputPerMillion: 4 }
+  const conn = { id: 'c', providerId: 'openai', label: 'G', credentials: {}, endpoint: 'https://api.openai.com/v1', enabled: true }
+  const operator = { ...adminUser, id: 'op-id', email: 'op@example.com', roleId: 'operator' }
+  const viewer = { ...adminUser, id: 'viewer-id', email: 'viewer@example.com', roleId: 'viewer' }
+
+  async function put(payload: Record<string, unknown>, opts: { cost?: Record<string, unknown>; as?: any } = {}) {
+    const user = opts.as ?? adminUser
+    mockVerifyToken.mockReturnValue({ sub: user.id } as any)
+    const inst = { id: 'flash', connectionId: 'c', upstreamModelId: 'flash', contextWindow: 0, cost: opts.cost ?? { inputPerMillion: 0.3, outputPerMillion: 1.2 } }
+    mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [adminUser, operator, viewer] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : [])
+    mockWriteConfig.mockResolvedValue(undefined)
+    mockWriteConfig.mockClear()
+    const app = await buildApp()
+    const res = await app.inject({ method: 'PUT', url: '/api/models/flash', headers: { ...adminAuthHeaders(), 'content-type': 'application/json' }, payload: JSON.stringify(payload) })
+    await app.close()
+    const written = mockWriteConfig.mock.calls.find(c => c[0] === 'instances')?.[1] as Array<{ cost?: Record<string, unknown>; fieldOverrides?: Record<string, boolean> }> | undefined
+    return { res, saved: written?.[0] }
+  }
+
+  it('stores a valid schedule and pins it against the catalog sync', async () => {
+    const { res, saved } = await put({ cost: { pricingSchedule: [offPeak] } })
+    expect(res.statusCode).toBe(200)
+    expect(saved!.cost).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] })
+    expect(saved!.fieldOverrides?.pricingSchedule).toBe(true)
+  })
+
+  it('rejects overlapping windows with validation_failed and the path of the window', async () => {
+    const { res, saved } = await put({ cost: { pricingSchedule: [offPeak, { ...offPeak, label: 'late', from: '23:00', to: '24:00' }] } })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'cost.pricingSchedule[1]' }] })
+    expect(saved).toBeUndefined()
+    const bad = await put({ cost: { pricingSchedule: [{ ...offPeak, to: '25:00' }] } })
+    expect(bad.res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'cost.pricingSchedule[0].to' }] })
+    const notArray = await put({ cost: { pricingSchedule: 'night' } })
+    expect(notArray.res.statusCode).toBe(400)
+  })
+
+  it('needs window tiers when the model has tiers', async () => {
+    const { res } = await put({ cost: { pricingSchedule: [offPeak] } }, { cost: { inputPerMillion: 1, outputPerMillion: 2, pricingTiers: [tier] } })
+    expect(res.statusCode).toBe(400)
+    expect(res.json()).toEqual({
+      error: 'pricing_window_tiers_required',
+      message: 'Price window 1 ("off-peak") needs its own pricingTiers because the model has pricing tiers',
+      fields: [{ path: 'cost.pricingSchedule[0].pricingTiers', message: 'Price window 1 ("off-peak") needs its own pricingTiers because the model has pricing tiers' }],
+    })
+    const ok = await put({ cost: { pricingSchedule: [{ ...offPeak, pricingTiers: [{ ...tier, inputPerMillion: 1, outputPerMillion: 2 }] }] } }, { cost: { inputPerMillion: 1, outputPerMillion: 2, pricingTiers: [tier] } })
+    expect(ok.res.statusCode).toBe(200)
+  })
+
+  it('a partial price keeps the windows; a full price or [] removes them', async () => {
+    const stored = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] }
+    expect((await put({ cost: { outputPerMillion: 1.5 } }, { cost: stored })).saved!.cost).toEqual({ ...stored, outputPerMillion: 1.5 })
+    expect((await put({ cost: { inputPerMillion: 1, outputPerMillion: 2 } }, { cost: stored })).saved!.cost).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+    expect((await put({ cost: { pricingSchedule: [] } }, { cost: stored })).saved!.cost).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2 })
+  })
+
+  it('needs model:write: an operator writes, a viewer gets 403', async () => {
+    expect((await put({ cost: { pricingSchedule: [offPeak] } }, { as: operator })).res.statusCode).toBe(200)
+    const denied = await put({ cost: { pricingSchedule: [offPeak] } }, { as: viewer })
+    expect(denied.res.statusCode).toBe(403)
+    expect(denied.saved).toBeUndefined()
+  })
+
+  it('GET exposes currentPrice with the active window and the next change', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const read = async (iso: string, cost: Record<string, unknown> | undefined) => {
+        vi.setSystemTime(new Date(iso))
+        setupAdminAuth()
+        const inst = { id: 'flash', connectionId: 'c', upstreamModelId: 'flash', contextWindow: 0, ...(cost ? { cost } : {}) }
+        mockReadConfig.mockImplementation(async (t: string) => t === 'users' ? [adminUser] : t === 'instances' ? [inst] : t === 'connections' ? [conn] : [])
+        const app = await buildApp()
+        const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+        await app.close()
+        return res.json().find((m: { id: string }) => m.id === 'flash')
+      }
+      const cost = { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: [offPeak] }
+      expect((await read('2026-12-07T17:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.15, outputPerMillion: 0.6, window: 'off-peak', nextChangeAt: '2026-12-08T00:30:00.000Z' })
+      expect((await read('2026-12-07T12:00:00Z', cost)).currentPrice).toEqual({ inputPerMillion: 0.3, outputPerMillion: 1.2, nextChangeAt: '2026-12-07T16:30:00.000Z' })
+      expect((await read('2026-12-07T12:00:00Z', { inputPerMillion: 1, outputPerMillion: 2 })).currentPrice).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+      expect(await read('2026-12-07T12:00:00Z', undefined)).not.toHaveProperty('currentPrice')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
