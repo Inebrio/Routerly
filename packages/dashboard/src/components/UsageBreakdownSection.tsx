@@ -5,7 +5,7 @@ import { getUsageAggregate, type GetUsageOptions, type Router } from '../api';
 import { Pagination } from './Pagination';
 import { Toggle } from './Toggle';
 import { tokenLabel } from '../utils/tokenLabel';
-import { formatCallCost } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 
 const ROWS_PER_PAGE = 10;
 const VIEWS = ['model', 'token', 'router'] as const satisfies readonly UsageGroupBy[];
@@ -116,7 +116,11 @@ function BreakdownTable({ data, view, comparing, routers, deletedModelIds, page,
   // n/a when no call of the row was measured, "+N n/a" when only some were (the model ranking's reading).
   const tokens = (n: number, f: UsageAggregateFigures) =>
     f.unknownTokenCalls === 0 ? n.toLocaleString() : f.unknownTokenCalls >= f.calls ? na : `${n.toLocaleString()} (+${f.unknownTokenCalls} ${na})`;
-  const cost = (f: UsageAggregateFigures) => f.unpricedCalls === 0 ? formatCallCost(f.cost) : `${formatCallCost(f.cost)} (+${f.unpricedCalls} ${na})`;
+  const cost = (f: UsageAggregateFigures) => (
+    <><CostValue usd={f.cost} subscriptionCalls={f.subscriptionCalls} subscriptionOnly={f.subscriptionOnly} />{f.unpricedCalls > 0 && ` (+${f.unpricedCalls} ${na})`}</>
+  );
+  // Costs that leave out different subscription calls are not a price change: no delta.
+  const costDelta = (r: UsageAggregateRow) => r.subscriptionCalls > 0 || (r.previous?.subscriptionCalls ?? 0) > 0 ? null : delta(r.cost, r.previous?.cost);
   const delta = (cur: number | null, prev: number | null | undefined) => {
     if (!comparing || cur === null) return null;
     const c = prev === undefined ? null : change(cur, prev);
@@ -152,7 +156,7 @@ function BreakdownTable({ data, view, comparing, routers, deletedModelIds, page,
                 <td style={{ ...right, color: r.errors > 0 ? 'var(--danger)' : 'inherit' }}>{r.errors.toLocaleString()}{delta(r.errors, p?.errors)}</td>
                 <td style={right}>{tokens(r.inputTokens, r)}{delta(r.unknownTokenCalls >= r.calls ? null : r.inputTokens, noTokens(p) === null ? null : p?.inputTokens)}</td>
                 <td style={right}>{tokens(r.outputTokens, r)}{delta(r.unknownTokenCalls >= r.calls ? null : r.outputTokens, noTokens(p) === null ? null : p?.outputTokens)}</td>
-                <td style={right} className="mono">{cost(r)}{delta(r.cost, p?.cost)}</td>
+                <td style={right} className="mono">{cost(r)}{costDelta(r)}</td>
               </tr>
             );
           })}

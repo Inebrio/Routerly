@@ -127,7 +127,7 @@ under a value is its distance from the best arm.
 | **Errors** | Failed calls, with the rate |
 | **Tokens in / out** | Prompt and completion tokens the variant consumed |
 | **Cost** | USD across those calls |
-| **Cost / call** | Average per call |
+| **Cost / call** | Average per call. **—** for a variant with calls included in a subscription: it is never the best value and never the reference of a gap. **Cost** reads **Included in the subscription** or **the amount + subscription** |
 | **Avg latency** | Mean end-to-end latency |
 | **p95** | 95th percentile latency |
 | **TTFT** | Mean time to first token on streamed calls, blank if none were streamed |

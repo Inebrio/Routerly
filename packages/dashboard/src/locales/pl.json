@@ -4458,8 +4458,7 @@
         "totalLatencyHint": "Od nadejścia żądania do zakończenia odpowiedzi: routing, optimizer, compactor i provider.",
         "requestTotal": "Suma żądania",
         "requestTotalHint": "Każde wywołanie żądania: obsłużone wywołanie, nieudane próby, routing, compaction i guardrail. Subskrypcja dodaje limit, nie dolary.",
-        "callCost": "Koszt tego wywołania",
-        "subscriptionPlus": "{{amount}} plus limit subskrypcji"
+        "callCost": "Koszt tego wywołania"
       },
       "request": {
         "stream": "Strumieniowanie"
@@ -4502,7 +4501,6 @@
         "none": "Brak optymalizacji dla tego żądania."
       },
       "cost": {
-        "subscription": "Subskrypcja",
         "call": "Wywołanie modelu",
         "routing": "Wywołania routingu ({{count}})",
         "partial": {

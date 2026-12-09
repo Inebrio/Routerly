@@ -4457,8 +4457,7 @@
         "totalLatencyHint": "De la sosirea cererii până la sfârșitul răspunsului: rutare, optimizatori, compactor și provider.",
         "requestTotal": "Total cerere",
         "requestTotalHint": "Fiecare apel al cererii: apelul servit, încercările eșuate, rutarea, compactarea și guardrail. Un abonament adaugă cotă, nu dolari.",
-        "callCost": "Costul acestui apel",
-        "subscriptionPlus": "{{amount}} plus cota abonamentului"
+        "callCost": "Costul acestui apel"
       },
       "request": {
         "stream": "Streaming"
@@ -4501,7 +4500,6 @@
         "none": "Nicio optimizare pentru această cerere."
       },
       "cost": {
-        "subscription": "Abonament",
         "call": "Apel model",
         "routing": "Apeluri de rutare ({{count}})",
         "partial": {

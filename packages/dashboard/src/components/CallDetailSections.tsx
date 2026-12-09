@@ -21,6 +21,7 @@ import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyWord, traceWord } from '../utils/traceWords';
 import { tokenLabel } from '../utils/tokenLabel';
 import { formatCallCost, formatDuration, formatTokens } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 import { useRowLink } from '../hooks/useRowLink';
 
 const n = (v: number | null | undefined): string => (v == null ? '' : v.toLocaleString());
@@ -422,10 +423,10 @@ export function CostSection({ s, record }: { s: CallSummary; record: UsageRecord
     if (c.billing === 'subscription') {
       call = (
         <span data-testid="summary-quota">
-          {t('usage.detail.cost.subscription')} · {c.quota && c.quota.length > 0 ? quotaText(t, c.quota) : <Unavailable code="quota_not_reported" />}
+          <CostValue usd={c.costUsd} billing="subscription" /> · {c.quota && c.quota.length > 0 ? quotaText(t, c.quota) : <Unavailable code="quota_not_reported" />}
         </span>
       );
-    } else if (c.costUsd != null) call = formatCallCost(c.costUsd);
+    } else if (c.costUsd != null) call = <CostValue usd={c.costUsd} />;
     else call = <Unavailable code={notCalled ? 'not_called' : record.tokensUnknown ? 'tokens_unknown' : 'cost_unknown'} />;
     items.push([t('usage.detail.cost.call'), <Metric name="cost.call">{call}</Metric>]);
   }

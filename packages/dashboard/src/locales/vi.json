@@ -4456,8 +4456,7 @@
         "totalLatencyHint": "Từ khi yêu cầu đến khi câu trả lời kết thúc: router, optimizer, compactor và provider.",
         "requestTotal": "Tổng cho yêu cầu",
         "requestTotalHint": "Mỗi lần gọi trong yêu cầu: cuộc gọi được phục vụ, lần thử thất bại, router, compactor và guardrail. Gói đăng ký thêm quota, không phải tiền.",
-        "callCost": "Chi phí cuộc gọi này",
-        "subscriptionPlus": "{{amount}} cộng hạn mức đăng ký"
+        "callCost": "Chi phí cuộc gọi này"
       },
       "request": {
         "stream": "Phát trực tiếp"
@@ -4500,7 +4499,6 @@
         "none": "Không có tối ưu nào cho yêu cầu này."
       },
       "cost": {
-        "subscription": "Đăng ký",
         "call": "Cuộc gọi model",
         "routing": "Cuộc gọi routing ({{count}})",
         "partial": {

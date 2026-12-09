@@ -17,7 +17,7 @@ The top row shows aggregated totals for the selected filter set:
 
 | Card | Description |
 |------|-------------|
-| **Total cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail calls and to the per-model Cost column. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
+| **Total cost** | USD cost of all successful calls in the period. It reads **—** when none of those calls has a known price (for example a model with no price set, or passthrough traffic): an unknown cost is never shown as `$0`. When only some calls are priced the card shows their sum and says how many calls without a price it leaves out. The same rule applies to the cost under Completion, Router and Guardrail calls and to the per-model Cost column. Calls included in a subscription are never priced as `$0`: a total where every call is included reads **Included in the subscription**, and a mixed total reads **the amount + subscription** (hover to see how many calls the plan covers). The card then says how many calls are included and draws no saving, because the comparison prices every call while the real cost leaves the included ones out. When routing came out ahead, a bar draws the counterfactual bill to scale: the coloured part is what was paid, the gap is what routing saved, and the caption names the model it is compared against. A saving of zero or less gets no bar. |
 | **Tokens** | Tokens in and out for the period, in compact form (`1.2k`, `4.3M`), split to scale by a bar. The caption breaks it into in and out; a second line gives the prompt cache: tokens read, written and not cached, `n/a` for a value no call reported, and how many calls carry no cache data (the line is absent when the period has no answered call). When optimizers cut tokens, their measured total is the next line (followed by `N cut by the compactor` when the compactor removed tokens too, counted separately); otherwise it is the estimated difference against always using the comparison model. |
 | **Total calls** | All usage records (completion + routing + guardrail + blocked) |
 | **Completion calls** | Main model inference calls, with their total cost |
@@ -120,8 +120,8 @@ Below the summary cards, a table ranks all models that received traffic in the s
 | **P95 latency** | 95th-percentile response time |
 | **Input tokens** | Total input tokens consumed |
 | **Output tokens** | Total output tokens produced |
-| **Cost / 1K** | Average cost per 1,000 tokens |
-| **Cost (USD)** | Total spend for this model in the period |
+| **Cost / 1K** | Average cost per 1,000 tokens. **—** for a model with calls included in a subscription: a cost that leaves calls out cannot be divided by all the tokens, so such a model never takes the star |
+| **Cost (USD)** | Total spend for this model in the period. Sorting by cost puts a subscription-only or unknown cost last, in both directions |
 
 A star marks the model with the best cost-performance ratio based on your own
 traffic. Every column header sorts. The table respects all active filters.

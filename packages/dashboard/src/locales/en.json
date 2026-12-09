@@ -4456,8 +4456,7 @@
         "totalLatencyHint": "From the arrival of the request to the end of the answer: routing, optimizers, compactor and provider.",
         "requestTotal": "Request total",
         "requestTotalHint": "Every call of the request: the served call, failed attempts, routing, compaction and guardrail. A subscription adds quota, not dollars.",
-        "callCost": "Cost of this call",
-        "subscriptionPlus": "{{amount}} plus subscription quota"
+        "callCost": "Cost of this call"
       },
       "request": {
         "stream": "Streaming"
@@ -4500,7 +4499,6 @@
         "none": "No optimization on this request."
       },
       "cost": {
-        "subscription": "Subscription",
         "call": "Model call",
         "routing": "Routing calls ({{count}})",
         "partial": {

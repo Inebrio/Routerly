@@ -4456,8 +4456,7 @@
         "totalLatencyHint": "Mula sa pagdating ng request hanggang sa pagtatapos ng sagot: routing, optimizers, compactor at provider.",
         "requestTotal": "Kabuuan ng request",
         "requestTotalHint": "Bawat tawag sa request: ang na-serve na tawag, nabigong pagtatangka, routing, compaction at guardrail. Ang subscription ay nagdaragdag ng quota, hindi ng dolyar.",
-        "callCost": "Gastos ng tawag na ito",
-        "subscriptionPlus": "{{amount}} at quota ng subscription"
+        "callCost": "Gastos ng tawag na ito"
       },
       "request": {
         "stream": "Streaming"
@@ -4500,7 +4499,6 @@
         "none": "Walang pag-optimize sa request na ito."
       },
       "cost": {
-        "subscription": "Subscription",
         "call": "Tawag sa modelo",
         "routing": "Mga tawag sa ruta ({{count}})",
         "partial": {

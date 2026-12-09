@@ -4456,8 +4456,7 @@
         "totalLatencyHint": "ตั้งแต่การมาถึงของคำขอจนถึงการตอบสุดท้าย: routing, optimizer, compactor และผู้ให้บริการ",
         "requestTotal": "รวมของคำขอ",
         "requestTotalHint": "ทุกครั้งที่เรียกคำขอ: การเรียกที่สำเร็จ ความพยายามที่ล้มเหลว routing การ compaction และ guardrail. การสมัครสมาชิกเพิ่มโควต้า ไม่ได้เพิ่มยอดเงิน",
-        "callCost": "ค่าใช้จ่ายของการเรียกนี้",
-        "subscriptionPlus": "{{amount}} บวกโควตาการสมัครสมาชิก"
+        "callCost": "ค่าใช้จ่ายของการเรียกนี้"
       },
       "request": {
         "stream": "สตรีม"
@@ -4500,7 +4499,6 @@
         "none": "ไม่มีการปรับแต่งในคำขอนี้"
       },
       "cost": {
-        "subscription": "การสมัครสมาชิก",
         "call": "การเรียกโมเดล",
         "routing": "การเรียก routing ({{count}})",
         "partial": {

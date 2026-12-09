@@ -4456,8 +4456,7 @@
         "totalLatencyHint": "A kérés beérkezésétől a válasz végéig: routing, optimizers, compactor és provider.",
         "requestTotal": "Kérés összesen",
         "requestTotalHint": "A kérés minden hívása: a kiszolgált hívás, sikertelen kísérletek, routing, compaction és guardrail. Az előfizetés kvótát ad hozzá, nem dollárt.",
-        "callCost": "Ennek a hívásnak a költsége",
-        "subscriptionPlus": "{{amount}} plusz az előfizetés kvótája"
+        "callCost": "Ennek a hívásnak a költsége"
       },
       "request": {
         "stream": "Streamelés"
@@ -4500,7 +4499,6 @@
         "none": "Ezen a kérésen nincs optimalizálás."
       },
       "cost": {
-        "subscription": "Előfizetés",
         "call": "Modellhívás",
         "routing": "Routing-hívások ({{count}})",
         "partial": {

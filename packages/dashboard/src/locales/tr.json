@@ -4456,8 +4456,7 @@
         "totalLatencyHint": "İsteğin gelmesinden yanıtın bitimine kadar: routing, optimizers, compactor ve provider.",
         "requestTotal": "İstek toplamı",
         "requestTotalHint": "İsteğin her çağrısı: servis edilen çağrı, başarısız denemeler, routing, compaction ve guardrail. Abonelik dolar değil, kota ekler.",
-        "callCost": "Bu çağrının maliyeti",
-        "subscriptionPlus": "{{amount}} artı abonelik kotası"
+        "callCost": "Bu çağrının maliyeti"
       },
       "request": {
         "stream": "Akış"
@@ -4500,7 +4499,6 @@
         "none": "Bu istekte optimizasyon yok."
       },
       "cost": {
-        "subscription": "Abonelik",
         "call": "Model çağrısı",
         "routing": "Routing çağrıları ({{count}})",
         "partial": {

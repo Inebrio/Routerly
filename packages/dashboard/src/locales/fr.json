@@ -4457,8 +4457,7 @@
         "totalLatencyHint": "Depuis l'arrivée de la requête jusqu'à la fin de la réponse : routage, optimiseurs, compacteur et fournisseur.",
         "requestTotal": "Total de la requête",
         "requestTotalHint": "Chaque appel de la requête : l'appel servi, les tentatives échouées, le routage, la compaction et les garde-fous. Un abonnement ajoute du quota, pas des dollars.",
-        "callCost": "Coût de cet appel",
-        "subscriptionPlus": "{{amount}} plus le quota de l'abonnement"
+        "callCost": "Coût de cet appel"
       },
       "request": {
         "stream": "Streaming"
@@ -4501,7 +4500,6 @@
         "none": "Aucune optimisation sur cette requête."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Appel du modèle",
         "routing": "Appels de routage ({{count}})",
         "partial": {

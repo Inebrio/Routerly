@@ -220,3 +220,30 @@ describe('ExperimentMetricsTab', () => {
     expect(mockGetMetrics).not.toHaveBeenCalled();
   });
 });
+
+describe('ExperimentMetricsTab — subscription (ROUT-1352)', () => {
+  it('a variant with subscription calls shows the label or "+ subscription", no average and is never the cheapest', async () => {
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [
+        { ...metrics.variants[0]!, cost: 0, subscriptionCalls: 60, subscriptionOnly: true },
+        { ...metrics.variants[1]!, subscriptionCalls: 0, subscriptionOnly: false },
+      ],
+    });
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(screen.getByText('120 calls measured')).toBeInTheDocument());
+    const rows = [...document.querySelectorAll('tbody tr')];
+    expect(rows[0]!.textContent).toContain('Included in the subscription');
+    expect(rows[0]!.textContent).not.toContain('$0');
+    // Only one variant is comparable on cost: no winner, no cost gap
+    expect(rows[1]!.textContent).not.toContain('+400%');
+    mockGetMetrics.mockResolvedValue({
+      ...metrics,
+      variants: [{ ...metrics.variants[0]!, subscriptionCalls: 20, subscriptionOnly: false }, { ...metrics.variants[1]!, subscriptionCalls: 0, subscriptionOnly: false }],
+    });
+    document.body.innerHTML = '';
+    render(<ExperimentMetricsTab />);
+    await waitFor(() => expect(document.querySelectorAll('tbody tr').length).toBe(2));
+    expect(document.querySelectorAll('tbody tr')[0]!.textContent).toContain('$0.60 + subscription');
+  });
+});
