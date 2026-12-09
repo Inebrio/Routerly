@@ -49,7 +49,7 @@ describe('cheapest: quota models are compared at an equivalent price (ROUT-1061)
     expect(row('claude-sonnet-x').point).toBeCloseTo(0.02, 5);
     expect(row('claude-sonnet-x').detail).toEqual({ costFrom: 'quotaCost', pricePerMillion: 100 });
     expect(row('deepseek')).toMatchObject({ point: 1 });
-    expect(row('deepseek').detail).toBeUndefined();
+    expect(row('deepseek').detail).toEqual({ pricePerMillion: 2 });
   });
 
   it('without quotaCost the public list price applies, never the 0 of the subscription entry', async () => {
@@ -72,7 +72,7 @@ describe('cheapest: quota models are compared at an equivalent price (ROUT-1061)
     });
     expect(first).toBe('claude-sonnet-x');
     expect(row('claude-sonnet-x')).toMatchObject({ point: 1 });
-    expect(row('claude-sonnet-x').detail).toBeUndefined();
+    expect(row('claude-sonnet-x').detail).toEqual({ pricePerMillion: 0 });
   });
 
   it('an unpriceable quota model is neutral and flagged, not free', async () => {
