@@ -567,3 +567,26 @@ describe('inertia card (ROUT-1263)', () => {
     ]);
   });
 });
+
+describe('policy order buttons', () => {
+  const three = () => [ctx({ a: 1 }), { internalId: mkPolicyId(), type: 'health', enabled: true } as PolicyItem, { internalId: mkPolicyId(), type: 'cheapest', enabled: true } as PolicyItem];
+
+  it('moves a policy down and up with the same result as moveItem; ends are disabled', () => {
+    const initial = three();
+    render(<Harness initial={initial} />);
+    const down = screen.getAllByRole('button', { name: /move .*down/i });
+    const up = screen.getAllByRole('button', { name: /move .*up/i });
+    expect(up[0]).toBeDisabled();
+    expect(down[2]).toBeDisabled();
+    fireEvent.click(down[0]!);
+    expect(latest.map(p => p.type)).toEqual(['health', 'context', 'cheapest']);
+    expect(latest[1]!.config).toEqual({ a: 1 });
+    fireEvent.click(screen.getAllByRole('button', { name: /move .*up/i })[1]!);
+    expect(latest.map(p => p.type)).toEqual(['context', 'health', 'cheapest']);
+  });
+
+  it('disables the buttons when read-only', () => {
+    render(<ReadOnlyFieldset readOnly><Harness initial={three()} /></ReadOnlyFieldset>);
+    screen.getAllByRole('button', { name: /move .*(up|down)/i }).forEach(b => expect(b).toBeDisabled());
+  });
+});
