@@ -3714,6 +3714,13 @@
         "created": "Oluşturuldu",
         "lastUsed": "Son kullanım"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Jetona geri dön",
+      "title": "Yeni deney tokeni",
+      "subtitle": "Tam jeton yalnızca oluşturulduktan sonra bir kez gösterilir — güvenli bir şekilde saklayın.",
+      "createButton": "Jeton oluştur",
+      "done": "Bitti"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Sıfırlanma",
       "retryAfter": "İstemciye gönderilen Retry-After: {{seconds}} sn",
       "clientMessage": "İstemciye mesaj"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Token değeri",
+    "generate": "Otomatik oluştur",
+    "manual": "Bir değer gir",
+    "label": "Değer",
+    "hint": "{{prefix}} ile başlar, ardından en az {{min}} karakter gelir. Açığa çıktığı için iptal edilen bir değeri yeniden kullanmayın.",
+    "show": "Değeri göster",
+    "hide": "Değeri gizle",
+    "issues": {
+      "token_invalid_chars": "Yalnızca harf, rakam, \"_\" ve \"-\" kullanın: boşluk veya başka simge olmasın.",
+      "token_prefix_required": "Değer \"{{prefix}}\" ile başlamalıdır.",
+      "token_prefix_reserved": "Bu önek başka kimlik bilgilerine ayrılmıştır ({{prefixes}}).",
+      "token_too_short": "Çok kısa: \"{{prefix}}\" sonrasında en az {{min}} karakter gerekir.",
+      "token_too_long": "Çok uzun: toplamda en fazla {{max}} karakter.",
+      "token_weak": "Çok tahmin edilebilir: en az {{distinct}} farklı karakter kullanın, art arda {{run}} aynı veya ardışık karakter olmasın ve değer rastgele olsun.",
+      "token_taken": "Bu değer zaten kullanılıyor. Başka bir değer seçin.",
+      "validation_failed": "Değer geçerli değil. Kontrol edip yeniden deneyin."
     }
   }
 }

@@ -3753,6 +3753,13 @@
         "created": "Creato",
         "lastUsed": "Ultimo utilizzo"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Torna ai token",
+      "title": "Nuovo token dell'esperimento",
+      "subtitle": "Il token completo viene mostrato solo una volta dopo la creazione — conservalo in un luogo sicuro.",
+      "createButton": "Crea token",
+      "done": "Fatto"
     }
   },
   "overview": {
@@ -6040,6 +6047,25 @@
       "resetsAt": "Ripristino",
       "retryAfter": "Retry-After inviato al client: {{seconds}} s",
       "clientMessage": "Messaggio al client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Valore del token",
+    "generate": "Genera automaticamente",
+    "manual": "Inserisci un valore",
+    "label": "Valore",
+    "hint": "Inizia con {{prefix}}, almeno {{min}} caratteri dopo il prefisso. Non riusare un valore revocato perché esposto.",
+    "show": "Mostra valore",
+    "hide": "Nascondi valore",
+    "issues": {
+      "token_invalid_chars": "Usa solo lettere, cifre, \"_\" e \"-\": niente spazi né altri simboli.",
+      "token_prefix_required": "Il valore deve iniziare con \"{{prefix}}\".",
+      "token_prefix_reserved": "Questo prefisso è riservato ad altre credenziali ({{prefixes}}).",
+      "token_too_short": "Troppo corto: servono almeno {{min}} caratteri dopo \"{{prefix}}\".",
+      "token_too_long": "Troppo lungo: al massimo {{max}} caratteri in tutto.",
+      "token_weak": "Troppo prevedibile: usa almeno {{distinct}} caratteri diversi, niente {{run}} caratteri uguali o consecutivi di fila e un valore casuale.",
+      "token_taken": "Questo valore è già in uso. Scegline un altro.",
+      "validation_failed": "Il valore non è valido. Controllalo e riprova."
     }
   }
 }

@@ -3714,6 +3714,13 @@
         "created": "Oprettet",
         "lastUsed": "Sidst brugt"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Tilbage til tokens",
+      "title": "Nyt eksperimenttoken",
+      "subtitle": "Det fulde token vises kun én gang efter oprettelse — opbevar det sikkert.",
+      "createButton": "Opret token",
+      "done": "Færdig"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Nulstilles kl.",
       "retryAfter": "Retry-After sendt til klienten: {{seconds}} s",
       "clientMessage": "Besked til klienten"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Tokenværdi",
+    "generate": "Generér automatisk",
+    "manual": "Indtast en værdi",
+    "label": "Værdi",
+    "hint": "Starter med {{prefix}}, derefter mindst {{min}} tegn. Genbrug ikke en værdi, der er tilbagekaldt, fordi den blev afsløret.",
+    "show": "Vis værdi",
+    "hide": "Skjul værdi",
+    "issues": {
+      "token_invalid_chars": "Brug kun bogstaver, cifre, \"_\" og \"-\": ingen mellemrum eller andre symboler.",
+      "token_prefix_required": "Værdien skal starte med \"{{prefix}}\".",
+      "token_prefix_reserved": "Dette præfiks er reserveret til andre legitimationsoplysninger ({{prefixes}}).",
+      "token_too_short": "For kort: der skal mindst {{min}} tegn efter \"{{prefix}}\".",
+      "token_too_long": "For lang: højst {{max}} tegn i alt.",
+      "token_weak": "For forudsigelig: brug mindst {{distinct}} forskellige tegn, ingen {{run}} ens eller fortløbende tegn i træk og en tilfældig værdi.",
+      "token_taken": "Denne værdi er allerede i brug. Vælg en anden.",
+      "validation_failed": "Værdien er ugyldig. Tjek den, og prøv igen."
     }
   }
 }

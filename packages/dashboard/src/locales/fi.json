@@ -3714,6 +3714,13 @@
         "created": "Luotu",
         "lastUsed": "Viimeksi käytetty"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Takaisin tokeneihin",
+      "title": "Uusi kokeilun tunnus",
+      "subtitle": "Koko token näytetään vain kerran luonnin jälkeen — säilytä se turvallisesti.",
+      "createButton": "Luo token",
+      "done": "Valmis"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Nollautuu klo",
       "retryAfter": "Asiakkaalle lähetetty Retry-After: {{seconds}} s",
       "clientMessage": "Viesti asiakkaalle"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Tunnuksen arvo",
+    "generate": "Luo automaattisesti",
+    "manual": "Syötä arvo",
+    "label": "Arvo",
+    "hint": "Alkaa {{prefix}}, jonka jälkeen vähintään {{min}} merkkiä. Älä käytä uudelleen arvoa, joka on peruttu paljastumisen vuoksi.",
+    "show": "Näytä arvo",
+    "hide": "Piilota arvo",
+    "issues": {
+      "token_invalid_chars": "Käytä vain kirjaimia, numeroita, \"_\" ja \"-\": ei välilyöntejä tai muita merkkejä.",
+      "token_prefix_required": "Arvon on alettava \"{{prefix}}\".",
+      "token_prefix_reserved": "Tämä etuliite on varattu muille tunnistetiedoille ({{prefixes}}).",
+      "token_too_short": "Liian lyhyt: \"{{prefix}}\" jälkeen tarvitaan vähintään {{min}} merkkiä.",
+      "token_too_long": "Liian pitkä: enintään {{max}} merkkiä yhteensä.",
+      "token_weak": "Liian ennustettava: käytä vähintään {{distinct}} eri merkkiä, ei {{run}} samaa tai peräkkäistä merkkiä putkeen, ja satunnaista arvoa.",
+      "token_taken": "Tämä arvo on jo käytössä. Valitse toinen.",
+      "validation_failed": "Arvo ei kelpaa. Tarkista se ja yritä uudelleen."
     }
   }
 }

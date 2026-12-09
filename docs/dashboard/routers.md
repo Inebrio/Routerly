@@ -510,17 +510,21 @@ Manage Bearer tokens for this router.
 
 ### Creating a token
 
-1. Click **+ New token**
-2. Enter a **Name** (e.g. `production`, `staging`, `ci`)
-3. Optionally add **Scopes**: free-form scopes (e.g. `batch`, `internal`)
+1. Click **+ New token**: the form opens on its own page
+2. Choose the **Token value**: **Generate automatically** (the default, Routerly picks a random value) or **Enter a value** (see below)
+3. Optionally add **Labels** (e.g. `production`, `staging`, `ci`)
+4. Optionally add **Scopes**: free-form scopes (e.g. `batch`, `internal`)
    stored with the token for your own bookkeeping. Routerly does not
    interpret them. The [MCP server](../concepts/mcp.md) uses personal MCP
    tokens, not these scopes.
-4. Optionally add **Tags** — key-value metadata (e.g., `environment: production`, `team: backend`). Tags are included in every usage record created with this token, enabling filtering and analysis by custom dimensions.
-5. Optionally configure per-token limits (metric, limit value, window type, mode)
-6. Click **Create**
+5. Optionally add **Tags** — key-value metadata (e.g., `environment: production`, `team: backend`). Tags are included in every usage record created with this token, enabling filtering and analysis by custom dimensions.
+6. Click **Create token**
 
-The token value (`sk-rt-…`) is shown **once**. Copy it immediately.
+The token value (`sk-rt-…`) is shown **once**. Copy it immediately. Per-token limits are set afterwards, from the token's own page.
+
+**Enter a value** shows a hidden field with a show/hide button. The value is checked as you type with the same rule the service applies (`routerTokenIssue` in `shared`): it must start with `sk-rt-`, may not start with the prefix of another credential (`sk-rt-mcp-`, `sk-rt-api-`, `sk-rt-mcpgw-`, `sk-rt-int-`), may contain only letters, digits, `_` and `-`, needs at least 32 characters after the prefix and at most 128 in all, and must not be predictable (at least 10 different characters, no run of 6 equal or consecutive characters, enough randomness). Spaces around the value are removed. The first rule the value breaks is shown under the field in your language and **Create token** stays disabled until the value is valid; an empty field shows no error. A value already held by another router or experiment token is refused when you click **Create token**: the message appears under the field and everything you typed stays in place. Do not reuse a value that was revoked because it was exposed. Switching back to **Generate automatically** keeps the typed value on screen but does not send it.
+
+Creating a token needs `token:write` or `router:write` (admin, operator). Without them the **+ New token** button is not shown; opening the page directly shows it read-only with a note naming the permission and no **Create token** button, and a refusal from the service (permissions changed since login) is shown with the same note. The API equivalent is the optional `token` field of `POST /api/routers/:id/tokens` (and `POST /api/experiments/:id/tokens`).
 
 ### Per-token limits
 

@@ -3714,6 +3714,13 @@
         "created": "Dibuat",
         "lastUsed": "Terakhir digunakan"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Kembali ke token",
+      "title": "Token eksperimen baru",
+      "subtitle": "Token lengkap ditampilkan hanya sekali setelah pembuatan — simpan dengan aman.",
+      "createButton": "Buat token",
+      "done": "Selesai"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Direset pada",
       "retryAfter": "Retry-After yang dikirim ke klien: {{seconds}} dtk",
       "clientMessage": "Pesan ke klien"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Nilai token",
+    "generate": "Buat otomatis",
+    "manual": "Masukkan nilai",
+    "label": "Nilai",
+    "hint": "Diawali {{prefix}}, lalu minimal {{min}} karakter. Jangan gunakan lagi nilai yang dicabut karena bocor.",
+    "show": "Tampilkan nilai",
+    "hide": "Sembunyikan nilai",
+    "issues": {
+      "token_invalid_chars": "Gunakan hanya huruf, angka, \"_\" dan \"-\": tanpa spasi atau simbol lain.",
+      "token_prefix_required": "Nilai harus diawali \"{{prefix}}\".",
+      "token_prefix_reserved": "Awalan ini dicadangkan untuk kredensial lain ({{prefixes}}).",
+      "token_too_short": "Terlalu pendek: perlu minimal {{min}} karakter setelah \"{{prefix}}\".",
+      "token_too_long": "Terlalu panjang: maksimal {{max}} karakter secara keseluruhan.",
+      "token_weak": "Terlalu mudah ditebak: gunakan minimal {{distinct}} karakter berbeda, tanpa {{run}} karakter sama atau berurutan berturut-turut, dan nilai acak.",
+      "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
+      "validation_failed": "Nilai tidak valid. Periksa lalu coba lagi."
     }
   }
 }

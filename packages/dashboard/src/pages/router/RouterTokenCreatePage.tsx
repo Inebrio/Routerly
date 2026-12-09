@@ -5,14 +5,17 @@ import { Copy, Check, ArrowLeft, Plus, X } from 'lucide-react';
 import { createRouterToken } from '../../api';
 import { useRouter } from './RouterLayout';
 import { writeToClipboard } from '../../utils/clipboard';
-import { LabelInput } from './RouterTokenTab'; // Will be exported next
+import { LabelInput } from './RouterTokenTab';
+import { useAuth } from '../../AuthContext';
+import { RouterTokenValueField, routerTokenValueBlocks, routerTokenSubmitError, type RouterTokenMode } from '../../components/RouterTokenValueField';
 
 export function RouterTokenCreatePage() {
   const { t } = useTranslation();
   const { id: routerId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { router, setRouter } = useRouter();
-  if (!router) return null;
+  const { can } = useAuth();
+  const canWrite = can('token:write') || can('router:write');
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
@@ -27,6 +30,11 @@ export function RouterTokenCreatePage() {
   const [newTagKey, setNewTagKey] = useState('');
   const [newTagVal, setNewTagVal] = useState('');
   const [revealedToken, setRevealedToken] = useState<string | null>(null);
+  const [mode, setMode] = useState<RouterTokenMode>('generate');
+  const [value, setValue] = useState('');
+  const [valueErr, setValueErr] = useState<string | undefined>();
+
+  if (!router) return null;
 
   const allLabels = Array.from(new Set((router.tokens || []).flatMap(t => t.labels || []))).sort();
   const allScopes = Array.from(new Set((router.tokens || []).flatMap(t => t.scopes || []))).sort();
@@ -42,13 +50,17 @@ export function RouterTokenCreatePage() {
   }
 
   async function handleCreate(e: React.FormEvent) {
-    e.preventDefault(); setErr(''); setLoading(true);
-    if (!routerId) return;
+    e.preventDefault();
+    if (!routerId || routerTokenValueBlocks(mode, value)) return;
+    setErr(''); setValueErr(undefined); setLoading(true);
     try {
-      const result = await createRouterToken(routerId, createLabels, Object.keys(createTags).length ? createTags : undefined, createScopes.length ? createScopes : undefined);
+      const result = await createRouterToken(routerId, createLabels, Object.keys(createTags).length ? createTags : undefined, createScopes.length ? createScopes : undefined, mode === 'manual' ? value.trim() : undefined);
       setRouter(p => p ? { ...p, tokens: [...(p.tokens || []), result.tokenInfo] } : p);
       setRevealedToken(result.token);
-    } catch (e) { setErr(e instanceof Error ? e.message : t('routers.token.create.errors.createFailed')); }
+    } catch (e) {
+      const where = routerTokenSubmitError(t, e, 'token:write', t('routers.token.create.errors.createFailed'));
+      setValueErr(where.field); setErr(where.form ?? '');
+    }
     finally { setLoading(false); }
   }
 
@@ -94,7 +106,12 @@ export function RouterTokenCreatePage() {
           </>
         ) : (
           <form onSubmit={handleCreate}>
-            {err && <div className="form-error" style={{ marginBottom: 16 }}>{err}</div>}
+            {!canWrite && <div className="form-note" role="note">{t('common.readOnlyNotice', { permission: 'token:write' })}</div>}
+            {err && <div className="form-error" role="alert" style={{ marginBottom: 16 }}>{err}</div>}
+            <fieldset className="form-lock" disabled={!canWrite}>
+
+            <RouterTokenValueField mode={mode} onModeChange={setMode} value={value}
+              onChange={v => { setValue(v); setValueErr(undefined); }} serverError={valueErr} />
 
             <div className="form-group">
               <label className="form-label">
@@ -143,10 +160,13 @@ export function RouterTokenCreatePage() {
               </div>
             </div>
 
+            </fieldset>
             <div style={{ display: 'flex', gap: 10, marginTop: 28 }}>
-              <button type="submit" className="btn btn-primary" disabled={loading}>
-                {loading ? <span className="spinner" /> : t('routers.token.create.createButton')}
-              </button>
+              {canWrite && (
+                <button type="submit" className="btn btn-primary" disabled={loading || routerTokenValueBlocks(mode, value)}>
+                  {loading ? <span className="spinner" /> : t('routers.token.create.createButton')}
+                </button>
+              )}
               <button type="button" className="btn btn-secondary" onClick={goBack} disabled={loading}>
                 {t('routers.token.create.cancel')}
               </button>

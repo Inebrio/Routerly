@@ -3716,6 +3716,13 @@
         "created": "Utworzono",
         "lastUsed": "Ostatnio używany"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Powrót do tokenów",
+      "title": "Nowy token eksperymentu",
+      "subtitle": "Pełny token jest pokazywany tylko raz po utworzeniu - przechowuj go bezpiecznie.",
+      "createButton": "Utwórz token",
+      "done": "Gotowe"
     }
   },
   "overview": {
@@ -6004,6 +6011,25 @@
       "resetsAt": "Reset o",
       "retryAfter": "Retry-After wysłany do klienta: {{seconds}} s",
       "clientMessage": "Wiadomość do klienta"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Wartość tokenu",
+    "generate": "Wygeneruj automatycznie",
+    "manual": "Wpisz wartość",
+    "label": "Wartość",
+    "hint": "Zaczyna się od {{prefix}}, potem co najmniej {{min}} znaków. Nie używaj ponownie wartości unieważnionej z powodu ujawnienia.",
+    "show": "Pokaż wartość",
+    "hide": "Ukryj wartość",
+    "issues": {
+      "token_invalid_chars": "Używaj tylko liter, cyfr, \"_\" i \"-\": bez spacji i innych symboli.",
+      "token_prefix_required": "Wartość musi zaczynać się od \"{{prefix}}\".",
+      "token_prefix_reserved": "Ten prefiks jest zarezerwowany dla innych danych uwierzytelniających ({{prefixes}}).",
+      "token_too_short": "Za krótka: po \"{{prefix}}\" potrzeba co najmniej {{min}} znaków.",
+      "token_too_long": "Za długa: łącznie najwyżej {{max}} znaków.",
+      "token_weak": "Zbyt przewidywalna: użyj co najmniej {{distinct}} różnych znaków, bez {{run}} identycznych lub kolejnych znaków z rzędu, i wartości losowej.",
+      "token_taken": "Ta wartość jest już używana. Wybierz inną.",
+      "validation_failed": "Wartość jest nieprawidłowa. Sprawdź ją i spróbuj ponownie."
     }
   }
 }

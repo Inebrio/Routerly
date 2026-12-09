@@ -3714,6 +3714,13 @@
         "created": "已创建",
         "lastUsed": "最后使用"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "返回令牌",
+      "title": "新建实验令牌",
+      "subtitle": "完整令牌仅在创建后显示一次 - 安全地存储它。",
+      "createButton": "创建令牌",
+      "done": "完成"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "重置时间",
       "retryAfter": "发送给客户端的 Retry-After：{{seconds}} 秒",
       "clientMessage": "发给客户端的消息"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "令牌值",
+    "generate": "自动生成",
+    "manual": "输入值",
+    "label": "值",
+    "hint": "以 {{prefix}} 开头，其后至少 {{min}} 个字符。不要重复使用因泄露而被撤销的值。",
+    "show": "显示值",
+    "hide": "隐藏值",
+    "issues": {
+      "token_invalid_chars": "只能使用字母、数字、“_”和“-”：不能有空格或其他符号。",
+      "token_prefix_required": "值必须以“{{prefix}}”开头。",
+      "token_prefix_reserved": "此前缀保留给其他凭据（{{prefixes}}）。",
+      "token_too_short": "太短：“{{prefix}}”之后至少需要 {{min}} 个字符。",
+      "token_too_long": "太长：总共最多 {{max}} 个字符。",
+      "token_weak": "太容易预测：至少使用 {{distinct}} 个不同字符，不要连续出现 {{run}} 个相同或相邻的字符，并使用随机值。",
+      "token_taken": "此值已被使用。请另选一个。",
+      "validation_failed": "值无效。请检查后重试。"
     }
   }
 }

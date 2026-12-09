@@ -3714,6 +3714,13 @@
         "created": "Erstellt",
         "lastUsed": "Zuletzt verwendet"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Zurück zu Tokens",
+      "title": "Neues Experiment-Token",
+      "subtitle": "Der vollständige Token wird nur einmal nach der Erstellung angezeigt — sicher aufbewahren.",
+      "createButton": "Token erstellen",
+      "done": "Fertig"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Zurückgesetzt um",
       "retryAfter": "An den Client gesendetes Retry-After: {{seconds}} s",
       "clientMessage": "Nachricht an den Client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Token-Wert",
+    "generate": "Automatisch erzeugen",
+    "manual": "Wert eingeben",
+    "label": "Wert",
+    "hint": "Beginnt mit {{prefix}}, danach mindestens {{min}} Zeichen. Einen wegen Offenlegung widerrufenen Wert nicht wiederverwenden.",
+    "show": "Wert anzeigen",
+    "hide": "Wert ausblenden",
+    "issues": {
+      "token_invalid_chars": "Nur Buchstaben, Ziffern, \"_\" und \"-\" verwenden: keine Leerzeichen oder anderen Symbole.",
+      "token_prefix_required": "Der Wert muss mit \"{{prefix}}\" beginnen.",
+      "token_prefix_reserved": "Dieses Präfix ist für andere Zugangsdaten reserviert ({{prefixes}}).",
+      "token_too_short": "Zu kurz: nach \"{{prefix}}\" sind mindestens {{min}} Zeichen nötig.",
+      "token_too_long": "Zu lang: insgesamt höchstens {{max}} Zeichen.",
+      "token_weak": "Zu vorhersehbar: mindestens {{distinct}} verschiedene Zeichen, keine {{run}} gleichen oder aufeinanderfolgenden Zeichen hintereinander und ein zufälliger Wert.",
+      "token_taken": "Dieser Wert wird bereits verwendet. Wähle einen anderen.",
+      "validation_failed": "Der Wert ist ungültig. Prüfe ihn und versuche es erneut."
     }
   }
 }

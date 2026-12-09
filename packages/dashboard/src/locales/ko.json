@@ -3714,6 +3714,13 @@
         "created": "생성됨",
         "lastUsed": "마지막 사용"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "토큰으로 돌아가기",
+      "title": "새 실험 토큰",
+      "subtitle": "전체 토큰은 생성 후 한 번만 표시됩니다 - 안전하게 저장하세요.",
+      "createButton": "토큰 생성",
+      "done": "완료"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "재설정 시각",
       "retryAfter": "클라이언트에 보낸 Retry-After: {{seconds}}초",
       "clientMessage": "클라이언트에 보낸 메시지"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "토큰 값",
+    "generate": "자동 생성",
+    "manual": "값 입력",
+    "label": "값",
+    "hint": "{{prefix}}(으)로 시작하고 그 뒤에 {{min}}자 이상이 필요합니다. 노출되어 폐기된 값은 다시 사용하지 마세요.",
+    "show": "값 표시",
+    "hide": "값 숨기기",
+    "issues": {
+      "token_invalid_chars": "영문자, 숫자, \"_\", \"-\"만 사용하세요. 공백이나 다른 기호는 사용할 수 없습니다.",
+      "token_prefix_required": "값은 \"{{prefix}}\"(으)로 시작해야 합니다.",
+      "token_prefix_reserved": "이 접두사는 다른 자격 증명용으로 예약되어 있습니다({{prefixes}}).",
+      "token_too_short": "너무 짧습니다: \"{{prefix}}\" 뒤에 {{min}}자 이상이 필요합니다.",
+      "token_too_long": "너무 깁니다: 전체 최대 {{max}}자입니다.",
+      "token_weak": "너무 예측하기 쉽습니다: 서로 다른 문자를 {{distinct}}개 이상 쓰고, 같거나 연속된 문자를 {{run}}개 연달아 쓰지 말고, 무작위 값을 사용하세요.",
+      "token_taken": "이 값은 이미 사용 중입니다. 다른 값을 선택하세요.",
+      "validation_failed": "값이 올바르지 않습니다. 확인 후 다시 시도하세요."
     }
   }
 }

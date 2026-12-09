@@ -3714,6 +3714,13 @@
         "created": "Created",
         "lastUsed": "Last used"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Back to tokens",
+      "title": "New experiment token",
+      "subtitle": "The full token is shown only once after creation: store it securely.",
+      "createButton": "Create token",
+      "done": "Done"
     }
   },
   "overview": {
@@ -6002,6 +6009,25 @@
       "resetsAt": "Resets at",
       "retryAfter": "Retry-After sent to the client: {{seconds}} s",
       "clientMessage": "Message to the client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Token value",
+    "generate": "Generate automatically",
+    "manual": "Enter a value",
+    "label": "Value",
+    "hint": "Starts with {{prefix}}, at least {{min}} characters after it. Do not reuse a value revoked because it was exposed.",
+    "show": "Show value",
+    "hide": "Hide value",
+    "issues": {
+      "token_invalid_chars": "Use only letters, digits, \"_\" and \"-\": no spaces or other symbols.",
+      "token_prefix_required": "The value must start with \"{{prefix}}\".",
+      "token_prefix_reserved": "This prefix is reserved for other credentials ({{prefixes}}).",
+      "token_too_short": "Too short: at least {{min}} characters are needed after \"{{prefix}}\".",
+      "token_too_long": "Too long: at most {{max}} characters in all.",
+      "token_weak": "Too predictable: use at least {{distinct}} different characters, no {{run}} equal or consecutive characters in a row, and a random value.",
+      "token_taken": "This value is already in use. Choose another one.",
+      "validation_failed": "The value is not valid. Check it and try again."
     }
   }
 }
