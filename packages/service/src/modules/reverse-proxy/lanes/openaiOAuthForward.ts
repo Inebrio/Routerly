@@ -424,7 +424,7 @@ export async function* streamOpenAIOAuthChunks(
     // Same breaker/event bookkeeping as the adapter lane: success closes it, a fault feeds it.
     handleProviderResult(model, outcome === 'success', outcome === 'success' ? undefined : classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)), opts.attribution.routerId, log);
     if (outcome === 'success') {
-      const totalCostUsd = calculateCost(inputTokens, outputTokens, model, cache.cachedInputTokens, cache.cacheCreationInputTokens);
+      const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(startMs), cache.cachedInputTokens, cache.cacheCreationInputTokens);
       opts.emit?.({
         panel: 'response',
         message: 'model:success',
@@ -441,7 +441,7 @@ export async function* streamOpenAIOAuthChunks(
     if (opts.attribution.routerId) {
       void trackUsage({
         ...opts.attribution, model, inputTokens, outputTokens, ...cache,
-        latencyMs: Date.now() - startMs, outcome, callType: 'completion', traceId: opts.traceId,
+        latencyMs: Date.now() - startMs, startedAt: startMs, outcome, callType: 'completion', traceId: opts.traceId,
         ...(clientAborted ? { clientAborted: true as const } : {}),
         ...(outcome === 'error' ? errorStatusOf(failure) : {}),
         ...toolUsageFlags(body, outcome === 'error' ? classifyUpstreamError(failure ?? new Error(errorMessage), upstreamResponseFromError(failure)) : undefined),

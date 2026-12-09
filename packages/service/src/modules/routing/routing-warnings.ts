@@ -69,7 +69,7 @@ export function computeRoutingWarnings(router: RouterConfig, profile: RoutingPro
     const sameProvider = (m: EffectiveModel) => m.provider === from.provider && (m.provider !== 'custom' || m.connectionId === from.connectionId);
     const eligible = (m: EffectiveModel) => isChat(m) && !sameProvider(m) && !exclude.has(m.id);
     const registry = ctx.registry
-      ? ctx.models.filter(eligible).map(m => ({ id: m.id, price: averagePricePerMillion(m.cost) }))
+      ? ctx.models.filter(eligible).map(m => ({ id: m.id, price: averagePricePerMillion(m.cost, new Date()) }))
         .sort((a, b) => (a.price === b.price ? 0 : a.price === null ? 1 : b.price === null ? -1 : a.price - b.price) || a.id.localeCompare(b.id))
         .map(m => m.id)
       : [];

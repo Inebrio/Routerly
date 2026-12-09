@@ -10,6 +10,7 @@ import { trackUsage } from './tracker.js'
 import { appendUsageRecord } from '../config/loader.js'
 import { getTrace, isTraceOpen } from '../trace/store.js'
 import { deferRecord } from './pending.js'
+import { snapshotLimits } from '../budget/budget.js'
 
 const mockAppendUsageRecord = vi.mocked(appendUsageRecord)
 const mockGetTrace = vi.mocked(getTrace)
@@ -551,5 +552,44 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
     expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ stopReason: 'tool_calls', toolCalls: 2 })
     expect(mockAppendUsageRecord.mock.calls[1]![0].stopReason).toBeUndefined()
     expect(mockAppendUsageRecord.mock.calls[1]![0].toolCalls).toBeUndefined()
+  })
+
+  describe('time-of-day price windows (ROUT-1041)', () => {
+    // 0.30/1.20 peak, 0.15/0.60 off-peak 16:30-00:30 UTC
+    const flash = { ...makeModel('flash'), cost: {
+      inputPerMillion: 0.3, outputPerMillion: 1.2,
+      pricingSchedule: [{ label: 'off-peak', from: '16:30', to: '00:30', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }],
+    } }
+    const call = { token: undefined, routerId: 'p', model: flash as any, inputTokens: 1_000_000, outputTokens: 1_000_000, outcome: 'success' as const }
+    afterEach(() => { vi.useRealTimers() })
+
+    it('costs an off-peak call at the window price and names the window; a peak call at the base price', async () => {
+      mockGetTrace.mockReturnValue(null)
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-12-07T17:00:30Z'))
+      await trackUsage({ ...call, latencyMs: 30_000 }) // started 17:00:00, in the window
+      vi.setSystemTime(new Date('2026-12-07T12:00:30Z'))
+      await trackUsage({ ...call, latencyMs: 30_000 }) // started 12:00:00, peak
+      const [off, peak] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+      expect(off).toMatchObject({ priceWindow: 'off-peak', priceInput: 0.15, priceOutput: 0.6 })
+      expect(off!.cost).toBeCloseTo(0.75, 9)
+      expect(peak).not.toHaveProperty('priceWindow')
+      expect(peak).toMatchObject({ priceInput: 0.3, priceOutput: 1.2 })
+      expect(peak!.cost).toBeCloseTo(1.5, 9)
+
+      // Budgets and limits count the recorded cost, discount included.
+      const [limit] = snapshotLimits([{ metric: 'cost', windowType: 'period', period: 'daily', value: 10 } as any], [off!, peak!], new Date('2026-12-07T18:00:00Z'))
+      expect(limit!.current).toBeCloseTo(2.25, 9)
+    })
+
+    it('prices at the start the lane passes, not at the end of the call', async () => {
+      mockGetTrace.mockReturnValue(null)
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-12-07T16:30:10Z'))
+      await trackUsage({ ...call, latencyMs: 5_000, startedAt: Date.parse('2026-12-07T16:29:59Z') })
+      const record = mockAppendUsageRecord.mock.calls[0]![0]
+      expect(record).not.toHaveProperty('priceWindow')
+      expect(record.cost).toBeCloseTo(1.5, 9)
+    })
   })
 })
