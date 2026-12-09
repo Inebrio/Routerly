@@ -74,6 +74,7 @@ import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
 import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
+import { ExperimentTokenCreatePage } from './pages/experiment/ExperimentTokenCreatePage';
 
 import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Layers, Plug } from 'lucide-react';
 import { Logo } from './components/Logo';
@@ -677,6 +678,7 @@ const router = createBrowserRouter([
               { path: 'config', element: <ExperimentConfigTab /> },
               { path: 'metrics', element: <ExperimentMetricsTab /> },
               { path: 'token', element: <ExperimentTokenTab /> },
+              { path: 'token/new', element: <ExperimentTokenCreatePage /> },
             ],
           },
           { path: 'connect', element: <ConnectPage /> },

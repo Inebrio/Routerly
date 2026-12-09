@@ -652,7 +652,8 @@ export const getRouterPrivacy = (id: string) => request<RouterPrivacyDiagnostics
 export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyRequirements | null) =>
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
-export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}) }) });
+/** `token` is a value typed by the user (ROUT-1313 rule); omitted, the service generates one. */
+export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[], token?: string) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}), ...(token ? { token } : {}) }) });
 /** `revision` is the token's own (`token.revision`): a stale one is a 409 revision_conflict. */
 export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
 export const deleteRouterToken = (id: string, tokenId: string) => request<void>(`/routers/${id}/tokens/${tokenId}`, { method: 'DELETE' });
@@ -1667,8 +1668,8 @@ export const createExperiment = (data: CreateExperimentBody) =>
   request<MaskedExperiment & { token: string }>('/experiments', { method: 'POST', body: JSON.stringify(data) });
 export const updateExperiment = (id: string, data: UpdateExperimentBody) =>
   request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
-export const createExperimentToken = (id: string) =>
-  request<{ token: string; tokenInfo: RouterToken }>(`/experiments/${encodeURIComponent(id)}/tokens`, { method: 'POST' });
+export const createExperimentToken = (id: string, token?: string) =>
+  request<{ token: string; tokenInfo: RouterToken }>(`/experiments/${encodeURIComponent(id)}/tokens`, { method: 'POST', ...(token ? { body: JSON.stringify({ token }) } : {}) });
 export const deleteExperimentToken = (id: string, tokenId: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`, { method: 'DELETE' });
 export const deleteExperiment = (id: string) =>

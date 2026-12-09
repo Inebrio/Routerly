@@ -185,7 +185,16 @@ The tokens clients call to reach the experiment. Same shape as a router's
 tokens: only the first characters of each are ever shown again, with its
 creation date and last use.
 
-**New token** reveals the raw value once, with a Copy button. **Revoke**
+**New token** opens its own page (the tab never holds a form), the twin of a
+router's new token page without labels, scopes and tags: choose **Generate
+automatically** (the default) or **Enter a value**, checked as you type with
+the same rule and messages as a router token (see
+[Creating a token](routers.md#creating-a-token)); a value already in use is
+refused under the field without losing what you typed. After **Create token**
+the raw value is shown once, with a Copy button, and **Done** returns to the
+tab. Creating a token needs `experiments:manage` (admin, operator): without it
+the button is not shown and the page, opened directly, is read-only with a
+note naming the permission. **Revoke**
 deletes a token after confirmation, and any client still using it starts
 failing immediately.
 

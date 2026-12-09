@@ -3714,6 +3714,13 @@
         "created": "Létrehozva",
         "lastUsed": "Utolsó használat"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Vissza a tokenekhez",
+      "title": "Új kísérleti token",
+      "subtitle": "Az teljes token csak a létrehozás után egy alkalommal jelenik meg – tárold biztonságosan.",
+      "createButton": "Token létrehozása",
+      "done": "Kész"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Visszaállás ekkor",
       "retryAfter": "Az ügyfélnek küldött Retry-After: {{seconds}} s",
       "clientMessage": "Üzenet az ügyfélnek"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Tokenérték",
+    "generate": "Automatikus létrehozás",
+    "manual": "Érték megadása",
+    "label": "Érték",
+    "hint": "{{prefix}} előtaggal kezdődik, utána legalább {{min}} karakter. Ne használjon újra olyan értéket, amelyet kiszivárgás miatt visszavontak.",
+    "show": "Érték megjelenítése",
+    "hide": "Érték elrejtése",
+    "issues": {
+      "token_invalid_chars": "Csak betűket, számjegyeket, \"_\" és \"-\" karaktert használjon: szóköz és más szimbólum nélkül.",
+      "token_prefix_required": "Az értéknek \"{{prefix}}\" előtaggal kell kezdődnie.",
+      "token_prefix_reserved": "Ez az előtag más hitelesítő adatok számára van fenntartva ({{prefixes}}).",
+      "token_too_short": "Túl rövid: \"{{prefix}}\" után legalább {{min}} karakter kell.",
+      "token_too_long": "Túl hosszú: összesen legfeljebb {{max}} karakter.",
+      "token_weak": "Túl kiszámítható: használjon legalább {{distinct}} különböző karaktert, ne legyen {{run}} azonos vagy egymást követő karakter egymás után, és legyen véletlenszerű.",
+      "token_taken": "Ez az érték már használatban van. Válasszon másikat.",
+      "validation_failed": "Az érték érvénytelen. Ellenőrizze, és próbálja újra."
     }
   }
 }

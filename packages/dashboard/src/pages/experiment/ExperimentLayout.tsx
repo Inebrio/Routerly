@@ -48,9 +48,9 @@ export function ExperimentLayout() {
   }
 
   // On the bare `/experiments/:id` the index route renders Configuration, so the
-  // last path segment is the experiment id itself.
+  // last path segment is the experiment id itself. `token/new` belongs to the Token tab.
   /* v8 ignore next */
-  const currentTab = location.pathname.split('/').pop() || 'config';
+  const currentTab = location.pathname.endsWith('/token/new') ? 'token' : location.pathname.split('/').pop() || 'config';
 
   return (
     <>

@@ -787,6 +787,19 @@ describe('createRouterToken', () => {
     await createRouterToken('p1', ['lbl']);
     const body = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0]![1].body as string);
     expect(body.tags).toBeUndefined();
+    expect('token' in body).toBe(false);
+  });
+
+  it('sends a typed token value only when given (ROUT-1315)', async () => {
+    const { createRouterToken, createExperimentToken } = await api();
+    const f = fetch as ReturnType<typeof vi.fn>;
+    f.mockResolvedValue(mockRes(200, { token: 't', tokenInfo: {} }));
+    await createRouterToken('p1', [], undefined, undefined, 'sk-rt-typed');
+    expect(JSON.parse(f.mock.calls[0]![1].body as string).token).toBe('sk-rt-typed');
+    await createExperimentToken('e1', 'sk-rt-typed');
+    expect(JSON.parse(f.mock.calls[1]![1].body as string)).toEqual({ token: 'sk-rt-typed' });
+    await createExperimentToken('e1');
+    expect(f.mock.calls[2]![1].body).toBeUndefined();
   });
 });
 

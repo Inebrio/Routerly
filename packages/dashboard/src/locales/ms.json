@@ -3714,6 +3714,13 @@
         "created": "Dibuat",
         "lastUsed": "Terakhir digunakan"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Kembali ke token",
+      "title": "Token eksperimen baharu",
+      "subtitle": "Token lengkap ditampilkan hanya sekali setelah pembuatan — simpan dengan aman.",
+      "createButton": "Buat token",
+      "done": "Selesai"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Ditetapkan semula pada",
       "retryAfter": "Retry-After dihantar kepada klien: {{seconds}} s",
       "clientMessage": "Mesej kepada klien"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Nilai token",
+    "generate": "Jana secara automatik",
+    "manual": "Masukkan nilai",
+    "label": "Nilai",
+    "hint": "Bermula dengan {{prefix}}, kemudian sekurang-kurangnya {{min}} aksara. Jangan guna semula nilai yang dibatalkan kerana terdedah.",
+    "show": "Tunjukkan nilai",
+    "hide": "Sembunyikan nilai",
+    "issues": {
+      "token_invalid_chars": "Gunakan huruf, digit, \"_\" dan \"-\" sahaja: tiada ruang atau simbol lain.",
+      "token_prefix_required": "Nilai mesti bermula dengan \"{{prefix}}\".",
+      "token_prefix_reserved": "Awalan ini dikhaskan untuk kelayakan lain ({{prefixes}}).",
+      "token_too_short": "Terlalu pendek: sekurang-kurangnya {{min}} aksara diperlukan selepas \"{{prefix}}\".",
+      "token_too_long": "Terlalu panjang: paling banyak {{max}} aksara keseluruhannya.",
+      "token_weak": "Terlalu mudah diramal: gunakan sekurang-kurangnya {{distinct}} aksara berbeza, tiada {{run}} aksara sama atau berturutan berderet, dan nilai rawak.",
+      "token_taken": "Nilai ini sudah digunakan. Pilih nilai lain.",
+      "validation_failed": "Nilai tidak sah. Semak dan cuba lagi."
     }
   }
 }

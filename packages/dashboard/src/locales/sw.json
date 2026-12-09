@@ -3714,6 +3714,13 @@
         "created": "Kutengenezwa",
         "lastUsed": "Iliyotumika mwisho"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Kurudi kwenye ishara",
+      "title": "Tokeni mpya ya jaribio",
+      "subtitle": "Ishara kamili inaonyeshwa mara moja baada ya kutengeneza — kutengeneza kwa usalama.",
+      "createButton": "Tengeneza ishara",
+      "done": "Kumaalizia"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Inawekwa upya saa",
       "retryAfter": "Retry-After iliyotumwa kwa mteja: sekunde {{seconds}}",
       "clientMessage": "Ujumbe kwa mteja"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Thamani ya tokeni",
+    "generate": "Tengeneza kiotomatiki",
+    "manual": "Weka thamani",
+    "label": "Thamani",
+    "hint": "Huanza na {{prefix}}, kisha angalau herufi {{min}}. Usitumie tena thamani iliyobatilishwa kwa sababu ilifichuka.",
+    "show": "Onyesha thamani",
+    "hide": "Ficha thamani",
+    "issues": {
+      "token_invalid_chars": "Tumia herufi, tarakimu, \"_\" na \"-\" pekee: bila nafasi wala alama nyingine.",
+      "token_prefix_required": "Thamani lazima ianze na \"{{prefix}}\".",
+      "token_prefix_reserved": "Kiambishi hiki kimetengwa kwa vitambulisho vingine ({{prefixes}}).",
+      "token_too_short": "Fupi mno: zinahitajika angalau herufi {{min}} baada ya \"{{prefix}}\".",
+      "token_too_long": "Ndefu mno: herufi {{max}} kwa jumla zaidi.",
+      "token_weak": "Inatabirika mno: tumia angalau herufi {{distinct}} tofauti, bila herufi {{run}} zinazofanana au zinazofuatana mfululizo, na thamani ya nasibu.",
+      "token_taken": "Thamani hii tayari inatumika. Chagua nyingine.",
+      "validation_failed": "Thamani si sahihi. Ikague kisha ujaribu tena."
     }
   }
 }

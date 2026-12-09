@@ -4,11 +4,11 @@ import userEvent from '@testing-library/user-event';
 
 vi.mock('../../api', () => ({
   getClients: vi.fn(async () => ({ enabled: true, clients: [{ baseUrl: 'http://192.168.1.37:3000' }], advertisedAddresses: [], baseUrlSource: 'request', baseUrlLoopback: false })),
-  createExperimentToken: vi.fn(),
   deleteExperimentToken: vi.fn(),
 }));
 
-vi.mock('../../utils/clipboard', () => ({ writeToClipboard: vi.fn() }));
+const navigate = vi.fn();
+vi.mock('react-router-dom', async (orig) => ({ ...(await orig<typeof import('react-router-dom')>()), useNavigate: () => navigate }));
 vi.mock('../../AuthContext', () => ({ useAuth: vi.fn() }));
 vi.mock('./ExperimentLayout', () => ({ useExperiment: vi.fn() }));
 
@@ -23,14 +23,11 @@ vi.mock('../../components/ConfirmDialog', () => ({
 }));
 
 import { ExperimentTokenTab } from './ExperimentTokenTab';
-import { createExperimentToken, deleteExperimentToken } from '../../api';
-import { writeToClipboard } from '../../utils/clipboard';
+import { deleteExperimentToken } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { useExperiment } from './ExperimentLayout';
 
-const mockCreate = vi.mocked(createExperimentToken as (...a: unknown[]) => Promise<unknown>);
 const mockDelete = vi.mocked(deleteExperimentToken as (...a: unknown[]) => Promise<unknown>);
-const mockCopy = vi.mocked(writeToClipboard);
 const mockUseAuth = vi.mocked(useAuth);
 const mockUseExperiment = vi.mocked(useExperiment);
 
@@ -58,9 +55,7 @@ function lastUpdate(previous: unknown) {
 }
 
 beforeEach(() => {
-  mockCreate.mockResolvedValue({ token: 'sk-rt-plaintext', tokenInfo: { id: 't2', tokenSnippet: 'sk-rt-xyz', createdAt: '2026-08-01T00:00:00.000Z' } });
   mockDelete.mockResolvedValue(undefined);
-  mockCopy.mockResolvedValue(undefined);
   setAuth(['experiments:read', 'experiments:manage']);
   setContext(experiment);
 });
@@ -92,42 +87,11 @@ describe('ExperimentTokenTab', () => {
     expect(screen.getByText(/No tokens on this experiment/)).toBeInTheDocument();
   });
 
-  it('creates a token, reveals it once and appends it to the list', async () => {
+  it('New token opens its own page (L5), nothing is created in the tab', async () => {
     const user = userEvent.setup();
     render(<ExperimentTokenTab />);
     await user.click(screen.getByRole('button', { name: /new token/i }));
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('exp-1'));
-    expect(screen.getByText('sk-rt-plaintext')).toBeInTheDocument();
-    expect(lastUpdate(experiment).tokens.map(t => t.id)).toEqual(['t1', 't2']);
-  });
-
-  it('copies the revealed token', async () => {
-    const user = userEvent.setup();
-    render(<ExperimentTokenTab />);
-    await user.click(screen.getByRole('button', { name: /new token/i }));
-    await waitFor(() => expect(screen.getByText('sk-rt-plaintext')).toBeInTheDocument());
-    // The first Copy belongs to the base URL block, the second to the revealed token.
-    await user.click(screen.getAllByRole('button', { name: /copy/i })[1]!);
-    await waitFor(() => expect(mockCopy).toHaveBeenCalledWith('sk-rt-plaintext'));
-    expect(await screen.findByText('Copied!')).toBeInTheDocument();
-  });
-
-  it('tells the user to copy by hand when the clipboard refuses', async () => {
-    mockCopy.mockRejectedValue(new Error('denied'));
-    const user = userEvent.setup();
-    render(<ExperimentTokenTab />);
-    await user.click(screen.getByRole('button', { name: /new token/i }));
-    await waitFor(() => expect(screen.getByText('sk-rt-plaintext')).toBeInTheDocument());
-    await user.click(screen.getAllByRole('button', { name: /copy/i })[1]!);
-    expect(await screen.findByText(/Copy failed/)).toBeInTheDocument();
-  });
-
-  it('reports a failed create', async () => {
-    mockCreate.mockRejectedValue(new Error('module_disabled'));
-    const user = userEvent.setup();
-    render(<ExperimentTokenTab />);
-    await user.click(screen.getByRole('button', { name: /new token/i }));
-    await waitFor(() => expect(screen.getByText('module_disabled')).toBeInTheDocument());
+    expect(navigate).toHaveBeenCalledWith('/dashboard/routers/experiments/exp-1/token/new');
   });
 
   it('revokes a token after confirmation', async () => {

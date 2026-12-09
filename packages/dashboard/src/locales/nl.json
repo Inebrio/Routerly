@@ -3714,6 +3714,13 @@
         "created": "Aangemaakt",
         "lastUsed": "Laatst gebruikt"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Terug naar tokens",
+      "title": "Nieuw experimenttoken",
+      "subtitle": "Het volledige token wordt alleen eenmaal na aanmaak weergegeven - sla het veilig op.",
+      "createButton": "Token aanmaken",
+      "done": "Klaar"
     }
   },
   "overview": {
@@ -6001,6 +6008,25 @@
       "resetsAt": "Herstel om",
       "retryAfter": "Retry-After naar de client gestuurd: {{seconds}} s",
       "clientMessage": "Bericht aan de client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Tokenwaarde",
+    "generate": "Automatisch genereren",
+    "manual": "Een waarde invoeren",
+    "label": "Waarde",
+    "hint": "Begint met {{prefix}}, daarna minstens {{min}} tekens. Hergebruik geen waarde die is ingetrokken omdat ze is uitgelekt.",
+    "show": "Waarde tonen",
+    "hide": "Waarde verbergen",
+    "issues": {
+      "token_invalid_chars": "Gebruik alleen letters, cijfers, \"_\" en \"-\": geen spaties of andere symbolen.",
+      "token_prefix_required": "De waarde moet beginnen met \"{{prefix}}\".",
+      "token_prefix_reserved": "Dit voorvoegsel is gereserveerd voor andere inloggegevens ({{prefixes}}).",
+      "token_too_short": "Te kort: na \"{{prefix}}\" zijn minstens {{min}} tekens nodig.",
+      "token_too_long": "Te lang: in totaal hoogstens {{max}} tekens.",
+      "token_weak": "Te voorspelbaar: gebruik minstens {{distinct}} verschillende tekens, geen {{run}} gelijke of opeenvolgende tekens achter elkaar, en een willekeurige waarde.",
+      "token_taken": "Deze waarde is al in gebruik. Kies een andere.",
+      "validation_failed": "De waarde is ongeldig. Controleer haar en probeer het opnieuw."
     }
   }
 }

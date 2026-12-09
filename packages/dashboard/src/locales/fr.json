@@ -3715,6 +3715,13 @@
         "created": "Créé",
         "lastUsed": "Dernier utilisé"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Retour aux jetons",
+      "title": "Nouveau jeton d'expérience",
+      "subtitle": "Le jeton complet n'est affiché qu'une seule fois après la création - stockez-le de manière sécurisée.",
+      "createButton": "Créer un jeton",
+      "done": "Terminé"
     }
   },
   "overview": {
@@ -6002,6 +6009,25 @@
       "resetsAt": "Réinitialisation à",
       "retryAfter": "Retry-After envoyé au client : {{seconds}} s",
       "clientMessage": "Message au client"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Valeur du jeton",
+    "generate": "Générer automatiquement",
+    "manual": "Saisir une valeur",
+    "label": "Valeur",
+    "hint": "Commence par {{prefix}}, puis au moins {{min}} caractères. Ne réutilisez pas une valeur révoquée parce qu'elle a été exposée.",
+    "show": "Afficher la valeur",
+    "hide": "Masquer la valeur",
+    "issues": {
+      "token_invalid_chars": "Utilisez uniquement des lettres, des chiffres, \"_\" et \"-\" : pas d'espaces ni d'autres symboles.",
+      "token_prefix_required": "La valeur doit commencer par « {{prefix}} ».",
+      "token_prefix_reserved": "Ce préfixe est réservé à d'autres identifiants ({{prefixes}}).",
+      "token_too_short": "Trop court : il faut au moins {{min}} caractères après « {{prefix}} ».",
+      "token_too_long": "Trop long : {{max}} caractères au maximum au total.",
+      "token_weak": "Trop prévisible : utilisez au moins {{distinct}} caractères différents, pas {{run}} caractères identiques ou consécutifs à la suite, et une valeur aléatoire.",
+      "token_taken": "Cette valeur est déjà utilisée. Choisissez-en une autre.",
+      "validation_failed": "La valeur n'est pas valide. Vérifiez-la et réessayez."
     }
   }
 }

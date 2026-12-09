@@ -3716,6 +3716,13 @@
         "created": "Vytvorené",
         "lastUsed": "Naposledy použité"
       }
+    },
+    "tokenCreate": {
+      "backToTokens": "Späť na tokeny",
+      "title": "Nový token experimentu",
+      "subtitle": "Úplný token sa zobrazí iba raz po vytvorení — uložte si ho bezpečne.",
+      "createButton": "Vytvoriť token",
+      "done": "Hotovo"
     }
   },
   "overview": {
@@ -6003,6 +6010,25 @@
       "resetsAt": "Obnovenie o",
       "retryAfter": "Retry-After odoslaný klientovi: {{seconds}} s",
       "clientMessage": "Správa pre klienta"
+    }
+  },
+  "tokenValue": {
+    "choiceLabel": "Hodnota tokenu",
+    "generate": "Vygenerovať automaticky",
+    "manual": "Zadať hodnotu",
+    "label": "Hodnota",
+    "hint": "Začína na {{prefix}}, potom aspoň {{min}} znakov. Nepoužívajte znova hodnotu zrušenú pre prezradenie.",
+    "show": "Zobraziť hodnotu",
+    "hide": "Skryť hodnotu",
+    "issues": {
+      "token_invalid_chars": "Používajte len písmená, číslice, \"_\" a \"-\": žiadne medzery ani iné symboly.",
+      "token_prefix_required": "Hodnota musí začínať na \"{{prefix}}\".",
+      "token_prefix_reserved": "Táto predpona je vyhradená pre iné prihlasovacie údaje ({{prefixes}}).",
+      "token_too_short": "Príliš krátka: za \"{{prefix}}\" treba aspoň {{min}} znakov.",
+      "token_too_long": "Príliš dlhá: spolu najviac {{max}} znakov.",
+      "token_weak": "Príliš predvídateľná: použite aspoň {{distinct}} rôznych znakov, žiadnych {{run}} rovnakých alebo po sebe idúcich znakov za sebou a náhodnú hodnotu.",
+      "token_taken": "Táto hodnota sa už používa. Zvoľte inú.",
+      "validation_failed": "Hodnota nie je platná. Skontrolujte ju a skúste to znova."
     }
   }
 }
