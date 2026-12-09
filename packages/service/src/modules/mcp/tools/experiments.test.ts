@@ -83,6 +83,24 @@ describe('get_experiment_metrics (ROUT-1224)', () => {
     await app.close()
   })
 
+  it('passes on the subscription fields of the route (ROUT-1338), and the route refusal without experiments:read', async () => {
+    vi.mocked(readConfig).mockImplementation((async (key: string) => ({
+      experiments: [experiment], routers,
+      instances: [{ id: 'copilot', connectionId: 'c-cp' }], connections: [{ id: 'c-cp', providerId: 'github-copilot' }],
+      usage: [{ id: 'c1', timestamp: '2026-08-01T10:00:00.000Z', routerId: 'proj-a', modelId: 'copilot', modelResolved: true, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', experimentId: 'exp-1', experimentVariantId: 'v-a' }],
+    } as Record<string, unknown>)[key] ?? []) as never)
+    const { app, api } = await routeApi(['experiments:read'])
+    const body = JSON.parse((await getExperimentMetricsTool.handler({ id: 'exp-1' }, ctx, api)).content[0]!.text)
+    expect(body).toMatchObject({ subscriptionCalls: 1, subscriptionOnly: true })
+    expect(body.variants[0]).toMatchObject({ variantId: 'v-a', subscriptionCalls: 1, subscriptionOnly: true, cost: 0 })
+    await app.close()
+    const denied = await routeApi(['report:read'])
+    const res = await getExperimentMetricsTool.handler({ id: 'exp-1' }, ctx, denied.api)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain('403')
+    await denied.app.close()
+  })
+
   it('refuses an invalid from before calling the API, and an unknown id with 404', async () => {
     const { app, api } = await routeApi(['experiments:read'])
     const spy = vi.spyOn(api, 'request')

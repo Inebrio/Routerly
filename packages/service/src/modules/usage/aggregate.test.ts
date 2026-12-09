@@ -23,4 +23,21 @@ describe('aggregateUsage', () => {
     const out = aggregateUsage({ records: [{ ...rec(1), latencyMs: undefined } as unknown as UsageRecord], groupBy: 'model', window: { since: new Date(0), until: new Date() }, routers: [] })
     expect(out.totals).toMatchObject({ latencyMedianMs: null, latencyP95Ms: null })
   })
+
+  it('counts the calls included in a subscription per group and in the totals, with a number-only delta (ROUT-1338)', () => {
+    const sub = (i: number, over: Partial<UsageRecord> = {}) => ({ ...rec(i), modelId: 'copilot', billing: 'subscription', cost: null, outcome: 'success', ...over } as unknown as UsageRecord)
+    const paid = (i: number) => ({ ...rec(i), modelId: 'gpt', cost: 0.5, outcome: 'success' } as unknown as UsageRecord)
+    const window = { since: new Date(0), until: new Date(Date.UTC(2027, 0, 1)) }
+    const out = aggregateUsage({
+      records: [sub(1), sub(2), sub(3, { outcome: 'error' }), paid(4)], groupBy: 'model', window, routers: [],
+      previous: { records: [sub(5)], window },
+    })
+    const copilot = out.rows.find((r) => r.key === 'copilot')!
+    expect(copilot).toMatchObject({ subscriptionCalls: 2, subscriptionOnly: true, cost: 0, unpricedCalls: 0 })
+    expect(out.rows.find((r) => r.key === 'gpt')).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false, cost: 0.5 })
+    expect(out.totals).toMatchObject({ subscriptionCalls: 2, subscriptionOnly: false, cost: 0.5 })
+    expect(copilot.delta).toMatchObject({ subscriptionCalls: 1 })
+    expect(copilot.delta).not.toHaveProperty('subscriptionOnly')
+    expect(aggregateUsage({ records: [], groupBy: 'model', window, routers: [] }).totals).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false })
+  })
 })

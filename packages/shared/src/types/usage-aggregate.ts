@@ -23,6 +23,10 @@ export interface UsageAggregateFigures {
   cost: number | null;
   /** Successful calls left out of `cost` because their price is unknown. */
   unpricedCalls: number;
+  /** Successful calls included in a subscription (ROUT-1338): their cost is a known 0, not a missing price. */
+  subscriptionCalls: number;
+  /** There are successful calls and all are included in a subscription; false on an empty group. */
+  subscriptionOnly: boolean;
 }
 
 
@@ -33,7 +37,7 @@ export interface UsageAggregateRow extends UsageAggregateFigures {
   label?: string;
   /** Only with `compare`: the same group in the other window (zeros when it had no calls) and the difference. */
   previous?: UsageAggregateFigures;
-  delta?: { [K in keyof UsageAggregateFigures]: number | null };
+  delta?: { [K in Exclude<keyof UsageAggregateFigures, 'subscriptionOnly'>]: number | null };
 }
 
 export interface UsageAggregateResponse {
