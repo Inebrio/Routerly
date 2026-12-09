@@ -1454,6 +1454,28 @@ describe('catalog sync on connections (ROUT-437)', () => {
       await app.close()
     })
 
+    it('PATCH accepts quota.provider and keeps it (ROUT-1362)', async () => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const provider = { enabled: true, intervalSec: 30, maxAgeSec: 600, historyHours: 744 }
+      expect((await patch({ quota: { provider } })).statusCode).toBe(200)
+      expect(writtenConnection().quota).toEqual({ provider })
+    })
+
+    it.each([
+      [{ intervalSec: 29 }, 'quota.provider.intervalSec'],
+      [{ intervalSec: 3601 }, 'quota.provider.intervalSec'],
+      [{ maxAgeSec: 0 }, 'quota.provider.maxAgeSec'],
+      [{ historyHours: 745 }, 'quota.provider.historyHours'],
+      [{ token: 'x' }, 'quota.provider'],
+    ])('PATCH quota.provider %j is a 400 validation_failed naming %s', async (provider, field) => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const res = await patch({ quota: { provider } })
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toBe('validation_failed')
+      expect(JSON.stringify(res.json().fields)).toContain(field)
+      expect(mockWriteConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+    })
+
     it('PATCH quota needs connections:manage', async () => {
       seed(['connections:read'], { connections: [conn()] })
       expect((await patch({ quota: { header: false } })).statusCode).toBe(403)

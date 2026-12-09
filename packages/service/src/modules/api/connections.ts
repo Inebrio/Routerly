@@ -384,6 +384,13 @@ export const connectionQuotaSchema = z.object({
   alertAt: z.array(z.number().int().min(1).max(100)).max(10).superRefine((list, ctx) => {
     list.forEach((v, i) => { if (list.indexOf(v) !== i) ctx.addIssue({ code: 'custom', path: [i], message: `${v} is already in the list` }); });
   }).transform(list => [...list].sort((a, b) => a - b)).optional(), // stored ascending: one order on every surface (ROUT-1091)
+  // Provider read of the account's quota (ROUT-1362). Off unless `enabled` is true.
+  provider: z.object({
+    enabled: z.boolean().optional(),
+    intervalSec: z.number().int().min(30).max(3600).optional(),
+    maxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
+    historyHours: z.number().int().min(1).max(744).optional(),
+  }).strict().optional(),
 });
 
 const usdPerMillion = z.number().finite().min(0);
