@@ -2093,7 +2093,8 @@
       "deleteConfirm": "Supprimer ce routeur ?",
       "errors": {
         "deleteFailed": "Erreur lors de la suppression du routeur"
-      }
+      },
+      "cloneRouter": "Cloner le routeur"
     },
     "layout": {
       "notFound": "Routeur non trouvé",
@@ -2117,7 +2118,13 @@
       "newKind": "Nouveau {{kind}}",
       "loading": "Chargement...",
       "routerId": "ID du routeur :",
-      "saveFirstHint": "Enregistrez d'abord le routeur pour déverrouiller cet onglet"
+      "saveFirstHint": "Enregistrez d'abord le routeur pour déverrouiller cet onglet",
+      "clone": "Cloner"
+    },
+    "clone": {
+      "notice": "Tout ce qui est dans la configuration est copié : modèles, politiques, optimiseurs, sécurité, notifications et profils. Ne sont pas copiés : les jetons existants, les utilisateurs, l'usage et l'historique, les groupes de dépenses et les limites de jetons.",
+      "noticeToken": "La copie reçoit un nouveau jeton, affiché une seule fois.",
+      "noticeNoToken": "Ce routeur n'a pas besoin de jeton, donc aucun n'est créé."
     },
     "dashboard": {
       "period": "Période",
@@ -5044,6 +5051,15 @@
       "security-pii-reversible": "Masque les données personnelles dans les requêtes et les rétablit dans la réponse renvoyée au client.",
       "security-complete": "Blocage de l'injection de prompt et masquage des données personnelles dans les requêtes et les réponses."
     }
+  },
+  "clone": {
+    "title": "Cloner {{name}}",
+    "nameLabel": "Nom",
+    "submit": "Cloner",
+    "cancel": "Annuler",
+    "permissionMissing": "Vous avez besoin de la permission {{permission}} pour faire cette copie.",
+    "sourceGone": "L'original n'existe plus.",
+    "loadFailed": "Impossible de charger l'original."
   },
   "connectClient": {
     "backToConnect": "Retour à connecter",

@@ -2094,7 +2094,8 @@
       "deleteConfirm": "Odstrániť tento smerovací modul?",
       "errors": {
         "deleteFailed": "Chyba pri odstraňovaní smerovaciho modulu"
-      }
+      },
+      "cloneRouter": "Klonovať smerovací modul"
     },
     "layout": {
       "notFound": "Smerovací modul sa nenašiel",
@@ -2118,7 +2119,13 @@
       "newKind": "Nový {{kind}}",
       "loading": "Načítavanie...",
       "routerId": "ID smerovaciho modulu:",
-      "saveFirstHint": "Najskôr uložte smerovací modul, aby ste odomkli túto kartu"
+      "saveFirstHint": "Najskôr uložte smerovací modul, aby ste odomkli túto kartu",
+      "clone": "Klonovať"
+    },
+    "clone": {
+      "notice": "Skopíruje sa všetko v konfigurácii: modely, zásady, optimalizátory, zabezpečenie, oznámenia a profily. Nekopíruje sa: existujúce tokeny, používatelia, využitie a história, skupiny výdavkov a limity tokenov.",
+      "noticeToken": "Kópia dostane nový token, ktorý sa zobrazí iba raz.",
+      "noticeNoToken": "Tento smerovací modul token nepotrebuje, preto sa žiadny nevytvorí."
     },
     "dashboard": {
       "period": "Perioda",
@@ -5045,6 +5052,15 @@
       "security-pii-reversible": "Maskuje osobné údaje v požiadavkách a obnovuje ich v odpovedi vrátenej klientovi.",
       "security-complete": "Blokovanie prompt injection a redakcia osobných údajov v požiadavkách a odpovediach."
     }
+  },
+  "clone": {
+    "title": "Klonovať {{name}}",
+    "nameLabel": "Názov",
+    "submit": "Klonovať",
+    "cancel": "Zrušiť",
+    "permissionMissing": "Na vytvorenie tejto kópie potrebujete oprávnenie {{permission}}.",
+    "sourceGone": "Originál už neexistuje.",
+    "loadFailed": "Originál sa nepodarilo načítať."
   },
   "connectClient": {
     "backToConnect": "Späť na pripojiť",

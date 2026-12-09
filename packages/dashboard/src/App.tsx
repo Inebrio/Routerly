@@ -18,6 +18,7 @@ import { ModelsPage } from './pages/ModelsPage';
 import { ModelFormPage } from './pages/ModelFormPage';
 import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
+import { RouterClonePage } from './pages/router/RouterClonePage';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
@@ -709,6 +710,8 @@ const router = createBrowserRouter([
               { index: true, element: <RouterFormPassthrough /> },
             ],
           },
+          // Own header (no RouterLayout); before routers/:id so "new" is not read as an id.
+          { path: 'routers/new/clone', element: <RouterClonePage /> },
           {
             path: 'routers/:id/token/new',
             element: <RouterLayout />,

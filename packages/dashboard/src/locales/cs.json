@@ -2094,7 +2094,8 @@
       "deleteConfirm": "Smazat tento router?",
       "errors": {
         "deleteFailed": "Chyba při mazání routeru"
-      }
+      },
+      "cloneRouter": "Klonovat router"
     },
     "layout": {
       "notFound": "Router nenalezen",
@@ -2118,7 +2119,13 @@
       "newKind": "Nový {{kind}}",
       "loading": "Načítání...",
       "routerId": "ID routeru:",
-      "saveFirstHint": "Nejprve router uložte pro odemčení této karty"
+      "saveFirstHint": "Nejprve router uložte pro odemčení této karty",
+      "clone": "Klonovat"
+    },
+    "clone": {
+      "notice": "Zkopíruje se vše v konfiguraci: modely, zásady, optimalizátory, zabezpečení, oznámení a profily. Nekopíruje se: stávající tokeny, uživatelé, využití a historie, skupiny výdajů a limity tokenů.",
+      "noticeToken": "Kopie dostane nový token, který se zobrazí jen jednou.",
+      "noticeNoToken": "Tento router token nepotřebuje, proto se žádný nevytvoří."
     },
     "dashboard": {
       "period": "Období",
@@ -5045,6 +5052,15 @@
       "security-pii-reversible": "Maskuje osobní údaje v požadavcích a obnovuje je v odpovědi vrácené klientovi.",
       "security-complete": "Blokování prompt injection a redakce osobních údajů v požadavcích a odpovědích."
     }
+  },
+  "clone": {
+    "title": "Klonovat {{name}}",
+    "nameLabel": "Název",
+    "submit": "Klonovat",
+    "cancel": "Zrušit",
+    "permissionMissing": "K vytvoření této kopie potřebujete oprávnění {{permission}}.",
+    "sourceGone": "Originál už neexistuje.",
+    "loadFailed": "Originál se nepodařilo načíst."
   },
   "connectClient": {
     "backToConnect": "Zpět na připojit",

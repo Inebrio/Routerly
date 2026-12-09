@@ -2092,7 +2092,8 @@
       "deleteConfirm": "このルーターを削除しますか?",
       "errors": {
         "deleteFailed": "ルーター削除エラー"
-      }
+      },
+      "cloneRouter": "ルーターを複製"
     },
     "layout": {
       "notFound": "ルーターが見つかりません",
@@ -2116,7 +2117,13 @@
       "newKind": "新しい{{kind}}",
       "loading": "読み込み中...",
       "routerId": "ルーターID:",
-      "saveFirstHint": "このタブのロックを解除するにはまずルーターを保存してください"
+      "saveFirstHint": "このタブのロックを解除するにはまずルーターを保存してください",
+      "clone": "クローン"
+    },
+    "clone": {
+      "notice": "設定内のすべてがコピーされます: モデル、ポリシー、オプティマイザー、セキュリティ、通知、プロファイル。コピーされないもの: 既存のトークン、ユーザー、使用状況と履歴、支出グループ、トークン上限。",
+      "noticeToken": "コピーには新しいトークンが発行され、一度だけ表示されます。",
+      "noticeNoToken": "このルーターにはトークンが不要なため、作成されません。"
     },
     "dashboard": {
       "period": "期間",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "リクエスト内の個人データをマスクし、クライアントに返す回答で元に戻します。",
       "security-complete": "プロンプトインジェクションのブロックに加え、リクエストとレスポンス内の個人データを墨消しします。"
     }
+  },
+  "clone": {
+    "title": "{{name}} を複製",
+    "nameLabel": "名前",
+    "submit": "クローン",
+    "cancel": "キャンセル",
+    "permissionMissing": "このコピーを作成するには {{permission}} 権限が必要です。",
+    "sourceGone": "元のものはもう存在しません。",
+    "loadFailed": "元のものを読み込めませんでした。"
   },
   "connectClient": {
     "backToConnect": "接続に戻る",

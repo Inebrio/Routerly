@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Törli ezt az útválasztót?",
       "errors": {
         "deleteFailed": "Hiba az útválasztó törlésénél"
-      }
+      },
+      "cloneRouter": "Útválasztó klónozása"
     },
     "layout": {
       "notFound": "Az útválasztó nem található",
@@ -2116,7 +2117,13 @@
       "newKind": "Új {{kind}}",
       "loading": "Betöltés...",
       "routerId": "Útválasztó azonosítója:",
-      "saveFirstHint": "Mentse az útválasztót először az ezen fül feloldásásához"
+      "saveFirstHint": "Mentse az útválasztót először az ezen fül feloldásásához",
+      "clone": "Klón"
+    },
+    "clone": {
+      "notice": "A konfigurációban minden másolódik: modellek, szabályzatok, optimalizálók, biztonság, értesítések és profilok. Nem másolódik: a meglévő tokenek, a felhasználók, a használat és az előzmények, a költségcsoportok és a tokenkorlátok.",
+      "noticeToken": "A másolat új tokent kap, amely csak egyszer jelenik meg.",
+      "noticeNoToken": "Ez az útválasztó nem igényel tokent, ezért nem jön létre."
     },
     "dashboard": {
       "period": "Időszak",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Maszkolja a személyes adatokat a kérésekben, és visszaállítja őket az ügyfélnek visszaküldött válaszban.",
       "security-complete": "Prompt injection blokkolása, valamint a személyes adatok kitakarása a kérésekben és válaszokban."
     }
+  },
+  "clone": {
+    "title": "{{name}} klónozása",
+    "nameLabel": "Név",
+    "submit": "Klón",
+    "cancel": "Mégse",
+    "permissionMissing": "A másolat elkészítéséhez a(z) {{permission}} jogosultság szükséges.",
+    "sourceGone": "Az eredeti már nem létezik.",
+    "loadFailed": "Az eredetit nem sikerült betölteni."
   },
   "connectClient": {
     "backToConnect": "Vissza az csatlakozáshoz",

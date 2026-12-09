@@ -7,7 +7,7 @@ import type { Permission, RouterConfig, RouterKind } from './config.js';
  */
 export function cloneName(sourceName: string, takenNames: readonly string[], pattern = '{{label}} copy'): string {
   const taken = new Set(takenNames.map(n => n.trim().toLowerCase()));
-  const base = pattern.replace('{{label}}', sourceName);
+  const base = pattern.replace('{{label}}', () => sourceName);
   let candidate = base;
   for (let n = 2; taken.has(candidate.trim().toLowerCase()); n++) candidate = `${base} ${n}`;
   return candidate;

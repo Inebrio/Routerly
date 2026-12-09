@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Delete this router?",
       "errors": {
         "deleteFailed": "Error deleting router"
-      }
+      },
+      "cloneRouter": "Clone router"
     },
     "layout": {
       "notFound": "Router not found",
@@ -2116,7 +2117,13 @@
       "newKind": "New {{kind}}",
       "loading": "Loading...",
       "routerId": "Router ID:",
-      "saveFirstHint": "Save the router first to unlock this tab"
+      "saveFirstHint": "Save the router first to unlock this tab",
+      "clone": "Clone"
+    },
+    "clone": {
+      "notice": "Everything in the configuration is copied: models, policies, optimizers, security, notifications and profiles. Not copied: existing tokens, users, usage and history, spend groups and token limits.",
+      "noticeToken": "The copy gets a new token, shown once.",
+      "noticeNoToken": "This router needs no token, so none is created."
     },
     "dashboard": {
       "period": "Period",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Masks personal data in requests and restores it in the answer returned to the client.",
       "security-complete": "Prompt-injection blocking plus redaction of personal data in requests and responses."
     }
+  },
+  "clone": {
+    "title": "Clone {{name}}",
+    "nameLabel": "Name",
+    "submit": "Clone",
+    "cancel": "Cancel",
+    "permissionMissing": "You need the {{permission}} permission to make this copy.",
+    "sourceGone": "The original no longer exists.",
+    "loadFailed": "Could not load the original."
   },
   "connectClient": {
     "backToConnect": "Back to connect",

@@ -2094,7 +2094,8 @@
       "deleteConfirm": "Usunąć ten router?",
       "errors": {
         "deleteFailed": "Błąd podczas usuwania routera"
-      }
+      },
+      "cloneRouter": "Klonuj router"
     },
     "layout": {
       "notFound": "Router nie znaleziony",
@@ -2118,7 +2119,13 @@
       "newKind": "Nowy {{kind}}",
       "loading": "Ładowanie...",
       "routerId": "ID routera:",
-      "saveFirstHint": "Najpierw zapisz router, aby odblokować tę kartę"
+      "saveFirstHint": "Najpierw zapisz router, aby odblokować tę kartę",
+      "clone": "Klonuj"
+    },
+    "clone": {
+      "notice": "Kopiowane jest wszystko w konfiguracji: modele, zasady, optymalizatory, zabezpieczenia, powiadomienia i profile. Nie są kopiowane: istniejące tokeny, użytkownicy, użycie i historia, grupy wydatków i limity tokenów.",
+      "noticeToken": "Kopia otrzymuje nowy token, pokazywany tylko raz.",
+      "noticeNoToken": "Ten router nie potrzebuje tokenu, więc żaden nie jest tworzony."
     },
     "dashboard": {
       "period": "Okres",
@@ -5045,6 +5052,15 @@
       "security-pii-reversible": "Maskuje dane osobowe w żądaniach i przywraca je w odpowiedzi zwracanej klientowi.",
       "security-complete": "Blokowanie prompt injection oraz redakcja danych osobowych w żądaniach i odpowiedziach."
     }
+  },
+  "clone": {
+    "title": "Klonuj {{name}}",
+    "nameLabel": "Nazwa",
+    "submit": "Klonuj",
+    "cancel": "Anuluj",
+    "permissionMissing": "Do utworzenia tej kopii potrzebujesz uprawnienia {{permission}}.",
+    "sourceGone": "Oryginał już nie istnieje.",
+    "loadFailed": "Nie udało się wczytać oryginału."
   },
   "connectClient": {
     "backToConnect": "Powrót do połączenia",

@@ -17,6 +17,9 @@ describe('cloneName', () => {
     expect(cloneName('Main', [], 'Copia di {{label}}')).toBe('Copia di Main');
     expect(cloneName('Main', ['copia di main'], 'Copia di {{label}}')).toBe('Copia di Main 2');
   });
+  it('keeps replacement patterns in the source name as typed', () => {
+    expect(cloneName('Costo $& $1', [], 'Copia di {{label}}')).toBe('Copia di Costo $& $1');
+  });
   it('keeps a 300-character name whole', () => {
     const long = 'x'.repeat(300);
     expect(cloneName(long, [])).toBe(`${long} copy`);
