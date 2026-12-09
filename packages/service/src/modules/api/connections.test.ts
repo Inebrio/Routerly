@@ -35,7 +35,7 @@ vi.mock('bcrypt', () => ({
 }))
 
 import { apiRoutes } from './api.js'
-import { buildConnectionCredentials, oauthTokenWhitespaceBody } from './connections.js'
+import { buildConnectionCredentials, missingCredentialBody, oauthTokenWhitespaceBody } from './connections.js'
 import { readConfig, writeConfig, getOrCreateSecret } from '../config/loader.js'
 import { verifyToken } from '../auth/jwt.js'
 import { syncConnectionsFromCatalog } from '../catalog/sync.js'
@@ -2329,5 +2329,20 @@ describe('connection quota alertAt (ROUT-1294)', () => {
     expect(written()!.at(-1)!['quota']).toEqual({ alertAt: [50, 80, 95] })
     expect((await patch('operator', { header: true, alertAt: [80, 50] })).statusCode).toBe(200)
     expect(written()![0]!['quota']).toEqual({ header: true, alertAt: [50, 80] })
+  })
+})
+
+describe('missingCredentialBody (one rule for the creation route and the import preview)', () => {
+  it('names the five connections that could never work, and nothing else', () => {
+    expect(missingCredentialBody('openai-oauth', {})?.error).toBe('oauth_credentials_required')
+    expect(missingCredentialBody('openai-oauth', { authFilePath: '/x/auth.json' })).toBeNull()
+    expect(missingCredentialBody('openai-oauth', { oauthEnc: 'e' })).toBeNull()
+    expect(missingCredentialBody('anthropic-oauth', {})?.error).toBe('oauth_token_required')
+    expect(missingCredentialBody('github-copilot', { oauthEnc: 'e' })).toBeNull()
+    expect(missingCredentialBody('ollama-cloud', {})?.error).toBe('api_key_required')
+    expect(missingCredentialBody('minimax', { apiKey: 'k' })).toBeNull()
+    expect(missingCredentialBody('openai-web', {})?.error).toBe('cookie_required')
+    expect(missingCredentialBody('openai-web', { cookieEnc: 'e' })).toBeNull()
+    expect(missingCredentialBody('openai', {})).toBeNull()
   })
 })

@@ -15,13 +15,13 @@ import { withTokenLock } from '../tokens/router-token.js';
  */
 
 /** Generated ids are uuids; imported ones keep to the same safe characters (no spaces, no path tricks). */
-const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}$/;
+export const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}$/;
 /** Model instance ids are `<connection slug>/<upstream model>`: upstream names carry `/`, `:` and `+`. */
-const INSTANCE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,299}$/;
+export const INSTANCE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,299}$/;
 
-const idSchema = (re: RegExp) => z.string().regex(re, 'invalid id').refine(v => !v.split('/').some(s => s === '' || s === '.' || s === '..'), 'invalid id');
+export const idSchema = (re: RegExp) => z.string().regex(re, 'invalid id').refine(v => !v.split('/').some(s => s === '' || s === '.' || s === '..'), 'invalid id');
 
-const tokenSchema = z.object({
+export const tokenSchema = z.object({
   id: idSchema(ID_RE),
   // Any printable value the gateway matched before the export; an internal management key never.
   token: z.string().regex(/^[\x21-\x7e]{16,512}$/, 'invalid token value').refine(v => !v.startsWith(INTERNAL_KEY_PREFIX), 'invalid token value'),
