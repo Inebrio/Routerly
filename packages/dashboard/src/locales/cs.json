@@ -5700,7 +5700,14 @@
       "enabled": "Brána zapnuta",
       "exposureDesc": "Vyberte nástroje, které tato brána nabízí. Lze vybrat pouze nástroje, které mají na svém serveru zapnuto; nástroj, který server později vypne, z brány zmizí.",
       "noServers": "Zatím žádné připojené servery.",
-      "toolOff": "na serveru vypnuto"
+      "toolOff": "na serveru vypnuto",
+      "addServer": "Přidat službu",
+      "pickServer": "Vyberte službu",
+      "allAdded": "Všechny služby jsou přidány",
+      "removeServer": "Odebrat",
+      "confirmRemove": "Odebrat {{name}} z této brány? Její nástroje tu přestanou být nabízeny; samotná služba se nesmaže.",
+      "noMembers": "Tato brána zatím nemá žádné služby. Přidejte jednu a vyberte její nástroje.",
+      "createNote": "Služby se do brány přidají při jejím uložení."
     },
     "secrets": {
       "add": "Přidat tajný klíč",

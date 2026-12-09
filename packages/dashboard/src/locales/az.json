@@ -5697,7 +5697,14 @@
       "enabled": "Gateway aktivdir",
       "exposureDesc": "Bu gateway-in təqdim edəcəyi alətləri seçin. Yalnız serverdə aktiv olan alətlər seçilə bilər; server sonra bir aləti söndürsə, o alət gateway-dən yox olur.",
       "noServers": "Hələ qoşulmuş server yoxdur.",
-      "toolOff": "serverdə söndürülüb"
+      "toolOff": "serverdə söndürülüb",
+      "addServer": "Xidmət əlavə et",
+      "pickServer": "Xidmət seçin",
+      "allAdded": "Bütün xidmətlər əlavə olunub",
+      "removeServer": "Çıxar",
+      "confirmRemove": "{{name}} bu şlyuzdan çıxarılsın? Onun alətləri burada təklif olunmayacaq; xidmətin özü silinmir.",
+      "noMembers": "Bu şlyuzda hələ xidmət yoxdur. Alətlərini seçmək üçün birini əlavə edin.",
+      "createNote": "Xidmətlər şlyuz saxlanılanda ona əlavə olunur."
     },
     "secrets": {
       "add": "Sirr əlavə et",

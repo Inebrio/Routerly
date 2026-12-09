@@ -5697,7 +5697,14 @@
       "enabled": "Gateway på",
       "exposureDesc": "Välj vilka verktyg denna gateway erbjuder. Endast verktyg som är aktiverade på sin server kan väljas; ett verktyg som servern senare stänger av försvinner från gatewayn.",
       "noServers": "Inga anslutna servrar ännu.",
-      "toolOff": "avstängt på servern"
+      "toolOff": "avstängt på servern",
+      "addServer": "Lägg till tjänst",
+      "pickServer": "Välj en tjänst",
+      "allAdded": "Alla tjänster är tillagda",
+      "removeServer": "Ta bort",
+      "confirmRemove": "Ta bort {{name}} från denna gateway? Dess verktyg erbjuds inte längre här; själva tjänsten raderas inte.",
+      "noMembers": "Inga tjänster i denna gateway ännu. Lägg till en för att välja dess verktyg.",
+      "createNote": "Tjänster läggs till i gatewayen när du sparar den."
     },
     "secrets": {
       "add": "Lägg till hemlighet",

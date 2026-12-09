@@ -5697,7 +5697,14 @@
       "enabled": "启用网关",
       "exposureDesc": "选择此网关提供的工具。只有在其服务器上已启用的工具才能被选择；如果服务器随后关闭某个工具，该工具会从网关中消失。",
       "noServers": "尚无已连接的服务器。",
-      "toolOff": "在服务器端已关闭"
+      "toolOff": "在服务器端已关闭",
+      "addServer": "添加服务",
+      "pickServer": "选择服务",
+      "allAdded": "已添加所有服务",
+      "removeServer": "移除",
+      "confirmRemove": "要从此网关移除 {{name}} 吗？其工具将不再在此提供；服务本身不会被删除。",
+      "noMembers": "此网关还没有服务。添加一个以选择其工具。",
+      "createNote": "保存网关时才会添加这些服务。"
     },
     "secrets": {
       "add": "添加密钥",

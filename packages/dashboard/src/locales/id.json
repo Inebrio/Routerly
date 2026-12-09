@@ -5697,7 +5697,14 @@
       "enabled": "Gateway aktif",
       "exposureDesc": "Pilih alat yang ditawarkan gateway ini. Hanya alat yang diaktifkan pada servernya yang bisa dipilih; alat yang kemudian dimatikan oleh server akan hilang dari gateway.",
       "noServers": "Belum ada server yang terhubung.",
-      "toolOff": "dimatikan di server"
+      "toolOff": "dimatikan di server",
+      "addServer": "Tambah layanan",
+      "pickServer": "Pilih layanan",
+      "allAdded": "Semua layanan sudah ditambahkan",
+      "removeServer": "Hapus",
+      "confirmRemove": "Hapus {{name}} dari gateway ini? Alatnya tidak lagi ditawarkan di sini; layanannya sendiri tidak dihapus.",
+      "noMembers": "Belum ada layanan di gateway ini. Tambahkan satu untuk memilih alatnya.",
+      "createNote": "Layanan ditambahkan ke gateway saat Anda menyimpannya."
     },
     "secrets": {
       "add": "Tambah rahasia",

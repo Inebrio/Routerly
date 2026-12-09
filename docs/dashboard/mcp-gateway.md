@@ -19,7 +19,8 @@ Both lists filter by name, sort by name and page, like the Provider lists. Table
 |---|---|
 | General | Name, identifier (fixed), on/off |
 | Access | **With secrets** / **Open**. Choosing Open asks for a confirmation; while open a warning stays on the page |
-| Exposed tools | Per server, a checkbox for each tool switched on at the server. Tools off at the server are shown disabled with the reason; tools the server no longer offers are marked |
+| Services | Only the services added to this gateway are listed. **Add service** picks one of the registered services not yet in it; **Remove** (with a confirmation) takes one out together with its exposed tools. Both are saved with the gateway; a new gateway starts with none. Without `mcpgw:manage` the buttons are hidden |
+| Exposed tools | Per service, a checkbox for each tool switched on at the server. Tools off at the server are shown disabled with the reason; tools the server no longer offers are marked |
 | Secrets | Name with its first characters, created, expiry (with days left), last use, scope, **Limits (used)** (each limit with its consumption, *Limit reached* and when it resets), **Edit** and **Revoke** (confirmation). **Add secret** opens `/dashboard/mcp/gateways/<id>/secrets/new`; **Edit** (or the name) opens `/dashboard/mcp/gateways/<id>/secrets/<secretId>` to change name, expiry, scope and limits, never the value. Both need `mcpgw:manage` |
 | Connect a client | Endpoint, client configuration (JSON with a placeholder), `curl` test |
 

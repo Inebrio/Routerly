@@ -5697,7 +5697,14 @@
       "enabled": "Gateway naka-on",
       "exposureDesc": "Piliin ang mga tool na iniaalok ng gateway na ito. Tanging mga tool na pinagana sa kanilang server ang maaaring piliin; kapag hindi na pinagana ng server ang isang tool, mawawala ito sa gateway.",
       "noServers": "Wala pang nakakonektang server.",
-      "toolOff": "hindi pinagana sa server"
+      "toolOff": "hindi pinagana sa server",
+      "addServer": "Magdagdag ng serbisyo",
+      "pickServer": "Pumili ng serbisyo",
+      "allAdded": "Naidagdag na ang lahat ng serbisyo",
+      "removeServer": "Alisin",
+      "confirmRemove": "Alisin ang {{name}} sa gateway na ito? Hindi na iaalok dito ang mga tool nito; hindi buburahin ang mismong serbisyo.",
+      "noMembers": "Wala pang serbisyo sa gateway na ito. Magdagdag ng isa para mapili ang mga tool nito.",
+      "createNote": "Idinadagdag ang mga serbisyo sa gateway kapag sine-save ito."
     },
     "secrets": {
       "add": "Magdagdag ng lihim",

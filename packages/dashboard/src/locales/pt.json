@@ -5698,7 +5698,14 @@
       "enabled": "Gateway ativo",
       "exposureDesc": "Escolha as ferramentas que este gateway oferece. Só podem ser escolhidas ferramentas ativadas no respetivo servidor; se mais tarde o servidor desligar uma ferramenta, ela desaparece do gateway.",
       "noServers": "Ainda não há servidores ligados.",
-      "toolOff": "desligada no servidor"
+      "toolOff": "desligada no servidor",
+      "addServer": "Adicionar serviço",
+      "pickServer": "Escolha um serviço",
+      "allAdded": "Todos os serviços foram adicionados",
+      "removeServer": "Remover",
+      "confirmRemove": "Remover {{name}} deste gateway? As suas ferramentas deixam de ser oferecidas aqui; o serviço em si não é eliminado.",
+      "noMembers": "Este gateway ainda não tem serviços. Adicione um para escolher as suas ferramentas.",
+      "createNote": "Os serviços são adicionados ao gateway quando o guarda."
     },
     "secrets": {
       "add": "Adicionar segredo",

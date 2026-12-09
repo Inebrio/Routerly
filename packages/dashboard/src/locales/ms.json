@@ -5697,7 +5697,14 @@
       "enabled": "Gateway aktif",
       "exposureDesc": "Pilih alat yang ditawarkan oleh gateway ini. Hanya alat yang dihidupkan pada pelayan mereka boleh dipilih; alat yang kemudian dimatikan oleh pelayan akan hilang dari gateway.",
       "noServers": "Belum ada pelayan yang disambungkan.",
-      "toolOff": "dimatikan pada pelayan"
+      "toolOff": "dimatikan pada pelayan",
+      "addServer": "Tambah perkhidmatan",
+      "pickServer": "Pilih perkhidmatan",
+      "allAdded": "Semua perkhidmatan telah ditambah",
+      "removeServer": "Alih keluar",
+      "confirmRemove": "Alih keluar {{name}} daripada get laluan ini? Alatnya tidak lagi ditawarkan di sini; perkhidmatan itu sendiri tidak dipadam.",
+      "noMembers": "Belum ada perkhidmatan dalam get laluan ini. Tambah satu untuk memilih alatnya.",
+      "createNote": "Perkhidmatan ditambah ke get laluan apabila anda menyimpannya."
     },
     "secrets": {
       "add": "Tambah rahsia",

@@ -5699,7 +5699,14 @@
       "enabled": "Brána zapnutá",
       "exposureDesc": "Vyberte nástroje, ktoré táto brána ponúka. Dajú sa vybrať len nástroje zapnuté na ich serveri; nástroj, ktorý server neskôr vypne, zmizne z brány.",
       "noServers": "Ešte žiadne pripojené servery.",
-      "toolOff": "vypnuté na serveri"
+      "toolOff": "vypnuté na serveri",
+      "addServer": "Pridať službu",
+      "pickServer": "Vyberte službu",
+      "allAdded": "Všetky služby sú pridané",
+      "removeServer": "Odobrať",
+      "confirmRemove": "Odobrať {{name}} z tejto brány? Jej nástroje tu už nebudú ponúkané; samotná služba sa nevymaže.",
+      "noMembers": "Táto brána zatiaľ nemá žiadne služby. Pridajte jednu a vyberte jej nástroje.",
+      "createNote": "Služby sa do brány pridajú pri jej uložení."
     },
     "secrets": {
       "add": "Pridať tajný kľúč",

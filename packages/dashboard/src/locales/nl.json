@@ -5697,7 +5697,14 @@
       "enabled": "Gateway aan",
       "exposureDesc": "Kies de tools die deze gateway aanbiedt. Alleen tools die op hun server zijn ingeschakeld kunnen gekozen worden; een tool die de server later uitschakelt verdwijnt uit de gateway.",
       "noServers": "Nog geen verbonden servers.",
-      "toolOff": "uitgeschakeld op de server"
+      "toolOff": "uitgeschakeld op de server",
+      "addServer": "Dienst toevoegen",
+      "pickServer": "Kies een dienst",
+      "allAdded": "Alle diensten zijn toegevoegd",
+      "removeServer": "Verwijderen",
+      "confirmRemove": "{{name}} uit deze gateway verwijderen? De tools worden hier niet meer aangeboden; de dienst zelf wordt niet verwijderd.",
+      "noMembers": "Deze gateway heeft nog geen diensten. Voeg er een toe om de tools te kiezen.",
+      "createNote": "Diensten worden aan de gateway toegevoegd wanneer je hem opslaat."
     },
     "secrets": {
       "add": "Geheim toevoegen",

@@ -1874,6 +1874,8 @@ export interface McpGatewayBody {
   /** Needed (true) to switch to open access: the operator confirms the risk. */
   confirmOpen?: boolean;
   exposes?: Record<string, string[]>;
+  /** Member servers: only these can be exposed. */
+  servers?: string[];
 }
 export interface McpSecretBody {
   name?: string;

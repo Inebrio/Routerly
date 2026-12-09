@@ -5700,7 +5700,14 @@
       "enabled": "Bramka włączona",
       "exposureDesc": "Wybierz narzędzia, które udostępnia ta bramka. Można wybrać tylko narzędzia włączone na ich serwerze; narzędzie, które serwer później wyłączy, zniknie z bramki.",
       "noServers": "Brak połączonych serwerów.",
-      "toolOff": "wyłączone na serwerze"
+      "toolOff": "wyłączone na serwerze",
+      "addServer": "Dodaj usługę",
+      "pickServer": "Wybierz usługę",
+      "allAdded": "Wszystkie usługi zostały dodane",
+      "removeServer": "Usuń",
+      "confirmRemove": "Usunąć {{name}} z tej bramy? Jej narzędzia nie będą tu już oferowane; sama usługa nie zostanie usunięta.",
+      "noMembers": "Ta brama nie ma jeszcze usług. Dodaj jedną, aby wybrać jej narzędzia.",
+      "createNote": "Usługi są dodawane do bramy po jej zapisaniu."
     },
     "secrets": {
       "add": "Dodaj sekret",
