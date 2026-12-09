@@ -78,10 +78,12 @@ const metrics: ExperimentMetrics = {
   minSamplesPerVariant: 30,
   totalCalls: 120,
   uncountedRecords: 7,
+  subscriptionCalls: 0,
+  subscriptionOnly: false,
   ready: true,
   variants: [
-    { variantId: 'v-a', routerId: 'p-cheap', name: 'Cheap', calls: 60, errors: 0, errorRate: 0, cost: 0.6, avgCostPerCall: 0.01, inputTokens: 100, outputTokens: 200, avgLatencyMs: 900, p95LatencyMs: 1400, judgedCalls: 10, avgScore: 6.4, enoughSamples: true },
-    { variantId: 'v-b', routerId: 'p-premium', name: 'Premium', calls: 60, errors: 3, errorRate: 0.05, cost: 3, avgCostPerCall: 0.05, inputTokens: 100, outputTokens: 220, avgLatencyMs: 1500, p95LatencyMs: 2600, judgedCalls: 10, avgScore: 8.2, enoughSamples: true },
+    { variantId: 'v-a', routerId: 'p-cheap', name: 'Cheap', calls: 60, errors: 0, errorRate: 0, cost: 0.6, avgCostPerCall: 0.01, subscriptionCalls: 0, subscriptionOnly: false, inputTokens: 100, outputTokens: 200, avgLatencyMs: 900, p95LatencyMs: 1400, judgedCalls: 10, avgScore: 6.4, enoughSamples: true },
+    { variantId: 'v-b', routerId: 'p-premium', name: 'Premium', calls: 60, errors: 3, errorRate: 0.05, cost: 3, avgCostPerCall: 0.05, subscriptionCalls: 0, subscriptionOnly: false, inputTokens: 100, outputTokens: 220, avgLatencyMs: 1500, p95LatencyMs: 2600, judgedCalls: 10, avgScore: 8.2, enoughSamples: true },
   ],
 };
 

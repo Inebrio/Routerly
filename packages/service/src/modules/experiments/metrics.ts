@@ -6,6 +6,7 @@ import type {
   UsageRecord,
 } from '@routerly/shared';
 import { DEFAULT_MIN_SAMPLES_PER_VARIANT, isCompletionCall, streamedTtftMs } from '@routerly/shared';
+import { subscriptionFields } from '../usage/timeline.js';
 
 /** 95th percentile of a list, 0 when empty. Same nearest-rank method the usage route uses. */
 function p95(values: number[]): number {
@@ -78,6 +79,7 @@ export function computeExperimentMetrics(
       errorRate: rows.length > 0 ? errors / rows.length : 0,
       cost,
       avgCostPerCall: rows.length > 0 ? cost / rows.length : 0,
+      ...subscriptionFields(rows),
       inputTokens: rows.reduce((s, r) => s + r.inputTokens, 0),
       outputTokens: rows.reduce((s, r) => s + r.outputTokens, 0),
       avgLatencyMs: avg(latencies),
@@ -94,6 +96,7 @@ export function computeExperimentMetrics(
     minSamplesPerVariant: minSamples,
     totalCalls: mine.length,
     uncountedRecords,
+    ...subscriptionFields(mine),
     variants,
     // An experiment with no variants is never ready: there is nothing to compare.
     ready: variants.length > 0 && variants.every(v => v.enoughSamples),

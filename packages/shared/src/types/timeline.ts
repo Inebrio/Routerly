@@ -51,6 +51,8 @@ export interface TimelineEvent {
   ttftMs?: number;
   /** USD. Null when unknown (never 0). */
   cost: number | null;
+  /** Included in a subscription (`UsageRecord.billing`, read by `withBilling`). Absent on pay-per-use calls and on activity events (ROUT-1338). */
+  billing?: 'subscription';
   inputTokens?: number;
   outputTokens?: number;
   /** The provider reported no token counts: the two numbers above are a placeholder, show n/a (ROUT-663). */
@@ -118,6 +120,10 @@ export interface TimelineGroup {
   correlated: boolean;
   /** Sum of the known event costs; null when every cost is unknown */
   cost: number | null;
+  /** Successful model calls of the request included in a subscription (ROUT-1338). */
+  subscriptionCalls: number;
+  /** There are successful model calls and all are included in a subscription: false when there are none, never true by vacuity. */
+  subscriptionOnly: boolean;
   events: TimelineEvent[];
   /** Recap of the whole request (ROUT-992): only on GET /api/timeline/:id, never in the list. */
   summary?: TimelineSummary;
@@ -137,6 +143,10 @@ export interface TimelineSummary {
   tokens: TokenTotals;
   /** Successful calls left out of `cost` because their price is unknown. */
   unpricedCalls: number;
+  /** Successful calls included in a subscription (ROUT-1338). */
+  subscriptionCalls: number;
+  /** Every successful call is included in a subscription; false when there is none. */
+  subscriptionOnly: boolean;
 }
 
 /**
