@@ -804,6 +804,7 @@
         "demoted": "منتقل شد به آخرین جایگاه",
         "priority": "روتر با اولویت",
         "sourceHeader": "سرصفحه ارائه‌دهنده",
+        "sourceProvider": "ارائه‌دهنده",
         "lastResortTitle": "مدل‌های سهمیه‌ای در آخر",
         "lastResortBy": "مصرف سهمیه: {{reason}}",
         "lastResortLabel": "مدل‌های سهمیه‌ای در آخر",

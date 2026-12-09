@@ -804,6 +804,7 @@
         "demoted": "spostato all'ultimo",
         "priority": "Router prioritario",
         "sourceHeader": "Intestazione del provider",
+        "sourceProvider": "Fornitore",
         "lastResortTitle": "Modelli a quota per ultimi",
         "lastResortBy": "Attinge a una quota: {{reason}}",
         "lastResortLabel": "modelli a quota per ultimi",

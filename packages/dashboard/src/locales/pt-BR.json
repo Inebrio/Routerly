@@ -804,6 +804,7 @@
         "demoted": "movido para o último",
         "priority": "Roteador prioritário",
         "sourceHeader": "Cabeçalho do provedor",
+        "sourceProvider": "Provedor",
         "lastResortTitle": "Modelos com cota por último",
         "lastResortBy": "Consome uma cota: {{reason}}",
         "lastResortLabel": "modelos com cota por último",

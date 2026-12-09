@@ -804,6 +804,7 @@
         "demoted": "sonuncu kimi köçürüldü",
         "priority": "Prioritet router",
         "sourceHeader": "Provayder başlığı",
+        "sourceProvider": "Provayder",
         "lastResortTitle": "Kvota modelləri sonda",
         "lastResortBy": "Kvota istifadə edir: {{reason}}",
         "lastResortLabel": "kvota modelləri sonda",
