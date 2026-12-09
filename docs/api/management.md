@@ -218,7 +218,8 @@ GET /api/models?status=enabled
 Each entry includes `connectionId`; secret fields (`apiKey`, `cfClearance`,
 and the other provider-specific credential fields) are always redacted, use
 [Get Model API key](#get-model-api-key) to read the plaintext key.
-There is no single-model `GET /api/models/:id`; read one model from this list.
+`GET /api/models/:id` (requires `model:read`) returns one model with the same shape as a list entry (`404` for an unknown id; a model whose connection is gone is shown, as in the list).
+`detected` (Ollama models probed at least once) is what the server declares about reasoning: `{ thinking, levels?, source: "ollama", at }`; it is read only and never accepted on input, and a `PUT` never drops it. `effective` is the one reading of it, always present: `supported` (`true`/`false`/`null` = unknown: detected, else the catalog), `levels` (`null` = not declared), `origin` (`detected`, `catalog`, `unset`), `default` and `defaultLevel` (the values saved in `capabilities`; nothing is on unless set), `defaultOrigin` (`manual` when the capabilities are pinned, `catalog`, `unset`) and `storedIgnored` (`true` when the saved default is excluded by the detection, so it is not applied; `capabilities` then shows the value applied).
 `connectionEnabled` is `false` when the model's connection is disabled (read only, never accepted on input).
 `kind` is `chat`, `embedding` or `decision` (read from the capabilities, see [Model kind](#model-kind)).
 Each entry may also carry:
@@ -362,6 +363,22 @@ GET /api/models/:id/limits
 ```
 
 Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
+
+### Detect model reasoning
+
+```
+POST /api/models/:id/detect
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `model:write`)
+
+Asks Ollama again whether the model reasons (the probe described in [Reasoning detected by Ollama](../concepts/models.md#reasoning-detected-by-ollama)) and stores the answer as `detected`. It never changes `capabilities` or `fieldOverrides`. Audit action `model:detect`.
+
+**Response `200`:** `{ "changed": true, "detected": { "thinking": true, "levels": ["low","medium","high"], "source": "ollama", "at": "..." }, "effective": { ... } }` (`changed` is `false` when the answer is the same as before).
+
+Errors: `404` unknown id; `409` the model's connection no longer exists, or is disabled (no probe is made); `400 validation_failed` the model is not on an `ollama`/`ollama-cloud` connection; `502 { "error": "detect_failed", "reason": "offline|timeout|unauthorized|not_found|bad_response", "message" }` Ollama did not answer: nothing is written and the previous `detected` stays.
+
+**Permissions**: `model:read` for `GET`, `model:write` for `PUT` and `detect` (no new permission). Admin and operator have both; a viewer reads and gets `403` on `PUT` and `detect`; an API token needs the permission in its scope. `PUT /api/models/:id` refuses with `400 validation_failed` (`fields[].path` = `capabilities.thinking` or `capabilities.thinkingLevel`) a request that turns `thinking` on, or sets a level, that the detection excludes (model not reasoning, or a level outside `detected.levels`).
 
 ### Run model conformance
 

@@ -1,4 +1,4 @@
-import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { THINKING_LEVELS, SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -786,6 +786,73 @@ export const setModelKindTool: McpToolEntry = {
     if (res.status >= 400) return apiResult(res)
     const body = res.body as { id: string; kind: string; warnings?: unknown[] }
     return jsonResult({ id: body.id, kind: body.kind, ...(body.warnings ? { warnings: body.warnings } : {}) })
+  },
+}
+
+/**
+ * set_model_thinking (ROUT-1324): the default reasoning of a model through PUT /api/models/:id, so the refusal of a value
+ * the detection excludes (400 validation_failed), the catalog pin and the audit are the route's own. The existing
+ * capabilities are kept: only the fields sent change; `null` clears one.
+ */
+export const setModelThinkingTool: McpToolEntry = {
+  name: 'set_model_thinking',
+  description:
+    "Set the default reasoning of a model: thinking (on or off by default) and thinkingLevel (low, medium or high). Send only what changes; null clears a value. A model Ollama declares as not reasoning refuses thinking:true and any level; a level outside the detected ones is refused too (see detected and effective in get_model). The catalog sync keeps the choice. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Model id (see list_models).' },
+      thinking: { type: ['boolean', 'null'], description: 'Reasoning on by default; null clears it.' },
+      thinkingLevel: { type: ['string', 'null'], enum: [...THINKING_LEVELS, null], description: 'Default reasoning level; null clears it.' },
+    },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, thinking, thinkingLevel } = (input ?? {}) as { id?: unknown; thinking?: unknown; thinkingLevel?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    if (thinking === undefined && thinkingLevel === undefined) return errorResult('send thinking, thinkingLevel or both')
+    const path = `/api/models/${encodeURIComponent(id)}`
+    // The stored values, not the clamped ones the API shows; a stored value the detection drops stays stored.
+    const stored = ((await readConfig('instances')).find((i) => i.id === id)?.capabilities ?? {}) as Record<string, unknown>
+    const next: Record<string, unknown> = { ...stored }
+    for (const [k, v] of [['thinking', thinking], ['thinkingLevel', thinkingLevel]] as const) {
+      if (v === undefined) continue
+      if (v === null) delete next[k]
+      else next[k] = v
+    }
+    const res = await api.request('PUT', path, { body: { capabilities: next } })
+    if (res.status >= 400) return apiResult(res)
+    const body = res.body as { id: string; effective: unknown; warnings?: unknown[] }
+    return jsonResult({ id: body.id, effective: body.effective, ...(body.warnings ? { warnings: body.warnings } : {}) })
+  },
+}
+
+/**
+ * detect_model_reasoning (ROUT-1324): runs the Ollama reasoning probe again for one model (POST /api/models/:id/detect).
+ * It stores what the server declares and never changes the model's own settings.
+ */
+export const detectModelReasoningTool: McpToolEntry = {
+  name: 'detect_model_reasoning',
+  description:
+    "Ask Ollama again whether a model reasons (and its levels) and store the answer as detected. Only for models of an Ollama connection that is enabled. Never changes the default reasoning set with set_model_thinking. When Ollama does not answer, the reason is returned (offline, timeout, unauthorized, not_found, bad_response) and the previous detected value is kept. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { id: { type: 'string', description: 'Model id (see list_models).' } },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    const res = await api.request('POST', `/api/models/${encodeURIComponent(id)}/detect`)
+    return res.status >= 400 ? apiResult(res) : jsonResult(res.body)
   },
 }
 
