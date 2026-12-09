@@ -57,6 +57,15 @@ export function experimentFilter(
     || (r.tokenId !== undefined && experimentTokenIds.has(r.tokenId));
 }
 
+/**
+ * The experiment a call belongs to, by the rule of experimentFilter: its own id or, for a record the attribution
+ * migration left without one, the experiment that owns the token it came in on (ROUT-1022). Undefined otherwise.
+ */
+export function experimentIdOf(r: { experimentId?: string | undefined; tokenId?: string | undefined }, experiments: ExperimentTokens): string | undefined {
+  if (r.experimentId !== undefined || r.tokenId === undefined) return r.experimentId;
+  return experiments.find(e => e.tokens?.some(t => t.id === r.tokenId))?.id;
+}
+
 /** The filters of GET /api/usage, as the query carries them. */
 export interface UsageFilter {
   window: { since: Date; until: Date };

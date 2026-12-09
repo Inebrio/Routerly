@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "Varian",
         "variantNotRecorded": "tidak direkodkan",
+        "deleted": "Eksperimen dipadam",
+        "variantDeleted": "varian dipadam",
         "variantRouter": "Router varian",
         "model": "Model yang dihasilkan",
         "pick": {

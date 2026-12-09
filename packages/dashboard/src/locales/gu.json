@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "વિવિધતા",
         "variantNotRecorded": "નોંધાયેલ નથી",
+        "deleted": "પ્રયોગ કાઢી નાખ્યો",
+        "variantDeleted": "વિવિધતા કાઢી નાખી",
         "variantRouter": "વિવિધતા રાઉટર",
         "model": "પરિણામ રૂપ મોડેલ",
         "pick": {

@@ -4487,6 +4487,8 @@
       "experiment": {
         "variant": "Wariant",
         "variantNotRecorded": "nie zapisano",
+        "deleted": "Eksperyment usunięty",
+        "variantDeleted": "wariant usunięty",
         "variantRouter": "Wariant router",
         "model": "Model wynikowy",
         "pick": {

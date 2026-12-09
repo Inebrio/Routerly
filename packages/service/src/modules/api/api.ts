@@ -3590,7 +3590,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       (!tokenIdSet || (r.tokenId !== undefined && tokenIdSet.has(r.tokenId)));
 
     const experimentIdSet = csvSet(experimentIds);
-    const ofExperiment = experimentFilter(experimentIdSet, experimentIdSet ? await readConfig('experiments') : []);
+    const experiments = await readConfig('experiments');
+    const ofExperiment = experimentFilter(experimentIdSet, experiments);
     const usage = (await scopedUsage(req)).filter(r =>
       matches(r) && (!sessionId || r.sessionId === sessionId) && (!endUserId || r.endUserId === endUserId)
       && (!ofExperiment || ofExperiment(r)));
@@ -3608,7 +3609,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       && (!requestType || requestType === 'all' || (r.requestType ?? 'chat') === requestType)
       && matchesAuxiliary(r, auxiliary)
       && Object.entries(tagFilters).every(([k, v]) => r.tags?.[k] === v)).map(r => r.id));
-    const grouped = groupTimeline(usage, narrowed ? [] : activity);
+    const grouped = groupTimeline(usage, narrowed ? [] : activity, experiments);
     const groups = filterGroups(narrowed ? grouped.filter(g => g.events.some(e => e.recordId && matchedRecordIds.has(e.recordId))) : grouped, { kind, outcome });
     const totalRecords = groups.length;
     const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
@@ -3634,7 +3635,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const { id } = req.params;
     const records = (await scopedUsage(req)).filter(r => r.traceId === id || (!r.traceId && r.id === id));
     const activity = records.length > 0 ? [] : (await readActivity()).filter(a => a.id === id && inRouterScope(req, a.routerId));
-    const group = groupTimeline(records, activity)[0];
+    const group = groupTimeline(records, activity, records.length > 0 ? await readConfig('experiments') : [])[0];
     if (!group) return reply.status(404).send({ error: 'timeline_entry_not_found', message: 'Timeline entry not found' });
     group.summary = requestSummary(group, records);
     // Metadata only: the trace entries of each record, without prompts or responses.

@@ -4487,6 +4487,8 @@
       "experiment": {
         "variant": "Varianta",
         "variantNotRecorded": "nezaznamenána",
+        "deleted": "Experiment smazán",
+        "variantDeleted": "varianta smazána",
         "variantRouter": "Varianta routeru",
         "model": "Výsledný model",
         "pick": {

@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "Вариант",
         "variantNotRecorded": "не е записан",
+        "deleted": "Експериментът е изтрит",
+        "variantDeleted": "вариантът е изтрит",
         "variantRouter": "Рутер за модификации",
         "model": "Резултативен модел",
         "pick": {

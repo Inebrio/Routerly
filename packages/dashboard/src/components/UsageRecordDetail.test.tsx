@@ -419,9 +419,11 @@ describe('UsageRecordDetail (ROUT-1305): the experiment section', () => {
     expect(screen.getByTestId('call-experiment').querySelector('a[href^="/dashboard/routers/experiments"]')).toBeNull();
   });
 
-  it('a deleted experiment is its id, said deleted, with no link', () => {
+  it('a deleted experiment says so in words, its id only in the title, with no link (ROUT-1022)', () => {
     show(exp({ name: undefined, deleted: true, variantName: undefined }));
-    expect(fact('call-experiment', 'Experiment')).toContain('ex1 (deleted)');
+    expect(fact('call-experiment', 'Experiment')).toContain('Experiment deleted');
+    expect(fact('call-experiment', 'Experiment')).not.toContain('ex1');
+    expect(screen.getByTestId('call-experiment').querySelector('[title="ex1"]')).not.toBeNull();
     expect(screen.getByTestId('call-experiment').querySelector('a[href^="/dashboard/routers/experiments"]')).toBeNull();
   });
 
@@ -439,9 +441,11 @@ describe('UsageRecordDetail (ROUT-1305): the experiment section', () => {
     } finally { await i18n.changeLanguage('en'); }
   });
 
-  it('a deleted variant is its id, said deleted', () => {
+  it('a deleted variant says so in words, its id only in the title (ROUT-1022)', () => {
     show(exp({ variantName: undefined, variantDeleted: true }));
-    expect(fact('call-experiment', 'Variant')).toContain('v1 (deleted)');
+    expect(fact('call-experiment', 'Variant')).toContain('variant deleted');
+    expect(fact('call-experiment', 'Variant')).not.toContain('v1');
+    expect(screen.getByTestId('call-experiment').querySelector('[title="v1"]')).not.toBeNull();
   });
 
   it('an unknown pick code reads as the code, never the raw key', () => {

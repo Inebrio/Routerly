@@ -2,6 +2,7 @@ import type {
   ActivityRecord, CallOutcome, ActivityOutcome, TimelineEvent, TimelineEventKind, TimelineGroup, TimelineSummary, TokenTotals, TraceEntry, UsageRecord,
 } from '@routerly/shared';
 import { isCompletionCall, streamedTtftMs } from '@routerly/shared';
+import { experimentIdOf, type ExperimentTokens } from './filter.js';
 
 // Unified call timeline (ROUT-563): a pure read model over usage records, grouped
 // by traceId, plus activity events (MCP tool calls, non-model proxy routes).
@@ -130,21 +131,24 @@ export function answeredAfterQuotaFallback(trace: ReadonlyArray<TraceEntry> | un
     || (e.message === 'budget:checked' && (e.details['allowed'] === false || e.router?.id !== decision.router?.id)));
 }
 
-/** Groups usage records by traceId and wraps activity events; most recent group first. */
-export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]): TimelineGroup[] {
+/**
+ * Groups usage records by traceId and wraps activity events; most recent group first. `experiments` (their ids and
+ * token ids) lets a request the attribution migration left with only the experiment token show its experiment.
+ */
+export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[], experiments: ExperimentTokens = []): TimelineGroup[] {
   const traced = new Map<string, UsageRecord[]>();
   const groups: TimelineGroup[] = [];
 
   for (const r of usage) {
     if (!r.traceId) {
-      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r]), false, r.auxiliary));
+      groups.push(buildGroup(r.id, [usageEvent(r)], usageMeta([r], experiments), false, r.auxiliary));
       continue;
     }
     const list = traced.get(r.traceId);
     if (list) list.push(r); else traced.set(r.traceId, [r]);
   }
   for (const [traceId, records] of traced) {
-    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records), true, firstDefined(records, (r) => r.auxiliary));
+    const group = buildGroup(traceId, records.map(usageEvent), usageMeta(records, experiments), true, firstDefined(records, (r) => r.auxiliary));
     const answeredBy = group.events.find((e) => e.final)?.recordId;
     if (answeredBy && answeredAfterQuotaFallback(records.find((r) => r.id === answeredBy)?.trace)) group.quotaFallback = true;
     groups.push(group);
@@ -159,13 +163,13 @@ export function groupTimeline(usage: UsageRecord[], activity: ActivityRecord[]):
   return groups.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
 
-function usageMeta(records: UsageRecord[]) {
+function usageMeta(records: UsageRecord[], experiments: ExperimentTokens) {
   return {
     routerId: firstDefined(records, (r) => r.routerId),
     tokenId: firstDefined(records, (r) => r.tokenId),
     sessionId: firstDefined(records, (r) => r.sessionId),
     endUserId: firstDefined(records, (r) => r.endUserId),
-    experimentId: firstDefined(records, (r) => r.experimentId),
+    experimentId: firstDefined(records, (r) => experimentIdOf(r, experiments)),
     experimentVariantId: firstDefined(records, (r) => r.experimentVariantId),
   };
 }

@@ -4485,6 +4485,8 @@
       "experiment": {
         "variant": "Variantti",
         "variantNotRecorded": "ei tallennettu",
+        "deleted": "Kokeilu poistettu",
+        "variantDeleted": "variantti poistettu",
         "variantRouter": "Variantti reititin",
         "model": "Tuloksena oleva malli",
         "pick": {
