@@ -353,6 +353,23 @@ describe('AnthropicAdapter — uncovered branches', () => {
 })
 
 describe('AnthropicAdapter.messages', () => {
+  it('drops gateway-made thinking (empty signature) and empty text from the history before sending (ROUT-1045)', async () => {
+    mockCreate.mockResolvedValue({ id: 'm', type: 'message', role: 'assistant', content: [{ type: 'text', text: 'ok' }], model: 'claude-3', stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } })
+    const request: MessagesRequest = {
+      model: 'claude-3', max_tokens: 100,
+      messages: [
+        { role: 'user', content: 'Hi' },
+        { role: 'assistant', content: [{ type: 'thinking', thinking: 'plan', signature: '' }, { type: 'text', text: '' }, { type: 'tool_use', id: 't1', name: 'f', input: {} }] },
+        { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'r' }] },
+      ],
+    } as unknown as MessagesRequest
+    await adapter.messages(request, makeModel())
+    expect(mockCreate.mock.calls.at(-1)![0].messages[1].content).toEqual([{ type: 'tool_use', id: 't1', name: 'f', input: {} }])
+    mockCreate.mockResolvedValue((async function* () { yield { type: 'message_stop' } })())
+    for await (const _ of adapter.messagesStream!(request, makeModel())) { /* drain */ }
+    expect(mockCreate.mock.calls.at(-1)![0].messages[1].content).toEqual([{ type: 'tool_use', id: 't1', name: 'f', input: {} }])
+  })
+
   it('calls anthropic messages and returns response directly', async () => {
     const anthropicResponse = {
       id: 'msg-native', type: 'message', role: 'assistant',

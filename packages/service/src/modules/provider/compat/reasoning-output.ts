@@ -121,3 +121,23 @@ export async function* tapReasoningOnly(chunks: AsyncIterable<StreamChunk>, repo
   }
   if (reasoningChars > 0 && !answered) report({ reasoningChars });
 }
+
+/**
+ * Blocks a gateway-made answer leaves in the history that Anthropic refuses (ROUT-1334): `thinking` with an
+ * empty or missing signature (the gateway signs nothing) and empty `text`. Signed thinking and
+ * `redacted_thinking` stay. An assistant message left empty keeps one minimal text block. Messages with
+ * nothing to drop are returned as they are (same array when none changes).
+ */
+export function dropUnsignedThinking(messages: unknown): unknown {
+  if (!Array.isArray(messages)) return messages;
+  let changed = false;
+  const out = messages.map((m: { role?: unknown; content?: unknown }) => {
+    if (m?.role !== 'assistant' || !Array.isArray(m.content)) return m;
+    const kept = m.content.filter((b: { type?: unknown; signature?: unknown; text?: unknown }) =>
+      !(b?.type === 'thinking' && !(typeof b.signature === 'string' && b.signature)) && !(b?.type === 'text' && b.text === ''));
+    if (kept.length === m.content.length) return m;
+    changed = true;
+    return { ...m, content: kept.length ? kept : [{ type: 'text', text: '(no content)' }] };
+  });
+  return changed ? out : messages;
+}
