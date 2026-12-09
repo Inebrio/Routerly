@@ -176,7 +176,7 @@ The kind is not a field of its own: it is read from the `embedding` and `decisio
 
 - CLI: `routerly model add|edit --kind chat|embedding|decision`, `routerly connections import <connection> <models...> --kind embedding`. `routerly model list --kind embedding` filters; the *Type* column and the *Kind* line of `model show` display it.
 - API: `kind` on `POST /api/models`, `PUT /api/models/:id`, `POST`/`PATCH /api/instances` and `POST /api/connections/:id/models/import` (one kind for every selected model). Details: [Management API](../api/management.md#model-kind).
-- MCP: `set_model_kind` (permission `model:write`); `list_models` and `get_model` answer `kind`; `test_model` (permission `model:read`) runs the same probe as **Test**, reports it and stores nothing.
+- MCP: `set_model_kind` and `set_model_price_schedule` (permission `model:write`); `list_models` and `get_model` answer `kind`; `test_model` (permission `model:read`) runs the same probe as **Test**, reports it and stores nothing.
 
 Rules:
 

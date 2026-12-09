@@ -789,6 +789,72 @@ export const setModelKindTool: McpToolEntry = {
   },
 }
 
+/**
+ * set_model_price_schedule (ROUT-1326): time-of-day price windows of a model through PUT /api/models/:id with
+ * `pricingSchedule`, so validation (overlaps, timezone, tiers), the catalog pin and the audit are the route's.
+ * null or [] removes the windows (the base price applies again).
+ */
+const WINDOW_TIER = {
+  type: 'object',
+  properties: {
+    metric: { type: 'string', enum: ['context_tokens'] },
+    above: { type: 'number' },
+    inputPerMillion: { type: 'number' },
+    outputPerMillion: { type: 'number' },
+    cachePerMillion: { type: 'number' },
+  },
+  required: ['metric', 'above', 'inputPerMillion', 'outputPerMillion'],
+} as const
+export const setModelPriceScheduleTool: McpToolEntry = {
+  name: 'set_model_price_schedule',
+  description:
+    "Set or remove the time-of-day price windows of a configured model (the price depends on the hour and the weekday). Each window: from/to as HH:MM ('24:00' allowed for to), IANA timezone, optional days (mon..sun, default every day), input/output prices per million tokens, optional cache prices and pricingTiers. Windows must not overlap. schedule null or [] removes them. The catalog sync keeps the choice. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Model id (see list_models).' },
+      schedule: {
+        type: ['array', 'null'],
+        items: {
+          type: 'object',
+          properties: {
+            label: { type: 'string' },
+            days: { type: 'array', items: { type: 'string', enum: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] } },
+            from: { type: 'string', description: 'HH:MM' },
+            to: { type: 'string', description: 'HH:MM or 24:00' },
+            timezone: { type: 'string', description: 'IANA timezone, e.g. Europe/Rome' },
+            inputPerMillion: { type: 'number' },
+            outputPerMillion: { type: 'number' },
+            cachePerMillion: { type: 'number' },
+            cacheWritePerMillion: { type: 'number' },
+            pricingTiers: { type: 'array', items: WINDOW_TIER },
+          },
+          required: ['from', 'to', 'timezone', 'inputPerMillion', 'outputPerMillion'],
+        },
+      },
+    },
+    required: ['id', 'schedule'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, schedule } = (input ?? {}) as { id?: unknown; schedule?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    if (schedule !== null && !Array.isArray(schedule)) return errorResult('schedule must be an array of price windows, or null to remove them')
+    const res = await api.request('PUT', `/api/models/${encodeURIComponent(id)}`, { body: { pricingSchedule: schedule ?? [] } })
+    if (res.status >= 400) return apiResult(res)
+    const body = res.body as { id: string; cost?: { pricingSchedule?: unknown }; currentPrice?: unknown; warnings?: unknown[] }
+    return jsonResult({
+      id: body.id,
+      pricingSchedule: body.cost?.pricingSchedule ?? [],
+      ...(body.currentPrice ? { currentPrice: body.currentPrice } : {}),
+      ...(body.warnings ? { warnings: body.warnings } : {}),
+    })
+  },
+}
+
 /** The router fields update_router_config writes (ROUT-1235): nothing else reaches PUT /api/routers/:id. */
 const ROUTER_CONFIG_FIELDS = [
   'models', 'routingModelId', 'fallbackRoutingModelIds', 'policies', 'keepModelInToolLoop', 'quotaPriority',

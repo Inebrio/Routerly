@@ -1,4 +1,4 @@
-import { cacheTotals, USAGE_GROUP_BY } from '@routerly/shared'
+import { cacheTotals, USAGE_GROUP_BY, currentPrice } from '@routerly/shared'
 import { cacheSwitchSummary } from '../../usage/cacheSwitch.js'
 import type { ChatCompletionRequest, ExperimentConfig, McpManagementApi } from '@routerly/shared'
 import {
@@ -72,6 +72,9 @@ const publicModel = (m: EffectiveModel, connections: ProviderConnection[]) => {
     contextWindow: m.contextWindow,
     enabled: isModelRoutable(m),
     status: statusText(m),
+    // Time-of-day price windows and the price a call pays now (ROUT-1041): same shape as GET /api/models.
+    ...(m.cost?.pricingSchedule?.length ? { pricingSchedule: m.cost.pricingSchedule } : {}),
+    ...(m.cost ? { currentPrice: currentPrice(m.cost, new Date()) } : {}),
     ...(quota ? { quota } : {}),
     // What the model is served as (ROUT-1106): chat, embedding or decision.
     kind: servingKind({ id: m.upstreamModelId || m.id, capabilities: m.capabilities }),
@@ -123,7 +126,7 @@ export const listModelsTool: McpToolEntry = {
 export const getModelInstanceTool: McpToolEntry = {
   name: 'get_model',
   description:
-    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
+    'Get one configured model on this Routerly gateway by id (id, provider, context window, enabled, status, kind, pricingSchedule and currentPrice when the model has a price).' + QUOTA_FIELD_TEXT + ' No secrets are returned.',
   inputSchema: {
     type: 'object',
     properties: { id: { type: 'string' } },
