@@ -8,9 +8,11 @@ vi.mock('../api.js', () => ({
   api: mockApi,
   ApiError: class ApiError extends Error {
     status: number;
-    constructor(status: number, message: string) {
+    code: string | undefined;
+    constructor(status: number, message: string, code?: string) {
       super(message);
       this.status = status;
+      this.code = code;
       this.name = 'ApiError';
     }
   },
@@ -489,8 +491,31 @@ describe('experiments token', () => {
     mockApi.mockResolvedValueOnce({ token: 'sk-rt-new', tokenInfo: { id: 't-2', tokenSnippet: 'sk-rt-new1', createdAt: '2026-08-01T10:00:00.000Z' } });
     const lines = capture();
     await makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1']);
-    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/tokens');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/tokens', {});
     expect(lines.join('\n')).toContain('sk-rt-new');
+  });
+
+  it('sends the --token value and prints the created token once (ROUT-1314)', async () => {
+    mockApi.mockResolvedValueOnce({ token: 'sk-rt-mine', tokenInfo: { id: 't-3', tokenSnippet: 'sk-rt-mi', createdAt: '2026-08-01T10:00:00.000Z' } });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1', '--token', 'sk-rt-mine']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/tokens', { token: 'sk-rt-mine' });
+    expect(lines.filter((l) => l.includes('sk-rt-mine'))).toHaveLength(1);
+  });
+
+  it('shows the API code and exits 1 on a refused value; refuses --token with --token-stdin (ROUT-1314)', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new (ApiError as any)(409, 'This token is already in use', 'token_taken'));
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const exit = expectExit();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1', '--token', 'sk-rt-x'])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain('token_taken: This token is already in use');
+    expect(exit).toHaveBeenCalledWith(1);
+    mockApi.mockClear();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'token', 'create', 'exp-1', '--token', 'a', '--token-stdin'])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain('cannot be used together');
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('revokes a token', async () => {

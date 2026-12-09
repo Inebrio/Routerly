@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
+import { addTokenValueOptions, readTokenValue, errorText, type TokenValueOpts } from '../lib/token-value.js';
 import {
   EXPERIMENT_ROTATIONS, STICKY_KEYS,
   ROTATION_CATALOG, STICKY_KEY_CATALOG, variantShares,
@@ -60,7 +61,7 @@ function fail(message: string): never {
 
 function handleError(err: unknown): never {
   if (err instanceof ApiError) {
-    fail(`Error: ${err.message}`);
+    fail(`Error: ${errorText(err)}`);
   }
   return fail(String(err));
 }
@@ -441,16 +442,20 @@ Examples:
       }
     });
 
-  token.command('create <id>')
-    .description('Create another token for an experiment')
-    .option('--json', 'Output raw JSON')
+  addTokenValueOptions(token.command('create <id>')
+    .description('Create another token for an experiment (generated, or the value given with --token / --token-stdin)')
+    .option('--json', 'Output raw JSON'))
     .addHelpText('after', `
 Examples:
   routerly experiments token create 8f2c1d64
+  printf %s "$TOKEN" | routerly experiments token create 8f2c1d64 --token-stdin
+
+--token keeps the value in the shell history; --token-stdin does not.
 `)
-    .action(async (id: string, opts: { json?: boolean }) => {
+    .action(async (id: string, opts: { json?: boolean } & TokenValueOpts) => {
       try {
-        const result = await api<{ token: string; tokenInfo: RouterToken }>('POST', `/api/experiments/${encodeURIComponent(id)}/tokens`);
+        const value = await readTokenValue(opts);
+        const result = await api<{ token: string; tokenInfo: RouterToken }>('POST', `/api/experiments/${encodeURIComponent(id)}/tokens`, value !== undefined ? { token: value } : {});
         if (opts.json) {
           console.log(JSON.stringify(result, null, 2));
           return;

@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { routerWrite, fail } from '../lib/router-write.js';
+import { addTokenValueOptions, readTokenValue, errorText, type TokenValueOpts } from '../lib/token-value.js';
 import { addRankingDecisionOptions, rankingDecisionBody, type RankingDecisionOpts } from '../lib/ranking-decision.js';
 import type { RankingDecisionConfig, UsageAlertsConfig } from '@routerly/shared';
 import { servingKind, ROUTING_POLICY_TYPES, DEFAULT_RANKING_ALGORITHM, RANKING_ALGORITHMS, RANKING_DECISION_MIN_CONFIDENCE, DEFAULT_ROUTER_TIMEOUT_MS, isModelRoutable, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning, isLowTimeoutMs, isLocalSlowModel, PASSTHROUGH_MODEL_ID, CALL_TIERS, CALL_SETTINGS, CALL_MAX_OUTPUT_TOKENS_MIN, CALL_MAX_OUTPUT_TOKENS_MAX, COMPACTOR_POLICY_IDS, COMPACTOR_CATALOG, COMPACTOR_DEFAULT_TARGET_PERCENT, compactorCacheTriggerPercent, REWRITE_INTENSITIES, REWRITE_DEFAULTS } from '@routerly/shared';
@@ -921,19 +922,23 @@ Examples:
       }
     });
 
-  cmd.command('create <router>')
-    .description('Create a new token for a router (token shown only once)')
+  addTokenValueOptions(cmd.command('create <router>')
+    .description('Create a new token for a router, generated or given with --token / --token-stdin (token shown only once)')
     .addHelpText('after', `
 Examples:
   routerly router token create my-api
   routerly router token create my-api --labels dev,staging
   routerly router token create my-api --scopes batch,internal
+  printf %s "$TOKEN" | routerly router token create my-api --token-stdin
+
+--token keeps the value in the shell history; --token-stdin does not.
 `)
     .option('--labels <tags>', 'Comma-separated labels for this token')
     .option('--scopes <list>', 'Comma-separated free-form scopes (e.g. batch,internal)')
-    .option('--tag <kv>', 'Key=value tag metadata (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
-    .action(async (nameOrId: string, opts: { labels?: string; scopes?: string; tag: string[] }) => {
+    .option('--tag <kv>', 'Key=value tag metadata (repeatable)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[]))
+    .action(async (nameOrId: string, opts: { labels?: string; scopes?: string; tag: string[] } & TokenValueOpts) => {
       try {
+        const token = await readTokenValue(opts);
         const router = await resolveRouter(nameOrId);
         const labels = opts.labels ? opts.labels.split(',').map(s => s.trim()).filter(Boolean) : undefined;
         const scopes = opts.scopes ? opts.scopes.split(',').map(s => s.trim()).filter(Boolean) : undefined;
@@ -941,7 +946,7 @@ Examples:
         const res = await api<{ token: string; tokenInfo: { id: string; tokenSnippet: string; createdAt: string } }>(
           'POST',
           `/api/routers/${encodeURIComponent(router.id)}/tokens`,
-          { ...(labels ? { labels } : {}), ...(scopes ? { scopes } : {}), ...(tags ? { tags } : {}) }
+          { ...(token !== undefined ? { token } : {}), ...(labels ? { labels } : {}), ...(scopes ? { scopes } : {}), ...(tags ? { tags } : {}) }
         );
         console.log(chalk.green(`✓ Token created for router "${router.name}".`));
         console.log(chalk.bold('\nToken (save this — shown only once):'));
@@ -952,7 +957,7 @@ Examples:
         if (scopes?.length) console.log(chalk.gray(`  Scopes:  ${scopes.join(', ')}`));
         if (tags) console.log(chalk.gray(`  Tags:    ${Object.entries(tags).map(([k, v]) => `${k}=${v}`).join(', ')}`));
       } catch (err) {
-        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        console.error(chalk.red(`Error: ${errorText(err)}`));
         process.exit(1);
       }
     });

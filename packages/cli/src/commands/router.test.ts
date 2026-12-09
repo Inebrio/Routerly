@@ -3062,6 +3062,27 @@ describe('token create', () => {
     expect(postCall![2]).toEqual({});
   });
 
+  it('sends the --token value, prints the token once, and shows the API code on refusal (ROUT-1314)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter])
+           .mockResolvedValueOnce({ token: 'sk-rt-mine', tokenInfo: { id: 'tok-m', tokenSnippet: 'sk-rt-mi', createdAt: '2024-01-01' } });
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api', '--token', 'sk-rt-mine']);
+    expect(mockApi.mock.calls.find(c => c[0] === 'POST')![2]).toEqual({ token: 'sk-rt-mine' });
+    expect(lines.filter((l) => l.includes('sk-rt-mine'))).toHaveLength(1);
+
+    const { ApiError } = await import('../api.js');
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(400, 'The token must be at least 32 characters after sk-rt-', 'token_too_short'));
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...a) => errors.push(a.join(' ')));
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    await expect(makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api', '--token', 'sk-rt-x'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errors.join('\n')).toContain('token_too_short: The token must be')
+    await expect(makeCmd().parseAsync(['node', 'router', 'token', 'create', 'my-api', '--token', 'a', '--token-stdin'])).rejects.toThrow('exit');
+    expect(errors.join('\n')).toContain('cannot be used together');
+  });
+
   it('creates token with labels', async () => {
     mockApi.mockResolvedValueOnce([baseRouter])
            .mockResolvedValueOnce({ token: 'sk-rt-xyz', tokenInfo: { id: 'tok-2', tokenSnippet: 'xyz', createdAt: '2024-01-01' } });

@@ -1,30 +1,39 @@
-import { generateRouterToken } from '../../tokens/router-token.js'
-import { v4 as uuidv4 } from 'uuid'
 import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
+import type { McpToolResult } from '@routerly/shared'
 import { llmRoutingModels, LLM_ROUTING_TIMEOUT_MAX_MS, LLM_ROUTING_TIMEOUT_MIN_MS } from '../../routing/llm-routing-models.js'
 import { connectionView } from './connection-view.js'
 import { effectiveQuotaWeights } from '../../routing/quota-price.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, revisionError, REVISION_PROPERTY, ROUTER_ID_PROPERTY } from './context.js'
 
+/** The token value is never returned to an MCP client: only these four fields of tokenInfo. */
+function tokenCreated(res: { status: number; body: unknown }): McpToolResult {
+  if (res.status >= 400) return apiResult(res)
+  const info = (res.body as { tokenInfo: RouterToken }).tokenInfo
+  return jsonResult({ id: info.id, tokenSnippet: info.tokenSnippet, createdAt: info.createdAt, scopes: info.scopes ?? [] })
+}
+
+const TOKEN_VALUE_PROPERTY = {
+  token: { type: 'string', description: 'Optional value of your choice (same rule as the API: an sk-rt- prefix, length and characters); omitted, a value is generated. 409 token_taken when another router or experiment already uses it.' },
+}
+
 /**
- * create_router_token: mint a new router token on an accessible router and
- * persist it, reusing the exact shape of POST /api/routers/:id/tokens (plaintext
- * token in routers.json by design; file permissions protect it, this is NOT a
- * hashed bearer path). The raw token is NEVER returned: the result carries only
- * id/tokenSnippet/createdAt/scopes, so an MCP client cannot exfiltrate the secret.
- * The raw token remains retrievable through the existing CLI/dashboard token flow.
+ * create_router_token: a new token on an accessible router through POST
+ * /api/routers/:id/tokens (ROUT-1314), so the value rule, the single token lock,
+ * the audit and the error codes are the route's own. The raw token is NEVER
+ * returned: the result carries only id/tokenSnippet/createdAt/scopes.
  */
 export const createRouterTokenTool: McpToolEntry = {
   name: 'create_router_token',
   description:
-    "Create a new API token on a router. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Requires the 'token:write' permission.",
+    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       ...ROUTER_ID_PROPERTY,
+      ...TOKEN_VALUE_PROPERTY,
       scopes: { type: 'array', items: { type: 'string' } },
       labels: { type: 'array', items: { type: 'string' } },
     },
@@ -33,48 +42,35 @@ export const createRouterTokenTool: McpToolEntry = {
   scope: 'write',
   permission: 'token:write',
   requires: CONFIG_STORE,
-  async handler(input, authCtx) {
-    const { routerId, scopes, labels } = (input ?? {}) as {
-      routerId?: string
-      scopes?: string[]
-      labels?: string[]
-    }
+  async handler(input, authCtx, api) {
+    const { routerId, token, scopes, labels } = (input ?? {}) as { routerId?: string; token?: string; scopes?: string[]; labels?: string[] }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
+    return tokenCreated(await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/tokens`, { body: { token, scopes, labels } }))
+  },
+}
 
-    const rawToken = generateRouterToken()
-    const newToken: RouterToken = {
-      id: uuidv4(),
-      token: rawToken,
-      tokenSnippet: rawToken.substring(0, 10),
-      createdAt: new Date().toISOString(),
-      ...(scopes ? { scopes } : {}),
-      ...(labels ? { labels } : {}),
-    }
-
-    // updateConfig holds the file lock across read+mutate+write, so concurrent
-    // calls cannot overwrite each other's addition.
-    let notFound = false
-    await updateConfig('routers', (routers) => {
-      const index = routers.findIndex((p) => p.id === resolved.router.id)
-      if (index === -1) {
-        notFound = true
-        return routers
-      }
-      const next = [...routers]
-      next[index] = { ...routers[index]!, tokens: [...(routers[index]!.tokens ?? []), newToken] }
-      return next
-    })
-    if (notFound) return errorResult('Router not found')
-
-    // Build the result with ONLY the four allowed keys; the raw token is omitted
-    // entirely (never set to undefined, which can round-trip through JSON).
-    return jsonResult({
-      id: newToken.id,
-      tokenSnippet: newToken.tokenSnippet,
-      createdAt: newToken.createdAt,
-      scopes: scopes ?? [],
-    })
+/** create_experiment_token (ROUT-1314): a token on an experiment through POST /api/experiments/:id/tokens. */
+export const createExperimentTokenTool: McpToolEntry = {
+  name: 'create_experiment_token',
+  description:
+    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      experimentId: { type: 'string' },
+      ...TOKEN_VALUE_PROPERTY,
+    },
+    required: ['experimentId'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'experiments:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { experimentId, token } = (input ?? {}) as { experimentId?: unknown; token?: string }
+    if (typeof experimentId !== 'string' || experimentId === '' || experimentId === '.' || experimentId === '..') return errorResult('experimentId is required')
+    return tokenCreated(await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/tokens`, { body: { token } }))
   },
 }
 
