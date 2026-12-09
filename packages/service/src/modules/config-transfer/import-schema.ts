@@ -3,7 +3,7 @@ import {
   CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_SECTIONS, CONFIG_EXPORT_VERSION,
   type ConfigExportDocument, type ConfigExportSection,
 } from '@routerly/shared';
-import { ID_RE, INSTANCE_ID_RE, idSchema } from '../api/config-import.js';
+import { ID_RE, idSchema, instanceIdSchema } from '../api/config-import.js';
 import { isKnownProvider } from '../provider/descriptor.js';
 
 /**
@@ -50,7 +50,7 @@ const ELEMENT: Record<ConfigExportSection, z.ZodTypeAny> = {
     label: z.string().optional(),
     credentials: z.record(z.string(), z.unknown()).optional(),
   }),
-  models: z.object({ id: idSchema(INSTANCE_ID_RE), connectionId: z.string(), upstreamModelId: z.string() }),
+  models: z.object({ id: instanceIdSchema, connectionId: z.string(), upstreamModelId: z.string() }),
   spendGroups: z.object({ id, name: z.string(), parentId: z.string().optional(), routerIds: z.array(z.string()).optional() }),
   profiles: z.object({ id, kind: z.enum(['routing', 'optimizer', 'security']), label: z.string().optional() }),
   routers: z.object({

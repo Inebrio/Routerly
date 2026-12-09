@@ -46,7 +46,7 @@ import { PASSPHRASE_LOG_REDACT } from './routes.js'
 import { audienceOf, authenticateToken } from '../tokens/tokens.js'
 
 const PASS = 'a-long-passphrase-123'
-const KNOWN = ['sk-openai-KNOWN', 'AKIA-KNOWN', 'aws-secret-KNOWN', 'sk-rt-r1-KNOWN', 'sk-rt-r2-KNOWN', 'sk-ex-KNOWN']
+const KNOWN = ['sk-openai-KNOWN', 'AKIA-KNOWN', 'aws-secret-KNOWN', 'sk-rt-r1-KNOWN', 'sk-rt-r2-KNOWN', 'sk-ex-KNOWN', 'sk-c3-KNOWN']
 
 function as(roleId: string, extra: Record<string, unknown> = {}) {
   vi.mocked(verifyToken).mockReturnValue({ sub: 'u' } as any)
@@ -64,8 +64,13 @@ beforeEach(() => {
   store.connections = [
     { id: 'c1', providerId: 'openai', label: 'OpenAI', enabled: true, credentials: { apiKey: 'sk-openai-KNOWN' } },
     { id: 'c2', providerId: 'bedrock', label: 'AWS', enabled: true, credentials: { awsAccessKeyId: 'AKIA-KNOWN', awsSecretAccessKey: 'aws-secret-KNOWN', awsRegion: 'eu-west-1' } },
+    // A label typed by hand: the catalog import names its models `<label>/<upstream>` (connections.ts, catalog/sync.ts).
+    { id: 'c3', providerId: 'openai', label: 'TypeSafe AI – modelli decisionali', enabled: true, credentials: { apiKey: 'sk-c3-KNOWN' } },
   ]
-  store.instances = [{ id: 'm1', connectionId: 'c1', upstreamModelId: 'gpt', contextWindow: 1000 }]
+  store.instances = [
+    { id: 'm1', connectionId: 'c1', upstreamModelId: 'gpt', contextWindow: 1000 },
+    { id: 'TypeSafe AI – modelli decisionali/jev-latest', connectionId: 'c3', upstreamModelId: 'jev-latest', contextWindow: 1000 },
+  ]
   store.routers = [
     { id: 'r1', name: 'One', tokens: [{ id: 't1', token: 'sk-rt-r1-KNOWN', createdAt: '2026' }], members: [], models: [] },
     { id: 'r2', name: 'Two', tokens: [{ id: 't2', token: 'sk-rt-r2-KNOWN', createdAt: '2026' }], members: [], models: [] },
@@ -365,7 +370,7 @@ describe('import preview: permissions by role', () => {
 describe('import preview: answer', () => {
   it('export then preview on the same instance is all unchanged, tokens included', async () => {
     const r = await preview(as('admin'), { document: await exported(true), passphrase: PASS })
-    expect(r.body.counts).toEqual({ create: 0, update: 0, unchanged: 8, conflict: 0 })
+    expect(r.body.counts).toEqual({ create: 0, update: 0, unchanged: 10, conflict: 0 })
     expect(r.body.baseRevision).toMatch(/^[0-9a-f]{64}$/)
     for (const v of KNOWN) expect(r.text).not.toContain(v)
   })
