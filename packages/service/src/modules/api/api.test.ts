@@ -17785,6 +17785,63 @@ describe('router keepModelInToolLoop state and permissions (ROUT-1075)', () => {
       expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'routers')).toEqual([])
     }
   })
+
+  describe('reasoningOutput (ROUT-1340)', () => {
+    const stored = () => (mockWriteConfig.mock.calls.filter(c => c[0] === 'routers').at(-1)![1] as any[]).find(r => r.id === 'r1')
+
+    it('PUT stores standard or hide, leaves it when omitted, and null removes it', async () => {
+      for (const v of ['standard', 'hide']) {
+        const res = await call('PUT', adminUser, { name: 'R', reasoningOutput: v })
+        expect(res.statusCode).toBe(200)
+        expect(res.json().reasoningOutput).toBe(v)
+        expect(stored().reasoningOutput).toBe(v)
+      }
+      const kept = await call('PUT', adminUser, { name: 'R2' }, { reasoningOutput: 'hide' })
+      expect(kept.json().reasoningOutput).toBe('hide')
+      const cleared = await call('PUT', adminUser, { name: 'R', reasoningOutput: null }, { reasoningOutput: 'hide' })
+      expect(cleared.statusCode).toBe(200)
+      expect(cleared.json()).not.toHaveProperty('reasoningOutput')
+      expect(stored()).not.toHaveProperty('reasoningOutput')
+      expect((await call('PUT', adminUser, { name: 'R', reasoningOutput: null })).statusCode).toBe(200)
+    })
+
+    it('PUT and POST refuse any other value with 400 and the field named', async () => {
+      for (const bad of ['Hide', 'off', true, 1, '']) {
+        for (const method of ['PUT', 'POST'] as const) {
+          const res = await call(method, adminUser, { name: 'R', models: [], reasoningOutput: bad })
+          expect(res.statusCode).toBe(400)
+          expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: 'reasoningOutput', message: "expected 'standard' or 'hide'" }] })
+        }
+      }
+      expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'routers')).toEqual([])
+    })
+
+    it('GET shows what is stored and nothing for a router that never set it', async () => {
+      expect((await call('GET', adminUser, undefined, { reasoningOutput: 'hide' })).json()[0].reasoningOutput).toBe('hide')
+      expect(await call('GET', adminUser)).toSatisfy((r: any) => !('reasoningOutput' in r.json()[0]))
+    })
+
+    it('POST takes it on a new router and ignores null', async () => {
+      const created = await call('POST', adminUser, { name: 'New', models: [], reasoningOutput: 'hide' })
+      expect(created.statusCode).toBe(201)
+      expect(created.json().reasoningOutput).toBe('hide')
+      const none = await call('POST', adminUser, { name: 'New2', models: [], reasoningOutput: null })
+      expect(none.statusCode).toBe(201)
+      expect(none.json()).not.toHaveProperty('reasoningOutput')
+    })
+
+    it('router:read reads it (viewer); only router:write changes it (403 for viewer and a role without it)', async () => {
+      expect((await call('GET', userWith('viewer'), undefined, { reasoningOutput: 'hide' })).json()[0].reasoningOutput).toBe('hide')
+      expect((await call('PUT', userWith('operator'), { name: 'R', reasoningOutput: 'hide' })).statusCode).toBe(200)
+      for (const user of [userWith('viewer'), userWith('none')]) {
+        for (const method of ['PUT', 'POST'] as const) {
+          const res = await call(method, user, { name: 'R', models: [], reasoningOutput: 'hide' })
+          expect(res.statusCode).toBe(403)
+          expect(mockWriteConfig.mock.calls.filter(c => c[0] === 'routers')).toEqual([])
+        }
+      }
+    })
+  })
 })
 
 // ─── POST /api/models/test (ROUT-862) ─────────────────────────────────────────

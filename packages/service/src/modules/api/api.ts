@@ -582,7 +582,12 @@ async function verifyPassword(
 
 
 /** Router fields the PUT clears when sent as null (ROUT-1205); the object ones (guardrails, callConfig...) already did. */
-const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop', 'auxiliaryRequests'] as const;
+const CLEARABLE_ROUTER_FIELDS = ['routingModelId', 'fallbackRoutingModelIds', 'policies', 'rankingAlgorithm', 'rankingDecision', 'traceContent', 'moderationFallback', 'quotaPriority', 'quotaLastResort', 'keepModelInToolLoop', 'auxiliaryRequests', 'reasoningOutput'] as const;
+
+/** ROUT-1340: `reasoningOutput` is 'standard' or 'hide' (null clears it on PUT, ignored on POST). */
+const reasoningOutputInvalid = (v: unknown): { error: string; message: string; fields: { path: string; message: string }[] } | undefined =>
+  v === undefined || v === null || v === 'standard' || v === 'hide' ? undefined
+    : { error: 'validation_failed', message: 'Invalid reasoningOutput', fields: [{ path: 'reasoningOutput', message: "expected 'standard' or 'hide'" }] };
 /** Optional settings the PUT clears when sent as null (ROUT-1205). Required ones (port, host, dashboardEnabled, logLevel) and channel keep rejecting null with 400. */
 const CLEARABLE_SETTINGS: (keyof Settings)[] = ['metricsEnabled', 'publicUrl', 'requireMfa', 'providerRepos', 'usageRetention', 'traceContentRetentionHours'];
 
@@ -1977,6 +1982,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       quotaLastResort?: boolean;
       quotaConsumptionAlert?: unknown;
       usageAlerts?: unknown;
+      reasoningOutput?: 'standard' | 'hide' | null;
       inhibitCacheRewrites?: boolean;
       inhibitCostlierModels?: boolean;
       /** @deprecated Opposite of `inhibitCacheRewrites`. */
@@ -2005,6 +2011,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.quotaLastResort !== undefined && typeof req.body.quotaLastResort !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid quotaLastResort', fields: [{ path: 'quotaLastResort', message: 'expected a boolean' }] });
     }
+    const badReasoningOutput = reasoningOutputInvalid(req.body.reasoningOutput);
+    if (badReasoningOutput) return reply.status(400).send(badReasoningOutput);
     // The security switch (ROUT-924): a boolean; turning it off is confirmed in PUT (see below).
     if (req.body.securityEnabled !== undefined && typeof req.body.securityEnabled !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid securityEnabled', fields: [{ path: 'securityEnabled', message: 'expected a boolean' }] });
@@ -2170,6 +2178,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(auxiliaryRequests ? { auxiliaryRequests } : {}),
       ...(callConfig ? { callConfig } : {}),
       ...(privacyRequirements ? { privacyRequirements } : {}),
+      ...(req.body.reasoningOutput ? { reasoningOutput: req.body.reasoningOutput } : {}),
       ...(req.body.quotaPriority !== undefined ? { quotaPriority: req.body.quotaPriority } : {}),
       // Quota models last by default on new routers (ROUT-1059): written, not implied; existing routers stay absent = false.
       ...(kind === 'router' ? { quotaLastResort: req.body.quotaLastResort ?? true } : {}),
@@ -2264,6 +2273,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       quotaConsumptionAlert?: unknown;
       usageAlerts?: unknown;
       keepModelInToolLoop?: boolean;
+      reasoningOutput?: 'standard' | 'hide' | null;
       inhibitCacheRewrites?: boolean;
       inhibitCostlierModels?: boolean;
       /** @deprecated Opposite of `inhibitCacheRewrites`. */
@@ -2365,6 +2375,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     if (req.body.keepModelInToolLoop !== undefined && typeof req.body.keepModelInToolLoop !== 'boolean') {
       return reply.status(400).send({ error: 'validation_failed', message: 'Invalid keepModelInToolLoop', fields: [{ path: 'keepModelInToolLoop', message: 'expected a boolean' }] });
     }
+    const badReasoningOutput = reasoningOutputInvalid(req.body.reasoningOutput);
+    if (badReasoningOutput) return reply.status(400).send(badReasoningOutput);
     const parsedKind = routerKindSchema.safeParse(req.body.kind);
     if (!parsedKind.success) return reply.status(400).send({ error: 'Invalid kind', details: parsedKind.error.issues });
     const parsedRanking = rankingAlgorithmSchema.safeParse(req.body.rankingAlgorithm);
@@ -2607,6 +2619,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         // A kind switch away from router drops them, like the hourly alert.
         ...storedUsageAlerts(nextUsageAlerts, kind),
         ...(req.body.keepModelInToolLoop !== undefined ? { keepModelInToolLoop: req.body.keepModelInToolLoop } : {}),
+        ...(req.body.reasoningOutput ? { reasoningOutput: req.body.reasoningOutput } : {}),
         // ROUT-1149: absent = leave as is.
         ...switches,
         ...guardrailsUpdate,

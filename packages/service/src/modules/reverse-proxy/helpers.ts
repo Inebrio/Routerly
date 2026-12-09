@@ -156,7 +156,7 @@ export function traceEgress(ctx: ProxyContext, details: Record<string, unknown>)
 /**
  * The model answered with reasoning only: no text, no tool call (ROUT-1334). `delivered` says where that
  * reasoning went: `standard` = the endpoint's standard field, `raw` = the provider's own field (chat
- * completions without `reasoningOutput`), `none` = not sent (Anthropic and Responses without it).
+ * completions without `reasoningOutput`), `none` = not sent (Anthropic and Responses without it, any lane with `hide`).
  */
 export function traceReasoningOnly(ctx: ProxyContext, r: ReasoningOnly | undefined, delivered: 'standard' | 'raw' | 'none'): void {
   if (r) ctx.emit?.({ panel: 'response', message: 'response:reasoning-only', details: { reasoningChars: r.reasoningChars, delivered } })

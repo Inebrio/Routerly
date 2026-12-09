@@ -192,3 +192,19 @@ describe('permissions and roles (ROUT-1324)', () => {
     expect((await call('POST', `/api/models/${ID('ollama/qwen3')}/detect`)).status).toBe(200)
   })
 })
+
+describe('manual default across a new detection (ROUT-1044 integration)', () => {
+  it('pin thinking on, Ollama then reports levels: the pin survives, the new levels are offered', async () => {
+    expect((await call('PUT', `/api/models/${ID('ollama/qwen3')}`, { capabilities: { thinking: true } })).status).toBe(200)
+    expect(instance('ollama/qwen3').fieldOverrides).toMatchObject({ capabilities: true })
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(SHOW_GPTOSS), { status: 200 }))
+    const r = await call('POST', `/api/models/${ID('ollama/qwen3')}/detect`)
+    expect(r.status).toBe(200)
+    expect(r.body).toMatchObject({ changed: true, effective: { supported: true, levels: ['low', 'medium', 'high'], default: true, defaultOrigin: 'manual' } })
+    expect(instance('ollama/qwen3').capabilities).toEqual({ thinking: true })
+    expect(instance('ollama/qwen3').fieldOverrides).toMatchObject({ capabilities: true })
+    // the new level is now accepted as default; one outside the offer would not be
+    expect((await call('PUT', `/api/models/${ID('ollama/qwen3')}`, { capabilities: { thinking: true, thinkingLevel: 'medium' } })).status).toBe(200)
+    expect(instance('ollama/qwen3').capabilities).toMatchObject({ thinkingLevel: 'medium' })
+  })
+})

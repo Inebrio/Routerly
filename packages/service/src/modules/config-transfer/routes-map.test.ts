@@ -143,7 +143,7 @@ const CASES: Case[] = [
       quotaConsumptionAlert: { tokensPerHour: 100, enabled: true }, usageAlerts: { quotaRate: { enabled: true, maxTokensPerHour: 500 } },
       inhibitCacheRewrites: true, inhibitCostlierModels: true, callConfig: { enabled: true, tiers: { low: { maxOutputTokens: 64 } }, policies: [] },
       guardrails: { rules: [] }, pii: { policies: [] },
-      notifications: { channels: ['ch1'] }, traceContent: true, moderationFallback: true, keepModelInToolLoop: true,
+      notifications: { channels: ['ch1'] }, traceContent: true, moderationFallback: true, keepModelInToolLoop: true, reasoningOutput: 'hide',
       routingProfileId: 'p-route', optimizerProfileId: 'p-opt', securityProfileId: 'p-sec', tokens,
     },
   },
