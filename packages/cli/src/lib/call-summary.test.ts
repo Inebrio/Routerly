@@ -72,7 +72,7 @@ describe('callSummaryLines', () => {
   it('ids without names, deleted experiment and variant, variant not recorded (ROUT-1304)', () => {
     const s = summary();
     s.experiment = { id: 'e1', deleted: true, variantId: 'v-x', variantDeleted: true, routerId: 'rt' };
-    expect(callSummaryLines(s).join('\n')).toContain('  e1 (deleted): variant v-x (removed), router rt');
+    expect(callSummaryLines(s).join('\n')).toContain('  e1 (deleted): variant v-x (deleted), router rt');
     s.experiment = { id: 'e1', routerId: 'rt' };
     expect(callSummaryLines(s).join('\n')).toContain('  e1: variant not recorded, router rt');
   });
