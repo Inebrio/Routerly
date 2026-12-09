@@ -50,15 +50,18 @@ describe('secrets block (scrypt + AES-256-GCM)', () => {
 
   it('kdf parameters out of bounds are unsupported, not a wrong passphrase', async () => {
     const doc = await sealed()
-    expect(KDF_LIMITS).toEqual({ maxN: 2 ** 20, maxR: 16, maxP: 4, saltBytes: [16, 64] })
+    expect(KDF_LIMITS).toEqual({ maxN: 2 ** 20, maxR: 16, maxP: 4, saltBytes: [16, 64], maxMemBytes: 256 * 1024 * 1024 })
     const salt = (n: number) => Buffer.alloc(n, 7).toString('base64')
-    for (const kdf of [{ N: 2 ** 21 }, { N: 2 ** 22 }, { N: 1000 }, { r: 17 }, { r: 0 }, { p: 5 }, { p: 1000 }, { salt: salt(8) }, { salt: salt(65) }, { name: 'argon2' }, { N: '131072' }]) {
+    // Within each bound but beyond the memory scrypt is allowed: N=2^18 r=8, N=2^20 r=8, N=2^17 r=16.
+    for (const kdf of [{ N: 2 ** 18 }, { N: 2 ** 20 }, { r: 16 }, { N: 2 ** 21 }, { N: 2 ** 22 }, { N: 1000 }, { r: 17 }, { r: 0 }, { p: 5 }, { p: 1000 }, { salt: salt(8) }, { salt: salt(65) }, { name: 'argon2' }, { N: '131072' }]) {
       await expect(openSecrets({ ...doc, secrets: { ...doc.secrets!, kdf: { ...doc.secrets!.kdf, ...kdf } as any } }, PASS)).rejects.toBeInstanceOf(KdfParamsError)
     }
     await expect(openSecrets({ ...doc, secrets: { ...doc.secrets!, cipher: { ...doc.secrets!.cipher, name: 'chacha' as any } } }, PASS)).rejects.toBeInstanceOf(KdfParamsError)
     // Inside the bounds the same file is only a decryption failure (salt changed = wrong key).
     await expect(openSecrets({ ...doc, secrets: { ...doc.secrets!, kdf: { ...doc.secrets!.kdf, salt: salt(64) } } }, PASS)).rejects.toBeInstanceOf(SecretsDecryptError)
     await expect(openSecrets(doc, 'wrong passphrase!!')).rejects.toBeInstanceOf(SecretsDecryptError)
+    // N=2^20 with r=1 fits the memory: derived, then only a decryption failure (other key).
+    await expect(openSecrets({ ...doc, secrets: { ...doc.secrets!, kdf: { ...doc.secrets!.kdf, N: 2 ** 20, r: 1 } } }, PASS)).rejects.toBeInstanceOf(SecretsDecryptError)
     expect(await openSecrets(doc, PASS)).toEqual(payload)
   })
 

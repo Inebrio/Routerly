@@ -13,7 +13,7 @@ export function realisticState(): Required<ExportState> {
     ],
     instances: [
       { id: 'openai-prod/gpt-4o', connectionId: 'c-openai', upstreamModelId: 'gpt-4o', contextWindow: 128000, cost: { inputPerMillion: 2.5, outputPerMillion: 10 } },
-      { id: 'openai-prod/gpt-4o-mini', connectionId: 'c-openai', upstreamModelId: 'gpt-4o-mini', contextWindow: 128000, enabled: true },
+      { id: 'openai-prod/gpt-4o-mini', connectionId: 'c-openai', upstreamModelId: 'gpt-4o-mini', contextWindow: 128000, enabled: true, source: 'catalog', catalogDefaults: { contextWindow: 128000 } },
       { id: 'claude-max/sonnet', connectionId: 'c-claude', upstreamModelId: 'claude-sonnet', contextWindow: 200000 },
     ] as Required<ExportState>['instances'],
     profiles: [

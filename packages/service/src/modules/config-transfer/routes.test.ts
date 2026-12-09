@@ -424,6 +424,13 @@ describe('import preview: errors', () => {
     }
   })
 
+  it('a secrets block that opens but holds another shape is 422 unsupported, not a crash', async () => {
+    const doc = await exported()
+    const head = { format: doc.format, version: doc.version, exportedAt: doc.exportedAt, routerlyVersion: doc.routerlyVersion, sections: doc.sections }
+    const secrets = await sealSecrets(head, { tokens: true, credentials: false }, { routerTokens: { r1: 'not a list' } } as any, PASS)
+    expect(await preview(as('admin'), { document: { ...doc, secrets }, passphrase: PASS })).toMatchObject({ status: 422, body: { error: 'config_import_unsupported' } })
+  })
+
   it('a busy slot is 429 config_transfer_busy with Retry-After', async () => {
     const doc = await exported(true)
     vi.mocked(openSecrets).mockRejectedValueOnce(new KdfBusyError())

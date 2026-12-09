@@ -11,7 +11,7 @@ import type { AuditEntry } from '../audit/logger.js';
 import { PRODUCT_VERSION } from '../../core/version.js';
 import { buildSecretPayload, buildSections, CredentialUnreadableError, secretCredentials, type ExportState } from './document.js';
 import { KdfBusyError, KdfParamsError, openSecrets, sealSecrets, SecretsDecryptError } from './crypto.js';
-import { parseImportDocument } from './import-schema.js';
+import { parseImportDocument, secretPayloadSchema } from './import-schema.js';
 import { planImport } from './plan.js';
 
 /** Paths the service logger censors: the passphrase never reaches a log line, whatever logs the request. */
@@ -98,7 +98,8 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
     if (code === 'FST_ERR_CTP_BODY_TOO_LARGE') {
       return reply.status(413).send({ error: 'payload_too_large', message: `The request is larger than ${CONFIG_IMPORT_MAX_BYTES / 1024 / 1024} MB` });
     }
-    if (code === 'FST_ERR_CTP_INVALID_JSON_BODY' || code === 'FST_ERR_CTP_EMPTY_JSON_BODY' || err instanceof SyntaxError) {
+    // Only the body parser's 400s: a SyntaxError from elsewhere (a config file read by a handler) is not the caller's.
+    if ((err as { statusCode?: number }).statusCode === 400 && (code?.startsWith('FST_ERR_CTP_') || err instanceof SyntaxError)) {
       return invalid(reply, [{ path: 'body', message: 'not valid JSON' }]);
     }
     throw err;
@@ -217,6 +218,9 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
         if (e instanceof KdfParamsError) return reply.status(422).send({ error: 'config_import_unsupported', message: 'The secrets block uses parameters this version does not accept' });
         if (e instanceof SecretsDecryptError) return reply.status(422).send(BAD_PASSPHRASE);
         throw e;
+      }
+      if (!secretPayloadSchema.safeParse(secrets).success) {
+        return reply.status(422).send({ error: 'config_import_unsupported', message: 'The secrets block holds data of a shape this version does not read' });
       }
     }
 

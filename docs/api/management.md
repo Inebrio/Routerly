@@ -1498,7 +1498,8 @@ needs its read permission, as for the export; opening the `secrets` block also n
 | 401 | | No session or token |
 | 403 | `forbidden` | Missing `config:import`, a section's read permission (`fields` names `document.sections.<section>`), or `config:secrets` to open the secrets |
 | 413 | `payload_too_large` | The request is larger than 10 MB |
-| 422 | `config_import_unsupported` | Not a Routerly configuration file, a `version` this Routerly does not read, a secrets block of another shape, or key-derivation parameters beyond the accepted bounds (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes) |
+| 422 | `config_import_unsupported` | Not a Routerly configuration file, a `version` this Routerly does not read, a secrets block of another shape, or key-derivation parameters beyond the accepted bounds (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes, and at most 256 MB of memory: 128 × r × (N + 2 + p) bytes) |
+| 422 | `config_import_unsupported` | The secrets block opens but its content has another shape |
 | 422 | `config_import_bad_passphrase` | Wrong passphrase or a file changed after the export: one fixed message for both |
 | 429 | `config_transfer_busy` | Another export or import held the decryption slot for 30 seconds; retry after `Retry-After` seconds |
 

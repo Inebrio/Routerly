@@ -314,7 +314,7 @@ stored, never returned and never written to the audit or to the service log, whi
 The [import preview](./config-transfer.md#import-preview) opens a file's secrets only for a caller with both
 `config:import` and `config:secrets`; an Operator previews the clear part with `ignoreSecrets`. It also needs the read
 permission of every section in the file, so it never shows more of the instance than the GET routes. The file is
-untrusted: key-derivation parameters are bounded (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes)
+untrusted: key-derivation parameters are bounded (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes, at most 256 MB of memory)
 before any derivation, the request is limited to 10 MB, and a wrong passphrase and an altered file get the same fixed
 answer. Changed credentials are reported by name only, tokens by id and count, never by value.
 

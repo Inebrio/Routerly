@@ -83,7 +83,8 @@ export const CONFIG_IMPORT_CONFLICT_CODES = ['invalid', 'not_in_scope', 'referen
 export type ConfigImportConflictCode = (typeof CONFIG_IMPORT_CONFLICT_CODES)[number];
 /**
  * What the import will do differently from the file: a connection created disabled (`credentials_required`), fields
- * no route writes (`not_importable`), tokens left out (`token_in_use`), fields an update cannot empty (`not_clearable`).
+ * no route writes (`not_importable`), tokens left out (`token_in_use`), fields an update cannot empty (`not_clearable`,
+ * reported by the import itself when it replaces, ROUT-1320; the preview never emits it).
  */
 export type ConfigImportNote = 'credentials_required' | 'not_clearable' | 'not_importable' | 'token_in_use';
 

@@ -96,3 +96,18 @@ export function parseImportDocument(raw: unknown): ParsedImport {
   }
   return { ok: true, doc: raw as ConfigExportDocument, invalid };
 }
+
+const payloadToken = z.object({
+  id: z.string(), token: z.string(),
+  models: z.array(z.object({ modelId: z.string() }).passthrough()).optional(),
+}).passthrough();
+
+/**
+ * Shape of the decrypted secrets block. Whoever encrypted the file chose its content: a payload of another shape is a
+ * file this version cannot read (422), never a crash.
+ */
+export const secretPayloadSchema = z.object({
+  routerTokens: z.record(z.string(), z.array(payloadToken)).optional(),
+  experimentTokens: z.record(z.string(), z.array(payloadToken)).optional(),
+  connectionCredentials: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+}).passthrough();

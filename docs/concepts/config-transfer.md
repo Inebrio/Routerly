@@ -118,9 +118,9 @@ applied only when the import is told to replace: by default the instance keeps w
 
 | Code | When |
 |------|------|
-| `invalid` | The element has no usable `id` (letters, digits and `. _ : @ -`; models also `/` and `+`), a base field of the wrong type, an unknown provider, an id repeated in the file, or the id of a built-in profile |
+| `invalid` | The element has no usable `id` (letters, digits and `. _ : @ -`; models also `/` and `+`), a base field of the wrong type, an unknown provider, an id repeated in the file, the id of a built-in profile, or a spend group listing an orchestrator or passthrough (only plain routers join a group) |
 | `not_in_scope` | A router that exists on the instance but is not assigned to you: nothing of it is shown. A new router is created and you become its member |
-| `reference_missing` | It refers to a model, connection, profile, router or parent group that is neither in the file nor on the instance (models are found in router and profile policies, fallbacks, compactor, auxiliary models, experiment judge and token limits; built-in presets always exist) |
+| `reference_missing` | It refers to a model, connection, profile, router or parent group that is neither in the file nor on the instance (models are found in router and profile policies, fallbacks, compactor, auxiliary models, experiment judge and token limits; built-in presets always exist). An element of the file that is itself in conflict does not count: whatever refers to it is in conflict too, and the detail says it is in the file but cannot be imported |
 | `name_exists` | Another element already has its unique name: connection label, router name (passthroughs among themselves, routers and orchestrators among themselves), passthrough slug, spend group name, experiment name. Names are compared without case and outer spaces |
 | `router_in_other_group` | A spend group lists a router that already belongs to another group |
 
@@ -136,12 +136,12 @@ applied only when the import is told to replace: by default the instance keeps w
 **Secrets.** A file with a `secrets` block needs the export passphrase and `config:secrets`, or `ignoreSecrets: true`
 to preview the clear part only. A wrong passphrase and a file changed after the export give the same answer. A file
 whose key derivation asks for more than this version accepts (scrypt N above 2^20, r above 16, p above 4, a salt outside
-16 to 64 bytes) is refused as unsupported without deriving anything.
+16 to 64 bytes, or more than 256 MB of memory) is refused as unsupported without deriving anything.
 
 **`baseRevision`.** A fingerprint of the part of the instance the import depends on: the exported form of every entry
 of the file's sections and of the sections they refer to (models need connections, profiles need models, routers need
 models, profiles and routers, spend groups need routers, experiments need routers and models), plus a hash of each
-router and experiment token. The import computes it again and refuses to apply a preview made on a different state.
+router and experiment token and of each connection's stored credentials. The import computes it again and refuses to apply a preview made on a different state.
 Traffic does not change it.
 
 ---

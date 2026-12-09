@@ -269,11 +269,44 @@ describe('notes', () => {
     const withModels = plan(exportOf(state, ['routers']), { ...empty(), instances: state.instances, profiles: state.profiles })
     expect(item(withModels, 'routers', 'r-main')).toMatchObject({ action: 'create', notes: [{ note: 'not_importable', fields: ['description'] }] })
   })
+  it('an unchanged catalog model has no not_importable note; a new one does', () => {
+    const state = realisticState()
+    expect(item(plan(exportOf(state, ['models']), state), 'models', 'openai-prod/gpt-4o-mini')).toEqual({ section: 'models', id: 'openai-prod/gpt-4o-mini', action: 'unchanged' })
+    expect(item(plan(exportOf(state, ['models']), { ...empty(), connections: state.connections }), 'models', 'openai-prod/gpt-4o-mini').notes).toEqual([{ note: 'not_importable', fields: ['catalogDefaults', 'source'] }])
+  })
+
   it('a description that differs is not a change: no route would write it', () => {
     const state = realisticState()
     const doc = exportOf(state, ['routers'])
     doc.routers![0] = { ...doc.routers![0]!, description: 'Another text' }
     expect(item(plan(doc, state), 'routers', 'r-main').action).toBe('unchanged')
+  })
+})
+
+describe('conflicts that propagate', () => {
+  it('an element pointing at a file element in conflict is in conflict too, even pointing forward', () => {
+    const state = realisticState()
+    const doc = exportOf(state)
+    // The new connection's label is taken: its model, then the router using that model, then the group listing it.
+    doc.connections!.push({ id: 'c-dup', providerId: 'openai', label: 'OpenAI prod' })
+    doc.models!.push({ id: 'dup/m', connectionId: 'c-dup', upstreamModelId: 'm' })
+    doc.routers!.push({ id: 'r-dup', name: 'Dup', models: [{ modelId: 'dup/m' }] })
+    doc.spendGroups!.unshift({ id: 'g-dup', name: 'Dup group', routerIds: ['r-dup'], limits: [] })
+    const p = plan(doc, state)
+    expect(item(p, 'connections', 'c-dup').code).toBe('name_exists')
+    expect(item(p, 'models', 'dup/m')).toMatchObject({ code: 'reference_missing', detail: [{ path: 'connectionId', message: '"c-dup" is in the file but cannot be imported' }] })
+    expect(item(p, 'routers', 'r-dup').code).toBe('reference_missing')
+    expect(item(p, 'spendGroups', 'g-dup')).toMatchObject({ code: 'reference_missing', detail: [{ path: 'routerIds[0]', message: '"r-dup" is in the file but cannot be imported' }] })
+    expect(p.counts).toEqual({ create: 0, update: 0, unchanged: 13, conflict: 4 })
+  })
+})
+
+describe('spend group with a router that is not plain', () => {
+  it('is invalid, as the group route refuses it', () => {
+    const state = realisticState()
+    const doc = exportOf(state, ['spendGroups'])
+    doc.spendGroups!.push({ id: 'g-orch', name: 'Orchestras', routerIds: ['r-orch'], limits: [] })
+    expect(item(plan(doc, state), 'spendGroups', 'g-orch')).toMatchObject({ code: 'invalid', detail: [{ path: 'routerIds[0]', message: '"r-orch" is a orchestrator: only plain routers can join a spend group' }] })
   })
 })
 
@@ -324,6 +357,16 @@ describe('baseRevision', () => {
     state.routers[0]!.timeoutMs = 1
     expect(rev(state, ['models'])).toBe(before)
   })
+  it('a routers-only file moves with an experiment token, a connections file with a rotated credential', () => {
+    const state = realisticState()
+    const routers = rev(state, ['routers'])
+    state.experiments[0]!.tokens!.push({ id: 't-e9', token: 'sk-ex-new-000000001', tokenSnippet: 'sk-ex-new-', createdAt: '2026-12-01T00:00:00.000Z' })
+    expect(rev(state, ['routers'])).not.toBe(routers)
+    const connections = rev(state, ['connections'])
+    state.connections[0]!.credentials = { apiKey: 'sk-openai-ROTATED' }
+    expect(rev(state, ['connections'])).not.toBe(connections)
+  })
+
   it('moves with a token added to another router', () => {
     const state = realisticState()
     const before = rev(state, ['experiments'])

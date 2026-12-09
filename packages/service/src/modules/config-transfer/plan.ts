@@ -51,7 +51,8 @@ const REFERS_TO: Record<ConfigExportSection, ConfigExportSection[]> = {
   experiments: ['routers', 'models'],
 };
 
-const PROFILE_FIELDS = ['routingProfileId', 'optimizerProfileId', 'securityProfileId', 'profileId'];
+/** `profileId` is deprecated and never written by the import (not_importable): it cannot block an element. */
+const PROFILE_FIELDS = ['routingProfileId', 'optimizerProfileId', 'securityProfileId'];
 /** Profiles that exist as code on every instance, and the router's "own settings" marker. */
 const CODE_PROFILES = new Set(['custom', ...BUILTIN_PROFILES.map(p => p.id), ...LEGACY_BUILTIN_PROFILES.map(p => p.id)]);
 
@@ -72,7 +73,8 @@ function closure(sections: readonly ConfigExportSection[]): ConfigExportSection[
 /**
  * Fingerprint of the instance state an import of `doc` depends on: the export projection of every entry (whatever
  * the caller's scope) of the file's sections and of those they point at, plus (owner, token id, sha256 of the value)
- * of every router and experiment token when those sections are involved. Fields that move with traffic
+ * of every router and experiment token when either section is involved, and a hash of each connection's stored
+ * credentials when connections are. Fields that move with traffic
  * (`lastUsedAt`, `judgeScores`, revisions) are not in the projection, so traffic never makes a preview stale.
  */
 export function importRevision(state: ExportState, doc: Pick<ConfigExportDocument, 'sections'>): string {
@@ -81,9 +83,15 @@ export function importRevision(state: ExportState, doc: Pick<ConfigExportDocumen
     .map(e => projectEntry(s, e))
     .sort((a, b) => String(a.id).localeCompare(String(b.id)))]));
   const tokens: string[][] = [];
-  for (const s of ['routers', 'experiments'] as const) {
-    if (!sections.includes(s)) continue;
-    for (const e of state[s] ?? []) for (const t of e.tokens ?? []) tokens.push([s, e.id, t.id, sha256(t.token)]);
+  // A token value or id is unique across routers and experiments: either section reads both owners' tokens.
+  if (sections.includes('routers') || sections.includes('experiments')) {
+    for (const s of ['routers', 'experiments'] as const) {
+      for (const e of state[s] ?? []) for (const t of e.tokens ?? []) tokens.push([s, e.id, t.id, sha256(t.token)]);
+    }
+  }
+  // Secret credentials are compared too (when opened): a rotated key makes the preview stale.
+  if (sections.includes('connections')) {
+    for (const c of state.connections ?? []) tokens.push(['connections', c.id, 'credentials', sha256(canonicalJson(c.credentials ?? {}))]);
   }
   tokens.sort((a, b) => a.join('\0').localeCompare(b.join('\0')));
   return sha256(canonicalJson({ sections: projected, tokens }));
@@ -140,12 +148,39 @@ const publicCreds = (creds: unknown): Record<string, unknown> =>
   Object.fromEntries(Object.entries((creds ?? {}) as Record<string, unknown>).filter(([k, v]) => EXPORT_PUBLIC_CRED_FIELDS.includes(k) && v !== undefined));
 
 export function planImport(input: PlanInput): ImportPlan {
+  // An element that refers to a file element in conflict is in conflict too, and sections refer forward (a spend group
+  // to routers), so the plan is computed again with the conflicts found until no new one appears.
+  // Bounded: a conflict that frees a name can unblock another element, so the sets are compared, never assumed to grow.
+  let blocked = new Set<string>();
+  const total = CONFIG_EXPORT_SECTIONS.reduce((n, s) => n + (input.doc[s]?.length ?? 0), 0);
+  for (let pass = 0; ; pass++) {
+    const items = planOnce(input, blocked);
+    const next = new Set(items.filter(i => i.action === 'conflict').map(i => `${i.section}:${i.id}`));
+    if ((next.size === blocked.size && [...next].every(k => blocked.has(k))) || pass > total) {
+      const counts: Record<ConfigImportAction, number> = { create: 0, update: 0, unchanged: 0, conflict: 0 };
+      for (const i of items) counts[i.action] += 1;
+      return { items, counts, baseRevision: importRevision(input.state, { sections: input.doc.sections }) };
+    }
+    blocked = next;
+  }
+}
+
+/** One pass; `blocked` are the file elements (`<section>:<id>`) found in conflict by the previous pass. */
+function planOnce(input: PlanInput, blocked: Set<string>): ConfigImportItem[] {
   const { doc, invalid, secrets, state, inScope } = input;
   const sections = CONFIG_EXPORT_SECTIONS.filter(s => Array.isArray(doc[s]));
   const fileOf = (s: ConfigExportSection) => (doc[s] ?? []) as Element[];
   const instanceOf = (s: ConfigExportSection) => sectionEntries(state, s) as Array<Element & { id: string }>;
-  const ids = (s: ConfigExportSection) => new Set([...fileOf(s).map(e => e.id), ...instanceOf(s).map(e => e.id)].filter(str));
-  const available = Object.fromEntries(CONFIG_EXPORT_SECTIONS.map(s => [s, ids(s)])) as Record<ConfigExportSection, Set<string>>;
+  const inFile = Object.fromEntries(CONFIG_EXPORT_SECTIONS.map(s => [s, new Set(fileOf(s).map(e => e.id).filter(str))])) as Record<ConfigExportSection, Set<string>>;
+  const available = Object.fromEntries(CONFIG_EXPORT_SECTIONS.map(s => [s, new Set([
+    ...[...inFile[s]].filter(id => !blocked.has(`${s}:${id}`)),
+    ...instanceOf(s).map(e => e.id),
+  ])])) as Record<ConfigExportSection, Set<string>>;
+  /** Kind of a router as it will be after the import: the file's when it is imported, else the instance's. */
+  const routerKind = (id: string) => {
+    const f = blocked.has(`routers:${id}`) ? undefined : fileOf('routers').find(r => r.id === id);
+    return (f ?? instanceOf('routers').find(r => r.id === id))?.kind ?? 'router';
+  };
   const credentialsOpened = secrets?.connectionCredentials !== undefined;
 
   // Token values and ids held on the instance, then claimed by earlier elements of the file.
@@ -175,13 +210,22 @@ export function planImport(input: PlanInput): ImportPlan {
       const bad = invalid.get(elementKey(s, index));
       if (bad) return conflict('invalid', bad);
       if (s === 'profiles' && CODE_PROFILES.has(id)) return conflict('invalid', [{ path: 'id', message: 'id of a built-in profile' }]);
+      if (s === 'spendGroups' && Array.isArray(e.routerIds)) {
+        // The group route takes plain routers only (spend_group_router_unsupported).
+        const wrong = (e.routerIds as unknown[]).flatMap((r, i) => str(r) && routerKind(r) !== 'router'
+          ? [{ path: `routerIds[${i}]`, message: `"${r}" is a ${String(routerKind(r))}: only plain routers can join a spend group` }] : []);
+        if (wrong.length > 0) return conflict('invalid', wrong);
+      }
       const existing = instance.find(x => x.id === id);
       if (s === 'routers' && existing && !inScope(id)) return conflict('not_in_scope', [{ path: 'id', message: 'router outside your assignment' }]);
 
       const tokens = fileTokens(s, id);
       const missing = references(s, e, tokens).filter(r => !available[r.section].has(r.id));
       if (missing.length > 0) {
-        return conflict('reference_missing', missing.map(r => ({ path: r.path, message: `"${r.id}" is neither in the file nor on this instance` })));
+        return conflict('reference_missing', missing.map(r => ({
+          path: r.path,
+          message: inFile[r.section].has(r.id) ? `"${r.id}" is in the file but cannot be imported` : `"${r.id}" is neither in the file nor on this instance`,
+        })));
       }
 
       const others = [...instance.filter(x => x.id !== id), ...earlier.filter(x => x.id !== id)];
@@ -208,8 +252,10 @@ export function planImport(input: PlanInput): ImportPlan {
       }
 
       const notes: NonNullable<ConfigImportItem['notes']> = [];
-      const blocked = notImportableFields(s, e);
-      if (blocked.length > 0) notes.push({ note: 'not_importable', fields: blocked });
+      // Only where the instance will end up different from the file: an unchanged catalog model is not a warning.
+      const instanceView = existing ? projectEntry(s, existing) : {};
+      const unwritable = notImportableFields(s, e).filter(f => !existing || canonicalJson(instanceView[f] ?? null) !== canonicalJson(e[f] ?? null));
+      if (unwritable.length > 0) notes.push({ note: 'not_importable', fields: unwritable });
       if (tokenPlan && tokenPlan.skipped.length > 0) notes.push({ note: 'token_in_use', fields: tokenPlan.skipped.map(t => t.id) });
 
       const fileCreds = s === 'connections'
@@ -237,10 +283,7 @@ export function planImport(input: PlanInput): ImportPlan {
       });
     });
   }
-
-  const counts: Record<ConfigImportAction, number> = { create: 0, update: 0, unchanged: 0, conflict: 0 };
-  for (const i of items) counts[i.action] += 1;
-  return { items, counts, baseRevision: importRevision(state, { sections: doc.sections }) };
+  return items;
 }
 
 /** The unique name the creation route enforces per section, when another element already has it. */

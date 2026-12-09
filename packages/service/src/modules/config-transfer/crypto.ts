@@ -32,8 +32,12 @@ export class KdfParamsError extends Error {
   constructor() { super('kdf_params_unsupported'); }
 }
 
-/** What an imported file may ask of scrypt (the file is untrusted): 128 * N * r stays within MAXMEM. */
-export const KDF_LIMITS = { maxN: 2 ** 20, maxR: 16, maxP: 4, saltBytes: [16, 64] } as const;
+/**
+ * What an imported file may ask of scrypt (the file is untrusted). Each bound holds on its own, and the memory the
+ * derivation needs, 128 * r * (N + 2 + p) bytes (OpenSSL's count), must also fit MAXMEM: N=2^20 is accepted with r=1,
+ * not with r=8. A file beyond any of them is unsupported, never reported as a wrong passphrase.
+ */
+export const KDF_LIMITS = { maxN: 2 ** 20, maxR: 16, maxP: 4, saltBytes: [16, 64], maxMemBytes: MAXMEM } as const;
 
 function assertKdfParams(s: ConfigExportSecrets): void {
   const { N, r, p, salt } = s.kdf ?? ({} as Partial<ConfigExportSecrets['kdf']>);
@@ -41,7 +45,8 @@ function assertKdfParams(s: ConfigExportSecrets): void {
   const saltLen = typeof salt === 'string' ? Buffer.from(salt, 'base64').length : -1;
   if (s.kdf?.name !== 'scrypt' || s.cipher?.name !== 'aes-256-gcm' || !ints
     || N! < 2 || N! > KDF_LIMITS.maxN || (N! & (N! - 1)) !== 0 || r! < 1 || r! > KDF_LIMITS.maxR || p! < 1 || p! > KDF_LIMITS.maxP
-    || saltLen < KDF_LIMITS.saltBytes[0] || saltLen > KDF_LIMITS.saltBytes[1]) {
+    || saltLen < KDF_LIMITS.saltBytes[0] || saltLen > KDF_LIMITS.saltBytes[1]
+    || 128 * r! * (N! + 2 + p!) > KDF_LIMITS.maxMemBytes) {
     throw new KdfParamsError();
   }
 }
