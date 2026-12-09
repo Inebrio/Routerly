@@ -3343,6 +3343,21 @@
           "message": "Bu model bu yerlərdə istifadə olunur. Növünü dəyişmək onlara təsir edir:",
           "confirm": "Növü dəyiş"
         }
+      },
+      "reasoning": {
+        "title": "Mühakimə",
+        "badgeDetected": "Ollama tərəfindən aşkarlandı",
+        "badgeManual": "Əllə təyin edilib",
+        "supported": "dəstəklənir",
+        "supportedLevels": "dəstəklənir (səviyyələr {{levels}})",
+        "notDetected": "aşkarlanmayıb",
+        "ignored": "Ollama bu modelin mühakimə etmədiyini bildirir: saxlanmış dəyər nəzərə alınmır",
+        "redetect": "Yenidən aşkarla",
+        "detecting": "Aşkarlanır…",
+        "detectFailed": "Aşkarlama uğursuz oldu",
+        "levelLabel": "Standart mühakimə səviyyəsi",
+        "levelNone": "Yoxdur",
+        "levelHint": "Sorğu səviyyə seçmədikdə istifadə olunur. Modelin qərar verməsi üçün yoxdur saxlayın."
       }
     },
     "page": {

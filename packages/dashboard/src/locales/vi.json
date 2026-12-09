@@ -3343,6 +3343,21 @@
           "message": "Mô hình này được sử dụng ở những nơi này. Thay đổi loại của nó sẽ ảnh hưởng đến chúng:",
           "confirm": "Đổi loại"
         }
+      },
+      "reasoning": {
+        "title": "Suy luận",
+        "badgeDetected": "Ollama đã phát hiện",
+        "badgeManual": "Đặt thủ công",
+        "supported": "được hỗ trợ",
+        "supportedLevels": "được hỗ trợ (mức {{levels}})",
+        "notDetected": "chưa phát hiện",
+        "ignored": "Ollama cho biết mô hình này không suy luận: giá trị đã lưu bị bỏ qua",
+        "redetect": "Phát hiện lại",
+        "detecting": "Đang phát hiện…",
+        "detectFailed": "Phát hiện thất bại",
+        "levelLabel": "Mức suy luận mặc định",
+        "levelNone": "Không",
+        "levelHint": "Dùng khi yêu cầu không chọn mức. Để không để mô hình tự quyết định."
       }
     },
     "page": {

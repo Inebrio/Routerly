@@ -3343,6 +3343,21 @@
           "message": "Ginagamit ang modelong ito sa mga lugar na ito. Ang pagbabago ng uri ay makaapekto sa mga ito:",
           "confirm": "Palitan ang uri"
         }
+      },
+      "reasoning": {
+        "title": "Pangangatwiran",
+        "badgeDetected": "Natukoy ng Ollama",
+        "badgeManual": "Itinakda nang mano-mano",
+        "supported": "suportado",
+        "supportedLevels": "suportado (mga antas {{levels}})",
+        "notDetected": "hindi natukoy",
+        "ignored": "Sinasabi ng Ollama na hindi nangangatwiran ang modelong ito: hindi papansinin ang naka-save na halaga",
+        "redetect": "Tukuyin muli",
+        "detecting": "Tinutukoy…",
+        "detectFailed": "Nabigo ang pagtukoy",
+        "levelLabel": "Default na antas ng pangangatwiran",
+        "levelNone": "Wala",
+        "levelHint": "Ginagamit kapag hindi pumili ng antas ang isang kahilingan. Iwanang wala para ang modelo ang magpasya."
       }
     },
     "page": {

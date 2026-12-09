@@ -3382,6 +3382,21 @@
           "message": "Questo modello è usato in questi luoghi. Cambiarne il tipo li riguarda:",
           "confirm": "Cambia tipo"
         }
+      },
+      "reasoning": {
+        "title": "Supporto al ragionamento",
+        "badgeDetected": "Rilevato da Ollama",
+        "badgeManual": "Impostato a mano",
+        "supported": "supportato",
+        "supportedLevels": "supportato (livelli {{levels}})",
+        "notDetected": "non rilevato",
+        "ignored": "Ollama dice che questo modello non ragiona: il valore salvato viene ignorato",
+        "redetect": "Rileva di nuovo",
+        "detecting": "Rilevamento in corso…",
+        "detectFailed": "Rilevamento non riuscito",
+        "levelLabel": "Livello di ragionamento predefinito",
+        "levelNone": "Nessuno",
+        "levelHint": "Usato quando una richiesta non sceglie un livello. Lascia su nessuno per lasciar decidere al modello."
       }
     },
     "page": {

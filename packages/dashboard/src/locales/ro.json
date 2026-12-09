@@ -3344,6 +3344,21 @@
           "message": "Acest model este folosit în aceste locuri. Schimbarea tipului le afectează:",
           "confirm": "Schimbă tipul"
         }
+      },
+      "reasoning": {
+        "title": "Raționament",
+        "badgeDetected": "Detectat de Ollama",
+        "badgeManual": "Setat manual",
+        "supported": "acceptat",
+        "supportedLevels": "acceptat (niveluri {{levels}})",
+        "notDetected": "nedetectat",
+        "ignored": "Ollama indică faptul că acest model nu raționează: valoarea salvată este ignorată",
+        "redetect": "Detectează din nou",
+        "detecting": "Se detectează…",
+        "detectFailed": "Detectarea a eșuat",
+        "levelLabel": "Nivel implicit de raționament",
+        "levelNone": "Niciunul",
+        "levelHint": "Folosit când o cerere nu alege un nivel. Lăsați pe niciunul ca modelul să decidă."
       }
     },
     "page": {

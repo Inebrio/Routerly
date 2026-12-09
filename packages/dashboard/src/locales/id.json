@@ -3343,6 +3343,21 @@
           "message": "Model ini digunakan di tempat-tempat ini. Mengubah jenisnya akan memengaruhi mereka:",
           "confirm": "Ubah jenis"
         }
+      },
+      "reasoning": {
+        "title": "Penalaran",
+        "badgeDetected": "Terdeteksi oleh Ollama",
+        "badgeManual": "Diatur manual",
+        "supported": "didukung",
+        "supportedLevels": "didukung (tingkat {{levels}})",
+        "notDetected": "tidak terdeteksi",
+        "ignored": "Ollama menyatakan model ini tidak bernalar: nilai tersimpan diabaikan",
+        "redetect": "Deteksi ulang",
+        "detecting": "Mendeteksi…",
+        "detectFailed": "Deteksi gagal",
+        "levelLabel": "Tingkat penalaran bawaan",
+        "levelNone": "Tidak ada",
+        "levelHint": "Dipakai saat permintaan tidak memilih tingkat. Biarkan tidak ada agar model yang memutuskan."
       }
     },
     "page": {

@@ -3345,6 +3345,21 @@
           "message": "Tento model se v těchto místech používá. Změna jeho typu je ovlivní:",
           "confirm": "Změnit typ"
         }
+      },
+      "reasoning": {
+        "title": "Uvažování",
+        "badgeDetected": "Zjištěno: Ollama",
+        "badgeManual": "Nastaveno ručně",
+        "supported": "podporováno",
+        "supportedLevels": "podporováno (úrovně {{levels}})",
+        "notDetected": "nezjištěno",
+        "ignored": "Ollama uvádí, že tento model neuvažuje: uložená hodnota se ignoruje",
+        "redetect": "Zjistit znovu",
+        "detecting": "Zjišťování…",
+        "detectFailed": "Zjištění se nezdařilo",
+        "levelLabel": "Výchozí úroveň uvažování",
+        "levelNone": "Žádná",
+        "levelHint": "Použije se, když požadavek úroveň nevybere. Ponechte žádná a rozhodne model."
       }
     },
     "page": {

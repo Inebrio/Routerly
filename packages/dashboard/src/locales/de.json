@@ -3343,6 +3343,21 @@
           "message": "Dieses Modell wird an diesen Stellen verwendet. Die Typänderung betrifft sie:",
           "confirm": "Typ ändern"
         }
+      },
+      "reasoning": {
+        "title": "Schlussfolgern",
+        "badgeDetected": "Von Ollama erkannt",
+        "badgeManual": "Manuell gesetzt",
+        "supported": "unterstützt",
+        "supportedLevels": "unterstützt (Stufen {{levels}})",
+        "notDetected": "nicht erkannt",
+        "ignored": "Ollama meldet, dass dieses Modell nicht schlussfolgert: der gespeicherte Wert wird ignoriert",
+        "redetect": "Erneut erkennen",
+        "detecting": "Erkennung läuft…",
+        "detectFailed": "Erkennung fehlgeschlagen",
+        "levelLabel": "Standardstufe des Schlussfolgerns",
+        "levelNone": "Keine",
+        "levelHint": "Wird verwendet, wenn eine Anfrage keine Stufe wählt. Bei keine entscheidet das Modell."
       }
     },
     "page": {

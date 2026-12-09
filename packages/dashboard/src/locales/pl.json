@@ -3345,6 +3345,21 @@
           "message": "Ten model jest używany w tych miejscach. Zmiana jego typu wpłynie na nie:",
           "confirm": "Zmień typ"
         }
+      },
+      "reasoning": {
+        "title": "Rozumowanie",
+        "badgeDetected": "Wykryte: Ollama",
+        "badgeManual": "Ustawione ręcznie",
+        "supported": "obsługiwane",
+        "supportedLevels": "obsługiwane (poziomy {{levels}})",
+        "notDetected": "nie wykryto",
+        "ignored": "Ollama podaje, że ten model nie rozumuje: zapisana wartość jest ignorowana",
+        "redetect": "Wykryj ponownie",
+        "detecting": "Wykrywanie…",
+        "detectFailed": "Wykrywanie nie powiodło się",
+        "levelLabel": "Domyślny poziom rozumowania",
+        "levelNone": "Brak",
+        "levelHint": "Używany, gdy żądanie nie wybiera poziomu. Zostaw brak, aby zdecydował model."
       }
     },
     "page": {

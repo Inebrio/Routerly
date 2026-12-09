@@ -3343,6 +3343,21 @@
           "message": "Denne modellen brukes på disse stedene. Endring av typen påvirker dem:",
           "confirm": "Endre type"
         }
+      },
+      "reasoning": {
+        "title": "Resonnering",
+        "badgeDetected": "Oppdaget av Ollama",
+        "badgeManual": "Satt manuelt",
+        "supported": "støttet",
+        "supportedLevels": "støttet (nivåer {{levels}})",
+        "notDetected": "ikke oppdaget",
+        "ignored": "Ollama oppgir at modellen ikke resonnerer: den lagrede verdien ignoreres",
+        "redetect": "Oppdag på nytt",
+        "detecting": "Oppdager…",
+        "detectFailed": "Oppdagelsen mislyktes",
+        "levelLabel": "Standardnivå for resonnering",
+        "levelNone": "Ingen",
+        "levelHint": "Brukes når en forespørsel ikke velger nivå. La stå på ingen så avgjør modellen."
       }
     },
     "page": {
