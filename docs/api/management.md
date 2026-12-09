@@ -497,7 +497,7 @@ GET /api/connections[?quota=1]
 ]
 ```
 
-Each connection carries `pause`, the [connection pause](#connection-pause) derived from the live resilience state (never saved; a `pause` sent to `POST` or `PATCH` is ignored). With `?quota=1` each connection also carries `windows`, the same list and field names as `GET /api/connections/{id}/quota`; without the parameter `windows` is absent and the answer stays light.
+Each connection carries `pause`, the [connection pause](#connection-pause) derived from the live resilience state (never saved; a `pause` sent to `POST` or `PATCH` is ignored). With `?quota=1` each connection also carries `windows`, the same list and field names as `GET /api/connections/{id}/quota`, and its [`providerRead`](#provider-read-state); without the parameter `windows` is absent and the answer stays light.
 
 **Errors**: `403` insufficient permissions
 
@@ -514,6 +514,28 @@ Each connection carries `pause`, the [connection pause](#connection-pause) deriv
 - A lockout, an open circuit breaker or a cooldown without `reason` is not a quota pause.
 - When the resilience module is off the field is **absent**: the state is unknown, never "not paused". A disabled connection still reports its pause.
 - Resume with `POST /api/resilience/reset { "level": "connection", "id": "<id>", "includeModels": true }` (see [Resilience state](#resilience-state)).
+
+#### Provider read state
+
+`GET /api/connections/{id}/quota` and `GET /api/connections?quota=1` carry `providerRead`, the state of the [provider read](../reference/quota-sources.md#provider-read):
+
+```json
+{ "state": "ok", "supported": true, "lastReadAt": "2026-12-09T10:00:00.000Z", "nextReadAt": "2026-12-09T10:01:00.000Z", "errorCategory": null }
+```
+
+`state`: `disabled`, `unsupported`, `ok`, `stale` or `unavailable`. `supported`: a reader exists for the connection, whether or not the read is on. `errorCategory`: `null`, `auth`, `timeout`, `network`, `invalid_response` or `rate_limited`.
+
+### Refresh the provider quota
+
+```
+POST /api/connections/{id}/quota/refresh
+```
+
+**Auth**: `connections:manage` (admin, operator, or a token holding it; viewer gets `403`). No body.
+
+Reads the provider's quota now instead of waiting for the interval. **Response `200`:** `{ "read": true, "providerRead": {...}, "windows": [...] }`. `read: false` means no call was made: the last attempt is less than 30 seconds old, or the provider rate limited the reads and the wait is not over. A read that fails is still a `200`, with the category in `providerRead.errorCategory`.
+
+**Errors**: `404` unknown connection; `409 quota_provider_disabled` (connection disabled or read not turned on); `409 quota_provider_unsupported` (no reader for the provider), both `{ error, message }`.
 
 ### Create connection
 
