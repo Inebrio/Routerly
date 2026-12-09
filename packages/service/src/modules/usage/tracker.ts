@@ -40,6 +40,12 @@ export interface TrackUsageParams {
   outputChunks?: number;
   /** Streamed calls only: reasoning tokens counted but not streamed (see UsageRecord.hiddenReasoningTokens). */
   hiddenReasoningTokens?: number;
+  /** Streamed calls only: first chunk of the answer and answer chunks (see UsageRecord.answerTtftMs, answerChunks). */
+  answerTtftMs?: number;
+  answerChunks?: number;
+  /** Subset of outputTokens, with its source; absent = not measured (see UsageRecord.reasoningTokens). */
+  reasoningTokens?: number;
+  reasoningTokensSource?: UsageRecord['reasoningTokensSource'];
   outcome: UsageRecord['outcome'];
   errorMessage?: string;
   /** HTTP status of the failed attempt, when known (see UsageRecord.errorStatus, ROUT-1098). */
@@ -185,6 +191,9 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(params.ttftMs !== undefined ? { ttftMs: params.ttftMs } : {}),
     ...(params.outputChunks !== undefined ? { outputChunks: params.outputChunks } : {}),
     ...(params.hiddenReasoningTokens ? { hiddenReasoningTokens: params.hiddenReasoningTokens } : {}),
+    ...(params.answerTtftMs !== undefined ? { answerTtftMs: params.answerTtftMs } : {}),
+    ...(params.answerChunks !== undefined ? { answerChunks: params.answerChunks } : {}),
+    ...(params.reasoningTokens !== undefined && !params.tokensUnknown ? { reasoningTokens: params.reasoningTokens, ...(params.reasoningTokensSource ? { reasoningTokensSource: params.reasoningTokensSource } : {}) } : {}),
     ...('value' in speed ? { tokensPerSec: speed.value } : {}),
     outcome: params.outcome,
     ...(params.errorMessage !== undefined ? { errorMessage: redactSecrets(params.errorMessage, [model?.apiKey]) } : {}),

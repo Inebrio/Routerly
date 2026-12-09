@@ -54,3 +54,43 @@ export function outputTokensPerSec(c: CallSpeedInput): { value: number } | { una
 export function streamedTtftMs(r: { ttftMs?: number; latencyMs: number; outputChunks?: number }): number | undefined {
   return r.ttftMs !== undefined && (r.outputChunks !== undefined || r.ttftMs < r.latencyMs) ? r.ttftMs : undefined;
 }
+
+/**
+ * Reasoning tokens of a call (ROUT-1330): a subset of `outputTokens`, never added to it. The provider's own count wins
+ * (`provider`); otherwise the output total is split by the share of reasoning in what was received (`estimate`):
+ * chunks for a stream (Ollama sends one token per chunk), characters of the returned text for a single response. The
+ * total stays the provider's, no token is invented, and the share cannot go over it.
+ */
+export const REASONING_TOKENS_SOURCES = ['provider', 'estimate'] as const;
+export type ReasoningTokensSource = (typeof REASONING_TOKENS_SOURCES)[number];
+
+export function splitReasoningTokens(outputTokens: number, reasoningUnits: number, answerUnits: number): number {
+  const total = reasoningUnits + answerUnits;
+  if (outputTokens <= 0 || reasoningUnits <= 0 || total <= 0) return 0;
+  return Math.min(outputTokens, Math.round((outputTokens * reasoningUnits) / total));
+}
+
+export interface ReasoningUsageInput {
+  outputTokens: number;
+  /** `completion_tokens_details.reasoning_tokens` when the provider reported it (0 included). */
+  providerReasoningTokens?: number;
+  /** Units (chunks or characters) of reasoning and of answer received. */
+  reasoningUnits: number;
+  answerUnits: number;
+  /** Ollama counts reasoning in its output: no reasoning text means 0, not unknown. */
+  zeroWhenAbsent: boolean;
+  /** The provider reports no token counts (web providers). */
+  tokensUnknown?: boolean;
+}
+
+/** `undefined` = not measured: the record carries no field, never an invented 0. */
+export function reasoningUsage(i: ReasoningUsageInput): { reasoningTokens: number; reasoningTokensSource: ReasoningTokensSource } | undefined {
+  if (i.tokensUnknown) return undefined;
+  if (i.providerReasoningTokens !== undefined) return { reasoningTokens: Math.min(i.providerReasoningTokens, Math.max(i.outputTokens, 0)), reasoningTokensSource: 'provider' };
+  if (i.reasoningUnits > 0) return { reasoningTokens: splitReasoningTokens(i.outputTokens, i.reasoningUnits, i.answerUnits), reasoningTokensSource: 'estimate' };
+  return i.zeroWhenAbsent ? { reasoningTokens: 0, reasoningTokensSource: 'estimate' } : undefined;
+}
+
+/** Why the answer's first token time is missing, in the order the summary evaluates them (ROUT-1330). */
+export const ANSWER_TTFT_UNAVAILABLE = ['no_output', 'not_streamed', 'no_answer', 'not_measured'] as const;
+export type AnswerTtftUnavailable = (typeof ANSWER_TTFT_UNAVAILABLE)[number];

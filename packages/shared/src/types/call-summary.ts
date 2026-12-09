@@ -4,7 +4,7 @@
  * (API, MCP, CLI, dashboard) words them in its own language. An unknown value is absent or `null`, never 0.
  */
 import type { CallEffortReason, CallType, RoutingPurpose, UsageQuotaReading } from './config.js';
-import type { SpeedUnavailable } from '../call-speed.js';
+import type { SpeedUnavailable, AnswerTtftUnavailable, ReasoningTokensSource } from '../call-speed.js';
 import type { ExperimentPickReason } from './experiments.js';
 
 /**
@@ -118,6 +118,15 @@ export interface CallSummary {
     /** From the provider call start to the first output chunk; absent with `ttftUnavailable`. */
     ttftMs?: number;
     ttftUnavailable?: 'not_streamed' | 'not_measured' | 'no_output';
+    /** From the provider call start to the first chunk of the ANSWER (text or tool call); absent with `answerTtftUnavailable` (`no_answer`: only reasoning arrived). */
+    answerTtftMs?: number;
+    answerTtftUnavailable?: AnswerTtftUnavailable;
+    /** Time spent reasoning: `answerTtftMs - ttftMs`, computed here. Absent with `reasoningMsUnavailable` (the answer's reason, or `hidden`: the provider did not stream its reasoning). */
+    reasoningMs?: number;
+    reasoningMsUnavailable?: AnswerTtftUnavailable | 'hidden';
+    /** Reasoning tokens, a subset of `outputTokens`; absent = not measured. */
+    reasoningTokens?: number;
+    reasoningTokensSource?: ReasoningTokensSource;
     /** Generation speed (shared `outputTokensPerSec`), recomputed on read; null with `tokensPerSecUnavailable`. */
     tokensPerSec: number | null;
     tokensPerSecUnavailable?: SpeedUnavailable;

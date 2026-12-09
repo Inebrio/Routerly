@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { outputTokensPerSec, streamedTtftMs } from './call-speed.js';
+import { outputTokensPerSec, streamedTtftMs, splitReasoningTokens, reasoningUsage } from './call-speed.js';
+import { reasoningTextOf } from './response-assembly.js';
 
 const ok = { outcome: 'success', tokensUnknown: false } as const;
 
@@ -96,4 +97,40 @@ describe('streamedTtftMs', () => {
   it('absent stays absent', () => expect(streamedTtftMs({ latencyMs: 2000 })).toBeUndefined());
   it('keeps a measured ttft equal to the latency on a new streamed record (output chunks counted)', () =>
     expect(streamedTtftMs({ ttftMs: 2000, latencyMs: 2000, outputChunks: 1 })).toBe(2000));
+});
+
+describe('reasoning usage (ROUT-1330)', () => {
+  it('splits the provider output total by the share of reasoning, never over it', () => {
+    expect(splitReasoningTokens(100, 3, 1)).toBe(75);
+    expect(splitReasoningTokens(10, 5, 5)).toBe(5);
+    expect(splitReasoningTokens(0, 5, 5)).toBe(0);
+    expect(splitReasoningTokens(10, 0, 5)).toBe(0);
+    expect(splitReasoningTokens(10, 0, 0)).toBe(0);
+    expect(splitReasoningTokens(2, 9, 0)).toBe(2);
+  });
+  const base = { outputTokens: 100, reasoningUnits: 0, answerUnits: 0, zeroWhenAbsent: false };
+  it('provider count wins, capped at the output total', () => {
+    expect(reasoningUsage({ ...base, providerReasoningTokens: 40, reasoningUnits: 3, answerUnits: 1 })).toEqual({ reasoningTokens: 40, reasoningTokensSource: 'provider' });
+    expect(reasoningUsage({ ...base, providerReasoningTokens: 400 })).toEqual({ reasoningTokens: 100, reasoningTokensSource: 'provider' });
+    expect(reasoningUsage({ ...base, providerReasoningTokens: 0 })).toEqual({ reasoningTokens: 0, reasoningTokensSource: 'provider' });
+  });
+  it('estimates from received units; 0 for Ollama without reasoning text; absent otherwise', () => {
+    expect(reasoningUsage({ ...base, reasoningUnits: 1, answerUnits: 3 })).toEqual({ reasoningTokens: 25, reasoningTokensSource: 'estimate' });
+    expect(reasoningUsage({ ...base, zeroWhenAbsent: true })).toEqual({ reasoningTokens: 0, reasoningTokensSource: 'estimate' });
+    expect(reasoningUsage(base)).toBeUndefined();
+    expect(reasoningUsage({ ...base, zeroWhenAbsent: true, tokensUnknown: true, providerReasoningTokens: 5 })).toBeUndefined();
+  });
+  it('a chunk of 3 reasoning tokens against 1 answer token stays within the total', () => {
+    const r = reasoningUsage({ ...base, outputTokens: 8, reasoningUnits: 2, answerUnits: 2 });
+    expect(r?.reasoningTokens).toBeLessThanOrEqual(8);
+    expect(r?.reasoningTokensSource).toBe('estimate');
+  });
+});
+
+it('reasoningTextOf reads thinking, reasoning and reasoning_content', () => {
+  expect(reasoningTextOf({ thinking: 'a' })).toBe('a');
+  expect(reasoningTextOf({ reasoning: 'b' })).toBe('b');
+  expect(reasoningTextOf({ reasoning_content: 'c', content: 'x' })).toBe('c');
+  expect(reasoningTextOf({ content: 'x' })).toBe('');
+  expect(reasoningTextOf(undefined)).toBe('');
 });

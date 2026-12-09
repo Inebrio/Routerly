@@ -373,13 +373,13 @@ export { SSO_PROVIDER_TYPES, SSO_TYPE_GROUPS, ssoTypeOf, normalizeSsoParams, sso
 export type { SsoProtocol, SsoTypeId, SsoTypeGroup, SsoGroupMapping, SsoFieldSpec, SsoTypeDescriptor, SsoProvider, SsoProviderView, SsoPublicProvider, SsoDeviceRequest, LegacySsoConfig, SsoParamIssue } from './types/sso.js';
 
 // Recomposition of a streamed answer into one object (ROUT-892)
-export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT } from './response-assembly.js';
+export { createResponseAssembler, createChunkRecorder, TRACE_CHUNK_LIMIT, REASONING_FIELDS, reasoningTextOf } from './response-assembly.js';
 export type { AssembledResponse, ResponseAssembler, ReceivedStreamChunk } from './response-assembly.js';
 export type { PromotionGuardTrace } from './types/config.js';
 export type { LegacyRouterSwitches } from './types/config.js';
 export * from './llm-routing-models.js';
-export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE } from './call-speed.js';
-export type { SpeedUnavailable, CallSpeedInput } from './call-speed.js';
+export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE, REASONING_TOKENS_SOURCES, ANSWER_TTFT_UNAVAILABLE, splitReasoningTokens, reasoningUsage } from './call-speed.js';
+export type { SpeedUnavailable, CallSpeedInput, ReasoningTokensSource, AnswerTtftUnavailable, ReasoningUsageInput } from './call-speed.js';
 export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_IMPORT_CONFLICT_CODES } from './types/config-transfer.js';
 export type { ConfigExportSection, ConfigExportRequest, ConfigExportSecrets, ConfigExportSecretPayload, ConfigExportDocument, ExportedToken, FieldChange, ConfigImportPreviewRequest, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';
 export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, effectiveReasoning } from './types/reasoning.js';

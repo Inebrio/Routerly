@@ -65,6 +65,7 @@ export function computeExperimentMetrics(
     const cost = rows.reduce((s, r) => s + (r.cost ?? 0), 0);
     const latencies = rows.map(r => r.latencyMs).filter((n): n is number => typeof n === 'number');
     const ttfts = rows.map(streamedTtftMs).filter((n): n is number => typeof n === 'number');
+    const answerTtfts = rows.map(r => r.answerTtftMs).filter((n): n is number => typeof n === 'number');
     // The judge keeps a running tally on the experiment, not a score per usage
     // record, so this pair is lifetime while everything else follows the window.
     const tally = experiment.judgeScores?.[variant.id];
@@ -85,6 +86,7 @@ export function computeExperimentMetrics(
       avgLatencyMs: avg(latencies),
       p95LatencyMs: p95(latencies),
       ...(ttfts.length > 0 ? { avgTtftMs: avg(ttfts) } : {}),
+      ...(answerTtfts.length > 0 ? { avgAnswerTtftMs: avg(answerTtfts) } : {}),
       judgedCalls: tally?.count ?? 0,
       ...(tally && tally.count > 0 ? { avgScore: tally.totalScore / tally.count } : {}),
       enoughSamples: rows.length >= minSamples,
