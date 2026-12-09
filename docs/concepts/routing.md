@@ -869,7 +869,7 @@ To keep routing inside one provider, attach only that provider's models: see [Ro
 1. Open the Router → **Routing** tab
 2. Drag a policy from the left panel into the active list
 3. Configure the policy's parameters in the settings panel on the right
-4. Drag to reorder — policies at the top have higher priority
+4. Reorder with the drag handle or the up/down buttons of each row — policies run from top to bottom, and those at the top have higher priority
 5. Add target models below the policies
 
 ### CLI

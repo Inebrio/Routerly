@@ -231,7 +231,7 @@ See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions)
 
 ### Adding policies
 
-Drag policies from the policy panel on the right into the active-policies list on the left. Each policy can be expanded to configure its parameters.
+Add a policy from the policy list; each one is a row of the active-policies list. Reorder rows with the drag handle or the up/down buttons (the first row cannot go up, the last cannot go down; viewers see them disabled). Policies run from top to bottom. Each policy can be expanded to configure its parameters.
 
 Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `quota-first`, `quota-reserve`, `inertia` (shown as **Inertia policy**), `decision` (shown as **Decision policy**). Orchestrators cannot add `inertia`.
 
