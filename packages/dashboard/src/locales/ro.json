@@ -2277,6 +2277,13 @@
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
         "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
+        "reasoningOutput": "Raționamentul afișat clientului",
+        "reasoningOutputHint": "Modelele care raționează trimit raționamentul separat de răspuns. Alegeți cum îl primește clientul. usage arată mereu ce a păstrat urma.",
+        "reasoningOutputChoice": {
+          "provider": "Așa cum îl trimite furnizorul",
+          "standard": "Câmp standard",
+          "hide": "Ascunde față de client"
+        },
         "auxiliaryRequests": "Cereri accesorii fără rutare IA",
         "auxiliaryRequestsHint": "Titlurile, rezumatele și verificările de comenzi pe care un client de programare le trimite lângă lucru merg la modelul ales aici, fără ca un model să decidă. Dezactivat: sunt rutate ca orice cerere.",
         "auxiliaryRequestsToggle": "Servește-le fără rutare IA",
@@ -4434,6 +4441,7 @@
         "request": "Cerere: ce a cerut clientul",
         "decision": "Decizia routerului: ce model și de ce",
         "provider": "Apel provider: cum a răspuns",
+        "reasoning": "Raționament: cum a ajuns modelul la răspuns",
         "optimizations": "Optimizări: ce a modificat Routerly în cerere",
         "cost": "Cost: cât a costat",
         "technical": "Date tehnice",
@@ -4471,6 +4479,10 @@
           "router": "ales de router",
           "profile": "stabilit de profil"
         }
+      },
+      "reasoning": {
+        "notStored": "Modelul a raționat ({{tokens}} tokeni). Textul nu este păstrat pentru că acest router nu înregistrează conținutul: activați «Conținutul urmei» în setările avansate ale routerului.",
+        "hint": "Raționamentul modelului, păstrat în urmă. Nu face parte din răspuns."
       },
       "provider": {
         "name": "Provider",

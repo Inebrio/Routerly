@@ -2315,6 +2315,13 @@
         "keepModelInToolLoop": "Stesso modello durante l'uso degli strumenti",
         "keepModelInToolLoopHint": "I passaggi con strumenti di un compito restano su un solo modello, su tutti i protocolli, conservando la cache del prompt. Spento: ogni passaggio viene instradato di nuovo.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i passaggi di un compito",
+        "reasoningOutput": "Ragionamento mostrato al client",
+        "reasoningOutputHint": "I modelli che ragionano inviano il ragionamento separato dalla risposta. Scegli come lo riceve un client. In usage si vede sempre quanto il trace ha conservato.",
+        "reasoningOutputChoice": {
+          "provider": "Come arriva dal provider",
+          "standard": "Campo standard",
+          "hide": "Nascondi al client"
+        },
         "auxiliaryRequests": "Richieste accessorie senza routing AI",
         "auxiliaryRequestsHint": "Titoli, riassunti e controlli dei comandi che un client di programmazione invia accanto al lavoro vanno al modello scelto qui, senza che un modello decida. Spenta: sono instradate come ogni richiesta.",
         "auxiliaryRequestsToggle": "Servile senza routing AI",
@@ -4472,6 +4479,7 @@
         "request": "Richiesta: cosa ha chiesto il client",
         "decision": "Decisione del router: quale modello e perché",
         "provider": "Chiamata al provider: come ha risposto",
+        "reasoning": "Ragionamento: come ci è arrivato il modello",
         "optimizations": "Ottimizzazioni: cosa ha cambiato Routerly nella richiesta",
         "cost": "Costo: quanto è costato",
         "technical": "Dati tecnici",
@@ -4509,6 +4517,10 @@
           "router": "scelto dal router",
           "profile": "impostato dal profilo"
         }
+      },
+      "reasoning": {
+        "notStored": "Il modello ha ragionato ({{tokens}} token). Il testo non è conservato perché questo router non registra i contenuti: attiva «Contenuto della traccia» nelle impostazioni avanzate del router.",
+        "hint": "Ragionamento del modello, conservato nel trace. Non fa parte della risposta."
       },
       "provider": {
         "name": "Provider",
@@ -4749,7 +4761,7 @@
       "noMessages": "Nessun messaggio ancora.",
       "enterToken": "Inserisci un token router sopra per iniziare."
     },
-    "reasoning": "Reasoning",
+    "reasoning": "Ragionamento",
     "blockedDefault": "Questo messaggio è stato bloccato da un guardrail.",
     "truncated": "Troncato — risposta terminata per token massimi",
     "bufferedNote": "Trattenuto per il controllo di sicurezza",

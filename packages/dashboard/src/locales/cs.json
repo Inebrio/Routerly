@@ -2278,6 +2278,13 @@
         "keepModelInToolLoop": "Stejný model při používání nástrojů",
         "keepModelInToolLoopHint": "Kroky s nástroji v rámci úkolu zůstávají na jednom modelu ve všech protokolech a zachovávají jeho mezipaměť promptu. Vypnuto: každý krok se směruje znovu.",
         "keepModelInToolLoopToggle": "Udržet stejný model pro každý krok s nástrojem v úkolu",
+        "reasoningOutput": "Uvažování zobrazené klientovi",
+        "reasoningOutputHint": "Modely, které uvažují, posílají uvažování odděleně od odpovědi. Vyberte, jak ho klient dostane. usage vždy ukazuje to, co si trasa uchovala.",
+        "reasoningOutputChoice": {
+          "provider": "Tak, jak ho posílá poskytovatel",
+          "standard": "Standardní pole",
+          "hide": "Skrýt před klientem"
+        },
         "auxiliaryRequests": "Pomocné požadavky bez AI směrování",
         "auxiliaryRequestsHint": "Názvy, shrnutí a kontroly příkazů, které programátorský klient posílá vedle práce, jdou na zde zvolený model, aniž by rozhodoval model. Vypnuto: směrují se jako každý požadavek.",
         "auxiliaryRequestsToggle": "Obsluhovat je bez AI směrování",
@@ -4435,6 +4442,7 @@
         "request": "Požadavek: co klient požadoval",
         "decision": "Rozhodnutí routeru: který model a proč",
         "provider": "Volání poskytovatele: jak odpověděl",
+        "reasoning": "Uvažování: jak se model k odpovědi dostal",
         "optimizations": "Optimalizace: co Routerly změnil v požadavku",
         "cost": "Náklady: kolik to stálo",
         "technical": "Technická data",
@@ -4472,6 +4480,10 @@
           "router": "zvolená routerem",
           "profile": "nastavená profilem"
         }
+      },
+      "reasoning": {
+        "notStored": "Model uvažoval ({{tokens}} tokenů). Text není uložen, protože tento router nezaznamenává obsah: zapněte „Obsah trasování“ v rozšířených nastaveních routeru.",
+        "hint": "Uvažování modelu uchované v trasování. Není součástí odpovědi."
       },
       "provider": {
         "name": "Poskytovatel",
