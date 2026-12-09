@@ -3357,7 +3357,7 @@
         "detectFailed": "Detection failed",
         "levelLabel": "Default reasoning level",
         "levelNone": "None",
-        "levelHint": "Used when a request does not choose a level. Leave on None to let the model decide."
+        "levelHint": "Used when a request does not choose a level. Leave on none to let the model decide."
       }
     },
     "page": {

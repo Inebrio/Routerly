@@ -3357,7 +3357,7 @@
         "detectFailed": "Phát hiện thất bại",
         "levelLabel": "Mức suy luận mặc định",
         "levelNone": "Không",
-        "levelHint": "Dùng khi yêu cầu không chọn mức. Để Không để mô hình tự quyết định."
+        "levelHint": "Dùng khi yêu cầu không chọn mức. Để không để mô hình tự quyết định."
       }
     },
     "page": {

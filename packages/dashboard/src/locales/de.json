@@ -3357,7 +3357,7 @@
         "detectFailed": "Erkennung fehlgeschlagen",
         "levelLabel": "Standardstufe des Schlussfolgerns",
         "levelNone": "Keine",
-        "levelHint": "Wird verwendet, wenn eine Anfrage keine Stufe wählt. Bei Keine entscheidet das Modell."
+        "levelHint": "Wird verwendet, wenn eine Anfrage keine Stufe wählt. Bei keine entscheidet das Modell."
       }
     },
     "page": {

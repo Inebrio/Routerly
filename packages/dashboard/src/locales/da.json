@@ -3357,7 +3357,7 @@
         "detectFailed": "Registreringen mislykkedes",
         "levelLabel": "Standardniveau for ræsonnement",
         "levelNone": "Ingen",
-        "levelHint": "Bruges, når en forespørgsel ikke vælger niveau. Lad stå på Ingen, så modellen bestemmer."
+        "levelHint": "Bruges, når en forespørgsel ikke vælger niveau. Lad stå på ingen, så modellen bestemmer."
       }
     },
     "page": {

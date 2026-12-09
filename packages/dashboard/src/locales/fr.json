@@ -3358,7 +3358,7 @@
         "detectFailed": "Échec de la détection",
         "levelLabel": "Niveau de raisonnement par défaut",
         "levelNone": "Aucun",
-        "levelHint": "Utilisé quand une requête ne choisit pas de niveau. Laissez sur Aucun pour que le modèle décide."
+        "levelHint": "Utilisé quand une requête ne choisit pas de niveau. Laissez sur aucun pour que le modèle décide."
       }
     },
     "page": {

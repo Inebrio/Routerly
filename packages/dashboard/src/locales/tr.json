@@ -3357,7 +3357,7 @@
         "detectFailed": "Algılama başarısız",
         "levelLabel": "Varsayılan muhakeme düzeyi",
         "levelNone": "Yok",
-        "levelHint": "Bir istek düzey seçmediğinde kullanılır. Modelin karar vermesi için Yok bırakın."
+        "levelHint": "Bir istek düzey seçmediğinde kullanılır. Modelin karar vermesi için yok bırakın."
       }
     },
     "page": {

@@ -3348,7 +3348,7 @@
       },
       "reasoning": {
         "title": "Rozumowanie",
-        "badgeDetected": "Wykryte przez Ollamę",
+        "badgeDetected": "Wykryte: Ollama",
         "badgeManual": "Ustawione ręcznie",
         "supported": "obsługiwane",
         "supportedLevels": "obsługiwane (poziomy {{levels}})",
@@ -3359,7 +3359,7 @@
         "detectFailed": "Wykrywanie nie powiodło się",
         "levelLabel": "Domyślny poziom rozumowania",
         "levelNone": "Brak",
-        "levelHint": "Używany, gdy żądanie nie wybiera poziomu. Zostaw Brak, aby zdecydował model."
+        "levelHint": "Używany, gdy żądanie nie wybiera poziomu. Zostaw brak, aby zdecydował model."
       }
     },
     "page": {

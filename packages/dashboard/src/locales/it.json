@@ -3396,7 +3396,7 @@
         "detectFailed": "Rilevamento non riuscito",
         "levelLabel": "Livello di ragionamento predefinito",
         "levelNone": "Nessuno",
-        "levelHint": "Usato quando una richiesta non sceglie un livello. Lascia su Nessuno per lasciar decidere al modello."
+        "levelHint": "Usato quando una richiesta non sceglie un livello. Lascia su nessuno per lasciar decidere al modello."
       }
     },
     "page": {

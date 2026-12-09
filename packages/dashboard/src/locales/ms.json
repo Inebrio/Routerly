@@ -3357,7 +3357,7 @@
         "detectFailed": "Pengesanan gagal",
         "levelLabel": "Tahap penaakulan lalai",
         "levelNone": "Tiada",
-        "levelHint": "Digunakan apabila permintaan tidak memilih tahap. Biarkan Tiada supaya model yang memutuskan."
+        "levelHint": "Digunakan apabila permintaan tidak memilih tahap. Biarkan tiada supaya model yang memutuskan."
       }
     },
     "page": {

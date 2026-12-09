@@ -3357,7 +3357,7 @@
         "detectFailed": "Deteksi gagal",
         "levelLabel": "Tingkat penalaran bawaan",
         "levelNone": "Tidak ada",
-        "levelHint": "Dipakai saat permintaan tidak memilih tingkat. Biarkan Tidak ada agar model yang memutuskan."
+        "levelHint": "Dipakai saat permintaan tidak memilih tingkat. Biarkan tidak ada agar model yang memutuskan."
       }
     },
     "page": {

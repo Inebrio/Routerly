@@ -3357,7 +3357,7 @@
         "detectFailed": "Aşkarlama uğursuz oldu",
         "levelLabel": "Standart mühakimə səviyyəsi",
         "levelNone": "Yoxdur",
-        "levelHint": "Sorğu səviyyə seçmədikdə istifadə olunur. Modelin qərar verməsi üçün Yoxdur saxlayın."
+        "levelHint": "Sorğu səviyyə seçmədikdə istifadə olunur. Modelin qərar verməsi üçün yoxdur saxlayın."
       }
     },
     "page": {

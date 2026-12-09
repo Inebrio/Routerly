@@ -3357,7 +3357,7 @@
         "detectFailed": "Detectie mislukt",
         "levelLabel": "Standaardniveau voor redeneren",
         "levelNone": "Geen",
-        "levelHint": "Gebruikt als een verzoek geen niveau kiest. Laat op Geen staan om het model te laten beslissen."
+        "levelHint": "Gebruikt als een verzoek geen niveau kiest. Laat op geen staan om het model te laten beslissen."
       }
     },
     "page": {

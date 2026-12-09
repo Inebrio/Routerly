@@ -3357,7 +3357,7 @@
         "detectFailed": "Oppdagelsen mislyktes",
         "levelLabel": "Standardnivå for resonnering",
         "levelNone": "Ingen",
-        "levelHint": "Brukes når en forespørsel ikke velger nivå. La stå på Ingen så avgjør modellen."
+        "levelHint": "Brukes når en forespørsel ikke velger nivå. La stå på ingen så avgjør modellen."
       }
     },
     "page": {

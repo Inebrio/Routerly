@@ -3357,7 +3357,7 @@
         "detectFailed": "Tunnistus epäonnistui",
         "levelLabel": "Päättelyn oletustaso",
         "levelNone": "Ei mitään",
-        "levelHint": "Käytetään, kun pyyntö ei valitse tasoa. Jätä arvoon Ei mitään, niin malli päättää."
+        "levelHint": "Käytetään, kun pyyntö ei valitse tasoa. Jätä arvoon ei mitään, niin malli päättää."
       }
     },
     "page": {

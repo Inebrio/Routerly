@@ -3358,7 +3358,7 @@
         "detectFailed": "La detección ha fallado",
         "levelLabel": "Nivel de razonamiento predeterminado",
         "levelNone": "Ninguno",
-        "levelHint": "Se usa cuando una solicitud no elige nivel. Deje Ninguno para que decida el modelo."
+        "levelHint": "Se usa cuando una solicitud no elige nivel. Deje ninguno para que decida el modelo."
       }
     },
     "page": {

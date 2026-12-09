@@ -3348,7 +3348,7 @@
       },
       "reasoning": {
         "title": "Uvažovanie",
-        "badgeDetected": "Zistené Ollamou",
+        "badgeDetected": "Zistené: Ollama",
         "badgeManual": "Nastavené ručne",
         "supported": "podporované",
         "supportedLevels": "podporované (úrovne {{levels}})",
@@ -3359,7 +3359,7 @@
         "detectFailed": "Zistenie zlyhalo",
         "levelLabel": "Predvolená úroveň uvažovania",
         "levelNone": "Žiadna",
-        "levelHint": "Použije sa, keď požiadavka úroveň nevyberie. Ponechajte Žiadna a rozhodne model."
+        "levelHint": "Použije sa, keď požiadavka úroveň nevyberie. Ponechajte žiadna a rozhodne model."
       }
     },
     "page": {

@@ -3358,7 +3358,7 @@
         "detectFailed": "Detectarea a eșuat",
         "levelLabel": "Nivel implicit de raționament",
         "levelNone": "Niciunul",
-        "levelHint": "Folosit când o cerere nu alege un nivel. Lăsați pe Niciunul ca modelul să decidă."
+        "levelHint": "Folosit când o cerere nu alege un nivel. Lăsați pe niciunul ca modelul să decidă."
       }
     },
     "page": {
