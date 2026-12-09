@@ -2612,6 +2612,46 @@ Units:    second | minute | hour | day | week | month
       }
     });
 
+  // ── router clone (ROUT-1343) ────────────────────────────────────────────────
+  cmd.command('clone <router>')
+    .description('Copy a router (any kind) through the service; the copy gets a new token shown once')
+    .addHelpText('after', `
+Examples:
+  routerly router clone my-api
+  routerly router clone my-api --name "My API v2"
+  routerly router clone my-api --json
+
+Spend groups and token limits are not copied. A passthrough router without a real model gets no token.
+`)
+    .option('--name <name>', 'Name of the copy (default: "<name> copy", numbered when taken)')
+    .option('--json', 'Print the copy (and its token, once) as JSON')
+    .action(async (nameOrId: string, opts: { name?: string; json?: boolean }) => {
+      try {
+        const source = await resolveRouter(nameOrId);
+        const body: Record<string, unknown> = { issueToken: true };
+        if (opts.name !== undefined) body.name = opts.name;
+        const router = await api<RouterConfig & { token?: string }>('POST', `/api/routers/${encodeURIComponent(source.id)}/clone`, body);
+        if (opts.json) {
+          console.log(JSON.stringify(router, null, 2));
+          return;
+        }
+        printRoutingWarnings(router?.routingWarnings, 'stderr');
+        console.log(chalk.green(`✓ Router "${router.name}" created as a copy of "${source.name}".`));
+        console.log(chalk.gray(`  ID: ${router.id}`));
+        console.log(chalk.gray(`  Kind: ${router.kind ?? 'router'}`));
+        if (router.token) {
+          console.log(chalk.bold('\nRouter token (save this — shown only once):'));
+          console.log(chalk.yellow(router.token));
+        } else {
+          console.log(chalk.gray('  No token issued (a passthrough router without a real model has none).'));
+        }
+        console.log(chalk.gray('  Spend groups and token limits are not copied.'));
+      } catch (err) {
+        console.error(chalk.red(err instanceof ApiError ? err.message : `Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
   // ── router edit ─────────────────────────────────────────────────────────────
   cmd.command('edit <router>')
     .description('Edit router name, timeout, trace content capture, moderation fallback, the quota token alert, the consumption alerts, the same model during tool use switch, the optimizers switch, the security switch, or the cache rewrite and costlier model switches')

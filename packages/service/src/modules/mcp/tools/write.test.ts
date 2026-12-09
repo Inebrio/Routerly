@@ -9,7 +9,7 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
+import { createRouterTokenTool, cloneRouterTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
@@ -156,5 +156,42 @@ describe('setRouterQuotaLastResortTool (ROUT-1059)', () => {
 
     expect(res.isError).toBe(true)
     expect(res.content[0]!.text).toContain('kind router')
+  })
+})
+
+describe('cloneRouterTool (ROUT-1343)', () => {
+  const created = { id: 'proj-2', name: 'Alpha copy', kind: 'orchestrator', token: 'sk-rt-must-not-leak' }
+
+  it('is write-scoped and gated on router:write', () => {
+    expect(cloneRouterTool.name).toBe('clone_router')
+    expect(cloneRouterTool.scope).toBe('write')
+    expect(cloneRouterTool.permission).toBe('router:write')
+  })
+
+  it('posts to the clone route with issueToken false and never returns a token', async () => {
+    const { api, calls } = tokenApi(201, created)
+    const res = await cloneRouterTool.handler({ name: 'Alpha copy' }, authCtx(), api)
+    expect(calls).toEqual([{ method: 'POST', path: '/api/routers/proj-1/clone', body: { name: 'Alpha copy', issueToken: false } }])
+    const out = JSON.parse(res.content[0]!.text)
+    expect(out).toMatchObject({ id: 'proj-2', name: 'Alpha copy', kind: 'orchestrator' })
+    expect(out.message).toContain('create_router_token')
+    expect(res.content[0]!.text).not.toContain('sk-rt-')
+  })
+
+  it('omits the name by default', async () => {
+    const { api, calls } = tokenApi(201, created)
+    await cloneRouterTool.handler({}, authCtx(), api)
+    expect(calls[0]!.body).toEqual({ issueToken: false })
+  })
+
+  it.each([[409, { error: 'router_name_taken', message: 'taken' }, '409 router_name_taken: taken'], [403, { error: 'Forbidden', message: 'Required permission: optimizers:manage' }, 'optimizers:manage']])('carries the route %i refusal', async (status, body, text) => {
+    const res = await cloneRouterTool.handler({ name: 'x' }, authCtx(), tokenApi(status, body).api)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toContain(text)
+  })
+
+  it('refuses a router outside the token scope without calling the API', async () => {
+    const res = await cloneRouterTool.handler({ routerId: 'other' }, authCtx(), noApi)
+    expect(res.isError).toBe(true)
   })
 })
