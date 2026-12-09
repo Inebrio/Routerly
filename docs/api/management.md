@@ -1818,7 +1818,8 @@ several clients and one of them revoked later. The body is optional:
 `{ "token": "sk-rt-..." }` sets the value instead of generating it, with the
 rules and codes of [Manual token value](#manual-token-value) (the value is
 unique across routers and experiments). The audit entry
-`experiment:token:create` records `id` and `source` (`manual` or `generated`).
+`experiment:token:create` records `id`, `source` (`manual` or `generated`) and,
+when sent, `userId`. The body also takes `userId`, the [user of the token](#token-user).
 
 **Response `200`:**
 ```json
@@ -1836,7 +1837,25 @@ A client uses it exactly like a router token: same base URL, this value in
 place of the router's. Each request lands on one variant and is billed to
 that variant's router. Nothing about the test reaches the wire.
 
-**Errors**: `400 validation_failed` · `400` one of the [manual value codes](#manual-token-value) · `409 token_taken` · `404` not found · `403` insufficient permissions
+**Errors**: `400 validation_failed` · `400` one of the [manual value codes](#manual-token-value) · `409 token_taken` · `404` not found · `404 user_not_found` · `403` insufficient permissions
+
+### Update experiment token
+
+```
+PUT /api/experiments/:id/tokens/:tokenId
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `experiments:manage`)
+
+```json
+{ "userId": "5b1e..." }
+```
+
+`userId` is required and is the only field: it assigns the [user of the token](#token-user), `null` removes it. The audit entry `experiment:token:update` records `id`, `tokenId` and `userId`.
+
+**Response `200`:** the token without its value.
+
+**Errors**: `400 validation_failed` · `404` not found · `404` token not found · `404 user_not_found` · `403` insufficient permissions
 
 ### Revoke experiment token
 
@@ -2724,12 +2743,13 @@ POST /api/routers/:id/tokens
   scopes
 - `tags` - arbitrary key-value metadata attached to the token. Tags are included in every usage record created with this token.
 - `expiresAt` - ISO date-time in the future; after it the token answers `401 token_expired`.
+- `userId` - the [user of the token](#token-user); absent or `null` = not assigned.
 
 Per-token model restrictions and spending limits are set afterwards with [Update token](#update-token).
 
-**Response `200`:** `{ "token": "<value>", "tokenInfo": { id, tokenSnippet, createdAt, labels?, scopes?, tags?, expiresAt?, revision } }`. **The token value is in plain text here and nowhere else**, typed or generated: no list, audit entry, log or change history carries it. The audit entry `token:create` records `routerId` and `source` (`manual` or `generated`).
+**Response `200`:** `{ "token": "<value>", "tokenInfo": { id, tokenSnippet, createdAt, labels?, scopes?, tags?, expiresAt?, userId?, revision } }`. **The token value is in plain text here and nowhere else**, typed or generated: no list, audit entry, log or change history carries it. The audit entry `token:create` records `routerId`, `source` (`manual` or `generated`) and, when assigned, `userId`.
 
-**Errors** (`{ error, message, fields }`): `400 validation_failed` (a field of the wrong type, `fields[].path` names it) · `400` one of the [manual value codes](#manual-token-value) · `409 token_taken` · `404` router not found · `403` insufficient permissions.
+**Errors** (`{ error, message, fields }`): `400 validation_failed` (a field of the wrong type, `fields[].path` names it) · `400` one of the [manual value codes](#manual-token-value) · `409 token_taken` · `404` router not found · `404 user_not_found` · `403` insufficient permissions.
 
 ### Manual token value
 
@@ -2771,8 +2791,17 @@ PUT /api/routers/:id/tokens/:tokenId
 - `labels`: replace the token's labels (optional)
 - `scopes`: replace the token's access scopes (optional)
 - `tags` - replace the token's tags. Pass an empty object `{}` to clear all tags (optional).
+- `userId` - assign the [user of the token](#token-user); `null` removes it (optional).
 
-Any field omitted from the request body is left unchanged (partial update).
+Any field omitted from the request body is left unchanged (partial update). The audit entry `token:update` records `routerId`, `tokenId` and, when sent, `userId`.
+
+**Auth**: `router:write` or `token:write` (admin and operator; a viewer gets `403`).
+
+**Errors**: `400 validation_failed` · `404` router or token not found · `404 user_not_found` · `409` stale [revision](#revisions) · `403` insufficient permissions.
+
+### Token user
+
+A router or experiment token can be assigned to one account of this installation (local or single sign-on): `userId` is the account's id (not its email). It is returned wherever the token is read, and every call made with the token writes it on the [usage record](#usage). A token without a user has no `userId`, and neither have its records; calls made before the assignment are not changed. An unknown id answers `404 { "error": "user_not_found", "message": "User not found", "fields": [{ "path": "userId", "message": "unknown user" }] }` and nothing is written. Deleting the account leaves tokens and records as they are; set `userId` to `null` to remove the assignment. The user is not part of a configuration export.
 
 ### Delete token
 
@@ -3030,6 +3059,8 @@ Deleting a model never deletes its usage records: its calls and costs stay in `b
 Deleting an experiment never deletes its calls either: `deletedExperimentIds` lists the experiment ids that have records in the window (before the `experimentIds` filter) but no longer exist in the configuration, so a client can keep offering them in its experiment filter.
 
 Every record in the `records` array carries `tokenId`, the router token the call authenticated with, taken from the bearer token that was presented and never from the payload. Records written before 0.4.0 have no such field. Internal calls that no client token stands behind, such as an experiment rotation firing on its own, are recorded without one.
+
+A record carries `userId` when the token of the call was assigned to a [user](#token-user) at call time; otherwise the field is absent.
 
 Guardrail judge call records appear in the `records` array with `callType: "guardrail"`. Blocked request records appear with `outcome: "blocked"` and `callType: "guardrail"`. The `errorCalls` counter excludes blocked requests -- a block is a normal guardrail outcome, not a model error.
 

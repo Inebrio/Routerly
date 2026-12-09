@@ -7,7 +7,7 @@ import { apiResult, errorResult, jsonResult, resolveRouter } from './context.js'
 
 const LIST_FIELDS = [
   'id', 'timestamp', 'routerId', 'modelId', 'auxiliary', 'outcome', 'errorStatus', 'errorMessage', 'inputTokens', 'outputTokens', 'uncachedInputTokens',
-  'tokensUnknown', 'sessionId', 'endUserId', 'tokenId', 'experimentId', 'experimentVariantId', 'experimentPick', 'taskId', 'clientAborted', 'latencyMs',
+  'tokensUnknown', 'sessionId', 'endUserId', 'tokenId', 'userId', 'experimentId', 'experimentVariantId', 'experimentPick', 'taskId', 'clientAborted', 'latencyMs',
 ] as const
 
 /** A usage record as the list shows it: unknown values are null, never 0, and no trace text. */
