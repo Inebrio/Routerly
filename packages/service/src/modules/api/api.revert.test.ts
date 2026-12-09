@@ -104,6 +104,16 @@ describe('undo a configuration change (ROUT-1205)', () => {
     expect('moderationFallback' in store['routers'][0]).toBe(false)
   })
 
+  it('reasoningOutput: an undo puts back the previous value, or removes it when it was absent', async () => {
+    const a = await app('lead')
+    const first = await put(a, { reasoningOutput: 'hide' })
+    const second = await put(a, { reasoningOutput: 'standard' })
+    expect((await revert(a, second)).statusCode).toBe(200)
+    expect(store['routers'][0].reasoningOutput).toBe('hide')
+    expect((await revert(a, first)).statusCode).toBe(200)
+    expect(store['routers'][0]).not.toHaveProperty('reasoningOutput')
+  })
+
   it('409 config_change_conflict after a second change, naming the field; nothing written', async () => {
     const a = await app('lead')
     const id = await put(a, { name: 'first' })

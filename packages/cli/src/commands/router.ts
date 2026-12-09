@@ -2162,6 +2162,20 @@ function auxiliaryRequestsBody(opts: { auxiliaryRequests?: string; auxiliaryMode
 }
 
 /** The `router show` line for the auxiliary requests setting. */
+/** `router edit --reasoning-output` value: standard | hide, or default to remove the setting (null on the wire). */
+function reasoningOutputBody(value: string | undefined): 'standard' | 'hide' | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === 'default') return null;
+  if (value === 'standard' || value === 'hide') return value;
+  throw new Error(`Invalid --reasoning-output "${value}": use standard, hide or default. Nothing was changed.`);
+}
+
+function reasoningOutputText(value: RouterConfig['reasoningOutput']): string {
+  if (value === 'standard') return "standard (the model's reasoning goes back in each endpoint's standard field)";
+  if (value === 'hide') return 'hide (the reasoning is kept out of chat answers; the trace keeps it)';
+  return "default (the provider's answer goes out as is; set with router edit --reasoning-output)";
+}
+
 function auxiliaryRequestsText(cfg: RouterConfig['auxiliaryRequests']): string {
   if (!cfg?.enabled) return 'off (nothing is decided for them; change with router edit --auxiliary-requests)';
   if (cfg.serveWith === 'models') return `dedicated models: ${(cfg.modelIds ?? []).join(' > ')}`;
@@ -2368,6 +2382,7 @@ Examples:
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Same model during tool use: `) + (router.keepModelInToolLoop ? 'on (every tool step of a task goes to the same model, on all protocols)' : 'off (every tool step is routed again)'));
         }
+        console.log(chalk.gray(`  Reasoning output: `) + reasoningOutputText(router.reasoningOutput));
         if ((router.kind ?? 'router') === 'router') {
           console.log(chalk.gray(`  Auxiliary requests: `) + auxiliaryRequestsText(router.auxiliaryRequests));
         }
@@ -2618,6 +2633,8 @@ Examples:
   routerly router edit my-api --alert-cache-writes-per-message off
   routerly router edit my-api --keep-model-in-tool-loop
   routerly router edit my-api --no-keep-model-in-tool-loop
+  routerly router edit my-api --reasoning-output hide
+  routerly router edit my-api --reasoning-output default
   routerly router edit my-api --auxiliary-requests client
   routerly router edit my-api --auxiliary-requests models --auxiliary-model ollama/qwen3:8b
   routerly router edit my-api --auxiliary-requests off
@@ -2676,6 +2693,7 @@ Units:    second | minute | hour | day | week | month
     .option('--auxiliary-model <id>', 'Dedicated model for the auxiliary requests (repeatable, with --auxiliary-requests models; the first is tried first, the others are reserves)', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     .option('--keep-model-in-tool-loop', 'Keep the same model for every tool step of a task, on all protocols (Chat Completions, Messages, Responses). Off by default: every step is routed again.')
     .option('--no-keep-model-in-tool-loop', 'Route every tool step of a task again; the model may change between steps (default)')
+    .option('--reasoning-output <mode>', "Where the model's reasoning goes: standard (each endpoint's standard field), hide (kept out of chat answers, the trace keeps it) or default (remove the setting: the provider's answer goes out as is)")
     // ROUT-1070: declared positive first, so an untouched flag stays undefined. Cache rewrites need optimizers:manage on the server.
     .option('--inhibit-cache-rewrites', 'Inhibit cache rewrites: optimizers and compactor keep the cached part of a conversation as sent; rewriting it costs 1.25x the input price on the whole context (needs the optimizers permission)')
     .option('--no-inhibit-cache-rewrites', 'Let the optimizers and the compactor rewrite a cached prefix (default; needs the optimizers permission)')
@@ -2687,7 +2705,7 @@ Units:    second | minute | hour | day | week | month
     .option('--candidate-limit <spec>', 'Usage limit for a candidate router (repeatable); requires --candidate; see below for spec format', (v, acc: string[]) => { acc.push(v); return acc; }, [] as string[])
     // --trace-content declared before --no-trace-content, so an untouched flag stays
     // undefined and leaves the stored value alone.
-    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; keepModelInToolLoop?: boolean; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
+    .action(async (nameOrId: string, opts: { name?: string; timeout?: string; traceContent?: boolean; moderationFallback?: boolean; quotaPriority?: boolean; quotaLastResort?: boolean; quotaAlert?: boolean; quotaAlertTokens?: string; alertQuotaTokensPerHour?: string; alertCacheWritesPerMessage?: string; keepModelInToolLoop?: boolean; reasoningOutput?: string; inhibitCacheRewrites?: boolean; inhibitCostlierModels?: boolean; auxiliaryRequests?: string; auxiliaryModel?: string[]; optimizers?: boolean; security?: boolean; yes?: boolean; notificationChannel: string[]; notificationChannels?: boolean; candidate: string[]; candidateLimit: string[] }, command: Command) => {
       const traceContent = opts.traceContent;
       const moderationFallback = opts.moderationFallback;
       rejectBothFlags(command, '--quota-priority', '--no-quota-priority');
@@ -2700,6 +2718,8 @@ Units:    second | minute | hour | day | week | month
       const quotaPriority = opts.quotaPriority;
       const quotaLastResort = opts.quotaLastResort;
       const keepModelInToolLoop = opts.keepModelInToolLoop;
+      let reasoningOutput: ReturnType<typeof reasoningOutputBody>;
+      try { reasoningOutput = reasoningOutputBody(opts.reasoningOutput); } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
       let auxiliaryRequests: ReturnType<typeof auxiliaryRequestsBody>;
       try { auxiliaryRequests = auxiliaryRequestsBody(opts); } catch (err) { console.error(chalk.red(`Error: ${(err as Error).message}`)); process.exit(1); }
       let usageAlertFlags: ReturnType<typeof parseUsageAlertFlags>;
@@ -2711,8 +2731,8 @@ Units:    second | minute | hour | day | week | month
       const clearChannels = opts.notificationChannels === false;
       const alertFlags = opts.quotaAlert !== undefined || opts.quotaAlertTokens !== undefined
         || usageAlertFlags.quotaRate !== undefined || usageAlertFlags.cacheWrites !== undefined;
-      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
-        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
+      if (!alertFlags && !opts.name && opts.timeout === undefined && traceContent === undefined && moderationFallback === undefined && quotaPriority === undefined && quotaLastResort === undefined && keepModelInToolLoop === undefined && reasoningOutput === undefined && auxiliaryRequests === undefined && optimizersEnabled === undefined && securityEnabled === undefined && inhibitCacheRewrites === undefined && inhibitCostlierModels === undefined && !opts.candidate.length && !opts.candidateLimit.length && !opts.notificationChannel.length && !clearChannels) {
+        console.error(chalk.red('Provide at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate (or --candidate-limit, --notification-channel, --no-notification-channels).'));
         process.exit(1);
       }
       try {
@@ -2775,6 +2795,7 @@ Units:    second | minute | hour | day | week | month
           ...(quotaAlert !== undefined ? { quotaConsumptionAlert: quotaAlert } : {}),
           ...(usageAlerts !== undefined ? { usageAlerts } : {}),
           ...(keepModelInToolLoop !== undefined ? { keepModelInToolLoop } : {}),
+          ...(reasoningOutput !== undefined ? { reasoningOutput } : {}),
           ...(auxiliaryRequests !== undefined ? { auxiliaryRequests } : {}),
           ...(inhibitCacheRewrites !== undefined ? { inhibitCacheRewrites } : {}),
           ...(inhibitCostlierModels !== undefined ? { inhibitCostlierModels } : {}),

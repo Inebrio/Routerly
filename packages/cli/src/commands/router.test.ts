@@ -814,6 +814,18 @@ describe('router show', () => {
     expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
   });
 
+  it.each([
+    [{ reasoningOutput: 'hide' }, 'Reasoning output: hide (the reasoning is kept out of chat answers; the trace keeps it)'],
+    [{ reasoningOutput: 'standard' }, "Reasoning output: standard (the model's reasoning goes back in each endpoint's standard field)"],
+    [{}, "Reasoning output: default (the provider's answer goes out as is; set with router edit --reasoning-output)"],
+  ])('shows the reasoning output %j (ROUT-1340)', async (state, line) => {
+    mockApi.mockResolvedValueOnce([{ ...baseRouter, ...state }]).mockResolvedValueOnce([]);
+    const lines: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => lines.push(a.join(' ')));
+    await makeCmd().parseAsync(['node', 'router', 'show', 'my-api']);
+    expect(lines.join('\n').replace(/\u001b\[[0-9;]*m/g, '')).toContain(line);
+  });
+
   it('does not show the tool loop switch for an orchestrator (ROUT-1075)', async () => {
     mockApi.mockResolvedValueOnce([{ ...baseRouter, kind: 'orchestrator', candidates: [] }]).mockResolvedValueOnce([]);
     const lines: string[] = [];
@@ -1317,7 +1329,7 @@ describe('router edit', () => {
     const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
     await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('at least --name, --timeout, --trace-content, --moderation-fallback, --quota-priority, --quota-last-resort, --quota-alert / --no-quota-alert, --quota-alert-tokens, --alert-quota-tokens-per-hour, --alert-cache-writes-per-message, --keep-model-in-tool-loop, --reasoning-output, --auxiliary-requests, --optimizers / --no-optimizers, --security / --no-security, --inhibit-cache-rewrites / --no-inhibit-cache-rewrites, --inhibit-costlier-models / --no-inhibit-costlier-models or --candidate'));
   });
 
   it('sets and clears quotaPriority, and refuses both flags together (ROUT-573)', async () => {
@@ -1549,6 +1561,29 @@ describe('router edit', () => {
     mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
     await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
     expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ keepModelInToolLoop: expect.anything() }));
+  });
+
+  it.each([
+    ['standard', 'standard'],
+    ['hide', 'hide'],
+    ['default', null],
+  ])('router edit --reasoning-output %s sends %j (ROUT-1340)', async (value, sent) => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--reasoning-output', value]);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.objectContaining({ reasoningOutput: sent }));
+  });
+
+  it('router edit --reasoning-output refuses another value before any call, and leaves the field out otherwise (ROUT-1340)', async () => {
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockApi.mockClear();
+    await expect(makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--reasoning-output', 'off'])).rejects.toThrow('exit');
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Invalid --reasoning-output "off": use standard, hide or default'));
+    expect(mockApi).not.toHaveBeenCalled();
+    exit.mockRestore();
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'edit', 'my-api', '--name', 'Renamed']);
+    expect(mockApi).toHaveBeenLastCalledWith('PUT', `/api/routers/${baseRouter.id}`, expect.not.objectContaining({ reasoningOutput: expect.anything() }));
   });
 
   it.each([

@@ -24,7 +24,7 @@ import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { usageAttribution } from '../attribution.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
 import type { ResponsesRequest } from '../../provider/responses-compat.js'
-import { normalizeReasoningResponse, normalizeReasoningStream, reasoningOnlyOf, reasoningToClient, tapReasoningOnly } from '../../provider/compat/reasoning-output.js'
+import { normalizeReasoningResponse, normalizeReasoningStream, reasoningHidden, reasoningOnlyOf, reasoningToClient, stripReasoningResponse, stripReasoningStream, tapReasoningOnly } from '../../provider/compat/reasoning-output.js'
 
 /** Build the initial ProxyContext for an OpenAI request. protocol.decode is identity: request === original. */
 export function buildOpenAIContext(req: FastifyRequest, reply: FastifyReply): ProxyContext {
@@ -307,8 +307,9 @@ export const openaiEgress: Processor<ProxyContext> = {
       // A pre-serialised Buffer keeps the provider's content-type as is; Fastify appends
       // `; charset=utf-8` to application/json for an object or string payload.
       const reasoning = reasoningToClient(ctx.router)
-      traceReasoningOnly(ctx, reasoningOnlyOf(result.body), reasoning ? 'standard' : ctx.responsesApi ? 'none' : 'raw')
+      traceReasoningOnly(ctx, reasoningOnlyOf(result.body), reasoning ? 'standard' : ctx.responsesApi || reasoningHidden(ctx.router) ? 'none' : 'raw')
       if (reasoning && !ctx.responsesApi) normalizeReasoningResponse(result.body)
+      if (reasoningHidden(ctx.router) && !ctx.responsesApi) stripReasoningResponse(result.body) // the trace read it above
       const payload = ctx.responsesApi
         ? chatToResponsesObject(result.body as ChatCompletionResponse, ctx.request.model ?? '', ctx.traceId, ctx.original as ResponsesRequest, { reasoning })
         : result.body
@@ -357,7 +358,7 @@ export const openaiEgress: Processor<ProxyContext> = {
     let failure: string | undefined
     const reasoning = reasoningToClient(ctx.router)
     const chunks = tapReasoningOnly(result.body as AsyncIterable<StreamChunk>, (r) =>
-      traceReasoningOnly(ctx, r, reasoning ? 'standard' : ctx.responsesApi ? 'none' : 'raw'))
+      traceReasoningOnly(ctx, r, reasoning ? 'standard' : ctx.responsesApi || reasoningHidden(ctx.router) ? 'none' : 'raw'))
 
     if (ctx.responsesApi) {
       // Typed event stream: every frame is `event:`-named and the sequence ends on
@@ -383,7 +384,8 @@ export const openaiEgress: Processor<ProxyContext> = {
     }
 
     try {
-      for await (const chunk of reasoning ? normalizeReasoningStream(chunks) : chunks) {
+      const toClient = reasoning ? normalizeReasoningStream(chunks) : reasoningHidden(ctx.router) ? stripReasoningStream(chunks) : chunks
+      for await (const chunk of toClient) {
         if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         const line = `data: ${JSON.stringify(chunk)}\n\n`
         reply.raw.write(line)

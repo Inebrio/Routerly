@@ -102,6 +102,8 @@ describe('update_router_config: each field written, read back, undone', () => {
     ['fallbackRoutingModelIds', ['a/1', 'b/2'], ['a/1', 'b/2']],
     ['policies', POLICIES, POLICIES],
     ['keepModelInToolLoop', true, true],
+    ['reasoningOutput', 'hide', 'hide'],
+    ['reasoningOutput', 'standard', 'standard'],
     ['quotaPriority', true, true],
     ['optimizersEnabled', true, true],
     ['optimizers', OPTIMIZERS, OPTIMIZERS],
@@ -139,6 +141,13 @@ describe('update_router_config: each field written, read back, undone', () => {
     expect(again.changeId).toBeNull()
   })
 
+  it('null removes reasoningOutput', async () => {
+    await call('admin', TOOL, { routerId: 'support', reasoningOutput: 'hide' })
+    const res = JSON.parse((await call('admin', TOOL, { routerId: 'support', reasoningOutput: null })).text)
+    expect(res.router).not.toHaveProperty('reasoningOutput')
+    expect(routerOf('support')).not.toHaveProperty('reasoningOutput')
+  })
+
   it('null removes optimizers, compactor and callConfig', async () => {
     await call('admin', TOOL, { routerId: 'support', optimizers: OPTIMIZERS, compactor: COMPACTOR, callConfig: CALL_CONFIG })
     const res = JSON.parse((await call('admin', TOOL, { routerId: 'support', optimizers: null, compactor: null, callConfig: null })).text)
@@ -172,6 +181,8 @@ describe('update_router_config: refusals write nothing', () => {
     ['policies', 'cheapest'],
     ['policies', [{ type: 'llm', enabled: true, config: { timeoutMs: 10 } }]],
     ['keepModelInToolLoop', 'yes'],
+    ['reasoningOutput', 'Hide'],
+    ['reasoningOutput', true],
     ['quotaPriority', 'yes'],
     ['optimizersEnabled', 'yes'],
     ['optimizers', { steps: [{ id: 'nope', enabled: true }] }],
@@ -226,6 +237,15 @@ describe('update_router_config: permissions and roles', () => {
     expect(res.isError).toBe(true)
     expect(res.text).toContain('no explicit permission scope')
     expect(routerOf('support').quotaPriority).toBeUndefined()
+  })
+
+  it('reasoningOutput: a viewer and a token without scope are refused, the operator writes it (ROUT-1340)', async () => {
+    for (const name of ['viewer', 'admin-unscoped']) {
+      expect((await call(name, TOOL, { routerId: 'support', reasoningOutput: 'hide' })).isError).toBe(true)
+      expect(routerOf('support').reasoningOutput).toBeUndefined()
+    }
+    expect((await call('operator', TOOL, { routerId: 'support', reasoningOutput: 'hide' })).isError).toBe(false)
+    expect(routerOf('support').reasoningOutput).toBe('hide')
   })
 
   it('the legacy write tools kept by the upgrade (create_router_token) do not open update_router_config', async () => {
