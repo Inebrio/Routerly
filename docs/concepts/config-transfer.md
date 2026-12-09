@@ -129,7 +129,7 @@ applied only when the import is told to replace: by default the instance keeps w
 - `credentials_required`: a new connection that cannot work without its secret credentials (OAuth token, required API
   key, web session) and does not have them, because the file has no secrets or they were ignored. It is created disabled.
 - `not_importable`: fields no route writes, listed by name: a router's `description` and the deprecated `profileId`,
-  `reasoningOutput` (until the router API takes it, ROUT-1335), a model's `fieldOverrides`, `catalogDefaults` and `source`, a profile's `baseId`.
+  a model's `fieldOverrides`, `catalogDefaults` and `source`, a profile's `baseId`.
 - `token_in_use`: tokens whose value or id is already held by another router or experiment, or by an earlier element of
   the file. They are left out; the element is still imported.
 

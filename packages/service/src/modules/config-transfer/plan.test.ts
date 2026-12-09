@@ -55,6 +55,16 @@ describe('export then preview', () => {
 })
 
 describe('update', () => {
+  it('reasoningOutput standard to hide is an update; a new router with hide has no not_importable note (ROUT-1340)', () => {
+    const state = realisticState()
+    state.routers[0] = { ...state.routers[0]!, reasoningOutput: 'standard' }
+    const doc = exportOf(state)
+    doc.routers![0] = { ...doc.routers![0]!, reasoningOutput: 'hide' }
+    expect(item(plan(doc, state), 'routers', 'r-main')).toMatchObject({ action: 'update', changes: [{ field: 'reasoningOutput', before: 'standard', after: 'hide' }] })
+    const created = item(plan(doc, { ...empty(), instances: state.instances, profiles: state.profiles }), 'routers', 'r-main')
+    expect(created.action).toBe('create')
+    expect(created.notes ?? []).toEqual([{ note: 'not_importable', fields: ['description'] }])
+  })
   it('lists the changed field with before and after', () => {
     const state = realisticState()
     const doc = exportOf(state)
