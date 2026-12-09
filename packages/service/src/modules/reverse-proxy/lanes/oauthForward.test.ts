@@ -886,6 +886,12 @@ describe.each([
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ traceId: 'tr-9', outcome: 'success' }))
   })
 
+  it('marks billing subscription only on a subscription model (ROUT-1339)', async () => {
+    const body = JSON.stringify({ type: 'message', usage: { input_tokens: 7, output_tokens: 3 } })
+    const entries = await run(new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }))
+    expect(entries.find((e) => e.message === 'model:success')!.details.billing).toBe(model.provider === 'anthropic-oauth' ? 'subscription' : undefined)
+  })
+
   it('a network failure still leaves a model:error entry', async () => {
     const entries = await run(new Error('ECONNRESET'))
     expect(entries.map((e) => e.message)).toEqual(['model:error'])

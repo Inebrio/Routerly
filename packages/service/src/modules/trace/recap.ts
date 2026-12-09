@@ -51,17 +51,19 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
     ...of('decision:error', 'router-response'),
   ]
   // One call without a known price makes the total unknown, never a partial sum (ROUT-547, ROUT-663).
-  const overheadUnknown = overhead.some((e) => e.details.totalCostUsd === null || e.details.tokensUnknown === true)
+  // A subscription call counts 0 in the cost, whatever its price (ROUT-1339): it never makes the total unknown.
+  const isSub = (e: TraceEntry): boolean => e.details.billing === 'subscription'
+  const overheadUnknown = overhead.some((e) => !isSub(e) && (e.details.totalCostUsd === null || e.details.tokensUnknown === true))
   // Subscription billing (ROUT-1339): only when every call of the panel, served or failed, is on a subscription
   // model; a paid attempt, even a failed one, removes it. Mixed calls keep the sum of the known costs.
-  const allSubscription = (list: TraceEntry[]): boolean => list.length > 0 && list.every((e) => e.details.billing === 'subscription')
+  const allSubscription = (list: TraceEntry[]): boolean => list.length > 0 && list.every(isSub)
   const subscription = served.length > 0 && allSubscription([...served, ...failed])
   const overheadSubscription = allSubscription(overhead)
   const last = served[served.length - 1]
   const tokensUnknown = served.some((e) => e.details.tokensUnknown === true)
   // A served call without a known price makes the total unknown, never a partial sum of the priced ones:
   // calculateCost returns null for a model with no price, and num(null) would turn it into 0 (ROUT-986).
-  const costUnknown = !subscription && served.some((e) => typeof e.details.totalCostUsd !== 'number')
+  const costUnknown = served.some((e) => !isSub(e) && typeof e.details.totalCostUsd !== 'number')
 
   const rules = [...of('guardrail:evaluated', 'request'), ...of('guardrail:evaluated', 'response')]
     .flatMap((e) => (Array.isArray(e.details.rules) ? (e.details.rules as Array<Record<string, unknown>>) : []))
@@ -130,7 +132,7 @@ export function buildRecap(entries: TraceEntry[], durationMs: number): TraceEntr
       // Routerly's own calls, kept apart so "what did this request cost me" stays
       // the client-facing number and the router's overhead is still visible.
       ...(overhead.length > 0
-        ? { overhead: { calls: overhead.length, costUsd: overheadUnknown && !overheadSubscription ? null : sum(overhead, 'totalCostUsd'), ...(overheadSubscription ? { billing: 'subscription' } : {}) } }
+        ? { overhead: { calls: overhead.length, costUsd: overheadUnknown ? null : sum(overhead, 'totalCostUsd'), ...(overheadSubscription ? { billing: 'subscription' } : {}) } }
         : {}),
       ...(rules.length > 0 || triggered.length > 0 || of('guardrail:injected').length > 0
         ? {

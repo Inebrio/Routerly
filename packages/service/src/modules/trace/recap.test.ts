@@ -296,6 +296,23 @@ describe('buildRecap billing (ROUT-1339)', () => {
     expect(d.billing).toBeUndefined()
     expect(d.costUsd).toBe(0)
   })
+  it('a subscription call without a price counts 0, whether the request is mixed or a paid attempt failed', () => {
+    const subNull = ok({ ...sub, totalCostUsd: null })
+    const failedPaid = buildRecap([e('response', 'model:error', { modelId: 'paid', error: 'x' }), subNull], 1).details as any
+    expect(failedPaid.billing).toBeUndefined()
+    expect(failedPaid.costUsd).toBe(0)
+    const mixed = buildRecap([ok({ totalCostUsd: 0.5 }), subNull], 1).details as any
+    expect(mixed.billing).toBeUndefined()
+    expect(mixed.costUsd).toBe(0.5)
+    // a paid call without a price still makes the total unknown
+    expect((buildRecap([ok({ totalCostUsd: null }), subNull], 1).details as any).costUsd).toBeNull()
+  })
+  it('a subscription routing call without a price does not make the overhead unknown', () => {
+    const r = (details: Record<string, unknown>) => e('router-response', 'decision:ok', details)
+    const d = buildRecap([r({ ...sub, totalCostUsd: null }), r({ totalCostUsd: 0.25 })], 1).details as any
+    expect(d.overhead.costUsd).toBe(0.25)
+    expect(d.overhead.billing).toBeUndefined()
+  })
   it('marks the overhead only when all routing calls are subscription', () => {
     const r = (details: Record<string, unknown>) => e('router-response', 'decision:ok', { totalCostUsd: 0, ...details })
     expect((buildRecap([r(sub), r(sub)], 1).details as any).overhead.billing).toBe('subscription')
