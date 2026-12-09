@@ -109,6 +109,9 @@ export async function injectForImport(
   )
 }
 
+/** The only POST that reads (the export builds a document and writes nothing): a read tool may send it. */
+const READ_POST_PATH = '/api/config/export'
+
 /** Paths a tool may reach: the management API, minus sign-in, personal and first-run routes. */
 function assertAllowedPath(path: string): void {
   const segments = path.split('/')
@@ -129,7 +132,7 @@ export function createManagementClient(
   return {
     async request(method, path, options = {}) {
       assertAllowedPath(path)
-      if (!allowWrite && method !== 'GET') throw new Error(`A read tool cannot send ${method} ${path}`)
+      if (!allowWrite && method !== 'GET' && !(method === 'POST' && path === READ_POST_PATH)) throw new Error(`A read tool cannot send ${method} ${path}`)
       const query = new URLSearchParams(
         Object.entries(options.query ?? {}).filter((e): e is [string, string] => e[1] !== undefined),
       ).toString()

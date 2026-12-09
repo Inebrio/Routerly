@@ -3864,6 +3864,12 @@ routerly mcp tools
 │ set_router_profiles                │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ update_profile                     │ write │ config.store           │ profiles:manage    │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ export_config                      │ read  │ config.store           │ config:export      │ any         │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ preview_config_import              │ write │ config.store           │ config:import      │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ apply_config_import                │ write │ config.store           │ config:import      │ scoped only │
 └────────────────────────────────────┴───────┴────────────────────────┴────────────────────┴────────
 ```
 
@@ -4812,6 +4818,58 @@ Delete the cooldown for an event.
 
 ```bash
 routerly notification cooldowns delete provider.degraded
+```
+
+---
+
+## `routerly export`
+
+```
+routerly export [--sections <names>] [--with-tokens] [--with-credentials] [-o <file>]
+```
+
+Export the [configuration](../concepts/config-transfer.md). Without options the file holds no secrets and goes to
+standard output.
+
+| Option | Description |
+|--------|-------------|
+| `--sections <names>` | Comma-separated: `connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`. Default: all |
+| `--with-tokens` | Include router and experiment tokens, encrypted with a passphrase |
+| `--with-credentials` | Include provider credentials, encrypted with a passphrase |
+| `-o, --output <file>` | Write to a file readable only by you (mode `0600`); an existing file is replaced |
+
+With either secret option the passphrase is asked twice on the terminal, without echo, or read from the
+`ROUTERLY_CONFIG_PASSPHRASE` environment variable. It is never an argument. Needs `config:export`, the read permission
+of each section, and `config:secrets` for secrets. A refusal prints the service's message and exits `1`.
+
+```bash
+routerly export -o routerly-config.json
+routerly export --with-tokens --with-credentials -o full.json
+```
+
+## `routerly import`
+
+```
+routerly import <file> [--dry-run] [--on-conflict skip|replace] [--ignore-secrets] [--yes]
+```
+
+Prints one table per section with what happens to each element, then asks before writing.
+
+| Option | Description |
+|--------|-------------|
+| `--dry-run` | Print the preview and write nothing |
+| `--on-conflict <choice>` | Existing elements that differ: `skip` (default) leaves them, `replace` updates them |
+| `--ignore-secrets` | Import a file with secrets without opening them: no tokens, connections without credentials |
+| `-y, --yes` | Do not ask for confirmation (required without a terminal) |
+
+A file with secrets asks for its passphrase (or reads `ROUTERLY_CONFIG_PASSPHRASE`). Needs `config:import` and the
+[permissions of what the file holds](../concepts/config-transfer.md#permissions). Errors (`403`, `409` when the
+configuration changed after the preview, `422`) print the service's message and exit `1`; a failed import also prints
+what was applied, undone and left in place.
+
+```bash
+routerly import routerly-config.json --dry-run
+routerly import full.json --on-conflict replace --yes
 ```
 
 ---
