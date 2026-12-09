@@ -43,7 +43,7 @@ routerly mcp-gateway expose demo echo/echo
 routerly mcp-gateway secret add demo "Il mio client"   # stampa il valore UNA SOLA VOLTA: copialo
 ```
 
-Nella dashboard: Gateway › **Aggiungi gateway**, spunta `echo__echo` in *Strumenti esposti*, Salva; poi **Aggiungi secret** e copia il valore (non verrà più mostrato: si conserva solo l'hash).
+Nella dashboard: Gateway › **Aggiungi gateway**, **Aggiungi servizio** `echo`, spunta `echo__echo` in *Strumenti esposti*, Salva; poi **Aggiungi secret** e copia il valore (non verrà più mostrato: si conserva solo l'hash).
 
 ## 4. Chiamalo
 
