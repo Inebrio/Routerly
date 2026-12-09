@@ -18273,3 +18273,33 @@ describe('/api/models cost.pricingSchedule (ROUT-1041)', () => {
     }
   })
 })
+
+describe('GET /api/models: catalog price windows (ROUT-1325)', () => {
+  it('returns the catalog windows in catalogDefaults next to a pinned schedule of the model', async () => {
+    setupAdminAuth()
+    const catalogWindows = [{ label: 'off-peak', from: '10:00', to: '24:00', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }]
+    const own = [{ label: 'night', from: '22:00', to: '06:00', timezone: 'UTC', inputPerMillion: 9, outputPerMillion: 9 }]
+    const instances = [{
+      id: 'ds', connectionId: 'c1', upstreamModelId: 'deepseek-flash', contextWindow: 0,
+      cost: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: own },
+      fieldOverrides: { pricingSchedule: true },
+      catalogDefaults: { inputPerMillion: 0.3, outputPerMillion: 1.2, pricingSchedule: catalogWindows },
+    }]
+    const connections = [{ id: 'c1', providerId: 'deepseek', label: 'DeepSeek', credentials: { apiKey: 'secret' }, enabled: true }]
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'instances') return instances
+      if (t === 'connections') return connections
+      return []
+    })
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/models', headers: adminAuthHeaders() })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const model = JSON.parse(res.body).find((m: { id: string }) => m.id === 'ds')
+    expect(model.catalogDefaults.pricingSchedule).toEqual(catalogWindows)
+    expect(model.cost.pricingSchedule).toEqual(own)
+    expect(model.fieldOverrides).toEqual({ pricingSchedule: true })
+  })
+})

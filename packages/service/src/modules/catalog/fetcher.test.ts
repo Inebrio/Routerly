@@ -804,3 +804,26 @@ describe('isProposable and totalModels (ROUT-953)', () => {
     expect(fetcher.getStatus()[0]).toMatchObject({ error: expect.any(String), totalModels: 1 });
   });
 });
+
+describe('sanitizeCatalog: pricingSchedule (ROUT-1325)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps a valid schedule and drops an invalid one with a warning, the rest of the model stays', async () => {
+    const { sanitizeCatalog } = await import('./fetcher.js');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const ok = [{ label: 'off-peak', from: '10:00', to: '24:00', timezone: 'UTC', inputPerMillion: 0.15, outputPerMillion: 0.6 }];
+    const out = sanitizeCatalog({ p: { endpoint: 'e', models: [
+      { id: 'a', input: 0.3, output: 1.2, pricingSchedule: ok },
+      { id: 'b', input: 0.3, output: 1.2, contextWindow: 8000, pricingSchedule: [{ from: '25:00', to: '24:00', timezone: 'UTC', inputPerMillion: 1, outputPerMillion: 1 }] },
+      // windows without their own tiers on a model with tiers: invalid as a whole
+      { id: 'c', input: 0.3, output: 1.2, pricingTiers: [{ metric: 'context_tokens', above: 1000, input: 1, output: 2 }], pricingSchedule: ok },
+    ] } });
+    const [a, b, c] = out['p']!.models;
+    expect(a!.pricingSchedule).toEqual(ok);
+    expect(b).not.toHaveProperty('pricingSchedule');
+    expect(b!.contextWindow).toBe(8000);
+    expect(c).not.toHaveProperty('pricingSchedule');
+    expect(c!.pricingTiers).toHaveLength(1);
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+});
