@@ -1560,6 +1560,8 @@ export interface RouterToken {
   scopes?: string[];
   /** Arbitrary key-value metadata attached to this token, forwarded to usage records */
   tags?: Record<string, string>;
+  /** Account of this installation (local or SSO) the token is assigned to; absent = not assigned (ROUT-1359). */
+  userId?: string;
 }
 
 /** A saved prompt preset for the playground (#99). */
@@ -2713,6 +2715,8 @@ export interface UsageRecord {
    * that was presented, never from the payload.
    */
   tokenId?: string;
+  /** User of the token at call time (`RouterToken.userId`); absent when the token had none, never inferred. */
+  userId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */
