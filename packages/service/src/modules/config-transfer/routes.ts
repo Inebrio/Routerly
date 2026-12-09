@@ -109,7 +109,11 @@ function importQueue<T>(fn: () => Promise<T>): Promise<T> {
  * The checks the preview and the import share, in their order: permission, body, document, read permission of each
  * section, passphrase, secrets permission, opening of the secrets. Sends the refusal and returns null, or what the plan needs.
  */
-async function prepareImport<S extends typeof previewSchema | typeof importSchema>(req: FastifyRequest, reply: FastifyReply, schema: S): Promise<{
+async function prepareImport<S extends typeof previewSchema | typeof importSchema>(
+  req: FastifyRequest, reply: FastifyReply, schema: S,
+  /** Refusals of the request itself, checked before the passphrase work (key derivation holds the shared slot). */
+  refuse?: (data: z.infer<S>, doc: ConfigExportDocument) => { path: string; message: string }[],
+): Promise<{
   data: z.infer<S>;
   planInput: Omit<Parameters<typeof planImport>[0], 'state'>;
   secretsState: ConfigImportPreview['secrets'];
@@ -121,6 +125,8 @@ async function prepareImport<S extends typeof previewSchema | typeof importSchem
   const file = parseImportDocument(parsed.data.document);
   if (!file.ok) { reply.status(file.status).send(file.body); return null; }
   const doc = file.doc;
+  const refused = refuse?.(parsed.data as z.infer<S>, doc) ?? [];
+  if (refused.length > 0) { invalid(reply, refused); return null; }
 
   const unreadable = CONFIG_EXPORT_SECTIONS.filter(s => doc.sections.includes(s) && !has(req, SECTION_PERMISSION[s]));
   if (unreadable.length > 0) {
@@ -274,15 +280,19 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
    * management routes as the caller, and undone if a step fails.
    */
   fastify.post<{ Body: unknown }>('/api/config/import', { bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req, reply) => {
-    const ready = await prepareImport(req, reply, importSchema);
+    const ready = await prepareImport(req, reply, importSchema, (data, file) => {
+      const fields = data.onConflict === 'replace' ? [{ path: 'onConflict', message: 'replace is not available yet' }] : [];
+      const keys = new Set(CONFIG_EXPORT_SECTIONS.flatMap(s => ((file[s] ?? []) as Array<{ id?: unknown }>).map(e => `${s}:${String(e.id)}`)));
+      for (const [key, choice] of Object.entries(data.resolutions ?? {})) {
+        if (choice === 'replace') fields.push({ path: `resolutions.${key}`, message: 'replace is not available yet' });
+        // A key that names nothing would silently import what the user meant to leave out.
+        else if (!keys.has(key)) fields.push({ path: `resolutions.${key}`, message: 'no element of the file has this <section>:<id>' });
+      }
+      return fields;
+    });
     if (!ready) return reply;
     const { baseRevision, resolutions = {} } = ready.data;
     const { doc } = ready.planInput;
-    const replace = ready.data.onConflict === 'replace' ? [{ path: 'onConflict', message: 'replace is not available yet' }] : [];
-    for (const [key, choice] of Object.entries(resolutions)) {
-      if (choice === 'replace') replace.push({ path: `resolutions.${key}`, message: 'replace is not available yet' });
-    }
-    if (replace.length > 0) return invalid(reply, replace);
 
     // Elements left out on request are taken off the file, so what points at them is a reference_missing conflict.
     const notSelected: { section: ConfigExportSection; id: string; name?: string }[] = [];

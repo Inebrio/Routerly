@@ -414,6 +414,70 @@ describe('copies and undo (criteria 7, 9, 10)', () => {
   })
 })
 
+describe('review findings', () => {
+  it('a step that throws after its route wrote is undone with the rest', async () => {
+    const doc = await exportAll()
+    reset()
+    const before = hashes()
+    vi.mocked(injectForImport).mockImplementation(async (d, c, r) => {
+      const res = await realInject(d, c, r)
+      if (r.url === '/api/spend-groups') throw new Error('connection reset after the write')
+      return res
+    })
+    const res = await importDoc('admin', doc)
+    expect(res.status, res.text).toBe(422)
+    expect(res.body.outcome).toBe('rolled_back')
+    expect(res.body.rolledBack.map((x: any) => x.id)).toContain('g-parent')
+    expect(hashes()).toEqual(before)
+  })
+
+  it('an unexpected error between steps still undoes what was created', async () => {
+    const doc = await exportAll()
+    reset()
+    const before = hashes()
+    const { readConfig } = await import('../config/loader.js')
+    const real = vi.mocked(readConfig).getMockImplementation()!
+    let created = false
+    vi.mocked(injectForImport).mockImplementation(async (d, c, r) => { const res = await realInject(d, c, r); if (r.url === '/api/profiles') created = true; return res })
+    vi.mocked(readConfig).mockImplementation(async (k: any) => {
+      if (created && k === 'profiles') { created = false; throw new Error('disk read failed') }
+      return real(k)
+    })
+    const res = await importDoc('admin', doc)
+    vi.mocked(readConfig).mockImplementation(real)
+    expect(res.status, res.text).toBe(422)
+    expect(res.body.failed).toMatchObject({ section: 'profiles', status: 500 })
+    expect(hashes()).toEqual(before)
+  })
+
+  it('a credential someone added to an imported connection keeps it from being deleted', async () => {
+    const doc = (await call('admin', 'POST', '/api/config/export', {})).body
+    reset()
+    vi.mocked(injectForImport).mockImplementation(async (d, c, r) => {
+      if (r.url === '/api/spend-groups') {
+        store.connections.find((x: any) => x.id === 'c-mm').credentials = { apiKey: 'added-by-someone-else' }
+        return { statusCode: 500, payload: '{}' }
+      }
+      return realInject(d, c, r)
+    })
+    const res = await importDoc('admin', doc, {})
+    expect(res.body.notRolledBack).toContainEqual(expect.objectContaining({ section: 'connections', id: 'c-mm', reason: 'changed_since_import' }))
+  })
+
+  it('a resolution naming no element of the file is a 400; replace is refused before the secrets are opened', async () => {
+    const doc = await exportAll()
+    reset()
+    const p = await preview('admin', doc)
+    const r = await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: p.body.baseRevision, resolutions: { 'routers:r-main ': 'skip' } })
+    expect([r.status, r.body.fields?.[0]?.path]).toEqual([400, 'resolutions.routers:r-main '])
+    const spy = vi.spyOn(await import('./crypto.js'), 'openSecrets')
+    const rep = await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: p.body.baseRevision, onConflict: 'replace' })
+    expect(rep.status).toBe(400)
+    expect(spy).not.toHaveBeenCalled()
+    expect(writes()).toEqual([])
+  })
+})
+
 describe('audit and secrets (criterion 8)', () => {
   it('config:import audited with counts, copies and outcome; the passphrase in no audit, log line or answer', async () => {
     const doc = await exportAll()

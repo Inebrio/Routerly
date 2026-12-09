@@ -1579,7 +1579,7 @@ POST /api/config/import
 | Status | `error` | When |
 |--------|---------|------|
 | 200 | | No step failed |
-| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision` and `replace` in `onConflict` or `resolutions` |
+| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision`, `replace` in `onConflict` or `resolutions`, and a `resolutions` key that names no element of the file. Checked before the secrets are opened |
 | 401 | | No session or token |
 | 403 | `forbidden` | As for the preview |
 | 409 | `config_import_stale` | The state changed after the preview; `baseRevision` gives the current one. Nothing was written |

@@ -176,7 +176,10 @@ section), the import stops and deletes what it created, in reverse order, throug
 element it reads it again: if someone changed it since the import wrote it, it is left in place and reported as
 `changed_since_import` with the copy of its file. A DELETE the route refuses (a model still used by a router that was
 kept) is reported as `delete_failed` and the undo goes on with the rest. Between the second read and the DELETE there is
-a window of a few milliseconds in which a change by someone else is not seen; the copies are the last resort.
+a window of a few milliseconds in which a change by someone else is not seen. The comparison covers the element itself
+(credentials and token values included): a DELETE route also tidies the elements that pointed at the deleted one (a
+router leaves its spend group, a group's children move to its parent), as it does when a user deletes it. The copies are
+the last resort; they are kept until you remove them.
 
 The answer lists `applied` (with the route steps of each element), `skipped` with the reason, `tokensSkipped`,
 `failed`, `rolledBack`, `notRolledBack`, `backups` and `counts`. `outcome` is `success`, `rolled_back` (a step failed

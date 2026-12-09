@@ -7,7 +7,7 @@ import { backupConfigFile } from '../config/backup.js';
 import { canonicalJson } from '../api/revision.js';
 import { injectForImport, type McpDispatch } from '../mcp/management-client.js';
 import type { ConfigFile } from '../../lib/paths.js';
-import { projectEntry, STATE_KEY } from './document.js';
+import { STATE_KEY } from './document.js';
 import { IMPORT_STEPS } from './routes-map.js';
 import type { ImportPlan } from './plan.js';
 
@@ -64,11 +64,8 @@ const PROFILE_SLOT: Record<string, string> = { routingProfileId: 'routing', opti
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 const elementUrl = (s: Section, id: string) => `${BASE_URL[s]}/${encodeURIComponent(id)}`;
 
-/** What the undo compares: the exported view of the stored element and its token ids. */
-function fingerprint(section: Section, stored: Record<string, unknown>): string {
-  const tokens = Array.isArray(stored.tokens) ? (stored.tokens as { id: string }[]).map(t => t.id) : [];
-  return sha256(canonicalJson({ entry: projectEntry(section, stored), tokens }));
-}
+/** What the undo compares: the whole stored element, credentials and token values included. */
+const fingerprint = (stored: Record<string, unknown>): string => sha256(canonicalJson(stored));
 
 async function readStored(section: Section, id: string): Promise<Record<string, unknown> | undefined> {
   const list = await readConfig(STATE_KEY[section]) as unknown as Element[];
@@ -165,12 +162,14 @@ export async function applyImport(input: ApplyInput): Promise<ConfigImportResult
     if (path) { backupOf.set(file, path); result.backups.push(path); }
   }
 
-  const created: { section: Section; id: string; fingerprint: string }[] = [];
+  // `fingerprint: null` = created but not read back yet (the read failed): undone without comparing.
+  const created: { section: Section; id: string; fingerprint: string | null }[] = [];
+  let current: { section: Section; id: string; step: string } | undefined;
   const record = async (section: Section, id: string) => {
+    let entry = created.find(c => c.section === section && c.id === id);
+    if (!entry) created.push(entry = { section, id, fingerprint: null });
     const stored = await readStored(section, id);
-    const entry = created.find(c => c.section === section && c.id === id);
-    const fp = stored ? fingerprint(section, stored) : '';
-    if (entry) entry.fingerprint = fp; else created.push({ section, id, fingerprint: fp });
+    entry.fingerprint = stored ? fingerprint(stored) : null;
   };
 
   const run = async (): Promise<boolean> => {
@@ -183,6 +182,7 @@ export async function applyImport(input: ApplyInput): Promise<ConfigImportResult
         const { steps, enabled } = stepsOf(section, e, item, secrets);
         const done: string[] = [];
         for (const step of steps) {
+          current = { section, id: e.id, step: step.label };
           let status: number;
           let error: unknown;
           try {
@@ -194,13 +194,13 @@ export async function applyImport(input: ApplyInput): Promise<ConfigImportResult
             error = { error: 'internal_error', message: 'The route failed while importing this element' };
           }
           if (status >= 400) {
-            // A later step failed: the element exists and is undone with the others.
-            if (done.length > 0) await record(section, e.id);
+            // The element may exist (a later step failed, or the call broke after the route wrote): undone with the others.
+            if (done.length > 0 || await readStored(section, e.id)) await record(section, e.id);
             result.failed = { section, id: e.id, ...(item.name !== undefined ? { name: item.name } : {}), step: step.label, status, error };
             return false;
           }
           done.push(step.label);
-          if (done.length === 1) created.push({ section, id: e.id, fingerprint: '' });
+          if (done.length === 1) created.push({ section, id: e.id, fingerprint: null });
         }
         await record(section, e.id);
         if (enabled !== undefined) states[String(enabled) as 'true' | 'false'].push(e.id);
@@ -212,6 +212,7 @@ export async function applyImport(input: ApplyInput): Promise<ConfigImportResult
         const ids = states[value];
         if (ids.length === 0) continue;
         const label = 'POST state';
+        current = { section, id: ids[0]!, step: label };
         let status = 500;
         let error: unknown = { error: 'internal_error', message: 'The route failed while importing this element' };
         try {
@@ -232,18 +233,30 @@ export async function applyImport(input: ApplyInput): Promise<ConfigImportResult
     return true;
   };
 
-  if (!(await run())) {
+  let ok: boolean;
+  try {
+    ok = await run();
+  } catch {
+    // An unexpected error between steps (a file read): what was created is undone like after a refused step.
+    ok = false;
+    const at = current ?? { section: 'connections' as Section, id: '', step: 'POST' };
+    const name = plan.items.find(i => i.section === at.section && i.id === at.id)?.name;
+    result.failed = { ...at, ...(name !== undefined ? { name } : {}), status: 500, error: { error: 'internal_error', message: 'The import failed while applying this element' } };
+  }
+  if (!ok) {
     // Undo in reverse order: what an element points at is deleted after it.
     for (const c of [...created].reverse()) {
-      const stored = await readStored(c.section, c.id);
-      if (!stored) { result.rolledBack.push({ section: c.section, id: c.id }); continue; }
       const backup = backupOf.get(STATE_KEY[c.section]);
-      if (fingerprint(c.section, stored) !== c.fingerprint) {
-        result.notRolledBack.push({ section: c.section, id: c.id, reason: 'changed_since_import', ...(backup ? { backup } : {}) });
-        continue;
-      }
       let status = 500;
-      try { status = (await call({ method: 'DELETE', url: elementUrl(c.section, c.id) })).statusCode; } catch { /* reported below */ }
+      try {
+        const stored = await readStored(c.section, c.id);
+        if (!stored) { result.rolledBack.push({ section: c.section, id: c.id }); continue; }
+        if (c.fingerprint !== null && fingerprint(stored) !== c.fingerprint) {
+          result.notRolledBack.push({ section: c.section, id: c.id, reason: 'changed_since_import', ...(backup ? { backup } : {}) });
+          continue;
+        }
+        status = (await call({ method: 'DELETE', url: elementUrl(c.section, c.id) })).statusCode;
+      } catch { /* reported below */ }
       if (status < 300 || status === 404) result.rolledBack.push({ section: c.section, id: c.id });
       else result.notRolledBack.push({ section: c.section, id: c.id, reason: 'delete_failed', status, ...(backup ? { backup } : {}) });
     }
