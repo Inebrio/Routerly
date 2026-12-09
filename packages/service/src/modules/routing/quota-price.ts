@@ -59,14 +59,15 @@ function upstreamIdOf(model: QuotaModel): string {
 export function resolveQuotaPrice(
   model: QuotaModel,
   connection: ProviderConnection | undefined,
+  at: Date = new Date(),
 ): QuotaPrice | null {
   const reason = quotaModelReason(connection);
   if (reason === null || !connection) return null;
 
-  const configured = averagePricePerMillion(connection.quotaCost, new Date());
+  const configured = averagePricePerMillion(connection.quotaCost, at);
   if (configured !== null) return { reason, pricePerMillion: configured, costFrom: 'quotaCost' };
 
-  const own = averagePricePerMillion(model.cost, new Date());
+  const own = averagePricePerMillion(model.cost, at);
   if (own !== null && own > 0) return { reason, pricePerMillion: own, costFrom: 'model' };
 
   const twin = PAY_PER_USE_TWIN[connection.providerId];

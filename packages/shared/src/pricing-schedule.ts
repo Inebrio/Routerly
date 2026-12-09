@@ -249,3 +249,16 @@ export function windowLabel(w: PriceWindow): string {
   if (typeof w.label === 'string' && w.label.trim()) return w.label;
   return `${w.days?.length ? `${w.days.join(',')} ` : ''}${w.from}-${w.to} ${w.timezone}`;
 }
+
+/** The price a call started at `now` pays, below the first tier: the active window's or the base price (ROUT-1041). */
+export function currentPrice(cost: TokenCost | undefined, now: Date): Record<string, unknown> | undefined {
+  if (!cost) return undefined;
+  const active = activeWindow(cost, now)?.window;
+  const next = nextPriceChange(cost, now);
+  return {
+    inputPerMillion: (active ?? cost).inputPerMillion,
+    outputPerMillion: (active ?? cost).outputPerMillion,
+    ...(active ? { window: windowLabel(active) } : {}),
+    ...(next ? { nextChangeAt: next.toISOString() } : {}),
+  };
+}

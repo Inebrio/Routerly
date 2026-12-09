@@ -1,4 +1,4 @@
-import type { ProviderConnection } from './types/config.js';
+import type { ProviderConnection, TokenCost } from './types/config.js';
 import { quotaWindowKind } from './types/config.js';
 
 /** Providers whose models are served by a subscription (a plan with its own quota), not pay-per-use. */
@@ -26,3 +26,18 @@ export function quotaModelReason(
 
 /** True when the models of this connection draw on a quota (see `quotaModelReason`). */
 export const isQuotaModel = (connection: Parameters<typeof quotaModelReason>[0]): boolean => quotaModelReason(connection) !== null;
+
+type Rates = { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number; cacheWritePerMillion?: number };
+const zeroRates = (r: Rates & { pricingTiers?: Rates[] }): boolean =>
+  !r.inputPerMillion && !r.outputPerMillion && !r.cachePerMillion && !r.cacheWritePerMillion && (r.pricingTiers ?? []).every(zeroRates);
+
+/**
+ * The one definition of a subscription model (ROUT-1337): served by a subscription provider AND with no price
+ * above 0 anywhere (base, cache, tiers, time-of-day windows). No price at all counts as none (Copilot).
+ * A subscription provider model with a price is billed per use: it is not a subscription model.
+ */
+export function isSubscriptionModel(model: { provider: string; cost?: (Rates & Partial<Pick<TokenCost, 'pricingTiers' | 'pricingSchedule'>>) | null }): boolean {
+  if (!(SUBSCRIPTION_PROVIDERS as readonly string[]).includes(model.provider)) return false;
+  const c = model.cost;
+  return !c || (zeroRates(c) && (c.pricingSchedule ?? []).every(zeroRates));
+}

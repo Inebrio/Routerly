@@ -1,7 +1,7 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
@@ -304,6 +304,8 @@ export interface ModelCapabilities {
   vision?: boolean;
   json?: boolean;
   embedding?: boolean;
+  /** Default reasoning level (Ollama models; ROUT-1044). */
+  thinkingLevel?: ThinkingLevel;
   streaming?: boolean;
   audio?: boolean;
   /** Accepts a reasoning effort setting (call configuration). Absent = built-in default applies. */
@@ -332,6 +334,8 @@ export interface Model {
   /** `null` = not declared (what a PUT with `null` leaves). */
   capabilities?: ModelCapabilities | null;
   conformance?: ConformanceResult;
+  /** What the model offers for reasoning and what it defaults to (ROUT-1324); present on every model, meaningful for Ollama. */
+  effective?: EffectiveReasoning;
   fieldOverrides?: Partial<Record<string, boolean>>;
   /** The model's own privacy override and what it resolves to (own claim, else its connection's). */
   privacy?: PrivacyMetadata;
@@ -470,6 +474,9 @@ export const getModelUsages = (ids: string[]) =>
 /** All or nothing. `cascade` first removes the models from every router, profile and experiment that uses them. */
 export const deleteModels = (ids: string[], cascade = false) =>
   request<{ deleted: string[]; detached: ModelUsage[] }>('/models/delete', { method: 'POST', body: JSON.stringify({ ids, cascade }) });
+/** Runs the Ollama reasoning probe again for one model (400 not Ollama, 409 connection disabled, 502 no answer). */
+export const detectModelReasoning = (id: string) =>
+  request<{ changed: boolean; effective: EffectiveReasoning }>(`/models/${encodeURIComponent(id)}/detect`, { method: 'POST' });
 export const runModelConformance = (id: string): Promise<ConformanceResult> =>
   request<ConformanceResult>(`/models/${encodeURIComponent(id)}/conformance`, { method: 'POST' });
 /** Never rejects: callers show a spinner until this resolves. A transport failure is reported as an upstream error. */

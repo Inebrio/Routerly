@@ -6,7 +6,7 @@
 import type { RouterConfig, UsageAggregateFigures, UsageAggregateResponse, UsageAggregateRow, UsageGroupBy, UsageRecord } from '@routerly/shared';
 import { cacheTotals } from '@routerly/shared';
 import { hourOf, tokenTotals } from './quota-consumption.js';
-import { knownCost, unpricedCalls } from './timeline.js';
+import { knownCost, subscriptionFields, unpricedCalls } from './timeline.js';
 
 /** 95th percentile of a numeric array (0 when empty). Nearest-rank method. */
 export function p95(values: number[]): number {
@@ -44,6 +44,7 @@ export function figures(records: UsageRecord[]): UsageAggregateFigures {
     latencyP95Ms: latencies.length ? p95(latencies) : null,
     cost: knownCost(ok),
     unpricedCalls: unpricedCalls(ok),
+    ...subscriptionFields(ok),
   };
 }
 
@@ -51,7 +52,10 @@ const diff = (a: number | null, b: number | null) => (a === null || b === null ?
 
 function delta(cur: UsageAggregateFigures, prev: UsageAggregateFigures): NonNullable<UsageAggregateRow['delta']> {
   const out = {} as Record<string, number | null>;
-  for (const k of Object.keys(cur) as Array<keyof UsageAggregateFigures>) out[k] = diff(cur[k], prev[k]);
+  // `subscriptionOnly` is a yes/no, not a number: it has no difference.
+  for (const k of Object.keys(cur) as Array<keyof UsageAggregateFigures>) {
+    if (k !== 'subscriptionOnly') out[k] = diff(cur[k], prev[k]);
+  }
   return out as NonNullable<UsageAggregateRow['delta']>;
 }
 

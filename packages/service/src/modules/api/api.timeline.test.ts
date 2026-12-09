@@ -356,7 +356,7 @@ describe('GET /api/timeline/:id', () => {
     expect((await get('/api/timeline/tr1')).json().summary).toEqual({
       calls: 3, succeeded: 2, failed: 1, blocked: 0, models: ['m1'],
       tokens: { calls: 3, inputTokens: 300, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 150, unknownTokenCalls: 0 },
-      unpricedCalls: 0,
+      unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
     })
     expect((await get('/api/timeline?period=all')).json().groups[0]).not.toHaveProperty('summary')
   })

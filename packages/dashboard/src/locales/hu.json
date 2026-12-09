@@ -754,6 +754,7 @@
         "score": "Pontszám",
         "confidence": "Megbízhatóság",
         "comparedPrice": "Összehasonlított ár",
+        "priceWindow": "Napszak szerinti ár",
         "priceFrom": "Az ár forrása",
         "fromQuotaCost": "a kapcsolat egyenértékű költsége",
         "fromModel": "a modell ára",
@@ -883,7 +884,8 @@
         "title": "Gondolkodás kikapcsolva",
         "reason": {
           "missing_reasoning": "Egy korábbi, eszközhívásos körben nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
-          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül."
+          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül.",
+          "next_turn_needs_reasoning": "A következő körnek szüksége van e válasz érvelési blokkjaira (kiterjesztett gondolkodás eszközökkel), ezért az elrejtés nem lett alkalmazva."
         },
         "effort": {
           "title": "Erőfeszítés módosítva",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "A modell eszközöket tartalmazó kérésben nem fogad el érvelési erőfeszítést.",
           "upstream_400_retry": "A szolgáltató elutasította az eszközöket érvelési erőfeszítéssel: a hívást egyszer megismételtük none erőfeszítéssel."
-        }
+        },
+        "hideSkipped": "Az érvelés nincs elrejtve"
       },
       "optimizerCache": {
         "title": "Prompt-gyorsítótár",
@@ -3342,6 +3345,21 @@
           "message": "Ezt a modellt ezeken a helyeken használjuk. A típus módosítása érinti őket:",
           "confirm": "Típus módosítása"
         }
+      },
+      "reasoning": {
+        "title": "Gondolkodás",
+        "badgeDetected": "Az Ollama észlelte",
+        "badgeManual": "Kézzel beállítva",
+        "supported": "támogatott",
+        "supportedLevels": "támogatott ({{levels}} szintek)",
+        "notDetected": "nem észlelt",
+        "ignored": "Az Ollama szerint ez a modell nem gondolkodik: a mentett érték figyelmen kívül marad",
+        "redetect": "Észlelés újra",
+        "detecting": "Észlelés…",
+        "detectFailed": "Az észlelés sikertelen",
+        "levelLabel": "Alapértelmezett gondolkodási szint",
+        "levelNone": "Nincs",
+        "levelHint": "Akkor használatos, ha a kérés nem választ szintet. Hagyja nincs értéken, a modell dönt."
       }
     },
     "page": {

@@ -1,4 +1,4 @@
-import { SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { THINKING_LEVELS, SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -789,9 +789,142 @@ export const setModelKindTool: McpToolEntry = {
   },
 }
 
+/**
+ * set_model_thinking (ROUT-1324): the default reasoning of a model through PUT /api/models/:id, so the refusal of a value
+ * the detection excludes (400 validation_failed), the catalog pin and the audit are the route's own. The existing
+ * capabilities are kept: only the fields sent change; `null` clears one.
+ */
+export const setModelThinkingTool: McpToolEntry = {
+  name: 'set_model_thinking',
+  description:
+    "Set the default reasoning of a model: thinking (on or off by default) and thinkingLevel (low, medium or high). Send only what changes; null clears a value. A model Ollama declares as not reasoning refuses thinking:true and any level; a level outside the detected ones is refused too (see detected and effective in get_model). The catalog sync keeps the choice. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Model id (see list_models).' },
+      thinking: { type: ['boolean', 'null'], description: 'Reasoning on by default; null clears it.' },
+      thinkingLevel: { type: ['string', 'null'], enum: [...THINKING_LEVELS, null], description: 'Default reasoning level; null clears it.' },
+    },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, thinking, thinkingLevel } = (input ?? {}) as { id?: unknown; thinking?: unknown; thinkingLevel?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    if (thinking === undefined && thinkingLevel === undefined) return errorResult('send thinking, thinkingLevel or both')
+    const path = `/api/models/${encodeURIComponent(id)}`
+    // The stored values, not the clamped ones the API shows; a stored value the detection drops stays stored.
+    const stored = ((await readConfig('instances')).find((i) => i.id === id)?.capabilities ?? {}) as Record<string, unknown>
+    const next: Record<string, unknown> = { ...stored }
+    for (const [k, v] of [['thinking', thinking], ['thinkingLevel', thinkingLevel]] as const) {
+      if (v === undefined) continue
+      if (v === null) delete next[k]
+      else next[k] = v
+    }
+    const res = await api.request('PUT', path, { body: { capabilities: next } })
+    if (res.status >= 400) return apiResult(res)
+    const body = res.body as { id: string; effective: unknown; warnings?: unknown[] }
+    return jsonResult({ id: body.id, effective: body.effective, ...(body.warnings ? { warnings: body.warnings } : {}) })
+  },
+}
+
+/**
+ * detect_model_reasoning (ROUT-1324): runs the Ollama reasoning probe again for one model (POST /api/models/:id/detect).
+ * It stores what the server declares and never changes the model's own settings.
+ */
+export const detectModelReasoningTool: McpToolEntry = {
+  name: 'detect_model_reasoning',
+  description:
+    "Ask Ollama again whether a model reasons (and its levels) and store the answer as detected. Only for models of an Ollama connection that is enabled. Never changes the default reasoning set with set_model_thinking. When Ollama does not answer, the reason is returned (offline, timeout, unauthorized, not_found, bad_response) and the previous detected value is kept. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: { id: { type: 'string', description: 'Model id (see list_models).' } },
+    required: ['id'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    const res = await api.request('POST', `/api/models/${encodeURIComponent(id)}/detect`)
+    return res.status >= 400 ? apiResult(res) : jsonResult(res.body)
+  },
+}
+
+/**
+ * set_model_price_schedule (ROUT-1326): time-of-day price windows of a model through PUT /api/models/:id with
+ * `pricingSchedule`, so validation (overlaps, timezone, tiers), the catalog pin and the audit are the route's.
+ * null or [] removes the windows (the base price applies again).
+ */
+const WINDOW_TIER = {
+  type: 'object',
+  properties: {
+    metric: { type: 'string', enum: ['context_tokens'] },
+    above: { type: 'number' },
+    inputPerMillion: { type: 'number' },
+    outputPerMillion: { type: 'number' },
+    cachePerMillion: { type: 'number' },
+  },
+  required: ['metric', 'above', 'inputPerMillion', 'outputPerMillion'],
+} as const
+export const setModelPriceScheduleTool: McpToolEntry = {
+  name: 'set_model_price_schedule',
+  description:
+    "Set or remove the time-of-day price windows of a configured model (the price depends on the hour and the weekday). Each window: from/to as HH:MM ('24:00' allowed for to), IANA timezone, optional days (mon..sun, default every day), input/output prices per million tokens, optional cache prices and pricingTiers. Windows must not overlap. schedule null or [] removes them. The catalog sync keeps the choice. Requires the 'model:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', description: 'Model id (see list_models).' },
+      schedule: {
+        type: ['array', 'null'],
+        items: {
+          type: 'object',
+          properties: {
+            label: { type: 'string' },
+            days: { type: 'array', items: { type: 'string', enum: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] } },
+            from: { type: 'string', description: 'HH:MM' },
+            to: { type: 'string', description: 'HH:MM or 24:00' },
+            timezone: { type: 'string', description: 'IANA timezone, e.g. Europe/Rome' },
+            inputPerMillion: { type: 'number' },
+            outputPerMillion: { type: 'number' },
+            cachePerMillion: { type: 'number' },
+            cacheWritePerMillion: { type: 'number' },
+            pricingTiers: { type: 'array', items: WINDOW_TIER },
+          },
+          required: ['from', 'to', 'timezone', 'inputPerMillion', 'outputPerMillion'],
+        },
+      },
+    },
+    required: ['id', 'schedule'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'model:write',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { id, schedule } = (input ?? {}) as { id?: unknown; schedule?: unknown }
+    if (typeof id !== 'string' || id.trim() === '') return errorResult('id must be a model id')
+    if (schedule !== null && !Array.isArray(schedule)) return errorResult('schedule must be an array of price windows, or null to remove them')
+    const res = await api.request('PUT', `/api/models/${encodeURIComponent(id)}`, { body: { pricingSchedule: schedule ?? [] } })
+    if (res.status >= 400) return apiResult(res)
+    const body = res.body as { id: string; cost?: { pricingSchedule?: unknown }; currentPrice?: unknown; warnings?: unknown[] }
+    return jsonResult({
+      id: body.id,
+      pricingSchedule: body.cost?.pricingSchedule ?? [],
+      ...(body.currentPrice ? { currentPrice: body.currentPrice } : {}),
+      ...(body.warnings ? { warnings: body.warnings } : {}),
+    })
+  },
+}
+
 /** The router fields update_router_config writes (ROUT-1235): nothing else reaches PUT /api/routers/:id. */
 const ROUTER_CONFIG_FIELDS = [
-  'models', 'routingModelId', 'fallbackRoutingModelIds', 'policies', 'keepModelInToolLoop', 'quotaPriority',
+  'models', 'routingModelId', 'fallbackRoutingModelIds', 'policies', 'keepModelInToolLoop', 'quotaPriority', 'reasoningOutput',
   'optimizersEnabled', 'optimizers', 'compactor', 'callConfig',
 ] as const
 
@@ -825,7 +958,7 @@ function routerConfigNotices(sent: Record<string, unknown>, router: RouterConfig
 export const updateRouterConfigTool: McpToolEntry = {
   name: 'update_router_config',
   description:
-    "Change the configuration of one router: models ([{ modelId, prompt? }] in routing order, the whole list; a row without prompt removes its saved prompt), routingModelId, fallbackRoutingModelIds, policies (the whole list, each { type, enabled, config } with the policy parameters in config), keepModelInToolLoop, quotaPriority, optimizersEnabled, optimizers, compactor, callConfig. Only the fields given change; null removes optimizers, compactor, callConfig, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop or quotaPriority. Same validation and errors as PUT /api/routers/:id. Answers the router as get_router_config, warnings, changeId (the entry to pass to revert_config_change; null when nothing changed) and notices: fields saved but not applied because a routing or optimizer profile or a switch takes precedence. Requires the 'router:write' permission; optimizers, optimizersEnabled and compactor also require 'optimizers:manage', and without it nothing is written.",
+    "Change the configuration of one router: models ([{ modelId, prompt? }] in routing order, the whole list; a row without prompt removes its saved prompt), routingModelId, fallbackRoutingModelIds, policies (the whole list, each { type, enabled, config } with the policy parameters in config), keepModelInToolLoop, quotaPriority, reasoningOutput ('standard' gives the model's reasoning back in each endpoint's standard field, 'hide' keeps it out of chat answers; absent leaves the provider's answer as is), optimizersEnabled, optimizers, compactor, callConfig. Only the fields given change; null removes optimizers, compactor, callConfig, routingModelId, fallbackRoutingModelIds, policies, keepModelInToolLoop, quotaPriority or reasoningOutput. Same validation and errors as PUT /api/routers/:id. Answers the router as get_router_config, warnings, changeId (the entry to pass to revert_config_change; null when nothing changed) and notices: fields saved but not applied because a routing or optimizer profile or a switch takes precedence. Requires the 'router:write' permission; optimizers, optimizersEnabled and compactor also require 'optimizers:manage', and without it nothing is written.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -841,6 +974,7 @@ export const updateRouterConfigTool: McpToolEntry = {
         items: { type: 'object', properties: { type: { type: 'string' }, enabled: { type: 'boolean' }, config: { type: 'object' } }, required: ['type', 'enabled'] },
       },
       keepModelInToolLoop: { type: ['boolean', 'null'] },
+      reasoningOutput: { enum: ['standard', 'hide', null] },
       quotaPriority: { type: ['boolean', 'null'] },
       optimizersEnabled: { type: 'boolean' },
       optimizers: { type: ['object', 'null'] },

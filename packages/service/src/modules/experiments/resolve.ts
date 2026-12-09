@@ -1,7 +1,7 @@
 import type { ExperimentConfig, ExperimentPickReason, ExperimentVariant, RouterConfig, RouterToken } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { touchLastUsed } from '../config/touch-last-used.js';
-import { findByToken } from '../tokens/router-token.js';
+import { findAllByToken, warnDuplicateMatchOnce } from '../tokens/router-token.js';
 import { pickVariant, type RotationInput } from './rotation.js';
 
 /**
@@ -20,12 +20,9 @@ export async function resolveExperimentByToken(
   incomingToken: string,
 ): Promise<{ experiment: ExperimentConfig; token: RouterToken } | null> {
   const experiments = await readConfig('experiments');
-  let hit: { experiment: ExperimentConfig; token: RouterToken } | null = null;
-  for (const experiment of experiments) {
-    const token = findByToken(experiment.tokens ?? [], incomingToken);
-    if (token && !hit) hit = { experiment, token };
-  }
-  return hit;
+  const hits = experiments.flatMap(experiment => findAllByToken(experiment.tokens ?? [], incomingToken).map(token => ({ experiment, token })));
+  if (hits.length > 1) warnDuplicateMatchOnce(hits.map(h => `experiment ${h.experiment.id} token ${h.token.id}`));
+  return hits[0] ?? null;
 }
 
 /**

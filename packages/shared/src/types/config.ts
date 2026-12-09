@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
+import type { DetectedDefaults, ReasoningDetectSummary, ThinkingLevel } from './reasoning.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { PinReleaseReason } from './inertia.js';
@@ -252,6 +253,8 @@ export interface CatalogSyncSummary {
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
+  /** Reasoning probe of the connection's Ollama models (ollama/ollama-cloud only). */
+  reasoning?: ReasoningDetectSummary;
 }
 
 /**
@@ -347,6 +350,8 @@ export interface ModelInstance {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** What the upstream server declares about reasoning (Ollama /api/show). Written by the probe only, never by an API write. */
+  detectedDefaults?: DetectedDefaults;
   /** Per-property override of the connection's privacy metadata. */
   privacy?: PrivacyMetadata;
   /** Absent = enabled. A disabled model is never routed to. */
@@ -544,6 +549,8 @@ export interface ModelCapabilities {
   functionCalling?: boolean;
   /** Whether the model supports extended thinking (e.g. claude-3-7-sonnet, claude-opus-4) */
   thinking?: boolean;
+  /** Default reasoning level when the request sets none (ROUT-1044). Set by hand only; checked against `detectedDefaults`. */
+  thinkingLevel?: ThinkingLevel;
   /** Whether the model supports image/vision inputs */
   vision?: boolean;
   /** Whether the model supports JSON-mode output (response_format: json_object) */
@@ -636,6 +643,8 @@ export interface ModelConfig {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** See ModelInstance.detectedDefaults: the runtime clamp in resolve.ts reads it. */
+  detectedDefaults?: DetectedDefaults;
   /** The instance's own privacy override (round-trips through the model edit forms). */
   privacy?: PrivacyMetadata;
   /** Per property: instance claim if present, else the connection's. Read-only, set by resolveEffectiveModel, never accepted on input. */
@@ -1707,6 +1716,12 @@ export interface RouterConfig {
    */
   traceContent?: boolean;
   /**
+   * Where the model's reasoning reaches the client (ROUT-1334). Absent = as the provider sends it (no conversion).
+   * `standard` = the standard field of each endpoint: `reasoning_content` on chat completions, `thinking`
+   * blocks on /v1/messages, `reasoning` items on /v1/responses. `hide` = removed (applied by ROUT-1335).
+   */
+  reasoningOutput?: 'standard' | 'hide';
+  /**
    * On a moderation refusal returned as an error, try another model of this router on a
    * different provider (at most two). Off by default: the client gets the original error.
    */
@@ -2720,7 +2735,7 @@ export interface UsageRecord {
   callConfig?: AppliedCallConfig;
   /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). Absent when the call did not switch model within the cache TTL. */
   cacheSwitch?: CacheSwitchStat;
-  /** Set when the connection is billed by subscription (SUBSCRIPTION_PROVIDERS in quota-model.ts). Absent on pay-per-use connections and on records written before 0.6.2. */
+  /** Set when the model is a subscription model (`isSubscriptionModel` in quota-model.ts): a subscription provider and no price above 0. Absent on pay-per-use calls; on older records it is derived when read (`withBilling`), the file is never rewritten. */
   billing?: 'subscription';
   /** Quota windows the provider reported in the headers of this call. Absent when the call carried none, or the connection is not a subscription. */
   quota?: UsageQuotaReading[];
@@ -2752,6 +2767,10 @@ export interface UsageByModelEntry {
   unknownTokenCalls?: number;
   /** USD over the model's calls. Null when none of them has a known cost (ROUT-778): never a fake 0. */
   cost: number | null;
+  /** Successful calls included in a subscription (ROUT-1338). Optional like `unknownTokenCalls`: the service always sends both, older fixtures do not. */
+  subscriptionCalls?: number;
+  /** There are successful calls and all are included in a subscription. */
+  subscriptionOnly?: boolean;
   errors: number;
   /** `errors` split by HTTP status; `unknown` for failed calls with no recorded status (ROUT-1098). Sums to `errors`. */
   errorsByStatus: Record<string, number>;

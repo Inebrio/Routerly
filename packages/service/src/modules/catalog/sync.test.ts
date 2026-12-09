@@ -1,3 +1,4 @@
+import { catalogListEntry } from './sync.js';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 
@@ -317,6 +318,38 @@ describe('syncModelsFromCatalog', () => {
       mockModels([m]);
       await syncModelsFromCatalog('0.3.0');
       expect(written().catalogDefaults).toEqual({ inputPerMillion: 5, outputPerMillion: 20, contextWindow: 128000 });
+    });
+  });
+
+  describe('reasoning defaults and the Ollama detection (ROUT-1322)', () => {
+    const detected = { thinking: false, source: 'ollama' as const, at: '2026-12-09T00:00:00.000Z' };
+
+    it('without the pin the catalog replaces capabilities but keeps thinkingLevel and detectedDefaults', async () => {
+      const m = makeModel({ capabilities: { thinking: true, thinkingLevel: 'high' }, detectedDefaults: { ...detected, thinking: true } });
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 30, output: 60, capabilities: { tools: true, thinking: false } }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ tools: true, thinking: false, thinkingLevel: 'high' });
+      expect(written().detectedDefaults).toEqual({ ...detected, thinking: true });
+    });
+
+    it('with the pin nothing of the reasoning settings changes', async () => {
+      const m = makeModel({ capabilities: { thinking: true, thinkingLevel: 'low' }, fieldOverrides: { capabilities: true }, detectedDefaults: detected });
+      mockGet.mockResolvedValue(openaiCatalog([{ id: 'gpt-4', input: 5, output: 60, capabilities: { tools: true } }]));
+      mockModels([m]);
+      await syncModelsFromCatalog('0.3.0');
+      expect(written().capabilities).toEqual({ thinking: true, thinkingLevel: 'low' });
+      expect(written().fieldOverrides).toEqual({ capabilities: true });
+      expect(written().detectedDefaults).toEqual(detected);
+    });
+
+    it('a stored thinking clamped at runtime does not make every tick rewrite the file', async () => {
+      const entry = { id: 'gpt-4', input: 30, output: 60, capabilities: { thinking: true } };
+      const m = makeModel({ capabilities: { thinking: true }, detectedDefaults: detected, catalogDefaults: toCatalogDefaults(entry as never) });
+      mockGet.mockResolvedValue(openaiCatalog([entry]));
+      mockModels([m]);
+      expect(await syncModelsFromCatalog('0.3.0')).toBe(false);
+      expect(mockWriteConfig).not.toHaveBeenCalled();
     });
   });
 
@@ -974,6 +1007,16 @@ describe('catalog entry without a price (ROUT-547)', () => {
     const out = written();
     expect(out).toBeDefined();
     expect(out).not.toHaveProperty('cost');
+  });
+});
+
+describe('catalogListEntry billing (ROUT-1337)', () => {
+  it('says subscription for a subscription provider without a price (or at 0), never for a priced model or another provider', () => {
+    expect(catalogListEntry('github-copilot', { id: 'gpt-4o' })).toMatchObject({ billing: 'subscription' });
+    expect(catalogListEntry('anthropic-oauth', { id: 'a', input: 0, output: 0 })).toMatchObject({ billing: 'subscription' });
+    expect(catalogListEntry('anthropic-oauth', { id: 'a', input: 3, output: 15 })).not.toHaveProperty('billing');
+    expect(catalogListEntry('anthropic-oauth', { id: 'a', input: 0, output: 0, pricingTiers: [{ metric: 'context_tokens', above: 1, input: 2, output: 2 }] })).not.toHaveProperty('billing');
+    expect(catalogListEntry('ollama', { id: 'l', input: 0, output: 0 })).not.toHaveProperty('billing');
   });
 });
 

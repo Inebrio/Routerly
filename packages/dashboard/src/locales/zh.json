@@ -754,6 +754,7 @@
         "score": "得分",
         "confidence": "置信度",
         "comparedPrice": "比较所用价格",
+        "priceWindow": "分时价格",
         "priceFrom": "价格来源",
         "fromQuotaCost": "连接的等效成本",
         "fromModel": "模型价格",
@@ -883,7 +884,8 @@
         "title": "已关闭推理",
         "reason": {
           "missing_reasoning": "包含工具调用的上一轮没有可回传的推理内容，因此本次调用关闭了推理模式。",
-          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。"
+          "upstream_400_retry": "提供方因缺少推理内容拒绝了请求：已关闭推理模式并重试一次。",
+          "next_turn_needs_reasoning": "下一轮需要本次回答的推理块（带工具的扩展思考），因此未应用隐藏。"
         },
         "effort": {
           "title": "已调整推理强度",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "该模型在带工具的请求中不接受推理强度。",
           "upstream_400_retry": "提供方拒绝了带推理强度的工具：已用强度 none 重试一次。"
-        }
+        },
+        "hideSkipped": "推理未隐藏"
       },
       "optimizerCache": {
         "title": "提示缓存",
@@ -3342,6 +3345,21 @@
           "message": "此模型在这些位置使用。更改类型将影响它们：",
           "confirm": "更改类型"
         }
+      },
+      "reasoning": {
+        "title": "推理",
+        "badgeDetected": "由 Ollama 检测",
+        "badgeManual": "手动设置",
+        "supported": "支持",
+        "supportedLevels": "支持（级别 {{levels}}）",
+        "notDetected": "未检测到",
+        "ignored": "Ollama 表示该模型不进行推理：已保存的值将被忽略",
+        "redetect": "重新检测",
+        "detecting": "检测中…",
+        "detectFailed": "检测失败",
+        "levelLabel": "默认推理级别",
+        "levelNone": "无",
+        "levelHint": "请求未指定级别时使用。保持“无”则由模型决定。"
       }
     },
     "page": {

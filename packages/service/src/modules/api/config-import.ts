@@ -15,13 +15,18 @@ import { withTokenLock } from '../tokens/router-token.js';
  */
 
 /** Generated ids are uuids; imported ones keep to the same safe characters (no spaces, no path tricks). */
-const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}$/;
-/** Model instance ids are `<connection slug>/<upstream model>`: upstream names carry `/`, `:` and `+`. */
-const INSTANCE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,299}$/;
+export const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:@-]{0,199}$/;
+/**
+ * Model instance ids are `<connection label>/<upstream model>` (catalog import and sync): the label is
+ * free text, so any id the product generates passes: printable, no control characters, no
+ * surrounding blanks. They never become file paths; clients encode them in URLs.
+ */
+export const INSTANCE_ID_RE = /^(?!\s)[^\p{Cc}]{1,512}(?<!\s)$/u;
 
-const idSchema = (re: RegExp) => z.string().regex(re, 'invalid id').refine(v => !v.split('/').some(s => s === '' || s === '.' || s === '..'), 'invalid id');
+export const idSchema = (re: RegExp) => z.string().regex(re, 'invalid id').refine(v => !v.split('/').some(s => s === '' || s === '.' || s === '..'), 'invalid id');
+export const instanceIdSchema = z.string().regex(INSTANCE_ID_RE, 'invalid id');
 
-const tokenSchema = z.object({
+export const tokenSchema = z.object({
   id: idSchema(ID_RE),
   // Any printable value the gateway matched before the export; an internal management key never.
   token: z.string().regex(/^[\x21-\x7e]{16,512}$/, 'invalid token value').refine(v => !v.startsWith(INTERNAL_KEY_PREFIX), 'invalid token value'),
@@ -64,7 +69,7 @@ export function toStoredToken(t: ImportedToken): RouterToken {
 export function importFields(req: FastifyRequest, opts: { tokens?: boolean; instance?: boolean } = {}): ImportFields | null | Refusal {
   if (!req.configImport) return null;
   const schema = z.object({
-    id: idSchema(opts.instance ? INSTANCE_ID_RE : ID_RE),
+    id: opts.instance ? instanceIdSchema : idSchema(ID_RE),
     ...(opts.tokens ? { tokens: z.array(tokenSchema).optional() } : {}),
   });
   const parsed = schema.safeParse(req.body);

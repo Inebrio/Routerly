@@ -754,6 +754,7 @@
         "score": "Puan",
         "confidence": "Güven",
         "comparedPrice": "Karşılaştırılan fiyat",
+        "priceWindow": "Saate göre fiyat",
         "priceFrom": "Fiyatın kaynağı",
         "fromQuotaCost": "bağlantının eşdeğer maliyeti",
         "fromModel": "model fiyatı",
@@ -883,7 +884,8 @@
         "title": "Akıl yürütme kapatıldı",
         "reason": {
           "missing_reasoning": "Araç çağrılarıyla biten önceki turun geri gönderilecek akıl yürütmesi yok, bu yüzden bu çağrı için akıl yürütme modu kapalı.",
-          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi."
+          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi.",
+          "next_turn_needs_reasoning": "Sonraki tur bu yanıtın muhakeme bloklarına ihtiyaç duyuyor (araçlarla genişletilmiş düşünme), bu yüzden gizleme uygulanmadı."
         },
         "effort": {
           "title": "Efor ayarlandı",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model, araç içeren bir istekte akıl yürütme eforunu kabul etmez.",
           "upstream_400_retry": "Sağlayıcı akıl yürütme eforlu araçları reddetti: çağrı efor none ile bir kez tekrarlandı."
-        }
+        },
+        "hideSkipped": "Muhakeme gizlenmedi"
       },
       "optimizerCache": {
         "title": "İstem önbelleği",
@@ -3342,6 +3345,21 @@
           "message": "Bu model bu yerlerde kullanılıyor. Türünü değiştirmek bunları etkiler:",
           "confirm": "Türü değiştir"
         }
+      },
+      "reasoning": {
+        "title": "Muhakeme",
+        "badgeDetected": "Ollama tarafından algılandı",
+        "badgeManual": "Elle ayarlandı",
+        "supported": "destekleniyor",
+        "supportedLevels": "destekleniyor (düzeyler {{levels}})",
+        "notDetected": "algılanmadı",
+        "ignored": "Ollama bu modelin muhakeme yapmadığını bildiriyor: kayıtlı değer yok sayılır",
+        "redetect": "Yeniden algıla",
+        "detecting": "Algılanıyor…",
+        "detectFailed": "Algılama başarısız",
+        "levelLabel": "Varsayılan muhakeme düzeyi",
+        "levelNone": "Yok",
+        "levelHint": "Bir istek düzey seçmediğinde kullanılır. Modelin karar vermesi için yok bırakın."
       }
     },
     "page": {

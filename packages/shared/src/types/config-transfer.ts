@@ -60,3 +60,56 @@ export interface ConfigExportDocument {
   experiments?: Array<Partial<ExperimentConfig>>;
   secrets?: ConfigExportSecrets;
 }
+
+/** Largest import body accepted (`POST /api/config/import*`): above it the route answers 413 `payload_too_large`. */
+export const CONFIG_IMPORT_MAX_BYTES = 10 * 1024 * 1024;
+
+/** One changed top-level field. `redacted` entries name the field and carry no values (audit log, import preview). */
+export interface FieldChange { field: string; before?: unknown; after?: unknown; redacted?: true }
+
+/** Body of `POST /api/config/import/preview` (ROUT-1318). */
+export interface ConfigImportPreviewRequest {
+  /** The export file as parsed JSON. */
+  document: unknown;
+  /** Opens the file's `secrets` block; never stored, logged or returned. */
+  passphrase?: string;
+  /** Import the clear part of a file with secrets without opening them. */
+  ignoreSecrets?: boolean;
+}
+
+export type ConfigImportAction = 'create' | 'update' | 'unchanged' | 'conflict';
+export const CONFIG_IMPORT_CONFLICT_CODES = ['invalid', 'not_in_scope', 'reference_missing', 'name_exists', 'router_in_other_group'] as const;
+/** Why an element cannot be imported; one per element, the first in this order. */
+export type ConfigImportConflictCode = (typeof CONFIG_IMPORT_CONFLICT_CODES)[number];
+/**
+ * What the import will do differently from the file: a connection created disabled (`credentials_required`), fields
+ * no route writes (`not_importable`), tokens left out (`token_in_use`), fields an update cannot empty (`not_clearable`,
+ * reported by the import itself when it replaces, ROUT-1320; the preview never emits it).
+ */
+export type ConfigImportNote = 'credentials_required' | 'not_clearable' | 'not_importable' | 'token_in_use';
+
+export interface ConfigImportItem {
+  section: ConfigExportSection;
+  /** The id in the file (`<section>[<index>]` when the element has no usable id). */
+  id: string;
+  name?: string;
+  action: ConfigImportAction;
+  code?: ConfigImportConflictCode;
+  /** Where the conflict is: field path and a fixed English message. */
+  detail?: { path: string; message: string }[];
+  /** Fields that differ from the instance (`update`); secret fields only named, never valued. */
+  changes?: FieldChange[];
+  notes?: { note: ConfigImportNote; fields?: string[] }[];
+  /** Tokens of a router or experiment: how many will be added, which are left out and why. Never a value. */
+  tokens?: { add: number; skipped: { id: string; code: 'token_in_use' }[] };
+}
+
+/** Answer of `POST /api/config/import/preview`: nothing is written. */
+export interface ConfigImportPreview {
+  items: ConfigImportItem[];
+  counts: Record<ConfigImportAction, number>;
+  /** Fingerprint of the instance state the preview was computed on; the import refuses a different one (409). */
+  baseRevision: string;
+  /** `none` = the file has no secrets block, `opened` = decrypted with the passphrase, `ignored` = left out on request. */
+  secrets: 'none' | 'opened' | 'ignored';
+}

@@ -754,6 +754,7 @@
         "score": "Pontuação",
         "confidence": "Confiança",
         "comparedPrice": "Preço comparado",
+        "priceWindow": "Preço por faixa horária",
         "priceFrom": "Origem do preço",
         "fromQuotaCost": "custo equivalente da conexão",
         "fromModel": "preço do modelo",
@@ -883,7 +884,8 @@
         "title": "Raciocínio desativado",
         "reason": {
           "missing_reasoning": "Um turno anterior com chamadas de ferramenta não tem raciocínio para devolver, então o modo de raciocínio está desativado nesta chamada.",
-          "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado."
+          "upstream_400_retry": "O provedor recusou a requisição por falta de raciocínio: a chamada foi refeita uma vez com o modo de raciocínio desativado.",
+          "next_turn_needs_reasoning": "O próximo turno precisa dos blocos de raciocínio desta resposta (pensamento estendido com ferramentas), por isso ocultar não foi aplicado."
         },
         "effort": {
           "title": "Esforço ajustado",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "O modelo não aceita esforço de raciocínio em uma requisição com ferramentas.",
           "upstream_400_retry": "O provedor recusou as ferramentas com um esforço de raciocínio: a chamada foi repetida uma vez com esforço none."
-        }
+        },
+        "hideSkipped": "Raciocínio não ocultado"
       },
       "optimizerCache": {
         "title": "Cache de prompt",
@@ -3343,6 +3346,21 @@
           "message": "Este modelo é usado nesses lugares. Mudar o tipo os afeta:",
           "confirm": "Mudar tipo"
         }
+      },
+      "reasoning": {
+        "title": "Raciocínio",
+        "badgeDetected": "Detectado pelo Ollama",
+        "badgeManual": "Definido manualmente",
+        "supported": "compatível",
+        "supportedLevels": "compatível (níveis {{levels}})",
+        "notDetected": "não detectado",
+        "ignored": "O Ollama informa que este modelo não raciocina: o valor salvo é ignorado",
+        "redetect": "Detectar novamente",
+        "detecting": "Detectando…",
+        "detectFailed": "Falha na detecção",
+        "levelLabel": "Nível de raciocínio padrão",
+        "levelNone": "Nenhum",
+        "levelHint": "Usado quando uma requisição não escolhe um nível. Deixe em nenhum para o modelo decidir."
       }
     },
     "page": {

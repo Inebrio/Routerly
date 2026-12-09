@@ -1,10 +1,11 @@
-import { validatePricingSchedule, routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind } from '@routerly/shared';
+import { validatePricingSchedule, routerUsesModel, normalizeCapabilities, isDecisionModel, CAPABILITY_KEYS, modelKind, isUsableKind, classifyById, servingKind, isSubscriptionModel } from '@routerly/shared';
 import type { CapabilityKey, CatalogField, CatalogDefaults, CatalogSyncSummary, ModelInstance, TokenCost } from '@routerly/shared';
 import { catalogFetcher, isProposable } from './fetcher.js';
 import type { ProviderCatalog } from './fetcher.js';
 import { readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { listEffectiveModelsIncludingDisabled } from '../provider/list-effective.js';
 import { defaultUpstreamModelId } from '../provider/resolve.js';
+import { refreshDetectedReasoning } from '../provider/ollama-detect.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { logAudit } from '../audit/logger.js';
 import { limitSchema } from '../budget/limit-schema.js';
@@ -86,6 +87,8 @@ export function catalogListEntry(provider: string, m: CatalogModel) {
     // Price tiers by input size (ROUT-975: MiniMax-M3 above 512k input tokens), listed so the tier is visible before import.
     ...(m.pricingTiers?.length ? { pricingTiers: m.pricingTiers.map(t => ({ metric: t.metric, above: t.above, inputPer1kTokens: t.input / 1000, outputPer1kTokens: t.output / 1000 })) } : {}),
     ...(m.pricingSchedule?.length ? { pricingSchedule: m.pricingSchedule } : {}),
+    // Only subscription models say so (ROUT-1337): a subscription provider and no price above 0 in the catalog.
+    ...(isSubscriptionModel({ provider, cost: toCatalogDefaults(m) }) ? { billing: 'subscription' as const } : {}),
     local: provider === 'ollama',
     // `kind` is the one answer (ROUT-1106); `embedding` and `decision` stay for older clients.
     kind: servingKind(m),
@@ -128,13 +131,17 @@ export function instanceFromCatalogEntry(
 
 export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean> {
   // catalog cross-ref: sync disabled-connection models too, in case they get re-enabled later
-  const [catalog, models] = await Promise.all([
+  const [catalog, models, stored] = await Promise.all([
     catalogFetcher.get(pkgVersion),
     listEffectiveModelsIncludingDisabled(),
+    readConfig('instances'),
   ]);
+  const storedCaps = new Map(stored.map(i => [i.id, i.capabilities]));
 
   let changed = false;
   const changedIds = new Set<string>();
+  // Capabilities are written only where the catalog changed them: elsewhere the effective (clamped) ones must not reach the file.
+  const capsChanged = new Set<string>();
 
   for (const model of models) {
     const providerEntry = catalog[model.provider];
@@ -177,9 +184,15 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
       model.contextWindow = catalogDefaults.contextWindow ?? 0;
       modelChanged = true;
     }
-    if (!isOverridden('capabilities') && JSON.stringify(model.capabilities) !== JSON.stringify(catalogDefaults.capabilities)) {
-      if (catalogDefaults.capabilities === undefined) delete model.capabilities;
-      else model.capabilities = catalogDefaults.capabilities;
+    // The reasoning defaults are compared as stored (resolve.ts clamps them at runtime), and the default level,
+    // which the catalog never carries, is kept when the catalog capabilities replace the stored ones (ROUT-1322).
+    const raw = storedCaps.get(model.id);
+    const current = model.capabilities && { ...model.capabilities, thinking: raw?.thinking, thinkingLevel: raw?.thinkingLevel };
+    const nextCaps = raw?.thinkingLevel ? { ...catalogDefaults.capabilities, thinkingLevel: raw.thinkingLevel } : catalogDefaults.capabilities;
+    if (!isOverridden('capabilities') && JSON.stringify(current) !== JSON.stringify(nextCaps)) {
+      if (nextCaps === undefined) delete model.capabilities;
+      else model.capabilities = nextCaps;
+      capsChanged.add(model.id);
       modelChanged = true;
     }
 
@@ -205,7 +218,9 @@ export async function syncModelsFromCatalog(pkgVersion: string): Promise<boolean
         ...rest,
         ...(m.cost !== undefined ? { cost: m.cost } : {}),
         contextWindow: m.contextWindow ?? inst.contextWindow,
-        ...(m.capabilities !== undefined ? { capabilities: m.capabilities } : {}),
+        ...(capsChanged.has(inst.id)
+          ? (m.capabilities !== undefined ? { capabilities: m.capabilities } : {})
+          : (inst.capabilities !== undefined ? { capabilities: inst.capabilities } : {})),
         ...(m.catalogDefaults !== undefined ? { catalogDefaults: m.catalogDefaults } : {}),
       };
     });
@@ -355,9 +370,14 @@ const SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000 + 60_000;
 export async function runCatalogSync(pkgVersion: string): Promise<void> {
   try {
     await catalogFetcher.get(pkgVersion);
-    if (catalogFetcher.getStatus().some(s => s.enabled && s.error)) return;
-    await syncModelsFromCatalog(pkgVersion);
-    await syncConnectionsFromCatalog(pkgVersion);
+    if (!catalogFetcher.getStatus().some(s => s.enabled && s.error)) {
+      await syncModelsFromCatalog(pkgVersion);
+      await syncConnectionsFromCatalog(pkgVersion);
+    }
+  } catch { /* best-effort: the next tick retries */ }
+  // Apart from the catalog: a catalog failure does not skip the probe, a probe failure does not touch the catalog.
+  try {
+    await refreshDetectedReasoning({ catalogSyncOnly: true });
   } catch { /* best-effort: the next tick retries */ }
 }
 

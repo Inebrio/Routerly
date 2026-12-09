@@ -147,7 +147,7 @@ export function ExperimentConfigTab() {
             {t('experiments.config.created')}
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="token-box" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{created.token}</div>
+            <div className="token-box" dir="ltr" style={{ flex: 1, margin: 0, wordBreak: 'break-all', fontSize: '0.82rem' }}>{created.token}</div>
             <button className="btn btn-secondary" onClick={() => copyToken(created.token)} style={{ flexShrink: 0 }}>
               {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? t('experiments.config.copied') : t('experiments.config.copy')}
             </button>

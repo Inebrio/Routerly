@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confidence",
         "comparedPrice": "Sammenlignet pris",
+        "priceWindow": "Pris efter tidspunkt",
         "priceFrom": "Priskilde",
         "fromQuotaCost": "forbindelsens ækvivalente pris",
         "fromModel": "modellens pris",
@@ -883,7 +884,8 @@
         "title": "Ræsonnement slået fra",
         "reason": {
           "missing_reasoning": "En tidligere tur med værktøjskald har ingen ræsonnement at sende tilbage, så ræsonnementtilstanden er slået fra for dette kald.",
-          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra."
+          "upstream_400_retry": "Udbyderen afviste forespørgslen pga. manglende ræsonnement: kaldet blev gentaget én gang med ræsonnementtilstanden slået fra.",
+          "next_turn_needs_reasoning": "Næste tur har brug for ræsonnementsblokkene i dette svar (udvidet tænkning med værktøjer), så skjul blev ikke anvendt."
         },
         "effort": {
           "title": "Indsats justeret",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Modellen accepterer ikke ræsonneringsindsats i en forespørgsel med værktøjer.",
           "upstream_400_retry": "Udbyderen afviste værktøjer med en ræsonneringsindsats: kaldet blev gentaget én gang med indsats none."
-        }
+        },
+        "hideSkipped": "Ræsonnement ikke skjult"
       },
       "optimizerCache": {
         "title": "Prompt-cachen",
@@ -3342,6 +3345,21 @@
           "message": "Denne model bruges på disse steder. Ændring af typen påvirker dem:",
           "confirm": "Skift type"
         }
+      },
+      "reasoning": {
+        "title": "Ræsonnement",
+        "badgeDetected": "Registreret af Ollama",
+        "badgeManual": "Indstillet manuelt",
+        "supported": "understøttet",
+        "supportedLevels": "understøttet (niveauer {{levels}})",
+        "notDetected": "ikke registreret",
+        "ignored": "Ollama oplyser, at modellen ikke ræsonnerer: den gemte værdi ignoreres",
+        "redetect": "Registrer igen",
+        "detecting": "Registrerer…",
+        "detectFailed": "Registreringen mislykkedes",
+        "levelLabel": "Standardniveau for ræsonnement",
+        "levelNone": "Ingen",
+        "levelHint": "Bruges, når en forespørgsel ikke vælger niveau. Lad stå på ingen, så modellen bestemmer."
       }
     },
     "page": {

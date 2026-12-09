@@ -886,6 +886,12 @@ describe.each([
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ traceId: 'tr-9', outcome: 'success' }))
   })
 
+  it('marks billing subscription only on a subscription model (ROUT-1339)', async () => {
+    const body = JSON.stringify({ type: 'message', usage: { input_tokens: 7, output_tokens: 3 } })
+    const entries = await run(new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }))
+    expect(entries.find((e) => e.message === 'model:success')!.details.billing).toBe(model.provider === 'anthropic-oauth' ? 'subscription' : undefined)
+  })
+
   it('a network failure still leaves a model:error entry', async () => {
     const entries = await run(new Error('ECONNRESET'))
     expect(entries.map((e) => e.message)).toEqual(['model:error'])
@@ -1046,4 +1052,97 @@ describe('quota readings of a successful verbatim answer (ROUT-1088)', async () 
       expect(fault?.category).not.toBe('rate-limit')
     })
   }
+})
+
+describe('next turn after gateway reasoning, toward native Anthropic (ROUT-1334)', () => {
+  const keyModel = { ...oauthModel, provider: 'anthropic' } as ModelConfig
+  const sendVia = async (forward: typeof forwardAnthropicApiKey, model: ModelConfig, body: unknown) => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response('{"type":"message"}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+    app.route({ method: 'POST', url: '/v1/messages', handler: (req, reply) => forward(req, reply, model, { attribution }) })
+    await app.ready()
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: JSON.stringify(body) })
+    await app.close()
+    vi.unstubAllGlobals()
+    return JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)
+  }
+  // The history an Anthropic client sends back after an Ollama turn converted with reasoningOutput standard.
+  const history = {
+    model: 'claude-sonnet-4-5', max_tokens: 100,
+    messages: [
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'plan', signature: '' }, { type: 'text', text: '' }, { type: 'tool_use', id: 't1', name: 'f', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'only' }, { type: 'text', text: '' }] },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'real', signature: 'sig' }, { type: 'redacted_thinking', data: 'x' }, { type: 'text', text: 'Hi' }] },
+      { role: 'user', content: 'again' },
+    ],
+  }
+
+  for (const [name, forward, model] of [['API key', forwardAnthropicApiKey, keyModel], ['OAuth', forwardAnthropicOAuth, oauthModel]] as const) {
+    it(`${name}: drops unsigned thinking and empty text, keeps signed blocks`, async () => {
+      const out = await sendVia(forward, model, history)
+      expect(out.messages[1].content).toEqual([{ type: 'tool_use', id: 't1', name: 'f', input: {} }])
+      expect(out.messages[3].content).toEqual([{ type: 'text', text: '(no content)' }])
+      expect(out.messages[4]).toEqual(history.messages[4])
+      expect(out.messages[0]).toEqual(history.messages[0])
+    })
+  }
+
+  it('a history with nothing to drop is forwarded unchanged', async () => {
+    const clean = { model: 'claude-sonnet-4-5', max_tokens: 100, messages: [{ role: 'user', content: 'q' }, { role: 'assistant', content: [{ type: 'text', text: 'a' }] }, { role: 'user', content: 'b' }] }
+    expect(await sendVia(forwardAnthropicApiKey, keyModel, clean)).toEqual({ ...clean, model: 'claude-max' })
+  })
+})
+
+// ─── reasoningOutput 'hide' on the verbatim forward (ROUT-1341) ───────────────
+
+describe('forwardAnthropicOAuth hide', () => {
+  const ev = (type: string, d: object): string => `event: ${type}\ndata: ${JSON.stringify({ type, ...d })}\n\n`
+  const sse =
+    ev('message_start', { message: { usage: { input_tokens: 5 } } }) +
+    ev('content_block_start', { index: 0, content_block: { type: 'thinking', thinking: '' } }) +
+    ev('content_block_delta', { index: 0, delta: { type: 'thinking_delta', thinking: 'secret' } }) +
+    ev('content_block_stop', { index: 0 }) +
+    ev('content_block_start', { index: 1, content_block: { type: 'text', text: '' } }) +
+    ev('content_block_delta', { index: 1, delta: { type: 'text_delta', text: 'call +39 333 123 4567' } }) +
+    ev('content_block_stop', { index: 1 }) +
+    ev('message_delta', { usage: { output_tokens: 16 } }) + ev('message_stop', {})
+
+  const send = async (upstreamBody: string, contentType: string, options: Record<string, unknown>) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(upstreamBody, { status: 200, headers: { 'content-type': contentType } })))
+    const app = Fastify({ logger: false })
+    app.route({ method: 'POST', url: '/v1/messages', handler: async (req, reply) => forwardAnthropicOAuth(req, reply, oauthModel, { attribution, ...options }) })
+    await app.ready()
+    const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: JSON.stringify({ model: 'x', max_tokens: 1, messages: [] }) })
+    await app.close()
+    vi.unstubAllGlobals()
+    return res
+  }
+
+  it('drops thinking from the stream, renumbers, keeps usage; scrub and hide work together', async () => {
+    const res = await send(sse, 'text/event-stream', { hide: true, scrub: { effective: { entities: ['PHONE'] } } })
+    expect(res.body).not.toContain('thinking')
+    expect(res.body).not.toContain('secret')
+    expect(res.body).not.toContain('4567')
+    expect(res.body).toContain('[PHONE_NUMBER]')
+    expect([...res.body.matchAll(/"index":(\d+)/g)].map((m) => m[1]).every((i) => i === '0')).toBe(true)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ inputTokens: 5, outputTokens: 16 }))
+  })
+
+  it('drops thinking from a JSON body, usage still recorded', async () => {
+    const raw = JSON.stringify({ content: [{ type: 'thinking', thinking: 'x' }, { type: 'text', text: 'hi' }], usage: { input_tokens: 9, output_tokens: 16 } })
+    const res = await send(raw, 'application/json', { hide: true })
+    expect(JSON.parse(res.body).content).toEqual([{ type: 'text', text: 'hi' }])
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ inputTokens: 9, outputTokens: 16 }))
+  })
+
+  it('without hide the stream is byte-identical', async () => {
+    expect((await send(sse, 'text/event-stream', {})).body).toBe(sse)
+  })
 })

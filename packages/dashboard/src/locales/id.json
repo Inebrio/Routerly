@@ -754,6 +754,7 @@
         "score": "Skor",
         "confidence": "Keyakinan",
         "comparedPrice": "Harga yang dibandingkan",
+        "priceWindow": "Harga menurut waktu",
         "priceFrom": "Asal harga",
         "fromQuotaCost": "biaya setara koneksi",
         "fromModel": "harga model",
@@ -883,7 +884,8 @@
         "title": "Penalaran dimatikan",
         "reason": {
           "missing_reasoning": "Giliran sebelumnya dengan pemanggilan alat tidak punya penalaran untuk dikirim balik, jadi mode penalaran mati untuk panggilan ini.",
-          "upstream_400_retry": "Penyedia menolak permintaan karena penalaran tidak ada: panggilan diulang sekali dengan mode penalaran mati."
+          "upstream_400_retry": "Penyedia menolak permintaan karena penalaran tidak ada: panggilan diulang sekali dengan mode penalaran mati.",
+          "next_turn_needs_reasoning": "Giliran berikutnya memerlukan blok penalaran dari jawaban ini (berpikir diperluas dengan alat), sehingga sembunyikan tidak diterapkan."
         },
         "effort": {
           "title": "Upaya disesuaikan",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model tidak menerima upaya penalaran dalam permintaan dengan alat.",
           "upstream_400_retry": "Penyedia menolak alat dengan upaya penalaran: panggilan diulang satu kali dengan upaya none."
-        }
+        },
+        "hideSkipped": "Penalaran tidak disembunyikan"
       },
       "optimizerCache": {
         "title": "Cache prompt",
@@ -3342,6 +3345,21 @@
           "message": "Model ini digunakan di tempat-tempat ini. Mengubah jenisnya akan memengaruhi mereka:",
           "confirm": "Ubah jenis"
         }
+      },
+      "reasoning": {
+        "title": "Penalaran",
+        "badgeDetected": "Terdeteksi oleh Ollama",
+        "badgeManual": "Diatur manual",
+        "supported": "didukung",
+        "supportedLevels": "didukung (tingkat {{levels}})",
+        "notDetected": "tidak terdeteksi",
+        "ignored": "Ollama menyatakan model ini tidak bernalar: nilai tersimpan diabaikan",
+        "redetect": "Deteksi ulang",
+        "detecting": "Mendeteksi…",
+        "detectFailed": "Deteksi gagal",
+        "levelLabel": "Tingkat penalaran bawaan",
+        "levelNone": "Tidak ada",
+        "levelHint": "Dipakai saat permintaan tidak memilih tingkat. Biarkan tidak ada agar model yang memutuskan."
       }
     },
     "page": {

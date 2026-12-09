@@ -754,6 +754,7 @@
         "score": "Puntuación",
         "confidence": "Confianza",
         "comparedPrice": "Precio comparado",
+        "priceWindow": "Precio por franja horaria",
         "priceFrom": "Origen del precio",
         "fromQuotaCost": "coste equivalente de la conexión",
         "fromModel": "precio del modelo",
@@ -883,7 +884,8 @@
         "title": "Razonamiento desactivado",
         "reason": {
           "missing_reasoning": "Un turno anterior con llamadas a herramientas no tiene razonamiento que devolver, así que el modo de razonamiento está desactivado en esta llamada.",
-          "upstream_400_retry": "El proveedor rechazó la petición por falta de razonamiento: la llamada se reintentó una vez con el modo de razonamiento desactivado."
+          "upstream_400_retry": "El proveedor rechazó la petición por falta de razonamiento: la llamada se reintentó una vez con el modo de razonamiento desactivado.",
+          "next_turn_needs_reasoning": "El siguiente turno necesita los bloques de razonamiento de esta respuesta (pensamiento extendido con herramientas), por lo que no se aplicó ocultar."
         },
         "effort": {
           "title": "Esfuerzo ajustado",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "El modelo no admite esfuerzo de razonamiento en una solicitud con herramientas.",
           "upstream_400_retry": "El proveedor rechazó las herramientas con un esfuerzo de razonamiento: la llamada se repitió una vez con esfuerzo none."
-        }
+        },
+        "hideSkipped": "Razonamiento no oculto"
       },
       "optimizerCache": {
         "title": "Caché de prompt",
@@ -3343,6 +3346,21 @@
           "message": "Este modelo se usa en estos lugares. Cambiar su tipo los afecta:",
           "confirm": "Cambiar tipo"
         }
+      },
+      "reasoning": {
+        "title": "Razonamiento",
+        "badgeDetected": "Detectado por Ollama",
+        "badgeManual": "Definido a mano",
+        "supported": "compatible",
+        "supportedLevels": "compatible (niveles {{levels}})",
+        "notDetected": "no detectado",
+        "ignored": "Ollama indica que este modelo no razona: el valor guardado se ignora",
+        "redetect": "Detectar de nuevo",
+        "detecting": "Detectando…",
+        "detectFailed": "La detección ha fallado",
+        "levelLabel": "Nivel de razonamiento predeterminado",
+        "levelNone": "Ninguno",
+        "levelHint": "Se usa cuando una solicitud no elige nivel. Deje ninguno para que decida el modelo."
       }
     },
     "page": {

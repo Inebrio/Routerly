@@ -50,6 +50,7 @@ describe('ExperimentTokenCreatePage', () => {
     await userEvent.click(createBtn());
     await waitFor(() => expect(mockCreate).toHaveBeenCalledWith('exp-1', undefined));
     expect(await screen.findByText('sk-rt-plaintext')).toBeInTheDocument();
+    expect(screen.getByText('sk-rt-plaintext')).toHaveAttribute('dir', 'ltr'); // RTL dashboards too (ROUT-1026)
     const update = setExperiment.mock.calls[0]![0] as (p: unknown) => { tokens: { id: string }[] };
     expect(update(experiment).tokens.map(t => t.id)).toEqual(['t1', 't2']);
   });

@@ -179,3 +179,43 @@ describe('manual token permissions', () => {
     if (status === 403) expect(mockWrite).not.toHaveBeenCalled()
   })
 })
+
+describe('a token value in other bodies is ignored (ROUT-1026)', () => {
+  const STORED = { id: 'tk1', token: 'sk-rt-stored-value-0000000000000000000000', tokenSnippet: 'sk-rt-stor', createdAt: '2026-12-01T00:00:00.000Z' }
+  const values = (k: 'routers' | 'experiments') => store[k]!.flatMap((e: any) => (e.tokens ?? []).map((t: any) => t.token))
+
+  it('POST /api/routers and POST /api/experiments generate the first token, never take `token` or `tokens`', async () => {
+    const a = await app()
+    const r = await post(a, '/api/routers', { name: 'R3', models: [], token: MANUAL, tokens: [{ id: 'x', token: MANUAL }] })
+    const e = await post(a, '/api/experiments', { name: 'E2', variants: [{ routerId: 'r1' }], token: MANUAL, tokens: [{ id: 'x', token: MANUAL }] })
+    await a.close()
+    expect(r.statusCode).toBe(201)
+    expect(e.statusCode).toBe(201)
+    expect([...values('routers'), ...values('experiments')]).not.toContain(MANUAL)
+    expect(r.json().token).toMatch(/^sk-rt-[0-9a-f]{64}$/)
+    expect(e.json().token).toMatch(/^sk-rt-[0-9a-f]{64}$/)
+  })
+
+  it('PUT /api/routers/:id/tokens/:tokenId keeps the stored value', async () => {
+    store.routers![0].tokens = [STORED]
+    const a = await app()
+    const res = await a.inject({ method: 'PUT', url: '/api/routers/r1/tokens/tk1', headers, payload: { labels: ['x'], token: MANUAL } })
+    await a.close()
+    expect(res.statusCode).toBe(200)
+    expect(store.routers![0].tokens).toEqual([{ ...STORED, labels: ['x'] }])
+  })
+
+  it('PUT /api/routers/:id and PATCH /api/experiments/:id keep the stored tokens', async () => {
+    store.routers![0].tokens = [STORED]
+    store.experiments![0].tokens = [{ ...STORED, id: 'te1', token: 'sk-rt-other-stored-0000000000000000000000' }]
+    const a = await app()
+    const r = await a.inject({ method: 'PUT', url: '/api/routers/r1', headers, payload: { name: 'R1b', tokens: [{ id: 'x', token: MANUAL }] } })
+    const e = await a.inject({ method: 'PATCH', url: '/api/experiments/e1', headers, payload: { name: 'E1b', tokens: [{ id: 'x', token: MANUAL }] } })
+    await a.close()
+    expect(r.statusCode).toBe(200)
+    expect(e.statusCode).toBe(200)
+    expect(store.routers![0].tokens).toEqual([STORED])
+    expect([store.routers![0].name, store.experiments![0].name]).toEqual(['R1b', 'E1b'])
+    expect(values('experiments')).toEqual(['sk-rt-other-stored-0000000000000000000000'])
+  })
+})

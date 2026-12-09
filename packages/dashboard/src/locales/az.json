@@ -754,6 +754,7 @@
         "score": "Bal",
         "confidence": "Etibarlılıq",
         "comparedPrice": "Müqayisə edilən qiymət",
+        "priceWindow": "Günün vaxtına görə qiymət",
         "priceFrom": "Qiymətin mənbəyi",
         "fromQuotaCost": "bağlantının ekvivalent dəyəri",
         "fromModel": "modelin qiyməti",
@@ -883,7 +884,8 @@
         "title": "Əsaslandırma söndürülüb",
         "reason": {
           "missing_reasoning": "Alət çağırışları olan əvvəlki növbənin əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
-          "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı."
+          "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı.",
+          "next_turn_needs_reasoning": "Növbəti addım bu cavabın mülahizə bloklarına ehtiyac duyur (alətlərlə genişləndirilmiş düşüncə), buna görə gizlətmə tətbiq olunmadı."
         },
         "effort": {
           "title": "Səy tənzimləndi",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model alətli sorğuda əsaslandırma səyini qəbul etmir.",
           "upstream_400_retry": "Provayder əsaslandırma səyi ilə alətləri rədd etdi: çağırış səy none ilə bir dəfə təkrarlandı."
-        }
+        },
+        "hideSkipped": "Mülahizə gizlədilmədi"
       },
       "optimizerCache": {
         "title": "Prompt keşi",
@@ -3342,6 +3345,21 @@
           "message": "Bu model bu yerlərdə istifadə olunur. Növünü dəyişmək onlara təsir edir:",
           "confirm": "Növü dəyiş"
         }
+      },
+      "reasoning": {
+        "title": "Mühakimə",
+        "badgeDetected": "Ollama tərəfindən aşkarlandı",
+        "badgeManual": "Əllə təyin edilib",
+        "supported": "dəstəklənir",
+        "supportedLevels": "dəstəklənir (səviyyələr {{levels}})",
+        "notDetected": "aşkarlanmayıb",
+        "ignored": "Ollama bu modelin mühakimə etmədiyini bildirir: saxlanmış dəyər nəzərə alınmır",
+        "redetect": "Yenidən aşkarla",
+        "detecting": "Aşkarlanır…",
+        "detectFailed": "Aşkarlama uğursuz oldu",
+        "levelLabel": "Standart mühakimə səviyyəsi",
+        "levelNone": "Yoxdur",
+        "levelHint": "Sorğu səviyyə seçmədikdə istifadə olunur. Modelin qərar verməsi üçün yoxdur saxlayın."
       }
     },
     "page": {

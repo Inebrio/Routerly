@@ -754,6 +754,7 @@
         "score": "Skor",
         "confidence": "Keyakinan",
         "comparedPrice": "Harga dibandingkan",
+        "priceWindow": "Harga mengikut waktu",
         "priceFrom": "Sumber harga",
         "fromQuotaCost": "kos setara sambungan",
         "fromModel": "harga model",
@@ -883,7 +884,8 @@
         "title": "Penaakulan dimatikan",
         "reason": {
           "missing_reasoning": "Giliran terdahulu dengan panggilan alat tidak mempunyai penaakulan untuk dihantar semula, jadi mod penaakulan dimatikan untuk panggilan ini.",
-          "upstream_400_retry": "Pembekal menolak permintaan kerana penaakulan hilang: panggilan dicuba semula sekali dengan mod penaakulan dimatikan."
+          "upstream_400_retry": "Pembekal menolak permintaan kerana penaakulan hilang: panggilan dicuba semula sekali dengan mod penaakulan dimatikan.",
+          "next_turn_needs_reasoning": "Giliran seterusnya memerlukan blok penaakulan jawapan ini (pemikiran lanjutan dengan alat), jadi sembunyikan tidak dilaksanakan."
         },
         "effort": {
           "title": "Usaha diselaraskan",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model tidak menerima usaha penaakulan dalam permintaan dengan alat.",
           "upstream_400_retry": "Penyedia menolak alat dengan usaha penaakulan: panggilan diulang sekali dengan usaha none."
-        }
+        },
+        "hideSkipped": "Penaakulan tidak disembunyikan"
       },
       "optimizerCache": {
         "title": "Cache prom",
@@ -3342,6 +3345,21 @@
           "message": "Model ini digunakan di tempat-tempat ini. Menukar jenisnya akan menjejaskannya:",
           "confirm": "Tukar jenis"
         }
+      },
+      "reasoning": {
+        "title": "Penaakulan",
+        "badgeDetected": "Dikesan oleh Ollama",
+        "badgeManual": "Ditetapkan secara manual",
+        "supported": "disokong",
+        "supportedLevels": "disokong (tahap {{levels}})",
+        "notDetected": "tidak dikesan",
+        "ignored": "Ollama menyatakan model ini tidak bernaakul: nilai tersimpan diabaikan",
+        "redetect": "Kesan semula",
+        "detecting": "Mengesan…",
+        "detectFailed": "Pengesanan gagal",
+        "levelLabel": "Tahap penaakulan lalai",
+        "levelNone": "Tiada",
+        "levelHint": "Digunakan apabila permintaan tidak memilih tahap. Biarkan tiada supaya model yang memutuskan."
       }
     },
     "page": {

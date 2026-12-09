@@ -1,4 +1,5 @@
 import { isDecisionModel, type ModelConfig, type RoutingPurpose, type TraceEntry } from '@routerly/shared';
+import { billingOf } from '../trace/billing.js';
 import { calculateCost } from '../../lib/cost.js';
 import { chatDecide } from './chat.js';
 import { classifyUpstreamError } from '../resilience/classifier.js';
@@ -66,7 +67,7 @@ export function decisionErrorCode(outcome: Extract<SafeDecision, { ok: false }>)
 export function decisionTraceEntry(model: ModelConfig, outcome: SafeDecision, purpose: RoutingPurpose = 'decision'): TraceEntry {
   if (outcome.ok) {
     const { inputTokens, outputTokens, latencyMs } = outcome.result;
-    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, latencyMs, inputTokens, outputTokens, totalCostUsd: calculateCost(inputTokens, outputTokens, model, new Date(Date.now() - latencyMs)), purpose } };
+    return { panel: 'router-response', message: 'decision:ok', details: { model: model.id, ...billingOf(model), latencyMs, inputTokens, outputTokens, totalCostUsd: calculateCost(inputTokens, outputTokens, model, new Date(Date.now() - latencyMs)), purpose } };
   }
-  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, code: decisionErrorCode(outcome), error: outcome.error, totalCostUsd: 0, purpose } };
+  return { panel: 'router-response', message: 'decision:error', details: { model: model.id, ...billingOf(model), latencyMs: outcome.latencyMs, timedOut: outcome.timedOut, code: decisionErrorCode(outcome), error: outcome.error, totalCostUsd: 0, purpose } };
 }

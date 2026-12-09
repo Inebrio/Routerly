@@ -205,7 +205,9 @@ Full endpoint catalogue: [API — Management](../api/management).
 | `POST` | `/api/auth/login` | Obtain a JWT |
 | `GET` | `/api/models` | List registered models |
 | `POST` | `/api/models` | Register a new model |
+| `GET` | `/api/models/:id` | One model (with `detected` and `effective` reasoning) |
 | `PUT` | `/api/models/:id` | Update a model |
+| `POST` | `/api/models/:id/detect` | Probe the model's reasoning again (Ollama; `model:write`) |
 | `DELETE` | `/api/models/:id` | Remove a model |
 | `GET` | `/api/routers` | List routers |
 | `GET` | `/api/routers/:id` | Read one router |

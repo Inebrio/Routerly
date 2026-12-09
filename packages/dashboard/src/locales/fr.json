@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confiance",
         "comparedPrice": "Prix comparé",
+        "priceWindow": "Prix selon la plage horaire",
         "priceFrom": "Origine du prix",
         "fromQuotaCost": "coût équivalent de la connexion",
         "fromModel": "prix du modèle",
@@ -883,7 +884,8 @@
         "title": "Raisonnement désactivé",
         "reason": {
           "missing_reasoning": "Un tour précédent avec appels d'outils n'a pas de raisonnement à renvoyer : le mode raisonnement est désactivé pour cet appel.",
-          "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé."
+          "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé.",
+          "next_turn_needs_reasoning": "Le tour suivant a besoin des blocs de raisonnement de cette réponse (réflexion étendue avec outils), le masquage n'a donc pas été appliqué."
         },
         "effort": {
           "title": "Effort ajusté",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Le modèle n'accepte pas d'effort de raisonnement dans une requête avec outils.",
           "upstream_400_retry": "Le fournisseur a refusé les outils avec un effort de raisonnement : l'appel a été relancé une fois avec l'effort none."
-        }
+        },
+        "hideSkipped": "Raisonnement non masqué"
       },
       "optimizerCache": {
         "title": "Cache de prompt",
@@ -3343,6 +3346,21 @@
           "message": "Ce modèle est utilisé dans ces endroits. Changer son type les affecte :",
           "confirm": "Changer le type"
         }
+      },
+      "reasoning": {
+        "title": "Raisonnement",
+        "badgeDetected": "Détecté par Ollama",
+        "badgeManual": "Défini à la main",
+        "supported": "pris en charge",
+        "supportedLevels": "pris en charge (niveaux {{levels}})",
+        "notDetected": "non détecté",
+        "ignored": "Ollama indique que ce modèle ne raisonne pas : la valeur enregistrée est ignorée",
+        "redetect": "Détecter à nouveau",
+        "detecting": "Détection en cours…",
+        "detectFailed": "Échec de la détection",
+        "levelLabel": "Niveau de raisonnement par défaut",
+        "levelNone": "Aucun",
+        "levelHint": "Utilisé quand une requête ne choisit pas de niveau. Laissez sur aucun pour que le modèle décide."
       }
     },
     "page": {

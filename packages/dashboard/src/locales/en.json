@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confidence",
         "comparedPrice": "Price compared",
+        "priceWindow": "Time-of-day price",
         "priceFrom": "Price from",
         "fromQuotaCost": "equivalent cost of the connection",
         "fromModel": "model price",
@@ -883,7 +884,8 @@
         "title": "Reasoning turned off",
         "reason": {
           "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
-          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
+          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off.",
+          "next_turn_needs_reasoning": "The next turn needs the reasoning blocks of this answer (extended thinking with tools), so hide was not applied."
         },
         "effort": {
           "title": "Effort adjusted",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "The model takes no reasoning effort in a request with tools.",
           "upstream_400_retry": "The provider refused function tools with a reasoning effort: the call was retried once with effort none."
-        }
+        },
+        "hideSkipped": "Reasoning not hidden"
       },
       "optimizerCache": {
         "title": "Prompt cache",
@@ -3342,6 +3345,21 @@
           "message": "This model is used in these places. Changing its type affects them:",
           "confirm": "Change type"
         }
+      },
+      "reasoning": {
+        "title": "Reasoning support",
+        "badgeDetected": "Detected by Ollama",
+        "badgeManual": "Set by hand",
+        "supported": "supported",
+        "supportedLevels": "supported (levels {{levels}})",
+        "notDetected": "not detected",
+        "ignored": "Ollama says this model does not reason: the stored value is ignored",
+        "redetect": "Detect again",
+        "detecting": "Detecting…",
+        "detectFailed": "Detection failed",
+        "levelLabel": "Default reasoning level",
+        "levelNone": "None",
+        "levelHint": "Used when a request does not choose a level. Leave on none to let the model decide."
       }
     },
     "page": {

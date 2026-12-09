@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Betrouwbaarheid",
         "comparedPrice": "Vergeleken prijs",
+        "priceWindow": "Prijs per tijdvak",
         "priceFrom": "Herkomst van de prijs",
         "fromQuotaCost": "equivalente kosten van de verbinding",
         "fromModel": "prijs van het model",
@@ -883,7 +884,8 @@
         "title": "Redenering uitgeschakeld",
         "reason": {
           "missing_reasoning": "Een eerdere beurt met toolaanroepen heeft geen redenering om terug te sturen, dus de redeneermodus staat uit voor deze aanroep.",
-          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit."
+          "upstream_400_retry": "De provider weigerde het verzoek wegens ontbrekende redenering: de aanroep is één keer opnieuw gedaan met de redeneermodus uit.",
+          "next_turn_needs_reasoning": "De volgende beurt heeft de redeneerblokken van dit antwoord nodig (uitgebreid denken met tools), dus verbergen is niet toegepast."
         },
         "effort": {
           "title": "Inspanning aangepast",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Het model accepteert geen redeneerinspanning in een verzoek met tools.",
           "upstream_400_retry": "De provider weigerde tools met een redeneerinspanning: de aanroep is één keer herhaald met inspanning none."
-        }
+        },
+        "hideSkipped": "Redenering niet verborgen"
       },
       "optimizerCache": {
         "title": "Promptcache",
@@ -3342,6 +3345,21 @@
           "message": "Dit model wordt op deze plekken gebruikt. Het wijzigen van het type heeft invloed erop:",
           "confirm": "Type wijzigen"
         }
+      },
+      "reasoning": {
+        "title": "Redeneren",
+        "badgeDetected": "Gedetecteerd door Ollama",
+        "badgeManual": "Handmatig ingesteld",
+        "supported": "ondersteund",
+        "supportedLevels": "ondersteund (niveaus {{levels}})",
+        "notDetected": "niet gedetecteerd",
+        "ignored": "Ollama meldt dat dit model niet redeneert: de opgeslagen waarde wordt genegeerd",
+        "redetect": "Opnieuw detecteren",
+        "detecting": "Detecteren…",
+        "detectFailed": "Detectie mislukt",
+        "levelLabel": "Standaardniveau voor redeneren",
+        "levelNone": "Geen",
+        "levelHint": "Gebruikt als een verzoek geen niveau kiest. Laat op geen staan om het model te laten beslissen."
       }
     },
     "page": {

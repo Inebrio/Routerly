@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { billingOf } from '../../trace/billing.js';
 import { homedir } from 'node:os';
 import type { FastifyBaseLogger } from 'fastify';
 import type {
@@ -429,14 +430,14 @@ export async function* streamOpenAIOAuthChunks(
         panel: 'response',
         message: 'model:success',
         details: {
-          modelId: model.id, inputTokens, ...cache, outputTokens, latencyMs, totalCostUsd,
+          modelId: model.id, ...billingOf(model), inputTokens, ...cache, outputTokens, latencyMs, totalCostUsd,
           // This lane does not measure the first token, so there is no generation speed (ROUT-1297, QUALITY-DEBT).
           ...(providerStop !== undefined ? { stopReason: providerStop } : {}),
           ...(providerToolCalls !== undefined ? { toolCalls: providerToolCalls } : {}),
         },
       });
     } else {
-      opts.emit?.({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage, latencyMs } });
+      opts.emit?.({ panel: 'response', message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: errorMessage, latencyMs } });
     }
     if (opts.attribution.routerId) {
       void trackUsage({

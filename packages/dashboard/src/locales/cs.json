@@ -754,6 +754,7 @@
         "score": "Skóre",
         "confidence": "Spolehlivost",
         "comparedPrice": "Porovnávaná cena",
+        "priceWindow": "Cena podle denní doby",
         "priceFrom": "Zdroj ceny",
         "fromQuotaCost": "ekvivalentní cena připojení",
         "fromModel": "cena modelu",
@@ -883,7 +884,8 @@
         "title": "Uvažování vypnuto",
         "reason": {
           "missing_reasoning": "Předchozí tah s voláními nástrojů nemá uvažování k vrácení, proto je pro toto volání režim uvažování vypnutý.",
-          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování."
+          "upstream_400_retry": "Poskytovatel požadavek odmítl kvůli chybějícímu uvažování: volání bylo jednou zopakováno s vypnutým režimem uvažování.",
+          "next_turn_needs_reasoning": "Další tah potřebuje bloky uvažování této odpovědi (rozšířené myšlení s nástroji), proto se skrytí nepoužilo."
         },
         "effort": {
           "title": "Úsilí upraveno",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model u požadavku s nástroji nepřijímá úsilí uvažování.",
           "upstream_400_retry": "Poskytovatel odmítl nástroje s úsilím uvažování: volání bylo jednou zopakováno s úsilím none."
-        }
+        },
+        "hideSkipped": "Uvažování nebylo skryto"
       },
       "optimizerCache": {
         "title": "Mezipaměť promptu",
@@ -3344,6 +3347,21 @@
           "message": "Tento model se v těchto místech používá. Změna jeho typu je ovlivní:",
           "confirm": "Změnit typ"
         }
+      },
+      "reasoning": {
+        "title": "Uvažování",
+        "badgeDetected": "Zjištěno: Ollama",
+        "badgeManual": "Nastaveno ručně",
+        "supported": "podporováno",
+        "supportedLevels": "podporováno (úrovně {{levels}})",
+        "notDetected": "nezjištěno",
+        "ignored": "Ollama uvádí, že tento model neuvažuje: uložená hodnota se ignoruje",
+        "redetect": "Zjistit znovu",
+        "detecting": "Zjišťování…",
+        "detectFailed": "Zjištění se nezdařilo",
+        "levelLabel": "Výchozí úroveň uvažování",
+        "levelNone": "Žádná",
+        "levelHint": "Použije se, když požadavek úroveň nevybere. Ponechte žádná a rozhodne model."
       }
     },
     "page": {

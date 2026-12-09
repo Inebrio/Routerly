@@ -754,6 +754,7 @@
         "score": "Punteggio",
         "confidence": "Confidenza",
         "comparedPrice": "Prezzo confrontato",
+        "priceWindow": "Fascia oraria di prezzo",
         "priceFrom": "Origine del prezzo",
         "fromQuotaCost": "costo equivalente della connessione",
         "fromModel": "prezzo del modello",
@@ -901,7 +902,8 @@
         "title": "Ragionamento disattivato",
         "reason": {
           "missing_reasoning": "Un turno precedente con chiamate a strumenti non ha un ragionamento da rimandare: per questa chiamata il ragionamento è disattivato.",
-          "upstream_400_retry": "Il provider ha rifiutato la richiesta per ragionamento mancante: la chiamata è stata ripetuta una volta con il ragionamento disattivato."
+          "upstream_400_retry": "Il provider ha rifiutato la richiesta per ragionamento mancante: la chiamata è stata ripetuta una volta con il ragionamento disattivato.",
+          "next_turn_needs_reasoning": "Il turno successivo richiede i blocchi di ragionamento di questa risposta (extended thinking con strumenti), quindi nascondi non è stato applicato."
         },
         "effort": {
           "title": "Effort modificato",
@@ -913,7 +915,8 @@
         "effortReason": {
           "tools_unsupported": "Il modello non accetta l'effort di ragionamento in una richiesta con strumenti.",
           "upstream_400_retry": "Il provider ha rifiutato gli strumenti con un effort di ragionamento: la chiamata è stata ripetuta una volta con effort none."
-        }
+        },
+        "hideSkipped": "Ragionamento non nascosto"
       },
       "optimizerCache": {
         "title": "Cache del prompt",
@@ -3381,6 +3384,21 @@
           "message": "Questo modello è usato in questi luoghi. Cambiarne il tipo li riguarda:",
           "confirm": "Cambia tipo"
         }
+      },
+      "reasoning": {
+        "title": "Supporto al ragionamento",
+        "badgeDetected": "Rilevato da Ollama",
+        "badgeManual": "Impostato a mano",
+        "supported": "supportato",
+        "supportedLevels": "supportato (livelli {{levels}})",
+        "notDetected": "non rilevato",
+        "ignored": "Ollama dice che questo modello non ragiona: il valore salvato viene ignorato",
+        "redetect": "Rileva di nuovo",
+        "detecting": "Rilevamento in corso…",
+        "detectFailed": "Rilevamento non riuscito",
+        "levelLabel": "Livello di ragionamento predefinito",
+        "levelNone": "Nessuno",
+        "levelHint": "Usato quando una richiesta non sceglie un livello. Lascia su nessuno per lasciar decidere al modello."
       }
     },
     "page": {

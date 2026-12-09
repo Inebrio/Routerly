@@ -490,7 +490,40 @@ describe('trackUsage conversation cache (ROUT-1108)', () => {
 })
 
 describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
-  const sub = (connectionId: string, provider = 'anthropic-oauth') => ({ ...makeModel('claude'), provider, connectionId }) as any
+  // A subscription model has no price above 0 (ROUT-1337).
+  const sub = (connectionId: string, provider = 'anthropic-oauth') => ({ ...makeModel('claude'), provider, connectionId, cost: { inputPerMillion: 0, outputPerMillion: 0 } }) as any
+  const run = async (model: any) => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model, inputTokens: 1000, outputTokens: 1000, latencyMs: 5, outcome: 'success' })
+    return mockAppendUsageRecord.mock.calls.at(-1)![0]
+  }
+
+  it('billing: oauth at price 0 and a model with no price are subscription; a priced one (base or tier) is not (ROUT-1337)', async () => {
+    expect((await run(sub('c1'))).billing).toBe('subscription')
+    expect((await run(sub('c2', 'openai-oauth'))).billing).toBe('subscription')
+    expect((await run({ ...sub('c3', 'github-copilot'), cost: undefined })).billing).toBe('subscription')
+    const priced = await run({ ...sub('c4'), cost: { inputPerMillion: 3, outputPerMillion: 15 } })
+    expect(priced.billing).toBeUndefined()
+    expect(priced.cost).toBeGreaterThan(0)
+    const tierOnly = await run({ ...sub('c5'), cost: { inputPerMillion: 0, outputPerMillion: 0, pricingTiers: [{ metric: 'context_tokens', above: 10, inputPerMillion: 2, outputPerMillion: 2 }] } })
+    expect(tierOnly.billing).toBeUndefined()
+    expect(tierOnly.cost).toBeGreaterThan(0)
+  })
+
+  it('billing: a priced oauth model still records the quota windows; ollama and custom at price 0 have no billing (ROUT-1337)', async () => {
+    const { recordProviderQuota, clearProviderQuota } = await import('../budget/provider-quota.js')
+    clearProviderQuota()
+    recordProviderQuota('c-priced', { 'anthropic-ratelimit-unified-5h-utilization': '0.25', 'anthropic-ratelimit-unified-5h-reset': String(Math.floor(Date.now() / 1000) + 3600) })
+    const priced = await run({ ...sub('c-priced'), cost: { inputPerMillion: 3, outputPerMillion: 15 } })
+    expect(priced.billing).toBeUndefined()
+    expect(priced.quota).toHaveLength(1)
+    clearProviderQuota()
+    for (const provider of ['ollama', 'custom']) {
+      const r = await run({ ...makeModel(), provider, cost: { inputPerMillion: 0, outputPerMillion: 0 }, connectionId: 'c-free' })
+      expect(r.billing).toBeUndefined()
+      expect(r.cost).toBe(0)
+    }
+  })
 
   it('pay-per-use connection: no billing, no quota fields', async () => {
     mockGetTrace.mockReturnValue(null)

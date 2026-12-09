@@ -754,6 +754,7 @@
         "score": "Wynik",
         "confidence": "Pewność",
         "comparedPrice": "Porównywana cena",
+        "priceWindow": "Cena według pory dnia",
         "priceFrom": "Źródło ceny",
         "fromQuotaCost": "koszt zastępczy połączenia",
         "fromModel": "cena modelu",
@@ -883,7 +884,8 @@
         "title": "Rozumowanie wyłączone",
         "reason": {
           "missing_reasoning": "Wcześniejsza tura z wywołaniami narzędzi nie ma rozumowania do odesłania, więc tryb rozumowania jest w tym wywołaniu wyłączony.",
-          "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania."
+          "upstream_400_retry": "Dostawca odrzucił żądanie z powodu braku rozumowania: wywołanie ponowiono raz z wyłączonym trybem rozumowania.",
+          "next_turn_needs_reasoning": "Następna tura potrzebuje bloków rozumowania tej odpowiedzi (rozszerzone myślenie z narzędziami), więc ukrywanie nie zostało zastosowane."
         },
         "effort": {
           "title": "Dostosowano wysiłek",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model nie przyjmuje wysiłku rozumowania w żądaniu z narzędziami.",
           "upstream_400_retry": "Dostawca odrzucił narzędzia z wysiłkiem rozumowania: wywołanie powtórzono raz z wysiłkiem none."
-        }
+        },
+        "hideSkipped": "Rozumowanie nie zostało ukryte"
       },
       "optimizerCache": {
         "title": "Pamięć podręczna promptu",
@@ -3344,6 +3347,21 @@
           "message": "Ten model jest używany w tych miejscach. Zmiana jego typu wpłynie na nie:",
           "confirm": "Zmień typ"
         }
+      },
+      "reasoning": {
+        "title": "Rozumowanie",
+        "badgeDetected": "Wykryte: Ollama",
+        "badgeManual": "Ustawione ręcznie",
+        "supported": "obsługiwane",
+        "supportedLevels": "obsługiwane (poziomy {{levels}})",
+        "notDetected": "nie wykryto",
+        "ignored": "Ollama podaje, że ten model nie rozumuje: zapisana wartość jest ignorowana",
+        "redetect": "Wykryj ponownie",
+        "detecting": "Wykrywanie…",
+        "detectFailed": "Wykrywanie nie powiodło się",
+        "levelLabel": "Domyślny poziom rozumowania",
+        "levelNone": "Brak",
+        "levelHint": "Używany, gdy żądanie nie wybiera poziomu. Zostaw brak, aby zdecydował model."
       }
     },
     "page": {

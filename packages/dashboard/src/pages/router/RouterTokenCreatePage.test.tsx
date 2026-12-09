@@ -139,6 +139,8 @@ describe('RouterTokenCreatePage — token creation', () => {
     renderPage();
     await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
     await waitFor(() => expect(screen.getByText('sk-rt-newtoken123')).toBeTruthy());
+    // Left to right even with an RTL dashboard (ROUT-1026).
+    expect(screen.getByText('sk-rt-newtoken123')).toHaveAttribute('dir', 'ltr');
   });
 
   it('shows Copy button after token is revealed', async () => {

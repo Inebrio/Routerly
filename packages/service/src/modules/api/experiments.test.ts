@@ -194,6 +194,28 @@ describe('GET /api/experiments/:id/metrics', () => {
     expect(JSON.parse(res.body).totalCalls).toBe(2)
   })
 
+  it('counts the calls included in a subscription per variant and in total, the cost unchanged (ROUT-1338)', async () => {
+    const data = {
+      experiments: [experiment()], routers,
+      connections: [{ id: 'c-cp', providerId: 'github-copilot' }, { id: 'c-oai', providerId: 'openai' }],
+      instances: [{ id: 'copilot', connectionId: 'c-cp' }, { id: 'gpt', connectionId: 'c-oai' }],
+      usage: [
+        // Copilot has no price: an answered call of variant A, and one that failed.
+        { id: 's1', timestamp: '2026-08-01T10:00:00.000Z', routerId: 'proj-a', modelId: 'copilot', modelResolved: true, inputTokens: 10, outputTokens: 5, latencyMs: 100, outcome: 'success', experimentId: 'exp-1', experimentVariantId: 'v-a' },
+        { id: 's2', timestamp: '2026-08-01T10:00:01.000Z', routerId: 'proj-a', modelId: 'copilot', modelResolved: true, inputTokens: 0, outputTokens: 0, latencyMs: 100, outcome: 'error', experimentId: 'exp-1', experimentVariantId: 'v-a' },
+        { id: 's3', timestamp: '2026-08-01T10:00:02.000Z', routerId: 'proj-b', modelId: 'gpt', inputTokens: 10, outputTokens: 5, cost: 0.05, priceInput: 1, priceOutput: 1, latencyMs: 100, outcome: 'success', experimentId: 'exp-1', experimentVariantId: 'v-b' },
+      ],
+    }
+    const app = await buildApp()
+    const res = await app.inject({ method: 'GET', url: '/api/experiments/exp-1/metrics', headers: authWith('experiments:read', data) })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    const body = JSON.parse(res.body)
+    expect(body).toMatchObject({ totalCalls: 3, subscriptionCalls: 1, subscriptionOnly: false })
+    expect(body.variants[0]).toMatchObject({ variantId: 'v-a', calls: 2, subscriptionCalls: 1, subscriptionOnly: true, cost: 0 })
+    expect(body.variants[1]).toMatchObject({ variantId: 'v-b', subscriptionCalls: 0, subscriptionOnly: false, cost: 0.05 })
+  })
+
   it('404s on an unknown id', async () => {
     const app = await buildApp()
     const res = await app.inject({ method: 'GET', url: '/api/experiments/nope/metrics', headers: authWith('experiments:read', { experiments: [experiment()] }) })

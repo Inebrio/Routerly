@@ -754,6 +754,7 @@
         "score": "점수",
         "confidence": "신뢰도",
         "comparedPrice": "비교한 가격",
+        "priceWindow": "시간대별 가격",
         "priceFrom": "가격 출처",
         "fromQuotaCost": "연결의 환산 비용",
         "fromModel": "모델 가격",
@@ -883,7 +884,8 @@
         "title": "추론 끔",
         "reason": {
           "missing_reasoning": "도구 호출이 있던 이전 턴에 되돌려 보낼 추론이 없어서 이 호출은 추론 모드를 껐습니다.",
-          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다."
+          "upstream_400_retry": "추론이 없어서 제공자가 요청을 거부했습니다. 추론 모드를 끄고 한 번 다시 호출했습니다.",
+          "next_turn_needs_reasoning": "다음 턴에서 이 답변의 추론 블록이 필요합니다(도구를 사용하는 확장 사고). 그래서 숨기기를 적용하지 않았습니다."
         },
         "effort": {
           "title": "노력 수준을 조정했습니다",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "이 모델은 도구가 포함된 요청에서 추론 노력 수준을 받지 않습니다.",
           "upstream_400_retry": "제공자가 추론 노력 수준이 있는 도구를 거부하여, 노력 수준 none으로 한 번 다시 호출했습니다."
-        }
+        },
+        "hideSkipped": "추론이 숨겨지지 않음"
       },
       "optimizerCache": {
         "title": "프롬프트 캐시",
@@ -3342,6 +3345,21 @@
           "message": "이 모델은 이 위치에서 사용 중입니다. 타입을 변경하면 영향을 줍니다:",
           "confirm": "타입 변경"
         }
+      },
+      "reasoning": {
+        "title": "추론",
+        "badgeDetected": "Ollama가 감지함",
+        "badgeManual": "수동으로 설정",
+        "supported": "지원됨",
+        "supportedLevels": "지원됨 (수준 {{levels}})",
+        "notDetected": "감지되지 않음",
+        "ignored": "Ollama가 이 모델은 추론하지 않는다고 알려 줍니다. 저장된 값은 무시됩니다",
+        "redetect": "다시 감지",
+        "detecting": "감지 중…",
+        "detectFailed": "감지 실패",
+        "levelLabel": "기본 추론 수준",
+        "levelNone": "없음",
+        "levelHint": "요청이 수준을 고르지 않을 때 사용됩니다. 모델이 정하게 하려면 없음으로 두세요."
       }
     },
     "page": {

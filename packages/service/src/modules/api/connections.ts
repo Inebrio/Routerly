@@ -19,7 +19,8 @@ import type { AuditEntry } from '../audit/logger.js';
 import { isKnownProvider, providerDescriptorRegistry, getProviderDescriptor } from '../provider/descriptor.js';
 import { deleteInstance } from './instance-delete.js';
 import { connectionEndpoint } from '../provider/resolve.js';
-import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
+import { isOllamaProvider, refreshDetectedReasoning, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
 import { encryptCredential } from '../../lib/crypto-cred.js';
 import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provider/openai-oauth-login.js';
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
@@ -227,6 +228,14 @@ export function buildConnectionCredentials(
   provider: string,
   fields: ConnectionCredentialFields,
 ): Record<string, unknown> {
+  return encryptConnectionCredentials(provider, mapConnectionCredentials(provider, fields));
+}
+
+/** `buildConnectionCredentials` before encryption: the stored shape with the oauth/web secrets still under their plain names. */
+export function mapConnectionCredentials(
+  provider: string,
+  fields: ConnectionCredentialFields,
+): Record<string, unknown> {
   const supportLevel = getProviderDescriptor(provider)?.supportLevel;
   const plain: Record<string, unknown> = {};
   if (supportLevel === 'oauth') {
@@ -260,7 +269,7 @@ export function buildConnectionCredentials(
     const value = fields[key];
     if (typeof value === 'string' && value !== '') plain[key] = value;
   }
-  return encryptConnectionCredentials(provider, plain);
+  return plain;
 }
 
 /** Providers whose every request answers 401 without a key (API_KEY_REQUIRED_PROVIDERS, ROUT-975). */
@@ -274,6 +283,28 @@ export function apiKeyRequiredBody(providerId: string): { error: 'api_key_requir
     ? 'API key is required for MiniMax. Create one at https://platform.minimax.io'
     : 'API key is required for Ollama Cloud. Create one at https://ollama.com/settings/keys';
   return { error: 'api_key_required', message, fields: [{ path: 'credentials.apiKey', message }] };
+}
+
+/**
+ * Error body when a connection of `providerId` with these stored credentials (the output of
+ * `buildConnectionCredentials`) could never work, `null` otherwise. One rule for the creation route and the import
+ * preview, which reports such a connection as `credentials_required`.
+ */
+export function missingCredentialBody(providerId: string, credentials: Record<string, unknown>): { error: string; message: string; fields?: { path: string; message: string }[] } | null {
+  // An anthropic-oauth connection without its token can never work: reject it at creation.
+  // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
+  if (providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
+    return { error: 'oauth_credentials_required', message: 'Connect an OpenAI account with the login flow, or provide the path of an auth.json file' };
+  }
+  if ((providerId === 'anthropic-oauth' || providerId === 'github-copilot') && !credentials.oauthEnc) {
+    return { error: 'oauth_token_required', message: 'OAuth token is required' };
+  }
+  // Ollama Cloud and MiniMax reject every request without a key (401): refuse the connection up front.
+  if (isApiKeyRequired(providerId) && !credentials.apiKey) return apiKeyRequiredBody(providerId);
+  if (getProviderDescriptor(providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
+    return { error: 'cookie_required', message: 'Access/session token is required' };
+  }
+  return null;
 }
 
 export const OAUTH_TOKEN_WHITESPACE_MESSAGE = 'The OAuth token contains spaces or line breaks inside. Paste the whole token again, without them.';
@@ -513,19 +544,8 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     // Checked on the mapped path: CLI --api-key and the dashboard form send it as credentials.apiKey.
     const invalid = await authFileProblem(parsed.data.providerId, credentials, authFileField(input));
     if (invalid) return reply.status(400).send(invalid);
-    // An anthropic-oauth connection without its token can never work: reject it at creation.
-    // openai-oauth likewise needs a login (token pair) or an explicit auth.json path: no implicit ~/.codex default.
-    if (parsed.data.providerId === 'openai-oauth' && !credentials.oauthEnc && !credentials.authFilePath) {
-      return reply.status(400).send({ error: 'oauth_credentials_required', message: 'Connect an OpenAI account with the login flow, or provide the path of an auth.json file' });
-    }
-    if ((parsed.data.providerId === 'anthropic-oauth' || parsed.data.providerId === 'github-copilot') && !credentials.oauthEnc) {
-      return reply.status(400).send({ error: 'oauth_token_required', message: 'OAuth token is required' });
-    }
-    // Ollama Cloud and MiniMax reject every request without a key (401): refuse the connection up front.
-    if (isApiKeyRequired(parsed.data.providerId) && !credentials.apiKey) return reply.status(400).send(apiKeyRequiredBody(parsed.data.providerId));
-    if (getProviderDescriptor(parsed.data.providerId)?.supportLevel === 'web' && !credentials.cookieEnc) {
-      return reply.status(400).send({ error: 'cookie_required', message: 'Access/session token is required' });
-    }
+    const missing = missingCredentialBody(parsed.data.providerId, credentials);
+    if (missing) return reply.status(400).send(missing);
     const connection = {
       id: uuidv4(),
       ...parsed.data,
@@ -671,6 +691,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: 'catalog_sync_disabled', message: 'Catalog sync is off for this connection' });
     }
     const summary = await syncConnectionsFromCatalog(PRODUCT_VERSION, { connectionId: connection.id, actor: syncActor(req) });
+    // Ollama: the reasoning probe runs with the sync and reports in the summary; it never fails the sync (ROUT-1322).
+    if (isOllamaProvider(connection.providerId)) {
+      summary.reasoning = await refreshDetectedReasoning({ connectionId: connection.id })
+        .catch(() => ({ detected: [], unchanged: [], failed: [] }));
+    }
     // The sync audits itself when it changed something; an explicit run that found nothing is still recorded.
     if (!summary.added.length && !summary.unavailable.length && !summary.restored.length && !summary.skipped.length) {
       audit(req, 'catalog:sync', 'success', { ...summary, connectionId: connection.id });
@@ -779,6 +804,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       return added.length ? next : instances;
     });
     audit(req, 'catalog:import', 'success', { id: connection.id, added, skipped, enabled, ...(kindCheck.kind ? { kind: kindCheck.kind } : {}) });
+    if (added.length && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: added }, req.log);
     return reply.send({ added, skipped });
   });
 
@@ -862,6 +888,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       throw e;
     }
     audit(req, 'instance:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [instance.id] }, req.log);
     return reply.send(withKindField(instance, connections));
   });
 
@@ -888,11 +915,18 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: updated.upstreamModelId || updated.id, provider: connection?.providerId, create: false,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    const existing = instances[index]!;
+    // The detection is about this connection and upstream model: a rebind drops it until the new probe.
+    const rebound = updated.connectionId !== existing.connectionId || updated.upstreamModelId !== existing.upstreamModelId;
+    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, rebound ? undefined : existing.detectedDefaults);
+    if (reasoningErr) return reply.status(400).send(reasoningErr);
+    if (rebound) delete updated.detectedDefaults;
     if (kindRes.capabilities) updated.capabilities = kindRes.capabilities; else delete updated.capabilities;
     if (kindRes.pin) updated.fieldOverrides = { ...updated.fieldOverrides, capabilities: true };
     instances[index] = updated;
     await writeConfig('instances', instances);
     audit(req, 'instance:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (rebound && connection && isOllamaProvider(connection.providerId)) refreshDetectedReasoningInBackground({ modelIds: [updated.id] }, req.log);
     return reply.send(withKindField(updated, connections));
   });
 

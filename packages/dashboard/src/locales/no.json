@@ -754,6 +754,7 @@
         "score": "Poengsum",
         "confidence": "Konfidens",
         "comparedPrice": "Sammenlignet pris",
+        "priceWindow": "Pris etter tidspunkt",
         "priceFrom": "Priskilde",
         "fromQuotaCost": "tilkoblingens ekvivalente kostnad",
         "fromModel": "modellens pris",
@@ -883,7 +884,8 @@
         "title": "Resonnering av",
         "reason": {
           "missing_reasoning": "En tidligere tur med verktøykall har ingen resonnering å sende tilbake, så resonneringsmodus er av for dette kallet.",
-          "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av."
+          "upstream_400_retry": "Leverandøren avviste forespørselen på grunn av manglende resonnering: kallet ble forsøkt på nytt én gang med resonneringsmodus av.",
+          "next_turn_needs_reasoning": "Neste tur trenger resonneringsblokkene i dette svaret (utvidet tenkning med verktøy), så skjul ble ikke brukt."
         },
         "effort": {
           "title": "Innsats justert",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Modellen tar ikke imot resonneringsinnsats i en forespørsel med verktøy.",
           "upstream_400_retry": "Leverandøren avviste verktøy med resonneringsinnsats: kallet ble gjentatt én gang med innsats none."
-        }
+        },
+        "hideSkipped": "Resonnering ikke skjult"
       },
       "optimizerCache": {
         "title": "Ledetekstbuffer",
@@ -3342,6 +3345,21 @@
           "message": "Denne modellen brukes på disse stedene. Endring av typen påvirker dem:",
           "confirm": "Endre type"
         }
+      },
+      "reasoning": {
+        "title": "Resonnering",
+        "badgeDetected": "Oppdaget av Ollama",
+        "badgeManual": "Satt manuelt",
+        "supported": "støttet",
+        "supportedLevels": "støttet (nivåer {{levels}})",
+        "notDetected": "ikke oppdaget",
+        "ignored": "Ollama oppgir at modellen ikke resonnerer: den lagrede verdien ignoreres",
+        "redetect": "Oppdag på nytt",
+        "detecting": "Oppdager…",
+        "detectFailed": "Oppdagelsen mislyktes",
+        "levelLabel": "Standardnivå for resonnering",
+        "levelNone": "Ingen",
+        "levelHint": "Brukes når en forespørsel ikke velger nivå. La stå på ingen så avgjør modellen."
       }
     },
     "page": {

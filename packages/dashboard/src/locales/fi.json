@@ -754,6 +754,7 @@
         "score": "Pisteet",
         "confidence": "Luottamus",
         "comparedPrice": "Verrattu hinta",
+        "priceWindow": "Kellonaikahinta",
         "priceFrom": "Hinnan lähde",
         "fromQuotaCost": "yhteyden vastaava hinta",
         "fromModel": "mallin hinta",
@@ -883,7 +884,8 @@
         "title": "Päättely pois päältä",
         "reason": {
           "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
-          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä.",
+          "next_turn_needs_reasoning": "Seuraava vuoro tarvitsee tämän vastauksen päättelylohkot (laajennettu ajattelu työkaluilla), joten piilotusta ei sovellettu."
         },
         "effort": {
           "title": "Vaivannäkö säädetty",
@@ -895,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Malli ei hyväksy päättelyn vaivannäköä pyynnössä, jossa on työkaluja.",
           "upstream_400_retry": "Palveluntarjoaja hylkäsi työkalut päättelyn vaivannäön kanssa: kutsu toistettiin kerran vaivannäöllä none."
-        }
+        },
+        "hideSkipped": "Päättelyä ei piilotettu"
       },
       "optimizerCache": {
         "title": "Kehotevälimuisti",
@@ -3342,6 +3345,21 @@
           "message": "Tämä malli on käytössä näissä paikoissa. Sen tyypin muuttaminen vaikuttaa niihin:",
           "confirm": "Vaihda tyyppi"
         }
+      },
+      "reasoning": {
+        "title": "Päättely",
+        "badgeDetected": "Ollaman tunnistama",
+        "badgeManual": "Asetettu käsin",
+        "supported": "tuettu",
+        "supportedLevels": "tuettu (tasot {{levels}})",
+        "notDetected": "ei tunnistettu",
+        "ignored": "Ollama ilmoittaa, ettei malli päättele: tallennettu arvo ohitetaan",
+        "redetect": "Tunnista uudelleen",
+        "detecting": "Tunnistetaan…",
+        "detectFailed": "Tunnistus epäonnistui",
+        "levelLabel": "Päättelyn oletustaso",
+        "levelNone": "Ei mitään",
+        "levelHint": "Käytetään, kun pyyntö ei valitse tasoa. Jätä arvoon ei mitään, niin malli päättää."
       }
     },
     "page": {

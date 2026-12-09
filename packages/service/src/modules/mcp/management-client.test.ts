@@ -1628,6 +1628,123 @@ describe('model kind on MCP: list_models, get_model, set_model_kind (ROUT-1106)'
   })
 })
 
+describe('model price schedule on MCP: set_model_price_schedule, list_models, get_model (ROUT-1326)', () => {
+  const night = { label: 'night', from: '22:00', to: '24:00', timezone: 'Europe/Rome', inputPerMillion: 0.1, outputPerMillion: 0.4 }
+  beforeEach(() => { (instances[0] as { cost?: unknown }).cost = { inputPerMillion: 1, outputPerMillion: 2 } })
+
+  it('sets windows through PUT /api/models/:id and answers the current price; list_models and get_model show them', async () => {
+    const res = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [night] })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text)).toMatchObject({ id: 'ds-chat', pricingSchedule: [night], currentPrice: { inputPerMillion: expect.any(Number) } })
+    expect(instances[0]).toMatchObject({ cost: { pricingSchedule: [night] }, fieldOverrides: { pricingSchedule: true } })
+    expect(actions('model:update')[0]).toMatchObject({ result: 'success' })
+    for (const read of [JSON.parse((await call('viewer', 'get_model', { id: 'ds-chat' })).text), JSON.parse((await call('viewer', 'list_models')).text)[0]]) {
+      expect(read).toMatchObject({ pricingSchedule: [night], currentPrice: { inputPerMillion: expect.any(Number), nextChangeAt: expect.any(String) } })
+    }
+  })
+
+  it('null removes the windows', async () => {
+    await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [night] })
+    const res = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: null })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text).pricingSchedule).toEqual([])
+    expect((instances[0] as { cost: Record<string, unknown> }).cost).toEqual({ inputPerMillion: 1, outputPerMillion: 2 })
+    expect(JSON.parse((await call('viewer', 'get_model', { id: 'ds-chat' })).text)).not.toHaveProperty('pricingSchedule')
+  })
+
+  it('API errors pass as they are: bad timezone, overlap; a non-array schedule is refused', async () => {
+    const tz = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [{ ...night, timezone: 'Mars/Base' }] })
+    expect(tz.isError).toBe(true)
+    expect(tz.text).toContain('timezone')
+    const overlap = await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: [night, { ...night, label: 'late', from: '23:00' }] })
+    expect(overlap.isError).toBe(true)
+    expect((await call('admin-model', 'set_model_price_schedule', { id: 'ds-chat', schedule: 'night' })).isError).toBe(true)
+    expect((await call('admin-model', 'set_model_price_schedule', { id: 'nope', schedule: [night] })).isError).toBe(true)
+  })
+
+  it.each(['viewer', 'operator-write', 'admin-read'])('%s cannot set it: not listed, call refused with model:write, nothing written', async (name) => {
+    expect(await listed(name)).not.toContain('set_model_price_schedule')
+    const res = await call(name, 'set_model_price_schedule', { id: 'ds-chat', schedule: [night] })
+    expect(res.isError).toBe(true)
+    expect(res.text).toContain('model:write')
+    expect(writeConfig).not.toHaveBeenCalledWith('instances', expect.anything())
+  })
+})
+
+describe('reasoning on MCP: detected and effective, set_model_thinking, detect_model_reasoning (ROUT-1324)', () => {
+  const AT = '2026-12-09T00:00:00.000Z'
+  beforeEach(() => {
+    connections.push({ id: 'c-oll', label: 'Ollama', providerId: 'ollama', enabled: true, credentials: {}, endpoint: 'http://h:11434/v1' } as never)
+    instances.push(
+      { id: 'o-plain', connectionId: 'c-oll', upstreamModelId: 'llama3.2', contextWindow: 0, detectedDefaults: { thinking: false, source: 'ollama', at: AT } },
+      { id: 'o-think', connectionId: 'c-oll', upstreamModelId: 'gpt-oss:20b', contextWindow: 0, capabilities: { tools: true }, detectedDefaults: { thinking: true, levels: ['low', 'medium', 'high'], source: 'ollama', at: AT } },
+    )
+  })
+  // The probe writes through updateConfig: here it must persist, like the real one.
+  beforeEach(() => {
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => {
+      const current = key === 'instances' ? instances : key === 'connections' ? connections : []
+      const next = await mutate(current)
+      if (key === 'instances') instances = next as unknown[]
+      return next
+    }) as never)
+  })
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('list_models and get_model answer detected and effective', async () => {
+    const all = JSON.parse((await call('viewer', 'list_models')).text)
+    expect(all.find((m: { id: string }) => m.id === 'ds-chat').effective).toMatchObject({ supported: null, origin: 'unset' })
+    expect(all.find((m: { id: string }) => m.id === 'ds-chat').detected).toBeUndefined()
+    const one = JSON.parse((await call('viewer', 'get_model', { id: 'o-think' })).text)
+    expect(one.detected).toMatchObject({ thinking: true, levels: ['low', 'medium', 'high'] })
+    expect(one.effective).toMatchObject({ supported: true, levels: ['low', 'medium', 'high'], origin: 'detected' })
+  })
+
+  it('set_model_thinking stores the default keeping the other capabilities; null clears; a pinned value is audited', async () => {
+    const res = await call('admin-model', 'set_model_thinking', { id: 'o-think', thinking: true, thinkingLevel: 'high' })
+    expect(res.isError).toBe(false)
+    expect(JSON.parse(res.text).effective).toMatchObject({ default: true, defaultLevel: 'high', defaultOrigin: 'manual' })
+    expect((instances[3] as { capabilities: unknown }).capabilities).toEqual({ tools: true, thinking: true, thinkingLevel: 'high' })
+    await call('admin-model', 'set_model_thinking', { id: 'o-think', thinkingLevel: null })
+    expect((instances[3] as { capabilities: unknown }).capabilities).toEqual({ tools: true, thinking: true })
+    expect(actions('model:update')[0]).toMatchObject({ result: 'success' })
+  })
+
+  it('a not-reasoning model and a level outside the detected ones are refused with the route error, nothing written', async () => {
+    const no = await call('admin-model', 'set_model_thinking', { id: 'o-plain', thinking: true })
+    expect(no).toMatchObject({ isError: true })
+    expect(no.text).toContain('validation_failed')
+    expect((await call('admin-model', 'set_model_thinking', { id: 'o-plain', thinkingLevel: 'low' })).isError).toBe(true)
+    expect((instances[2] as { capabilities?: unknown }).capabilities).toBeUndefined()
+    expect((await call('admin-model', 'set_model_thinking', { id: 'o-think', thinkingLevel: 'extreme' })).isError).toBe(true)
+    expect((await call('admin-model', 'set_model_thinking', { id: 'o-think' })).isError).toBe(true)
+  })
+
+  it('detect_model_reasoning stores the detection, not the capabilities; Ollama down returns the reason', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ capabilities: ['completion', 'thinking'], model_info: { 'general.architecture': 'qwen3' } }), { status: 200 })))
+    const ok = JSON.parse((await call('admin-model', 'detect_model_reasoning', { id: 'o-plain' })).text)
+    expect(ok).toMatchObject({ changed: true, detected: { thinking: true }, effective: { supported: true } })
+    expect((instances[2] as { capabilities?: unknown }).capabilities).toBeUndefined()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
+    const down = await call('admin-model', 'detect_model_reasoning', { id: 'o-plain' })
+    expect(down.isError).toBe(true)
+    expect(down.text).toContain('offline')
+    expect((await call('admin-model', 'detect_model_reasoning', { id: 'ds-chat' })).isError).toBe(true)
+    expect(actions('model:detect').map((a) => a.result)).toEqual(expect.arrayContaining(['success', 'error']))
+  })
+
+  it.each(['set_model_thinking', 'detect_model_reasoning'])('%s: viewer, operator-write and admin-read cannot: not listed, refused with model:write', async (tool) => {
+    for (const name of ['viewer', 'operator-write', 'admin-read']) {
+      expect(await listed(name)).not.toContain(tool)
+      const res = await call(name, tool, { id: 'o-think', thinking: true })
+      expect(res.isError).toBe(true)
+      expect(res.text).toContain('model:write')
+    }
+    expect(await listed('admin-model')).toContain(tool)
+    expect(instances.map((i) => (i as { capabilities?: unknown }).capabilities)).toEqual([undefined, { embedding: true }, undefined, { tools: true }])
+  })
+})
+
 describe('list_routers routingWarnings (ROUT-1112)', () => {
   const SUB = [{ id: 'sub/m1', connectionId: 'c-sub', upstreamModelId: 'm1', contextWindow: 0 }, { id: 'sub/m2', connectionId: 'c-sub', upstreamModelId: 'm2', contextWindow: 0 }]
   const WR = [
