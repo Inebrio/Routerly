@@ -3291,7 +3291,8 @@
         "decisionHint": "Lades de tomme, spores prisen ikke: kaldene får ingen pris.",
         "untracked": "Pris spores ikke",
         "untrackedHint": "Til virtuelle modeller uden offentliggjort pris (for eksempel OmniRoute-aliasser). Ikke det samme som gratis (0).",
-        "untrackedLimits": "Kald til denne model får ingen pris og tæller ikke med i omkostningsgrænser. Grænser for tokens og forespørgsler gælder stadig."
+        "untrackedLimits": "Kald til denne model får ingen pris og tæller ikke med i omkostningsgrænser. Grænser for tokens og forespørgsler gælder stadig.",
+        "subscriptionHint": "En anden pris end 0 gør, at kaldene tæller med i omkostningsgrænser og rangering."
       },
       "tiers": {
         "title": "Avanceret — Prissætningstrin",

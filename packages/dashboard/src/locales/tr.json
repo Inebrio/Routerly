@@ -3291,7 +3291,8 @@
         "decisionHint": "Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
         "untracked": "Fiyat izlenmiyor",
         "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
-        "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."
+        "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder.",
+        "subscriptionHint": "0'dan farklı bir fiyat, çağrıların maliyet limitlerinde ve sıralamada sayılmasını sağlar."
       },
       "tiers": {
         "title": "Gelişmiş — Fiyatlandırma katmanları",

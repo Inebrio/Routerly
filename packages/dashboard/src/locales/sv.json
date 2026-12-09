@@ -3291,7 +3291,8 @@
         "decisionHint": "Lämnas de tomma spåras inte priset: anropen får inget pris.",
         "untracked": "Pris spåras inte",
         "untrackedHint": "För virtuella modeller utan publicerat pris (till exempel OmniRoutes alias). Inte samma sak som gratis (0).",
-        "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande."
+        "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande.",
+        "subscriptionHint": "Ett annat pris än 0 gör att anropen räknas i kostnadsgränser och rangordning."
       },
       "tiers": {
         "title": "Avancerat — Prissättningsnivåer",

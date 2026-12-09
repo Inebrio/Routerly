@@ -3292,7 +3292,8 @@
         "decisionHint": "Se ficarem vazios, o preço não é monitorizado: as suas chamadas não têm preço.",
         "untracked": "Preço não monitorizado",
         "untrackedHint": "Para modelos virtuais sem preço publicado (por exemplo, os aliases do OmniRoute). Não equivale a gratuito (0).",
-        "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de pedidos continuam a aplicar-se."
+        "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de pedidos continuam a aplicar-se.",
+        "subscriptionHint": "Um preço diferente de 0 faz as chamadas contarem nos limites de custo e no ranking."
       },
       "tiers": {
         "title": "Avançado — Escalões de preços",

@@ -98,7 +98,7 @@ Routerly authenticates the request, swaps in your stored subscription token, and
 |  | API-key (`openai`) | Subscription (`openai-oauth`) |
 |--|--|--|
 | Credential | `sk-...` | Codex OAuth token |
-| Cost tracking | per-token | not available (flat subscription) |
+| Cost tracking | per-token | not available (flat subscription): the dashboard shows *Included in the subscription* instead of `$0`. A price other than 0 set on the model makes its calls count in cost limits and ranking |
 | Compatible clients | any | any (token swap is server-side) |
 
 The subscription backend only speaks the Responses API and only streams.

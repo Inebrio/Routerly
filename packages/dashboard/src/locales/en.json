@@ -3291,7 +3291,8 @@
         "decisionHint": "Left empty, the price is not tracked: its calls are not priced.",
         "untracked": "Price not tracked",
         "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
-        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
+        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply.",
+        "subscriptionHint": "A price other than 0 makes the calls count in cost limits and ranking."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
