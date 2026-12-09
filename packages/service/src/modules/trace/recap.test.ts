@@ -277,3 +277,45 @@ describe('buildRecap cost and usage when the price or the usage is not known (RO
     expect(d.costUsd).toBe(0.001)
   })
 })
+
+describe('buildRecap billing (ROUT-1339)', () => {
+  const sub = { billing: 'subscription' }
+  const ok = (extra: Record<string, unknown> = {}) => e('response', 'model:success', { modelId: 'm', totalCostUsd: 0, inputTokens: 1, outputTokens: 1, latencyMs: 1, ...extra })
+  it('marks the request when every call is a subscription call, also without a price', () => {
+    const d = buildRecap([ok(sub), ok({ ...sub, totalCostUsd: null })], 1).details as any
+    expect(d.billing).toBe('subscription')
+    expect(d.costUsd).toBe(0)
+  })
+  it('does not mark a free-priced or paid call', () => {
+    expect((buildRecap([ok()], 1).details as any).billing).toBeUndefined()
+    expect((buildRecap([ok(sub), ok({ totalCostUsd: 0.5 })], 1).details as any)).toMatchObject({ costUsd: 0.5 })
+    expect((buildRecap([ok(sub), ok({ totalCostUsd: 0.5 })], 1).details as any).billing).toBeUndefined()
+  })
+  it('a paid attempt that failed removes the billing', () => {
+    const d = buildRecap([e('response', 'model:error', { modelId: 'paid', error: 'x' }), ok(sub)], 1).details as any
+    expect(d.billing).toBeUndefined()
+    expect(d.costUsd).toBe(0)
+  })
+  it('a subscription call without a price counts 0, whether the request is mixed or a paid attempt failed', () => {
+    const subNull = ok({ ...sub, totalCostUsd: null })
+    const failedPaid = buildRecap([e('response', 'model:error', { modelId: 'paid', error: 'x' }), subNull], 1).details as any
+    expect(failedPaid.billing).toBeUndefined()
+    expect(failedPaid.costUsd).toBe(0)
+    const mixed = buildRecap([ok({ totalCostUsd: 0.5 }), subNull], 1).details as any
+    expect(mixed.billing).toBeUndefined()
+    expect(mixed.costUsd).toBe(0.5)
+    // a paid call without a price still makes the total unknown
+    expect((buildRecap([ok({ totalCostUsd: null }), subNull], 1).details as any).costUsd).toBeNull()
+  })
+  it('a subscription routing call without a price does not make the overhead unknown', () => {
+    const r = (details: Record<string, unknown>) => e('router-response', 'decision:ok', details)
+    const d = buildRecap([r({ ...sub, totalCostUsd: null }), r({ totalCostUsd: 0.25 })], 1).details as any
+    expect(d.overhead.costUsd).toBe(0.25)
+    expect(d.overhead.billing).toBeUndefined()
+  })
+  it('marks the overhead only when all routing calls are subscription', () => {
+    const r = (details: Record<string, unknown>) => e('router-response', 'decision:ok', { totalCostUsd: 0, ...details })
+    expect((buildRecap([r(sub), r(sub)], 1).details as any).overhead.billing).toBe('subscription')
+    expect((buildRecap([r(sub), r({})], 1).details as any).overhead.billing).toBeUndefined()
+  })
+})
