@@ -23,6 +23,8 @@ export const MODEL_EXPORT_FIELDS: Record<keyof ModelInstance, FieldUse> = {
   timeout: 'export', limits: 'export', capabilities: 'export', fieldOverrides: 'export', privacy: 'export', enabled: 'export',
   catalogDefaults: 'export', source: 'export',
   conformance: 'skip', isNew: 'skip', unavailable: 'skip', unavailableBy: 'skip', autoDisabled: 'skip',
+  // Read from the server it runs against: the target installation probes it again (ROUT-1322).
+  detectedDefaults: 'skip',
 };
 
 export const SPEND_GROUP_EXPORT_FIELDS: Record<keyof SpendGroupConfig, FieldUse> = {

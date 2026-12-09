@@ -9,7 +9,10 @@ vi.mock('../config/loader.js', () => ({
   writeConfig: vi.fn(() => Promise.resolve()),
 }));
 
+vi.mock('../provider/ollama-detect.js', () => ({ refreshDetectedReasoning: vi.fn(() => Promise.resolve({ detected: [], unchanged: [], failed: [] })) }));
+
 import { catalogFetcher } from './fetcher.js';
+import { refreshDetectedReasoning } from '../provider/ollama-detect.js';
 import { readConfig } from '../config/loader.js';
 import { runCatalogSync, startCatalogSync } from './sync.js';
 
@@ -32,6 +35,20 @@ describe('automatic catalog sync', () => {
     mockStatus.mockReturnValue([{ ...ok[0]!, error: 'boom' }]);
     await runCatalogSync('1.0.0');
     expect(mockRead).not.toHaveBeenCalled();
+  });
+
+  it('probes the Ollama reasoning of catalog-synced connections, even when the catalog fails (ROUT-1322)', async () => {
+    await runCatalogSync('1.0.0');
+    expect(refreshDetectedReasoning).toHaveBeenCalledWith({ catalogSyncOnly: true });
+    vi.mocked(refreshDetectedReasoning).mockClear();
+    mockGet.mockRejectedValue(new Error('net'));
+    await runCatalogSync('1.0.0');
+    expect(refreshDetectedReasoning).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failing probe does not throw', async () => {
+    vi.mocked(refreshDetectedReasoning).mockRejectedValueOnce(new Error('boom'));
+    await expect(runCatalogSync('1.0.0')).resolves.toBeUndefined();
   });
 
   it('does not throw when get rejects', async () => {

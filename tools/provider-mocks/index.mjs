@@ -278,7 +278,24 @@ function ollamaCloud(req, res, url, body) {
     const inputs = Array.isArray(body?.input) ? body.input : [body?.input];
     return json(res, 200, { model: body?.model, embeddings: inputs.map(() => [0.1, 0.2, 0.3]) });
   }
+  if (req.method === 'POST' && url.pathname === '/api/show') return ollamaShow(req, res, body);
   json(res, 404, { error: 'not found (provider-mock)' });
+}
+
+// Ollama /api/show (ROUT-1322): what the reasoning probe reads. A local Ollama sends no key, so only a key
+// that is there and not a mock key is refused; an unknown model is a 404 like a model not pulled.
+const OLLAMA_SHOW = {
+  'gpt-oss:20b': { capabilities: ['completion', 'tools', 'thinking'], model_info: { 'general.architecture': 'gptoss' }, details: { family: 'gptoss' } },
+  'qwen3:4b': { capabilities: ['completion', 'tools', 'thinking'], model_info: { 'general.architecture': 'qwen3' }, details: { family: 'qwen3' } },
+  'llama3.2': { capabilities: ['completion', 'tools'], model_info: { 'general.architecture': 'llama' }, details: { family: 'llama' } },
+  'old-ollama': { details: { family: 'llama' } },
+};
+function ollamaShow(req, res, body) {
+  const key = bearer(req);
+  if (key && !OPENAI_BODY_MODES.has(mode(key))) return json(res, 401, { error: 'unauthorized' });
+  const show = OLLAMA_SHOW[body?.model];
+  if (!show) return json(res, 404, { error: `model '${body?.model}' not found` });
+  json(res, 200, show);
 }
 
 function vertex(req, res, url, body) {
@@ -601,7 +618,7 @@ export async function startMocks({ port = 0, host = '127.0.0.1' } = {}) {
       if (p.startsWith('/openai/deployments/')) return azure(req, res, url, body);
       if (p.startsWith('/model/')) return bedrock(req, res, url, body);
       if (p.startsWith('/v1beta1/projects/')) return vertex(req, res, url, body);
-      if (p === '/v1/chat/completions' || p === '/api/embed') return ollamaCloud(req, res, url, body);
+      if (p === '/v1/chat/completions' || p === '/api/embed' || p === '/api/show') return ollamaCloud(req, res, url, body);
       json(res, 404, { error: 'unknown provider-mock route' });
     } catch (e) {
       json(res, 500, { error: String(e) });
@@ -628,6 +645,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     '  chatgpt.com openai-web     --endpoint <url>  --api-key mock-ok\n' +
     '  azure / bedrock / vertex   --endpoint <url>  (azure api-key, aws access key id, vertex api key = mock-ok)\n' +
     '  ollama-cloud               --endpoint <url>/v1  --api-key mock-ok\n' +
+    '  ollama (local, no key)     --endpoint <url>/v1  (/api/show: gpt-oss:20b, qwen3:4b, llama3.2, old-ollama)\n' +
     '  anthropic, anthropic-oauth --endpoint <url>     --api-key mock-ok\n' +
     '  openai-oauth               --endpoint <url>     --credentials-json \'{"oauthPlain":"mock-ok.mock.jwt"}\'\n' +
     '  modes: mock-429 mock-403 mock-401 mock-500 mock-503 mock-cut mock-refuse mock-refusal mock-refusal-late\n' +

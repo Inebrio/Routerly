@@ -3,6 +3,7 @@
 import type { OptimizerCallStat, OptimizerConfig } from './optimizers.js';
 import type { CompactorCallStat, CompactorConfig } from './compactor.js';
 import type { RewriteConfig } from './rewrite.js';
+import type { DetectedDefaults, ReasoningDetectSummary, ThinkingLevel } from './reasoning.js';
 import type { LegacySsoConfig } from './sso.js';
 import type { AuxiliaryKind, RequestType } from './usage.js';
 import type { PinReleaseReason } from './inertia.js';
@@ -252,6 +253,8 @@ export interface CatalogSyncSummary {
   skipped: { upstreamModelId: string; reason: 'id_taken' }[];
   /** False when the provider key is missing from the catalog or the catalog is empty. */
   catalogAvailable: boolean;
+  /** Reasoning probe of the connection's Ollama models (ollama/ollama-cloud only). */
+  reasoning?: ReasoningDetectSummary;
 }
 
 /**
@@ -347,6 +350,8 @@ export interface ModelInstance {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** What the upstream server declares about reasoning (Ollama /api/show). Written by the probe only, never by an API write. */
+  detectedDefaults?: DetectedDefaults;
   /** Per-property override of the connection's privacy metadata. */
   privacy?: PrivacyMetadata;
   /** Absent = enabled. A disabled model is never routed to. */
@@ -544,6 +549,8 @@ export interface ModelCapabilities {
   functionCalling?: boolean;
   /** Whether the model supports extended thinking (e.g. claude-3-7-sonnet, claude-opus-4) */
   thinking?: boolean;
+  /** Default reasoning level when the request sets none (ROUT-1044). Set by hand only; checked against `detectedDefaults`. */
+  thinkingLevel?: ThinkingLevel;
   /** Whether the model supports image/vision inputs */
   vision?: boolean;
   /** Whether the model supports JSON-mode output (response_format: json_object) */
@@ -636,6 +643,8 @@ export interface ModelConfig {
   fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   /** Last known catalog values for catalog-trackable fields; used to show defaults in UI */
   catalogDefaults?: CatalogDefaults;
+  /** See ModelInstance.detectedDefaults: the runtime clamp in resolve.ts reads it. */
+  detectedDefaults?: DetectedDefaults;
   /** The instance's own privacy override (round-trips through the model edit forms). */
   privacy?: PrivacyMetadata;
   /** Per property: instance claim if present, else the connection's. Read-only, set by resolveEffectiveModel, never accepted on input. */

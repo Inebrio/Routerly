@@ -9,6 +9,7 @@ import { BedrockAdapter } from '../packages/service/src/modules/provider/bedrock
 import { VertexAdapter } from '../packages/service/src/modules/provider/vertex.js';
 import { OllamaAdapter } from '../packages/service/src/modules/provider/ollama.js';
 import { OllamaEmbeddingProvider } from '../packages/service/src/modules/embeddings/ollama.js';
+import { detectModelReasoning } from '../packages/service/src/modules/provider/ollama-detect.js';
 import { recordProviderQuota, clearProviderQuota } from '../packages/service/src/modules/budget/provider-quota.js';
 import { snapshotLimits } from '../packages/service/src/modules/budget/budget.js';
 import type { ProviderAdapter } from '../packages/service/src/modules/provider/types.js';
@@ -203,6 +204,23 @@ describe('provider mock: Ollama Cloud (ROUT-649)', () => {
     const embedder = new OllamaEmbeddingProvider(`${mocks.url}/v1`, 'mock-ok');
     await expect(embedder.embed(['a'], 'embeddinggemma')).resolves.toMatchObject({ embeddings: [[0.1, 0.2, 0.3]] });
     await expect(new OllamaEmbeddingProvider(`${mocks.url}/v1`).embed(['a'], 'embeddinggemma')).rejects.toThrow('(401)');
+  });
+});
+
+describe('provider mock: Ollama /api/show for the reasoning probe (ROUT-1322)', () => {
+  const conn = (providerId: string, apiKey?: string) => ({ id: 'c', providerId, label: 'o', endpoint: `${mocks.url}/v1`, credentials: apiKey ? { apiKey } : {}, enabled: true }) as never;
+  const inst = (upstreamModelId: string) => ({ id: `o/${upstreamModelId}`, connectionId: 'c', upstreamModelId, contextWindow: 0 });
+
+  it('answers the probe for local Ollama (no key) and ollama-cloud (mock key)', async () => {
+    expect(await detectModelReasoning(inst('gpt-oss:20b'), conn('ollama'))).toMatchObject({ ok: true, detected: { thinking: true, levels: ['low', 'medium', 'high'] } });
+    expect(await detectModelReasoning(inst('qwen3:4b'), conn('ollama-cloud', 'mock-ok'))).toMatchObject({ ok: true, detected: { thinking: true } });
+    expect(await detectModelReasoning(inst('llama3.2'), conn('ollama'))).toMatchObject({ ok: true, detected: { thinking: false } });
+  });
+
+  it('wrong key 401, unknown model 404, old Ollama without capabilities', async () => {
+    expect(await detectModelReasoning(inst('qwen3:4b'), conn('ollama-cloud', 'wrong'))).toEqual({ ok: false, reason: 'unauthorized' });
+    expect(await detectModelReasoning(inst('nope'), conn('ollama'))).toEqual({ ok: false, reason: 'not_found' });
+    expect(await detectModelReasoning(inst('old-ollama'), conn('ollama'))).toEqual({ ok: false, reason: 'bad_response' });
   });
 });
 

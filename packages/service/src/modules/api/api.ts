@@ -30,7 +30,7 @@ import { validatePassthroughModels, validatePassthroughExceptions, normalizeExce
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 import { supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
-import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind } from './capabilities.js';
+import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
 import { z } from 'zod';
@@ -53,6 +53,7 @@ import { deleteInstances, findModelUsages } from './instance-delete.js';
 
 const ORPHAN_MESSAGE = 'The connection of this model no longer exists. The model cannot route: remove it.';
 import { resolveEffectiveModel, defaultUpstreamModelId } from '../provider/resolve.js';
+import { isOllamaProvider, refreshDetectedReasoningInBackground } from '../provider/ollama-detect.js';
 import { sendTestNotification } from '../notifications/sender.js';
 import { validateWebhookUrl } from '../notifications/url-guard.js';
 import { emitEvent } from '../notifications/emitter.js';
@@ -408,7 +409,12 @@ function applyCatalogReset(
     if (body[f] !== undefined) continue;
     // Same rule as the sync: a field the catalog does not carry is removed (contextWindow: 0 = unknown).
     if (f === 'contextWindow') instance.contextWindow = defaults[f] ?? 0;
-    else if (f === 'capabilities') { if (defaults[f] === undefined) delete instance.capabilities; else instance.capabilities = defaults[f]; }
+    else if (f === 'capabilities') {
+      // The catalog never carries the default reasoning level: kept, as the sync keeps it (ROUT-1322).
+      const level = instance.capabilities?.thinkingLevel;
+      const caps = level ? { ...defaults[f], thinkingLevel: level } : defaults[f];
+      if (caps === undefined) delete instance.capabilities; else instance.capabilities = caps;
+    }
     else {
       const cost = { ...instance.cost } as Record<string, unknown>;
       if (defaults[f] === undefined) delete cost[f];
@@ -1359,6 +1365,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     await writeConfig('instances', instances);
     void emitEvent('config.model_added', 'info', { modelId: instance.id, provider: req.body.provider }, { log: req.log });
     audit(req, 'model:create', 'success', { id: instance.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    // The 201 does not wait for Ollama (up to 5 s when it is down). No detection exists yet, so a create is never refused.
+    if (isOllamaProvider(req.body.provider)) refreshDetectedReasoningInBackground({ modelIds: [instance.id] }, req.log);
 
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
@@ -1467,6 +1475,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       upstreamId: req.body.upstreamModelId || existing.upstreamModelId, provider, create: false,
     });
     if ('error' in kindRes) return reply.status(400).send(kindRes.error);
+    // The detection is about this connection and upstream model: a rebind makes it unknown until the new probe.
+    const sameTarget = (!req.body.connectionId || req.body.connectionId === existing.connectionId)
+      && (!req.body.upstreamModelId || req.body.upstreamModelId === existing.upstreamModelId);
+    const reasoningErr = reasoningRefusal(kindRes.capabilities, existing.capabilities, sameTarget ? existing.detectedDefaults : undefined);
+    if (reasoningErr) return reply.status(400).send(reasoningErr);
     const badToken = oauthTokenWhitespaceBody(provider, { apiKey: req.body.apiKey }, () => 'apiKey');
     if (badToken) return reply.status(400).send(badToken);
 
@@ -1583,6 +1596,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       ...(existing.unavailable !== undefined ? { unavailable: existing.unavailable } : {}),
       ...(existing.autoDisabled !== undefined ? { autoDisabled: existing.autoDisabled } : {}),
     };
+    // Written by the probe only: kept while the model stays on the same server and upstream id, else probed again.
+    const rebound = connectionId !== existing.connectionId || instance.upstreamModelId !== existing.upstreamModelId;
+    if (existing.detectedDefaults !== undefined && !rebound) instance.detectedDefaults = existing.detectedDefaults;
     applyCatalogReset(instance, existing, overrides, req.body);
     instances[index] = instance;
     await writeConfig('instances', instances);
@@ -1621,6 +1637,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     }
 
     audit(req, 'model:update', 'success', { id: req.params.id, ...(kindRes.kind ? { kind: kindRes.kind } : {}) });
+    if (rebound && isOllamaProvider(provider)) refreshDetectedReasoningInBackground({ modelIds: [newId] }, req.log);
     const boundConnection = connections.find(c => c.id === connectionId)!;
     const effective = resolveEffectiveModel(instance, boundConnection);
     // A new kind on a model in use is saved, and the routers, profiles and experiments that use it are named (ROUT-1106).

@@ -271,3 +271,5 @@ export type { CacheTokenFields, CacheTotals } from './types/cache-usage.js';
 // The one precedence of the AI routing policy, read by the dashboard editor too (ROUT-1120)
 export { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS } from './llm-routing-models.js';
 export type { LlmRoutingModels } from './llm-routing-models.js';
+export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError } from './types/reasoning.js';
+export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary } from './types/reasoning.js';

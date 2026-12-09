@@ -216,7 +216,8 @@ describe('cache bench --dry-run against the whole server and the provider mock',
     const stopped = await run(['--steps', 'one-model-off', '--mock-url', mocks.url], { ROUTERLY_BENCH_USAGE_TOKEN: tokens.bench! }).then(() => '', (e: Error) => e.message)
     expect(stopped).toMatch(/403: Required permission: report:read/)
     expect(stopped).not.toContain(tokens.bench)
-    expect(mocks.requests).toHaveLength(0)
+    // Creating the ollama-cloud model runs the reasoning probe (ROUT-1322): /api/show is not a session call.
+    expect((mocks.requests as { path: string }[]).filter((r) => r.path !== '/api/show')).toHaveLength(0)
     expect(await leftBehind()).toEqual([])
     await mocks.close()
   }, 60_000)
