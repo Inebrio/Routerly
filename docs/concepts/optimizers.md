@@ -215,9 +215,10 @@ the CLI and the dashboard report the reason (`runtimeReason` and
 a download. The refusal is `{ "error": "optimizer_runtime_unavailable", "message": ... }`.
 "Usable" means the package is installed **and** its native backend
 (`onnxruntime-node`) loads: that backend ships glibc-only binaries, so on musl
-hosts, including the official Alpine-based Docker image, llmlingua-2 is
-reported unavailable and the step never runs. Run the service on a glibc host
-to use it.
+hosts llmlingua-2 is reported unavailable and the step never runs. The official
+Docker image is built on a glibc base (`node:25-slim`), so it works there out
+of the box; on a musl host (for example your own Alpine image) run the service
+on a glibc host to use it.
 
 ---
 
