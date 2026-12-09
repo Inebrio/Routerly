@@ -2095,6 +2095,16 @@ describe('SettingsPage', () => {
     expect(screen.getByText('About')).toBeTruthy();
   });
 
+  it('shows the Export and import tab only with a configuration permission', () => {
+    for (const [granted, shown] of [['config:export', true], ['config:import', true], ['config:secrets', false], ['settings:read', false]] as const) {
+      mockCan = (p: string) => p === granted;
+      renderPage();
+      expect(screen.queryByRole('tab', { name: 'Export and import' }) !== null).toBe(shown);
+      cleanup();
+    }
+    mockCan = () => true;
+  });
+
   it('renders the Outlet content for the active tab', () => {
     renderPage('/settings/general');
     expect(screen.getByTestId('general-outlet')).toBeTruthy();

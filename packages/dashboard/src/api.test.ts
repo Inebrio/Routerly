@@ -1635,7 +1635,7 @@ it('omits optional filters and sends empty or explicit optimizer and resilience 
 // ── Configuration export and import (ROUT-1311) ───────────────────────────────
 
 describe('configuration export and import', () => {
-  const lastCall = () => vi.mocked(fetch).mock.calls.at(-1)! as unknown as [string, RequestInit];
+  const lastCall = () => vi.mocked(fetch).mock.calls[vi.mocked(fetch).mock.calls.length - 1]! as unknown as [string, RequestInit];
 
   it('posts the export request, the preview and the import', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockRes(200, {})));
