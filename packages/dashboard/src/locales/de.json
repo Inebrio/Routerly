@@ -754,6 +754,7 @@
         "score": "Bewertung",
         "confidence": "Konfidenz",
         "comparedPrice": "Verglichener Preis",
+        "priceWindow": "Tageszeitpreis",
         "priceFrom": "Herkunft des Preises",
         "fromQuotaCost": "äquivalente Kosten der Verbindung",
         "fromModel": "Preis des Modells",

@@ -754,6 +754,7 @@
         "score": "Scor",
         "confidence": "Încredere",
         "comparedPrice": "Preț comparat",
+        "priceWindow": "Preț în funcție de oră",
         "priceFrom": "Sursa prețului",
         "fromQuotaCost": "costul echivalent al conexiunii",
         "fromModel": "prețul modelului",

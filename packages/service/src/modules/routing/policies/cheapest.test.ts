@@ -122,3 +122,43 @@ describe('cheapestPolicy', () => {
     expect(result.routing.map(r => r.point)).toEqual([0.5, 0.5])
   })
 })
+
+describe('cheapestPolicy with time-of-day windows and tiers (ROUT-1323)', () => {
+  // DeepSeek-like: full price avg 2.64, off-peak window (16:30-00:30 UTC) at half price, avg 1.32.
+  const deepseek: ModelConfig = {
+    ...makeModel('deepseek-v4-pro', 1.76, 3.52),
+    cost: {
+      inputPerMillion: 1.76, outputPerMillion: 3.52,
+      pricingSchedule: [{ label: 'off-peak', from: '16:30', to: '00:30', timezone: 'UTC', inputPerMillion: 0.88, outputPerMillion: 1.76 }],
+    },
+  } as ModelConfig
+  // Haiku-like: avg 1.0, above 100k input tokens avg 1.5.
+  const haiku: ModelConfig = {
+    ...makeModel('claude-haiku-5-5', 0.5, 1.5),
+    cost: { inputPerMillion: 0.5, outputPerMillion: 1.5, pricingTiers: [{ metric: 'context_tokens', above: 100_000, inputPerMillion: 1, outputPerMillion: 2 }] },
+  } as ModelConfig
+  const offPeak = new Date('2026-12-09T18:00:00Z')
+  const peak = new Date('2026-12-09T10:00:00Z')
+  const long = { model: 'auto', messages: [{ role: 'user', content: 'x'.repeat(600_000) }] } // ~150k tokens
+  const short = { model: 'auto', messages: [{ role: 'user', content: 'hi' }] }
+  const rank = async (request: object, at: Date) => {
+    const out = await cheapestPolicy({ request, candidates: [{ model: haiku }, { model: deepseek }], at } as PolicyInput)
+    return { order: [...out.routing].sort((a, b) => b.point - a.point).map(r => r.model), out }
+  }
+
+  it('short request: the cheaper base model leads in every window', async () => {
+    expect((await rank(short, offPeak)).order[0]).toBe('claude-haiku-5-5')
+    expect((await rank(short, peak)).order[0]).toBe('claude-haiku-5-5')
+  })
+
+  it('long request: off-peak DeepSeek leads Haiku above its tier, at full price it falls behind', async () => {
+    const off = await rank(long, offPeak)
+    expect(off.order).toEqual(['deepseek-v4-pro', 'claude-haiku-5-5'])
+    const ds = off.out.routing.find(r => r.model === 'deepseek-v4-pro')!
+    expect(ds.detail).toEqual({ pricePerMillion: 1.32, priceWindow: 'off-peak' })
+    expect(off.out.routing.find(r => r.model === 'claude-haiku-5-5')!.detail).toEqual({ pricePerMillion: 1.5 })
+    const full = await rank(long, peak)
+    expect(full.order).toEqual(['claude-haiku-5-5', 'deepseek-v4-pro'])
+    expect(full.out.routing.find(r => r.model === 'deepseek-v4-pro')!.detail).toEqual({ pricePerMillion: 2.64 })
+  })
+})

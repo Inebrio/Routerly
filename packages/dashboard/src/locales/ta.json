@@ -754,6 +754,7 @@
         "score": "மதிப்பெண்",
         "confidence": "நம்பிக்கை",
         "comparedPrice": "ஒப்பிட்ட விலை",
+        "priceWindow": "நேர அடிப்படையிலான விலை",
         "priceFrom": "விலையின் மூலம்",
         "fromQuotaCost": "இணைப்பின் சமமான செலவு",
         "fromModel": "மாதிரியின் விலை",

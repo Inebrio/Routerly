@@ -754,6 +754,7 @@
         "score": "Poäng",
         "confidence": "Konfidens",
         "comparedPrice": "Jämfört pris",
+        "priceWindow": "Pris efter tid på dygnet",
         "priceFrom": "Priskälla",
         "fromQuotaCost": "anslutningens motsvarande kostnad",
         "fromModel": "modellens pris",

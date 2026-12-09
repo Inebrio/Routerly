@@ -754,6 +754,7 @@
         "score": "Bal",
         "confidence": "Etibarlılıq",
         "comparedPrice": "Müqayisə edilən qiymət",
+        "priceWindow": "Günün vaxtına görə qiymət",
         "priceFrom": "Qiymətin mənbəyi",
         "fromQuotaCost": "bağlantının ekvivalent dəyəri",
         "fromModel": "modelin qiyməti",

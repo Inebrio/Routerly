@@ -754,6 +754,7 @@
         "score": "ניקוד",
         "confidence": "רמת ודאות",
         "comparedPrice": "המחיר שהושווה",
+        "priceWindow": "מחיר לפי שעה ביום",
         "priceFrom": "מקור המחיר",
         "fromQuotaCost": "העלות השקולה של החיבור",
         "fromModel": "מחיר המודל",

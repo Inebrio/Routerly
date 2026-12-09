@@ -172,6 +172,8 @@ export async function scoreCandidates(
   loop?: LoopPin,
   auxiliaryOverride?: AuxiliaryKind,
 ): Promise<ScoringResult> {
+  // One instant for the whole ranking (ROUT-1323): a request never changes price window halfway.
+  const at = new Date();
   const enabledPolicies = profile.policies.filter(p => p.enabled);
   const auxiliary = auxiliaryOverride ?? (traceId ? getTraceAuxiliary(traceId) : undefined);
   // The router's rule for accessory requests (ROUT-1221): no model decides, the router's preferred models serve first.
@@ -289,7 +291,7 @@ export async function scoreCandidates(
   if (promotionGuardApplies(router, request.model)) {
     // A requested model that is switched off still sets the ceiling, or switching it off would open the promotion.
     const pool = missingModelIds.length > 0 ? await listEffectiveModelsIncludingDisabled() : allModels;
-    const guard = applyPromotionGuard(request.model, routerChatModels(router, pool), candidates);
+    const guard = applyPromotionGuard(request.model, routerChatModels(router, pool), candidates, at);
     candidates = guard.candidates;
     if (guard.trace) {
       guardTraceEntry = te('router-request', 'router:promotion-guard', { ...guard.trace });
@@ -639,7 +641,7 @@ export async function scoreCandidates(
         return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
-        const out = await fn({ request, candidates: validCandidates, config, compactorActive, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(type === 'llm' && inertiaPolicyEntry ? { inertia: { config: inertiaPolicyEntry.config } } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
+        const out = await fn({ request, candidates: validCandidates, config, compactorActive, at, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(type === 'llm' && inertiaPolicyEntry ? { inertia: { config: inertiaPolicyEntry.config } } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
         return { type, weight, routing: out.routing, excludes: out.excludes ?? [], ...(out.excludedUntil ? { excludedUntil: out.excludedUntil } : {}), yielding: out.yieldingExcludes === true, unscored: out.unscored ?? [], demotes: out.demotes ?? [], failed: false, error: undefined as string | undefined };
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : String(err);

@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confidence",
         "comparedPrice": "Price compared",
+        "priceWindow": "Time-of-day price",
         "priceFrom": "Price from",
         "fromQuotaCost": "equivalent cost of the connection",
         "fromModel": "model price",

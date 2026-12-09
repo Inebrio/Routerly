@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Betrouwbaarheid",
         "comparedPrice": "Vergeleken prijs",
+        "priceWindow": "Prijs per tijdvak",
         "priceFrom": "Herkomst van de prijs",
         "fromQuotaCost": "equivalente kosten van de verbinding",
         "fromModel": "prijs van het model",

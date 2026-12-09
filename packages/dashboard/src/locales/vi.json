@@ -754,6 +754,7 @@
         "score": "Điểm số",
         "confidence": "Độ tin cậy",
         "comparedPrice": "Giá đem so sánh",
+        "priceWindow": "Giá theo khung giờ",
         "priceFrom": "Nguồn giá",
         "fromQuotaCost": "chi phí quy đổi của kết nối",
         "fromModel": "giá của mô hình",

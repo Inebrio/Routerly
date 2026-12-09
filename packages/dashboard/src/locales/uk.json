@@ -754,6 +754,7 @@
         "score": "Оцінка",
         "confidence": "Впевненість",
         "comparedPrice": "Порівнювана ціна",
+        "priceWindow": "Ціна за часом доби",
         "priceFrom": "Джерело ціни",
         "fromQuotaCost": "еквівалентна вартість підключення",
         "fromModel": "ціна моделі",

@@ -754,6 +754,7 @@
         "score": "Skor",
         "confidence": "Keyakinan",
         "comparedPrice": "Harga yang dibandingkan",
+        "priceWindow": "Harga menurut waktu",
         "priceFrom": "Asal harga",
         "fromQuotaCost": "biaya setara koneksi",
         "fromModel": "harga model",

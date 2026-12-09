@@ -104,4 +104,13 @@ describe('quotaReservePolicy', () => {
     await run(false, undefined, [{ model: model('a', 'cq') }, { model: model('b', 'cq') }])
     expect(mockWindows).toHaveBeenCalledTimes(1)
   })
+
+  it('ROUT-1323: the pay-per-use price is the one of the window active at the request start', async () => {
+    byConn({ cq: [win('unified-7d', 10)] })
+    const windowed = { id: 'p', name: 'p', provider: 'openai', endpoint: 'x', connectionId: 'cp', cost: { inputPerMillion: 10, outputPerMillion: 30, pricingSchedule: [{ from: '00:00', to: '12:00', timezone: 'UTC', inputPerMillion: 5, outputPerMillion: 15 }] } } as never
+    vi.mocked(readConfig as (k: string) => Promise<any>).mockResolvedValue([{ id: 'r' }])
+    const at = (iso: string) => quotaReservePolicy({ request: {} as never, candidates: [{ model: model('q', 'cq', [0, 0]) }, { model: windowed }], routerId: 'r', at: new Date(iso) } as PolicyInput)
+    expect((await at('2026-12-09T06:00:00Z')).routing[0]).toMatchObject({ payPerUseCostPerMillion: 10 })
+    expect((await at('2026-12-09T18:00:00Z')).routing[0]).toMatchObject({ payPerUseCostPerMillion: 20 })
+  })
 })

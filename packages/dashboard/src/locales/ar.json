@@ -754,6 +754,7 @@
         "score": "النتيجة",
         "confidence": "درجة الثقة",
         "comparedPrice": "السعر المقارَن",
+        "priceWindow": "سعر حسب وقت اليوم",
         "priceFrom": "مصدر السعر",
         "fromQuotaCost": "التكلفة المكافئة للاتصال",
         "fromModel": "سعر النموذج",

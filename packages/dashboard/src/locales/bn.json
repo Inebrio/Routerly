@@ -754,6 +754,7 @@
         "score": "স্কোর",
         "confidence": "আত্মবিশ্বাস",
         "comparedPrice": "তুলনা করা মূল্য",
+        "priceWindow": "দিনের সময় অনুযায়ী মূল্য",
         "priceFrom": "মূল্যের উৎস",
         "fromQuotaCost": "সংযোগের সমতুল্য খরচ",
         "fromModel": "মডেলের মূল্য",
