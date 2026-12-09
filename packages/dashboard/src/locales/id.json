@@ -804,6 +804,7 @@
         "demoted": "dipindahkan ke posisi terakhir",
         "priority": "Router prioritas",
         "sourceHeader": "Header penyedia",
+        "sourceProvider": "Penyedia",
         "lastResortTitle": "Model berbasis kuota di urutan terakhir",
         "lastResortBy": "Memakai kuota: {{reason}}",
         "lastResortLabel": "model berbasis kuota di urutan terakhir",

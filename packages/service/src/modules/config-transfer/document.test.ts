@@ -23,7 +23,7 @@ const state = (): ExportState => ({
     { id: 'p1', kind: 'routing', label: 'Mine', version: 3, builtin: false, policies: [], selector: 'x', fallbackStrategy: 'y' },
   ] as any,
   routers: [
-    { id: 'r1', name: 'One', tokens: [{ id: 't1', token: 'sk-rt-r1-KNOWN', tokenSnippet: 'sk-…', createdAt: '2026', lastUsedAt: '2026', labels: ['a'] }], members: [{ userId: 'u' }], playgroundPresets: [], routingWarnings: [], effectiveRouting: {}, revision: 'x' },
+    { id: 'r1', name: 'One', tokens: [{ id: 't1', token: 'sk-rt-r1-KNOWN', tokenSnippet: 'sk-…', createdAt: '2026', lastUsedAt: '2026', labels: ['a'], userId: 'u' }], members: [{ userId: 'u' }], playgroundPresets: [], routingWarnings: [], effectiveRouting: {}, revision: 'x' },
     { id: 'r2', name: 'Two', tokens: [{ id: 't2', token: 'sk-rt-r2-KNOWN', createdAt: '2026' }], members: [] },
   ] as any,
   experiments: [
@@ -114,5 +114,12 @@ describe('secret payload', () => {
   it('secrets only of the selected sections', () => {
     const p = buildSecretPayload(state(), ['routers'], { tokens: true, credentials: true }, all)
     expect(Object.keys(p)).toEqual(['routerTokens'])
+  })
+
+  it('carry no user of a token, secrets included (ROUT-1359)', () => {
+    const p = buildSecretPayload(state(), ['routers'], { tokens: true, credentials: false }, all)
+    expect(JSON.stringify(p)).toContain('sk-rt-r1-KNOWN')
+    expect(JSON.stringify(p)).not.toContain('userId')
+    expect(JSON.stringify(buildSections(state(), CONFIG_EXPORT_SECTIONS, all))).not.toContain('userId')
   })
 })

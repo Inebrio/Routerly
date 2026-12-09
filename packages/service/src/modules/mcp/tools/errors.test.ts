@@ -62,6 +62,11 @@ describe('list_requests: reasoning fields (ROUT-1330)', () => {
     expect(full).toMatchObject({ ttftMs: 100, answerTtftMs: 3000, reasoningTokens: 30, reasoningTokensSource: 'estimate' })
     expect(old).toMatchObject({ ttftMs: 100, answerTtftMs: null, reasoningTokens: null, reasoningTokensSource: null })
   })
+  it('shows the user of the token, and no field for a call without one (ROUT-1359)', async () => {
+    const [assigned, none] = await list([{ ...rec, tokenId: 't1', userId: 'dev' }, { ...rec, id: 'r2' }])
+    expect(assigned).toMatchObject({ tokenId: 't1', userId: 'dev' })
+    expect(none).not.toHaveProperty('userId')
+  })
   it('a token without report:read is refused (list_requests and get_call)', async () => {
     const { getCallTool } = await import('./read.js')
     const noReport = mcpAuthContext({ permissions: ['router:read'] as never })

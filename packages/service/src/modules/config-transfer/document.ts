@@ -65,6 +65,7 @@ export const TOKEN_EXPORT_FIELDS: Record<keyof RouterToken, FieldUse> = {
   id: 'export', token: 'export', tokenSnippet: 'export', createdAt: 'export', expiresAt: 'export', models: 'export',
   labels: 'export', scopes: 'export', tags: 'export',
   lastUsedAt: 'skip', revision: 'skip',
+  userId: 'skip', // accounts do not travel between installations
 };
 
 /**

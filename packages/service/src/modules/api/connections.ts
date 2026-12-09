@@ -28,6 +28,7 @@ import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { forgetConnectionLimits } from '../resilience/limits-file.js';
+import { forgetProviderRead } from '../budget/provider-quota.js';
 import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { connectionPause } from '../resilience/pause.js';
 import {
@@ -384,6 +385,13 @@ export const connectionQuotaSchema = z.object({
   alertAt: z.array(z.number().int().min(1).max(100)).max(10).superRefine((list, ctx) => {
     list.forEach((v, i) => { if (list.indexOf(v) !== i) ctx.addIssue({ code: 'custom', path: [i], message: `${v} is already in the list` }); });
   }).transform(list => [...list].sort((a, b) => a - b)).optional(), // stored ascending: one order on every surface (ROUT-1091)
+  // Provider read of the account's quota (ROUT-1362). Off unless `enabled` is true.
+  provider: z.object({
+    enabled: z.boolean().optional(),
+    intervalSec: z.number().int().min(30).max(3600).optional(),
+    maxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
+    historyHours: z.number().int().min(1).max(744).optional(),
+  }).strict().optional(),
 });
 
 const usdPerMillion = z.number().finite().min(0);
@@ -638,9 +646,15 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete updated.quota;
     if (parsed.data.quotaBased === null) delete updated.quotaBased;
     if (parsed.data.quotaCost === null) delete updated.quotaCost;
-    const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
+    const before = connections[index]!;
+    const catalogSyncTurnedOn = updated.catalogSync === true && before.catalogSync !== true;
+    // Another account or endpoint: what was read there says nothing about this one (ROUT-1362).
+    const accountChanged = updated.providerId !== before.providerId
+      || (updated.endpoint || '') !== (before.endpoint || '')
+      || JSON.stringify(updated.credentials) !== JSON.stringify(before.credentials);
     connections[index] = updated;
     await writeConfig('connections', connections);
+    if (accountChanged) forgetProviderRead(updated.id);
     if (input?.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));

@@ -132,7 +132,7 @@ export interface QuotaCost {
   outputPerMillion: number;
 }
 
-/** Where a quota value comes from, in order of preference. `provider` (a read endpoint) is not implemented: see docs/reference/quota-sources.md. */
+/** Where a quota value comes from, in order of preference. `provider` is a read of the provider's own endpoint: see docs/reference/quota-sources.md. */
 export type QuotaOrigin = 'provider' | 'header' | 'declared' | 'measured';
 
 /** Kind of a quota window; derived from its key, see `quotaWindowKind`. */
@@ -201,6 +201,33 @@ export interface ConnectionQuota {
    * `budget.quota_exhausted` and `budget.quota_reset` follow too (ROUT-1294). Absent or empty = no alert from the connection.
    */
   alertAt?: number[];
+  /** Read the account's quota from the provider's own endpoint, on a timer (ROUT-1362). Absent or `enabled` not true = off. */
+  provider?: ProviderQuotaReadConfig;
+}
+
+export interface ProviderQuotaReadConfig {
+  enabled?: boolean;
+  /** Seconds between two reads of the connection, 30-3600. Absent = 60. */
+  intervalSec?: number;
+  /** Seconds a read stays valid (never past the window's reset). Absent = 3 x the interval, at least 180. */
+  maxAgeSec?: number;
+  /** Hours of samples kept per window, 1-744. Absent = 168. */
+  historyHours?: number;
+}
+
+/** Why the last provider read failed. A fixed list: the provider's own text is never kept. */
+export type ProviderReadError = 'auth' | 'timeout' | 'network' | 'invalid_response' | 'rate_limited';
+
+/** `unsupported` = no reader for this connection; `stale` = the last value expired; `unavailable` = never read. */
+export type ProviderReadState = 'disabled' | 'unsupported' | 'ok' | 'stale' | 'unavailable';
+
+/** State of the provider read of one connection. */
+export interface ProviderReadStatus {
+  state: ProviderReadState;
+  /** Last successful read (ISO). */
+  lastReadAt: string | null;
+  nextReadAt: string | null;
+  errorCategory: ProviderReadError | null;
 }
 
 /** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */
@@ -1560,6 +1587,8 @@ export interface RouterToken {
   scopes?: string[];
   /** Arbitrary key-value metadata attached to this token, forwarded to usage records */
   tags?: Record<string, string>;
+  /** Account of this installation (local or SSO) the token is assigned to; absent = not assigned (ROUT-1359). */
+  userId?: string;
 }
 
 /** A saved prompt preset for the playground (#99). */
@@ -2713,6 +2742,8 @@ export interface UsageRecord {
    * that was presented, never from the payload.
    */
   tokenId?: string;
+  /** User of the token at call time (`RouterToken.userId`); absent when the token had none, never inferred. */
+  userId?: string;
   /** Session identifier — groups related calls for cost attribution */
   sessionId?: string;
   /** Arbitrary key-value tags — for cost attribution and filtering */

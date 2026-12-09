@@ -211,6 +211,7 @@ export async function trackUsage(params: TrackUsageParams): Promise<void> {
     ...(model ? { modelResolved: true as const } : {}),
     ...(params.endUserId ? { endUserId: params.endUserId } : {}),
     ...(params.token?.id ? { tokenId: params.token.id } : {}),
+    ...(params.token?.userId ? { userId: params.token.userId } : {}),
     ...(params.sessionId ? { sessionId: params.sessionId } : {}),
     ...(params.tags ? { tags: params.tags } : {}),
     ...(params.guardrailTriggered ? { guardrailTriggered: params.guardrailTriggered } : {}),

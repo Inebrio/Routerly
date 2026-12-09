@@ -2,7 +2,8 @@ import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:f
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelConfig } from '@routerly/shared';
 import { CONFIG_PATHS } from '../../lib/paths.js';
-import { clearProviderQuota, getProviderQuota, recordProviderQuota } from '../budget/provider-quota.js';
+import { clearProviderQuota, getProviderQuota, getProviderRead, quotaSamples, recordProviderQuota, recordProviderRead } from '../budget/provider-quota.js';
+import { defaultQuotaSources, resolveQuotaWindow } from '../budget/quota-source.js';
 import { filterAvailable } from './filter.js';
 import { forgetConnectionLimits, saveProviderLimits, startLimitsFile, stopLimitsFile } from './limits-file.js';
 import { InMemoryResilienceStore } from './store.js';
@@ -156,6 +157,69 @@ describe('provider limits file (ROUT-1092)', () => {
     await forgetConnectionLimits(store, 'acct-1', ['m1']);
     expect(store.snapshot().entries).toEqual([]);
     expect(getProviderQuota('acct-1').size).toBe(0);
+    expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
+  });
+});
+
+describe('provider reads in the limits file (ROUT-1362)', () => {
+  const quota = { provider: { enabled: true, maxAgeSec: 600 } };
+  const week = (used: number, resetsAt: number) => ({ window: 'unified-7d', unit: 'percent' as const, limit: 100, used, resetsAt: new Date(resetsAt).toISOString() });
+  const resolve = () => resolveQuotaWindow(defaultQuotaSources(), { connectionId: 'acct-1', quota }, 'unified-7d', new Date());
+
+  it('a read and its series survive a restart with the original times; an expired one does not answer', async () => {
+    startLimitsFile(new InMemoryResilienceStore());
+    const now = Date.now();
+    const resetAt = now + HOUR;
+    recordProviderRead('acct-1', [week(40, resetAt)], 168, now - 400_000);
+    recordProviderRead('acct-1', [week(41, resetAt), { window: 'requests', unit: 'requests', limit: 10, used: 1 }], 168, now - 60_000);
+
+    await restart();
+    expect(getProviderRead('acct-1')!.readAt).toBe(now - 60_000);
+    expect(quotaSamples('acct-1', 'unified-7d')).toEqual([{ at: now - 400_000, used: 40, resetsAt: resetAt }, { at: now - 60_000, used: 41, resetsAt: resetAt }]);
+    expect(quotaSamples('acct-1', 'requests')).toEqual([{ at: now - 60_000, used: 1 }]);
+    expect(resolve()).toMatchObject({ origin: 'provider', used: 41, readAt: new Date(now - 60_000).toISOString() });
+
+    clearProviderQuota();
+    recordProviderRead('acct-1', [week(42, resetAt)], 168, now - 700_000);
+    await restart();
+    expect(getProviderRead('acct-1')).toBeDefined();
+    expect(resolve()).toBeNull();
+  });
+
+  it('the file holds only numbers, window keys and times', async () => {
+    startLimitsFile(new InMemoryResilienceStore());
+    recordProviderRead('acct-1', [{ ...week(40, Date.now() + HOUR), token: 'sk-ant-oat-SECRET' } as never]);
+    await saveProviderLimits();
+    const text = readFileSync(FILE, 'utf-8');
+    expect(text).not.toMatch(/secret|sk-ant|token/i);
+    expect(Object.keys(JSON.parse(text))).toEqual(['version', 'readings', 'pauses', 'provider']);
+  });
+
+  it('a damaged provider section, or damaged rows of it, are left out and the rest is loaded', () => {
+    const now = Date.now();
+    const row = { unit: 'percent', limit: 100, used: 40 };
+    writeFileSync(FILE, JSON.stringify({
+      version: 1, pauses: [], readings: { 'acct-1': { 'unified-5h': { ...row, resetsAt: now + HOUR, readAt: 5 } } },
+      provider: {
+        'acct-1': { readAt: now, windows: { 'unified-7d': row, bad: { ...row, used: 'x' }, worse: null }, history: { 'unified-7d': [[now, 40, null], ['x', 1, null], null], gone: 'no' } },
+        'acct-2': { readAt: 'yesterday', windows: { 'unified-7d': row } },
+        'acct-3': null,
+      },
+    }));
+    startLimitsFile(new InMemoryResilienceStore());
+    expect([...getProviderRead('acct-1')!.windows.keys()]).toEqual(['unified-7d']);
+    expect(quotaSamples('acct-1', 'unified-7d')).toEqual([{ at: now, used: 40 }]);
+    expect(getProviderRead('acct-2')).toBeUndefined();
+    expect(getProviderRead('acct-3')).toBeUndefined();
+    expect(getProviderQuota('acct-1').size).toBe(1);
+  });
+
+  it('a deleted connection loses its read, also on disk', async () => {
+    const store = new InMemoryResilienceStore();
+    startLimitsFile(store);
+    recordProviderRead('acct-1', [week(40, Date.now() + HOUR)]);
+    await forgetConnectionLimits(store, 'acct-1', []);
+    expect(getProviderRead('acct-1')).toBeUndefined();
     expect(readFileSync(FILE, 'utf-8')).not.toContain('acct-1');
   });
 });

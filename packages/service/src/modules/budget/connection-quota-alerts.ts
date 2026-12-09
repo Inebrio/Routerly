@@ -1,4 +1,4 @@
-import type { ModelConfig, NotificationSeverity, ResilienceFault } from '@routerly/shared';
+import type { ConnectionQuota, ModelConfig, NotificationSeverity, ResilienceFault } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { emitEvent } from '../notifications/emitter.js';
 import type { ProviderQuota } from './provider-quota.js';
@@ -6,11 +6,13 @@ import type { ProviderQuota } from './provider-quota.js';
 /**
  * Quota alerts of a connection (ROUT-1294): the single owner of `budget.quota_threshold_reached`,
  * `budget.quota_exhausted` and `budget.quota_reset` raised by a connection's subscription windows,
- * at the thresholds the operator set in `quota.alertAt`. Absent or empty, or `quota.header: false` = no event from the connection.
+ * at the thresholds the operator set in `quota.alertAt`. Absent or empty = no event from the connection.
  * Model limits keep their own alerts (`checkModelQuotaAlerts`, reverse-proxy/execute.ts).
  *
- * Fed by the two places that see the provider's quota: `recordProviderQuota` (every reading, every lane)
- * and `recordFault` (a pause the provider declared). Only the subscription windows in percent
+ * Fed by the places that see the provider's quota: `recordProviderQuota` (limit headers, every lane; off with
+ * `quota.header: false`), `recordProviderRead` (the provider's endpoint, on with `quota.provider.enabled`,
+ * ROUT-1362) and `recordFault` (a pause the provider declared). Both readings feed the same window: the previous
+ * one is the latest of the sources that are on, and a reading of an older period than that is ignored. Only the subscription windows in percent
  * (`unified-5h`, `unified-7d`, `unified-7d_<family>`): per-minute API limits refill all the time.
  *
  * - Threshold: a reading crosses s when start < s <= now, start being the previous reading of the same
@@ -24,7 +26,7 @@ import type { ProviderQuota } from './provider-quota.js';
  */
 
 /** Two resets closer than this are the same period: the provider's reset moves by a few seconds between answers. */
-const SAME_PERIOD_MS = 60_000;
+export const SAME_PERIOD_MS = 60_000;
 /** Longest delay a timer takes; a farther reset is announced by the first reading of the next period. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
@@ -55,14 +57,28 @@ function enqueue(task: () => Promise<void>): void {
 
 interface Target { connectionId: string; connectionLabel: string; providerId: string; alertAt: number[] }
 
+export type QuotaFeed = 'header' | 'provider';
+
+/** The sources of the connection's windows the operator has on. */
+const feedsOf = (quota: ConnectionQuota | undefined): Record<QuotaFeed, boolean> =>
+  ({ header: quota?.header !== false, provider: quota?.provider?.enabled === true });
+
 /**
- * The connection with its thresholds, sorted; undefined when it has none (nothing to announce) or when the
- * operator turned the limit headers off (`quota.header: false`): the windows are not read, so nothing alerts.
+ * The connection with its thresholds, sorted; undefined when it has none (nothing to announce) or when no
+ * source is on: the windows are not read, so nothing alerts.
  */
 async function target(connectionId: string): Promise<Target | undefined> {
   const c = (await readConfig('connections')).find(x => x.id === connectionId);
   const alertAt = [...(c?.quota?.alertAt ?? [])].sort((a, b) => a - b);
-  return c && alertAt.length && c.quota?.header !== false ? { connectionId, connectionLabel: c.label, providerId: c.providerId, alertAt } : undefined;
+  const on = feedsOf(c?.quota);
+  return c && alertAt.length && (on.header || on.provider) ? { connectionId, connectionLabel: c.label, providerId: c.providerId, alertAt } : undefined;
+}
+
+/** The reading of the later period; within one period, the one read last. */
+function latest(a: ProviderQuota | undefined, b: ProviderQuota | undefined): ProviderQuota | undefined {
+  if (!a || !b) return a ?? b;
+  if (near(a.resetsAt.getTime(), b.resetsAt.getTime())) return a.readAt >= b.readAt ? a : b;
+  return a.resetsAt > b.resetsAt ? a : b;
 }
 
 /** Sends without waiting: state is marked before, so a slow channel never holds back the next evaluation. `modelId` only for a family window. */
@@ -99,17 +115,25 @@ function openPeriod(key: string, resetsAt: number, modelId?: string): Period {
   return p;
 }
 
-export interface QuotaChange { window: string; prev: ProviderQuota | undefined; next: ProviderQuota }
+/** `prev` is the reading of the same source that `next` replaces, `other` the one the other source holds. */
+export interface QuotaChange { window: string; prev: ProviderQuota | undefined; next: ProviderQuota; other?: ProviderQuota | undefined }
 
-/** New readings of a connection (called by `recordProviderQuota` with the reading each one replaced). */
-export function onQuotaReadings(connectionId: string, changes: QuotaChange[]): void {
+/** New readings of a connection (`recordProviderQuota` for the headers, `recordProviderRead` for the endpoint). */
+export function onQuotaReadings(connectionId: string, changes: QuotaChange[], feed: QuotaFeed = 'header'): void {
   const relevant = changes.filter(c => isSubscriptionWindow(c.window, c.next));
   if (!relevant.length) return;
   enqueue(async () => {
-    const t = await target(connectionId);
-    for (const { window, prev, next } of relevant) {
+    const on = feedsOf((await readConfig('connections')).find(x => x.id === connectionId)?.quota);
+    const otherOn = on[feed === 'header' ? 'provider' : 'header'];
+    // A source that is off says nothing while the other one is on; with both off the periods are still remembered.
+    if (!on[feed] && otherOn) return;
+    const t = on[feed] ? await target(connectionId) : undefined;
+    for (const { window, next, ...change } of relevant) {
       const key = keyOf(connectionId, window);
       const nextReset = next.resetsAt.getTime();
+      const prev = latest(change.prev, otherOn ? change.other : undefined);
+      // A source lagging behind the other one: announcing from its old period would announce the reset twice.
+      if (prev && prev.resetsAt.getTime() - nextReset > SAME_PERIOD_MS) continue;
       const prevReset = prev?.resetsAt.getTime();
       const seen = periods.get(key);
       const unseen = !seen || !near(seen.resetsAt, nextReset);

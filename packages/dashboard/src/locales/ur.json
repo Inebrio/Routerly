@@ -804,6 +804,7 @@
         "demoted": "آخری پر منتقل کیا گیا",
         "priority": "ترجیحی router",
         "sourceHeader": "فراہم کنندہ ہیڈر",
+        "sourceProvider": "فراہم کنندہ",
         "lastResortTitle": "کوٹے پر مبنی ماڈلز آخر میں",
         "lastResortBy": "کوٹہ استعمال کرتا ہے: {{reason}}",
         "lastResortLabel": "کوٹے پر مبنی ماڈلز آخر میں",

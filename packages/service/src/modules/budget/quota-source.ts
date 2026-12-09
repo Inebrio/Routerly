@@ -1,6 +1,6 @@
-import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaWindowStatus } from '@routerly/shared';
+import type { ConnectionQuota, ProviderQuotaReadConfig, QuotaOrigin, QuotaReading, QuotaWindowStatus } from '@routerly/shared';
 import { quotaWindowKind } from '@routerly/shared';
-import { getProviderQuota } from './provider-quota.js';
+import { getProviderQuota, getProviderRead } from './provider-quota.js';
 
 /**
  * Real-quota sources of a provider connection (ROUT-570).
@@ -24,6 +24,24 @@ export interface ProviderQuotaSource {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+
+export const providerIntervalSec = (config: ProviderQuotaReadConfig | undefined) => config?.intervalSec ?? 60;
+
+/** The provider's own endpoint, read on a timer (`provider-read.ts`, ROUT-1362). Off unless `quota.provider.enabled`. */
+export const providerQuotaSource: ProviderQuotaSource = {
+  origin: 'provider',
+  readings({ connectionId, quota }) {
+    if (!connectionId || quota?.provider?.enabled !== true) return [];
+    const read = getProviderRead(connectionId);
+    if (!read) return [];
+    const maxAgeSec = quota.provider.maxAgeSec ?? Math.max(3 * providerIntervalSec(quota.provider), 180);
+    return [...read.windows].map(([window, q]) => ({
+      window, kind: quotaWindowKind(window), unit: q.unit, limit: q.limit, used: q.used,
+      remaining: Math.max(0, q.limit - q.used), ...(q.resetsAt !== undefined ? { resetsAt: iso(q.resetsAt) } : {}),
+      readAt: iso(read.readAt), validUntil: iso(Math.min(q.resetsAt ?? Infinity, read.readAt + maxAgeSec * 1000)), origin: 'provider' as const,
+    }));
+  },
+};
 
 /** Limit headers of the provider's responses, kept in memory per connection. Off with `quota.header === false`. */
 export const headerQuotaSource: ProviderQuotaSource = {
@@ -61,9 +79,9 @@ export function measuredQuotaSource(readings: QuotaReading[]): ProviderQuotaSour
   return { origin: 'measured', readings: () => readings };
 }
 
-/** Sources in order of trust. A verified provider read endpoint, when one exists, goes in front (none today: docs/reference/quota-sources.md). */
+/** Sources in order of trust. */
 export function defaultQuotaSources(measured: QuotaReading[] = []): ProviderQuotaSource[] {
-  return [headerQuotaSource, declaredQuotaSource, measuredQuotaSource(measured)];
+  return [providerQuotaSource, headerQuotaSource, declaredQuotaSource, measuredQuotaSource(measured)];
 }
 
 /** First valid reading of `window` along the chain; `stale` when a preferred source's value had expired. null = no source has the window. */
