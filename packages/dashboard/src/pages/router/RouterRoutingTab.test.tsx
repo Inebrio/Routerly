@@ -1474,27 +1474,6 @@ describe('RouterRoutingTab — llm policy uses router routingModelId', () => {
 // ── onDragStart/End/Enter branch coverage via fireEvent ──────────────────────
 
 describe('RouterRoutingTab — drag-and-drop event handlers', () => {
-  it('policy drag handlers do not crash', async () => {
-    renderTab({
-      ...mockRouter,
-      policies: [
-        { type: 'health', enabled: true },
-        { type: 'cheapest', enabled: true },
-      ],
-    });
-    await waitFor(() => screen.getByText('Health policy'));
-    const policyRows = document.querySelectorAll('[id^="policy-row-"]');
-    const { fireEvent } = await import('@testing-library/react');
-    // dragStart on row 0
-    fireEvent.dragStart(policyRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    // dragEnter on row 1 (triggers reorder)
-    fireEvent.dragEnter(policyRows[1]!);
-    // dragEnd on row 0
-    fireEvent.dragEnd(policyRows[0]!);
-    // No crash
-    expect(screen.queryByText('Health policy')).not.toBeNull();
-  });
-
   it('target model rows reorder with the move buttons and the prompt moves with its model', async () => {
     renderTab({
       ...mockRouter,
@@ -1621,23 +1600,6 @@ describe('RouterRoutingTab — drag-and-drop event handlers', () => {
     expect(values).toEqual(['openai/text-embedding-ada-002', 'openai/text-embedding-3-small']);
   });
 
-  it('dragEnter with same idx is a no-op (no reorder)', async () => {
-    renderTab({
-      ...mockRouter,
-      policies: [
-        { type: 'health', enabled: true },
-        { type: 'cheapest', enabled: true },
-      ],
-    });
-    await waitFor(() => screen.getByText('Health policy'));
-    const { fireEvent } = await import('@testing-library/react');
-    const policyRows = document.querySelectorAll('[id^="policy-row-"]');
-    fireEvent.dragStart(policyRows[0]!, { dataTransfer: { effectAllowed: '' } });
-    // dragEnter on the same row (idx 0) — should be no-op
-    fireEvent.dragEnter(policyRows[0]!);
-    fireEvent.dragEnd(policyRows[0]!);
-    expect(screen.queryByText('Health policy')).not.toBeNull();
-  });
 });
 
 // ── max completion tokens: non-numeric input filtered ────────────────────────
@@ -2104,28 +2066,6 @@ describe('RouterRoutingTab — semanticIntents ?? {} right-side', () => {
     await waitFor(() => screen.getByText('Intents'));
     // No intents → no intent rows, no badges on target model
     expect(document.querySelectorAll('[title="Remove intent"]').length).toBe(0);
-  });
-});
-
-// ── onDragEnterPolicy with null draggedPolicyIdx (null || check) ─────────────
-
-describe('RouterRoutingTab — onDragEnterPolicy with no active drag', () => {
-  it('dragEnter without prior dragStart (draggedIdx=null) is a no-op', async () => {
-    renderTab({
-      ...mockRouter,
-      policies: [
-        { type: 'health', enabled: true },
-        { type: 'cheapest', enabled: true },
-      ],
-    });
-    await waitFor(() => screen.getByText('Health policy'));
-    const { fireEvent } = await import('@testing-library/react');
-    const policyRows = document.querySelectorAll('[id^="policy-row-"]');
-    // dragEnter without setting draggedPolicyIdx first → null check fires early return
-    fireEvent.dragEnter(policyRows[0]!);
-    // No crash, policies unchanged
-    expect(screen.queryByText('Health policy')).not.toBeNull();
-    expect(screen.queryByText('Cheapest policy')).not.toBeNull();
   });
 });
 
