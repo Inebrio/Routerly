@@ -6,6 +6,7 @@ import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type Connectio
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 import { fmtTime } from './resilience.js';
+import { priceCell } from './model.js';
 
 const localTime = (iso: string): string => fmtTime(Date.parse(iso));
 
@@ -146,7 +147,7 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
-type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; kind?: string };
+type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; kind?: string; billing?: 'subscription' };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
   if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
@@ -725,7 +726,7 @@ Import catalog models with: routerly connections import <connection> <model...>
         if (opts.json) { console.log(JSON.stringify(entries, null, 2)); return; }
         const table = new Table({ head: ['Model', 'Type', 'Context', 'Input /1K', 'Output /1K', 'On connection'].map(h => chalk.cyan(h)) });
         for (const e of entries) {
-          table.push([e.id, e.kind ?? chalk.gray('—'), e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
+          table.push([e.id, e.kind ?? chalk.gray('—'), e.contextWindow ? `${Math.round(e.contextWindow / 1000)}k` : '—', e.billing === 'subscription' ? priceCell(e, undefined) : e.pricing ? String(e.pricing.inputPer1kTokens) : chalk.gray('-- not published'), e.billing === 'subscription' ? priceCell(e, undefined) : e.pricing ? String(e.pricing.outputPer1kTokens) : chalk.gray('-- not published'), e.present ? chalk.green('yes') : 'no']);
         }
         console.log(table.toString());
         console.log(chalk.gray(`\n${entries.length} models, ${entries.filter(e => e.present).length} already on "${conn.label ?? idOrLabel}".`));

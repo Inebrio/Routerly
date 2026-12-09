@@ -1985,3 +1985,38 @@ describe('model reasoning (ROUT-1327)', () => {
     expect(bad.err.join('\n')).toContain('model:write');
   });
 });
+
+// ── subscription models (ROUT-1147) ───────────────────────────────────────────
+
+describe('subscription models', () => {
+  const sub = { ...baseModel, id: 'anthropic-oauth/sonnet', provider: 'anthropic-oauth', billing: 'subscription', cost: { inputPerMillion: 0, outputPerMillion: 0 } };
+
+  it('list says subscription, never $0; a free local model keeps $0', async () => {
+    mockApi.mockResolvedValue([sub, { ...baseModel, id: 'llama3', provider: 'ollama', cost: { inputPerMillion: 0, outputPerMillion: 0 } }]);
+    const lines = (await run('list')).out.join('\n').split('\n');
+    const subRow = lines.find(l => l.includes('anthropic-oauth/sonnet'))!;
+    expect(subRow).toContain('subscription');
+    expect(subRow).not.toContain('$0');
+    expect(lines.find(l => l.includes('llama3'))).toContain('$0');
+  });
+
+  it('show says subscription and that calls are not billed per token', async () => {
+    mockApi.mockResolvedValue([sub]);
+    const text = (await run('show', sub.id)).out.join('\n');
+    expect(text).toContain('subscription');
+    expect(text).toContain('Calls are not billed per token (included in subscription)');
+    expect(text).not.toContain('$0');
+  });
+
+  it('discover shows subscription in both price cells', async () => {
+    mockApi.mockResolvedValue([{ ...catalogFixture[0]!, id: 'sub-model', billing: 'subscription', pricing: { inputPer1kTokens: 0, outputPer1kTokens: 0 } }]);
+    const row = (await run('discover')).out.join('\n').split('\n').find(l => l.includes('sub-model'))!;
+    expect(row.match(/subscription/g)).toHaveLength(2);
+    expect(row).not.toContain('free/local');
+  });
+
+  it('a role without model:read gets the same refusal as before', async () => {
+    mockApi.mockRejectedValue(new ApiError(403, 'Forbidden: missing permission model:read'));
+    expect((await run('list')).err.join('\n')).toContain('model:read');
+  });
+});
