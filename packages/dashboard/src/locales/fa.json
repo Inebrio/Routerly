@@ -1088,7 +1088,9 @@
       "monthly": "ماهانه",
       "output-tokens": "توکن خروجی در دقیقه",
       "input-tokens": "توکن ورودی در دقیقه",
-      "unified-7d": "هفتگی (۷ روز)"
+      "unified-7d": "هفتگی (۷ روز)",
+      "balance": "موجودی پیش‌پرداخت",
+      "balance_cny": "موجودی پیش‌پرداخت (CNY)"
     },
     "responseView": {
       "title": "پاسخ بازسازی‌شده",
@@ -3337,7 +3339,8 @@
         "globalScope": "مشترک میان همه روترها (سهمیه ارائه‌دهنده)",
         "global": "همه روترها",
         "providerWindow": "پنجره ارائه‌دهنده (داده واقعی)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "مقدار محدودیت، حداقل موجودی به دلار آمریکا است که باید در حساب باقی بماند."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (اشتراک Pro/Max)",

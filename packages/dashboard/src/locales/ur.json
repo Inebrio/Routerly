@@ -1088,7 +1088,9 @@
       "monthly": "ماہانہ",
       "output-tokens": "فی منٹ آؤٹ پٹ ٹوکن",
       "input-tokens": "فی منٹ ان پٹ ٹوکن",
-      "unified-7d": "ہفتہ وار (7 دن)"
+      "unified-7d": "ہفتہ وار (7 دن)",
+      "balance": "پری پیڈ بیلنس",
+      "balance_cny": "پری پیڈ بیلنس (CNY)"
     },
     "responseView": {
       "title": "دوبارہ مرتب کیا گیا جواب",
@@ -3337,7 +3339,8 @@
         "globalScope": "تمام راؤٹرز میں مشترک (فراہم کنندہ کوٹہ)",
         "global": "تمام راؤٹرز",
         "providerWindow": "فراہم کنندہ ونڈو (اصل ڈیٹا)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "حد کی قدر وہ کم از کم USD بیلنس ہے جو اکاؤنٹ میں رکھنا ہے۔"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max رکنیت)",

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import Fastify, { type FastifyInstance } from 'fastify'
-import type { AccessToken, Permission, UserConfig } from '@routerly/shared'
+import type { AccessToken, Permission, ProviderConnection, UserConfig } from '@routerly/shared'
 
 vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(), writeConfig: vi.fn(), updateConfig: vi.fn(),
   ConfigUpdateAbort: class extends Error { constructor(public status: number, public body: unknown) { super('aborted') } },
@@ -27,6 +27,7 @@ import { getConnectionQuotaTool, listConnectionsTool } from './tools/config.js'
 import { resumeConnectionTool } from './tools/write.js'
 import { expectNoSecrets } from './tools/expectNoSecrets.js'
 import { routerRevision } from '../api/revision.js'
+import { forgetProviderRead, recordProviderRead } from '../budget/provider-quota.js'
 import { testModelConfig } from '../provider/model-test.js'
 
 /** The real chain: POST /mcp -> tool -> fastify.inject -> the management API with its own auth hook. */
@@ -1817,6 +1818,22 @@ describe('get_connection_quota, resume_connection and the pause in list_connecti
     const list = await call(name, 'list_connections')
     expect(JSON.parse(list.text).find((c: { id: string }) => c.id === 'c-key').pause).toEqual(body.pause)
     expectNoSecrets(list.text, SECRETS)
+  })
+
+  it('a prepaid balance read reaches the tool as the route answers it (ROUT-1366)', async () => {
+    // the mocked config answers the same array on every read, so the connection is changed in place
+    const key = ((await readConfig('connections')) as ProviderConnection[]).find(c => c.id === 'c-key')!
+    const before = key.quota
+    key.quota = { provider: { enabled: true } }
+    recordProviderRead('c-key', [{ window: 'balance', unit: 'usd', remaining: 12 }])
+    try {
+      const body = JSON.parse((await call('viewer', 'get_connection_quota', { id: 'c-key' })).text)
+      expect(body.windows).toContainEqual(expect.objectContaining({ window: 'balance', kind: 'balance', unit: 'usd', remaining: 12, limitDerived: true, origin: 'provider' }))
+    } finally {
+      if (before) key.quota = before
+      else delete key.quota
+      forgetProviderRead('c-key')
+    }
   })
 
   it('an unknown connection is an error; without connections:read the call is refused', async () => {

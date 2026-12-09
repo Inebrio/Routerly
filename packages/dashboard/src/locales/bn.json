@@ -1088,7 +1088,9 @@
       "monthly": "মাসিক",
       "output-tokens": "প্রতি মিনিটে আউটপুট টোকেন",
       "input-tokens": "প্রতি মিনিটে ইনপুট টোকেন",
-      "unified-7d": "সাপ্তাহিক (৭ দিন)"
+      "unified-7d": "সাপ্তাহিক (৭ দিন)",
+      "balance": "প্রিপেইড ব্যালেন্স",
+      "balance_cny": "প্রিপেইড ব্যালেন্স (CNY)"
     },
     "responseView": {
       "title": "পুনর্গঠিত উত্তর",
@@ -3337,7 +3339,8 @@
         "globalScope": "সব রাউটার দ্বারা শেয়ার করা (প্রোভাইডার কোটা)",
         "global": "সব রাউটার",
         "providerWindow": "প্রোভাইডার উইন্ডো (প্রকৃত ডেটা)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "সীমার মানটি হলো অ্যাকাউন্টে রাখতে হবে এমন ন্যূনতম USD ব্যালেন্স।"
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max সাবস্ক্রিপশন)",
