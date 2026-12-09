@@ -2523,7 +2523,7 @@ Without `token`, the value is generated (`sk-rt-` + 64 hex characters) and alway
 
 Only `POST /api/routers/:id/tokens`, `POST /api/experiments/:id/tokens` and the configuration import set a token value. Creating a router or an experiment always generates its first token, and a `token` or `tokens` field in the body of `POST /api/routers`, `PUT /api/routers/:id`, `PUT /api/routers/:id/tokens/:tokenId`, `POST /api/experiments` or `PATCH /api/experiments/:id` is ignored.
 
-`routers.json` and `experiments.json` edited by hand skip these checks. At startup the service logs one warning line for each value held by more than one router or experiment token and for each value starting with a reserved prefix, naming the router or experiment and the token id, never the value; it does not refuse to start nor change the files. If a request token matches two stored tokens, it authenticates as the first one, as before, and the service logs it once. Revoke the duplicates and create new tokens.
+`routers.json` and `experiments.json` edited by hand skip these checks. At startup the service logs one warning line for each value held by more than one router or experiment token and for each value starting with a reserved prefix, naming the router or experiment and the token id, never the value; it does not refuse to start nor change the files. If a request token matches two or more stored tokens, routers and experiments together, it authenticates as the first one (a router before an experiment), as before, and the service logs it once with every holder. Revoke the duplicates and create new tokens.
 
 ### Update token
 

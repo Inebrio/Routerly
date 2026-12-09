@@ -17,13 +17,14 @@ import { forwardableRequestHeaders } from '../../provider/passthrough.js'
 import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { reportFallbackUsed } from '../fallback-used.js'
-import { traceEgress } from '../helpers.js'
+import { traceEgress, traceReasoningOnly } from '../helpers.js'
 import { mergeIntoSystemMessage } from '../injection.js'
 import { streamOpenAIOAuthChunks, chunksToChatResponse, primeStream } from './openaiOAuthForward.js'
 import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { usageAttribution } from '../attribution.js'
 import { responsesToChatRequest, chatToResponsesObject, openAIChunksToResponsesSSE } from '../../provider/responses-compat.js'
 import type { ResponsesRequest } from '../../provider/responses-compat.js'
+import { normalizeReasoningResponse, normalizeReasoningStream, reasoningOnlyOf, reasoningToClient, tapReasoningOnly } from '../../provider/compat/reasoning-output.js'
 
 /** Build the initial ProxyContext for an OpenAI request. protocol.decode is identity: request === original. */
 export function buildOpenAIContext(req: FastifyRequest, reply: FastifyReply): ProxyContext {
@@ -305,8 +306,11 @@ export const openaiEgress: Processor<ProxyContext> = {
       if (forwarded) reply.headers(result.headers!)
       // A pre-serialised Buffer keeps the provider's content-type as is; Fastify appends
       // `; charset=utf-8` to application/json for an object or string payload.
+      const reasoning = reasoningToClient(ctx.router)
+      traceReasoningOnly(ctx, reasoningOnlyOf(result.body), reasoning ? 'standard' : ctx.responsesApi ? 'none' : 'raw')
+      if (reasoning && !ctx.responsesApi) normalizeReasoningResponse(result.body)
       const payload = ctx.responsesApi
-        ? chatToResponsesObject(result.body as ChatCompletionResponse, ctx.request.model ?? '', ctx.traceId, ctx.original as ResponsesRequest)
+        ? chatToResponsesObject(result.body as ChatCompletionResponse, ctx.request.model ?? '', ctx.traceId, ctx.original as ResponsesRequest, { reasoning })
         : result.body
       reply.send(forwarded && result.headers!['content-type'] ? Buffer.from(JSON.stringify(payload)) : payload)
       traceEgress(ctx, { kind: 'json', status: result.status ?? 200, ...(ctx.responsesApi ? { encoding: 'responses' } : {}) })
@@ -351,13 +355,16 @@ export const openaiEgress: Processor<ProxyContext> = {
     let frames = 0
     let bytes = 0
     let failure: string | undefined
+    const reasoning = reasoningToClient(ctx.router)
+    const chunks = tapReasoningOnly(result.body as AsyncIterable<StreamChunk>, (r) =>
+      traceReasoningOnly(ctx, r, reasoning ? 'standard' : ctx.responsesApi ? 'none' : 'raw'))
 
     if (ctx.responsesApi) {
       // Typed event stream: every frame is `event:`-named and the sequence ends on
       // response.completed, with no `[DONE]` sentinel.
       try {
         const events = openAIChunksToResponsesSSE(
-          result.body as AsyncIterable<StreamChunk>, ctx.traceId, ctx.request.model ?? '', ctx.original as ResponsesRequest,
+          chunks, ctx.traceId, ctx.request.model ?? '', ctx.original as ResponsesRequest, { reasoning },
         )
         for await (const line of events) {
           if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
@@ -376,7 +383,7 @@ export const openaiEgress: Processor<ProxyContext> = {
     }
 
     try {
-      for await (const chunk of result.body as AsyncIterable<unknown>) {
+      for await (const chunk of reasoning ? normalizeReasoningStream(chunks) : chunks) {
         if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         const line = `data: ${JSON.stringify(chunk)}\n\n`
         reply.raw.write(line)

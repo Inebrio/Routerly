@@ -36,6 +36,7 @@ import type {
   UsageInfo,
 } from '@routerly/shared';
 import { promptTokensDetails, readCacheUsage } from '../../lib/cache-usage.js';
+import { reasoningOf } from './compat/reasoning-output.js';
 
 /** A single item of the Responses `input` list. Free-form: the API keeps adding item types. */
 export type ResponsesInputItem = Record<string, unknown>;
@@ -328,6 +329,17 @@ function messageItem(id: string, text: string): Record<string, unknown> {
   };
 }
 
+/**
+ * Builds an `output` reasoning item (ROUT-1334). The `rs_rtr_` prefix marks it as gateway-made: a client that
+ * sends it back is safe, since `responsesToChatRequest` drops every reasoning item.
+ */
+function reasoningItem(id: string, text: string): Record<string, unknown> {
+  return { id, type: 'reasoning', summary: [{ type: 'summary_text', text }] };
+}
+
+/** `reasoning`: give the model's reasoning back as a `reasoning` item (router `reasoningOutput: 'standard'`). */
+export interface ResponsesConvertOptions { reasoning?: boolean }
+
 /** Builds an `output` function_call item. */
 function functionCallItem(
   id: string,
@@ -359,6 +371,7 @@ export function chatToResponsesObject(
   requestedModel: string,
   fallbackId: string,
   req?: ResponsesRequest,
+  opts?: ResponsesConvertOptions,
 ): Record<string, unknown> {
   const choice = response?.choices?.[0];
   const text = typeof choice?.message?.content === 'string' ? choice.message.content : '';
@@ -367,6 +380,8 @@ export function chatToResponsesObject(
   const tools = toolIndex(req);
 
   const output: Array<Record<string, unknown>> = [];
+  const reasoning = opts?.reasoning ? reasoningOf(choice?.message) : '';
+  if (reasoning) output.push(reasoningItem(`rs_rtr_${fallbackId}`, reasoning));
   if (text) output.push(messageItem(`msg_${fallbackId}`, text));
   toolCalls.forEach((call, i) => {
     output.push(functionCallItem(
@@ -401,6 +416,7 @@ export async function* openAIChunksToResponsesSSE(
   respId: string,
   requestedModel: string,
   req?: ResponsesRequest,
+  opts?: ResponsesConvertOptions,
 ): AsyncGenerator<string> {
   const id = `resp_${respId}`;
   const tools = toolIndex(req);
@@ -415,6 +431,7 @@ export async function* openAIChunksToResponsesSSE(
   const done: Array<Record<string, unknown>> = [];
   let open:
     | { kind: 'text'; itemId: string; index: number; text: string }
+    | { kind: 'reasoning'; itemId: string; index: number; text: string }
     | { kind: 'tool'; itemId: string; index: number; slot: number; callId: string; name: string; args: string }
     | null = null;
   let usage: ResponsesUsageSource | undefined;
@@ -427,7 +444,14 @@ export async function* openAIChunksToResponsesSSE(
 
   const closeOpen = function* (): Generator<string> {
     if (open === null) return;
-    if (open.kind === 'text') {
+    if (open.kind === 'reasoning') {
+      const part = { type: 'summary_text', text: open.text };
+      const item = reasoningItem(open.itemId, open.text);
+      yield sse('response.reasoning_summary_text.done', { item_id: open.itemId, output_index: open.index, summary_index: 0, text: open.text });
+      yield sse('response.reasoning_summary_part.done', { item_id: open.itemId, output_index: open.index, summary_index: 0, part });
+      yield sse('response.output_item.done', { item, output_index: open.index });
+      done.push(item);
+    } else if (open.kind === 'text') {
       const item = messageItem(open.itemId, open.text);
       yield sse('response.output_text.done', { content_index: 0, item_id: open.itemId, logprobs: [], output_index: open.index, text: open.text });
       yield sse('response.content_part.done', { content_index: 0, item_id: open.itemId, output_index: open.index, part: { type: 'output_text', annotations: [], logprobs: [], text: open.text } });
@@ -460,6 +484,19 @@ export async function* openAIChunksToResponsesSSE(
     }
 
     const delta = chunk.choices?.[0]?.delta;
+    const reasoning = opts?.reasoning ? reasoningOf(delta) : '';
+    if (reasoning) {
+      if (open?.kind !== 'reasoning') {
+        yield* closeOpen();
+        const itemId = `rs_rtr_${respId}_${outputIndex}`;
+        open = { kind: 'reasoning', itemId, index: outputIndex, text: '' };
+        yield sse('response.output_item.added', { item: { id: itemId, type: 'reasoning', summary: [] }, output_index: outputIndex });
+        yield sse('response.reasoning_summary_part.added', { item_id: itemId, output_index: outputIndex, summary_index: 0, part: { type: 'summary_text', text: '' } });
+        outputIndex++;
+      }
+      open.text += reasoning;
+      yield sse('response.reasoning_summary_text.delta', { item_id: open.itemId, output_index: open.index, summary_index: 0, delta: reasoning });
+    }
     const text = delta?.content;
     if (text) {
       if (open?.kind !== 'text') {

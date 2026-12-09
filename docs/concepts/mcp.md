@@ -110,7 +110,7 @@ dashboard permission it needs, and the caller's role and token scope decide:
 
 ### Write tools need an explicit scope {#write-scope}
 
-A tool that changes configuration (`create_router_token`, `update_router_config`,
+A tool that changes configuration (`create_router_token`, `create_experiment_token`, `update_router_config`,
 `reorder_router_models`, `set_router_quota_last_resort`, `set_router_fixed_effort`, `set_router_quota_consumption_alert`, `set_usage_alerts`,
 `set_router_cache_settings`, `set_auxiliary_requests`, `set_routing_models`, `set_summary_fallback_models`, `set_inertia_policy`, `set_connection_quota_cost`, `set_connection_quota_alerts`, `resume_connection`, `set_quota_weights`, `set_model_kind`, `revert_config_change`, `set_profile_policy`, `set_router_profiles`, `update_profile`, `update_settings`) is listed and callable only when the token **has a scope** and that scope contains
 the tool's permission (and your role still holds it). A token without a scope

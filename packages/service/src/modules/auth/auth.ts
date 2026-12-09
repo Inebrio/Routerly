@@ -52,8 +52,15 @@ export async function resolveRouterByToken(
   const routers = await readConfig('routers');
   // Constant time (ROUT-1313): every stored token is compared, the loop never stops at the match.
   const hits = routers.flatMap(router => findAllByToken(router.tokens ?? [], incomingToken).map(token => ({ router, token })));
-  if (hits.length > 1) warnDuplicateMatchOnce(hits.map(h => `router ${h.router.id} token ${h.token.id}`));
-  return hits[0] ?? null;
+  if (hits.length === 0) return null;
+  // The same value in an experiment is as much a duplicate as in two routers; the router still wins, as before.
+  const experiments = await readConfig('experiments');
+  const holders = [
+    ...hits.map(h => `router ${h.router.id} token ${h.token.id}`),
+    ...experiments.flatMap(e => findAllByToken(e.tokens ?? [], incomingToken).map(t => `experiment ${e.id} token ${t.id}`)),
+  ];
+  if (holders.length > 1) warnDuplicateMatchOnce(holders);
+  return hits[0]!;
 }
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {

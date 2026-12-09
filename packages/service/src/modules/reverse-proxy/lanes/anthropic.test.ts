@@ -1098,3 +1098,57 @@ describe('anthropic:attempt', () => {
     })
   })
 })
+
+describe('reasoning output on the Anthropic lane (ROUT-1334)', () => {
+  const model = { id: 'model-a', provider: 'ollama', name: 'qwen', endpoint: 'http://x', apiKey: '' } as unknown as ModelConfig
+  const candidate = { model: 'model-a', weight: 1 }
+  const standard = { id: 'p1', reasoningOutput: 'standard' }
+  const plain = { id: 'p1' }
+
+  async function json(router: object, message: Record<string, unknown>, finish = 'stop') {
+    mockLlmChat.mockResolvedValueOnce({ id: 'c1', object: 'chat.completion', created: 0, model: 'm', choices: [{ index: 0, message: { role: 'assistant', ...message }, finish_reason: finish }] } as any)
+    const emit = vi.fn()
+    const ctx = {
+      protocol: 'anthropic', log: makeLog(), router, traceId: 't1', emit,
+      attempt: { model, candidate },
+      original: { model: 'm', max_tokens: 10, messages: [{ role: 'user', content: 'hi' }] },
+    } as unknown as ProxyContext
+    await anthropicUpstream.run(ctx)
+    return { body: (ctx.result as any).body, emit }
+  }
+  async function stream(router: object, chunks: Array<Record<string, unknown>>) {
+    const written: string[] = []
+    const emit = vi.fn()
+    const reply: any = { raw: { setHeader: () => {}, flushHeaders: () => {}, write: (s: string) => written.push(s), end: () => {}, destroy: () => {} } }
+    async function* body() { for (const c of chunks) yield { id: 'c', object: 'chat.completion.chunk', created: 0, model: 'm', ...c } }
+    await anthropicEgress.run({ protocol: 'anthropic', reply, emit, traceId: 't1', router, original: { model: 'm' }, result: { kind: 'stream', body: body() } } as unknown as ProxyContext)
+    return { written: written.join(''), emit }
+  }
+  const reasoningOnlyTrace = (emit: ReturnType<typeof vi.fn>) => emit.mock.calls.map(c => c[0]).find((e: any) => e.message === 'response:reasoning-only')
+
+  it('json: thinking block with standard, text only without', async () => {
+    expect((await json(standard, { content: 'Hi', reasoning: 'why' })).body.content).toEqual([{ type: 'thinking', thinking: 'why', signature: '' }, { type: 'text', text: 'Hi' }])
+    expect((await json(plain, { content: 'Hi', reasoning: 'why' })).body.content).toEqual([{ type: 'text', text: 'Hi' }])
+  })
+
+  it('json: reasoning only gives an empty text, never the reasoning, and a trace entry', async () => {
+    const on = await json(standard, { content: '', thinking: 'thought' }, 'length')
+    expect(on.body.content).toEqual([{ type: 'thinking', thinking: 'thought', signature: '' }, { type: 'text', text: '' }])
+    expect(reasoningOnlyTrace(on.emit).details).toEqual({ reasoningChars: 7, delivered: 'standard' })
+    const off = await json(plain, { content: '', thinking: 'thought' })
+    expect(off.body.content).toEqual([{ type: 'text', text: '' }])
+    expect(reasoningOnlyTrace(off.emit).details.delivered).toBe('none')
+  })
+
+  it('stream: thinking block events with standard, none without; reasoning-only traced', async () => {
+    const chunks = [{ choices: [{ index: 0, delta: { reasoning: 'a' } }] }, { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] }]
+    const on = await stream(standard, chunks)
+    expect(on.written).toContain('"thinking_delta"')
+    expect(on.written).toContain('"signature_delta"')
+    expect(reasoningOnlyTrace(on.emit)).toBeUndefined()
+    expect((await stream(plain, chunks)).written).not.toContain('thinking')
+    const only = await stream(standard, [{ choices: [{ index: 0, delta: { reasoning: 'abc' }, finish_reason: 'length' }] }])
+    expect(only.written).not.toContain('"text_delta"')
+    expect(reasoningOnlyTrace(only.emit).details).toEqual({ reasoningChars: 3, delivered: 'standard' })
+  })
+})

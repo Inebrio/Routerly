@@ -362,3 +362,86 @@ describe('createResponsesEventMapper tool-call count (ROUT-1102)', () => {
     expect(tools.sawTool()).toBe(true);
   });
 });
+
+describe('reasoning as a reasoning item (ROUT-1334)', () => {
+  const on = { reasoning: true };
+  const resp = (message: Record<string, unknown>, finish = 'stop') =>
+    ({ id: 'c', object: 'chat.completion', created: 1, model: 'm', choices: [{ index: 0, message: { role: 'assistant', ...message }, finish_reason: finish }] }) as unknown as ChatCompletionResponse;
+  const d = (x: Record<string, unknown>) => x as StreamChunk['choices'][0]['delta'];
+
+  it('non stream: reasoning item before the message', () => {
+    const r = chatToResponsesObject(resp({ content: 'Hi', reasoning: 'why' }), 'm', 'tr1', undefined, on) as any;
+    expect(r.output).toEqual([
+      { id: 'rs_rtr_tr1', type: 'reasoning', summary: [{ type: 'summary_text', text: 'why' }] },
+      expect.objectContaining({ type: 'message', content: [expect.objectContaining({ text: 'Hi' })] }),
+    ]);
+  });
+
+  it('non stream: reasoning only gives no message, never the reasoning as text', () => {
+    const r = chatToResponsesObject(resp({ content: '', thinking: 'why' }, 'length'), 'm', 'tr1', undefined, on) as any;
+    expect(r.output.map((i: any) => i.type)).toEqual(['reasoning']);
+    expect(r.status).toBe('incomplete');
+  });
+
+  it('non stream: reasoning then function call', () => {
+    const r = chatToResponsesObject(resp({ content: null, reasoning_content: 'plan', tool_calls: [{ id: 'k', type: 'function', function: { name: 'f', arguments: '{}' } }] }, 'tool_calls'), 'm', 'tr1', undefined, on) as any;
+    expect(r.output.map((i: any) => i.type)).toEqual(['reasoning', 'function_call']);
+  });
+
+  it('without the option the output is unchanged', () => {
+    const r = chatToResponsesObject(resp({ content: 'Hi', reasoning: 'why' }), 'm', 'tr1') as any;
+    expect(r.output.map((i: any) => i.type)).toEqual(['message']);
+  });
+
+  it('stream: reasoning item events, then the message, output_index progressive', async () => {
+    const events = await collect(openAIChunksToResponsesSSE(stream(
+      chunk(d({ reasoning: 'a' })), chunk(d({ thinking: 'b' })), chunk(d({ content: 'Hi' }), 'stop'),
+    ), 'tr1', 'm', undefined, on));
+    const names = events.map(e => e.event);
+    expect(names).toEqual([
+      'response.created', 'response.in_progress',
+      'response.output_item.added', 'response.reasoning_summary_part.added',
+      'response.reasoning_summary_text.delta', 'response.reasoning_summary_text.delta',
+      'response.reasoning_summary_text.done', 'response.reasoning_summary_part.done', 'response.output_item.done',
+      'response.output_item.added', 'response.content_part.added', 'response.output_text.delta',
+      'response.output_text.done', 'response.content_part.done', 'response.output_item.done',
+      'response.completed',
+    ]);
+    expect(events[2]!.data).toMatchObject({ item: { id: 'rs_rtr_tr1_0', type: 'reasoning', summary: [] }, output_index: 0 });
+    expect(events[6]!.data).toMatchObject({ item_id: 'rs_rtr_tr1_0', text: 'ab', summary_index: 0 });
+    expect(events[9]!.data.output_index).toBe(1);
+    const completed = events.at(-1)!.data.response;
+    expect(completed.output.map((i: any) => i.type)).toEqual(['reasoning', 'message']);
+    expect(completed.output[0].summary[0].text).toBe('ab');
+  });
+
+  it('stream: reasoning and content in one chunk, then a tool call', async () => {
+    const events = await collect(openAIChunksToResponsesSSE(stream(
+      chunk(d({ reasoning_content: 'a', content: 'x' })),
+      chunk(d({ tool_calls: [{ index: 0, id: 'k', type: 'function', function: { name: 'f', arguments: '{}' } }] }), 'tool_calls'),
+    ), 'tr1', 'm', undefined, on));
+    expect(events.at(-1)!.data.response.output.map((i: any) => i.type)).toEqual(['reasoning', 'message', 'function_call']);
+  });
+
+  it('stream: ends while reasoning, the item is closed and no message is made up', async () => {
+    const events = await collect(openAIChunksToResponsesSSE(stream(chunk(d({ reasoning: 'a' }), 'length')), 'tr1', 'm', undefined, on));
+    expect(events.at(-1)!.data.response.output.map((i: any) => i.type)).toEqual(['reasoning']);
+    expect(events.filter(e => e.event === 'response.output_item.done')).toHaveLength(1);
+  });
+
+  it('stream: without the option reasoning is dropped as today', async () => {
+    const events = await collect(openAIChunksToResponsesSSE(stream(chunk(d({ reasoning: 'a' })), chunk(d({ content: 'Hi' }), 'stop')), 'tr1', 'm'));
+    expect(events.some(e => e.event.includes('reasoning'))).toBe(false);
+  });
+
+  it('the next turn drops an rs_rtr_ item the client sends back', () => {
+    const chat = responsesToChatRequest({ model: 'm', input: [
+      { role: 'user', content: 'q' },
+      { id: 'rs_rtr_tr1', type: 'reasoning', summary: [{ type: 'summary_text', text: 'secret plan' }] },
+      { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Hi' }] },
+      { role: 'user', content: 'again' },
+    ] } as never);
+    expect(JSON.stringify(chat.messages)).not.toContain('secret plan');
+    expect(chat.messages).toHaveLength(3);
+  });
+});

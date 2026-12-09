@@ -14,3 +14,11 @@ describe('toStoredCapabilities (ROUT-1105)', () => {
     expect(parse({ functionCalling: true, decision: true })).toEqual({ tools: true, decision: true });
   });
 });
+
+describe('capabilitiesSchema thinkingLevel (ROUT-1322)', () => {
+  it('accepts a known level next to thinking and refuses an unknown one', () => {
+    expect(parse({ thinking: true, thinkingLevel: 'high' })).toEqual({ thinking: true, thinkingLevel: 'high' });
+    expect(capabilitiesSchema.safeParse({ thinkingLevel: 'max' }).success).toBe(false);
+    expect(capabilitiesSchema.safeParse({ thinkingLevel: true }).success).toBe(false);
+  });
+});

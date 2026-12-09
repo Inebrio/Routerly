@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { normalizeCapabilities, servingKind, SELECTABLE_KINDS, kindConflict, capabilitiesForKind, classifyById, type ModelCapabilities, type ProviderId, type SelectableKind } from '@routerly/shared';
+import { normalizeCapabilities, servingKind, SELECTABLE_KINDS, kindConflict, capabilitiesForKind, classifyById, THINKING_LEVELS, reasoningSettingError, type DetectedDefaults, type ModelCapabilities, type ProviderId, type SelectableKind } from '@routerly/shared';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 
 /**
@@ -11,6 +11,8 @@ export const capabilitiesSchema = z.object({
   tools: z.boolean().optional(),
   functionCalling: z.boolean().optional(),
   thinking: z.boolean().optional(),
+  /** Default reasoning level (ROUT-1044), checked against the detected levels by reasoningSettingError. */
+  thinkingLevel: z.enum(THINKING_LEVELS).optional(),
   vision: z.boolean().optional(),
   json: z.boolean().optional(),
   embedding: z.boolean().optional(),
@@ -29,6 +31,15 @@ export function toStoredCapabilities(input: z.infer<typeof capabilitiesSchema>):
   const { decision, ...rest } = normalizeCapabilities(input as ModelCapabilities);
   const stored = decision === true ? { ...rest, decision: true } : rest;
   return Object.keys(stored).length > 0 ? stored : undefined;
+}
+
+/**
+ * 400 body when a write sets a reasoning default the Ollama detection excludes (ROUT-1322). `detected` is the
+ * stored detection only while the model keeps its connection and upstream id; a create has none, so it never refuses.
+ */
+export function reasoningRefusal(next: ModelCapabilities | undefined, stored: ModelCapabilities | undefined, detected: DetectedDefaults | undefined) {
+  const e = reasoningSettingError(next, stored, detected);
+  return e ? { error: 'validation_failed' as const, message: e.message, fields: [e] } : null;
 }
 
 type KindError = { error: 'validation_failed'; code?: 'kind_not_supported' | 'kind_conflict'; message: string; fields: { path: string; message: string }[] };

@@ -68,16 +68,43 @@ describe('extractRouterToken', () => {
 })
 
 describe('resolveRouterByToken', () => {
+  afterEach(() => { mockReadConfig.mockReset() })
+  const byFile = (files: Record<string, unknown[]>) => mockReadConfig.mockImplementation((async (name: string) => files[name] ?? []) as never)
+
   it('with a value held by two routers (hand-edited file) keeps the first and warns once, without the value', async () => {
     const twin = { ...testRouter, id: 'proj-2', tokens: [{ id: 'tk-2', token: 'valid-token-123' } as any] }
     const first = { ...testRouter, tokens: [{ ...testRouter.tokens![0], id: 'tk-1' } as any] }
-    mockReadConfig.mockResolvedValue([first, twin] as never)
+    byFile({ routers: [first, twin] })
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     expect((await resolveRouterByToken('valid-token-123'))?.router.id).toBe('proj-1')
     expect((await resolveRouterByToken('valid-token-123'))?.router.id).toBe('proj-1')
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn.mock.calls[0]![0]).toContain('router proj-1 token tk-1, router proj-2 token tk-2')
     expect(warn.mock.calls[0]![0]).not.toContain('valid-token-123')
+    warn.mockRestore()
+  })
+
+  it('with a value held by a router and an experiment authenticates as the router and warns once naming every holder', async () => {
+    const first = { ...testRouter, tokens: [{ ...testRouter.tokens![0], id: 'tk-1' } as any] }
+    const twin = { ...testRouter, id: 'proj-2', tokens: [{ id: 'tk-2', token: 'valid-token-123' } as any] }
+    byFile({ routers: [first, twin], experiments: [{ id: 'exp-1', tokens: [{ id: 'tk-3', token: 'valid-token-123' }] }] })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect((await resolveRouterByToken('valid-token-123'))?.router.id).toBe('proj-1')
+    expect((await resolveRouterByToken('valid-token-123'))?.router.id).toBe('proj-1')
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain('matches 3 stored tokens (router proj-1 token tk-1, router proj-2 token tk-2, experiment exp-1 token tk-3)')
+    expect(warn.mock.calls[0]![0]).not.toContain('valid-token-123')
+    warn.mockRestore()
+  })
+
+  it('with a value held by one router and one experiment warns, and a router-only value does not', async () => {
+    byFile({ routers: [testRouter], experiments: [{ id: 'exp-9', tokens: [{ id: 'tk-9', token: 'valid-token-123' }] }] })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await resolveRouterByToken('valid-token-123')
+    expect(warn.mock.calls[0]![0]).toContain('matches 2 stored tokens')
+    warn.mockClear()
+    await resolveRouterByToken('another-token')
+    expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
 })
@@ -354,6 +381,7 @@ describe('authPlugin', () => {
     // First call (resolveRouterByToken) returns the router, second call (lastUsedAt) returns empty list
     mockReadConfig
       .mockResolvedValueOnce([testRouter]) // resolveRouterByToken
+      .mockResolvedValueOnce([])             // experiments, checked for a shared value
       .mockResolvedValueOnce([])             // lastUsedAt update — router not in list
     const app = await buildApp()
     await app.inject({
@@ -386,6 +414,7 @@ describe('authPlugin', () => {
     const routerWithUndefinedTokens: any = { id: 'proj-1', name: 'Test', tokens: undefined, members: [], models: [] }
     mockReadConfig
       .mockResolvedValueOnce([testRouter])                 // resolveRouterByToken
+      .mockResolvedValueOnce([])                           // experiments, checked for a shared value
       .mockResolvedValueOnce([routerWithUndefinedTokens])  // lastUsedAt: pi !== -1 but tokens undefined
     const app = await buildApp()
     const res = await app.inject({
