@@ -3,6 +3,7 @@ import { fastifyPlugin as fp } from 'fastify-plugin';
 import type { RouterConfig, RouterToken } from '@routerly/shared';
 import { readConfig } from '../config/loader.js';
 import { touchLastUsed } from '../config/touch-last-used.js';
+import { findByToken } from '../tokens/router-token.js';
 import { emitEvent } from '../notifications/emitter.js';
 import { applyProfiles } from '../routing/profiles/store.js';
 import { resolveExperimentRequest } from '../experiments/resolve.js';
@@ -49,14 +50,13 @@ export async function resolveRouterByToken(
   incomingToken: string,
 ): Promise<{ router: RouterConfig; token: RouterToken } | null> {
   const routers = await readConfig('routers');
+  // Constant time (ROUT-1313): every stored token is compared, the loop never stops at the match.
+  let hit: { router: RouterConfig; token: RouterToken } | null = null;
   for (const router of routers) {
-    for (const token of router.tokens || []) {
-      if (token.token === incomingToken) {
-        return { router, token };
-      }
-    }
+    const token = findByToken(router.tokens ?? [], incomingToken);
+    if (token && !hit) hit = { router, token };
   }
-  return null;
+  return hit;
 }
 
 const authPlugin: FastifyPluginAsync = async (fastify) => {
@@ -95,7 +95,7 @@ const authPlugin: FastifyPluginAsync = async (fastify) => {
 
       // lastUsedAt: fire-and-forget, at most once a minute per token (never blocks the request).
       touchLastUsed('routers', incomingToken, (routers, at) => {
-        const entry = routers.find(p => p.id === router.id)?.tokens?.find(t => t.token === incomingToken);
+        const entry = routers.find(p => p.id === router.id)?.tokens?.find(t => t.id === token.id);
         if (!entry) return false;
         entry.lastUsedAt = at;
         return true;
