@@ -276,3 +276,33 @@ describe('token creation routes in the import (replace of an existing router or 
     })
   }
 })
+
+describe('injectForImport with a method (ROUT-1319)', () => {
+  it('PUT, PATCH and DELETE reach the route as the importing user, with its permissions', async () => {
+    const a = await app()
+    const dispatch = (o: any) => a.inject(o)
+    const put = await injectForImport(dispatch, { userId: 'admin', via: 'session' }, { method: 'PUT', url: '/api/routers/r-old', body: { timeoutMs: 1234 } })
+    expect(put.statusCode, put.payload).toBe(200)
+    expect(find('routers', 'r-old').timeoutMs).toBe(1234)
+    const denied = await injectForImport(dispatch, { userId: 'reader', via: 'session' }, { method: 'DELETE', url: '/api/routers/r-old' })
+    expect(denied.statusCode).toBe(403)
+    const del = await injectForImport(dispatch, { userId: 'admin', via: 'session' }, { method: 'DELETE', url: '/api/routers/r-old' })
+    expect(del.statusCode).toBeLessThan(300)
+    expect(find('routers', 'r-old')).toBeUndefined()
+  })
+
+  it('the key is valid only for its method and url, once', async () => {
+    const a = await app()
+    // A dispatch that replays the key on another method, then twice on the right one.
+    const seen: number[] = []
+    await injectForImport(async (o: any) => {
+      seen.push((await a.inject({ ...o, method: 'DELETE' })).statusCode)
+      const first = await a.inject(o)
+      seen.push(first.statusCode)
+      seen.push((await a.inject(o)).statusCode)
+      return first
+    }, { userId: 'admin', via: 'session' }, { method: 'PUT', url: '/api/routers/r-old', body: { timeoutMs: 1 } })
+    expect(seen).toEqual([401, 200, 401])
+    expect(find('routers', 'r-old')).toBeDefined()
+  })
+})

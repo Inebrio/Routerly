@@ -81,20 +81,22 @@ export async function injectAsCaller(
 }
 
 /**
- * Calls a creation route in-process for the configuration import (ROUT-1316), as the importing
- * user: same permissions, validation and audit, but the route keeps the `id` (and for routers and
- * experiments the `tokens`) given in the body instead of generating them. Only the config-transfer
- * module calls this; a request from outside never carries the mark.
+ * Calls a management route in-process for the configuration import (ROUT-1316), as the importing
+ * user: same permissions, validation and audit, but a creation route keeps the `id` (and for routers
+ * and experiments the `tokens`) given in the body instead of generating them. PUT, PATCH and DELETE
+ * (ROUT-1319) are the later steps of an element and the undo of a failed import. Only the
+ * config-transfer module calls this; a request from outside never carries the mark.
  */
 export async function injectForImport(
   dispatch: McpDispatch,
   caller: { userId: string; tokenId?: string; via: InternalCall['via'] },
-  request: { url: string; body: Record<string, unknown> },
+  request: { method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; url: string; body?: Record<string, unknown> },
 ): Promise<{ statusCode: number; payload: string }> {
+  const method = request.method ?? 'POST'
   const key = `${INTERNAL_KEY_PREFIX}${randomBytes(32).toString('hex')}`
-  const call: InternalCall = { key, ...caller, method: 'POST', url: request.url, used: false, configImport: true }
+  const call: InternalCall = { key, ...caller, method, url: request.url, used: false, configImport: true }
   return current.run(call, async () =>
-    dispatch({ method: 'POST', url: request.url, headers: { authorization: `Bearer ${key}` }, payload: request.body }),
+    dispatch({ method, url: request.url, headers: { authorization: `Bearer ${key}` }, ...(request.body ? { payload: request.body } : {}) }),
   )
 }
 
