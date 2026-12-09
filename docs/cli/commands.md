@@ -1398,10 +1398,13 @@ Create a new router API token. The token value is shown **once only**.
 routerly router token create my-api
 routerly router token create my-api --tag environment=prod --tag team=backend
 routerly router token create my-api --scopes batch,internal
+printf %s "$TOKEN" | routerly router token create my-api --token-stdin
 ```
 
 | Option | Description |
 |--------|-------------|
+| `--token <value>` | Use this value instead of a generated one. Same rule as the dashboard (an `sk-rt-` prefix, length and characters) and unique across routers and experiments. The value stays in the shell history: prefer `--token-stdin` |
+| `--token-stdin` | Read the value from the first line of standard input. Cannot be combined with `--token` |
 | `--labels <list>` | Comma-separated free-text labels shown next to the token in the dashboard |
 | `--scopes <list>` | Comma-separated free-form scopes (e.g. `batch,internal`), stored with the token for your own bookkeeping |
 | `--tag <key=value>` | Attach key-value metadata to the token (repeatable). Tags are included in every usage record created with this token. |
@@ -3276,7 +3279,7 @@ Requires `experiments:manage` permission.
 
 ```
 routerly experiments token list <id> [--json]
-routerly experiments token create <id> [--json]
+routerly experiments token create <id> [--token <value> | --token-stdin] [--json]
 routerly experiments token revoke <id> <tokenId>
 ```
 
@@ -3284,6 +3287,11 @@ The tokens clients call to reach the experiment. Same shape as a router
 token, `sk-rt-...`, and used the same way: same base URL, this value in
 place of a router token. Each request lands on one variant and is billed to
 that variant's router.
+
+`token create` generates the value, or uses the one given with `--token`
+or, out of the shell history, `--token-stdin` (first line of standard
+input); the two options cannot be combined. A refused value exits 1 with
+the API code and message, e.g. `Error: token_taken: ...`.
 
 ```bash
 routerly experiments token list 8f2c1d64
@@ -3792,6 +3800,8 @@ routerly mcp tools
 │ get_request                        │ read  │ usage.tracker          │ report:read        │ any         │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ create_router_token                │ write │ config.store           │ token:write        │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ create_experiment_token            │ write │ config.store           │ experiments:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤

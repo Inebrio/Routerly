@@ -75,9 +75,9 @@ async function waitForSend(sent: any[], timeoutMs = 1000) {
   return sent[sent.length - 1]
 }
 
-async function request(permissions: Permission[], method: string, params: unknown = {}) {
+async function request(permissions: Permission[], method: string, params: unknown = {}, dispatch = routersDispatch) {
   const { registry } = await fullRegistry()
-  const server = buildMcpServer(registry, routersDispatch)
+  const server = buildMcpServer(registry, dispatch)
   const { transport, sent } = makeFakeTransport()
   await server.connect(transport)
   transport.onmessage(
@@ -242,7 +242,10 @@ describe('buildMcpServer write-tool audit', () => {
 
   it('audits a successful create_router_token with ids and no raw token', async () => {
     mockReadConfig.mockResolvedValue([{ ...router }] as never)
-    const res = await request(['token:write'], 'tools/call', { name: 'create_router_token', arguments: {} })
+    const raw = 'sk-rt-' + 'a'.repeat(64)
+    const created = { token: raw, tokenInfo: { id: 't-1', tokenSnippet: raw.slice(0, 10), createdAt: '2026-12-09T00:00:00.000Z' } }
+    const dispatch = (async () => ({ statusCode: 200, payload: JSON.stringify(created) })) as never
+    const res = await request(['token:write'], 'tools/call', { name: 'create_router_token', arguments: {} }, dispatch)
     expect(res.result.isError).toBeUndefined()
     const entry = mockLogAudit.mock.calls[0]![0]
     expect(entry).toMatchObject({ userId: 'user-1', email: 'dev@routerly.ai', action: 'mcp:create_router_token', result: 'success' })

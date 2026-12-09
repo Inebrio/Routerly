@@ -80,9 +80,11 @@ const freshUsers = () => [
     token('admin-model', { permissions: ['model:read', 'model:write'] }),
     token('admin-profiles', { permissions: ['profiles:read', 'profiles:manage'] }),
     token('admin-resume', { permissions: ['resilience:manage'] }),
+    token('admin-exp', { permissions: ['experiments:read', 'experiments:manage'] }),
+    token('admin-exp-read', { permissions: ['experiments:read'] }),
   ]),
   user('operator', 'operator', [token('operator'), token('operator-write', { permissions: ['token:write', 'router:write'] }), token('operator-resume', { permissions: ['resilience:manage'] })]),
-  user('viewer', 'viewer', [token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] }), token('viewer-resume', { permissions: ['resilience:manage'] })]),
+  user('viewer', 'viewer', [token('viewer-exp', { permissions: ['experiments:manage'] }), token('viewer'), token('viewer-write', { permissions: ['token:write', 'router:write'] }), token('viewer-resume', { permissions: ['resilience:manage'] })]),
   user('viewer2', 'viewer', [token('viewer-conn', { permissions: ['connections:read', 'connections:manage'] })]),
   user('blind', 'blind', [token('blind')]),
   user('routeronly', 'routeronly', [token('routeronly')]),
@@ -231,6 +233,71 @@ describe('write tools', () => {
   })
   it('refuses a viewer', async () => {
     expect((await call('viewer-write', 'update_router_config', { routerId: 'support', quotaPriority: true })).isError).toBe(true)
+  })
+})
+
+describe('manual token values (ROUT-1314)', () => {
+  const MANUAL = 'sk-rt-Q7vK2mX9pL4wR8tZ1nB6cJ3hF5gD0sA_yE-uT9oW'
+  const EXPERIMENT = { id: 'exp-1', name: 'exp', rotation: 'round_robin', variants: [{ variantId: 'a', routerId: 'support' }], tokens: [] }
+  let written: Record<string, unknown> = {}
+  beforeEach(() => {
+    written = {}
+    const base = vi.mocked(readConfig).getMockImplementation()!
+    const read = async (key: string) => written[key] ?? (key === 'experiments' ? [EXPERIMENT] : (base as (k: string) => Promise<unknown>)(key))
+    vi.mocked(readConfig).mockImplementation(read as never)
+    vi.mocked(updateConfig).mockImplementation((async (key: string, mutate: (c: unknown) => unknown) => { const next = await mutate(await read(key)); written[key] = next; return next }) as never)
+  })
+  const stored = (key: 'routers' | 'experiments') => (written[key] as Array<{ id: string; tokens: Array<{ token: string }> }>).flatMap((e) => e.tokens.map((t) => t.token))
+
+  it('create_router_token stores the given value through the route, answers without it, audits via mcp', async () => {
+    const res = await call('operator-write', 'create_router_token', { routerId: 'research', token: MANUAL })
+    expect(res.isError).toBe(false)
+    expect(res.text).not.toContain(MANUAL)
+    expect(Object.keys(JSON.parse(res.text)).sort()).toEqual(['createdAt', 'id', 'scopes', 'tokenSnippet'])
+    expect(stored('routers')).toContain(MANUAL)
+    // The route writes its own entry with the MCP token owner; the MCP server adds the mcp:<tool> one.
+    expect(actions('token:create')[0]).toMatchObject({ userId: 'operator', details: { routerId: 'research', source: 'manual' } })
+    expect(actions('mcp:create_router_token')[0]).toMatchObject({ userId: 'operator', result: 'success' })
+    expect(JSON.stringify(mockAudit.mock.calls)).not.toContain(MANUAL)
+  })
+
+  it('carries the rule code (400) and token_taken (409) of the route', async () => {
+    expect((await call('operator-write', 'create_router_token', { routerId: 'research', token: 'sk-rt-short' })).text).toMatch(/^400 token_too_short: /)
+    const taken = await call('operator-write', 'create_router_token', { routerId: 'research', token: 'sk-rt-plaintext-router-secret' })
+    expect(taken.text).toMatch(/^(409 token_taken|400 token_\w+): /)
+    vi.mocked(readConfig).mockImplementation((async (key: string) => key === 'experiments' ? [{ ...EXPERIMENT, tokens: [{ id: 'e1', token: MANUAL, tokenSnippet: 'x', createdAt: '' }] }] : key === 'routers' ? ROUTERS : key === 'users' ? users : key === 'roles' ? ROLES : key === 'settings' ? {} : []) as never)
+    const dup = await call('operator-write', 'create_router_token', { routerId: 'research', token: MANUAL })
+    expect(dup.text).toMatch(/^409 token_taken: /)
+    expect(dup.text).not.toContain(MANUAL)
+  })
+
+  it('two parallel calls with the same value: one token, the other 409 token_taken (the route lock)', async () => {
+    const results = await Promise.all([1, 2].map(() => call('operator-write', 'create_router_token', { routerId: 'research', token: MANUAL })))
+    expect(results.map((r) => r.isError).sort()).toEqual([false, true])
+    expect(results.find((r) => r.isError)!.text).toMatch(/^409 token_taken: /)
+    expect(stored('routers').filter((t) => t === MANUAL)).toHaveLength(1)
+  })
+
+  it('create_experiment_token creates a generated or manual token without returning it', async () => {
+    const gen = await call('admin-exp', 'create_experiment_token', { experimentId: 'exp-1' })
+    expect(gen.isError).toBe(false)
+    expect(gen.text).not.toMatch(/sk-rt-[0-9a-f]{64}/)
+    const man = await call('admin-exp', 'create_experiment_token', { experimentId: 'exp-1', token: MANUAL })
+    expect(man.isError).toBe(false)
+    expect(man.text).not.toContain(MANUAL)
+    expect(stored('experiments')).toContain(MANUAL)
+    expect(actions('experiment:token:create').map((e) => [e.userId, e.details])).toEqual([
+      ['admin', { id: 'exp-1', source: 'generated' }], ['admin', { id: 'exp-1', source: 'manual' }]])
+    expect(actions('mcp:create_experiment_token')).toHaveLength(2)
+    expect((await call('admin-exp', 'create_experiment_token', { experimentId: 'ghost' })).text).toMatch(/^404/)
+  })
+
+  it('create_experiment_token is listed only with experiments:manage on a role that has it', async () => {
+    expect(await listed('admin-exp')).toContain('create_experiment_token')
+    for (const name of ['admin', 'admin-exp-read', 'operator-write', 'viewer-exp']) expect(await listed(name)).not.toContain('create_experiment_token')
+    expect((await call('viewer-exp', 'create_experiment_token', { experimentId: 'exp-1' })).isError).toBe(true)
+    expect((await call('admin-exp-read', 'create_experiment_token', { experimentId: 'exp-1' })).isError).toBe(true)
+    expect(written['experiments']).toBeUndefined()
   })
 })
 

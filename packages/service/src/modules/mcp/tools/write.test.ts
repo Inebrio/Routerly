@@ -9,7 +9,7 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, setRouterQuotaLastResortTool } from './write.js'
+import { createRouterTokenTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
@@ -45,87 +45,69 @@ beforeEach(() => {
   }) as never)
 })
 
+const MANUAL = 'sk-rt-manual-value-0123456789abcdef'
+
+/** A management API answering one POST like the token routes do, recording the call. */
+function tokenApi(status = 200, body: unknown = { token: MANUAL, tokenInfo: { id: 't-1', tokenSnippet: MANUAL.slice(0, 10), createdAt: '2026-12-09T00:00:00.000Z', scopes: ['chat'] } }) {
+  const calls: Array<{ method: string; path: string; body: unknown }> = []
+  return { calls, api: { request: async (method: string, path: string, opts?: { body?: unknown }) => { calls.push({ method, path, body: opts?.body }); return { status, body } } } as never }
+}
+
 describe('createRouterTokenTool', () => {
-  it('is a write-scoped tool gated on token:write and the config-store DI token', () => {
+  it('is a write-scoped tool gated on token:write with an optional token value', () => {
     expect(createRouterTokenTool.name).toBe('create_router_token')
     expect(createRouterTokenTool.scope).toBe('write')
     expect(createRouterTokenTool.permission).toBe('token:write')
     expect(createRouterTokenTool.requires.key).toBe('config.store')
+    expect((createRouterTokenTool.inputSchema as any).properties.token.type).toBe('string')
   })
 
-  it('persists a new plaintext token onto the resolved router and returns no raw token', async () => {
-    const router = makeRouter({ tokens: [] })
-    mockReadConfig.mockResolvedValue([router, makeRouter({ id: 'proj-2', name: 'Beta' })] as never)
-
-    const res = await createRouterTokenTool.handler({ scopes: ['chat'] }, authCtx(router), noApi)
-
+  it('creates through POST /api/routers/:id/tokens with the manual value and returns no raw token', async () => {
+    const { api, calls } = tokenApi()
+    const res = await createRouterTokenTool.handler({ token: MANUAL, scopes: ['chat'] }, authCtx(), api)
+    expect(calls).toEqual([{ method: 'POST', path: '/api/routers/proj-1/tokens', body: { token: MANUAL, scopes: ['chat'], labels: undefined } }])
     expect(res.isError).toBeUndefined()
-    const parsed = JSON.parse(res.content[0]!.text)
-    // Exactly the four allowed keys, no raw token.
-    expect(Object.keys(parsed).sort()).toEqual(['createdAt', 'id', 'scopes', 'tokenSnippet'])
-    expect(parsed.scopes).toEqual(['chat'])
-    expect(parsed.tokenSnippet).toMatch(/^sk-rt-/)
-
-    // The raw token was persisted (plaintext, by design) but never surfaced.
-    const written = mockWriteConfig.mock.calls[0]!
-    expect(written[0]).toBe('routers')
-    const writtenRouters = written[1] as RouterConfig[]
-    const persisted = writtenRouters[0]!.tokens![0]!
-    expect(persisted.token).toMatch(/^sk-rt-[0-9a-f]{64}$/)
-    expect(persisted.scopes).toEqual(['chat'])
-    // proj-2 is untouched.
-    expect(writtenRouters[1]!.tokens).toBeUndefined()
-
-    // Result must never contain the raw token string, anywhere.
-    expect(res.content[0]!.text).not.toContain(persisted.token)
-    expectNoSecrets(res.content[0]!.text, [persisted.token, SECRET_KEY])
-  })
-
-  it('defaults scopes to an empty array when none are given, still no raw token', async () => {
-    const router = makeRouter()
-    mockReadConfig.mockResolvedValue([router] as never)
-
-    const res = await createRouterTokenTool.handler({}, authCtx(router), noApi)
-
-    const parsed = JSON.parse(res.content[0]!.text)
-    expect(parsed.scopes).toEqual([])
-    const persisted = (mockWriteConfig.mock.calls[0]![1] as RouterConfig[])[0]!.tokens![0]!
-    expect(res.content[0]!.text).not.toContain(persisted.token)
-    expectNoSecrets(res.content[0]!.text, [persisted.token])
-  })
-
-  it('mints on the router named by routerId when several are accessible', async () => {
-    const alpha = makeRouter()
-    const beta = makeRouter({ id: 'proj-2', name: 'Beta' })
-    mockReadConfig.mockResolvedValue([alpha, beta] as never)
-
-    const res = await createRouterTokenTool.handler(
-      { routerId: 'Beta' },
-      mcpAuthContext({ routers: [alpha, beta] }), noApi)
-
-    expect(res.isError).toBeUndefined()
-    const writtenRouters = mockWriteConfig.mock.calls[0]![1] as RouterConfig[]
-    expect(writtenRouters[1]!.tokens).toHaveLength(1)
-    expect(writtenRouters[0]!.tokens).toBeUndefined()
-  })
-
-  it('refuses a router the token owner cannot reach, and writes nothing', async () => {
-    mockReadConfig.mockResolvedValue([makeRouter(), makeRouter({ id: 'proj-2', name: 'Beta' })] as never)
-
-    const res = await createRouterTokenTool.handler({ routerId: 'proj-2' }, authCtx(), noApi)
-
-    expect(res.isError).toBe(true)
-    expect(res.content[0]!.text).toContain('not accessible')
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ id: 't-1', tokenSnippet: MANUAL.slice(0, 10), createdAt: '2026-12-09T00:00:00.000Z', scopes: ['chat'] })
+    expect(res.content[0]!.text).not.toContain(MANUAL)
     expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 
-  it('returns isError when the resolved router is missing from config', async () => {
-    mockReadConfig.mockResolvedValue([makeRouter({ id: 'other' })] as never)
+  it('carries the route error code: 400 rule and 409 token_taken', async () => {
+    const bad = await createRouterTokenTool.handler({ token: 'x' }, authCtx(), tokenApi(400, { error: 'token_prefix', message: 'must start with sk-rt-' }).api)
+    expect(bad.isError).toBe(true)
+    expect(bad.content[0]!.text).toBe('400 token_prefix: must start with sk-rt-')
+    const taken = await createRouterTokenTool.handler({ token: MANUAL }, authCtx(), tokenApi(409, { error: 'token_taken', message: 'already in use' }).api)
+    expect(taken.content[0]!.text).toBe('409 token_taken: already in use')
+    expect(taken.content[0]!.text).not.toContain(MANUAL)
+  })
 
-    const res = await createRouterTokenTool.handler({}, authCtx(), noApi)
-
+  it('refuses a router out of reach without calling the API', async () => {
+    const { api, calls } = tokenApi()
+    const res = await createRouterTokenTool.handler({ routerId: 'other' }, authCtx(), api)
     expect(res.isError).toBe(true)
-    expect(mockWriteConfig).not.toHaveBeenCalled()
+    expect(calls).toHaveLength(0)
+  })
+})
+
+describe('createExperimentTokenTool (ROUT-1314)', () => {
+  it('is a write-scoped tool gated on experiments:manage', () => {
+    expect(createExperimentTokenTool.name).toBe('create_experiment_token')
+    expect(createExperimentTokenTool.scope).toBe('write')
+    expect(createExperimentTokenTool.permission).toBe('experiments:manage')
+  })
+
+  it('creates through POST /api/experiments/:id/tokens and returns no raw token', async () => {
+    const { api, calls } = tokenApi()
+    const res = await createExperimentTokenTool.handler({ experimentId: 'exp-1' }, authCtx(), api)
+    expect(calls).toEqual([{ method: 'POST', path: '/api/experiments/exp-1/tokens', body: { token: undefined } }])
+    expect(Object.keys(JSON.parse(res.content[0]!.text)).sort()).toEqual(['createdAt', 'id', 'scopes', 'tokenSnippet'])
+    expect(res.content[0]!.text).not.toContain(MANUAL)
+  })
+
+  it('requires experimentId and carries 409 token_taken', async () => {
+    expect((await createExperimentTokenTool.handler({}, authCtx(), noApi)).isError).toBe(true)
+    const taken = await createExperimentTokenTool.handler({ experimentId: 'exp-1', token: MANUAL }, authCtx(), tokenApi(409, { error: 'token_taken', message: 'already in use' }).api)
+    expect(taken.content[0]!.text).toBe('409 token_taken: already in use')
   })
 })
 
