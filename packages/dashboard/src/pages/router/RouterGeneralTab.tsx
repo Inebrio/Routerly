@@ -9,6 +9,7 @@ import { useRouter } from './RouterLayout';
 import { useUnsavedChanges, UnsavedChangesModal } from '../../hooks/useUnsavedChanges';
 import { FormField } from '../../components/FormField';
 import { Toggle } from '../../components/Toggle';
+import { SegmentedChoice } from '../../components/SegmentedChoice';
 import { ReadOnlyFieldset } from '../../components/ProfileDraftControls';
 import { type UsageAlertsConfig, DEFAULT_ROUTER_TIMEOUT_MS, RECOMMENDED_LOCAL_TIMEOUT_MS, slowProviderTimeoutWarning } from '@routerly/shared';
 import { AdvancedSettings } from '../../components/AdvancedSettings';
@@ -31,6 +32,10 @@ function parseAlertTokens(value: string): number | null {
   const n = Number(value.trim());
   return value.trim() !== '' && Number.isInteger(n) && n >= 1 ? n : null;
 }
+
+/** Reasoning shown to the client: '' = not set (the provider's answer as is). */
+type ReasoningChoice = '' | 'standard' | 'hide';
+const REASONING_CHOICES: ReasoningChoice[] = ['', 'standard', 'hide'];
 
 type AlertField = 'quotaAlertTokens' | 'rateTokens' | 'cacheTokens';
 
@@ -67,6 +72,7 @@ export function RouterGeneralTab() {
     timeoutMs: String(DEFAULT_ROUTER_TIMEOUT_MS),
     traceContent: false,
     moderationFallback: false,
+    reasoningOutput: '' as ReasoningChoice,
     quotaPriority: false,
     quotaLastResort: false,
     keepModelInToolLoop: false,
@@ -96,6 +102,7 @@ export function RouterGeneralTab() {
         timeoutMs: String(router.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS),
         traceContent: router.traceContent === true,
         moderationFallback: router.moderationFallback === true,
+        reasoningOutput: (router.reasoningOutput ?? '') as ReasoningChoice,
         quotaPriority: router.quotaPriority === true,
         quotaLastResort: router.quotaLastResort === true,
         keepModelInToolLoop: router.keepModelInToolLoop === true,
@@ -122,6 +129,7 @@ export function RouterGeneralTab() {
     form.timeoutMs !== String(/* v8 ignore next */ router?.timeoutMs ?? DEFAULT_ROUTER_TIMEOUT_MS) ||
     form.traceContent !== (/* v8 ignore next */ router?.traceContent === true) ||
     form.moderationFallback !== (/* v8 ignore next */ router?.moderationFallback === true) ||
+    form.reasoningOutput !== (router?.reasoningOutput ?? '') ||
     form.quotaPriority !== (/* v8 ignore next */ router?.quotaPriority === true) ||
     form.quotaLastResort !== (/* v8 ignore next */ router?.quotaLastResort === true) ||
     form.keepModelInToolLoop !== (/* v8 ignore next */ router?.keepModelInToolLoop === true) ||
@@ -174,6 +182,8 @@ export function RouterGeneralTab() {
         quotaPriority: form.quotaPriority,
         quotaLastResort: form.quotaLastResort,
         keepModelInToolLoop: form.keepModelInToolLoop,
+        // ROUT-1336: sent only when changed; null clears it (absent = the provider's answer as is, never written as 'standard').
+        ...(form.reasoningOutput !== (router.reasoningOutput ?? '') ? { reasoningOutput: form.reasoningOutput || null } : {}),
         ...((router.kind ?? 'router') === 'router' ? {
           inhibitCostlierModels: form.inhibitCostlierModels,
           // Sent only by a caller with optimizers:manage: without it the server would refuse the whole save.
@@ -263,6 +273,14 @@ export function RouterGeneralTab() {
               />
             </ReadOnlyFieldset>
           </div>
+          <FormField label={t('routers.general.form.reasoningOutput')} hint={t('routers.general.form.reasoningOutputHint')}>
+            <SegmentedChoice
+              value={form.reasoningOutput}
+              onChange={reasoningOutput => setForm(f => ({ ...f, reasoningOutput }))}
+              options={REASONING_CHOICES.map(k => ({ key: k, label: t(`routers.general.form.reasoningOutputChoice.${k || 'provider'}`) }))}
+              disabled={!canWrite}
+            />
+          </FormField>
           <RouterAuxiliaryRequests
             value={form.auxiliary}
             onChange={auxiliary => setForm(f => ({ ...f, auxiliary }))}

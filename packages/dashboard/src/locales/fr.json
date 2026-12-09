@@ -2277,6 +2277,13 @@
         "keepModelInToolLoop": "Même modèle pendant l'utilisation d'un outil",
         "keepModelInToolLoopHint": "Les étapes avec outils d'une tâche restent sur un seul modèle, sur tous les protocoles, ce qui conserve son cache de prompt. Désactivé : chaque étape est routée de nouveau.",
         "keepModelInToolLoopToggle": "Garder le même modèle pour chaque étape avec outil d'une tâche",
+        "reasoningOutput": "Raisonnement montré au client",
+        "reasoningOutputHint": "Les modèles qui raisonnent envoient leur raisonnement séparément de la réponse. Choisissez comment le client le reçoit. usage affiche toujours ce que la trace a conservé.",
+        "reasoningOutputChoice": {
+          "provider": "Tel que le fournisseur l'envoie",
+          "standard": "Champ standard",
+          "hide": "Masquer au client"
+        },
         "auxiliaryRequests": "Requêtes accessoires sans routage IA",
         "auxiliaryRequestsHint": "Les titres, résumés et contrôles de commandes qu'un client de code envoie à côté du travail vont au modèle choisi ici, sans qu'un modèle décide. Désactivé : elles sont routées comme toute requête.",
         "auxiliaryRequestsToggle": "Les servir sans routage IA",
@@ -4434,6 +4441,7 @@
         "request": "Requête : ce que le client a demandé",
         "decision": "Décision du routeur : quel modèle et pourquoi",
         "provider": "Appel du fournisseur : comment il a répondu",
+        "reasoning": "Raisonnement : comment le modèle est arrivé à la réponse",
         "optimizations": "Optimisations : ce que Routerly a changé dans la requête",
         "cost": "Coût : combien cela a coûté",
         "technical": "Données techniques",
@@ -4470,6 +4478,10 @@
           "router": "choisi par le routeur",
           "profile": "fixé par le profil"
         }
+      },
+      "reasoning": {
+        "notStored": "Le modèle a raisonné ({{tokens}} tokens). Le texte n'est pas conservé car ce router n'enregistre pas les contenus : activez « Contenu de la trace » dans les paramètres avancés du router.",
+        "hint": "Raisonnement du modèle, conservé dans la trace. Il ne fait pas partie de la réponse."
       },
       "provider": {
         "name": "Fournisseur",

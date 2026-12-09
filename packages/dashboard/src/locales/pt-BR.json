@@ -2277,6 +2277,13 @@
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
         "keepModelInToolLoopHint": "As etapas com ferramentas de uma tarefa ficam em um só modelo, em todos os protocolos, mantendo o cache de prompt dele. Desligado: cada etapa é roteada de novo.",
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em todas as etapas com ferramentas de uma tarefa",
+        "reasoningOutput": "Raciocínio mostrado ao cliente",
+        "reasoningOutputHint": "Os modelos que raciocinam enviam o raciocínio separado da resposta. Escolha como o cliente o recebe. O usage sempre mostra o que o trace guardou.",
+        "reasoningOutputChoice": {
+          "provider": "Como o provedor envia",
+          "standard": "Campo padrão",
+          "hide": "Ocultar do cliente"
+        },
         "auxiliaryRequests": "Requisições acessórias sem roteamento por IA",
         "auxiliaryRequestsHint": "Títulos, resumos e verificações de comandos que um cliente de programação envia junto ao trabalho vão para o modelo escolhido aqui, sem que um modelo decida. Desligado: são roteadas como qualquer requisição.",
         "auxiliaryRequestsToggle": "Atendê-las sem roteamento por IA",
@@ -4434,6 +4441,7 @@
         "request": "Requisição: o que o cliente solicitou",
         "decision": "Decisão do router: qual modelo e por quê",
         "provider": "Chamada ao provider: como respondeu",
+        "reasoning": "Raciocínio: como o modelo chegou à resposta",
         "optimizations": "Otimizações: o que Routerly alterou na requisição",
         "cost": "Custo: quanto custou",
         "technical": "Dados técnicos",
@@ -4470,6 +4478,10 @@
           "router": "escolhido pelo router",
           "profile": "definido pelo perfil"
         }
+      },
+      "reasoning": {
+        "notStored": "O modelo raciocinou ({{tokens}} tokens). O texto não foi armazenado porque este router não registra conteúdos: ative «Conteúdo do trace» nas configurações avançadas do router.",
+        "hint": "Raciocínio do modelo, guardado no trace. Não faz parte da resposta."
       },
       "provider": {
         "name": "Provider",

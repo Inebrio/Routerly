@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
         "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
+        "reasoningOutput": "Asiakkaalle näytettävä päättely",
+        "reasoningOutputHint": "Päättelevät mallit lähettävät päättelyn erillään vastauksesta. Valitse, miten asiakas sen vastaanottaa. usage näyttää aina sen, minkä jälki on säilyttänyt.",
+        "reasoningOutputChoice": {
+          "provider": "Sellaisena kuin palveluntarjoaja sen lähettää",
+          "standard": "Vakiokenttä",
+          "hide": "Piilota asiakkaalta"
+        },
         "auxiliaryRequests": "Apupyynnöt ilman AI-reititystä",
         "auxiliaryRequestsHint": "Otsikot, tiivistelmät ja komentojen tarkistukset, jotka koodausasiakas lähettää työn ohessa, menevät tässä valitulle mallille ilman, että malli päättää. Pois: ne reititetään kuten mikä tahansa pyyntö.",
         "auxiliaryRequestsToggle": "Palvele ne ilman AI-reititystä",
@@ -4433,6 +4440,7 @@
         "request": "Pyyntö: mitä asiakas pyysi",
         "decision": "Reitittimen päätös: mikä malli ja miksi",
         "provider": "Palveluntarjoajan kutsu: miten se vastasi",
+        "reasoning": "Päättely: miten malli päätyi vastaukseen",
         "optimizations": "Optimoinnit: mitä Routerly muutti pyynnössä",
         "cost": "Kustannus: mitä se maksoi",
         "technical": "Tekniset tiedot",
@@ -4469,6 +4477,10 @@
           "router": "reitittimen valitsema",
           "profile": "profiilin asettama"
         }
+      },
+      "reasoning": {
+        "notStored": "Malli päätteli ({{tokens}} tokenia). Tekstiä ei ole tallennettu, koska tämä router ei tallenna sisältöjä: ota «Jäljen sisältö» käyttöön routerin lisäasetuksissa.",
+        "hint": "Mallin päättely, joka on säilytetty jäljessä. Se ei kuulu vastaukseen."
       },
       "provider": {
         "name": "Palveluntarjoaja",

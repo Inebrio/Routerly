@@ -2939,6 +2939,8 @@ routerly mcp-gateway edit <id> [--label <l>] [--enable|--disable]
 routerly mcp-gateway remove <id>
 routerly mcp-gateway expose <id> <server/tool>...
 routerly mcp-gateway unexpose <id> <server/tool>...
+routerly mcp-gateway server add <id> <server>               # make a registered server a member; its tools stay off
+routerly mcp-gateway server remove <id> <server> [--yes]    # asks to confirm; exposed tools stop being offered
 routerly mcp-gateway open <id> [--yes]                      # OPEN access: asks to confirm
 routerly mcp-gateway close <id>                             # back to secrets
 routerly mcp-gateway secret add <id> <name> [--expires <date>] [--tool <server/tool>]... [--limit <spec>]...
@@ -2946,6 +2948,8 @@ routerly mcp-gateway secret list <id>
 routerly mcp-gateway secret edit <id> <secretId> [--name] [--expires <date>|--no-expiry] [--limit <spec>]... [--clear-limits]
 routerly mcp-gateway secret revoke <id> <secretId>
 ```
+
+Only member servers can have tools exposed: `expose` on a non member fails and names the `server add` command. `show` lists the members. `server add|remove` need `mcpgw:manage` (read-only roles and tokens without it get 403); `show` needs `mcpgw:read`.
 
 Guide: [MCP gateway, step by step](../guides/mcp-gateway.md).
 

@@ -2278,6 +2278,13 @@
         "keepModelInToolLoop": "Rovnaký model počas používania nástroja",
         "keepModelInToolLoopHint": "Kroky s nástrojmi v rámci úlohy zostávajú na jednom modeli vo všetkých protokoloch a zachovávajú jeho vyrovnávaciu pamäť promptu. Vypnuté: každý krok sa smeruje znova.",
         "keepModelInToolLoopToggle": "Použiť rovnaký model pre každý krok s nástrojom v úlohe",
+        "reasoningOutput": "Uvažovanie zobrazené klientovi",
+        "reasoningOutputHint": "Modely, ktoré uvažujú, posielajú uvažovanie oddelene od odpovede. Vyberte, ako ho klient dostane. usage vždy ukazuje to, čo si stopa uchovala.",
+        "reasoningOutputChoice": {
+          "provider": "Tak, ako ho posiela poskytovateľ",
+          "standard": "Štandardné pole",
+          "hide": "Skryť pred klientom"
+        },
         "auxiliaryRequests": "Pomocné požiadavky bez smerovania AI",
         "auxiliaryRequestsHint": "Názvy, zhrnutia a kontroly príkazov, ktoré programátorský klient posiela popri práci, idú na tu zvolený model bez toho, aby rozhodoval model. Vypnuté: smerujú sa ako každá požiadavka.",
         "auxiliaryRequestsToggle": "Obsluhovať ich bez smerovania AI",
@@ -4435,6 +4442,7 @@
         "request": "Požiadavka: čo klient požadoval",
         "decision": "Rozhodnutie routera: ktorý model a prečo",
         "provider": "Volanie providera: ako odpovedal",
+        "reasoning": "Uvažovanie: ako sa model dostal k odpovedi",
         "optimizations": "Optimalizácie: čo Routerly zmenil v požiadavke",
         "cost": "Náklady: koľko to stálo",
         "technical": "Technické údaje",
@@ -4471,6 +4479,10 @@
           "router": "zvolená routerom",
           "profile": "nastavená profilom"
         }
+      },
+      "reasoning": {
+        "notStored": "Model uvažoval ({{tokens}} tokenov). Text nie je uložený, pretože tento router nezaznamenáva obsah: zapnite „Obsah stopy“ v rozšírených nastaveniach routera.",
+        "hint": "Uvažovanie modelu uchované v stope. Nie je súčasťou odpovede."
       },
       "provider": {
         "name": "Provider",

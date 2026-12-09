@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
         "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
+        "reasoningOutput": "Lập luận hiển thị cho máy khách",
+        "reasoningOutputHint": "Các mô hình lập luận gửi phần lập luận tách khỏi câu trả lời. Chọn cách máy khách nhận nó. usage luôn hiển thị những gì trace đã lưu.",
+        "reasoningOutputChoice": {
+          "provider": "Như nhà cung cấp gửi",
+          "standard": "Trường chuẩn",
+          "hide": "Ẩn khỏi máy khách"
+        },
         "auxiliaryRequests": "Yêu cầu phụ không qua định tuyến AI",
         "auxiliaryRequestsHint": "Tiêu đề, tóm tắt và kiểm tra lệnh mà một client lập trình gửi kèm công việc sẽ đến mô hình chọn ở đây, không có mô hình nào quyết định. Tắt: chúng được định tuyến như mọi yêu cầu.",
         "auxiliaryRequestsToggle": "Phục vụ chúng không qua định tuyến AI",
@@ -4433,6 +4440,7 @@
         "request": "Yêu cầu: những gì client đã hỏi",
         "decision": "Quyết định router: mô hình được chọn và lý do",
         "provider": "Cuộc gọi provider: cách nó trả lời",
+        "reasoning": "Lập luận: mô hình đã đi đến câu trả lời như thế nào",
         "optimizations": "Tối ưu hóa: Routerly đã thay đổi gì trong yêu cầu",
         "cost": "Chi phí: tốn bao nhiêu",
         "technical": "Dữ liệu kỹ thuật",
@@ -4469,6 +4477,10 @@
           "router": "do router chọn",
           "profile": "do hồ sơ đặt"
         }
+      },
+      "reasoning": {
+        "notStored": "Mô hình đã lập luận ({{tokens}} token). Văn bản không được lưu vì router này không ghi nội dung: hãy bật «Nội dung trace» trong cài đặt nâng cao của router.",
+        "hint": "Lập luận của mô hình được lưu trong trace. Nó không thuộc câu trả lời."
       },
       "provider": {
         "name": "Provider",

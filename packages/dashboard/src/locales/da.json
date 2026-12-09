@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Samme model under værktøjsbrug",
         "keepModelInToolLoopHint": "Værktøjstrin i en opgave bliver på én model i alle protokoller, så dens promptcache bevares. Fra: hvert trin dirigeres igen.",
         "keepModelInToolLoopToggle": "Brug samme model til hvert værktøjstrin i en opgave",
+        "reasoningOutput": "Ræsonnement vist til klienten",
+        "reasoningOutputHint": "Modeller, der ræsonnerer, sender ræsonnementet adskilt fra svaret. Vælg, hvordan en klient modtager det. usage viser altid det, sporet har gemt.",
+        "reasoningOutputChoice": {
+          "provider": "Som udbyderen sender det",
+          "standard": "Standardfelt",
+          "hide": "Skjul for klienten"
+        },
         "auxiliaryRequests": "Hjælpeforespørgsler uden AI-routing",
         "auxiliaryRequestsHint": "Titler, resuméer og kommandotjek, som en kodeklient sender ved siden af arbejdet, går til den model, der er valgt her, uden at en model bestemmer. Fra: de routes som enhver forespørgsel.",
         "auxiliaryRequestsToggle": "Betjen dem uden AI-routing",
@@ -4433,6 +4440,7 @@
         "request": "Forespørgsel: hvad klienten bad om",
         "decision": "Router-beslutning: hvilken model og hvorfor",
         "provider": "Provider-opkald: hvordan den svarede",
+        "reasoning": "Ræsonnement: hvordan modellen nåede frem",
         "optimizations": "Optimeringer: hvad Routerly ændrede i forespørgslen",
         "cost": "Omkostninger: hvad det kostede",
         "technical": "Tekniske data",
@@ -4469,6 +4477,10 @@
           "router": "valgt af routeren",
           "profile": "angivet af profilen"
         }
+      },
+      "reasoning": {
+        "notStored": "Modellen ræsonnerede ({{tokens}} tokens). Teksten er ikke gemt, fordi denne router ikke registrerer indhold: slå «Sporindhold» til i routerens avancerede indstillinger.",
+        "hint": "Modellens ræsonnement gemt i sporet. Det er ikke en del af svaret."
       },
       "provider": {
         "name": "Provider",

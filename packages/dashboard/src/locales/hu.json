@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Egy feladat eszközlépései minden protokollon egyetlen modellnél maradnak, így megmarad a promptgyorsítótára. Kikapcsolva: minden lépés újra útválasztásra kerül.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell a feladat minden eszközlépésénél",
+        "reasoningOutput": "Az ügyfélnek mutatott gondolatmenet",
+        "reasoningOutputHint": "A gondolkodó modellek a gondolatmenetet a válaszól külön küldik. Válassza ki, hogyan kapja meg az ügyfél. A usage mindig azt mutatja, amit a nyomkövetés megőrzött.",
+        "reasoningOutputChoice": {
+          "provider": "Ahogy a szolgáltató küldi",
+          "standard": "Szabványos mező",
+          "hide": "Elrejtés az ügyfél elől"
+        },
         "auxiliaryRequests": "Kiegészítő kérések AI útválasztás nélkül",
         "auxiliaryRequestsHint": "A címek, összefoglalók és parancsellenőrzések, amelyeket egy kódoló kliens a munka mellett küld, az itt választott modellhez kerülnek, anélkül hogy egy modell döntene. Ki: úgy irányítódnak, mint bármely kérés.",
         "auxiliaryRequestsToggle": "Kiszolgálás AI útválasztás nélkül",
@@ -4433,6 +4440,7 @@
         "request": "Kérés: mit kért a kliens",
         "decision": "Router döntés: melyik modellt és miért",
         "provider": "Provider-hívás: hogyan válaszolt",
+        "reasoning": "Gondolatmenet: hogyan jutott el a modell a válaszig",
         "optimizations": "Optimalizálások: mit változtatott a Routerly a kérésen",
         "cost": "Költség: mennyibe került",
         "technical": "Technikai adatok",
@@ -4469,6 +4477,10 @@
           "router": "a router választotta",
           "profile": "a profil állította be"
         }
+      },
+      "reasoning": {
+        "notStored": "A modell gondolkodott ({{tokens}} token). A szöveg nincs tárolva, mert ez a router nem rögzíti a tartalmat: kapcsolja be a „Nyomkövetési tartalom” beállítást a router speciális beállításaiban.",
+        "hint": "A modell nyomkövetésben megőrzött gondolatmenete. Nem része a válasznak."
       },
       "provider": {
         "name": "Provider",

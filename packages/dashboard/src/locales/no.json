@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Samme modell ved bruk av verktøy",
         "keepModelInToolLoopHint": "Verktøytrinnene i en oppgave blir på én modell i alle protokoller, slik at hurtigbufferen for ledeteksten beholdes. Av: hvert trinn rutes på nytt.",
         "keepModelInToolLoopToggle": "Bruk samme modell i alle verktøytrinn i en oppgave",
+        "reasoningOutput": "Resonnering vist til klienten",
+        "reasoningOutputHint": "Modeller som resonnerer sender resonneringen atskilt fra svaret. Velg hvordan klienten mottar den. usage viser alltid det sporet har lagret.",
+        "reasoningOutputChoice": {
+          "provider": "Slik leverandøren sender den",
+          "standard": "Standardfelt",
+          "hide": "Skjul for klienten"
+        },
         "auxiliaryRequests": "Hjelpeforespørsler uten AI-ruting",
         "auxiliaryRequestsHint": "Titler, sammendrag og kommandosjekker som en kodeklient sender ved siden av arbeidet, går til modellen som velges her, uten at en modell bestemmer. Av: de rutes som alle forespørsler.",
         "auxiliaryRequestsToggle": "Betjen dem uten AI-ruting",
@@ -4433,6 +4440,7 @@
         "request": "Forespørsel: hva klienten ba om",
         "decision": "Router-beslutning: hvilken modell og hvorfor",
         "provider": "Provider-anrop: hvordan den svarte",
+        "reasoning": "Resonnering: hvordan modellen kom frem til svaret",
         "optimizations": "Optimaliseringer: hva Routerly endret i forespørselen",
         "cost": "Kostnad: hva det kostet",
         "technical": "Tekniske data",
@@ -4469,6 +4477,10 @@
           "router": "valgt av routeren",
           "profile": "satt av profilen"
         }
+      },
+      "reasoning": {
+        "notStored": "Modellen resonnerte ({{tokens}} tokens). Teksten er ikke lagret fordi denne routeren ikke registrerer innhold: slå på «Sporinnhold» i routerens avanserte innstillinger.",
+        "hint": "Modellens resonnering lagret i sporet. Den er ikke en del av svaret."
       },
       "provider": {
         "name": "Provider",
