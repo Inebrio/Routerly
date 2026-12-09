@@ -408,10 +408,40 @@ export interface TokenCost {
   cacheWritePerMillion?: number;
   /** Pricing overrides: when metric exceeds threshold, these prices apply instead */
   pricingTiers?: PricingTier[];
+  /**
+   * Time-of-day prices (ROUT-1041): while a window is active at the start of a call, its prices (and its
+   * own tiers) replace the base price and `pricingTiers`. Absent or empty = the base price always applies.
+   */
+  pricingSchedule?: PriceWindow[];
+}
+
+export const PRICE_WINDOW_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+export type PriceWindowDay = (typeof PRICE_WINDOW_DAYS)[number];
+
+/** One time-of-day price window, read in the local clock time of `timezone`. */
+export interface PriceWindow {
+  /** Name shown in the usage record and the API (e.g. "off-peak"). Absent = "<from>-<to> <timezone>". */
+  label?: string;
+  /** Days the window STARTS on (a window with from > to ends the next day). Absent = every day. */
+  days?: PriceWindowDay[];
+  /** Local start time "HH:MM", included */
+  from: string;
+  /** Local end time "HH:MM" or "24:00", excluded. from > to crosses midnight. */
+  to: string;
+  /** IANA timezone, e.g. "UTC", "Asia/Shanghai" (all windows of a model share it) */
+  timezone: string;
+  inputPerMillion: number;
+  outputPerMillion: number;
+  /** Absent = cache reads bill at this window's input price */
+  cachePerMillion?: number;
+  /** Absent = cache writes bill at this window's input price */
+  cacheWritePerMillion?: number;
+  /** The window's own tiers; required when the model has pricingTiers */
+  pricingTiers?: PricingTier[];
 }
 
 /** Fields in ModelConfig that can be sourced from and auto-synced with the provider catalog */
-export type CatalogField = 'inputPerMillion' | 'outputPerMillion' | 'cachePerMillion' | 'cacheWritePerMillion' | 'pricingTiers' | 'contextWindow' | 'capabilities';
+export type CatalogField = 'inputPerMillion' | 'outputPerMillion' | 'cachePerMillion' | 'cacheWritePerMillion' | 'pricingTiers' | 'pricingSchedule' | 'contextWindow' | 'capabilities';
 
 /** Last known catalog values for auto-synced fields (used to show defaults in UI) */
 export interface CatalogDefaults {
@@ -420,6 +450,7 @@ export interface CatalogDefaults {
   cachePerMillion?: number;
   cacheWritePerMillion?: number;
   pricingTiers?: PricingTier[];
+  pricingSchedule?: PriceWindow[];
   contextWindow?: number;
   capabilities?: ModelCapabilities;
   /** Request body parameters the model rejects; the OpenAI adapter removes them before forwarding. */
@@ -2635,6 +2666,8 @@ export interface UsageRecord {
   priceInput?: number;
   /** Price per 1M output tokens in USD (from model config at call time) */
   priceOutput?: number;
+  /** Label of the time-of-day price window applied to the call (ROUT-1041). Absent = base price. */
+  priceWindow?: string;
   /**
    * True when the call was priced against a configured model. Set even when the model has no
    * prices (priceInput absent), so reports can tell a deleted model from a Passthrough or
