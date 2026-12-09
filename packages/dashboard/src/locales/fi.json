@@ -884,7 +884,8 @@
         "title": "Päättely pois päältä",
         "reason": {
           "missing_reasoning": "Aiemmalla vuorolla, jossa oli työkalukutsuja, ei ole päättelyä palautettavaksi, joten päättelytila on pois päältä tälle kutsulle.",
-          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä."
+          "upstream_400_retry": "Palveluntarjoaja hylkäsi pyynnön puuttuvan päättelyn vuoksi: kutsu yritettiin uudelleen kerran päättelytila pois päältä.",
+          "next_turn_needs_reasoning": "Seuraava vuoro tarvitsee tämän vastauksen päättelylohkot (laajennettu ajattelu työkaluilla), joten piilotusta ei sovellettu."
         },
         "effort": {
           "title": "Vaivannäkö säädetty",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Malli ei hyväksy päättelyn vaivannäköä pyynnössä, jossa on työkaluja.",
           "upstream_400_retry": "Palveluntarjoaja hylkäsi työkalut päättelyn vaivannäön kanssa: kutsu toistettiin kerran vaivannäöllä none."
-        }
+        },
+        "hideSkipped": "Päättelyä ei piilotettu"
       },
       "optimizerCache": {
         "title": "Kehotevälimuisti",

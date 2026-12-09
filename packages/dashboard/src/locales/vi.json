@@ -884,7 +884,8 @@
         "title": "Đã tắt suy luận",
         "reason": {
           "missing_reasoning": "Lượt trước có lệnh gọi công cụ không có phần suy luận để gửi lại, nên chế độ suy luận bị tắt cho lần gọi này.",
-          "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt."
+          "upstream_400_retry": "Nhà cung cấp từ chối yêu cầu vì thiếu suy luận: lần gọi được thử lại một lần với chế độ suy luận đã tắt.",
+          "next_turn_needs_reasoning": "Lượt tiếp theo cần các khối lập luận của câu trả lời này (tư duy mở rộng với công cụ), nên chế độ ẩn không được áp dụng."
         },
         "effort": {
           "title": "Đã điều chỉnh mức nỗ lực",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Mô hình không nhận mức nỗ lực suy luận trong yêu cầu có công cụ.",
           "upstream_400_retry": "Nhà cung cấp từ chối công cụ kèm mức nỗ lực suy luận: lệnh gọi được thử lại một lần với mức none."
-        }
+        },
+        "hideSkipped": "Lập luận không bị ẩn"
       },
       "optimizerCache": {
         "title": "Bộ nhớ đệm prompt",

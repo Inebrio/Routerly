@@ -884,7 +884,8 @@
         "title": "Schlussfolgerung deaktiviert",
         "reason": {
           "missing_reasoning": "Ein früherer Schritt mit Werkzeugaufrufen hat keine Schlussfolgerung zum Zurücksenden, daher ist der Denkmodus für diesen Aufruf aus.",
-          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt."
+          "upstream_400_retry": "Der Anbieter hat die Anfrage wegen fehlender Schlussfolgerung abgelehnt: der Aufruf wurde einmal mit ausgeschaltetem Denkmodus wiederholt.",
+          "next_turn_needs_reasoning": "Der nächste Zug braucht die Denkblöcke dieser Antwort (Extended Thinking mit Werkzeugen), daher wurde Ausblenden nicht angewendet."
         },
         "effort": {
           "title": "Aufwand angepasst",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Das Modell akzeptiert in einer Anfrage mit Werkzeugen keinen Denkaufwand.",
           "upstream_400_retry": "Der Anbieter hat Werkzeuge mit einem Denkaufwand abgelehnt: der Aufruf wurde einmal mit Aufwand none wiederholt."
-        }
+        },
+        "hideSkipped": "Denkprozess nicht ausgeblendet"
       },
       "optimizerCache": {
         "title": "Prompt-Zwischenspeicher",

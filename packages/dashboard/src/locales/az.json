@@ -884,7 +884,8 @@
         "title": "Əsaslandırma söndürülüb",
         "reason": {
           "missing_reasoning": "Alət çağırışları olan əvvəlki növbənin əsaslandırması yoxdur, ona görə bu çağırış üçün əsaslandırma rejimi söndürülüb.",
-          "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı."
+          "upstream_400_retry": "Provayder əsaslandırmanın olmadığına görə sorğunu rədd etdi: çağırış əsaslandırma rejimi söndürülmüş halda bir dəfə təkrarlandı.",
+          "next_turn_needs_reasoning": "Növbəti addım bu cavabın mülahizə bloklarına ehtiyac duyur (alətlərlə genişləndirilmiş düşüncə), buna görə gizlətmə tətbiq olunmadı."
         },
         "effort": {
           "title": "Səy tənzimləndi",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model alətli sorğuda əsaslandırma səyini qəbul etmir.",
           "upstream_400_retry": "Provayder əsaslandırma səyi ilə alətləri rədd etdi: çağırış səy none ilə bir dəfə təkrarlandı."
-        }
+        },
+        "hideSkipped": "Mülahizə gizlədilmədi"
       },
       "optimizerCache": {
         "title": "Prompt keşi",

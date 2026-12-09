@@ -884,7 +884,8 @@
         "title": "Akıl yürütme kapatıldı",
         "reason": {
           "missing_reasoning": "Araç çağrılarıyla biten önceki turun geri gönderilecek akıl yürütmesi yok, bu yüzden bu çağrı için akıl yürütme modu kapalı.",
-          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi."
+          "upstream_400_retry": "Sağlayıcı eksik akıl yürütme nedeniyle isteği reddetti: çağrı akıl yürütme modu kapalıyken bir kez yeniden denendi.",
+          "next_turn_needs_reasoning": "Sonraki tur bu yanıtın muhakeme bloklarına ihtiyaç duyuyor (araçlarla genişletilmiş düşünme), bu yüzden gizleme uygulanmadı."
         },
         "effort": {
           "title": "Efor ayarlandı",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Model, araç içeren bir istekte akıl yürütme eforunu kabul etmez.",
           "upstream_400_retry": "Sağlayıcı akıl yürütme eforlu araçları reddetti: çağrı efor none ile bir kez tekrarlandı."
-        }
+        },
+        "hideSkipped": "Muhakeme gizlenmedi"
       },
       "optimizerCache": {
         "title": "İstem önbelleği",

@@ -884,7 +884,8 @@
         "title": "Ufikiri umezimwa",
         "reason": {
           "missing_reasoning": "Zamu ya awali yenye miito ya zana haina ufikiri wa kurudisha, kwa hiyo hali ya ufikiri imezimwa kwa mwito huu.",
-          "upstream_400_retry": "Mtoa huduma alikataa ombi kwa sababu ya kukosekana kwa ufikiri: mwito ulijaribiwa tena mara moja na hali ya ufikiri imezimwa."
+          "upstream_400_retry": "Mtoa huduma alikataa ombi kwa sababu ya kukosekana kwa ufikiri: mwito ulijaribiwa tena mara moja na hali ya ufikiri imezimwa.",
+          "next_turn_needs_reasoning": "Zamu inayofuata inahitaji vizuizi vya hoja vya jibu hili (fikra iliyopanuliwa na zana), kwa hiyo kuficha hakukutumika."
         },
         "effort": {
           "title": "Juhudi imerekebishwa",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Modeli haikubali juhudi ya hoja katika ombi lenye zana.",
           "upstream_400_retry": "Mtoa huduma alikataa zana zenye juhudi ya hoja: simu ilirudiwa mara moja kwa juhudi none."
-        }
+        },
+        "hideSkipped": "Hoja haikufichwa"
       },
       "optimizerCache": {
         "title": "Akiba ya maelekezo",

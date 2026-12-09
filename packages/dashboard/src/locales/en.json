@@ -884,7 +884,8 @@
         "title": "Reasoning turned off",
         "reason": {
           "missing_reasoning": "A previous turn with tool calls has no reasoning to send back, so the reasoning mode is off for this call.",
-          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off."
+          "upstream_400_retry": "The provider refused the request for missing reasoning: the call was retried once with the reasoning mode off.",
+          "next_turn_needs_reasoning": "The next turn needs the reasoning blocks of this answer (extended thinking with tools), so hide was not applied."
         },
         "effort": {
           "title": "Effort adjusted",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "The model takes no reasoning effort in a request with tools.",
           "upstream_400_retry": "The provider refused function tools with a reasoning effort: the call was retried once with effort none."
-        }
+        },
+        "hideSkipped": "Reasoning not hidden"
       },
       "optimizerCache": {
         "title": "Prompt cache",
