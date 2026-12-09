@@ -65,12 +65,13 @@ export class OllamaAdapter implements ProviderAdapter {
   async *streamCompletion(
     request: ChatCompletionRequest,
     model: ModelConfig,
+    opts?: CallOptions,
   ): AsyncIterable<StreamChunk> {
     const client = this.getClient(model);
     const normalized = this.normalizeRequest(request, model);
     const upstreamModel = this.getUpstreamModelId(model);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const stream: any = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: true } as any);
+    const stream: any = await client.chat.completions.create({ ...normalized, model: upstreamModel, stream: true } as any, opts?.signal ? { signal: opts.signal } : undefined);
     for await (const chunk of stream) {
       yield chunk as unknown as StreamChunk;
     }
