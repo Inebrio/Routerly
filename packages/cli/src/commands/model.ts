@@ -4,7 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { PRICE_WINDOW_DAYS, THINKING_LEVELS, CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
 import type { EffectiveReasoning, ThinkingLevel, PriceWindow, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
-import { fmtUsd } from '../lib/fmt.js';
+import { fmtUsd, fmtSubscription } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
@@ -298,8 +298,10 @@ async function promptPriceWindows(existing: PriceWindow[] = []): Promise<PriceWi
   return windows;
 }
 
-/** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model. */
-const priceCell = (m: { cost?: unknown }, v: number | undefined): string => (m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v));
+/** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model; a subscription model says so too (ROUT-1147). */
+export const priceCell = (m: { cost?: unknown; billing?: string }, v: number | undefined): string =>
+  m.billing === 'subscription' ? chalk.gray(fmtSubscription(v, { subscriptionCalls: 1, subscriptionOnly: true }, { short: true }))
+    : m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v);
 
 /** `--price-untracked` and a price option contradict each other: say so before any request. */
 function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean }): void {
@@ -492,7 +494,11 @@ Examples:
       }
 
       console.log(chalk.bold('\nPricing:'));
-      if (!hasPrice(m)) console.log(line('Price', 'untracked (calls are not priced and not counted in cost limits)'));
+      if ((m as { billing?: string }).billing === 'subscription') {
+        console.log(line('Input $/1M', priceCell(m, m.cost?.inputPerMillion)));
+        console.log(line('Output $/1M', priceCell(m, m.cost?.outputPerMillion)));
+        console.log(line('Billing', 'Calls are not billed per token (included in subscription)'));
+      } else if (!hasPrice(m)) console.log(line('Price', 'untracked (calls are not priced and not counted in cost limits)'));
       else {
         console.log(line('Input $/1M', fmtUsd(m.cost.inputPerMillion)));
         console.log(line('Output $/1M', fmtUsd(m.cost.outputPerMillion)));
@@ -1186,6 +1192,7 @@ Examples:
         modalities?: string[];
         pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null;
         local?: boolean;
+        billing?: 'subscription';
         isConfigured: boolean;
         kind?: string;
       }
@@ -1225,8 +1232,9 @@ Examples:
         // free/local: explicit local flag OR zero-priced (a $0/$0 model is free regardless of the flag).
         const unpriced = e.pricing === null;
         const isFree = e.local || (!unpriced && e.pricing!.inputPer1kTokens === 0 && e.pricing!.outputPer1kTokens === 0);
-        const priceIn  = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.inputPer1kTokens);
-        const priceOut = unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.outputPer1kTokens);
+        const sub = e.billing === 'subscription';
+        const priceIn  = sub ? priceCell(e, undefined) : unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.inputPer1kTokens);
+        const priceOut = sub ? priceCell(e, undefined) : unpriced ? chalk.gray('-- not published') : isFree ? chalk.green('free/local') : fmtUsd(e.pricing!.outputPer1kTokens);
         const ctx = e.contextWindow >= 1_000_000
           ? `${(e.contextWindow / 1_000_000).toFixed(1)}M`
           : `${Math.round(e.contextWindow / 1000)}k`;

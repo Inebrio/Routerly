@@ -342,6 +342,16 @@ describe('experiments metrics', () => {
     expect(out).toContain('6.4 / 10 (10)');
   });
 
+  it('says subscription for a variant included in a subscription, never $0 (ROUT-1147)', async () => {
+    mockApi.mockResolvedValueOnce({ ...metrics, variants: [{ ...metrics.variants[0]!, cost: 0, avgCostPerCall: 0, subscriptionCalls: 60, subscriptionOnly: true }, metrics.variants[1]!] });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'metrics', 'exp-1']);
+    const out = lines.join('\n');
+    expect(out).toContain('subscription');
+    expect(out).toContain('$3.00');
+    expect(out).not.toContain('$0.00');
+  });
+
   it('warns that the judge score ignores the window, and only when there is one', async () => {
     mockApi.mockResolvedValueOnce(metrics);
     let lines = capture();

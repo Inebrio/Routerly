@@ -1064,3 +1064,16 @@ describe('connections quota and list with the pause (ROUT-1277)', () => {
     expect(JSON.parse(lines())).toEqual([row]);
   });
 });
+
+describe('connections catalog (ROUT-1147)', () => {
+  it('a subscription entry says subscription in both price cells, a priced one keeps its price', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const row = (id: string, extra: object) => ({ id, contextWindow: 200000, present: false, pricing: { inputPer1kTokens: 0.003, outputPer1kTokens: 0.015 }, ...extra });
+    mockApi.mockResolvedValueOnce([{ id: 'c1', label: 'anthropic' }]).mockResolvedValueOnce([
+      row('sub-model', { billing: 'subscription', pricing: { inputPer1kTokens: 0, outputPer1kTokens: 0 } }), row('paid-model', {})]);
+    await makeConnectionsCommand().parseAsync(['node', 'routerly', 'catalog', 'anthropic']);
+    const lines = vi.mocked(console.log).mock.calls.map(c => c.join(' ')).join('\n').split('\n');
+    expect(lines.find(l => l.includes('sub-model'))!.match(/subscription/g)).toHaveLength(2);
+    expect(lines.find(l => l.includes('paid-model'))).toContain('0.015');
+  });
+});

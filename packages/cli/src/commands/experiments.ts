@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addTokenValueOptions, readTokenValue, errorText, type TokenValueOpts } from '../lib/token-value.js';
+import { fmtSubscription } from '../lib/fmt.js';
 import {
   EXPERIMENT_ROTATIONS, STICKY_KEYS,
   ROTATION_CATALOG, STICKY_KEY_CATALOG, variantShares,
@@ -393,8 +394,8 @@ Examples:
             String(v.calls),
             v.errors > 0 ? `${v.errors} (${(v.errorRate * 100).toFixed(1)}%)` : '0',
             measured ? `${v.inputTokens.toLocaleString()} / ${v.outputTokens.toLocaleString()}` : none,
-            measured ? fmtCost(v.cost) : none,
-            measured ? fmtCost(v.avgCostPerCall) : none,
+            measured ? fmtSubscription(v.cost, v, { short: true, render: n => fmtCost(n as number) }) : none,
+            measured ? fmtSubscription(v.avgCostPerCall, v, { short: true, render: n => fmtCost(n as number) }) : none,
             measured ? fmtMs(v.avgLatencyMs) : none,
             measured ? fmtMs(v.p95LatencyMs) : none,
             measured && v.avgTtftMs !== undefined ? fmtMs(v.avgTtftMs) : none,

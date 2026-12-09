@@ -1,5 +1,5 @@
 import type { CallSummary, ExperimentPickReason } from '@routerly/shared';
-import { fmtUsd } from './fmt.js';
+import { fmtUsd, fmtSubscription } from './fmt.js';
 import { effortReasonText, skipReasonText } from './call-config.js';
 
 const n = (v: number | null | undefined): string => (v == null ? 'n/a' : v.toLocaleString());
@@ -64,7 +64,7 @@ export function callSummaryLines(s: CallSummary, routers: ReadonlyMap<string, st
   const out: string[] = [];
   if (!s.request || !s.decision) {
     out.push(`${s.callType} call${s.purpose ? ` (${s.purpose})` : ''}: ${s.response.modelId}, ${s.response.outcome}`);
-    out.push(`  Tokens out ${n(s.response.outputTokens)}, cost ${s.cost.billing === 'subscription' ? 'subscription (quota)' : usd(s.cost.costUsd)}`);
+    out.push(`  Tokens out ${n(s.response.outputTokens)}, cost ${s.cost.billing === 'subscription' ? fmtSubscription(null, { subscriptionCalls: 1, subscriptionOnly: true }, { short: true }) : usd(s.cost.costUsd)}`);
     out.push(timingLine(s.response));
     out.push(`  Belongs to the client request ${s.parent?.recordId ?? s.parent?.traceId ?? 'unknown'}`);
     return out;

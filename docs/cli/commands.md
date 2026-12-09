@@ -298,7 +298,7 @@ Re-sync one connection with the provider catalog (needs `connections:manage`). P
 routerly connections catalog <id|label> [--json]
 ```
 
-Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): type (`chat`, `embedding`, `decision`; `kind` in `--json`), context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) For `github-copilot` the list is read from the subscription of the account (an expired or revoked authorization is an error that asks to authorize again). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`.
+Lists the built-in catalog models of the connection's provider (needs `connections:read` and `model:read`): type (`chat`, `embedding`, `decision`; `kind` in `--json`), context, prices per 1K tokens whether the model is already on **this** connection (`present` in `--json`) For `github-copilot` the list is read from the subscription of the account (an expired or revoked authorization is an error that asks to authorize again). A provider without a catalog (`custom`, `azure-openai`...) answers with an error: add its models by hand with `routerly model add`. A model included in a subscription (`billing: subscription` in `--json`) shows `subscription` in both price cells, never `$0` (a free local model keeps `$0`).
 
 ### `routerly connections import`
 
@@ -480,6 +480,8 @@ routerly sso enable corp-kc
 routerly model list [--connection <idOrLabel>] [--status <enabled|disabled|new|unavailable|connection_disabled|orphan>] [--kind <chat|embedding|decision>] [--json]
 ```
 
+A model included in a subscription (`billing: subscription` in `--json`) shows `subscription` in both price cells, never `$0` (a free local model keeps `$0`).
+
 | Option | Description |
 |--------|-------------|
 | `--connection <idOrLabel>` | Only the models of this connection |
@@ -519,7 +521,7 @@ Probes the model again (`POST /api/models/:id/detect`, Ollama models only) and p
 routerly model show <id> [--json]
 ```
 
-Display all details of a model, including pricing, context window, capabilities, its **Kind** line (`chat model`, `embedding model` or `decision model`), and (if applicable) catalog tracking status.
+Display all details of a model, including pricing, context window, capabilities, its **Kind** line (`chat model`, `embedding model` or `decision model`), and (if applicable) catalog tracking status. For a model included in a subscription (`billing: subscription`) the price lines read `subscription` and a `Billing` line says `Calls are not billed per token (included in subscription)`.
 
 **Output includes:**
 - Model configuration (ID, provider, endpoint, API key status, enabled flag)
@@ -702,7 +704,7 @@ All or nothing: when one model is missing or in use, nothing is removed. A model
 
 ### `routerly model discover`
 
-Browse the built-in model catalog with capabilities and pricing.
+Browse the built-in model catalog with capabilities and pricing. A model included in a subscription (`billing: subscription` in `--json`) shows `subscription` in both price cells, never `$0` (a free local model keeps `$0`).
 
 ```
 routerly model discover [options]
@@ -4034,7 +4036,7 @@ Breakdown - completion: 142 calls / $0.001200  |  routing decisions: 8 calls / $
 Types - Chat: 138  |  Embedding: 24
 ```
 
-`routing decisions` counts the model calls Routerly makes to decide routing (routing policies, ranking and call configuration), not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`.
+`routing decisions` counts the model calls Routerly makes to decide routing (routing policies, ranking and call configuration), not the client requests that went through a router. When no successful call in the window has a known price the footer reads `Total: cost unknown` and the breakdown shows `-`, never `$0`. Calls included in a [subscription](../concepts/routing.md#quota-models-last-quotalastresort) are never shown as `$0`: a model, call type or total made only of them reads `subscription` (`Included in subscription` in the `Total:` line and the breakdown), and a mixed total reads `<amount> + N calls included in subscription`. A free local model still reads `$0`. The same wording applies to `report calls`, `report timeline`, `report sessions`, `report leaderboard` and `experiments metrics`; `--json` returns the service fields unchanged (`subscriptionCalls`, `subscriptionOnly`). Needs `report:read`.
 
 The command always asks [`GET /api/usage?cacheQuota=1`](../api/management.md) and ends with the **Cache and quota** block, the measures of `modules/usage/cache-metrics.ts` as the API returns them (no arithmetic in the CLI): a total line, then one table per router and one per model with hit rate, cache writes per message, model changes per task, routing calls per request, quota tokens of the last hour, peak UTC hour, quota tokens of the period and share of the connection. A value with nothing to measure reads `n/a`, never 0; `(N excl.)` counts the calls the measure leaves out (no cache data, no trace or task id, no weight or token count). With no call in the period the total line still prints, all `n/a`. After the tables, `Consumption alerts (last 60 minutes):` prints one line per saved [consumption alert](../concepts/routing.md#consumption-alerts) from `cacheQuota.usageAlerts`: router, alert, value / threshold, then `over`, `ok`, or `n/a` with the reason (`fewer than 5 requests with cache writes`, `calls without weights or token counts`), and `(off)` for an alert turned off. `--json` carries the `cacheQuota` object unchanged. Needs `report:read` (admin, operator, viewer, tokens that hold it); without it the API answers `403` and the command exits with code 1.
 
