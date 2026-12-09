@@ -2,8 +2,8 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { PRICE_WINDOW_DAYS, CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
-import type { PriceWindow, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
+import { PRICE_WINDOW_DAYS, THINKING_LEVELS, CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
+import type { EffectiveReasoning, ThinkingLevel, PriceWindow, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
@@ -42,6 +42,50 @@ function capabilitiesLabel(caps: ModelCapabilities | null | undefined): string {
   const c = normalizeCapabilities(caps);
   if (!c) return '';
   return CAPABILITY_KEYS.filter(k => c[k] !== undefined).map(k => (c[k] ? k : chalk.red(`!${k}`))).join(', ');
+}
+
+/** Reasoning as the API reads it (`effective`, ROUT-1324); absent on an old service. */
+type WithReasoning = { effective?: EffectiveReasoning };
+
+function supportLabel(e: EffectiveReasoning | undefined): string {
+  return e?.supported === true ? 'supported' : e?.supported === false ? 'not supported' : 'not detected';
+}
+
+/** Compact reasoning summary for `model list`: support, plus the default when it is on. */
+function reasoningCell(e: EffectiveReasoning | undefined): string {
+  const base = supportLabel(e);
+  if (!e?.default) return base;
+  return `${base}, default on${e.defaultLevel ? ` (${e.defaultLevel})` : ''}`;
+}
+
+function printReasoning(line: (l: string, v: string) => string, e: EffectiveReasoning | undefined): void {
+  console.log(line('Reasoning', `${supportLabel(e)}${e && e.origin !== 'unset' ? chalk.gray(` (${e.origin === 'detected' ? 'detected' : 'catalog'})`) : ''}`));
+  if (e?.levels) console.log(line('  Levels', e.levels.join(', ')));
+  console.log(line('  Default', `${e?.default ? 'on' : 'off'}${e?.defaultLevel ? `, level ${e.defaultLevel}` : ''}${e && e.defaultOrigin !== 'unset' ? chalk.gray(` (${e.defaultOrigin === 'manual' ? 'manual' : 'catalog'})`) : ''}`));
+  if (e?.storedIgnored) console.log(chalk.yellow('  The stored default is excluded by the detection and is ignored at runtime.'));
+}
+
+/** Parse `--thinking on|off` / `--thinking-level`, checked against the model's reasoning; the service stays the arbiter. */
+function mergeThinking(opts: { thinking?: string; thinkingLevel?: string }, caps: ModelCapabilities | undefined, e: EffectiveReasoning | undefined, id: string): ModelCapabilities {
+  if (opts.thinking !== undefined && !['on', 'off'].includes(opts.thinking)) { console.error(chalk.red('--thinking: expected on or off')); process.exit(1); }
+  if (opts.thinkingLevel !== undefined && !(THINKING_LEVELS as readonly string[]).includes(opts.thinkingLevel)) {
+    console.error(chalk.red(`--thinking-level: expected one of ${THINKING_LEVELS.join(', ')}`)); process.exit(1);
+  }
+  const wantsOn = opts.thinking === 'on' || opts.thinkingLevel !== undefined;
+  if (wantsOn && e?.supported === false) {
+    console.error(chalk.red(`Model "${id}" does not reason (${e.origin === 'detected' ? 'detected' : 'catalog'}): thinking and thinking level cannot be set.`)); process.exit(1);
+  }
+  if (opts.thinkingLevel && e?.levels && !e.levels.includes(opts.thinkingLevel as ThinkingLevel)) {
+    console.error(chalk.red(`Level "${opts.thinkingLevel}" is not offered by this model (levels: ${e.levels.join(', ')}).`)); process.exit(1);
+  }
+  if (wantsOn && e?.supported == null) console.error(chalk.yellow(`Reasoning not detected for "${id}": run \`routerly model detect ${id}\` to check it.`));
+  // The PUT replaces the stored capabilities: start from the ones read, change only the reasoning keys.
+  const base: ModelCapabilities = { ...(normalizeCapabilities(caps) ?? {}) };
+  return {
+    ...base,
+    thinking: opts.thinking ? opts.thinking === 'on' : (e?.default ?? base.thinking === true),
+    ...(opts.thinkingLevel ? { thinkingLevel: opts.thinkingLevel as ThinkingLevel } : {}),
+  };
 }
 
 /**
@@ -370,7 +414,7 @@ Examples:
         }
 
         const table = new Table({
-          head: ['ID', 'Provider', 'Type', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
+          head: ['ID', 'Provider', 'Type', 'Endpoint', 'Input $/1M', 'Output $/1M', 'Catalog', 'Status', 'Capabilities', 'Reasoning', 'Conformance', 'Connection ID'].map(h => chalk.cyan(h)),
         });
         for (const m of models) {
           const overridden = m.fieldOverrides ? Object.values(m.fieldOverrides).some(Boolean) : false;
@@ -380,7 +424,7 @@ Examples:
               ? chalk.green('catalog')
               : '';
           const connectionId = connectionByModelId.get(m.id) ?? chalk.gray('-');
-          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatusText(flagsOf(m)), capabilitiesLabel(m.capabilities), conformanceLabel(m.conformance), connectionId]);
+          table.push([m.id, m.provider, kindOfModel(flagsOf(m)), m.endpoint, priceCell(m, m.cost?.inputPerMillion), priceCell(m, m.cost?.outputPerMillion), catalogLabel, modelStatusText(flagsOf(m)), capabilitiesLabel(m.capabilities), reasoningCell((m as WithReasoning).effective), conformanceLabel(m.conformance), connectionId]);
         }
         console.log(table.toString());
       } catch (err) {
@@ -437,6 +481,7 @@ Examples:
           if (normalizeCapabilities(m.capabilities)?.[k] !== undefined) console.log(line(`  ${k} source`, srcs[k] ?? chalk.gray('not declared')));
         }
       }
+      printReasoning(line, (m as WithReasoning).effective);
       const kind = kindOfModel(m);
       console.log(line('Kind', KIND_TEXT[kind] ?? kind));
 
@@ -492,6 +537,26 @@ Examples:
         console.log(chalk.green('  Prices: auto-synced from catalog'));
       } else {
         console.log(chalk.gray('  (no catalog tracking)'));
+      }
+    });
+
+  cmd.command('detect <id>')
+    .description('Probe the reasoning support of an Ollama model again (needs model:write)')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Examples:
+  routerly model detect ollama/qwen3
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const r = await api<{ changed: boolean; detected: unknown; effective: EffectiveReasoning }>('POST', `/api/models/${encodeURIComponent(id)}/detect`);
+        if (opts.json) { console.log(JSON.stringify(r, null, 2)); return; }
+        console.log(chalk.green(`✓ ${id}: ${supportLabel(r.effective)}${r.effective.levels ? ` (levels ${r.effective.levels.join(', ')})` : ''}${r.changed ? ' - detection updated' : ' - unchanged'}`));
+      } catch (err) {
+        const status = err instanceof ApiError ? err.status : 0;
+        const m = (err as Error).message;
+        console.error(chalk.red(status === 403 ? `Permission denied: model:write is required (${m})` : status === 404 ? `Model "${id}" not found.` : `Error: ${m}`));
+        process.exit(1);
       }
     });
 
@@ -931,6 +996,8 @@ Examples:
     .option('--context-window <tokens>', 'Context window size in tokens')
     .option('--capabilities <list>', 'Declared capabilities, e.g. tools,vision=false,streaming (keys: tools, thinking, vision, json, embedding, streaming, audio, reasoningEffort, verbosity, decision; key=false excludes the model from requests needing it); empty string clears them)')
     .addOption(kindOption('What the model is for: chat, embedding or decision. A model in use is changed anyway; the routers, profiles and experiments using it are listed'))
+    .option('--thinking <on|off>', 'Default reasoning on or off (refused when the model does not reason; pins the capabilities manually)')
+    .option('--thinking-level <level>', `Default reasoning level (${THINKING_LEVELS.join('|')}; refused when the model does not offer it)`)
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
@@ -942,12 +1009,12 @@ Examples:
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean; capabilities?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
+      limitsJson?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean; capabilities?: string; thinking?: string; thinkingLevel?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
     }) => {
       rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
       const privacy = parsePrivacyOpts(opts);
-      const capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
+      let capabilities = opts.capabilities !== undefined ? parseCapabilitiesOpt(opts.capabilities) : undefined;
       const resetFields = opts.reset ? opts.reset.split(',').map(f => f.trim()).filter(Boolean) : [];
       // --cache-price "" clears the override: back to the catalog value.
       if (opts.cachePrice === '' && !resetFields.includes('cachePerMillion')) resetFields.push('cachePerMillion');
@@ -970,6 +1037,10 @@ Examples:
       } catch (err) {
         console.error(chalk.red(`Error fetching models: ${(err as Error).message}`));
         process.exit(1);
+      }
+
+      if (opts.thinking !== undefined || opts.thinkingLevel !== undefined) {
+        capabilities = mergeThinking(opts, capabilities ?? existing.capabilities, (existing as WithReasoning).effective, id);
       }
 
       // Resolve limits
@@ -1038,6 +1109,7 @@ Examples:
         const updated = await api<ModelConfig & { warnings?: { message: string }[] }>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
         const newId = opts.newId ?? id;
         console.log(chalk.green(`✓ Model "${newId}" updated.`));
+        if (opts.thinking !== undefined || opts.thinkingLevel !== undefined) console.log(chalk.gray('Reasoning default pinned manually (the catalog sync no longer changes the capabilities).'));
         for (const w of updated?.warnings ?? []) console.log(chalk.yellow(`Kind changed on a model in use. ${w.message}`));
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) {

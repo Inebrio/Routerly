@@ -1934,3 +1934,54 @@ describe('routerly model --kind (ROUT-1106)', () => {
     expect(text).toMatch(/text-embedding-3-small.*embedding/);
   });
 });
+
+describe('model reasoning (ROUT-1327)', () => {
+  const eff = (o: object = {}) => ({ supported: true, levels: ['low', 'medium', 'high'], origin: 'detected', default: false, defaultLevel: null, defaultOrigin: 'unset', storedIgnored: false, ...o });
+  const m = (e: object, caps?: object) => ({ ...baseModel, id: 'ollama/q', capabilities: caps, effective: eff(e) });
+  const puts = () => mockApi.mock.calls.filter(c => c[0] === 'PUT');
+
+  it('show prints support, levels, default and origins', async () => {
+    mockApi.mockResolvedValue([m({ default: true, defaultLevel: 'high', defaultOrigin: 'manual' })]);
+    const { out } = await run('show', 'ollama/q');
+    const t = out.join('\n');
+    expect(t).toContain('supported');
+    expect(t).toContain('low, medium, high');
+    expect(t).toMatch(/on, level high.*manual/);
+  });
+
+  it('list shows not detected when unknown', async () => {
+    mockApi.mockResolvedValue([m({ supported: null, levels: null, origin: 'unset' })]);
+    const { out } = await run('list');
+    expect(out.join('\n')).toContain('not detected');
+  });
+
+  it('edit --thinking-level keeps other capabilities and the on/off state', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [m({}, { vision: true })] : {});
+    await run('edit', 'ollama/q', '--thinking-level', 'high');
+    expect(puts()[0]![2].capabilities).toEqual({ vision: true, thinking: false, thinkingLevel: 'high' });
+  });
+
+  it('edit --thinking on is refused when the model does not reason', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [m({ supported: false, levels: null })] : {});
+    const { err } = await run('edit', 'ollama/q', '--thinking', 'on');
+    expect(err.join('\n')).toContain('does not reason');
+    expect(puts()).toHaveLength(0);
+  });
+
+  it('edit refuses a level the model does not offer', async () => {
+    mockApi.mockImplementation(async (method: string) => method === 'GET' ? [m({ levels: ['low'] })] : {});
+    const { err } = await run('edit', 'ollama/q', '--thinking-level', 'high');
+    expect(err.join('\n')).toContain('not offered');
+  });
+
+  it('detect posts and prints; 403 is readable', async () => {
+    mockApi.mockResolvedValueOnce({ changed: true, detected: {}, effective: eff() });
+    const ok = await run('detect', 'ollama/q');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/models/ollama%2Fq/detect');
+    expect(ok.out.join('\n')).toContain('supported');
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    const bad = await run('detect', 'ollama/q');
+    expect(bad.err.join('\n')).toContain('model:write');
+  });
+});
