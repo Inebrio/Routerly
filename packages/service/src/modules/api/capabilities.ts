@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { normalizeCapabilities, servingKind, SELECTABLE_KINDS, kindConflict, capabilitiesForKind, classifyById, type ModelCapabilities, type ProviderId, type SelectableKind } from '@routerly/shared';
+import { normalizeCapabilities, servingKind, SELECTABLE_KINDS, kindConflict, capabilitiesForKind, classifyById, THINKING_LEVELS, type ModelCapabilities, type ProviderId, type SelectableKind } from '@routerly/shared';
 import { getProviderDescriptor } from '../provider/descriptor.js';
 
 /**
@@ -11,6 +11,8 @@ export const capabilitiesSchema = z.object({
   tools: z.boolean().optional(),
   functionCalling: z.boolean().optional(),
   thinking: z.boolean().optional(),
+  /** Default reasoning level (ROUT-1044), checked against the detected levels by reasoningSettingError. */
+  thinkingLevel: z.enum(THINKING_LEVELS).optional(),
   vision: z.boolean().optional(),
   json: z.boolean().optional(),
   embedding: z.boolean().optional(),

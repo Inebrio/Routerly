@@ -377,3 +377,5 @@ export { outputTokensPerSec, streamedTtftMs, SPEED_UNAVAILABLE } from './call-sp
 export type { SpeedUnavailable, CallSpeedInput } from './call-speed.js';
 export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH } from './types/config-transfer.js';
 export type { ConfigExportSection, ConfigExportRequest, ConfigExportSecrets, ConfigExportSecretPayload, ConfigExportDocument, ExportedToken } from './types/config-transfer.js';
+export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError } from './types/reasoning.js';
+export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary } from './types/reasoning.js';
