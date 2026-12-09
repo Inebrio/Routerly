@@ -886,6 +886,12 @@ describe.each([
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ traceId: 'tr-9', outcome: 'success' }))
   })
 
+  it('marks billing subscription only on a subscription model (ROUT-1339)', async () => {
+    const body = JSON.stringify({ type: 'message', usage: { input_tokens: 7, output_tokens: 3 } })
+    const entries = await run(new Response(body, { status: 200, headers: { 'content-type': 'application/json' } }))
+    expect(entries.find((e) => e.message === 'model:success')!.details.billing).toBe(model.provider === 'anthropic-oauth' ? 'subscription' : undefined)
+  })
+
   it('a network failure still leaves a model:error entry', async () => {
     const entries = await run(new Error('ECONNRESET'))
     expect(entries.map((e) => e.message)).toEqual(['model:error'])
@@ -1091,5 +1097,52 @@ describe('next turn after gateway reasoning, toward native Anthropic (ROUT-1334)
   it('a history with nothing to drop is forwarded unchanged', async () => {
     const clean = { model: 'claude-sonnet-4-5', max_tokens: 100, messages: [{ role: 'user', content: 'q' }, { role: 'assistant', content: [{ type: 'text', text: 'a' }] }, { role: 'user', content: 'b' }] }
     expect(await sendVia(forwardAnthropicApiKey, keyModel, clean)).toEqual({ ...clean, model: 'claude-max' })
+  })
+})
+
+// ─── reasoningOutput 'hide' on the verbatim forward (ROUT-1341) ───────────────
+
+describe('forwardAnthropicOAuth hide', () => {
+  const ev = (type: string, d: object): string => `event: ${type}\ndata: ${JSON.stringify({ type, ...d })}\n\n`
+  const sse =
+    ev('message_start', { message: { usage: { input_tokens: 5 } } }) +
+    ev('content_block_start', { index: 0, content_block: { type: 'thinking', thinking: '' } }) +
+    ev('content_block_delta', { index: 0, delta: { type: 'thinking_delta', thinking: 'secret' } }) +
+    ev('content_block_stop', { index: 0 }) +
+    ev('content_block_start', { index: 1, content_block: { type: 'text', text: '' } }) +
+    ev('content_block_delta', { index: 1, delta: { type: 'text_delta', text: 'call +39 333 123 4567' } }) +
+    ev('content_block_stop', { index: 1 }) +
+    ev('message_delta', { usage: { output_tokens: 16 } }) + ev('message_stop', {})
+
+  const send = async (upstreamBody: string, contentType: string, options: Record<string, unknown>) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(upstreamBody, { status: 200, headers: { 'content-type': contentType } })))
+    const app = Fastify({ logger: false })
+    app.route({ method: 'POST', url: '/v1/messages', handler: async (req, reply) => forwardAnthropicOAuth(req, reply, oauthModel, { attribution, ...options }) })
+    await app.ready()
+    const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: JSON.stringify({ model: 'x', max_tokens: 1, messages: [] }) })
+    await app.close()
+    vi.unstubAllGlobals()
+    return res
+  }
+
+  it('drops thinking from the stream, renumbers, keeps usage; scrub and hide work together', async () => {
+    const res = await send(sse, 'text/event-stream', { hide: true, scrub: { effective: { entities: ['PHONE'] } } })
+    expect(res.body).not.toContain('thinking')
+    expect(res.body).not.toContain('secret')
+    expect(res.body).not.toContain('4567')
+    expect(res.body).toContain('[PHONE_NUMBER]')
+    expect([...res.body.matchAll(/"index":(\d+)/g)].map((m) => m[1]).every((i) => i === '0')).toBe(true)
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ inputTokens: 5, outputTokens: 16 }))
+  })
+
+  it('drops thinking from a JSON body, usage still recorded', async () => {
+    const raw = JSON.stringify({ content: [{ type: 'thinking', thinking: 'x' }, { type: 'text', text: 'hi' }], usage: { input_tokens: 9, output_tokens: 16 } })
+    const res = await send(raw, 'application/json', { hide: true })
+    expect(JSON.parse(res.body).content).toEqual([{ type: 'text', text: 'hi' }])
+    expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ inputTokens: 9, outputTokens: 16 }))
+  })
+
+  it('without hide the stream is byte-identical', async () => {
+    expect((await send(sse, 'text/event-stream', {})).body).toBe(sse)
   })
 })

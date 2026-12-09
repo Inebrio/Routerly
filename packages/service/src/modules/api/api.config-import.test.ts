@@ -96,10 +96,18 @@ describe('configuration import keeps ids and tokens (ROUT-1316)', () => {
 
     it(`${r.name}: an invalid id is a 400`, async () => {
       const a = await app()
-      for (const id of ['', ' x', '../etc', 'a b', 42]) {
+      const invalid = r.file === 'instances' ? ['', ' x', 'x ', 'a\nb', 'x'.repeat(513), 42] : ['', ' x', '../etc', 'a b', 42]
+      for (const id of invalid) {
         const res = await asImport(a, r.url, { ...r.body, id })
         expect(res.statusCode, String(id)).toBe(400)
       }
+    })
+
+    if (r.file === 'instances') it('instance: keeps an id built from a free connection label (spaces, non-ASCII, slash)', async () => {
+      const a = await app()
+      const id = 'TypeSafe AI – modelli decisionali/jev-latest'
+      expect((await asImport(a, r.url, { ...r.body, id })).statusCode).toBeLessThan(300)
+      expect(find(r.file, id)).toBeDefined()
     })
 
     it(`${r.name}: permissions stay those of the route (403 for a role without them)`, async () => {

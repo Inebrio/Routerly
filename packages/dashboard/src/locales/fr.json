@@ -884,7 +884,8 @@
         "title": "Raisonnement désactivé",
         "reason": {
           "missing_reasoning": "Un tour précédent avec appels d'outils n'a pas de raisonnement à renvoyer : le mode raisonnement est désactivé pour cet appel.",
-          "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé."
+          "upstream_400_retry": "Le fournisseur a refusé la requête pour raisonnement manquant : l'appel a été relancé une fois, mode raisonnement désactivé.",
+          "next_turn_needs_reasoning": "Le tour suivant a besoin des blocs de raisonnement de cette réponse (réflexion étendue avec outils), le masquage n'a donc pas été appliqué."
         },
         "effort": {
           "title": "Effort ajusté",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "Le modèle n'accepte pas d'effort de raisonnement dans une requête avec outils.",
           "upstream_400_retry": "Le fournisseur a refusé les outils avec un effort de raisonnement : l'appel a été relancé une fois avec l'effort none."
-        }
+        },
+        "hideSkipped": "Raisonnement non masqué"
       },
       "optimizerCache": {
         "title": "Cache de prompt",

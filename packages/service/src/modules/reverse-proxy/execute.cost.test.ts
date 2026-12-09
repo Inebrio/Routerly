@@ -103,3 +103,23 @@ describe('executor prices the call at the window active when the attempt started
     expect(vi.mocked(trackUsage).mock.calls[0]![0].startedAt).toBe(Date.parse('2026-12-07T17:00:00Z'))
   })
 })
+
+describe('billing on the trace entries (ROUT-1339)', () => {
+  const run = async (model: any, fail = false) => {
+    mockGetProvider.mockReturnValue({
+      chatCompletion: fail
+        ? vi.fn().mockRejectedValue(new Error('boom'))
+        : vi.fn().mockResolvedValue({ id: 'x', object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'hi' }, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 2 } }),
+    } as any)
+    const emitted: any[] = []
+    await llmChat({ messages: [{ role: 'user', content: 'hi' }] } as any, model, makeCtx({ emit: (e: any) => emitted.push(e) })).catch(() => {})
+    return emitted
+  }
+  it('marks a subscription model success and error, not a priced one', async () => {
+    const sub = { ...makeModel(), provider: 'anthropic-oauth', cost: undefined }
+    expect((await run(sub)).find((e) => e.message === 'model:success').details.billing).toBe('subscription')
+    expect((await run(sub, true)).find((e) => e.message === 'model:error').details.billing).toBe('subscription')
+    const priced = { ...sub, cost: { inputPerMillion: 1, outputPerMillion: 2 } }
+    expect((await run(priced)).find((e) => e.message === 'model:success').details.billing).toBeUndefined()
+  })
+})

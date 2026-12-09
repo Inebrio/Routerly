@@ -524,7 +524,8 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
   const isQuotaReserve = e.message === 'policy:result:quota-reserve';
   const isDemotes = e.message === 'router:demotes';
   const isEffortAdjusted = e.message === 'compat:effort-adjusted';
-  const isCompat = e.message === 'compat:thinking-disabled' || isEffortAdjusted;
+  const isHideSkipped = e.message === 'compat:reasoning-hide-skipped';
+  const isCompat = e.message === 'compat:thinking-disabled' || isEffortAdjusted || isHideSkipped;
   const isFallback = e.message === 'router:fallback';
   const isQuotaModel = e.message === 'router:quota-model';
   const isQuotaSelected = e.message === 'router:quota-selected';
@@ -1240,7 +1241,7 @@ export function TraceEntryRenderer({ entry: e }: TraceEntryRendererProps) {
           {e.details?.task && <Facts items={[[t('common.trace.toolLoop.task'), String(e.details.task)]]} />}
         </Box>
       ) : isCompat ? (
-        <Box color="#f59e0b" title={t(isEffortAdjusted ? 'common.trace.compat.effort.title' : 'common.trace.compat.title')}>
+        <Box color="#f59e0b" title={t(isEffortAdjusted ? 'common.trace.compat.effort.title' : isHideSkipped ? 'common.trace.compat.hideSkipped' : 'common.trace.compat.title')}>
           {isEffortAdjusted ? (
             <Facts items={[
               ...(e.details?.modelId ? [[t('common.trace.model'), String(e.details.modelId)] as [string, string]] : []),

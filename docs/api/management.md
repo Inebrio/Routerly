@@ -1461,6 +1461,70 @@ a token is the stored token without `lastUsedAt` and `revision`, credentials are
 Audit action: `config:export`, with `details` `{ sections, withSecrets, includeTokens, includeCredentials }`
 (`result: error` and `connectionId` on `config_credential_unreadable`).
 
+### Import preview
+
+Says what importing an export file would do on this instance, element by element, **without writing anything**
+(no configuration file, no audit entry). See [Import preview](../concepts/config-transfer.md#import-preview) for the
+meaning of each action, code and note.
+
+```
+POST /api/config/import/preview
+```
+
+**Auth**: `Authorization: Bearer <jwt>` or a personal access token (requires `config:import`; each section of the file
+needs its read permission, as for the export; opening the `secrets` block also needs `config:secrets`)
+
+```json
+{ "document": { "format": "routerly-config", "version": 1, "...": "..." }, "passphrase": "the export passphrase" }
+```
+
+| Field | Meaning |
+|-------|---------|
+| `document` | The export file, as JSON. Required. The whole request is at most 10 MB |
+| `passphrase` | Opens the file's `secrets` block. Required for a file with secrets unless `ignoreSecrets` is `true`; refused for a file without secrets. Never stored, logged or returned |
+| `ignoreSecrets` | `true` previews the clear part only: routers and experiments without their tokens, connections without their secret credentials. Not together with `passphrase` |
+
+```json
+{
+  "items": [
+    { "section": "connections", "id": "c-1", "name": "OpenAI prod", "action": "unchanged" },
+    { "section": "routers", "id": "r-1", "name": "Support", "action": "update",
+      "changes": [{ "field": "timeoutMs", "before": 60000, "after": 30000 }],
+      "notes": [{ "note": "not_importable", "fields": ["description"] }],
+      "tokens": { "add": 1, "skipped": [{ "id": "t-2", "code": "token_in_use" }] } },
+    { "section": "spendGroups", "id": "g-1", "name": "Team", "action": "conflict", "code": "reference_missing",
+      "detail": [{ "path": "routerIds[0]", "message": "\"r-9\" is neither in the file nor on this instance" }] }
+  ],
+  "counts": { "create": 0, "update": 1, "unchanged": 1, "conflict": 1 },
+  "baseRevision": "9f2c…64 hex characters",
+  "secrets": "opened"
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `items[]` | One per element of the file, in file order (`connections`, `models`, `spendGroups`, `profiles`, `routers`, `experiments`). `id` is the file's id, or `<section>[<index>]` when the element has none; `name` is its name or label |
+| `action` | `create` (id not on the instance), `update` (same id, different fields or new tokens), `unchanged`, `conflict` |
+| `code` | Only with `conflict`, the first that applies: `invalid`, `not_in_scope`, `reference_missing`, `name_exists`, `router_in_other_group`. `detail` gives the field path and a fixed message |
+| `changes` | With `update`: the changed fields with `before` and `after`. A changed credential is `{ "field": "credentials", "redacted": true }`, never a value |
+| `notes` | `credentials_required` (a new connection that cannot work without its secret credentials: created disabled), `not_importable` (fields no route writes, listed in `fields`), `token_in_use` (tokens left out, ids in `fields`) |
+| `tokens` | Routers and experiments, when the file's secrets were opened: how many tokens will be added and which are left out. Never a value |
+| `baseRevision` | sha256 of the instance state the preview depends on; the import refuses a different one |
+| `secrets` | `none` (the file has no secrets block), `opened`, `ignored` |
+
+| Status | `error` | When |
+|--------|---------|------|
+| 400 | `validation_failed` | Missing `document`, unknown field, a broken file structure (`fields` names the place: `document.sections`, `document.routers`, ...), secrets without `passphrase` or `ignoreSecrets`, `passphrase` without secrets, `passphrase` with `ignoreSecrets`, a body that is not JSON |
+| 401 | | No session or token |
+| 403 | `forbidden` | Missing `config:import`, a section's read permission (`fields` names `document.sections.<section>`), or `config:secrets` to open the secrets |
+| 413 | `payload_too_large` | The request is larger than 10 MB |
+| 422 | `config_import_unsupported` | Not a Routerly configuration file, a `version` this Routerly does not read, a secrets block of another shape, or key-derivation parameters beyond the accepted bounds (scrypt N up to 2^20, r up to 16, p up to 4, salt 16 to 64 bytes, and at most 256 MB of memory: 128 × r × (N + 2 + p) bytes) |
+| 422 | `config_import_unsupported` | The secrets block opens but its content has another shape |
+| 422 | `config_import_bad_passphrase` | Wrong passphrase or a file changed after the export: one fixed message for both |
+| 429 | `config_transfer_busy` | Another export or import held the decryption slot for 30 seconds; retry after `Retry-After` seconds |
+
+An element with a malformed id or base field is not an error of the request: it is an item with `code: invalid`.
+
 ---
 
 ## Experiments
@@ -3279,7 +3343,7 @@ GET /api/traces/:id
 
 Returns the routing trace (`{ trace: [...], open }`) of a request still in the in-memory buffer (5 minutes). `open` is `true` while the request is still being served (entries can still arrive) and `false` once the trace is closed. All trace entries are stored out-of-band; the wire response sent to your API client is never modified. The durable copy is on the request's usage record.
 
-The trace says what the client asked before anything rewrote the request: the `request:received` entry (emitted at ingress, before the optimizers, the compactor and routing) carries `shape` (`chat`, `responses`, `anthropic`), `model` as requested, `messageCount`, `toolCount`, `stream`, `estimatedInputTokens`, `estimatePartial` (from 0.6.2: the estimate left out images, documents, files or redacted thinking), and the settings the client sent when it sent them: `effort`, `maxOutputTokens`, `verbosity`, `thinking`. An absent field means the client did not send it. It never holds message text, so it is readable without `trace:read`. `model:success` carries `ttftMs`, `outputChunks` and `tokensPerSec` only for a streamed answer whose speed is measurable (see [Latency and speed of a call](#call-latency-speed)), and `stopReason` and `toolCalls` when the lane has them (raw on the verbatim lanes, the chat `finish_reason` on the SDK lanes), and every routing call's `model:request` and `model:success` carry `purpose`.
+The trace says what the client asked before anything rewrote the request: the `request:received` entry (emitted at ingress, before the optimizers, the compactor and routing) carries `shape` (`chat`, `responses`, `anthropic`), `model` as requested, `messageCount`, `toolCount`, `stream`, `estimatedInputTokens`, `estimatePartial` (from 0.6.2: the estimate left out images, documents, files or redacted thinking), and the settings the client sent when it sent them: `effort`, `maxOutputTokens`, `verbosity`, `thinking`. An absent field means the client did not send it. It never holds message text, so it is readable without `trace:read`. `model:success` carries `ttftMs`, `outputChunks` and `tokensPerSec` only for a streamed answer whose speed is measurable (see [Latency and speed of a call](#call-latency-speed)), and `stopReason` and `toolCalls` when the lane has them (raw on the verbatim lanes, the chat `finish_reason` on the SDK lanes), and every routing call's `model:request` and `model:success` carry `purpose`. `model:success`, `model:error`, `decision:ok` and `decision:error` carry `billing: 'subscription'` when the model is a subscription model (absent otherwise); reading the trace needs `report:read` (others get 403); `trace:read` only adds the captured text.
 
 Every entry carries where it came from, so a consumer can group a request by phase or by module without knowing who produced it:
 
@@ -3322,7 +3386,7 @@ The Playground sends `x-routerly-capture: live`: the text reaches the viewer's l
 | `compat:effort-adjusted` | A call with tools went to a model that takes no reasoning effort with tools ([OpenAI rules](../reference/provider-compatibility.md#openai)), or the provider refused the effort and the call was retried | `{ modelId, reason, requested?, sent? }`. `reason` is `tools_unsupported` (the effort was changed before sending) or `upstream_400_retry` (the provider answered 400 "Function tools with reasoning_effort" and the call was retried once with `none`). `requested` is the effort the client or router asked (absent when none was), `sent` the one sent (absent when the field was removed). |
 | `router:recap` | Once per routed request, after ranking | Includes `rankingAlgorithm`, `decision` (only with `decision-model`: model, confidence, latencyMs, attempts, `defaultApplied`, `reason`: `unavailable` | `uncertain` | `skipped`, `message`), `rankingSource` (`router` when the Router's own settings are used, `profile` when a routing profile is bound) and the `final` ranking. Traces recorded before this field existed omit both. |
 | `orchestrator:recap` | Once per request to an Orchestrator, after its candidates are scored | `{ rankingAlgorithm, decision?, final: [{ rank, model, routerId, score }] }`, where `model` is the candidate Router's name. |
-| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is `{ calls, costUsd }` for Routerly's own model calls (llm and decision models, `decision:ok` / `decision:error` included), kept out of the request's numbers; `costUsd` is `null` when one of those calls has no known cost (price not tracked, tokens not measured), and a failed decision call counts at 0. `costUsd` of the request is `null` as soon as one served call has no known price, never a partial sum (ROUT-986); without any completion call, `tokens` and `latencyMs` are absent for a passthrough or incomplete request, and `costUsd` is `null` there. A `decision:*` entry carries `totalCostUsd`, the cost of its `routing` usage record. Purely derived, so it never disagrees with the entries it summarises. |
+| `trace:recap` | Once, when the request finishes | The aggregate of everything above: `{ outcome, durationMs, model?, provider?, attempts, tokens, costUsd, latencyMs, ttftMs?, tokensPerSec?, overhead?, guardrails?, pii?, optimizers?, compactor?, errors? }`. `outcome` is `ok`, `blocked`, `error` or `incomplete`; `overhead` is `{ calls, costUsd, billing? }` for Routerly's own model calls (llm and decision models, `decision:ok` / `decision:error` included), kept out of the request's numbers; `costUsd` is `null` when one of those calls has no known cost (price not tracked, tokens not measured), and a failed decision call counts at 0. `costUsd` of the request is `null` as soon as one served call has no known price, never a partial sum (ROUT-986); without any completion call, `tokens` and `latencyMs` are absent for a passthrough or incomplete request, and `costUsd` is `null` there. A `decision:*` entry carries `totalCostUsd`, the cost of its `routing` usage record. `billing: 'subscription'` (ROUT-1339) is on the request and on `overhead` only when every call of that group, served or failed, ran on a subscription model (a subscription provider with no price above 0; Copilot without a price included): `costUsd` is then 0, not `null`. A paid or free-priced call, even a failed one, leaves it out and `costUsd` stays the sum of the known costs. Purely derived, so it never disagrees with the entries it summarises. |
 
 ```bash
 curl -s http://localhost:3000/api/traces/$TRACE_ID \

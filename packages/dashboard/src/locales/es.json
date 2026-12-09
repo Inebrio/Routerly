@@ -884,7 +884,8 @@
         "title": "Razonamiento desactivado",
         "reason": {
           "missing_reasoning": "Un turno anterior con llamadas a herramientas no tiene razonamiento que devolver, así que el modo de razonamiento está desactivado en esta llamada.",
-          "upstream_400_retry": "El proveedor rechazó la petición por falta de razonamiento: la llamada se reintentó una vez con el modo de razonamiento desactivado."
+          "upstream_400_retry": "El proveedor rechazó la petición por falta de razonamiento: la llamada se reintentó una vez con el modo de razonamiento desactivado.",
+          "next_turn_needs_reasoning": "El siguiente turno necesita los bloques de razonamiento de esta respuesta (pensamiento extendido con herramientas), por lo que no se aplicó ocultar."
         },
         "effort": {
           "title": "Esfuerzo ajustado",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "El modelo no admite esfuerzo de razonamiento en una solicitud con herramientas.",
           "upstream_400_retry": "El proveedor rechazó las herramientas con un esfuerzo de razonamiento: la llamada se repitió una vez con esfuerzo none."
-        }
+        },
+        "hideSkipped": "Razonamiento no oculto"
       },
       "optimizerCache": {
         "title": "Caché de prompt",

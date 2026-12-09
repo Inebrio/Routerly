@@ -10,7 +10,7 @@ import { decryptCredential } from '../../lib/crypto-cred.js';
  * field in `shared` breaks tsc until somebody decides whether it travels. `export` = in clear, `secret` = only inside
  * the encrypted block and only when asked for, `skip` = derived, runtime or per-instance state that never travels.
  */
-type FieldUse = 'export' | 'secret' | 'skip';
+export type FieldUse = 'export' | 'secret' | 'skip';
 
 export const CONNECTION_EXPORT_FIELDS: Record<keyof ProviderConnection, FieldUse> = {
   id: 'export', providerId: 'export', providerName: 'export', label: 'export', endpoint: 'export', enabled: 'export',
@@ -32,7 +32,7 @@ export const SPEND_GROUP_EXPORT_FIELDS: Record<keyof SpendGroupConfig, FieldUse>
   createdAt: 'skip',
 };
 
-type AnyProfileKey = keyof Profile | keyof Extract<Profile, { kind: 'routing' }> | keyof Extract<Profile, { kind: 'optimizer' }> | keyof Extract<Profile, { kind: 'security' }>;
+export type AnyProfileKey = keyof Profile | keyof Extract<Profile, { kind: 'routing' }> | keyof Extract<Profile, { kind: 'optimizer' }> | keyof Extract<Profile, { kind: 'security' }>;
 export const PROFILE_EXPORT_FIELDS: Record<AnyProfileKey, FieldUse> = {
   id: 'export', kind: 'export', label: 'export', baseId: 'export', policies: 'export', selector: 'export',
   fallbackStrategy: 'export', callConfig: 'export', privacyRequirements: 'export', rankingAlgorithm: 'export',
@@ -113,24 +113,42 @@ function publicConnection(c: ProviderConnection): Partial<ProviderConnection> {
   return Object.keys(creds).length > 0 ? { ...out, credentials: creds } : out;
 }
 
+/** Where each section lives on the instance (`models` are the stored `instances`). */
+export const STATE_KEY = {
+  connections: 'connections', models: 'instances', spendGroups: 'spendGroups', profiles: 'profiles', routers: 'routers', experiments: 'experiments',
+} as const satisfies Record<ConfigExportSection, keyof ExportState>;
+
+/** The export table of each section: what travels, and the field classes of the import preview's comparison. */
+export const SECTION_EXPORT_FIELDS: Record<ConfigExportSection, Record<string, FieldUse>> = {
+  connections: CONNECTION_EXPORT_FIELDS, models: MODEL_EXPORT_FIELDS, spendGroups: SPEND_GROUP_EXPORT_FIELDS,
+  profiles: PROFILE_EXPORT_FIELDS, routers: ROUTER_EXPORT_FIELDS, experiments: EXPERIMENT_EXPORT_FIELDS,
+};
+
+/** One stored entry as the export file carries it in clear (connections with their public credentials only). */
+export function projectEntry(section: ConfigExportSection, entry: object): Record<string, unknown> {
+  return section === 'connections'
+    ? publicConnection(entry as ProviderConnection) as Record<string, unknown>
+    : pick(entry, SECTION_EXPORT_FIELDS[section]) as Record<string, unknown>;
+}
+
+/** Stored entries of a section that travel: built-in presets are code on every instance, only the operator's own profiles. */
+export function sectionEntries(state: ExportState, section: ConfigExportSection): Array<{ id: string }> {
+  const list = (state[STATE_KEY[section]] ?? []) as Array<{ id: string; builtin?: boolean }>;
+  return section === 'profiles' ? list.filter(p => !p.builtin) : list;
+}
+
 /** The clear-text sections. Routers outside the caller's scope are left out; the rest mirrors what the GET routes show. */
 export function buildSections(state: ExportState, sections: readonly ConfigExportSection[], inScope: RouterScope): Partial<ConfigExportDocument> {
-  const has = (s: ConfigExportSection) => sections.includes(s);
-  return {
-    ...(has('connections') ? { connections: (state.connections ?? []).map(publicConnection) } : {}),
-    ...(has('models') ? { models: (state.instances ?? []).map(m => pick(m, MODEL_EXPORT_FIELDS)) } : {}),
-    ...(has('spendGroups') ? { spendGroups: (state.spendGroups ?? []).map(g => pick(g, SPEND_GROUP_EXPORT_FIELDS)) } : {}),
-    // Built-in presets are code on every instance: only the operator's own profiles travel.
-    ...(has('profiles') ? { profiles: (state.profiles ?? []).filter(p => !p.builtin).map(p => pick(p, PROFILE_EXPORT_FIELDS)) } : {}),
-    ...(has('routers') ? { routers: (state.routers ?? []).filter(r => inScope(r.id)).map(r => pick(r, ROUTER_EXPORT_FIELDS)) } : {}),
-    ...(has('experiments') ? { experiments: (state.experiments ?? []).map(e => pick(e, EXPERIMENT_EXPORT_FIELDS)) } : {}),
-  };
+  return Object.fromEntries(sections.map(s => [s, sectionEntries(state, s)
+    .filter(e => s !== 'routers' || inScope(e.id))
+    .map(e => projectEntry(s, e))])) as Partial<ConfigExportDocument>;
 }
 
 const exportedTokens = (tokens: RouterToken[] | undefined): ExportedToken[] =>
   (tokens ?? []).map(t => pick(t, TOKEN_EXPORT_FIELDS) as ExportedToken);
 
-function secretCredentials(c: ProviderConnection): Record<string, unknown> {
+/** A connection's secret credentials in `POST /api/connections` input form, decrypted; `CredentialUnreadableError` if it cannot be. */
+export function secretCredentials(c: ProviderConnection): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(c.credentials ?? {})) {
     if (EXPORT_PUBLIC_CRED_FIELDS.includes(k) || v === undefined) continue;

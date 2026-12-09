@@ -884,7 +884,8 @@
         "title": "Gondolkodás kikapcsolva",
         "reason": {
           "missing_reasoning": "Egy korábbi, eszközhívásos körben nincs visszaküldendő gondolatmenet, ezért ehhez a híváshoz a gondolkodási mód ki van kapcsolva.",
-          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül."
+          "upstream_400_retry": "A szolgáltató a hiányzó gondolkodás miatt elutasította a kérést: a hívás egyszer újrapróbálva, gondolkodási mód nélkül.",
+          "next_turn_needs_reasoning": "A következő körnek szüksége van e válasz érvelési blokkjaira (kiterjesztett gondolkodás eszközökkel), ezért az elrejtés nem lett alkalmazva."
         },
         "effort": {
           "title": "Erőfeszítés módosítva",
@@ -896,7 +897,8 @@
         "effortReason": {
           "tools_unsupported": "A modell eszközöket tartalmazó kérésben nem fogad el érvelési erőfeszítést.",
           "upstream_400_retry": "A szolgáltató elutasította az eszközöket érvelési erőfeszítéssel: a hívást egyszer megismételtük none erőfeszítéssel."
-        }
+        },
+        "hideSkipped": "Az érvelés nincs elrejtve"
       },
       "optimizerCache": {
         "title": "Prompt-gyorsítótár",

@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { billingOf } from '../../trace/billing.js';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
 import { outputTokensPerSec } from '@routerly/shared';
@@ -9,6 +10,7 @@ import { recordQuotaFromHeaders, withQuotaPause, pauseContext } from '../../budg
 import { createUsageTap, type TappedUsage } from './usageTap.js';
 import { readCacheUsage } from '../../../lib/cache-usage.js';
 import { createAnthropicScrubTransform } from './anthropicScrub.js';
+import { createAnthropicHideTransform } from './anthropicHide.js';
 import type { EffectivePii } from '../../pii/piiScrubber.js';
 import type { TraceEntry } from '@routerly/shared';
 import { calculateCost, ratesFor } from '../../../lib/cost.js';
@@ -36,6 +38,16 @@ function reportHealth(model: ModelConfig, routerId: string, log: FastifyBaseLogg
   return fault?.category === 'content-safety' ? { moderationRefusal: true } : {};
 }
 
+/**
+ * Response pipe: scrub, then the usage tap, then hide. The tap sees the thinking blocks (the trace keeps the
+ * reasoning, PII-scrubbed like the rest); hide runs last and so cannot change the scrub's block indexes.
+ */
+function relay(src: Readable, ct: string | null, scrub: PassthroughScrub | undefined, hide: boolean | undefined, record: Parameters<typeof createUsageTap>[1], captureContent: boolean, startMs: number): Readable {
+  const tapped = (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
+    .pipe(createUsageTap(ct, record, captureContent, startMs));
+  return hide ? tapped.pipe(createAnthropicHideTransform(ct)) : tapped;
+}
+
 /** Output-PII scrub applied to the pass-through response (set when the router has an output policy). */
 export interface PassthroughScrub { effective: EffectivePii; emit?: (entry: TraceEntry) => void }
 
@@ -46,6 +58,8 @@ export interface PassthroughOptions {
   /** Who the usage record and the model health report belong to (`usageAttribution(ctx)`): never read from the request. */
   attribution: UsageAttribution;
   scrub?: PassthroughScrub | undefined;
+  /** `reasoningOutput: 'hide'` applies to this call: thinking blocks are dropped from the answer (ROUT-1341). */
+  hide?: boolean | undefined;
   /** Call configuration resolved for this candidate (the router's effort / output cap). */
   callSettings?: AppliedCallConfig | undefined;
   /** The request's trace: the forward is reported to it and the call returns once the response is complete. */
@@ -67,7 +81,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
   const latencyMs = Date.now() - startMs;
   if (!trace?.emit) return;
   if (!ok) {
-    trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage ?? 'upstream error', latencyMs } });
+    trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: errorMessage ?? 'upstream error', latencyMs } });
     return;
   }
   const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, new Date(startMs), u.cachedInputTokens, u.cacheCreationInputTokens);
@@ -77,7 +91,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     panel: 'response',
     message: 'model:success',
     details: {
-      modelId: model.id, inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
+      modelId: model.id, ...billingOf(model), inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
       ...streamedOf(u),
       ...('value' in speed ? { tokensPerSec: speed.value } : {}),
@@ -258,7 +272,7 @@ export async function forwardAnthropicOAuth(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, callSettings, trace, onAccepted }: PassthroughOptions,
+  { attribution, scrub, hide, callSettings, trace, onAccepted }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -346,10 +360,7 @@ export async function forwardAnthropicOAuth(
     const src = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
     // Client gone mid-stream: cancel the upstream body so the provider stops generating (ROUT-809).
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
-    reply.send(
-      (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
-    );
+    reply.send(relay(src, ct, scrub, hide, record, trace?.captureContent === true, startMs));
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
     return reply;
@@ -372,7 +383,7 @@ export async function forwardAnthropicApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
   model: ModelConfig,
-  { attribution, scrub, callSettings, trace, onAccepted }: PassthroughOptions,
+  { attribution, scrub, hide, callSettings, trace, onAccepted }: PassthroughOptions,
 ): Promise<unknown> {
   const startMs = Date.now();
   const { method, url } = request;
@@ -476,10 +487,7 @@ export async function forwardAnthropicApiKey(
     const src = Readable.fromWeb(upstream.body as Parameters<typeof Readable.fromWeb>[0]);
     // Client gone mid-stream: cancel the upstream body so the provider stops generating (ROUT-809).
     reply.raw.once('close', () => { if (!reply.raw.writableFinished) src.destroy(); });
-    reply.send(
-      (scrub ? src.pipe(createAnthropicScrubTransform(ct, scrub.effective, scrub.emit)) : src)
-        .pipe(createUsageTap(ct, record, trace?.captureContent === true, startMs)),
-    );
+    reply.send(relay(src, ct, scrub, hide, record, trace?.captureContent === true, startMs));
     // The trace closes when the pipeline does: hold it until the response has been fully relayed.
     if (trace) await finished;
     return reply;
