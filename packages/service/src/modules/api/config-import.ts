@@ -5,6 +5,7 @@ import { ConfigUpdateAbort } from '../config/loader.js';
 import { limitSchema } from '../budget/limit-schema.js';
 import { INTERNAL_KEY_PREFIX } from '../mcp/management-client.js';
 import { validationFailedBody } from './schemas.js';
+import { withTokenLock } from '../tokens/router-token.js';
 
 /**
  * What a creation route keeps from the body when the configuration import calls it (ROUT-1316):
@@ -104,14 +105,10 @@ export function assertTokensFree(tokens: readonly RouterToken[], routers: readon
   });
 }
 
-let tokenWrites: Promise<unknown> = Promise.resolve();
 /**
  * Routers and experiments live in two files with a lock each: the check of one file against the
- * other runs inside this queue, so two imported tokens with the same value cannot both pass.
+ * other runs inside the token lock, the same one manual token creations take (ROUT-1313), so an
+ * imported and a typed token with the same value cannot both pass.
  * Generated tokens are random and need no queue.
  */
-export function queueTokenWrite<T>(write: () => Promise<T>): Promise<T> {
-  const run = tokenWrites.then(write, write);
-  tokenWrites = run.catch(() => undefined);
-  return run;
-}
+export const queueTokenWrite = withTokenLock;

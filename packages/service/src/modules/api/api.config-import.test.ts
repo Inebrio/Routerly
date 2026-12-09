@@ -212,13 +212,17 @@ describe('token creation routes in the import (replace of an existing router or 
       expect((await asImport(a, url, tok('x', 'too-short'))).statusCode).toBe(400)
     })
 
-    it(`${url}: without the import a value or an id in the body are never used`, async () => {
+    it(`${url}: without the import an id in the body is never used, a value is the manual token and must meet its rule (ROUT-1313)`, async () => {
       const a = await app()
-      const res = await a.inject({ method: 'POST', url, headers: { authorization: `Bearer ${API_RAW}` }, payload: { id: 'chosen-id', token: 'sk-rt-chosen-by-the-caller-0001' } })
+      const weak = await a.inject({ method: 'POST', url, headers: { authorization: `Bearer ${API_RAW}` }, payload: { id: 'chosen-id', token: 'sk-rt-chosen-by-the-caller-0001' } })
+      expect(weak.statusCode).toBe(400)
+      expect(weak.json().error).toBe('token_too_short')
+      const manual = 'sk-rt-Q7vK2mX9pL4wR8tZ1nB6cJ3hF5gD0sA_yE-uT9oWr2'
+      const res = await a.inject({ method: 'POST', url, headers: { authorization: `Bearer ${API_RAW}` }, payload: { id: 'chosen-id', token: manual } })
       expect(res.statusCode).toBeLessThan(300)
       const added = find(file, owner).tokens.at(-1)
       expect(added.id).not.toBe('chosen-id')
-      expect(added.token).not.toBe('sk-rt-chosen-by-the-caller-0001')
+      expect(added.token).toBe(manual)
     })
   }
 })

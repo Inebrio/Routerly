@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { networkInterfaces } from 'node:os';
 import bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
-import { randomBytes } from 'node:crypto';
+import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { pingTelemetry } from '../telemetry/telemetry.js';
 import { readConfig, writeConfig, updateConfig, ConfigUpdateAbort, effectivePort } from '../config/loader.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
@@ -2038,7 +2038,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const hasRealModel = submittedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
     // An import never mints one: the file's tokens, or none for an export without secrets.
     const rawToken = !imp && (kind !== 'passthrough' || hasRealModel)
-      ? `sk-rt-${randomBytes(32).toString('hex')}`
+      ? generateRouterToken()
       : undefined;
     const importSlug = imp && kind === 'passthrough' ? (req.body as { slug?: unknown }).slug : undefined;
     if (importSlug !== undefined && (typeof importSlug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(importSlug))) {
@@ -2426,7 +2426,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const willHaveRealModel = normalizedModels.some(m => m.modelId !== PASSTHROUGH_MODEL_ID);
       let tokensUpdate: { tokens?: RouterToken[] } = {};
       if (kind === 'passthrough' && !hadToken && willHaveRealModel) {
-        const rawToken = `sk-rt-${randomBytes(32).toString('hex')}`;
+        const rawToken = generateRouterToken();
         tokensUpdate = { tokens: [{
           id: uuidv4(),
           token: rawToken,
@@ -2756,6 +2756,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
 
   const createTokenBodySchema = z.object({
+    /** Manual value (ROUT-1313); absent = generated. Outer spaces are not part of a token. */
+    token: z.string().trim().optional(),
     labels: z.array(z.string()).optional(),
     tags: tagsSchema,
     scopes: z.array(z.string()).optional(),
@@ -2776,40 +2778,54 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     scopes: z.array(z.string()).optional(),
   });
 
-  fastify.post<{ Params: { id: string }, Body: { labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string } }>('/api/routers/:id/tokens', async (req, reply) => {
+  fastify.post<{ Params: { id: string }, Body: { token?: string; labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string } }>('/api/routers/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     // The import adds a token with its own value and id to an existing router (replace, ROUT-1316).
     const imported = importToken(req);
     if (isRefusal(imported)) return reply.status(imported.status).send(imported.body);
-    const parsed = createTokenBodySchema.safeParse(imported ? {} : req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (imported) {
+      await queueTokenWrite(() => updateConfig('routers', async (routers) => {
+        const index = routers.findIndex(p => p.id === req.params.id);
+        if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        assertTokensFree([imported], routers, await readConfig('experiments'));
+        const next = [...routers];
+        next[index] = { ...routers[index]!, tokens: [...(routers[index]!.tokens ?? []), imported] };
+        return next;
+      }));
+      audit(req, 'token:create', 'success', { routerId: req.params.id, source: 'import' });
+      return reply.send({ token: imported.token, tokenInfo: { ...imported, token: undefined, revision: tokenRevision(imported) } });
+    }
 
-    const rawToken = imported?.token ?? `sk-rt-${randomBytes(32).toString('hex')}`;
-    const newToken: RouterToken = imported ?? {
-      id: uuidv4(),
-      token: rawToken,
-      tokenSnippet: rawToken.substring(0, 10),
-      createdAt: new Date().toISOString(),
-      ...(parsed.data.labels ? { labels: parsed.data.labels } : {}),
-      ...(parsed.data.tags ? { tags: parsed.data.tags } : {}),
-      ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
-      ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
-    };
+    const parsed = createTokenBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token request', parsed.error));
 
-    const write = () => updateConfig('routers', async (routers) => {
-      const index = routers.findIndex(p => p.id === req.params.id);
-      if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
-      if (imported) assertTokensFree([imported], routers, await readConfig('experiments'));
-      const updated = { ...routers[index]! };
-      updated.tokens = [...(updated.tokens ?? []), newToken];
-      const next = [...routers];
-      next[index] = updated;
-      return next;
+    const issued = await issueRouterToken(parsed.data.token, async (rawToken) => {
+      const newToken: RouterToken = {
+        id: uuidv4(),
+        token: rawToken,
+        tokenSnippet: rawToken.substring(0, 10),
+        createdAt: new Date().toISOString(),
+        ...(parsed.data.labels ? { labels: parsed.data.labels } : {}),
+        ...(parsed.data.tags ? { tags: parsed.data.tags } : {}),
+        ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
+        ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
+      };
+      await updateConfig('routers', (routers) => {
+        const index = routers.findIndex(p => p.id === req.params.id);
+        if (index === -1) throw new ConfigUpdateAbort(404, { error: 'Not found' });
+        const updated = { ...routers[index]! };
+        updated.tokens = [...(updated.tokens ?? []), newToken];
+        const next = [...routers];
+        next[index] = updated;
+        return next;
+      });
+      return newToken;
     });
-    await (imported ? queueTokenWrite(write) : write());
-    audit(req, 'token:create', 'success', { routerId: req.params.id });
-    return reply.send({ token: rawToken, tokenInfo: { ...newToken, token: undefined, revision: tokenRevision(newToken) } });
+    if (!issued.ok) return reply.status(issued.status).send(issued.body);
+    const newToken = issued.saved;
+    audit(req, 'token:create', 'success', { routerId: req.params.id, source: parsed.data.token === undefined ? 'generated' : 'manual' });
+    return reply.send({ token: issued.raw, tokenInfo: { ...newToken, token: undefined, revision: tokenRevision(newToken) } });
   });
 
   fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[], revision?: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {

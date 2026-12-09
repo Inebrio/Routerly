@@ -77,6 +77,13 @@ export const API_ERROR_CODES = [
   'routing_profile_unsupported',
   'revision_conflict',
   'mcp_oauth_unsupported',
+  'token_invalid_chars',
+  'token_prefix_required',
+  'token_prefix_reserved',
+  'token_too_short',
+  'token_too_long',
+  'token_weak',
+  'token_taken',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
