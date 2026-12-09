@@ -1047,3 +1047,49 @@ describe('quota readings of a successful verbatim answer (ROUT-1088)', async () 
     })
   }
 })
+
+describe('next turn after gateway reasoning, toward native Anthropic (ROUT-1334)', () => {
+  const keyModel = { ...oauthModel, provider: 'anthropic' } as ModelConfig
+  const sendVia = async (forward: typeof forwardAnthropicApiKey, model: ModelConfig, body: unknown) => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response('{"type":"message"}', { status: 200, headers: { 'content-type': 'application/json' } }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const app = Fastify({ logger: false })
+    app.decorateRequest('router', null as any)
+    app.addHook('preHandler', async (req: any) => { req.router = testRouter })
+    app.route({ method: 'POST', url: '/v1/messages', handler: (req, reply) => forward(req, reply, model, { attribution }) })
+    await app.ready()
+    await app.inject({ method: 'POST', url: '/v1/messages', headers: { 'content-type': 'application/json' }, payload: JSON.stringify(body) })
+    await app.close()
+    vi.unstubAllGlobals()
+    return JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)
+  }
+  // The history an Anthropic client sends back after an Ollama turn converted with reasoningOutput standard.
+  const history = {
+    model: 'claude-sonnet-4-5', max_tokens: 100,
+    messages: [
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'plan', signature: '' }, { type: 'text', text: '' }, { type: 'tool_use', id: 't1', name: 'f', input: {} }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok' }] },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'only' }, { type: 'text', text: '' }] },
+      { role: 'assistant', content: [{ type: 'thinking', thinking: 'real', signature: 'sig' }, { type: 'redacted_thinking', data: 'x' }, { type: 'text', text: 'Hi' }] },
+      { role: 'user', content: 'again' },
+    ],
+  }
+
+  for (const [name, forward, model] of [['API key', forwardAnthropicApiKey, keyModel], ['OAuth', forwardAnthropicOAuth, oauthModel]] as const) {
+    it(`${name}: drops unsigned thinking and empty text, keeps signed blocks`, async () => {
+      const out = await sendVia(forward, model, history)
+      expect(out.messages[1].content).toEqual([{ type: 'tool_use', id: 't1', name: 'f', input: {} }])
+      expect(out.messages[3].content).toEqual([{ type: 'text', text: '(no content)' }])
+      expect(out.messages[4]).toEqual(history.messages[4])
+      expect(out.messages[0]).toEqual(history.messages[0])
+    })
+  }
+
+  it('a history with nothing to drop is forwarded unchanged', async () => {
+    const clean = { model: 'claude-sonnet-4-5', max_tokens: 100, messages: [{ role: 'user', content: 'q' }, { role: 'assistant', content: [{ type: 'text', text: 'a' }] }, { role: 'user', content: 'b' }] }
+    expect(await sendVia(forwardAnthropicApiKey, keyModel, clean)).toEqual({ ...clean, model: 'claude-max' })
+  })
+})

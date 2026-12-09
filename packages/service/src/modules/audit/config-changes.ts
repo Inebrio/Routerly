@@ -21,7 +21,7 @@ export const ROUTER_CHANGE_FIELDS: Record<keyof RouterConfig, FieldClass> = {
   fallbackRoutingModelIds: 'safe', policies: 'safe', rankingAlgorithm: 'safe', rankingDecision: 'safe', models: 'safe',
   timeoutMs: 'safe', guardrails: 'safe', pii: 'safe', notifications: 'safe', routingProfileId: 'safe',
   optimizerProfileId: 'safe', securityProfileId: 'safe', securityEnabled: 'safe', profileId: 'safe',
-  optimizersEnabled: 'safe', optimizers: 'safe', compactor: 'safe', rewrite: 'safe', traceContent: 'safe',
+  optimizersEnabled: 'safe', optimizers: 'safe', compactor: 'safe', rewrite: 'safe', traceContent: 'safe', reasoningOutput: 'safe',
   moderationFallback: 'safe', quotaPriority: 'safe', quotaLastResort: 'safe', quotaConsumptionAlert: 'safe', usageAlerts: 'safe',
   keepModelInToolLoop: 'safe', auxiliaryRequests: 'safe', inhibitCacheRewrites: 'safe', inhibitCostlierModels: 'safe', callConfig: 'safe',
   privacyRequirements: 'safe', exceptions: 'safe',

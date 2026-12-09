@@ -1676,6 +1676,12 @@ export interface RouterConfig {
    */
   traceContent?: boolean;
   /**
+   * Where the model's reasoning reaches the client (ROUT-1045). Absent = as the provider sends it (no conversion).
+   * `standard` = the standard field of each endpoint: `reasoning_content` on chat completions, `thinking`
+   * blocks on /v1/messages, `reasoning` items on /v1/responses. `hide` = removed (applied by ROUT-1335).
+   */
+  reasoningOutput?: 'standard' | 'hide';
+  /**
    * On a moderation refusal returned as an error, try another model of this router on a
    * different provider (at most two). Off by default: the client gets the original error.
    */

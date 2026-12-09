@@ -96,6 +96,20 @@ Routerly forwards `tools[].function.parameters` (or the provider equivalent). "S
 | azure-openai | `reasoning_effort` | ? | temperature, top_p, presence_penalty, frequency_penalty, logprobs, top_logprobs, logit_bias, `max_tokens` unsupported; use `max_completion_tokens` (Responses: `max_output_tokens`) | `[AZ2]` |
 | bedrock | model-specific via `additionalModelRequestFields` | `reasoningContent.reasoningText{text,signature}` / `redactedContent` and all previous messages must be sent back unchanged or the call errors | ? | `[BR1]` `[BR2]` |
 
+#### Reasoning returned to the client
+
+Providers name the reasoning of a chat answer differently: `reasoning_content` (DeepSeek, MiniMax, Fireworks), `thinking` (Ollama native API), `reasoning` (Ollama `/v1`, Cerebras, OpenRouter). The router field `reasoningOutput` decides what the client gets for every answer that passes through the chat conversion (all providers except the verbatim Anthropic lanes and the OpenAI-protocol passthrough), stream and non stream (ROUT-1334):
+
+| Endpoint | `reasoningOutput` absent | `standard` |
+|---|---|---|
+| `/v1/chat/completions` | the provider's own field, as sent | `message.reasoning_content` / `delta.reasoning_content` (one field; an existing `reasoning_content` wins) |
+| `/v1/messages` | not sent | a `thinking` block before the text or `tool_use` (`signature: ""`); stream: `content_block_start` `thinking`, `thinking_delta`, `signature_delta` with an empty signature, `content_block_stop` |
+| `/v1/responses` | not sent | a `reasoning` item (`id` `rs_rtr_…`, `summary: [{type:"summary_text"}]`) before the message; stream: `response.output_item.added`, `response.reasoning_summary_part.added`, `response.reasoning_summary_text.delta`/`.done`, `response.reasoning_summary_part.done`, `response.output_item.done` |
+
+`hide` (removed on every endpoint) is applied by ROUT-1335. An answer with reasoning and no text or tool call keeps an empty answer (`content: ""`, an empty `text` block, no `message` item on Responses): the reasoning is never put in its place. Such a call carries a `response:reasoning-only` trace entry with `reasoningChars` and `delivered` (`standard`, `raw` = provider field on chat completions, `none` = not sent).
+
+Next turn: a client sends the reasoning back. Chat providers ignore it (`thinking` blocks and `reasoning` items have no chat equivalent and are dropped). Toward native Anthropic (API key and OAuth), `thinking` blocks with an empty or missing `signature` and empty `text` blocks are removed from assistant messages, and an assistant message left empty gets one `(no content)` text block; signed `thinking` and `redacted_thinking` blocks are forwarded unchanged.
+
 ### 4. System prompt forms
 
 | Provider | Form | Multiple system messages | Source |
@@ -236,7 +250,7 @@ Each rule is the minimum change to avoid a documented rejection. Apply only when
 
 ### ollama
 - Drop `tool_choice`, `logit_bias`, `user`, `n`, logprobs. `[OL1]`
-- Thinking off (local `ollama`, model without the `thinking` capability): send `reasoning_effort:"none"` unless the client chose an effort. The compat endpoint ignores `think:false`: qwen3.5:9b on Ollama kept reasoning, `content` empty and every token in `message.reasoning` (ROUT-1017, 2026-12-08). An empty `content` falls back to `message.reasoning` / `message.thinking` (same for stream deltas). `[OL1]` `[OL2]`
+- Thinking off (local `ollama`, model without the `thinking` capability): send `reasoning_effort:"none"` unless the client chose an effort. The compat endpoint ignores `think:false`: qwen3.5:9b on Ollama kept reasoning, `content` empty and every token in `message.reasoning` (ROUT-1017, 2026-12-08). The reasoning never replaces the answer (ROUT-1334): an empty `content` stays empty and the reasoning stays in `message.reasoning` / `message.thinking` (same for stream deltas); the router's `reasoningOutput` decides where it reaches the client (see [Reasoning returned to the client](#reasoning-returned-to-the-client)). `[OL1]` `[OL2]`
 - Images: base64 only, no URLs. `[OL1]`
 - `stream_options`: keep only `include_usage`. `[OL1]`
 

@@ -16,6 +16,7 @@
  */
 
 import { readCacheUsage, type CacheUsage } from '../../lib/cache-usage.js'
+import { reasoningOf } from './compat/reasoning-output.js'
 import type {
   AnthropicContentBlock,
   AnthropicStopReason,
@@ -222,18 +223,24 @@ function anthropicInputUsage(prompt: number, cache: CacheUsage): { input_tokens:
   }
 }
 
+/** `reasoning`: give the model's reasoning back as `thinking` blocks (router `reasoningOutput: 'standard'`). */
+export interface AnthropicConvertOptions { reasoning?: boolean }
+
 /**
  * Converts an OpenAI chat completion into a MessagesResponse (Anthropic format),
  * including `tool_use` blocks for any tool calls the model produced.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function openAIToAnthropicResponse(response: any, upstreamModel: string, fallbackId?: string): MessagesResponse {
+export function openAIToAnthropicResponse(response: any, upstreamModel: string, fallbackId?: string, opts?: AnthropicConvertOptions): MessagesResponse {
   const choice = response?.choices?.[0];
   const text: string = typeof choice?.message?.content === 'string' ? choice.message.content : '';
   const toolCalls: ToolCall[] = Array.isArray(choice?.message?.tool_calls) ? choice.message.tool_calls : [];
 
   const content: AnthropicContentBlock[] = [];
-  if (text) content.push({ type: 'text', text });
+  // Gateway-made thinking has no Anthropic signature: an empty one, cleaned before any native Anthropic call.
+  const reasoning = opts?.reasoning ? reasoningOf(choice?.message) : '';
+  if (reasoning) content.push({ type: 'thinking', thinking: reasoning, signature: '' });
+  if (text || (reasoning && toolCalls.length === 0)) content.push({ type: 'text', text });
   for (const call of toolCalls) {
     content.push({
       type: 'tool_use',
@@ -274,14 +281,16 @@ export async function* openAIChunksToAnthropicSSE(
   chunks: AsyncIterable<StreamChunk>,
   msgId: string,
   requestedModel: string,
+  opts?: AnthropicConvertOptions,
 ): AsyncGenerator<string> {
   const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
   let started = false
   let nextIndex = 0
   // Anthropic content blocks never interleave: at most one is open at a time.
-  let open: { index: number; kind: 'text' | 'tool'; slot?: number } | null = null
+  let open: { index: number; kind: 'text' | 'tool' | 'thinking'; slot?: number } | null = null
   let sawToolCall = false
+  // A text or tool_use block went out (a thinking block alone is not an answer).
   let anyBlock = false
   let finish: string | null = null
   let outputTokens = 0
@@ -292,6 +301,8 @@ export async function* openAIChunksToAnthropicSSE(
 
   const closeBlock = function* (): Generator<string> {
     if (open !== null) {
+      // Same closing sequence as Anthropic: the signature arrives last, here empty (no Anthropic signature).
+      if (open.kind === 'thinking') yield sse('content_block_delta', { type: 'content_block_delta', index: open.index, delta: { type: 'signature_delta', signature: '' } })
       yield sse('content_block_stop', { type: 'content_block_stop', index: open.index })
       open = null
     }
@@ -319,6 +330,15 @@ export async function* openAIChunksToAnthropicSSE(
     cache = { ...cache, ...readCacheUsage(chunkAny.usage) }
 
     const delta = chunk.choices?.[0]?.delta
+    const thinking = opts?.reasoning ? reasoningOf(delta) : ''
+    if (thinking) {
+      if (open?.kind !== 'thinking') {
+        yield* closeBlock()
+        open = { index: nextIndex++, kind: 'thinking' }
+        yield sse('content_block_start', { type: 'content_block_start', index: open.index, content_block: { type: 'thinking', thinking: '', signature: '' } })
+      }
+      yield sse('content_block_delta', { type: 'content_block_delta', index: open.index, delta: { type: 'thinking_delta', thinking } })
+    }
     const text = delta?.content
     if (text) {
       if (open?.kind !== 'text') {
@@ -365,8 +385,8 @@ export async function* openAIChunksToAnthropicSSE(
   yield* closeBlock()
   if (!anyBlock) {
     // No content at all: Anthropic clients still expect one (empty) block.
-    yield sse('content_block_start', { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })
-    yield sse('content_block_stop', { type: 'content_block_stop', index: 0 })
+    yield sse('content_block_start', { type: 'content_block_start', index: nextIndex, content_block: { type: 'text', text: '' } })
+    yield sse('content_block_stop', { type: 'content_block_stop', index: nextIndex })
   }
 
   const stopReason = sawToolCall ? 'tool_use' : finishReasonToStopReason(finish)

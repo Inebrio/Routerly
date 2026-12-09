@@ -35,8 +35,16 @@ export interface AnthropicToolResultBlock {
   is_error?: boolean;
 }
 
+/** Assistant-side reasoning. Gateway-made blocks carry an empty `signature` (ROUT-1334). */
+export interface AnthropicThinkingBlock {
+  type: 'thinking';
+  thinking: string;
+  signature: string;
+}
+
 export type AnthropicContentBlock =
   | AnthropicTextBlock
+  | AnthropicThinkingBlock
   | AnthropicImageBlock
   | AnthropicToolUseBlock
   | AnthropicToolResultBlock;
