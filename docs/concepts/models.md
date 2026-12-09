@@ -84,6 +84,28 @@ How the tier is chosen:
 - Only tiers with `metric: "context_tokens"` are used. Other metrics are ignored.
 - Usage, budgets and spend limits all count the tier price. Records written before a tier was changed keep their recorded cost.
 
+## Price windows
+
+Some providers charge less at certain hours (off-peak). A price window (`cost.pricingSchedule`) sets the prices that apply to calls started inside it; outside every window the base price and the model tiers apply. No window exists unless you add one.
+
+**Example — DeepSeek off-peak (UTC):**
+
+```json
+"pricingSchedule": [
+  { "label": "off-peak", "days": ["mon", "tue", "wed", "thu", "fri"], "from": "10:00", "to": "24:00", "timezone": "UTC", "inputPerMillion": 0.135, "outputPerMillion": 0.55 },
+  { "label": "off-peak", "days": ["sat", "sun"], "from": "00:00", "to": "24:00", "timezone": "UTC", "inputPerMillion": 0.135, "outputPerMillion": 0.55 }
+]
+```
+
+How the window is chosen:
+
+- The instant is the start of the call to the model (each fallback attempt has its own start). A call that runs across the end of a window keeps the window price.
+- Times are the local clock of `timezone`. `from` is included, `to` excluded; `to: "24:00"` ends at midnight, and `00:00`-`24:00` is the whole day. A window with `from` later than `to` crosses midnight and `days` names the day it starts on.
+- Daylight saving: a window that starts in a skipped hour starts at the first real instant after it; an hour that repeats counts twice (a 30-minute window inside it lasts 60 real minutes that day).
+- A window has its own input, output and optional cache prices (absent cache prices bill at the window input price). When the model has pricing tiers, every window needs its own `pricingTiers`, used above their threshold as on the base price.
+- Windows of a model cannot overlap, must share one timezone, and `from` must differ from `to`. The API refuses an invalid schedule (`400`); one written by hand in the configuration file is ignored as a whole, with a warning in the service log.
+- The usage record names the window applied (`priceWindow`) next to `priceInput` and `priceOutput`; budgets and spend limits count the recorded cost. `GET /api/models` shows the price a call would pay now in `currentPrice`.
+
 ---
 
 ## Capabilities

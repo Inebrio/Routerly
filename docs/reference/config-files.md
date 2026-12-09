@@ -157,6 +157,7 @@ Array of registered LLM model configurations.
 | `contextWindow` | `number` | Maximum context window in tokens |
 | `capabilities` | `string[]` | Supported capabilities: `"chat"`, `"vision"`, `"tools"`, `"json_mode"` |
 | `pricingTiers` | `array` | Pricing tiers by input size (optional): `metric: "context_tokens"`, `above`, `inputPerMillion`, `outputPerMillion`, `cachePerMillion` (optional). Above `above` input tokens the tier prices replace the base prices; see [Pricing tiers](../concepts/models.md#pricing-tiers) |
+| `pricingSchedule` | `array` | Time-of-day price windows (optional): `label?`, `days?` (`mon`…`sun`, the day the window starts on; absent = every day), `from` (`HH:MM`, included), `to` (`HH:MM` or `24:00`, excluded; `from` > `to` crosses midnight), `timezone` (IANA, the same for every window of the model), `inputPerMillion`, `outputPerMillion`, `cachePerMillion?`, `cacheWritePerMillion?`, `pricingTiers?` (required when the model has `pricingTiers`). A call started inside a window is priced at the window prices; see [Price windows](../concepts/models.md#price-windows). An invalid schedule written by hand is ignored (base price, one warning in the service log) |
 | `enabled` | `boolean` | Whether the model is available for routing |
 | `baseUrl` | `string` | Custom base URL — required for `custom` provider, used for non-default Ollama hosts |
 

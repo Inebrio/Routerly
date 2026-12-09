@@ -34,7 +34,7 @@ function listEntries(providerId: string, upstreamId: string): CatalogModel[] {
 /** Public price of `upstreamId` at `providerId`: the catalog held in memory, then the bundled provider list. Never 0. */
 function listPrice(providerId: string, upstreamId: string): number | null {
   for (const entry of listEntries(providerId, upstreamId)) {
-    const price = averagePricePerMillion({ inputPerMillion: entry.input, outputPerMillion: entry.output });
+    const price = averagePricePerMillion({ inputPerMillion: entry.input, outputPerMillion: entry.output }, new Date());
     if (price !== null && price > 0) return price;
   }
   return null;
@@ -63,10 +63,10 @@ export function resolveQuotaPrice(
   const reason = quotaModelReason(connection);
   if (reason === null || !connection) return null;
 
-  const configured = averagePricePerMillion(connection.quotaCost);
+  const configured = averagePricePerMillion(connection.quotaCost, new Date());
   if (configured !== null) return { reason, pricePerMillion: configured, costFrom: 'quotaCost' };
 
-  const own = averagePricePerMillion(model.cost);
+  const own = averagePricePerMillion(model.cost, new Date());
   if (own !== null && own > 0) return { reason, pricePerMillion: own, costFrom: 'model' };
 
   const twin = PAY_PER_USE_TWIN[connection.providerId];

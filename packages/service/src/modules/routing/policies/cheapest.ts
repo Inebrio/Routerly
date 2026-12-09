@@ -38,12 +38,13 @@ const quotaDetail = (quota: QuotaPrice): Record<string, string | number> => quot
 };
 
 export const cheapestPolicy: PolicyFn = async ({ candidates }) => {
+  const at = new Date();
   type Candidate = (typeof candidates)[number]['model'] & { connectionId?: string; upstreamModelId?: string };
   const connections = candidates.some(c => (c.model as Candidate).connectionId) ? await readConfig('connections') : [];
   const costs = candidates.map(c => {
     const model = c.model as Candidate;
     const quota = resolveQuotaPrice(model, connections.find(x => x.id === model.connectionId));
-    if (quota === null) return { id: model.id, avgCost: averagePricePerMillion(model.cost) };
+    if (quota === null) return { id: model.id, avgCost: averagePricePerMillion(model.cost, at) };
     return { id: model.id, avgCost: quota.priceUnknown ? null : quota.pricePerMillion, quota };
   });
 
