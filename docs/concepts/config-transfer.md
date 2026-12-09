@@ -134,6 +134,13 @@ applied only when the import is told to replace: by default the instance keeps w
 - `token_in_use`: tokens whose value or id is already held by another router or experiment, or by an earlier element of
   the file. They are left out; the element is still imported.
 
+**What a second export holds.** Exporting right after an import gives the same elements, with the same ids, values,
+tokens and secrets, for every field the import can write. It can differ in what the instance itself fills in or no route
+writes: a router's `description` and legacy `slug` on a router that is not a passthrough, `autoRouting` and
+`quotaLastResort` (the route stores its defaults on a new router), a model's `catalogDefaults` and `source` (written by
+the catalog sync), a connection's `catalogSync: false`. The `not_importable` note above lists the ones that carry a value.
+A model whose price is not tracked (`cost: {}`, the form the catalog stores) is imported as it is.
+
 **Secrets.** A file with a `secrets` block needs the export passphrase and `config:secrets`, or `ignoreSecrets: true`
 to preview the clear part only. A wrong passphrase and a file changed after the export give the same answer. A file
 whose key derivation asks for more than this version accepts (scrypt N above 2^20, r above 16, p above 4, a salt outside

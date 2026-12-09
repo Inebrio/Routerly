@@ -477,6 +477,14 @@ const instanceSchema = z.object({
   kind: z.unknown().optional(),
 });
 
+/**
+ * The import recreates what the export carries, and the catalog stores a model whose price is not tracked as `cost: {}`
+ * (ROUT-1319): there the two prices may be absent. Everywhere else they stay required.
+ */
+const importedInstanceSchema = instanceSchema.extend({
+  cost: tokenCostSchema.extend({ inputPerMillion: z.number().optional(), outputPerMillion: z.number().optional() }),
+});
+
 const instancePatchSchema = instanceSchema.partial();
 
 /** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
@@ -872,7 +880,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const parsed = instanceSchema.safeParse(req.body);
+    const parsed = (req.configImport ? importedInstanceSchema : instanceSchema).safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
     // The same check as /api/models and the catalog sync (ROUT-1041): a bad window is never stored silently.
     const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);

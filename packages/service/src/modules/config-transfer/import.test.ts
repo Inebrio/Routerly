@@ -77,6 +77,8 @@ function fullState() {
       { id: 'oa/gpt', connectionId: 'c-oa', upstreamModelId: 'gpt-4o', contextWindow: 128000, enabled: true, cost: { inputPerMillion: 1, outputPerMillion: 2 } },
       { id: 'oa/mini', connectionId: 'c-oa', upstreamModelId: 'gpt-4o-mini', contextWindow: 128000, enabled: false, cost: { inputPerMillion: 0.1, outputPerMillion: 0.4 } },
       { id: 'Lab – test/gpt-4o-mini', connectionId: 'conn-for-Lab – test/gpt-4o-mini', upstreamModelId: 'gpt-4o-mini', contextWindow: 64000, enabled: true, cost: { inputPerMillion: 0.1, outputPerMillion: 0.4 } },
+      // A catalog model whose price is not tracked: the product stores `cost: {}` and the export carries it as is.
+      { id: 'oa/catalog', connectionId: 'c-oa', upstreamModelId: 'gpt-catalog', contextWindow: 32000, enabled: true, cost: {} },
     ],
     profiles: [
       { id: 'p-route', kind: 'routing', label: 'Routing', version: 1, builtin: false, policies: [{ type: 'health', enabled: true }], selector: 'argmax', fallbackStrategy: 'next-best', traceContent: true },
@@ -166,7 +168,7 @@ describe('round trip (criterion 1)', () => {
     const res = await importDoc('admin', first)
     expect(res.status, res.text).toBe(200)
     expect(res.body.outcome).toBe('success')
-    expect(res.body.counts).toMatchObject({ applied: 14, skipped: 0, failed: 0 })
+    expect(res.body.counts).toMatchObject({ applied: 15, skipped: 0, failed: 0 })
     const second = await exportAll()
     expect(strip(second)).toEqual(strip(first))
     expect(await openSecrets(second, PASS)).toEqual(await openSecrets(first, PASS))
@@ -193,7 +195,7 @@ describe('round trip (criterion 1)', () => {
     const before = hashes()
     const res = await importDoc('admin', doc)
     expect(res.status, res.text).toBe(200)
-    expect(res.body.counts).toEqual({ applied: 0, skipped: 0, unchanged: 14, failed: 0, rolledBack: 0, notRolledBack: 0 })
+    expect(res.body.counts).toEqual({ applied: 0, skipped: 0, unchanged: 15, failed: 0, rolledBack: 0, notRolledBack: 0 })
     expect(writes()).toEqual([])
     expect(res.body.backups).toEqual([])
     expect(hashes()).toEqual(before)
@@ -370,7 +372,7 @@ describe('copies and undo (criteria 7, 9, 10)', () => {
     const res = await importDoc('admin', doc)
     expect(res.status).toBe(422)
     expect(res.body).toMatchObject({ outcome: 'rolled_back', failed: { section: 'spendGroups', status: 500, error: { error: 'boom' } } })
-    expect(res.body.rolledBack.map((x: any) => x.section)).toEqual([...Array(3).fill('routers'), 'profiles', 'profiles', ...Array(3).fill('models'), ...Array(3).fill('connections')])
+    expect(res.body.rolledBack.map((x: any) => x.section)).toEqual([...Array(3).fill('routers'), 'profiles', 'profiles', ...Array(4).fill('models'), ...Array(3).fill('connections')])
     expect(hashes()).toEqual(before)
   })
 
@@ -395,7 +397,7 @@ describe('copies and undo (criteria 7, 9, 10)', () => {
     ])
     expect(store.routers.map((r: any) => r.id)).toEqual(['r-pass'])
     expect(store.profiles).toEqual([])
-    expect(res.body.notRolledBack.length + res.body.rolledBack.length).toBe(11)
+    expect(res.body.notRolledBack.length + res.body.rolledBack.length).toBe(12)
   })
 
   it('a DELETE refused during the undo is delete_failed and the undo goes on', async () => {
@@ -497,7 +499,7 @@ describe('audit and secrets (criterion 8)', () => {
     outcomes.push(failed.status)
     expect(outcomes).toEqual([200, 409, 422, 403, 400, 200, 422])
     const success = auditCalls().filter(c => c.action === 'config:import' && c.result === 'success').at(-1)
-    expect(success.details).toMatchObject({ sections: doc.sections, onConflict: 'skip', withSecrets: true, outcome: 'success', counts: expect.objectContaining({ applied: 14 }) })
+    expect(success.details).toMatchObject({ sections: doc.sections, onConflict: 'skip', withSecrets: true, outcome: 'success', counts: expect.objectContaining({ applied: 15 }) })
     expect(success.details.backups).toHaveLength(6)
     const error = auditCalls().filter(c => c.action === 'config:import' && c.result === 'error').at(-1)
     expect(error.details).toMatchObject({ outcome: 'rolled_back', failed: { section: 'experiments', step: 'POST', status: 500 } })

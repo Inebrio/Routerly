@@ -114,6 +114,22 @@ describe('configuration import keeps ids and tokens (ROUT-1316)', () => {
       expect(find(r.file, id)).toBeDefined()
     })
 
+    if (r.name === 'instance') {
+      // ROUT-1319: the catalog stores models with a price that is not tracked as `cost: {}`; the export carries it as is.
+      it('instance: an untracked price (cost {}) is imported as it is', async () => {
+        const a = await app()
+        const res = await asImport(a, r.url, { ...r.body, id: r.id, cost: {} })
+        expect(res.statusCode, res.payload).toBeLessThan(300)
+        expect(find(r.file, r.id).cost).toEqual({})
+      })
+      it('instance: outside the import a price without input and output is still a 400', async () => {
+        const a = await app()
+        const res = await a.inject({ method: 'POST', url: r.url, headers: { authorization: 'Bearer session-jwt' }, payload: { ...r.body, cost: {} } })
+        expect(res.statusCode).toBe(400)
+        expect(find(r.file, r.id)).toBeUndefined()
+      })
+    }
+
     it(`${r.name}: permissions stay those of the route (403 for a role without them)`, async () => {
       const a = await app()
       const res = await asImport(a, r.url, { ...r.body, id: r.id }, 'reader')
