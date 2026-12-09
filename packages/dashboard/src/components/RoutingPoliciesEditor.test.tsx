@@ -567,3 +567,52 @@ describe('inertia card (ROUT-1263)', () => {
     ]);
   });
 });
+
+describe('policy order buttons', () => {
+  const three = () => [ctx({ a: 1 }), { internalId: mkPolicyId(), type: 'health', enabled: true } as PolicyItem, { internalId: mkPolicyId(), type: 'cheapest', enabled: true } as PolicyItem];
+
+  it('moves a policy down and up with the same result as moveItem; ends are disabled', () => {
+    const initial = three();
+    render(<Harness initial={initial} />);
+    const down = screen.getAllByRole('button', { name: /move .*down/i });
+    const up = screen.getAllByRole('button', { name: /move .*up/i });
+    expect(up[0]).toBeDisabled();
+    expect(down[2]).toBeDisabled();
+    fireEvent.click(down[0]!);
+    expect(latest.map(p => p.type)).toEqual(['health', 'context', 'cheapest']);
+    expect(latest[1]!.config).toEqual({ a: 1 });
+    fireEvent.click(screen.getAllByRole('button', { name: /move .*up/i })[1]!);
+    expect(latest.map(p => p.type)).toEqual(['context', 'health', 'cheapest']);
+  });
+
+  it('disables the buttons when read-only', () => {
+    render(<ReadOnlyFieldset readOnly><Harness initial={three()} /></ReadOnlyFieldset>);
+    screen.getAllByRole('button', { name: /move .*(up|down)/i }).forEach(b => expect(b).toBeDisabled());
+  });
+});
+
+describe('policy order: handle drag and buttons give the same array (ROUT-1346)', () => {
+  const three = () => ['health', 'cheapest', 'context'].map(type => ({ internalId: mkPolicyId(), type, enabled: true }) as PolicyItem);
+  const rows = () => Array.from(document.querySelectorAll('li.sortable-row'));
+
+  it('dragging the handle of the first row onto the last gives what the buttons give', () => {
+    const initial = three();
+    const { unmount } = render(<MemoryRouter><Harness initial={initial} /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Move item 1 down' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Move item 2 down' }));
+    const byButtons = latest.map(p => p.type);
+    unmount();
+    render(<MemoryRouter><Harness initial={initial} /></MemoryRouter>);
+    fireEvent.mouseDown(rows()[0]!.querySelector('.sortable-handle')!);
+    fireEvent.dragOver(rows()[2]!);
+    fireEvent.drop(rows()[2]!);
+    expect(latest.map(p => p.type)).toEqual(byButtons);
+    expect(byButtons).toEqual(['cheapest', 'context', 'health']);
+  });
+
+  it('first row cannot go up, last cannot go down', () => {
+    render(<MemoryRouter><Harness initial={three()} /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: 'Move item 1 up' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move item 3 down' })).toBeDisabled();
+  });
+});
