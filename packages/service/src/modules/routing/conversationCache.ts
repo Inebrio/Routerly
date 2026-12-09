@@ -223,6 +223,8 @@ export interface SwitchInput {
   cachedInputTokens: number;
   cacheCreationInputTokens: number;
   tokensUnknown: boolean;
+  /** Start of the call: picks the time-of-day price window (ROUT-1041). */
+  at: Date;
 }
 
 /**
@@ -242,7 +244,7 @@ export function cacheSwitchOf(turn: ConversationTurn | undefined, call: SwitchIn
   const rewrittenTokens = Math.max(0, Math.min(prior.contextTokens, call.inputTokens - call.cachedInputTokens));
   let cost: number | null = null;
   if (call.model.cost != null) {
-    const rates = ratesFor(call.model.cost, call.inputTokens);
+    const rates = ratesFor(call.model.cost, call.inputTokens, call.at);
     const rate = call.cacheCreationInputTokens > 0 ? (rates.cacheWritePerMillion ?? rates.inputPerMillion) : rates.inputPerMillion;
     cost = Math.round((rewrittenTokens / 1_000_000) * rate * 1_000_000_000) / 1_000_000_000;
   }

@@ -5,10 +5,11 @@ import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
 import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
+import { PRICE_WINDOW_DAYS } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
-import { validationFailedBody } from './schemas.js';
+import { validationFailedBody, pricingScheduleError } from './schemas.js';
 import { syncConnectionsFromCatalog, instanceFromCatalogEntry, catalogListEntry, upstreamIdsOf } from '../catalog/sync.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import type { ProviderCatalog } from '../catalog/fetcher.js';
@@ -410,12 +411,26 @@ const pricingTierSchema = z.object({
   cachePerMillion: z.number().optional(),
 });
 
+const priceWindowSchema = z.object({
+  label: z.string().optional(),
+  days: z.array(z.enum(PRICE_WINDOW_DAYS)).optional(),
+  from: z.string(),
+  to: z.string(),
+  timezone: z.string(),
+  inputPerMillion: z.number(),
+  outputPerMillion: z.number(),
+  cachePerMillion: z.number().optional(),
+  cacheWritePerMillion: z.number().optional(),
+  pricingTiers: z.array(pricingTierSchema).optional(),
+});
+
 const tokenCostSchema = z.object({
   inputPerMillion: z.number(),
   outputPerMillion: z.number(),
   cachePerMillion: z.number().optional(),
   cacheWritePerMillion: z.number().optional(),
   pricingTiers: z.array(pricingTierSchema).optional(),
+  pricingSchedule: z.array(priceWindowSchema).optional(),
 });
 
 const instanceSchema = z.object({
@@ -814,7 +829,10 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.post<{ Body: unknown }>('/api/instances', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = instanceSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
+    // The same check as /api/models and the catalog sync (ROUT-1041): a bad window is never stored silently.
+    const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
+    if (scheduleError) return reply.status(400).send(scheduleError);
 
     // The configuration import keeps the instance id, `<connection slug>/<upstream>` (ROUT-1316).
     const imp = importFields(req, { instance: true });
@@ -850,7 +868,9 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
     const parsed = instancePatchSchema.safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: parsed.error.flatten() });
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
+    const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
+    if (scheduleError) return reply.status(400).send(scheduleError);
 
     const instances = await readConfig('instances');
     const index = instances.findIndex(i => i.id === req.params.id);

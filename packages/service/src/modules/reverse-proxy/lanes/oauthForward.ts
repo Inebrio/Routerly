@@ -63,14 +63,15 @@ const streamedOf = (u: TappedUsage) => (u.ttftMs !== undefined ? { ttftMs: u.ttf
 const cacheOf = (u: TappedUsage) => readCacheUsage({ cache_read_input_tokens: u.cachedInputTokens, cache_creation_input_tokens: u.cacheCreationInputTokens });
 
 /** `model:success` / `model:error`, the entries the trace recap counts; a verbatim forward has no other emitter. */
-function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, latencyMs: number, ok: boolean, errorMessage?: string): void {
+function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u: TappedUsage, startMs: number, ok: boolean, errorMessage?: string): void {
+  const latencyMs = Date.now() - startMs;
   if (!trace?.emit) return;
   if (!ok) {
     trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage ?? 'upstream error', latencyMs } });
     return;
   }
-  const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, u.cachedInputTokens, u.cacheCreationInputTokens);
-  const rates = model.cost && ratesFor(model.cost, u.inputTokens);
+  const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, new Date(startMs), u.cachedInputTokens, u.cacheCreationInputTokens);
+  const rates = model.cost && ratesFor(model.cost, u.inputTokens, new Date(startMs));
   const speed = outputTokensPerSec({ ...u, latencyMs, outcome: 'success' });
   trace.emit({
     panel: 'response',
@@ -280,14 +281,14 @@ export async function forwardAnthropicOAuth(
     request.log.error({ err, url: targetUrl }, 'oauth pass-through upstream error');
     const failure = networkFailure(err);
     void trackUsage({
-      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
+      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, startedAt: startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
       ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    emitOutcome(trace, model, ZERO_USAGE, startMs, false, failure.message);
     return failure;
   }
 
@@ -309,14 +310,14 @@ export async function forwardAnthropicOAuth(
   const finished = new Promise<void>((resolve) => { release = resolve; });
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
-    emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    emitOutcome(trace, model, u, startMs, upstream.ok, errorMessage);
     const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody, upstream.headers);
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...cacheOf(u),
-      latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
+      latencyMs: Date.now() - startMs, startedAt: startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),
@@ -401,14 +402,14 @@ export async function forwardAnthropicApiKey(
     request.log.error({ err, url: targetUrl }, 'api-key pass-through upstream error');
     const failure = networkFailure(err);
     void trackUsage({
-      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs,
+      ...attribution, model, inputTokens: 0, outputTokens: 0, latencyMs: Date.now() - startMs, startedAt: startMs,
       outcome: 'error', callType: 'completion', errorMessage: failure.message,
       ...toolUsageFlags(request.body),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(callSettings ? { callConfig: callSettings } : {}),
     }).catch(() => {});
     reportHealth(model, attribution.routerId, request.log, false, err);
-    emitOutcome(trace, model, ZERO_USAGE, Date.now() - startMs, false, failure.message);
+    emitOutcome(trace, model, ZERO_USAGE, startMs, false, failure.message);
     return failure;
   }
 
@@ -422,14 +423,14 @@ export async function forwardAnthropicApiKey(
   const finished = new Promise<void>((resolve) => { release = resolve; });
   let failureBody: unknown;
   const record = (u: TappedUsage, errorMessage?: string): void => {
-    emitOutcome(trace, model, u, Date.now() - startMs, upstream.ok, errorMessage);
+    emitOutcome(trace, model, u, startMs, upstream.ok, errorMessage);
     const refusal = reportHealth(model, attribution.routerId, request.log, upstream.ok, undefined, upstream.status, failureBody, upstream.headers);
     release();
     void trackUsage({
       ...attribution, model, inputTokens: u.inputTokens, outputTokens: u.outputTokens, ...refusal,
       ...toolUsageFlags(request.body, refusalFault(upstream.ok, upstream.status, failureBody)),
       ...cacheOf(u),
-      latencyMs: Date.now() - startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
+      latencyMs: Date.now() - startMs, startedAt: startMs, outcome: upstream.ok ? 'success' : 'error', callType: 'completion',
       ...(reply.raw.destroyed ? { clientAborted: true as const } : {}),
       ...(trace ? { traceId: trace.traceId } : {}),
       ...(errorMessage !== undefined ? { errorMessage } : {}),

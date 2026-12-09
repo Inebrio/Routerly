@@ -85,7 +85,7 @@ export function createLlmBackend(modelId: string, cctx: LLMCallContext): Rewrite
       const model = await find()
       if (!model) return undefined
       const tokens = Math.ceil(chars / 3) // ponytail: chars/3 over-estimates on purpose; refine with a tokenizer if the cap proves too tight
-      return calculateCost(tokens + 250, tokens, model) ?? undefined
+      return calculateCost(tokens + 250, tokens, model, new Date()) ?? undefined
     },
     async rewrite({ text, intensity, timeoutMs, signal }) {
       const model = await find()
@@ -123,7 +123,7 @@ export function createLlmBackend(modelId: string, cctx: LLMCallContext): Rewrite
           model: model.id,
           inputTokens,
           outputTokens,
-          costUsd: response.usage ? calculateCost(inputTokens, outputTokens, model) ?? undefined : undefined,
+          costUsd: response.usage ? calculateCost(inputTokens, outputTokens, model, new Date(t0)) ?? undefined : undefined,
           durationMs: Date.now() - t0,
         }
       } catch (err) {

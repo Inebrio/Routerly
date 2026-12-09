@@ -47,6 +47,7 @@ function answer(
     cachedInputTokens: usage.cached ?? 0,
     cacheCreationInputTokens: usage.created ?? 0,
     tokensUnknown: false,
+    at: new Date(),
   })
   settleConversationTurn(turn, {
     model: m.id,
@@ -122,7 +123,7 @@ describe('conversation cache (ROUT-1108)', () => {
     const turn = beginConversationTurn('r1', 'tok', undefined, chat('u'), T0)!
     settleConversationTurn(turn, { model: 'a', cacheTokens: 500, compacted: false }, T0)
     const next = beginConversationTurn('r1', 'tok', undefined, chat('u', 'v'), T0 + MIN)!
-    expect(cacheSwitchOf(next, { model: model('b'), inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: true }))
+    expect(cacheSwitchOf(next, { model: model('b'), inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: true, at: new Date() }))
       .toEqual({ fromModel: 'a', contextTokens: 500, rewrittenTokens: null, cost: null, reason: 'model_change' })
   })
 
@@ -130,11 +131,11 @@ describe('conversation cache (ROUT-1108)', () => {
     const turn = { storeSlot: 's', inputsKey: 'k', ttlMs: CACHE_TTL_DEFAULT_MS, prior: { model: 'a', contextTokens: 10_000 } }
     const priced = model('b', { inputPerMillion: 1, outputPerMillion: 2, cacheWritePerMillion: 1.25 } as ModelConfig['cost'])
     // 3000 input, 1000 read from cache: 2000 rewritten, written at the cache write rate
-    const sw = cacheSwitchOf(turn, { model: priced, inputTokens: 3000, cachedInputTokens: 1000, cacheCreationInputTokens: 2000, tokensUnknown: false })
+    const sw = cacheSwitchOf(turn, { model: priced, inputTokens: 3000, cachedInputTokens: 1000, cacheCreationInputTokens: 2000, tokensUnknown: false, at: new Date() })
     expect(sw?.rewrittenTokens).toBe(2000)
     expect(sw?.cost).toBeCloseTo(0.0025, 9)
     // the rewrite is capped by what the previous model had cached
-    const capped = cacheSwitchOf({ ...turn, prior: { model: 'a', contextTokens: 500 } }, { model: priced, inputTokens: 3000, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: false })
+    const capped = cacheSwitchOf({ ...turn, prior: { model: 'a', contextTokens: 500 } }, { model: priced, inputTokens: 3000, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: false, at: new Date() })
     expect(capped?.rewrittenTokens).toBe(500)
     // 500 tokens at 1 USD per million input tokens
     expect(capped?.cost).toBeCloseTo(0.0005, 9)
@@ -225,7 +226,7 @@ describe('held model and pin release (ROUT-1214)', () => {
     expect(beginConversationTurn('r1', 'tok', undefined, chat('hello', 'next'), T0 + 61 * MIN)!.last).toBeUndefined()
   })
 
-  const call = (m: ModelConfig) => ({ model: m, inputTokens: 5000, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: false })
+  const call = (m: ModelConfig) => ({ model: m, inputTokens: 5000, cachedInputTokens: 0, cacheCreationInputTokens: 0, tokensUnknown: false, at: new Date() })
 
   it('cacheSwitch carries pinReleased: the release reason, or upstream_failed when the engine kept the hold', () => {
     answer('r1', chat('hello'), model('a'), { input: 5000, created: 4000 }, { now: T0 })

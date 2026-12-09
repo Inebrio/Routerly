@@ -17,7 +17,8 @@ import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
-import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, activeWindow, nextPriceChange, windowLabel } from '@routerly/shared';
+import type { PriceWindow } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
 import { validateRoutingModels } from '../routing/validate-routing-models.js';
@@ -86,7 +87,7 @@ import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, quotaConsumptionAlertSchema, usageAlertsSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, pricingScheduleError, quotaConsumptionAlertSchema, usageAlertsSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -223,27 +224,28 @@ const BCRYPT_ROUNDS = 12;
 
 const isValidTimeout = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v > 0;
 
-const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers'] as const;
+const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'pricingSchedule'] as const;
 
 /**
  * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
- * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns an error message or null.
+ * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns the 400 body or null.
  */
-function hoistNestedCost(body: Record<string, unknown>): string | null {
+function hoistNestedCost(body: Record<string, unknown>): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } | null {
+  const fail = (message: string, path: string) => ({ error: 'validation_failed' as const, message, fields: [{ path, message }] });
   if (body.cost === undefined) return null;
   const cost = body.cost;
   // `cost: null` = price not tracked (ROUT-547), the same state as a model without a stored cost.
   if (cost === null) { body.priceUntracked = true; delete body.cost; return null; }
-  if (typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  if (typeof cost !== 'object' || Array.isArray(cost)) return fail('cost must be an object', 'cost');
   for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
-    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
-    if (key === 'pricingTiers') {
-      if (!Array.isArray(value)) return 'cost.pricingTiers must be an array';
+    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return fail(`cost.${key} is not supported`, `cost.${key}`);
+    if (key === 'pricingTiers' || key === 'pricingSchedule') {
+      if (!Array.isArray(value)) return fail(`cost.${key} must be an array`, `cost.${key}`);
     } else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      return `cost.${key} must be a non-negative number`;
+      return fail(`cost.${key} must be a non-negative number`, `cost.${key}`);
     }
     if (body[key] !== undefined && JSON.stringify(body[key]) !== JSON.stringify(value)) {
-      return `${key} given both flat and in cost with different values`;
+      return fail(`${key} given both flat and in cost with different values`, `cost.${key}`);
     }
     body[key] = value;
   }
@@ -255,13 +257,14 @@ function hoistNestedCost(body: Record<string, unknown>): string | null {
  * The stored `cost` of a POST/PUT (ROUT-547). Absent cost = price not tracked, never 0. `cost: null` (hoisted to
  * `priceUntracked`) removes it. A price needs input AND output: one without the other (and none stored) is a 400
  * with `fields`. PUT merges onto the stored cost: an omitted field is unchanged, `cachePerMillion: null` removes it,
- * a full pricing body (input+output) replaces the tiers.
+ * a full pricing body (input+output) replaces the tiers; time windows are kept unless `pricingSchedule` is sent
+ * (`[]` removes them).
  */
 export function buildCost(
-  body: { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; priceUntracked?: boolean },
+  body: { inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number; pricingTiers?: PricingTier[]; pricingSchedule?: PriceWindow[]; priceUntracked?: boolean },
   existing: ModelInstance | undefined,
 ): { cost: TokenCost | undefined } | { error: string; fields: string[] } {
-  const priced = [body.inputPerMillion, body.outputPerMillion, body.cachePerMillion, body.cacheWritePerMillion, body.pricingTiers].some(v => v !== undefined);
+  const priced = [body.inputPerMillion, body.outputPerMillion, body.cachePerMillion, body.cacheWritePerMillion, body.pricingTiers, body.pricingSchedule].some(v => v !== undefined);
   if (body.priceUntracked) {
     if (priced) return { error: 'cost: null (price not tracked) cannot be combined with price fields', fields: ['cost'] };
     return { cost: undefined };
@@ -273,10 +276,13 @@ export function buildCost(
   if (input === undefined || output === undefined) {
     return { error: 'A price needs inputPerMillion and outputPerMillion together', fields: [input === undefined ? 'inputPerMillion' : 'outputPerMillion'] };
   }
-  const { cachePerMillion: _c, pricingTiers: _t, ...rest } = prev ?? { inputPerMillion: input, outputPerMillion: output };
+  const { cachePerMillion: _c, pricingTiers: _t, pricingSchedule: _s, ...rest } = prev ?? { inputPerMillion: input, outputPerMillion: output };
   const fullBody = body.inputPerMillion !== undefined && body.outputPerMillion !== undefined;
   const cache = body.cachePerMillion === undefined ? _c : body.cachePerMillion ?? undefined;
   const tiers = body.pricingTiers !== undefined ? body.pricingTiers : fullBody ? undefined : _t;
+  // Unlike the tiers, a full price keeps the windows: only `[]` removes them, so a client that does not know
+  // the field (an older dashboard or CLI sends input+output on every save) never drops them silently.
+  const schedule = body.pricingSchedule !== undefined ? body.pricingSchedule : _s;
   const cacheWrite = body.cacheWritePerMillion ?? (rest as TokenCost).cacheWritePerMillion;
   return {
     cost: {
@@ -285,7 +291,21 @@ export function buildCost(
       ...(cache !== undefined ? { cachePerMillion: cache } : {}),
       ...(cacheWrite !== undefined ? { cacheWritePerMillion: cacheWrite } : {}),
       ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
+      ...(schedule?.length ? { pricingSchedule: schedule } : {}),
     },
+  };
+}
+
+/** The price a call started now pays, below the first tier: the active window's or the base price (ROUT-1041). */
+function currentPrice(cost: TokenCost | undefined, now: Date): Record<string, unknown> | undefined {
+  if (!cost) return undefined;
+  const active = activeWindow(cost, now)?.window;
+  const next = nextPriceChange(cost, now);
+  return {
+    inputPerMillion: (active ?? cost).inputPerMillion,
+    outputPerMillion: (active ?? cost).outputPerMillion,
+    ...(active ? { window: windowLabel(active) } : {}),
+    ...(next ? { nextChangeAt: next.toISOString() } : {}),
   };
 }
 
@@ -297,7 +317,7 @@ export function buildCost(
 function inferFieldOverrides(
   body: {
     inputPerMillion?: number; outputPerMillion?: number; cachePerMillion?: number | null; cacheWritePerMillion?: number;
-    pricingTiers?: PricingTier[]; contextWindow?: number;
+    pricingTiers?: PricingTier[]; pricingSchedule?: PriceWindow[]; contextWindow?: number;
     fieldOverrides?: Partial<Record<CatalogField, boolean>>;
   },
   existing?: ModelInstance,
@@ -312,6 +332,7 @@ function inferFieldOverrides(
   if (body.cachePerMillion !== undefined && body.cachePerMillion !== existing?.cost?.cachePerMillion) pinned.cachePerMillion = true;
   if (body.cacheWritePerMillion !== undefined && body.cacheWritePerMillion !== existing?.cost?.cacheWritePerMillion) pinned.cacheWritePerMillion = true;
   if (body.pricingTiers?.length && !same(body.pricingTiers, existing?.cost?.pricingTiers)) pinned.pricingTiers = true;
+  if (body.pricingSchedule?.length && !same(body.pricingSchedule, existing?.cost?.pricingSchedule)) pinned.pricingSchedule = true;
   if (body.contextWindow && body.contextWindow !== existing?.contextWindow) pinned.contextWindow = true;
   if (capabilities && !same(capabilities.value, existing?.capabilities && normalizeCapabilities(existing.capabilities))) pinned.capabilities = true;
   if (!Object.keys(pinned).length) return existing?.fieldOverrides;
@@ -348,6 +369,8 @@ function redactModelSecrets(model: EffectiveModel): Record<string, unknown> {
   out['enabled'] = model.enabled !== false;
   // Undeclared capabilities are `null`, like the other optional values a PUT can clear (ROUT-413).
   out['capabilities'] = model.capabilities ?? null;
+  const price = currentPrice(model.cost, new Date());
+  if (price) out['currentPrice'] = price;
   // What the model is for (ROUT-1106), read from the capability flags and the upstream id: never stored.
   out['kind'] = servingKind({ id: model.upstreamModelId || model.id, capabilities: model.capabilities });
   // Flat aliases of the last conformance run (ROUT-723); `conformance` stays the full record.
@@ -365,7 +388,7 @@ const modelStateBodySchema = z.object({
 });
 
 const CATALOG_FIELDS: readonly CatalogField[] = [
-  'inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities',
+  'inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'pricingSchedule', 'contextWindow', 'capabilities',
 ];
 
 /**
@@ -1196,6 +1219,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
       pricingTiers?: PricingTier[];
+      /** Time-of-day price windows (ROUT-1041); `[]` removes them */
+      pricingSchedule?: PriceWindow[];
       limits?: Limit[];
       /** `null` or `{}` clears the stored capabilities */
       capabilities?: ModelCapabilities | null;
@@ -1217,7 +1242,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` });
     }
     const costError = hoistNestedCost(req.body as Record<string, unknown>);
-    if (costError) return reply.status(400).send({ error: costError });
+    if (costError) return reply.status(400).send(costError);
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1315,6 +1340,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const overrides = pinKind(inferFieldOverrides(req.body, undefined, bodyCaps ? { value: bodyCaps } : undefined), kindRes.pin);
     const newCost = buildCost(req.body, undefined);
     if ('error' in newCost) return reply.status(400).send({ error: newCost.error, fields: newCost.fields });
+    const newScheduleError = pricingScheduleError(newCost.cost);
+    if (newScheduleError) return reply.status(400).send(newScheduleError);
     const instance: ModelInstance = {
       id: req.body.id,
       connectionId,
@@ -1356,6 +1383,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       /** Upstream timeout in ms (positive integer); PUT accepts null to reset to default */
       timeout?: number | null;
       pricingTiers?: PricingTier[];
+      /** Time-of-day price windows (ROUT-1041); `[]` removes them */
+      pricingSchedule?: PriceWindow[];
       limits?: Limit[];
       /** `null` or `{}` clears the stored capabilities */
       capabilities?: ModelCapabilities | null;
@@ -1372,7 +1401,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
     const costError = hoistNestedCost(req.body as Record<string, unknown>);
-    if (costError) return reply.status(400).send({ error: costError });
+    if (costError) return reply.status(400).send(costError);
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1521,6 +1550,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const overrides = pinKind(inferFieldOverrides(req.body, existing, capsTouched ? { value: bodyCaps } : undefined), kindRes.pin);
     const putCost = buildCost(req.body, existing);
     if ('error' in putCost) return reply.status(400).send({ error: putCost.error, fields: putCost.fields });
+    // Only a write that changes the price is checked: a hand-written schedule never blocks an unrelated edit.
+    const putScheduleError = putCost.cost === existing.cost ? null : pricingScheduleError(putCost.cost);
+    if (putScheduleError) return reply.status(400).send(putScheduleError);
     const nextPrivacy = parsedPrivacy.data === undefined ? existing.privacy : parsedPrivacy.data ?? undefined;
     const instance: ModelInstance = {
       id: newId,
