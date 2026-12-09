@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { billingOf } from '../../trace/billing.js'
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
 import { outputTokensPerSec } from '@routerly/shared';
@@ -67,7 +68,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
   const latencyMs = Date.now() - startMs;
   if (!trace?.emit) return;
   if (!ok) {
-    trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, error: errorMessage ?? 'upstream error', latencyMs } });
+    trace.emit({ panel: 'response', message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: errorMessage ?? 'upstream error', latencyMs } });
     return;
   }
   const totalCostUsd = calculateCost(u.inputTokens, u.outputTokens, model, new Date(startMs), u.cachedInputTokens, u.cacheCreationInputTokens);
@@ -77,7 +78,7 @@ function emitOutcome(trace: PassthroughTrace | undefined, model: ModelConfig, u:
     panel: 'response',
     message: 'model:success',
     details: {
-      modelId: model.id, inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
+      modelId: model.id, ...billingOf(model), inputTokens: u.inputTokens, ...cacheOf(u), outputTokens: u.outputTokens,
       latencyMs, totalCostUsd, inputPerMillion: rates?.inputPerMillion, outputPerMillion: rates?.outputPerMillion,
       ...streamedOf(u),
       ...('value' in speed ? { tokensPerSec: speed.value } : {}),

@@ -13,6 +13,7 @@
  * Il chiamante non deve più occuparsi di nessuno di questi aspetti.
  */
 
+import { billingOf } from '../trace/billing.js'
 import { chatOutcome, messagesOutcome, StreamCallOutcome } from '../usage/call-outcome.js';
 import { redactErrorInPlace, redactSecrets } from '../../lib/redact-secrets.js';
 import type {
@@ -646,6 +647,7 @@ export async function llmChat(
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...billingOf(model),
         ...(isExtraCall ? { callType } : {}),
         ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
         ...outcome,
@@ -695,7 +697,7 @@ export async function llmChat(
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
 
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: chat call failed');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
 
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
@@ -829,7 +831,7 @@ export async function llmStream(
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     const isTtftTimeout = msg.startsWith('TTFT timeout');
     log?.warn({ error: msg, modelId: model.id }, isTtftTimeout ? 'llm executor: TTFT timeout' : 'llm executor: stream failed before first chunk');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
     emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: msg, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
     const fault = faultFromError(model, err);
@@ -935,7 +937,7 @@ export async function llmStream(
       emit?.({
         panel: res,
         message: 'model:error',
-        details: { modelId: model.id, error: errorMessage, latencyMs: Date.now() - t0, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) },
+        details: { modelId: model.id, ...billingOf(model), error: errorMessage, latencyMs: Date.now() - t0, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) },
       });
       const provEvt = isRateLimitError(err) ? 'provider.rate_limited' : 'provider.error';
       emitEvent(provEvt, 'warning', { modelId: model.id, provider: model.provider, routerId, error: errorMessage, ...(traceId !== undefined ? { traceId } : {}) }, log ? { log } : {}).catch(() => {});
@@ -973,6 +975,7 @@ export async function llmStream(
           message: 'model:success',
           details: {
             modelId: model.id,
+            ...billingOf(model),
             ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
             ...streamOutcome.facts(),
             ...(tokensUnknown
@@ -1083,6 +1086,7 @@ export async function llmMessages(
       message: 'model:success',
       details: {
         modelId: model.id,
+        ...billingOf(model),
         ...(ctx.purpose ? { purpose: ctx.purpose } : {}),
         ...outcome,
         inputTokens,
@@ -1128,7 +1132,7 @@ export async function llmMessages(
     redactErrorInPlace(err, [model.apiKey]);
     const msg = redactSecrets(err instanceof Error ? err.message : String(err), [model.apiKey]);
     log?.warn({ error: msg, modelId: model.id }, 'llm executor: messages call failed');
-    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
+    emit?.({ panel: res, message: 'model:error', details: { modelId: model.id, ...billingOf(model), error: msg, latencyMs, ...(ctx.purpose ? { purpose: ctx.purpose } : {}) } });
     await trackUsage({
       startedAt: t0,
       ...toolUsageFlags(request, faultFromError(model, err)),
