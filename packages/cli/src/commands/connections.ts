@@ -2,7 +2,7 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type ConnectionPause, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus, type QuotaWeights, type EffectiveQuotaWeight, type EffectiveQuotaWeights } from '@routerly/shared';
+import { isQuotaModel, SELECTABLE_KINDS, type ProviderConnection, type ConnectionPause, type ConnectionQuota, type ProviderQuotaReadConfig, type ProviderReadStatus, type CatalogSyncSummary, type QuotaCost, type QuotaWindowStatus, type QuotaWeights, type EffectiveQuotaWeight, type EffectiveQuotaWeights } from '@routerly/shared';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, resolveConnection } from '../lib/model-status.js';
 import { fmtTime } from './resilience.js';
@@ -78,6 +78,7 @@ function printQuota(q: ProviderConnection['quota']): void {
   console.log(`  ${alertsLine(q?.alertAt)}`);
   console.log(`  Headers: ${q?.header === false ? chalk.gray('off') : chalk.green('on')}${q?.headerMaxAgeSec ? ` (valid ${q.headerMaxAgeSec}s)` : ''}`);
   if (q?.freeWindow) console.log(`  Free quota window: ${q.freeWindow}`);
+  console.log(`  Provider read: ${q?.provider?.enabled ? `${chalk.green('on')}, every ${q.provider.intervalSec ?? 60} s` : chalk.gray('off')}`);
   if (!q?.declared?.length) { console.log(chalk.gray('  Declared: none')); return; }
   for (const w of q.declared) {
     console.log(`  Declared ${w.window}: ${w.used}${w.unit === 'percent' ? '%' : `/${w.limit}`} at ${w.declaredAt}${w.resetsAt ? `, resets ${w.resetsAt}` : ''}`);
@@ -147,6 +148,49 @@ function addCredentialOptions(c: Command): Command {
     .option('--credentials-json <json>', 'Full credentials object as JSON (advanced; merged last)');
 }
 
+type ProviderFlags = { quotaProvider?: string; quotaProviderInterval?: string };
+
+/** `quota.provider` as far as the flags say (ROUT-1369); undefined when neither is passed. Throws on bad input. */
+function readProviderFlags(opts: ProviderFlags): ProviderQuotaReadConfig | undefined {
+  const { quotaProvider: on, quotaProviderInterval: interval } = opts;
+  if (on !== undefined && on !== 'on' && on !== 'off') throw new Error('--quota-provider must be on or off');
+  if (interval !== undefined && !/^\d+$/.test(interval)) throw new Error('--quota-provider-interval must be a whole number of seconds');
+  if (on === undefined && interval === undefined) return undefined;
+  return { ...(on !== undefined ? { enabled: on === 'on' } : {}), ...(interval !== undefined ? { intervalSec: Number(interval) } : {}) };
+}
+
+const addProviderFlags = (c: Command): Command => c
+  .option('--quota-provider <on|off>', "Read the provider's own quota on a timer (off by default); the rest of the quota is kept")
+  .option('--quota-provider-interval <seconds>', 'Seconds between two reads of the provider quota (30-3600, default 60); the rest of the quota is kept');
+
+/** The 400 of add and edit names the invalid fields. */
+function printFields(err: ApiError): void {
+  for (const f of (err.body as { fields?: { path: string; message: string }[] } | undefined)?.fields ?? []) {
+    console.error(chalk.red(`  ${f.path}: ${f.message}`));
+  }
+}
+
+type QuotaRead = { windows: QuotaWindowStatus[]; providerRead?: ProviderReadStatus };
+
+function providerReadLine(r: ProviderReadStatus): string {
+  if (r.state === 'disabled' || r.state === 'unsupported') return `Provider read: ${r.state}`;
+  return `Provider read: ${r.state} · last ${r.lastReadAt ? localTime(r.lastReadAt) : '-'} · next ${r.nextReadAt ? localTime(r.nextReadAt) : '-'} · error ${r.errorCategory ?? 'none'}`;
+}
+
+function printWindows(res: QuotaRead, name: string): void {
+  if (res.providerRead) console.log(providerReadLine(res.providerRead));
+  if (res.windows.length === 0) {
+    console.log(chalk.yellow(`No quota window known for "${name}" (no provider read, no header seen, nothing declared, no model limit with a provider window).`));
+    return;
+  }
+  const table = new Table({ head: ['Window', 'Kind', 'Used', 'Limit', 'Remaining', 'Resets', 'Source', 'Read'].map(h => chalk.cyan(h)) });
+  for (const w of res.windows) {
+    table.push([w.window, w.kind, `${+w.used.toFixed(4)} ${w.unit}`, `${w.limit}`, `${+w.remaining.toFixed(4)}`, w.resetsAt ? localTime(w.resetsAt) : chalk.gray('-'),
+      w.stale ? `${w.origin} ${chalk.yellow('(stale)')}` : w.origin, w.readAt]);
+  }
+  console.log(table.toString());
+}
+
 type CatalogRow = { id: string; contextWindow: number; pricing: { inputPer1kTokens: number; outputPer1kTokens: number } | null; present: boolean; kind?: string; billing?: 'subscription' };
 const catalogOf = (connectionId: string) => api<CatalogRow[]>('GET', `/api/connections/${encodeURIComponent(connectionId)}/catalog`);
 function fail(err: unknown): never {
@@ -205,7 +249,7 @@ Examples:
     });
 
   // ── connections add ──
-  addQuotaCostOptions(addCredentialOptions(
+  addProviderFlags(addQuotaCostOptions(addCredentialOptions(
     cmd.command('add')
       .description('Add a provider connection')
       .requiredOption('--provider-id <id>', 'Provider ID (e.g. openai, anthropic, ollama, ollama-cloud, minimax, bedrock, typesafe)')
@@ -213,8 +257,8 @@ Examples:
       .option('--provider-name <name>', 'Upstream provider behind a custom connection (e.g. deepseek); used as the model ID prefix')
       .option('--endpoint <url>', 'Custom API endpoint (uses provider default if omitted)')
       .option('--privacy <json|@file>', 'Privacy metadata (retention, training, region claims): inline JSON or @path')
-      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights, alertAt: percentages 1-100 that raise an alert): inline JSON or @path'),
-  ))
+      .option('--quota <json|@file>', 'Real-quota sources (header, headerMaxAgeSec, declared windows, freeWindow, weights, provider read, alertAt: percentages 1-100 that raise an alert): inline JSON or @path'),
+  )))
     .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
     .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
     .option('--enabled', 'Enable immediately (default: true)')
@@ -240,7 +284,7 @@ Examples:
   routerly connections add --provider-id openai --api-key sk-... \\
     --privacy '{"region":{"value":"eu","source":"operator","verifiedAt":"2026-01-15"}}'
 `)
-    .action(async (opts: CredentialOpts & QuotaCostOpts & {
+    .action(async (opts: CredentialOpts & QuotaCostOpts & ProviderFlags & {
       providerId: string; label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; quota?: string; quotaBased?: boolean; json?: boolean;
     }) => {
       // ponytail: `--enabled`/`--no-enabled` both declared without a shared default leaves
@@ -275,6 +319,18 @@ Examples:
           process.exit(1);
           return;
         }
+      }
+
+      try {
+        const provider = readProviderFlags(opts);
+        if (provider) {
+          const base = (quota ?? {}) as ConnectionQuota;
+          quota = { ...base, provider: { ...base.provider, ...provider } };
+        }
+      } catch (err) {
+        console.error(chalk.red((err as Error).message));
+        process.exit(1);
+        return;
       }
 
       let quotaCost: QuotaCost | undefined;
@@ -312,14 +368,14 @@ Examples:
         console.log(chalk.green(`✓ Connection "${created.label}" added (id: ${created.id}).`));
         printLoadedHint(created.label, created.sync);
       } catch (err) {
-        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+        if (err instanceof ApiError) { console.error(chalk.red(`API error ${err.status}: ${err.message}`)); printFields(err); }
         else console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
       }
     });
 
   // ── connections edit ──
-  addQuotaCostOptions(addCredentialOptions(
+  addProviderFlags(addQuotaCostOptions(addCredentialOptions(
     cmd.command('edit <idOrLabel>')
       .description('Edit a provider connection (only the fields you pass are changed)')
       .option('--label <label>', 'Display label for this connection')
@@ -327,11 +383,11 @@ Examples:
       .option('--endpoint <url>', 'Custom API endpoint')
       .option('--privacy <json|@file>', 'Replace the privacy metadata (retention, training, region claims): inline JSON or @path')
       .option('--clear-privacy', 'Remove the privacy metadata')
-      .option('--quota <json|@file>', 'Replace the whole real-quota object (header, headerMaxAgeSec, declared windows, freeWindow, weights, alertAt): inline JSON or @path; a field left out is removed')
+      .option('--quota <json|@file>', 'Replace the whole real-quota object (header, headerMaxAgeSec, declared windows, freeWindow, weights, provider, alertAt): inline JSON or @path; a field left out is removed')
       .option('--clear-quota', 'Remove the real-quota sources and the quota weights (back to the default: headers on, nothing declared)')
       .option('--quota-weights <json|@file>', 'Replace only the quota weights, relative to input ({"input","output","cacheRead","cacheWrite"}, numbers >= 0; a component left out = from the model price); the rest of the quota is kept')
       .option('--clear-quota-weights', 'Remove only the quota weights: every component comes from the model price again'),
-  ))
+  )))
     .option('--clear-quota-cost', 'Remove the equivalent price: the cheapest and decision policies use the public price of each model again')
     .option('--quota-based', 'Its models draw on a quota (a plan, a subscription): they go last on routers with quota last resort')
     .option('--no-quota-based', 'Its models are pay-per-use, even on a subscription provider or with a declared non-rolling window')
@@ -354,10 +410,11 @@ Examples:
   routerly connections edit c1 --clear-quota
   routerly connections edit c1 --quota-weights '{"output":5,"cacheRead":0.1}'
   routerly connections edit c1 --clear-quota-weights
+  routerly connections edit c1 --quota-provider on --quota-provider-interval 120
   routerly connections edit c1 --quota-cost-input 15 --quota-cost-output 75
   routerly connections edit c1 --clear-quota-cost
 `)
-    .action(async (idOrLabel: string, opts: CredentialOpts & QuotaCostOpts & {
+    .action(async (idOrLabel: string, opts: CredentialOpts & QuotaCostOpts & ProviderFlags & {
       clearQuotaCost?: boolean;
       label?: string; providerName?: string; endpoint?: string; enabled?: boolean; catalogSync?: boolean; privacy?: string; clearPrivacy?: boolean; quota?: string; clearQuota?: boolean; quotaBased?: boolean; clearQuotaBased?: boolean;
       quotaWeights?: string; clearQuotaWeights?: boolean;
@@ -383,6 +440,19 @@ Examples:
           process.exit(1);
           return;
         }
+      }
+      let provider: ProviderQuotaReadConfig | undefined;
+      try {
+        provider = readProviderFlags(opts);
+      } catch (err) {
+        console.error(chalk.red((err as Error).message));
+        process.exit(1);
+        return;
+      }
+      if (provider && (opts.quota !== undefined || opts.clearQuota)) {
+        console.error(chalk.red('--quota/--clear-quota cannot be used with --quota-provider or --quota-provider-interval.'));
+        process.exit(1);
+        return;
       }
       if (opts.quotaBased !== undefined && opts.clearQuotaBased) {
         console.error(chalk.red('--quota-based and --clear-quota-based are mutually exclusive.'));
@@ -452,7 +522,7 @@ Examples:
         }
       }
 
-      if (Object.keys(body).length === 0 && weights === undefined) {
+      if (Object.keys(body).length === 0 && weights === undefined && !provider) {
         console.error(chalk.red('nothing to update; pass at least one field'));
         process.exit(1);
         return;
@@ -460,11 +530,13 @@ Examples:
 
       try {
         const { id } = await resolveConnection(idOrLabel);
-        if (weights !== undefined) {
+        if (weights !== undefined || provider) {
           const stored = (await api<ProviderConnection[]>('GET', '/api/connections')).find(c => c.id === id);
           if (!stored) throw new Error(connectionNotFound(idOrLabel));
-          const { weights: _old, ...rest } = stored.quota ?? {};
-          const quota = weights === null ? rest : { ...rest, weights };
+          const quota: ConnectionQuota = { ...stored.quota };
+          if (weights === null) delete quota.weights;
+          else if (weights) quota.weights = weights;
+          if (provider) quota.provider = { ...quota.provider, ...provider };
           body['quota'] = Object.keys(quota).length > 0 ? quota : null;
         }
         const updated = await api<(ProviderConnection & { sync?: CatalogSyncSummary }) | undefined>('PATCH', `/api/connections/${encodeURIComponent(id)}`, body);
@@ -477,6 +549,7 @@ Examples:
           console.error(chalk.red(`Error: ${connectionNotFound(idOrLabel)}`));
         } else if (err instanceof ApiError) {
           console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+          printFields(err);
         } else {
           console.error(chalk.red(`Error: ${(err as Error).message}`));
         }
@@ -665,20 +738,28 @@ Examples:
     });
 
   // ── connections quota ──
-  cmd.command('quota <idOrLabel>')
-    .description('Show the real-quota windows of a connection with their source (header, declared, measured) and whether it is stale')
+  // `fail` is shadowed above by the login one, which drops the status: quota answers keep it (403, 409).
+  const quotaFail = (err: unknown): never => {
+    if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
+    else console.error(chalk.red(`Error: ${(err as Error).message}`));
+    process.exit(1);
+  };
+
+  const quotaCmd = cmd.command('quota <idOrLabel>')
+    .description('Show the real-quota windows of a connection with their source (provider, header, declared, measured) and whether it is stale')
     .option('--json', 'Output as JSON')
     .addHelpText('after', `
 Examples:
   routerly connections quota c1
   routerly connections quota c1 --json
-Sources are tried in order: header, declared, measured. A value past its validity is skipped (stale).
+  routerly connections quota refresh c1    # read the provider quota now (a connection labelled "refresh" is given by id)
+Sources are tried in order: provider, header, declared, measured. A value past its validity is skipped (stale).
 Reset times are in local time. A connection paused by a provider limit shows the end of the pause and the command to resume it.
 `)
     .action(async (idOrLabel: string, opts: { json?: boolean }) => {
       try {
         const conn = await resolveConnection(idOrLabel);
-        const res = await api<{ windows: QuotaWindowStatus[]; pause?: ConnectionPause | null; alertAt?: number[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
+        const res = await api<QuotaRead & { pause?: ConnectionPause | null; alertAt?: number[] }>('GET', `/api/connections/${encodeURIComponent(conn.id)}/quota`);
         if (opts.json) {
           console.log(JSON.stringify(res, null, 2));
           return;
@@ -690,21 +771,27 @@ Reset times are in local time. A connection paused by a provider limit shows the
         } else if (res.pause === undefined) {
           console.log(chalk.gray('Pause state unknown (the resilience module is off).'));
         }
-        if (res.windows.length === 0) {
-          console.log(chalk.yellow(`No quota window known for "${conn.label ?? idOrLabel}" (no header seen, nothing declared, no model limit with a provider window).`));
+        printWindows(res, conn.label ?? idOrLabel);
+      } catch (err) {
+        quotaFail(err);
+      }
+    });
+
+  quotaCmd.command('refresh <idOrLabel>')
+    .description("Read the provider's own quota now, at most once every 30 seconds (requires connections:manage)")
+    .option('--json', 'Output as JSON')
+    .action(async (idOrLabel: string, _opts: unknown, command: Command) => {
+      try {
+        const conn = await resolveConnection(idOrLabel);
+        const res = await api<QuotaRead & { read: boolean }>('POST', `/api/connections/${encodeURIComponent(conn.id)}/quota/refresh`);
+        // The parent command has its own --json, which takes the flag.
+        if (command.optsWithGlobals<{ json?: boolean }>().json) {
+          console.log(JSON.stringify(res, null, 2));
           return;
         }
-        const table = new Table({ head: ['Window', 'Kind', 'Used', 'Limit', 'Remaining', 'Resets', 'Source', 'Read'].map(h => chalk.cyan(h)) });
-        for (const w of res.windows) {
-          table.push([w.window, w.kind, `${+w.used.toFixed(4)} ${w.unit}`, `${w.limit}`, `${+w.remaining.toFixed(4)}`, w.resetsAt ? localTime(w.resetsAt) : chalk.gray('-'),
-            w.stale ? `${w.origin} ${chalk.yellow('(stale)')}` : w.origin, w.readAt]);
-        }
-        console.log(table.toString());
-      } catch (err) {
-        if (err instanceof ApiError) console.error(chalk.red(`API error ${err.status}: ${err.message}`));
-        else console.error(chalk.red(`Error: ${(err as Error).message}`));
-        process.exit(1);
-      }
+        console.log(res.read ? 'Read now.' : 'Not read: the last attempt is too recent (30 s, or the provider rate limit).');
+        printWindows(res, conn.label ?? idOrLabel);
+      } catch (err) { quotaFail(err); }
     });
 
   // ── connections catalog ──

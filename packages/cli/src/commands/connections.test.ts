@@ -1077,3 +1077,95 @@ describe('connections catalog (ROUT-1147)', () => {
     expect(lines.find(l => l.includes('paid-model'))).toContain('0.015');
   });
 });
+
+// ── provider quota read (ROUT-1369) ───────────────────────────────────────────
+
+describe('connections: provider quota read', () => {
+  let lines: string[];
+  const c1 = { id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', enabled: true };
+  const providerRead = { state: 'ok', supported: true, lastReadAt: '2026-12-09T10:00:00.000Z', nextReadAt: '2026-12-09T10:01:00.000Z', errorCategory: 'auth' };
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args]);
+  const out = () => lines.join('\n');
+  beforeEach(() => {
+    lines = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit'); }) as never);
+  });
+
+  it('quota prints the read state, also with no window; off shows the state alone', async () => {
+    mockWithList([c1], () => ({ windows: [], providerRead }));
+    await run('quota', 'c1');
+    expect(out()).toMatch(/Provider read: ok · last .+ · next .+ · error auth/);
+    lines = [];
+    mockWithList([c1], () => ({ windows: [], providerRead: { state: 'disabled', supported: true, lastReadAt: null, nextReadAt: null, errorCategory: null } }));
+    await run('quota', 'c1');
+    expect(lines).toContain('Provider read: disabled');
+  });
+
+  it.each([[true, 'Read now.'], [false, 'Not read: the last attempt is too recent']])('quota refresh posts and says whether it read (%s)', async (read, message) => {
+    mockWithList([c1], () => ({ read, providerRead, windows: [] }));
+    await run('quota', 'refresh', 'Claude');
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/connections/c1/quota/refresh');
+    expect(out()).toContain(message);
+    expect(out()).toContain('Provider read: ok');
+  });
+
+  it('quota refresh --json prints the response body', async () => {
+    mockWithList([c1], () => ({ read: true, providerRead, windows: [] }));
+    await run('quota', 'refresh', 'c1', '--json');
+    expect(JSON.parse(out())).toEqual({ read: true, providerRead, windows: [] });
+  });
+
+  it.each([[403, 'Forbidden'], [409, 'This provider has no quota read']])('quota refresh reports a %s', async (status, message) => {
+    mockWithList([c1], () => { throw new ApiError(status, message); });
+    await expect(run('quota', 'refresh', 'c1')).rejects.toThrow('exit');
+    expect(out()).toContain(`API error ${status}: ${message}`);
+  });
+
+  it('edit --quota-provider flags and --quota-weights make one PATCH that keeps the rest of the quota', async () => {
+    const quota = { alertAt: [50], weights: { input: 2 }, provider: { enabled: false, historyHours: 48 } };
+    mockWithList([{ ...c1, quota }], () => ({ ...c1 }));
+    await run('edit', 'c1', '--quota-provider', 'on', '--quota-provider-interval', '120', '--quota-weights', '{"output":5}');
+    const patches = mockApi.mock.calls.filter(c => c[0] === 'PATCH');
+    expect(patches).toHaveLength(1);
+    expect(patches[0]![2]).toEqual({ quota: { alertAt: [50], weights: { output: 5 }, provider: { enabled: true, historyHours: 48, intervalSec: 120 } } });
+  });
+
+  it('add merges the flags over --quota', async () => {
+    mockApi.mockResolvedValue(c1 as never);
+    await run('add', '--provider-id', 'anthropic-oauth', '--quota', '{"alertAt":[80],"provider":{"historyHours":24}}', '--quota-provider', 'off');
+    expect(mockApi.mock.calls[0]![2]).toMatchObject({ quota: { alertAt: [80], provider: { historyHours: 24, enabled: false } } });
+  });
+
+  it.each([
+    ['--quota-provider', 'yes'],
+    ['--quota-provider-interval', '1.5'],
+    ['--quota-provider-interval', 'abc'],
+  ])('%s %s is refused before any call', async (flag, value) => {
+    await expect(run('edit', 'c1', flag, value)).rejects.toThrow('exit');
+    await expect(run('add', '--provider-id', 'openai', flag, value)).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it.each([['--quota', '{}'], ['--clear-quota']])('edit refuses %s with the provider flags', async (...extra) => {
+    await expect(run('edit', 'c1', '--quota-provider', 'on', ...extra)).rejects.toThrow('exit');
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
+  it('a 400 names the invalid field', async () => {
+    mockWithList([c1], () => { throw Object.assign(new ApiError(400, 'Invalid connection'), { body: { fields: [{ path: 'quota.provider.intervalSec', message: 'too small' }] } }); });
+    await expect(run('edit', 'c1', '--quota-provider-interval', '10')).rejects.toThrow('exit');
+    expect(out()).toContain('quota.provider.intervalSec: too small');
+  });
+
+  it.each([
+    [{ provider: { enabled: true, intervalSec: 120 } }, 'on, every 120 s'],
+    [{ provider: { enabled: true } }, 'on, every 60 s'],
+    [undefined, 'off'],
+  ])('show prints the setting %j', async (quota, label) => {
+    mockWithList([{ ...c1, ...(quota ? { quota } : {}) }], () => ({ weights: [] }));
+    await run('show', 'c1');
+    expect(out()).toContain(`Provider read: ${label}`);
+  });
+});
