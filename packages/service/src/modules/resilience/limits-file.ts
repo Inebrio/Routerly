@@ -3,7 +3,7 @@ import type { QuotaUnit, ResilienceStore } from '@routerly/shared';
 import { writeFileAtomic, writeFileAtomicSync } from '../../lib/atomic-file.js';
 import { CONFIG_PATHS } from '../../lib/paths.js';
 import { onProcessStop } from '../../lib/process-stop.js';
-import { allProviderQuota, forgetProviderQuota, restoreProviderQuota, type ProviderQuota } from '../budget/provider-quota.js';
+import { allProviderQuota, forgetProviderQuota, QUOTA_UNITS, restoreProviderQuota, type ProviderQuota } from '../budget/provider-quota.js';
 import type { DeclaredPause, InMemoryResilienceStore } from './store.js';
 
 /**
@@ -22,7 +22,6 @@ const FILE_MODE = 0o600;
 const WRITE_DELAY_MS = 5_000;
 /** Same bound as a provider reset (`MAX_PAUSE_MS` in provider-quota.ts): an edited file never parks an account for good. */
 const MAX_PAUSE_MS = 8 * 86_400_000;
-const UNITS: readonly QuotaUnit[] = ['percent', 'requests', 'tokens', 'usd', 'units'];
 
 interface ReadingRow { unit: QuotaUnit; limit: number; used: number; resetsAt: number; readAt: number; modelId?: string }
 interface PauseRow { level: 'connection' | 'model'; id: string; until: number; origin: DeclaredPause['origin']; window?: string; fault: DeclaredPause['fault'] }
@@ -83,7 +82,7 @@ const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 const str = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 
 function toReading(r: Partial<ReadingRow> | null | undefined): ProviderQuota | undefined {
-  if (!r || !UNITS.includes(r.unit as QuotaUnit) || !num(r.limit) || !num(r.used) || !num(r.resetsAt) || !num(r.readAt)) return undefined;
+  if (!r || !QUOTA_UNITS.includes(r.unit as QuotaUnit) || !num(r.limit) || !num(r.used) || !num(r.resetsAt) || !num(r.readAt)) return undefined;
   if (r.modelId !== undefined && !str(r.modelId)) return undefined;
   return { unit: r.unit!, limit: r.limit, used: r.used, resetsAt: new Date(r.resetsAt), readAt: r.readAt, ...(r.modelId !== undefined ? { modelId: r.modelId } : {}) };
 }

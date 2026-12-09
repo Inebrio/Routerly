@@ -125,6 +125,9 @@ export function quotaReadSince(connectionId: string, sinceMs: number): UsageQuot
 
 // ─── Reads of the provider's own endpoint (ROUT-1362) ───────────────────────
 
+/** Every unit a window can have, to check what comes from a reader or the limits file. */
+export const QUOTA_UNITS: readonly QuotaUnit[] = ['percent', 'requests', 'tokens', 'usd', 'units'];
+
 /** One window as a reader returns it: Routerly stamps the origin and the times, a reader cannot declare them. */
 export type ReaderReading = Pick<QuotaReading, 'window' | 'unit' | 'limit' | 'used' | 'resetsAt'>;
 
