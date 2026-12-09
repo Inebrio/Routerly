@@ -650,6 +650,8 @@ export const updateRouter = (id: string, data: {
   quotaPriority?: boolean;
   quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** Reasoning given back to the client (ROUT-1336): 'standard' = the endpoint's standard field, 'hide' = kept out; absent = the provider's answer as is, null on a write clears it. */
+  reasoningOutput?: 'standard' | 'hide' | null;
   /** Needs optimizers:manage; omit it from the body when the caller lacks that permission. Absent = keep the saved value. */
   inhibitCacheRewrites?: boolean;
   inhibitCostlierModels?: boolean;

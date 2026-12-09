@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
+        "reasoningOutput": "Reasoning shown to the client",
+        "reasoningOutputHint": "Models that reason send their reasoning separately from the answer. Choose how a client receives it. Usage always shows what the trace kept.",
+        "reasoningOutputChoice": {
+          "provider": "As the provider sends it",
+          "standard": "Standard field",
+          "hide": "Hide from the client"
+        },
         "auxiliaryRequests": "Accessory requests without AI routing",
         "auxiliaryRequestsHint": "Titles, summaries and command checks that a coding client sends next to the work go to the model chosen here, with no model deciding. Off: they are routed like any request.",
         "auxiliaryRequestsToggle": "Serve them without AI routing",
@@ -4432,6 +4439,7 @@
         "request": "Request: what the client asked",
         "decision": "Router decision: which model and why",
         "provider": "Provider call: how it answered",
+        "reasoning": "Reasoning: how the model got there",
         "optimizations": "Optimizations: what Routerly changed in the request",
         "cost": "Cost: what it cost",
         "technical": "Technical data",
@@ -4469,6 +4477,10 @@
           "router": "chosen by the router",
           "profile": "set by the profile"
         }
+      },
+      "reasoning": {
+        "notStored": "The model reasoned ({{tokens}} tokens). The text is not stored because this router does not record contents: turn on Trace content in the router's Advanced settings.",
+        "hint": "Reasoning of the model, kept in the trace. It is not part of the answer."
       },
       "provider": {
         "name": "Provider",

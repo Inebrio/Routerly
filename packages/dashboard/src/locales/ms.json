@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Model yang sama semasa penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas kekal pada satu model, merentas semua protokol, supaya cache gesaannya terpelihara. Mati: setiap langkah dihalakan semula.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap langkah alat dalam tugas",
+        "reasoningOutput": "Penaakulan yang dipaparkan kepada klien",
+        "reasoningOutputHint": "Model yang bernaakul menghantar penaakulan secara berasingan daripada jawapan. Pilih cara klien menerimanya. Usage sentiasa memaparkan apa yang disimpan oleh trace.",
+        "reasoningOutputChoice": {
+          "provider": "Seperti yang dihantar penyedia",
+          "standard": "Medan standard",
+          "hide": "Sembunyikan daripada klien"
+        },
         "auxiliaryRequests": "Permintaan sampingan tanpa penghalaan AI",
         "auxiliaryRequestsHint": "Tajuk, ringkasan dan semakan arahan yang dihantar oleh klien pengekodan di samping kerja pergi ke model yang dipilih di sini, tanpa model yang membuat keputusan. Mati: ia dihalakan seperti mana-mana permintaan.",
         "auxiliaryRequestsToggle": "Layan tanpa penghalaan AI",
@@ -4432,6 +4439,7 @@
         "request": "Permintaan: apa yang diminta klien",
         "decision": "Keputusan router: model mana dan mengapa",
         "provider": "Panggilan provider: bagaimana ia menjawab",
+        "reasoning": "Penaakulan: bagaimana model sampai kepada jawapan",
         "optimizations": "Optimasi: apa yang Routerly ubah dalam permintaan",
         "cost": "Kos: berapa kosnya",
         "technical": "Data teknikal",
@@ -4469,6 +4477,10 @@
           "router": "dipilih oleh router",
           "profile": "ditetapkan oleh profil"
         }
+      },
+      "reasoning": {
+        "notStored": "Model telah bernaakul ({{tokens}} token). Teks tidak disimpan kerana router ini tidak merekod kandungan: hidupkan «Kandungan trace» dalam tetapan lanjutan router.",
+        "hint": "Penaakulan model yang disimpan dalam trace. Ia bukan sebahagian daripada jawapan."
       },
       "provider": {
         "name": "Provider",

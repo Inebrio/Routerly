@@ -25,6 +25,7 @@ import { useModelList } from '../hooks/useModelList.js';
 import { routerModelOptions } from '../utils/models.js';
 import { ModelListNotice } from '../components/BlockedModelNotice.js';
 import type { SelectOption } from '../components/SearchableSelect.js';
+import { reasoningField, splitThink } from '../utils/reasoning.js';
 
 // Fixed placeholder shown instead of the real measured per-message latency while capturing
 // documentation screenshots: the real value is wall-clock derived and differs between two
@@ -694,7 +695,9 @@ export function TestPage() {
       assistantAdded = true;
       setMessages(prev => replace ? [...prev.slice(0, -1), turn] : [...prev, turn]);
     };
-    const putPartial = () => putTurn({ role: 'assistant', content: finalContent, model: modelName, ...(thinkingAccum ? { thinking: thinkingAccum } : {}) });
+    // finalContent keeps the text as it arrived; the view shows a leading <think> block apart (ROUT-1336).
+    const view = () => { const sp = splitThink(finalContent); const thinking = thinkingAccum + sp.thinking; return { content: sp.content, ...(thinking ? { thinking } : {}) }; };
+    const putPartial = () => putTurn({ role: 'assistant', model: modelName, ...view() });
 
     try {
       const cleanKey = apiKey.trim().replace(/[''"""']/g, '');
@@ -725,7 +728,7 @@ export function TestPage() {
         if (sr) stopReason = sr;
 
         const part = data.choices?.[0]?.delta ?? data.choices?.[0]?.message;
-        const thinking: string = part?.thinking || '';
+        const thinking: string = reasoningField(part);
         const delta: string = part?.content || '';
         thinkingAccum += thinking;
         finalContent += delta;
@@ -789,10 +792,9 @@ export function TestPage() {
 
       const raw = reply.raw();
       putTurn({
-        role: 'assistant', content: finalContent, model: modelName,
+        role: 'assistant', model: modelName, ...view(),
         inputTokens, outputTokens, latencyMs, costUsd: recapCost(traceEntries), billing: recapBilling(traceEntries),
         ...(raw ? { raw } : {}),
-        ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
         ...(blocked ? { blocked } : {}),
         ...(finishReason ? { finishReason } : {}),
         ...(guardrailIn || guardrailOut ? { guardrailInputTokens: guardrailIn, guardrailOutputTokens: guardrailOut } : {}),
@@ -803,8 +805,7 @@ export function TestPage() {
       // A reply cut by a stop or a failure keeps what already arrived.
       if (raw?.response) {
         putTurn({
-          role: 'assistant', content: finalContent, model: modelName, latencyMs: Date.now() - startMs,
-          ...(thinkingAccum ? { thinking: thinkingAccum } : {}),
+          role: 'assistant', model: modelName, ...view(), latencyMs: Date.now() - startMs,
           raw: { ...raw, interrupted: true },
         });
       } else if (!stopped) setMessages(prev => prev.slice(0, -1));
@@ -1127,7 +1128,7 @@ export function TestPage() {
                     return (
                       <div key={i} style={{ alignSelf: isAssistant ? 'flex-start' : 'flex-end', maxWidth: '85%', ...(raw ? { width: '85%' } : {}), minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: isAssistant ? 'flex-start' : 'flex-end' }}>
                         {isAssistant && msg.thinking && (
-                          <details style={{ marginBottom: 5, width: '100%' }}>
+                          <details open={loading && i === displayMessages.length - 1} style={{ marginBottom: 5, width: '100%' }}>
                             <summary style={{ cursor: 'pointer', fontSize: '0.72rem', color: 'var(--text-muted)', padding: '3px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 4, userSelect: 'none' }}>
                               {t('playground.reasoning')} {loading && i === displayMessages.length - 1 && <span className="spinner" style={{ width: 10, height: 10, borderWidth: 1.5 }} />}
                             </summary>

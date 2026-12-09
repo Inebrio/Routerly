@@ -2278,6 +2278,13 @@
         "keepModelInToolLoop": "Ten sam model podczas korzystania z narzędzia",
         "keepModelInToolLoopHint": "Kroki z narzędziami w ramach zadania pozostają przy jednym modelu we wszystkich protokołach, co zachowuje jego pamięć podręczną promptu. Wyłączone: każdy krok jest kierowany od nowa.",
         "keepModelInToolLoopToggle": "Używaj tego samego modelu w każdym kroku z narzędziem w zadaniu",
+        "reasoningOutput": "Rozumowanie pokazywane klientowi",
+        "reasoningOutputHint": "Modele rozumujące wysyłają rozumowanie osobno od odpowiedzi. Wybierz, jak klient je otrzymuje. Usage zawsze pokazuje to, co zachował ślad.",
+        "reasoningOutputChoice": {
+          "provider": "Tak, jak wysyła je dostawca",
+          "standard": "Pole standardowe",
+          "hide": "Ukryj przed klientem"
+        },
         "auxiliaryRequests": "Żądania pomocnicze bez routingu AI",
         "auxiliaryRequestsHint": "Tytuły, podsumowania i kontrole poleceń, które klient programistyczny wysyła obok pracy, trafiają do wybranego tu modelu, bez decyzji żadnego modelu. Wyłączone: są kierowane jak każde żądanie.",
         "auxiliaryRequestsToggle": "Obsługuj je bez routingu AI",
@@ -4434,6 +4441,7 @@
         "request": "Żądanie: o co poprosił klient",
         "decision": "Decyzja routera: który model i dlaczego",
         "provider": "Wywołanie providera: jak odpowiedział",
+        "reasoning": "Rozumowanie: jak model doszedł do odpowiedzi",
         "optimizations": "Optymalizacje: co Routerly zmienił w żądaniu",
         "cost": "Koszt: ile to kosztowało",
         "technical": "Dane techniczne",
@@ -4471,6 +4479,10 @@
           "router": "wybrany przez router",
           "profile": "ustawiony przez profil"
         }
+      },
+      "reasoning": {
+        "notStored": "Model rozumował ({{tokens}} tokenów). Tekst nie jest zapisany, bo ten router nie rejestruje treści: włącz «Treść śladu» w ustawieniach zaawansowanych routera.",
+        "hint": "Rozumowanie modelu zachowane w śladzie. Nie jest częścią odpowiedzi."
       },
       "provider": {
         "name": "Provider",

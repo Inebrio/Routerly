@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
         "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
+        "reasoningOutput": "클라이언트에 표시되는 추론",
+        "reasoningOutputHint": "추론하는 모델은 답변과 별도로 추론을 보냅니다. 클라이언트가 이를 받는 방식을 선택하세요. Usage에는 트레이스가 보관한 내용이 항상 표시됩니다.",
+        "reasoningOutputChoice": {
+          "provider": "공급자가 보내는 그대로",
+          "standard": "표준 필드",
+          "hide": "클라이언트에 숨기기"
+        },
         "auxiliaryRequests": "AI 라우팅 없는 보조 요청",
         "auxiliaryRequestsHint": "코딩 클라이언트가 작업과 함께 보내는 제목, 요약, 명령 검사는 모델의 판단 없이 여기서 선택한 모델로 갑니다. 끄면: 다른 요청처럼 라우팅됩니다.",
         "auxiliaryRequestsToggle": "AI 라우팅 없이 처리",
@@ -4432,6 +4439,7 @@
         "request": "요청: 클라이언트가 요청한 내용",
         "decision": "라우터 결정: 어떤 모델을 선택했는지와 이유",
         "provider": "프로바이더 호출: 어떻게 응답했는지",
+        "reasoning": "추론: 모델이 답에 이른 과정",
         "optimizations": "최적화: Routerly가 요청에서 변경한 내용",
         "cost": "비용: 얼마가 들었는지",
         "technical": "기술 데이터",
@@ -4469,6 +4477,10 @@
           "router": "라우터가 선택",
           "profile": "프로필에서 설정"
         }
+      },
+      "reasoning": {
+        "notStored": "모델이 추론했습니다({{tokens}} 토큰). 이 router는 내용을 기록하지 않으므로 텍스트가 저장되지 않았습니다. router 고급 설정에서 «트레이스 내용»을 켜세요.",
+        "hint": "트레이스에 보관된 모델의 추론입니다. 답변에는 포함되지 않습니다."
       },
       "provider": {
         "name": "프로바이더",

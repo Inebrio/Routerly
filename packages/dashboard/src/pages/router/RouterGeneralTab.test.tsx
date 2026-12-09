@@ -921,3 +921,43 @@ describe('RouterGeneralTab — revision (ROUT-1254)', () => {
     expect(document.querySelector('.form-error')).toBeNull();
   });
 });
+
+// ROUT-1336: reasoning shown to the client, three choices; absent = the provider's answer as is.
+describe('RouterGeneralTab — reasoning shown to the client (ROUT-1336)', () => {
+  const radio = (name: RegExp) => screen.findByRole('radio', { name });
+  const save = () => userEvent.click(screen.getByRole('button', { name: /Save changes/i }));
+
+  it('a router without the field shows "As the provider sends it" and saving something else does not write it', async () => {
+    renderTab();
+    expect((await radio(/As the provider sends it/i)).getAttribute('aria-checked')).toBe('true');
+    await userEvent.type(await screen.findByDisplayValue('Test Router'), 'x');
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalled());
+    expect(mockUpdateRouter.mock.calls[0]![1]).not.toHaveProperty('reasoningOutput');
+  });
+
+  it.each([['Standard field', 'standard'], ['Hide from the client', 'hide']] as const)('saves %s and reads it back', async (label, value) => {
+    const { setRouter } = renderTab();
+    await userEvent.click(await radio(new RegExp(label, 'i')));
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ reasoningOutput: value })));
+    await waitFor(() => expect(setRouter).toHaveBeenCalledWith(expect.objectContaining({ reasoningOutput: value })));
+  });
+
+  it('shows the saved value and going back to "As the provider sends it" clears it (null)', async () => {
+    renderTab({ ...mockRouter, reasoningOutput: 'hide' });
+    expect((await radio(/Hide from the client/i)).getAttribute('aria-checked')).toBe('true');
+    await userEvent.click(await radio(/As the provider sends it/i));
+    await save();
+    await waitFor(() => expect(mockUpdateRouter).toHaveBeenCalledWith('proj-1', expect.objectContaining({ reasoningOutput: null })));
+  });
+
+  it('without router:write the choice is read-only and there is no save button', async () => {
+    allow('settings:read');
+    renderTab({ ...mockRouter, reasoningOutput: 'standard' });
+    const std = await radio(/Standard field/i);
+    expect(std.getAttribute('aria-checked')).toBe('true');
+    expect((std as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /Save changes/i })).toBeNull();
+  });
+});

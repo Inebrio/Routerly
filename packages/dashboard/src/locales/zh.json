@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "同一任务的工具步骤在所有协议上都固定使用一个模型，从而保留其提示缓存。关闭：每个步骤都重新路由。",
         "keepModelInToolLoopToggle": "任务的每个工具步骤都使用同一模型",
+        "reasoningOutput": "向客户端显示的推理",
+        "reasoningOutputHint": "会推理的模型会把推理与回答分开发送。选择客户端如何接收。Usage 始终显示追踪所保留的内容。",
+        "reasoningOutputChoice": {
+          "provider": "按提供商发送的原样",
+          "standard": "标准字段",
+          "hide": "对客户端隐藏"
+        },
         "auxiliaryRequests": "不经 AI 路由的辅助请求",
         "auxiliaryRequestsHint": "编程客户端在工作之外发送的标题、摘要和命令检查会交给这里选择的模型，不由任何模型决定。关闭：它们像任何请求一样被路由。",
         "auxiliaryRequestsToggle": "不经 AI 路由处理它们",
@@ -4432,6 +4439,7 @@
         "request": "请求：客户端的要求",
         "decision": "路由器决定：选择哪个模型及原因",
         "provider": "提供者调用：它如何回应",
+        "reasoning": "推理：模型如何得出答案",
         "optimizations": "优化：Routerly 在请求中做了什么修改",
         "cost": "成本：费用明细",
         "technical": "技术数据",
@@ -4469,6 +4477,10 @@
           "router": "由路由器选择",
           "profile": "由配置文件设定"
         }
+      },
+      "reasoning": {
+        "notStored": "模型进行了推理（{{tokens}} 个 token）。由于此 router 不记录内容，文本未保存：请在 router 的高级设置中开启“追踪内容”。",
+        "hint": "追踪中保留的模型推理，不属于回答的一部分。"
       },
       "provider": {
         "name": "提供者",

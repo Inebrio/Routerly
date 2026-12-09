@@ -2277,6 +2277,13 @@
         "keepModelInToolLoop": "Mismo modelo durante el uso de herramientas",
         "keepModelInToolLoopHint": "Los pasos con herramientas de una tarea permanecen en un solo modelo, en todos los protocolos, conservando su caché de prompt. Desactivado: cada paso se enruta de nuevo.",
         "keepModelInToolLoopToggle": "Mantener el mismo modelo en cada paso con herramientas de una tarea",
+        "reasoningOutput": "Razonamiento mostrado al cliente",
+        "reasoningOutputHint": "Los modelos que razonan envían el razonamiento separado de la respuesta. Elige cómo lo recibe el cliente. Usage siempre muestra lo que el trace conservó.",
+        "reasoningOutputChoice": {
+          "provider": "Como lo envía el proveedor",
+          "standard": "Campo estándar",
+          "hide": "Ocultar al cliente"
+        },
         "auxiliaryRequests": "Solicitudes accesorias sin enrutamiento por IA",
         "auxiliaryRequestsHint": "Los títulos, resúmenes y comprobaciones de comandos que un cliente de código envía junto al trabajo van al modelo elegido aquí, sin que un modelo decida. Desactivado: se enrutan como cualquier solicitud.",
         "auxiliaryRequestsToggle": "Servirlas sin enrutamiento por IA",
@@ -4433,6 +4440,7 @@
         "request": "Solicitud: lo que pidió el cliente",
         "decision": "Decisión del router: qué modelo y por qué",
         "provider": "Llamada al proveedor: cómo respondió",
+        "reasoning": "Razonamiento: cómo llegó el modelo a la respuesta",
         "optimizations": "Optimizaciones: qué cambió Routerly en la solicitud",
         "cost": "Costo: cuánto costó",
         "technical": "Datos técnicos",
@@ -4470,6 +4478,10 @@
           "router": "elegido por el router",
           "profile": "fijado por el perfil"
         }
+      },
+      "reasoning": {
+        "notStored": "El modelo razonó ({{tokens}} tokens). El texto no se conserva porque este router no registra contenidos: activa «Contenido del trace» en los ajustes avanzados del router.",
+        "hint": "Razonamiento del modelo, conservado en el trace. No forma parte de la respuesta."
       },
       "provider": {
         "name": "Proveedor",

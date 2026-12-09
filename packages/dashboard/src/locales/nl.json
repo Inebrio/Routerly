@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
+        "reasoningOutput": "Redenering getoond aan de client",
+        "reasoningOutputHint": "Modellen die redeneren sturen hun redenering los van het antwoord. Kies hoe een client die ontvangt. Usage toont altijd wat de trace heeft bewaard.",
+        "reasoningOutputChoice": {
+          "provider": "Zoals de provider het stuurt",
+          "standard": "Standaardveld",
+          "hide": "Verbergen voor de client"
+        },
         "auxiliaryRequests": "Bijkomende verzoeken zonder AI-routering",
         "auxiliaryRequestsHint": "Titels, samenvattingen en commandocontroles die een programmeerclient naast het werk stuurt, gaan naar het hier gekozen model, zonder dat een model beslist. Uit: ze worden gerouteerd zoals elk verzoek.",
         "auxiliaryRequestsToggle": "Ze bedienen zonder AI-routering",
@@ -4432,6 +4439,7 @@
         "request": "Verzoek: wat de client vroeg",
         "decision": "Beslissing van de router: welk model en waarom",
         "provider": "Aanroep van de provider: hoe die antwoordde",
+        "reasoning": "Redenering: hoe het model tot het antwoord kwam",
         "optimizations": "Optimalisaties: wat Routerly in het verzoek wijzigde",
         "cost": "Kosten: wat het kostte",
         "technical": "Technische gegevens",
@@ -4469,6 +4477,10 @@
           "router": "gekozen door de router",
           "profile": "ingesteld door het profiel"
         }
+      },
+      "reasoning": {
+        "notStored": "Het model heeft geredeneerd ({{tokens}} tokens). De tekst is niet bewaard omdat deze router geen inhoud vastlegt: zet «Trace-inhoud» aan in de geavanceerde instellingen van de router.",
+        "hint": "Redenering van het model, bewaard in de trace. Ze maakt geen deel uit van het antwoord."
       },
       "provider": {
         "name": "Provider",

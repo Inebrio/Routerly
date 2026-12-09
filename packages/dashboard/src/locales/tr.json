@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
         "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
+        "reasoningOutput": "İstemciye gösterilen akıl yürütme",
+        "reasoningOutputHint": "Akıl yürüten modeller akıl yürütmeyi yanıttan ayrı gönderir. İstemcinin onu nasıl alacağını seçin. Usage her zaman izin sakladığını gösterir.",
+        "reasoningOutputChoice": {
+          "provider": "Sağlayıcının gönderdiği gibi",
+          "standard": "Standart alan",
+          "hide": "İstemciden gizle"
+        },
         "auxiliaryRequests": "AI yönlendirmesi olmadan yardımcı istekler",
         "auxiliaryRequestsHint": "Bir kodlama istemcisinin işin yanında gönderdiği başlıklar, özetler ve komut denetimleri, bir model karar vermeden burada seçilen modele gider. Kapalı: her istek gibi yönlendirilirler.",
         "auxiliaryRequestsToggle": "Bunları AI yönlendirmesi olmadan sun",
@@ -4432,6 +4439,7 @@
         "request": "İstek: istemcinin ne istediği",
         "decision": "Router kararı: hangi model ve neden",
         "provider": "Provider çağrısı: nasıl yanıtladığı",
+        "reasoning": "Akıl yürütme: model yanıta nasıl ulaştı",
         "optimizations": "Optimizasyonlar: Routerly'nin istekte neyi değiştirdiği",
         "cost": "Maliyet: ne kadar tuttuğu",
         "technical": "Teknik veriler",
@@ -4469,6 +4477,10 @@
           "router": "router tarafından seçildi",
           "profile": "profil tarafından belirlendi"
         }
+      },
+      "reasoning": {
+        "notStored": "Model akıl yürüttü ({{tokens}} token). Bu router içerikleri kaydetmediği için metin saklanmadı: router'ın gelişmiş ayarlarında «İz içeriği»ni açın.",
+        "hint": "Modelin izde saklanan akıl yürütmesi. Yanıtın parçası değildir."
       },
       "provider": {
         "name": "Provider",

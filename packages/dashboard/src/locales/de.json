@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Die Tool-Schritte einer Aufgabe bleiben in allen Protokollen bei einem Modell und behalten dessen Prompt-Cache. Aus: Jeder Schritt wird neu geroutet.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jeden Tool-Schritt einer Aufgabe beibehalten",
+        "reasoningOutput": "Dem Client angezeigtes Reasoning",
+        "reasoningOutputHint": "Modelle, die Reasoning betreiben, senden es getrennt von der Antwort. Wählen Sie, wie ein Client es erhält. Usage zeigt immer, was die Trace gespeichert hat.",
+        "reasoningOutputChoice": {
+          "provider": "Wie der Anbieter es sendet",
+          "standard": "Standardfeld",
+          "hide": "Vor dem Client verbergen"
+        },
         "auxiliaryRequests": "Nebenanfragen ohne KI-Routing",
         "auxiliaryRequestsHint": "Titel, Zusammenfassungen und Befehlsprüfungen, die ein Coding-Client neben der Arbeit sendet, gehen an das hier gewählte Modell, ohne dass ein Modell entscheidet. Aus: Sie werden wie jede Anfrage geroutet.",
         "auxiliaryRequestsToggle": "Ohne KI-Routing bedienen",
@@ -4432,6 +4439,7 @@
         "request": "Anfrage: was der Client angefordert hat",
         "decision": "Router-Entscheidung: welches Modell und warum",
         "provider": "Provider-Aufruf: wie es geantwortet hat",
+        "reasoning": "Reasoning: wie das Modell zur Antwort kam",
         "optimizations": "Optimierungen: was Routerly an der Anfrage geändert hat",
         "cost": "Kosten: was es gekostet hat",
         "technical": "Technische Daten",
@@ -4469,6 +4477,10 @@
           "router": "vom Router gewählt",
           "profile": "vom Profil festgelegt"
         }
+      },
+      "reasoning": {
+        "notStored": "Das Modell hat Reasoning betrieben ({{tokens}} Tokens). Der Text ist nicht gespeichert, weil dieser Router keine Inhalte aufzeichnet: Aktivieren Sie «Trace-Inhalt» in den erweiterten Einstellungen des Routers.",
+        "hint": "Reasoning des Modells, in der Trace gespeichert. Es ist nicht Teil der Antwort."
       },
       "provider": {
         "name": "Provider",
