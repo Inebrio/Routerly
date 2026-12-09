@@ -107,6 +107,8 @@ describe('mcp module', () => {
         'get_connection_quota',
         'set_connection_quota_cost',
         'set_connection_quota_alerts',
+        'refresh_connection_quota',
+        'set_quota_provider',
         'resume_connection',
         'set_quota_weights',
         'set_model_kind',

@@ -25,6 +25,8 @@ export interface ProviderQuotaSource {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
+/** Floor of `intervalSec`, and the shortest time between two forced reads (ROUT-1369). */
+export const PROVIDER_MIN_INTERVAL_SEC = 30;
 export const providerIntervalSec = (config: ProviderQuotaReadConfig | undefined) => config?.intervalSec ?? 60;
 
 /** The provider's own endpoint, read on a timer (`provider-read.ts`, ROUT-1362). Off unless `quota.provider.enabled`. */

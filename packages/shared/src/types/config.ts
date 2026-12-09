@@ -228,6 +228,8 @@ export interface ProviderReadStatus {
   lastReadAt: string | null;
   nextReadAt: string | null;
   errorCategory: ProviderReadError | null;
+  /** A reader exists for this connection, whether or not the read is turned on. */
+  supported: boolean;
 }
 
 /** Quota weight per token kind, relative to input (numbers >= 0, 0 valid). They never make a connection quota-based: see `isQuotaModel`. */

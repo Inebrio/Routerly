@@ -68,7 +68,7 @@ export const getProfileTool: McpToolEntry = {
 
 // The pause lives in the gateway's in-memory resilience store: a stdio server holds its own empty one, which must
 // never read as "no pause" (same rule as get_model_health, ROUT-1098).
-const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings) is not reachable; use the HTTP transport"
+const STDIO_PAUSE_REASON = "stdio: separate process, the gateway's in-memory state (pause, header quota readings, provider read state) is not reachable; use the HTTP transport"
 
 /** `pause` and `liveState` of one connection read (ROUT-1277): the API's pause on HTTP, nothing on stdio or without the resilience module. */
 function pauseView(authCtx: McpAuthContext, body: { pause?: unknown }) {
@@ -95,7 +95,7 @@ export const listConnectionsTool: McpToolEntry = {
 export const getConnectionQuotaTool: McpToolEntry = {
   name: 'get_connection_quota',
   description:
-    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: provider, header, declared or measured; an empty list means no reading, never 0%), weights of its models, alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, provider and header readings are missing. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
+    "Quota of one provider connection, the body of GET /api/connections/:id/quota: windows (each with window, unit, used/limit/remaining or percent, resetsAt ISO UTC and origin: provider, header, declared or measured; an empty list means no reading, never 0%), weights of its models, providerRead (the read of the provider's own quota: state ok | stale | unavailable | disabled | unsupported, supported, lastReadAt, nextReadAt, errorCategory), alertAt (the quota alert thresholds in percent; [] when none), and pause (null, or { until, window?, source, scope: connection | models, modelIds? }). liveState.available false (stdio transport or resilience module off) means pause is omitted and, on stdio, providerRead is omitted too and provider and header readings are missing. Read it again now with refresh_connection_quota. Resume a paused connection with resume_connection. Requires the 'connections:read' permission.",
   inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
   scope: 'read',
   permission: 'connections:read',
@@ -105,7 +105,9 @@ export const getConnectionQuotaTool: McpToolEntry = {
     if (typeof id !== 'string' || id === '' || id === '.' || id === '..') return errorResult(`Connection not found: ${String(id)}`)
     const res = await api.request('GET', `/api/connections/${encodeURIComponent(id)}/quota`)
     if (res.status >= 400) return apiResult(res)
-    const { pause: _pause, ...body } = res.body as { pause?: unknown }
+    const { pause: _pause, ...body } = res.body as { pause?: unknown; providerRead?: unknown }
+    // The stdio process holds no poll state of the gateway: omitted rather than read as "never read".
+    if (authCtx.transport === 'stdio') delete body.providerRead
     return jsonResult({ ...body, ...pauseView(authCtx, res.body as { pause?: unknown }) })
   },
 }
