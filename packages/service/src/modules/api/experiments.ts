@@ -7,6 +7,7 @@ import { ConfigUpdateAbort, readConfig, updateConfig } from '../config/loader.js
 import { modelNotSelectableBody } from './model-refs.js';
 import { logAudit } from '../audit/logger.js';
 import type { AuditEntry } from '../audit/logger.js';
+import { withBilling } from '../usage/billing.js';
 import { computeExperimentMetrics, filterByWindow, InvalidWindowError } from '../experiments/metrics.js';
 import { generateRouterToken, issueRouterToken } from '../tokens/router-token.js';
 import { validationFailedBody } from './schemas.js';
@@ -137,7 +138,9 @@ export const experimentsRoutes: FastifyPluginAsync = async (fastify) => {
     if (!requirePerm(req, 'experiments:read', reply)) return;
     const found = (await readConfig('experiments')).find(e => e.id === req.params.id);
     if (!found) return reply.status(404).send({ error: 'Not found' });
-    const [records, routers] = await Promise.all([readConfig('usage'), readConfig('routers')]);
+    // `withBilling` marks the calls included in a subscription (ROUT-1338); the stored cost is not touched.
+    const [stored, routers, instances, connections] = await Promise.all([readConfig('usage'), readConfig('routers'), readConfig('instances'), readConfig('connections')]);
+    const records = withBilling(stored, { instances, connections });
     // ponytail: an explicit ISO window, not the period vocabulary /api/usage uses.
     // The caller already knows which window it wants; the server needs no names for them.
     const { from, to } = req.query;

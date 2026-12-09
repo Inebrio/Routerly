@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ActivityRecord, UsageRecord } from '@routerly/shared';
-import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, requestSummary } from './timeline.js';
+import { groupTimeline, filterGroups, timelineTotals, knownCost, unpricedCalls, unknownTokenCalls, requestSummary, subscriptionCalls, subscriptionOnly } from './timeline.js';
 
 let n = 0;
 function rec(o: Partial<UsageRecord> = {}): UsageRecord {
@@ -307,7 +307,7 @@ describe('requestSummary (ROUT-992)', () => {
       calls: 5, succeeded: 3, failed: 1, blocked: 1,
       models: ['judge', 'm1', 'm2'],
       tokens: { calls: 5, inputTokens: 120, cachedInputTokens: 65, cacheCreationInputTokens: 10, outputTokens: 42, unknownTokenCalls: 1 },
-      unpricedCalls: 1,
+      unpricedCalls: 1, subscriptionCalls: 0, subscriptionOnly: false,
     });
   });
 
@@ -316,7 +316,56 @@ describe('requestSummary (ROUT-992)', () => {
     expect(requestSummary(group, [])).toEqual({
       calls: 1, succeeded: 0, failed: 1, blocked: 0, models: [],
       tokens: { calls: 0, inputTokens: 0, cachedInputTokens: 0, cacheCreationInputTokens: 0, outputTokens: 0, unknownTokenCalls: 0 },
-      unpricedCalls: 0,
+      unpricedCalls: 0, subscriptionCalls: 0, subscriptionOnly: false,
     });
+  });
+});
+
+describe('calls included in a subscription (ROUT-1338)', () => {
+  const sub = (o: Partial<UsageRecord> = {}) => rec({ billing: 'subscription', cost: null as never, modelId: 'copilot', ...o });
+  const paid = (o: Partial<UsageRecord> = {}) => rec({ cost: 0.5, ...o });
+  const noPrice = (o: Partial<UsageRecord> = {}) => rec({ cost: null as never, ...o });
+
+  it('a subscription call with no cost is a known 0, outside unpricedCalls; a call with no price stays in it', () => {
+    expect(knownCost([sub()])).toBe(0);
+    expect(knownCost([sub(), paid()])).toBe(0.5);
+    expect(unpricedCalls([sub()])).toBe(0);
+    expect(knownCost([sub(), noPrice()])).toBe(0);
+    expect(unpricedCalls([sub(), noPrice()])).toBe(1);
+    expect(knownCost([noPrice()])).toBeNull();
+    expect(unpricedCalls([sub({ tokensUnknown: true }), noPrice({ tokensUnknown: true })])).toBe(0);
+  });
+
+  it('a failed or blocked call of a subscription model is neither a known cost nor a subscription call', () => {
+    const failed = [sub({ outcome: 'error' }), sub({ outcome: 'blocked' })];
+    expect(knownCost(failed)).toBeNull();
+    expect(subscriptionCalls(failed)).toBe(0);
+    expect(subscriptionOnly(failed)).toBe(false);
+    expect(subscriptionCalls([sub(), ...failed])).toBe(1);
+    expect(subscriptionOnly([sub(), ...failed])).toBe(true);
+  });
+
+  it('counts the subscription calls; subscriptionOnly is false on an empty set and on a mixed one', () => {
+    expect(subscriptionCalls([])).toBe(0);
+    expect(subscriptionOnly([])).toBe(false);
+    expect(subscriptionOnly([sub(), sub()])).toBe(true);
+    expect(subscriptionOnly([sub(), paid()])).toBe(false);
+    expect(subscriptionCalls([sub(), paid(), sub()])).toBe(2);
+    // A free model at 0 (no `billing`) and an oauth model with a price are not subscription calls.
+    expect(subscriptionCalls([rec({ cost: 0 }), paid()])).toBe(0);
+  });
+
+  it('the group, the totals and the recap carry the two fields; the event carries billing; activity is never a subscription call', () => {
+    const records = [sub({ id: 'a', traceId: 't' }), sub({ id: 'b', traceId: 't', callType: 'routing' }), paid({ id: 'c', traceId: 'u' }), noPrice({ id: 'd', traceId: 'u' })];
+    const groups = groupTimeline(records, [act()]);
+    const t = groups.find((g) => g.id === 't')!;
+    expect(t).toMatchObject({ cost: 0, subscriptionCalls: 2, subscriptionOnly: true });
+    expect(t.events.map((e) => e.billing)).toEqual(['subscription', 'subscription']);
+    expect(groups.find((g) => g.id === 'u')).toMatchObject({ cost: 0.5, subscriptionCalls: 0, subscriptionOnly: false });
+    expect(groups.find((g) => g.events[0]!.kind === 'mcp')).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false });
+    expect(timelineTotals(groups)).toMatchObject({ cost: 0.5, unpricedCalls: 1, subscriptionCalls: 2, subscriptionOnly: false });
+    expect(timelineTotals(groups.filter((g) => g.id === 't'))).toMatchObject({ cost: 0, unpricedCalls: 0, subscriptionCalls: 2, subscriptionOnly: true });
+    expect(timelineTotals([])).toMatchObject({ subscriptionCalls: 0, subscriptionOnly: false });
+    expect(requestSummary(t, records.slice(0, 2))).toMatchObject({ subscriptionCalls: 2, subscriptionOnly: true, unpricedCalls: 0 });
   });
 });

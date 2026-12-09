@@ -585,13 +585,39 @@ describe('usageSummaryTool', () => {
     expect(usageSummaryTool.requires.key).toBe('usage.tracker')
   })
 
+  it('counts the calls included in a subscription over the successful calls, and keeps a no-price call unpriced (ROUT-1338)', async () => {
+    const at = new Date().toISOString()
+    const base = { routerId: 'proj-1', timestamp: at, inputTokens: 10, outputTokens: 1, outcome: 'success' }
+    mockReadConfig.mockImplementation((async (key: string) =>
+      key === 'instances' ? [{ id: 'copilot', connectionId: 'c-cp' }, { id: 'gpt', connectionId: 'c-oai' }]
+        : key === 'connections' ? [{ id: 'c-cp', providerId: 'github-copilot' }, { id: 'c-oai', providerId: 'openai' }] : []) as never)
+    const read = async () => JSON.parse((await usageSummaryTool.handler({}, authCtx, cqApi)).content[0]!.text)
+    // Copilot, no price: a known 0, never unpriced; its failed call is not counted at all.
+    mockReadUsageRecords.mockResolvedValue([
+      { ...base, id: 'a', modelId: 'copilot', modelResolved: true },
+      { ...base, id: 'b', modelId: 'copilot', modelResolved: true, outcome: 'error' },
+    ] as never)
+    expect(await read()).toMatchObject({ count: 2, cost: 0, unpricedCalls: 0, subscriptionCalls: 1, subscriptionOnly: true })
+    // Mixed with a paid call and a call with no price at all.
+    mockReadUsageRecords.mockResolvedValue([
+      { ...base, id: 'a', modelId: 'copilot', modelResolved: true },
+      { ...base, id: 'c', modelId: 'gpt', cost: 0.5, priceInput: 1, priceOutput: 1 },
+      { ...base, id: 'd', modelId: 'gpt', modelResolved: true },
+    ] as never)
+    expect(await read()).toMatchObject({ count: 3, cost: 0.5, unpricedCalls: 1, subscriptionCalls: 1, subscriptionOnly: false })
+    // Nothing in the window: not subscription only.
+    mockReadUsageRecords.mockResolvedValue([] as never)
+    expect(await read()).toMatchObject({ count: 0, subscriptionCalls: 0, subscriptionOnly: false })
+    expect(usageSummaryTool.permission).toBe('report:read')
+  })
+
   it('narrows by accessory kind and counts the kinds of the whole window (ROUT-1110)', async () => {
     const at = new Date().toISOString()
     mockReadUsageRecords.mockResolvedValue([
-      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 10, outputTokens: 1 },
-      { routerId: 'proj-1', timestamp: at, cost: 2, inputTokens: 20, outputTokens: 2, auxiliary: 'classifier' },
-      { routerId: 'proj-1', timestamp: at, cost: 4, inputTokens: 40, outputTokens: 4, auxiliary: 'title' },
-      { routerId: 'proj-2', timestamp: at, cost: 8, inputTokens: 80, outputTokens: 8, auxiliary: 'title' },
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: 1, inputTokens: 10, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: 2, inputTokens: 20, outputTokens: 2, auxiliary: 'classifier' },
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: 4, inputTokens: 40, outputTokens: 4, auxiliary: 'title' },
+      { routerId: 'proj-2', timestamp: at, outcome: 'success', cost: 8, inputTokens: 80, outputTokens: 8, auxiliary: 'title' },
     ] as never)
     const read = async (input: object) => JSON.parse(((await usageSummaryTool.handler(input, authCtx, cqApi)).content[0] as { text: string }).text)
     for (const [auxiliary, count, cost] of [[undefined, 3, 7], ['only', 2, 6], ['exclude', 1, 1], ['title', 1, 4]] as const) {
@@ -609,9 +635,9 @@ describe('usageSummaryTool', () => {
       { routerId: 'proj-1', timestamp: new Date(now - 3_600_000).toISOString(), cost: 0.5, inputTokens: 100, cachedInputTokens: 64, outputTokens: 40, outcome: 'success' },
       { routerId: 'proj-1', timestamp: new Date(now - 2 * 3_600_000).toISOString(), cost: 0.25, inputTokens: 50, outputTokens: 10, outcome: 'success' },
       // other router: excluded
-      { routerId: 'proj-2', timestamp: new Date(now).toISOString(), cost: 99, inputTokens: 9, outputTokens: 9 },
+      { routerId: 'proj-2', timestamp: new Date(now).toISOString(), outcome: 'success', cost: 99, inputTokens: 9, outputTokens: 9 },
       // out of window: excluded
-      { routerId: 'proj-1', timestamp: new Date(now - 48 * 3_600_000).toISOString(), cost: 9, inputTokens: 9, outputTokens: 9 },
+      { routerId: 'proj-1', timestamp: new Date(now - 48 * 3_600_000).toISOString(), outcome: 'success', cost: 9, inputTokens: 9, outputTokens: 9 },
     ] as unknown as Array<{ timestamp: string }>
     // the real store applies the window; the mock must too
     mockReadUsageRecords.mockImplementation((async (opts?: { sinceMs?: number }) =>
@@ -626,6 +652,8 @@ describe('usageSummaryTool', () => {
       count: 2,
       cost: 0.75,
       unpricedCalls: 0,
+      subscriptionCalls: 0,
+      subscriptionOnly: false,
       unknownTokenCalls: 0,
       inputTokens: 150,
       cachedInputTokens: 64,
@@ -678,8 +706,8 @@ describe('usageSummaryTool', () => {
   it('without routerId reads every router the token reaches', async () => {
     const at = new Date().toISOString()
     mockReadUsageRecords.mockResolvedValue([
-      { routerId: 'proj-1', timestamp: at, cost: 1, inputTokens: 1, outputTokens: 1 },
-      { routerId: 'other', timestamp: at, cost: 4, inputTokens: 1, outputTokens: 1 },
+      { routerId: 'proj-1', timestamp: at, outcome: 'success', cost: 1, inputTokens: 1, outputTokens: 1 },
+      { routerId: 'other', timestamp: at, outcome: 'success', cost: 4, inputTokens: 1, outputTokens: 1 },
     ] as never)
     const two = { ...authCtx, routers: [authCtx.routers[0]!, { ...authCtx.routers[0]!, id: 'other', name: 'other' }] }
     const out = JSON.parse((await usageSummaryTool.handler({}, two, cqApi)).content[0]!.text)

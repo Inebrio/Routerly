@@ -197,6 +197,10 @@ export interface ExperimentVariantMetrics {
   /** USD across every call of this variant. */
   cost: number;
   avgCostPerCall: number;
+  /** Successful calls of this variant included in a subscription (ROUT-1338); `cost` still sums what was stored. */
+  subscriptionCalls: number;
+  /** The variant has successful calls and all are included in a subscription. */
+  subscriptionOnly: boolean;
   inputTokens: number;
   outputTokens: number;
   avgLatencyMs: number;
@@ -224,6 +228,10 @@ export interface ExperimentMetrics {
   /** Records of the window that belong to the experiment but do not enter `totalCalls`:
    * non-chat request types and the gateway's own overhead calls. Any callType counts here. */
   uncountedRecords: number;
+  /** Successful calls of the experiment included in a subscription (ROUT-1338). */
+  subscriptionCalls: number;
+  /** The experiment has successful calls and all are included in a subscription. */
+  subscriptionOnly: boolean;
   variants: ExperimentVariantMetrics[];
   /** Every variant reached `minSamplesPerVariant`. Until then the comparison is premature. */
   ready: boolean;
