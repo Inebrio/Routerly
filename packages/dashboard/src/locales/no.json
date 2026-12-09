@@ -754,6 +754,7 @@
         "score": "Poengsum",
         "confidence": "Konfidens",
         "comparedPrice": "Sammenlignet pris",
+        "priceWindow": "Pris etter tidspunkt",
         "priceFrom": "Priskilde",
         "fromQuotaCost": "tilkoblingens ekvivalente kostnad",
         "fromModel": "modellens pris",

@@ -754,6 +754,7 @@
         "score": "得分",
         "confidence": "置信度",
         "comparedPrice": "比较所用价格",
+        "priceWindow": "分时价格",
         "priceFrom": "价格来源",
         "fromQuotaCost": "连接的等效成本",
         "fromModel": "模型价格",

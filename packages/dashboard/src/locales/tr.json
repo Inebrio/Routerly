@@ -754,6 +754,7 @@
         "score": "Puan",
         "confidence": "Güven",
         "comparedPrice": "Karşılaştırılan fiyat",
+        "priceWindow": "Saate göre fiyat",
         "priceFrom": "Fiyatın kaynağı",
         "fromQuotaCost": "bağlantının eşdeğer maliyeti",
         "fromModel": "model fiyatı",

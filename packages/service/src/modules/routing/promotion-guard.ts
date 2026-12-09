@@ -40,10 +40,10 @@ export function applyPromotionGuard<C extends { model: ModelConfig }>(
   requested: string,
   routerModels: ModelConfig[],
   candidates: C[],
+  at: Date = new Date(),
 ): { candidates: C[]; trace?: PromotionGuardTrace } {
   const matched = modelsNamed(requested, routerModels);
   if (matched.length === 0) return { candidates };
-  const at = new Date();
   const prices = matched.map((m) => averagePricePerMillion(m.cost, at)).filter((p): p is number => p !== null);
   // Several connections of the requested model: the client accepted the most expensive of them.
   const ceiling = prices.length > 0 ? Math.max(...prices) : null;

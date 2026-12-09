@@ -754,6 +754,7 @@
         "score": "Score",
         "confidence": "Confidence",
         "comparedPrice": "Sammenlignet pris",
+        "priceWindow": "Pris efter tidspunkt",
         "priceFrom": "Priskilde",
         "fromQuotaCost": "forbindelsens ækvivalente pris",
         "fromModel": "modellens pris",

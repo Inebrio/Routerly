@@ -99,6 +99,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
   // Look them up from models.json so classifyIntent doesn't get a 401.
   let resolvedCfg: SemanticIntentConfig = cfg;
   let registeredInputCost = 0;
+  let registeredCost: ModelConfig['cost'];
   // The registered embedding model, for the resilience record of the call (ROUT-1086).
   let embeddingEntry: ModelConfig | undefined;
   {
@@ -133,6 +134,7 @@ export const semanticIntentPolicy: PolicyFn = async ({
     }
     embeddingEntry = modelEntry;
     registeredInputCost = modelEntry.cost?.inputPerMillion ?? 0;
+    registeredCost = modelEntry.cost;
     resolvedCfg = {
       ...cfg,
       embedding_model: upstreamModel,
@@ -166,7 +168,8 @@ export const semanticIntentPolicy: PolicyFn = async ({
           // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
           provider: resolvedCfg.embedding_provider as any,
           endpoint: resolvedCfg.embedding_endpoint ?? '',
-          cost: { inputPerMillion, outputPerMillion: 0 },
+          // The registered price as a whole (ROUT-1323): the tracker applies its time-of-day window and tiers.
+          cost: registeredInputCost && registeredCost ? registeredCost : { inputPerMillion, outputPerMillion: 0 },
         },
         inputTokens: classifyResult.inputTokens,
         outputTokens: 0,

@@ -754,6 +754,7 @@
         "score": "점수",
         "confidence": "신뢰도",
         "comparedPrice": "비교한 가격",
+        "priceWindow": "시간대별 가격",
         "priceFrom": "가격 출처",
         "fromQuotaCost": "연결의 환산 비용",
         "fromModel": "모델 가격",

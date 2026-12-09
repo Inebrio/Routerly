@@ -754,6 +754,7 @@
         "score": "Skóre",
         "confidence": "Spoľahlivosť",
         "comparedPrice": "Porovnávaná cena",
+        "priceWindow": "Cena podľa dennej doby",
         "priceFrom": "Zdroj ceny",
         "fromQuotaCost": "ekvivalentná cena pripojenia",
         "fromModel": "cena modelu",

@@ -754,6 +754,7 @@
         "score": "Alama",
         "confidence": "Uhakika",
         "comparedPrice": "Bei iliyolinganishwa",
+        "priceWindow": "Bei kulingana na saa",
         "priceFrom": "Chanzo cha bei",
         "fromQuotaCost": "gharama sawa ya muunganisho",
         "fromModel": "bei ya muundo",

@@ -754,6 +754,7 @@
         "score": "Pisteet",
         "confidence": "Luottamus",
         "comparedPrice": "Verrattu hinta",
+        "priceWindow": "Kellonaikahinta",
         "priceFrom": "Hinnan lähde",
         "fromQuotaCost": "yhteyden vastaava hinta",
         "fromModel": "mallin hinta",

@@ -754,6 +754,7 @@
         "score": "Pontszám",
         "confidence": "Megbízhatóság",
         "comparedPrice": "Összehasonlított ár",
+        "priceWindow": "Napszak szerinti ár",
         "priceFrom": "Az ár forrása",
         "fromQuotaCost": "a kapcsolat egyenértékű költsége",
         "fromModel": "a modell ára",

@@ -754,6 +754,7 @@
         "score": "స్కోరు",
         "confidence": "విశ్వాసం",
         "comparedPrice": "పోల్చిన ధర",
+        "priceWindow": "సమయానుసార ధర",
         "priceFrom": "ధర మూలం",
         "fromQuotaCost": "కనెక్షన్ సమాన వ్యయం",
         "fromModel": "మోడల్ ధర",
