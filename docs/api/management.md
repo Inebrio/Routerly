@@ -1525,6 +1525,73 @@ needs its read permission, as for the export; opening the `secrets` block also n
 
 An element with a malformed id or base field is not an error of the request: it is an item with `code: invalid`.
 
+### Import a configuration file
+
+Applies an export file: creates the elements the preview marks `create`, through the management routes and as the
+caller, after copying the configuration files. See [Import](../concepts/config-transfer.md#import) for the order, what is
+left out, the copies and the undo.
+
+```
+POST /api/config/import
+```
+
+**Auth**: as the [preview](#import-preview) (`config:import`, the read permission of each section of the file,
+`config:secrets` to open the secrets), plus the write permission of each route the import calls.
+
+```json
+{ "document": { "format": "routerly-config", "...": "..." }, "passphrase": "the export passphrase",
+  "baseRevision": "9f2c…", "onConflict": "skip", "resolutions": { "routers:r-2": "skip" } }
+```
+
+| Field | Meaning |
+|-------|---------|
+| `document`, `passphrase`, `ignoreSecrets` | As for the preview |
+| `baseRevision` | Required: the `baseRevision` of the preview the user confirmed |
+| `onConflict` | `skip` (default): existing elements that differ are left as they are. `replace` is not available yet (400) |
+| `resolutions` | Per element, `<section>:<id>` → `skip`: leave a new element out. `replace` is not available yet (400) |
+
+```json
+{
+  "outcome": "success",
+  "applied": [
+    { "section": "connections", "id": "c-1", "name": "OpenAI prod", "steps": ["POST"] },
+    { "section": "routers", "id": "r-1", "name": "Support", "steps": ["POST", "PUT", "PUT profiles"] }
+  ],
+  "skipped": [{ "section": "spendGroups", "id": "g-1", "name": "Team", "reason": "name_exists",
+                "detail": [{ "path": "name", "message": "name already used by another spend group" }] }],
+  "tokensSkipped": [{ "section": "routers", "owner": "r-1", "id": "t-2", "code": "token_in_use" }],
+  "rolledBack": [], "notRolledBack": [],
+  "backups": ["/var/lib/routerly/config/routers.json.bak-import-2026-12-09T10-00-00-000Z"],
+  "counts": { "applied": 2, "skipped": 1, "unchanged": 12, "failed": 0, "rolledBack": 0, "notRolledBack": 0 }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `outcome` | `success`, `rolled_back` (a step failed, every creation undone), `partial` (some creations could not be undone) |
+| `applied[]` | Elements created, with the route steps done: `POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`. Empty when the import was undone |
+| `skipped[]` | Elements left out: `reason` is `update_needs_replace`, `not_selected` or a conflict code of the preview. `unchanged` elements are only counted |
+| `tokensSkipped[]` | Tokens left out of a created router or experiment (value or id held elsewhere). Never a value |
+| `failed` | The step that stopped the import: `section`, `id`, `step`, the route's `status` and its `error` body |
+| `rolledBack[]`, `notRolledBack[]` | Creations undone, and those left in place: `changed_since_import` (changed by someone else since the import wrote it) or `delete_failed` (with the route's `status`), each with the `backup` of its file |
+| `backups[]` | Copies of the configuration files taken before the first write |
+
+| Status | `error` | When |
+|--------|---------|------|
+| 200 | | No step failed |
+| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision` and `replace` in `onConflict` or `resolutions` |
+| 401 | | No session or token |
+| 403 | `forbidden` | As for the preview |
+| 409 | `config_import_stale` | The state changed after the preview; `baseRevision` gives the current one. Nothing was written |
+| 413 | `payload_too_large` | The request is larger than 10 MB |
+| 422 | `config_import_unsupported`, `config_import_bad_passphrase` | As for the preview; nothing was written |
+| 422 | `config_import_failed` | A step failed: the body is the result above with `failed`, `rolledBack` and `notRolledBack` |
+| 429 | `config_transfer_busy` | As for the preview |
+| 500 | `config_backup_failed` | A copy could not be written: nothing was imported |
+
+Only one import runs at a time; a second import with the same `baseRevision` waits, then gets `409` because the first
+one changed the state.
+
 ---
 
 ## Experiments

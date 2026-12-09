@@ -322,5 +322,7 @@ answer. Changed credentials are reported by name only, tokens by id and count, n
 |--------|-----------|-------|----------|-----------|-------------|
 | Preview an import without secrets (`POST /api/config/import/preview`) | `config:import` + read permission of each section | yes | yes | no (403) | only if granted |
 | Preview an import opening the secrets | also `config:secrets` | yes | no (403) | no (403) | only if granted |
+| Import a file without secrets (`POST /api/config/import`) | `config:import` + read permission of each section + write permission of each route called | yes | yes | no (403) | only if granted; a route that refuses undoes the import |
+| Import a file opening the secrets | also `config:secrets` | yes | no (403) | no (403) | only if granted |
 
 A personal access token acts with the permissions of its scope intersected with its owner's role.
