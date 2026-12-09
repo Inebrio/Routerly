@@ -71,19 +71,19 @@ describe('CallSummaryCard (ROUT-1104, ROUT-1298)', () => {
 
   it('subscription: "Subscription", never $0', () => {
     show(base({ cost: { billing: 'subscription', costUsd: null, routing: { calls: [], costUsd: null }, requestTotalUsd: null, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 } }));
-    expect(text()).toContain('Subscription');
+    expect(text()).toContain('Included in the subscription');
     expect(text()).not.toContain('$0');
   });
 
   it('subscription without routing: the service total is 0, the card says "Subscription", never $0 (ROUT-1298)', () => {
     show(base({ cost: { billing: 'subscription', costUsd: null, routing: { calls: [], costUsd: null }, requestTotalUsd: 0, requestTotalExcludes: ['subscription'], requestTotalCalls: 1 } }));
-    expect(text()).toContain('Subscription');
+    expect(text()).toContain('Included in the subscription');
     expect(text()).not.toContain('$0');
   });
 
   it('subscription with paid routing: the dollars plus the subscription quota (ROUT-1298)', () => {
     show(base({ cost: { billing: 'subscription', costUsd: null, routing: { calls: [], costUsd: 0.00005855 }, requestTotalUsd: 0.00005855, requestTotalExcludes: ['subscription'], requestTotalCalls: 2 } }));
-    expect(text()).toContain('$0.0000586 plus subscription quota');
+    expect(text()).toContain('$0.0000586 + subscription');
   });
 
   it('unknown cost is said, not 0', () => {

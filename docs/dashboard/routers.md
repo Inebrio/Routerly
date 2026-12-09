@@ -52,7 +52,7 @@ The landing page of a saved router: what the routing achieved over a period you 
 | Card | Reading |
 |------|---------|
 | **Savings** | Money the routing avoided compared with sending every call to the router's most expensive target model |
-| **Cost** | What the traffic actually cost, and how many calls it took |
+| **Cost** | What the traffic actually cost, and how many calls it took. Calls included in a subscription read **Included in the subscription** (all of them) or **the amount + subscription** with the number of included calls underneath; **Where the traffic went** uses the same words per model |
 | **Latency** | Median response time, with p95 underneath. Router and guardrail calls are excluded: they are gateway overhead, not client-visible time |
 | **Time to first token** | Median TTFT with p95. Reads `not measured on these calls` when no record in the window carried a TTFT |
 | **Reliability** | Share of successful calls, with error and blocked counts underneath |

@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Kuanzia kuwasili kwa ombi hadi mwisho wa jibu: routing, optimizers, compactor na provider.",
         "requestTotal": "Jumla ya ombi",
         "requestTotalHint": "Kila mwito wa ombi: mwito uliotumika, jaribio zilizoshindwa, routing, compaction na guardrail. Usajili huongeza quota, sio dola.",
-        "callCost": "Gharama ya mwito huu",
-        "subscriptionPlus": "{{amount}} pamoja na kiwango cha usajili"
+        "callCost": "Gharama ya mwito huu"
       },
       "request": {
         "stream": "Mtiririko"
@@ -4488,7 +4487,6 @@
         "none": "Hakuna maboresho kwenye ombi hili."
       },
       "cost": {
-        "subscription": "Usajili",
         "call": "Mwito wa modeli",
         "routing": "Miito ya routing ({{count}})",
         "partial": {

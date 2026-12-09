@@ -4450,8 +4450,7 @@
         "totalLatencyHint": "Od príchodu požiadavky po koniec odpovede: routing, optimizers, compactor a provider.",
         "requestTotal": "Celkom za požiadavku",
         "requestTotalHint": "Každé volanie požiadavky: obslúžené volanie, zlyhané pokusy, routing, compaction a guardrail. Predplatné pridáva kvótu, nie doláre.",
-        "callCost": "Náklady tohto volania",
-        "subscriptionPlus": "{{amount}} plus kvóta predplatného"
+        "callCost": "Náklady tohto volania"
       },
       "request": {
         "stream": "Streamovanie"
@@ -4490,7 +4489,6 @@
         "none": "Žiadna optimalizácia pre túto požiadavku."
       },
       "cost": {
-        "subscription": "Predplatné",
         "call": "Volanie modelu",
         "routing": "Routing volaní ({{count}})",
         "partial": {

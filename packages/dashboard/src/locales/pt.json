@@ -4449,8 +4449,7 @@
         "totalLatencyHint": "Desde a chegada do pedido até ao fim da resposta: routing, optimizers, compactor e provider.",
         "requestTotal": "Total do pedido",
         "requestTotalHint": "Cada chamada do pedido: a chamada servida, tentativas falhadas, routing, compaction e guardrail. Uma subscrição adiciona quota, não dólares.",
-        "callCost": "Custo desta chamada",
-        "subscriptionPlus": "{{amount}} mais quota da subscrição"
+        "callCost": "Custo desta chamada"
       },
       "request": {
         "stream": "Streaming"
@@ -4489,7 +4488,6 @@
         "none": "Sem otimização neste pedido."
       },
       "cost": {
-        "subscription": "Subscrição",
         "call": "Chamada ao modelo",
         "routing": "Chamadas de routing ({{count}})",
         "partial": {

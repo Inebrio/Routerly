@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Vom Eintreffen der Anfrage bis zum Ende der Antwort: Routing, Optimizer, Compactor und Provider.",
         "requestTotal": "Anfrage gesamt",
         "requestTotalHint": "Jeder Aufruf der Anfrage: der bediente Aufruf, fehlgeschlagene Versuche, Routing, Compactor und Guardrail. Ein Abonnement fügt Kontingent hinzu, nicht Dollar.",
-        "callCost": "Kosten dieses Aufrufs",
-        "subscriptionPlus": "{{amount}} plus Abonnement-Kontingent"
+        "callCost": "Kosten dieses Aufrufs"
       },
       "request": {
         "stream": "Streaming"
@@ -4488,7 +4487,6 @@
         "none": "Keine Optimierung bei dieser Anfrage."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Modellaufruf",
         "routing": "Routing-Aufrufe ({{count}})",
         "partial": {

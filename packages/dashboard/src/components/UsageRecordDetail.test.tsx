@@ -243,7 +243,7 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
   it('subscription-no-stream: "Subscription" with the quota, no $0, the reason for the speed', () => {
     show(FIXTURES['subscription-no-stream']!);
     const cost = screen.getByTestId('call-cost').textContent!;
-    expect(cost).toContain('Subscription');
+    expect(cost).toContain('Included in the subscription');
     expect(cost).toContain('42%');
     expect(cost).toContain('The total leaves out the subscription quota used.');
     expect(screen.getByTestId('call-provider').textContent).toContain('not available: response not streamed');
@@ -253,13 +253,13 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
 
   it('subscription-no-stream: the request total is the routing dollars plus the subscription quota', () => {
     show(FIXTURES['subscription-no-stream']!);
-    expect(screen.getByTestId('call-summary').textContent).toContain('$0.0000586 plus subscription quota');
+    expect(screen.getByTestId('call-summary').textContent).toContain('$0.0000586 + subscription');
   });
 
   it('subscription without routing: the request total says "Subscription", never $0', () => {
     show(FIXTURES['subscription-no-routing']!);
     const total = screen.getByTestId('call-summary').querySelector('[data-metric="cost.requestTotal"]')!.textContent;
-    expect(total).toBe('Subscription');
+    expect(total).toBe('Included in the subscription');
     expect(document.body.textContent).not.toMatch(/\$0(?![.\d])/);
   });
 

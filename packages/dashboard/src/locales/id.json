@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Dari kedatangan permintaan sampai akhir jawaban: routing, optimizer, compactor, dan provider.",
         "requestTotal": "Total permintaan",
         "requestTotalHint": "Setiap panggilan pada permintaan: panggilan yang dilayani, upaya yang gagal, routing, kompaksi, dan guardrail. Langganan menambah kuota, bukan dolar.",
-        "callCost": "Biaya panggilan ini",
-        "subscriptionPlus": "{{amount}} ditambah kuota langganan"
+        "callCost": "Biaya panggilan ini"
       },
       "request": {
         "stream": "Streaming"
@@ -4488,7 +4487,6 @@
         "none": "Tidak ada optimisasi pada permintaan ini."
       },
       "cost": {
-        "subscription": "Langganan",
         "call": "Panggilan model",
         "routing": "Panggilan routing ({{count}})",
         "partial": {

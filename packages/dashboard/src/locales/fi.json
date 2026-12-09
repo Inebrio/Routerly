@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Pyyntöä saapumisesta vastauksen loppuun: reititys, optimoinnit, kompaktointi ja palveluntarjoaja.",
         "requestTotal": "Pyyntö yhteensä",
         "requestTotalHint": "Jokainen pyynnön kutsu: palveltu kutsu, epäonnistuneet yritykset, reititys, kompaktointi ja guardrail. Tilaus lisää kiintiötä, ei kustannuksia.",
-        "callCost": "Tämän kutsun kustannus",
-        "subscriptionPlus": "{{amount}} sekä tilauksen kiintiö"
+        "callCost": "Tämän kutsun kustannus"
       },
       "request": {
         "stream": "Suoratoisto"
@@ -4488,7 +4487,6 @@
         "none": "Ei optimointia tässä pyynnössä"
       },
       "cost": {
-        "subscription": "Tilaus",
         "call": "Mallin kutsu",
         "routing": "Reitityskutsut ({{count}})",
         "partial": {

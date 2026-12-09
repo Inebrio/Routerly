@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "கோரிக்கை வந்த தருணத்திலிருந்து பதிலின் முடிவுவரை: routing, optimizers, compactor மற்றும் provider.",
         "requestTotal": "கோரிக்கையின் மொத்தம்",
         "requestTotalHint": "ஒவ்வொரு கோரிக்கையின் அழைப்பும்: சேவை வழங்கப்பட்ட அழைப்பு, தோல்வியடைந்த முயற்சிகள், routing, compaction மற்றும் guardrail. ஒரு சந்தா dollars அல்ல; அது quota ஐ அதிகரிக்கிறது.",
-        "callCost": "இந்த அழைப்பின் செலவு",
-        "subscriptionPlus": "{{amount}} மற்றும் சந்தா ஒதுக்கீடு"
+        "callCost": "இந்த அழைப்பின் செலவு"
       },
       "request": {
         "stream": "ஸ்ட்ரீமிங்"
@@ -4488,7 +4487,6 @@
         "none": "இந்த கோரிக்கையில் எந்த மேம்பாடும் நடைபெறவில்லை."
       },
       "cost": {
-        "subscription": "சந்தா",
         "call": "மாதிரி அழைப்பு",
         "routing": "Routing அழைப்புகள் ({{count}})",
         "partial": {

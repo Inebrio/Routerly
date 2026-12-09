@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Vanaf aankomst van het verzoek tot het einde van het antwoord: routing, optimizers, compactor en provider.",
         "requestTotal": "Totaal van het verzoek",
         "requestTotalHint": "Elke uitvoering van het verzoek: de geslaagde oproep, mislukte pogingen, routing, compactor en guardrail. Een abonnement voegt quota toe, geen kosten.",
-        "callCost": "Kosten van deze oproep",
-        "subscriptionPlus": "{{amount}} plus abonnementsquotum"
+        "callCost": "Kosten van deze oproep"
       },
       "request": {
         "stream": "Streaming"
@@ -4488,7 +4487,6 @@
         "none": "Geen optimalisatie voor dit verzoek."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Modeloproep",
         "routing": "Routing-oproepen ({{count}})",
         "partial": {

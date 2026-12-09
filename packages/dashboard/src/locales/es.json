@@ -4449,8 +4449,7 @@
         "totalLatencyHint": "Desde la llegada de la solicitud hasta el final de la respuesta: enrutamiento, optimizadores, compactador y proveedor.",
         "requestTotal": "Total de la solicitud",
         "requestTotalHint": "Cada llamada de la solicitud: la llamada servida, intentos fallidos, enrutamiento, compactación y guardrail. Una suscripción añade cuota, no dólares.",
-        "callCost": "Costo de esta llamada",
-        "subscriptionPlus": "{{amount}} más cuota de la suscripción"
+        "callCost": "Costo de esta llamada"
       },
       "request": {
         "stream": "Transmisión"
@@ -4489,7 +4488,6 @@
         "none": "Sin optimización en esta solicitud."
       },
       "cost": {
-        "subscription": "Suscripción",
         "call": "Llamada al modelo",
         "routing": "Llamadas de enrutamiento ({{count}})",
         "partial": {

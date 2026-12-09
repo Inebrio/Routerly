@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Från begärans ankomst till svarets slut: routing, optimizers, compactor och provider.",
         "requestTotal": "Begärans total",
         "requestTotalHint": "Varje anrop i begäran: det serverade anropet, misslyckade försök, routing, compaction och guardrail. En prenumeration ger kvot, inte kostnad.",
-        "callCost": "Kostnad för detta anrop",
-        "subscriptionPlus": "{{amount}} plus prenumerationskvot"
+        "callCost": "Kostnad för detta anrop"
       },
       "request": {
         "stream": "Streaming"
@@ -4488,7 +4487,6 @@
         "none": "Ingen optimering på denna begäran."
       },
       "cost": {
-        "subscription": "Prenumeration",
         "call": "Modellanrop",
         "routing": "Routinganrop ({{count}})",
         "partial": {

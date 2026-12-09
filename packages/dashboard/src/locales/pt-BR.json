@@ -4449,8 +4449,7 @@
         "totalLatencyHint": "Do recebimento da requisição até o fim da resposta: roteamento, optimizers, compactor e provider.",
         "requestTotal": "Total da requisição",
         "requestTotalHint": "Cada chamada da requisição: a chamada atendida, tentativas falhas, roteamento, compactação e guardrail. Uma assinatura adiciona cota, não dólares.",
-        "callCost": "Custo desta chamada",
-        "subscriptionPlus": "{{amount}} mais cota da assinatura"
+        "callCost": "Custo desta chamada"
       },
       "request": {
         "stream": "Streaming"
@@ -4489,7 +4488,6 @@
         "none": "Nenhuma otimização nesta requisição."
       },
       "cost": {
-        "subscription": "Assinatura",
         "call": "Chamada ao modelo",
         "routing": "Chamadas de roteamento ({{count}})",
         "partial": {

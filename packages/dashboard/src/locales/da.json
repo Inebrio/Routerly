@@ -4448,8 +4448,7 @@
         "totalLatencyHint": "Fra ankomsten af forespørgslen til slutningen af svaret: routing, optimizers, compactor og provider.",
         "requestTotal": "Forespørgsel i alt",
         "requestTotalHint": "Hvert kald af forespørgslen: det betjente kald, mislykkede forsøg, routing, compactor og guardrail. Et abonnement giver kvote, ikke penge.",
-        "callCost": "Pris for dette kald",
-        "subscriptionPlus": "{{amount}} plus abonnementskvote"
+        "callCost": "Pris for dette kald"
       },
       "request": {
         "stream": "Streaming"
@@ -4488,7 +4487,6 @@
         "none": "Ingen optimering på denne forespørgsel."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Modelkald",
         "routing": "Routing-kald ({{count}})",
         "partial": {

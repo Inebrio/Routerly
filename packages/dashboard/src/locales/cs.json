@@ -4450,8 +4450,7 @@
         "totalLatencyHint": "Od přijetí požadavku po dokončení odpovědi: směrování, optimalizátory, compactor a provider.",
         "requestTotal": "Celkem za požadavek",
         "requestTotalHint": "Každé volání požadavku: obsloužené volání, neúspěšné pokusy, směrování, kompakce a guardrail. Předplatné přidává kvótu, ne peníze.",
-        "callCost": "Náklady na toto volání",
-        "subscriptionPlus": "{{amount}} plus kvóta předplatného"
+        "callCost": "Náklady na toto volání"
       },
       "request": {
         "stream": "Streamování"
@@ -4490,7 +4489,6 @@
         "none": "U tohoto požadavku žádná optimalizace."
       },
       "cost": {
-        "subscription": "Předplatné",
         "call": "Volání modelu",
         "routing": "Routingová volání ({{count}})",
         "partial": {
