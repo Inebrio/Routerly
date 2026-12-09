@@ -4365,7 +4365,11 @@
         "maxInputChars": "入力の最大文字数",
         "maxOutputChars": "出力の最大文字数",
         "summaryFallbackModelIds": "要約の予備モデル",
-        "streamBufferTimeoutMs": "ストリーミングバッファのタイムアウト"
+        "streamBufferTimeoutMs": "ストリーミングバッファのタイムアウト",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "読み取り間隔（秒）",
+        "historyHours": "サンプルの保持時間（時間）"
       }
     },
     "undo": {

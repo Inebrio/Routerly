@@ -598,6 +598,7 @@ describe('ROUT-1311 configuration transfer texts translated in every locale', ()
     'audit.fields.sub.privacy': 'it nl', // Privacy
     'audit.fields.sub.profileId': 'fil', // Profile
     'audit.fields.sub.prompt': 'az cs da de es fil hu id it nl no pl pt pt-BR ro sk sv', // Prompt
+    'audit.fields.sub.provider': 'fil it nl', // Provider
     'audit.fields.sub.providerId': 'fil it nl', // Provider
     'audit.fields.sub.quota': 'fil fr it pt', // Quota
     'audit.fields.sub.reference': 'cs da', // Reference

@@ -4365,7 +4365,11 @@
         "maxInputChars": "ইনপুটে সর্বোচ্চ অক্ষর",
         "maxOutputChars": "আউটপুটে সর্বোচ্চ অক্ষর",
         "summaryFallbackModelIds": "সারাংশের বিকল্প মডেল",
-        "streamBufferTimeoutMs": "স্ট্রিমিং বাফারের সময়সীমা"
+        "streamBufferTimeoutMs": "স্ট্রিমিং বাফারের সময়সীমা",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "পড়ার বিরতি (সেকেন্ড)",
+        "historyHours": "রাখা নমুনা (ঘণ্টা)"
       }
     },
     "undo": {

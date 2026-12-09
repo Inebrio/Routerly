@@ -4367,7 +4367,11 @@
         "maxInputChars": "Maximálny počet znakov na vstupe",
         "maxOutputChars": "Maximálny počet znakov na výstupe",
         "summaryFallbackModelIds": "Záložné modely pre zhrnutie",
-        "streamBufferTimeoutMs": "Časový limit vyrovnávacej pamäte streamovania"
+        "streamBufferTimeoutMs": "Časový limit vyrovnávacej pamäte streamovania",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interval čítania (sekundy)",
+        "historyHours": "Uchovávané vzorky (hodiny)"
       }
     },
     "undo": {

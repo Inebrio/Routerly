@@ -4365,7 +4365,11 @@
         "maxInputChars": "Maximaal aantal invoertekens",
         "maxOutputChars": "Maximaal aantal uitvoertekens",
         "summaryFallbackModelIds": "Reservemodellen voor de samenvatting",
-        "streamBufferTimeoutMs": "Time-out van de streamingbuffer"
+        "streamBufferTimeoutMs": "Time-out van de streamingbuffer",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Leesinterval (seconden)",
+        "historyHours": "Bewaarde metingen (uren)"
       }
     },
     "undo": {

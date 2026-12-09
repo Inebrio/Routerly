@@ -4366,7 +4366,11 @@
         "maxInputChars": "Nombre maximal de caractères en entrée",
         "maxOutputChars": "Nombre maximal de caractères en sortie",
         "summaryFallbackModelIds": "Modèles de secours pour le résumé",
-        "streamBufferTimeoutMs": "Délai du tampon de streaming"
+        "streamBufferTimeoutMs": "Délai du tampon de streaming",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Intervalle de lecture (secondes)",
+        "historyHours": "Échantillons conservés (heures)"
       }
     },
     "undo": {

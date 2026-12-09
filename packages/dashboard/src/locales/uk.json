@@ -4367,7 +4367,11 @@
         "maxInputChars": "Максимум символів на вході",
         "maxOutputChars": "Максимум символів на виході",
         "summaryFallbackModelIds": "Резервні моделі для підсумку",
-        "streamBufferTimeoutMs": "Тайм-аут буфера потокової передачі"
+        "streamBufferTimeoutMs": "Тайм-аут буфера потокової передачі",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Інтервал зчитування (секунди)",
+        "historyHours": "Зберігання вимірів (години)"
       }
     },
     "undo": {

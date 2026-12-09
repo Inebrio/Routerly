@@ -4365,7 +4365,11 @@
         "maxInputChars": "بیشینهٔ نویسه‌های ورودی",
         "maxOutputChars": "بیشینهٔ نویسه‌های خروجی",
         "summaryFallbackModelIds": "مدل‌های پشتیبان برای خلاصه",
-        "streamBufferTimeoutMs": "مهلت بافر جریانی"
+        "streamBufferTimeoutMs": "مهلت بافر جریانی",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "فاصلهٔ خواندن (ثانیه)",
+        "historyHours": "نمونه‌های نگه‌داشته‌شده (ساعت)"
       }
     },
     "undo": {

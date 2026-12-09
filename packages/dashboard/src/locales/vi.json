@@ -4365,7 +4365,11 @@
         "maxInputChars": "Số ký tự đầu vào tối đa",
         "maxOutputChars": "Số ký tự đầu ra tối đa",
         "summaryFallbackModelIds": "Mô hình dự phòng cho tóm tắt",
-        "streamBufferTimeoutMs": "Thời gian chờ của bộ đệm streaming"
+        "streamBufferTimeoutMs": "Thời gian chờ của bộ đệm streaming",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Khoảng thời gian đọc (giây)",
+        "historyHours": "Số giờ lưu mẫu"
       }
     },
     "undo": {

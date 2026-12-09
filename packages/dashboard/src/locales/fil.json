@@ -4365,7 +4365,11 @@
         "maxInputChars": "Pinakamaraming character sa input",
         "maxOutputChars": "Pinakamaraming character sa output",
         "summaryFallbackModelIds": "Mga reserbang modelo para sa buod",
-        "streamBufferTimeoutMs": "Time limit ng streaming buffer"
+        "streamBufferTimeoutMs": "Time limit ng streaming buffer",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Pagitan ng pagbasa (segundo)",
+        "historyHours": "Itinatagong sample (oras)"
       }
     },
     "undo": {

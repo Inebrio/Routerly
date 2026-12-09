@@ -4365,7 +4365,11 @@
         "maxInputChars": "इनपुटमधील कमाल अक्षरे",
         "maxOutputChars": "आउटपुटमधील कमाल अक्षरे",
         "summaryFallbackModelIds": "सारांशासाठी पर्यायी मॉडेल",
-        "streamBufferTimeoutMs": "स्ट्रीमिंग बफरची वेळमर्यादा"
+        "streamBufferTimeoutMs": "स्ट्रीमिंग बफरची वेळमर्यादा",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "वाचनाचे अंतर (सेकंद)",
+        "historyHours": "ठेवलेले नमुने (तास)"
       }
     },
     "undo": {

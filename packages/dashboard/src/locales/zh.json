@@ -4365,7 +4365,11 @@
         "maxInputChars": "输入最大字符数",
         "maxOutputChars": "输出最大字符数",
         "summaryFallbackModelIds": "摘要备用模型",
-        "streamBufferTimeoutMs": "流式缓冲超时"
+        "streamBufferTimeoutMs": "流式缓冲超时",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "读取间隔（秒）",
+        "historyHours": "样本保留时长（小时）"
       }
     },
     "undo": {

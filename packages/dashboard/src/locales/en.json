@@ -4365,7 +4365,11 @@
         "maxInputChars": "Maximum input characters",
         "maxOutputChars": "Maximum output characters",
         "summaryFallbackModelIds": "Summary fallback models",
-        "streamBufferTimeoutMs": "Streaming buffer timeout"
+        "streamBufferTimeoutMs": "Streaming buffer timeout",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Read interval (seconds)",
+        "historyHours": "Samples kept (hours)"
       }
     },
     "undo": {

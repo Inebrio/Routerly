@@ -4365,7 +4365,11 @@
         "maxInputChars": "Herufi nyingi zaidi za ingizo",
         "maxOutputChars": "Herufi nyingi zaidi za matokeo",
         "summaryFallbackModelIds": "Miundo ya akiba ya muhtasari",
-        "streamBufferTimeoutMs": "Muda wa mwisho wa bafa ya mtiririko"
+        "streamBufferTimeoutMs": "Muda wa mwisho wa bafa ya mtiririko",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Muda kati ya usomaji (sekunde)",
+        "historyHours": "Sampuli zinazohifadhiwa (saa)"
       }
     },
     "undo": {

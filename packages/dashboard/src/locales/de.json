@@ -4365,7 +4365,11 @@
         "maxInputChars": "Maximale Zeichen in der Eingabe",
         "maxOutputChars": "Maximale Zeichen in der Ausgabe",
         "summaryFallbackModelIds": "Ersatzmodelle für die Zusammenfassung",
-        "streamBufferTimeoutMs": "Zeitlimit des Streaming-Puffers"
+        "streamBufferTimeoutMs": "Zeitlimit des Streaming-Puffers",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Leseintervall (Sekunden)",
+        "historyHours": "Aufbewahrte Messwerte (Stunden)"
       }
     },
     "undo": {

@@ -121,7 +121,7 @@ describe('every exported configuration field has a label', () => {
     optimizersEnabled contextCheck targetPercent summaryModelId summaryFallbackModelIds keep backend intensity maxInputChars
     maxOutputChars maxExtraCostUsd streamBufferMaxChars streamBufferTimeoutMs reasoningOutput tokensPerHour usageAlerts
     quotaRate maxTokensPerHour cacheWrites maxTokensPerMessage match targetModelId rotation stickyKey variants weight judge
-    criteria sampleRate minSamplesPerVariant`.split(/\s+/);
+    criteria sampleRate minSamplesPerVariant provider intervalSec maxAgeSec historyHours`.split(/\s+/);
 
   it('none falls back to the humanized key', () => {
     expect(NESTED.filter(k => !i18n.exists(`audit.fields.sub.${k}`))).toEqual([]);

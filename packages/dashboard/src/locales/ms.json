@@ -4365,7 +4365,11 @@
         "maxInputChars": "Aksara input maksimum",
         "maxOutputChars": "Aksara output maksimum",
         "summaryFallbackModelIds": "Model sandaran untuk ringkasan",
-        "streamBufferTimeoutMs": "Had masa penimbal penstriman"
+        "streamBufferTimeoutMs": "Had masa penimbal penstriman",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Selang bacaan (saat)",
+        "historyHours": "Sampel disimpan (jam)"
       }
     },
     "undo": {

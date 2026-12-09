@@ -4367,7 +4367,11 @@
         "maxInputChars": "Maksymalna liczba znaków na wejściu",
         "maxOutputChars": "Maksymalna liczba znaków na wyjściu",
         "summaryFallbackModelIds": "Modele zapasowe do streszczenia",
-        "streamBufferTimeoutMs": "Limit czasu bufora strumieniowania"
+        "streamBufferTimeoutMs": "Limit czasu bufora strumieniowania",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interwał odczytu (sekundy)",
+        "historyHours": "Przechowywane próbki (godziny)"
       }
     },
     "undo": {

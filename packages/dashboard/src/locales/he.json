@@ -4366,7 +4366,11 @@
         "maxInputChars": "מספר תווי הקלט המרבי",
         "maxOutputChars": "מספר תווי הפלט המרבי",
         "summaryFallbackModelIds": "מודלים חלופיים לסיכום",
-        "streamBufferTimeoutMs": "פסק זמן של מאגר ההזרמה"
+        "streamBufferTimeoutMs": "פסק זמן של מאגר ההזרמה",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "מרווח הקריאה (בשניות)",
+        "historyHours": "דגימות שנשמרות (בשעות)"
       }
     },
     "undo": {

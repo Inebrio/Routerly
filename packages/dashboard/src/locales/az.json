@@ -4365,7 +4365,11 @@
         "maxInputChars": "Maksimum giriş simvolu",
         "maxOutputChars": "Maksimum çıxış simvolu",
         "summaryFallbackModelIds": "Xülasə üçün ehtiyat modellər",
-        "streamBufferTimeoutMs": "Axın buferinin vaxt limiti"
+        "streamBufferTimeoutMs": "Axın buferinin vaxt limiti",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Oxuma intervalı (saniyə)",
+        "historyHours": "Saxlanılan nümunələr (saat)"
       }
     },
     "undo": {

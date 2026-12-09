@@ -4365,7 +4365,11 @@
         "maxInputChars": "Maks. antal tegn i input",
         "maxOutputChars": "Maks. antal tegn i output",
         "summaryFallbackModelIds": "Reservemodeller til resuméet",
-        "streamBufferTimeoutMs": "Tidsgrænse for streamingbufferen"
+        "streamBufferTimeoutMs": "Tidsgrænse for streamingbufferen",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Aflæsningsinterval (sekunder)",
+        "historyHours": "Gemte målinger (timer)"
       }
     },
     "undo": {

@@ -4365,7 +4365,11 @@
         "maxInputChars": "Bemeneti karakterek maximális száma",
         "maxOutputChars": "Kimeneti karakterek maximális száma",
         "summaryFallbackModelIds": "Tartalék modellek az összefoglaláshoz",
-        "streamBufferTimeoutMs": "Streaming puffer időkorlátja"
+        "streamBufferTimeoutMs": "Streaming puffer időkorlátja",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Olvasási időköz (másodperc)",
+        "historyHours": "Megőrzött minták (óra)"
       }
     },
     "undo": {

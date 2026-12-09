@@ -4365,7 +4365,11 @@
         "maxInputChars": "ان پٹ کے زیادہ سے زیادہ حروف",
         "maxOutputChars": "آؤٹ پٹ کے زیادہ سے زیادہ حروف",
         "summaryFallbackModelIds": "خلاصے کے متبادل ماڈلز",
-        "streamBufferTimeoutMs": "اسٹریمنگ بفر کی مہلت"
+        "streamBufferTimeoutMs": "اسٹریمنگ بفر کی مہلت",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "پڑھنے کا وقفہ (سیکنڈ)",
+        "historyHours": "محفوظ نمونے (گھنٹے)"
       }
     },
     "undo": {

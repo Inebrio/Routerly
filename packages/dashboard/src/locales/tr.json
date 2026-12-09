@@ -4365,7 +4365,11 @@
         "maxInputChars": "En fazla girdi karakteri",
         "maxOutputChars": "En fazla çıktı karakteri",
         "summaryFallbackModelIds": "Özet için yedek modeller",
-        "streamBufferTimeoutMs": "Akış arabelleği zaman aşımı"
+        "streamBufferTimeoutMs": "Akış arabelleği zaman aşımı",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Okuma aralığı (saniye)",
+        "historyHours": "Saklanan örnekler (saat)"
       }
     },
     "undo": {

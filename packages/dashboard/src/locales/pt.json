@@ -4366,7 +4366,11 @@
         "maxInputChars": "Máximo de caracteres de entrada",
         "maxOutputChars": "Máximo de caracteres de saída",
         "summaryFallbackModelIds": "Modelos de reserva para o resumo",
-        "streamBufferTimeoutMs": "Tempo limite do buffer em streaming"
+        "streamBufferTimeoutMs": "Tempo limite do buffer em streaming",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Intervalo de leitura (segundos)",
+        "historyHours": "Amostras conservadas (horas)"
       }
     },
     "undo": {

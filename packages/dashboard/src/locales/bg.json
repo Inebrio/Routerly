@@ -4365,7 +4365,11 @@
         "maxInputChars": "Максимален брой входни знаци",
         "maxOutputChars": "Максимален брой изходни знаци",
         "summaryFallbackModelIds": "Резервни модели за обобщението",
-        "streamBufferTimeoutMs": "Време за изчакване на буфера при поточно предаване"
+        "streamBufferTimeoutMs": "Време за изчакване на буфера при поточно предаване",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Интервал на четене (секунди)",
+        "historyHours": "Пазени измервания (часове)"
       }
     },
     "undo": {

@@ -4365,7 +4365,11 @@
         "maxInputChars": "ఇన్‌పుట్‌లో గరిష్ఠ అక్షరాలు",
         "maxOutputChars": "అవుట్‌పుట్‌లో గరిష్ఠ అక్షరాలు",
         "summaryFallbackModelIds": "సారాంశం కోసం ప్రత్యామ్నాయ మోడళ్లు",
-        "streamBufferTimeoutMs": "స్ట్రీమింగ్ బఫర్ సమయ పరిమితి"
+        "streamBufferTimeoutMs": "స్ట్రీమింగ్ బఫర్ సమయ పరిమితి",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "చదివే వ్యవధి (సెకన్లు)",
+        "historyHours": "ఉంచే నమూనాలు (గంటలు)"
       }
     },
     "undo": {

@@ -4369,7 +4369,11 @@
         "maxInputChars": "أقصى عدد لأحرف الإدخال",
         "maxOutputChars": "أقصى عدد لأحرف الإخراج",
         "summaryFallbackModelIds": "نماذج احتياطية للملخص",
-        "streamBufferTimeoutMs": "مهلة المخزن المؤقت للبث"
+        "streamBufferTimeoutMs": "مهلة المخزن المؤقت للبث",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "الفاصل بين القراءات (بالثواني)",
+        "historyHours": "مدة الاحتفاظ بالعينات (بالساعات)"
       }
     },
     "undo": {

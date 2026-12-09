@@ -4365,7 +4365,11 @@
         "maxInputChars": "Syötteen enimmäismerkkimäärä",
         "maxOutputChars": "Tulosteen enimmäismerkkimäärä",
         "summaryFallbackModelIds": "Yhteenvedon varamallit",
-        "streamBufferTimeoutMs": "Suoratoistopuskurin aikakatkaisu"
+        "streamBufferTimeoutMs": "Suoratoistopuskurin aikakatkaisu",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Lukuväli (sekunteina)",
+        "historyHours": "Säilytettävät näytteet (tunteina)"
       }
     },
     "undo": {

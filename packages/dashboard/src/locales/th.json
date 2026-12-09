@@ -4365,7 +4365,11 @@
         "maxInputChars": "จำนวนอักขระขาเข้าสูงสุด",
         "maxOutputChars": "จำนวนอักขระขาออกสูงสุด",
         "summaryFallbackModelIds": "โมเดลสำรองสำหรับการสรุป",
-        "streamBufferTimeoutMs": "เวลาหมดอายุของบัฟเฟอร์สตรีมมิง"
+        "streamBufferTimeoutMs": "เวลาหมดอายุของบัฟเฟอร์สตรีมมิง",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "ช่วงเวลาการอ่าน (วินาที)",
+        "historyHours": "ระยะเวลาเก็บตัวอย่าง (ชั่วโมง)"
       }
     },
     "undo": {

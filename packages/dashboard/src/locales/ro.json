@@ -4366,7 +4366,11 @@
         "maxInputChars": "Număr maxim de caractere la intrare",
         "maxOutputChars": "Număr maxim de caractere la ieșire",
         "summaryFallbackModelIds": "Modele de rezervă pentru rezumat",
-        "streamBufferTimeoutMs": "Limita de timp a bufferului de streaming"
+        "streamBufferTimeoutMs": "Limita de timp a bufferului de streaming",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interval de citire (secunde)",
+        "historyHours": "Eșantioane păstrate (ore)"
       }
     },
     "undo": {

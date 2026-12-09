@@ -4365,7 +4365,11 @@
         "maxInputChars": "최대 입력 문자 수",
         "maxOutputChars": "최대 출력 문자 수",
         "summaryFallbackModelIds": "요약용 예비 모델",
-        "streamBufferTimeoutMs": "스트리밍 버퍼 제한 시간"
+        "streamBufferTimeoutMs": "스트리밍 버퍼 제한 시간",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "읽기 간격(초)",
+        "historyHours": "샘플 보관 시간(시간)"
       }
     },
     "undo": {

@@ -4365,7 +4365,11 @@
         "maxInputChars": "Maksimum karakter masukan",
         "maxOutputChars": "Maksimum karakter keluaran",
         "summaryFallbackModelIds": "Model cadangan untuk ringkasan",
-        "streamBufferTimeoutMs": "Batas waktu buffer streaming"
+        "streamBufferTimeoutMs": "Batas waktu buffer streaming",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interval pembacaan (detik)",
+        "historyHours": "Sampel disimpan (jam)"
       }
     },
     "undo": {

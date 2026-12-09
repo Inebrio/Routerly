@@ -4365,7 +4365,11 @@
         "maxInputChars": "உள்ளீட்டின் அதிகபட்ச எழுத்துகள்",
         "maxOutputChars": "வெளியீட்டின் அதிகபட்ச எழுத்துகள்",
         "summaryFallbackModelIds": "சுருக்கத்திற்கான மாற்று மாதிரிகள்",
-        "streamBufferTimeoutMs": "ஸ்ட்ரீமிங் இடையகத்தின் நேர வரம்பு"
+        "streamBufferTimeoutMs": "ஸ்ட்ரீமிங் இடையகத்தின் நேர வரம்பு",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "வாசிப்பு இடைவெளி (வினாடிகள்)",
+        "historyHours": "வைத்திருக்கும் மாதிரிகள் (மணிநேரம்)"
       }
     },
     "undo": {
