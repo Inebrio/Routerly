@@ -687,6 +687,30 @@ describe('report calls', () => {
     expect(stripAnsi((await run('calls', '--experiment', 'e1')).out.join('\n'))).toContain('experiment Prompt A vs B, variant not recorded');
   });
 
+  it('keeps variant names apart per experiment, marks what is gone as deleted, and finds token-only calls on any page (ROUT-1022)', async () => {
+    const base = usageFixture.records[0];
+    const data = { ...usageFixture, records: [
+      { ...base, experimentId: 'e1', experimentVariantId: 'a' },
+      { ...base, experimentId: 'e2', experimentVariantId: 'a' },
+      { ...base, experimentId: 'e1', experimentVariantId: 'v9' },
+      { ...base, experimentId: 'eX', experimentVariantId: 'a' },
+    ] };
+    const list = [
+      { id: 'e1', name: 'First', variants: [{ id: 'a', routerId: 'r1', name: 'One' }], tokens: [{ id: 'tk-1' }] },
+      { id: 'e2', name: 'Second', variants: [{ id: 'a', routerId: 'r2', name: 'Two' }], tokens: [] },
+    ];
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? list : data));
+    const text = stripAnsi((await run('calls')).out.join('\n'));
+    expect(text).toContain('experiment First, variant One');
+    expect(text).toContain('experiment Second, variant Two');
+    expect(text).toContain('experiment First, variant v9 (deleted)');
+    expect(text).toContain('experiment eX (deleted), variant a (deleted)');
+    // A page whose only experiment call is known by its token alone, without --experiment.
+    const onlyToken = { ...usageFixture, records: [{ ...base, tokenId: 'tk-1' }] };
+    mockApi.mockImplementation(async (_m: string, url: string) => (url === '/api/experiments' ? list : onlyToken));
+    expect(stripAnsi((await run('calls')).out.join('\n'))).toContain('experiment First, variant not recorded');
+  });
+
   it('does not read /api/experiments when no call of the page came from an experiment (ROUT-1304)', async () => {
     mockApi.mockResolvedValue(usageFixture);
     await run('calls');

@@ -386,22 +386,31 @@ function printEmptyHints(period: string, router?: string): void {
 }
 
 /**
- * Experiment and variant names for `report calls` (ROUT-1304, ROUT-1022). A variant is named as the dashboard
- * badge does: its own name, else its router's. `byToken` maps each experiment token to its experiment, for the calls
- * the attribution migration left with only the token. A caller without `experiments:read` sees the ids.
+ * Experiment and variant names for `report calls` (ROUT-1304, ROUT-1022), null when the caller cannot read
+ * experiments (no `experiments:read`): then only the ids are shown. A variant is named as the dashboard badge does,
+ * its own name, else its router's; variant ids are only unique within their experiment. `byToken` maps each
+ * experiment token to its experiment, for the calls the attribution migration left with only the token.
  */
-async function experimentNames(): Promise<{ experiments: Map<string, string>; variants: Map<string, string>; byToken: Map<string, string> }> {
+type ExperimentLabels = { names: Map<string, { name: string; variants: Map<string, string> }>; byToken: Map<string, string> };
+async function experimentLabels(): Promise<ExperimentLabels | null> {
   try {
     const list = await api<Pick<ExperimentConfig, 'id' | 'name' | 'variants' | 'tokens'>[]>('GET', '/api/experiments');
     const routers = list.some(e => e.variants.some(v => !v.name)) ? await routerNames() : new Map<string, string>();
     return {
-      experiments: new Map(list.map(e => [e.id, e.name])),
-      variants: new Map(list.flatMap(e => e.variants.map(v => [v.id, v.name ?? routers.get(v.routerId) ?? v.id] as const))),
+      names: new Map(list.map(e => [e.id, { name: e.name, variants: new Map(e.variants.map(v => [v.id, v.name ?? routers.get(v.routerId) ?? v.id])) }])),
       byToken: new Map(list.flatMap(e => (e.tokens ?? []).map(t => [t.id, e.id] as const))),
     };
   } catch {
-    return { experiments: new Map(), variants: new Map(), byToken: new Map() };
+    return null;
   }
+}
+
+/** The dimmed experiment line of a `report calls` row; what the experiment no longer has reads as deleted, like the dashboard badge. */
+function experimentLine(experimentId: string, variantId: string | undefined, labels: ExperimentLabels | null): string {
+  const known = labels?.names.get(experimentId);
+  const gone = (id: string) => (labels ? `${id} (deleted)` : id);
+  const variant = variantId === undefined ? 'not recorded' : known?.variants.get(variantId) ?? gone(variantId);
+  return `experiment ${known?.name ?? gone(experimentId)}, variant ${variant}`;
 }
 
 /** Router names for the quota report; a caller without `router:read` sees the ids. */
@@ -763,14 +772,14 @@ Examples:
           ]);
         }
 
-        // Read only when the page has an experiment call, or is filtered by experiment (it may hold calls known by token only).
-        const { experiments, variants, byToken } = opts.experiment || limited.some(r => r.experimentId) ? await experimentNames() : { experiments: new Map<string, string>(), variants: new Map<string, string>(), byToken: new Map<string, string>() };
+        // Read when a call of the page may come from an experiment: one that says so, or one known only by its token.
+        const labels = opts.experiment || limited.some(r => r.experimentId || r.tokenId) ? await experimentLabels() : null;
         for (const r of limited) {
-          const experimentId = r.experimentId ?? (r.tokenId ? byToken.get(r.tokenId) : undefined);
+          const experimentId = r.experimentId ?? (r.tokenId ? labels?.byToken.get(r.tokenId) : undefined);
           const outcome = r.outcome === 'success' ? chalk.green(r.outcome) : chalk.red(r.outcome);
           table.push([
             new Date(r.timestamp).toLocaleString(),
-            [r.routerId.slice(0, 8), ...(experimentId ? [chalk.dim(`experiment ${experiments.get(experimentId) ?? experimentId}, variant ${r.experimentVariantId ? variants.get(r.experimentVariantId) ?? r.experimentVariantId : 'not recorded'}`)] : [])].join('\n'),
+            [r.routerId.slice(0, 8), ...(experimentId ? [chalk.dim(experimentLine(experimentId, r.experimentVariantId, labels))] : [])].join('\n'),
             // Records written before tokenId existed carry no caller token.
             r.tokenId ? r.tokenId.slice(0, 8) : '-',
             [r.routedBy === 'exception' ? `${r.modelId} (exception)` : r.modelId, ...cacheSwitchLines(r.cacheSwitch)].join('\n'),
