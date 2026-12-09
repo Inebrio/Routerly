@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useTranslation } from 'react-i18next';
-import { RouterTokenValueField, routerTokenValueBlocks, routerTokenErrorText, type RouterTokenMode } from './RouterTokenValueField';
+import { RouterTokenValueField, routerTokenValueBlocks, routerTokenErrorText, routerTokenSubmitError, type RouterTokenMode } from './RouterTokenValueField';
 
 const VALID = 'sk-rt-7f3a9c1e5b2d8f40a6e3c9b17d5f2a8e4c0b6d9f1a3e7c5b';
 
@@ -92,5 +92,17 @@ describe('RouterTokenValueField', () => {
     expect(routerTokenErrorText(tf!, 'something_else')).toBeUndefined();
     expect(routerTokenErrorText(tf!, undefined)).toBeUndefined();
     vi.restoreAllMocks();
+  });
+
+  it('routerTokenSubmitError: token codes under the field, other validation and failures on the page, 403 as notice', () => {
+    let tf: ReturnType<typeof useTranslation>['t'] | undefined;
+    function Grab() { tf = useTranslation().t; return null; }
+    render(<Grab />);
+    const e = (o: object) => Object.assign(new Error('svc'), o);
+    expect(routerTokenSubmitError(tf!, e({ status: 409, code: 'token_taken' }), 'token:write', 'f').field).toMatch(/already in use/);
+    expect(routerTokenSubmitError(tf!, e({ status: 400, code: 'validation_failed', fields: [{ path: 'token' }] }), 'token:write', 'f').field).toMatch(/not valid/);
+    expect(routerTokenSubmitError(tf!, e({ status: 400, code: 'validation_failed', fields: [{ path: 'labels.0' }] }), 'token:write', 'f')).toEqual({ form: 'svc' });
+    expect(routerTokenSubmitError(tf!, e({ status: 403 }), 'token:write', 'f').form).toMatch(/token:write/);
+    expect(routerTokenSubmitError(tf!, 'boom', 'token:write', 'f')).toEqual({ form: 'f' });
   });
 });

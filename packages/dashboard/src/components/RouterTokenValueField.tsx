@@ -83,7 +83,8 @@ export function RouterTokenValueField({ mode, onModeChange, value, onChange, ser
 export function routerTokenSubmitError(t: TFunction, e: unknown, permission: string, fallback: string): { field?: string; form?: string } {
   const err = e as { status?: number; code?: string; fields?: { path?: string }[]; message?: string };
   if (err?.status === 403) return { form: t('common.readOnlyNotice', { permission }) };
-  if (err?.fields?.[0]?.path === 'token' || (err?.code && ISSUE_CODES.has(err.code))) {
+  // validation_failed belongs under the field only when the service names `token` (labels, tags... stay on the page).
+  if (err?.fields?.[0]?.path === 'token' || (err?.code && err.code !== 'validation_failed' && ISSUE_CODES.has(err.code))) {
     return { field: routerTokenErrorText(t, err.code) ?? err.message ?? fallback };
   }
   return { form: e instanceof Error ? e.message : fallback };
