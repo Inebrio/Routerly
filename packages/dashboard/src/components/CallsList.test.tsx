@@ -344,9 +344,9 @@ describe('experiment badge (ROUT-1305)', () => {
     return (await screen.findByTestId('experiment-badge')).textContent;
   };
   it('names the experiment and the variant', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v1' }), names)).toBe('Experiment · Prompt test · Cheap'); });
-  it('a variant gone shows its id', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v9' }), names)).toBe('Experiment · Prompt test · v9'); });
+  it('a variant gone shows its id marked deleted, as the call detail does (ROUT-1022)', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v9' }), names)).toBe('Experiment · Prompt test · v9 (deleted)'); });
   it('a record with no variant shows the experiment only', async () => { expect(await badge(group({ experimentId: 'ex1' }), names)).toBe('Experiment · Prompt test'); });
-  it('a deleted experiment shows its id', async () => { expect(await badge(group({ experimentId: 'exX', experimentVariantId: 'v1' }), names)).toBe('Experiment · exX (deleted) · v1'); });
+  it('a deleted experiment shows its id', async () => { expect(await badge(group({ experimentId: 'exX', experimentVariantId: 'v1' }), names)).toBe('Experiment · exX (deleted) · v1 (deleted)'); });
   it('without experiments:read it only says Experiment', async () => { expect(await badge(group({ experimentId: 'ex1', experimentVariantId: 'v1' }))).toBe('Experiment'); });
   it('a call with no experiment has no badge', async () => {
     vi.mocked(getTimeline).mockResolvedValue(makeData(group({})) as never);

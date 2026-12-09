@@ -103,8 +103,10 @@ export function ExperimentBadge({ id, variantId, names }: { id: string; variantI
   const known = names?.[id];
   const parts = [label];
   if (names) {
-    parts.push(known ? known.name : `${id} (${t('usage.page.table.deleted')})`);
-    if (variantId) parts.push(known?.variants[variantId] ?? variantId);
+    const deleted = t('usage.page.table.deleted');
+    parts.push(known ? known.name : `${id} (${deleted})`);
+    // A variant no longer in the experiment reads as the call detail says it: its id, deleted.
+    if (variantId) parts.push(known?.variants[variantId] ?? `${variantId} (${deleted})`);
   }
   return <span className="badge badge-neutral" data-testid="experiment-badge">{parts.join(' · ')}</span>;
 }
