@@ -45,13 +45,13 @@ export const ROUTER_IMPORT_STEPS: Record<keyof RouterConfig, RouterStep> = {
   id: 'id', slug: 'post', name: 'post', kind: 'post', candidates: 'post', routingModelId: 'post', autoRouting: 'post',
   fallbackRoutingModelIds: 'post', policies: 'post', rankingAlgorithm: 'post', rankingDecision: 'post', models: 'post',
   timeoutMs: 'post', guardrails: 'post', pii: 'post', optimizers: 'post', optimizersEnabled: 'post',
-  securityEnabled: 'post', compactor: 'post', rewrite: 'post', auxiliaryRequests: 'post', callConfig: 'post',
+  securityEnabled: 'post', compactor: 'post', rewrite: 'post', auxiliaryRequests: 'post', reasoningOutput: 'post', callConfig: 'post',
   privacyRequirements: 'post', quotaPriority: 'post', quotaLastResort: 'post', quotaConsumptionAlert: 'post',
   usageAlerts: 'post', inhibitCacheRewrites: 'post', inhibitCostlierModels: 'post',
   notifications: 'put', traceContent: 'put', moderationFallback: 'put', keepModelInToolLoop: 'put', exceptions: 'put',
   routingProfileId: 'profiles', optimizerProfileId: 'profiles', securityProfileId: 'profiles',
   tokens: 'tokens',
-  description: 'none', profileId: 'none', reasoningOutput: 'none',
+  description: 'none', profileId: 'none',
   members: 'none', playgroundPresets: 'none', effectiveRouting: 'none', routingWarnings: 'none', revision: 'none',
 };
 
@@ -76,7 +76,6 @@ export const NOT_IMPORTABLE_REASON: Partial<Record<ConfigExportSection, Record<s
   routers: {
     description: 'no route writes a router description',
     profileId: 'deprecated: migrated to routingProfileId at startup',
-    reasoningOutput: 'no route writes it yet: the router API takes it with ROUT-1335',
   },
   models: {
     fieldOverrides: 'set by the route from the capabilities, not taken from the body',

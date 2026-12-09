@@ -1358,4 +1358,51 @@ describe('reasoning output on the OpenAI lane (ROUT-1334)', () => {
     expect(reasoningOnlyTrace(onlyStream.emit).details).toEqual({ reasoningChars: 3, delivered: 'standard' })
     expect(reasoningOnlyTrace((await json(standard, answer({ content: 'Hi', reasoning: 'thought' }))).emit)).toBeUndefined()
   })
+
+  describe('hide (ROUT-1340)', () => {
+    const hide = { id: 'r1', reasoningOutput: 'hide' }
+    const text = { type: 'reasoning.text', text: 'why' }
+    const enc = { type: 'reasoning.encrypted', data: 'k' }
+
+    it('chat json: no reasoning field reaches the client, the trace keeps it with delivered none', async () => {
+      const r = await json(hide, answer({ content: 'Hi', reasoning_content: 'a', thinking: 'b', reasoning: 'c', reasoning_details: [text, enc] }))
+      expect(r.body.choices[0].message).toEqual({ role: 'assistant', content: 'Hi', reasoning_details: [enc] })
+      expect(reasoningOnlyTrace(r.emit)).toBeUndefined()
+      const only = await json(hide, answer({ content: '', reasoning: 'thought' }, 'length'))
+      expect(only.body.choices[0].message).toEqual({ role: 'assistant', content: '' })
+      expect(only.body.choices[0].finish_reason).toBe('length')
+      expect(reasoningOnlyTrace(only.emit)).toMatchObject({ panel: 'response', details: { reasoningChars: 7, delivered: 'none' } })
+    })
+
+    it('chat stream: no reasoning in any frame, no empty delta, finish_reason and usage kept', async () => {
+      const chunks = [
+        { choices: [{ index: 0, delta: { role: 'assistant', content: '', reasoning: 'a' } }] },
+        { choices: [{ index: 0, delta: { reasoning: 'b' } }] },
+        { choices: [{ index: 0, delta: { content: 'Hi', reasoning: 'c' } }] },
+        { choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] },
+        { choices: [], usage: { total_tokens: 3 } },
+      ]
+      const r = await stream(hide, chunks)
+      const frames = r.written.filter(l => l.startsWith('data: {')).map(l => JSON.parse(l.slice(6)))
+      expect(frames).toHaveLength(4)
+      expect(frames.map(f => f.choices[0]?.delta)).toEqual([{ role: 'assistant', content: '' }, { content: 'Hi' }, {}, undefined])
+      expect(frames[2].choices[0].finish_reason).toBe('stop')
+      expect(frames[3].usage).toEqual({ total_tokens: 3 })
+      expect(r.written.join('')).not.toMatch(/reasoning|thinking/)
+      expect(r.written.at(-1)).toContain('[DONE]')
+    })
+
+    it('chat stream ending on reasoning only: still traced as reasoning-only, delivered none', async () => {
+      const r = await stream(hide, [{ choices: [{ index: 0, delta: { reasoning: 'abc' }, finish_reason: 'length' }] }])
+      expect(reasoningOnlyTrace(r.emit).details).toEqual({ reasoningChars: 3, delivered: 'none' })
+      expect(r.written.join('')).not.toContain('abc')
+      expect(r.written.join('')).toContain('"finish_reason":"length"')
+    })
+
+    it('responses lane: hide behaves like absent (no reasoning item)', async () => {
+      expect((await json(hide, answer({ content: 'Hi', reasoning: 'why' }), true)).body.output.map((i: any) => i.type)).toEqual(['message'])
+      const chunks = [{ choices: [{ index: 0, delta: { reasoning: 'a' } }] }, { choices: [{ index: 0, delta: { content: 'Hi' }, finish_reason: 'stop' }] }]
+      expect((await stream(hide, chunks, true)).written.join('')).not.toContain('"type":"reasoning"')
+    })
+  })
 })
