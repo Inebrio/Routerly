@@ -27,10 +27,11 @@ import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
 import { parseRouterSwitches } from './router-switches.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
+import { routerNameTaken, nameTakenAbort, cloneRouterConfig } from './router-clone.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
 import { computeModelHealth } from '../resilience/model-health.js';
 import { getProviderDescriptor } from '../provider/descriptor.js';
-import { effectiveReasoning, supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
+import { effectiveReasoning, supportsRoutingProfile, isSsoAccount, ssoProviderIdOf, ROUTING_POLICY_TYPES, isDecisionModel, isEmbeddingModel, servingKind, CHANNEL_SECRET_FIELDS, OPTIONAL_CHANNEL_SECRET_FIELDS, CLIENT_REGISTRY, DEFAULT_ROUTER_TIMEOUT_MS, PASSTHROUGH_MODEL_ID, MODEL_STATUSES, modelStatus, isCompletionCall, notificationCategory, normalizeUpdateChannel, normalizeCapabilities, isValidUpdateChannel, UPDATE_CHANNEL_ERROR, suggestRouterSlug, cloneName, sameNameScope, routerClonePermissions, suggestConnectionLabel, LOG_LEVELS, TIMELINE_EVENT_KINDS, SUPPORTED_LANGUAGE_CODES, OPTIMIZER_CATALOG, AUXILIARY_FILTERS, isAuxiliaryFilter, matchesAuxiliary, countAuxiliary } from '@routerly/shared';
 import { capabilitiesSchema, toStoredCapabilities, resolveModelKind, instanceKind, reasoningRefusal } from './capabilities.js';
 import { catalogFetcher, isProposable } from '../catalog/fetcher.js';
 import { syncModelsFromCatalog, syncConnectionsFromCatalog, catalogListEntry, notifyAvailability } from '../catalog/sync.js';
@@ -2206,16 +2207,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         assertIdFree(routers, imp.id);
         assertTokensFree(imp.tokens, routers, await readConfig('experiments'));
       }
-      // Passthrough names are scoped to Passthroughs only — a Passthrough is
-      // reached by slug, not by name, so it never needs to avoid colliding with
-      // a plain Router or Orchestrator name. Router/Orchestrator uniqueness
-      // among themselves is unchanged (still global, as before this scoping).
-      const namesake = kind === 'passthrough'
-        ? routers.some(p => p.kind === 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase())
-        : routers.some(p => p.kind !== 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase());
-      if (namesake) {
-        throw new ConfigUpdateAbort(409, { error: `A router named "${trimmedName}" already exists` });
-      }
+      // Passthrough names are scoped to Passthroughs only (a Passthrough is reached by slug, not by name);
+      // Router/Orchestrator names are unique among themselves.
+      if (routerNameTaken(routers, trimmedName, kind)) throw nameTakenAbort(trimmedName);
       const candidateError = validateOrchestratorCandidates({ kind, candidates, routers });
       if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
       const policiesError = validateOrchestratorPolicies(kind, req.body.policies);
@@ -2239,6 +2233,52 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const warnings = await unknownModelWarnings(createdRouter.models ?? []);
     return reply.status(201).send({
       ...(await toRouterResponse(createdRouter, finalRouters, await routerResponseContext(req))),
+      ...(warnings ? { warnings } : {}),
+      ...(rawToken !== undefined ? { token: rawToken } : {}),
+    });
+  });
+
+  // Copy of a router (ROUT-1342): the stored configuration is copied by the service, so every surface gets the same copy.
+  const cloneBodySchema = z.object({ name: z.string().trim().min(1).optional(), issueToken: z.boolean().optional() });
+  fastify.post<{ Params: { id: string }; Body?: { name?: string; issueToken?: boolean } }>('/api/routers/:id/clone', async (req, reply) => {
+    if (!requirePerm(req, 'router:write', reply)) return;
+    const parsed = cloneBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid clone request', parsed.error));
+    const { name: explicitName, issueToken } = parsed.data;
+    const userId = req.dashUser!.id;
+    // What the copy carries decides the permissions, read from the source as it is when copied.
+    const missingPermission = (source: RouterConfig) => routerClonePermissions(source).find(p => !req.dashUser!.permissions.includes(p));
+    const forbidden = (perm: Permission) => ({ error: 'Forbidden', message: `Required permission: ${perm}` });
+    const first = (await readConfig('routers')).find(r => r.id === req.params.id);
+    if (!first) return reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    const denied = missingPermission(first);
+    if (denied) {
+      audit(req, denied, 'forbidden');
+      return reply.status(403).send(forbidden(denied));
+    }
+    let created!: RouterConfig;
+    let rawToken: string | undefined;
+    const finalRouters = await updateConfig('routers', async (routers) => {
+      const source = routers.find(r => r.id === req.params.id);
+      if (!source) throw new ConfigUpdateAbort(404, { error: 'router_not_found', message: 'Router not found' });
+      const stillDenied = missingPermission(source);
+      if (stillDenied) throw new ConfigUpdateAbort(403, forbidden(stillDenied));
+      const kind: RouterKind = source.kind ?? 'router';
+      const name = explicitName ?? cloneName(source.name, routers.filter(r => sameNameScope(kind, r.kind)).map(r => r.name));
+      if (explicitName !== undefined && routerNameTaken(routers, name, kind)) throw nameTakenAbort(name);
+      const candidateError = validateOrchestratorCandidates({ kind, candidates: source.candidates, routers });
+      if (candidateError) throw new ConfigUpdateAbort(400, { error: candidateError });
+      const slug = kind === 'passthrough' ? suggestRouterSlug(name, routers.filter(r => r.kind === 'passthrough').map(r => r.slug ?? '')) : undefined;
+      const cloned = cloneRouterConfig(source, { name, userId, ...(issueToken !== undefined ? { issueToken } : {}), ...(slug !== undefined ? { slug } : {}) });
+      created = cloned.router;
+      rawToken = cloned.rawToken;
+      return [...routers, created];
+    });
+    void emitEvent('config.router_created', 'info', { routerId: created.id, name: created.name }, { routerId: created.id, log: req.log });
+    audit(req, 'router:clone', 'success', { id: created.id, sourceId: req.params.id });
+    const warnings = await unknownModelWarnings(created.models ?? []);
+    return reply.status(201).send({
+      ...(await toRouterResponse(created, finalRouters, await routerResponseContext(req))),
       ...(warnings ? { warnings } : {}),
       ...(rawToken !== undefined ? { token: rawToken } : {}),
     });
@@ -2470,12 +2510,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (parsedQuotaAlert.data?.enabled && kind !== 'router') throw new ConfigUpdateAbort(400, quotaAlertKindBody());
       if (anyUsageAlertOn(parsedUsageAlerts.data) && kind !== 'router') throw new ConfigUpdateAbort(400, usageAlertsKindBody());
       // Passthrough names are scoped to Passthroughs only — see the create route.
-      const namesake = kind === 'passthrough'
-        ? routers.some(p => p.id !== req.params.id && p.kind === 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase())
-        : routers.some(p => p.id !== req.params.id && p.kind !== 'passthrough' && p.name.trim().toLowerCase() === trimmedName.toLowerCase());
-      if (namesake) {
-        throw new ConfigUpdateAbort(409, { error: `A router named "${trimmedName}" already exists` });
-      }
+      if (routerNameTaken(routers, trimmedName, kind, req.params.id)) throw nameTakenAbort(trimmedName);
       // Candidates: omitted from the request body = leave unchanged (same fallback as
       // guardrails/pii/optimizers below); an explicit array (including []) replaces it.
       // Computed before validation so an omitted body still validates (and keeps) the

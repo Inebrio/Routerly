@@ -1850,6 +1850,7 @@ describe('POST /api/routers', () => {
     })
     await app.close()
     expect(res.statusCode).toBe(409)
+    expect(res.json()).toMatchObject({ error: 'router_name_taken', message: 'A router named "My Router" already exists', fields: [{ path: 'name' }] })
   })
 
   it('returns 400 for empty name', async () => {

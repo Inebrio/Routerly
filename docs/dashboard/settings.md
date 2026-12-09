@@ -494,6 +494,7 @@ The Audit log records every write operation performed on the Routerly instance: 
 |-------|---------|
 | `model:create/update/delete` | Model added, edited, or removed |
 | `router:create/update/delete` | Router added, edited, or removed |
+| `router:clone` | Router copied (`id` of the copy, `sourceId`) |
 | `user:create/update/delete` | User added, edited, or removed |
 | `role:create/update/delete` | Role added, edited, or removed |
 | `token:create/delete` | API token issued or revoked |
