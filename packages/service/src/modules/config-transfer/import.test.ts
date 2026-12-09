@@ -232,14 +232,14 @@ describe('conflicts are skipped and reported (criterion 3)', () => {
     expect(store.experiments.map((e: any) => e.id)).toEqual(['e-ab'])
   })
 
-  it('an existing element that differs is skipped as update_needs_replace; replace is a 400 until ROUT-1320', async () => {
+  it('an existing element that differs is skipped as update_needs_replace (replace is in replace.test.ts)', async () => {
     const doc = await exportAll()
     store.routers.find((r: any) => r.id === 'r-main').timeoutMs = 1
     const res = await importDoc('admin', doc)
     expect(res.body.skipped).toEqual([{ section: 'routers', id: 'r-main', name: 'Main', reason: 'update_needs_replace' }])
     expect(store.routers.find((r: any) => r.id === 'r-main').timeoutMs).toBe(1)
     const p = await preview('admin', doc)
-    for (const extra of [{ onConflict: 'replace' }, { resolutions: { 'routers:r-main': 'replace' } }]) {
+    for (const extra of [{ onConflict: 'merge' }, { resolutions: { 'routers:r-main': 'merge' } }]) {
       const r = await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: p.body.baseRevision, ...extra })
       expect(r.status).toBe(400)
       expect(r.body.error).toBe('validation_failed')
@@ -466,14 +466,14 @@ describe('review findings', () => {
     expect(res.body.notRolledBack).toContainEqual(expect.objectContaining({ section: 'connections', id: 'c-mm', reason: 'changed_since_import' }))
   })
 
-  it('a resolution naming no element of the file is a 400; replace is refused before the secrets are opened', async () => {
+  it('a resolution naming no element of the file is a 400, refused before the secrets are opened', async () => {
     const doc = await exportAll()
     reset()
     const p = await preview('admin', doc)
     const r = await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: p.body.baseRevision, resolutions: { 'routers:r-main ': 'skip' } })
     expect([r.status, r.body.fields?.[0]?.path]).toEqual([400, 'resolutions.routers:r-main '])
     const spy = vi.spyOn(await import('./crypto.js'), 'openSecrets')
-    const rep = await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: p.body.baseRevision, onConflict: 'replace' })
+    const rep = await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: p.body.baseRevision, resolutions: { 'routers:nope': 'replace' } })
     expect(rep.status).toBe(400)
     expect(spy).not.toHaveBeenCalled()
     expect(writes()).toEqual([])
@@ -489,7 +489,7 @@ describe('audit and secrets (criterion 8)', () => {
     outcomes.push((await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: 'old' })).status)
     outcomes.push((await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: `${PASS}x`, baseRevision: 'x' })).status)
     outcomes.push((await call('op', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: 'x' })).status)
-    outcomes.push((await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: 'x', onConflict: 'replace' })).status)
+    outcomes.push((await call('admin', 'POST', '/api/config/import', { document: doc, passphrase: PASS, baseRevision: 'x', onConflict: 'merge' })).status)
     reset()
     const created = await importDoc('admin', doc)
     outcomes.push(created.status)
@@ -499,7 +499,7 @@ describe('audit and secrets (criterion 8)', () => {
     outcomes.push(failed.status)
     expect(outcomes).toEqual([200, 409, 422, 403, 400, 200, 422])
     const success = auditCalls().filter(c => c.action === 'config:import' && c.result === 'success').at(-1)
-    expect(success.details).toMatchObject({ sections: doc.sections, onConflict: 'skip', withSecrets: true, outcome: 'success', counts: expect.objectContaining({ applied: 15 }) })
+    expect(success.details).toMatchObject({ sections: doc.sections, onConflict: 'skip', replace: 0, withSecrets: true, outcome: 'success', counts: expect.objectContaining({ applied: 15 }) })
     expect(success.details.backups).toHaveLength(6)
     const error = auditCalls().filter(c => c.action === 'config:import' && c.result === 'error').at(-1)
     expect(error.details).toMatchObject({ outcome: 'rolled_back', failed: { section: 'experiments', step: 'POST', status: 500 } })

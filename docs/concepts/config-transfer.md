@@ -158,7 +158,8 @@ Traffic does not change it.
 the plan again on the current state: if the `baseRevision` of the preview no longer matches, the answer is
 `409 config_import_stale` and nothing is written. Preview the file again and import with the new `baseRevision`.
 
-**What is written.** Only the `create` elements, through the same API routes as the dashboard and as the importing
+**What is written.** The `create` elements and, only when you ask for it (`onConflict: "replace"` or a `replace`
+resolution, see [Replacing existing elements](#replacing-existing-elements)), the `update` ones, through the same API routes as the dashboard and as the importing
 user: each route checks its own permission, router assignment and validation, and records its own audit entry. The
 order is connections, models, profiles, routers (an orchestrator after the routers it names), spend groups (a parent
 before its children) and experiments. An element can take more than one route: a router is created, then its
@@ -169,9 +170,9 @@ file brings its models); one marked `credentials_required` is created disabled. 
 exporting instance already held, so a router may name a model that is disabled, as it did there.
 
 **What is left out.** `unchanged` elements are only counted. `update` elements are skipped with
-`update_needs_replace`: replacing existing elements is not available yet. Elements in `conflict` are skipped with
-their code. `resolutions: { "<section>:<id>": "skip" }` leaves a new element out on request (`not_selected`); whatever
-refers to it becomes `reference_missing`. Tokens whose value or id is already held elsewhere are left out of the router
+`update_needs_replace` unless you chose to replace them: nothing existing is overwritten without an explicit choice.
+Elements in `conflict` are skipped with their code, whatever the choice. `resolutions: { "<section>:<id>": "skip" }`
+leaves a new element out on request (`not_selected`); whatever refers to it becomes `reference_missing`. Tokens whose value or id is already held elsewhere are left out of the router
 or experiment and listed in `tokensSkipped`.
 
 **Copies.** Before the first write, the import copies every configuration file the creations or their undo can touch
@@ -188,7 +189,45 @@ a window of a few milliseconds in which a change by someone else is not seen. Th
 router leaves its spend group, a group's children move to its parent), as it does when a user deletes it. The copies are
 the last resort; they are kept until you remove them.
 
-The answer lists `applied` (with the route steps of each element), `skipped` with the reason, `tokensSkipped`,
+## Replacing existing elements
+
+`onConflict: "replace"` applies every `update` element of the preview; `resolutions: { "<section>:<id>": "replace" }`
+or `"skip"` decides one element and wins over `onConflict` in both directions (`replace` globally with one `skip` leaves
+that element as it is; `skip` globally with one `replace` updates only that one). Without either, nothing existing is
+touched. A `skip` on an existing element is reported as `not_selected`. A conflict (`name_exists`, `reference_missing`,
+`not_in_scope`, `invalid`, `router_in_other_group`) stays skipped with its code even when you ask to replace it.
+
+**How an element is replaced.** The same management routes as an edit in the dashboard, as the importing user, so each
+step needs the permission of its route and a router outside your assignment is `not_in_scope` (with the global choice
+and with the choice of the element alike). Only the fields the preview lists in `changes` are sent:
+
+| Section | Route | Notes |
+|---------|-------|-------|
+| Routers | `PUT /api/routers/:id` with the `revision` read just before (`409` if someone saved it in between: the import fails and is undone), then `PUT /api/routers/:id/profiles` | A field the router has and the file lacks goes back to its absent value (the same table as the undo of a change). `name`, `models` and `candidates` cannot be emptied. Switching security off asks the route's confirmation, which the import gives because you asked to replace and the preview showed the change |
+| Connections | `PATCH /api/connections/:id` | Credentials are sent from the file when its secrets were opened (the clear public fields otherwise); the route keeps the credential fields the file does not carry |
+| Models | `PATCH /api/instances/:id`, then `POST /api/models/state` for `enabled` | |
+| Profiles | `PATCH /api/profiles/:id` | The route moves the profile's `version` on every write |
+| Spend groups | `PATCH /api/spend-groups/:id` | |
+| Experiments | `PATCH /api/experiments/:id` | |
+
+**Fields the route cannot empty.** A field that differs because the file lacks it (or because only the creation route
+takes it: a passthrough's `slug`, a profile's `kind`) and that the update route cannot empty is left as it is on the
+instance and listed in `applied[].notClearable`. The other fields of the element are replaced.
+
+**Tokens.** A router or experiment that exists gets the tokens of the file it lacks (`POST .../tokens`, with the id and
+value of the file); the tokens it has stay. A token whose value or id is held by another router or experiment is never
+written and is listed in `tokensSkipped`.
+
+**Undo.** If a later step fails, every replaced element is put back with the same route and the element as it was
+before the import, in reverse order, as long as it is still as the import wrote it (otherwise `changed_since_import`, as
+for creations; this includes a save that lands between the read of the router's revision and the restore). Credentials
+are restored by sending the previous ones in clear, so they are encrypted once. Tokens the import added are deleted.
+What cannot be put back is reported in `notRolledBack` as `restore_failed`: the route refused (`status`), or a field the
+import wrote cannot be emptied by its route (`fields`, for example an experiment `description` that was absent). What
+the routes maintain themselves (a profile's `version`, the `fieldOverrides` pin of a model's capabilities) is not
+restored. The copies of the files are the last resort.
+
+The answer lists `applied` (with the route steps of each element and `updated` for a replaced one), `skipped` with the reason, `tokensSkipped`,
 `failed`, `rolledBack`, `notRolledBack`, `backups` and `counts`. `outcome` is `success`, `rolled_back` (a step failed
 and every creation was undone) or `partial` (some could not be undone). Each import is recorded in the audit log as
 `config:import` with the sections, the counts, whether secrets were opened, the copies and the outcome; never the

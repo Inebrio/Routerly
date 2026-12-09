@@ -116,13 +116,17 @@ export interface ConfigImportPreview {
 
 /**
  * Body of `POST /api/config/import` (ROUT-1319): the preview request plus the `baseRevision` the preview answered.
- * `replace` (update existing elements) arrives with ROUT-1320; until then only `skip` is accepted.
+ * `replace` updates the elements the preview marks `update` (ROUT-1320); `skip`, the default, leaves them as they are.
  */
 export interface ConfigImportRequest extends ConfigImportPreviewRequest {
   baseRevision: string;
-  onConflict?: 'skip';
-  /** Per element, keyed `<section>:<id>`: `skip` leaves a new element out (its dependents become `reference_missing`). */
-  resolutions?: Record<string, 'skip'>;
+  onConflict?: 'skip' | 'replace';
+  /**
+   * Per element, keyed `<section>:<id>`, wins over `onConflict`: `skip` leaves a new element out (its dependents become
+   * `reference_missing`) or an existing one as it is; `replace` updates an existing element. A conflicting element is
+   * never written, whatever the choice.
+   */
+  resolutions?: Record<string, 'skip' | 'replace'>;
 }
 
 /** Why an element of the file was not written. */
@@ -131,8 +135,12 @@ export type ConfigImportSkipReason = ConfigImportConflictCode | 'update_needs_re
 export interface ConfigImportResult {
   /** `success` = no step failed; `rolled_back` = a step failed and every creation was undone; `partial` = some could not be. */
   outcome: 'success' | 'rolled_back' | 'partial';
-  /** Elements created, with the route steps done (`POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`). */
-  applied: { section: ConfigExportSection; id: string; name?: string; steps: string[] }[];
+  /**
+   * Elements created or replaced, with the route steps done (`POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`,
+   * `POST token`). `updated` marks an existing element that was replaced (ROUT-1320); `notClearable` lists its fields
+   * the update route cannot write or empty, left as they are on the instance.
+   */
+  applied: { section: ConfigExportSection; id: string; name?: string; steps: string[]; updated?: true; notClearable?: string[] }[];
   /** Elements left out; the `unchanged` ones are only counted. */
   skipped: { section: ConfigExportSection; id: string; name?: string; reason: ConfigImportSkipReason; detail?: { path: string; message: string }[] }[];
   /** Tokens left out of a created router or experiment because their value or id is held elsewhere. */
@@ -140,8 +148,12 @@ export interface ConfigImportResult {
   /** The step that stopped the import: the route's status and error body. */
   failed?: { section: ConfigExportSection; id: string; name?: string; step: string; status: number; error: unknown };
   rolledBack: { section: ConfigExportSection; id: string }[];
-  /** Creations left in place: changed by someone else since the import wrote them, or their DELETE was refused. */
-  notRolledBack: { section: ConfigExportSection; id: string; reason: 'changed_since_import' | 'delete_failed'; status?: number; /** Copy of the element's file taken before the import. */ backup?: string }[];
+  /**
+   * Changes left in place: the element was changed by someone else since the import wrote it (`changed_since_import`),
+   * the DELETE of a creation was refused (`delete_failed`), or an update could not be put back (`restore_failed`:
+   * a refused write, or a field the route cannot empty; `fields` names them).
+   */
+  notRolledBack: { section: ConfigExportSection; id: string; reason: 'changed_since_import' | 'delete_failed' | 'restore_failed'; status?: number; fields?: string[]; /** Copy of the element's file taken before the import. */ backup?: string }[];
   /** Copies of the configuration files taken before the first write (paths on the server). */
   backups: string[];
   counts: { applied: number; skipped: number; unchanged: number; failed: number; rolledBack: number; notRolledBack: number };

@@ -1,4 +1,5 @@
 import type { ConfigExportSection, ExperimentConfig, ModelInstance, ProviderConnection, RouterConfig, SpendGroupConfig } from '@routerly/shared';
+import { ROUTER_ABSENT, ROUTER_NO_CLEAR, ROUTER_PUT_FIELDS, PROFILE_PATCH_FIELDS } from '../audit/revert.js';
 import type { AnyProfileKey } from './document.js';
 
 /**
@@ -91,4 +92,36 @@ export const NOT_IMPORTABLE_REASON: Partial<Record<ConfigExportSection, Record<s
 export function notImportableFields(section: ConfigExportSection, element: Record<string, unknown>): string[] {
   const reasons = NOT_IMPORTABLE_REASON[section] ?? {};
   return Object.keys(element).filter(k => k in reasons && element[k] !== undefined);
+}
+
+/**
+ * What replacing an existing element writes (ROUT-1320). `NOT_UPDATABLE`: fields only the creation route takes (an
+ * existing element keeps them). `CLEAR_VALUE`: what an update sends for a field the file lacks and the instance has,
+ * `null` or the empty value the route reads as "none"; a field not listed cannot be emptied by its update route and is
+ * left as it is (`not_clearable`). Routers reuse the tables of the undo (`audit/revert.ts`): one decision, not two.
+ * replace.test.ts sends each entry to the real route, so this table cannot age unnoticed.
+ */
+export const NOT_UPDATABLE: Partial<Record<ConfigExportSection, string[]>> = { routers: ['slug'], profiles: ['kind'] };
+
+export const CLEAR_VALUE: Record<Exclude<ConfigExportSection, 'routers'>, Record<string, unknown>> = {
+  connections: { privacy: null, quota: null, quotaBased: null, quotaCost: null },
+  models: { privacy: null, capabilities: null, limits: [] },
+  spendGroups: { description: '', parentId: null, routerIds: [], limits: [] },
+  profiles: { rankingAlgorithm: null, rankingDecision: null, traceContent: false, fallbackStrategy: null, callConfig: null, privacyRequirements: null },
+  experiments: {},
+};
+
+/** Whether the update route of `section` takes `field` (the preview lists a field the creation route alone writes too). */
+export function updatable(section: ConfigExportSection, field: string): boolean {
+  if (NOT_UPDATABLE[section]?.includes(field)) return false;
+  if (section === 'routers') return ROUTER_PUT_FIELDS.has(field);
+  if (section === 'profiles') return PROFILE_PATCH_FIELDS.has(field);
+  return true;
+}
+
+/** The value that empties `field` on update, `undefined` when the route cannot. */
+export function clearValue(section: ConfigExportSection, field: string): { value: unknown } | undefined {
+  if (section === 'routers') return ROUTER_NO_CLEAR.has(field) ? undefined : { value: field in ROUTER_ABSENT ? ROUTER_ABSENT[field] : null };
+  const table = CLEAR_VALUE[section];
+  return field in table ? { value: table[field] } : undefined;
 }

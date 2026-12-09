@@ -486,6 +486,7 @@ const importedInstanceSchema = instanceSchema.extend({
 });
 
 const instancePatchSchema = instanceSchema.partial();
+const importedInstancePatchSchema = importedInstanceSchema.partial();
 
 /** An instance as the API returns it: the stored record plus its kind (ROUT-1106), never stored. */
 const withKindField = (i: ModelInstance, connections: ProviderConnection[]) =>
@@ -920,7 +921,7 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
 
   fastify.patch<{ Params: { id: string }; Body: unknown }>('/api/instances/:id', async (req, reply) => {
     if (!requirePerm(req, 'connections:manage', reply)) return;
-    const parsed = instancePatchSchema.safeParse(req.body);
+    const parsed = (req.configImport ? importedInstancePatchSchema : instancePatchSchema).safeParse(req.body);
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid instance', parsed.error));
     const scheduleError = pricingScheduleError(parsed.data.cost as ModelInstance['cost']);
     if (scheduleError) return reply.status(400).send(scheduleError);

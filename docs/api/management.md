@@ -1536,7 +1536,9 @@ POST /api/config/import
 ```
 
 **Auth**: as the [preview](#import-preview) (`config:import`, the read permission of each section of the file,
-`config:secrets` to open the secrets), plus the write permission of each route the import calls.
+`config:secrets` to open the secrets), plus the write permission of each route the import calls (replacing a router also needs
+`router:write` and the router in your assignment; a connection, model, profile, spend group or experiment needs the permission
+of its own edit route).
 
 ```json
 { "document": { "format": "routerly-config", "...": "..." }, "passphrase": "the export passphrase",
@@ -1547,8 +1549,8 @@ POST /api/config/import
 |-------|---------|
 | `document`, `passphrase`, `ignoreSecrets` | As for the preview |
 | `baseRevision` | Required: the `baseRevision` of the preview the user confirmed |
-| `onConflict` | `skip` (default): existing elements that differ are left as they are. `replace` is not available yet (400) |
-| `resolutions` | Per element, `<section>:<id>` → `skip`: leave a new element out. `replace` is not available yet (400) |
+| `onConflict` | `skip` (default): existing elements that differ are left as they are. `replace`: update them with the file's version (see [Replacing existing elements](../concepts/config-transfer.md#replacing-existing-elements)) |
+| `resolutions` | Per element, `<section>:<id>` → `skip` or `replace`; wins over `onConflict`. `skip`: leave a new element out, or an existing one as it is. `replace`: update an existing element. A conflicting element is never written |
 
 ```json
 {
@@ -1569,17 +1571,17 @@ POST /api/config/import
 | Field | Meaning |
 |-------|---------|
 | `outcome` | `success`, `rolled_back` (a step failed, every creation undone), `partial` (some creations could not be undone) |
-| `applied[]` | Elements created, with the route steps done: `POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`. Empty when the import was undone |
+| `applied[]` | Elements created or replaced, with the route steps done: `POST`, `PUT`, `PATCH`, `PUT profiles`, `POST state`, `POST token`. `updated: true` marks a replaced element, `notClearable` its fields the update route cannot write or empty (left as they are). Empty when the import was undone |
 | `skipped[]` | Elements left out: `reason` is `update_needs_replace`, `not_selected` or a conflict code of the preview. `unchanged` elements are only counted |
 | `tokensSkipped[]` | Tokens left out of a created router or experiment (value or id held elsewhere). Never a value |
 | `failed` | The step that stopped the import: `section`, `id`, `step`, the route's `status` and its `error` body |
-| `rolledBack[]`, `notRolledBack[]` | Creations undone, and those left in place: `changed_since_import` (changed by someone else since the import wrote it) or `delete_failed` (with the route's `status`), each with the `backup` of its file |
+| `rolledBack[]`, `notRolledBack[]` | Changes undone (creations deleted, replaced elements put back), and those left in place: `changed_since_import` (changed by someone else since the import wrote it), `delete_failed` (with the route's `status`) or `restore_failed` (the route refused with `status`, or `fields` cannot be emptied), each with the `backup` of its file |
 | `backups[]` | Copies of the configuration files taken before the first write |
 
 | Status | `error` | When |
 |--------|---------|------|
 | 200 | | No step failed |
-| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision`, `replace` in `onConflict` or `resolutions`, and a `resolutions` key that names no element of the file. Checked before the secrets are opened |
+| 400 | `validation_failed` | As for the preview, plus a missing `baseRevision`, an `onConflict` or `resolutions` value other than `skip` and `replace`, and a `resolutions` key that names no element of the file. Checked before the secrets are opened |
 | 401 | | No session or token |
 | 403 | `forbidden` | As for the preview |
 | 409 | `config_import_stale` | The state changed after the preview; `baseRevision` gives the current one. Nothing was written |

@@ -281,17 +281,16 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
    */
   fastify.post<{ Body: unknown }>('/api/config/import', { bodyLimit: CONFIG_IMPORT_MAX_BYTES }, async (req, reply) => {
     const ready = await prepareImport(req, reply, importSchema, (data, file) => {
-      const fields = data.onConflict === 'replace' ? [{ path: 'onConflict', message: 'replace is not available yet' }] : [];
+      const fields: { path: string; message: string }[] = [];
       const keys = new Set(CONFIG_EXPORT_SECTIONS.flatMap(s => ((file[s] ?? []) as Array<{ id?: unknown }>).map(e => `${s}:${String(e.id)}`)));
-      for (const [key, choice] of Object.entries(data.resolutions ?? {})) {
-        if (choice === 'replace') fields.push({ path: `resolutions.${key}`, message: 'replace is not available yet' });
+      for (const key of Object.keys(data.resolutions ?? {})) {
         // A key that names nothing would silently import what the user meant to leave out.
-        else if (!keys.has(key)) fields.push({ path: `resolutions.${key}`, message: 'no element of the file has this <section>:<id>' });
+        if (!keys.has(key)) fields.push({ path: `resolutions.${key}`, message: 'no element of the file has this <section>:<id>' });
       }
       return fields;
     });
     if (!ready) return reply;
-    const { baseRevision, resolutions = {} } = ready.data;
+    const { baseRevision, resolutions = {}, onConflict = 'skip' } = ready.data;
     const { doc } = ready.planInput;
 
     // Elements left out on request are taken off the file, so what points at them is a reference_missing conflict.
@@ -307,8 +306,13 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
         return !left;
       });
     }
+    // The choice of each existing element: its own resolution, else the global one (skip when neither is given).
+    // An element in conflict is never written, whatever the choice (the plan has no `update` for it).
+    const replace = new Set(CONFIG_EXPORT_SECTIONS.flatMap(s => ((doc[s] ?? []) as Array<{ id?: unknown }>)
+      .map(e => `${s}:${String(e.id)}`)
+      .filter(key => (resolutions[key] ?? onConflict) === 'replace')));
     const details = {
-      sections: doc.sections, onConflict: 'skip', withSecrets: ready.secretsState === 'opened',
+      sections: doc.sections, onConflict, replace: replace.size, withSecrets: ready.secretsState === 'opened',
     };
 
     return importQueue(async () => {
@@ -327,7 +331,7 @@ export const configTransferRoutes: FastifyPluginAsync = async (fastify) => {
       let result: ConfigImportResult;
       try {
         result = await applyImport({
-          plan, doc: filtered, secrets: ready.planInput.secrets, notSelected, dispatch: (o) => fastify.inject(o),
+          plan, doc: filtered, secrets: ready.planInput.secrets, notSelected, replace, dispatch: (o) => fastify.inject(o),
           caller: { userId: req.dashUser!.id, ...(req.authVia?.tokenId ? { tokenId: req.authVia.tokenId } : {}), via: req.authVia?.via ?? 'session' },
         });
       } catch (e) {
