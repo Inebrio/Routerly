@@ -1914,6 +1914,61 @@ describe('TestPage — message token cost with null tokens', () => {
   });
 });
 
+// ROUT-1336: the reasoning of any endpoint's field, or a leading <think>, apart from the answer; open while streaming.
+describe('TestPage — Reasoning block apart from the answer (ROUT-1336)', () => {
+  const sse = (chunks: object[], close = true) => new Response(
+    new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(chunks.map(x => `data: ${JSON.stringify(x)}\n\n`).join('') + (close ? 'data: [DONE]\n\n' : ''))); if (close) c.close(); } }),
+    { status: 200, headers: { 'content-type': 'text/event-stream' } },
+  );
+  const send = async (text: string) => {
+    await setupWithToken();
+    await userEvent.type(screen.getByPlaceholderText('Type a message...'), text);
+    await userEvent.keyboard('{Enter}');
+  };
+  const block = () => [...document.querySelectorAll('details')].find(d => d.querySelector('summary')?.textContent?.includes('Reasoning'));
+
+  it('reasoning_content (router with standard) is a closed block after the answer, text apart from the answer', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
+    global.fetch = vi.fn().mockResolvedValue(sse([
+      { choices: [{ delta: { reasoning_content: 'Because of X.' }, finish_reason: null }] },
+      { choices: [{ delta: { content: 'Final answer' }, finish_reason: 'stop' }] },
+    ]));
+    await send('why');
+    await waitFor(() => expect(screen.queryByText('Final answer')).not.toBeNull(), { timeout: 4000 });
+    expect(screen.getByText('Because of X.')).toBeTruthy();
+    expect(screen.getByText('Final answer').textContent).not.toContain('Because');
+    await waitFor(() => expect(block()?.open).toBe(false));
+  });
+
+  it('is open while the answer streams', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
+    global.fetch = vi.fn().mockResolvedValue(sse([{ choices: [{ delta: { reasoning: 'Working on it' }, finish_reason: null }] }], false));
+    await send('go');
+    await waitFor(() => expect(screen.queryByText('Working on it')).not.toBeNull(), { timeout: 4000 });
+    expect(block()?.open).toBe(true);
+  });
+
+  it('a <think> tag in the content (even unclosed) goes to the block, not to the answer', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
+    global.fetch = vi.fn().mockResolvedValue(sse([
+      { choices: [{ delta: { content: '<think>inner ' }, finish_reason: null }] },
+      { choices: [{ delta: { content: 'thought</think>\n\nVisible reply' }, finish_reason: 'stop' }] },
+    ]));
+    await send('tag');
+    await waitFor(() => expect(screen.queryByText('Visible reply')).not.toBeNull(), { timeout: 4000 });
+    expect(screen.getByText('inner thought')).toBeTruthy();
+    expect(screen.queryByText(/<think>/)).toBeNull();
+  });
+
+  it('no reasoning in the answer (router with hide): no block', async () => {
+    vi.mocked(getTrace).mockResolvedValue({ trace: [] } as never);
+    global.fetch = vi.fn().mockResolvedValue(sse([{ choices: [{ delta: { content: 'Only answer' }, finish_reason: 'stop' }] }]));
+    await send('plain');
+    await waitFor(() => expect(screen.queryByText('Only answer')).not.toBeNull(), { timeout: 4000 });
+    expect(block()).toBeUndefined();
+  });
+});
+
 // ── Message render: thinking spinner in Reasoning details (line 962 branches) ──
 
 describe('TestPage — Reasoning spinner during streaming', () => {

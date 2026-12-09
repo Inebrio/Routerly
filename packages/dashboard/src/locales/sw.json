@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Modeli ile ile wakati wa matumizi ya zana",
         "keepModelInToolLoopHint": "Hatua za zana za kazi moja hubaki kwenye modeli moja, katika itifaki zote, na hivyo kuhifadhi akiba yake ya kidokezo. Imezimwa: kila hatua inaelekezwa upya.",
         "keepModelInToolLoopToggle": "Tumia modeli ile ile kwa kila hatua ya zana ya kazi",
+        "reasoningOutput": "Hoja inayoonyeshwa kwa mteja",
+        "reasoningOutputHint": "Miundo inayotoa hoja hutuma hoja hiyo kando na jibu. Chagua mteja ainapokea. usage daima huonyesha kile ufuatiliaji ulichohifadhi.",
+        "reasoningOutputChoice": {
+          "provider": "Kama mtoa huduma anavyotuma",
+          "standard": "Sehemu ya kawaida",
+          "hide": "Ficha kwa mteja"
+        },
         "auxiliaryRequests": "Maombi ya ziada bila njia ya AI",
         "auxiliaryRequestsHint": "Vichwa, muhtasari na ukaguzi wa amri ambao mteja wa uandishi wa msimbo hutuma kando ya kazi huenda kwa modeli iliyochaguliwa hapa, bila modeli kuamua. Imezimwa: hupitishwa kama ombi lolote.",
         "auxiliaryRequestsToggle": "Yahudumie bila njia ya AI",
@@ -4433,6 +4440,7 @@
         "request": "Ombi: mteja alichoomba",
         "decision": "Uamuzi wa router: modeli gani na kwa nini",
         "provider": "Mwito kwa provider: jinsi ilivyojibu",
+        "reasoning": "Hoja: jinsi modeli ilivyofikia jibu",
         "optimizations": "Maboresho: Routerly ilibadilisha nini kwenye ombi",
         "cost": "Gharama: iligharimu kiasi gani",
         "technical": "Data ya kiufundi",
@@ -4470,6 +4478,10 @@
           "router": "imechaguliwa na router",
           "profile": "imewekwa na wasifu"
         }
+      },
+      "reasoning": {
+        "notStored": "Modeli ilitoa hoja (tokeni {{tokens}}). Maandishi hayajahifadhiwa kwa sababu router hii haihifadhi maudhui: washa «Maudhui ya ufuatiliaji» kwenye mipangilio ya hali ya juu ya router.",
+        "hint": "Hoja ya modeli iliyohifadhiwa kwenye ufuatiliaji. Si sehemu ya jibu."
       },
       "provider": {
         "name": "Provider",

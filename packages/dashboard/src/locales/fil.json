@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
+        "reasoningOutput": "Reasoning na ipinapakita sa client",
+        "reasoningOutputHint": "Ang mga modelong nagre-reason ay ipinapadala ang reasoning nang hiwalay sa sagot. Piliin kung paano ito tatanggapin ng client. Laging ipinapakita ng usage ang itinago ng trace.",
+        "reasoningOutputChoice": {
+          "provider": "Gaya ng ipinapadala ng provider",
+          "standard": "Standard na field",
+          "hide": "Itago sa client"
+        },
         "auxiliaryRequests": "Pantulong na kahilingan nang walang AI routing",
         "auxiliaryRequestsHint": "Ang mga pamagat, buod at pagsusuri ng utos na ipinapadala ng isang coding client kasabay ng trabaho ay napupunta sa modelong pinili rito, nang walang modelong nagpapasya. Naka-off: niruruta ang mga ito tulad ng anumang kahilingan.",
         "auxiliaryRequestsToggle": "Pagsilbihan nang walang AI routing",
@@ -4433,6 +4440,7 @@
         "request": "Request: ang hinihingi ng kliyente",
         "decision": "Desisyon ng router: aling modelo at bakit",
         "provider": "Tawag sa provider: paano ito sumagot",
+        "reasoning": "Reasoning: paano narating ng modelo ang sagot",
         "optimizations": "Mga pag-optimize: ano ang binago ng Routerly sa request",
         "cost": "Gastos: magkano ang nagastos",
         "technical": "Teknikal na datos",
@@ -4470,6 +4478,10 @@
           "router": "pinili ng router",
           "profile": "itinakda ng profayl"
         }
+      },
+      "reasoning": {
+        "notStored": "Nag-reason ang modelo ({{tokens}} token). Hindi naka-store ang teksto dahil hindi nagre-record ng nilalaman ang router na ito: i-on ang «Nilalaman ng trace» sa mga advanced na setting ng router.",
+        "hint": "Reasoning ng modelo na itinago sa trace. Hindi ito bahagi ng sagot."
       },
       "provider": {
         "name": "Provider",

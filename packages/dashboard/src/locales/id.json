@@ -2276,6 +2276,13 @@
         "keepModelInToolLoop": "Model yang sama selama penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas tetap pada satu model, di semua protokol, sehingga cache prompt-nya terjaga. Mati: setiap langkah dirutekan ulang.",
         "keepModelInToolLoopToggle": "Pertahankan model yang sama untuk setiap langkah alat dalam tugas",
+        "reasoningOutput": "Penalaran yang ditampilkan ke klien",
+        "reasoningOutputHint": "Model yang bernalar mengirim penalarannya terpisah dari jawaban. Pilih bagaimana klien menerimanya. usage selalu menampilkan apa yang disimpan trace.",
+        "reasoningOutputChoice": {
+          "provider": "Seperti yang dikirim penyedia",
+          "standard": "Kolom standar",
+          "hide": "Sembunyikan dari klien"
+        },
         "auxiliaryRequests": "Permintaan pendukung tanpa routing AI",
         "auxiliaryRequestsHint": "Judul, ringkasan, dan pemeriksaan perintah yang dikirim klien pemrograman di samping pekerjaan masuk ke model yang dipilih di sini, tanpa model yang memutuskan. Mati: dirutekan seperti permintaan lain.",
         "auxiliaryRequestsToggle": "Layani tanpa routing AI",
@@ -4433,6 +4440,7 @@
         "request": "Permintaan: apa yang diminta klien",
         "decision": "Keputusan router: model yang dipilih dan alasannya",
         "provider": "Panggilan provider: bagaimana jawabannya",
+        "reasoning": "Penalaran: bagaimana model sampai ke jawaban",
         "optimizations": "Optimisasi: apa yang diubah Routerly dalam permintaan",
         "cost": "Biaya: berapa biayanya",
         "technical": "Data teknis",
@@ -4470,6 +4478,10 @@
           "router": "dipilih oleh router",
           "profile": "ditetapkan oleh profil"
         }
+      },
+      "reasoning": {
+        "notStored": "Model bernalar ({{tokens}} token). Teksnya tidak disimpan karena router ini tidak merekam konten: aktifkan «Konten trace» di pengaturan lanjutan router.",
+        "hint": "Penalaran model yang disimpan di trace. Bukan bagian dari jawaban."
       },
       "provider": {
         "name": "Provider",
