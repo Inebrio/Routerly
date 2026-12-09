@@ -109,6 +109,7 @@ describe('mcp module', () => {
         'resume_connection',
         'set_quota_weights',
         'set_model_kind',
+        'set_model_price_schedule',
         'set_model_thinking',
         'detect_model_reasoning',
         'set_profile_policy',

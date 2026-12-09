@@ -17,7 +17,7 @@ import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
-import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, activeWindow, nextPriceChange, windowLabel } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, currentPrice } from '@routerly/shared';
 import type { PriceWindow } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
@@ -294,19 +294,6 @@ export function buildCost(
       ...(tiers?.length || (!fullBody && tiers !== undefined) ? { pricingTiers: tiers } : {}),
       ...(schedule?.length ? { pricingSchedule: schedule } : {}),
     },
-  };
-}
-
-/** The price a call started now pays, below the first tier: the active window's or the base price (ROUT-1041). */
-function currentPrice(cost: TokenCost | undefined, now: Date): Record<string, unknown> | undefined {
-  if (!cost) return undefined;
-  const active = activeWindow(cost, now)?.window;
-  const next = nextPriceChange(cost, now);
-  return {
-    inputPerMillion: (active ?? cost).inputPerMillion,
-    outputPerMillion: (active ?? cost).outputPerMillion,
-    ...(active ? { window: windowLabel(active) } : {}),
-    ...(next ? { nextChangeAt: next.toISOString() } : {}),
   };
 }
 

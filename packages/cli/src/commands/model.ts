@@ -2,15 +2,14 @@ import { Command, Option } from 'commander';
 import chalk from 'chalk';
 import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
-import { CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
-import { THINKING_LEVELS } from '@routerly/shared';
-import type { EffectiveReasoning, ThinkingLevel, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
+import { PRICE_WINDOW_DAYS, THINKING_LEVELS, CAPABILITY_KEYS, MODEL_STATUSES, PROVIDERS, SELECTABLE_KINDS, providersConf, hasPrice, modelKind, normalizeCapabilities } from '@routerly/shared';
+import type { EffectiveReasoning, ThinkingLevel, PriceWindow, ModelTestResult, ModelCapabilities, ModelConfig, ConformanceResult, TokenCost, Limit, PricingTier, CatalogField, ModelInstance, ModelUsage } from '@routerly/shared';
 import { fmtUsd } from '../lib/fmt.js';
 import { readPrivacyArg, printPrivacy } from '../lib/privacy.js';
 import { connectionNotFound, describeTest, modelStatusText, resolveConnection, routersUsingModel } from '../lib/model-status.js';
 import { ask } from '../prompt.js';
 
-const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'contextWindow', 'capabilities'];
+const RESETTABLE_FIELDS: readonly CatalogField[] = ['inputPerMillion', 'outputPerMillion', 'cachePerMillion', 'cacheWritePerMillion', 'pricingTiers', 'pricingSchedule', 'contextWindow', 'capabilities'];
 
 /**
  * What a model is for (chat, embedding, decision...). The service answers `kind` (ROUT-1106); a server without it
@@ -247,15 +246,67 @@ async function promptPricingTiers(existing: PricingTier[] = []): Promise<Pricing
   return tiers;
 }
 
+/** One line per window: `night  every day 22:00-24:00 Europe/Rome  $0.1/$0.4`. */
+function windowLine(w: PriceWindow): string {
+  const days = w.days?.length ? w.days.join(',') : 'every day';
+  const cache = w.cachePerMillion !== undefined ? `, cache $${w.cachePerMillion}` : '';
+  const tiers = w.pricingTiers?.length ? `, ${w.pricingTiers.length} tier(s)` : '';
+  return `${w.label ?? '-'}  ${days} ${w.from}-${w.to} ${w.timezone}  $${w.inputPerMillion}/$${w.outputPerMillion} per 1M${cache}${tiers}`;
+}
+
+async function promptPriceWindows(existing: PriceWindow[] = []): Promise<PriceWindow[]> {
+  const windows: PriceWindow[] = [...existing];
+  while (true) {
+    console.log(chalk.bold('\nCurrent price windows:'));
+    console.log(windows.length ? windows.map((w, i) => `  ${i + 1}. ${windowLine(w)}`).join('\n') : chalk.gray('  (none)'));
+    const { action } = await ask([{
+      type: 'select', name: 'action', message: 'Price windows (time-of-day prices):',
+      choices: [
+        { name: 'Add a window', value: 'add' },
+        ...(windows.length ? [{ name: 'Remove a window', value: 'remove' }] : []),
+        { name: 'Done', value: 'done' },
+      ],
+    }]);
+    if (action === 'done') break;
+    if (action === 'remove') {
+      const { idx } = await ask([{ type: 'select', name: 'idx', message: 'Which window to remove?', choices: windows.map((w, i) => ({ name: windowLine(w), value: i })) }]);
+      windows.splice(idx, 1);
+      continue;
+    }
+    const num = (v: string) => (v.trim() !== '' && !isNaN(parseFloat(v))) || 'Must be a number';
+    const a = await ask([
+      { type: 'input', name: 'label', message: 'Label (optional):' },
+      { type: 'input', name: 'days', message: `Days (${PRICE_WINDOW_DAYS.join(',')}; empty = every day):` },
+      { type: 'input', name: 'from', message: 'From (HH:MM):' },
+      { type: 'input', name: 'to', message: 'To (HH:MM, 24:00 allowed):' },
+      { type: 'input', name: 'timezone', message: 'Timezone (IANA):', default: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      { type: 'input', name: 'inputPerMillion', message: 'Input price $/1M:', validate: num },
+      { type: 'input', name: 'outputPerMillion', message: 'Output price $/1M:', validate: num },
+      { type: 'input', name: 'cachePerMillion', message: 'Cache read price $/1M (optional):' },
+    ]);
+    const days = String(a.days ?? '').split(',').map((d: string) => d.trim()).filter(Boolean);
+    // The API validates days, times and the timezone and answers with the field: shown as it is on save.
+    windows.push({
+      ...(a.label ? { label: a.label } : {}),
+      ...(days.length ? { days } : {}),
+      from: a.from, to: a.to, timezone: a.timezone,
+      inputPerMillion: parseFloat(a.inputPerMillion),
+      outputPerMillion: parseFloat(a.outputPerMillion),
+      ...(String(a.cachePerMillion ?? '').trim() !== '' ? { cachePerMillion: parseFloat(a.cachePerMillion) } : {}),
+    } as PriceWindow);
+  }
+  return windows;
+}
+
 /** Price cell of a table: a model without a tracked price says so, it is not a `$0` (free) model. */
 const priceCell = (m: { cost?: unknown }, v: number | undefined): string => (m.cost === undefined || m.cost === null ? chalk.gray('untracked') : fmtUsd(v));
 
 /** `--price-untracked` and a price option contradict each other: say so before any request. */
-function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; interactive?: boolean }): void {
+function rejectPriceConflict(opts: { priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean }): void {
   if (!opts.priceUntracked) return;
-  const given = ['inputPrice', 'outputPrice', 'cachePrice', 'cacheWritePrice', 'pricingTiersJson'].filter(k => (opts as Record<string, unknown>)[k] !== undefined);
+  const given = ['inputPrice', 'outputPrice', 'cachePrice', 'cacheWritePrice', 'pricingTiersJson', 'pricingScheduleJson'].filter(k => (opts as Record<string, unknown>)[k] !== undefined);
   if (given.length === 0 && !opts.interactive) return;
-  console.error(chalk.red('Error: --price-untracked cannot be combined with --input-price, --output-price, --cache-price, --cache-write-price, --pricing-tiers-json or --interactive.'));
+  console.error(chalk.red('Error: --price-untracked cannot be combined with --input-price, --output-price, --cache-price, --cache-write-price, --pricing-tiers-json, --pricing-schedule-json or --interactive.'));
   process.exit(1);
 }
 
@@ -535,6 +586,39 @@ Examples:
           console.log(`${id}: ${conformanceLabel(r)}`);
         }
         if (r.status === 'limited') process.exitCode = 1;
+      } catch (err) {
+        console.error(chalk.red(`Error: ${(err as Error).message}`));
+        process.exit(1);
+      }
+    });
+
+  cmd.command('schedule <id>')
+    .description('Show the time-of-day price windows of a model, the price a call pays now and the next price change')
+    .option('--json', 'Output raw JSON')
+    .addHelpText('after', `
+Set or remove the windows with: routerly model edit <id> --pricing-schedule-json '[...]' (or '[]').
+
+Examples:
+  routerly model schedule gpt-4o
+  routerly model schedule gpt-4o --json
+`)
+    .action(async (id: string, opts: { json?: boolean }) => {
+      try {
+        const models = await api<Array<ModelConfig & { currentPrice?: { inputPerMillion: number; outputPerMillion: number; window?: string; nextChangeAt?: string } }>>('GET', '/api/models');
+        const m = models.find((x) => x.id === id);
+        if (!m) { console.error(chalk.red(`Model "${id}" not found.`)); process.exit(1); }
+        const windows = m.cost?.pricingSchedule ?? [];
+        if (opts.json) { console.log(JSON.stringify({ id, pricingSchedule: windows, currentPrice: m.currentPrice ?? null }, null, 2)); return; }
+        if (!m.currentPrice) { console.log(chalk.gray('No price tracked: no windows apply.')); return; }
+        if (!windows.length) { console.log(chalk.gray('No price windows: the base price applies at any hour.')); }
+        else {
+          const table = new Table({ head: ['Label', 'Days', 'From', 'To', 'Timezone', 'Input $/1M', 'Output $/1M', 'Cache $/1M', 'Tiers'].map(h => chalk.cyan(h)) });
+          for (const w of windows) table.push([w.label ?? '-', w.days?.join(',') ?? 'every day', w.from, w.to, w.timezone, String(w.inputPerMillion), String(w.outputPerMillion), w.cachePerMillion === undefined ? '-' : String(w.cachePerMillion), String(w.pricingTiers?.length ?? 0)]);
+          console.log(table.toString());
+        }
+        const c = m.currentPrice;
+        console.log(`Current price: $${c.inputPerMillion} in / $${c.outputPerMillion} out per 1M${c.window ? ` (window: ${c.window})` : ' (base price)'}`);
+        console.log(`Next change: ${c.nextChangeAt ?? 'none'}`);
       } catch (err) {
         console.error(chalk.red(`Error: ${(err as Error).message}`));
         process.exit(1);
@@ -917,6 +1001,7 @@ Examples:
     .option('--timeout <ms>', 'Upstream request timeout in ms (default 60000; 0 resets to default)')
     .option('--limits-json <json>', 'Limits array as JSON string (replaces existing limits)')
     .option('--pricing-tiers-json <json>', 'Pricing tiers as JSON string (replaces existing tiers)')
+    .option('--pricing-schedule-json <json>', 'Time-of-day price windows as a JSON array (replaces the existing windows; [] removes them; --reset pricingSchedule takes the catalog value)')
     .option('--interactive', 'Open interactive wizard for limits and pricing tiers')
     .option('--privacy <json|@file>', 'Replace the privacy metadata override (retention, training, region claims): inline JSON or @path')
     .option('--clear-privacy', 'Remove the privacy metadata override (the connection claims apply again)')
@@ -924,7 +1009,7 @@ Examples:
     .action(async (id: string, opts: {
       reset?: string; newId?: string; provider?: string; endpoint?: string; apiKey?: string;
       priceUntracked?: boolean; inputPrice?: string; outputPrice?: string; cachePrice?: string; cacheWritePrice?: string; contextWindow?: string; timeout?: string;
-      limitsJson?: string; pricingTiersJson?: string; interactive?: boolean; capabilities?: string; thinking?: string; thinkingLevel?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
+      limitsJson?: string; pricingTiersJson?: string; pricingScheduleJson?: string; interactive?: boolean; capabilities?: string; thinking?: string; thinkingLevel?: string; privacy?: string; clearPrivacy?: boolean; kind?: string;
     }) => {
       rejectPriceConflict(opts);
       const timeout = parseTimeoutOpt(opts.timeout);
@@ -976,6 +1061,16 @@ Examples:
         catch { console.error(chalk.red('--pricing-tiers-json: invalid JSON')); process.exit(1); }
       }
 
+      // Resolve price windows: omitted keeps the stored ones (the service keeps them unless sent).
+      let pricingSchedule: PriceWindow[] | undefined;
+      if (opts.interactive) {
+        pricingSchedule = await promptPriceWindows(existing.cost?.pricingSchedule ?? []);
+      } else if (opts.pricingScheduleJson !== undefined) {
+        try { pricingSchedule = JSON.parse(opts.pricingScheduleJson) as PriceWindow[]; }
+        catch { console.error(chalk.red('--pricing-schedule-json: invalid JSON')); process.exit(1); }
+        if (!Array.isArray(pricingSchedule)) { console.error(chalk.red('--pricing-schedule-json: must be a JSON array of price windows ([] removes them)')); process.exit(1); }
+      }
+
       const inputPerMillion  = opts.inputPrice  ? parseFloat(opts.inputPrice)  : existing.cost?.inputPerMillion;
       const outputPerMillion = opts.outputPrice ? parseFloat(opts.outputPrice) : existing.cost?.outputPerMillion;
       const updatedCost: Partial<TokenCost> = {
@@ -991,6 +1086,7 @@ Examples:
         endpoint:      opts.endpoint      ?? existing.endpoint,
         // The API reads flat price fields; `cost: null` removes the price (not tracked).
         ...(opts.priceUntracked ? { cost: null } : updatedCost),
+        ...(pricingSchedule !== undefined && !opts.priceUntracked ? { pricingSchedule } : {}),
         ...(opts.newId        ? { id: opts.newId }                                           : {}),
         ...(opts.apiKey       ? { apiKey: opts.apiKey }                                      : {}),
         ...(opts.contextWindow ? { contextWindow: parseInt(opts.contextWindow, 10) }          : {}),
@@ -1007,7 +1103,7 @@ Examples:
       };
 
       // The service skips a reset field that is present in the body: do not resend it.
-      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities)) delete body[f];
+      for (const f of resetFields) if (!(f === 'inputPerMillion' && opts.inputPrice) && !(f === 'outputPerMillion' && opts.outputPrice) && !(f === 'cachePerMillion' && opts.cachePrice) && !(f === 'cacheWritePerMillion' && opts.cacheWritePrice) && !(f === 'capabilities' && capabilities) && !(f === 'pricingSchedule' && pricingSchedule !== undefined)) delete body[f];
 
       try {
         const updated = await api<ModelConfig & { warnings?: { message: string }[] }>('PUT', `/api/models/${encodeURIComponent(id)}`, body);
