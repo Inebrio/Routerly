@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { billingOf } from '../../trace/billing.js'
+import { billingOf } from '../../trace/billing.js';
 import { Readable } from 'node:stream';
 import type { AppliedCallConfig, CallSettings, ModelConfig } from '@routerly/shared';
 import { outputTokensPerSec } from '@routerly/shared';

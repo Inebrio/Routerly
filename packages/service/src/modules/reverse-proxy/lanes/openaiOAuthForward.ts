@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { billingOf } from '../../trace/billing.js'
+import { billingOf } from '../../trace/billing.js';
 import { homedir } from 'node:os';
 import type { FastifyBaseLogger } from 'fastify';
 import type {

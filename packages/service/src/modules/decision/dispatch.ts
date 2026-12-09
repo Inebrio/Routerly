@@ -1,5 +1,5 @@
 import { isDecisionModel, type ModelConfig, type RoutingPurpose, type TraceEntry } from '@routerly/shared';
-import { billingOf } from '../trace/billing.js'
+import { billingOf } from '../trace/billing.js';
 import { calculateCost } from '../../lib/cost.js';
 import { chatDecide } from './chat.js';
 import { classifyUpstreamError } from '../resilience/classifier.js';
