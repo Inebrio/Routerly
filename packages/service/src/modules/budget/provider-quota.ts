@@ -92,7 +92,7 @@ export function recordProviderQuota(connectionId: string, headers: Record<string
   const changes: QuotaChange[] = [];
   for (const [k, v] of parsed) {
     const next = modelId !== undefined && k.includes('_') ? { ...v, modelId } : v;
-    changes.push({ window: k, prev: cur.get(k), next });
+    changes.push({ window: k, prev: cur.get(k), next, other: asQuota(reads.get(connectionId), k) });
     cur.set(k, next);
   }
   store.set(connectionId, cur);
@@ -155,8 +155,15 @@ const generations = new Map<string, number>();
 const samePeriod = (a: number | undefined, b: number | undefined) =>
   a === undefined || b === undefined ? a === b : Math.abs(a - b) <= SAME_PERIOD_MS;
 
+/** A window of a provider read in the shape of a header reading, for the threshold alerts; they need the reset. */
+function asQuota(read: ProviderRead | undefined, window: string): ProviderQuota | undefined {
+  const w = read?.windows.get(window);
+  return w?.resetsAt === undefined ? undefined : { unit: w.unit, limit: w.limit, used: w.used, resetsAt: new Date(w.resetsAt), readAt: read!.readAt };
+}
+
 export function recordProviderRead(connectionId: string, readings: ReaderReading[], historyHours = DEFAULT_HISTORY_HOURS, now = Date.now()): void {
-  const history = reads.get(connectionId)?.history ?? new Map<string, QuotaSample[]>();
+  const before = reads.get(connectionId);
+  const history = before?.history ?? new Map<string, QuotaSample[]>();
   const windows = new Map<string, ProviderReadWindow>();
   for (const r of readings) {
     const w: ProviderReadWindow = { unit: r.unit, limit: r.limit, used: r.used, ...(r.resetsAt !== undefined ? { resetsAt: Date.parse(r.resetsAt) } : {}) };
@@ -173,7 +180,13 @@ export function recordProviderRead(connectionId: string, readings: ReaderReading
     if (kept.length) history.set(window, kept);
     else history.delete(window);
   }
-  reads.set(connectionId, { readAt: now, windows, history });
+  const read: ProviderRead = { readAt: now, windows, history };
+  reads.set(connectionId, read);
+  const changes: QuotaChange[] = [...windows.keys()].flatMap(window => {
+    const next = asQuota(read, window);
+    return next ? [{ window, prev: asQuota(before, window), next, other: store.get(connectionId)?.get(window) }] : [];
+  });
+  onQuotaReadings(connectionId, changes, 'provider');
 }
 
 export function getProviderRead(connectionId: string): Readonly<ProviderRead> | undefined {

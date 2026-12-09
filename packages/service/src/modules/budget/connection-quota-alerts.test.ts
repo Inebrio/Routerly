@@ -6,7 +6,7 @@ vi.mock('../config/loader.js', () => ({ readConfig: vi.fn(async (name: string) =
 vi.mock('../notifications/emitter.js', () => ({ emitEvent: vi.fn().mockResolvedValue(undefined) }))
 
 import { emitEvent } from '../notifications/emitter.js'
-import { clearProviderQuota, forgetProviderQuota, recordProviderQuota, restoreProviderQuota } from './provider-quota.js'
+import { clearProviderQuota, forgetProviderQuota, recordProviderQuota, recordProviderRead, restoreProviderQuota } from './provider-quota.js'
 import { flushConnectionQuotaAlerts, onProviderLimitPause, resetConnectionQuotaAlerts } from './connection-quota-alerts.js'
 
 const A = 'anthropic-ratelimit-'
@@ -308,5 +308,63 @@ describe('connection quota alerts: exhaustion and reset', () => {
     await read(h5(55))
     await read(h5(85))
     expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_threshold_reached'])
+  })
+})
+
+describe('connection quota alerts: provider reads (ROUT-1362)', () => {
+  const quota = (over: Record<string, unknown> = {}) => [{ ...conn(), quota: { alertAt: [80], provider: { enabled: true }, ...over } }]
+  const window = (pct: number, reset = RESET1, name = 'unified-5h') => ({ window: name, unit: 'percent' as const, limit: 100, used: pct, resetsAt: new Date(reset).toISOString() })
+  async function provider(pct: number, reset = RESET1) {
+    recordProviderRead('c1', [window(pct, reset)])
+    await flushConnectionQuotaAlerts()
+    vi.advanceTimersByTime(1000)
+  }
+  const header = async (pct: number, reset = RESET1) => { await read(h5(pct, reset)); vi.advanceTimersByTime(1000) }
+
+  it('the provider alone (headers off) crosses thresholds and announces the reset', async () => {
+    connections = quota({ header: false })
+    await provider(70)
+    await header(99)
+    await provider(85)
+    expect(calls()).toEqual([expect.objectContaining({ event: 'budget.quota_threshold_reached', threshold: 80, pct: 85, source: 'provider' })])
+    vi.setSystemTime(RESET1 + 1000)
+    await vi.runAllTimersAsync()
+    await flushConnectionQuotaAlerts()
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_reset'])
+  })
+
+  it('header 85 then provider 86 with threshold 80 = one alert', async () => {
+    connections = quota()
+    await header(85)
+    await provider(86)
+    await header(87)
+    expect(events()).toEqual(['budget.quota_threshold_reached'])
+  })
+
+  it('a new period seen by both = one reset, a lagging reading of the old one is ignored', async () => {
+    connections = quota()
+    await header(90)
+    await provider(90)
+    await header(5, RESET2)
+    await provider(90)       // the endpoint still answers with the old period
+    await header(10, RESET2)
+    await provider(12, RESET2)
+    await header(85, RESET2)
+    await provider(86, RESET2)
+    expect(events()).toEqual(['budget.quota_threshold_reached', 'budget.quota_reset', 'budget.quota_threshold_reached'])
+  })
+
+  it('headers off and the provider off: no alert, as before', async () => {
+    connections = quota({ header: false, provider: { enabled: false } })
+    await header(99)
+    await provider(99)
+    expect(events()).toEqual([])
+  })
+
+  it('per-minute windows and windows without a reset never alert', async () => {
+    connections = quota()
+    recordProviderRead('c1', [window(99, RESET1, 'requests'), { window: 'unified-7d', unit: 'percent', limit: 100, used: 99 }])
+    await flushConnectionQuotaAlerts()
+    expect(events()).toEqual([])
   })
 })
