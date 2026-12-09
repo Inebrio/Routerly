@@ -46,7 +46,7 @@ export const ROUTER_EXPORT_FIELDS: Record<keyof RouterConfig, FieldUse> = {
   rankingAlgorithm: 'export', rankingDecision: 'export', models: 'export', timeoutMs: 'export', guardrails: 'export',
   pii: 'export', notifications: 'export', routingProfileId: 'export', optimizerProfileId: 'export',
   securityProfileId: 'export', securityEnabled: 'export', profileId: 'export', optimizersEnabled: 'export',
-  optimizers: 'export', compactor: 'export', rewrite: 'export', traceContent: 'export', moderationFallback: 'export',
+  optimizers: 'export', compactor: 'export', rewrite: 'export', traceContent: 'export', reasoningOutput: 'export', moderationFallback: 'export',
   quotaPriority: 'export', quotaLastResort: 'export', quotaConsumptionAlert: 'export', usageAlerts: 'export',
   keepModelInToolLoop: 'export', auxiliaryRequests: 'export', inhibitCacheRewrites: 'export',
   inhibitCostlierModels: 'export', callConfig: 'export', privacyRequirements: 'export', exceptions: 'export',

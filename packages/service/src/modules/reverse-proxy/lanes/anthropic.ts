@@ -2,7 +2,7 @@ import { turnTaskId } from '../../routing/routingMemoryStore.js'
 import { randomUUID } from 'node:crypto'
 import { redactErrorInPlace } from '../../../lib/redact-secrets.js'
 import type { FastifyRequest, FastifyReply } from 'fastify'
-import type { MessagesRequest, ChatCompletionRequest, StreamChunk, AppliedCallConfig } from '@routerly/shared'
+import type { MessagesRequest, MessagesResponse, ChatCompletionRequest, StreamChunk, AppliedCallConfig } from '@routerly/shared'
 import type { Processor } from '../../../core/index.js'
 import type { ProxyContext } from '../context.js'
 import { getProxyPipeline } from '../run.js'
@@ -16,7 +16,8 @@ import { resolveAttemptCallConfig } from '../../routing/call-config.js'
 import { forgetUpstreamError } from '../last-upstream-error.js'
 import { createModerationFallback } from '../moderation-fallback.js'
 import { reportFallbackUsed } from '../fallback-used.js'
-import { traceEgress } from '../helpers.js'
+import { traceEgress, traceReasoningOnly } from '../helpers.js'
+import { reasoningOnlyOf, reasoningToClient, tapReasoningOnly } from '../../provider/compat/reasoning-output.js'
 import { forwardAnthropicOAuth, forwardAnthropicApiKey, type PassthroughOptions, type PassthroughScrub, type PassthroughTrace, type UpstreamFailure } from './oauthForward.js'
 import { mergePolicies } from '../../pii/piiScrubber.js'
 import { REVERSIBLE_UNSUPPORTED_MESSAGE } from '../../pii/reversible.js'
@@ -192,7 +193,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
         })
         if (!body.stream) {
           const chatResp = await chunksToChatResponse(chunks, model.id)
-          ctx.result = { kind: 'json', body: openAIToAnthropicResponse(chatResp, body.model, `msg_${ctx.traceId}`) }
+          ctx.result = { kind: 'json', body: toAnthropicJson(ctx, chatResp, body.model) }
           return
         }
         // Primed so an auth or upstream failure advances to the next candidate
@@ -254,7 +255,7 @@ export const anthropicUpstream: Processor<ProxyContext> = {
 
     try {
       const chatResp = await llmChat(toChat(body), model, cctx)
-      ctx.result = { kind: 'json', body: openAIToAnthropicResponse(chatResp, body.model, `msg_${ctx.traceId}`), ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
+      ctx.result = { kind: 'json', body: toAnthropicJson(ctx, chatResp, body.model), ...(upstreamHeaders ? { headers: upstreamHeaders } : {}) }
     } catch (err: unknown) {
       if (!(err instanceof BudgetExceededError)) {
         log.warn({ err: redactErrorInPlace(err, [model.apiKey]), modelId: model.id }, 'Anthropic messages call failed, trying next candidate')
@@ -265,6 +266,14 @@ export const anthropicUpstream: Processor<ProxyContext> = {
       // leave ctx.result unset -> anthropic:attempt advances
     }
   },
+}
+
+/** A chat answer as an Anthropic message, with thinking blocks when the router asks for them (ROUT-1334). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider payload
+function toAnthropicJson(ctx: ProxyContext, chatResp: any, model: string): MessagesResponse {
+  const reasoning = reasoningToClient(ctx.router)
+  traceReasoningOnly(ctx, reasoningOnlyOf(chatResp), reasoning ? 'standard' : 'none')
+  return openAIToAnthropicResponse(chatResp, model, `msg_${ctx.traceId}`, { reasoning })
 }
 
 // ─── routing.execute: candidate fallback loop, NO events (anthropic.ts L216-292). ─────
@@ -378,7 +387,9 @@ export const anthropicEgress: Processor<ProxyContext> = {
     let bytes = 0
     let failure: string | undefined
     try {
-      for await (const line of openAIChunksToAnthropicSSE(result.body as AsyncIterable<StreamChunk>, `msg_${ctx.traceId}`, body.model)) {
+      const reasoning = reasoningToClient(ctx.router)
+      const chunks = tapReasoningOnly(result.body as AsyncIterable<StreamChunk>, (r) => traceReasoningOnly(ctx, r, reasoning ? 'standard' : 'none'))
+      for await (const line of openAIChunksToAnthropicSSE(chunks, `msg_${ctx.traceId}`, body.model, { reasoning })) {
         if (reply.raw.destroyed) break // client gone: stop reading, upstream is aborted (ROUT-809)
         reply.raw.write(line)
         frames++

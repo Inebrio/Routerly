@@ -242,6 +242,8 @@ Prices are per 1 million tokens unless otherwise noted.
 
 Ollama models require a running Ollama server. The default base URL is `http://localhost:11434`. Override it per-model in the dashboard with the **Base URL** field.
 
+Reasoning models (Qwen 3, DeepSeek R1, gpt-oss) send their reasoning in `message.thinking` or `message.reasoning`, apart from the answer. Routerly never puts it in place of the answer: a call that spends all its tokens on reasoning returns an empty answer and a `response:reasoning-only` trace entry. With `reasoningOutput: "standard"` on the router the reasoning reaches the client in each endpoint's standard field (`reasoning_content`, Anthropic `thinking` blocks, Responses `reasoning` items); see [Reasoning returned to the client](../reference/provider-compatibility.md#reasoning-returned-to-the-client).
+
 ### MiniMax
 
 The `minimax` provider speaks the OpenAI-compatible Chat Completions API at `https://api.minimax.io/v1` through the shared `CustomAdapter` (ROUT-975). The key is mandatory and is sent as `Authorization: Bearer`. Models and prices come from the catalog (MiniMax-M3 and MiniMax-M3.1-Flash; M3 costs more above 512k input tokens), with the context window of 1M tokens. Requests ask for `reasoning_split: true` unless the client sends that field itself, so the reasoning comes back in `reasoning_content`; the gateway hands it back on the next tool turn. Some failures come as HTTP 200 with a `base_resp` error: the gateway turns them into an error with the matching status (for example `1002` → `429`), so fallback works as for any HTTP failure. Temperature and top_p have no effect upstream. Chinese-platform endpoints need the URL changed on the connection.
