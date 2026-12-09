@@ -1,14 +1,11 @@
 import type { ModelUsage } from '@routerly/shared';
 import { readConfig, updateConfig } from '../config/loader.js';
-import { isLabelEntry, mentions } from './model-refs.js';
+import { FALLBACK_LISTS, isLabelEntry, MODEL_SLOTS, mentions } from './model-refs.js';
 
 export type InstanceDeleteResult =
   | { ok: true; detached: ModelUsage[] }
   | { ok: false; status: 404 | 409; body: Record<string, unknown> };
 
-/** Scalar slots that point at one model, and the sibling fallback lists that can take over. */
-const MODEL_SLOTS = ['model', 'modelId', 'embeddingModelId', 'routingModelId'];
-const FALLBACK_LISTS = ['fallbackModelIds', 'fallbackRoutingModelIds'];
 
 function isRef(value: unknown, ids: Set<string>): boolean {
   if (typeof value === 'string') return ids.has(value);
