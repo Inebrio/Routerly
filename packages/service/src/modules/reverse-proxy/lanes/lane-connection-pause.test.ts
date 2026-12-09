@@ -21,7 +21,8 @@ vi.mock('../../notifications/emitter.js', () => ({ emitEvent: vi.fn(async () => 
 const { openaiAttempt } = await import('./openai.js')
 const { anthropicAttempt } = await import('./anthropic.js')
 
-const RESET = Date.UTC(2026, 11, 9, 3, 0) // another day than the request
+// Relative to now: a fixed instant expired the pause once the clock passed it (failed from 2026-12-09 03:00 UTC).
+const RESET = Date.now() + 26 * 3600_000 // another day than the request
 
 function setup(protocol: 'openai' | 'anthropic', connections: unknown[]) {
   readConnections.mockResolvedValue(connections)
