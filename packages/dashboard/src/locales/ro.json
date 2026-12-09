@@ -5710,7 +5710,14 @@
       "enabled": "Gateway activ",
       "exposureDesc": "Alege instrumentele pe care le oferă acest gateway. Pot fi alese doar instrumentele activate pe serverul lor; un instrument dezactivat ulterior pe server dispare din gateway.",
       "noServers": "Nu există servere conectate încă.",
-      "toolOff": "dezactivat pe server"
+      "toolOff": "dezactivat pe server",
+      "addServer": "Adaugă serviciu",
+      "pickServer": "Alege un serviciu",
+      "allAdded": "Toate serviciile sunt adăugate",
+      "removeServer": "Elimină",
+      "confirmRemove": "Elimini {{name}} din acest gateway? Instrumentele sale nu vor mai fi oferite aici; serviciul în sine nu este șters.",
+      "noMembers": "Acest gateway nu are încă servicii. Adaugă unul pentru a-i alege instrumentele.",
+      "createNote": "Serviciile sunt adăugate la gateway când îl salvezi."
     },
     "secrets": {
       "add": "Adaugă secret",

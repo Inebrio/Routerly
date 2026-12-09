@@ -5710,7 +5710,14 @@
       "enabled": "Passerelle activée",
       "exposureDesc": "Choisissez les outils proposés par cette passerelle. Seuls les outils activés sur leur serveur peuvent être sélectionnés ; un outil que le serveur désactive ensuite disparaît de la passerelle.",
       "noServers": "Aucun serveur connecté pour l'instant.",
-      "toolOff": "désactivé sur le serveur"
+      "toolOff": "désactivé sur le serveur",
+      "addServer": "Ajouter un service",
+      "pickServer": "Choisir un service",
+      "allAdded": "Tous les services sont ajoutés",
+      "removeServer": "Retirer",
+      "confirmRemove": "Retirer {{name}} de cette passerelle ? Ses outils ne seront plus proposés ici ; le service lui-même n'est pas supprimé.",
+      "noMembers": "Aucun service dans cette passerelle. Ajoutez-en un pour choisir ses outils.",
+      "createNote": "Les services sont ajoutés à la passerelle à l'enregistrement."
     },
     "secrets": {
       "add": "Ajouter un secret",

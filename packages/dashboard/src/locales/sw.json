@@ -5709,7 +5709,14 @@
       "enabled": "Mlango umewezeshwa",
       "exposureDesc": "Chagua zana ambazo mlango huu utazitoa. Ni zana tu zilizowashwa kwenye seva zao zinaweza kuchaguliwa; zana ambayo seva itazima baadaye itatoweka kutoka kwenye mlango.",
       "noServers": "Hakuna seva zilizounganishwa bado.",
-      "toolOff": "zimezimwa kwenye seva"
+      "toolOff": "zimezimwa kwenye seva",
+      "addServer": "Ongeza huduma",
+      "pickServer": "Chagua huduma",
+      "allAdded": "Huduma zote zimeongezwa",
+      "removeServer": "Ondoa",
+      "confirmRemove": "Kuondoa {{name}} kwenye lango hili? Zana zake hazitatolewa tena hapa; huduma yenyewe haifutwi.",
+      "noMembers": "Lango hili bado halina huduma. Ongeza moja ili kuchagua zana zake.",
+      "createNote": "Huduma huongezwa kwenye lango unapolihifadhi."
     },
     "secrets": {
       "add": "Ongeza siri",

@@ -5709,7 +5709,14 @@
       "enabled": "Geçit açık",
       "exposureDesc": "Bu geçidin sunacağı araçları seçin. Sadece sunucuda etkin olan araçlar seçilebilir; sunucu daha sonra bir aracı kapatırsa o araç geçitten kaybolur.",
       "noServers": "Henüz bağlı sunucu yok.",
-      "toolOff": "sunucuda kapalı"
+      "toolOff": "sunucuda kapalı",
+      "addServer": "Hizmet ekle",
+      "pickServer": "Bir hizmet seçin",
+      "allAdded": "Tüm hizmetler eklendi",
+      "removeServer": "Çıkar",
+      "confirmRemove": "{{name}} bu ağ geçidinden çıkarılsın mı? Araçları artık burada sunulmaz; hizmetin kendisi silinmez.",
+      "noMembers": "Bu ağ geçidinde henüz hizmet yok. Araçlarını seçmek için bir tane ekleyin.",
+      "createNote": "Hizmetler, ağ geçidini kaydettiğinizde ona eklenir."
     },
     "secrets": {
       "add": "Gizli anahtar ekle",

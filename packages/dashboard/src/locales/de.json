@@ -5709,7 +5709,14 @@
       "enabled": "Gateway aktiv",
       "exposureDesc": "Wähle die Tools, die dieses Gateway anbietet. Es können nur Tools ausgewählt werden, die auf ihrem Server aktiviert sind; ein Tool, das der Server später deaktiviert, verschwindet aus dem Gateway.",
       "noServers": "Noch keine verbundenen Server.",
-      "toolOff": "auf dem Server deaktiviert"
+      "toolOff": "auf dem Server deaktiviert",
+      "addServer": "Dienst hinzufügen",
+      "pickServer": "Dienst wählen",
+      "allAdded": "Alle Dienste sind hinzugefügt",
+      "removeServer": "Entfernen",
+      "confirmRemove": "{{name}} aus diesem Gateway entfernen? Seine Tools werden hier nicht mehr angeboten; der Dienst selbst wird nicht gelöscht.",
+      "noMembers": "Dieses Gateway enthält noch keine Dienste. Fügen Sie einen hinzu, um seine Tools auszuwählen.",
+      "createNote": "Dienste werden dem Gateway beim Speichern hinzugefügt."
     },
     "secrets": {
       "add": "Geheimnis hinzufügen",

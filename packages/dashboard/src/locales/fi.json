@@ -5709,7 +5709,14 @@
       "enabled": "Gateway käytössä",
       "exposureDesc": "Valitse työkalut, joita tämä gateway tarjoaa. Vain palvelimella päällä olevat työkalut voidaan valita; jos palvelin myöhemmin poistaa työkalun käytöstä, se katoaa gatewaylta.",
       "noServers": "Ei vielä yhdistettyjä palvelimia.",
-      "toolOff": "palvelimella pois päältä"
+      "toolOff": "palvelimella pois päältä",
+      "addServer": "Lisää palvelu",
+      "pickServer": "Valitse palvelu",
+      "allAdded": "Kaikki palvelut on lisätty",
+      "removeServer": "Poista",
+      "confirmRemove": "Poistetaanko {{name}} tästä yhdyskäytävästä? Sen työkaluja ei enää tarjota täällä; itse palvelua ei poisteta.",
+      "noMembers": "Tässä yhdyskäytävässä ei ole vielä palveluita. Lisää yksi valitaksesi sen työkalut.",
+      "createNote": "Palvelut lisätään yhdyskäytävään, kun tallennat sen."
     },
     "secrets": {
       "add": "Lisää salaisuus",

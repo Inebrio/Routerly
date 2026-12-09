@@ -5710,7 +5710,14 @@
       "enabled": "Gateway on",
       "exposureDesc": "Pick the tools this gateway offers. Only tools switched on at their server can be picked; a tool the server later turns off disappears from the gateway.",
       "noServers": "No connected servers yet.",
-      "toolOff": "off at the server"
+      "toolOff": "off at the server",
+      "addServer": "Add service",
+      "pickServer": "Choose a service",
+      "allAdded": "All services are added",
+      "removeServer": "Remove",
+      "confirmRemove": "Remove {{name}} from this gateway? Its tools stop being offered here; the service itself is not deleted.",
+      "noMembers": "No services in this gateway yet. Add one to choose its tools.",
+      "createNote": "Services are added to the gateway when you save it."
     },
     "secrets": {
       "add": "Add secret",

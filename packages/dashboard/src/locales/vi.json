@@ -5709,7 +5709,14 @@
       "enabled": "Bật cổng",
       "exposureDesc": "Chọn các công cụ mà cổng này cung cấp. Chỉ những công cụ được bật trên máy chủ mới có thể chọn; nếu máy chủ tắt công cụ sau này, công cụ đó sẽ biến mất khỏi cổng.",
       "noServers": "Chưa có máy chủ nào kết nối.",
-      "toolOff": "đã tắt trên máy chủ"
+      "toolOff": "đã tắt trên máy chủ",
+      "addServer": "Thêm dịch vụ",
+      "pickServer": "Chọn một dịch vụ",
+      "allAdded": "Đã thêm tất cả dịch vụ",
+      "removeServer": "Gỡ",
+      "confirmRemove": "Gỡ {{name}} khỏi cổng này? Công cụ của nó sẽ không còn được cung cấp ở đây; bản thân dịch vụ không bị xóa.",
+      "noMembers": "Cổng này chưa có dịch vụ nào. Hãy thêm một dịch vụ để chọn công cụ.",
+      "createNote": "Dịch vụ được thêm vào cổng khi bạn lưu."
     },
     "secrets": {
       "add": "Thêm bí mật",

@@ -5709,7 +5709,14 @@
       "enabled": "Gateway aktiv",
       "exposureDesc": "Vælg hvilke værktøjer denne gateway tilbyder. Kun værktøjer, der er slået til på deres server, kan vælges; et værktøj, som serveren senere slår fra, forsvinder fra gatewayen.",
       "noServers": "Ingen tilsluttede servere endnu.",
-      "toolOff": "slået fra på serveren"
+      "toolOff": "slået fra på serveren",
+      "addServer": "Tilføj tjeneste",
+      "pickServer": "Vælg en tjeneste",
+      "allAdded": "Alle tjenester er tilføjet",
+      "removeServer": "Fjern",
+      "confirmRemove": "Fjern {{name}} fra denne gateway? Dens værktøjer tilbydes ikke længere her; selve tjenesten slettes ikke.",
+      "noMembers": "Ingen tjenester i denne gateway endnu. Tilføj en for at vælge dens værktøjer.",
+      "createNote": "Tjenester føjes til gatewayen, når du gemmer den."
     },
     "secrets": {
       "add": "Tilføj hemmelighed",

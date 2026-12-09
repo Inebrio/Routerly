@@ -5709,7 +5709,14 @@
       "enabled": "Átjáró engedélyezve",
       "exposureDesc": "Válassza ki, mely eszközöket kínálja ez az átjáró. Csak azok a szerveren bekapcsolt eszközök választhatók; ha a szerver később kikapcsol egy eszközt, az eltűnik az átjáróból.",
       "noServers": "Még nincs csatlakoztatott szerver.",
-      "toolOff": "kikapcsolva a szerveren"
+      "toolOff": "kikapcsolva a szerveren",
+      "addServer": "Szolgáltatás hozzáadása",
+      "pickServer": "Válasszon szolgáltatást",
+      "allAdded": "Minden szolgáltatás hozzá van adva",
+      "removeServer": "Eltávolítás",
+      "confirmRemove": "Eltávolítja a(z) {{name}} szolgáltatást ebből az átjáróból? Eszközei itt többé nem érhetők el; maga a szolgáltatás nem törlődik.",
+      "noMembers": "Ebben az átjáróban még nincs szolgáltatás. Adjon hozzá egyet az eszközei kiválasztásához.",
+      "createNote": "A szolgáltatások az átjáró mentésekor kerülnek hozzáadásra."
     },
     "secrets": {
       "add": "Titok hozzáadása",
