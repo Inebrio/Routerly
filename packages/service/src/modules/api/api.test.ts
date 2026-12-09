@@ -3422,6 +3422,18 @@ describe('GET /api/usage', () => {
       expect(s.ttftP95Ms).toBe(90)
     })
 
+    it('answer TTFT: median, p95 and samples only over records that measured it (ROUT-1330)', async () => {
+      const rows = [
+        { ...base, id: 'a', outcome: 'success', callType: 'completion', latencyMs: 100, ttftMs: 10, answerTtftMs: 40 },
+        { ...base, id: 'b', outcome: 'success', callType: 'completion', latencyMs: 200, ttftMs: 20, answerTtftMs: 60 },
+        { ...base, id: 'c', outcome: 'success', callType: 'completion', latencyMs: 300, ttftMs: 90 }, // before ROUT-1330: not inferred from ttftMs
+        { ...base, id: 'r', outcome: 'success', callType: 'routing', latencyMs: 100, ttftMs: 5, answerTtftMs: 5 },
+      ]
+      const s = (await get('', rows)).summary
+      expect(s).toMatchObject({ answerTtftSamples: 2, answerTtftMedianMs: 50, answerTtftP95Ms: 60, ttftSamples: 3 })
+      expect((await get('', [])).summary).toMatchObject({ answerTtftMedianMs: 0, answerTtftP95Ms: 0, answerTtftSamples: 0 })
+    })
+
     it('follows the active filters', async () => {
       const s = (await get('outcome=error')).summary
       expect(s.latencyMedianMs).toBe(0) // the only match is a failed call
@@ -3628,6 +3640,29 @@ describe('GET /api/usage/:id', () => {
     expect(body).toMatchObject({ billing: 'subscription', stopReason: 'tool_use', toolCalls: 1 })
     expect(body.quota[0]).toMatchObject({ window: 'unified-5h', used: 25, limit: 100 })
     expect(body.trace[0]).toMatchObject({ message: 'request:received', details: { effort: 'high', maxOutputTokens: 4000 } })
+  })
+
+  it('returns the reasoning fields in the record and in the summary; an old record has none (ROUT-1330)', async () => {
+    setupAdminAuth()
+    const base = { timestamp: new Date().toISOString(), routerId: 'p1', modelId: 'm1', cost: 0.01, outcome: 'success', callType: 'completion', inputTokens: 10, outputTokens: 200, latencyMs: 6000 }
+    const reasoned = { ...base, id: 'r-new', ttftMs: 500, answerTtftMs: 3500, outputChunks: 40, answerChunks: 10, reasoningTokens: 150, reasoningTokensSource: 'estimate' }
+    const old = { ...base, id: 'r-old', ttftMs: 500, outputChunks: 40 }
+    mockReadConfig.mockImplementation(async (t: string) => {
+      if (t === 'users') return [adminUser]
+      if (t === 'roles') return []
+      if (t === 'usage') return [reasoned, old]
+      return []
+    })
+    const app = await buildApp()
+    const get = async (id: string) => JSON.parse((await app.inject({ method: 'GET', url: `/api/usage/${id}`, headers: adminAuthHeaders() })).body)
+    const a = await get('r-new')
+    const b = await get('r-old')
+    await app.close()
+    expect(a).toMatchObject({ answerTtftMs: 3500, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    expect(a.summary.response).toMatchObject({ ttftMs: 500, answerTtftMs: 3500, reasoningMs: 3000, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    expect(b.summary.response).toMatchObject({ answerTtftUnavailable: 'not_measured' })
+    expect(b.summary.response).not.toHaveProperty('reasoningTokens')
+    expect(b).not.toHaveProperty('reasoningTokens')
   })
 
   it('resolves a record by its trace id (T53)', async () => {

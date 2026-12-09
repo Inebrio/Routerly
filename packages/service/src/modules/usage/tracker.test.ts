@@ -188,6 +188,16 @@ describe('trackUsage', () => {
     expect(record.tokensPerSec).toBe(317.1)
   })
 
+  it('writes the reasoning fields only when present, never an invented 0 (ROUT-1330)', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any,
+      inputTokens: 13, outputTokens: 218, latencyMs: 3000, ttftMs: 100, answerTtftMs: 2000, outputChunks: 9, answerChunks: 3, reasoningTokens: 150, reasoningTokensSource: 'estimate', outcome: 'success' })
+    expect(mockAppendUsageRecord.mock.calls[0]![0]).toMatchObject({ answerTtftMs: 2000, answerChunks: 3, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    await trackUsage({ token: undefined, routerId: 'p', model: makeModel() as any, inputTokens: 13, outputTokens: 218, latencyMs: 3000, outcome: 'success' })
+    const plain = mockAppendUsageRecord.mock.calls[1]![0]
+    for (const k of ['answerTtftMs', 'answerChunks', 'reasoningTokens', 'reasoningTokensSource']) expect(plain).not.toHaveProperty(k)
+  })
+
   it('writes neither tokensPerSec nor ttftMs for a non-streamed call (case of 02/12, ROUT-1297)', async () => {
     mockGetTrace.mockReturnValue(null)
     await trackUsage({ token: undefined,

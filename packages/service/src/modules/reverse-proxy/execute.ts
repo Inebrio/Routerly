@@ -32,7 +32,8 @@ AuxiliaryKind,
   OptimizerCallStat,
   ResilienceFault,
 } from '@routerly/shared';
-import { outputTokensPerSec } from '@routerly/shared';
+import { outputTokensPerSec, reasoningTextOf, reasoningUsage } from '@routerly/shared';
+import { isOllamaProvider } from '../provider/ollama-detect.js';
 import { getProviderAdapter } from '../provider/registry.js';
 import { estimateTokens } from '../optimizers/messages.js';
 import { isAllowed, isAllowedForRoutingModel, getLimitUsageSnapshot, getModelLimitStatus } from '../budget/budget.js';
@@ -641,6 +642,16 @@ export async function llmChat(
     const outputCostUsd = rates ? (outputTokens / 1_000_000) * rates.outputPerMillion : undefined;
     const totalCostUsd = calculateCost(inputTokens, outputTokens, model, new Date(t0), cachedTokens, cacheCreationTokens);
     const outcome = chatOutcome(response);
+    // Reasoning tokens (ROUT-1330), same rule as a stream with characters of the returned text as units.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const message = response.choices?.[0]?.message as any;
+    const answerText = typeof message?.content === 'string' ? message.content : '';
+    const providerReasoning = response.usage?.completion_tokens_details?.reasoning_tokens;
+    const reasoning = reasoningUsage({
+      outputTokens, ...(providerReasoning !== undefined ? { providerReasoningTokens: providerReasoning } : {}),
+      reasoningUnits: reasoningTextOf(message).length, answerUnits: answerText.length,
+      zeroWhenAbsent: isOllamaProvider(model.provider), tokensUnknown: response.usage === undefined,
+    });
 
     emit?.({
       panel: res,
@@ -657,6 +668,7 @@ export async function llmChat(
           : { inputTokens, ...cache, outputTokens, inputCostUsd, outputCostUsd, totalCostUsd }),
         // Not streamed: no first token and no generation speed (ROUT-1297).
         latencyMs,
+        ...reasoning,
         inputPerMillion: rates?.inputPerMillion,
         outputPerMillion: rates?.outputPerMillion,
       },
@@ -682,6 +694,7 @@ export async function llmChat(
       ...(response.usage === undefined ? { tokensUnknown: true } : {}),
       ...cache,
       latencyMs,
+      ...reasoning,
       outcome: 'success',
       callType,
       ...(traceId !== undefined ? { traceId } : {}),
@@ -747,9 +760,13 @@ export interface StreamResult {
 export function isOutputChunk(chunk: StreamChunk): boolean {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const delta = (chunk as any)?.choices?.[0]?.delta as any;
-  if (!delta) return false;
+  return !!delta && (isAnswerDelta(delta) || reasoningTextOf(delta) !== '');
+}
+
+/** The part of an output chunk that is the answer: text or a tool call (name or arguments), not reasoning (ROUT-1330). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function isAnswerDelta(delta: any): boolean {
   return (typeof delta.content === 'string' && delta.content !== '')
-    || (typeof delta.thinking === 'string' && delta.thinking !== '')
     || (Array.isArray(delta.tool_calls) && delta.tool_calls.some((t: any) => t?.function?.name || t?.function?.arguments)); // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
@@ -869,13 +886,28 @@ export async function llmStream(
     // First output chunk and output chunk count, for the record's ttft and generation speed (ROUT-1297).
     let firstOutputAt: number | undefined;
     let outputChunks = 0;
-    let reasoningTokens = 0;
+    // A chunk with text or a tool call is an ANSWER chunk even when it also carries reasoning; a chunk with only
+    // reasoning counts as reasoning. Together they are outputChunks (ROUT-1330).
+    let firstAnswerAt: number | undefined;
+    let answerChunks = 0;
+    let reasoningChunks = 0;
+    // completion_tokens_details.reasoning_tokens as the provider reported it; undefined = not reported.
+    let providerReasoningTokens: number | undefined;
     const streamOutcome = new StreamCallOutcome();
 
     function processChunk(chunk: StreamChunk, at: number): void {
       streamOutcome.observe(chunk);
-      if (isOutputChunk(chunk)) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const delta = (chunk as any)?.choices?.[0]?.delta as any;
+      const reasoningText = delta ? reasoningTextOf(delta) : '';
+      if (delta && isAnswerDelta(delta)) {
         outputChunks++;
+        answerChunks++;
+        firstOutputAt ??= at;
+        firstAnswerAt ??= at;
+      } else if (reasoningText !== '') {
+        outputChunks++;
+        reasoningChunks++;
         firstOutputAt ??= at;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -884,14 +916,11 @@ export async function llmStream(
         usageSeen = true;
         inputTokens = u.prompt_tokens ?? inputTokens;
         outputTokens = u.completion_tokens ?? outputTokens;
-        reasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? reasoningTokens;
+        providerReasoningTokens = u.completion_tokens_details?.reasoning_tokens ?? providerReasoningTokens;
         cache = { ...cache, ...readCacheUsage(u) };
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const delta = (chunk as any)?.choices?.[0]?.delta as any;
-      if (delta?.thinking !== undefined) {
-        thinkingAccum += delta.thinking as string;
-      } else if (delta?.content !== undefined && !thinkingEmitted && thinkingAccum) {
+      thinkingAccum += reasoningText;
+      if (typeof delta?.content === 'string' && delta.content !== '' && !thinkingEmitted && thinkingAccum) {
         emit?.({
           panel: res,
           message: 'model:thinking',
@@ -958,8 +987,18 @@ export async function llmStream(
       }
       const outputTtftMs = firstOutputAt !== undefined ? firstOutputAt - t0 : undefined;
       // Reasoning the provider counted but did not stream as thinking came before the first output chunk.
-      const hiddenReasoningTokens = !thinkingAccum && reasoningTokens > 0 ? reasoningTokens : 0;
-      const streamed = outputTtftMs !== undefined ? { ttftMs: outputTtftMs, outputChunks, ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}) } : {};
+      const hiddenReasoningTokens = !thinkingAccum && (providerReasoningTokens ?? 0) > 0 ? providerReasoningTokens! : 0;
+      const streamed = outputTtftMs !== undefined
+        ? {
+            ttftMs: outputTtftMs, outputChunks, answerChunks,
+            ...(firstAnswerAt !== undefined ? { answerTtftMs: firstAnswerAt - t0 } : {}),
+            ...(hiddenReasoningTokens ? { hiddenReasoningTokens } : {}),
+          }
+        : {};
+      // Reasoning tokens (ROUT-1330): a subset of outputTokens, measured on success only.
+      const reasoning = outcome === 'success'
+        ? reasoningUsage({ outputTokens, ...(providerReasoningTokens !== undefined ? { providerReasoningTokens } : {}), reasoningUnits: reasoningChunks, answerUnits: answerChunks, zeroWhenAbsent: isOllamaProvider(model.provider), tokensUnknown })
+        : undefined;
       if (outcome === 'success') {
         const speed = outputTokensPerSec({ outputTokens, latencyMs, ...streamed, tokensUnknown, outcome });
 
@@ -991,6 +1030,7 @@ export async function llmStream(
                 }),
             latencyMs,
             ...streamed,
+            ...reasoning,
             inputPerMillion: rates?.inputPerMillion,
             outputPerMillion: rates?.outputPerMillion,
           },
@@ -1004,7 +1044,7 @@ export async function llmStream(
         startedAt: t0,
         ...toolUsageFlags(request),
         ...callerUsageFields(ctx),
-        routerId, model, inputTokens, outputTokens, latencyMs, ...streamed,
+        routerId, model, inputTokens, outputTokens, latencyMs, ...streamed, ...reasoning,
         ...(tokensUnknown ? { tokensUnknown: true } : {}),
         ...cache,
         outcome,

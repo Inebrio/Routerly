@@ -206,6 +206,69 @@ describe('buildCallSummary: total latency, first token and generation speed (ROU
   });
 });
 
+describe('buildCallSummary: reasoning tokens and answer first token (ROUT-1330)', () => {
+  const streamedIn = te('request:received', { messageCount: 4, stream: true, estimatedInputTokens: 900 }, 'request');
+  const plainIn = te('request:received', { messageCount: 4, stream: false, estimatedInputTokens: 900 }, 'request');
+  const reasoned = (over: Partial<UsageRecord> = {}) => rec({
+    outputTokens: 200, latencyMs: 6000, ttftMs: 500, answerTtftMs: 3500, outputChunks: 40, answerChunks: 10, reasoningTokens: 150, reasoningTokensSource: 'estimate', trace: [streamedIn], ...over,
+  });
+
+  const without = (r: UsageRecord, ...keys: (keyof UsageRecord)[]): UsageRecord => { const c = { ...r }; for (const k of keys) delete c[k]; return c }
+
+  it('reports the reasoning tokens with their source and reasoningMs = answerTtftMs - ttftMs', () => {
+    const r = buildCallSummary(reasoned(), [], models).response;
+    expect(r).toMatchObject({ reasoningTokens: 150, reasoningTokensSource: 'estimate', ttftMs: 500, answerTtftMs: 3500, reasoningMs: 3000 });
+    expect(r.answerTtftUnavailable).toBeUndefined();
+    expect(r.reasoningMsUnavailable).toBeUndefined();
+  });
+
+  it('without reasoning the two first-token times are equal and reasoningMs is a measured 0', () => {
+    const r = buildCallSummary(reasoned({ ttftMs: 500, answerTtftMs: 500, reasoningTokens: 0 }), [], models).response;
+    expect(r).toMatchObject({ reasoningTokens: 0, reasoningTokensSource: 'estimate', answerTtftMs: 500, reasoningMs: 0 });
+  });
+
+  it('a provider that reports reasoning_tokens: source provider', () => {
+    expect(buildCallSummary(reasoned({ reasoningTokensSource: 'provider' }), [], models).response).toMatchObject({ reasoningTokensSource: 'provider' });
+  });
+
+  it('no_output: a failed call or no output token', () => {
+    const r = buildCallSummary(without(reasoned({ outcome: 'error', answerChunks: 0 }), 'answerTtftMs'), [], models).response;
+    expect(r).toMatchObject({ answerTtftUnavailable: 'no_output', reasoningMsUnavailable: 'no_output' });
+    expect(r.answerTtftMs).toBeUndefined();
+    expect(buildCallSummary(without(reasoned({ outputTokens: 0 }), 'answerTtftMs'), [], models).response.answerTtftUnavailable).toBe('no_output');
+  });
+
+  it('not_streamed: the client did not stream, or an old record has ttftMs without outputChunks; reasoning tokens still shown', () => {
+    const ns = buildCallSummary(rec({ outputTokens: 200, reasoningTokens: 120, reasoningTokensSource: 'estimate', trace: [plainIn] }), [], models).response;
+    expect(ns).toMatchObject({ answerTtftUnavailable: 'not_streamed', reasoningMsUnavailable: 'not_streamed', reasoningTokens: 120 });
+    const old = buildCallSummary(rec({ ttftMs: 800, trace: [] }), [], models).response;
+    expect(old.answerTtftUnavailable).toBe('not_streamed');
+  });
+
+  it('no_answer: streamed, only reasoning arrived (answerChunks 0)', () => {
+    const r = buildCallSummary(without(reasoned({ answerChunks: 0 }), 'answerTtftMs'), [], models).response;
+    expect(r).toMatchObject({ answerTtftUnavailable: 'no_answer', reasoningMsUnavailable: 'no_answer', ttftMs: 500 });
+  });
+
+  it('not_measured: a record from before this item (no answerChunks): nothing invented, no 0', () => {
+    const r = buildCallSummary(rec({ outputTokens: 200, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, trace: [streamedIn] }), [], models).response;
+    expect(r).toMatchObject({ answerTtftUnavailable: 'not_measured', reasoningMsUnavailable: 'not_measured' });
+    expect(r).not.toHaveProperty('reasoningTokens');
+    expect(r).not.toHaveProperty('answerTtftMs');
+  });
+
+  it('hidden: the provider did not stream its reasoning, so the answer time is not a reasoning time', () => {
+    const r = buildCallSummary(reasoned({ hiddenReasoningTokens: 80, reasoningTokensSource: 'provider' }), [], models).response;
+    expect(r).toMatchObject({ answerTtftMs: 3500, reasoningMsUnavailable: 'hidden' });
+    expect(r.reasoningMs).toBeUndefined();
+  });
+
+  it("Routerly's own call: not streamed", () => {
+    const own = rec({ id: 'rc', callType: 'routing', purpose: 'llm', trace: [plainIn] });
+    expect(buildCallSummary(own, [own], models).response).toMatchObject({ answerTtftUnavailable: 'not_streamed' });
+  });
+});
+
 describe('buildCallSummary: total cost of the request (ROUT-1297)', () => {
   const sub = (over: Partial<UsageRecord> = {}) => rec({ id: 'c', billing: 'subscription', cost: 0, ...over });
   const routingRec = (id: string, cost: number | null) => rec({ id, callType: 'routing', purpose: 'llm', cost, timestamp: '2026-12-06T09:59:59.000Z' });

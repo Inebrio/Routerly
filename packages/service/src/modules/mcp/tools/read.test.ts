@@ -1142,6 +1142,17 @@ describe('getCallTool (ROUT-1103)', () => {
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response).toMatchObject({ tokensPerSec: null, tokensPerSecUnavailable: 'not_streamed', ttftUnavailable: 'not_streamed' })
   })
 
+  it('the summary carries reasoning tokens, the answer first token and the reasoning time (ROUT-1330)', async () => {
+    const reasoned = { ...call, outputTokens: 200, latencyMs: 6000, ttftMs: 500, answerTtftMs: 3500, outputChunks: 40, answerChunks: 10, reasoningTokens: 150, reasoningTokensSource: 'estimate',
+      trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, stream: true } }] }
+    mockReadUsageRecords.mockResolvedValue([reasoned] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response).toMatchObject({ ttftMs: 500, answerTtftMs: 3500, reasoningMs: 3000, reasoningTokens: 150, reasoningTokensSource: 'estimate' })
+    mockReadUsageRecords.mockResolvedValue([{ ...reasoned, answerTtftMs: undefined, answerChunks: 0, reasoningTokens: undefined, reasoningTokensSource: undefined }] as never)
+    const none = JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.response
+    expect(none).toMatchObject({ answerTtftUnavailable: 'no_answer', reasoningMsUnavailable: 'no_answer' })
+    expect(none).not.toHaveProperty('reasoningTokens')
+  })
+
   it('an experiment call carries the experiment block; names only with experiments:read (ROUT-1304)', async () => {
     const exp = { id: 'e1', name: 'Prompt A vs B', rotation: 'round-robin', createdAt: call.timestamp, variants: [{ id: 'v-a', routerId: 'proj-1', name: 'Arm A' }], tokens: [] }
     mockReadConfig.mockImplementation(async (key: string) => (key === 'experiments' ? [exp] : []) as never)

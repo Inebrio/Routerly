@@ -31,7 +31,17 @@ const copy = <T>(v: T): T => (v === undefined ? v : structuredClone(v));
 const isBlank = (v: unknown): boolean => v === undefined || v === null || v === '' || v === 0;
 
 /** Delta fields that are one text split into pieces. */
-const TEXT_FIELDS = new Set(['content', 'thinking', 'reasoning_content', 'reasoning', 'refusal']);
+/** Delta/message fields that carry reasoning text: `thinking` (Ollama native, Anthropic-shaped), `reasoning` (Ollama /v1), `reasoning_content` (DeepSeek and compatibles). The one list every reader uses (ROUT-1330). */
+export const REASONING_FIELDS = ['thinking', 'reasoning', 'reasoning_content'] as const;
+const TEXT_FIELDS = new Set<string>(['content', 'refusal', ...REASONING_FIELDS]);
+
+/** The reasoning text of a delta or message, whichever field carries it; '' when none. */
+export function reasoningTextOf(part: unknown): string {
+  if (!isObj(part)) return '';
+  let text = '';
+  for (const f of REASONING_FIELDS) if (typeof part[f] === 'string') text += part[f] as string;
+  return text;
+}
 
 interface ToolCallState { id?: unknown; type?: unknown; fn: Obj; extra: Obj }
 
