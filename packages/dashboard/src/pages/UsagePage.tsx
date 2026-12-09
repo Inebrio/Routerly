@@ -21,7 +21,8 @@ import { useFilterState } from '../hooks/useFilterState';
 import { tokenLabel } from '../utils/tokenLabel';
 import { useProviderLabels } from '../hooks/useProviderLabels';
 import { isCaptureMode } from '../utils/captureMode';
-import { formatUsd4, formatCallCost } from '../utils/traceUtils';
+import { formatUsd4 } from '../utils/traceUtils';
+import { CostValue } from '../components/CostValue';
 
 type ModelSortKey = 'rank' | 'model' | 'provider' | 'calls' | 'errors' | 'successRate'
   | 'avgLatency' | 'p95Latency' | 'inputTokens' | 'outputTokens' | 'costPer1k' | 'cost';
@@ -358,8 +359,9 @@ export function UsagePage() {
     const entries = Object.entries(stats.byModel).map(([modelId, v]) => {
       const totalTok = (v.inputTokens ?? 0) + (v.outputTokens ?? 0);
       const successRate = v.calls > 0 ? v.success / v.calls : 0;
+      // A subscription call has no per-use price: a cost per 1k over a part of the calls would be false, so no figure and no cost/performance star.
       // A cost over all calls divided by tokens of only the measured ones would overstate the price: no figure when some counts are unknown.
-      const costPer1k = totalTok > 0 && !v.unknownTokenCalls && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
+      const costPer1k = totalTok > 0 && !v.unknownTokenCalls && !v.subscriptionCalls && v.cost != null ? (v.cost * 1000) / totalTok : Infinity;
       // metric: lower is better; Infinity for zero-success or zero-token models
       const metric = successRate > 0 && totalTok > 0 ? costPer1k / successRate : Infinity;
       // ponytail: authoritative source first; split fallback only for slash-ids
@@ -403,6 +405,8 @@ export function UsagePage() {
       // missing/Infinity values always sink to bottom regardless of direction
       const sentinel = (v: number) => v === Infinity || isNaN(v) ? Infinity : v;
       const strOrLast = (s: string) => s;
+      // A cost that is not known, or is a subscription (not a per-use price), is never first: it sinks like a missing value.
+      const costKey = (r: typeof a) => r.v.cost == null || r.v.subscriptionOnly ? Infinity : r.v.cost;
       let cmp = 0;
       switch (modelSortKey) {
         case 'rank':         cmp = sentinel(a.rank) - sentinel(b.rank); break;
@@ -416,17 +420,19 @@ export function UsagePage() {
         case 'inputTokens':  cmp = a.v.inputTokens - b.v.inputTokens; break;
         case 'outputTokens': cmp = a.v.outputTokens - b.v.outputTokens; break;
         case 'costPer1k':    cmp = sentinel(a.costPer1k) - sentinel(b.costPer1k); break;
-        case 'cost':         cmp = sentinel(a.v.cost ?? Infinity) - sentinel(b.v.cost ?? Infinity); break;
+        case 'cost':         cmp = costKey(a) - costKey(b); break;
       }
       // For numeric sentinels: Infinity rows always sink to bottom
       if (modelSortKey !== 'model' && modelSortKey !== 'provider') {
         const aInf = sentinel(
           modelSortKey === 'rank' ? a.rank :
-          modelSortKey === 'costPer1k' ? a.costPer1k : 0
+          modelSortKey === 'costPer1k' ? a.costPer1k :
+          modelSortKey === 'cost' ? costKey(a) : 0
         ) === Infinity;
         const bInf = sentinel(
           modelSortKey === 'rank' ? b.rank :
-          modelSortKey === 'costPer1k' ? b.costPer1k : 0
+          modelSortKey === 'costPer1k' ? b.costPer1k :
+          modelSortKey === 'cost' ? costKey(b) : 0
         ) === Infinity;
         if (aInf && bInf) return 0;
         if (aInf) return 1;
@@ -698,7 +704,7 @@ export function UsagePage() {
             <div className="stats-grid" style={{ marginBottom: 24 }}>
               {/* Same reading as the Overview: what routing saved belongs to the
                   number it changed, not to a card of its own (T201/T209). */}
-              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
+              <CostCard totalCost={stats.summary.totalCost} unpricedCalls={stats.summary.unpricedCalls ?? 0} unknownTokenCalls={stats.summary.unknownTokenCalls ?? 0} subscriptionCalls={stats.summary.subscriptionCalls ?? 0} subscriptionOnly={stats.summary.subscriptionOnly ?? false} {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <TokensCard inputTokens={tokenTotals.input} outputTokens={tokenTotals.output} cache={tokenTotals.cache} unknownCalls={tokenTotals.unknownCalls}
                 {...(savingsStats?.savings ? { savings: savingsStats.savings } : {})} />
               <div className="stat-card">
@@ -712,7 +718,7 @@ export function UsagePage() {
                   {t('usage.page.stats.completionCalls')}
                 </div>
                 <div className="stat-value">{stats.summary.completionCalls ?? stats.summary.totalCalls}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{formatUsd4(stats.summary.completionCost)}</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.completionCost ?? null} subscriptionCalls={stats.summary.completionSubscriptionCalls} subscriptionOnly={stats.summary.completionSubscriptionOnly} format={formatUsd4} /></div>
               </div>
               <div className="stat-card" style={{ cursor: 'pointer', outline: callTypeFilter === 'routing' ? '2px solid var(--accent)' : 'none', outlineOffset: 2 }}
                 onClick={() => setCallTypeFilter(f => f === 'routing' ? 'all' : 'routing')}>
@@ -721,7 +727,7 @@ export function UsagePage() {
                   {t('usage.page.stats.routerCalls')}
                 </div>
                 <div className="stat-value">{stats.summary.routingCalls ?? 0}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{formatUsd4(stats.summary.routingCost)}</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.routingCost ?? null} subscriptionCalls={stats.summary.routingSubscriptionCalls} subscriptionOnly={stats.summary.routingSubscriptionOnly} format={formatUsd4} /></div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2, maxWidth: 220 }}>{t('usage.page.stats.routerCallsHint')}</div>
               </div>
               {(stats.summary.guardrailCalls ?? 0) > 0 && (
@@ -731,7 +737,7 @@ export function UsagePage() {
                     {t('usage.page.stats.guardrailCalls')}
                   </div>
                   <div className="stat-value">{stats.summary.guardrailCalls}</div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}>{formatUsd4(stats.summary.guardrailCost)}</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 2 }}><CostValue usd={stats.summary.guardrailCost ?? null} subscriptionCalls={stats.summary.guardrailSubscriptionCalls} subscriptionOnly={stats.summary.guardrailSubscriptionOnly} format={formatUsd4} /></div>
                 </div>
               )}
               {(stats.summary.blockedCalls ?? 0) > 0 && (
@@ -858,9 +864,9 @@ export function UsagePage() {
                             <td style={{ textAlign: 'right' }}>{modelTokens(v.inputTokens, v)}</td>
                             <td style={{ textAlign: 'right' }}>{modelTokens(v.outputTokens, v)}</td>
                             <td style={{ textAlign: 'right' }} className="mono">
-                              {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }}>—</span>}
+                              {Number.isFinite(costPer1k) ? fmtCost(costPer1k) : <span style={{ color: 'var(--text-muted)' }} title={v.subscriptionCalls ? t('common.cost.subscriptionHint') : undefined}>—</span>}
                             </td>
-                            <td style={{ textAlign: 'right' }} className="mono">{formatCallCost(v.cost)}</td>
+                            <td style={{ textAlign: 'right' }} className="mono"><CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} /></td>
                           </tr>
                         );
                       })}

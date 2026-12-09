@@ -4,7 +4,7 @@ import { ShieldOff } from 'lucide-react';
 import type { TimelineGroup } from '@routerly/shared';
 import { getTimelineGroup, type ApiError } from '../api';
 import { useAuth } from '../AuthContext';
-import { formatCallCost } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 import { Drawer } from './Drawer';
 import { StatCard, TokensCard } from './savings';
 import { EventRow } from './CallsList';
@@ -66,7 +66,7 @@ function RequestRecap({ group: g }: { group: TimelineGroup }) {
           <StatCard testId="request-calls" label={t('usage.page.table.calls')} value={s.calls.toLocaleString()}
             sub={t('timeline.request.callsSub', { succeeded: s.succeeded, failed: s.failed, blocked: s.blocked })} />
           <TokensCard inputTokens={s.tokens.inputTokens} outputTokens={s.tokens.outputTokens} cachedTokens={s.tokens.cachedInputTokens} unknownCalls={s.tokens.unknownTokenCalls} />
-          <StatCard testId="request-cost" label={t('timeline.list.cost')} value={formatCallCost(g.cost)}
+          <StatCard testId="request-cost" label={t('timeline.list.cost')} value={<CostValue usd={g.cost} subscriptionCalls={g.subscriptionCalls} subscriptionOnly={g.subscriptionOnly} />}
             sub={s.unpricedCalls > 0 ? t('timeline.request.unpriced', { count: s.unpricedCalls }) : t('timeline.request.costSub')} />
           <StatCard testId="request-duration" label={t('timeline.request.duration')} value={`${g.durationMs.toLocaleString()} ms`}
             sub={t('timeline.request.durationSub')} />

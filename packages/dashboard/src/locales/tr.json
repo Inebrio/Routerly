@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Bu adres yalnızca yerel ağınızda çalışır ve claude.ai uzak bağlayıcıları ona ulaşamaz. Bir yöneticiden genel URL'yi belirlemesini ($t(settings.title) › $t(settings.tabs.general)) veya bir tünel kullanmasını isteyin.",
       "insecureNotice": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. https ile bir <settingsLink>genel URL</settingsLink> belirleyin ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Bu adres düz HTTP kullanır, bu yüzden belirteç açık metin olarak iletilir. Bir yöneticiden https ile bir genel URL belirlemesini isteyin ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Aboneliğe dahil",
+      "subscriptionHint": "Abonelik çağrıları kullanıma göre ücretlendirilmez: planın sabit bir ücreti vardır.",
+      "plusSubscription": "+ abonelik",
+      "subscriptionCalls": "{{count}} çağrı aboneliğe dahil",
+      "subscriptionCalls_other": "{{count}} çağrı aboneliğe dahil"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Araç kullanımı sırasında aynı model",
         "keepModelInToolLoopHint": "Bir görevin araç adımları tüm protokollerde tek modelde kalır ve istem önbelleği korunur. Kapalı: her adım yeniden yönlendirilir.",
         "keepModelInToolLoopToggle": "Görevin her araç adımında aynı modeli kullan",
+        "reasoningOutput": "İstemciye gösterilen akıl yürütme",
+        "reasoningOutputHint": "Akıl yürüten modeller akıl yürütmeyi yanıttan ayrı gönderir. İstemcinin onu nasıl alacağını seçin. usage her zaman izin sakladığını gösterir.",
+        "reasoningOutputChoice": {
+          "provider": "Sağlayıcının gönderdiği gibi",
+          "standard": "Standart alan",
+          "hide": "İstemciden gizle"
+        },
         "auxiliaryRequests": "AI yönlendirmesi olmadan yardımcı istekler",
         "auxiliaryRequestsHint": "Bir kodlama istemcisinin işin yanında gönderdiği başlıklar, özetler ve komut denetimleri, bir model karar vermeden burada seçilen modele gider. Kapalı: her istek gibi yönlendirilirler.",
         "auxiliaryRequestsToggle": "Bunları AI yönlendirmesi olmadan sun",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Boş bırakılırsa fiyat izlenmez: çağrılarının fiyatı olmaz.",
         "untracked": "Fiyat izlenmiyor",
         "untrackedHint": "Yayımlanmış fiyatı olmayan sanal modeller için (örneğin OmniRoute takma adları). Ücretsiz (0) ile aynı şey değildir.",
-        "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder."
+        "untrackedLimits": "Bu modele yapılan çağrıların fiyatı yoktur ve maliyet sınırlarına sayılmaz. Token ve istek sınırları geçerli olmaya devam eder.",
+        "subscriptionHint": "0'dan farklı bir fiyat, çağrıların maliyet limitlerinde ve sıralamada sayılmasını sağlar."
       },
       "tiers": {
         "title": "Gelişmiş — Fiyatlandırma katmanları",
@@ -4425,6 +4440,7 @@
         "request": "İstek: istemcinin ne istediği",
         "decision": "Router kararı: hangi model ve neden",
         "provider": "Provider çağrısı: nasıl yanıtladığı",
+        "reasoning": "Akıl yürütme: model yanıta nasıl ulaştı",
         "optimizations": "Optimizasyonlar: Routerly'nin istekte neyi değiştirdiği",
         "cost": "Maliyet: ne kadar tuttuğu",
         "technical": "Teknik veriler",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "İsteğin gelmesinden yanıtın bitimine kadar: routing, optimizers, compactor ve provider.",
         "requestTotal": "İstek toplamı",
         "requestTotalHint": "İsteğin her çağrısı: servis edilen çağrı, başarısız denemeler, routing, compaction ve guardrail. Abonelik dolar değil, kota ekler.",
-        "callCost": "Bu çağrının maliyeti",
-        "subscriptionPlus": "{{amount}} artı abonelik kotası"
+        "callCost": "Bu çağrının maliyeti"
       },
       "request": {
         "stream": "Akış"
@@ -4463,6 +4478,10 @@
           "profile": "profil tarafından belirlendi"
         }
       },
+      "reasoning": {
+        "notStored": "Model akıl yürüttü ({{tokens}} token). Bu router içerikleri kaydetmediği için metin saklanmadı: router'ın gelişmiş ayarlarında «İz içeriği»ni açın.",
+        "hint": "Modelin izde saklanan akıl yürütmesi. Yanıtın parçası değildir."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokenlar",
@@ -4480,7 +4499,6 @@
         "none": "Bu istekte optimizasyon yok."
       },
       "cost": {
-        "subscription": "Abonelik",
         "call": "Model çağrısı",
         "routing": "Routing çağrıları ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Geçit açık",
       "exposureDesc": "Bu geçidin sunacağı araçları seçin. Sadece sunucuda etkin olan araçlar seçilebilir; sunucu daha sonra bir aracı kapatırsa o araç geçitten kaybolur.",
       "noServers": "Henüz bağlı sunucu yok.",
-      "toolOff": "sunucuda kapalı"
+      "toolOff": "sunucuda kapalı",
+      "addServer": "Hizmet ekle",
+      "pickServer": "Bir hizmet seçin",
+      "allAdded": "Tüm hizmetler eklendi",
+      "removeServer": "Çıkar",
+      "confirmRemove": "{{name}} bu ağ geçidinden çıkarılsın mı? Araçları artık burada sunulmaz; hizmetin kendisi silinmez.",
+      "noMembers": "Bu ağ geçidinde henüz hizmet yok. Araçlarını seçmek için bir tane ekleyin.",
+      "createNote": "Hizmetler, ağ geçidini kaydettiğinizde ona eklenir."
     },
     "secrets": {
       "add": "Gizli anahtar ekle",

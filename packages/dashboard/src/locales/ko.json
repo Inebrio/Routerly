@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "이 주소는 로컬 네트워크에서만 작동하며 claude.ai 원격 커넥터는 접근할 수 없습니다. 관리자에게 공개 URL 지정($t(settings.title) › $t(settings.tabs.general)) 또는 터널 사용을 요청하세요.",
       "insecureNotice": "이 주소는 일반 HTTP를 사용하므로 토큰이 평문으로 전송됩니다. https <settingsLink>공개 URL</settingsLink>을 지정하세요($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "이 주소는 일반 HTTP를 사용하므로 토큰이 평문으로 전송됩니다. 관리자에게 https 공개 URL 지정을 요청하세요($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "구독에 포함됨",
+      "subscriptionHint": "구독 호출은 사용량에 따라 청구되지 않습니다. 요금제는 정액입니다.",
+      "plusSubscription": "+ 구독",
+      "subscriptionCalls": "호출 {{count}}건이 구독에 포함됨",
+      "subscriptionCalls_other": "호출 {{count}}건이 구독에 포함됨"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "툴 사용 중 동일한 모델 유지",
         "keepModelInToolLoopHint": "작업의 툴 단계는 모든 프로토콜에서 하나의 모델에 유지되어 프롬프트 캐시가 보존됩니다. 끔: 각 단계를 다시 라우팅합니다.",
         "keepModelInToolLoopToggle": "작업의 모든 툴 단계에서 동일한 모델 유지",
+        "reasoningOutput": "클라이언트에 표시되는 추론",
+        "reasoningOutputHint": "추론하는 모델은 답변과 별도로 추론을 보냅니다. 클라이언트가 이를 받는 방식을 선택하세요. usage에는 트레이스가 보관한 내용이 항상 표시됩니다.",
+        "reasoningOutputChoice": {
+          "provider": "공급자가 보내는 그대로",
+          "standard": "표준 필드",
+          "hide": "클라이언트에 숨기기"
+        },
         "auxiliaryRequests": "AI 라우팅 없는 보조 요청",
         "auxiliaryRequestsHint": "코딩 클라이언트가 작업과 함께 보내는 제목, 요약, 명령 검사는 모델의 판단 없이 여기서 선택한 모델로 갑니다. 끄면: 다른 요청처럼 라우팅됩니다.",
         "auxiliaryRequestsToggle": "AI 라우팅 없이 처리",
@@ -3284,7 +3298,8 @@
         "decisionHint": "비워 두면 가격을 추적하지 않으며 호출에 가격이 매겨지지 않습니다.",
         "untracked": "가격 추적 안 함",
         "untrackedHint": "공개된 가격이 없는 가상 모델(예: OmniRoute 별칭)용입니다. 무료(0)와는 다릅니다.",
-        "untrackedLimits": "이 모델에 대한 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 토큰 및 요청 한도는 계속 적용됩니다."
+        "untrackedLimits": "이 모델에 대한 호출에는 가격이 매겨지지 않으며 비용 한도에 포함되지 않습니다. 토큰 및 요청 한도는 계속 적용됩니다.",
+        "subscriptionHint": "0이 아닌 가격을 입력하면 호출이 비용 한도와 순위에 반영됩니다."
       },
       "tiers": {
         "title": "고급 — 가격 책정 계층",
@@ -4425,6 +4440,7 @@
         "request": "요청: 클라이언트가 요청한 내용",
         "decision": "라우터 결정: 어떤 모델을 선택했는지와 이유",
         "provider": "프로바이더 호출: 어떻게 응답했는지",
+        "reasoning": "추론: 모델이 답에 이른 과정",
         "optimizations": "최적화: Routerly가 요청에서 변경한 내용",
         "cost": "비용: 얼마가 들었는지",
         "technical": "기술 데이터",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "요청 도착부터 응답 종료까지: 라우팅, 옵티마이저, 컴팩터 및 프로바이더.",
         "requestTotal": "요청 총합",
         "requestTotalHint": "요청의 모든 호출: 처리된 호출, 실패한 시도, 라우팅, 컴팩터 및 가드레일. 구독은 금액이 아니라 쿼터를 추가합니다.",
-        "callCost": "이 호출의 비용",
-        "subscriptionPlus": "{{amount}} + 구독 할당량"
+        "callCost": "이 호출의 비용"
       },
       "request": {
         "stream": "스트리밍"
@@ -4463,6 +4478,10 @@
           "profile": "프로필에서 설정"
         }
       },
+      "reasoning": {
+        "notStored": "모델이 추론했습니다({{tokens}} 토큰). 이 router는 내용을 기록하지 않으므로 텍스트가 저장되지 않았습니다. router 고급 설정에서 «트레이스 내용»을 켜세요.",
+        "hint": "트레이스에 보관된 모델의 추론입니다. 답변에는 포함되지 않습니다."
+      },
       "provider": {
         "name": "프로바이더",
         "tokens": "토큰",
@@ -4480,7 +4499,6 @@
         "none": "이 요청에는 최적화가 적용되지 않음"
       },
       "cost": {
-        "subscription": "구독",
         "call": "모델 호출",
         "routing": "라우팅 호출 ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "게이트웨이 활성화",
       "exposureDesc": "이 게이트웨이가 제공할 도구를 선택하세요. 서버에서 켜진 도구만 선택할 수 있으며, 서버가 나중에 도구를 끄면 게이트웨이에서 사라집니다.",
       "noServers": "연결된 서버가 아직 없습니다.",
-      "toolOff": "서버에서 꺼짐"
+      "toolOff": "서버에서 꺼짐",
+      "addServer": "서비스 추가",
+      "pickServer": "서비스 선택",
+      "allAdded": "모든 서비스가 추가되었습니다",
+      "removeServer": "제외",
+      "confirmRemove": "{{name}}을(를) 이 게이트웨이에서 제외할까요? 해당 도구는 더 이상 여기서 제공되지 않으며, 서비스 자체는 삭제되지 않습니다.",
+      "noMembers": "이 게이트웨이에는 아직 서비스가 없습니다. 도구를 고르려면 서비스를 추가하세요.",
+      "createNote": "서비스는 게이트웨이를 저장할 때 추가됩니다."
     },
     "secrets": {
       "add": "시크릿 추가",

@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Această adresă funcționează doar în rețeaua dvs. locală, iar conectorii la distanță ai claude.ai nu pot ajunge la ea. Cereți unui administrator să seteze URL-ul public ($t(settings.title) › $t(settings.tabs.general)) sau să folosească un tunel.",
       "insecureNotice": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Setați un <settingsLink>URL public</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Această adresă folosește HTTP simplu, deci tokenul circulă necriptat. Cereți unui administrator să seteze un URL public https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inclus în abonament",
+      "subscriptionHint": "Apelurile dintr-un abonament nu se taxează la consum: planul are un tarif fix.",
+      "plusSubscription": "+ abonament",
+      "subscriptionCalls": "{{count}} apel inclus în abonament",
+      "subscriptionCalls_other": "{{count}} apeluri incluse în abonament"
     }
   },
   "profile": {
@@ -2270,6 +2277,13 @@
         "keepModelInToolLoop": "Același model în timpul utilizării instrumentelor",
         "keepModelInToolLoopHint": "Pașii cu instrumente ai unei sarcini rămân pe un singur model, pe toate protocoalele, păstrând memoria cache a promptului. Oprit: fiecare pas este rutat din nou.",
         "keepModelInToolLoopToggle": "Păstrează același model pentru fiecare pas cu instrumente al unei sarcini",
+        "reasoningOutput": "Raționamentul afișat clientului",
+        "reasoningOutputHint": "Modelele care raționează trimit raționamentul separat de răspuns. Alegeți cum îl primește clientul. usage arată mereu ce a păstrat urma.",
+        "reasoningOutputChoice": {
+          "provider": "Așa cum îl trimite furnizorul",
+          "standard": "Câmp standard",
+          "hide": "Ascunde față de client"
+        },
         "auxiliaryRequests": "Cereri accesorii fără rutare IA",
         "auxiliaryRequestsHint": "Titlurile, rezumatele și verificările de comenzi pe care un client de programare le trimite lângă lucru merg la modelul ales aici, fără ca un model să decidă. Dezactivat: sunt rutate ca orice cerere.",
         "auxiliaryRequestsToggle": "Servește-le fără rutare IA",
@@ -3285,7 +3299,8 @@
         "decisionHint": "Lăsate goale, prețul nu este urmărit: apelurile sale nu au preț.",
         "untracked": "Preț neurmărit",
         "untrackedHint": "Pentru modele virtuale fără preț publicat (de exemplu aliasurile OmniRoute). Nu înseamnă același lucru cu gratuit (0).",
-        "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare."
+        "untrackedLimits": "Apelurile către acest model nu au preț și nu se numără în limitele de cost. Limitele de tokeni și de cereri se aplică în continuare.",
+        "subscriptionHint": "Un preț diferit de 0 face ca apelurile să conteze în limitele de cost și în clasament."
       },
       "tiers": {
         "title": "Avansat — niveluri de prețuri",
@@ -4426,6 +4441,7 @@
         "request": "Cerere: ce a cerut clientul",
         "decision": "Decizia routerului: ce model și de ce",
         "provider": "Apel provider: cum a răspuns",
+        "reasoning": "Raționament: cum a ajuns modelul la răspuns",
         "optimizations": "Optimizări: ce a modificat Routerly în cerere",
         "cost": "Cost: cât a costat",
         "technical": "Date tehnice",
@@ -4441,8 +4457,7 @@
         "totalLatencyHint": "De la sosirea cererii până la sfârșitul răspunsului: rutare, optimizatori, compactor și provider.",
         "requestTotal": "Total cerere",
         "requestTotalHint": "Fiecare apel al cererii: apelul servit, încercările eșuate, rutarea, compactarea și guardrail. Un abonament adaugă cotă, nu dolari.",
-        "callCost": "Costul acestui apel",
-        "subscriptionPlus": "{{amount}} plus cota abonamentului"
+        "callCost": "Costul acestui apel"
       },
       "request": {
         "stream": "Streaming"
@@ -4464,6 +4479,10 @@
           "profile": "stabilit de profil"
         }
       },
+      "reasoning": {
+        "notStored": "Modelul a raționat ({{tokens}} tokeni). Textul nu este păstrat pentru că acest router nu înregistrează conținutul: activați «Conținutul urmei» în setările avansate ale routerului.",
+        "hint": "Raționamentul modelului, păstrat în urmă. Nu face parte din răspuns."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokeni",
@@ -4481,7 +4500,6 @@
         "none": "Nicio optimizare pentru această cerere."
       },
       "cost": {
-        "subscription": "Abonament",
         "call": "Apel model",
         "routing": "Apeluri de rutare ({{count}})",
         "partial": {
@@ -5690,7 +5708,14 @@
       "enabled": "Gateway activ",
       "exposureDesc": "Alege instrumentele pe care le oferă acest gateway. Pot fi alese doar instrumentele activate pe serverul lor; un instrument dezactivat ulterior pe server dispare din gateway.",
       "noServers": "Nu există servere conectate încă.",
-      "toolOff": "dezactivat pe server"
+      "toolOff": "dezactivat pe server",
+      "addServer": "Adaugă serviciu",
+      "pickServer": "Alege un serviciu",
+      "allAdded": "Toate serviciile sunt adăugate",
+      "removeServer": "Elimină",
+      "confirmRemove": "Elimini {{name}} din acest gateway? Instrumentele sale nu vor mai fi oferite aici; serviciul în sine nu este șters.",
+      "noMembers": "Acest gateway nu are încă servicii. Adaugă unul pentru a-i alege instrumentele.",
+      "createNote": "Serviciile sunt adăugate la gateway când îl salvezi."
     },
     "secrets": {
       "add": "Adaugă secret",

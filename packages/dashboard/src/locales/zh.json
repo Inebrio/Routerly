@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "此地址仅在你的局域网内有效，claude.ai 的远程连接器无法访问它。请让管理员填写公共URL（$t(settings.title) › $t(settings.tabs.general)）或使用隧道。",
       "insecureNotice": "此地址使用未加密的 HTTP，令牌会以明文传输。请填写 https 的<settingsLink>公共URL</settingsLink>（$t(settings.title) › $t(settings.tabs.general)）。",
       "insecureNoticeNoAccess": "此地址使用未加密的 HTTP，令牌会以明文传输。请让管理员填写 https 的公共URL（$t(settings.title) › $t(settings.tabs.general)）。"
+    },
+    "cost": {
+      "subscription": "已包含在订阅中",
+      "subscriptionHint": "订阅内的调用不按用量计费：套餐为固定费用。",
+      "plusSubscription": "+ 订阅",
+      "subscriptionCalls": "{{count}} 次调用已包含在订阅中",
+      "subscriptionCalls_other": "{{count}} 次调用已包含在订阅中"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "工具使用期间使用相同模型",
         "keepModelInToolLoopHint": "同一任务的工具步骤在所有协议上都固定使用一个模型，从而保留其提示缓存。关闭：每个步骤都重新路由。",
         "keepModelInToolLoopToggle": "任务的每个工具步骤都使用同一模型",
+        "reasoningOutput": "向客户端显示的推理",
+        "reasoningOutputHint": "会推理的模型会把推理与回答分开发送。选择客户端如何接收。usage 始终显示追踪所保留的内容。",
+        "reasoningOutputChoice": {
+          "provider": "按提供商发送的原样",
+          "standard": "标准字段",
+          "hide": "对客户端隐藏"
+        },
         "auxiliaryRequests": "不经 AI 路由的辅助请求",
         "auxiliaryRequestsHint": "编程客户端在工作之外发送的标题、摘要和命令检查会交给这里选择的模型，不由任何模型决定。关闭：它们像任何请求一样被路由。",
         "auxiliaryRequestsToggle": "不经 AI 路由处理它们",
@@ -3284,7 +3298,8 @@
         "decisionHint": "留空时不追踪价格:其调用不计价。",
         "untracked": "不追踪价格",
         "untrackedHint": "适用于没有公开价格的虚拟模型(例如 OmniRoute 别名)。与免费(0)不同。",
-        "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。"
+        "untrackedLimits": "对该模型的调用不计价,也不计入成本限额。令牌和请求限额仍然适用。",
+        "subscriptionHint": "设置非 0 的价格后，调用会计入成本限额和排名。"
       },
       "tiers": {
         "title": "高级 - 定价等级",
@@ -4425,6 +4440,7 @@
         "request": "请求：客户端的要求",
         "decision": "路由器决定：选择哪个模型及原因",
         "provider": "提供者调用：它如何回应",
+        "reasoning": "推理：模型如何得出答案",
         "optimizations": "优化：Routerly 在请求中做了什么修改",
         "cost": "成本：费用明细",
         "technical": "技术数据",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "从请求到达到回答结束：路由、优化器、压缩器和提供者。",
         "requestTotal": "请求总计",
         "requestTotalHint": "每次请求的所有调用：已服务的调用、失败尝试、路由、压缩和 guardrail。订阅增加配额，而不是美元。",
-        "callCost": "此调用的费用",
-        "subscriptionPlus": "{{amount}} 加订阅配额"
+        "callCost": "此调用的费用"
       },
       "request": {
         "stream": "流式"
@@ -4463,6 +4478,10 @@
           "profile": "由配置文件设定"
         }
       },
+      "reasoning": {
+        "notStored": "模型进行了推理（{{tokens}} 个 token）。由于此 router 不记录内容，文本未保存：请在 router 的高级设置中开启“追踪内容”。",
+        "hint": "追踪中保留的模型推理，不属于回答的一部分。"
+      },
       "provider": {
         "name": "提供者",
         "tokens": "tokens",
@@ -4480,7 +4499,6 @@
         "none": "此请求未做任何优化。"
       },
       "cost": {
-        "subscription": "订阅",
         "call": "模型调用",
         "routing": "路由调用（{{count}}）",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "启用网关",
       "exposureDesc": "选择此网关提供的工具。只有在其服务器上已启用的工具才能被选择；如果服务器随后关闭某个工具，该工具会从网关中消失。",
       "noServers": "尚无已连接的服务器。",
-      "toolOff": "在服务器端已关闭"
+      "toolOff": "在服务器端已关闭",
+      "addServer": "添加服务",
+      "pickServer": "选择服务",
+      "allAdded": "已添加所有服务",
+      "removeServer": "移除",
+      "confirmRemove": "要从此网关移除 {{name}} 吗？其工具将不再在此提供；服务本身不会被删除。",
+      "noMembers": "此网关还没有服务。添加一个以选择其工具。",
+      "createNote": "保存网关时才会添加这些服务。"
     },
     "secrets": {
       "add": "添加密钥",

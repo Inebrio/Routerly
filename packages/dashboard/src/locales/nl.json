@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Dit adres werkt alleen in je lokale netwerk en externe connectors van claude.ai kunnen het niet bereiken. Vraag een beheerder de openbare URL in te stellen ($t(settings.title) › $t(settings.tabs.general)) of een tunnel te gebruiken.",
       "insecureNotice": "Dit adres gebruikt gewoon HTTP, dus het token gaat onversleuteld over het netwerk. Stel een https-<settingsLink>openbare URL</settingsLink> in ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Dit adres gebruikt gewoon HTTP, dus het token gaat onversleuteld over het netwerk. Vraag een beheerder een openbare https-URL in te stellen ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inbegrepen in het abonnement",
+      "subscriptionHint": "Aanroepen binnen een abonnement worden niet per gebruik gefactureerd: het plan heeft een vast tarief.",
+      "plusSubscription": "+ abonnement",
+      "subscriptionCalls": "{{count}} aanroep inbegrepen in het abonnement",
+      "subscriptionCalls_other": "{{count}} aanroepen inbegrepen in het abonnement"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Zelfde model tijdens toolgebruik",
         "keepModelInToolLoopHint": "Toolstappen van een taak blijven in alle protocollen bij één model, zodat de promptcache behouden blijft. Uit: elke stap wordt opnieuw gerouteerd.",
         "keepModelInToolLoopToggle": "Hetzelfde model gebruiken voor elke toolstap van een taak",
+        "reasoningOutput": "Redenering getoond aan de client",
+        "reasoningOutputHint": "Modellen die redeneren sturen hun redenering los van het antwoord. Kies hoe een client die ontvangt. usage toont altijd wat de trace heeft bewaard.",
+        "reasoningOutputChoice": {
+          "provider": "Zoals de provider het stuurt",
+          "standard": "Standaardveld",
+          "hide": "Verbergen voor de client"
+        },
         "auxiliaryRequests": "Bijkomende verzoeken zonder AI-routering",
         "auxiliaryRequestsHint": "Titels, samenvattingen en commandocontroles die een programmeerclient naast het werk stuurt, gaan naar het hier gekozen model, zonder dat een model beslist. Uit: ze worden gerouteerd zoals elk verzoek.",
         "auxiliaryRequestsToggle": "Ze bedienen zonder AI-routering",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Leeg gelaten wordt de prijs niet bijgehouden: de aanroepen krijgen geen prijs.",
         "untracked": "Prijs niet bijgehouden",
         "untrackedHint": "Voor virtuele modellen zonder gepubliceerde prijs (bijvoorbeeld de OmniRoute-aliassen). Niet hetzelfde als gratis (0).",
-        "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden."
+        "untrackedLimits": "Aanroepen van dit model krijgen geen prijs en tellen niet mee in kostenlimieten. Token- en verzoeklimieten blijven gelden.",
+        "subscriptionHint": "Een andere prijs dan 0 laat de aanroepen meetellen in kostenlimieten en ranking."
       },
       "tiers": {
         "title": "Geavanceerd - prijstrappen",
@@ -4425,6 +4440,7 @@
         "request": "Verzoek: wat de client vroeg",
         "decision": "Beslissing van de router: welk model en waarom",
         "provider": "Aanroep van de provider: hoe die antwoordde",
+        "reasoning": "Redenering: hoe het model tot het antwoord kwam",
         "optimizations": "Optimalisaties: wat Routerly in het verzoek wijzigde",
         "cost": "Kosten: wat het kostte",
         "technical": "Technische gegevens",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Vanaf aankomst van het verzoek tot het einde van het antwoord: routing, optimizers, compactor en provider.",
         "requestTotal": "Totaal van het verzoek",
         "requestTotalHint": "Elke uitvoering van het verzoek: de geslaagde oproep, mislukte pogingen, routing, compactor en guardrail. Een abonnement voegt quota toe, geen kosten.",
-        "callCost": "Kosten van deze oproep",
-        "subscriptionPlus": "{{amount}} plus abonnementsquotum"
+        "callCost": "Kosten van deze oproep"
       },
       "request": {
         "stream": "Streaming"
@@ -4463,6 +4478,10 @@
           "profile": "ingesteld door het profiel"
         }
       },
+      "reasoning": {
+        "notStored": "Het model heeft geredeneerd ({{tokens}} tokens). De tekst is niet bewaard omdat deze router geen inhoud vastlegt: zet «Trace-inhoud» aan in de geavanceerde instellingen van de router.",
+        "hint": "Redenering van het model, bewaard in de trace. Ze maakt geen deel uit van het antwoord."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4480,7 +4499,6 @@
         "none": "Geen optimalisatie voor dit verzoek."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Modeloproep",
         "routing": "Routing-oproepen ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway aan",
       "exposureDesc": "Kies de tools die deze gateway aanbiedt. Alleen tools die op hun server zijn ingeschakeld kunnen gekozen worden; een tool die de server later uitschakelt verdwijnt uit de gateway.",
       "noServers": "Nog geen verbonden servers.",
-      "toolOff": "uitgeschakeld op de server"
+      "toolOff": "uitgeschakeld op de server",
+      "addServer": "Dienst toevoegen",
+      "pickServer": "Kies een dienst",
+      "allAdded": "Alle diensten zijn toegevoegd",
+      "removeServer": "Verwijderen",
+      "confirmRemove": "{{name}} uit deze gateway verwijderen? De tools worden hier niet meer aangeboden; de dienst zelf wordt niet verwijderd.",
+      "noMembers": "Deze gateway heeft nog geen diensten. Voeg er een toe om de tools te kiezen.",
+      "createNote": "Diensten worden aan de gateway toegevoegd wanneer je hem opslaat."
     },
     "secrets": {
       "add": "Geheim toevoegen",

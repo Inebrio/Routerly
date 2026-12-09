@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Ez a cím csak a helyi hálózaton működik, és a claude.ai távoli összekötői nem érik el. Kérje meg egy rendszergazdát, hogy állítsa be a nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general)), vagy használjon alagutat.",
       "insecureNotice": "Ez a cím sima HTTP-t használ, így a token titkosítatlanul utazik. Állítson be https-es <settingsLink>nyilvános URL-t</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Ez a cím sima HTTP-t használ, így a token titkosítatlanul utazik. Kérje meg egy rendszergazdát, hogy állítson be https-es nyilvános URL-t ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Az előfizetés tartalmazza",
+      "subscriptionHint": "Az előfizetéses hívásokat nem használat szerint számlázzák: a csomagnak fix díja van.",
+      "plusSubscription": "+ előfizetés",
+      "subscriptionCalls": "{{count}} hívást tartalmaz az előfizetés",
+      "subscriptionCalls_other": "{{count}} hívást tartalmaz az előfizetés"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Ugyanaz a modell eszközhasználat közben",
         "keepModelInToolLoopHint": "Egy feladat eszközlépései minden protokollon egyetlen modellnél maradnak, így megmarad a promptgyorsítótára. Kikapcsolva: minden lépés újra útválasztásra kerül.",
         "keepModelInToolLoopToggle": "Ugyanaz a modell a feladat minden eszközlépésénél",
+        "reasoningOutput": "Az ügyfélnek mutatott gondolatmenet",
+        "reasoningOutputHint": "A gondolkodó modellek a gondolatmenetet a válaszól külön küldik. Válassza ki, hogyan kapja meg az ügyfél. A usage mindig azt mutatja, amit a nyomkövetés megőrzött.",
+        "reasoningOutputChoice": {
+          "provider": "Ahogy a szolgáltató küldi",
+          "standard": "Szabványos mező",
+          "hide": "Elrejtés az ügyfél elől"
+        },
         "auxiliaryRequests": "Kiegészítő kérések AI útválasztás nélkül",
         "auxiliaryRequestsHint": "A címek, összefoglalók és parancsellenőrzések, amelyeket egy kódoló kliens a munka mellett küld, az itt választott modellhez kerülnek, anélkül hogy egy modell döntene. Ki: úgy irányítódnak, mint bármely kérés.",
         "auxiliaryRequestsToggle": "Kiszolgálás AI útválasztás nélkül",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Üresen hagyva az ár nem követett: a hívásoknak nincs áruk.",
         "untracked": "Az ár nem követett",
         "untrackedHint": "Közzétett ár nélküli virtuális modellekhez (például az OmniRoute aliasai). Nem azonos az ingyenessel (0).",
-        "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek."
+        "untrackedLimits": "A modell hívásainak nincs ára, és nem számítanak a költséghatárokba. A token- és kérésenkénti korlátok továbbra is érvényesek.",
+        "subscriptionHint": "A 0-tól eltérő ár miatt a hívások beleszámítanak a költséghatárokba és a rangsorolásba."
       },
       "tiers": {
         "title": "Fejlett – Ár szintek",
@@ -4425,6 +4440,7 @@
         "request": "Kérés: mit kért a kliens",
         "decision": "Router döntés: melyik modellt és miért",
         "provider": "Provider-hívás: hogyan válaszolt",
+        "reasoning": "Gondolatmenet: hogyan jutott el a modell a válaszig",
         "optimizations": "Optimalizálások: mit változtatott a Routerly a kérésen",
         "cost": "Költség: mennyibe került",
         "technical": "Technikai adatok",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "A kérés beérkezésétől a válasz végéig: routing, optimizers, compactor és provider.",
         "requestTotal": "Kérés összesen",
         "requestTotalHint": "A kérés minden hívása: a kiszolgált hívás, sikertelen kísérletek, routing, compaction és guardrail. Az előfizetés kvótát ad hozzá, nem dollárt.",
-        "callCost": "Ennek a hívásnak a költsége",
-        "subscriptionPlus": "{{amount}} plusz az előfizetés kvótája"
+        "callCost": "Ennek a hívásnak a költsége"
       },
       "request": {
         "stream": "Streamelés"
@@ -4463,6 +4478,10 @@
           "profile": "a profil állította be"
         }
       },
+      "reasoning": {
+        "notStored": "A modell gondolkodott ({{tokens}} token). A szöveg nincs tárolva, mert ez a router nem rögzíti a tartalmat: kapcsolja be a „Nyomkövetési tartalom” beállítást a router speciális beállításaiban.",
+        "hint": "A modell nyomkövetésben megőrzött gondolatmenete. Nem része a válasznak."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokenek",
@@ -4480,7 +4499,6 @@
         "none": "Ezen a kérésen nincs optimalizálás."
       },
       "cost": {
-        "subscription": "Előfizetés",
         "call": "Modellhívás",
         "routing": "Routing-hívások ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Átjáró engedélyezve",
       "exposureDesc": "Válassza ki, mely eszközöket kínálja ez az átjáró. Csak azok a szerveren bekapcsolt eszközök választhatók; ha a szerver később kikapcsol egy eszközt, az eltűnik az átjáróból.",
       "noServers": "Még nincs csatlakoztatott szerver.",
-      "toolOff": "kikapcsolva a szerveren"
+      "toolOff": "kikapcsolva a szerveren",
+      "addServer": "Szolgáltatás hozzáadása",
+      "pickServer": "Válasszon szolgáltatást",
+      "allAdded": "Minden szolgáltatás hozzá van adva",
+      "removeServer": "Eltávolítás",
+      "confirmRemove": "Eltávolítja a(z) {{name}} szolgáltatást ebből az átjáróból? Eszközei itt többé nem érhetők el; maga a szolgáltatás nem törlődik.",
+      "noMembers": "Ebben az átjáróban még nincs szolgáltatás. Adjon hozzá egyet az eszközei kiválasztásához.",
+      "createNote": "A szolgáltatások az átjáró mentésekor kerülnek hozzáadásra."
     },
     "secrets": {
       "add": "Titok hozzáadása",

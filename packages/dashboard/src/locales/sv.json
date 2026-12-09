@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Den här adressen fungerar bara i ditt lokala nätverk, och fjärranslutningar i claude.ai når den inte. Be en administratör att ange den offentliga URL:en ($t(settings.title) › $t(settings.tabs.general)) eller använda en tunnel.",
       "insecureNotice": "Den här adressen använder vanlig HTTP, så token skickas i klartext. Ange en <settingsLink>offentlig URL</settingsLink> med https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Den här adressen använder vanlig HTTP, så token skickas i klartext. Be en administratör att ange en offentlig URL med https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Ingår i prenumerationen",
+      "subscriptionHint": "Anrop på en prenumeration debiteras inte per användning: planen har en fast avgift.",
+      "plusSubscription": "+ prenumeration",
+      "subscriptionCalls": "{{count}} anrop ingår i prenumerationen",
+      "subscriptionCalls_other": "{{count}} anrop ingår i prenumerationen"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Samma modell under verktygsanvändning",
         "keepModelInToolLoopHint": "Verktygsstegen i en uppgift stannar på en modell i alla protokoll, så att dess promptcache behålls. Av: varje steg dirigeras om.",
         "keepModelInToolLoopToggle": "Behåll samma modell för varje verktygssteg i en uppgift",
+        "reasoningOutput": "Resonemang som visas för klienten",
+        "reasoningOutputHint": "Modeller som resonerar skickar resonemanget separat från svaret. Välj hur klienten tar emot det. usage visar alltid det som spåret har sparat.",
+        "reasoningOutputChoice": {
+          "provider": "Som leverantören skickar det",
+          "standard": "Standardfält",
+          "hide": "Dölj för klienten"
+        },
         "auxiliaryRequests": "Hjälpförfrågningar utan AI-routning",
         "auxiliaryRequestsHint": "Titlar, sammanfattningar och kommandokontroller som en kodklient skickar bredvid arbetet går till modellen som väljs här, utan att en modell bestämmer. Av: de routas som alla förfrågningar.",
         "auxiliaryRequestsToggle": "Betjäna dem utan AI-routning",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Lämnas de tomma spåras inte priset: anropen får inget pris.",
         "untracked": "Pris spåras inte",
         "untrackedHint": "För virtuella modeller utan publicerat pris (till exempel OmniRoutes alias). Inte samma sak som gratis (0).",
-        "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande."
+        "untrackedLimits": "Anrop till den här modellen får inget pris och räknas inte i kostnadsgränser. Gränser för tokens och förfrågningar gäller fortfarande.",
+        "subscriptionHint": "Ett annat pris än 0 gör att anropen räknas i kostnadsgränser och rangordning."
       },
       "tiers": {
         "title": "Avancerat — Prissättningsnivåer",
@@ -4425,6 +4440,7 @@
         "request": "Begäran: vad klienten bad om",
         "decision": "Routerbeslut: vilken modell och varför",
         "provider": "Provider-anrop: hur den svarade",
+        "reasoning": "Resonemang: hur modellen kom fram till svaret",
         "optimizations": "Optimeringar: vad Routerly ändrade i begäran",
         "cost": "Kostnad: vad det kostade",
         "technical": "Teknisk data",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Från begärans ankomst till svarets slut: routing, optimizers, compactor och provider.",
         "requestTotal": "Begärans total",
         "requestTotalHint": "Varje anrop i begäran: det serverade anropet, misslyckade försök, routing, compaction och guardrail. En prenumeration ger kvot, inte kostnad.",
-        "callCost": "Kostnad för detta anrop",
-        "subscriptionPlus": "{{amount}} plus prenumerationskvot"
+        "callCost": "Kostnad för detta anrop"
       },
       "request": {
         "stream": "Streaming"
@@ -4463,6 +4478,10 @@
           "profile": "satt av profilen"
         }
       },
+      "reasoning": {
+        "notStored": "Modellen resonerade ({{tokens}} tokens). Texten sparas inte eftersom den här routern inte registrerar innehåll: aktivera «Spårinnehåll» i routerns avancerade inställningar.",
+        "hint": "Modellens resonemang sparat i spåret. Det ingår inte i svaret."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4480,7 +4499,6 @@
         "none": "Ingen optimering på denna begäran."
       },
       "cost": {
-        "subscription": "Prenumeration",
         "call": "Modellanrop",
         "routing": "Routinganrop ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway på",
       "exposureDesc": "Välj vilka verktyg denna gateway erbjuder. Endast verktyg som är aktiverade på sin server kan väljas; ett verktyg som servern senare stänger av försvinner från gatewayn.",
       "noServers": "Inga anslutna servrar ännu.",
-      "toolOff": "avstängt på servern"
+      "toolOff": "avstängt på servern",
+      "addServer": "Lägg till tjänst",
+      "pickServer": "Välj en tjänst",
+      "allAdded": "Alla tjänster är tillagda",
+      "removeServer": "Ta bort",
+      "confirmRemove": "Ta bort {{name}} från denna gateway? Dess verktyg erbjuds inte längre här; själva tjänsten raderas inte.",
+      "noMembers": "Inga tjänster i denna gateway ännu. Lägg till en för att välja dess verktyg.",
+      "createNote": "Tjänster läggs till i gatewayen när du sparar den."
     },
     "secrets": {
       "add": "Lägg till hemlighet",

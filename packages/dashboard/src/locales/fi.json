@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Tämä osoite toimii vain lähiverkossasi, eivätkä claude.ai:n etäliittimet tavoita sitä. Pyydä ylläpitäjää asettamaan julkinen URL ($t(settings.title) › $t(settings.tabs.general)) tai käyttämään tunnelia.",
       "insecureNotice": "Tämä osoite käyttää salaamatonta HTTP:tä, joten tunnus kulkee selväkielisenä. Aseta https-muotoinen <settingsLink>julkinen URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Tämä osoite käyttää salaamatonta HTTP:tä, joten tunnus kulkee selväkielisenä. Pyydä ylläpitäjää asettamaan https-muotoinen julkinen URL ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Sisältyy tilaukseen",
+      "subscriptionHint": "Tilauksen kutsuja ei veloiteta käytön mukaan: paketilla on kiinteä hinta.",
+      "plusSubscription": "+ tilaus",
+      "subscriptionCalls": "{{count}} kutsu sisältyy tilaukseen",
+      "subscriptionCalls_other": "{{count}} kutsua sisältyy tilaukseen"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Sama malli työkalun käytön aikana",
         "keepModelInToolLoopHint": "Tehtävän työkaluvaiheet pysyvät yhdessä mallissa kaikissa protokollissa, jolloin sen kehotevälimuisti säilyy. Pois: jokainen vaihe reititetään uudelleen.",
         "keepModelInToolLoopToggle": "Pidä sama malli tehtävän jokaisessa työkaluvaiheessa",
+        "reasoningOutput": "Asiakkaalle näytettävä päättely",
+        "reasoningOutputHint": "Päättelevät mallit lähettävät päättelyn erillään vastauksesta. Valitse, miten asiakas sen vastaanottaa. usage näyttää aina sen, minkä jälki on säilyttänyt.",
+        "reasoningOutputChoice": {
+          "provider": "Sellaisena kuin palveluntarjoaja sen lähettää",
+          "standard": "Vakiokenttä",
+          "hide": "Piilota asiakkaalta"
+        },
         "auxiliaryRequests": "Apupyynnöt ilman AI-reititystä",
         "auxiliaryRequestsHint": "Otsikot, tiivistelmät ja komentojen tarkistukset, jotka koodausasiakas lähettää työn ohessa, menevät tässä valitulle mallille ilman, että malli päättää. Pois: ne reititetään kuten mikä tahansa pyyntö.",
         "auxiliaryRequestsToggle": "Palvele ne ilman AI-reititystä",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Tyhjinä hintaa ei seurata: kutsuille ei lasketa hintaa.",
         "untracked": "Hintaa ei seurata",
         "untrackedHint": "Virtuaalimalleille, joilla ei ole julkaistua hintaa (esimerkiksi OmniRoute-aliakset). Ei sama kuin ilmainen (0).",
-        "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen."
+        "untrackedLimits": "Tämän mallin kutsuille ei lasketa hintaa, eivätkä ne kuulu kustannusrajoihin. Token- ja pyyntörajoitukset pätevät edelleen.",
+        "subscriptionHint": "Muu hinta kuin 0 saa kutsut lasketuksi kustannusrajoihin ja järjestykseen."
       },
       "tiers": {
         "title": "Lisäasetukset — Hinnoitteluportaat",
@@ -4425,6 +4440,7 @@
         "request": "Pyyntö: mitä asiakas pyysi",
         "decision": "Reitittimen päätös: mikä malli ja miksi",
         "provider": "Palveluntarjoajan kutsu: miten se vastasi",
+        "reasoning": "Päättely: miten malli päätyi vastaukseen",
         "optimizations": "Optimoinnit: mitä Routerly muutti pyynnössä",
         "cost": "Kustannus: mitä se maksoi",
         "technical": "Tekniset tiedot",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Pyyntöä saapumisesta vastauksen loppuun: reititys, optimoinnit, kompaktointi ja palveluntarjoaja.",
         "requestTotal": "Pyyntö yhteensä",
         "requestTotalHint": "Jokainen pyynnön kutsu: palveltu kutsu, epäonnistuneet yritykset, reititys, kompaktointi ja guardrail. Tilaus lisää kiintiötä, ei kustannuksia.",
-        "callCost": "Tämän kutsun kustannus",
-        "subscriptionPlus": "{{amount}} sekä tilauksen kiintiö"
+        "callCost": "Tämän kutsun kustannus"
       },
       "request": {
         "stream": "Suoratoisto"
@@ -4463,6 +4478,10 @@
           "profile": "profiilin asettama"
         }
       },
+      "reasoning": {
+        "notStored": "Malli päätteli ({{tokens}} tokenia). Tekstiä ei ole tallennettu, koska tämä router ei tallenna sisältöjä: ota «Jäljen sisältö» käyttöön routerin lisäasetuksissa.",
+        "hint": "Mallin päättely, joka on säilytetty jäljessä. Se ei kuulu vastaukseen."
+      },
       "provider": {
         "name": "Palveluntarjoaja",
         "tokens": "Tokenit",
@@ -4480,7 +4499,6 @@
         "none": "Ei optimointia tässä pyynnössä"
       },
       "cost": {
-        "subscription": "Tilaus",
         "call": "Mallin kutsu",
         "routing": "Reitityskutsut ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway käytössä",
       "exposureDesc": "Valitse työkalut, joita tämä gateway tarjoaa. Vain palvelimella päällä olevat työkalut voidaan valita; jos palvelin myöhemmin poistaa työkalun käytöstä, se katoaa gatewaylta.",
       "noServers": "Ei vielä yhdistettyjä palvelimia.",
-      "toolOff": "palvelimella pois päältä"
+      "toolOff": "palvelimella pois päältä",
+      "addServer": "Lisää palvelu",
+      "pickServer": "Valitse palvelu",
+      "allAdded": "Kaikki palvelut on lisätty",
+      "removeServer": "Poista",
+      "confirmRemove": "Poistetaanko {{name}} tästä yhdyskäytävästä? Sen työkaluja ei enää tarjota täällä; itse palvelua ei poisteta.",
+      "noMembers": "Tässä yhdyskäytävässä ei ole vielä palveluita. Lisää yksi valitaksesi sen työkalut.",
+      "createNote": "Palvelut lisätään yhdyskäytävään, kun tallennat sen."
     },
     "secrets": {
       "add": "Lisää salaisuus",

@@ -243,7 +243,7 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
   it('subscription-no-stream: "Subscription" with the quota, no $0, the reason for the speed', () => {
     show(FIXTURES['subscription-no-stream']!);
     const cost = screen.getByTestId('call-cost').textContent!;
-    expect(cost).toContain('Subscription');
+    expect(cost).toContain('Included in the subscription');
     expect(cost).toContain('42%');
     expect(cost).toContain('The total leaves out the subscription quota used.');
     expect(screen.getByTestId('call-provider').textContent).toContain('not available: response not streamed');
@@ -253,13 +253,13 @@ describe('UsageRecordDetail (ROUT-1298): what each case says', () => {
 
   it('subscription-no-stream: the request total is the routing dollars plus the subscription quota', () => {
     show(FIXTURES['subscription-no-stream']!);
-    expect(screen.getByTestId('call-summary').textContent).toContain('$0.0000586 plus subscription quota');
+    expect(screen.getByTestId('call-summary').textContent).toContain('$0.0000586 + subscription');
   });
 
   it('subscription without routing: the request total says "Subscription", never $0', () => {
     show(FIXTURES['subscription-no-routing']!);
     const total = screen.getByTestId('call-summary').querySelector('[data-metric="cost.requestTotal"]')!.textContent;
-    expect(total).toBe('Subscription');
+    expect(total).toBe('Included in the subscription');
     expect(document.body.textContent).not.toMatch(/\$0(?![.\d])/);
   });
 
@@ -461,5 +461,37 @@ describe('UsageRecordDetail (ROUT-1305): the experiment section', () => {
     unmount();
     show(exp());
     expect(screen.getByTestId('call-details').textContent).toContain('xt1');
+  });
+});
+
+// ROUT-1336: the model's reasoning, apart from the answer, always in view; only when the call reasoned.
+describe('UsageRecordDetail — Reasoning section (ROUT-1336)', () => {
+  const thinking = (text: string, modelId = 'gpt-5') => ({ panel: 'router', message: 'model:thinking', details: { modelId }, content: { text } });
+  const withTokens = (n: number) => summary({ response: { ...summary().response, reasoningTokens: n } });
+
+  it('shows the text kept in the trace, always open, with no accordion', () => {
+    show(record({ trace: [thinking('First compare A and B.')] as never }, withTokens(40)));
+    const sec = screen.getByTestId('call-reasoning');
+    expect(sec.textContent).toContain('First compare A and B.');
+    expect(sec.querySelector('details')).toBeNull();
+    expect(sec.textContent).not.toContain('usage.detail');
+  });
+
+  it('names the model of each block when a fallback made several', () => {
+    show(record({ trace: [thinking('one', 'm-a'), thinking('two', 'm-b')] as never }));
+    const texts = screen.getAllByTestId('call-reasoning-text').map(e => e.textContent);
+    expect(texts[0]).toContain('m-a'); expect(texts[1]).toContain('m-b');
+  });
+
+  it('reasoning tokens but no text: says why, with the count', () => {
+    show(record({ trace: [] as never }, withTokens(1234)));
+    const sec = screen.getByTestId('call-reasoning');
+    expect(sec.textContent).toMatch(/1234/);
+    expect(sec.textContent).toMatch(/does not record contents/);
+  });
+
+  it('no reasoning, no tokens: no section', () => {
+    show(record({ trace: [thinking('')] as never }));
+    expect(screen.queryByTestId('call-reasoning')).toBeNull();
   });
 });

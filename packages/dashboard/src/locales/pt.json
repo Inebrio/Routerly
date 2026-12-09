@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Este endereço só funciona na sua rede local e os conectores remotos do claude.ai não o alcançam. Peça a um administrador para definir o URL público ($t(settings.title) › $t(settings.tabs.general)) ou usar um túnel.",
       "insecureNotice": "Este endereço usa HTTP simples, por isso o token circula em texto simples. Defina um <settingsLink>URL público</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Este endereço usa HTTP simples, por isso o token circula em texto simples. Peça a um administrador para definir um URL público https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Incluído na subscrição",
+      "subscriptionHint": "As chamadas de uma subscrição não são cobradas por utilização: o plano tem tarifa fixa.",
+      "plusSubscription": "+ subscrição",
+      "subscriptionCalls": "{{count}} chamada incluída na subscrição",
+      "subscriptionCalls_other": "{{count}} chamadas incluídas na subscrição"
     }
   },
   "profile": {
@@ -2270,6 +2277,13 @@
         "keepModelInToolLoop": "Mesmo modelo durante o uso de ferramentas",
         "keepModelInToolLoopHint": "Os passos com ferramentas de uma tarefa mantêm-se num único modelo, em todos os protocolos, conservando a cache de prompt. Desligado: cada passo é encaminhado de novo.",
         "keepModelInToolLoopToggle": "Manter o mesmo modelo em cada passo com ferramentas de uma tarefa",
+        "reasoningOutput": "Raciocínio mostrado ao cliente",
+        "reasoningOutputHint": "Os modelos que raciocinam enviam o raciocínio separado da resposta. Escolha como o cliente o recebe. O usage mostra sempre o que o trace guardou.",
+        "reasoningOutputChoice": {
+          "provider": "Como o fornecedor o envia",
+          "standard": "Campo padrão",
+          "hide": "Ocultar ao cliente"
+        },
         "auxiliaryRequests": "Pedidos acessórios sem encaminhamento por IA",
         "auxiliaryRequestsHint": "Títulos, resumos e verificações de comandos que um cliente de programação envia junto ao trabalho vão para o modelo escolhido aqui, sem que um modelo decida. Desligado: são encaminhados como qualquer pedido.",
         "auxiliaryRequestsToggle": "Servi-los sem encaminhamento por IA",
@@ -3285,7 +3299,8 @@
         "decisionHint": "Se ficarem vazios, o preço não é monitorizado: as suas chamadas não têm preço.",
         "untracked": "Preço não monitorizado",
         "untrackedHint": "Para modelos virtuais sem preço publicado (por exemplo, os aliases do OmniRoute). Não equivale a gratuito (0).",
-        "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de pedidos continuam a aplicar-se."
+        "untrackedLimits": "As chamadas a este modelo não têm preço e não contam nos limites de custo. Os limites de tokens e de pedidos continuam a aplicar-se.",
+        "subscriptionHint": "Um preço diferente de 0 faz as chamadas contarem nos limites de custo e no ranking."
       },
       "tiers": {
         "title": "Avançado — Escalões de preços",
@@ -4426,6 +4441,7 @@
         "request": "Pedido: o que o cliente pediu",
         "decision": "Decisão do router: qual modelo e porquê",
         "provider": "Chamada ao provider: como respondeu",
+        "reasoning": "Raciocínio: como o modelo chegou à resposta",
         "optimizations": "Otimizações: o que a Routerly alterou no pedido",
         "cost": "Custo: quanto custou",
         "technical": "Dados técnicos",
@@ -4441,8 +4457,7 @@
         "totalLatencyHint": "Desde a chegada do pedido até ao fim da resposta: routing, optimizers, compactor e provider.",
         "requestTotal": "Total do pedido",
         "requestTotalHint": "Cada chamada do pedido: a chamada servida, tentativas falhadas, routing, compaction e guardrail. Uma subscrição adiciona quota, não dólares.",
-        "callCost": "Custo desta chamada",
-        "subscriptionPlus": "{{amount}} mais quota da subscrição"
+        "callCost": "Custo desta chamada"
       },
       "request": {
         "stream": "Streaming"
@@ -4464,6 +4479,10 @@
           "profile": "definido pelo perfil"
         }
       },
+      "reasoning": {
+        "notStored": "O modelo raciocinou ({{tokens}} tokens). O texto não foi guardado porque este router não regista conteúdos: ative «Conteúdo do trace» nas definições avançadas do router.",
+        "hint": "Raciocínio do modelo, guardado no trace. Não faz parte da resposta."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4481,7 +4500,6 @@
         "none": "Sem otimização neste pedido."
       },
       "cost": {
-        "subscription": "Subscrição",
         "call": "Chamada ao modelo",
         "routing": "Chamadas de routing ({{count}})",
         "partial": {
@@ -5690,7 +5708,14 @@
       "enabled": "Gateway ativo",
       "exposureDesc": "Escolha as ferramentas que este gateway oferece. Só podem ser escolhidas ferramentas ativadas no respetivo servidor; se mais tarde o servidor desligar uma ferramenta, ela desaparece do gateway.",
       "noServers": "Ainda não há servidores ligados.",
-      "toolOff": "desligada no servidor"
+      "toolOff": "desligada no servidor",
+      "addServer": "Adicionar serviço",
+      "pickServer": "Escolha um serviço",
+      "allAdded": "Todos os serviços foram adicionados",
+      "removeServer": "Remover",
+      "confirmRemove": "Remover {{name}} deste gateway? As suas ferramentas deixam de ser oferecidas aqui; o serviço em si não é eliminado.",
+      "noMembers": "Este gateway ainda não tem serviços. Adicione um para escolher as suas ferramentas.",
+      "createNote": "Os serviços são adicionados ao gateway quando o guarda."
     },
     "secrets": {
       "add": "Adicionar segredo",

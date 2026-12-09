@@ -317,6 +317,8 @@ export interface ModelCapabilities {
 }
 
 export interface Model {
+  /** 'subscription' when the model is included in a subscription (set by the service; absent = pay per use). */
+  billing?: 'subscription';
   id: string; name: string; provider: string; endpoint: string;
   /** Present when the model is bound to a connection (shared or dedicated). */
   connectionId?: string;
@@ -370,6 +372,8 @@ export const setModelsEnabled = (ids: string[], enabled: boolean) =>
   request<{ models: Model[] }>('/models/state', { method: 'POST', body: JSON.stringify({ ids, enabled }) });
 
 export interface CatalogEntry {
+  /** 'subscription' when the model is included in a subscription (set by the service). */
+  billing?: 'subscription';
   id: string;
   provider: string;
   name: string;
@@ -650,6 +654,8 @@ export const updateRouter = (id: string, data: {
   quotaPriority?: boolean;
   quotaLastResort?: boolean;
   keepModelInToolLoop?: boolean;
+  /** Reasoning given back to the client (ROUT-1336): 'standard' = the endpoint's standard field, 'hide' = kept out; absent = the provider's answer as is, null on a write clears it. */
+  reasoningOutput?: 'standard' | 'hide' | null;
   /** Needs optimizers:manage; omit it from the body when the caller lacks that permission. Absent = keep the saved value. */
   inhibitCacheRewrites?: boolean;
   inhibitCostlierModels?: boolean;
@@ -816,6 +822,11 @@ export interface UsageStats {
     totalCalls: number; successCalls: number; errorCalls: number;
     routingCalls: number; completionCalls: number; routingCost: number | null; completionCost: number | null;
     guardrailCalls?: number; guardrailCost?: number | null; blockedCalls?: number;
+    /** Successful calls included in a subscription, and whether all of them are (ROUT-1338); absent on an older service. */
+    subscriptionCalls?: number; subscriptionOnly?: boolean;
+    routingSubscriptionCalls?: number; routingSubscriptionOnly?: boolean;
+    guardrailSubscriptionCalls?: number; guardrailSubscriptionOnly?: boolean;
+    completionSubscriptionCalls?: number; completionSubscriptionOnly?: boolean;
     /** Prompt-cache cost of model changes over the filtered window (ROUT-1108). */
     cacheSwitch?: CacheSwitchSummary;
     latencyMedianMs?: number; latencyP95Ms?: number;
@@ -957,7 +968,7 @@ export interface TimelineResponse {
   /** Requests still being served, newest first; empty past page 1 and under outcome/kind filters. */
   inFlight: InFlightRequest[];
   groups: TimelineGroup[];
-  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; /** Successful calls without a provider token count (ROUT-663). */ unknownTokenCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
+  totals: { groups: number; /** Model requests only: MCP and proxy activity is not a request (ROUT-588). */ requests?: number; events: number; cost: number | null; unpricedCalls?: number; subscriptionCalls?: number; subscriptionOnly?: boolean; /** Successful calls without a provider token count (ROUT-663). */ unknownTokenCalls?: number; eventsByKind: Partial<Record<TimelineEventKind, number>> };
   pagination: { page: number; pageSize: number; totalRecords: number; totalPages: number };
 }
 
@@ -1870,6 +1881,8 @@ export interface McpGatewayBody {
   /** Needed (true) to switch to open access: the operator confirms the risk. */
   confirmOpen?: boolean;
   exposes?: Record<string, string[]>;
+  /** Member servers: only these can be exposed. */
+  servers?: string[];
 }
 export interface McpSecretBody {
   name?: string;

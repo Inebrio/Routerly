@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Bu ünvan yalnız yerli şəbəkənizdə işləyir və claude.ai uzaq konnektorları ona çata bilmir. Administratordan açıq URL təyin etməyi ($t(settings.title) › $t(settings.tabs.general)) və ya tuneldən istifadə etməyi xahiş edin.",
       "insecureNotice": "Bu ünvan sadə HTTP istifadə edir, ona görə token açıq mətn kimi ötürülür. https ilə <settingsLink>açıq URL</settingsLink> təyin edin ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Bu ünvan sadə HTTP istifadə edir, ona görə token açıq mətn kimi ötürülür. Administratordan https ilə açıq URL təyin etməyi xahiş edin ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Abunəliyə daxildir",
+      "subscriptionHint": "Abunəlik zəngləri istifadəyə görə ödənilmir: planın sabit haqqı var.",
+      "plusSubscription": "+ abunəlik",
+      "subscriptionCalls": "{{count}} zəng abunəliyə daxildir",
+      "subscriptionCalls_other": "{{count}} zəng abunəliyə daxildir"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Alət istifadəsi zamanı eyni model",
         "keepModelInToolLoopHint": "Tapşırığın alət addımları bütün protokollarda bir modeldə qalır və onun sorğu keşi saxlanılır. Söndürülüb: hər addım yenidən yönləndirilir.",
         "keepModelInToolLoopToggle": "Tapşırığın hər alət addımı üçün eyni modeli saxla",
+        "reasoningOutput": "Müştəriyə göstərilən əsaslandırma",
+        "reasoningOutputHint": "Əsaslandıran modellər əsaslandırmanı cavabdan ayrı göndərir. Müştərinin onu necə alacağını seçin. usage izin saxladığını həmişə göstərir.",
+        "reasoningOutputChoice": {
+          "provider": "Provayderin göndərdiyi kimi",
+          "standard": "Standart sahə",
+          "hide": "Müştəridən gizlət"
+        },
         "auxiliaryRequests": "AI yönləndirməsi olmadan köməkçi sorğular",
         "auxiliaryRequestsHint": "Kodlaşdırma müştərisinin işin yanında göndərdiyi başlıqlar, xülasələr və əmr yoxlamaları heç bir model qərar vermədən burada seçilən modelə gedir. Söndürülüb: hər sorğu kimi yönləndirilir.",
         "auxiliaryRequestsToggle": "Onları AI yönləndirməsi olmadan xidmət et",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Boş qalsa, qiymət izlənmir: çağırışların qiyməti olmur.",
         "untracked": "Qiymət izlənmir",
         "untrackedHint": "Dərc olunmuş qiyməti olmayan virtual modellər üçün (məsələn, OmniRoute ləqəbləri). Pulsuz (0) ilə eyni deyil.",
-        "untrackedLimits": "Bu modelə çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Token və sorğu limitləri yenə də qüvvədədir."
+        "untrackedLimits": "Bu modelə çağırışların qiyməti yoxdur və xərc limitlərinə daxil edilmir. Token və sorğu limitləri yenə də qüvvədədir.",
+        "subscriptionHint": "0-dan fərqli qiymət çağırışları xərc limitlərində və reytinqdə nəzərə alır."
       },
       "tiers": {
         "title": "Əlavə — Qiymət pillələri",
@@ -4425,6 +4440,7 @@
         "request": "İstək: müştərinin istəyi",
         "decision": "Router qərarı: hansı model və niyə",
         "provider": "Provider çağırışı: necə cavab verdi",
+        "reasoning": "Əsaslandırma: model nəticəyə necə gəldi",
         "optimizations": "Optimizasiyalar: Routerly sorğuda nə dəyişdi",
         "cost": "Xərc: nə qədər başa gəldi",
         "technical": "Texniki məlumat",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Sorğunun daxil olmasından cavabın tamamlanmasına qədər: marşrutlaşdırma, optimizerlər, compactor və provider.",
         "requestTotal": "Sorğu cəmi",
         "requestTotalHint": "Hər bir sorğu çağırışı: xidmət olunan çağırış, uğursuz cəhdlər, marşrutlaşdırma, kompaktlaşdırma və guardrail. Abunəlik dollar əlavə etmir, kvota əlavə edir.",
-        "callCost": "Bu çağırışın xərci",
-        "subscriptionPlus": "{{amount}} və abunəlik kvotası"
+        "callCost": "Bu çağırışın xərci"
       },
       "request": {
         "stream": "Axın"
@@ -4463,6 +4478,10 @@
           "profile": "profil tərəfindən təyin edilib"
         }
       },
+      "reasoning": {
+        "notStored": "Model əsaslandırdı ({{tokens}} token). Bu router məzmunu qeyd etmədiyi üçün mətn saxlanmayıb: routerin qabaqcıl parametrlərində «İz məzmunu»nu aktivləşdirin.",
+        "hint": "Modelin izdə saxlanan əsaslandırması. Cavabın tərkib hissəsi deyil."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokenlər",
@@ -4480,7 +4499,6 @@
         "none": "Bu sorğuda optimizasiya yoxdur."
       },
       "cost": {
-        "subscription": "Abunəlik",
         "call": "Model çağırışı",
         "routing": "Marşrutlaşdırma çağırışları ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway aktivdir",
       "exposureDesc": "Bu gateway-in təqdim edəcəyi alətləri seçin. Yalnız serverdə aktiv olan alətlər seçilə bilər; server sonra bir aləti söndürsə, o alət gateway-dən yox olur.",
       "noServers": "Hələ qoşulmuş server yoxdur.",
-      "toolOff": "serverdə söndürülüb"
+      "toolOff": "serverdə söndürülüb",
+      "addServer": "Xidmət əlavə et",
+      "pickServer": "Xidmət seçin",
+      "allAdded": "Bütün xidmətlər əlavə olunub",
+      "removeServer": "Çıxar",
+      "confirmRemove": "{{name}} bu şlyuzdan çıxarılsın? Onun alətləri burada təklif olunmayacaq; xidmətin özü silinmir.",
+      "noMembers": "Bu şlyuzda hələ xidmət yoxdur. Alətlərini seçmək üçün birini əlavə edin.",
+      "createNote": "Xidmətlər şlyuz saxlanılanda ona əlavə olunur."
     },
     "secrets": {
       "add": "Sirr əlavə et",

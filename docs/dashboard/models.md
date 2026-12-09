@@ -37,6 +37,8 @@ Results are paginated at 20 models per page with the shared pager. The same tabl
 | **Input $/1M** | Input token price in USD |
 | **Output $/1M** | Output token price in USD |
 | **Cache $/1M** | Cache read price (if applicable) |
+
+For a model included in a subscription (billing `subscription`, e.g. `anthropic-oauth`, `openai-oauth`, `github-copilot`) with price 0, Input and Output show *Included in the subscription* and Cache shows `—`, never `$0`. A model with a price other than 0 shows the amount. In the add/edit form a one-line hint under the prices explains that a price other than 0 makes the calls count in cost limits and ranking.
 | **Context size** | Maximum context window tokens |
 | **Status** | `Healthy`, `Unavailable` -- based on recent error rate. Shows a neutral badge when no traffic has been recorded yet |
 | **Error rate (5m)** | Percentage of failed requests in the last 5 minutes |
@@ -218,7 +220,7 @@ Click any column header to sort ascending; click again to reverse. All five colu
 - **Search** -- filter by model ID or name substring
 - **Provider** -- multi-select dropdown; leave empty to show all providers
 - **Context** -- limit by context window size: All, &lt;32k, 32k–200k, 200k–1M, &gt;1M
-- **Price /1M** -- filter by input price tier: All, Free, &lt;$1, $1–$5, &gt;$5
+- **Price /1M** -- filter by input price tier: All, Free, &lt;$1, $1–$5, &gt;$5. Models included in a subscription show *Included in the subscription* in the price columns and are in none of the tiers (not even Free)
 - **Show** -- All, Configured only (models already added to Routerly)
 - **Model type** -- a segmented control: All types, Chat, Embedding, Decision. Each row carries the same type badge as the Models table (shown for Embedding and Decision).
 

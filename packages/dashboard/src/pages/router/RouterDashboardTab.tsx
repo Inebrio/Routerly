@@ -7,6 +7,7 @@ import { getUsage, type UsageStats } from '../../api';
 import { useAuth } from '../../AuthContext';
 import { DateRangePicker, PRESETS, RECENT_PRESETS, parseStoredRange, type DateRange } from '../../components/DateRangePicker';
 import { EmptyPeriodState } from '../../components/EmptyPeriodState';
+import { CostValue } from '../../components/CostValue';
 import { EmptyState } from '../../components/EmptyState';
 import { CacheQuotaSection } from '../../components/CacheQuotaSection';
 import { useAllTimeActivity } from '../../hooks/useAllTimeActivity';
@@ -139,11 +140,12 @@ export function RouterDashboardTab() {
               </div>
               {/* The passthrough lane forwards the answer unread: its cost is unknown, not zero. */}
               <div className="stat-value" style={isPassthrough ? { color: 'var(--text-muted)' } : undefined}>
-                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : usd(summary.totalCost)}
+                {isPassthrough ? t('routers.dashboard.stats.notMeasuredValue') : <CostValue usd={summary.totalCost} subscriptionCalls={summary.subscriptionCalls} subscriptionOnly={summary.subscriptionOnly} format={usd} />}
               </div>
               <div className="stat-sub">
                 {summary.totalCalls === 1 ? t('routers.dashboard.stats.callCount') : t('routers.dashboard.stats.callCount_other', { count: summary.totalCalls })}
                 {isPassthrough && <> · {t('routers.dashboard.stats.passthroughHint')}</>}
+                {!isPassthrough && !summary.subscriptionOnly && (summary.subscriptionCalls ?? 0) > 0 && <> · {t('common.cost.subscriptionCalls', { count: summary.subscriptionCalls })}</>}
               </div>
             </div>
             <div className="stat-card">
@@ -334,7 +336,7 @@ export function RouterDashboardTab() {
                           </span>
                         </div>
                       </td>
-                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : usd(v.cost)}</td>
+                      <td style={{ textAlign: 'right' }}>{isPassthrough ? '—' : <CostValue usd={v.cost} subscriptionCalls={v.subscriptionCalls} subscriptionOnly={v.subscriptionOnly} format={usd} />}</td>
                       <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>{ms(v.p95LatencyMs)}</td>
                       <td style={{ textAlign: 'right', color: v.errors > 0 ? 'var(--danger)' : 'var(--text-muted)' }}>
                         {v.errors > 0 ? v.errors : '—'}

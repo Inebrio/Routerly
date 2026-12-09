@@ -110,6 +110,21 @@ describe('llmChat', () => {
     expect(mockTrackUsage).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'success' }))
   })
 
+  it('emits model:thinking with the reasoning of a non-stream answer, none when there is no reasoning (ROUT-1336)', async () => {
+    mockIsAllowed.mockResolvedValue(true)
+    const withReasoning = { ...makeChatResponse(), choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'Hello', reasoning_content: 'step by step' } }] }
+    mockGetProvider.mockReturnValue({ chatCompletion: vi.fn().mockResolvedValueOnce(withReasoning).mockResolvedValueOnce(makeChatResponse()) } as any)
+    const emitted: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => emitted.push(e) }))
+    const thinking = emitted.find(e => e.message === 'model:thinking')
+    expect(thinking.content).toEqual({ text: 'step by step' })
+    expect(thinking.details.modelId).toBe(makeModel().id)
+    expect(emitted.findIndex(e => e.message === 'model:thinking')).toBeLessThan(emitted.findIndex(e => e.message === 'model:success'))
+    const plain: any[] = []
+    await llmChat({ messages: [] } as any, makeModel(), makeCtx({ emit: (e: any) => plain.push(e) }))
+    expect(plain.some(e => e.message === 'model:thinking')).toBe(false)
+  })
+
   it('throws BudgetExceededError when budget exhausted', async () => {
     mockIsAllowed.mockResolvedValue(false)
 

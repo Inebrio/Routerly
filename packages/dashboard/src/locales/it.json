@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Questo indirizzo funziona solo nella tua rete locale e i connettori remoti di claude.ai non lo raggiungono. Chiedi a un amministratore di impostare l'URL pubblico ($t(settings.title) › $t(settings.tabs.general)) o di usare un tunnel.",
       "insecureNotice": "Questo indirizzo usa HTTP semplice, quindi il token viaggia in chiaro. Imposta un <settingsLink>URL pubblico</settingsLink> https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Questo indirizzo usa HTTP semplice, quindi il token viaggia in chiaro. Chiedi a un amministratore di impostare un URL pubblico https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Incluso nell'abbonamento",
+      "subscriptionHint": "Le chiamate in abbonamento non si pagano a consumo: il piano ha un costo fisso.",
+      "plusSubscription": "+ abbonamento",
+      "subscriptionCalls": "{{count}} chiamata inclusa nell'abbonamento",
+      "subscriptionCalls_other": "{{count}} chiamate incluse nell'abbonamento"
     }
   },
   "profile": {
@@ -2308,6 +2315,13 @@
         "keepModelInToolLoop": "Stesso modello durante l'uso degli strumenti",
         "keepModelInToolLoopHint": "I passaggi con strumenti di un compito restano su un solo modello, su tutti i protocolli, conservando la cache del prompt. Spento: ogni passaggio viene instradato di nuovo.",
         "keepModelInToolLoopToggle": "Mantieni lo stesso modello per tutti i passaggi di un compito",
+        "reasoningOutput": "Ragionamento mostrato al client",
+        "reasoningOutputHint": "I modelli che ragionano inviano il ragionamento separato dalla risposta. Scegli come lo riceve un client. In usage si vede sempre quanto il trace ha conservato.",
+        "reasoningOutputChoice": {
+          "provider": "Come arriva dal provider",
+          "standard": "Campo standard",
+          "hide": "Nascondi al client"
+        },
         "auxiliaryRequests": "Richieste accessorie senza routing AI",
         "auxiliaryRequestsHint": "Titoli, riassunti e controlli dei comandi che un client di programmazione invia accanto al lavoro vanno al modello scelto qui, senza che un modello decida. Spenta: sono instradate come ogni richiesta.",
         "auxiliaryRequestsToggle": "Servile senza routing AI",
@@ -3323,7 +3337,8 @@
         "decisionHint": "Se lasciati vuoti, il prezzo non viene tracciato: le sue chiamate non hanno un costo.",
         "untracked": "Prezzo non tracciato",
         "untrackedHint": "Per i modelli virtuali senza prezzo pubblicato (per esempio gli alias di OmniRoute). Non equivale a gratuito (0).",
-        "untrackedLimits": "Le chiamate a questo modello non hanno un costo e non contano nei limiti di costo. I limiti di token e di richieste valgono comunque."
+        "untrackedLimits": "Le chiamate a questo modello non hanno un costo e non contano nei limiti di costo. I limiti di token e di richieste valgono comunque.",
+        "subscriptionHint": "Un prezzo diverso da 0 fa contare le chiamate nei limiti di costo e nel ranking."
       },
       "tiers": {
         "title": "Avanzato — fasce di prezzo",
@@ -4464,6 +4479,7 @@
         "request": "Richiesta: cosa ha chiesto il client",
         "decision": "Decisione del router: quale modello e perché",
         "provider": "Chiamata al provider: come ha risposto",
+        "reasoning": "Ragionamento: come ci è arrivato il modello",
         "optimizations": "Ottimizzazioni: cosa ha cambiato Routerly nella richiesta",
         "cost": "Costo: quanto è costato",
         "technical": "Dati tecnici",
@@ -4479,8 +4495,7 @@
         "totalLatencyHint": "Dall'arrivo della richiesta alla fine della risposta: routing, optimizer, compactor e provider.",
         "requestTotal": "Totale della richiesta",
         "requestTotalHint": "Tutte le chiamate della richiesta: quella servita, i tentativi falliti, il routing, la compattazione e i guardrail. Un abbonamento aggiunge quota, non dollari.",
-        "callCost": "Costo di questa chiamata",
-        "subscriptionPlus": "{{amount}} più quota dell'abbonamento"
+        "callCost": "Costo di questa chiamata"
       },
       "request": {
         "stream": "Streaming"
@@ -4502,6 +4517,10 @@
           "profile": "impostato dal profilo"
         }
       },
+      "reasoning": {
+        "notStored": "Il modello ha ragionato ({{tokens}} token). Il testo non è conservato perché questo router non registra i contenuti: attiva «Contenuto della traccia» nelle impostazioni avanzate del router.",
+        "hint": "Ragionamento del modello, conservato nel trace. Non fa parte della risposta."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Token",
@@ -4519,7 +4538,6 @@
         "none": "Nessuna ottimizzazione su questa richiesta."
       },
       "cost": {
-        "subscription": "Abbonamento",
         "call": "Chiamata al modello",
         "routing": "Chiamate di routing ({{count}})",
         "partial": {
@@ -4741,7 +4759,7 @@
       "noMessages": "Nessun messaggio ancora.",
       "enterToken": "Inserisci un token router sopra per iniziare."
     },
-    "reasoning": "Reasoning",
+    "reasoning": "Ragionamento",
     "blockedDefault": "Questo messaggio è stato bloccato da un guardrail.",
     "truncated": "Troncato — risposta terminata per token massimi",
     "bufferedNote": "Trattenuto per il controllo di sicurezza",
@@ -5728,7 +5746,14 @@
       "enabled": "Gateway attivo",
       "exposureDesc": "Scegli gli strumenti che questo gateway offre. Si possono scegliere solo quelli accesi sul loro server; uno spento in seguito dal server sparisce dal gateway.",
       "noServers": "Nessun server collegato.",
-      "toolOff": "spento sul server"
+      "toolOff": "spento sul server",
+      "addServer": "Aggiungi servizio",
+      "pickServer": "Scegli un servizio",
+      "allAdded": "Tutti i servizi sono aggiunti",
+      "removeServer": "Togli",
+      "confirmRemove": "Togliere {{name}} da questo gateway? I suoi strumenti non sono più offerti qui; il servizio non viene eliminato.",
+      "noMembers": "Nessun servizio in questo gateway. Aggiungine uno per scegliere i suoi strumenti.",
+      "createNote": "I servizi vengono aggiunti al gateway quando lo salvi."
     },
     "secrets": {
       "add": "Aggiungi secret",

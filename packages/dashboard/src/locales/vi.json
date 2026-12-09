@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Địa chỉ này chỉ hoạt động trong mạng cục bộ của bạn và trình kết nối từ xa của claude.ai không truy cập được. Hãy nhờ quản trị viên đặt URL công khai ($t(settings.title) › $t(settings.tabs.general)) hoặc dùng đường hầm.",
       "insecureNotice": "Địa chỉ này dùng HTTP thường, nên token được gửi dưới dạng văn bản rõ. Hãy đặt <settingsLink>URL công khai</settingsLink> dùng https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Địa chỉ này dùng HTTP thường, nên token được gửi dưới dạng văn bản rõ. Hãy nhờ quản trị viên đặt URL công khai dùng https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Đã gồm trong gói đăng ký",
+      "subscriptionHint": "Lệnh gọi theo gói đăng ký không tính phí theo mức dùng: gói có phí cố định.",
+      "plusSubscription": "+ gói đăng ký",
+      "subscriptionCalls": "{{count}} lệnh gọi đã gồm trong gói đăng ký",
+      "subscriptionCalls_other": "{{count}} lệnh gọi đã gồm trong gói đăng ký"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Giữ cùng mô hình khi dùng công cụ",
         "keepModelInToolLoopHint": "Các bước dùng công cụ của một tác vụ ở trên cùng một mô hình, với mọi giao thức, nhờ đó giữ được bộ nhớ đệm lời nhắc. Tắt: mỗi bước được định tuyến lại.",
         "keepModelInToolLoopToggle": "Giữ cùng mô hình cho mọi bước dùng công cụ của một tác vụ",
+        "reasoningOutput": "Lập luận hiển thị cho máy khách",
+        "reasoningOutputHint": "Các mô hình lập luận gửi phần lập luận tách khỏi câu trả lời. Chọn cách máy khách nhận nó. usage luôn hiển thị những gì trace đã lưu.",
+        "reasoningOutputChoice": {
+          "provider": "Như nhà cung cấp gửi",
+          "standard": "Trường chuẩn",
+          "hide": "Ẩn khỏi máy khách"
+        },
         "auxiliaryRequests": "Yêu cầu phụ không qua định tuyến AI",
         "auxiliaryRequestsHint": "Tiêu đề, tóm tắt và kiểm tra lệnh mà một client lập trình gửi kèm công việc sẽ đến mô hình chọn ở đây, không có mô hình nào quyết định. Tắt: chúng được định tuyến như mọi yêu cầu.",
         "auxiliaryRequestsToggle": "Phục vụ chúng không qua định tuyến AI",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Nếu để trống, giá không được theo dõi: các lệnh gọi không có giá.",
         "untracked": "Không theo dõi giá",
         "untrackedHint": "Dành cho mô hình ảo không có giá công bố (ví dụ các bí danh của OmniRoute). Không giống với miễn phí (0).",
-        "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng."
+        "untrackedLimits": "Các lệnh gọi tới mô hình này không có giá và không được tính vào giới hạn chi phí. Giới hạn token và yêu cầu vẫn áp dụng.",
+        "subscriptionHint": "Giá khác 0 khiến các lệnh gọi được tính vào giới hạn chi phí và xếp hạng."
       },
       "tiers": {
         "title": "Nâng cao - tầng định giá",
@@ -4425,6 +4440,7 @@
         "request": "Yêu cầu: những gì client đã hỏi",
         "decision": "Quyết định router: mô hình được chọn và lý do",
         "provider": "Cuộc gọi provider: cách nó trả lời",
+        "reasoning": "Lập luận: mô hình đã đi đến câu trả lời như thế nào",
         "optimizations": "Tối ưu hóa: Routerly đã thay đổi gì trong yêu cầu",
         "cost": "Chi phí: tốn bao nhiêu",
         "technical": "Dữ liệu kỹ thuật",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Từ khi yêu cầu đến khi câu trả lời kết thúc: router, optimizer, compactor và provider.",
         "requestTotal": "Tổng cho yêu cầu",
         "requestTotalHint": "Mỗi lần gọi trong yêu cầu: cuộc gọi được phục vụ, lần thử thất bại, router, compactor và guardrail. Gói đăng ký thêm quota, không phải tiền.",
-        "callCost": "Chi phí cuộc gọi này",
-        "subscriptionPlus": "{{amount}} cộng hạn mức đăng ký"
+        "callCost": "Chi phí cuộc gọi này"
       },
       "request": {
         "stream": "Phát trực tiếp"
@@ -4463,6 +4478,10 @@
           "profile": "do hồ sơ đặt"
         }
       },
+      "reasoning": {
+        "notStored": "Mô hình đã lập luận ({{tokens}} token). Văn bản không được lưu vì router này không ghi nội dung: hãy bật «Nội dung trace» trong cài đặt nâng cao của router.",
+        "hint": "Lập luận của mô hình được lưu trong trace. Nó không thuộc câu trả lời."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4480,7 +4499,6 @@
         "none": "Không có tối ưu nào cho yêu cầu này."
       },
       "cost": {
-        "subscription": "Đăng ký",
         "call": "Cuộc gọi model",
         "routing": "Cuộc gọi routing ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Bật cổng",
       "exposureDesc": "Chọn các công cụ mà cổng này cung cấp. Chỉ những công cụ được bật trên máy chủ mới có thể chọn; nếu máy chủ tắt công cụ sau này, công cụ đó sẽ biến mất khỏi cổng.",
       "noServers": "Chưa có máy chủ nào kết nối.",
-      "toolOff": "đã tắt trên máy chủ"
+      "toolOff": "đã tắt trên máy chủ",
+      "addServer": "Thêm dịch vụ",
+      "pickServer": "Chọn một dịch vụ",
+      "allAdded": "Đã thêm tất cả dịch vụ",
+      "removeServer": "Gỡ",
+      "confirmRemove": "Gỡ {{name}} khỏi cổng này? Công cụ của nó sẽ không còn được cung cấp ở đây; bản thân dịch vụ không bị xóa.",
+      "noMembers": "Cổng này chưa có dịch vụ nào. Hãy thêm một dịch vụ để chọn công cụ.",
+      "createNote": "Dịch vụ được thêm vào cổng khi bạn lưu."
     },
     "secrets": {
       "add": "Thêm bí mật",

@@ -110,7 +110,7 @@ The cost figures are exact arithmetic on the observed token counts, but a differ
 
 ## Cost by model chart
 
-A horizontal bar chart ranks the top eight models by cost for the period. Models with no cost in the period are left out. Hovering a bar shows the full model ID and its cost.
+A horizontal bar chart ranks the top eight models by cost for the period. Models with no cost in the period are left out. Hovering a bar shows the full model ID and its cost. The Total cost card and the per-model table follow the same subscription wording as [Usage](usage.md): a model whose calls are all included in a subscription reads **Included in the subscription**, a mixed one **the amount + subscription**.
 
 ---
 

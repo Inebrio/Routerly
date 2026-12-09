@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Gumagana lang ang address na ito sa iyong lokal na network, at hindi ito naaabot ng mga remote connector ng claude.ai. Hilingin sa isang administrator na itakda ang pampublikong URL ($t(settings.title) › $t(settings.tabs.general)) o gumamit ng tunnel.",
       "insecureNotice": "Gumagamit ang address na ito ng simpleng HTTP, kaya bukas na teksto ang pagpapadala ng token. Magtakda ng <settingsLink>pampublikong URL</settingsLink> na https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Gumagamit ang address na ito ng simpleng HTTP, kaya bukas na teksto ang pagpapadala ng token. Hilingin sa isang administrator na magtakda ng pampublikong URL na https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Kasama sa subscription",
+      "subscriptionHint": "Ang mga tawag sa subscription ay hindi sinisingil kada gamit: may fixed na bayad ang plano.",
+      "plusSubscription": "+ subscription",
+      "subscriptionCalls": "{{count}} tawag na kasama sa subscription",
+      "subscriptionCalls_other": "{{count}} tawag na kasama sa subscription"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Parehong modelo habang ginagamit ang tool",
         "keepModelInToolLoopHint": "Ang mga hakbang na may tool sa isang gawain ay nananatili sa iisang modelo, sa lahat ng protocol, kaya napapanatili ang prompt cache nito. Naka-off: niru-route muli ang bawat hakbang.",
         "keepModelInToolLoopToggle": "Panatilihin ang parehong modelo sa bawat hakbang na may tool ng isang gawain",
+        "reasoningOutput": "Reasoning na ipinapakita sa client",
+        "reasoningOutputHint": "Ang mga modelong nagre-reason ay ipinapadala ang reasoning nang hiwalay sa sagot. Piliin kung paano ito tatanggapin ng client. Laging ipinapakita ng usage ang itinago ng trace.",
+        "reasoningOutputChoice": {
+          "provider": "Gaya ng ipinapadala ng provider",
+          "standard": "Standard na field",
+          "hide": "Itago sa client"
+        },
         "auxiliaryRequests": "Pantulong na kahilingan nang walang AI routing",
         "auxiliaryRequestsHint": "Ang mga pamagat, buod at pagsusuri ng utos na ipinapadala ng isang coding client kasabay ng trabaho ay napupunta sa modelong pinili rito, nang walang modelong nagpapasya. Naka-off: niruruta ang mga ito tulad ng anumang kahilingan.",
         "auxiliaryRequestsToggle": "Pagsilbihan nang walang AI routing",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Kapag iniwang walang laman, hindi sinusubaybayan ang presyo: walang presyo ang mga tawag nito.",
         "untracked": "Hindi sinusubaybayan ang presyo",
         "untrackedHint": "Para sa mga virtual na modelo na walang nailathalang presyo (halimbawa, ang mga alias ng OmniRoute). Hindi ito katumbas ng libre (0).",
-        "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request."
+        "untrackedLimits": "Walang presyo ang mga tawag sa modelong ito at hindi ito binibilang sa mga limitasyon sa gastos. Nalalapat pa rin ang mga limitasyon sa token at request.",
+        "subscriptionHint": "Ang presyong hindi 0 ay magpapabilang sa mga tawag sa cost limit at ranking."
       },
       "tiers": {
         "title": "Advanced — Mga tier ng presyo",
@@ -4425,6 +4440,7 @@
         "request": "Request: ang hinihingi ng kliyente",
         "decision": "Desisyon ng router: aling modelo at bakit",
         "provider": "Tawag sa provider: paano ito sumagot",
+        "reasoning": "Reasoning: paano narating ng modelo ang sagot",
         "optimizations": "Mga pag-optimize: ano ang binago ng Routerly sa request",
         "cost": "Gastos: magkano ang nagastos",
         "technical": "Teknikal na datos",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Mula sa pagdating ng request hanggang sa pagtatapos ng sagot: routing, optimizers, compactor at provider.",
         "requestTotal": "Kabuuan ng request",
         "requestTotalHint": "Bawat tawag sa request: ang na-serve na tawag, nabigong pagtatangka, routing, compaction at guardrail. Ang subscription ay nagdaragdag ng quota, hindi ng dolyar.",
-        "callCost": "Gastos ng tawag na ito",
-        "subscriptionPlus": "{{amount}} at quota ng subscription"
+        "callCost": "Gastos ng tawag na ito"
       },
       "request": {
         "stream": "Streaming"
@@ -4463,6 +4478,10 @@
           "profile": "itinakda ng profayl"
         }
       },
+      "reasoning": {
+        "notStored": "Nag-reason ang modelo ({{tokens}} token). Hindi naka-store ang teksto dahil hindi nagre-record ng nilalaman ang router na ito: i-on ang «Nilalaman ng trace» sa mga advanced na setting ng router.",
+        "hint": "Reasoning ng modelo na itinago sa trace. Hindi ito bahagi ng sagot."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4480,7 +4499,6 @@
         "none": "Walang pag-optimize sa request na ito."
       },
       "cost": {
-        "subscription": "Subscription",
         "call": "Tawag sa modelo",
         "routing": "Mga tawag sa ruta ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway naka-on",
       "exposureDesc": "Piliin ang mga tool na iniaalok ng gateway na ito. Tanging mga tool na pinagana sa kanilang server ang maaaring piliin; kapag hindi na pinagana ng server ang isang tool, mawawala ito sa gateway.",
       "noServers": "Wala pang nakakonektang server.",
-      "toolOff": "hindi pinagana sa server"
+      "toolOff": "hindi pinagana sa server",
+      "addServer": "Magdagdag ng serbisyo",
+      "pickServer": "Pumili ng serbisyo",
+      "allAdded": "Naidagdag na ang lahat ng serbisyo",
+      "removeServer": "Alisin",
+      "confirmRemove": "Alisin ang {{name}} sa gateway na ito? Hindi na iaalok dito ang mga tool nito; hindi buburahin ang mismong serbisyo.",
+      "noMembers": "Wala pang serbisyo sa gateway na ito. Magdagdag ng isa para mapili ang mga tool nito.",
+      "createNote": "Idinadagdag ang mga serbisyo sa gateway kapag sine-save ito."
     },
     "secrets": {
       "add": "Magdagdag ng lihim",

@@ -12,7 +12,8 @@ import { AlertTriangle } from 'lucide-react';
 import type { CallSummary } from '@routerly/shared';
 import { Facts, type FactItem } from './Facts';
 import { Metric, Unavailable } from './CallDetailSections';
-import { formatCallCost, formatDuration } from '../utils/traceUtils';
+import { formatDuration } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 
 const Model = ({ id }: { id: string }) => <span className="mono">{id}</span>;
 
@@ -58,9 +59,9 @@ export function CallSummaryCard({ summary: s }: { summary: CallSummary }) {
   const amount = own ? c.costUsd : c.requestTotalUsd;
   // A subscription adds quota, not dollars: the service total leaves it out, so it is said in words, never $0.
   const quota = own ? c.billing === 'subscription' : c.requestTotalExcludes.includes('subscription');
-  if (quota && amount) money = t('usage.detail.summary.subscriptionPlus', { amount: formatCallCost(amount) });
-  else if (quota) money = t('usage.detail.cost.subscription');
-  else if (amount != null) money = formatCallCost(amount);
+  if (quota && amount) money = <CostValue usd={amount} subscriptionCalls={1} />;
+  else if (quota) money = <CostValue usd={amount ?? 0} billing="subscription" />;
+  else if (amount != null) money = <CostValue usd={amount} />;
   else money = <Unavailable code="cost_unknown" />;
 
   const outcomeClass = r.outcome === 'success' ? 'badge-success' : r.outcome === 'blocked' ? 'badge-warning' : 'badge-error';

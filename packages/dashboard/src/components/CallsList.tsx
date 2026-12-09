@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { type TimelineGroup, type TimelineEvent, type InFlightRequest } from '@routerly/shared';
 import { getTimeline, type TimelineResponse } from '../api';
 import { useLiveTraces } from '../hooks/useLiveTraces';
-import { formatCallCost } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 import { RECENT_PRESETS, type DateRange } from './DateRangePicker';
 import { Pagination } from './Pagination';
 import { AuxiliaryBadge } from './AuxiliaryBadge';
@@ -65,7 +65,7 @@ export function EventRow({ ev, byUser }: { ev: TimelineEvent; byUser: boolean })
           {ev.tokensUnknown ? `${t('usage.record.fields.totalTokens')}: ${t('usage.record.sections.tokensUnknown')}` : t('timeline.event.tokens', { in: ev.inputTokens ?? '—', out: ev.outputTokens ?? '—' })}
         </span>
       )}
-      <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost">{formatCallCost(ev.cost)}</span>
+      <span className="mono" style={{ marginLeft: 'auto' }} data-testid="event-cost"><CostValue usd={ev.cost ?? null} billing={ev.billing} /></span>
       {ev.recordId && (
         <Link to={callLink(ev.recordId)} className="btn btn-sm btn-secondary" data-testid="event-detail">
           {t('timeline.live.detail')}
@@ -131,7 +131,7 @@ function GroupCard({ g, routerName, experimentNames }: { g: TimelineGroup; route
         {g.clientAborted && <span className="badge badge-warning" title={t('timeline.list.clientAbortedHint')} data-testid="group-aborted">{t('timeline.list.clientAborted')}</span>}
         {!g.correlated && <span className="badge badge-neutral" title={t('timeline.list.uncorrelatedHint')}>{t('timeline.list.uncorrelated')}</span>}
         <span style={{ ...mutedStyle, fontSize: '0.8rem', fontVariantNumeric: 'tabular-nums', marginLeft: 'auto' }}>{g.durationMs} ms</span>
-        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost">{formatCallCost(g.cost)}</span>
+        <span className="mono" style={{ fontSize: '0.85rem', minWidth: 64, textAlign: 'right' }} title={g.cost == null ? t('timeline.list.unknownCost') : undefined} data-testid="group-cost"><CostValue usd={g.cost} subscriptionCalls={g.subscriptionCalls} subscriptionOnly={g.subscriptionOnly} /></span>
         {g.correlated && (
           <Link to={requestLink(g.id)} className="btn btn-sm btn-secondary" data-testid="group-detail" aria-label={t('timeline.request.open')}>
             {t('timeline.live.detail')}

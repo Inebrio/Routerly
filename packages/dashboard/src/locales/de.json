@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Diese Adresse funktioniert nur in Ihrem lokalen Netzwerk, und Remote-Connectors von claude.ai erreichen sie nicht. Bitten Sie einen Administrator, die öffentliche URL festzulegen ($t(settings.title) › $t(settings.tabs.general)) oder einen Tunnel zu nutzen.",
       "insecureNotice": "Diese Adresse verwendet einfaches HTTP, das Token wird also im Klartext übertragen. Legen Sie eine https-<settingsLink>öffentliche URL</settingsLink> fest ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Diese Adresse verwendet einfaches HTTP, das Token wird also im Klartext übertragen. Bitten Sie einen Administrator, eine öffentliche https-URL festzulegen ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Im Abonnement enthalten",
+      "subscriptionHint": "Aufrufe im Abonnement werden nicht nach Verbrauch berechnet: der Tarif hat eine Pauschale.",
+      "plusSubscription": "+ Abonnement",
+      "subscriptionCalls": "{{count}} Aufruf im Abonnement enthalten",
+      "subscriptionCalls_other": "{{count}} Aufrufe im Abonnement enthalten"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Dasselbe Modell während Tool-Nutzung",
         "keepModelInToolLoopHint": "Die Tool-Schritte einer Aufgabe bleiben in allen Protokollen bei einem Modell und behalten dessen Prompt-Cache. Aus: Jeder Schritt wird neu geroutet.",
         "keepModelInToolLoopToggle": "Dasselbe Modell für jeden Tool-Schritt einer Aufgabe beibehalten",
+        "reasoningOutput": "Dem Client angezeigtes Reasoning",
+        "reasoningOutputHint": "Modelle, die Reasoning betreiben, senden es getrennt von der Antwort. Wählen Sie, wie ein Client es erhält. usage zeigt immer, was die Trace gespeichert hat.",
+        "reasoningOutputChoice": {
+          "provider": "Wie der Anbieter es sendet",
+          "standard": "Standardfeld",
+          "hide": "Vor dem Client verbergen"
+        },
         "auxiliaryRequests": "Nebenanfragen ohne KI-Routing",
         "auxiliaryRequestsHint": "Titel, Zusammenfassungen und Befehlsprüfungen, die ein Coding-Client neben der Arbeit sendet, gehen an das hier gewählte Modell, ohne dass ein Modell entscheidet. Aus: Sie werden wie jede Anfrage geroutet.",
         "auxiliaryRequestsToggle": "Ohne KI-Routing bedienen",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Bleiben sie leer, wird der Preis nicht erfasst: Die Aufrufe erhalten keinen Preis.",
         "untracked": "Preis nicht erfasst",
         "untrackedHint": "Für virtuelle Modelle ohne veröffentlichten Preis (zum Beispiel die OmniRoute-Aliasse). Nicht dasselbe wie kostenlos (0).",
-        "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin."
+        "untrackedLimits": "Aufrufe dieses Modells erhalten keinen Preis und zählen nicht in Kostenlimits. Token- und Anfragelimits gelten weiterhin.",
+        "subscriptionHint": "Ein Preis ungleich 0 sorgt dafür, dass die Aufrufe in Kostenlimits und Ranking zählen."
       },
       "tiers": {
         "title": "Erweitert — Preisstufen",
@@ -4425,6 +4440,7 @@
         "request": "Anfrage: was der Client angefordert hat",
         "decision": "Router-Entscheidung: welches Modell und warum",
         "provider": "Provider-Aufruf: wie es geantwortet hat",
+        "reasoning": "Reasoning: wie das Modell zur Antwort kam",
         "optimizations": "Optimierungen: was Routerly an der Anfrage geändert hat",
         "cost": "Kosten: was es gekostet hat",
         "technical": "Technische Daten",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Vom Eintreffen der Anfrage bis zum Ende der Antwort: Routing, Optimizer, Compactor und Provider.",
         "requestTotal": "Anfrage gesamt",
         "requestTotalHint": "Jeder Aufruf der Anfrage: der bediente Aufruf, fehlgeschlagene Versuche, Routing, Compactor und Guardrail. Ein Abonnement fügt Kontingent hinzu, nicht Dollar.",
-        "callCost": "Kosten dieses Aufrufs",
-        "subscriptionPlus": "{{amount}} plus Abonnement-Kontingent"
+        "callCost": "Kosten dieses Aufrufs"
       },
       "request": {
         "stream": "Streaming"
@@ -4463,6 +4478,10 @@
           "profile": "vom Profil festgelegt"
         }
       },
+      "reasoning": {
+        "notStored": "Das Modell hat Reasoning betrieben ({{tokens}} Tokens). Der Text ist nicht gespeichert, weil dieser Router keine Inhalte aufzeichnet: Aktivieren Sie «Trace-Inhalt» in den erweiterten Einstellungen des Routers.",
+        "hint": "Reasoning des Modells, in der Trace gespeichert. Es ist nicht Teil der Antwort."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4480,7 +4499,6 @@
         "none": "Keine Optimierung bei dieser Anfrage."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Modellaufruf",
         "routing": "Routing-Aufrufe ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway aktiv",
       "exposureDesc": "Wähle die Tools, die dieses Gateway anbietet. Es können nur Tools ausgewählt werden, die auf ihrem Server aktiviert sind; ein Tool, das der Server später deaktiviert, verschwindet aus dem Gateway.",
       "noServers": "Noch keine verbundenen Server.",
-      "toolOff": "auf dem Server deaktiviert"
+      "toolOff": "auf dem Server deaktiviert",
+      "addServer": "Dienst hinzufügen",
+      "pickServer": "Dienst wählen",
+      "allAdded": "Alle Dienste sind hinzugefügt",
+      "removeServer": "Entfernen",
+      "confirmRemove": "{{name}} aus diesem Gateway entfernen? Seine Tools werden hier nicht mehr angeboten; der Dienst selbst wird nicht gelöscht.",
+      "noMembers": "Dieses Gateway enthält noch keine Dienste. Fügen Sie einen hinzu, um seine Tools auszuwählen.",
+      "createNote": "Dienste werden dem Gateway beim Speichern hinzugefügt."
     },
     "secrets": {
       "add": "Geheimnis hinzufügen",

@@ -21,6 +21,7 @@ import { quotaWindowLabel } from './QuotaSourcesEditor';
 import { policyWord, traceWord } from '../utils/traceWords';
 import { tokenLabel } from '../utils/tokenLabel';
 import { formatCallCost, formatDuration, formatTokens } from '../utils/traceUtils';
+import { CostValue } from './CostValue';
 import { useRowLink } from '../hooks/useRowLink';
 
 const n = (v: number | null | undefined): string => (v == null ? '' : v.toLocaleString());
@@ -217,6 +218,34 @@ function maybe(code: string | undefined, value: ReactNode): ReactNode {
   return code ? <Unavailable code={code} /> : value;
 }
 
+/**
+ * The reasoning of the model (ROUT-1336), apart from the answer: from the `model:thinking` entries of the trace (kept
+ * only when the router captures contents). Without the text but with reasoning tokens, it says why there is none.
+ * Nothing at all when the call did not reason.
+ */
+export function ReasoningSection({ s, record }: { s: CallSummary; record: UsageRecord }) {
+  const { t } = useTranslation();
+  const steps = (record.trace ?? []).filter(e => e.message === 'model:thinking')
+    .map(e => ({ model: str(e.details?.modelId), text: String(e.content?.text ?? e.details?.text ?? '') }))
+    .filter(x => x.text !== '');
+  const tokens = s.response.reasoningTokens ?? 0;
+  if (steps.length === 0 && tokens === 0) return null;
+  const several = new Set(steps.map(x => x.model)).size > 1;
+  return (
+    <Section id="call-reasoning" title={t('usage.detail.sections.reasoning')}>
+      {steps.length === 0
+        ? <Sentence muted>{t('usage.detail.reasoning.notStored', { tokens })}</Sentence>
+        : steps.map((x, i) => (
+          <div key={i} data-testid="call-reasoning-text">
+            {several && x.model && <div style={subHeadingStyle}>{x.model}</div>}
+            <pre className="trace-block" tabIndex={0} style={{ margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'inherit', fontSize: '0.85rem', color: 'var(--text-primary)' }}>{x.text}</pre>
+          </div>
+        ))}
+      {steps.length > 0 && <Sentence muted>{t('usage.detail.reasoning.hint')}</Sentence>}
+    </Section>
+  );
+}
+
 /** Provider call: how the provider answered, in tokens, time and speed. Without summary figures the reason is said. */
 export function ProviderSection({ s, record }: { s: CallSummary; record: UsageRecord }) {
   const { t } = useTranslation();
@@ -394,10 +423,10 @@ export function CostSection({ s, record }: { s: CallSummary; record: UsageRecord
     if (c.billing === 'subscription') {
       call = (
         <span data-testid="summary-quota">
-          {t('usage.detail.cost.subscription')} · {c.quota && c.quota.length > 0 ? quotaText(t, c.quota) : <Unavailable code="quota_not_reported" />}
+          <CostValue usd={c.costUsd} billing="subscription" /> · {c.quota && c.quota.length > 0 ? quotaText(t, c.quota) : <Unavailable code="quota_not_reported" />}
         </span>
       );
-    } else if (c.costUsd != null) call = formatCallCost(c.costUsd);
+    } else if (c.costUsd != null) call = <CostValue usd={c.costUsd} />;
     else call = <Unavailable code={notCalled ? 'not_called' : record.tokensUnknown ? 'tokens_unknown' : 'cost_unknown'} />;
     items.push([t('usage.detail.cost.call'), <Metric name="cost.call">{call}</Metric>]);
   }

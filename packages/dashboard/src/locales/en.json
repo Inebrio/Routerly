@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "This address only works on your local network, and claude.ai remote connectors cannot reach it. Ask an administrator to set the public URL ($t(settings.title) › $t(settings.tabs.general)) or use a tunnel.",
       "insecureNotice": "This address uses plain HTTP, so the token travels in clear text. Set an https <settingsLink>public URL</settingsLink> ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "This address uses plain HTTP, so the token travels in clear text. Ask an administrator to set an https public URL ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Included in the subscription",
+      "subscriptionHint": "Calls on a subscription are not charged per use: the plan has a flat fee.",
+      "plusSubscription": "+ subscription",
+      "subscriptionCalls": "{{count}} call included in the subscription",
+      "subscriptionCalls_other": "{{count}} calls included in the subscription"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Same model during tool use",
         "keepModelInToolLoopHint": "Tool steps of a task stay on one model, on all protocols, keeping its prompt cache. Off: each step is routed again.",
         "keepModelInToolLoopToggle": "Keep the same model for every tool step of a task",
+        "reasoningOutput": "Reasoning shown to the client",
+        "reasoningOutputHint": "Models that reason send their reasoning separately from the answer. Choose how a client receives it. usage always shows what the trace kept.",
+        "reasoningOutputChoice": {
+          "provider": "As the provider sends it",
+          "standard": "Standard field",
+          "hide": "Hide from the client"
+        },
         "auxiliaryRequests": "Accessory requests without AI routing",
         "auxiliaryRequestsHint": "Titles, summaries and command checks that a coding client sends next to the work go to the model chosen here, with no model deciding. Off: they are routed like any request.",
         "auxiliaryRequestsToggle": "Serve them without AI routing",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Left empty, the price is not tracked: its calls are not priced.",
         "untracked": "Price not tracked",
         "untrackedHint": "For virtual models with no published price (for example the OmniRoute aliases). It is not the same as free (0).",
-        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply."
+        "untrackedLimits": "The calls to this model are not priced and do not count in cost limits. Token and request limits still apply.",
+        "subscriptionHint": "A price other than 0 makes the calls count in cost limits and ranking."
       },
       "tiers": {
         "title": "Advanced — Pricing tiers",
@@ -4425,6 +4440,7 @@
         "request": "Request: what the client asked",
         "decision": "Router decision: which model and why",
         "provider": "Provider call: how it answered",
+        "reasoning": "Reasoning: how the model got there",
         "optimizations": "Optimizations: what Routerly changed in the request",
         "cost": "Cost: what it cost",
         "technical": "Technical data",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "From the arrival of the request to the end of the answer: routing, optimizers, compactor and provider.",
         "requestTotal": "Request total",
         "requestTotalHint": "Every call of the request: the served call, failed attempts, routing, compaction and guardrail. A subscription adds quota, not dollars.",
-        "callCost": "Cost of this call",
-        "subscriptionPlus": "{{amount}} plus subscription quota"
+        "callCost": "Cost of this call"
       },
       "request": {
         "stream": "Streaming"
@@ -4463,6 +4478,10 @@
           "profile": "set by the profile"
         }
       },
+      "reasoning": {
+        "notStored": "The model reasoned ({{tokens}} tokens). The text is not stored because this router does not record contents: turn on trace content in the router's advanced settings.",
+        "hint": "Reasoning of the model, kept in the trace. It is not part of the answer."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Tokens",
@@ -4480,7 +4499,6 @@
         "none": "No optimization on this request."
       },
       "cost": {
-        "subscription": "Subscription",
         "call": "Model call",
         "routing": "Routing calls ({{count}})",
         "partial": {
@@ -5690,7 +5708,14 @@
       "enabled": "Gateway on",
       "exposureDesc": "Pick the tools this gateway offers. Only tools switched on at their server can be picked; a tool the server later turns off disappears from the gateway.",
       "noServers": "No connected servers yet.",
-      "toolOff": "off at the server"
+      "toolOff": "off at the server",
+      "addServer": "Add service",
+      "pickServer": "Choose a service",
+      "allAdded": "All services are added",
+      "removeServer": "Remove",
+      "confirmRemove": "Remove {{name}} from this gateway? Its tools stop being offered here; the service itself is not deleted.",
+      "noMembers": "No services in this gateway yet. Add one to choose its tools.",
+      "createNote": "Services are added to the gateway when you save it."
     },
     "secrets": {
       "add": "Add secret",

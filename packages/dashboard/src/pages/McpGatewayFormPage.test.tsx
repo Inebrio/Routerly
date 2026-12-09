@@ -17,7 +17,7 @@ const server = {
   discovered: { at: 'x', tools: [{ name: 'echo', inputSchema: {} }, { name: 'add', inputSchema: {} }] },
 };
 const gateway = {
-  id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo'] }, createdAt: 'x', endpoint: 'http://rt/mcp/gateways/main',
+  id: 'main', label: 'Main', enabled: true, access: 'secrets', servers: ['demo'], exposes: { demo: ['echo'] }, createdAt: 'x', endpoint: 'http://rt/mcp/gateways/main',
   secrets: [
     { id: 's1', name: 'Claude Desktop', snippet: 'sk-rt-mcpgw-ab', createdAt: '2026-11-01T00:00:00Z', lastUsedAt: '2026-11-24T10:00:00Z' },
     { id: 's2', name: 'Vecchio', snippet: 'sk-rt-mcpgw-cd', createdAt: '2026-01-01T00:00:00Z', expiresAt: '2026-02-01T00:00:00Z' },
@@ -52,14 +52,41 @@ describe('McpGatewayFormPage', () => {
     const router = renderAt('/dashboard/mcp/gateways/new');
     await user.type(await screen.findByLabelText('Name'), 'Main');
     await user.type(screen.getByLabelText('Identifier'), 'main');
+    await user.selectOptions(await screen.findByLabelText('Choose a service'), 'demo');
+    await user.click(screen.getByRole('button', { name: /Add service/ }));
     expect(await screen.findByLabelText(/demo__add/)).toBeDisabled();
     expect(screen.getByText('off at the server')).toBeInTheDocument();
     await user.click(screen.getByLabelText(/demo__echo/));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard/mcp/gateways/main'));
     const body = vi.mocked(createMcpGateway).mock.calls[0]![0];
-    expect(body).toMatchObject({ id: 'main', access: 'secrets', exposes: { demo: ['echo'] } });
+    expect(body).toMatchObject({ id: 'main', access: 'secrets', servers: ['demo'], exposes: { demo: ['echo'] } });
     expect(body).not.toHaveProperty('confirmOpen');
+  });
+
+  it('lists only member services; Remove asks first and drops its tools; Add brings a service back', async () => {
+    m(updateMcpGateway).mockResolvedValue(gateway);
+    m(getMcpServers).mockResolvedValue([server, { ...server, id: 'other', label: 'Other' }]);
+    const user = userEvent.setup();
+    renderAt('/dashboard/mcp/gateways/main');
+    await screen.findByLabelText(/demo__echo/);
+    expect(screen.queryByLabelText(/other__/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.getByText(/Remove demo from this gateway\?/)).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: 'Remove' }).pop()!);
+    expect(screen.queryByLabelText(/demo__echo/)).toBeNull();
+    expect(screen.getByText(/No services in this gateway yet/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('LIST PAGE');
+    expect(vi.mocked(updateMcpGateway).mock.calls[0]![1]).toMatchObject({ servers: [], exposes: {} });
+  });
+
+  it('without mcpgw:manage there is no Add or Remove', async () => {
+    setAuth(['mcpgw:read']);
+    renderAt('/dashboard/mcp/gateways/main');
+    await screen.findByLabelText(/demo__echo/);
+    expect(screen.queryByRole('button', { name: /Add service/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
   });
 
   it('open access is never implied: choosing it asks first, shows a fixed warning, and sends the confirmation', async () => {

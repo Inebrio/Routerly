@@ -25,7 +25,7 @@ a gateway decides who can *call* it. Tools of connected servers are never offere
 
 1. An administrator connects an **MCP server**: a Streamable HTTP address with optional headers, or a [local command](#transports) with arguments and environment variables. The catalog has known HTTP servers to start from.
 2. **Discover** lists the tools it offers. They stay **off**: nothing is offered until someone switches a tool on, as **Read** or **Write** (write = changes things elsewhere; its calls are also written to the audit log).
-3. A **gateway** exposes some of those tools. Clients see them as `<server-id>__<tool>`.
+3. A **gateway** has **member servers** (a new server joins no gateway by itself) and exposes some of the tools of its members. Removing a server from a gateway does not touch the server or other gateways; deleting the server removes it from every gateway; adding it back starts with every tool off. Clients see them as `<server-id>__<tool>`.
 4. A client calls the gateway's endpoint with a credential (see below). For each `tools/call` Routerly checks, in order: the credential; that the tool is exposed, on, and in the secret's scope; the arguments against the tool's schema (and a 100 KB cap); the calls limit of the secret; then forwards with the server's timeout; then checks the result against the response cap.
 
 A refused call is answered as a tool error and logged as `blocked`.

@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Cette adresse ne fonctionne que sur votre réseau local et les connecteurs distants de claude.ai ne peuvent pas la joindre. Demandez à un administrateur de définir l'URL publique ($t(settings.title) › $t(settings.tabs.general)) ou d'utiliser un tunnel.",
       "insecureNotice": "Cette adresse utilise HTTP simple : le jeton circule en clair. Définissez une <settingsLink>URL publique</settingsLink> en https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Cette adresse utilise HTTP simple : le jeton circule en clair. Demandez à un administrateur de définir une URL publique en https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Inclus dans l'abonnement",
+      "subscriptionHint": "Les appels d'un abonnement ne sont pas facturés à l'usage : le forfait a un tarif fixe.",
+      "plusSubscription": "+ abonnement",
+      "subscriptionCalls": "{{count}} appel inclus dans l'abonnement",
+      "subscriptionCalls_other": "{{count}} appels inclus dans l'abonnement"
     }
   },
   "profile": {
@@ -2270,6 +2277,13 @@
         "keepModelInToolLoop": "Même modèle pendant l'utilisation d'un outil",
         "keepModelInToolLoopHint": "Les étapes avec outils d'une tâche restent sur un seul modèle, sur tous les protocoles, ce qui conserve son cache de prompt. Désactivé : chaque étape est routée de nouveau.",
         "keepModelInToolLoopToggle": "Garder le même modèle pour chaque étape avec outil d'une tâche",
+        "reasoningOutput": "Raisonnement montré au client",
+        "reasoningOutputHint": "Les modèles qui raisonnent envoient leur raisonnement séparément de la réponse. Choisissez comment le client le reçoit. usage affiche toujours ce que la trace a conservé.",
+        "reasoningOutputChoice": {
+          "provider": "Tel que le fournisseur l'envoie",
+          "standard": "Champ standard",
+          "hide": "Masquer au client"
+        },
         "auxiliaryRequests": "Requêtes accessoires sans routage IA",
         "auxiliaryRequestsHint": "Les titres, résumés et contrôles de commandes qu'un client de code envoie à côté du travail vont au modèle choisi ici, sans qu'un modèle décide. Désactivé : elles sont routées comme toute requête.",
         "auxiliaryRequestsToggle": "Les servir sans routage IA",
@@ -3285,7 +3299,8 @@
         "decisionHint": "Laissés vides, le prix n'est pas suivi : ses appels n'ont pas de prix.",
         "untracked": "Prix non suivi",
         "untrackedHint": "Pour les modèles virtuels sans prix publié (par exemple les alias OmniRoute). Ce n'est pas la même chose que gratuit (0).",
-        "untrackedLimits": "Les appels à ce modèle n'ont pas de prix et ne comptent pas dans les limites de coût. Les limites de tokens et de requêtes s'appliquent toujours."
+        "untrackedLimits": "Les appels à ce modèle n'ont pas de prix et ne comptent pas dans les limites de coût. Les limites de tokens et de requêtes s'appliquent toujours.",
+        "subscriptionHint": "Un prix différent de 0 fait compter les appels dans les limites de coût et le classement."
       },
       "tiers": {
         "title": "Avancé - niveaux de tarification",
@@ -4426,6 +4441,7 @@
         "request": "Requête : ce que le client a demandé",
         "decision": "Décision du routeur : quel modèle et pourquoi",
         "provider": "Appel du fournisseur : comment il a répondu",
+        "reasoning": "Raisonnement : comment le modèle est arrivé à la réponse",
         "optimizations": "Optimisations : ce que Routerly a changé dans la requête",
         "cost": "Coût : combien cela a coûté",
         "technical": "Données techniques",
@@ -4441,8 +4457,7 @@
         "totalLatencyHint": "Depuis l'arrivée de la requête jusqu'à la fin de la réponse : routage, optimiseurs, compacteur et fournisseur.",
         "requestTotal": "Total de la requête",
         "requestTotalHint": "Chaque appel de la requête : l'appel servi, les tentatives échouées, le routage, la compaction et les garde-fous. Un abonnement ajoute du quota, pas des dollars.",
-        "callCost": "Coût de cet appel",
-        "subscriptionPlus": "{{amount}} plus le quota de l'abonnement"
+        "callCost": "Coût de cet appel"
       },
       "request": {
         "stream": "Streaming"
@@ -4464,6 +4479,10 @@
           "profile": "fixé par le profil"
         }
       },
+      "reasoning": {
+        "notStored": "Le modèle a raisonné ({{tokens}} tokens). Le texte n'est pas conservé car ce router n'enregistre pas les contenus : activez « Contenu de la trace » dans les paramètres avancés du router.",
+        "hint": "Raisonnement du modèle, conservé dans la trace. Il ne fait pas partie de la réponse."
+      },
       "provider": {
         "name": "Fournisseur",
         "tokens": "Tokens",
@@ -4481,7 +4500,6 @@
         "none": "Aucune optimisation sur cette requête."
       },
       "cost": {
-        "subscription": "Abonnement",
         "call": "Appel du modèle",
         "routing": "Appels de routage ({{count}})",
         "partial": {
@@ -5690,7 +5708,14 @@
       "enabled": "Passerelle activée",
       "exposureDesc": "Choisissez les outils proposés par cette passerelle. Seuls les outils activés sur leur serveur peuvent être sélectionnés ; un outil que le serveur désactive ensuite disparaît de la passerelle.",
       "noServers": "Aucun serveur connecté pour l'instant.",
-      "toolOff": "désactivé sur le serveur"
+      "toolOff": "désactivé sur le serveur",
+      "addServer": "Ajouter un service",
+      "pickServer": "Choisir un service",
+      "allAdded": "Tous les services sont ajoutés",
+      "removeServer": "Retirer",
+      "confirmRemove": "Retirer {{name}} de cette passerelle ? Ses outils ne seront plus proposés ici ; le service lui-même n'est pas supprimé.",
+      "noMembers": "Aucun service dans cette passerelle. Ajoutez-en un pour choisir ses outils.",
+      "createNote": "Les services sont ajoutés à la passerelle à l'enregistrement."
     },
     "secrets": {
       "add": "Ajouter un secret",

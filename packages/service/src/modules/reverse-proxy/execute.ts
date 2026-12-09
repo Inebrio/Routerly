@@ -665,6 +665,12 @@ export async function llmChat(
       zeroWhenAbsent: isOllamaProvider(model.provider), tokensUnknown: response.usage === undefined,
     });
 
+    // ROUT-1336: same entry as a stream emits, so the call detail has the reasoning whatever `reasoningOutput` hides from the client.
+    const reasoningText = reasoningTextOf(message);
+    if (reasoningText) {
+      emit?.({ panel: res, message: 'model:thinking', details: { modelId: model.id }, content: { text: reasoningText } });
+    }
+
     emit?.({
       panel: res,
       message: 'model:success',

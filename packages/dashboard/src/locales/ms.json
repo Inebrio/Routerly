@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "Alamat ini hanya berfungsi dalam rangkaian setempat anda, dan penyambung jauh claude.ai tidak dapat mencapainya. Minta pentadbir menetapkan URL publik ($t(settings.title) › $t(settings.tabs.general)) atau menggunakan terowong.",
       "insecureNotice": "Alamat ini menggunakan HTTP biasa, jadi token dihantar sebagai teks biasa. Tetapkan <settingsLink>URL publik</settingsLink> dengan https ($t(settings.title) › $t(settings.tabs.general)).",
       "insecureNoticeNoAccess": "Alamat ini menggunakan HTTP biasa, jadi token dihantar sebagai teks biasa. Minta pentadbir menetapkan URL publik dengan https ($t(settings.title) › $t(settings.tabs.general))."
+    },
+    "cost": {
+      "subscription": "Termasuk dalam langganan",
+      "subscriptionHint": "Panggilan langganan tidak dicaj mengikut penggunaan: pelan mempunyai bayaran tetap.",
+      "plusSubscription": "+ langganan",
+      "subscriptionCalls": "{{count}} panggilan termasuk dalam langganan",
+      "subscriptionCalls_other": "{{count}} panggilan termasuk dalam langganan"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "Model yang sama semasa penggunaan alat",
         "keepModelInToolLoopHint": "Langkah alat dalam satu tugas kekal pada satu model, merentas semua protokol, supaya cache gesaannya terpelihara. Mati: setiap langkah dihalakan semula.",
         "keepModelInToolLoopToggle": "Gunakan model yang sama untuk setiap langkah alat dalam tugas",
+        "reasoningOutput": "Penaakulan yang dipaparkan kepada klien",
+        "reasoningOutputHint": "Model yang bernaakul menghantar penaakulan secara berasingan daripada jawapan. Pilih cara klien menerimanya. usage sentiasa memaparkan apa yang disimpan oleh trace.",
+        "reasoningOutputChoice": {
+          "provider": "Seperti yang dihantar penyedia",
+          "standard": "Medan standard",
+          "hide": "Sembunyikan daripada klien"
+        },
         "auxiliaryRequests": "Permintaan sampingan tanpa penghalaan AI",
         "auxiliaryRequestsHint": "Tajuk, ringkasan dan semakan arahan yang dihantar oleh klien pengekodan di samping kerja pergi ke model yang dipilih di sini, tanpa model yang membuat keputusan. Mati: ia dihalakan seperti mana-mana permintaan.",
         "auxiliaryRequestsToggle": "Layan tanpa penghalaan AI",
@@ -3284,7 +3298,8 @@
         "decisionHint": "Jika dibiarkan kosong, harga tidak dijejaki: panggilannya tidak mempunyai harga.",
         "untracked": "Harga tidak dijejaki",
         "untrackedHint": "Untuk model maya tanpa harga yang diterbitkan (contohnya alias OmniRoute). Tidak sama dengan percuma (0).",
-        "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai."
+        "untrackedLimits": "Panggilan ke model ini tidak mempunyai harga dan tidak dikira dalam had kos. Had token dan permintaan masih terpakai.",
+        "subscriptionHint": "Harga selain 0 menjadikan panggilan dikira dalam had kos dan kedudukan."
       },
       "tiers": {
         "title": "Lanjutan — Tingkat harga",
@@ -4425,6 +4440,7 @@
         "request": "Permintaan: apa yang diminta klien",
         "decision": "Keputusan router: model mana dan mengapa",
         "provider": "Panggilan provider: bagaimana ia menjawab",
+        "reasoning": "Penaakulan: bagaimana model sampai kepada jawapan",
         "optimizations": "Optimasi: apa yang Routerly ubah dalam permintaan",
         "cost": "Kos: berapa kosnya",
         "technical": "Data teknikal",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "Dari ketibaan permintaan hingga akhir jawapan: routing, optimizer, compactor dan provider.",
         "requestTotal": "Jumlah permintaan",
         "requestTotalHint": "Setiap panggilan permintaan: panggilan yang dilayani, percubaan gagal, routing, pemampatan dan guardrail. Langganan menambah kuota, bukan wang.",
-        "callCost": "Kos panggilan ini",
-        "subscriptionPlus": "{{amount}} serta kuota langganan"
+        "callCost": "Kos panggilan ini"
       },
       "request": {
         "stream": "Penstriman"
@@ -4463,6 +4478,10 @@
           "profile": "ditetapkan oleh profil"
         }
       },
+      "reasoning": {
+        "notStored": "Model telah bernaakul ({{tokens}} token). Teks tidak disimpan kerana router ini tidak merekod kandungan: hidupkan «Kandungan trace» dalam tetapan lanjutan router.",
+        "hint": "Penaakulan model yang disimpan dalam trace. Ia bukan sebahagian daripada jawapan."
+      },
       "provider": {
         "name": "Provider",
         "tokens": "Token",
@@ -4480,7 +4499,6 @@
         "none": "Tiada optimasi pada permintaan ini."
       },
       "cost": {
-        "subscription": "Langganan",
         "call": "Panggilan model",
         "routing": "Panggilan routing ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "Gateway aktif",
       "exposureDesc": "Pilih alat yang ditawarkan oleh gateway ini. Hanya alat yang dihidupkan pada pelayan mereka boleh dipilih; alat yang kemudian dimatikan oleh pelayan akan hilang dari gateway.",
       "noServers": "Belum ada pelayan yang disambungkan.",
-      "toolOff": "dimatikan pada pelayan"
+      "toolOff": "dimatikan pada pelayan",
+      "addServer": "Tambah perkhidmatan",
+      "pickServer": "Pilih perkhidmatan",
+      "allAdded": "Semua perkhidmatan telah ditambah",
+      "removeServer": "Alih keluar",
+      "confirmRemove": "Alih keluar {{name}} daripada get laluan ini? Alatnya tidak lagi ditawarkan di sini; perkhidmatan itu sendiri tidak dipadam.",
+      "noMembers": "Belum ada perkhidmatan dalam get laluan ini. Tambah satu untuk memilih alatnya.",
+      "createNote": "Perkhidmatan ditambah ke get laluan apabila anda menyimpannya."
     },
     "secrets": {
       "add": "Tambah rahsia",

@@ -1127,6 +1127,13 @@
       "privateNoticeNoAccess": "このアドレスはローカルネットワーク内でのみ使え、claude.ai のリモートコネクタからは到達できません。公開URLの設定（$t(settings.title) › $t(settings.tabs.general)）またはトンネルの利用を管理者に依頼してください。",
       "insecureNotice": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の<settingsLink>公開URL</settingsLink>を設定してください（$t(settings.title) › $t(settings.tabs.general)）。",
       "insecureNoticeNoAccess": "このアドレスは暗号化されていない HTTP を使っているため、トークンが平文で送られます。https の公開URLの設定を管理者に依頼してください（$t(settings.title) › $t(settings.tabs.general)）。"
+    },
+    "cost": {
+      "subscription": "サブスクリプションに含まれる",
+      "subscriptionHint": "サブスクリプションの呼び出しは従量課金されません。プランは定額です。",
+      "plusSubscription": "+ サブスクリプション",
+      "subscriptionCalls": "{{count}}件の呼び出しがサブスクリプションに含まれる",
+      "subscriptionCalls_other": "{{count}}件の呼び出しがサブスクリプションに含まれる"
     }
   },
   "profile": {
@@ -2269,6 +2276,13 @@
         "keepModelInToolLoop": "ツール使用中は同じモデルを使用する",
         "keepModelInToolLoopHint": "タスク内のツールのステップは、すべてのプロトコルで 1 つのモデルに固定され、プロンプトキャッシュが維持されます。オフ: ステップごとに再ルーティングします。",
         "keepModelInToolLoopToggle": "タスクのすべてのツールステップで同じモデルを使用する",
+        "reasoningOutput": "クライアントに表示する推論",
+        "reasoningOutputHint": "推論するモデルは、回答とは別に推論を送ります。クライアントがそれをどう受け取るかを選択します。usage にはトレースが保持した内容が常に表示されます。",
+        "reasoningOutputChoice": {
+          "provider": "プロバイダーが送るまま",
+          "standard": "標準フィールド",
+          "hide": "クライアントに表示しない"
+        },
         "auxiliaryRequests": "AIルーティングなしの付随リクエスト",
         "auxiliaryRequestsHint": "コーディングクライアントが作業と並行して送るタイトル、要約、コマンドのチェックは、モデルが判断することなく、ここで選んだモデルに送られます。オフ: 通常のリクエストと同様にルーティングされます。",
         "auxiliaryRequestsToggle": "AIルーティングなしで処理する",
@@ -3284,7 +3298,8 @@
         "decisionHint": "空のままにすると価格は追跡されず、呼び出しに価格は付きません。",
         "untracked": "価格を追跡しない",
         "untrackedHint": "公開価格のない仮想モデル(たとえば OmniRoute のエイリアス)向けです。無料(0)とは異なります。",
-        "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。"
+        "untrackedLimits": "このモデルへの呼び出しには価格が付かず、コスト上限にも数えられません。トークンとリクエストの上限は引き続き適用されます。",
+        "subscriptionHint": "0以外の価格を設定すると、呼び出しがコスト上限とランキングに反映されます。"
       },
       "tiers": {
         "title": "詳細 — 価格階層",
@@ -4425,6 +4440,7 @@
         "request": "リクエスト: クライアントが要求した内容",
         "decision": "ルーターの決定: どのモデルを選んだかとその理由",
         "provider": "プロバイダー呼び出し: どのように応答したか",
+        "reasoning": "推論: モデルが答えに至った過程",
         "optimizations": "最適化: Routerlyがリクエストで変更した点",
         "cost": "コスト: かかった費用",
         "technical": "技術データ",
@@ -4440,8 +4456,7 @@
         "totalLatencyHint": "リクエスト到着から応答完了まで: ルーティング、オプティマイザー、コンパクター、プロバイダーを含みます。",
         "requestTotal": "リクエスト合計",
         "requestTotalHint": "リクエストのすべての呼び出し: サービスされた呼び出し、失敗した試行、ルーティング、コンパクション、ガードレール。サブスクリプションは金額ではなくクォータを追加します。",
-        "callCost": "この呼び出しのコスト",
-        "subscriptionPlus": "{{amount}} + サブスクリプションの枠"
+        "callCost": "この呼び出しのコスト"
       },
       "request": {
         "stream": "ストリーミング"
@@ -4463,6 +4478,10 @@
           "profile": "プロファイルで設定"
         }
       },
+      "reasoning": {
+        "notStored": "モデルは推論しました（{{tokens}} トークン）。このルーターは内容を記録しないため、テキストは保存されていません。ルーターの詳細設定で「トレース内容」をオンにしてください。",
+        "hint": "トレースに保持されたモデルの推論。回答には含まれません。"
+      },
       "provider": {
         "name": "プロバイダー",
         "tokens": "トークン数",
@@ -4480,7 +4499,6 @@
         "none": "このリクエストには最適化がありません。"
       },
       "cost": {
-        "subscription": "サブスクリプション",
         "call": "モデル呼び出し",
         "routing": "ルーティング呼び出し ({{count}})",
         "partial": {
@@ -5689,7 +5707,14 @@
       "enabled": "ゲートウェイ有効",
       "exposureDesc": "このゲートウェイが提供するツールを選んでください。サーバー側で有効になっているツールのみ選択できます。サーバーが後で無効にしたツールはゲートウェイから消えます。",
       "noServers": "接続されたサーバーはまだありません。",
-      "toolOff": "サーバー側で無効"
+      "toolOff": "サーバー側で無効",
+      "addServer": "サービスを追加",
+      "pickServer": "サービスを選択",
+      "allAdded": "すべてのサービスが追加済みです",
+      "removeServer": "外す",
+      "confirmRemove": "{{name}} をこのゲートウェイから外しますか？ そのツールはここで提供されなくなります。サービス自体は削除されません。",
+      "noMembers": "このゲートウェイにはまだサービスがありません。ツールを選ぶにはサービスを追加してください。",
+      "createNote": "サービスはゲートウェイを保存するときに追加されます。"
     },
     "secrets": {
       "add": "シークレットを追加",
