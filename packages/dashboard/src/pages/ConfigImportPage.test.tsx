@@ -66,9 +66,29 @@ describe('ConfigImportPage', () => {
     expect(row('Second').textContent).toContain('Tokens to add: 1');
     expect(row('Second').textContent).toContain('Tokens left out because they are already in use: 1');
     expect(within(row('Same')).getByText('Unchanged')).toBeTruthy();
-    expect(row('Broken').textContent).toContain('neither in the file nor on this instance: Models gone/model');
+    expect(row('Broken').textContent).toContain('neither in the file nor on this instance: gone/model (Models)');
     expect(row('Broken').textContent).not.toContain('english');
     expect(document.querySelector('details')).toBeNull();
+  });
+
+  it('asks only for the lists the role can read', async () => {
+    mPreview.mockResolvedValue(preview(ITEMS));
+    renderPage(['config:import', 'router:read']);
+    await choose(doc);
+    await compute();
+    await screen.findByRole('button', { name: 'Import another file' });
+    expect(getRouters).toHaveBeenCalled();
+    expect(getModels).not.toHaveBeenCalled();
+    expect(getProfiles).not.toHaveBeenCalled();
+  });
+
+  it('names a model with its upstream id and its connection from the file, never with a generated id', async () => {
+    mPreview.mockResolvedValue(preview([{ section: 'models', id: 'a1b2', action: 'create' }]));
+    renderPage();
+    await choose({ ...doc, sections: ['connections', 'models'], connections: [{ id: 'c1', label: 'OpenAI production' }], models: [{ id: 'a1b2', connectionId: 'c1', upstreamModelId: 'gpt-4.1' }] });
+    await compute();
+    expect(within(row('gpt-4.1')).getByText('OpenAI production')).toBeTruthy();
+    expect(row('gpt-4.1').textContent).not.toContain('a1b2');
   });
 
   it('keeps by default; the chosen replacements travel as resolutions', async () => {

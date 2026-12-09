@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldOff } from 'lucide-react';
 import {
-  CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_SECTIONS, CONFIG_EXPORT_VERSION, CONFIG_IMPORT_MAX_BYTES,
+  CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_SECTIONS, CONFIG_EXPORT_VERSION, CONFIG_IMPORT_MAX_BYTES, CONFIG_SECTION_PERMISSION,
   type ConfigExportDocument, type ConfigExportSection, type ConfigImportItem, type ConfigImportPreview,
   type ConfigImportPreviewRequest, type ConfigImportResult,
 } from '@routerly/shared';
@@ -22,7 +23,9 @@ type Ref = { section: ConfigExportSection; id: string };
 
 const BADGE = { create: 'badge-success', update: 'badge-warning', unchanged: 'badge-neutral', conflict: 'badge-error' } as const;
 const keyOf = (r: Ref) => `${r.section}:${r.id}`;
-const fileEntries = (doc: ConfigExportDocument, s: ConfigExportSection) => (doc[s] ?? []) as Array<{ id?: string; name?: string; label?: string }>;
+const fileEntries = (doc: ConfigExportDocument, s: ConfigExportSection) => (doc[s] ?? []) as Array<{ id?: string; name?: string; label?: string; upstreamModelId?: string; connectionId?: string }>;
+/** What the user calls an element of the file; a model has no name of its own. */
+const fileName = (doc: ConfigExportDocument, r: Ref) => { const e = fileEntries(doc, r.section).find(x => x.id === r.id); return e?.name ?? e?.label ?? e?.upstreamModelId; };
 
 /** `cost.inputPerMillion`, `routerIds[0]` -> the field names of the product. */
 function useFieldPath() {
@@ -32,32 +35,38 @@ function useFieldPath() {
 
 /** Names of the instance and of the file, so ids read as words. A list the role cannot read stays undefined. */
 function useLookups(doc: ConfigExportDocument | null): Lookups {
+  const { can } = useAuth();
   const [lists, setLists] = useState<Lookups>({});
   useEffect(() => {
     if (!doc) return;
-    const read = <T,>(p: Promise<T>) => Promise.resolve(p).catch(() => undefined);
-    void Promise.all([read<Model[]>(getModels()), read<Profile[]>(getProfiles()), read<Router[]>(getRouters())]).then(([models, profiles, routers]) => {
+    // A slower answer for the previous file must not name the elements of this one.
+    let live = true;
+    // Only what the role may read: no request that would be refused.
+    const read = <T,>(s: ConfigExportSection, get: () => Promise<T>) => can(CONFIG_SECTION_PERMISSION[s]) ? Promise.resolve(get()).catch(() => undefined) : undefined;
+    void Promise.all([read<Model[]>('models', getModels), read<Profile[]>('profiles', getProfiles), read<Router[]>('routers', getRouters)]).then(([models, profiles, routers]) => {
       // The file's own elements are not on the instance yet: they are named from the file.
       const merge = <T extends { id: string }>(list: T[] | undefined, s: ConfigExportSection) => list && [
         ...list,
-        ...fileEntries(doc, s).filter(e => e.id && !list.some(x => x.id === e.id)).map(e => ({ ...e, name: e.name ?? e.label ?? e.id }) as unknown as T),
+        ...fileEntries(doc, s).filter(e => e.id && !list.some(x => x.id === e.id)).map(e => ({ ...e, name: e.name ?? e.label ?? e.upstreamModelId ?? e.id }) as unknown as T),
       ];
-      setLists({ models: merge(models, 'models'), profiles: merge(profiles, 'profiles'), routers: merge(routers, 'routers') });
+      if (live) setLists({ models: merge(models, 'models'), profiles: merge(profiles, 'profiles'), routers: merge(routers, 'routers') });
     });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `can` follows the signed-in user, who does not change with a file
   }, [doc]);
   return lists;
 }
 
 /** What one element's import means: changed fields, tokens, notes, or why it cannot be imported. */
-function Details({ item, preview, doc, lookups }: { item: ConfigImportItem; preview: ConfigImportPreview; doc: ConfigExportDocument; lookups: Lookups }) {
-  const { t, i18n } = useTranslation();
-  const fieldPath = useFieldPath();
+function detailLines(
+  item: ConfigImportItem, preview: ConfigImportPreview, doc: ConfigExportDocument, lookups: Lookups,
+  t: TFunction, lang: string, fieldPath: (path: string) => string,
+): string[] {
   const k = 'settings.transfer';
   const lines: string[] = [];
   const refName = (r: Ref) => {
-    const e = fileEntries(doc, r.section).find(x => x.id === r.id);
     const known = r.section === 'routers' ? lookups.routers?.find(x => x.id === r.id)?.name : undefined;
-    return `${t(`${k}.sections.${r.section}`)} ${e?.name ?? e?.label ?? known ?? r.id}`;
+    return `${fileName(doc, r) ?? known ?? r.id} (${t(`${k}.sections.${r.section}`)})`;
   };
 
   if (item.action === 'conflict' && item.code) {
@@ -78,7 +87,7 @@ function Details({ item, preview, doc, lookups }: { item: ConfigImportItem; prev
   }
 
   const changes = item.changes ?? [];
-  const context: ChangeContext = { t, lang: i18n.language, scope: item.section === 'profiles' ? 'profile' : 'router', ...lookups };
+  const context: ChangeContext = { t, lang, scope: item.section === 'profiles' ? 'profile' : 'router', ...lookups };
   for (const row of describeChanges(changes.filter(c => !c.redacted), context)) lines.push(`${row.field}: ${row.before} → ${row.after}`);
   for (const c of changes.filter(c => c.redacted)) {
     lines.push(c.field === 'credentials' ? t(`${k}.detail.credentials`) : `${fieldPath(c.field)}: ${t('audit.value.notRecorded')}`);
@@ -89,15 +98,18 @@ function Details({ item, preview, doc, lookups }: { item: ConfigImportItem; prev
     if (n.note === 'credentials_required') lines.push(t(`${k}.detail.credentialsRequired`));
     if (n.note === 'not_importable') lines.push(t(`${k}.detail.notImportable`, { fields: (n.fields ?? []).map(fieldPath).join(', ') }));
   }
-  return lines.length === 0 ? null : <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{lines.map((l, i) => <span key={i}>{l}</span>)}</div>;
+  return lines;
 }
 
-const elementCell = (name: string | undefined, id: string) => (
-  <div><strong>{name ?? id}</strong>{name !== undefined && name !== id && <div className="badge-note">{id}</div>}</div>
-);
+/** The name, never a generated id when there is one. Two connections can serve the same model: the connection tells them apart. */
+const elementCell = (doc: ConfigExportDocument, r: Ref, name: string | undefined) => {
+  const entry = fileEntries(doc, r.section).find(x => x.id === r.id);
+  const connection = r.section === 'models' && entry?.connectionId ? fileName(doc, { section: 'connections', id: entry.connectionId }) : undefined;
+  return <div><strong>{name ?? r.id}</strong>{connection && <div className="badge-note">{connection}</div>}</div>;
+};
 
 /** One list of the outcome: element, section, what happened. */
-function ResultList({ title, rows }: { title: string; rows: { section: ConfigExportSection; id: string; name?: string | undefined; outcome: React.ReactNode }[] }) {
+function ResultList({ title, doc, rows }: { title: string; doc: ConfigExportDocument; rows: { section: ConfigExportSection; id: string; name?: string | undefined; outcome: React.ReactNode }[] }) {
   const { t } = useTranslation();
   if (rows.length === 0) return null;
   const k = 'settings.transfer.columns';
@@ -110,7 +122,7 @@ function ResultList({ title, rows }: { title: string; rows: { section: ConfigExp
           { label: t(`${k}.section`), width: 'minmax(0, 0.8fr)' },
           { label: t(`${k}.action`), width: 'minmax(0, 2fr)' },
         ]}
-        rows={rows.map(r => ({ key: keyOf(r), cells: [elementCell(r.name, r.id), t(`settings.transfer.sections.${r.section}`), r.outcome] }))}
+        rows={rows.map(r => ({ key: keyOf(r), cells: [elementCell(doc, r, r.name), t(`settings.transfer.sections.${r.section}`), r.outcome] }))}
         emptyTitle={title}
       />
     </div>
@@ -122,7 +134,7 @@ function Result({ result, doc }: { result: ConfigImportResult; doc: ConfigExport
   const fieldPath = useFieldPath();
   const k = 'settings.transfer.result';
   // The undo lists carry ids only: the names are in the file.
-  const nameOf = (r: Ref) => { const e = fileEntries(doc, r.section).find(x => x.id === r.id); return e?.name ?? e?.label; };
+  const nameOf = (r: Ref) => fileName(doc, r);
   const failed = result.failed;
   const error = failed?.error as { message?: string } | string | undefined;
   return (
@@ -134,16 +146,16 @@ function Result({ result, doc }: { result: ConfigImportResult; doc: ConfigExport
           <span className="notice-detail">{typeof error === 'string' ? error : error?.message ?? JSON.stringify(error)}</span>
         </div>
       ) : <div className="notice-info" role="status" style={{ margin: 0 }}>{t(`${k}.success`)}</div>}
-      <ResultList title={t(`${k}.applied`, { count: result.applied.length })} rows={result.applied.map(a => ({
-        ...a,
+      <ResultList doc={doc} title={t(`${k}.applied`, { count: result.applied.length })} rows={result.applied.map(a => ({
+        ...a, name: a.name ?? nameOf(a),
         outcome: [t(`${k}.${a.updated ? 'replaced' : 'created'}`), a.notClearable?.length ? t(`${k}.notCleared`, { fields: a.notClearable.map(fieldPath).join(', ') }) : '']
           .filter(Boolean).join('. '),
       }))} />
-      <ResultList title={t(`${k}.skipped`, { count: result.skipped.length })} rows={result.skipped.map(s => ({ ...s, outcome: t(`settings.transfer.reason.${s.reason}`) }))} />
-      <ResultList title={t(`${k}.tokensSkipped`, { count: result.tokensSkipped.length })}
+      <ResultList doc={doc} title={t(`${k}.skipped`, { count: result.skipped.length })} rows={result.skipped.map(s => ({ ...s, name: s.name ?? nameOf(s), outcome: t(`settings.transfer.reason.${s.reason}`) }))} />
+      <ResultList doc={doc} title={t(`${k}.tokensSkipped`, { count: result.tokensSkipped.length })}
         rows={result.tokensSkipped.map(x => ({ section: x.section, id: x.owner, name: nameOf({ section: x.section, id: x.owner }), outcome: x.id }))} />
-      <ResultList title={t(`${k}.rolledBack`, { count: result.rolledBack.length })} rows={result.rolledBack.map(r => ({ ...r, name: nameOf(r), outcome: null }))} />
-      <ResultList title={t(`${k}.notRolledBack`, { count: result.notRolledBack.length })} rows={result.notRolledBack.map(r => ({
+      <ResultList doc={doc} title={t(`${k}.rolledBack`, { count: result.rolledBack.length })} rows={result.rolledBack.map(r => ({ ...r, name: nameOf(r), outcome: null }))} />
+      <ResultList doc={doc} title={t(`${k}.notRolledBack`, { count: result.notRolledBack.length })} rows={result.notRolledBack.map(r => ({
         ...r, name: nameOf(r),
         outcome: <>{t(`${k}.undo.${r.reason}`)}{r.fields?.length ? `: ${r.fields.map(fieldPath).join(', ')}` : ''}{r.backup && <span className="notice-detail">{r.backup}</span>}</>,
       }))} />
@@ -160,7 +172,8 @@ function Result({ result, doc }: { result: ConfigImportResult; doc: ConfigExport
 
 /** Settings › Export and import › Import: choose the file, read the preview, apply; the outcome stays on this page. */
 export function ConfigImportPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const fieldPath = useFieldPath();
   const { can } = useAuth();
   const [file, setFile] = useState<{ name: string; doc: ConfigExportDocument } | null>(null);
   const [passphrase, setPassphrase] = useState('');
@@ -195,8 +208,6 @@ export function ConfigImportPage() {
 
   async function pick(e: React.ChangeEvent<HTMLInputElement>) {
     const chosen = e.target.files?.[0];
-    // Cleared so the same file, saved again under the same name, is read again.
-    e.target.value = '';
     if (!chosen) return;
     const mine = ++picked.current;
     discard(); setFile(null); setPassphrase(''); setIgnore(false);
@@ -253,8 +264,9 @@ export function ConfigImportPage() {
         {!result && (
           <form onSubmit={e => { e.preventDefault(); void compute(); }} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 480, alignItems: 'flex-start' }}>
             <fieldset className="form-lock" disabled={busy} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <FormField label={t(`${k}.page.file`)} hint={file?.name}>
-                <input ref={input} type="file" accept=".json,application/json" className="form-input" onChange={e => void pick(e)} />
+              <FormField label={t(`${k}.page.file`)}>
+                {/* Cleared on click, so the same file saved again under the same name is read again. */}
+                <input ref={input} type="file" accept=".json,application/json" className="form-input" onClick={e => { e.currentTarget.value = ''; }} onChange={e => void pick(e)} />
               </FormField>
               {hasSecrets && canSecrets && (
                 <>
@@ -310,20 +322,25 @@ export function ConfigImportPage() {
                       { label: t(`${k}.columns.item`), width: 'minmax(0, 1.2fr)' },
                       { label: t(`${k}.columns.action`), width: '130px' },
                       { label: t(`${k}.columns.details`), width: 'minmax(0, 2fr)' },
-                      { label: t(`${k}.columns.choice`), width: 'minmax(180px, auto)' },
+                      { label: t(`${k}.columns.choice`), width: '220px' },
                     ]}
-                    rows={items.map(i => ({
+                    rows={items.map(i => {
+                      const lines = detailLines(i, preview, doc, lookups, t, i18n.language, fieldPath);
+                      return {
                       key: keyOf(i),
                       cells: [
-                        elementCell(i.name, i.id),
+                        elementCell(doc, i, i.name ?? fileName(doc, i)),
                         <span key="a" className={`badge ${BADGE[i.action]}`}>{t(`${k}.action.${i.action}`)}</span>,
-                        <div key="d" style={{ overflowWrap: 'anywhere' }}><Details item={i} preview={preview} doc={doc} lookups={lookups} /></div>,
+                        lines.length === 0 ? null : (
+                          <div key="d" style={{ display: 'flex', flexDirection: 'column', gap: 4, overflowWrap: 'anywhere' }}>{lines.map((l, n) => <span key={n}>{l}</span>)}</div>
+                        ),
                         i.action === 'update' ? (
                           <SegmentedChoice key="c" options={choiceOptions} value={choices[keyOf(i)] ?? 'keep'} disabled={busy}
-                            label={t(`${k}.choice.label`, { name: i.name ?? i.id })} onChange={c => setChoices({ ...choices, [keyOf(i)]: c })} />
+                            label={t(`${k}.choice.label`, { name: i.name ?? fileName(doc, i) ?? i.id })} onChange={c => setChoices({ ...choices, [keyOf(i)]: c })} />
                         ) : null,
                       ],
-                    }))}
+                    };
+                    })}
                     emptyTitle={t(`${k}.sections.${s}`)}
                   />
                 </div>
@@ -344,7 +361,7 @@ export function ConfigImportPage() {
         {(preview || result) && (
           <div>
             <button type="button" className="btn btn-secondary" disabled={busy}
-              onClick={() => { discard(); setFile(null); setPassphrase(''); setIgnore(false); }}>{t(`${k}.page.another`)}</button>
+              onClick={() => { discard(); setFile(null); setPassphrase(''); setIgnore(false); if (input.current) input.current.value = ''; }}>{t(`${k}.page.another`)}</button>
           </div>
         )}
       </div>

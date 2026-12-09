@@ -79,8 +79,8 @@ function ExportSection() {
   const k = 'settings.transfer.export';
   const min = CONFIG_PASSPHRASE_MIN_LENGTH;
   return (
-    <form className="form-section" onSubmit={download} style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
-      <div>
+    <form onSubmit={download} style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+      <div style={{ alignSelf: 'stretch' }}>
         <h3 className="section-title" style={{ marginBottom: 8 }}>{t(`${k}.title`)}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>{t(`${k}.intro`)}</p>
       </div>
@@ -128,10 +128,11 @@ export function ConfigTransferTab() {
   if (!canExport && !canImport) return <div className="empty-state"><ShieldOff size={40} /><p>{t('settings.transfer.noPermission')}</p></div>;
   return (
     <div style={{ maxWidth: 760 }}>
-      {canExport && <ExportSection />}
+      {/* Both blocks are divs: `.form-section` drops the top rule of the first div only. */}
+      {canExport && <div className="form-section"><ExportSection /></div>}
       {canImport && (
         <div className="form-section" style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
-          <div>
+          <div style={{ alignSelf: 'stretch' }}>
             <h3 className="section-title" style={{ marginBottom: 8 }}>{t('settings.transfer.import.title')}</h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>{t('settings.transfer.import.intro')}</p>
           </div>

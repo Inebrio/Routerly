@@ -554,3 +554,81 @@ describe('Token value texts translated in every locale', () => {
     });
   }
 });
+
+// ROUT-1311: the export and import tab, the import preview and the labels of the exported fields are translated in every
+// locale. Texts are compared after $t() resolution; a word that is really the same in a language goes in SAME_AS_ENGLISH.
+describe('ROUT-1311 configuration transfer texts translated in every locale', () => {
+  const dir = join(__dirname, 'locales');
+  const flat = (o: unknown, p = ''): [string, string][] =>
+    typeof o === 'string' ? [[p, o]] : Object.entries(o as object).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k));
+  const keys = flat(JSON.parse(readFileSync(join(dir, 'en.json'), 'utf-8'))).map(([k]) => k)
+    .filter(k => k.startsWith('settings.transfer.') || k === 'settings.tabs.transfer' || k.startsWith('audit.fields.sub.'));
+  /** The product term Router, and the Compactor optimizer name where a language keeps it. */
+  const PRODUCT_TERMS = ['audit.fields.sub.routerId', 'audit.fields.sub.compactor'];
+  /** key -> locales where the text is the same word (loanwords, units, native words). */
+  const SAME_AS_ENGLISH: Record<string, string> = {
+    'audit.fields.sub.action': 'fr', // Action
+    'audit.fields.sub.audio': 'az cs de es fil fr id it ms nl pl ro sk', // Audio
+    'audit.fields.sub.backend': 'de fil nl', // Engine
+    'audit.fields.sub.cost': 'ro', // Cost
+    'audit.fields.sub.criteria': 'nl', // Criteria
+    'audit.fields.sub.description': 'fr', // Description
+    'audit.fields.sub.effort': 'fr', // Effort
+    'audit.fields.sub.embedding': 'az cs da de fil id it ms pt-BR', // Embedding
+    'audit.fields.sub.endpoint': 'az da fil id it ms pt-BR ta', // Endpoint
+    'audit.fields.sub.exceptions': 'fr', // Exceptions
+    'audit.fields.sub.guardrails': 'pt pt-BR', // Guardrails
+    'audit.fields.sub.id': 'az bg cs da de es fil fr id it ja ko ms nl no pl pt pt-BR ro ru sk sv tr uk vi zh', // ID
+    'audit.fields.sub.input': 'da fil id it ms', // Input
+    'audit.fields.sub.inputPerMillion': 'da id', // Input $/1M
+    'audit.fields.sub.judge': 'fil', // Judge
+    'audit.fields.sub.label': 'de', // Name
+    'audit.fields.sub.limit': 'cs de fil pl sk tr', // Limit
+    'audit.fields.sub.log': 'da ms', // Log
+    'audit.fields.sub.metric': 'fil', // Metric
+    'audit.fields.sub.mode': 'fr id', // Mode
+    'audit.fields.sub.model': 'az cs da id ms nl pl ro sk tr', // Model
+    'audit.fields.sub.modelId': 'az cs da id ms nl pl ro sk tr', // Model
+    'audit.fields.sub.name': 'de', // Name
+    'audit.fields.sub.notifications': 'fr', // Notifications
+    'audit.fields.sub.optimizersEnabled': 'de nl', // Optimizers
+    'audit.fields.sub.output': 'da fil id it ms', // Output
+    'audit.fields.sub.outputPerMillion': 'da id', // Output $/1M
+    'audit.fields.sub.period': 'sv', // Period
+    'audit.fields.sub.privacy': 'it nl', // Privacy
+    'audit.fields.sub.profileId': 'fil', // Profile
+    'audit.fields.sub.prompt': 'az cs da de es fil hu id it nl no pl pt pt-BR ro sk sv', // Prompt
+    'audit.fields.sub.providerId': 'fil it nl', // Provider
+    'audit.fields.sub.quota': 'fil fr it pt', // Quota
+    'audit.fields.sub.reference': 'cs da', // Reference
+    'audit.fields.sub.region': 'az cs da de no pl sv', // Region
+    'audit.fields.sub.rotation': 'da de fil fr sv', // Rotation
+    'audit.fields.sub.selector': 'es fil nl ro', // Selector
+    'audit.fields.sub.source': 'fr', // Source
+    'audit.fields.sub.streaming': 'az bg cs da de es fi fil fr he hu id it ms nl no pl pt pt-BR ro sk sv sw th tr vi', // Streaming
+    'audit.fields.sub.target': 'fil id ms', // Target
+    'audit.fields.sub.targetPercent': 'fil id', // Target (%)
+    'audit.fields.sub.timeout': 'cs da fil it no pt ro sv', // Timeout
+    'audit.fields.sub.timeoutMs': 'da de fil it nl pt-BR sv', // Timeout
+    'audit.fields.sub.training': 'de nl', // Training
+    'audit.fields.sub.type': 'da fr nl no', // Type
+    'audit.fields.sub.upstreamModelId': 'cs fil nl sk', // Upstream model
+    'audit.fields.sub.vision': 'fr', // Vision
+    'settings.transfer.action.conflict': 'nl ro', // Conflict
+    'settings.transfer.columns.details': 'de nl', // Details
+    'settings.transfer.columns.item': 'az da de nl no pl ro sv', // Element
+    'settings.transfer.columns.section': 'fr', // Section
+    'settings.transfer.export.passphrase': 'de fil it', // Passphrase
+    'settings.transfer.import.title': 'ms pl', // Import
+    'settings.transfer.sections.routers': 'nl pt', // Routers
+  };
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'en.json')) {
+    const code = file.replace(/\.json$/, '');
+    it(`${code}: no configuration transfer text left in English`, () => {
+      const t = i18n.getFixedT(code);
+      const english = i18n.getFixedT('en');
+      const allowed = (k: string) => PRODUCT_TERMS.includes(k) || (SAME_AS_ENGLISH[k]?.split(' ').includes(code) ?? false);
+      expect(keys.filter(k => t(k) === english(k) && !allowed(k))).toEqual([]);
+    });
+  }
+});

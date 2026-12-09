@@ -2170,7 +2170,7 @@
         "forbidden": "Your role cannot read these parts of the configuration: {{sections}}",
         "broken": "The file is damaged: {{fields}}",
         "noDifference": "This instance already matches the file: there is nothing to apply.",
-        "nothingToApply": "Nothing to apply: choose Replace on a different element, or resolve the conflicts.",
+        "nothingToApply": "Nothing to apply: choose $t(settings.transfer.choice.replace) on a different element, or resolve the conflicts.",
         "stale": "The configuration changed after the preview. Compute it again before applying.",
         "backupFailed": "The safety copy of the configuration could not be written. Nothing was imported.",
         "credentialUnreadable": "The credential of connection {{id}} cannot be read on this instance. Enter it again, or export without credentials."
