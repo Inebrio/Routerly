@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { RouterTokenValueField, routerTokenValueBlocks, routerTokenErrorText, routerTokenSubmitError, type RouterTokenMode } from './RouterTokenValueField';
 
 const VALID = 'sk-rt-7f3a9c1e5b2d8f40a6e3c9b17d5f2a8e4c0b6d9f1a3e7c5b';
