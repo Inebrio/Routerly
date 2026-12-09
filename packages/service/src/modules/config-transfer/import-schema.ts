@@ -44,8 +44,9 @@ const secretsShape = z.object({
 const id = idSchema(ID_RE);
 /** Base fields of an element: what the preview reads. Unknown fields are left to the route. */
 const ELEMENT: Record<ConfigExportSection, z.ZodTypeAny> = {
+  // A model created from the dashboard gets `conn-for-<model id>`: free text like the instance id (connections.ts accepts it).
   connections: z.object({
-    id,
+    id: instanceIdSchema,
     providerId: z.string().refine(p => isKnownProvider(p), 'unknown provider'),
     label: z.string().optional(),
     credentials: z.record(z.string(), z.unknown()).optional(),

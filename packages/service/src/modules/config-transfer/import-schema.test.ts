@@ -68,6 +68,13 @@ describe('parseImportDocument', () => {
     expect(r.invalid.get('experiments:1')![0]!.path).toBe('variants.0.routerId')
   })
 
+  it('a dedicated connection id built from a free model id is valid', () => {
+    const doc = exported()
+    doc.connections!.push({ id: 'conn-for-openai ufficio/gpt-4o-mini – x', providerId: 'openai', label: 'X' } as any)
+    const r = parseImportDocument(doc)
+    expect(r.ok && r.invalid.size).toBe(0)
+  })
+
   it('the same id twice in a section: the second is invalid', () => {
     const doc = exported()
     doc.routers!.push({ ...doc.routers![1]!, name: 'Copy' })

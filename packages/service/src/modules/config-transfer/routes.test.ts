@@ -66,6 +66,8 @@ beforeEach(() => {
     { id: 'c2', providerId: 'bedrock', label: 'AWS', enabled: true, credentials: { awsAccessKeyId: 'AKIA-KNOWN', awsSecretAccessKey: 'aws-secret-KNOWN', awsRegion: 'eu-west-1' } },
     // A label typed by hand: the catalog import names its models `<label>/<upstream>` (connections.ts, catalog/sync.ts).
     { id: 'c3', providerId: 'openai', label: 'TypeSafe AI – modelli decisionali', enabled: true, credentials: { apiKey: 'sk-c3-KNOWN' } },
+    // The dedicated connection of a model created from the dashboard: `conn-for-<model id>`, the id is free text (api.ts).
+    { id: 'conn-for-TypeSafe AI – modelli decisionali/gpt-4o-mini', providerId: 'openai', label: 'Dedicated', enabled: true, credentials: { apiKey: 'sk-c3-KNOWN' } },
   ]
   store.instances = [
     { id: 'm1', connectionId: 'c1', upstreamModelId: 'gpt', contextWindow: 1000 },
@@ -370,7 +372,7 @@ describe('import preview: permissions by role', () => {
 describe('import preview: answer', () => {
   it('export then preview on the same instance is all unchanged, tokens included', async () => {
     const r = await preview(as('admin'), { document: await exported(true), passphrase: PASS })
-    expect(r.body.counts).toEqual({ create: 0, update: 0, unchanged: 10, conflict: 0 })
+    expect(r.body.counts).toEqual({ create: 0, update: 0, unchanged: 11, conflict: 0 })
     expect(r.body.baseRevision).toMatch(/^[0-9a-f]{64}$/)
     for (const v of KNOWN) expect(r.text).not.toContain(v)
   })
