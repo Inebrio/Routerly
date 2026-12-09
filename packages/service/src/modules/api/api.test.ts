@@ -5079,26 +5079,28 @@ describe('PUT /api/models/:id', () => {
       expect(full.statusCode).toBe(200)
       const bad = await put({ cost: { cacheWritePerMillion: -1 } })
       expect(bad.statusCode).toBe(400)
-      expect(bad.json().error).toMatch(/cost\.cacheWritePerMillion/)
+      expect(bad.json().message).toMatch(/cost\.cacheWritePerMillion/)
     })
 
     it('rejects invalid nested cost with 400 naming the field', async () => {
-      for (const [cost, re] of [
-        ['x', /cost must be an object/],
-        [{ cachePerMillion: -1 }, /cost\.cachePerMillion/],
-        [{ cachePerMillion: 'a' }, /cost\.cachePerMillion/],
-        [{ foo: 1 }, /cost\.foo/],
+      for (const [cost, re, path] of [
+        ['x', /cost must be an object/, 'cost'],
+        [{ cachePerMillion: -1 }, /cost\.cachePerMillion/, 'cost.cachePerMillion'],
+        [{ cachePerMillion: 'a' }, /cost\.cachePerMillion/, 'cost.cachePerMillion'],
+        [{ foo: 1 }, /cost\.foo/, 'cost.foo'],
+        [{ inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: 'x' }, /cost\.pricingSchedule must be an array/, 'cost.pricingSchedule'],
+        [{ inputPerMillion: 1, outputPerMillion: 2, pricingTiers: 'x' }, /cost\.pricingTiers must be an array/, 'cost.pricingTiers'],
       ] as const) {
         const res = await put({ cost })
         expect(res.statusCode).toBe(400)
-        expect(res.json().error).toMatch(re)
+        expect(res.json()).toMatchObject({ error: 'validation_failed', message: expect.stringMatching(re), fields: [{ path }] })
       }
     })
 
     it('rejects a flat and nested value that disagree', async () => {
       const res = await put({ cachePerMillion: 2, cost: { cachePerMillion: 1 } })
       expect(res.statusCode).toBe(400)
-      expect(res.json().error).toMatch(/cachePerMillion/)
+      expect(res.json().message).toMatch(/cachePerMillion/)
     })
   })
 

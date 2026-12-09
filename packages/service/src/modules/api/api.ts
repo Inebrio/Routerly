@@ -17,7 +17,7 @@ import type { ModelTestResult } from '@routerly/shared';
 import type { RankingAlgorithmId, RankingDecisionConfig, RouterConfig, RouterToken, RouterMember, UserConfig, RoleConfig, Permission, PricingTier, TokenCost, RoutingPolicy, TokenModelRef, Settings, Limit, ModelCapabilities, GuardrailConfig, PiiConfig, OptimizerConfig, CompactorConfig, RewriteConfig, AuxiliaryRequestsConfig, Message, UsageByModelEntry, TokenTotals, SavingsSummary, UsageSeries, CacheQuotaSummary, ChannelProvider, ProviderConnection, ModelInstance, EffectiveModel, CatalogField, CatalogDefaults, RouterKind, OrchestratorCandidateRef, PrometheusIntegration, Integration, IntegrationTestResult, CallConfig, PassthroughException, PrivacyMetadata, PrivacyRequirements, UsageAlertsConfig } from '@routerly/shared';
 import type { UsageRecord as StoredUsageRecord } from '@routerly/shared';
 import { detectedGatewayUrl, requestGatewayUrl } from '../../lib/public-url.js';
-import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, validatePricingSchedule, activeWindow, nextPriceChange, windowLabel } from '@routerly/shared';
+import { cacheTotals, uncachedInputTokens, outputTokensPerSec, streamedTtftMs, activeWindow, nextPriceChange, windowLabel } from '@routerly/shared';
 import type { PriceWindow } from '@routerly/shared';
 import { validateOrchestratorCandidates } from '../routing/validate-orchestrator.js';
 import { validateOrchestratorPolicies } from '../routing/validate-orchestrator-policies.js';
@@ -87,7 +87,7 @@ import { routerCacheSettings } from '../optimizers/prompt-cache.js';
 import { callConfigSchema, invalidCallConfigBody } from '../routing/call-config.js';
 import { privacyMetadataSchema, privacyRequirementsSchema } from '../routing/privacy.js';
 import { buildPrivacyDiagnostics } from '../routing/privacy-diagnostics.js';
-import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, quotaConsumptionAlertSchema, usageAlertsSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
+import { guardrailConfigSchema, piiConfigSchema, optimizerConfigSchema, optimizerStepSchema, compactorConfigSchema, rewriteConfigSchema, auxiliaryRequestsSchema, policyConfigErrorBody, validationFailedBody, withFields, pricingScheduleError, quotaConsumptionAlertSchema, usageAlertsSchema, quotaConsumptionQuerySchema, usageAggregateQuerySchema } from './schemas.js';
 import { runPreview } from '../optimizers/preview.js';
 import { resolveOptimizerProfile, resolveSecurityProfile, applyProfiles, listProfiles, CUSTOM_PROFILE_ID } from '../routing/profiles/store.js';
 import * as llmlingua2Model from '../optimizers/llmlingua2/model.js';
@@ -228,23 +228,24 @@ const NESTED_COST_KEYS = ['inputPerMillion', 'outputPerMillion', 'cachePerMillio
 
 /**
  * ROUT-661: GET returns pricing as `cost: {...}`; accept the same shape on POST/PUT by hoisting it
- * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns an error message or null.
+ * onto the flat fields, so catalog pinning and merge logic stay unchanged. Returns the 400 body or null.
  */
-function hoistNestedCost(body: Record<string, unknown>): string | null {
+function hoistNestedCost(body: Record<string, unknown>): { error: 'validation_failed'; message: string; fields: { path: string; message: string }[] } | null {
+  const fail = (message: string, path: string) => ({ error: 'validation_failed' as const, message, fields: [{ path, message }] });
   if (body.cost === undefined) return null;
   const cost = body.cost;
   // `cost: null` = price not tracked (ROUT-547), the same state as a model without a stored cost.
   if (cost === null) { body.priceUntracked = true; delete body.cost; return null; }
-  if (typeof cost !== 'object' || Array.isArray(cost)) return 'cost must be an object';
+  if (typeof cost !== 'object' || Array.isArray(cost)) return fail('cost must be an object', 'cost');
   for (const [key, value] of Object.entries(cost as Record<string, unknown>)) {
-    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return `cost.${key} is not supported`;
+    if (!(NESTED_COST_KEYS as readonly string[]).includes(key)) return fail(`cost.${key} is not supported`, `cost.${key}`);
     if (key === 'pricingTiers' || key === 'pricingSchedule') {
-      if (!Array.isArray(value)) return `cost.${key} must be an array`;
+      if (!Array.isArray(value)) return fail(`cost.${key} must be an array`, `cost.${key}`);
     } else if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-      return `cost.${key} must be a non-negative number`;
+      return fail(`cost.${key} must be a non-negative number`, `cost.${key}`);
     }
     if (body[key] !== undefined && JSON.stringify(body[key]) !== JSON.stringify(value)) {
-      return `${key} given both flat and in cost with different values`;
+      return fail(`${key} given both flat and in cost with different values`, `cost.${key}`);
     }
     body[key] = value;
   }
@@ -293,17 +294,6 @@ export function buildCost(
       ...(schedule?.length ? { pricingSchedule: schedule } : {}),
     },
   };
-}
-
-/**
- * The 400 body for a cost whose time-of-day windows are invalid (ROUT-1041), or null. One check shared with
- * the connections API and the catalog sync (`validatePricingSchedule`); every problem is listed in `fields`.
- */
-export function pricingScheduleError(cost: TokenCost | undefined): { error: string; message: string; fields: { path: string; message: string }[] } | null {
-  const issues = validatePricingSchedule(cost);
-  if (!issues.length) return null;
-  const first = issues.find(i => i.code === 'validation_failed') ?? issues[0]!;
-  return { error: first.code, message: first.message, fields: issues.map(({ path, message }) => ({ path, message })) };
 }
 
 /** The price a call started now pays, below the first tier: the active window's or the base price (ROUT-1041). */
@@ -1252,7 +1242,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: `${issue.path.join('.') || 'body'}: ${issue.message}` });
     }
     const costError = hoistNestedCost(req.body as Record<string, unknown>);
-    if (costError) return reply.status(400).send({ error: costError });
+    if (costError) return reply.status(400).send(costError);
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }
@@ -1411,7 +1401,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   }>('/api/models/:id', async (req, reply) => {
     if (!requirePerm(req, 'model:write', reply)) return;
     const costError = hoistNestedCost(req.body as Record<string, unknown>);
-    if (costError) return reply.status(400).send({ error: costError });
+    if (costError) return reply.status(400).send(costError);
     if (req.body.timeout !== undefined && req.body.timeout !== null && !isValidTimeout(req.body.timeout)) {
       return reply.status(400).send({ error: 'timeout must be a positive integer (ms)' });
     }

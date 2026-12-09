@@ -980,7 +980,16 @@ describe('POST /api/instances', () => {
     expect(ok.statusCode).toBe(200)
     expect(JSON.parse(ok.body).cost.pricingSchedule).toEqual([window])
     expect(bad.statusCode).toBe(400)
-    expect(bad.body).toContain('cost.pricingSchedule[0].timezone')
+    expect(JSON.parse(bad.body)).toMatchObject({ error: 'validation_failed', message: expect.stringContaining('timezone must be an IANA timezone'), fields: [{ path: 'cost.pricingSchedule[0].timezone', message: expect.any(String) }] })
+  })
+  it('answers a malformed body with validation_failed and the field path, on POST and PATCH (ROUT-1321)', async () => {
+    const app = await buildApp()
+    const post = await app.inject({ method: 'POST', url: '/api/instances', headers: auth('connections:manage'), payload: { ...validBody, contextWindow: 'big' } })
+    const patch = await app.inject({ method: 'PATCH', url: '/api/instances/x', headers: auth('connections:manage'), payload: { cost: { inputPerMillion: 1, outputPerMillion: 2, pricingSchedule: [{ from: '01:00', to: '01:00', timezone: 'UTC', inputPerMillion: 0.5, outputPerMillion: 1 }] } } })
+    await app.close()
+    expect(JSON.parse(post.body)).toMatchObject({ error: 'validation_failed', message: 'Invalid instance', fields: [{ path: 'contextWindow' }] })
+    expect(patch.statusCode).toBe(400)
+    expect(JSON.parse(patch.body)).toMatchObject({ error: 'validation_failed', fields: [{ path: 'cost.pricingSchedule[0].to' }] })
   })
 })
 
