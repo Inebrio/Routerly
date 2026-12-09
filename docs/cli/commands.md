@@ -503,6 +503,16 @@ routerly model list --connection openai --status new --json
 
 ---
 
+Reasoning (Ollama): `model list` has a `Reasoning` column and `model show` prints support (`supported`, `not supported`, `not detected`), the levels, the default (on/off, level) and where each comes from (detected/catalog, manual/catalog). `model edit --thinking on|off` and `--thinking-level low|medium|high` set the default (other capabilities are kept; the default is pinned manually); both are refused with a clear message when the model does not reason or does not offer the level, and `not detected` models get a hint to run `model detect`.
+
+### `routerly model detect`
+
+```
+routerly model detect <id> [--json]
+```
+
+Probes the model again (`POST /api/models/:id/detect`, Ollama models only) and prints the support and levels. Requires `model:write` (admin and operator roles); a role without it gets `Permission denied: model:write is required`. Exit code `1` on 403, 404, 400 (not Ollama), 409 (connection disabled) or 502 (Ollama unreachable, the previous detection is kept).
+
 ### `routerly model show`
 
 ```
