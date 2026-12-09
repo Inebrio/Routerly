@@ -40,6 +40,8 @@ import {
   listRoutersTool,
   getRouterTool,
 } from './read.js'
+import { toolAccess } from '../access.js'
+import { TEST_MCP_TOKEN } from '../../../test-support/mcp-auth.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { splitModelsIntoInstancesConnections } from '../../../test-support/effective-models.js'
 import { mcpAuthContext, TEST_MCP_ROUTER, noApi } from '../../../test-support/mcp-auth.js'
@@ -95,6 +97,23 @@ describe('listModelsTool', () => {
     expect(listModelsTool.requires.key).toBe('catalog.registry')
   })
 
+
+  it('says billing: subscription only on a model of a subscription provider with no price above 0 (ROUT-1337)', async () => {
+    const free = { inputPerMillion: 0, outputPerMillion: 0 }
+    mockModels([
+      model({ id: 'claude/sub', provider: 'anthropic-oauth', cost: free }),
+      { ...model({ id: 'copilot/none', provider: 'github-copilot' }), cost: undefined } as never,
+      model({ id: 'claude/paid', provider: 'anthropic-oauth', cost: { inputPerMillion: 3, outputPerMillion: 15 } }),
+      model({ id: 'ollama/free', provider: 'ollama', cost: free }),
+    ])
+    const byId = Object.fromEntries((JSON.parse((await listModelsTool.handler({}, emptyAuthCtx, noApi)).content[0]!.text) as Array<Record<string, unknown>>).map(m => [m['id'], m]))
+    expect(byId['claude/sub']).toMatchObject({ billing: 'subscription' })
+    expect(byId['copilot/none']).toMatchObject({ billing: 'subscription' })
+    expect(byId['claude/paid']).not.toHaveProperty('billing')
+    expect(byId['ollama/free']).not.toHaveProperty('billing')
+    const one = JSON.parse((await getModelInstanceTool.handler({ id: 'claude/sub' }, emptyAuthCtx, noApi)).content[0]!.text)
+    expect(one.billing).toBe('subscription')
+  })
 
   it('marks a decision model with decision: true, and leaves chat models without the flag (ROUT-1105)', async () => {
     mockModels([
@@ -1027,7 +1046,7 @@ describe('getRouterTool (ROUT-1075)', () => {
 })
 
 describe('getCallTool (ROUT-1103)', () => {
-  beforeEach(() => mockReadUsageRecords.mockReset())
+  beforeEach(() => { mockReadUsageRecords.mockReset(); mockReadConfig.mockReset().mockResolvedValue([] as never) })
   const call = { id: 'c1', routerId: 'proj-1', timestamp: new Date().toISOString(), modelId: 'm', inputTokens: 10, outputTokens: 1, cost: 0.1, latencyMs: 5, outcome: 'success', traceId: 't1', trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, toolCount: 0 }, content: { prompt: 'SECRET-PROMPT' } }] }
   const run = async (input: object) => getCallTool.handler(input, authCtx, noApi)
 
@@ -1062,6 +1081,19 @@ describe('getCallTool (ROUT-1103)', () => {
     expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).record).not.toHaveProperty('cacheSwitch')
   })
 
+  it('reads billing by the rule: a 0.6.2 record with a price shows its cost, an old free record is a subscription (ROUT-1337)', async () => {
+    mockReadConfig.mockImplementation(async (key: string) => (key === 'instances'
+      ? [{ id: 'm', connectionId: 'c-oauth', upstreamModelId: 'x', contextWindow: 1 }]
+      : key === 'connections' ? [{ id: 'c-oauth', providerId: 'anthropic-oauth' }] : []) as never)
+    const paid = { ...call, billing: 'subscription', cost: 0.1, priceInput: 3, priceOutput: 15 }
+    mockReadUsageRecords.mockResolvedValue([paid] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.cost).toMatchObject({ billing: 'pay_per_use', costUsd: 0.1 })
+    const free = { ...call, cost: 0, priceInput: 0, priceOutput: 0 }
+    mockReadUsageRecords.mockResolvedValue([free] as never)
+    expect(JSON.parse((await run({ id: 'c1' })).content[0]!.text).summary.cost).toMatchObject({ billing: 'subscription', costUsd: null })
+    expect(free).not.toHaveProperty('billing')
+  })
+
   it('the summary carries total latency, ttft, generation speed with its reason and the request total (ROUT-1297)', async () => {
     const streamed = { ...call, outputTokens: 192, latencyMs: 4000, ttftMs: 1000, outputChunks: 40, billing: 'subscription', cost: 0,
       trace: [{ panel: 'request', message: 'request:received', details: { messageCount: 1, stream: true, estimatePartial: false } }, { panel: 'router-response', message: 'trace:recap', details: { durationMs: 5200 } }] }
@@ -1094,5 +1126,15 @@ describe('getCallTool (ROUT-1103)', () => {
     expect((await run({ id: 'c1' })).isError).toBe(true)
     expect((await run({ id: 'zzz' })).isError).toBe(true)
     expect((await run({})).isError).toBe(true)
+  })
+})
+
+describe('permissions of the tools that carry billing (ROUT-1337)', () => {
+  it('list_models and get_model need model:read, get_call needs report:read: a token without it is refused', () => {
+    const ctx = (permissions: string[]) => ({ permissions, token: { ...TEST_MCP_TOKEN, permissions } }) as never
+    for (const [tool, perm] of [[listModelsTool, 'model:read'], [getModelInstanceTool, 'model:read'], [getCallTool, 'report:read']] as const) {
+      expect(toolAccess(tool, ctx([perm])).status).toBe('ok')
+      expect(toolAccess(tool, ctx([])).status).toBe('no_permission')
+    }
   })
 })

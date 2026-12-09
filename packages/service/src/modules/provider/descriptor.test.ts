@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getProviderDescriptor, isKnownProvider } from './descriptor.js';
+import { SUBSCRIPTION_PROVIDERS } from '@routerly/shared';
+import { getProviderDescriptor, isKnownProvider, providerDescriptorRegistry } from './descriptor.js';
 
 describe('providerDescriptorRegistry', () => {
   it('resolves a built-in provider id', () => {
@@ -28,3 +29,10 @@ describe('deepinfra (ROUT-689)', () => {
     expect(c?.models[0]?.contextWindow).toBe(1048576)
   })
 })
+
+describe('subscription providers (ROUT-1337)', () => {
+  it('SUBSCRIPTION_PROVIDERS is exactly the descriptors with supportLevel oauth', () => {
+    const oauth = providerDescriptorRegistry.ordered().filter(d => d.supportLevel === 'oauth').map(d => d.id);
+    expect([...oauth].sort()).toEqual([...SUBSCRIPTION_PROVIDERS].sort());
+  });
+});

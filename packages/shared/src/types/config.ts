@@ -2735,7 +2735,7 @@ export interface UsageRecord {
   callConfig?: AppliedCallConfig;
   /** Prompt-cache miss caused by a model change in this conversation (ROUT-1108). Absent when the call did not switch model within the cache TTL. */
   cacheSwitch?: CacheSwitchStat;
-  /** Set when the connection is billed by subscription (SUBSCRIPTION_PROVIDERS in quota-model.ts). Absent on pay-per-use connections and on records written before 0.6.2. */
+  /** Set when the model is a subscription model (`isSubscriptionModel` in quota-model.ts): a subscription provider and no price above 0. Absent on pay-per-use calls; on older records it is derived when read (`withBilling`), the file is never rewritten. */
   billing?: 'subscription';
   /** Quota windows the provider reported in the headers of this call. Absent when the call carried none, or the connection is not a subscription. */
   quota?: UsageQuotaReading[];
