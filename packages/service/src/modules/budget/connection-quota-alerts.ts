@@ -24,7 +24,7 @@ import type { ProviderQuota } from './provider-quota.js';
  */
 
 /** Two resets closer than this are the same period: the provider's reset moves by a few seconds between answers. */
-const SAME_PERIOD_MS = 60_000;
+export const SAME_PERIOD_MS = 60_000;
 /** Longest delay a timer takes; a farther reset is announced by the first reading of the next period. */
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
