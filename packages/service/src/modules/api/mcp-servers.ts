@@ -240,7 +240,7 @@ export const mcpServersRoutes: FastifyPluginAsync = async (fastify) => {
     // A removed server leaves every gateway that exposed it (and the scope of their secrets).
     await updateConfig('mcpGateways', (all) => all.map((g) => {
       const { [req.params.id]: _gone, ...exposes } = g.exposes;
-      return { ...g, exposes, secrets: g.secrets.map((x) => { if (!x.scope) return x; const { [req.params.id]: _s, ...scope } = x.scope; return { ...x, scope }; }) };
+      return { ...g, servers: g.servers.filter((x) => x !== req.params.id), exposes, secrets: g.secrets.map((x) => { if (!x.scope) return x; const { [req.params.id]: _s, ...scope } = x.scope; return { ...x, scope }; }) };
     }));
     audit(req, 'mcp-server:delete', 'success', { id: req.params.id });
     return reply.status(204).send();

@@ -15,7 +15,7 @@ afterEach(() => { vi.restoreAllMocks(); mockApi.mockReset(); mockAsk.mockReset()
 const run = (...args: string[]) => { const c = makeMcpGatewayCommand(); c.exitOverride(); return c.parseAsync(args, { from: 'user' }); };
 const out = () => { const l: string[] = []; vi.spyOn(console, 'log').mockImplementation((...a) => l.push(a.join(' '))); return l; };
 
-const gw: McpGatewayView = { id: 'main', label: 'Main', enabled: true, access: 'secrets', exposes: { demo: ['echo'] }, createdAt: 'x', endpoint: 'http://rt/mcp/gateways/main', secrets: [{ id: 's1', name: 'Claude', snippet: 'sk-rt-mcpgw-ab', createdAt: 'x', usage: [] }] };
+const gw: McpGatewayView = { id: 'main', label: 'Main', enabled: true, access: 'secrets', servers: ['demo'], exposes: { demo: ['echo'] }, createdAt: 'x', endpoint: 'http://rt/mcp/gateways/main', secrets: [{ id: 's1', name: 'Claude', snippet: 'sk-rt-mcpgw-ab', createdAt: 'x', usage: [] }] };
 
 describe('routerly mcp-gateway', () => {
   it('add creates a gateway with secrets access (no open flag exists on add)', async () => {

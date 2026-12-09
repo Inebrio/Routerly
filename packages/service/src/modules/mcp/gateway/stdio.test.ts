@@ -55,7 +55,7 @@ function use(command: Command, over: Parameters<typeof server>[0] = {}) {
   store.mcpServers = [server(over)]
   return store.mcpServers[0]!
 }
-const gw = (ids = ['local']): McpGatewayConfig => ({ id: 'main', label: 'Main', enabled: true, access: 'open', exposes: Object.fromEntries(ids.map((i) => [i, ['echo', 'sleep']])), secrets: [], createdAt: 'x' })
+const gw = (ids = ['local']): McpGatewayConfig => ({ id: 'main', label: 'Main', enabled: true, access: 'open', servers: ids, exposes: Object.fromEntries(ids.map((i) => [i, ['echo', 'sleep']])), secrets: [], createdAt: 'x' })
 const call = (name: string, args: object, ids?: string[]) => callGatewayTool(gw(ids), { kind: 'anonymous' }, name, args)
 const text = (r: { content?: unknown }) => (r.content as Array<{ text: string }>)[0]!.text
 const alive = (pid: number) => { try { process.kill(pid, 0); return !readFileSync(`/proc/${pid}/stat`, 'utf8').includes(') Z ') } catch { return false } }
