@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Futa njia hii?",
       "errors": {
         "deleteFailed": "Hitilafu funika njia"
-      }
+      },
+      "cloneRouter": "Nakili njia"
     },
     "layout": {
       "notFound": "Njia haijulikani",
@@ -2116,7 +2117,13 @@
       "newKind": "{{kind}} Mpya",
       "loading": "Inakupakia...",
       "routerId": "Kitambulisho cha njia:",
-      "saveFirstHint": "Kutengeneza njia kwanza kuanguka kichupo hiki"
+      "saveFirstHint": "Kutengeneza njia kwanza kuanguka kichupo hiki",
+      "clone": "Nakala"
+    },
+    "clone": {
+      "notice": "Kila kitu kwenye usanidi kinanakiliwa: miundo, sera, viboreshaji, usalama, arifa na wasifu. Hakinakiliwi: tokeni zilizopo, watumiaji, matumizi na historia, vikundi vya matumizi ya fedha na vikomo vya tokeni.",
+      "noticeToken": "Nakala hupata tokeni mpya, inayoonyeshwa mara moja tu.",
+      "noticeNoToken": "Njia hii haihitaji tokeni, kwa hivyo hakuna inayoundwa."
     },
     "dashboard": {
       "period": "Kipindi",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Huficha data binafsi katika maombi na kuirejesha katika jibu linalorudishwa kwa mteja.",
       "security-complete": "Kuzuia prompt injection pamoja na kuficha data binafsi katika maombi na majibu."
     }
+  },
+  "clone": {
+    "title": "Nakili {{name}}",
+    "nameLabel": "Jina",
+    "submit": "Nakala",
+    "cancel": "Ghairi",
+    "permissionMissing": "Unahitaji ruhusa ya {{permission}} ili kutengeneza nakala hii.",
+    "sourceGone": "Asili haipo tena.",
+    "loadFailed": "Haikuweza kupakia asili."
   },
   "connectClient": {
     "backToConnect": "Kurudi kwenye unganisha",

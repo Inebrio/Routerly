@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Bu router silinsin?",
       "errors": {
         "deleteFailed": "Router-i silmə xətası"
-      }
+      },
+      "cloneRouter": "Router klonla"
     },
     "layout": {
       "notFound": "Router tapılmadı",
@@ -2116,7 +2117,13 @@
       "newKind": "Yeni {{kind}}",
       "loading": "Yüklənir...",
       "routerId": "Router ID:",
-      "saveFirstHint": "Bu tabı açmaq üçün əvvəlcə router-i saxlayın"
+      "saveFirstHint": "Bu tabı açmaq üçün əvvəlcə router-i saxlayın",
+      "clone": "Klonla"
+    },
+    "clone": {
+      "notice": "Konfiqurasiyadakı hər şey kopyalanır: modellər, siyasətlər, optimallaşdırıcılar, təhlükəsizlik, bildirişlər və profillər. Kopyalanmır: mövcud tokenlər, istifadəçilər, istifadə və tarixçə, xərc qrupları və token limitləri.",
+      "noticeToken": "Kopya bir dəfə göstərilən yeni token alır.",
+      "noticeNoToken": "Bu router token tələb etmir, ona görə token yaradılmır."
     },
     "dashboard": {
       "period": "Dövr",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Sorğulardakı şəxsi məlumatları maskalayır və müştəriyə qaytarılan cavabda bərpa edir.",
       "security-complete": "Prompt inyeksiyasının bloklanması və sorğu ilə cavablarda şəxsi məlumatların gizlədilməsi."
     }
+  },
+  "clone": {
+    "title": "{{name}} klonla",
+    "nameLabel": "Ad",
+    "submit": "Klonla",
+    "cancel": "Ləğv et",
+    "permissionMissing": "Bu kopyanı yaratmaq üçün {{permission}} icazəsi lazımdır.",
+    "sourceGone": "Orijinal artıq mövcud deyil.",
+    "loadFailed": "Orijinal yüklənmədi."
   },
   "connectClient": {
     "backToConnect": "Qoşulmaya qayıt",

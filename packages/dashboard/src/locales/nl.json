@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Deze router verwijderen?",
       "errors": {
         "deleteFailed": "Fout bij het verwijderen van router"
-      }
+      },
+      "cloneRouter": "Router klonen"
     },
     "layout": {
       "notFound": "Router niet gevonden",
@@ -2116,7 +2117,13 @@
       "newKind": "Nieuwe {{kind}}",
       "loading": "Laden...",
       "routerId": "Router-ID:",
-      "saveFirstHint": "Sla de router eerst op om dit tabblad ontgrendelen"
+      "saveFirstHint": "Sla de router eerst op om dit tabblad ontgrendelen",
+      "clone": "Klonen"
+    },
+    "clone": {
+      "notice": "Alles in de configuratie wordt gekopieerd: modellen, beleid, optimalisaties, beveiliging, meldingen en profielen. Niet gekopieerd: bestaande tokens, gebruikers, gebruik en geschiedenis, uitgavegroepen en tokenlimieten.",
+      "noticeToken": "De kopie krijgt een nieuw token, dat maar één keer wordt getoond.",
+      "noticeNoToken": "Deze router heeft geen token nodig, dus er wordt er geen aangemaakt."
     },
     "dashboard": {
       "period": "Periode",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Maskeert persoonsgegevens in verzoeken en herstelt ze in het antwoord dat naar de client teruggaat.",
       "security-complete": "Blokkering van prompt-injectie plus redactie van persoonsgegevens in verzoeken en antwoorden."
     }
+  },
+  "clone": {
+    "title": "{{name}} klonen",
+    "nameLabel": "Naam",
+    "submit": "Klonen",
+    "cancel": "Annuleren",
+    "permissionMissing": "Je hebt de machtiging {{permission}} nodig om deze kopie te maken.",
+    "sourceGone": "Het origineel bestaat niet meer.",
+    "loadFailed": "Het origineel kon niet worden geladen."
   },
   "connectClient": {
     "backToConnect": "Terug naar verbinden",

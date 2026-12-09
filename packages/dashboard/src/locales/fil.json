@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Burahin ang router na ito?",
       "errors": {
         "deleteFailed": "Error sa pagbura ng router"
-      }
+      },
+      "cloneRouter": "I-clone ang router"
     },
     "layout": {
       "notFound": "Hindi natagpuan ang router",
@@ -2116,7 +2117,13 @@
       "newKind": "Bagong {{kind}}",
       "loading": "Nag-lo-load...",
       "routerId": "Router ID:",
-      "saveFirstHint": "I-save muna ang router upang mabuksan ang tab na ito"
+      "saveFirstHint": "I-save muna ang router upang mabuksan ang tab na ito",
+      "clone": "I-clone"
+    },
+    "clone": {
+      "notice": "Kinokopya ang lahat sa configuration: mga model, patakaran, optimizer, seguridad, abiso at profile. Hindi kinokopya: mga kasalukuyang token, user, paggamit at kasaysayan, mga grupo ng gastos at limitasyon ng token.",
+      "noticeToken": "Ang kopya ay makakakuha ng bagong token, na ipinapakita nang isang beses lang.",
+      "noticeNoToken": "Hindi kailangan ng token ng router na ito, kaya walang gagawin."
     },
     "dashboard": {
       "period": "Panahon",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Minamask ang personal na data sa mga request at ibinabalik ito sa sagot na ibinalik sa client.",
       "security-complete": "Pagharang sa prompt injection at redaction ng personal na data sa mga request at response."
     }
+  },
+  "clone": {
+    "title": "I-clone ang {{name}}",
+    "nameLabel": "Pangalan",
+    "submit": "I-clone",
+    "cancel": "Kanselahin",
+    "permissionMissing": "Kailangan mo ang pahintulot na {{permission}} para gawin ang kopyang ito.",
+    "sourceGone": "Wala na ang orihinal.",
+    "loadFailed": "Hindi na-load ang orihinal."
   },
   "connectClient": {
     "backToConnect": "Bumalik sa connect",

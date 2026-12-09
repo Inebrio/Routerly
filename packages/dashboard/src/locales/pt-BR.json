@@ -2093,7 +2093,8 @@
       "deleteConfirm": "Excluir este roteador?",
       "errors": {
         "deleteFailed": "Erro ao excluir roteador"
-      }
+      },
+      "cloneRouter": "Clonar roteador"
     },
     "layout": {
       "notFound": "Roteador não encontrado",
@@ -2117,7 +2118,13 @@
       "newKind": "Novo {{kind}}",
       "loading": "Carregando...",
       "routerId": "ID do roteador:",
-      "saveFirstHint": "Salve o roteador primeiro para desbloquear esta aba"
+      "saveFirstHint": "Salve o roteador primeiro para desbloquear esta aba",
+      "clone": "Clonar"
+    },
+    "clone": {
+      "notice": "Tudo na configuração é copiado: modelos, políticas, otimizadores, segurança, notificações e perfis. Não são copiados: tokens existentes, usuários, uso e histórico, grupos de gastos e limites de tokens.",
+      "noticeToken": "A cópia recebe um token novo, mostrado uma única vez.",
+      "noticeNoToken": "Este roteador não precisa de token, então nenhum é criado."
     },
     "dashboard": {
       "period": "Período",
@@ -5044,6 +5051,15 @@
       "security-pii-reversible": "Mascara dados pessoais nas requisições e os restaura na resposta devolvida ao cliente.",
       "security-complete": "Bloqueio de injeção de prompt mais redação de dados pessoais nas requisições e respostas."
     }
+  },
+  "clone": {
+    "title": "Clonar {{name}}",
+    "nameLabel": "Nome",
+    "submit": "Clonar",
+    "cancel": "Cancelar",
+    "permissionMissing": "Você precisa da permissão {{permission}} para fazer esta cópia.",
+    "sourceGone": "O original não existe mais.",
+    "loadFailed": "Não foi possível carregar o original."
   },
   "connectClient": {
     "backToConnect": "Voltar a conectar",

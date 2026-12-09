@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Bu yönlendiricyi sil?",
       "errors": {
         "deleteFailed": "Yönlendiriciyi silme hatası"
-      }
+      },
+      "cloneRouter": "Yönlendiriciyi klonla"
     },
     "layout": {
       "notFound": "Yönlendirici bulunamadı",
@@ -2116,7 +2117,13 @@
       "newKind": "Yeni {{kind}}",
       "loading": "Yükleniyor...",
       "routerId": "Yönlendirici kimliği:",
-      "saveFirstHint": "Yönlendiricyi ilk kaydedin bu sekmeyi açmak için"
+      "saveFirstHint": "Yönlendiricyi ilk kaydedin bu sekmeyi açmak için",
+      "clone": "Klonla"
+    },
+    "clone": {
+      "notice": "Yapılandırmadaki her şey kopyalanır: modeller, ilkeler, iyileştiriciler, güvenlik, bildirimler ve profiller. Kopyalanmayanlar: mevcut belirteçler, kullanıcılar, kullanım ve geçmiş, harcama grupları ve belirteç sınırları.",
+      "noticeToken": "Kopya, yalnızca bir kez gösterilen yeni bir belirteç alır.",
+      "noticeNoToken": "Bu yönlendirici belirteç gerektirmez, bu yüzden belirteç oluşturulmaz."
     },
     "dashboard": {
       "period": "Dönem",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "İsteklerdeki kişisel verileri maskeler ve istemciye dönen yanıtta geri yükler.",
       "security-complete": "Prompt enjeksiyonu engelleme ve isteklerle yanıtlardaki kişisel verilerin karartılması."
     }
+  },
+  "clone": {
+    "title": "{{name}} klonla",
+    "nameLabel": "Ad",
+    "submit": "Klonla",
+    "cancel": "İptal",
+    "permissionMissing": "Bu kopyayı oluşturmak için {{permission}} iznine ihtiyacınız var.",
+    "sourceGone": "Orijinal artık yok.",
+    "loadFailed": "Orijinal yüklenemedi."
   },
   "connectClient": {
     "backToConnect": "Bağlantıya geri dön",

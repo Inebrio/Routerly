@@ -2092,7 +2092,8 @@
       "deleteConfirm": "이 라우터를 삭제하시겠어요?",
       "errors": {
         "deleteFailed": "라우터 삭제 오류"
-      }
+      },
+      "cloneRouter": "라우터 복제"
     },
     "layout": {
       "notFound": "라우터를 찾을 수 없습니다",
@@ -2116,7 +2117,13 @@
       "newKind": "새 {{kind}}",
       "loading": "로드 중...",
       "routerId": "라우터 ID:",
-      "saveFirstHint": "이 탭을 잠금 해제하려면 먼저 라우터를 저장하세요"
+      "saveFirstHint": "이 탭을 잠금 해제하려면 먼저 라우터를 저장하세요",
+      "clone": "복제"
+    },
+    "clone": {
+      "notice": "설정의 모든 항목이 복사됩니다: 모델, 정책, 최적화 도구, 보안, 알림, 프로필. 복사되지 않는 항목: 기존 토큰, 사용자, 사용량과 기록, 지출 그룹, 토큰 한도.",
+      "noticeToken": "사본에는 새 토큰이 발급되며 한 번만 표시됩니다.",
+      "noticeNoToken": "이 라우터는 토큰이 필요 없으므로 만들어지지 않습니다."
     },
     "dashboard": {
       "period": "기간",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "요청의 개인 데이터를 마스킹하고 클라이언트에 반환되는 응답에서 복원합니다.",
       "security-complete": "프롬프트 인젝션 차단과 함께 요청 및 응답의 개인 데이터를 삭제합니다."
     }
+  },
+  "clone": {
+    "title": "{{name}} 복제",
+    "nameLabel": "이름",
+    "submit": "복제",
+    "cancel": "취소",
+    "permissionMissing": "이 사본을 만들려면 {{permission}} 권한이 필요합니다.",
+    "sourceGone": "원본이 더 이상 존재하지 않습니다.",
+    "loadFailed": "원본을 불러오지 못했습니다."
   },
   "connectClient": {
     "backToConnect": "연결로 돌아가기",

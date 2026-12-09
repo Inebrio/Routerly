@@ -2093,7 +2093,8 @@
       "deleteConfirm": "¿Eliminar este enrutador?",
       "errors": {
         "deleteFailed": "Error al eliminar el enrutador"
-      }
+      },
+      "cloneRouter": "Clonar enrutador"
     },
     "layout": {
       "notFound": "Enrutador no encontrado",
@@ -2117,7 +2118,13 @@
       "newKind": "Nuevo {{kind}}",
       "loading": "Cargando...",
       "routerId": "ID de enrutador:",
-      "saveFirstHint": "Guarda el enrutador primero para desbloquear esta pestaña"
+      "saveFirstHint": "Guarda el enrutador primero para desbloquear esta pestaña",
+      "clone": "Clonar"
+    },
+    "clone": {
+      "notice": "Se copia todo lo de la configuración: modelos, políticas, optimizadores, seguridad, notificaciones y perfiles. No se copia: los tokens existentes, los usuarios, el uso y el historial, los grupos de gasto ni los límites de tokens.",
+      "noticeToken": "La copia recibe un token nuevo, que se muestra una sola vez.",
+      "noticeNoToken": "Este enrutador no necesita token, así que no se crea ninguno."
     },
     "dashboard": {
       "period": "Periodo",
@@ -5044,6 +5051,15 @@
       "security-pii-reversible": "Enmascara los datos personales en las solicitudes y los restaura en la respuesta devuelta al cliente.",
       "security-complete": "Bloqueo de inyección de prompts más redacción de datos personales en solicitudes y respuestas."
     }
+  },
+  "clone": {
+    "title": "Clonar {{name}}",
+    "nameLabel": "Nombre",
+    "submit": "Clonar",
+    "cancel": "Cancelar",
+    "permissionMissing": "Necesitas el permiso {{permission}} para hacer esta copia.",
+    "sourceGone": "El original ya no existe.",
+    "loadFailed": "No se pudo cargar el original."
   },
   "connectClient": {
     "backToConnect": "Volver a conectar",

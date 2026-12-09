@@ -2092,7 +2092,8 @@
       "deleteConfirm": "删除此路由器？",
       "errors": {
         "deleteFailed": "删除路由器出错"
-      }
+      },
+      "cloneRouter": "克隆路由器"
     },
     "layout": {
       "notFound": "未找到路由器",
@@ -2116,7 +2117,13 @@
       "newKind": "新的{{kind}}",
       "loading": "加载中...",
       "routerId": "路由器ID:",
-      "saveFirstHint": "先保存路由器以解锁此标签页"
+      "saveFirstHint": "先保存路由器以解锁此标签页",
+      "clone": "克隆"
+    },
+    "clone": {
+      "notice": "配置中的所有内容都会复制：模型、策略、优化器、安全、通知和配置文件。不会复制：现有令牌、用户、使用情况和历史记录、支出组以及令牌限额。",
+      "noticeToken": "副本会获得一个新令牌，仅显示一次。",
+      "noticeNoToken": "此路由器不需要令牌，因此不会创建令牌。"
     },
     "dashboard": {
       "period": "周期",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "对请求中的个人数据进行掩码,并在返回给客户端的回答中还原。",
       "security-complete": "拦截提示注入,并对请求和响应中的个人数据进行脱敏。"
     }
+  },
+  "clone": {
+    "title": "克隆 {{name}}",
+    "nameLabel": "名称",
+    "submit": "克隆",
+    "cancel": "取消",
+    "permissionMissing": "您需要 {{permission}} 权限才能创建此副本。",
+    "sourceGone": "原件已不存在。",
+    "loadFailed": "无法加载原件。"
   },
   "connectClient": {
     "backToConnect": "返回连接",

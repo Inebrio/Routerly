@@ -598,6 +598,10 @@ export const getRouters = () => request<Router[]>('/routers');
 /** `routerUsesModel` on a list/detail response (only the raw token value differs from RouterConfig). */
 export const routerReferencesModel = (r: Router, modelId: string) => routerUsesModel(r as unknown as RouterConfig, modelId);
 
+/** Copy of a router made by the service (config only, new token shown once). The name is always sent explicitly. */
+export const cloneRouter = (id: string, body: { name: string }) =>
+  request<Router>(`/routers/${id}/clone`, { method: 'POST', body: JSON.stringify(body) });
+
 export const createRouter = (data: {
   name: string;
   kind?: RouterKind;

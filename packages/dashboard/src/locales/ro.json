@@ -2093,7 +2093,8 @@
       "deleteConfirm": "Ștergi acest router?",
       "errors": {
         "deleteFailed": "Eroare la ștergerea router-ului"
-      }
+      },
+      "cloneRouter": "Clonează routerul"
     },
     "layout": {
       "notFound": "Router nu găsit",
@@ -2117,7 +2118,13 @@
       "newKind": "Noul {{kind}}",
       "loading": "Se încarcă...",
       "routerId": "ID router:",
-      "saveFirstHint": "Salvează mai întâi routerul pentru a debloca această filă"
+      "saveFirstHint": "Salvează mai întâi routerul pentru a debloca această filă",
+      "clone": "Clonează"
+    },
+    "clone": {
+      "notice": "Tot ce este în configurație se copiază: modele, politici, optimizatoare, securitate, notificări și profiluri. Nu se copiază: tokenurile existente, utilizatorii, utilizarea și istoricul, grupurile de cheltuieli și limitele de tokenuri.",
+      "noticeToken": "Copia primește un token nou, afișat o singură dată.",
+      "noticeNoToken": "Acest router nu are nevoie de token, deci nu se creează niciunul."
     },
     "dashboard": {
       "period": "Perioadă",
@@ -5044,6 +5051,15 @@
       "security-pii-reversible": "Maschează datele personale din cereri și le restaurează în răspunsul returnat clientului.",
       "security-complete": "Blocarea prompt injection plus redactarea datelor personale în cereri și răspunsuri."
     }
+  },
+  "clone": {
+    "title": "Clonează {{name}}",
+    "nameLabel": "Nume",
+    "submit": "Clonează",
+    "cancel": "Anulează",
+    "permissionMissing": "Ai nevoie de permisiunea {{permission}} pentru a face această copie.",
+    "sourceGone": "Originalul nu mai există.",
+    "loadFailed": "Originalul nu a putut fi încărcat."
   },
   "connectClient": {
     "backToConnect": "Înapoi la conectare",

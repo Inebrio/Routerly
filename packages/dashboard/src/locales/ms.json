@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Hapus router ini?",
       "errors": {
         "deleteFailed": "Kesalahan menghapus router"
-      }
+      },
+      "cloneRouter": "Klon router"
     },
     "layout": {
       "notFound": "Router tidak ditemukan",
@@ -2116,7 +2117,13 @@
       "newKind": "{{kind}} Baru",
       "loading": "Memuat...",
       "routerId": "ID router:",
-      "saveFirstHint": "Simpan router terlebih dahulu untuk membuka kunci tab ini"
+      "saveFirstHint": "Simpan router terlebih dahulu untuk membuka kunci tab ini",
+      "clone": "Klon"
+    },
+    "clone": {
+      "notice": "Semua dalam konfigurasi disalin: model, dasar, pengoptimum, keselamatan, pemberitahuan dan profil. Tidak disalin: token sedia ada, pengguna, penggunaan dan sejarah, kumpulan perbelanjaan dan had token.",
+      "noticeToken": "Salinan mendapat token baharu, yang hanya dipaparkan sekali.",
+      "noticeNoToken": "Router ini tidak memerlukan token, jadi tiada yang dicipta."
     },
     "dashboard": {
       "period": "Periode",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Menyamarkan data peribadi dalam permintaan dan memulihkannya dalam jawapan yang dikembalikan kepada klien.",
       "security-complete": "Penyekatan prompt injection serta redaksi data peribadi dalam permintaan dan respons."
     }
+  },
+  "clone": {
+    "title": "Klon {{name}}",
+    "nameLabel": "Nama",
+    "submit": "Klon",
+    "cancel": "Batal",
+    "permissionMissing": "Anda memerlukan kebenaran {{permission}} untuk membuat salinan ini.",
+    "sourceGone": "Yang asal sudah tiada.",
+    "loadFailed": "Yang asal tidak dapat dimuatkan."
   },
   "connectClient": {
     "backToConnect": "Kembali ke hubung",

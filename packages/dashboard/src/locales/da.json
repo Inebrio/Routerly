@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Slet denne router?",
       "errors": {
         "deleteFailed": "Fejl ved sletning af router"
-      }
+      },
+      "cloneRouter": "Klon router"
     },
     "layout": {
       "notFound": "Router ikke fundet",
@@ -2116,7 +2117,13 @@
       "newKind": "Ny {{kind}}",
       "loading": "Indlæser...",
       "routerId": "Router-ID:",
-      "saveFirstHint": "Gem routeren først for at låse denne fane op"
+      "saveFirstHint": "Gem routeren først for at låse denne fane op",
+      "clone": "Klon"
+    },
+    "clone": {
+      "notice": "Alt i konfigurationen kopieres: modeller, politikker, optimeringer, sikkerhed, notifikationer og profiler. Kopieres ikke: eksisterende tokens, brugere, forbrug og historik, udgiftsgrupper og tokengrænser.",
+      "noticeToken": "Kopien får et nyt token, som kun vises én gang.",
+      "noticeNoToken": "Denne router behøver ikke et token, så der oprettes ikke noget."
     },
     "dashboard": {
       "period": "Periode",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Maskerer personlige data i forespørgsler og gendanner dem i svaret, der returneres til klienten.",
       "security-complete": "Blokering af prompt injection samt redigering af personlige data i forespørgsler og svar."
     }
+  },
+  "clone": {
+    "title": "Klon {{name}}",
+    "nameLabel": "Navn",
+    "submit": "Klon",
+    "cancel": "Annuller",
+    "permissionMissing": "Du skal have tilladelsen {{permission}} for at lave denne kopi.",
+    "sourceGone": "Originalen findes ikke længere.",
+    "loadFailed": "Originalen kunne ikke indlæses."
   },
   "connectClient": {
     "backToConnect": "Tilbage til tilslut",

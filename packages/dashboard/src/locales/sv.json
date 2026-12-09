@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Ta bort denna router?",
       "errors": {
         "deleteFailed": "Fel vid borttagning av router"
-      }
+      },
+      "cloneRouter": "Klona router"
     },
     "layout": {
       "notFound": "Router hittades inte",
@@ -2116,7 +2117,13 @@
       "newKind": "Ny {{kind}}",
       "loading": "Laddar...",
       "routerId": "Router-ID:",
-      "saveFirstHint": "Spara routern först för att låsa upp denna flik"
+      "saveFirstHint": "Spara routern först för att låsa upp denna flik",
+      "clone": "Klona"
+    },
+    "clone": {
+      "notice": "Allt i konfigurationen kopieras: modeller, policyer, optimerare, säkerhet, aviseringar och profiler. Kopieras inte: befintliga token, användare, användning och historik, utgiftsgrupper och tokengränser.",
+      "noticeToken": "Kopian får en ny token, som bara visas en gång.",
+      "noticeNoToken": "Den här routern behöver ingen token, så ingen skapas."
     },
     "dashboard": {
       "period": "Period",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Maskerar personuppgifter i förfrågningar och återställer dem i svaret som returneras till klienten.",
       "security-complete": "Blockering av prompt injection samt maskning av personuppgifter i förfrågningar och svar."
     }
+  },
+  "clone": {
+    "title": "Klona {{name}}",
+    "nameLabel": "Namn",
+    "submit": "Klona",
+    "cancel": "Avbryt",
+    "permissionMissing": "Du behöver behörigheten {{permission}} för att göra den här kopian.",
+    "sourceGone": "Originalet finns inte längre.",
+    "loadFailed": "Originalet kunde inte läsas in."
   },
   "connectClient": {
     "backToConnect": "Tillbaka till anslutning",

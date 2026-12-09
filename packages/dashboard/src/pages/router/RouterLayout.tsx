@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, Outlet, Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, SlidersHorizontal, Plug } from 'lucide-react';
+import { ArrowLeft, Settings, Route, Users, FileText, Key, Shield, Gauge, Minimize2, PenLine, LayoutDashboard, Shuffle, SlidersHorizontal, Plug, Copy } from 'lucide-react';
 import { useAuth } from '../../AuthContext';
 import { getRouters, type Router, type RouterKind } from '../../api';
 import { SectionTabs } from '../../components/SectionTabs';
@@ -109,6 +109,9 @@ export function RouterLayout() {
           </div>
           {!isNew && (
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
+              {can('router:write') && (
+                <Link className="btn btn-secondary" to={`/dashboard/routers/new/clone?base=${id}`}><Copy size={16} /> {t('routers.layout.clone')}</Link>
+              )}
               {can('report:read') && (
                 <Link className="btn btn-secondary" to={`/dashboard/usage?router=${id}`}><FileText size={16} /> {t('app.nav.usage')}</Link>
               )}

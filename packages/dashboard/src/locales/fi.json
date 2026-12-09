@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Poistetaanko tämä reititin?",
       "errors": {
         "deleteFailed": "Virhe poistettaessa reititintä"
-      }
+      },
+      "cloneRouter": "Kloonaa reititin"
     },
     "layout": {
       "notFound": "Reititintä ei löytynyt",
@@ -2116,7 +2117,13 @@
       "newKind": "Uusi {{kind}}",
       "loading": "Latautuu...",
       "routerId": "Reitittimen ID:",
-      "saveFirstHint": "Tallenna reititin ensin avataksesi tämän välilehden"
+      "saveFirstHint": "Tallenna reititin ensin avataksesi tämän välilehden",
+      "clone": "Kloonaa"
+    },
+    "clone": {
+      "notice": "Kaikki asetuksissa kopioidaan: mallit, käytännöt, optimoijat, tietoturva, ilmoitukset ja profiilit. Ei kopioida: olemassa olevat tunnukset, käyttäjät, käyttö ja historia, kuluryhmät ja tunnusrajat.",
+      "noticeToken": "Kopio saa uuden tunnuksen, joka näytetään vain kerran.",
+      "noticeNoToken": "Tämä reititin ei tarvitse tunnusta, joten sellaista ei luoda."
     },
     "dashboard": {
       "period": "Ajanjakso",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Maskaa henkilötiedot pyynnöissä ja palauttaa ne asiakkaalle palautettavaan vastaukseen.",
       "security-complete": "Prompt injection -esto sekä henkilötietojen häivytys pyynnöissä ja vastauksissa."
     }
+  },
+  "clone": {
+    "title": "Kloonaa {{name}}",
+    "nameLabel": "Nimi",
+    "submit": "Kloonaa",
+    "cancel": "Peruuta",
+    "permissionMissing": "Tämän kopion tekeminen vaatii oikeuden {{permission}}.",
+    "sourceGone": "Alkuperäistä ei ole enää olemassa.",
+    "loadFailed": "Alkuperäistä ei voitu ladata."
   },
   "connectClient": {
     "backToConnect": "Takaisin yhdistämiseen",

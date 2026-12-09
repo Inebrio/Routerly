@@ -29,6 +29,14 @@ The list has four columns: name, number of tokens, routing policies, and assigne
 
 On every router page the header shows the routing profile and the optimizer profile the router uses (name and version); a bound profile that no longer exists is flagged. On the Routing tab in Profile mode the policies listed are those of the profile (read-only); a user without `profiles:read` still sees them for the saved profile. Each policy shows its settings with the same labels as the policies editor (for example «Circuit breaker: 0.5», «Thinking: yes»); a setting the product does not recognise is shown with its stored name, so nothing saved is hidden.
 
+### Cloning a router
+
+The **Clone router** icon (next to Edit) on the list and the **Clone** button in a router's header open `/dashboard/routers/new/clone?base=<router id>`. Both show only with `router:write` (admin and operator; a read-only user and a token without it do not see them, and opening the address anyway gives a disabled Clone that names `router:write`).
+
+The page proposes the name «Copia di X» (translated: «X copy» in English, «X Kopie» in German…), counting up (« 2», « 3») while the name is taken by a router of the same kind of name scope; you can edit it. A line says what is copied (the whole configuration: models, policies, optimizers, security, notifications and profiles) and what is not (existing tokens, users, usage and history, spend groups and token limits). Clone is disabled, with the missing permission named, when the source carries optimizers (`optimizers:manage`) or content tracing (`trace:capture`) and you do not have it: the copy never gives you something you could not set yourself. A name already used, even by a router you cannot see, is shown under the field; if the original is deleted meanwhile the page says so and offers **Back to routers**.
+
+The copy gets a new token, shown once with Copy and **Go to router**; leaving the page with the token on screen asks for no confirmation (a new token comes from the copy's Token tab). A passthrough router with no real model needs no token: the copy opens directly. The API, CLI and MCP name copies «<name> copy»; only the dashboard translates the name, and it always sends it explicitly. The page calls only `POST /api/routers/:id/clone`.
+
 Click any router to open its detail view, which has eight tabs.
 
 Tab rows (here, in Settings, Profile and the other sections) have no scrollbar: when the tabs do not fit, the side with more tabs fades, the mouse wheel over the row scrolls it sideways, and the active tab is always kept in view.

@@ -216,6 +216,23 @@ describe('RoutersPage — navigation', () => {
     expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/p1/general');
   });
 
+  it('Clone router opens the clone page for that router, only with router:write', async () => {
+    mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'Alpha' })]);
+    renderPage();
+    await waitFor(() => screen.getByTitle('Clone router'));
+    await userEvent.click(screen.getByTitle('Clone router'));
+    expect(navigateFn).toHaveBeenCalledWith('/dashboard/routers/new/clone?base=p1');
+  });
+
+  it('shows no Clone router button without router:write', async () => {
+    mockCan = false;
+    mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'Alpha' })]);
+    renderPage();
+    await waitFor(() => screen.getByText('Alpha'));
+    expect(screen.queryByTitle('Clone router')).toBeNull();
+    mockCan = true;
+  });
+
   it('navigates to router detail on row click', async () => {
     mockGetRouters.mockResolvedValue([makeRouter({ id: 'p1', name: 'Alpha' })]);
     renderPage();

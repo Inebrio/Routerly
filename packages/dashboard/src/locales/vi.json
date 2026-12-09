@@ -2092,7 +2092,8 @@
       "deleteConfirm": "Xóa bộ định tuyến này?",
       "errors": {
         "deleteFailed": "Lỗi khi xóa bộ định tuyến"
-      }
+      },
+      "cloneRouter": "Sao chép bộ định tuyến"
     },
     "layout": {
       "notFound": "Không tìm thấy bộ định tuyến",
@@ -2116,7 +2117,13 @@
       "newKind": "{{kind}} mới",
       "loading": "Đang tải...",
       "routerId": "ID bộ định tuyến:",
-      "saveFirstHint": "Lưu bộ định tuyến trước tiên để mở khóa tab này"
+      "saveFirstHint": "Lưu bộ định tuyến trước tiên để mở khóa tab này",
+      "clone": "Sao chép"
+    },
+    "clone": {
+      "notice": "Mọi thứ trong cấu hình đều được sao chép: mô hình, chính sách, bộ tối ưu hóa, bảo mật, thông báo và hồ sơ. Không được sao chép: token hiện có, người dùng, mức sử dụng và lịch sử, nhóm chi tiêu và giới hạn token.",
+      "noticeToken": "Bản sao nhận một token mới, chỉ hiển thị một lần.",
+      "noticeNoToken": "Bộ định tuyến này không cần token nên không tạo token nào."
     },
     "dashboard": {
       "period": "Khoảng thời gian",
@@ -5043,6 +5050,15 @@
       "security-pii-reversible": "Che dữ liệu cá nhân trong yêu cầu và khôi phục trong câu trả lời gửi lại cho máy khách.",
       "security-complete": "Chặn prompt injection và che dữ liệu cá nhân trong yêu cầu và phản hồi."
     }
+  },
+  "clone": {
+    "title": "Sao chép {{name}}",
+    "nameLabel": "Tên",
+    "submit": "Sao chép",
+    "cancel": "Hủy",
+    "permissionMissing": "Bạn cần quyền {{permission}} để tạo bản sao này.",
+    "sourceGone": "Bản gốc không còn tồn tại.",
+    "loadFailed": "Không thể tải bản gốc."
   },
   "connectClient": {
     "backToConnect": "Quay lại kết nối",

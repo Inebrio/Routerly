@@ -745,6 +745,18 @@ describe('createRouter', () => {
   });
 });
 
+describe('cloneRouter', () => {
+  it('POST /routers/:id/clone with the explicit name', async () => {
+    const { cloneRouter } = await api();
+    (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockRes(201, { id: 'c1' }));
+    await cloneRouter('p1', { name: 'P copy' });
+    const [url, init] = (fetch as ReturnType<typeof vi.fn>).mock.calls[0]!;
+    expect(String(url)).toMatch(/\/routers\/p1\/clone$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({ name: 'P copy' });
+  });
+});
+
 describe('updateRouter', () => {
   it('PUT /routers/:id', async () => {
     const { updateRouter } = await api();
