@@ -53,6 +53,15 @@ export function consumeInternalKey(key: string, method: string, url: string): { 
   return { userId: call.userId, ...(call.tokenId ? { tokenId: call.tokenId } : {}), via: call.via, ...(call.configImport ? { configImport: true as const } : {}) }
 }
 
+/**
+ * Whether the current request is a step of the configuration import (ROUT-1319). It recreates references the exporting
+ * instance already held, so the guard against adding a reference to a model that cannot take traffic does not apply.
+ */
+export function inConfigImport(): boolean {
+  const call = current.getStore()
+  return call?.configImport === true && call.used
+}
+
 /** The undo being applied by the current request, if any (read by the write routes and recordChange). */
 export function currentRevert(): { revertOf: string; expect: Record<string, unknown> } | null {
   const call = current.getStore()

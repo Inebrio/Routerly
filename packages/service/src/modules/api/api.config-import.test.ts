@@ -229,7 +229,7 @@ describe('POST /api/connections in the import (ROUT-1319)', () => {
     expect(find('connections', 'c-off')).toMatchObject({ id: 'c-off', enabled: false })
     const on = await asImport(a, '/api/connections', { id: 'c-on', providerId: 'minimax', label: 'mm on', enabled: true, credentials: {} })
     expect(on.statusCode).toBe(400)
-    expect(on.json().error).toBe('api_key_required')
+    expect(JSON.parse(on.payload).error).toBe('api_key_required')
     expect(find('connections', 'c-on')).toBeUndefined()
   })
 
