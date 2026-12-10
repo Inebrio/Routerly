@@ -240,7 +240,7 @@ describe('SpendGroupDetailPage', () => {
     expect(screen.getByText('Whole company')).toBeInTheDocument();
   });
 
-  it('empty group says so in every section, router names failing falls back to the short id', async () => {
+  it('empty group says so in every section, router names failing only counts the routers', async () => {
     mockGroups.mockResolvedValue([{ id: 'g1', name: 'Bare', routerIds: [], limits: [], usage: [], createdAt: '2026-01-01' }]);
     renderAt(`${LIST}/g1`);
     await screen.findByRole('heading', { level: 1, name: 'Bare' });
@@ -252,7 +252,16 @@ describe('SpendGroupDetailPage', () => {
     mockGroups.mockResolvedValue([org]);
     mockRouters.mockRejectedValue(new Error('down'));
     renderAt(`${LIST}/g-org`);
-    expect(await screen.findByText('r1')).toBeInTheDocument();
+    expect(await screen.findByText('1 router')).toBeInTheDocument();
+    expect(screen.queryByText('r1')).toBeNull();
+  });
+
+  it('a router the reader cannot see is counted next to the named ones, never shown as its id', async () => {
+    mockGroups.mockResolvedValue([{ ...org, routerIds: ['r1', 'hidden-router-id'] }]);
+    renderAt(`${LIST}/g-org`);
+    expect(await screen.findByText('Router One')).toBeInTheDocument();
+    expect(screen.getByText('1 router')).toBeInTheDocument();
+    expect(screen.queryByText(/hidden/)).toBeNull();
   });
 
   it('without router:read the routers are counted, never shown as pieces of their ids', async () => {

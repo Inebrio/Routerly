@@ -77,6 +77,9 @@ export function SpendGroupDetailPage() {
   const parent = groups.find(g => g.id === group.parentId);
   const children = groups.filter(g => g.parentId === group.id);
   const hasRouters = (g: SpendGroup): boolean => g.routerIds.length > 0 || groups.some(c => c.parentId === g.id && hasRouters(c));
+  // A router the reader cannot see (no router:read, not assigned, failed lookup) is counted, never shown as its id.
+  const routerNames = group.routerIds.flatMap(r => routers.find(x => x.id === r) ?? []);
+  const unnamed = group.routerIds.length - routerNames.length;
   const muted = { color: 'var(--text-muted)' };
   const groupLink = (g: SpendGroup) => <Link to={`${LIST}/${encodeURIComponent(g.id)}`} className="inline-link">{g.name}</Link>;
   const section = (title: string, body: React.ReactNode) => (
@@ -104,9 +107,10 @@ export function SpendGroupDetailPage() {
         </>} />
         {!!group.affectedSpendLimits && <p style={{ ...muted, margin: '0 0 16px', fontSize: '0.85rem' }}>{t('spendGroups.detail.spendLimits', { count: group.affectedSpendLimits })}</p>}
         {section(t('spendGroups.form.routers'), group.routerIds.length
-          // Without router:read there are no names: say how many, never pieces of ids.
-          ? !canRouters ? <div>{t('routers.list.count', { count: group.routerIds.length })}</div>
-          : group.routerIds.map(r => <div key={r}>{routers.find(x => x.id === r)?.name ?? r.slice(0, 8)}</div>)
+          ? <>
+              {routerNames.map(r => <div key={r.id}>{r.name}</div>)}
+              {unnamed > 0 && <div>{t('routers.list.count', { count: unnamed })}</div>}
+            </>
           : <span style={muted}>{t('spendGroups.list.noRouters')}</span>)}
         {section(t('spendGroups.form.parent'), parent ? groupLink(parent) : <span style={muted}>{t('spendGroups.form.parentNone')}</span>)}
         {section(t('spendGroups.detail.children'), children.length
