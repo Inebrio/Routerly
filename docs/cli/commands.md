@@ -3293,6 +3293,26 @@ Invalid --from "yesterday". Expected an ISO 8601 date, e.g. 2026-08-01T00:00:00Z
 
 Requires `experiments:read` permission.
 
+### `routerly experiments clone`
+
+```
+routerly experiments clone <id> [--name <name>] [--json]
+```
+
+Copy an experiment through `POST /api/experiments/:id/clone`. Description,
+rotation, sticky key, variants (routers and weights, with new variant ids),
+judge and minimum samples are copied; tokens, judge scores and metrics are not.
+The copy gets a new token, printed once. `--name` sets the name (default
+`<name> copy`, numbered when taken; a taken `--name` fails with 409
+`experiment_name_taken`); `--json` prints the copy and its token.
+
+```bash
+routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --name "Cheap vs premium v2"
+```
+
+Requires `experiments:manage` permission (admin and operator; a read-only user
+gets 403). The MCP equivalent is `clone_experiment`, which issues no token.
+
 ### `routerly experiments delete`
 
 ```
@@ -3838,6 +3858,8 @@ routerly mcp tools
 │ create_router_token                │ write │ config.store           │ token:write        │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ create_experiment_token            │ write │ config.store           │ experiments:manage │ scoped only │
+├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
+│ clone_experiment                   │ write │ config.store           │ experiments:manage │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤
 │ reorder_router_models              │ write │ config.store           │ router:write       │ scoped only │
 ├────────────────────────────────────┼───────┼────────────────────────┼────────────────────┼─────────────┤

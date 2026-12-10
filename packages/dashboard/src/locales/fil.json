@@ -3603,6 +3603,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kinokopya ang lahat: paglalarawan, rotation, mga variant (router at timbang), hukom at minimum na sample. Hindi kinokopya: ang mga umiiral na token, mga marka ng hukom at mga resulta. Ang kopya ay may bagong token na isang beses lang ipinapakita.",
+      "goToExperiment": "Pumunta sa eksperimento"
+    },
     "list": {
       "title": "Mga eksperimento",
       "subtitle": "A/B testing ng mga router laban sa isa't isa",

@@ -3603,6 +3603,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Minden másolódik: leírás, rotáció, változatok (routerek és súlyok), bíró és minimális mintaszám. Nem másolódnak: a meglévő tokenek, a bíró pontszámai és az eredmények. A másolat új tokent kap, amely csak egyszer jelenik meg.",
+      "goToExperiment": "Ugrás a kísérletre"
+    },
     "list": {
       "title": "Kísérletek",
       "subtitle": "A/B teszt útválasztókat egymás ellen",

@@ -3603,6 +3603,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alles wird kopiert: Beschreibung, Rotation, Varianten (Router und Gewichte), Richter und Mindestanzahl an Stichproben. Nicht kopiert werden: bestehende Tokens, Richterbewertungen und Ergebnisse. Die Kopie erhält ein neues Token, das nur einmal angezeigt wird.",
+      "goToExperiment": "Zum Experiment"
+    },
     "list": {
       "title": "Experimente",
       "subtitle": "Router im A/B-Test gegeneinander testen",

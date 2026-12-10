@@ -148,8 +148,8 @@ export function ExperimentsPage() {
                                 <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/experiments/${e.id}/config`)} title={t('experiments.list.actions.edit')}>
                                   <Pencil size={15} />
                                 </button>
-                                {/* Clone reuses the create form, pre-filled from this experiment (no tokens copied). */}
-                                <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/experiments/new?base=${encodeURIComponent(e.id)}`)} title={t('profiles.list.clone')}>
+                                {/* Clone opens the copy page: the service copies the configuration and issues a new token. */}
+                                <button className="btn-icon" onClick={() => navigate(`/dashboard/routers/experiments/new/clone?base=${encodeURIComponent(e.id)}`)} title={t('profiles.list.clone')}>
                                   <Copy size={15} />
                                 </button>
                                 <button className="btn-icon danger" onClick={() => handleDelete(e)} title={t('experiments.list.actions.remove')}>

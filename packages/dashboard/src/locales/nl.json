@@ -3603,6 +3603,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alles wordt gekopieerd: beschrijving, rotatie, varianten (routers en gewichten), rechter en minimum aantal steekproeven. Niet gekopieerd worden: bestaande tokens, scores van de rechter en resultaten. De kopie krijgt een nieuw token, dat maar één keer wordt getoond.",
+      "goToExperiment": "Naar experiment"
+    },
     "list": {
       "title": "Experimenten",
       "subtitle": "A/B test routers tegen elkaar",

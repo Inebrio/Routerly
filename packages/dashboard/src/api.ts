@@ -1688,6 +1688,9 @@ export const getExperimentMetrics = (id: string, window?: { from?: string; to?: 
 /** The only response that carries the raw token: show it once, it is never readable again. */
 export const createExperiment = (data: CreateExperimentBody) =>
   request<MaskedExperiment & { token: string }>('/experiments', { method: 'POST', body: JSON.stringify(data) });
+/** A copy of an experiment: the service copies the stored configuration and issues a new token, returned once. */
+export const cloneExperiment = (id: string, body: { name: string }) =>
+  request<MaskedExperiment & { token?: string }>(`/experiments/${encodeURIComponent(id)}/clone`, { method: 'POST', body: JSON.stringify(body) });
 export const updateExperiment = (id: string, data: UpdateExperimentBody) =>
   request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const createExperimentToken = (id: string, token?: string) =>

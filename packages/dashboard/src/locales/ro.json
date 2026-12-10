@@ -3604,6 +3604,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Se copiază tot: descrierea, rotația, variantele (routere și ponderi), judecătorul și numărul minim de eșantioane. Nu se copiază: tokenurile existente, scorurile judecătorului și rezultatele. Copia primește un token nou, afișat o singură dată.",
+      "goToExperiment": "Mergi la experiment"
+    },
     "list": {
       "title": "Experimente",
       "subtitle": "Test A/B ruterii unul împotriva altuia",

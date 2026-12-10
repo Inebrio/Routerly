@@ -3603,6 +3603,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Her şey kopyalanır: açıklama, rotasyon, varyantlar (yönlendiriciler ve ağırlıklar), hakem ve en az örnek sayısı. Kopyalanmaz: mevcut belirteçler, hakem puanları ve sonuçlar. Kopya, yalnızca bir kez gösterilen yeni bir belirteç alır.",
+      "goToExperiment": "Deneye git"
+    },
     "list": {
       "title": "Deneyler",
       "subtitle": "Yönlendiricileri birbirleriyle A/B test et",

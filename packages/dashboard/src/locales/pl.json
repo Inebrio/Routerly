@@ -3605,6 +3605,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopiowane jest wszystko: opis, rotacja, warianty (routery i wagi), sędzia i minimalna liczba próbek. Nie są kopiowane: istniejące tokeny, oceny sędziego i wyniki. Kopia dostaje nowy token, pokazany tylko raz.",
+      "goToExperiment": "Przejdź do eksperymentu"
+    },
     "list": {
       "title": "Eksperymenty",
       "subtitle": "Test A/B routerów względem siebie",

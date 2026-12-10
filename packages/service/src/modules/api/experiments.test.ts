@@ -323,7 +323,7 @@ describe('POST /api/experiments', () => {
 describe('POST /api/experiments/:id/clone (ROUT-1307)', () => {
   const judge = { enabled: false, modelId: 'prov/judge', criteria: ['clear'], sampleRate: 0.5 }
   const source = (over: Record<string, any> = {}) => experiment({
-    description: 'about', rotation: 'weighted', stickyKey: 'user',
+    description: 'about', rotation: 'weighted', stickyKey: 'client',
     variants: [{ id: 'v-a', routerId: 'proj-a', name: 'A', weight: 3 }, { id: 'v-b', routerId: 'proj-b', weight: 1 }],
     judge, minSamplesPerVariant: 40, judgeScores: { 'v-a': { n: 2 } },
     ...over,
@@ -345,7 +345,7 @@ describe('POST /api/experiments/:id/clone (ROUT-1307)', () => {
     expect(body.token).not.toBe('sk-rt-secret')
     expect(body.tokens).toHaveLength(1)
     expect(body.tokens[0].token).toBeUndefined()
-    expect(body).toMatchObject({ description: 'about', rotation: 'weighted', stickyKey: 'user', minSamplesPerVariant: 40, judge })
+    expect(body).toMatchObject({ description: 'about', rotation: 'weighted', stickyKey: 'client', minSamplesPerVariant: 40, judge })
     expect(body.variants.map((v: any) => [v.routerId, v.name, v.weight])).toEqual([['proj-a', 'A', 3], ['proj-b', undefined, 1]])
     expect(body.variants.every((v: any) => v.id !== 'v-a' && v.id !== 'v-b')).toBe(true)
     expect(body.variants[0].id).not.toBe(body.variants[1].id)

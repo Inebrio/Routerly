@@ -3603,6 +3603,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Mọi thứ đều được sao chép: mô tả, luân phiên, biến thể (router và trọng số), giám khảo và số mẫu tối thiểu. Không sao chép: token hiện có, điểm của giám khảo và kết quả. Bản sao nhận một token mới, chỉ hiển thị một lần.",
+      "goToExperiment": "Đi tới thí nghiệm"
+    },
     "list": {
       "title": "Thí nghiệm",
       "subtitle": "Kiểm tra A/B bộ định tuyến với nhau",

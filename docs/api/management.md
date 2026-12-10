@@ -1805,6 +1805,52 @@ window to the period after the change.
 **Errors**: `400` invalid body · `404` not found · `404` `router_not_found` ·
 `403` insufficient permissions
 
+### Clone experiment {#clone-experiment}
+
+```
+POST /api/experiments/:id/clone
+```
+
+**Auth**: `Authorization: Bearer <jwt>` (requires `experiments:manage`)
+
+```json
+{ "name": "Cheap vs premium v2", "issueToken": true }
+```
+
+Both fields are optional. `name` is a string that is not empty after trimming;
+without it the copy is called `<source name> copy`, then `copy 2`, `copy 3`, ...
+until the name is free (always in English: a client that wants another language
+sends the name). `issueToken: false` creates the copy without a token; any
+other value than a boolean is `400 validation_failed`.
+
+**Response `201`**: the same body as [Create experiment](#create-experiment)
+(`token` in clear text once, the stored tokens masked). The copy is written
+under one lock together with the name check.
+
+| Of the copy | Value |
+|---|---|
+| `id`, `name`, `createdAt` | new; `name` as above |
+| variant `id` | new for every variant (`routerId`, `name` and `weight` are kept) |
+| `tokens` | one new token; none when `issueToken` is `false`. The tokens of the source are not copied and do not open the copy |
+| `judgeScores` | not copied: the verdicts belong to the source's variants |
+| metrics and usage | start empty: they are read off the usage log by experiment id, and the copy has a new one |
+| everything else | `description`, `rotation`, `stickyKey`, `variants`, `judge` (an off judge stays off) and `minSamplesPerVariant`, copied as stored. Nothing is defaulted |
+
+The checks of a creation run on the source as it is now: a variant whose router
+no longer exists is `404 router_not_found` with `routerIds`, and a judge model
+that cannot be selected any more is `400 model_not_selectable`.
+
+**Permissions**: `experiments:manage`. Roles: `admin` and `operator` hold it; a
+read-only role and a token without it get `403` and nothing is written.
+
+**Audit**: `experiment:clone` with `{ id, sourceId }`.
+
+**Errors**, in the error contract (`{ error, message, fields? }`):
+`404 experiment_not_found` · `404 router_not_found` · `400 validation_failed`
+(`name` empty, `issueToken` not a boolean) · `400 model_not_selectable` ·
+`409 experiment_name_taken` (explicit `name` in use; names are compared without
+case and surrounding spaces) · `403`.
+
 ### Create experiment token
 
 ```

@@ -3642,6 +3642,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Si copia tutta la configurazione: descrizione, rotazione, varianti (router e pesi), giudice e campioni minimi. Non si copiano: i token esistenti, i punteggi del giudice e i risultati. La copia riceve un token nuovo, mostrato una sola volta.",
+      "goToExperiment": "Vai all'esperimento"
+    },
     "list": {
       "title": "Esperimenti",
       "subtitle": "Confronta i router tra loro in test A/B",

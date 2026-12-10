@@ -24,13 +24,13 @@ describe('cloneExperimentConfig', () => {
   })
 
   it('leaves out the verdicts and copies the rest deeply, a judge that is off staying off', () => {
-    const source = src({ judge: { enabled: false, modelId: 'm', criteria: ['a'], sampleRate: 0.1 }, judgeScores: { v1: { n: 1 } as never }, minSamplesPerVariant: 5, description: 'd', stickyKey: 'user' })
+    const source = src({ judge: { enabled: false, modelId: 'm', criteria: ['a'], sampleRate: 0.1 }, judgeScores: { v1: { n: 1 } as never }, minSamplesPerVariant: 5, description: 'd', stickyKey: 'client' })
     const { experiment } = cloneExperimentConfig(source, { name: 'C' })
     expect(experiment).not.toHaveProperty('judgeScores')
     expect(experiment.judge).toEqual(source.judge)
     experiment.judge!.criteria.push('b')
     expect(source.judge!.criteria).toEqual(['a'])
-    expect(experiment).toMatchObject({ minSamplesPerVariant: 5, description: 'd', stickyKey: 'user' })
+    expect(experiment).toMatchObject({ minSamplesPerVariant: 5, description: 'd', stickyKey: 'client' })
   })
 
   it('issueToken false: no token', () => {
