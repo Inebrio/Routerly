@@ -12,7 +12,7 @@ import { localTime } from '../utils/localTime';
 import { ModelTable, type StatusFilter } from '../components/ModelTable';
 import { Pagination } from '../components/Pagination';
 import { TableSearch } from '../components/TableSearch';
-import { QuotaWindowBars } from '../components/QuotaWindowBars';
+import { ConnectionQuotaSummary } from '../components/ConnectionQuotaSummary';
 import { usePolling } from '../hooks/usePolling';
 import { RowAction } from '../components/RowAction';
 import { useRowLink } from '../hooks/useRowLink';
@@ -172,29 +172,6 @@ export function ConnectionsPage() {
     );
   }
 
-  /** Quota windows of a connection, with the state of the provider read when it is not simply fine. */
-  function renderQuota(connId: string, href: string) {
-    const own = quota?.get(connId);
-    if (!own) return null;
-    const windows = own.windows ?? [];
-    const read = own.providerRead;
-    // A provider with no reader has nothing to turn on; «off» and «no endpoint» only matter when there is nothing to show.
-    const state = read && (read.state === 'disabled' && !read.supported ? 'unsupported' : read.state);
-    const note = state && state !== 'ok' && (windows.length === 0 || state === 'stale' || state === 'unavailable') ? state : null;
-    const error = read && state !== 'disabled' && state !== 'unsupported' ? read.errorCategory : null;
-    const words = [
-      windows.length === 0 ? t('connections.quota.noReading') : null,
-      note ? t(`connections.quota.short.${note}`) : null,
-      error ? t(`connections.quota.read.error.${error}`) : null,
-    ].filter(Boolean).join(' · ');
-    return (
-      <>
-        <QuotaWindowBars compact windows={windows} moreHref={href} />
-        {words && <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{words}</div>}
-      </>
-    );
-  }
-
   if (!canRead) {
     return (
       <>
@@ -276,7 +253,7 @@ export function ConnectionsPage() {
                                   );
                                 })()}
                               </td>
-                              <td data-testid={`quota-${conn.id}`}>{renderQuota(conn.id, href)}</td>
+                              <td data-testid={`quota-${conn.id}`}>{quota?.has(conn.id) && <ConnectionQuotaSummary {...quota.get(conn.id)!} href={href} />}</td>
                               <td style={{ whiteSpace: 'nowrap' }}>
                                 {canManage && (
                                   <span style={{ display: 'inline-flex', gap: 6 }}>
