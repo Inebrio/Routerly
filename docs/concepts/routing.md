@@ -345,6 +345,8 @@ Which requests are admitted is decided by the request's own trace id, not at ran
 
 **Missing data is not a penalty.** No connection, no reading, a failed read, a stale value, no reset time, no limit, a window just opened or of unknown length: no judgement, with the reason in the trace (`no_connection`, `no_data`, `read_error`, `stale`, `no_reset`, `no_limit`, `inconsistent`, `too_early`, `unknown_length`, `no_usable_window`). The trace entry `policy:result:quota-throttle` carries `window`, `kind`, `used`, `cap`, `base`, `rate_ratio`, `ratio`, `grant`, `admitted`, `throttled`, `held`, `hours_left`, `quota_source`, `stale` (and `config_invalid`).
 
+**See what it applies without sending a request:** `routerly connections list --router <router>`, `connections quota <connection> --router <router>`, the same `routerId` on the [API](../api/management.md#quota-of-a-router) and on the MCP quota tools: cap, sustainable pace and share of requests per window.
+
 **Config (optional, every field has a default):**
 
 | Field | Range | Default | Meaning |

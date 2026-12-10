@@ -363,7 +363,7 @@ If the model owned its dedicated `conn-for-<id>` connection and no other model i
 GET /api/models/:id/limits
 ```
 
-Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`, or `balance`: the [prepaid balance floor](../concepts/budgets-and-limits.md#prepaid-balance-floor), `metric: "cost"` only, `value` = USD to keep), `providerMaxPercent` (1-100, only with a `providerWindow` other than `balance`: the model [stops at that percentage](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window) of `value`, and the entry's `value` is that ceiling). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
+Remaining quota of each limit of the model, counted over all routers. Each entry: `metric`, `window`, `value`, `current`, `remaining`, `resetsAt` (ISO, absent for an idle session), `source` (`estimated` = computed by Routerly from its usage records, `provider` = read from the provider's response headers), `scope` (`global` when counted across routers) and `reference` (source of a catalog-declared limit). Entries of limits with a `providerWindow` add `quotaSource` and `stale`, and every entry carries `limit`, the configured limit it comes from, with the field names below. Limit window types: `period`, `rolling`, `session` (`sessionHours`), `days` (`periodDays` + `anchorDate`). Metrics: `cost`, `calls`, `input_tokens`, `output_tokens`, `total_tokens`, `provider_units` (+ `unitsPerCall`). Optional `scope` (`router`|`global`), `providerWindow` (e.g. `requests`, `unified-5h`, or `balance`: the [prepaid balance floor](../concepts/budgets-and-limits.md#prepaid-balance-floor), `metric: "cost"` only, `value` = USD to keep), `providerMaxPercent` (1-100, only with a `providerWindow` other than `balance`: the model [stops at that percentage](../concepts/budgets-and-limits.md#stop-below-100-of-a-provider-window) of `value`, and the entry's `value` is that ceiling). Invalid limits are rejected with `400` and a message naming the field. When the model has no limits of its own, the limits declared by the provider catalog (`catalogDefaults.limits`) apply.
 
 ### Detect model reasoning
 
@@ -490,7 +490,7 @@ on top of it to make models routable.
 ### List connections
 
 ```
-GET /api/connections[?quota=1]
+GET /api/connections[?quota=1][&routerId=<id>]
 ```
 
 **Auth**: `Authorization: Bearer <jwt>` (requires `connections:read`: admin, operator and viewer)
@@ -502,7 +502,7 @@ GET /api/connections[?quota=1]
 ]
 ```
 
-Each connection carries `pause`, the [connection pause](#connection-pause) derived from the live resilience state (never saved; a `pause` sent to `POST` or `PATCH` is ignored). With `?quota=1` each connection also carries `windows`, the same list and field names as `GET /api/connections/{id}/quota`, and its [`providerRead`](#provider-read-state); without the parameter `windows` is absent and the answer stays light.
+Each connection carries `pause`, the [connection pause](#connection-pause) derived from the live resilience state (never saved; a `pause` sent to `POST` or `PATCH` is ignored). With `?quota=1` each connection also carries `windows`, the same list and field names as `GET /api/connections/{id}/quota`, and its [`providerRead`](#provider-read-state); without the parameter `windows` is absent and the answer stays light. With `routerId` only the connections of that router are listed (see [Quota of a router](#quota-of-a-router)).
 
 **Errors**: `403` insufficient permissions
 
@@ -529,6 +529,33 @@ Each connection carries `pause`, the [connection pause](#connection-pause) deriv
 ```
 
 `state`: `disabled`, `unsupported`, `ok`, `stale` or `unavailable`. `supported`: a reader exists for the connection, whether or not the read is on. `errorCategory`: `null`, `auth`, `scope` (the credential works for calls but may not read the quota), `timeout`, `network`, `invalid_response` or `rate_limited`.
+
+### Quota of a router
+
+```
+GET /api/connections?quota=1&routerId=<id|name>
+GET /api/connections/:id/quota?routerId=<id|name>
+```
+
+`routerId` takes the router id or its name; the name is looked up among all routers, so a router outside the caller's assignment answers `403` by name as well as by id.
+
+**Auth**: `connections:read` as without the parameter, plus `router:read` and access to the router (admin, operator, viewer and API tokens that hold both). **Errors**: `403` without a permission; `403 router_not_assigned` for a router outside the caller's assignment; `404 router_not_found`.
+
+- The list keeps the connections the router can call: those of its models and of its [dedicated accessory models](../concepts/routing.md) while that rule is on. An orchestrator lists the connections of its candidates; a passthrough router only those of its own target models.
+- When the router is of kind `router` and its routing profile (or its own policies) has [`quota-throttle`](../concepts/routing.md#quota-throttle) on, each window of its connections that the policy considers carries `throttle`:
+
+| Field | Meaning |
+|---|---|
+| `cap` | Cap in force, percent of the window |
+| `grant` | Share of the requests let through, 0 to 1. Below 1 the connection is slowed down |
+| `pacePerHour` | Percent per hour that reaches the cap exactly at the reset (0 when already at the cap) |
+| `paceMark` | Percent of the window reached after one hour at that pace (by the reset if sooner), never above `cap` |
+
+`pacePerHour` and `paceMark` appear only while the policy judges by pace (`rateControl` on and a measured series from the provider read). A window the policy cannot judge (stale, no reset time, just opened) carries `cap` alone. No `throttle` for window kinds outside the policy's `kinds`, on an orchestrator or passthrough router, with the policy off, or on a connection outside the router (the detail still answers `200`).
+
+The policies run when a request has more than one model to choose from: on a router with a single usable model nothing is ever demoted, whatever `grant` says.
+
+The read changes nothing: the policy's memory is never written by it, so the next request gets the same grant. Without `routerId` both answers are as before.
 
 ### Refresh the provider quota
 

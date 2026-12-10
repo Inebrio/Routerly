@@ -1184,3 +1184,87 @@ describe('connections: provider quota read', () => {
     expect(out()).toContain(`Provider read: ${label}`);
   });
 });
+
+describe('connections list|quota --router (ROUT-1397)', () => {
+  let out: string[]
+  const connections = [{ id: 'c1', providerId: 'anthropic-oauth', label: 'Sub', enabled: true }]
+  const routers = [{ id: 'r-uuid', name: 'prod' }]
+  const week = { window: 'unified-7d', kind: 'weekly', unit: 'percent', limit: 100, used: 50, remaining: 50, readAt: '2026-12-10T10:00:00Z', origin: 'provider', stale: false }
+  const session = { ...week, window: 'unified-5h', kind: 'session', throttle: { cap: 80, pacePerHour: 6.4567, paceMark: 56.4, grant: 0.3 } }
+  const windows = [session, { ...week, throttle: { cap: 100, grant: 1 } }]
+  beforeEach(() => {
+    out = []
+    vi.spyOn(console, 'log').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(console, 'error').mockImplementation((...a) => { out.push(a.join(' ')) })
+    vi.spyOn(process, 'exit').mockImplementation((() => { throw new Error('exit') }) as never)
+    answer()
+  })
+  function answer(quota: () => unknown = () => ({ windows }), listed: () => unknown = () => connections.map(c => ({ ...c, windows }))) {
+    mockApi.mockImplementation((async (_method: string, path: string) => {
+      if (path === '/api/routers') return routers
+      if (path === '/api/connections') return connections
+      if (path.startsWith('/api/connections?')) return listed()
+      return quota()
+    }) as never)
+  }
+  const run = (...args: string[]) => makeConnectionsCommand().parseAsync(['node', 'routerly', ...args])
+  const printed = () => out.join('\n')
+  const asked = () => mockApi.mock.calls.map(c => c[1])
+
+  it('resolves a router name and sends its id; an unknown value is sent as given', async () => {
+    await run('list', '--router', 'prod')
+    expect(asked()).toContain('/api/connections?quota=1&routerId=r-uuid')
+    await run('quota', 'c1', '--router', 'r-uuid')
+    expect(asked()).toContain('/api/connections/c1/quota?routerId=r-uuid')
+    await run('quota', 'c1', '--router', 'other one')
+    expect(asked()).toContain('/api/connections/c1/quota?routerId=other%20one')
+  })
+
+  it('writes cap, pace and the reduced share, in the list cell and in a Throttle column', async () => {
+    await run('list', '--router', 'prod')
+    expect(printed()).toContain('cap 80% · pace 6.5%/h · reduced: 30% of requests pass')
+    expect(printed()).toContain('cap 100%')
+    expect(printed()).not.toContain('reduced: 100%')
+    out.length = 0
+    await run('quota', 'c1', '--router', 'prod')
+    expect(printed()).toContain('Throttle')
+    expect(printed()).toContain('cap 80% · pace 6.5%/h · reduced: 30% of requests pass')
+  })
+
+  it('--json passes the throttle through', async () => {
+    await run('quota', 'c1', '--router', 'prod', '--json')
+    expect(JSON.parse(printed()).windows).toEqual(windows)
+    out.length = 0
+    await run('list', '--router', 'prod', '--json')
+    expect(JSON.parse(printed())[0].windows).toEqual(windows)
+  })
+
+  it('without --router nothing changes: same query, no Throttle column, no router lookup', async () => {
+    answer(() => ({ windows: [week] }), () => connections.map(c => ({ ...c, windows: [week] })))
+    await run('list')
+    await run('quota', 'c1')
+    expect(asked()).toContain('/api/connections?quota=1')
+    expect(asked()).toContain('/api/connections/c1/quota')
+    expect(asked()).not.toContain('/api/routers')
+    expect(printed()).not.toContain('Throttle')
+    expect(printed()).not.toContain('cap ')
+  })
+
+  it('says when the router has no connection to show', async () => {
+    answer(undefined, () => [])
+    await run('list', '--router', 'prod')
+    expect(printed()).toContain('Router "prod" has no connection')
+  })
+
+  it('exits 1 with the status on 403 and 404', async () => {
+    for (const [status, message] of [[403, 'Router not assigned to this user'], [404, 'Router not found']] as const) {
+      const refuse = () => { throw new ApiError(status, message) }
+      answer(refuse, refuse)
+      for (const args of [['list', '--router', 'prod'], ['quota', 'c1', '--router', 'prod']]) {
+        out.length = 0
+        await expect(run(...args)).rejects.toThrow('exit')
+        expect(printed()).toContain(message)
+      }
+    }
+  })
+})

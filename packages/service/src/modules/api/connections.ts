@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { limitSchema, validateLimits } from '../budget/limit-schema.js';
 
 export { validateLimits };
-import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause } from '@routerly/shared';
-import { PRICE_WINDOW_DAYS } from '@routerly/shared';
+import type { ProviderConnection, ModelInstance, Permission, CatalogSyncSummary, ConnectionPause, QuotaWindowStatus, RouterConfig } from '@routerly/shared';
+import { PRICE_WINDOW_DAYS, PASSTHROUGH_MODEL_ID } from '@routerly/shared';
 import { suggestConnectionLabel, isConnectionLabelTaken, routerUsesModel, CATALOG_SYNC_DEFAULT_OFF, API_KEY_REQUIRED_PROVIDERS, providersConf, oauthTokenHasInnerWhitespace } from '@routerly/shared';
 import { ConfigUpdateAbort, readConfig, writeConfig, updateConfig } from '../config/loader.js';
 import { assertIdFree, importFields, isRefusal } from './config-import.js';
@@ -26,6 +26,10 @@ import { startOpenAILogin, pollOpenAILogin, cancelOpenAILogin } from '../provide
 import { resolveOpenAICodexAuth, listCodexAccountModels, OpenAIOAuthCredentialError, checkCodexAuthFile } from '../reverse-proxy/lanes/openaiOAuthForward.js';
 import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
+import { auxiliaryRuleOf } from '../routing/auxiliary-request.js';
+import { resolveRoutingProfile } from '../routing/profiles/store.js';
+import { withThrottle } from '../routing/policies/quota-throttle.js';
+import { inRouterScope, notAssigned } from './router-scope.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { forgetConnectionLimits } from '../resilience/limits-file.js';
 import { forgetProviderRead } from '../budget/provider-quota.js';
@@ -76,6 +80,57 @@ function requirePerm(req: FastifyRequest, perm: Permission, reply: FastifyReply)
     return false;
   }
   return true;
+}
+
+/** The routers whose models serve `router`: itself, or the candidates of an orchestrator, each visited once. */
+function servingRouters(router: RouterConfig, routers: RouterConfig[], seen = new Set<string>()): RouterConfig[] {
+  if (seen.has(router.id)) return [];
+  seen.add(router.id);
+  if (router.kind !== 'orchestrator') return [router];
+  return (router.candidates ?? []).flatMap(c => {
+    const candidate = routers.find(r => r.id === c.routerId);
+    return candidate ? servingRouters(candidate, routers, seen) : [];
+  });
+}
+
+/** The connections `router` can call: those of its target models and of its dedicated accessory models. */
+function routerConnectionIds(router: RouterConfig, routers: RouterConfig[], instances: ModelInstance[]): Set<string> {
+  const modelIds = servingRouters(router, routers).flatMap(r => [
+    ...r.models.map(m => m.modelId).filter(id => id !== PASSTHROUGH_MODEL_ID),
+    ...(auxiliaryRuleOf(r, 'other')?.modelIds ?? []),
+  ]);
+  return new Set(modelIds.flatMap(id => instances.find(m => m.id === id)?.connectionId ?? []));
+}
+
+/**
+ * The quota reads asked for one router (ROUT-1397): which connections it can call and, with its
+ * `quota-throttle` policy on, what the policy applies to their windows. `null` = already answered
+ * with 403 or 404. Needs `router:read` and the router (id or name) in the caller's scope.
+ */
+async function routerQuotaView(req: FastifyRequest, reply: FastifyReply, routerId: string, instances: ModelInstance[]) {
+  if (!requirePerm(req, 'router:read', reply)) return null;
+  const routers = await readConfig('routers');
+  // The name is resolved against every router, so a router outside the caller's scope answers 403 by id or by name.
+  const router = routers.find(r => r.id === routerId) ?? routers.find(r => r.name === routerId);
+  if (!router) {
+    reply.status(404).send({ error: 'router_not_found', message: 'Router not found' });
+    return null;
+  }
+  if (!inRouterScope(req, router.id)) {
+    notAssigned(reply);
+    return null;
+  }
+  // An orchestrator ranks routers, not connections: each candidate applies its own caps, so no marks here.
+  const policy = (router.kind ?? 'router') === 'router'
+    ? (await resolveRoutingProfile(router)).policies.find(p => p.type === 'quota-throttle' && p.enabled)
+    : undefined;
+  const connectionIds = routerConnectionIds(router, routers, instances);
+  const at = new Date();
+  return {
+    connectionIds,
+    mark: (connectionId: string, windows: QuotaWindowStatus[]) =>
+      policy && connectionIds.has(connectionId) ? withThrottle(connectionId, windows, policy.config, at) : windows,
+  };
 }
 
 // Non-secret cloud credential fields safe to return (identifiers/region/resource names,
@@ -517,28 +572,42 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
   // CONNECTIONS
   // ══════════════════════════════════════════════════════════════════════════
 
-  fastify.get<{ Querystring: { quota?: string } }>('/api/connections', async (req, reply) => {
+  // With `routerId`: only the connections that router can call, windows marked by its quota-throttle policy.
+  fastify.get<{ Querystring: { quota?: string; routerId?: string } }>('/api/connections', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
-    const [connections, instances] = await Promise.all([readConfig('connections'), readConfig('instances')]);
+    const [all, instances] = await Promise.all([readConfig('connections'), readConfig('instances')]);
+    const { routerId } = req.query;
+    const view = routerId === undefined ? undefined : await routerQuotaView(req, reply, routerId, instances);
+    if (view === null) return reply;
+    const connections = view ? all.filter(c => view.connectionIds.has(c.id)) : all;
+    const windowsOf = async (id: string) => {
+      const windows = await getConnectionQuotaWindows(id);
+      return view ? view.mark(id, windows) : windows;
+    };
     const pauseOf = connectionPauseReader(instances);
     const withQuota = req.query.quota === '1';
     // shortcut: one measured-usage read per connection with windowed limits; merge them if lists grow large
     return reply.send(await Promise.all(connections.map(async c => ({
       ...redactConnection(c),
       ...pauseOf(c.id),
-      ...(withQuota ? { windows: await getConnectionQuotaWindows(c.id), providerRead: providerReadStatus(c) } : {}),
+      ...(withQuota ? { windows: await windowsOf(c.id), providerRead: providerReadStatus(c) } : {}),
     }))));
   });
 
   // Real-quota windows of the connection, each resolved along the source chain (provider, header, declared, measured),
   // the effective quota weights of each of its models (ROUT-1258) and the alert thresholds, [] = no alert (ROUT-1294).
-  fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
+  fastify.get<{ Params: { id: string }; Querystring: { routerId?: string } }>('/api/connections/:id/quota', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
+    const instances = await readConfig('instances');
+    const { routerId } = req.query;
+    const view = routerId === undefined ? undefined : await routerQuotaView(req, reply, routerId, instances);
+    if (view === null) return reply;
     const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
     if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
-    const models = (await readConfig('instances')).filter(m => m.connectionId === connection.id);
+    const models = instances.filter(m => m.connectionId === connection.id);
+    const windows = await getConnectionQuotaWindows(req.params.id);
     return reply.send({
-      windows: await getConnectionQuotaWindows(req.params.id),
+      windows: view ? view.mark(connection.id, windows) : windows,
       weights: models.map(m => effectiveQuotaWeights(m, connection)),
       alertAt: connection.quota?.alertAt ?? [],
       providerRead: providerReadStatus(connection),

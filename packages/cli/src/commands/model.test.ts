@@ -1807,6 +1807,21 @@ describe('model limits (ROUT-683)', () => {
   });
 });
 
+describe('model limits: origin and staleness (ROUT-1397)', () => {
+  const row = { metric: 'calls', window: 'session 5h', value: 100, current: 42, remaining: 58 };
+
+  it('names where the value came from, and says when it is stale', async () => {
+    mockApi.mockResolvedValueOnce([
+      { ...row, source: 'provider', quotaSource: 'header' },
+      { ...row, source: 'estimated', quotaSource: 'measured', stale: true },
+    ]);
+    const text = (await run('limits', 'claude')).out.join('\n');
+    expect(text).toContain('header');
+    expect(text).toContain('measured (stale)');
+    expect(text).not.toContain('estimated');
+  });
+});
+
 describe('model limits: providerMaxPercent (ROUT-1378)', () => {
   const limit = { metric: 'calls', windowType: 'session', sessionHours: 5, value: 100, providerWindow: 'unified-5h', providerMaxPercent: 90 };
 

@@ -150,7 +150,7 @@ Track usage over a sliding time window:
 
 ### Session and N-day windows (model limits)
 
-For subscription-style quotas a model limit can also use `windowType: "session"` (`sessionHours`: the window opens at the first use after the previous one ended and resets after that many hours, e.g. 5) or `windowType: "days"` (`periodDays` + `anchorDate`: fixed N-day periods counted from the start date). A model whose session/period quota is exhausted is excluded from routing until the reset. `routerly model limits <id>` and the model page show remaining quota and reset time.
+For subscription-style quotas a model limit can also use `windowType: "session"` (`sessionHours`: the window opens at the first use after the previous one ended and resets after that many hours, e.g. 5) or `windowType: "days"` (`periodDays` + `anchorDate`: fixed N-day periods counted from the start date). A model whose session/period quota is exhausted is excluded from routing until the reset. `routerly model limits <id>` and the model page show remaining quota and reset time. For a limit with a `providerWindow`, `model limits` also says where the value came from and marks it `(stale)` when a preferred source had expired.
 
 ### Provider quotas on a model
 

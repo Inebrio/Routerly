@@ -168,6 +168,12 @@ export interface QuotaReading {
 export interface QuotaWindowStatus extends QuotaReading {
   /** A preferred source had a value that was no longer valid, so a lower one answered. */
   stale: boolean;
+  /**
+   * What the router's `quota-throttle` policy applies to this window (ROUT-1397). Response-only, on the
+   * quota reads that name a router: `cap` and `paceMark` in percent of the window, `pacePerHour` in
+   * percent per hour, `grant` the share of requests let through (0..1).
+   */
+  throttle?: { cap: number; pacePerHour?: number; paceMark?: number; grant?: number };
 }
 
 /** Operator-declared reading of one provider window (typed in from the provider's own page). */
