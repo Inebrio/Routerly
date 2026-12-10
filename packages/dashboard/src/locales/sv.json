@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Allt kopieras: beskrivning, rotation, varianter (routrar och vikter), domare och minsta antal stickprov. Kopieras inte: befintliga token, domarens poäng och resultat. Kopian får en ny token, som bara visas en gång.",
+      "goToExperiment": "Gå till experiment"
+    },
     "list": {
       "title": "Experiment",
       "subtitle": "A/B-testa routrar mot varandra",

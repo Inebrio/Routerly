@@ -313,6 +313,37 @@ describe('experiments update', () => {
   });
 });
 
+// ─── experiments clone ─────────────────────────────────────────────────────
+
+describe('experiments clone', () => {
+  it('posts to the clone route asking for a token and prints it once', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', name: 'Copy', token: 'sk-rt-fresh' });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--name', 'Copy']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true, name: 'Copy' });
+    const out = lines.join('\n');
+    expect(out).toContain('Copy');
+    expect(out).toContain('exp-2');
+    expect(out).toContain('sk-rt-fresh');
+  });
+
+  it('omits the name by default and prints JSON on request', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', token: 'sk-rt-fresh' });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--json']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true });
+    expect(JSON.parse(lines.join('\n')).id).toBe('exp-2');
+  });
+
+  it('fails with the API message on a taken name', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(409, 'An experiment named "x" already exists', 'experiment_name_taken'));
+    const exitSpy = expectExit();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--name', 'x'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
 // ─── experiments delete ────────────────────────────────────────────────────
 
 describe('experiments delete', () => {

@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Everything is copied: description, rotation, variants (routers and weights), judge and minimum samples. Not copied: existing tokens, judge scores and results. The copy gets a new token, shown once.",
+      "goToExperiment": "Go to experiment"
+    },
     "list": {
       "title": "Experiments",
       "subtitle": "A/B test routers against each other",

@@ -3608,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopíruje sa všetko: popis, rotácia, varianty (routery a váhy), sudca a minimálny počet vzoriek. Nekopírujú sa: existujúce tokeny, skóre sudcu a výsledky. Kópia dostane nový token, zobrazený iba raz.",
+      "goToExperiment": "Prejsť na experiment"
+    },
     "list": {
       "title": "Experimenty",
       "subtitle": "Test A/B smerovacie moduly proti sebe",

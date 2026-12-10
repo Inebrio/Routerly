@@ -3607,6 +3607,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Se copia todo: descripción, rotación, variantes (routers y pesos), juez y muestras mínimas. No se copian: los tokens existentes, las puntuaciones del juez y los resultados. La copia recibe un token nuevo, que se muestra una sola vez.",
+      "goToExperiment": "Ir al experimento"
+    },
     "list": {
       "title": "Experimentos",
       "subtitle": "Compara enrutadores entre sí con pruebas A/B",

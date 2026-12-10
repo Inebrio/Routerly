@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kila kitu kinanakiliwa: maelezo, mzunguko, vibadala (vipanga njia na uzito), jaji na sampuli za chini kabisa. Hakinakiliwi: tokeni zilizopo, alama za jaji na matokeo. Nakala hupata tokeni mpya inayoonyeshwa mara moja tu.",
+      "goToExperiment": "Nenda kwenye jaribio"
+    },
     "list": {
       "title": "Majaribio",
       "subtitle": "Njia ya A/B jaribu njia dhidi ya kila mmoja",

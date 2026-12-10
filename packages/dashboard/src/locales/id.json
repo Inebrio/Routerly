@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Semuanya disalin: deskripsi, rotasi, varian (router dan bobot), juri, dan sampel minimum. Tidak disalin: token yang ada, skor juri, dan hasil. Salinan mendapat token baru yang ditampilkan sekali saja.",
+      "goToExperiment": "Buka eksperimen"
+    },
     "list": {
       "title": "Eksperimen",
       "subtitle": "Test A/B router satu sama lain",

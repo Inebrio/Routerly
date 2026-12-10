@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kaikki kopioidaan: kuvaus, kierto, variantit (reitittimet ja painot), tuomari ja vähimmäisnäytteet. Ei kopioida: nykyisiä tokeneita, tuomarin pisteitä eikä tuloksia. Kopio saa uuden tokenin, joka näytetään vain kerran.",
+      "goToExperiment": "Siirry kokeiluun"
+    },
     "list": {
       "title": "Kokeilut",
       "subtitle": "A/B-testaa reitittimiä toisiaan vastaan",

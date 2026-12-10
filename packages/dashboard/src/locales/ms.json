@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Semuanya disalin: huraian, putaran, varian (penghala dan pemberat), hakim dan sampel minimum. Tidak disalin: token sedia ada, skor hakim dan keputusan. Salinan mendapat token baharu yang dipaparkan sekali sahaja.",
+      "goToExperiment": "Pergi ke eksperimen"
+    },
     "list": {
       "title": "Eksperimen",
       "subtitle": "Uji A/B router satu sama lain",

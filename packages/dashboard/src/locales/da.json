@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alt kopieres: beskrivelse, rotation, varianter (routere og vægte), dommer og minimumsstikprøver. Kopieres ikke: eksisterende tokens, dommerens scorer og resultater. Kopien får en ny token, som kun vises én gang.",
+      "goToExperiment": "Gå til eksperiment"
+    },
     "list": {
       "title": "Eksperimenter",
       "subtitle": "A/B-test routere mod hinanden",

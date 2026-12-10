@@ -3608,6 +3608,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopíruje se vše: popis, rotace, varianty (routery a váhy), soudce a minimální počet vzorků. Nekopírují se: stávající tokeny, skóre soudce a výsledky. Kopie dostane nový token, zobrazený jen jednou.",
+      "goToExperiment": "Přejít na experiment"
+    },
     "list": {
       "title": "Experimenty",
       "subtitle": "A/B testování routerů proti sobě",

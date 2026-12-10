@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alt kopieres: beskrivelse, rotasjon, varianter (rutere og vekter), dommer og minimum antall utvalg. Kopieres ikke: eksisterende tokens, dommerens poeng og resultater. Kopien får en ny token, som bare vises én gang.",
+      "goToExperiment": "Gå til eksperiment"
+    },
     "list": {
       "title": "Eksperimenter",
       "subtitle": "A/B-test rutere mot hverandre",

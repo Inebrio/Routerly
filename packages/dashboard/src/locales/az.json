@@ -3606,6 +3606,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Hər şey kopyalanır: təsvir, rotasiya, variantlar (routerlər və çəkilər), hakim və minimum nümunələr. Kopyalanmır: mövcud tokenlər, hakim qiymətləri və nəticələr. Surət bir dəfə göstərilən yeni token alır.",
+      "goToExperiment": "Eksperimentə keç"
+    },
     "list": {
       "title": "Eksperimentlər",
       "subtitle": "Routerlları bir-birinə qarşı A/B testindən keçirin",
