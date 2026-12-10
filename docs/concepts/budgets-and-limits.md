@@ -159,7 +159,7 @@ A model limit that mirrors a provider quota (subscription window, monthly allowa
 | Field | Meaning |
 |-------|---------|
 | `scope: "global"` | Usage is counted across every router (a provider quota is shared). Without it a model limit counts the current router only, as before. |
-| `providerWindow` | Provider window to read real data from, e.g. `requests`, `tokens`, `input-tokens` (Anthropic API `anthropic-ratelimit-*` headers, OpenAI `x-ratelimit-*` headers) or `unified-5h` / `unified-7d` (Anthropic subscription headers, **not verified** against official documentation: used only if the provider sends them). |
+| `providerWindow` | Provider window to read real data from (1-40 lowercase letters, digits, `-` and `_`; a window of one model family such as `unified-7d_opus` is accepted), e.g. `requests`, `tokens`, `input-tokens` (Anthropic API `anthropic-ratelimit-*` headers, OpenAI `x-ratelimit-*` headers) or `unified-5h` / `unified-7d` (Anthropic subscription headers, **not verified** against official documentation: used only if the provider sends them). |
 | `providerMaxPercent` | Only with `providerWindow` (not `balance`): a number from 1 to 100. The model stops at this percentage of `value`; see [stop below 100%](#stop-below-100-of-a-provider-window). Absent = 100. |
 | `unitsPerCall` | With `metric: "provider_units"`, units one call consumes. |
 
