@@ -44,7 +44,14 @@ export async function typesafeDecide(
       ? AbortSignal.any([opts.signal, AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS)])
       : AbortSignal.timeout(opts.timeoutMs ?? model.timeout ?? DEFAULT_TIMEOUT_MS),
   });
-  const body: unknown = await res.json().catch(() => null);
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch (err) {
+    // On an answer we need the body: its failure (our deadline, a dropped connection) is the failure of the call.
+    // On an HTTP error the status is the failure and must not be lost.
+    if (res.ok) throw err instanceof SyntaxError ? new Error('Malformed response: the answer is not JSON') : err;
+  }
   if (!res.ok) {
     // The status, headers and body travel with the error: the resilience layer reads a 429 and its retry-after (ROUT-1086).
     throw Object.assign(new Error(`HTTP ${res.status}: ${errorDetail(body) ?? res.statusText}`), {
