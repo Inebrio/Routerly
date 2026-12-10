@@ -38,8 +38,8 @@ Routerly has a role-based access control (RBAC) system for the dashboard. Users 
 | `optimizers:manage` | Change a router's optimizer pipeline |
 | `experiments:read` | View [experiments](./experiments.md) and their metrics |
 | `experiments:manage` | Create, edit, and delete experiments, manage their tokens |
-| `spend-groups:read` | View [spend groups](./spend-groups.md) and their usage |
-| `spend-groups:manage` | Create, edit, and delete spend groups |
+| `spend-groups:read` | View [spend groups](./spend-groups.md) and their usage; read spend limits (API) |
+| `spend-groups:manage` | Create, edit, and delete spend groups and spend limits |
 | `config:export` | [Export the configuration](../concepts/config-transfer.md) of the sections you can read, without secrets |
 | `config:secrets` | Add router and experiment tokens and connection credentials to an export, encrypted with a passphrase |
 | `config:import` | Import a configuration file |
@@ -74,9 +74,11 @@ The new user can log in immediately.
 Click a row, or its **Edit** icon, to change the user's email, password, or
 role. With `user:write` missing the row is inert and the icon is hidden.
 
+The page also shows the **Spend limits** that name the user (read only, with `spend-groups:read`): one row per limit with the model it is restricted to (or *All models*), what is used so far and when it resets. With `spend-groups:manage` each row has **Edit limits**, which opens the [spend limit](spend-groups.md) page; the limit itself is never edited here. Without `spend-groups:read` the section is not shown and nothing is requested. Tokens are assigned to a user from the [token form](routers.md#user-of-a-token).
+
 ### Removing a user
 
-Click the **Delete** icon and confirm. The user's session is invalidated immediately.
+Click the **Delete** icon and confirm. The user's session is invalidated immediately. If spend limits name the user, the confirmation says how many are left without effect (they are not deleted: remove them from the Limits tab).
 
 ---
 

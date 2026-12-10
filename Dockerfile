@@ -1,5 +1,5 @@
 # ─── Stage 1: Builder ────────────────────────────────────────────────────────
-FROM node:25-alpine AS builder
+FROM node:25-slim AS builder
 
 WORKDIR /app
 
@@ -32,12 +32,14 @@ RUN cd packages/service && (npx tsc --noEmitOnError false || true) && test -f di
 RUN npm run build --workspace=packages/cli
 
 # ─── Stage 2: Production ─────────────────────────────────────────────────────
-FROM node:25-alpine AS production
+FROM node:25-slim AS production
 
 WORKDIR /app
 
-# Create non-root user for security
-RUN addgroup -S routerly && adduser -S routerly -G routerly
+# Create non-root user for security. Fixed id 100 = the system id the Alpine image gave
+# it (adduser -S), so volumes created by earlier images stay writable; -o because Debian
+# already uses 100 for the "users" group. glibc base: onnxruntime-node (llmlingua-2) has no musl binary.
+RUN groupadd -r -o -g 100 routerly && useradd -r -o -u 100 -g 100 -M -s /usr/sbin/nologin routerly
 
 # Copy workspace manifests
 COPY package.json package-lock.json ./
@@ -76,6 +78,6 @@ ENV NODE_ENV=production \
     ROUTERLY_DOCKER=1
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://localhost:3000/health || exit 1
+  CMD ["node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 
 CMD ["node", "packages/service/dist/index.js"]

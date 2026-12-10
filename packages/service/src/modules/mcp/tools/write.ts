@@ -1,4 +1,4 @@
-import { THINKING_LEVELS, SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, windowPacingConfigIssues, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
+import { THINKING_LEVELS, SELECTABLE_KINDS, ROUTING_POLICY_TYPES, INERTIA_MODES, inertiaPolicyIssues, policyConfigIssues, QUOTA_THROTTLE_DEFAULTS, QUOTA_THROTTLE_RANGES, WINDOW_PACING_KINDS, type LegacyRouterSwitches, type ProviderConnection, type RoutingPolicy, type RoutingProfile, type RouterConfig, type RouterToken } from '@routerly/shared'
 import { CONFIG_STORE, RESILIENCE_STORE } from '../../../core/tokens.js'
 import { readConfig, updateConfig } from '../../config/loader.js'
 import type { McpToolEntry } from '../registry.js'
@@ -8,15 +8,19 @@ import { connectionView } from './connection-view.js'
 import { effectiveQuotaWeights } from '../../routing/quota-price.js'
 import { apiResult, errorResult, jsonResult, resolveRouter, revisionError, REVISION_PROPERTY, ROUTER_ID_PROPERTY } from './context.js'
 
-/** The token value is never returned to an MCP client: only these four fields of tokenInfo. */
+/** The token value is never returned to an MCP client: only these fields of tokenInfo. */
 function tokenCreated(res: { status: number; body: unknown }): McpToolResult {
   if (res.status >= 400) return apiResult(res)
   const info = (res.body as { tokenInfo: RouterToken }).tokenInfo
-  return jsonResult({ id: info.id, tokenSnippet: info.tokenSnippet, createdAt: info.createdAt, scopes: info.scopes ?? [] })
+  return jsonResult({ id: info.id, tokenSnippet: info.tokenSnippet, createdAt: info.createdAt, scopes: info.scopes ?? [], ...(info.userId ? { userId: info.userId } : {}) })
 }
 
 const TOKEN_VALUE_PROPERTY = {
   token: { type: 'string', description: 'Optional value of your choice (same rule as the API: an sk-rt- prefix, length and characters); omitted, a value is generated. 409 token_taken when another router or experiment already uses it.' },
+}
+
+const TOKEN_USER_PROPERTY = {
+  userId: { type: 'string', description: 'User the calls of this token are attributed to (their spend limits apply). 404 user_not_found for an unknown id.' },
 }
 
 /**
@@ -28,12 +32,13 @@ const TOKEN_VALUE_PROPERTY = {
 export const createRouterTokenTool: McpToolEntry = {
   name: 'create_router_token',
   description:
-    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
+    "Create a new API token on a router, with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned (retrieve it via the CLI or dashboard token flow). Errors carry the API status and code (400 with the rule code, 409 token_taken). Requires the 'token:write' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       ...ROUTER_ID_PROPERTY,
       ...TOKEN_VALUE_PROPERTY,
+      ...TOKEN_USER_PROPERTY,
       scopes: { type: 'array', items: { type: 'string' } },
       labels: { type: 'array', items: { type: 'string' } },
     },
@@ -43,10 +48,10 @@ export const createRouterTokenTool: McpToolEntry = {
   permission: 'token:write',
   requires: CONFIG_STORE,
   async handler(input, authCtx, api) {
-    const { routerId, token, scopes, labels } = (input ?? {}) as { routerId?: string; token?: string; scopes?: string[]; labels?: string[] }
+    const { routerId, token, scopes, labels, userId } = (input ?? {}) as { routerId?: string; token?: string; scopes?: string[]; labels?: string[]; userId?: string }
     const resolved = resolveRouter(authCtx, routerId)
     if ('error' in resolved) return resolved.error
-    return tokenCreated(await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/tokens`, { body: { token, scopes, labels } }))
+    return tokenCreated(await api.request('POST', `/api/routers/${encodeURIComponent(resolved.router.id)}/tokens`, { body: { token, scopes, labels, userId } }))
   },
 }
 
@@ -82,16 +87,20 @@ export const cloneRouterTool: McpToolEntry = {
   },
 }
 
-/** create_experiment_token (ROUT-1314): a token on an experiment through POST /api/experiments/:id/tokens. */
-export const createExperimentTokenTool: McpToolEntry = {
-  name: 'create_experiment_token',
+/**
+ * clone_experiment (ROUT-1307): a copy of an A/B experiment through POST /api/experiments/:id/clone,
+ * so the copied fields, the default name, the router and judge checks, the 409 and the audit are the
+ * route's own. issueToken is false: the raw token is never returned to an MCP client.
+ */
+export const cloneExperimentTool: McpToolEntry = {
+  name: 'clone_experiment',
   description:
-    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, and scopes only; the raw token is never returned. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
+    "Copy an A/B experiment (list_experiments gives the ids) into a new one: description, rotation, sticky key, variants (routers and weights, with new variant ids), judge and minimum samples. `name` is optional (default: the source name plus ' copy', numbered when taken). Tokens, judge verdicts, metrics and usage are not copied, and no token is issued: create one with create_experiment_token, the CLI or the dashboard. Returns the id and name of the copy. Errors carry the API status and code (404 experiment_not_found or router_not_found, 400 validation_failed or model_not_selectable, 409 experiment_name_taken). Requires the 'experiments:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       experimentId: { type: 'string' },
-      ...TOKEN_VALUE_PROPERTY,
+      name: { type: 'string', description: 'Name of the copy. Omitted, a default name is generated.' },
     },
     required: ['experimentId'],
     additionalProperties: false,
@@ -100,9 +109,37 @@ export const createExperimentTokenTool: McpToolEntry = {
   permission: 'experiments:manage',
   requires: CONFIG_STORE,
   async handler(input, _authCtx, api) {
-    const { experimentId, token } = (input ?? {}) as { experimentId?: unknown; token?: string }
+    const { experimentId, name } = (input ?? {}) as { experimentId?: unknown; name?: string }
     if (typeof experimentId !== 'string' || experimentId === '' || experimentId === '.' || experimentId === '..') return errorResult('experimentId is required')
-    return tokenCreated(await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/tokens`, { body: { token } }))
+    const res = await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/clone`, { body: { ...(name !== undefined ? { name } : {}), issueToken: false } })
+    if (res.status >= 400) return apiResult(res)
+    const created = res.body as { id: string; name: string }
+    return jsonResult({ id: created.id, name: created.name, message: 'Tokens, judge verdicts, metrics and usage are not copied and no token was issued: create one with create_experiment_token, the CLI or the dashboard.' })
+  },
+}
+
+/** create_experiment_token (ROUT-1314): a token on an experiment through POST /api/experiments/:id/tokens. */
+export const createExperimentTokenTool: McpToolEntry = {
+  name: 'create_experiment_token',
+  description:
+    "Create a new token on an A/B experiment (list_experiments gives the ids), with a generated value or the value given in `token`. Returns the token id, snippet, creation time, scopes and userId (when assigned) only; the raw token is never returned. Errors carry the API status and code (400 with the rule code, 404, 409 token_taken). Requires the 'experiments:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      experimentId: { type: 'string' },
+      ...TOKEN_VALUE_PROPERTY,
+      ...TOKEN_USER_PROPERTY,
+    },
+    required: ['experimentId'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'experiments:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const { experimentId, token, userId } = (input ?? {}) as { experimentId?: unknown; token?: string; userId?: string }
+    if (typeof experimentId !== 'string' || experimentId === '' || experimentId === '.' || experimentId === '..') return errorResult('experimentId is required')
+    return tokenCreated(await api.request('POST', `/api/experiments/${encodeURIComponent(experimentId)}/tokens`, { body: { token, userId } }))
   },
 }
 
@@ -344,6 +381,68 @@ export const setConnectionQuotaAlertsTool: McpToolEntry = {
     const quota = clear === true ? rest : { ...rest, alertAt }
     const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
       body: { quota: Object.keys(quota).length > 0 ? quota : null },
+    })
+    if (res.status >= 400) return apiResult(res)
+    return jsonResult(connectionView(res.body as ProviderConnection))
+  },
+}
+
+/** Reads the provider's quota of a connection now (ROUT-1369), through POST /api/connections/:id/quota/refresh. */
+export const refreshConnectionQuotaTool: McpToolEntry = {
+  name: 'refresh_connection_quota',
+  description:
+    "Read the provider's own quota of a connection now instead of waiting for the interval. Returns { read, providerRead, windows }: read false means the last attempt is less than 30 seconds old (or the provider rate limited the reads) and no call was made; a failed read is reported in providerRead.errorCategory. Errors quota_provider_disabled and quota_provider_unsupported. Not available on the stdio transport (the read lives in the gateway). Requires the 'connections:manage' permission.",
+  inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Connection id (see list_connections).' } }, required: ['id'], additionalProperties: false },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, authCtx, api) {
+    const { id } = (input ?? {}) as { id?: unknown }
+    if (authCtx.transport === 'stdio') return errorResult('refresh_connection_quota is not available on stdio: the read lives in the gateway, use the HTTP transport. Nothing was read.')
+    if (typeof id !== 'string' || !(await readConfig('connections')).some((c) => c.id === id)) return errorResult(`Connection not found: ${String(id)}`)
+    return apiResult(await api.request('POST', `/api/connections/${encodeURIComponent(id)}/quota/refresh`))
+  },
+}
+
+const PROVIDER_KEYS = ['enabled', 'intervalSec', 'maxAgeSec', 'historyHours'] as const
+
+/**
+ * set_quota_provider: changes the settings of the provider quota read (ROUT-1369). `quota` is replaced whole
+ * by the PATCH: the stored quota is sent back with only `provider` changed, so validation, permission and
+ * audit are the route's own.
+ */
+export const setQuotaProviderTool: McpToolEntry = {
+  name: 'set_quota_provider',
+  description:
+    "Turn the read of the provider's own quota on or off for a connection (off by default) and set its timing: intervalSec (30-3600, default 60), maxAgeSec (how long a reading stays valid), historyHours (1-744). Fields not given keep their saved value; the rest of the quota is kept. Requires the 'connections:manage' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      connection: { type: 'string', description: 'Connection id or label (see list_connections).' },
+      enabled: { type: 'boolean' },
+      intervalSec: { type: 'integer', minimum: 30, maximum: 3600 },
+      maxAgeSec: { type: 'integer', minimum: 1 },
+      historyHours: { type: 'integer', minimum: 1, maximum: 744 },
+    },
+    required: ['connection'],
+    additionalProperties: false,
+  },
+  scope: 'write',
+  permission: 'connections:manage',
+  requires: CONFIG_STORE,
+  async handler(input, _authCtx, api) {
+    const args = (input ?? {}) as Record<string, unknown>
+    const { connection } = args
+    if (typeof connection !== 'string' || connection.trim() === '') return errorResult('connection must be a connection id or label')
+    const changes = Object.fromEntries(PROVIDER_KEYS.filter((k) => args[k] !== undefined).map((k) => [k, args[k]]))
+    if (Object.keys(changes).length === 0) return errorResult('Give at least one of enabled, intervalSec, maxAgeSec, historyHours. Nothing was changed.')
+    // Resolved on the stored list, not through GET: a token scoped to connections:manage alone can still write.
+    const connections = await readConfig('connections')
+    const name = connection.trim().toLowerCase()
+    const found = connections.find((c) => c.id === connection) ?? connections.find((c) => c.label.trim().toLowerCase() === name)
+    if (!found) return errorResult(`Connection not found: ${connection}`)
+    const res = await api.request('PATCH', `/api/connections/${encodeURIComponent(found.id)}`, {
+      body: { quota: { ...found.quota, provider: { ...found.quota?.provider, ...changes } } },
     })
     if (res.status >= 400) return apiResult(res)
     return jsonResult(connectionView(res.body as ProviderConnection))
@@ -671,13 +770,64 @@ export const setRoutingModelsTool: McpToolEntry = {
   },
 }
 
+/**
+ * The body shared by the router policy setters (`set_inertia_policy`, `set_quota_throttle_policy`): the router's own
+ * policy of one type through PUT /api/routers/:id, so validation, permission, revision and audit are the route's.
+ * A value not given is kept, `null` removes it (the default applies); the merged config is checked before any
+ * write, as the entry will be written. Refused for an orchestrator and for a router linked to a routing profile.
+ */
+async function setRouterPolicy(
+  spec: { type: 'inertia' | 'quota-throttle'; fields: readonly string[]; issues: (enabled: boolean, config: Record<string, unknown>) => { path: string; message: string }[] },
+  input: unknown,
+  authCtx: Parameters<McpToolEntry['handler']>[1],
+  api: Parameters<McpToolEntry['handler']>[2],
+) {
+  const args = (input ?? {}) as Record<string, unknown>
+  const { routerId, enabled, revision } = args as { routerId?: string; enabled?: unknown; revision?: unknown }
+  if (enabled === undefined && spec.fields.every((f) => args[f] === undefined)) {
+    return errorResult(`Give enabled, ${spec.fields.join(', ')} or some of them. Nothing was changed.`)
+  }
+  if (enabled !== undefined && typeof enabled !== 'boolean') return errorResult('enabled must be true or false. Nothing was changed.')
+  const resolved = resolveRouter(authCtx, routerId)
+  if ('error' in resolved) return resolved.error
+  const router = resolved.router
+  // The policies below are built on this read: a stale revision is refused before them, and again by the route.
+  const stale = revisionError(revision, router)
+  if (stale) return stale
+  if (router.kind === 'orchestrator') return errorResult('The router is an orchestrator: it has no routing policies. Nothing was changed.')
+  const profileId = router.routingProfileId ?? router.profileId
+  if (profileId) return errorResult(`The router is linked to routing profile ${profileId}: its policies apply, not the router's. Use set_profile_policy on the profile. Nothing was changed.`)
+  const policies = [...(router.policies ?? [])]
+  let index = policies.findIndex((p) => p.type === spec.type)
+  if (index === -1) {
+    if (enabled !== true) return errorResult(`The router has no ${spec.type} policy: give enabled true to add it. Nothing was changed.`)
+    index = policies.push({ type: spec.type, enabled: true }) - 1
+  }
+  const policy = policies[index]!
+  const config: Record<string, unknown> = { ...(policy.config as Record<string, unknown> | undefined) }
+  for (const f of spec.fields) {
+    if (args[f] === null) delete config[f]
+    else if (args[f] !== undefined) config[f] = args[f]
+  }
+  const issues = spec.issues((enabled as boolean | undefined) ?? policy.enabled, config)
+  if (issues.length > 0) {
+    return errorResult(`Invalid ${spec.type} config: ${issues.map((i) => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
+  }
+  const { config: _old, ...rest } = policy
+  policies[index] = { ...rest, enabled: enabled ?? policy.enabled, ...(Object.keys(config).length ? { config } : {}) } as typeof policy
+  const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { policies, revision } })
+  if (res.status >= 400) return apiResult(res)
+  const saved = res.body as RouterConfig
+  const written = (saved.policies ?? []).find((p) => p.type === spec.type)
+  return jsonResult({ routerId: saved.id, enabled: written?.enabled ?? false, config: written?.config ?? {}, revision: saved.revision })
+}
+
 /** The inertia settings set_inertia_policy writes, each a whole number in INERTIA_RANGES. */
 const INERTIA_NUMBER_FIELDS = ['ttlMinutes', 'fullStrengthTokens', 'expectedCalls'] as const
 
 /**
- * set_inertia_policy (ROUT-1262): the router's own `inertia` routing policy through PUT /api/routers/:id, so validation,
- * permission, revision and audit are the route's. A value not given is kept; the merged config is checked with the
- * shared inertiaPolicyIssues (the entry as it will be written, mode required when enabled) before any write. Profiles have set_profile_policy.
+ * set_inertia_policy (ROUT-1262): the router's own `inertia` routing policy. The merged config is checked with the
+ * shared inertiaPolicyIssues (the entry as it will be written, mode required when enabled). Profiles have set_profile_policy.
  */
 export const setInertiaPolicyTool: McpToolEntry = {
   name: 'set_inertia_policy',
@@ -699,48 +849,50 @@ export const setInertiaPolicyTool: McpToolEntry = {
   scope: 'write',
   permission: 'router:write',
   requires: CONFIG_STORE,
-  async handler(input, authCtx, api) {
-    const args = (input ?? {}) as Record<string, unknown>
-    const { routerId, enabled, revision } = args as { routerId?: string; enabled?: unknown; revision?: unknown }
-    const fields = ['mode', ...INERTIA_NUMBER_FIELDS] as const
-    if (enabled === undefined && fields.every((f) => args[f] === undefined)) {
-      return errorResult(`Give enabled, ${fields.join(', ')} or some of them. Nothing was changed.`)
-    }
-    if (enabled !== undefined && typeof enabled !== 'boolean') return errorResult('enabled must be true or false. Nothing was changed.')
-    const resolved = resolveRouter(authCtx, routerId)
-    if ('error' in resolved) return resolved.error
-    const router = resolved.router
-    // The policies below are built on this read: a stale revision is refused before them, and again by the route.
-    const stale = revisionError(revision, router)
-    if (stale) return stale
-    if (router.kind === 'orchestrator') return errorResult('The router is an orchestrator: it has no routing policies. Nothing was changed.')
-    const profileId = router.routingProfileId ?? router.profileId
-    if (profileId) return errorResult(`The router is linked to routing profile ${profileId}: its policies apply, not the router's. Use set_profile_policy on the profile. Nothing was changed.`)
-    const policies = [...(router.policies ?? [])]
-    let index = policies.findIndex((p) => p.type === 'inertia')
-    if (index === -1) {
-      if (enabled !== true) return errorResult('The router has no inertia policy: give enabled true to add it. Nothing was changed.')
-      index = policies.push({ type: 'inertia', enabled: true }) - 1
-    }
-    const policy = policies[index]!
-    const config: Record<string, unknown> = { ...(policy.config as Record<string, unknown> | undefined) }
-    for (const f of fields) {
-      if (args[f] === null) delete config[f]
-      else if (args[f] !== undefined) config[f] = args[f]
-    }
+  handler: (input, authCtx, api) => setRouterPolicy(
     // The entry as it will be written: an enabled policy needs its mode (ROUT-1270).
-    const issues = inertiaPolicyIssues({ enabled: (enabled as boolean | undefined) ?? policy.enabled, config })
-    if (issues.length > 0) {
-      return errorResult(`Invalid inertia config: ${issues.map((i) => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
-    }
-    const { config: _old, ...rest } = policy
-    policies[index] = { ...rest, enabled: enabled ?? policy.enabled, ...(Object.keys(config).length ? { config } : {}) } as typeof policy
-    const res = await api.request('PUT', `/api/routers/${encodeURIComponent(router.id)}`, { body: { policies, revision } })
-    if (res.status >= 400) return apiResult(res)
-    const saved = res.body as RouterConfig
-    const written = (saved.policies ?? []).find((p) => p.type === 'inertia')
-    return jsonResult({ routerId: saved.id, enabled: written?.enabled ?? false, config: written?.config ?? {}, revision: saved.revision })
+    { type: 'inertia', fields: ['mode', ...INERTIA_NUMBER_FIELDS], issues: (enabled, config) => inertiaPolicyIssues({ enabled, config }) },
+    input, authCtx, api,
+  ),
+}
+
+/** The settings of `quota-throttle` (ROUT-1373), in the order the tool lists them. */
+const QUOTA_THROTTLE_FIELDS = Object.keys(QUOTA_THROTTLE_DEFAULTS)
+const QUOTA_THROTTLE_PROPERTIES: Record<string, object> = Object.fromEntries(QUOTA_THROTTLE_FIELDS.map((key) => {
+  const range = (QUOTA_THROTTLE_RANGES as Record<string, { min: number; max: number }>)[key]
+  const def = (QUOTA_THROTTLE_DEFAULTS as Record<string, unknown>)[key]
+  if (key === 'kinds') return [key, { type: ['array', 'null'], items: { type: 'string', enum: [...WINDOW_PACING_KINDS] } }]
+  if (typeof def === 'boolean') return [key, { type: ['boolean', 'null'] }]
+  if (typeof def === 'string') return [key, { type: ['string', 'null'] }]
+  return [key, { type: [key === 'nightStart' || key === 'nightEnd' ? 'integer' : 'number', 'null'], ...(range ? { minimum: range.min, maximum: range.max } : {}) }]
+}))
+
+/**
+ * set_quota_throttle_policy (ROUT-1374): the router's own `quota-throttle` routing policy, the twin of
+ * set_inertia_policy. The merged config is checked with the shared `policyConfigIssues` (the validator of the API,
+ * the CLI and the dashboard). Profiles have set_profile_policy.
+ */
+export const setQuotaThrottlePolicyTool: McpToolEntry = {
+  name: 'set_quota_throttle_policy',
+  description:
+    "Set the quota-throttle routing policy of a router (slows the use of a provider quota down gradually: a model whose quota window gets close to its cap, or burns faster than it can sustain until the reset, moves later in the order; it is never removed): enabled (true switches it on, false off keeping its settings), dayCap, nightCap, weekendCap, weeklyCap (0-100, percent of the window the use may reach by day, by night, at the weekend, and in weekly or longer windows; 100 = no cap), soft (0-1, share of the cap where the slowdown starts, default 0.8) and hard (0-1, where it stops, default 0.95; soft must be lower), rateControl and rmax (1.1-10, also slow down when the pace would reach the cap before the reset), rateFloor and floorMargin (0-50, keep a floor under the quota), lookbackSession (0.1-5 hours), lookbackLong (0.5-72 hours), minSpan (0.05-5 hours), holdUp (0-7200 seconds before a model moves back up), nightStart and nightEnd (0-23, whole hours), timezone (IANA name, e.g. Europe/Rome), kinds (window kinds the policy looks at: session, daily, weekly, monthly, rolling); null removes a setting (the default applies). A value not given is kept. A router without the policy gets it added only with enabled true. It changes nothing while the router puts quota models last (quotaLastResort): the router's routing warnings say so. Refused for a router linked to a routing profile (use set_profile_policy on the profile) and for an orchestrator. Answers the policy and the new revision. Requires the 'router:write' permission.",
+  inputSchema: {
+    type: 'object',
+    properties: {
+      ...ROUTER_ID_PROPERTY,
+      enabled: { type: 'boolean' },
+      ...QUOTA_THROTTLE_PROPERTIES,
+      ...REVISION_PROPERTY,
+    },
+    additionalProperties: false,
   },
+  scope: 'write',
+  permission: 'router:write',
+  requires: CONFIG_STORE,
+  handler: (input, authCtx, api) => setRouterPolicy(
+    { type: 'quota-throttle', fields: QUOTA_THROTTLE_FIELDS, issues: (_enabled, config) => policyConfigIssues('quota-throttle', config) ?? [] },
+    input, authCtx, api,
+  ),
 }
 
 /**
@@ -1053,14 +1205,14 @@ export const updateRouterConfigTool: McpToolEntry = {
 export const setProfilePolicyTool: McpToolEntry = {
   name: 'set_profile_policy',
   description:
-    "Enable or disable one routing policy of a routing profile: type (the policy), enabled (true switches it on, false off), config (optional settings, checked with the same validators as the API for inertia and window-pacing; replaces the stored config when given). An enabled inertia policy needs config.mode (always or savings), checked on the entry as it will be written: enabling a stored inertia without mode needs a config with the mode. Enabling adds the policy when missing or turns it on keeping its config when no config is given; disabling keeps the stored config. Built-in profiles cannot be changed: clone one first (CLI: routerly profiles clone). Refused without changes for an unknown policy type, a profile that is not a routing profile, or a policy that is not configured (when disabling). Requires the 'profiles:manage' permission.",
+    "Enable or disable one routing policy of a routing profile: type (the policy), enabled (true switches it on, false off), config (optional settings, checked with the same validators as the API for inertia, window-pacing and quota-throttle; replaces the stored config when given). An enabled inertia policy needs config.mode (always or savings), checked on the entry as it will be written: enabling a stored inertia without mode needs a config with the mode. Enabling adds the policy when missing or turns it on keeping its config when no config is given; disabling keeps the stored config. Built-in profiles cannot be changed: clone one first (CLI: routerly profiles clone). Refused without changes for an unknown policy type, a profile that is not a routing profile, or a policy that is not configured (when disabling). Requires the 'profiles:manage' permission.",
   inputSchema: {
     type: 'object',
     properties: {
       profileId: { type: 'string', description: 'Profile id (see list_profiles).' },
       type: { type: 'string', enum: [...ROUTING_POLICY_TYPES], description: 'Policy type.' },
       enabled: { type: 'boolean', description: 'true to enable the policy, false to disable it.' },
-      config: { type: 'object', description: 'Optional policy settings (inertia: mode, required when enabled; window-pacing: gain, nearReset, nearResetBoost, minElapsed, kinds). Replaces the stored config when given.' },
+      config: { type: 'object', description: 'Optional policy settings (inertia: mode, required when enabled; window-pacing: gain, nearReset, nearResetBoost, minElapsed, kinds; quota-throttle: dayCap, nightCap, weekendCap, weeklyCap, soft, hard, rateControl, rmax, rateFloor, floorMargin, lookbackSession, lookbackLong, minSpan, holdUp, nightStart, nightEnd, timezone, kinds). Replaces the stored config when given.' },
     },
     required: ['profileId', 'type', 'enabled'],
     additionalProperties: false,
@@ -1080,9 +1232,9 @@ export const setProfilePolicyTool: McpToolEntry = {
     }
     const configError = (issues: { path: string; message: string }[]) =>
       errorResult(`Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}. Nothing was changed.`)
-    if (config !== undefined && type === 'window-pacing') {
-      const issues = windowPacingConfigIssues(config)
-      if (issues.length > 0) return configError(issues)
+    if (config !== undefined) {
+      const issues = policyConfigIssues(type, config)
+      if (issues && issues.length > 0) return configError(issues)
     }
     const got = await api.request('GET', `/api/profiles/${encodeURIComponent(profileId)}`)
     if (got.status === 404) return errorResult(`Profile "${profileId}" not found. Nothing was changed.`)

@@ -251,7 +251,8 @@
         "quota-first": "Politika quota-first",
         "decision": "Rozhodovací model",
         "quota-reserve": "Politika rezervy kvót",
-        "inertia": "Politika setrvačnosti"
+        "inertia": "Politika setrvačnosti",
+        "quota-throttle": "Politika brzdění kvót"
       },
       "descriptions": {
         "context": "Hodnotí modely na základě dostupného kontextového okna. Přiřadí 0 modelům, jejichž kontextové okno je menší než odhadovaná délka požadavku, čímž se předchází chybám z oříznutí.",
@@ -269,7 +270,8 @@
         "quota-first": "Upřednostňuje modely, jejichž připojení má ještě bezplatnou kvótu. Po vyčerpání dostane model základní skóre nebo se zkusí jen jako poslední možnost.",
         "decision": "Rozhodovací model posuzuje požadavek. V režimu $t(common.routingPolicies.settings.modeModels) ohodnotí každého kandidáta; v režimu $t(common.routingPolicies.settings.modeIntents) rozpozná kategorii a vyloučí kandidáty mimo ni. Pokud si není jistý nebo neodpoví, zásada nezasáhne.",
         "quota-reserve": "Vyhrazuje poslední část kvóty poskytovatele pro prioritní routery. Pod rezervou ostatní routery nejprve zkoušejí modely pay-per-use a teprve po nich model s kvótou; model není nikdy vyloučen a žádný požadavek není blokován.",
-        "inertia": "Drží konverzaci na modelu, který má stále její kontext v mezipaměti promptů. Dva režimy: nikdy neměnit model během konverzace, nebo změnit jen tehdy, když očekávaná úspora jiného modelu převýší náklady na přepsání kontextu. Bez platné mezipaměti nedělá nic."
+        "inertia": "Drží konverzaci na modelu, který má stále její kontext v mezipaměti promptů. Dva režimy: nikdy neměnit model během konverzace, nebo změnit jen tehdy, když očekávaná úspora jiného modelu převýší náklady na přepsání kontextu. Bez platné mezipaměti nedělá nic.",
+        "quota-throttle": "Zpomaluje čerpání kvóty poskytovatele, když se spotřeba nebo její tempo blíží stropu: jen část požadavků použije model jako první, ostatní ho zkusí až naposled. Model se nikdy nevyřazuje a žádný požadavek se neblokuje."
       },
       "selectModel": "Vybrat model",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Jak dlouho se model drží po posledním volání.",
           "savings": "Jak dlouho se model drží po posledním volání."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Okna relací, den (%)",
+        "nightCap": "Okna relací, noc (%)",
+        "weekendCap": "Okna relací, víkend (%)",
+        "weeklyCap": "Týdenní a delší okna (%)",
+        "capsHint": "Nejvyšší podíl okna, na který může použití dosáhnout. 100 znamená žádný limit. Noční a víkend zůstávají na 100, dokud je nesnížíte.",
+        "summary": "Zpomaluje na úrovni {{soft}}% z limitu a zastaví na {{hard}}%.",
+        "summaryRate": "Zpomaluje na úrovni {{soft}}% z limitu, nebo když tempo překročí udržitelnou rychlost, a zastaví na {{hard}}%.",
+        "soft": "Zpomalení začíná (podíl z limitu, 0–1)",
+        "hard": "Zpomalení končí (podíl z limitu, 0–1)",
+        "rateControl": "Řiďte se tempem využití",
+        "rmax": "Tempo, které zastavuje požadavky (× udržitelné)",
+        "rateFloor": "Nikdy nezastavujte jen kvůli tempu, dokud je prostor",
+        "floorMargin": "Prostor, který se započítává (body pod limitem)",
+        "lookbackSession": "Doba měření, session okna (hodiny)",
+        "lookbackLong": "Doba měření, delší okna (hodiny)",
+        "minSpan": "Nejkratší sled pro měření (hodiny)",
+        "holdUp": "Čekat před opětovným nárůstem (sekundy)",
+        "nightStart": "Noc začíná (hodina, 0–23)",
+        "nightEnd": "Noc končí (hodina, 0–23)",
+        "timezone": "Časové pásmo",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Zvažovaná okna",
+        "kindsPlaceholder": "Session, den, týden a měsíc",
+        "errors": {
+          "invalid": "Nastavení kvótového omezení není platné.",
+          "outOfRange": "{{field}} musí být mezi {{min}} a {{max}}.",
+          "notANumber": "{{field}} musí být číslo.",
+          "notAnInteger": "{{field}} musí být celé hodiny.",
+          "notABoolean": "{{field}} musí být zapnuto nebo vypnuto.",
+          "softNotBelowHard": "Počátek zpomalení musí být nižší než konec.",
+          "invalidTimezone": "Toto časové pásmo není platné: použijte název jako UTC.",
+          "unknownKey": "Neznámé nastavení “{{key}}”.",
+          "invalidKind": "Tento typ okna není platný.",
+          "duplicateKind": "Jeden typ okna je uveden dvakrát.",
+          "emptyKinds": "Zvolte alespoň jeden typ okna.",
+          "notAnObject": "Nastavení musí být objekt."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "žádné připojení",
           "no_data": "žádná data o kvótě",
           "read_error": "kvótu se nepodařilo načíst",
-          "no_usable_window": "žádné okno ke srovnání"
+          "no_usable_window": "žádné okno ke srovnání",
+          "throttled": "zpomaleno",
+          "within_pace": "v rámci tempa",
+          "stale": "hodnota kvóty vypršela",
+          "no_reset": "Čas resetu není známý",
+          "too_early": "okno právě otevřeno",
+          "unknown_length": "délka okna neznámá",
+          "no_limit": "není deklarován žádný limit",
+          "inconsistent": "data kvóty nekonzistentní"
         },
         "score": "Skóre",
         "confidence": "Spolehlivost",
@@ -804,6 +853,7 @@
         "demoted": "Přesunuto na konec",
         "priority": "Prioritní router",
         "sourceHeader": "Hlavička poskytovatele",
+        "sourceProvider": "Poskytovatel",
         "lastResortTitle": "Modely s kvótou až nakonec",
         "lastResortBy": "Čerpá kvótu: {{reason}}",
         "lastResortLabel": "modely s kvótou až nakonec",
@@ -998,6 +1048,18 @@
           "no_identity": "Nebyla rozpoznána žádná konverzace: žádný model není zachován.",
           "no_state": "Předchozí kolo není zachováno (první kolo, více než 1 hodina nebo zkomprimovaná historie): žádný model není zachován."
         }
+      },
+      "quotaThrottle": {
+        "share": "Povolené požadavky",
+        "used": "Použito",
+        "cap": "Horní hranice",
+        "level": "Podíl na horní hranici",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× udržitelné",
+        "hoursLeft": "Do resetu",
+        "hours": "{{value}} h",
+        "held": "čeká na vzestup",
+        "invalid": "Uložená nastavení nejsou platná: použity výchozí hodnoty"
       }
     },
     "rankingAlgorithm": {
@@ -1006,7 +1068,7 @@
       "fromProfile": "z profilu",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Výchozí",
           "description": "Vážený průměr skóre pravidel, nejlepší skóre první.",
           "orchestratorDescription": "Vážený průměr kvality pravidel určuje pořadí kandidátních routerů."
         },
@@ -1087,7 +1149,9 @@
       "monthly": "Měsíční",
       "output-tokens": "Výstupní tokeny za minutu",
       "input-tokens": "Vstupní tokeny za minutu",
-      "unified-7d": "Týdenní (7 dní)"
+      "unified-7d": "Týdenní (7 dní)",
+      "balance": "Předplacený zůstatek",
+      "balance_cny": "Předplacený zůstatek (CNY)"
     },
     "responseView": {
       "title": "Složená odpověď",
@@ -2073,7 +2137,131 @@
       "roles": "Role",
       "audit": "Audit log",
       "about": "O aplikaci",
-      "access": "Přístup"
+      "access": "Přístup",
+      "transfer": "Export a import"
+    },
+    "transfer": {
+      "noPermission": "Nemáte oprávnění exportovat ani importovat konfiguraci.",
+      "export": {
+        "title": "Exportovat",
+        "intro": "Stáhněte konfiguraci této instance jako soubor pro import do jiné.",
+        "sections": "Co exportovat",
+        "noSections": "Vaše role nemůže číst žádnou část konfigurace.",
+        "tokens": "Tokeny routerů a experimentů",
+        "credentials": "Přihlašovací údaje připojení",
+        "secretsHint": "Vypnuto: soubor neobsahuje žádná tajemství. Zapnuto: šifrují se vaší přístupovou frází.",
+        "passphrase": "Přístupová fráze",
+        "passphraseHint": "Alespoň {{min}} znaků. Neukládá se: bez ní nelze tajemství importovat.",
+        "confirm": "Zopakujte přístupovou frázi",
+        "mismatch": "Přístupové fráze se liší.",
+        "tooShort": "Použijte alespoň {{min}} znaků.",
+        "download": "Stáhnout soubor",
+        "done": "Soubor stažen: {{name}}"
+      },
+      "import": {
+        "title": "Importovat",
+        "intro": "Načtěte exportovaný soubor, zkontrolujte, co by se změnilo, a pak jej použijte.",
+        "open": "Importovat soubor"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Import konfigurace",
+        "subtitle": "Dokud náhled nepoužijete, nic se nezapíše.",
+        "file": "Konfigurační soubor",
+        "passphrase": "Přístupová fráze souboru",
+        "ignoreSecrets": "Importovat bez tajemství",
+        "noSecretsPermission": "Tento soubor obsahuje tajemství. Vaše role je nemůže importovat: zbytek souboru se importuje bez nich.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Přepočítat náhled",
+        "apply": "$t(common.apply)",
+        "working": "Zpracovává se…",
+        "another": "Importovat jiný soubor"
+      },
+      "columns": {
+        "item": "Prvek",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Volba",
+        "section": "Oddíl"
+      },
+      "action": {
+        "create": "Bude vytvořen",
+        "update": "Odlišný",
+        "unchanged": "Beze změny",
+        "conflict": "Konflikt"
+      },
+      "choice": {
+        "keep": "Ponechat stávající",
+        "replace": "Nahradit",
+        "label": "Volba pro {{name}}",
+        "all": "Pro všechny odlišné prvky"
+      },
+      "detail": {
+        "tokensAdd": "Tokeny k přidání: {{count}}",
+        "tokensSkipped": "Tokeny vynechané, protože se už používají: {{count}}",
+        "credentials": "Přihlašovací údaje se liší (hodnoty se nezobrazují)",
+        "credentialsRequired": "Vytvořeno vypnuté: doplňte přihlašovací údaje a pak jej zapněte.",
+        "notImportable": "Neimportuje se: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Záznam v souboru není platný: {{fields}}",
+        "not_in_scope": "Tento router nepatří mezi vám přidělené.",
+        "reference_missing": "Používá prvky, které nejsou v souboru ani na této instanci: {{items}}",
+        "reference_blocked": "Používá prvky ze souboru, které nelze importovat: {{items}}",
+        "name_exists": "Stejnou hodnotu už používá jiný prvek: {{fields}}",
+        "router_in_other_group": "Už je v jiné skupině výdajů: {{items}}"
+      },
+      "reason": {
+        "invalid": "Neplatný",
+        "not_in_scope": "Není vám přidělen",
+        "reference_missing": "Chybějící odkaz",
+        "name_exists": "Název se už používá",
+        "router_in_other_group": "Router v jiné skupině",
+        "update_needs_replace": "Ponechán beze změny",
+        "not_selected": "Vynechán"
+      },
+      "state": {
+        "invalidFile": "Toto není konfigurační soubor Routerly.",
+        "unsupported": "Tento soubor používá formát, který tato instance neumí číst.",
+        "tooLarge": "Soubor je větší než {{size}} MB.",
+        "badPassphrase": "Nesprávná přístupová fráze, nebo byl soubor po exportu upraven.",
+        "busy": "Probíhá jiný export nebo import. Zkuste to za chvíli znovu.",
+        "forbidden": "Vaše role nemůže číst tyto části konfigurace: {{sections}}",
+        "broken": "Soubor je poškozený: {{fields}}",
+        "noDifference": "Tato instance už souboru odpovídá: není co použít.",
+        "nothingToApply": "Není co použít: u některého odlišného prvku zvolte $t(settings.transfer.choice.replace), nebo vyřešte konflikty.",
+        "stale": "Konfigurace se po náhledu změnila. Před použitím jej přepočítejte.",
+        "backupFailed": "Bezpečnostní kopii konfigurace se nepodařilo zapsat. Nic se neimportovalo.",
+        "credentialUnreadable": "Přihlašovací údaj připojení {{id}} nelze na této instanci přečíst. Zadejte jej znovu, nebo exportujte bez přihlašovacích údajů."
+      },
+      "result": {
+        "success": "Import dokončen",
+        "rolled_back": "Import se nezdařil: vše, co zapsal, bylo vráceno zpět.",
+        "partial": "Import se nezdařil: některé změny nešlo vrátit zpět.",
+        "failedAt": "Zastaveno u {{name}} (krok {{step}}, stav {{status}})",
+        "applied": "Použité ({{count}})",
+        "created": "Vytvořen",
+        "replaced": "Nahrazen",
+        "notCleared": "Ponechána jako dříve, aktualizace je neumí vyprázdnit: {{fields}}",
+        "skipped": "Přeskočené ({{count}})",
+        "unchanged": "Prvky beze změny: {{count}}",
+        "tokensSkipped": "Vynechané tokeny ({{count}})",
+        "rolledBack": "Vrácené zpět ({{count}})",
+        "notRolledBack": "Nevrácené zpět ({{count}})",
+        "undo": {
+          "changed_since_import": "Mezitím změnil někdo jiný",
+          "delete_failed": "Nepodařilo se odstranit",
+          "restore_failed": "Nepodařilo se obnovit"
+        },
+        "backups": "Bezpečnostní kopie na serveru"
+      }
     }
   },
   "routers": {
@@ -2428,7 +2616,8 @@
         "single": "Všechny modely tohoto routeru jsou na jednom předplatném {{provider}}. Až se vyčerpá, nezbyde nic, co by odpovědělo.",
         "models": "Modely",
         "suggested": "Záloha, kterou můžete přidat u jiného poskytovatele",
-        "profile": "Politika pochází z přiřazeného profilu: mění se v profilu."
+        "profile": "Politika pochází z přiřazeného profilu: mění se v profilu.",
+        "throttleLastResort": "Omezení kvót je zapnuto, ale tento router dává kvótovým modelům poslední místo, takže politika zde nic nemění. Vypněte “{{switch}}” pro postupné zpomalení."
       }
     },
     "optimizer": {
@@ -2780,9 +2969,9 @@
       "privacy": "Soukromí: text odpovědi (už očištěný pravidly PII) se odesílá modelu pro přepis. U vzdáleného modelu opouští vaši infrastrukturu. Před zveřejněním přepsaného textu zkontrolujte podmínky použití poskytovatele a své povinnosti transparentnosti (EU AI Act).",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Mírná",
+        "medium": "Střední",
+        "strong": "Silná"
       },
       "timeout": "Časový limit (ms)",
       "maxInput": "Nejdelší odpověď k přepisu (znaky)",
@@ -3338,7 +3527,11 @@
         "globalScope": "Sdíleno všemi routery (kvóta poskytovatele)",
         "global": "všechny routery",
         "providerWindow": "Okno poskytovatele (skutečná data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Hodnota limitu je minimální zůstatek v USD, který má na účtu zůstat.",
+        "providerMaxPercent": "Strop (% okna)",
+        "providerMaxPercentHint": "Model se zastaví na tomto podílu limitu. Prázdné znamená 100.",
+        "providerMaxPercentInvalid": "Strop musí být mezi 1 a 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (předplatné Pro/Max)",
@@ -3604,6 +3797,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kopíruje se vše: popis, rotace, varianty (routery a váhy), soudce a minimální počet vzorků. Nekopírují se: stávající tokeny, skóre soudce a výsledky. Kopie dostane nový token, zobrazený jen jednou.",
+      "goToExperiment": "Přejít na experiment"
+    },
     "list": {
       "title": "Experimenty",
       "subtitle": "A/B testování routerů proti sobě",
@@ -3750,12 +3947,14 @@
       "errors": {
         "createFailed": "Nepodařilo se vytvořit token",
         "revokeFailed": "Nepodařilo se zneplatnit token",
-        "copyFailed": "Kopírování se nezdařilo: vyberte a zkopírujte token manuálně."
+        "copyFailed": "Kopírování se nezdařilo: vyberte a zkopírujte token manuálně.",
+        "updateFailed": "Aktualizace tokenu se nezdařila"
       },
       "columns": {
         "created": "Vytvořeno",
         "lastUsed": "Poslední použití"
-      }
+      },
+      "editTitle": "Upravit token"
     },
     "tokenCreate": {
       "backToTokens": "Zpět na tokeny",
@@ -3763,6 +3962,10 @@
       "subtitle": "Celý token se zobrazí pouze jednou po vytvoření — uložte si jej bezpečně.",
       "createButton": "Vytvořit token",
       "done": "Hotovo"
+    },
+    "tokenEdit": {
+      "title": "Upravit token",
+      "subtitle": "Vyberte, kdo tento token používá. Limity uživatele zahrnují volání provedená s ním."
     }
   },
   "overview": {
@@ -3996,6 +4199,27 @@
         "next-best": "Další nejlepší model",
         "retry-after-cooldown": "Zkusit po odpočinku",
         "abort": "Zastavit"
+      },
+      "configMode": {
+        "tier": "Pouze úroveň",
+        "values": "Hodnoty navržené modelem"
+      },
+      "clientValue": {
+        "keep": "Ponechat hodnotu odeslanou klientem"
+      },
+      "target": {
+        "both": "Požadavek a odpověď"
+      },
+      "rotation": {
+        "sticky": "Pevná pro relaci",
+        "weighted": "Náhodně podle vah",
+        "round-robin": "Střídavě po řadě"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Konverzace",
+        "client": "Klient"
       }
     },
     "fields": {
@@ -4090,7 +4314,216 @@
         "action": "Akce",
         "pattern": "Vzorec",
         "entities": "Entity",
-        "policiesEnabled": "Politiky povoleny"
+        "policiesEnabled": "Politiky povoleny",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Intenzita",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Název poskytovatele",
+        "headerMaxAgeSec": "Platnost hlaviček (sekundy)",
+        "declaredAt": "Zadáno dne",
+        "ttlSec": "Platnost (sekundy)",
+        "pricingSchedule": "Ceny podle denní doby",
+        "days": "Dny",
+        "timezone": "Časové pásmo",
+        "windowType": "Typ okna",
+        "rollingAmount": "Délka klouzavého okna",
+        "rollingUnit": "Jednotka klouzavého okna",
+        "functionCalling": "Volání funkcí",
+        "thinkingLevel": "Úroveň uvažování",
+        "fieldOverrides": "Ručně změněná pole",
+        "catalogDefaults": "Hodnoty z katalogu",
+        "stripParams": "Odstraněné parametry",
+        "capabilitySources": "Zdroj schopností",
+        "routerIds": "Routery ve skupině",
+        "clientValues": "Hodnoty klienta",
+        "tiers": "Úrovně složitosti",
+        "baseId": "Základní profil",
+        "threshold": "Práh",
+        "examples": "Příklady",
+        "block": "Blokovat",
+        "log": "Zaznamenat",
+        "blockMessage": "Zpráva o zablokování",
+        "useJudgeResponse": "Použít odpověď hodnotitele",
+        "slug": "Název v adrese",
+        "backend": "Jádro",
+        "targetPercent": "Cíl (%)",
+        "maxInputChars": "Maximální počet znaků na vstupu",
+        "maxOutputChars": "Maximální počet znaků na výstupu",
+        "summaryFallbackModelIds": "Záložní modely pro shrnutí",
+        "streamBufferTimeoutMs": "Časový limit vyrovnávací paměti streamování",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interval čtení (sekundy)",
+        "historyHours": "Uchovávané vzorky (hodiny)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Obsah",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5802,7 +6235,9 @@
           "watch": "Sledujte výdaje zde a otevřete <usageLink>Využití</usageLink>, abyste viděli požadavky; stopa odmítnutého požadavku označuje skupinu, která ho zablokovala."
         }
       },
-      "emptyAction": "Vytvořte první skupinu"
+      "emptyAction": "Vytvořte první skupinu",
+      "deleteOrphans": "Zůstal {{count}} limit výdajů bez účinnosti, dokud jej neodstraníte.",
+      "deleteOrphans_other": "Zůstalo {{count}} limitů výdajů bez účinnosti, dokud je neodstraníte."
     },
     "form": {
       "newTitle": "Nová výdajová skupina",
@@ -6092,5 +6527,88 @@
       "token_taken": "Tato hodnota se už používá. Zvolte jinou.",
       "validation_failed": "Hodnota není platná. Zkontrolujte ji a zkuste to znovu."
     }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Skupiny",
+      "limits": "Limity"
+    },
+    "list": {
+      "subtitle": "Každý strop výdajů a požadavů: uživatelé, modely a skupiny výdajů",
+      "noPermission": "Nemáte oprávnění zobrazovat limity výdajů.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limitů",
+      "newLimit": "Nový limit",
+      "empty": "Ještě žádné limity. Vytvořte jeden pro omezení výdajů uživatele nebo modelu.",
+      "noMatch": "Žádný limit neodpovídá těmto filtrům.",
+      "filterUser": "Filtrovat podle uživatele",
+      "filterModel": "Filtrovat podle modelu",
+      "columns": {
+        "target": "Cíl",
+        "origin": "Původ",
+        "limits": "Limity"
+      },
+      "deleted": "smazáno",
+      "deleteConfirm": "Smazat limit pro {{target}}? Přestane se uplatňovat."
+    },
+    "origin": {
+      "limit": "Limit výdajů",
+      "group": "Strop skupiny",
+      "model": "Limit modelu, všechny routery"
+    },
+    "target": {
+      "user": "Uživatel: {{name}}",
+      "userUnknown": "Smazaný uživatel",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Smazaný model",
+      "group": "Skupina: {{name}}",
+      "groupUnknown": "Smazaná skupina"
+    },
+    "form": {
+      "newTitle": "Nový limit výdajů",
+      "editTitle": "Upravit limit výdajů",
+      "back": "Zpět k limitům výdajů",
+      "user": "Uživatel",
+      "userNone": "Jakýkoli uživatel",
+      "userHint": "Počítá požadavy provedené pomocí tokenů přidělených tomu uživateli.",
+      "model": "Model",
+      "modelNone": "Všechny modely",
+      "limits": "Limity",
+      "limitsRequired": "Přidejte alespoň jeden limit.",
+      "group": "Skupina výdajů",
+      "groupNone": "Všechny routery",
+      "groupHint": "Počítá pouze požadavy z routerů této skupiny.",
+      "passthrough": "Limity se neaplikují na passthrough routery.",
+      "needsPermission": "Výběr této možnosti vyžaduje oprávnění {{permission}}.",
+      "notFound": "Limit výdajů nebyl nalezen. Mohlo být odstraněno.",
+      "noManage": "Nemáte oprávnění k vytváření limitů výdajů."
+    },
+    "errors": {
+      "loadFailed": "Nepodařilo se načíst limity výdajů",
+      "saveFailed": "Nepodařilo se uložit limit výdajů",
+      "deleteFailed": "Nepodařilo se smazat limit výdajů",
+      "duplicate": "Limit pro tohoto uživatele, model a skupinu již existuje.",
+      "scope": {
+        "none": "Vyberte uživatele nebo model spolu se skupinou výdajů.",
+        "model": "Limit pouze pro model se nastavuje na stránce modelu. Vyberte také uživatele nebo skupinu výdajů.",
+        "group": "Limit pouze pro skupinu se nastavuje na stránce skupiny. Vyberte také uživatele nebo model."
+      },
+      "userGone": "Tento uživatel již neexistuje.",
+      "modelGone": "Tento model již neexistuje.",
+      "groupGone": "Tato skupina výdajů již neexistuje."
+    },
+    "linked": {
+      "title": "Limity výdajů",
+      "userDesc": "Limity výdajů a požadavků tohoto uživatele na všech routerech, včetně dosavadního čerpání.",
+      "modelDesc": "Limity tohoto modelu pro jednoho uživatele na všech routerech, včetně dosavadního čerpání.",
+      "empty": "Zatím žádné limity.",
+      "edit": "Upravit limity"
+    }
+  },
+  "tokenUser": {
+    "label": "Uživatel",
+    "none": "Žádný uživatel",
+    "hint": "Kdo tento token používá; limity uživatele platí na všech routerech.",
+    "loadFailed": "Načtení uživatelů se nezdařilo"
   }
 }

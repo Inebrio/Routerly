@@ -40,6 +40,7 @@ import {
   listRoutersTool,
   getRouterTool,
 } from './read.js'
+import { listSpendGroupsTool, listSpendLimitsTool } from './spend.js'
 import { toolAccess } from '../access.js'
 import { TEST_MCP_TOKEN } from '../../../test-support/mcp-auth.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
@@ -1182,5 +1183,40 @@ describe('permissions of the tools that carry billing (ROUT-1337)', () => {
       expect(toolAccess(tool, ctx([perm])).status).toBe('ok')
       expect(toolAccess(tool, ctx([])).status).toBe('no_permission')
     }
+  })
+})
+
+describe('spend limit read tools (ROUT-1367)', () => {
+  const answering = (status: number, body: unknown) => ({ request: vi.fn(async () => ({ status, body })) })
+  const usage = [{ metric: 'cost', window: 'monthly', value: 10, current: 3, remaining: 7 }]
+
+  it('are read tools gated on spend-groups:read', () => {
+    for (const tool of [listSpendGroupsTool, listSpendLimitsTool]) {
+      expect(tool).toMatchObject({ scope: 'read', permission: 'spend-groups:read' })
+      expect(toolAccess(tool, mcpAuthContext({ permissions: ['spend-groups:read'] })).status).toBe('ok')
+      expect(toolAccess(tool, mcpAuthContext({ permissions: ['router:read'] })).status).toBe('no_permission')
+    }
+  })
+
+  it('list_spend_groups reads GET /api/spend-groups with the consumption', async () => {
+    const api = answering(200, [{ id: 'g1', usage }])
+    const res = await listSpendGroupsTool.handler({}, mcpAuthContext(), api as never)
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/spend-groups')
+    expect(JSON.parse(res.content[0]!.text)[0].usage[0]).toMatchObject({ current: 3, remaining: 7 })
+  })
+
+  it('list_spend_limits forwards the filters, view=all with includeInherited', async () => {
+    const api = answering(200, [{ id: 'l1', usage }])
+    const res = await listSpendLimitsTool.handler({ userId: 'u1', modelId: 'a/1', includeInherited: true }, mcpAuthContext(), api as never)
+    expect(api.request).toHaveBeenCalledWith('GET', '/api/spend-limits', { query: { userId: 'u1', modelId: 'a/1', spendGroupId: undefined, view: 'all' } })
+    expect(JSON.parse(res.content[0]!.text)[0].usage[0]).toMatchObject({ current: 3, remaining: 7 })
+    await listSpendLimitsTool.handler({ includeInherited: false }, mcpAuthContext(), api as never)
+    expect(api.request).toHaveBeenLastCalledWith('GET', '/api/spend-limits', { query: { userId: undefined, modelId: undefined, spendGroupId: undefined, view: undefined } })
+  })
+
+  it('carries the route refusal', async () => {
+    const res = await listSpendLimitsTool.handler({}, mcpAuthContext(), answering(403, { error: 'forbidden', message: 'Required permission: spend-groups:read' }) as never)
+    expect(res.isError).toBe(true)
+    expect(res.content[0]!.text).toBe('403 forbidden: Required permission: spend-groups:read')
   })
 })

@@ -28,6 +28,9 @@ import { privacyMetadataSchema } from '../routing/privacy.js';
 import { getConnectionQuotaWindows } from '../budget/budget.js';
 import { getResilienceStore } from '../resilience/index.js';
 import { forgetConnectionLimits } from '../resilience/limits-file.js';
+import { forgetProviderRead } from '../budget/provider-quota.js';
+import { providerReadStatus, refreshProviderQuota } from '../budget/provider-read.js';
+import { PROVIDER_MIN_INTERVAL_SEC } from '../budget/quota-source.js';
 import { effectiveQuotaWeights } from '../routing/quota-price.js';
 import { connectionPause } from '../resilience/pause.js';
 import {
@@ -384,6 +387,13 @@ export const connectionQuotaSchema = z.object({
   alertAt: z.array(z.number().int().min(1).max(100)).max(10).superRefine((list, ctx) => {
     list.forEach((v, i) => { if (list.indexOf(v) !== i) ctx.addIssue({ code: 'custom', path: [i], message: `${v} is already in the list` }); });
   }).transform(list => [...list].sort((a, b) => a - b)).optional(), // stored ascending: one order on every surface (ROUT-1091)
+  // Provider read of the account's quota (ROUT-1362). Off unless `enabled` is true.
+  provider: z.object({
+    enabled: z.boolean().optional(),
+    intervalSec: z.number().int().min(PROVIDER_MIN_INTERVAL_SEC).max(3600).optional(),
+    maxAgeSec: z.number().int().positive().max(31 * 86_400).optional(),
+    historyHours: z.number().int().min(1).max(744).optional(),
+  }).strict().optional(),
 });
 
 const usdPerMillion = z.number().finite().min(0);
@@ -515,11 +525,11 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     return reply.send(await Promise.all(connections.map(async c => ({
       ...redactConnection(c),
       ...pauseOf(c.id),
-      ...(withQuota ? { windows: await getConnectionQuotaWindows(c.id) } : {}),
+      ...(withQuota ? { windows: await getConnectionQuotaWindows(c.id), providerRead: providerReadStatus(c) } : {}),
     }))));
   });
 
-  // Real-quota windows of the connection, each resolved along the source chain (header, declared, measured),
+  // Real-quota windows of the connection, each resolved along the source chain (provider, header, declared, measured),
   // the effective quota weights of each of its models (ROUT-1258) and the alert thresholds, [] = no alert (ROUT-1294).
   fastify.get<{ Params: { id: string } }>('/api/connections/:id/quota', async (req, reply) => {
     if (!requirePerm(req, 'connections:read', reply)) return;
@@ -530,8 +540,22 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
       windows: await getConnectionQuotaWindows(req.params.id),
       weights: models.map(m => effectiveQuotaWeights(m, connection)),
       alertAt: connection.quota?.alertAt ?? [],
+      providerRead: providerReadStatus(connection),
       ...connectionPauseReader(models)(connection.id),
     });
+  });
+
+  // Reads the provider's quota now (ROUT-1369). 200 even when the read fails: see `providerRead.errorCategory`.
+  fastify.post<{ Params: { id: string } }>('/api/connections/:id/quota/refresh', async (req, reply) => {
+    if (!requirePerm(req, 'connections:manage', reply)) return;
+    const connection = (await readConfig('connections')).find(c => c.id === req.params.id);
+    if (!connection) return reply.status(404).send({ error: 'not_found', message: 'Connection not found' });
+    const { state } = providerReadStatus(connection);
+    if (state === 'disabled') return reply.status(409).send({ error: 'quota_provider_disabled', message: 'The provider quota read is not enabled on this connection' });
+    if (state === 'unsupported') return reply.status(409).send({ error: 'quota_provider_unsupported', message: 'This provider has no quota read' });
+    const read = await refreshProviderQuota(connection);
+    audit(req, 'connection:quota-refresh', 'success', { id: connection.id, read });
+    return reply.send({ read, providerRead: providerReadStatus(connection), windows: await getConnectionQuotaWindows(connection.id) });
   });
 
   fastify.post<{ Body: unknown }>('/api/connections', async (req, reply) => {
@@ -638,9 +662,15 @@ export const connectionsRoutes: FastifyPluginAsync = async (fastify) => {
     if (parsed.data.quota === null) delete updated.quota;
     if (parsed.data.quotaBased === null) delete updated.quotaBased;
     if (parsed.data.quotaCost === null) delete updated.quotaCost;
-    const catalogSyncTurnedOn = updated.catalogSync === true && connections[index]!.catalogSync !== true;
+    const before = connections[index]!;
+    const catalogSyncTurnedOn = updated.catalogSync === true && before.catalogSync !== true;
+    // Another account or endpoint: what was read there says nothing about this one (ROUT-1362).
+    const accountChanged = updated.providerId !== before.providerId
+      || (updated.endpoint || '') !== (before.endpoint || '')
+      || JSON.stringify(updated.credentials) !== JSON.stringify(before.credentials);
     connections[index] = updated;
     await writeConfig('connections', connections);
+    if (accountChanged) forgetProviderRead(updated.id);
     if (input?.authorizationId) consumeAuthorization(input.authorizationId);
     audit(req, 'connection:update', 'success', { id: req.params.id });
     if (!catalogSyncTurnedOn) return reply.send(redactConnection(updated));

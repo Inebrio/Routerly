@@ -31,8 +31,15 @@ The counter on the left shows how many experiments there are.
 
 The row actions are **Token** (opens the token tab, `experiments:read`),
 **Edit** and **Clone** (`experiments:manage`), and **Delete** (`experiments:manage`).
-Clone opens the create form named `<name> copy` and pre-filled with the experiment's rotation,
-variants, and judge settings; the copy gets its own variants and no tokens.
+Clone opens its own page (`/dashboard/routers/experiments/new/clone?base=<id>`), the same page as router Clone:
+the name is proposed as «Copia di X» (translated, counting up « 2», « 3» while taken) and can be edited, a line says
+what is copied (description, rotation, sticky key, variants with their routers and weights, judge and minimum samples)
+and what is not (existing tokens, judge scores, results), and the copy gets a new token, shown once with **Go to
+experiment**, which opens the copy. Variants and judge of the copy are changed afterwards on the copy's Configuration
+tab. With a missing permission (or a router or judge model the source uses that no longer exists) the page says why
+and nothing is written. The same **Clone** button is in the header of an experiment's detail page. Both show only with
+`experiments:manage` (admin and operator; read-only users and tokens without it do not see them, and opening the
+address anyway gives a disabled Clone that names the permission). The page calls only `POST /api/experiments/:id/clone`.
 Clicking anywhere else on a row opens that experiment.
 
 Deleting asks for confirmation and warns that the experiment's tokens stop
@@ -96,6 +103,11 @@ to the period after the change.
 
 Creating an experiment returns its first token once, in a green panel with a
 Copy button. It is not shown again.
+
+Tokens of an experiment can be assigned to a user, like router tokens (see
+[User of a token](routers.md#user-of-a-token)): the **User** field is on the new-token page and on the **Edit**
+page opened from the pencil icon of the Token tab (`experiments:manage`; choosing also needs `user:read`). The
+list shows the user's email next to the token.
 
 Without `experiments:manage` the form is read-only and the save button is
 hidden.

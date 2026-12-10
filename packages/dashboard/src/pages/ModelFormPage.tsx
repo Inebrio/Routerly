@@ -7,6 +7,7 @@ import { CAPABILITY_KEYS, THINKING_LEVELS, normalizeCapabilities, servingKind, c
 import type { EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 import type { PrivacyMetadata, SelectableKind, ModelUsage } from '@routerly/shared';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { TargetSpendLimits } from '../components/TargetSpendLimits';
 import { UsageList } from '../components/UsageList';
 import { PrivacyEffects } from '../components/PrivacyEffects';
 import { PrivacyMetadataEditor, privacyForSave, privacyMetadataInvalid } from '../components/PrivacyMetadataEditor';
@@ -71,11 +72,18 @@ type LimitRow = {
   unitsPerCall?: string;
   global?: boolean;
   providerWindow?: string;
+  providerMaxPercent?: string;
   reference?: string;
 };
 
 /** Quota fields only apply to provider units and to session / N-day windows (same rule as the CLI wizard). */
 const isQuotaRow = (r: Pick<LimitRow, 'metric' | 'windowType'>) => r.metric === 'provider_units' || r.windowType === 'session' || r.windowType === 'days';
+
+/** A cost limit can name a window too (`balance`, ROUT-1366); a window already set is never hidden nor dropped on save. */
+const hasProviderWindow = (r: LimitRow) => isQuotaRow(r) || r.metric === 'cost' || !!r.providerWindow;
+
+/** A ceiling needs a window it is a share of (a `balance` is a floor, not an allowance). */
+const takesCeiling = (r: LimitRow) => hasProviderWindow(r) && !!r.providerWindow?.trim() && r.providerWindow.trim() !== 'balance';
 
 const LIMIT_METRIC_OPTION_KEYS: { value: LimitMetric; labelKey: string }[] = [
   { value: 'cost',          labelKey: 'routers.token.edit.limitMetric.cost'         },
@@ -116,7 +124,8 @@ function rowToLimit(r: LimitRow): Limit {
     ...base,
     ...(r.metric === 'provider_units' ? { unitsPerCall: parseFloat(r.unitsPerCall ?? '1') || 1 } : {}),
     ...(q && r.global ? { scope: 'global' as const } : {}),
-    ...(q && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(hasProviderWindow(r) && r.providerWindow?.trim() ? { providerWindow: r.providerWindow.trim() } : {}),
+    ...(takesCeiling(r) && r.providerMaxPercent ? { providerMaxPercent: Number(r.providerMaxPercent) } : {}),
     ...(r.reference ? { reference: r.reference } : {}),
   };
 }
@@ -141,6 +150,7 @@ function limitToRow(l: Limit): LimitRow {
     ...(l.unitsPerCall !== undefined ? { unitsPerCall: String(l.unitsPerCall) } : {}),
     ...(l.scope === 'global' ? { global: true } : {}),
     ...(l.providerWindow ? { providerWindow: l.providerWindow } : {}),
+    ...(l.providerMaxPercent !== undefined ? { providerMaxPercent: String(l.providerMaxPercent) } : {}),
     ...(l.reference ? { reference: l.reference } : {}),
   };
 }
@@ -790,6 +800,7 @@ export function ModelFormPage() {
     if (!finalId) { setErr(t('models.form.errors.idRequired')); setSaving(false); return; }
     if (isCloning && models.some(m => m.id === finalId)) { setErr(t('models.form.errors.duplicateId', { id: finalId })); setSaving(false); return; }
     if (connMode === 'preconfigured' && !connectionId) { setErr(t('models.form.errors.selectConnection')); setSaving(false); return; }
+    if (limitRows.some(r => takesCeiling(r) && r.providerMaxPercent && !(Number(r.providerMaxPercent) >= 1 && Number(r.providerMaxPercent) <= 100))) { setErr(t('models.form.limits.providerMaxPercentInvalid')); setSaving(false); return; }
     if (privacyMetadataInvalid(privacy)) { setErr(t('privacy.errors.invalid')); setSaving(false); return; }
     const privacyPayload = privacyForSave(privacy);
 
@@ -1430,7 +1441,7 @@ export function ModelFormPage() {
                         style={{ padding: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', alignSelf: 'flex-end', display: 'flex', alignItems: 'center', borderRadius: 6 }}>
                         <X size={16} />
                       </button>
-                      {isQuotaRow(lim) && (
+                      {hasProviderWindow(lim) && (
                         <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 16, alignItems: 'flex-end', flexWrap: 'wrap' }}>
                           {lim.metric === 'provider_units' && (
                             <div className="form-group" style={{ margin: 0 }}>
@@ -1440,17 +1451,35 @@ export function ModelFormPage() {
                                 onChange={e => upd({ unitsPerCall: e.target.value })} style={{ width: 90 }} />
                             </div>
                           )}
-                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
-                            <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
-                            {t('models.form.limits.globalScope')}
-                          </label>
+                          {isQuotaRow(lim) && (
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem' }}>
+                              <input type="checkbox" checked={lim.global ?? false} onChange={e => upd({ global: e.target.checked })} />
+                              {t('models.form.limits.globalScope')}
+                            </label>
+                          )}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerWindow')}</label>
-                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder="unified-5h"
+                            <input className="form-input" value={lim.providerWindow ?? ''} placeholder={isQuotaRow(lim) ? 'unified-5h' : 'balance'}
                               aria-label={t('models.form.limits.providerWindow')}
                               onChange={e => upd({ providerWindow: e.target.value })} style={{ width: 140 }} />
                           </div>
+                          {lim.providerWindow?.trim() === 'balance' && (
+                            <span style={{ flexBasis: '100%', fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.balanceFloor')}</span>
+                          )}
                           {lim.reference && <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('models.form.limits.reference')}: {lim.reference}</span>}
+                          {takesCeiling(lim) && (
+                            <div style={{ flexBasis: '100%' }}>
+                              <AdvancedSettings testId={`limit-advanced-${idx}`} forceOpen={!!lim.providerMaxPercent}>
+                                <div className="form-group" style={{ margin: 0 }}>
+                                  <label className="form-label" style={{ fontSize: '0.75rem' }}>{t('models.form.limits.providerMaxPercent')}</label>
+                                  <input className="form-input" type="number" min="1" max="100" step="any" value={lim.providerMaxPercent ?? ''} placeholder="100"
+                                    aria-label={t('models.form.limits.providerMaxPercent')}
+                                    onChange={e => upd({ providerMaxPercent: e.target.value })} style={{ width: 90 }} />
+                                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', margin: '4px 0 0' }}>{t('models.form.limits.providerMaxPercentHint')}</p>
+                                </div>
+                              </AdvancedSettings>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1467,6 +1496,13 @@ export function ModelFormPage() {
               </div>
             )}
           </div>
+
+          {/* User limits naming this model, with their consumption; the model's own limit stays in the section above. */}
+          {editingModelId && (
+            <div style={{ marginTop: 24, borderTop: '1px solid var(--border)', paddingTop: 16 }}>
+              <TargetSpendLimits target={{ modelId: editingModelId }} />
+            </div>
+          )}
 
           <div className="form-section">
             <PrivacyMetadataEditor value={privacy} onChange={setPrivacy} readOnly={!canWrite}

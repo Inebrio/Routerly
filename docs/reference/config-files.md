@@ -30,6 +30,7 @@ Everything lives under the installing user's home directory.
 │   ├── instances.json    # Model instances
 │   ├── experiments.json  # A/B tests, their variants and tokens
 │   ├── spend-groups.json # Spend groups: shared limits over several routers
+│   ├── spend-limits.json # Spend limits: per user and per model
 │   └── secret            # JWT signing key (mode 0600, keep safe)
 └── data/
     ├── usage.ndjson     # Usage records (append-only NDJSON)
@@ -67,6 +68,7 @@ Service config and data move to a system-wide directory; the CLI auth tokens rem
 │   ├── instances.json
 │   ├── experiments.json
 │   ├── spend-groups.json
+│   ├── spend-limits.json
 │   └── secret              # JWT signing key (mode 0600)
 └── data/
     ├── usage.ndjson
@@ -359,12 +361,13 @@ The [consumption alerts](../concepts/notifications.md#notification-events) (`bud
 What the providers declared about each connection, so a restart neither calls an account that is stopped on a limit nor forgets the last quota readings:
 
 - `readings`: per connection id and window key (`unified-5h`, `unified-7d`, `requests`, ...), the last [quota header reading](./quota-sources.md): `unit`, `limit`, `used`, `resetsAt` and `readAt` (epoch milliseconds), and `modelId` for a model-family window (`unified-7d_opus`).
+- `provider` (only when a [provider read](./quota-sources.md#provider-read) happened): per connection id, `readAt`, `windows` (per window key `unit`, `limit`, `used`, `resetsAt`) and `history` (per window key, `[time, used, resetsAt or null]` samples, at most one every 5 minutes). Times in epoch milliseconds.
 - `pauses`: the running pauses whose end the provider declared, with `origin` `provider` (the provider's reset) or `retry-after`: `level` (`connection` or `model`), `id`, `until` (epoch milliseconds), `window`, `fault` (`rate-limit` or `quota`). Circuit breakers, model lockouts and the doubling pauses without provider data (`backoff`) are held in memory only.
 
 Only numbers, ids, window keys and times: no header, no credential, no content. Written with mode 0600.
 
 - Read once at start; a pause whose end passed while the service was down is dropped. Written through a temporary file and a rename, at most every 5 seconds when something changed, right after a [resilience reset](../cli/commands.md#routerly-resilience-reset) or a deleted connection, and when the service receives `SIGTERM` or `SIGINT`.
-- A reset removes the pause (not the readings): after a restart the account is called again. Deleting a connection removes its readings, its pause and the pauses of the models deleted with it.
+- A reset removes the pause (not the readings): after a restart the account is called again. Deleting a connection removes its readings, its pause and the pauses of the models deleted with it. The `provider` entry also goes when the block is turned off or the connection's account (provider, endpoint, credentials) changes.
 - A missing file is a normal start; an unreadable or damaged one is a start without saved limits, with a warning in the log.
 - `routerly mcp serve` neither reads nor writes it.
 

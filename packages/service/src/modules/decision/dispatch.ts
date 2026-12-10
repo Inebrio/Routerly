@@ -52,7 +52,7 @@ export function recordDecisionOutcome(model: ModelConfig, outcome: SafeDecision,
 }
 
 /** A network failure of the decision service ("fetch failed", ECONNREFUSED, the provider SDK's "Connection error."...), told apart from an error the service answered with. */
-const NETWORK_ERROR = /fetch failed|failed to fetch|connection error|econn|enotfound|eai_again|etimedout|socket|network/i;
+const NETWORK_ERROR = /fetch failed|failed to fetch|connection error|econn|enotfound|eai_again|etimedout|socket|network|terminated/i;
 
 /** The code of a failed decision call, for the operator's screen: the raw error stays in `error`. */
 export function decisionErrorCode(outcome: Extract<SafeDecision, { ok: false }>): 'timeout' | 'unreachable' | 'upstream_error' {

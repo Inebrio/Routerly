@@ -1,4 +1,4 @@
-import { inertiaPolicyIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
+import { quotaThrottleConfigIssues, QUOTA_THROTTLE_RANGES, type QuotaThrottleIssue, inertiaPolicyIssues, INERTIA_RANGES, type InertiaIssue, windowPacingConfigIssues, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_MS, WINDOW_PACING_RANGES, type ContextPolicyConfig, type WindowPacingIssue } from '@routerly/shared';
 import type { TFunction } from 'i18next';
 import type { ApiError, RoutingPolicy } from '../api';
 
@@ -21,6 +21,7 @@ export function llmTimeoutError(config: { timeoutMs?: unknown } | undefined): st
 export function policiesConfigError(policies: readonly RoutingPolicy[]): string | undefined {
   for (const p of policies) {
     if (p.type === 'window-pacing' && p.enabled && windowPacingConfigIssues(p.config).length > 0) return `${WP}.errors.invalid`;
+    if (p.type === 'quota-throttle' && p.enabled && quotaThrottleConfigIssues(p.config).length > 0) return `${QT}.errors.invalid`;
     if (p.type === 'inertia' && p.enabled) {
       const issues = inertiaPolicyIssues(p);
       if (issues.length > 0) return issues.some(i => i.code === 'required') ? `${IN}.errors.modeRequired` : `${IN}.errors.invalid`;
@@ -52,6 +53,23 @@ export function windowPacingProblems(config: unknown): WindowPacingProblem[] {
     const field = i.path.replace(/\[\d+\]$/, '');
     const range = (WINDOW_PACING_RANGES as Record<string, { min: number; max: number }>)[field];
     return { path: field, key: `${WP}.errors.${CODE_KEY[i.code]}`, params: { field, key: field, ...(range ?? {}) } };
+  });
+}
+
+const QT = 'common.routingPolicies.quotaThrottle';
+
+const QT_CODE_KEY: Record<QuotaThrottleIssue['code'], string> = {
+  out_of_range: 'outOfRange', not_a_number: 'notANumber', not_an_integer: 'notAnInteger', not_a_boolean: 'notABoolean',
+  soft_not_below_hard: 'softNotBelowHard', invalid_timezone: 'invalidTimezone', unknown_key: 'unknownKey', invalid_kind: 'invalidKind',
+  duplicate_kind: 'duplicateKind', empty_kinds: 'emptyKinds', not_an_object: 'notAnObject',
+};
+
+/** A quota-throttle problem ready to show, from the shared validator (same rules as the API, the CLI and MCP). */
+export function quotaThrottleProblems(config: unknown): WindowPacingProblem[] {
+  return quotaThrottleConfigIssues(config).map(i => {
+    const field = i.path.replace(/\[\d+\]$/, '');
+    const range = (QUOTA_THROTTLE_RANGES as Record<string, { min: number; max: number }>)[field];
+    return { path: field, key: `${QT}.errors.${QT_CODE_KEY[i.code]}`, params: { field, key: field, ...(range ?? {}) } };
   });
 }
 

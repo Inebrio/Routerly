@@ -7,6 +7,7 @@ import { useRouter } from './RouterLayout';
 import { writeToClipboard } from '../../utils/clipboard';
 import { LabelInput } from './RouterTokenTab';
 import { useAuth } from '../../AuthContext';
+import { TokenUserField } from '../../components/TokenUserField';
 import { RouterTokenValueField, routerTokenValueBlocks, routerTokenSubmitError, type RouterTokenMode } from '../../components/RouterTokenValueField';
 
 export function RouterTokenCreatePage() {
@@ -24,6 +25,7 @@ export function RouterTokenCreatePage() {
   // Create state
   const [createLabels, setCreateLabels] = useState<string[]>([]);
   const [createLabelInput, setCreateLabelInput] = useState('');
+  const [userId, setUserId] = useState('');
   const [createScopes, setCreateScopes] = useState<string[]>([]);
   const [createScopeInput, setCreateScopeInput] = useState('');
   const [createTags, setCreateTags] = useState<Record<string, string>>({});
@@ -54,12 +56,12 @@ export function RouterTokenCreatePage() {
     if (!routerId || routerTokenValueBlocks(mode, value)) return;
     setErr(''); setValueErr(undefined); setLoading(true);
     try {
-      const result = await createRouterToken(routerId, createLabels, Object.keys(createTags).length ? createTags : undefined, createScopes.length ? createScopes : undefined, mode === 'manual' ? value.trim() : undefined);
+      const result = await createRouterToken(routerId, createLabels, Object.keys(createTags).length ? createTags : undefined, createScopes.length ? createScopes : undefined, mode === 'manual' ? value.trim() : undefined, userId || undefined);
       setRouter(p => p ? { ...p, tokens: [...(p.tokens || []), result.tokenInfo] } : p);
       setRevealedToken(result.token);
     } catch (e) {
       const where = routerTokenSubmitError(t, e, 'token:write', t('routers.token.create.errors.createFailed'));
-      setValueErr(where.field); setErr(where.form ?? '');
+      setValueErr(where.field); setErr((e as { code?: string }).code === 'user_not_found' ? t('spendLimits.errors.userGone') : where.form ?? '');
     }
     finally { setLoading(false); }
   }
@@ -112,6 +114,8 @@ export function RouterTokenCreatePage() {
 
             <RouterTokenValueField mode={mode} onModeChange={setMode} value={value}
               onChange={v => { setValue(v); setValueErr(undefined); }} serverError={valueErr} />
+
+            <TokenUserField value={userId} onChange={setUserId} writable={canWrite} passthrough={router.kind === 'passthrough'} />
 
             <div className="form-group">
               <label className="form-label">

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, Key } from 'lucide-react';
+import { Plus, Trash2, Key, Edit2 } from 'lucide-react';
 import { deleteExperimentToken } from '../../api';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { CopyBlock } from '../../components/CopyBlock';
 import { GatewayUrlNotice } from '../../components/GatewayUrlNotice';
 import { useGatewayInfo } from '../../hooks/useGatewayUrl';
 import { useAuth } from '../../AuthContext';
+import { TokenUserBadge } from '../../components/TokenUserBadge';
+import { useUserNames } from '../../hooks/useUserNames';
 import { useExperiment } from './ExperimentLayout';
 
 export function ExperimentTokenTab() {
@@ -17,6 +19,7 @@ export function ExperimentTokenTab() {
   const { experiment, setExperiment } = useExperiment();
   const { can } = useAuth();
   const canManage = can('experiments:manage');
+  const userNames = useUserNames();
 
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
@@ -84,6 +87,7 @@ export function ExperimentTokenTab() {
                 <span className="mono" style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--text-primary)' }}>
                   {token.tokenSnippet}<span style={{ opacity: 0.5 }}>••••••••</span>
                 </span>
+                <TokenUserBadge userId={token.userId} names={userNames} />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
                 <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -99,10 +103,16 @@ export function ExperimentTokenTab() {
                   </span>
                 </div>
                 {canManage && (
-                  <button className="btn-icon danger" disabled={loading} title={t('experiments.token.revokeTitle')}
-                    onClick={() => handleDelete(token.id, token.tokenSnippet || '')}>
-                    <Trash2 size={16} />
-                  </button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button className="btn-icon" disabled={loading} title={t('experiments.token.editTitle')}
+                      onClick={() => navigate(`/dashboard/routers/experiments/${experiment.id}/token/${token.id}`)}>
+                      <Edit2 size={16} />
+                    </button>
+                    <button className="btn-icon danger" disabled={loading} title={t('experiments.token.revokeTitle')}
+                      onClick={() => handleDelete(token.id, token.tokenSnippet || '')}>
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

@@ -9,7 +9,10 @@ vi.mock('../../config/loader.js', () => ({
 }))
 
 import { readConfig, writeConfig, updateConfig } from '../../config/loader.js'
-import { createRouterTokenTool, cloneRouterTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
+import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setRouterQuotaLastResortTool } from './write.js'
+import { setSpendLimitTool, deleteSpendLimitTool } from './spend.js'
+import { toolAccess } from '../access.js'
+import { TEST_MCP_TOKEN } from '../../../test-support/mcp-auth.js'
 import { expectNoSecrets } from './expectNoSecrets.js'
 import { mcpAuthContext, noApi } from '../../../test-support/mcp-auth.js'
 
@@ -193,5 +196,88 @@ describe('cloneRouterTool (ROUT-1343)', () => {
   it('refuses a router outside the token scope without calling the API', async () => {
     const res = await cloneRouterTool.handler({ routerId: 'other' }, authCtx(), noApi)
     expect(res.isError).toBe(true)
+  })
+})
+
+describe('cloneExperimentTool (ROUT-1307)', () => {
+  const created = { id: 'exp-2', name: 'E copy', token: 'sk-rt-must-not-leak' }
+
+  it('is write-scoped and gated on experiments:manage', () => {
+    expect(cloneExperimentTool.name).toBe('clone_experiment')
+    expect(cloneExperimentTool.scope).toBe('write')
+    expect(cloneExperimentTool.permission).toBe('experiments:manage')
+  })
+
+  it('posts to the clone route with issueToken false and never returns a token', async () => {
+    const { api, calls } = tokenApi(201, created)
+    const res = await cloneExperimentTool.handler({ experimentId: 'exp-1', name: 'E copy' }, authCtx(), api)
+    expect(calls).toEqual([{ method: 'POST', path: '/api/experiments/exp-1/clone', body: { name: 'E copy', issueToken: false } }])
+    expect(JSON.parse(res.content[0]!.text)).toMatchObject({ id: 'exp-2', name: 'E copy' })
+    expect(res.content[0]!.text).not.toContain('sk-rt-')
+    const bare = tokenApi(201, created)
+    await cloneExperimentTool.handler({ experimentId: 'exp-1' }, authCtx(), bare.api)
+    expect(bare.calls[0]!.body).toEqual({ issueToken: false })
+  })
+
+  it('requires experimentId and carries the route refusals', async () => {
+    expect((await cloneExperimentTool.handler({}, authCtx(), noApi)).isError).toBe(true)
+    const taken = await cloneExperimentTool.handler({ experimentId: 'exp-1', name: 'x' }, authCtx(), tokenApi(409, { error: 'experiment_name_taken', message: 'taken' }).api)
+    expect(taken.isError).toBe(true)
+    expect(taken.content[0]!.text).toBe('409 experiment_name_taken: taken')
+  })
+})
+
+describe('spend limit write tools (ROUT-1367)', () => {
+  const limits = [{ metric: 'cost', windowType: 'period', period: 'monthly', value: 10 }]
+
+  it('are write tools gated on spend-groups:manage and need a scoped token', () => {
+    for (const tool of [setSpendLimitTool, deleteSpendLimitTool]) {
+      expect(tool).toMatchObject({ scope: 'write', permission: 'spend-groups:manage' })
+      expect(toolAccess(tool, mcpAuthContext({ permissions: ['spend-groups:manage'] })).status).toBe('ok')
+      expect(toolAccess(tool, mcpAuthContext({ permissions: ['spend-groups:read'] })).status).toBe('no_permission')
+      expect(toolAccess(tool, mcpAuthContext({ permissions: ['spend-groups:manage'], token: TEST_MCP_TOKEN })).status).toBe('needs_scope')
+    }
+  })
+
+  it('creates with POST without an id and changes with PATCH with one, keeping null', async () => {
+    const created = tokenApi(201, { id: 'l1' })
+    await setSpendLimitTool.handler({ userId: 'u1', limits }, authCtx(), created.api)
+    expect(created.calls).toEqual([{ method: 'POST', path: '/api/spend-limits', body: { userId: 'u1', limits } }])
+    const changed = tokenApi(200, { id: 'l1' })
+    await setSpendLimitTool.handler({ id: 'l1', modelId: null }, authCtx(), changed.api)
+    expect(changed.calls).toEqual([{ method: 'PATCH', path: '/api/spend-limits/l1', body: { modelId: null } }])
+  })
+
+  it('deletes with DELETE and confirms on the empty 204', async () => {
+    const { api, calls } = tokenApi(204, '')
+    const res = await deleteSpendLimitTool.handler({ id: 'l1' }, authCtx(), api)
+    expect(calls).toEqual([{ method: 'DELETE', path: '/api/spend-limits/l1', body: undefined }])
+    expect(JSON.parse(res.content[0]!.text)).toEqual({ id: 'l1', deleted: true })
+  })
+
+  it.each(['', '.', '..', 3])('refuses the id %j without calling the API', async (id) => {
+    expect((await setSpendLimitTool.handler({ id, limits }, authCtx(), noApi)).isError).toBe(true)
+    expect((await deleteSpendLimitTool.handler({ id }, authCtx(), noApi)).isError).toBe(true)
+  })
+
+  it.each([[404, 'spend_limit_not_found'], [409, 'spend_limit_duplicate'], [422, 'spend_limit_scope_invalid']])('carries the route %i %s', async (status, error) => {
+    const { api } = tokenApi(status, { error, message: 'no' })
+    for (const res of [await setSpendLimitTool.handler({ userId: 'u1', limits }, authCtx(), api), await deleteSpendLimitTool.handler({ id: 'l1' }, authCtx(), api)]) {
+      expect(res.content[0]!.text).toBe(`${status} ${error}: no`)
+      expect(res.isError).toBe(true)
+    }
+  })
+})
+
+describe('userId on the token tools (ROUT-1367)', () => {
+  const info = { id: 't-1', tokenSnippet: 'sk-rt-x', createdAt: '2026-12-10T00:00:00.000Z', scopes: ['chat'], userId: 'u1' }
+
+  it.each([[createRouterTokenTool, {}], [createExperimentTokenTool, { experimentId: 'exp-1' }]] as const)('%s forwards and returns it', async (tool, args) => {
+    const { api, calls } = tokenApi(200, { token: MANUAL, tokenInfo: info })
+    const res = await tool.handler({ ...args, userId: 'u1' }, authCtx(), api)
+    expect(calls[0]!.body).toMatchObject({ userId: 'u1' })
+    expect(JSON.parse(res.content[0]!.text).userId).toBe('u1')
+    const unknown = await tool.handler({ ...args, userId: 'nobody' }, authCtx(), tokenApi(404, { error: 'user_not_found', message: 'User not found' }).api)
+    expect(unknown.content[0]!.text).toBe('404 user_not_found: User not found')
   })
 })

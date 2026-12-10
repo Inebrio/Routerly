@@ -4,6 +4,7 @@ import { listEffectiveModels, listEffectiveModelsIncludingDisabled } from '../pr
 import { readConfig } from '../config/loader.js';
 import { applyPromotionGuard, COSTLIER_EXCLUDED, promotionGuardApplies, routerChatModels } from './promotion-guard.js';
 import { isAllowed, getViolatedLimits } from '../budget/budget.js';
+import { LimitsExceededError, limitNames } from './limit-block.js';
 import type { LimitSnapshot } from '../budget/budget.js';
 import { filterAvailable, isDeclaredPause, type ResilienceExclusion } from '../resilience/filter.js';
 import { RoutingExhaustedError } from './exhausted.js';
@@ -19,6 +20,7 @@ import { rateLimitPolicy } from './policies/rate-limit.js';
 import { fairnessPolicy } from './policies/fairness.js';
 import { budgetRemainingPolicy } from './policies/budget-remaining.js';
 import { windowPacingPolicy } from './policies/window-pacing.js';
+import { quotaThrottlePolicy } from './policies/quota-throttle.js';
 import { inertiaPolicy, inertiaSettings, markTurnForInertia } from './policies/inertia.js';
 import { semanticIntentPolicy } from './policies/semantic-intent.js';
 import { modelPreferencePolicy } from './policies/model-preference.js';
@@ -26,7 +28,7 @@ import { quotaFirstPolicy } from './policies/quota-first.js';
 import { quotaReservePolicy } from './policies/quota-reserve.js';
 import { quotaChoiceEntry } from './quota-choice.js';
 import { decisionPolicy } from './policies/decision.js';
-import { POLICY_KIND, type PolicyFn, type PolicyRoutingEntry } from './policies/types.js';
+import { POLICY_KIND, type PolicyFn, type PolicyOutput, type PolicyRoutingEntry } from './policies/types.js';
 import { conversationTurnOf } from './conversationCache.js';
 import { startAffinity, type AffinityStart } from './cache-affinity.js';
 import type { TraceEntry } from '@routerly/shared';
@@ -88,6 +90,7 @@ const POLICY_MAP: Record<string, PolicyFn> = {
   fairness: fairnessPolicy,
   'budget-remaining': budgetRemainingPolicy,
   'window-pacing': windowPacingPolicy,
+  'quota-throttle': quotaThrottlePolicy,
   'semantic-intent': semanticIntentPolicy,
   'model-preference': modelPreferencePolicy,
   'quota-first': quotaFirstPolicy,
@@ -421,7 +424,7 @@ export async function scoreCandidates(
               limit: v.value,
               current: v.current,
               remaining: v.remaining,
-              ...(v.group ? { group: v.group } : {}),
+              ...limitNames(v),
             })),
           })),
         }
@@ -464,9 +467,13 @@ export async function scoreCandidates(
   // After the intake entry, so the trace of a refused request still says which limit
   // (and which spend group) excluded every model.
   if (validCandidates.length === 0) {
-    // Message `all_models_limits_exceeded` is pattern-matched by routing/index.ts's
+    // Message `all_models_limits_exceeded` (set by LimitsExceededError) is pattern-matched by routing/index.ts's
     // passthrough fallback branch — reword it there too, or the fallback stops firing.
-    throw new Error(`all_models_limits_exceeded${guardSuffix}`);
+    // A limit that names no model (router, token, global) is the candidate's own.
+    throw new LimitsExceededError(guardSuffix, excludedByLimits.flatMap(e => {
+      const name = candidates.find(c => c.model.id === e.modelId)!.model.name;
+      return e.violated.map(v => v.level || v.group ? v : { ...v, model: name });
+    }));
   }
 
   // ── Loop di tool call (keepModelInToolLoop) ──────────────────────────────
@@ -638,7 +645,7 @@ export async function scoreCandidates(
       const fn = POLICY_MAP[type];
       if (!fn) {
         log?.info({ type }, 'routing: unknown policy type, skipping');
-        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: 'unknown policy type' };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as NonNullable<PolicyOutput['unscored']>, demotes: [] as string[], failed: true, error: 'unknown policy type' };
       }
       try {
         const out = await fn({ request, candidates: validCandidates, config, compactorActive, at, ...(log !== undefined ? { log } : {}), ...(type === 'decision' || type === 'llm' ? { emit: emitDecision } : emit !== undefined ? { emit } : {}), routerId: router.id, ...(token !== undefined ? { token } : {}), ...(traceId !== undefined ? { traceId } : {}), ...(conversationId !== undefined ? { conversationId } : {}), ...(auxiliary ? { auxiliary } : {}), ...(type === 'llm' && inertiaPolicyEntry ? { inertia: { config: inertiaPolicyEntry.config } } : {}), ...(isActive(privacyRequirements) ? { privacy: privacyRequirements } : {}) });
@@ -647,7 +654,7 @@ export async function scoreCandidates(
         const errMsg = err instanceof Error ? err.message : String(err);
         log?.info({ type, err: errMsg }, 'routing: policy failed');
         emit?.(te('router-response', `policy:error:${type}`, { type, error: errMsg }));
-        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as { model: string; reason: string }[], demotes: [] as string[], failed: true, error: errMsg };
+        return { type, weight, routing: [] as PolicyRoutingEntry[], excludes: [] as string[], yielding: false, unscored: [] as NonNullable<PolicyOutput['unscored']>, demotes: [] as string[], failed: true, error: errMsg };
       }
   };
 

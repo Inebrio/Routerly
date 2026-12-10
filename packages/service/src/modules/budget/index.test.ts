@@ -11,6 +11,7 @@ vi.mock('./budget.js', () => ({
 
 import { isAllowed, getViolatedLimits, getLimitUsageSnapshot } from './budget.js'
 import { budgetModule } from './index.js'
+import { providerReadStatus } from './provider-read.js'
 
 const mockIsAllowed = vi.mocked(isAllowed)
 const mockGetViolatedLimits = vi.mocked(getViolatedLimits)
@@ -46,6 +47,14 @@ describe('budget module', () => {
     expect(b.isAllowed).toBe(isAllowed)
     expect(b.getViolatedLimits).toBe(getViolatedLimits)
     expect(b.getLimitUsageSnapshot).toBe(getLimitUsageSnapshot)
+  })
+
+  it('reads anthropic-oauth connections from start to stop (ROUT-1377)', () => {
+    const connection = { id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', credentials: {}, enabled: true, quota: { provider: { enabled: true } } }
+    budgetModule.start!({} as never)
+    expect(providerReadStatus(connection).state).toBe('unavailable')
+    budgetModule.stop!()
+    expect(providerReadStatus(connection).state).toBe('unsupported')
   })
 
   it('contributes budget.upstream to the upstream.prepare phase', async () => {

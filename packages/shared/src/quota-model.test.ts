@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { isSubscriptionModel, isQuotaModel, quotaModelReason, SUBSCRIPTION_PROVIDERS } from './quota-model.js';
+import { isPeriodQuotaKind, quotaWindowKind } from './types/config.js';
 
 const conn = (over: Record<string, unknown> = {}) => ({ providerId: 'openai', ...over }) as never;
 
@@ -56,5 +57,17 @@ describe('isSubscriptionModel (ROUT-1337)', () => {
 
   it('a pay-per-use provider is never a subscription model, even at price 0', () => {
     for (const provider of ['ollama', 'custom', 'openai', 'anthropic']) expect(isSubscriptionModel({ provider, cost: zero })).toBe(false);
+  });
+});
+
+describe('balance windows (ROUT-1366)', () => {
+  it('have their own kind and never make a connection quota-based', () => {
+    expect(quotaWindowKind('balance')).toBe('balance');
+    expect(quotaWindowKind('balance_cny')).toBe('balance');
+    expect(isPeriodQuotaKind('balance')).toBe(false);
+    expect(isPeriodQuotaKind('rolling')).toBe(false);
+    for (const k of ['session', 'daily', 'weekly', 'monthly'] as const) expect(isPeriodQuotaKind(k)).toBe(true);
+    const declared = [{ window: 'balance', unit: 'units' as const, used: 1, limit: 5, declaredAt: '2026-12-10T00:00:00Z' }];
+    expect(isQuotaModel({ providerId: 'deepseek', quota: { declared } })).toBe(false);
   });
 });

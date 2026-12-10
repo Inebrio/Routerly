@@ -46,6 +46,10 @@ describe('quotaForSave / quotaSourcesInvalid', () => {
     expect(quotaForSave({ weights: { output: 5, cacheRead: 0 } })).toEqual({ weights: { output: 5, cacheRead: 0 } });
     expect(quotaForSave({ declared: [decl], weights: { input: 1 } })).toEqual({ declared: [decl], weights: { input: 1 } });
   });
+  it('keeps the provider read settings set elsewhere, so saving the form never drops them (ROUT-1362)', () => {
+    expect(quotaForSave({ provider: { enabled: true, intervalSec: 120 } })).toEqual({ provider: { enabled: true, intervalSec: 120 } });
+    expect(quotaForSave({ declared: [decl], provider: { enabled: false } })).toEqual({ declared: [decl], provider: { enabled: false } });
+  });
   it('a units window without limit is invalid', () => {
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units' }] })).toBe(true);
     expect(quotaSourcesInvalid({ declared: [{ ...decl, unit: 'units', limit: 10 }] })).toBe(false);
@@ -73,6 +77,16 @@ describe('QuotaSourcesEditor', () => {
     fireEvent.click(first!);
     fireEvent.click(screen.getByRole('option', { name: 'Daily' }));
     expect(onChange.mock.lastCall![0].declared[0].window).toBe('daily');
+  });
+  it('declares a prepaid balance in USD, the only unit a balance limit reads (ROUT-1366)', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('combobox', { name: t('connections.form.quota.window') }));
+    fireEvent.click(screen.getByRole('option', { name: 'Prepaid balance' }));
+    expect(onChange.mock.lastCall![0].declared[0]).toMatchObject({ window: 'balance', unit: 'units' });
+    rerender(<QuotaSourcesEditor value={onChange.mock.lastCall![0]} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('combobox', { name: t('connections.form.quota.unit') }));
+    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['USD']);
   });
   it('read-only offers no editing control', () => {
     render(<QuotaSourcesEditor value={{ declared: [decl] }} onChange={vi.fn()} readOnly />);

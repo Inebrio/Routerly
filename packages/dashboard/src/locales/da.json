@@ -251,7 +251,8 @@
         "quota-first": "Quota-first-politik",
         "decision": "Beslutningsmodel",
         "quota-reserve": "Kvotareservepolitik",
-        "inertia": "Inertipolitik"
+        "inertia": "Inertipolitik",
+        "quota-throttle": "Kvotebremsepolitik"
       },
       "descriptions": {
         "context": "Bedømmer modeller baseret på tilgængeligt kontekstvindue. Giver 0 til modeller, hvis kontekstvindue er mindre end den estimerede forespørgselslængde, hvilket forhindrer afkortningsfejl.",
@@ -269,7 +270,8 @@
         "quota-first": "Foretrækker modeller, hvis forbindelse stadig har gratis kvote. Når den er brugt op, får modellen basisscoren eller forsøges kun som sidste udvej.",
         "decision": "En beslutningsmodel vurderer forespørgslen. I tilstanden $t(common.routingPolicies.settings.modeModels) scorer den hver kandidat; i tilstanden $t(common.routingPolicies.settings.modeIntents) genkender den kategorien og udelukker de kandidater, der ligger uden for den. Hvis den er usikker eller ikke svarer, handler politikken ikke.",
         "quota-reserve": "Reserverer den sidste del af en udbyders kvote til prioritets-routerne. Under reserven prøver de øvrige routere pay-per-use-modellerne først og den kvotebaserede model bagefter; modellen udelukkes aldrig, og ingen forespørgsel blokeres.",
-        "inertia": "Holder en samtale på den model, der stadig har konteksten i prompt-cachen. To tilstande: skift aldrig model under samtalen, eller skift kun, når en anden models forventede besparelse overstiger omkostningen ved at genskrive konteksten. Uden gyldig cache gør den intet."
+        "inertia": "Holder en samtale på den model, der stadig har konteksten i prompt-cachen. To tilstande: skift aldrig model under samtalen, eller skift kun, når en anden models forventede besparelse overstiger omkostningen ved at genskrive konteksten. Uden gyldig cache gør den intet.",
+        "quota-throttle": "Bremser forbruget af udbyderens kvote, når forbrug eller tempo nærmer sig loftet: kun en del af forespørgslerne bruger modellen først, de øvrige prøver den til sidst. Modellen udelukkes aldrig, og ingen forespørgsel blokeres."
       },
       "selectModel": "Vælg model",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Hvor lang tiden modellen beholdes efter det sidste kald.",
           "savings": "Hvor lang tiden modellen beholdes efter det sidste kald."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Sessionsvinduer, dag (%)",
+        "nightCap": "Sessionsvinduer, nat (%)",
+        "weekendCap": "Sessionsvinduer, weekend (%)",
+        "weeklyCap": "Ugentlige og længere vinduer (%)",
+        "capsHint": "Den højeste andel af et vindue, som brugen kan nå. 100 betyder ingen begrænsning. Nat og weekend forbliver 100, indtil du sænker dem.",
+        "summary": "Sænker hastigheden fra {{soft}}% af grænsen og stopper ved {{hard}}%.",
+        "summaryRate": "Sænker hastigheden fra {{soft}}% af grænsen, eller når tempoet går ud over det bæredygtige tempo (det tempo, der når grænsen præcis ved nulstillingen), og stopper ved {{hard}}%.",
+        "soft": "Nedsættelse starter (andel af grænsen, 0–1)",
+        "hard": "Nedsættelse stopper (andel af grænsen, 0–1)",
+        "rateControl": "Følg forbrugstempoet",
+        "rmax": "Tempo der stopper forespørgsler (× bæredygtigt)",
+        "rateFloor": "Stop aldrig udelukkende ved tempoet, så længe der er plads",
+        "floorMargin": "Rum, der tæller (point under grænsen)",
+        "lookbackSession": "Måleperiode, sessionsvinduer (timer)",
+        "lookbackLong": "Måleperiode, længere vinduer (timer)",
+        "minSpan": "Korteste serie til måling (timer)",
+        "holdUp": "Vent før stigning igen (sekunder)",
+        "nightStart": "Natten starter (time, 0–23)",
+        "nightEnd": "Natten slutter (time, 0–23)",
+        "timezone": "Tidszone",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Overvejede vinduer",
+        "kindsPlaceholder": "Session, dag, uge og måned",
+        "errors": {
+          "invalid": "Indstillingerne for quota-throttle er ikke gyldige.",
+          "outOfRange": "{{field}} skal være mellem {{min}} og {{max}}.",
+          "notANumber": "{{field}} skal være et tal.",
+          "notAnInteger": "{{field}} skal være en hel time.",
+          "notABoolean": "{{field}} skal være til eller fra.",
+          "softNotBelowHard": "Nedsættelsens begyndelse skal være lavere end slutningen.",
+          "invalidTimezone": "Denne tidszone er ikke gyldig: brug et navn som UTC.",
+          "unknownKey": "Ukendt indstilling “{{key}}”.",
+          "invalidKind": "Denne vinduestype er ikke gyldig.",
+          "duplicateKind": "En vindustype er angivet to gange.",
+          "emptyKinds": "Vælg mindst én vindustype.",
+          "notAnObject": "Indstillingerne skal være et objekt."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "ingen forbindelse",
           "no_data": "ingen kvotedata",
           "read_error": "kvoten kunne ikke læses",
-          "no_usable_window": "intet vindue at sammenligne med"
+          "no_usable_window": "intet vindue at sammenligne med",
+          "throttled": "Nedsat hastighed",
+          "within_pace": "Inden for tempoet",
+          "stale": "Kvotaværdien udløbet",
+          "no_reset": "Nulstillingstiden ukendt",
+          "too_early": "Vinduet lige åbnet",
+          "unknown_length": "Vindueslængde ukendt",
+          "no_limit": "Ingen grænse angivet",
+          "inconsistent": "Kvotadata inkonsistente"
         },
         "score": "Score",
         "confidence": "Confidence",
@@ -804,6 +853,7 @@
         "demoted": "flyttet til sidst",
         "priority": "Prioritets-router",
         "sourceHeader": "Udbyder-header",
+        "sourceProvider": "Udbyder",
         "lastResortTitle": "Kvotemodeller sidst",
         "lastResortBy": "Bruger en kvote: {{reason}}",
         "lastResortLabel": "kvotemodeller sidst",
@@ -998,6 +1048,18 @@
           "no_identity": "Ingen samtale kunne genkendes: ingen model beholdes.",
           "no_state": "Ingen tidligere tur huskes (første tur, over 1 time, eller komprimeret historik): ingen model beholdes."
         }
+      },
+      "quotaThrottle": {
+        "share": "Forespørgsler tilladt",
+        "used": "Brugt",
+        "cap": "Grænse",
+        "level": "Af grænsen",
+        "pace": "Tempo",
+        "paceValue": "{{value}}× bæredygtig",
+        "hoursLeft": "Indtil nulstilling",
+        "hours": "{{value}} t",
+        "held": "venter på at stige",
+        "invalid": "Gemte indstillinger ikke gyldige: standardindstillinger anvendt"
       }
     },
     "rankingAlgorithm": {
@@ -1006,7 +1068,7 @@
       "fromProfile": "fra profil",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Standard",
           "description": "Vægtet gennemsnit af politikpoint, bedst score først.",
           "orchestratorDescription": "Vægtet gennemsnit af politik kvalitetspoeng sorterer kandidat-routere."
         },
@@ -1087,7 +1149,9 @@
       "monthly": "Månedlig",
       "output-tokens": "Output-tokens pr. minut",
       "input-tokens": "Input-tokens pr. minut",
-      "unified-7d": "Ugentlig (7 dage)"
+      "unified-7d": "Ugentlig (7 dage)",
+      "balance": "Forudbetalt saldo",
+      "balance_cny": "Forudbetalt saldo (CNY)"
     },
     "responseView": {
       "title": "Sammensat svar",
@@ -2071,7 +2135,131 @@
       "roles": "Roller",
       "audit": "Revisionslog",
       "about": "Om",
-      "access": "Adgang"
+      "access": "Adgang",
+      "transfer": "Eksportér og importér"
+    },
+    "transfer": {
+      "noPermission": "Du har ikke tilladelse til at eksportere eller importere konfigurationen.",
+      "export": {
+        "title": "Eksportér",
+        "intro": "Download denne instans' konfiguration som en fil, der kan importeres på en anden.",
+        "sections": "Hvad der skal eksporteres",
+        "noSections": "Din rolle kan ikke læse nogen del af konfigurationen.",
+        "tokens": "Tokens for routere og eksperimenter",
+        "credentials": "Forbindelsernes legitimationsoplysninger",
+        "secretsHint": "Slået fra indeholder filen ingen hemmeligheder. Slået til krypteres de med din adgangssætning.",
+        "passphrase": "Adgangssætning",
+        "passphraseHint": "Mindst {{min}} tegn. Den gemmes ikke: uden den kan hemmelighederne ikke importeres.",
+        "confirm": "Gentag adgangssætningen",
+        "mismatch": "De to adgangssætninger er forskellige.",
+        "tooShort": "Brug mindst {{min}} tegn.",
+        "download": "Download filen",
+        "done": "Filen er downloadet: {{name}}"
+      },
+      "import": {
+        "title": "Importér",
+        "intro": "Indlæs en eksporteret fil, se hvad der ville ændre sig, og anvend den derefter.",
+        "open": "Importér en fil"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Importér konfiguration",
+        "subtitle": "Intet skrives, før du anvender forhåndsvisningen.",
+        "file": "Konfigurationsfil",
+        "passphrase": "Filens adgangssætning",
+        "ignoreSecrets": "Importér uden hemmelighederne",
+        "noSecretsPermission": "Filen indeholder hemmeligheder. Din rolle kan ikke importere dem: resten af filen importeres uden dem.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Beregn forhåndsvisningen igen",
+        "apply": "$t(common.apply)",
+        "working": "Arbejder…",
+        "another": "Importér en anden fil"
+      },
+      "columns": {
+        "item": "Element",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Valg",
+        "section": "Sektion"
+      },
+      "action": {
+        "create": "Oprettes",
+        "update": "Anderledes",
+        "unchanged": "Uændret",
+        "conflict": "Konflikt"
+      },
+      "choice": {
+        "keep": "Behold nuværende",
+        "replace": "Erstat",
+        "label": "Valg for {{name}}",
+        "all": "For alle anderledes elementer"
+      },
+      "detail": {
+        "tokensAdd": "Tokens der tilføjes: {{count}}",
+        "tokensSkipped": "Udeladte tokens, fordi de allerede er i brug: {{count}}",
+        "credentials": "Legitimationsoplysningerne er forskellige (værdierne vises ikke)",
+        "credentialsRequired": "Oprettet deaktiveret: tilføj legitimationsoplysningerne, og aktivér den derefter.",
+        "notImportable": "Importeres ikke: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Posten i filen er ugyldig: {{fields}}",
+        "not_in_scope": "Denne router er ikke blandt dem, du er tildelt.",
+        "reference_missing": "Bruger elementer, der hverken er i filen eller på denne instans: {{items}}",
+        "reference_blocked": "Bruger elementer fra filen, som ikke kan importeres: {{items}}",
+        "name_exists": "Et andet element bruger allerede samme værdi: {{fields}}",
+        "router_in_other_group": "Allerede i en anden forbrugsgruppe: {{items}}"
+      },
+      "reason": {
+        "invalid": "Ugyldig",
+        "not_in_scope": "Ikke tildelt dig",
+        "reference_missing": "Manglende reference",
+        "name_exists": "Navnet er i brug",
+        "router_in_other_group": "Router i en anden gruppe",
+        "update_needs_replace": "Beholdt som den er",
+        "not_selected": "Udeladt"
+      },
+      "state": {
+        "invalidFile": "Dette er ikke en konfigurationsfil fra Routerly.",
+        "unsupported": "Filen bruger et format, som denne instans ikke læser.",
+        "tooLarge": "Filen er større end {{size}} MB.",
+        "badPassphrase": "Forkert adgangssætning, eller filen er ændret efter eksporten.",
+        "busy": "En anden eksport eller import er i gang. Prøv igen om lidt.",
+        "forbidden": "Din rolle kan ikke læse disse dele af konfigurationen: {{sections}}",
+        "broken": "Filen er beskadiget: {{fields}}",
+        "noDifference": "Denne instans svarer allerede til filen: der er intet at anvende.",
+        "nothingToApply": "Intet at anvende: vælg $t(settings.transfer.choice.replace) på et anderledes element, eller løs konflikterne.",
+        "stale": "Konfigurationen er ændret efter forhåndsvisningen. Beregn den igen, før du anvender.",
+        "backupFailed": "Sikkerhedskopien af konfigurationen kunne ikke skrives. Intet blev importeret.",
+        "credentialUnreadable": "Legitimationsoplysningen for forbindelsen {{id}} kan ikke læses på denne instans. Angiv den igen, eller eksportér uden legitimationsoplysninger."
+      },
+      "result": {
+        "success": "Importen er gennemført",
+        "rolled_back": "Importen mislykkedes: alt, der var skrevet, er rullet tilbage.",
+        "partial": "Importen mislykkedes: nogle ændringer kunne ikke rulles tilbage.",
+        "failedAt": "Stoppet ved {{name}} (trin {{step}}, status {{status}})",
+        "applied": "Anvendt ({{count}})",
+        "created": "Oprettet",
+        "replaced": "Erstattet",
+        "notCleared": "Beholdt som før, en opdatering kan ikke tømme dem: {{fields}}",
+        "skipped": "Sprunget over ({{count}})",
+        "unchanged": "Uændrede elementer: {{count}}",
+        "tokensSkipped": "Udeladte tokens ({{count}})",
+        "rolledBack": "Rullet tilbage ({{count}})",
+        "notRolledBack": "Ikke rullet tilbage ({{count}})",
+        "undo": {
+          "changed_since_import": "Ændret i mellemtiden af en anden",
+          "delete_failed": "Kunne ikke fjernes",
+          "restore_failed": "Kunne ikke gendannes"
+        },
+        "backups": "Sikkerhedskopier på serveren"
+      }
     }
   },
   "routers": {
@@ -2426,7 +2614,8 @@
         "single": "Alle routerens modeller er på ét {{provider}}-abonnement. Når det er brugt op, er der intet tilbage, der kan svare.",
         "models": "Modeller",
         "suggested": "Reserve, du kan tilføje hos en anden udbyder",
-        "profile": "Politikken kommer fra den tildelte profil: ændr den i profilen."
+        "profile": "Politikken kommer fra den tildelte profil: ændr den i profilen.",
+        "throttleLastResort": "Kvotathrottle er aktiv, men denne router placerer kvote-modellerne sidst, så politikken ændrer ikke noget her. Sluk for “{{switch}}” for at sænke hastigheden gradvist."
       }
     },
     "optimizer": {
@@ -2778,9 +2967,9 @@
       "privacy": "Privatliv: svarsteksten (allerede renset af PII-reglerne) sendes til omskrivningsmodellen. Med en ekstern model forlader den din infrastruktur. Kontroller udbyderens vilkår og dine gennemsigtighedsforpligtelser (EU AI Act), før du offentliggør omskrevet tekst.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Let",
+        "medium": "Middel",
+        "strong": "Kraftig"
       },
       "timeout": "Timeout (ms)",
       "maxInput": "Længste svar der omskrives (tegn)",
@@ -3336,7 +3525,11 @@
         "globalScope": "Deles af alle routers (udbyderkvote)",
         "global": "alle routers",
         "providerWindow": "Udbyderens vindue (reelle data)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Grænseværdien er den mindste saldo i USD, der skal blive på kontoen.",
+        "providerMaxPercent": "Loft (% af vinduet)",
+        "providerMaxPercentHint": "Modellen stopper ved denne andel af grænsen. Tomt betyder 100.",
+        "providerMaxPercentInvalid": "Loftet skal være mellem 1 og 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max-abonnement)",
@@ -3602,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Alt kopieres: beskrivelse, rotation, varianter (routere og vægte), dommer og minimumsstikprøver. Kopieres ikke: eksisterende tokens, dommerens scorer og resultater. Kopien får en ny token, som kun vises én gang.",
+      "goToExperiment": "Gå til eksperiment"
+    },
     "list": {
       "title": "Eksperimenter",
       "subtitle": "A/B-test routere mod hinanden",
@@ -3748,12 +3945,14 @@
       "errors": {
         "createFailed": "Kunne ikke oprette tokenet",
         "revokeFailed": "Kunne ikke tilbagekalde tokenet",
-        "copyFailed": "Kopiering mislykkedes: marker og kopiér tokenet manuelt."
+        "copyFailed": "Kopiering mislykkedes: marker og kopiér tokenet manuelt.",
+        "updateFailed": "Tokenet kunne ikke opdateres"
       },
       "columns": {
         "created": "Oprettet",
         "lastUsed": "Sidst brugt"
-      }
+      },
+      "editTitle": "Rediger token"
     },
     "tokenCreate": {
       "backToTokens": "Tilbage til tokens",
@@ -3761,6 +3960,10 @@
       "subtitle": "Det fulde token vises kun én gang efter oprettelse — opbevar det sikkert.",
       "createButton": "Opret token",
       "done": "Færdig"
+    },
+    "tokenEdit": {
+      "title": "Rediger token",
+      "subtitle": "Vælg, hvem der bruger dette token. Brugerens grænser tæller de kald, der foretages med det."
     }
   },
   "overview": {
@@ -3994,6 +4197,27 @@
         "next-best": "Næstbedste model",
         "retry-after-cooldown": "Prøv igen efter afkøling",
         "abort": "Stop"
+      },
+      "configMode": {
+        "tier": "Kun niveau",
+        "values": "Værdier foreslået af modellen"
+      },
+      "clientValue": {
+        "keep": "Behold værdien sendt af klienten"
+      },
+      "target": {
+        "both": "Anmodning og svar"
+      },
+      "rotation": {
+        "sticky": "Fast pr. session",
+        "weighted": "Tilfældig efter vægte",
+        "round-robin": "På skift"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Samtale",
+        "client": "Klient"
       }
     },
     "fields": {
@@ -4088,7 +4312,216 @@
         "action": "Handling",
         "pattern": "Mønster",
         "entities": "Enheder",
-        "policiesEnabled": "Politikker aktiveret"
+        "policiesEnabled": "Politikker aktiveret",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Intensitet",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Udbyderens navn",
+        "headerMaxAgeSec": "Gyldighed af headere (sekunder)",
+        "declaredAt": "Angivet den",
+        "ttlSec": "Gyldighed (sekunder)",
+        "pricingSchedule": "Priser efter tidspunkt",
+        "days": "Dage",
+        "timezone": "Tidszone",
+        "windowType": "Vinduestype",
+        "rollingAmount": "Længde på glidende vindue",
+        "rollingUnit": "Enhed for glidende vindue",
+        "functionCalling": "Funktionskald",
+        "thinkingLevel": "Ræsonneringsniveau",
+        "fieldOverrides": "Felter ændret manuelt",
+        "catalogDefaults": "Katalogværdier",
+        "stripParams": "Fjernede parametre",
+        "capabilitySources": "Egenskabernes kilde",
+        "routerIds": "Routere i gruppen",
+        "clientValues": "Klientens værdier",
+        "tiers": "Kompleksitetsniveauer",
+        "baseId": "Basisprofil",
+        "threshold": "Tærskel",
+        "examples": "Eksempler",
+        "block": "Bloker",
+        "log": "Log",
+        "blockMessage": "Blokeringsbesked",
+        "useJudgeResponse": "Brug dommerens svar",
+        "slug": "Navn i adressen",
+        "backend": "Motor",
+        "targetPercent": "Mål (%)",
+        "maxInputChars": "Maks. antal tegn i input",
+        "maxOutputChars": "Maks. antal tegn i output",
+        "summaryFallbackModelIds": "Reservemodeller til resuméet",
+        "streamBufferTimeoutMs": "Tidsgrænse for streamingbufferen",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Aflæsningsinterval (sekunder)",
+        "historyHours": "Gemte målinger (timer)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Indhold",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5799,7 +6232,9 @@
           "watch": "Overvåg udgifterne her og åbn <usageLink>Forbrug</usageLink> for at se anmodningerne; sporet af en afvist anmodning angiver den gruppe, der blokkerede den."
         }
       },
-      "emptyAction": "Opret den første gruppe"
+      "emptyAction": "Opret den første gruppe",
+      "deleteOrphans": "{{count}} udgiftsgrænse, der navngiver det, er tilbage uden effekt, indtil du fjerner den.",
+      "deleteOrphans_other": "{{count}} udgiftsgrænser, der navngiver det, er tilbage uden effekt, indtil du fjerner dem."
     },
     "form": {
       "newTitle": "Ny forbrugsgruppe",
@@ -6089,5 +6524,88 @@
       "token_taken": "Denne værdi er allerede i brug. Vælg en anden.",
       "validation_failed": "Værdien er ugyldig. Tjek den, og prøv igen."
     }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupper",
+      "limits": "Grænser"
+    },
+    "list": {
+      "subtitle": "Alle lofter for forbrug og anmodninger: brugere, modeller og forbrugsgrupper",
+      "noPermission": "Du har ikke tilladelse til at se forbrugsgrænser.",
+      "count": "{{count}} grænse",
+      "count_other": "{{count}} grænser",
+      "newLimit": "Ny grænse",
+      "empty": "Ingen grænser endnu. Opret en for at begrænse forbruget for en bruger eller en model.",
+      "noMatch": "Ingen grænser matcher disse filtre.",
+      "filterUser": "Filtrer efter bruger",
+      "filterModel": "Filtrer efter model",
+      "columns": {
+        "target": "Mål",
+        "origin": "Oprindelse",
+        "limits": "Grænser"
+      },
+      "deleted": "slettet",
+      "deleteConfirm": "Slet grænsen på {{target}}? Den stopper med at gælde."
+    },
+    "origin": {
+      "limit": "Forbrugsgrænse",
+      "group": "Gruppeloft",
+      "model": "Modelgrænse, alle routere"
+    },
+    "target": {
+      "user": "Bruger: {{name}}",
+      "userUnknown": "Slettet bruger",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Slettet model",
+      "group": "Gruppe: {{name}}",
+      "groupUnknown": "Slettet gruppe"
+    },
+    "form": {
+      "newTitle": "Ny forbrugsgrænse",
+      "editTitle": "Rediger forbrugsgrænse",
+      "back": "Tilbage til forbrugsgrænser",
+      "user": "Bruger",
+      "userNone": "Enhver bruger",
+      "userHint": "Tæller anmodninger foretaget med de tokens, der er tildelt denne bruger.",
+      "model": "Model",
+      "modelNone": "Alle modeller",
+      "limits": "Grænser",
+      "limitsRequired": "Tilføj mindst én grænse.",
+      "group": "Forbrugsgruppe",
+      "groupNone": "Alle routere",
+      "groupHint": "Tæller kun anmodninger fra denne gruppes routere.",
+      "passthrough": "Grænser gælder ikke for passthrough routere.",
+      "needsPermission": "Valg af denne kræver {{permission}} tilladelsen.",
+      "notFound": "Udgiftsgrænse blev ikke fundet. Den kan være slettet.",
+      "noManage": "Du har ikke tilladelse til at oprette udgiftsgrænser."
+    },
+    "errors": {
+      "loadFailed": "Kunne ikke indlæse udgiftsgrænser",
+      "saveFailed": "Kunne ikke gemme udgiftsgrænsen",
+      "deleteFailed": "Kunne ikke slette udgiftsgrænsen",
+      "duplicate": "En grænse for denne bruger, model og gruppe findes allerede.",
+      "scope": {
+        "none": "Vælg en bruger eller en model sammen med en udgiftsgruppe.",
+        "model": "En grænse på en model alene er sat på model-siden. Vælg også en bruger eller en udgiftsgruppe.",
+        "group": "En grænse på en gruppe alene er sat på gruppe-siden. Vælg også en bruger eller en model."
+      },
+      "userGone": "Brugeren findes ikke længere.",
+      "modelGone": "Modellen findes ikke længere.",
+      "groupGone": "Udgiftsgruppen findes ikke længere."
+    },
+    "linked": {
+      "title": "Forbrugsgrænser",
+      "userDesc": "Grænser for denne brugers forbrug og anmodninger på alle routere, med det hidtidige forbrug.",
+      "modelDesc": "Grænser for denne model for en enkelt bruger på alle routere, med det hidtidige forbrug.",
+      "empty": "Ingen grænser endnu.",
+      "edit": "Rediger grænser"
+    }
+  },
+  "tokenUser": {
+    "label": "Bruger",
+    "none": "Ingen bruger",
+    "hint": "Hvem der bruger dette token; brugerens grænser gælder på alle routere.",
+    "loadFailed": "Brugerne kunne ikke indlæses"
   }
 }

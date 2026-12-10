@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach, beforeAll } from 'vite
 import Fastify from 'fastify'
 import { InMemoryResilienceStore } from '../resilience/store.js'
 import { setResilienceStore } from '../resilience/index.js'
-import { getProviderQuota, recordProviderQuota } from '../budget/provider-quota.js'
+import { clearProviderQuota, getProviderQuota, getProviderRead, recordProviderQuota, recordProviderRead } from '../budget/provider-quota.js'
 
 vi.mock('../config/loader.js', () => {
   const readConfig = vi.fn()
@@ -45,6 +45,7 @@ import { resolveOpenAICodexAuth, listCodexAccountModels } from '../reverse-proxy
 const mockCodexAuth = vi.mocked(resolveOpenAICodexAuth)
 const mockCodexModels = vi.mocked(listCodexAccountModels)
 import { loadCredentialKey, encryptCredential, decryptCredential } from '../../lib/crypto-cred.js'
+import { registerQuotaReader, stopProviderPoller } from '../budget/provider-read.js'
 import { resolveAnthropicOAuthCredential } from '../provider/anthropic-oauth.js'
 
 const mockReadConfig = vi.mocked(readConfig as (key: string) => Promise<any>)
@@ -1454,6 +1455,52 @@ describe('catalog sync on connections (ROUT-437)', () => {
       await app.close()
     })
 
+    it('PATCH accepts quota.provider and keeps it (ROUT-1362)', async () => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const provider = { enabled: true, intervalSec: 30, maxAgeSec: 600, historyHours: 744 }
+      expect((await patch({ quota: { provider } })).statusCode).toBe(200)
+      expect(writtenConnection().quota).toEqual({ provider })
+    })
+
+    it.each([
+      [{ intervalSec: 29 }, 'quota.provider.intervalSec'],
+      [{ intervalSec: 3601 }, 'quota.provider.intervalSec'],
+      [{ maxAgeSec: 0 }, 'quota.provider.maxAgeSec'],
+      [{ historyHours: 745 }, 'quota.provider.historyHours'],
+      [{ token: 'x' }, 'quota.provider'],
+    ])('PATCH quota.provider %j is a 400 validation_failed naming %s', async (provider, field) => {
+      seed(['connections:manage'], { connections: [conn()] })
+      const res = await patch({ quota: { provider } })
+      expect(res.statusCode).toBe(400)
+      expect(res.json().error).toBe('validation_failed')
+      expect(JSON.stringify(res.json().fields)).toContain(field)
+      expect(mockWriteConfig).not.toHaveBeenCalledWith('connections', expect.anything())
+    })
+
+    it.each([
+      [{ credentials: { apiKey: 'sk-new' } }, false],
+      [{ endpoint: 'https://other.test/v1' }, false],
+      [{ providerId: 'anthropic' }, false],
+      [{ credentials: {} }, true],
+      [{ label: 'renamed', endpoint: '' }, true],
+    ])('PATCH %j keeps the provider read of the connection: %s (ROUT-1362)', async (payload, kept) => {
+      recordProviderRead('c1', [{ window: 'unified-7d', unit: 'percent', limit: 100, used: 40 }])
+      seed(['connections:manage'], { connections: [conn({ credentials: { apiKey: 'sk-old' } })] })
+      expect((await patch(payload)).statusCode).toBe(200)
+      expect(getProviderRead('c1') !== undefined).toBe(kept)
+    })
+
+    it('GET quota shows a provider read with origin provider, and no credential (ROUT-1362)', async () => {
+      const app = await buildApp()
+      recordProviderRead('c1', [{ window: 'unified-7d', unit: 'percent', limit: 100, used: 55 }])
+      seed(['connections:read'], { connections: [conn({ credentials: { apiKey: 'sk-top-secret' }, quota: { provider: { enabled: true } } })] })
+      const res = await app.inject({ method: 'GET', url: '/api/connections/c1/quota', headers })
+      expect(res.json().windows).toEqual([expect.objectContaining({ window: 'unified-7d', origin: 'provider', used: 55, remaining: 45, stale: false })])
+      expect(res.body).not.toContain('sk-top-secret')
+      await app.close()
+      clearProviderQuota()
+    })
+
     it('PATCH quota needs connections:manage', async () => {
       seed(['connections:read'], { connections: [conn()] })
       expect((await patch({ quota: { header: false } })).statusCode).toBe(403)
@@ -2364,5 +2411,108 @@ describe('missingCredentialBody (one rule for the creation route and the import 
     expect(missingCredentialBody('openai-web', {})?.error).toBe('cookie_required')
     expect(missingCredentialBody('openai-web', { cookieEnc: 'e' })).toBeNull()
     expect(missingCredentialBody('openai', {})).toBeNull()
+  })
+})
+
+describe('provider quota read: state, refresh and settings (ROUT-1369)', () => {
+  const headers = { authorization: 'Bearer valid-jwt-token' }
+  const TOKEN = 'sk-very-secret'
+  const conn = (over: Record<string, unknown> = {}) => ({ id: 'c1', providerId: 'anthropic-oauth', label: 'Claude', credentials: { oauthToken: TOKEN }, enabled: true, quota: { provider: { enabled: true } }, ...over })
+  const read = vi.fn(async () => [{ window: 'unified-7d', unit: 'percent' as const, limit: 100, used: 40 }])
+  let unregister: () => void
+  let connections: unknown[]
+  const as = (roleId: string, perms?: string[]) => {
+    mockVerifyToken.mockReturnValue({ sub: 'test-user-id' } as any)
+    mockReadConfig.mockImplementation(async (type: string) => {
+      if (type === 'users') return [{ ...testUser, roleId }]
+      if (type === 'roles') return perms ? [{ id: roleId, name: 'Custom', permissions: perms }] : []
+      if (type === 'connections') return connections
+      return []
+    })
+  }
+  const call = async (method: 'GET' | 'POST' | 'PATCH', url: string, payload?: object) => {
+    const app = await buildApp()
+    const res = await app.inject({ method, url, headers, ...(payload ? { payload } : {}) })
+    await app.close()
+    return res
+  }
+  const refresh = (id = 'c1') => call('POST', `/api/connections/${id}/quota/refresh`)
+  beforeEach(() => {
+    read.mockClear()
+    connections = [conn()]
+    unregister = registerQuotaReader({ supports: c => c.providerId === 'anthropic-oauth', read })
+  })
+  afterEach(() => {
+    unregister()
+    stopProviderPoller()
+    clearProviderQuota()
+  })
+
+  it.each(['admin', 'operator'])('%s refreshes: 200 with the state and windows, a second one reads nothing', async role => {
+    as(role)
+    const first = await refresh()
+    expect(first.statusCode).toBe(200)
+    expect(first.json()).toMatchObject({
+      read: true,
+      providerRead: { state: 'ok', supported: true, errorCategory: null },
+      windows: [expect.objectContaining({ window: 'unified-7d', origin: 'provider', used: 40 })],
+    })
+    const second = await refresh()
+    expect(second.json()).toMatchObject({ read: false, providerRead: first.json().providerRead })
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(first.body + second.body).not.toContain(TOKEN)
+    expect(vi.mocked(logAudit)).toHaveBeenCalledWith(expect.objectContaining({ action: 'connection:quota-refresh' }))
+  })
+
+  it('viewer and a role without connections:manage get 403 and nothing is read', async () => {
+    for (const [role, perms] of [['viewer', undefined], ['custom', ['connections:read']]] as const) {
+      as(role, perms ? [...perms] : undefined)
+      expect((await refresh()).statusCode).toBe(403)
+    }
+    expect(read).not.toHaveBeenCalled()
+  })
+
+  it('404 unknown connection; 409 when the read is off, the connection disabled or no reader exists', async () => {
+    as('admin')
+    expect((await refresh('nope')).statusCode).toBe(404)
+    for (const [over, error] of [
+      [{ quota: undefined }, 'quota_provider_disabled'],
+      [{ enabled: false }, 'quota_provider_disabled'],
+      [{ providerId: 'openai' }, 'quota_provider_unsupported'],
+    ] as const) {
+      connections = [conn(over)]
+      const res = await refresh()
+      expect(res.statusCode).toBe(409)
+      expect(res.json()).toMatchObject({ error, message: expect.any(String) })
+    }
+    expect(read).not.toHaveBeenCalled()
+  })
+
+  it('viewer reads the same providerRead on GET quota and on the list with quota=1', async () => {
+    as('admin')
+    await refresh()
+    as('viewer')
+    const one = await call('GET', '/api/connections/c1/quota')
+    const list = await call('GET', '/api/connections?quota=1')
+    expect(one.json().providerRead).toMatchObject({ state: 'ok', supported: true, lastReadAt: expect.any(String) })
+    expect(list.json()[0].providerRead).toEqual(one.json().providerRead)
+    expect((await call('GET', '/api/connections')).json()[0]).not.toHaveProperty('providerRead')
+    expect(one.body + list.body).not.toContain(TOKEN)
+  })
+
+  it.each([
+    [{ intervalSec: 10 }, 'quota.provider.intervalSec'],
+    [{ intervalSec: 4000 }, 'quota.provider.intervalSec'],
+    [{ every: 60 }, 'quota.provider'],
+  ])('quota.provider %j is a 400 naming %s on PATCH and POST', async (provider, path) => {
+    as('admin')
+    for (const res of [
+      await call('PATCH', '/api/connections/c1', { quota: { provider } }),
+      await call('POST', '/api/connections', { providerId: 'anthropic-oauth', enabled: false, credentials: {}, quota: { provider } }),
+    ]) {
+      expect(res.statusCode).toBe(400)
+      expect(res.json().fields.map((f: { path: string }) => f.path)).toContain(path)
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
   })
 })

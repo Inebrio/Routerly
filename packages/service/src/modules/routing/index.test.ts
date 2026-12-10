@@ -572,3 +572,24 @@ describe('routing module', () => {
     })
   })
 })
+
+describe('routing module: 429 over a usage limit', () => {
+  const violation = { metric: 'calls', window: 'daily', value: 2, current: 9, remaining: -7, source: 'estimated', level: 'user', user: 'a@x.io' }
+  const message = 'Usage limit exceeded for user a@x.io: daily limit of 2 requests reached.'
+  for (const protocol of ['openai', 'anthropic'] as const) {
+    for (const stream of [false, true]) {
+      it(`${protocol} stream=${stream} names the level`, async () => {
+        const { LimitsExceededError } = await import('./limit-block.js')
+        routeRequestMock.mockRejectedValue(new LimitsExceededError('', [violation as never]))
+        const { container, events, pipeline } = harness()
+        await routingModule.register({ container, events })
+        const proc = pipeline.orderedFor('routing.prepare').find((p) => p.id === 'routing.prepare')!
+        const ctx = baseCtx({ protocol, stream })
+        await proc.run(ctx)
+        expect(ctx.result).toEqual(protocol === 'openai'
+          ? { kind: 'block', status: 429, body: { error: { message, type: 'insufficient_quota' } } }
+          : { kind: 'block', status: 429, body: { type: 'error', error: { type: 'rate_limit_error', message } } })
+      })
+    }
+  }
+})

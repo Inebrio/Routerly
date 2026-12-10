@@ -19,6 +19,7 @@ import { ModelFormPage } from './pages/ModelFormPage';
 import { RoutersPage } from './pages/RoutersPage';
 import { RouterLayout } from './pages/router/RouterLayout';
 import { RouterClonePage } from './pages/router/RouterClonePage';
+import { ExperimentClonePage } from './pages/experiment/ExperimentClonePage';
 import { RouterDashboardTab } from './pages/router/RouterDashboardTab';
 import { RouterGeneralTab } from './pages/router/RouterGeneralTab';
 import { RouterFormRouter } from './pages/router/RouterFormRouter';
@@ -40,6 +41,8 @@ import { UsersPage } from './pages/UsersPage';
 import { UsagePage } from './pages/UsagePage';
 import { UsageRecordPage } from './pages/UsageRecordPage';
 import { TestPage } from './pages/TestPage';
+import { ConfigTransferTab } from './pages/ConfigTransferTab';
+import { ConfigImportPage } from './pages/ConfigImportPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { McpPage, McpGuard } from './pages/McpPage';
 import { AccessPage } from './pages/AccessPage';
@@ -71,11 +74,14 @@ import { ConnectClientPage } from './pages/ConnectClientPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
 import { SpendGroupsPage } from './pages/SpendGroupsPage';
 import { SpendGroupFormPage } from './pages/SpendGroupFormPage';
+import { SpendLimitsPage } from './pages/SpendLimitsPage';
+import { SpendLimitFormPage } from './pages/SpendLimitFormPage';
 import { ExperimentLayout } from './pages/experiment/ExperimentLayout';
 import { ExperimentConfigTab } from './pages/experiment/ExperimentConfigTab';
 import { ExperimentMetricsTab } from './pages/experiment/ExperimentMetricsTab';
 import { ExperimentTokenTab } from './pages/experiment/ExperimentTokenTab';
 import { ExperimentTokenCreatePage } from './pages/experiment/ExperimentTokenCreatePage';
+import { ExperimentTokenEditPage } from './pages/experiment/ExperimentTokenEditPage';
 
 import { LayoutDashboard, FolderOpen, BarChart2, FlaskConical, HelpCircle, Settings as SettingsIcon, UserCircle, LogOut, Sun, Moon, Monitor, PanelLeftClose, PanelLeftOpen, Cloud, Route, AppWindow, Layers, Plug } from 'lucide-react';
 import { Logo } from './components/Logo';
@@ -187,7 +193,7 @@ function Sidebar({ collapsed, onToggle, version }: { collapsed: boolean; onToggl
     { to: can('connections:read') ? '/dashboard/connections' : '/dashboard/models', icon: <Cloud size={17} />, label: t('app.nav.providers'), alsoActive: ['/dashboard/connections', '/dashboard/models'] },
     { to: '/dashboard/routers', icon: <FolderOpen size={17} />, label: t('app.nav.routers') },
     ...(can('mcpgw:read') ? [{ to: '/dashboard/mcp', icon: <Plug size={17} />, label: t('app.nav.mcp') }] : []),
-    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups') }] : []),
+    ...(can('spend-groups:read') ? [{ to: '/dashboard/spend-groups', icon: <Layers size={17} />, label: t('app.nav.spendGroups'), alsoActive: ['/dashboard/spend-limits'] }] : []),
     ...(can('report:read') ? [{ to: '/dashboard/usage', icon: <BarChart2 size={17} />, label: t('app.nav.usage') }] : []),
     { to: '/dashboard/test', icon: <FlaskConical size={17} />, label: t('app.nav.playground') },
   ];
@@ -664,6 +670,7 @@ const router = createBrowserRouter([
           { path: 'experiments', element: <RedirectExperiment /> },
           { path: 'experiments/*', element: <RedirectExperiment /> },
           { path: 'routers/experiments', element: <ExperimentsPage /> },
+          { path: 'routers/experiments/new/clone', element: <ExperimentClonePage /> },
           {
             path: 'routers/experiments/new',
             element: <ExperimentLayout />,
@@ -680,6 +687,7 @@ const router = createBrowserRouter([
               { path: 'metrics', element: <ExperimentMetricsTab /> },
               { path: 'token', element: <ExperimentTokenTab /> },
               { path: 'token/new', element: <ExperimentTokenCreatePage /> },
+              { path: 'token/:tokenId', element: <ExperimentTokenEditPage /> },
             ],
           },
           { path: 'connect', element: <ConnectPage /> },
@@ -750,6 +758,9 @@ const router = createBrowserRouter([
           { path: 'spend-groups', element: <SpendGroupsPage /> },
           { path: 'spend-groups/new', element: <SpendGroupFormPage /> },
           { path: 'spend-groups/:id', element: <SpendGroupFormPage /> },
+          { path: 'spend-limits', element: <SpendLimitsPage /> },
+          { path: 'spend-limits/new', element: <SpendLimitFormPage /> },
+          { path: 'spend-limits/:id', element: <SpendLimitFormPage /> },
           { path: 'usage', element: <UsagePage /> },
           // Timeline is a tab of Usage (ROUT-778); keep the old path landing there.
           { path: 'timeline', element: <Navigate to="/dashboard/usage" replace /> },
@@ -779,6 +790,8 @@ const router = createBrowserRouter([
               { path: 'mcp-servers/new', element: <Navigate to="/dashboard/mcp/servers/new" replace /> },
               { path: 'mcp-servers/:id', element: <McpLegacyServerRedirect /> },
               { path: 'catalog', element: <SettingsCatalogTab /> },
+              { path: 'transfer', element: <ConfigTransferTab /> },
+              { path: 'transfer/import', element: <ConfigImportPage /> },
               { path: 'users', element: <UsersPage /> },
               { path: 'users/:userId', element: <UserEditPage /> },
               { path: 'roles', element: <RolesPage /> },

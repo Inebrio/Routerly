@@ -251,7 +251,8 @@
         "quota-first": "Sera ya quota-first",
         "decision": "Modeli ya maamuzi",
         "quota-reserve": "Sera ya kuhifadhi kiwango",
-        "inertia": "Sera ya hali ya kudumu"
+        "inertia": "Sera ya hali ya kudumu",
+        "quota-throttle": "Sera ya kupunguza kasi ya kiwango"
       },
       "descriptions": {
         "context": "Weka alama ya modeli kulingana na dirisha la muktadha linalodumu. Gawia 0 kwa modeli ambayo dirisha la muktadha ni ndogo kuliko urefu wa onyo uliotarajiwa, kuzuia hitilafu za kughairi.",
@@ -269,7 +270,8 @@
         "quota-first": "Hupendelea modeli ambazo muunganisho wake bado una kiwango cha bure. Kikiisha, modeli hupata alama ya msingi au hujaribiwa kama chaguo la mwisho tu.",
         "decision": "Modeli ya maamuzi hutathmini ombi. Katika hali ya $t(common.routingPolicies.settings.modeModels) hukadiria kila mteule; katika hali ya $t(common.routingPolicies.settings.modeIntents) hutambua kategoria na kuondoa wateule walio nje yake. Ikiwa haina uhakika au haijibu, sera haifanyi kazi.",
         "quota-reserve": "Huhifadhi sehemu ya mwisho ya quota ya mtoa huduma kwa ajili ya router za kipaumbele. Chini ya hifadhi, router nyingine hujaribu kwanza modeli za pay-per-use na baada ya hapo tu modeli inayotegemea quota; modeli haiondolewi kamwe na hakuna ombi linalozuiwa.",
-        "inertia": "Huweka mazungumzo kwenye modeli ambayo bado ina muktadha wake kwenye akiba ya maelekezo. Hali mbili: usibadilishe modeli kamwe wakati wa mazungumzo, au badilisha tu wakati akiba inayotarajiwa ya modeli nyingine inapozidi gharama ya kuandika upya muktadha. Bila akiba halali haifanyi chochote."
+        "inertia": "Huweka mazungumzo kwenye modeli ambayo bado ina muktadha wake kwenye akiba ya maelekezo. Hali mbili: usibadilishe modeli kamwe wakati wa mazungumzo, au badilisha tu wakati akiba inayotarajiwa ya modeli nyingine inapozidi gharama ya kuandika upya muktadha. Bila akiba halali haifanyi chochote.",
+        "quota-throttle": "Hupunguza kasi ya matumizi ya kiwango cha mtoa huduma matumizi au kasi yake inapokaribia kikomo: sehemu tu ya maombi hutumia modeli kwanza, mengine huijaribu mwisho. Modeli haiondolewi kamwe na hakuna ombi linalozuiwa."
       },
       "selectModel": "Chagua modeli",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho.",
           "savings": "Modeli inashikiliwa kwa muda gani baada ya pigo la mwisho."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Dirisha za kikao, siku (%)",
+        "nightCap": "Dirisha za kikao, usiku (%)",
+        "weekendCap": "Dirisha za kikao, wikendi (%)",
+        "weeklyCap": "Dirisha za wiki na za muda mrefu (%)",
+        "capsHint": "Sehemu ya juu ya dirisha ambayo matumizi yanaweza kufikia. 100 ina maana hakuna mipaka. Usiku na wikendi vinaendelea kuwa 100 hadi upunguze.",
+        "summary": "Inapunguza mwendo kuanzia {{soft}}% ya mipaka na kusitishwa hadi {{hard}}%.",
+        "summaryRate": "Inapunguza mwendo kuanzia {{soft}}% ya mipaka, au pale mwendo unapozidi ule wa kuendelea (mwendo unaofikia cap hasa pale reset), na kusimama kwa {{hard}}%.",
+        "soft": "Anza kupunguza mwendo (sehemu ya cap, 0–1)",
+        "hard": "Kusimamisha mwendo wa kupunguza (sehemu ya cap, 0–1)",
+        "rateControl": "Fuata mwendo wa matumizi",
+        "rmax": "Mwendo unaosimamisha maombi (× endelevu)",
+        "rateFloor": "Usisitisha mwendo peke yako wakati kuna nafasi",
+        "floorMargin": "Nafasi inayohesabiwa (pointi chini ya mipaka)",
+        "lookbackSession": "Kipindi cha kupimwa, madirisha ya kikao (masaa)",
+        "lookbackLong": "Kipindi cha kupimwa, madirisha marefu (masaa)",
+        "minSpan": "Mfululizo mfupi wa kupima (masaa)",
+        "holdUp": "Subiri kabla ya kuongezeka tena (sekunde)",
+        "nightStart": "Usiku huanza (saa, 0–23)",
+        "nightEnd": "Usiku unaisha (saa, 0–23)",
+        "timezone": "Eneo la saa",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Aina za madirisha yanayozingatiwa",
+        "kindsPlaceholder": "Kikao, siku, wiki na mwezi",
+        "errors": {
+          "invalid": "Mipangilio ya quota throttle si halali.",
+          "outOfRange": "{{field}} lazima iwe kati ya {{min}} na {{max}}.",
+          "notANumber": "{{field}} lazima iwe nambari.",
+          "notAnInteger": "{{field}} lazima iwe saa kamili.",
+          "notABoolean": "{{field}} lazima iwe on au off.",
+          "softNotBelowHard": "Anza kupunguza mwendo lazima iwe chini ya mwisho wake.",
+          "invalidTimezone": "Eneo la saa hili si sahihi: tumia jina kama UTC.",
+          "unknownKey": "Mipangilio isiojulikana “{{key}}”.",
+          "invalidKind": "Aina ya dirisha hii si halali.",
+          "duplicateKind": "Aina ya dirisha imetajwa mara mbili.",
+          "emptyKinds": "Chagua angalau aina moja ya dirisha.",
+          "notAnObject": "Mipangilio lazima iwe object."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "hakuna muunganisho",
           "no_data": "hakuna data ya kikomo",
           "read_error": "data ya kikomo haikuweza kusomwa",
-          "no_usable_window": "hakuna dirisha la kulinganisha"
+          "no_usable_window": "hakuna dirisha la kulinganisha",
+          "throttled": "imecheleweshwa",
+          "within_pace": "ndani ya mwendo",
+          "stale": "thamani ya quota imeisha",
+          "no_reset": "Muda wa kurejesha haujulikani",
+          "too_early": "Dirisha limefunguka tu",
+          "unknown_length": "Muda wa dirisha haujulikani",
+          "no_limit": "hakuna ukomo uliotangazwa",
+          "inconsistent": "data ya mipaka haiko sawa"
         },
         "score": "Alama",
         "confidence": "Uhakika",
@@ -804,6 +853,7 @@
         "demoted": "alihamishwa mwisho",
         "priority": "Router wa kipaumbele",
         "sourceHeader": "Kichwa cha mtoa huduma",
+        "sourceProvider": "Mtoa huduma",
         "lastResortTitle": "Miundo ya quota mwisho",
         "lastResortBy": "Inatumia quota: {{reason}}",
         "lastResortLabel": "miundo ya quota mwisho",
@@ -998,6 +1048,18 @@
           "no_identity": "Hakuna mazungumzo yaliyotambuliwa: hakuna modeli iliyohifadhiwa.",
           "no_state": "Hakuna zamu ya awali iliyokumbukwa (zamu ya kwanza, zaidi ya saa 1, au historia iliyopunguzwa): hakuna modeli iliyohifadhiwa."
         }
+      },
+      "quotaThrottle": {
+        "share": "Maombi yanaruhusiwa",
+        "used": "Imetumika",
+        "cap": "Kikomo",
+        "level": "Ya kikomo",
+        "pace": "Mwendo",
+        "paceValue": "{{value}}× endelevu",
+        "hoursLeft": "Hadi kurejeshwa",
+        "hours": "{{value}} saa",
+        "held": "inasubiri kupanda",
+        "invalid": "Mipangilio iliyohifadhiwa si halali: chaguo-msingi zimetumika"
       }
     },
     "rankingAlgorithm": {
@@ -1006,7 +1068,7 @@
       "fromProfile": "kutoka kwenye wasifu",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Chaguo-msingi",
           "description": "Madhari ya wastani yaliyozidiwa ya alama za sera, alama bora kwanza.",
           "orchestratorDescription": "Madhari ya wastani yaliyozidiwa ya alama ubora wa sera hupanga routers wagombea."
         },
@@ -1087,7 +1149,9 @@
       "monthly": "Kila mwezi",
       "output-tokens": "Tokeni za kutoa kwa dakika",
       "input-tokens": "Tokeni za kuingiza kwa dakika",
-      "unified-7d": "Kila wiki (siku 7)"
+      "unified-7d": "Kila wiki (siku 7)",
+      "balance": "Salio la kulipia mapema",
+      "balance_cny": "Salio la kulipia mapema (CNY)"
     },
     "responseView": {
       "title": "Jibu lililounganishwa upya",
@@ -2071,7 +2135,131 @@
       "roles": "Majukumu",
       "audit": "Goria la kuchukuza",
       "about": "Kuhusu",
-      "access": "Upatikanaji"
+      "access": "Upatikanaji",
+      "transfer": "Hamisha na uingize"
+    },
+    "transfer": {
+      "noPermission": "Huna ruhusa ya kuhamisha au kuingiza usanidi.",
+      "export": {
+        "title": "Hamisha",
+        "intro": "Pakua usanidi wa mfumo huu kama faili ya kuingiza kwenye mwingine.",
+        "sections": "Nini cha kuhamisha",
+        "noSections": "Jukumu lako haliwezi kusoma sehemu yoyote ya usanidi.",
+        "tokens": "Tokeni za vipanga njia na majaribio",
+        "credentials": "Hati za kuingia za miunganisho",
+        "secretsHint": "Zikiwa zimezimwa, faili haina siri. Zikiwashwa, husimbwa kwa kaulisiri yako.",
+        "passphrase": "Kaulisiri",
+        "passphraseHint": "Angalau herufi {{min}}. Haihifadhiwi: bila hiyo siri haziwezi kuingizwa.",
+        "confirm": "Rudia kaulisiri",
+        "mismatch": "Kaulisiri hizo mbili ni tofauti.",
+        "tooShort": "Tumia angalau herufi {{min}}.",
+        "download": "Pakua faili",
+        "done": "Faili imepakuliwa: {{name}}"
+      },
+      "import": {
+        "title": "Ingiza",
+        "intro": "Pakia faili iliyohamishwa, kagua kitakachobadilika, kisha itumie.",
+        "open": "Ingiza faili"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Ingiza usanidi",
+        "subtitle": "Hakuna kinachoandikwa hadi utumie onyesho la awali.",
+        "file": "Faili ya usanidi",
+        "passphrase": "Kaulisiri ya faili",
+        "ignoreSecrets": "Ingiza bila siri",
+        "noSecretsPermission": "Faili hii ina siri. Jukumu lako haliwezi kuziingiza: sehemu iliyobaki ya faili inaingizwa bila hizo.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Kokotoa onyesho la awali tena",
+        "apply": "$t(common.apply)",
+        "working": "Inashughulikia…",
+        "another": "Ingiza faili nyingine"
+      },
+      "columns": {
+        "item": "Kipengele",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Chaguo",
+        "section": "Sehemu"
+      },
+      "action": {
+        "create": "Kitaundwa",
+        "update": "Tofauti",
+        "unchanged": "Hakijabadilika",
+        "conflict": "Mgongano"
+      },
+      "choice": {
+        "keep": "Baki na cha sasa",
+        "replace": "Badilisha",
+        "label": "Chaguo kwa {{name}}",
+        "all": "Kwa vipengele vyote tofauti"
+      },
+      "detail": {
+        "tokensAdd": "Tokeni za kuongeza: {{count}}",
+        "tokensSkipped": "Tokeni zilizoachwa kwa kuwa tayari zinatumika: {{count}}",
+        "credentials": "Hati za kuingia ni tofauti (thamani hazionyeshwi)",
+        "credentialsRequired": "Imeundwa ikiwa imezimwa: ongeza hati za kuingia, kisha iwashe.",
+        "notImportable": "Hazijaingizwa: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Ingizo katika faili si sahihi: {{fields}}",
+        "not_in_scope": "Kipanga njia hiki si miongoni mwa ulivyopewa.",
+        "reference_missing": "Kinatumia vipengele visivyo kwenye faili wala kwenye mfumo huu: {{items}}",
+        "reference_blocked": "Kinatumia vipengele vya faili visivyoweza kuingizwa: {{items}}",
+        "name_exists": "Kipengele kingine tayari kinatumia thamani hiyo: {{fields}}",
+        "router_in_other_group": "Tayari kiko katika kikundi kingine cha matumizi: {{items}}"
+      },
+      "reason": {
+        "invalid": "Si sahihi",
+        "not_in_scope": "Hujapewa",
+        "reference_missing": "Rejeleo linakosekana",
+        "name_exists": "Jina tayari linatumika",
+        "router_in_other_group": "Kipanga njia katika kikundi kingine",
+        "update_needs_replace": "Kimeachwa kilivyo",
+        "not_selected": "Kimeachwa nje"
+      },
+      "state": {
+        "invalidFile": "Hii si faili ya usanidi ya Routerly.",
+        "unsupported": "Faili hii inatumia muundo ambao mfumo huu hauusomi.",
+        "tooLarge": "Faili ni kubwa kuliko MB {{size}}.",
+        "badPassphrase": "Kaulisiri si sahihi, au faili ilibadilishwa baada ya kuhamishwa.",
+        "busy": "Uhamishaji au uingizaji mwingine unaendelea. Jaribu tena baada ya muda mfupi.",
+        "forbidden": "Jukumu lako haliwezi kusoma sehemu hizi za usanidi: {{sections}}",
+        "broken": "Faili imeharibika: {{fields}}",
+        "noDifference": "Mfumo huu tayari unalingana na faili: hakuna cha kutumia.",
+        "nothingToApply": "Hakuna cha kutumia: chagua $t(settings.transfer.choice.replace) kwa kipengele tofauti, au tatua migongano.",
+        "stale": "Usanidi ulibadilika baada ya onyesho la awali. Ukokotoe tena kabla ya kutumia.",
+        "backupFailed": "Nakala ya usalama ya usanidi haikuweza kuandikwa. Hakuna kilichoingizwa.",
+        "credentialUnreadable": "Hati ya kuingia ya muunganisho {{id}} haiwezi kusomwa kwenye mfumo huu. Iingize tena, au hamisha bila hati za kuingia."
+      },
+      "result": {
+        "success": "Uingizaji umekamilika",
+        "rolled_back": "Uingizaji umeshindwa: kila kilichoandikwa kimetenguliwa.",
+        "partial": "Uingizaji umeshindwa: baadhi ya mabadiliko hayakuweza kutenguliwa.",
+        "failedAt": "Ulisimama kwenye {{name}} (hatua {{step}}, hali {{status}})",
+        "applied": "Vilivyotumika ({{count}})",
+        "created": "Kimeundwa",
+        "replaced": "Kimebadilishwa",
+        "notCleared": "Vimeachwa kama awali, sasisho haliwezi kuvifuta: {{fields}}",
+        "skipped": "Vilivyorukwa ({{count}})",
+        "unchanged": "Vipengele visivyobadilika: {{count}}",
+        "tokensSkipped": "Tokeni zilizoachwa ({{count}})",
+        "rolledBack": "Vilivyotenguliwa ({{count}})",
+        "notRolledBack": "Visivyotenguliwa ({{count}})",
+        "undo": {
+          "changed_since_import": "Kilibadilishwa na mtu mwingine wakati huo",
+          "delete_failed": "Hakikuweza kuondolewa",
+          "restore_failed": "Hakikuweza kurejeshwa"
+        },
+        "backups": "Nakala za usalama kwenye seva"
+      }
     }
   },
   "routers": {
@@ -2426,7 +2614,8 @@
         "single": "Modeli zote za kipanga njia hiki ziko kwenye usajili mmoja wa {{provider}}. Ukiisha, hakuna kitakachobaki kujibu.",
         "models": "Modeli",
         "suggested": "Akiba unayoweza kuongeza kwa mtoa huduma mwingine",
-        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu."
+        "profile": "Sera inatoka kwenye wasifu uliokabidhiwa: ibadilishe kwenye wasifu.",
+        "throttleLastResort": "Throttle ya mipaka iko, lakini router hii inaweka mipaka ya modeli mwisho, kwa hivyo sera haibadilishi chochote hapa. Zima “{{switch}}” ili kupunguza mwendo taratibu."
       }
     },
     "optimizer": {
@@ -2778,9 +2967,9 @@
       "privacy": "Faragha: maandishi ya jibu (yaliyosafishwa tayari na kanuni za PII) huenda kwa modeli ya uandishi upya. Kwa modeli ya mbali, yanatoka kwenye miundombinu yako. Angalia masharti ya matumizi ya mtoa huduma na wajibu wako wa uwazi (EU AI Act) kabla ya kuchapisha maandishi yaliyoandikwa upya.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Nyepesi",
+        "medium": "Wastani",
+        "strong": "Nzito"
       },
       "timeout": "Muda wa kusubiri (ms)",
       "maxInput": "Jibu refu zaidi la kuandika upya (herufi)",
@@ -3336,7 +3525,11 @@
         "globalScope": "Inashirikiwa na router zote (kikomo cha mtoa huduma)",
         "global": "router zote",
         "providerWindow": "Dirisha la mtoa huduma (data halisi)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Thamani ya kikomo ni salio la chini kwa USD linalopaswa kubaki kwenye akaunti.",
+        "providerMaxPercent": "Kikomo cha juu (% ya dirisha)",
+        "providerMaxPercentHint": "Modeli husimama kwenye sehemu hii ya kikomo. Tupu inamaanisha 100.",
+        "providerMaxPercentInvalid": "Kikomo cha juu lazima kiwe kati ya 1 na 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (usambaji wa Pro/Max)",
@@ -3602,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Kila kitu kinanakiliwa: maelezo, mzunguko, vibadala (vipanga njia na uzito), jaji na sampuli za chini kabisa. Hakinakiliwi: tokeni zilizopo, alama za jaji na matokeo. Nakala hupata tokeni mpya inayoonyeshwa mara moja tu.",
+      "goToExperiment": "Nenda kwenye jaribio"
+    },
     "list": {
       "title": "Majaribio",
       "subtitle": "Njia ya A/B jaribu njia dhidi ya kila mmoja",
@@ -3748,12 +3945,14 @@
       "errors": {
         "createFailed": "Kushindwa kutengeneza ishara",
         "revokeFailed": "Kushindwa kutengeneza upya ishara",
-        "copyFailed": "Kunakili kushindwa: chagua na kunakili ishara kwa mikono."
+        "copyFailed": "Kunakili kushindwa: chagua na kunakili ishara kwa mikono.",
+        "updateFailed": "Imeshindwa kusasisha tokeni"
       },
       "columns": {
         "created": "Kutengenezwa",
         "lastUsed": "Iliyotumika mwisho"
-      }
+      },
+      "editTitle": "Hariri tokeni"
     },
     "tokenCreate": {
       "backToTokens": "Kurudi kwenye ishara",
@@ -3761,6 +3960,10 @@
       "subtitle": "Ishara kamili inaonyeshwa mara moja baada ya kutengeneza — kutengeneza kwa usalama.",
       "createButton": "Tengeneza ishara",
       "done": "Kumaalizia"
+    },
+    "tokenEdit": {
+      "title": "Hariri tokeni",
+      "subtitle": "Chagua nani anatumia tokeni hii. Vikomo vya mtumiaji vinahesabu miito iliyofanywa nayo."
     }
   },
   "overview": {
@@ -3994,6 +4197,27 @@
         "next-best": "Mfano bora unaofuata",
         "retry-after-cooldown": "Jaribu tena baada ya kuweka baridi",
         "abort": "Simama"
+      },
+      "configMode": {
+        "tier": "Kiwango pekee",
+        "values": "Thamani zinazopendekezwa na modeli"
+      },
+      "clientValue": {
+        "keep": "Hifadhi thamani iliyotumwa na mteja"
+      },
+      "target": {
+        "both": "Ombi na jibu"
+      },
+      "rotation": {
+        "sticky": "Isiyobadilika kwa kila kipindi",
+        "weighted": "Nasibu kwa uzito",
+        "round-robin": "Kwa zamu"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Mazungumzo",
+        "client": "Mteja"
       }
     },
     "fields": {
@@ -4088,7 +4312,216 @@
         "action": "Kitendo",
         "pattern": "Mfumo",
         "entities": "Vitu",
-        "policiesEnabled": "Sera zimewashwa"
+        "policiesEnabled": "Sera zimewashwa",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "Viboreshaji",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Ukali",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Jina la mtoa huduma",
+        "headerMaxAgeSec": "Muda wa uhalali wa vichwa (sekunde)",
+        "declaredAt": "Ilitangazwa tarehe",
+        "ttlSec": "Uhalali (sekunde)",
+        "pricingSchedule": "Bei kulingana na saa",
+        "days": "Siku",
+        "timezone": "Ukanda wa saa",
+        "windowType": "Aina ya dirisha",
+        "rollingAmount": "Urefu wa dirisha linalosogea",
+        "rollingUnit": "Kipimo cha dirisha linalosogea",
+        "functionCalling": "Kuita vitendakazi",
+        "thinkingLevel": "Kiwango cha kufikiri",
+        "fieldOverrides": "Sehemu zilizobadilishwa kwa mkono",
+        "catalogDefaults": "Thamani za katalogi",
+        "stripParams": "Vigezo vilivyoondolewa",
+        "capabilitySources": "Chanzo cha uwezo",
+        "routerIds": "Vipanga njia katika kikundi",
+        "clientValues": "Thamani za mteja",
+        "tiers": "Viwango vya ugumu",
+        "baseId": "Wasifu msingi",
+        "threshold": "Kizingiti",
+        "examples": "Mifano",
+        "block": "Zuia",
+        "log": "Andika kwenye kumbukumbu",
+        "blockMessage": "Ujumbe wa kuzuia",
+        "useJudgeResponse": "Tumia jibu la mwamuzi",
+        "slug": "Jina katika anwani",
+        "backend": "Injini",
+        "targetPercent": "Lengo (%)",
+        "maxInputChars": "Herufi nyingi zaidi za ingizo",
+        "maxOutputChars": "Herufi nyingi zaidi za matokeo",
+        "summaryFallbackModelIds": "Miundo ya akiba ya muhtasari",
+        "streamBufferTimeoutMs": "Muda wa mwisho wa bafa ya mtiririko",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Muda kati ya usomaji (sekunde)",
+        "historyHours": "Sampuli zinazohifadhiwa (saa)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Maudhui",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5799,7 +6232,9 @@
           "watch": "Angalia matumizi hapa na fungua <usageLink>Matumizi</usageLink> ili kuona maombi; rekodi ya ombi lililokataliwa inaonyesha kundi lililozuia hilo."
         }
       },
-      "emptyAction": "Unda kundi la kwanza"
+      "emptyAction": "Unda kundi la kwanza",
+      "deleteOrphans": "{{count}} limiti ya matumizi inayoitwa imebaki bila matumizi mpaka uiondoe.",
+      "deleteOrphans_other": "{{count}} limiti za matumizi zinazoitwa zimebaki bila matumizi mpaka uziondoe."
     },
     "form": {
       "newTitle": "Kundi jipya la matumizi",
@@ -6089,5 +6524,88 @@
       "token_taken": "Thamani hii tayari inatumika. Chagua nyingine.",
       "validation_failed": "Thamani si sahihi. Ikague kisha ujaribu tena."
     }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Vikundi",
+      "limits": "Mipaka"
+    },
+    "list": {
+      "subtitle": "Kila kikomo cha matumizi na maombi: watumiaji, mifano na vikundi vya matumizi",
+      "noPermission": "Huna ruhusa ya kuona mipaka ya matumizi.",
+      "count": "Kikomo cha {{count}}",
+      "count_other": "Mipaka ya {{count}}",
+      "newLimit": "Kikomo kipya",
+      "empty": "Hakuna mipaka bado. Tengeneza moja ili kuweka kikomo cha matumizi ya mtumiaji au mfano.",
+      "noMatch": "Hakuna kikomo kinacholingana na vichujio hivi.",
+      "filterUser": "Chuja kwa mtumiaji",
+      "filterModel": "Chuja kwa mfano",
+      "columns": {
+        "target": "Lengo",
+        "origin": "Chanzo",
+        "limits": "Mipaka"
+      },
+      "deleted": "imefutwa",
+      "deleteConfirm": "Futa kikomo kwenye {{target}}? Kiacha kutumika."
+    },
+    "origin": {
+      "limit": "Kikomo cha matumizi",
+      "group": "Kikomo cha kikundi",
+      "model": "Kikomo cha mfano, routers zote"
+    },
+    "target": {
+      "user": "Mtumiaji: {{name}}",
+      "userUnknown": "Mtumiaji aliyefutwa",
+      "model": "Mfano: {{name}}",
+      "modelUnknown": "Mfano uliofutwa",
+      "group": "Kikundi: {{name}}",
+      "groupUnknown": "Kikundi kilichofutwa"
+    },
+    "form": {
+      "newTitle": "Kikomo kipya cha matumizi",
+      "editTitle": "Hariri kikomo cha matumizi",
+      "back": "Rudi kwenye mipaka ya matumizi",
+      "user": "Mtumiaji",
+      "userNone": "Mtumiaji wowote",
+      "userHint": "Inahesabu maombi yaliyofanywa kwa kutumia tokens zilizotolewa kwa mtumiaji huyu.",
+      "model": "Mfano",
+      "modelNone": "Mifano yote",
+      "limits": "Mipaka",
+      "limitsRequired": "Ongeza angalau kikomo kimoja.",
+      "group": "Kikundi cha matumizi",
+      "groupNone": "Routers zote",
+      "groupHint": "Inahesabu maombi pekee ya routers za kikundi hiki.",
+      "passthrough": "Mipaka haitumiki kwenye routers za passthrough.",
+      "needsPermission": "Kuchagua hiki kunahitaji ruhusa ya {{permission}}.",
+      "notFound": "Limiti ya matumizi haijapatikana. Inaweza kuwa imefutwa.",
+      "noManage": "Huna ruhusa ya kuunda limiti za matumizi."
+    },
+    "errors": {
+      "loadFailed": "Imeshindwa kupakia limiti za matumizi",
+      "saveFailed": "Imeshindwa kuhifadhi limiti ya matumizi",
+      "deleteFailed": "Imeshindwa kufuta limiti ya matumizi",
+      "duplicate": "Limiti kwa mtumiaji, modeli, na kikundi hiki tayari ipo.",
+      "scope": {
+        "none": "Chagua mtumiaji, au modeli pamoja na kikundi cha matumizi.",
+        "model": "Limiti ya modeli pekee imewekwa kwenye ukurasa wa modeli. Chagua mtumiaji au kikundi cha matumizi pia.",
+        "group": "Limiti ya kikundi pekee imewekwa kwenye ukurasa wa kikundi. Chagua mtumiaji au modeli pia."
+      },
+      "userGone": "Mtumiaji huyo haupo tena.",
+      "modelGone": "Modeli hiyo haipo tena.",
+      "groupGone": "Kikundi cha matumizi hicho hakipo tena."
+    },
+    "linked": {
+      "title": "Vikomo vya matumizi ya fedha",
+      "userDesc": "Vikomo vya matumizi ya fedha na maombi ya mtumiaji huyu, kwenye vipanga njia vyote, pamoja na kilichotumika hadi sasa.",
+      "modelDesc": "Vikomo vya modeli hii kwa mtumiaji mmoja, kwenye vipanga njia vyote, pamoja na kilichotumika hadi sasa.",
+      "empty": "Bado hakuna vikomo.",
+      "edit": "Hariri vikomo"
+    }
+  },
+  "tokenUser": {
+    "label": "Mtumiaji",
+    "none": "Hakuna mtumiaji",
+    "hint": "Nani anatumia tokeni hii; vikomo vya mtumiaji vinatumika kwenye vipanga njia vyote.",
+    "loadFailed": "Imeshindwa kupakia watumiaji"
   }
 }

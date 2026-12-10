@@ -1984,7 +1984,7 @@ describe('POST /api/routers — orchestrator kind (RTR-02)', () => {
     expect(res.statusCode).toBe(201)
   })
 
-  it.each(['context', 'capability', 'llm', 'semantic-intent', 'model-preference'] as const)(
+  it.each(['context', 'capability', 'llm', 'semantic-intent', 'model-preference', 'quota-throttle'] as const)(
     'returns 400 when an orchestrator is created with the model-attribute policy type %s (AC7)',
     async (type) => {
       setupAdminAuth()
@@ -5246,6 +5246,24 @@ describe('PUT /api/models/:id', () => {
     expect(res.statusCode).toBe(200)
     const saved = (mockWriteConfig.mock.calls.find((c) => c[0] === 'instances')?.[1] as any[])?.find((i) => i.id === 'gpt4')
     expect(saved.fieldOverrides).toEqual({ inputPerMillion: true })
+  })
+
+  it('PUT stores providerMaxPercent with its provider window (ROUT-1378)', async () => {
+    setupAdminAuth()
+    const instance = { id: 'gpt4', connectionId: 'conn-for-gpt4', upstreamModelId: 'gpt4', cost: { inputPerMillion: 5, outputPerMillion: 15 }, contextWindow: 1000 }
+    const connection = { id: 'conn-for-gpt4', providerId: 'openai', label: 'GPT-4', credentials: { apiKey: 'enc' }, endpoint: 'https://api.openai.com/v1', enabled: true }
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : t === 'instances' ? [instance] : t === 'connections' ? [connection] : []))
+    mockWriteConfig.mockResolvedValue(undefined)
+    const limits = [{ metric: 'calls', windowType: 'period', period: 'weekly', value: 100, providerWindow: 'unified-7d', providerMaxPercent: 90 }]
+    const app = await buildApp()
+    const res = await app.inject({
+      method: 'PUT', url: '/api/models/gpt4',
+      headers: { ...adminAuthHeaders(), 'content-type': 'application/json' },
+      payload: JSON.stringify({ limits }),
+    })
+    await app.close()
+    expect(res.statusCode).toBe(200)
+    expect((mockWriteConfig.mock.calls.find((c) => c[0] === 'instances')?.[1] as any[])[0].limits).toEqual(limits)
   })
 
   it('partial body merges: keeps stored cost, limits, connection (ROUT-257 AC1)', async () => {
@@ -15839,6 +15857,35 @@ describe('Optimizers API', () => {
     expect(post.json().fields[0].path).toBe('policies[0].config.minElapsed')
   })
 
+  it('PUT and POST /api/routers validate the quota-throttle config (ROUT-1374): 400 with the field path, 200 when valid and saved as sent, 403 without router:write', async () => {
+    authAs(adminUser)
+    mockWriteConfig.mockResolvedValue(undefined)
+    const app = await buildApp()
+    const headers = { ...adminAuthHeaders(), 'content-type': 'application/json' }
+    const body = (config: unknown, type = 'quota-throttle') => JSON.stringify({ name: 'Test', models: [], policies: [{ type, enabled: true, ...(config === undefined ? {} : { config }) }] })
+    const put = (config: unknown) => app.inject({ method: 'PUT', url: '/api/routers/p1', headers, payload: body(config) })
+    for (const [config, path] of [[{ dayCap: 101 }, 'dayCap'], [{ soft: 0.96 }, 'soft'], [{ kinds: ['x'] }, 'kinds[0]'], [{ cap: 80 }, 'cap']] as const) {
+      const res = await put(config)
+      expect(res.statusCode).toBe(400)
+      expect(res.json()).toMatchObject({ error: 'validation_failed', fields: [{ path: `policies[0].config.${path}` }] })
+    }
+    const config = { dayCap: 80, weeklyCap: 90 }
+    const ok = await put(config)
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json().policies[0].config).toEqual(config)
+    expect((await put(undefined)).statusCode).toBe(200)
+    const post = await app.inject({ method: 'POST', url: '/api/routers', headers, payload: body({ nightEnd: 24 }) })
+    expect(post.statusCode).toBe(400)
+    expect(post.json().fields[0].path).toBe('policies[0].config.nightEnd')
+    mockWriteConfig.mockClear()
+    mockVerifyToken.mockReturnValue({ sub: 'viewer-id' } as any)
+    mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [{ id: 'viewer-id', email: 'v@example.com', passwordHash: 'h', roleId: 'viewer', routerIds: [] }] : []))
+    const denied = await put(config)
+    await app.close()
+    expect(denied.statusCode).toBe(403)
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+  })
+
   it('PUT /api/routers validates the inertia config (ROUT-1201): 200 valid, 400 with the field path, 403 without router:write', async () => {
     authAs(adminUser)
     mockWriteConfig.mockResolvedValue(undefined)
@@ -17029,6 +17076,9 @@ describe('model session/period limits (ROUT-683)', () => {
     [{ metric: 'provider_units', windowType: 'period', period: 'monthly', unitsPerCall: 0, value: 300 }, /unitsPerCall must be greater than 0/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'Bad Key!' }, /providerWindow must be/],
     [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, scope: 'everywhere' }, /limits\[0\]\[scope\]/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerMaxPercent: 90 }, /providerMaxPercent requires a providerWindow/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h', providerMaxPercent: 0 }, /limits\[0\]\[providerMaxPercent\]/],
+    [{ metric: 'calls', windowType: 'session', sessionHours: 5, value: 10, providerWindow: 'unified-5h', providerMaxPercent: 101 }, /limits\[0\]\[providerMaxPercent\]/],
   ])('POST /api/models rejects invalid limit %j with a clear message', async (limit, msg) => {
     setupAdminAuth()
     mockReadConfig.mockImplementation(async (t: string) => (t === 'users' ? [adminUser] : []))

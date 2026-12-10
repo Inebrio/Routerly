@@ -251,7 +251,8 @@
         "quota-first": "Politica quota-first",
         "decision": "Model de decizie",
         "quota-reserve": "Politică de rezervă a cotei",
-        "inertia": "Politica de inerție"
+        "inertia": "Politica de inerție",
+        "quota-throttle": "Politică de încetinire a cotei"
       },
       "descriptions": {
         "context": "Notează modelele pe baza ferestrei de context disponibile. Atribuie 0 modelelor a căror fereastră de context este mai mică decât lungimea estimată a cererii, prevenind erorile de trunchiere.",
@@ -269,7 +270,8 @@
         "quota-first": "Preferă modelele a căror conexiune mai are cotă gratuită. La epuizare, modelul primește scorul de bază sau este încercat doar ca ultimă soluție.",
         "decision": "Un model de decizie judecă cererea. În modul $t(common.routingPolicies.settings.modeModels) punctează fiecare candidat; în modul $t(common.routingPolicies.settings.modeIntents) recunoaște categoria și exclude candidații din afara ei. Dacă nu este sigur sau nu răspunde, politica nu acționează.",
         "quota-reserve": "Rezervă ultima parte a cotei furnizorului pentru routerele prioritare. Sub pragul rezervei, celelalte routere încearcă mai întâi modelele pay-per-use și abia apoi modelul bazat pe cotă; modelul nu este niciodată exclus și nicio cerere nu este blocată.",
-        "inertia": "Menține o conversație pe modelul care are încă contextul în cache-ul de prompturi. Două moduri: nu schimba niciodată modelul în timpul conversației sau schimbă doar când economia așteptată a altui model depășește costul rescrierii contextului. Fără un cache valid nu face nimic."
+        "inertia": "Menține o conversație pe modelul care are încă contextul în cache-ul de prompturi. Două moduri: nu schimba niciodată modelul în timpul conversației sau schimbă doar când economia așteptată a altui model depășește costul rescrierii contextului. Fără un cache valid nu face nimic.",
+        "quota-throttle": "Încetinește folosirea cotei furnizorului când consumul sau ritmul se apropie de plafon: doar o parte dintre cereri folosesc modelul primele, celelalte îl încearcă ultimele. Modelul nu este niciodată exclus și nicio cerere nu este blocată."
       },
       "selectModel": "Selectează model",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Cât timp se păstrează modelul după ultimul apel.",
           "savings": "Cât timp se păstrează modelul după ultimul apel."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Ferestre de sesiune, ziua (%)",
+        "nightCap": "Ferestre de sesiune, noaptea (%)",
+        "weekendCap": "Ferestre de sesiune, weekend (%)",
+        "weeklyCap": "Ferestre săptămânale și mai lungi (%)",
+        "capsHint": "Cea mai mare pondere a unei ferestre pe care o poate atinge utilizarea. 100 înseamnă fără limită. Noaptea și weekendul rămân la 100 până le reduceți.",
+        "summary": "Încetinește din {{soft}}% din plafon și se oprește la {{hard}}%.",
+        "summaryRate": "Încetinește din {{soft}}% din plafon, sau când ritmul depășește pragul sustenabil (ritmul care atinge plafonul exact la resetare), și se oprește la {{hard}}%.",
+        "soft": "Începutul încetinirii (procent din plafon, 0–1)",
+        "hard": "Sfârșitul încetinirii (procent din plafon, 0–1)",
+        "rateControl": "Urmează ritmul de utilizare",
+        "rmax": "Ritmul care oprește cererile (× sustenabil)",
+        "rateFloor": "Niciodată nu opri doar pe baza ritmului atât timp cât există spațiu",
+        "floorMargin": "Spațiul care contează (puncte sub plafon)",
+        "lookbackSession": "Perioadă de măsurare, ferestre de sesiune (ore)",
+        "lookbackLong": "Perioadă de măsurare, ferestre mai mari (ore)",
+        "minSpan": "Cel mai scurt interval pentru măsurare (ore)",
+        "holdUp": "Așteaptă înainte de a crește din nou (secunde)",
+        "nightStart": "Noaptea începe (oră, 0–23)",
+        "nightEnd": "Noaptea se sfârșește (oră, 0–23)",
+        "timezone": "Fus orar",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Ferestre luate în considerare",
+        "kindsPlaceholder": "Sesiune, zi, săptămână și lună",
+        "errors": {
+          "invalid": "Setările de limitare a cotei nu sunt valide.",
+          "outOfRange": "{{field}} trebuie să fie între {{min}} și {{max}}.",
+          "notANumber": "{{field}} trebuie să fie un număr.",
+          "notAnInteger": "{{field}} trebuie să fie o oră întreagă.",
+          "notABoolean": "{{field}} trebuie să fie pornit sau oprit.",
+          "softNotBelowHard": "Începutul încetinirii trebuie să fie mai mic decât sfârșitul acesteia.",
+          "invalidTimezone": "Acest fus orar nu este valid: folosiți un nume precum UTC.",
+          "unknownKey": "Setare necunoscută “{{key}}”.",
+          "invalidKind": "Acest tip de fereastră nu este valid.",
+          "duplicateKind": "Un tip de fereastră este menționat de două ori.",
+          "emptyKinds": "Alegeți cel puțin un tip de fereastră.",
+          "notAnObject": "Setările trebuie să fie un obiect."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "fără conexiune",
           "no_data": "fără date despre cotă",
           "read_error": "cota nu a putut fi citită",
-          "no_usable_window": "nicio fereastră pentru comparare"
+          "no_usable_window": "nicio fereastră pentru comparare",
+          "throttled": "încetinit",
+          "within_pace": "în ritm",
+          "stale": "valoarea cotei a expirat.",
+          "no_reset": "timpul de resetare necunoscut.",
+          "too_early": "fereastra tocmai s-a deschis",
+          "unknown_length": "Lungimea ferestrei necunoscută",
+          "no_limit": "fără limită declarată",
+          "inconsistent": "datele de cotă sunt incoerente"
         },
         "score": "Scor",
         "confidence": "Încredere",
@@ -804,6 +853,7 @@
         "demoted": "mutat pe ultimul loc",
         "priority": "Router cu prioritate",
         "sourceHeader": "Antet furnizorului",
+        "sourceProvider": "Furnizor",
         "lastResortTitle": "Modele cu cotă la final",
         "lastResortBy": "Consumă o cotă: {{reason}}",
         "lastResortLabel": "modele cu cotă la final",
@@ -998,6 +1048,18 @@
           "no_identity": "Nicio conversație nu a putut fi recunoscută: niciun model nu este păstrat.",
           "no_state": "Nu se reține nicio interacțiune anterioară (prima interacțiune, peste 1 oră sau istoric comprimat): niciun model nu este păstrat."
         }
+      },
+      "quotaThrottle": {
+        "share": "Cereri permise",
+        "used": "Utilizate",
+        "cap": "Limită",
+        "level": "Din limită",
+        "pace": "Ritm",
+        "paceValue": "{{value}}× sustenabil",
+        "hoursLeft": "Până la resetare",
+        "hours": "{{value}} h",
+        "held": "așteaptă să crească",
+        "invalid": "setările salvate nu sunt valide: s-au folosit valorile implicite"
       }
     },
     "rankingAlgorithm": {
@@ -1006,7 +1068,7 @@
       "fromProfile": "din profil",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Implicit",
           "description": "Media ponderată a scorurilor politicii, cel mai bun scor primul.",
           "orchestratorDescription": "Media ponderată a scorurilor de calitate a politicii ordonează routerele candidate."
         },
@@ -1087,7 +1149,9 @@
       "monthly": "Lunar",
       "output-tokens": "Tokenuri de ieșire pe minut",
       "input-tokens": "Tokenuri de intrare pe minut",
-      "unified-7d": "Săptămânal (7 zile)"
+      "unified-7d": "Săptămânal (7 zile)",
+      "balance": "Sold preplătit",
+      "balance_cny": "Sold preplătit (CNY)"
     },
     "responseView": {
       "title": "Răspuns recompus",
@@ -2072,7 +2136,131 @@
       "roles": "Roluri",
       "audit": "Jurnal audit",
       "about": "Despre",
-      "access": "Acces"
+      "access": "Acces",
+      "transfer": "Export și import"
+    },
+    "transfer": {
+      "noPermission": "Nu aveți permisiunea de a exporta sau importa configurația.",
+      "export": {
+        "title": "Exportă",
+        "intro": "Descărcați configurația acestei instanțe într-un fișier de importat pe alta.",
+        "sections": "Ce se exportă",
+        "noSections": "Rolul dvs. nu poate citi nicio parte a configurației.",
+        "tokens": "Tokenurile routerelor și experimentelor",
+        "credentials": "Datele de autentificare ale conexiunilor",
+        "secretsHint": "Dezactivate, fișierul nu conține secrete. Activate, sunt criptate cu fraza dvs. de acces.",
+        "passphrase": "Frază de acces",
+        "passphraseHint": "Cel puțin {{min}} caractere. Nu este stocată: fără ea secretele nu pot fi importate.",
+        "confirm": "Repetați fraza de acces",
+        "mismatch": "Cele două fraze de acces sunt diferite.",
+        "tooShort": "Folosiți cel puțin {{min}} caractere.",
+        "download": "Descarcă fișierul",
+        "done": "Fișier descărcat: {{name}}"
+      },
+      "import": {
+        "title": "Importă",
+        "intro": "Încărcați un fișier exportat, verificați ce s-ar schimba, apoi aplicați-l.",
+        "open": "Importă un fișier"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Import de configurație",
+        "subtitle": "Nu se scrie nimic până nu aplicați previzualizarea.",
+        "file": "Fișier de configurație",
+        "passphrase": "Fraza de acces a fișierului",
+        "ignoreSecrets": "Importă fără secrete",
+        "noSecretsPermission": "Acest fișier conține secrete. Rolul dvs. nu le poate importa: restul fișierului se importă fără ele.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Recalculează previzualizarea",
+        "apply": "$t(common.apply)",
+        "working": "Se procesează…",
+        "another": "Importă alt fișier"
+      },
+      "columns": {
+        "item": "Element",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Alegere",
+        "section": "Secțiune"
+      },
+      "action": {
+        "create": "De creat",
+        "update": "Diferit",
+        "unchanged": "Neschimbat",
+        "conflict": "Conflict"
+      },
+      "choice": {
+        "keep": "Păstrează actualul",
+        "replace": "Înlocuiește",
+        "label": "Alegere pentru {{name}}",
+        "all": "Pentru toate elementele diferite"
+      },
+      "detail": {
+        "tokensAdd": "Tokenuri de adăugat: {{count}}",
+        "tokensSkipped": "Tokenuri omise pentru că sunt deja folosite: {{count}}",
+        "credentials": "Datele de autentificare diferă (valorile nu sunt afișate)",
+        "credentialsRequired": "Creată dezactivată: adăugați datele de autentificare, apoi activați-o.",
+        "notImportable": "Nu se importă: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "Intrarea din fișier nu este validă: {{fields}}",
+        "not_in_scope": "Acest router nu se află printre cele atribuite dvs.",
+        "reference_missing": "Folosește elemente care nu sunt nici în fișier, nici pe această instanță: {{items}}",
+        "reference_blocked": "Folosește elemente din fișier care nu pot fi importate: {{items}}",
+        "name_exists": "Alt element folosește deja aceeași valoare: {{fields}}",
+        "router_in_other_group": "Este deja în alt grup de cheltuieli: {{items}}"
+      },
+      "reason": {
+        "invalid": "Nevalid",
+        "not_in_scope": "Neatribuit dvs.",
+        "reference_missing": "Referință lipsă",
+        "name_exists": "Nume deja folosit",
+        "router_in_other_group": "Router în alt grup",
+        "update_needs_replace": "Lăsat cum este",
+        "not_selected": "Omis"
+      },
+      "state": {
+        "invalidFile": "Acesta nu este un fișier de configurație Routerly.",
+        "unsupported": "Fișierul folosește un format pe care această instanță nu îl citește.",
+        "tooLarge": "Fișierul depășește {{size}} MB.",
+        "badPassphrase": "Frază de acces greșită sau fișierul a fost modificat după export.",
+        "busy": "Alt export sau import este în curs. Încercați din nou imediat.",
+        "forbidden": "Rolul dvs. nu poate citi aceste părți ale configurației: {{sections}}",
+        "broken": "Fișierul este deteriorat: {{fields}}",
+        "noDifference": "Această instanță corespunde deja fișierului: nu este nimic de aplicat.",
+        "nothingToApply": "Nimic de aplicat: alegeți $t(settings.transfer.choice.replace) la un element diferit sau rezolvați conflictele.",
+        "stale": "Configurația s-a schimbat după previzualizare. Recalculați-o înainte de aplicare.",
+        "backupFailed": "Copia de siguranță a configurației nu a putut fi scrisă. Nu s-a importat nimic.",
+        "credentialUnreadable": "Datele de autentificare ale conexiunii {{id}} nu pot fi citite pe această instanță. Introduceți-le din nou sau exportați fără ele."
+      },
+      "result": {
+        "success": "Import finalizat",
+        "rolled_back": "Importul a eșuat: tot ce scrisese a fost anulat.",
+        "partial": "Importul a eșuat: unele modificări nu au putut fi anulate.",
+        "failedAt": "Oprit la {{name}} (pasul {{step}}, stare {{status}})",
+        "applied": "Aplicate ({{count}})",
+        "created": "Creat",
+        "replaced": "Înlocuit",
+        "notCleared": "Rămase ca înainte, o actualizare nu le poate goli: {{fields}}",
+        "skipped": "Sărite ({{count}})",
+        "unchanged": "Elemente neschimbate: {{count}}",
+        "tokensSkipped": "Tokenuri omise ({{count}})",
+        "rolledBack": "Anulate ({{count}})",
+        "notRolledBack": "Neanulate ({{count}})",
+        "undo": {
+          "changed_since_import": "Modificat între timp de altcineva",
+          "delete_failed": "Nu a putut fi eliminat",
+          "restore_failed": "Nu a putut fi restaurat"
+        },
+        "backups": "Copii de siguranță pe server"
+      }
     }
   },
   "routers": {
@@ -2427,7 +2615,8 @@
         "single": "Toate modelele acestui router sunt pe un singur abonament {{provider}}. Când se epuizează, nu mai rămâne nimic care să răspundă.",
         "models": "Modele",
         "suggested": "Rezerva pe care o poți adăuga la alt furnizor",
-        "profile": "Politica vine din profilul atribuit: se schimbă în profil."
+        "profile": "Politica vine din profilul atribuit: se schimbă în profil.",
+        "throttleLastResort": "Limitarea cotei este activă, dar acest router pune modelele de cotă pe ultimul loc, astfel politica nu schimbă nimic aici. Opriți “{{switch}}” pentru a încetini treptat."
       }
     },
     "optimizer": {
@@ -2779,9 +2968,9 @@
       "privacy": "Confidențialitate: textul răspunsului (deja curățat de regulile PII) este trimis modelului de rescriere. Cu un model la distanță, acesta părăsește infrastructura ta. Verifică termenii de utilizare ai furnizorului și obligațiile tale de transparență (EU AI Act) înainte de a publica text rescris.",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Ușoară",
+        "medium": "Medie",
+        "strong": "Puternică"
       },
       "timeout": "Timeout (ms)",
       "maxInput": "Cel mai lung răspuns de rescris (caractere)",
@@ -3337,7 +3526,11 @@
         "globalScope": "Partajat de toate routerele (cotă furnizor)",
         "global": "toate routerele",
         "providerWindow": "Fereastra furnizorului (date reale)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "Valoarea limitei este soldul minim în USD care trebuie păstrat în cont.",
+        "providerMaxPercent": "Plafon (% din fereastră)",
+        "providerMaxPercentHint": "Modelul se oprește la această parte din limită. Gol înseamnă 100.",
+        "providerMaxPercentInvalid": "Plafonul trebuie să fie între 1 și 100."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (abonament Pro/Max)",
@@ -3603,6 +3796,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Se copiază tot: descrierea, rotația, variantele (routere și ponderi), judecătorul și numărul minim de eșantioane. Nu se copiază: tokenurile existente, scorurile judecătorului și rezultatele. Copia primește un token nou, afișat o singură dată.",
+      "goToExperiment": "Mergi la experiment"
+    },
     "list": {
       "title": "Experimente",
       "subtitle": "Test A/B ruterii unul împotriva altuia",
@@ -3749,12 +3946,14 @@
       "errors": {
         "createFailed": "Nu s-a putut crea tokenul",
         "revokeFailed": "Nu s-a putut revoca tokenul",
-        "copyFailed": "Copierea a eșuat: selectează și copiază tokenul manual."
+        "copyFailed": "Copierea a eșuat: selectează și copiază tokenul manual.",
+        "updateFailed": "Actualizarea tokenului a eșuat"
       },
       "columns": {
         "created": "Creat",
         "lastUsed": "Utilizat ultima dată"
-      }
+      },
+      "editTitle": "Editează tokenul"
     },
     "tokenCreate": {
       "backToTokens": "Înapoi la tokenuri",
@@ -3762,6 +3961,10 @@
       "subtitle": "Tokenul complet este afișat doar o dată după creare — stochează-l în siguranță.",
       "createButton": "Creează token",
       "done": "Gata"
+    },
+    "tokenEdit": {
+      "title": "Editează tokenul",
+      "subtitle": "Alege cine folosește acest token. Limitele utilizatorului numără apelurile făcute cu el."
     }
   },
   "overview": {
@@ -3995,6 +4198,27 @@
         "next-best": "Următorul cel mai bun model",
         "retry-after-cooldown": "Reîncearcă după perioada de răcire",
         "abort": "Oprește"
+      },
+      "configMode": {
+        "tier": "Doar nivelul",
+        "values": "Valori propuse de model"
+      },
+      "clientValue": {
+        "keep": "Păstrează valoarea trimisă de client"
+      },
+      "target": {
+        "both": "Cerere și răspuns"
+      },
+      "rotation": {
+        "sticky": "Fix pentru sesiune",
+        "weighted": "Aleatoriu după ponderi",
+        "round-robin": "Pe rând"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Conversație",
+        "client": "Client"
       }
     },
     "fields": {
@@ -4089,7 +4313,216 @@
         "action": "Acțiune",
         "pattern": "Model",
         "entities": "Entități",
-        "policiesEnabled": "Politici activate"
+        "policiesEnabled": "Politici activate",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Intensitate",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Numele furnizorului",
+        "headerMaxAgeSec": "Valabilitatea antetelor (secunde)",
+        "declaredAt": "Declarat la",
+        "ttlSec": "Valabilitate (secunde)",
+        "pricingSchedule": "Prețuri în funcție de oră",
+        "days": "Zile",
+        "timezone": "Fus orar",
+        "windowType": "Tip de fereastră",
+        "rollingAmount": "Lungimea ferestrei mobile",
+        "rollingUnit": "Unitatea ferestrei mobile",
+        "functionCalling": "Apelare de funcții",
+        "thinkingLevel": "Nivel de raționament",
+        "fieldOverrides": "Câmpuri modificate manual",
+        "catalogDefaults": "Valori din catalog",
+        "stripParams": "Parametri eliminați",
+        "capabilitySources": "Sursa capabilităților",
+        "routerIds": "Routerele din grup",
+        "clientValues": "Valorile clientului",
+        "tiers": "Niveluri de complexitate",
+        "baseId": "Profil de bază",
+        "threshold": "Prag",
+        "examples": "Exemple",
+        "block": "Blochează",
+        "log": "Înregistrează",
+        "blockMessage": "Mesaj de blocare",
+        "useJudgeResponse": "Folosește răspunsul evaluatorului",
+        "slug": "Nume în adresă",
+        "backend": "Motor",
+        "targetPercent": "Țintă (%)",
+        "maxInputChars": "Număr maxim de caractere la intrare",
+        "maxOutputChars": "Număr maxim de caractere la ieșire",
+        "summaryFallbackModelIds": "Modele de rezervă pentru rezumat",
+        "streamBufferTimeoutMs": "Limita de timp a bufferului de streaming",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Interval de citire (secunde)",
+        "historyHours": "Eșantioane păstrate (ore)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Conținut",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5800,7 +6233,9 @@
           "watch": "Urmărește cheltuielile aici și deschide <usageLink>Utilizare</usageLink> pentru a vedea cererile; traseul unei cereri respinse indică grupul care a blocat-o."
         }
       },
-      "emptyAction": "Creează primul grup"
+      "emptyAction": "Creează primul grup",
+      "deleteOrphans": "{{count}} limită de cheltuieli denumită a rămas fără efect până când o elimini.",
+      "deleteOrphans_other": "{{count}} limite de cheltuieli denumite au rămas fără efect până când le elimini."
     },
     "form": {
       "newTitle": "Grup de cheltuieli nou",
@@ -6090,5 +6525,88 @@
       "token_taken": "Această valoare este deja folosită. Alege alta.",
       "validation_failed": "Valoarea nu este validă. Verific-o și încearcă din nou."
     }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Grupuri",
+      "limits": "Limite"
+    },
+    "list": {
+      "subtitle": "Fiecare plafon de cheltuieli și cereri: utilizatori, modele și grupuri de cheltuieli",
+      "noPermission": "Nu ai permisiunea de a vedea limitele de cheltuieli.",
+      "count": "{{count}} limită",
+      "count_other": "{{count}} limite",
+      "newLimit": "Limită nouă",
+      "empty": "Niciua limită încă. Creează una pentru a limita cheltuielile unui utilizator sau al unui model.",
+      "noMatch": "Nicio limită nu corespunde acestor filtre.",
+      "filterUser": "Filtrează după utilizator",
+      "filterModel": "Filtrează după model",
+      "columns": {
+        "target": "Țintă",
+        "origin": "Origine",
+        "limits": "Limite"
+      },
+      "deleted": "șters",
+      "deleteConfirm": "Șterge limita pentru {{target}}? Va înceta să fie aplicată."
+    },
+    "origin": {
+      "limit": "Limita de cheltuieli",
+      "group": "Plafon grup",
+      "model": "Limita model, toate routerele"
+    },
+    "target": {
+      "user": "Utilizator: {{name}}",
+      "userUnknown": "Utilizator șters",
+      "model": "Model: {{name}}",
+      "modelUnknown": "Model șters",
+      "group": "Grup: {{name}}",
+      "groupUnknown": "Grup șters"
+    },
+    "form": {
+      "newTitle": "Limită cheltuieli nouă",
+      "editTitle": "Modifică limita cheltuieli",
+      "back": "Înapoi la limitele cheltuielilor",
+      "user": "Utilizator",
+      "userNone": "Orice utilizator",
+      "userHint": "Numără cererile efectuate cu tokenurile alocate acestui utilizator.",
+      "model": "Model",
+      "modelNone": "Toate modelele",
+      "limits": "Limite",
+      "limitsRequired": "Adaugă cel puțin o limită.",
+      "group": "Grup cheltuieli",
+      "groupNone": "Toate routerele",
+      "groupHint": "Numără doar cererile routerelor acestui grup.",
+      "passthrough": "Limitele nu se aplică routerelor passthrough.",
+      "needsPermission": "Alegerea acestei opțiuni necesită permisiunea {{permission}}.",
+      "notFound": "Limita de cheltuieli nu a fost găsită. Poate a fost ștersă.",
+      "noManage": "Nu ai permisiuni pentru a crea limite de cheltuieli."
+    },
+    "errors": {
+      "loadFailed": "Eroare la încărcarea limitelor de cheltuieli",
+      "saveFailed": "Eroare la salvarea limitei de cheltuieli",
+      "deleteFailed": "Eroare la ștergerea limitei de cheltuieli",
+      "duplicate": "O limită pentru acest utilizator, model și grup există deja.",
+      "scope": {
+        "none": "Alege un utilizator sau un model împreună cu un grup de cheltuieli.",
+        "model": "O limită pentru un model singur se setează pe pagina modelului. Alege și un utilizator sau un grup de cheltuieli.",
+        "group": "O limită pentru un grup singur se setează pe pagina grupului. Alege și un utilizator sau un model."
+      },
+      "userGone": "Utilizatorul respectiv nu mai există.",
+      "modelGone": "Modelul respectiv nu mai există.",
+      "groupGone": "Grupul de cheltuieli respectiv nu mai există."
+    },
+    "linked": {
+      "title": "Limite de cheltuieli",
+      "userDesc": "Limite pentru cheltuielile și cererile acestui utilizator, pe toate routerele, cu consumul de până acum.",
+      "modelDesc": "Limite pentru acest model, pentru un singur utilizator, pe toate routerele, cu consumul de până acum.",
+      "empty": "Încă nu există limite.",
+      "edit": "Editează limitele"
+    }
+  },
+  "tokenUser": {
+    "label": "Utilizator",
+    "none": "Niciun utilizator",
+    "hint": "Cine folosește acest token; limitele utilizatorului se aplică pe toate routerele.",
+    "loadFailed": "Încărcarea utilizatorilor a eșuat"
   }
 }

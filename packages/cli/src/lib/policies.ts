@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { DECISION_POLICY_MIN_CONFIDENCE, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, windowPacingConfigIssues, type RouterProfileRef, type RoutingPolicy } from '@routerly/shared';
+import { DECISION_POLICY_MIN_CONFIDENCE, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, policyConfigIssues, type RouterProfileRef, type RoutingPolicy } from '@routerly/shared';
 
 /** Intents of the decision policy (mode intents, ROUT-895): `supporto clienti (3 examples) -> a, b, c; sviluppo (2 examples) -> d, e`. */
 export function formatIntents(intents: Record<string, { examples?: unknown[]; candidate_models?: unknown[] }>): string {
@@ -41,7 +41,7 @@ export function policyLines(policies: RoutingPolicy[]): string[] {
 /**
  * Enable or disable one policy in a copy of the list, the body shared by
  * `router routing policy enable|disable` and `profiles policy enable|disable`
- * (ROUT-1216). `--config` is parsed and, for inertia and window-pacing, checked
+ * (ROUT-1216). `--config` is parsed and, for inertia, window-pacing and quota-throttle, checked
  * with the same validators as the API; an invalid value exits 1 with the same
  * message as `router routing policy`. Disable keeps the stored config and
  * returns undefined when the policy is not in the list, so the caller can say
@@ -63,12 +63,10 @@ export function updatePolicyList(policies: RoutingPolicy[], type: string, enable
       console.error(chalk.red('Invalid JSON in --config'));
       process.exit(1);
     }
-    if ((type === 'window-pacing' || type === 'inertia')) {
-      const issues = (type === 'inertia' ? inertiaConfigIssues : windowPacingConfigIssues)(parsedConfig);
-      if (issues.length > 0) {
-        console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
-        process.exit(1);
-      }
+    const issues = type === 'inertia' ? inertiaConfigIssues(parsedConfig) : policyConfigIssues(type, parsedConfig);
+    if (issues && issues.length > 0) {
+      console.error(chalk.red(`Error: Invalid policy config: ${issues.map(i => `${i.path ? `config.${i.path}` : 'config'}: ${i.message}`).join('; ')}`));
+      process.exit(1);
     }
   }
   if (index !== -1) {

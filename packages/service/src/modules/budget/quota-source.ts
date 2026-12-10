@@ -1,6 +1,6 @@
-import type { ConnectionQuota, QuotaOrigin, QuotaReading, QuotaWindowStatus } from '@routerly/shared';
+import type { ConnectionQuota, ProviderQuotaReadConfig, QuotaOrigin, QuotaReading, QuotaWindowStatus } from '@routerly/shared';
 import { quotaWindowKind } from '@routerly/shared';
-import { getProviderQuota } from './provider-quota.js';
+import { getProviderQuota, getProviderRead } from './provider-quota.js';
 
 /**
  * Real-quota sources of a provider connection (ROUT-570).
@@ -8,7 +8,8 @@ import { getProviderQuota } from './provider-quota.js';
  * A source is optional and replaceable: it answers, for a connection, with the readings of every
  * window it knows (session, day, week, month, rolling). The chain asks the sources in order of
  * trust (provider, header, declared, measured); a reading past its `validUntil` is skipped and the
- * next source answers, with `stale: true` so the trace can say so. Pure: `now` and the config are inputs.
+ * next source answers, with `stale: true` so the trace can say so. Between provider and header, both
+ * valid, the most recent one wins. Pure: `now` and the config are inputs.
  */
 
 /** What a source needs to know about the connection. */
@@ -24,6 +25,29 @@ export interface ProviderQuotaSource {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+
+/** Floor of `intervalSec`, and the shortest time between two forced reads (ROUT-1369). */
+export const PROVIDER_MIN_INTERVAL_SEC = 30;
+export const providerIntervalSec = (config: ProviderQuotaReadConfig | undefined) => config?.intervalSec ?? 60;
+
+export const providerMaxAgeSec = (config: ProviderQuotaReadConfig | undefined) => config?.maxAgeSec ?? Math.max(3 * providerIntervalSec(config), 180);
+
+/** The provider's own endpoint, read on a timer (`provider-read.ts`, ROUT-1362). Off unless `quota.provider.enabled`. */
+export const providerQuotaSource: ProviderQuotaSource = {
+  origin: 'provider',
+  readings({ connectionId, quota }) {
+    if (!connectionId || quota?.provider?.enabled !== true) return [];
+    const read = getProviderRead(connectionId);
+    if (!read) return [];
+    const maxAgeSec = providerMaxAgeSec(quota.provider);
+    return [...read.windows].map(([window, q]) => ({
+      window, kind: quotaWindowKind(window), unit: q.unit, limit: q.limit, used: q.used,
+      remaining: Math.max(0, q.limit - q.used), ...(q.resetsAt !== undefined ? { resetsAt: iso(q.resetsAt) } : {}),
+      readAt: iso(read.readAt), validUntil: iso(Math.min(q.resetsAt ?? Infinity, read.readAt + maxAgeSec * 1000)), origin: 'provider' as const,
+      ...(q.derived ? { limitDerived: true } : {}),
+    }));
+  },
+};
 
 /** Limit headers of the provider's responses, kept in memory per connection. Off with `quota.header === false`. */
 export const headerQuotaSource: ProviderQuotaSource = {
@@ -61,21 +85,32 @@ export function measuredQuotaSource(readings: QuotaReading[]): ProviderQuotaSour
   return { origin: 'measured', readings: () => readings };
 }
 
-/** Sources in order of trust. A verified provider read endpoint, when one exists, goes in front (none today: docs/reference/quota-sources.md). */
+/** Sources in order of trust. */
 export function defaultQuotaSources(measured: QuotaReading[] = []): ProviderQuotaSource[] {
-  return [headerQuotaSource, declaredQuotaSource, measuredQuotaSource(measured)];
+  return [providerQuotaSource, headerQuotaSource, declaredQuotaSource, measuredQuotaSource(measured)];
 }
 
-/** First valid reading of `window` along the chain; `stale` when a preferred source's value had expired. null = no source has the window. */
+/**
+ * First valid reading of `window` along the chain; `stale` when a preferred source's value had expired. null = no source has the window.
+ * One exception to the order: a header reading newer than a still valid provider read answers instead of it (ROUT-1377),
+ * so that a read of a minute ago does not reopen a model the last response has just filled up.
+ */
 export function resolveQuotaWindow(sources: ProviderQuotaSource[], ctx: QuotaContext, window: string, now: Date): QuotaWindowStatus | null {
   let stale = false;
+  let pick: QuotaReading | undefined;
   for (const src of sources) {
+    // Once a value is picked, only the headers can still replace it.
+    if (pick && src.origin !== 'header') break;
     const r = src.readings(ctx, now).find(x => x.window === window);
     if (!r) continue;
-    if (r.validUntil === undefined || Date.parse(r.validUntil) > now.getTime()) return { ...r, stale };
-    stale = true;
+    if (r.validUntil !== undefined && Date.parse(r.validUntil) <= now.getTime()) {
+      stale ||= !pick;
+      continue;
+    }
+    if (!pick || Date.parse(r.readAt) > Date.parse(pick.readAt)) pick = r;
+    if (src.origin !== 'provider') break;
   }
-  return null;
+  return pick ? { ...pick, stale } : null;
 }
 
 /** Every window any source knows, each resolved along the chain. Windows with no valid reading are left out. */

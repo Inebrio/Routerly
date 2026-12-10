@@ -11,6 +11,7 @@ import type {
 import { callSettingSupport } from '@routerly/shared';
 import type { ProviderAdapter } from './types.js';
 import { stripJsonFence, JsonFenceStripper, JSON_MODE_INSTRUCTION, closeObjects } from './json-fence.js';
+import { dropUnsignedThinking } from './compat/reasoning-output.js';
 import { forwardableResponseHeaders, developerAsSystem, type CallOptions } from './passthrough.js';
 
 /** Models that still take `thinking.type: 'enabled'` + budget_tokens: Claude 3.x and 4.0-4.5. */
@@ -536,6 +537,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const { model: _m, stream: _s, ...rest } = request as any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const params: any = { ...rest, model: upstreamModel, stream: false };
+    if (params.messages) params.messages = dropUnsignedThinking(params.messages); // gateway-made thinking has no signature (ROUT-1045)
     this.finalizeParams(params);
     const response = await client.messages.create(params);
     return response as unknown as MessagesResponse;
@@ -548,6 +550,7 @@ export class AnthropicAdapter implements ProviderAdapter {
     const { model: _m, stream: _s, ...rest } = request as any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const params: any = { ...rest, model: upstreamModel, stream: true };
+    if (params.messages) params.messages = dropUnsignedThinking(params.messages); // gateway-made thinking has no signature (ROUT-1045)
     this.finalizeParams(params);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
     const stream = await client.messages.create(params) as unknown as AsyncIterable<any>;

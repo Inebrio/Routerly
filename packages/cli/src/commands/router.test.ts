@@ -2359,6 +2359,41 @@ describe('routing policy enable', () => {
     exitSpy.mockRestore(); errSpy.mockRestore();
   });
 
+  it('quota-throttle: a valid --config is sent as given (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockResolvedValueOnce(undefined);
+    await makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":80,"weeklyCap":90}']);
+    const body = mockApi.mock.calls.find(c => c[0] === 'PUT')![2] as { policies: Array<{ type: string; config: unknown }> };
+    expect(body.policies[0]).toMatchObject({ type: 'quota-throttle', enabled: true, config: { dayCap: 80, weeklyCap: 90 } });
+  });
+
+  it('quota-throttle: an invalid --config prints the same text as the API and exits 1 without saving (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]);
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":101,"cap":1}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mockApi.mock.calls.some(c => c[0] === 'PUT')).toBe(false);
+    expect(errs.join('\n')).toContain('Error: Invalid policy config: config.cap: unknown setting "cap"; config.dayCap: dayCap must be between 0 and 100');
+    expect(errs.join('\n')).toContain('config.cap: unknown setting "cap"');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
+  it('quota-throttle: a 403 from the API (no router:write) prints the message and exits 1 (ROUT-1374)', async () => {
+    mockApi.mockResolvedValueOnce([baseRouter]).mockRejectedValueOnce(new ApiError(403, 'Required permission: router:write'));
+    const errs: string[] = [];
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    const errSpy = vi.spyOn(console, 'error').mockImplementation((...a) => { errs.push(a.join(' ')); });
+    await expect(
+      makeCmd().parseAsync(['node', 'router', 'routing', 'policy', 'enable', 'my-api', 'quota-throttle', '--config', '{"dayCap":80}']),
+    ).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(errs.join('\n')).toContain('Required permission: router:write');
+    exitSpy.mockRestore(); errSpy.mockRestore();
+  });
+
   it('inertia: mode always and savings are sent, an unknown mode prints the same text as the API and exits 1 (ROUT-1214)', async () => {
     for (const mode of ['always', 'savings']) {
       mockApi.mockReset();
@@ -5961,5 +5996,56 @@ describe('router clone', () => {
     await expect(makeCmd().parseAsync(['node', 'router', 'clone', 'my-api'])).rejects.toThrow('exit');
     expect(err.join('\n')).toContain(msg);
     expect(exit).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('token --user (ROUT-1365)', () => {
+  const withToken = (extra: object = {}) => ({ ...baseRouter, tokens: [{ id: 't1', tokenSnippet: 'abc', createdAt: '2024-01-01', revision: 'rev1', ...extra }] });
+  const run = (...args: string[]) => makeCmd().parseAsync(['node', 'router', 'token', ...args]);
+  const sent = (method: string) => mockApi.mock.calls.find(c => c[0] === method)?.[2];
+  let lines: string[];
+
+  beforeEach(() => {
+    lines = [];
+    vi.spyOn(console, 'log').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(console, 'error').mockImplementation((...a) => { lines.push(a.join(' ')); });
+    vi.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, path: string) => {
+      if (path === '/api/users') return [{ id: 'u-1', email: 'ann@x.io' }];
+      if (method === 'GET') return [withToken({ userId: 'u-1' })];
+      return { token: 'sk-rt-abc', tokenInfo: { id: 't2', tokenSnippet: 'abc' } };
+    });
+  });
+
+  it('create assigns the user by email or id', async () => {
+    await run('create', 'my-api', '--user', 'ann@x.io');
+    expect(sent('POST')).toEqual({ userId: 'u-1' });
+    mockApi.mockClear();
+    await run('create', 'my-api', '--user', 'u-9');
+    expect(sent('POST')).toEqual({ userId: 'u-9' });
+  });
+  it('edit sends only the user and the revision, null with --clear-user', async () => {
+    await run('edit', 'my-api', 't1', '--user', 'ann@x.io');
+    expect(sent('PUT')).toEqual({ userId: 'u-1', revision: 'rev1' });
+    mockApi.mockClear();
+    await run('edit', 'my-api', 't1', '--clear-user');
+    expect(sent('PUT')).toEqual({ userId: null, revision: 'rev1' });
+  });
+  it('edit rejects --user with --clear-user', async () => {
+    await expect(run('edit', 'my-api', 't1', '--user', 'u', '--clear-user')).rejects.toThrow('exit');
+    expect(sent('PUT')).toBeUndefined();
+  });
+  it('shows the 403 message of the contract', async () => {
+    mockApi.mockImplementation(async (method: string) => {
+      if (method === 'GET') return [withToken()];
+      throw new ApiError(403, 'Required permission: token:write');
+    });
+    await expect(run('edit', 'my-api', 't1', '--user', 'u-1')).rejects.toThrow('exit');
+    expect(lines.join('\n')).toContain('Error: Required permission: token:write');
+  });
+  it('list shows the assigned user', async () => {
+    await run('list', 'my-api');
+    expect(lines.join('\n')).toContain('ann@x.io');
   });
 });

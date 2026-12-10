@@ -84,8 +84,8 @@ export type {
 } from './types/experiments.js';
 
 // Spend groups: a shared ceiling over several routers (ROUT-625)
-export { SPEND_GROUP_METRICS } from './types/spend-groups.js';
-export type { SpendGroupConfig, SpendGroupUsage } from './types/spend-groups.js';
+export { SPEND_GROUP_METRICS, SPEND_LIMIT_METRICS } from './types/spend-groups.js';
+export type { SpendGroupConfig, SpendGroupUsage, SpendLimitConfig, SpendLimitView } from './types/spend-groups.js';
 
 // Optimizer catalog (T63) — plain data plus pure functions
 export {
@@ -250,6 +250,10 @@ export type { IntegrationTestCode, IntegrationTestResult } from './types/config.
 
 export { WINDOW_PACING_KINDS, WINDOW_PACING_DEFAULTS, WINDOW_PACING_RANGES, windowPacingConfigIssues } from './types/window-pacing.js';
 export type { WindowPacingIssue, WindowPacingIssueCode } from './types/window-pacing.js';
+export { QUOTA_THROTTLE_DEFAULTS, QUOTA_THROTTLE_RANGES, quotaThrottleConfigIssues } from './types/quota-throttle.js';
+export type { QuotaThrottleIssue, QuotaThrottleIssueCode } from './types/quota-throttle.js';
+export { policyConfigIssues } from './types/policy-config.js';
+export type { PolicyConfigIssue } from './types/policy-config.js';
 export { INERTIA_DEFAULTS, INERTIA_RANGES, INERTIA_MODES, PIN_RELEASE_REASONS, inertiaConfigIssues, inertiaModeOf, inertiaPolicyIssues, inertiaStrength } from './types/inertia.js';
 export type { InertiaIssue, InertiaIssueCode, InertiaMode, PinReleaseReason } from './types/inertia.js';
 
@@ -274,3 +278,7 @@ export { llmRoutingModels, LLM_ROUTING_TIMEOUT_MIN_MS, LLM_ROUTING_TIMEOUT_MAX_M
 export type { LlmRoutingModels } from './llm-routing-models.js';
 export { THINKING_LEVELS, DETECT_FAILURES, ollamaThinkingLevels, thinkingAllowed, thinkingLevelAllowed, reasoningSettingError, effectiveReasoning } from './types/reasoning.js';
 export type { ThinkingLevel, DetectedDefaults, DetectFailure, ReasoningDetectSummary, EffectiveReasoning, ReasoningOrigin, ReasoningDefaultOrigin } from './types/reasoning.js';
+
+// Configuration export and import (ROUT-1311): the dashboard applies the same limits and permissions as the service.
+export { CONFIG_EXPORT_FORMAT, CONFIG_EXPORT_VERSION, CONFIG_EXPORT_SECTIONS, CONFIG_PASSPHRASE_MIN_LENGTH, CONFIG_IMPORT_MAX_BYTES, CONFIG_SECTION_PERMISSION, configPassphraseLength } from './types/config-transfer.js';
+export type { ConfigExportSection, ConfigExportRequest, ConfigExportDocument, ConfigImportRef, ConfigImportPreviewRequest, ConfigImportAction, ConfigImportConflictCode, ConfigImportNote, ConfigImportItem, ConfigImportPreview, ConfigImportRequest, ConfigImportSkipReason, ConfigImportResult } from './types/config-transfer.js';

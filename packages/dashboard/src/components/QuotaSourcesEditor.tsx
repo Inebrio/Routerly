@@ -59,6 +59,8 @@ export function quotaForSave(v: ConnectionQuota | undefined): ConnectionQuota | 
     ...(v.headerMaxAgeSec ? { headerMaxAgeSec: v.headerMaxAgeSec } : {}),
     ...(v.declared?.length ? { declared: v.declared } : {}),
     ...(v.freeWindow ? { freeWindow: v.freeWindow } : {}),
+    // Not edited here either: kept as it is (ROUT-1362).
+    ...(v.provider ? { provider: v.provider } : {}),
     // Not edited here: set from the CLI, API or MCP (ROUT-1258); kept so saving the form never drops them.
     // A weight left empty is not sent: it follows the model price again (ROUT-1258).
     ...(alertsForSave(v.alertAt).length ? { alertAt: alertsForSave(v.alertAt) } : {}),
@@ -128,14 +130,18 @@ export function QuotaSourcesEditor({ value, onChange, readOnly = false, connecti
           <div key={i} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, margin: '8px 0', alignItems: 'end' }}>
             <div>
               <span style={SUB}>{t('connections.form.quota.window')}</span>
+              {/* A declared balance is money: a `balance` limit reads it only as `units`, in USD (ROUT-1366). */}
               <SearchableSelect ariaLabel={t('connections.form.quota.window')} value={d.window} disabled={readOnly}
-                onChange={v => patch(i, { window: v })} options={[...new Set([...WINDOWS, d.window])].map(w => ({ value: w, label: quotaWindowLabel(t, w) }))} />
+                onChange={v => patch(i, { window: v, ...(v === 'balance' ? { unit: 'units' as const } : {}) })}
+                options={[...new Set([...WINDOWS, 'balance', d.window])].map(w => ({ value: w, label: quotaWindowLabel(t, w) }))} />
             </div>
             <div>
               <span style={SUB}>{t('connections.form.quota.unit')}</span>
               <SearchableSelect ariaLabel={t('connections.form.quota.unit')} value={d.unit} disabled={readOnly}
                 onChange={v => { const { limit: _l, ...rest } = d; patch(i, { ...rest, unit: v as 'percent' | 'units' }); }}
-                options={(['percent', 'units'] as const).map(u => ({ value: u, label: t(`connections.form.quota.unit_${u}`) }))} />
+                options={d.window === 'balance'
+                  ? [{ value: 'units', label: t('connections.form.quota.live.unit_usd') }]
+                  : (['percent', 'units'] as const).map(u => ({ value: u, label: t(`connections.form.quota.unit_${u}`) }))} />
             </div>
             <div>
               <span style={SUB}>{t('connections.form.quota.used')}</span>

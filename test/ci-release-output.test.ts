@@ -32,11 +32,14 @@ function git(cwd: string, ...args: string[]) {
   if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`)
 }
 
-/** Repo with one commit per entry in `tags` (each tagged), HEAD on the last. */
-function repo(tags: string[] = []): string {
+/** Repo with one commit per entry in `tags` (each tagged), HEAD on the last.
+ *  package.json at HEAD carries `pkgVersion`, as on a real release branch. */
+function repo(tags: string[] = [], pkgVersion = '0.6.1'): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-release-'))
   dirs.push(dir)
   git(dir, 'init', '-q', '-b', 'main')
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ version: pkgVersion }))
+  git(dir, 'add', 'package.json')
   for (const t of ['seed', ...tags]) {
     git(dir, 'commit', '-q', '--allow-empty', '-m', `chore: ${t}`)
     if (t !== 'seed') git(dir, 'tag', t)
@@ -90,7 +93,30 @@ describe('ci-release-output', () => {
   })
 
   it('compares versions numerically, not lexically (0.10.0 > 0.9.0)', () => {
-    expect(run(repo(['v0.9.0']), ['0.10.0', 'main']).status).toBe(0)
+    expect(run(repo(['v0.9.0'], '0.10.0'), ['0.10.0', 'main']).status).toBe(0)
+  })
+
+  it('refuses to publish when the typed version differs from package.json at HEAD', () => {
+    // The incident: branch still at 0.6.0 while the operator asked for 0.6.1.
+    const r = run(repo(['v0.6.0'], '0.6.0'), ['0.6.1', 'develop'])
+    expect(r.status).toBe(1)
+    expect(r.stdout).toBe('')
+    expect(r.stderr).toMatch(/does not match package.json at HEAD \(0\.6\.0\)/)
+  })
+
+  it('refuses to publish when package.json at HEAD is missing', () => {
+    const cwd = repo()
+    git(cwd, 'rm', '-q', 'package.json')
+    git(cwd, 'commit', '-q', '-m', 'chore: drop manifest')
+    const r = run(cwd, ['0.6.1', 'main'])
+    expect(r.status).toBe(1)
+    expect(r.stderr).toMatch(/missing or not valid JSON/)
+  })
+
+  it('does not apply the package.json check to a promotion of an existing tag', () => {
+    const r = run(repo(['v0.6.1'], '0.6.0'), ['0.6.1', 'next'])
+    expect(r.status).toBe(0)
+    expect(r.stdout).toBe(block('addChannel', '0.6.1', 'next', 'next'))
   })
 
   it('refuses an existing tag that is not an ancestor of HEAD', () => {

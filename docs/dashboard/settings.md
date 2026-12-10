@@ -403,6 +403,40 @@ router edit <router> --trace-content`).
 
 ---
 
+## Export and import tab {#transfer-tab}
+
+Moves the configuration of this instance to another one with a file: routing profiles, connections, models, routers,
+spend groups and experiments. What the file holds, how secrets are protected and how the import decides are in
+[Configuration export](../concepts/config-transfer.md).
+
+The tab is shown to who has `config:export` or `config:import` (admin and operator). The read-only role does not see it.
+
+### Export
+
+1. Choose **What to export**. Only the parts your role can read are listed.
+2. With `config:secrets` (admin) you can also turn on **Router and experiment tokens** and **Connection credentials**.
+   Both are off by default; when one is on, type a passphrase of at least 12 characters twice. The passphrase is not
+   stored: without it the secrets cannot be imported.
+3. **Download the file** saves `routerly-config-<date>.json`.
+
+### Import
+
+**Import a file** opens its own page. It needs `config:import`.
+
+1. Choose the file. If it contains secrets, type its passphrase or turn on **Import without the secrets**. Without
+   `config:secrets` the secrets are always left out and the page says so.
+2. **Preview** lists every element of the file by section as **To create**, **Different**, **Unchanged** or
+   **Conflict**, with the fields that would change (before → after, limits included) or the reason it cannot be imported. Nothing is
+   written yet.
+3. On each **Different** element choose **Keep current** (the default) or **Replace**; with more than one you can set
+   them all at once.
+4. **Apply** imports. The outcome stays on the page: what was created or replaced, what was skipped, and, if a step
+   failed, what was undone and what could not be, with the safety copies on the server.
+
+If the configuration changed after the preview, the page asks you to compute it again and nothing is written.
+
+---
+
 ## About tab
 
 ### Application

@@ -1394,6 +1394,7 @@ const TABS = [
   { path: 'integrations',  labelKey: 'settings.tabs.integrations' },
   { path: 'access',        labelKey: 'settings.tabs.access' },
   { path: 'catalog',       labelKey: 'settings.tabs.catalog' },
+  { path: 'transfer',      labelKey: 'settings.tabs.transfer', anyOf: ['config:export', 'config:import'] },
   { path: 'users',         labelKey: 'settings.tabs.users' },
   { path: 'roles',         labelKey: 'settings.tabs.roles' },
   { path: 'audit',         labelKey: 'settings.tabs.audit' },
@@ -1402,13 +1403,15 @@ const TABS = [
 
 export function SettingsPage() {
   const { t } = useTranslation();
+  const { can } = useAuth();
+  const tabs = TABS.filter(tab => !tab.anyOf || tab.anyOf.some(can));
   return (
     <>
       <div className="page-header">
         <h1>{t('settings.title')}</h1>
         <p>{t('settings.subtitle')}</p>
 
-        <SectionTabs label={t('settings.title')} tabs={TABS.map(tab => ({ to: tab.path, label: t(tab.labelKey) }))} />
+        <SectionTabs label={t('settings.title')} tabs={tabs.map(tab => ({ to: tab.path, label: t(tab.labelKey) }))} />
       </div>
 
       <div className="page-body" style={{ paddingTop: 32 }}>

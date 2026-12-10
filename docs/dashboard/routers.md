@@ -242,7 +242,7 @@ See [Concepts: Architecture](../concepts/architecture.md#passthrough-exceptions)
 
 Add a policy from the policy list; each one is a row of the active-policies list. Reorder rows with the drag handle or the up/down buttons (the first row cannot go up, the last cannot go down; viewers see them disabled). Policies run from top to bottom. Each policy can be expanded to configure its parameters.
 
-Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `quota-first`, `quota-reserve`, `inertia` (shown as **Inertia policy**), `decision` (shown as **Decision policy**). Orchestrators cannot add `inertia`.
+Available policies: `cheapest`, `health`, `performance`, `capability`, `context`, `llm`, `rate-limit`, `fairness`, `budget-remaining`, `window-pacing`, `quota-first`, `quota-reserve`, `inertia` (shown as **Inertia policy**), `decision` (shown as **Decision policy**), `quota-throttle` (shown as **Quota throttle**). Orchestrators cannot add `inertia`.
 
 Each policy keeps its switches and models in view. Numbers and secondary options (windows, thresholds, penalties,
 bonus, memory, thinking) are under that policy's **Advanced settings**, which opens by itself on a saved custom value
@@ -251,6 +251,8 @@ or an error. Yes/no options are switches.
 See [Concepts: Routing](../concepts/routing.md) for each policy's behaviour and parameters.
 
 `window-pacing` shows only its switch and a one-line description; **Advanced settings** (closed, opens by itself with a custom value or an error) holds **Windows considered**, **Steepness**, **Reset near below**, **Boost when reset is near** and **Ignore the start of a window**. Empty fields keep the defaults (shown as placeholders). A value out of range or an unknown key shows an inline error and blocks Save. In Usage, the call's routing trace shows, per candidate, the window, expected and used share, the quota source and whether it was stale, and the candidates the policy could not score with the reason.
+
+`quota-throttle` (**Quota throttle**) is off until you add it, and adding it saves no settings. In view are the four caps (**Session windows, day / night / weekend (%)** and **Weekly and longer windows (%)**; empty = 100, no cap) and one line in words that says where the slowdown starts and stops, for example "Slows down from 80% of the cap, or when the pace goes beyond the sustainable one, and stops at 95%". **Advanced settings** (closed; opens by itself with a saved custom value or an error) holds where the slowdown starts and stops, the pace switches and their numbers, the measuring periods, the wait before rising again, the night hours, the time zone and the windows considered. A value out of range, a start not below the stop, or an unknown time zone shows an inline error and blocks Save. A viewer sees the values and cannot change them. On a router that puts quota models last, a notice says the policy changes nothing there and names the **Quota models last** switch. In Usage, the routing trace has a **Quota throttle** box with, per model, whether the request was kept or moved last, the window, the share used, the cap, the share of requests allowed, the pace and the hours to the reset; a model with no usable quota data says why in words.
 
 `inertia` shows **Mode** in front as a segmented control with no preselection: **Never change the model in the conversation** (always: the model that served the conversation keeps it while its cache is valid) or **Change only if the saving beats the cost** (savings: switch only when the expected saving pays for rewriting the context; models that do not repay it go to the bottom of the list, never excluded). One line of help follows the chosen mode. Nothing is on until you pick a mode: a policy enabled without one shows the choice empty and an error under it, and the save stays blocked until you choose. Its weight is its position in the list, like every policy. **Advanced settings** (closed, opens by itself with a custom value or an error) holds, in both modes, **Cache duration (minutes)** (1-60, default 5); in savings also **Context at full strength (tokens)** (1,000-1,000,000, default 100,000), **Expected calls** (1-100, default 1) and the **Advantage curve**: the strength of the advantage (0-100%) against the cached context, from 0 to twice the full-strength context, drawn with the formula the router uses and redrawn when the field changes. Entries saved before the mode existed open with nothing selected and the same error; picking a mode is all it takes to fix them. Errors come from the same validator as the API and the CLI, show under the field and block Save. Without `router:write` (router) or `profiles:manage` (profile) the card is shown read-only. In Usage, the call's routing trace shows, per candidate, the cached model, the cache age and duration, the cached context, the strength and, for a model to switch to, the cost of rewriting the context, the expected saving and whether the switch is worth it; when the call moved to another model, its detail shows the change and, when the hold had ended, why (**Hold released**: limit reached, privacy, provider cooling down, excluded by policy, model no longer available, client asked for another model, demoted by policies or the held model failed).
 
@@ -398,8 +400,8 @@ step will be skipped on every request until it is.
 When the runtime cannot be used on the host, the row says why instead of
 offering a download, and the step cannot be turned on: either the optional
 `@huggingface/transformers` dependency is not installed, or it is installed but
-its native library does not load (the glibc-only `onnxruntime-node` on the
-Alpine/musl Docker image). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
+its native library does not load (the glibc-only `onnxruntime-node` on a
+musl host; the official Docker image is glibc-based). The raw error is shown below the sentence, as detail. See [Concepts: Optimizers,
 llmlingua-2](../concepts/optimizers.md#llmlingua-2) for the install.
 
 Downloading needs `optimizers:manage`; with `optimizers:read` alone the
@@ -521,19 +523,28 @@ Manage Bearer tokens for this router.
 
 1. Click **+ New token**: the form opens on its own page
 2. Choose the **Token value**: **Generate automatically** (the default, Routerly picks a random value) or **Enter a value** (see below)
-3. Optionally add **Labels** (e.g. `production`, `staging`, `ci`)
-4. Optionally add **Scopes**: free-form scopes (e.g. `batch`, `internal`)
+3. Optionally choose the **User** the token belongs to (see [User of a token](#user-of-a-token))
+4. Optionally add **Labels** (e.g. `production`, `staging`, `ci`)
+5. Optionally add **Scopes**: free-form scopes (e.g. `batch`, `internal`)
    stored with the token for your own bookkeeping. Routerly does not
    interpret them. The [MCP server](../concepts/mcp.md) uses personal MCP
    tokens, not these scopes.
-5. Optionally add **Tags** — key-value metadata (e.g., `environment: production`, `team: backend`). Tags are included in every usage record created with this token, enabling filtering and analysis by custom dimensions.
-6. Click **Create token**
+6. Optionally add **Tags** — key-value metadata (e.g., `environment: production`, `team: backend`). Tags are included in every usage record created with this token, enabling filtering and analysis by custom dimensions.
+7. Click **Create token**
 
 The token value (`sk-rt-…`) is shown **once**. Copy it immediately. Per-token limits are set afterwards, from the token's own page.
 
 **Enter a value** shows a hidden field with a show/hide button. The value is checked as you type with the same rule the service applies (`routerTokenIssue` in `shared`): it must start with `sk-rt-`, may not start with the prefix of another credential (`sk-rt-mcp-`, `sk-rt-api-`, `sk-rt-mcpgw-`, `sk-rt-int-`), may contain only letters, digits, `_` and `-`, needs at least 32 characters after the prefix and at most 128 in all, and must not be predictable (at least 10 different characters, no run of 6 equal or consecutive characters, enough randomness). Spaces around the value are removed. The first rule the value breaks is shown under the field in your language and **Create token** stays disabled until the value is valid; an empty field shows no error. A value already held by another router or experiment token is refused when you click **Create token**: the message appears under the field and everything you typed stays in place. Do not reuse a value that was revoked because it was exposed. Switching back to **Generate automatically** keeps the typed value on screen but does not send it.
 
 Creating a token needs `token:write` or `router:write` (admin, operator). Without them the **+ New token** button is not shown; opening the page directly shows it read-only with a note naming the permission and no **Create token** button, and a refusal from the service (permissions changed since login) is shown with the same note. The API equivalent is the optional `token` field of `POST /api/routers/:id/tokens` (and `POST /api/experiments/:id/tokens`).
+
+### User of a token
+
+The **User** field of the token form (creation and edit page) assigns the token to an account of this installation: the user's [spend limits](spend-groups.md) count every call made with it, on all routers. It is a searchable list of the users (clearable: clearing it removes the user), a one-line hint says what it is for, and on a **Passthrough** router a second line says that user limits do not apply there. The token list shows the user's email next to the token; a token with no user shows nothing.
+
+- Choosing needs `token:write` or `router:write` (the permission of the save) and `user:read` (to list the users). Without `user:read` the field is disabled, names the missing permission and shows the saved user by its id, and the users list is never requested. Without the save permission the whole form is read-only.
+- A user deleted meanwhile is reported as *That user no longer exists.*
+- API equivalent: `userId` on `POST`/`PUT /api/routers/:id/tokens` (`null` removes it). CLI: `--user` / `--clear-user`.
 
 ### Per-token limits
 

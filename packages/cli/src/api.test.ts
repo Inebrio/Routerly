@@ -6,7 +6,7 @@ vi.mock('./store.js', () => ({
   saveAccount: vi.fn(),
 }));
 
-import { api, apiWith, resetPermissionCheckCache, primePermissionCheckSafeForTests } from './api.js';
+import { api, apiWith, ApiError, resetPermissionCheckCache, primePermissionCheckSafeForTests } from './api.js';
 import { requireAccount, saveAccount } from './store.js';
 import type { PermissionCheckStatus } from '@routerly/shared';
 
@@ -548,5 +548,15 @@ describe('api() change id note (ROUT-1230)', () => {
     expect(e.status).toBe(409);
     expect(e.code).toBe('config_change_conflict');
     expect(e.body).toEqual(body);
+  });
+});
+
+describe('api() on a refused permission', () => {
+  it('keeps the status and the message of the contract', async () => {
+    primePermissionCheckSafeForTests();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 403, headers: new Headers(), json: async () => ({ error: 'forbidden', message: 'Required permission: spend-groups:manage' }), text: async () => '' }));
+    const e = await api('POST', '/api/spend-limits', {}).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e).toMatchObject({ status: 403, message: 'Required permission: spend-groups:manage' });
   });
 });

@@ -95,7 +95,7 @@ Dashboard sessions expire after 24 hours. The CLI persists credentials and promp
 
 ### 429 — "Usage limit exceeded"
 
-**Symptom:** Requests return HTTP 429 with `"Usage limit exceeded for every model of this router."` (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane).
+**Symptom:** Requests return HTTP 429 with `"Usage limit exceeded for user ann@example.com: daily limit of $5.00 reached. Resets at 2026-12-11T00:00:00.000Z."` (`insufficient_quota` on the OpenAI lane, `rate_limit_error` on the Anthropic lane). The message says which limit (user, model or group) and when it resets; the trace of the call in **Usage** lists all of them.
 
 **Fixes:**
 1. Open the dashboard → **Routers → [Router] → Tokens** to see which budget was hit and when it resets.

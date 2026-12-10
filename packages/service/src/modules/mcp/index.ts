@@ -18,9 +18,12 @@ import {
   listExperimentsTool,
   getExperimentMetricsTool,
 } from './tools/read.js'
-import { createRouterTokenTool, cloneRouterTool, createExperimentTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setConnectionQuotaAlertsTool, resumeConnectionTool, setQuotaWeightsTool, setModelKindTool, setModelPriceScheduleTool, setModelThinkingTool, detectModelReasoningTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
+import { createRouterTokenTool, cloneRouterTool, cloneExperimentTool, createExperimentTokenTool, setAuxiliaryRequestsTool, reorderRouterModelsTool, setConnectionQuotaCostTool, setConnectionQuotaAlertsTool, refreshConnectionQuotaTool, setQuotaProviderTool, resumeConnectionTool, setQuotaWeightsTool, setModelKindTool, setModelPriceScheduleTool, setModelThinkingTool, detectModelReasoningTool, setProfilePolicyTool, setRoutingModelsTool, setInertiaPolicyTool, setQuotaThrottlePolicyTool, setRouterCacheSettingsTool, setRouterQuotaConsumptionAlertTool, setUsageAlertsTool, setRouterQuotaLastResortTool, setRouterFixedEffortTool, setRouterProfilesTool, setSummaryFallbackModelsTool, updateProfileTool, updateRouterConfigTool } from './tools/write.js'
 import { listRequestsTool, listErrorsTool, getRequestTool } from './tools/requests.js'
 import { getRouterConfigTool, listProfilesTool, getProfileTool, listConnectionsTool, getConnectionQuotaTool, getQuotaConsumptionTool, getRouterCacheSettingsTool, getRouterRoutingTool, listConfigChangesTool, revertConfigChangeTool, getSettingsTool, updateSettingsTool } from './tools/config.js'
+
+import { applyConfigImportTool, exportConfigTool, previewConfigImportTool } from './tools/config-transfer.js'
+import { deleteSpendLimitTool, listSpendGroupsTool, listSpendLimitsTool, setSpendLimitTool } from './tools/spend.js'
 
 /** Built-in tools, each carrying the DI token its backing module registers. */
 const BUILT_IN_TOOLS: McpToolEntry[] = [
@@ -46,12 +49,15 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   getRequestTool,
   createRouterTokenTool,
   cloneRouterTool,
+  cloneExperimentTool,
   createExperimentTokenTool,
   reorderRouterModelsTool,
   setRouterQuotaLastResortTool,
   setRouterFixedEffortTool,
   setConnectionQuotaCostTool,
   setConnectionQuotaAlertsTool,
+  refreshConnectionQuotaTool,
+  setQuotaProviderTool,
   resumeConnectionTool,
   setQuotaWeightsTool,
   setModelKindTool,
@@ -67,6 +73,7 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setRoutingModelsTool,
   setSummaryFallbackModelsTool,
   setInertiaPolicyTool,
+  setQuotaThrottlePolicyTool,
   updateRouterConfigTool,
   listConfigChangesTool,
   revertConfigChangeTool,
@@ -77,6 +84,13 @@ const BUILT_IN_TOOLS: McpToolEntry[] = [
   setProfilePolicyTool,
   setRouterProfilesTool,
   updateProfileTool,
+  exportConfigTool,
+  previewConfigImportTool,
+  applyConfigImportTool,
+  listSpendGroupsTool,
+  listSpendLimitsTool,
+  setSpendLimitTool,
+  deleteSpendLimitTool,
 ]
 
 /**

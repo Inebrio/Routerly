@@ -313,6 +313,47 @@ describe('experiments update', () => {
   });
 });
 
+// ─── experiments clone ─────────────────────────────────────────────────────
+
+describe('experiments clone', () => {
+  it('accepts `experiment` as an alias of the experiments group', () => {
+    expect(makeCmd().aliases()).toContain('experiment');
+  });
+
+  it('`experiment clone <id>` posts to the clone route', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', token: 'sk-rt-fresh' });
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true });
+  });
+
+  it('posts to the clone route asking for a token and prints it once', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', name: 'Copy', token: 'sk-rt-fresh' });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--name', 'Copy']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true, name: 'Copy' });
+    const out = lines.join('\n');
+    expect(out).toContain('Copy');
+    expect(out).toContain('exp-2');
+    expect(out).toContain('sk-rt-fresh');
+  });
+
+  it('omits the name by default and prints JSON on request', async () => {
+    mockApi.mockResolvedValueOnce({ ...experiment, id: 'exp-2', token: 'sk-rt-fresh' });
+    const lines = capture();
+    await makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--json']);
+    expect(mockApi).toHaveBeenCalledWith('POST', '/api/experiments/exp-1/clone', { issueToken: true });
+    expect(JSON.parse(lines.join('\n')).id).toBe('exp-2');
+  });
+
+  it('fails with the API message on a taken name', async () => {
+    const { ApiError } = await import('../api.js');
+    mockApi.mockRejectedValueOnce(new ApiError(409, 'An experiment named "x" already exists', 'experiment_name_taken'));
+    const exitSpy = expectExit();
+    await expect(makeCmd().parseAsync(['node', 'experiments', 'clone', 'exp-1', '--name', 'x'])).rejects.toThrow('exit');
+    expect(exitSpy).toHaveBeenCalledWith(1);
+  });
+});
+
 // ─── experiments delete ────────────────────────────────────────────────────
 
 describe('experiments delete', () => {
@@ -545,5 +586,42 @@ describe('experiments token', () => {
     await expect(makeCmd().parseAsync(['node', 'experiments', 'token', 'revoke', 'exp-1', 'ghost'])).rejects.toThrow('exit');
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Token not found'));
+  });
+});
+
+describe('experiments token --user (ROUT-1365)', () => {
+  const run = (...args: string[]) => makeCmd().parseAsync(['token', ...args], { from: 'user' });
+  const sent = (method: string) => mockApi.mock.calls.find(c => c[0] === method);
+
+  beforeEach(() => {
+    mockApi.mockReset();
+    mockApi.mockImplementation(async (method: string, path: string) => {
+      if (path === '/api/users') return [{ id: 'u-1', email: 'ann@x.io' }];
+      if (method === 'GET') return { ...experiment, tokens: [{ id: 't1', tokenSnippet: 'abc', createdAt: '2024-01-01', userId: 'u-1' }] };
+      return { token: 'sk', tokenInfo: { id: 't2' } };
+    });
+  });
+
+  it('create and edit assign the user; --clear-user removes it', async () => {
+    capture();
+    await run('create', 'exp-1', '--user', 'ann@x.io');
+    expect(sent('POST')![2]).toEqual({ userId: 'u-1' });
+    await run('edit', 'exp-1', 't1', '--user', 'u-9');
+    expect(sent('PUT')).toEqual(['PUT', '/api/experiments/exp-1/tokens/t1', { userId: 'u-9' }]);
+    mockApi.mockClear();
+    await run('edit', 'exp-1', 't1', '--clear-user');
+    expect(sent('PUT')![2]).toEqual({ userId: null });
+  });
+  it('edit needs exactly one of --user and --clear-user', async () => {
+    expectExit();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(run('edit', 'exp-1', 't1')).rejects.toThrow('exit');
+    await expect(run('edit', 'exp-1', 't1', '--user', 'u', '--clear-user')).rejects.toThrow('exit');
+    expect(sent('PUT')).toBeUndefined();
+  });
+  it('list shows the assigned user', async () => {
+    const out = capture();
+    await run('list', 'exp-1');
+    expect(out.join('\n')).toContain('ann@x.io');
   });
 });

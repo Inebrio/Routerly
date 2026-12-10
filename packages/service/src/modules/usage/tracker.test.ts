@@ -636,3 +636,24 @@ describe('trackUsage: billing, quota and routing purpose (ROUT-1102)', () => {
     })
   })
 })
+
+describe('trackUsage user (ROUT-1359)', () => {
+  const base = { routerId: 'p', model: makeModel() as any, inputTokens: 1, outputTokens: 1, latencyMs: 1, outcome: 'success' as const }
+  const token = { id: 't', token: 'sk-rt-x', createdAt: '2026-12-01T00:00:00.000Z' }
+
+  it('writes the user of the token on the record, experiment tokens included', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ ...base, token: { ...token, userId: 'dev' } })
+    await trackUsage({ ...base, token: { ...token, userId: 'dev', experiment: { id: 'e', variantId: 'v' } } })
+    const [plain, experiment] = mockAppendUsageRecord.mock.calls.map(c => c[0])
+    expect(plain).toMatchObject({ tokenId: 't', userId: 'dev' })
+    expect(experiment).toMatchObject({ experimentId: 'e', userId: 'dev' })
+  })
+
+  it('leaves the field out for a token without a user, and for no token', async () => {
+    mockGetTrace.mockReturnValue(null)
+    await trackUsage({ ...base, token })
+    await trackUsage({ ...base, token: undefined })
+    for (const [record] of mockAppendUsageRecord.mock.calls) expect(record).not.toHaveProperty('userId')
+  })
+})

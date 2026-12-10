@@ -110,6 +110,40 @@ describe('window-pacing config on profiles (ROUT-572)', () => {
   })
 })
 
+describe('quota-throttle config on profiles (ROUT-1374)', () => {
+  const policy = (config?: unknown) => ({ type: 'quota-throttle', enabled: true, ...(config === undefined ? {} : { config }) })
+  const post = (app: Awaited<ReturnType<typeof buildApp>>, config: unknown, scope = 'profiles:manage') =>
+    app.inject({ method: 'POST', url: '/api/profiles', headers: authWith(scope), payload: { kind: 'routing', label: 'Throttle', policies: [policy(config)] } })
+  const patch = (app: Awaited<ReturnType<typeof buildApp>>, config: unknown, scope = 'profiles:manage') =>
+    app.inject({ method: 'PATCH', url: '/api/profiles/u1', headers: authWith(scope, { profiles: [userProfile] }), payload: { policies: [policy(config)] } })
+  it('POST and PATCH keep a valid config as sent (201 and 200) and refuse an invalid one with its field path (400)', async () => {
+    const app = await buildApp()
+    const config = { dayCap: 80, weeklyCap: 90, kinds: ['weekly'] }
+    const created = await post(app, config)
+    expect(created.statusCode).toBe(201)
+    expect(JSON.parse(created.body).policies[0].config).toEqual(config)
+    const patched = await patch(app, config)
+    expect(patched.statusCode).toBe(200)
+    expect(JSON.parse(patched.body).policies[0].config).toEqual(config)
+    mockWriteConfig.mockClear()
+    for (const run of [post, patch]) {
+      for (const [bad, path] of [[{ dayCap: 101 }, 'dayCap'], [{ soft: 0.96 }, 'soft'], [{ kinds: ['x'] }, 'kinds[0]'], [{ cap: 80 }, 'cap']] as const) {
+        const res = await run(app, bad)
+        expect(res.statusCode).toBe(400)
+        expect(JSON.parse(res.body)).toMatchObject({ error: 'validation_failed', fields: [{ path: `policies[0].config.${path}` }] })
+      }
+    }
+    expect(mockWriteConfig).not.toHaveBeenCalled()
+    await app.close()
+  })
+  it('without profiles:manage POST and PATCH are 403', async () => {
+    const app = await buildApp()
+    const denied = [await post(app, { dayCap: 80 }, 'profiles:read'), await patch(app, { dayCap: 80 }, 'profiles:read')]
+    await app.close()
+    expect(denied.map(r => r.statusCode)).toEqual([403, 403])
+  })
+})
+
 describe('inertia config on profiles (ROUT-1201)', () => {
   const withCfg = (config: unknown) => ({ kind: 'routing', label: 'Inertia', policies: [{ type: 'inertia', enabled: true, config }] })
   it('POST accepts a valid config (201), rejects an invalid one with the field (400) and without profiles:manage is 403', async () => {

@@ -4,6 +4,7 @@ import Table from 'cli-table3';
 import { api, ApiError } from '../api.js';
 import { addTokenValueOptions, readTokenValue, errorText, type TokenValueOpts } from '../lib/token-value.js';
 import { fmtSubscription } from '../lib/fmt.js';
+import { listUsersOrNone, resolveUserRef, userLabel } from '../lib/user-ref.js';
 import {
   EXPERIMENT_ROTATIONS, STICKY_KEYS,
   ROTATION_CATALOG, STICKY_KEY_CATALOG, variantShares,
@@ -144,10 +145,11 @@ async function fetchExperiment(id: string): Promise<ExperimentConfig> {
 const fmtCost = (n: number) => `$${n < 0.01 && n > 0 ? n.toFixed(5) : n.toFixed(2)}`;
 const fmtMs = (n?: number) => (n === undefined ? '-' : `${Math.round(n)} ms`);
 
-function printTokens(tokens: RouterToken[]): void {
-  const table = new Table({ head: ['ID', 'Token', 'Created', 'Last used'].map(h => chalk.cyan(h)) });
+async function printTokens(tokens: RouterToken[]): Promise<void> {
+  const { users } = tokens.some(t => t.userId) ? await listUsersOrNone() : { users: [] };
+  const table = new Table({ head: ['ID', 'Token', 'User', 'Created', 'Last used'].map(h => chalk.cyan(h)) });
   for (const t of tokens) {
-    table.push([t.id, t.tokenSnippet, new Date(t.createdAt).toLocaleString(), t.lastUsedAt ? new Date(t.lastUsedAt).toLocaleString() : chalk.gray('never')]);
+    table.push([t.id, t.tokenSnippet, t.userId ? userLabel(t.userId, users) : chalk.gray('-'), new Date(t.createdAt).toLocaleString(), t.lastUsedAt ? new Date(t.lastUsedAt).toLocaleString() : chalk.gray('never')]);
   }
   console.log(table.toString());
 }
@@ -158,7 +160,7 @@ const STICKY_HELP = STICKY_KEYS.map(k => `  ${k.padEnd(12)} ${STICKY_KEY_CATALOG
 // ─── Command ──────────────────────────────────────────────────────────────────
 
 export function makeExperimentsCommand(): Command {
-  const cmd = new Command('experiments').description('Run A/B tests that route each call to one of several routers');
+  const cmd = new Command('experiments').alias('experiment').description('Run A/B tests that route each call to one of several routers');
 
   // ── experiments list ─────────────────────────────────────────────────────────
   cmd.command('list')
@@ -239,7 +241,7 @@ Examples:
 
         console.log(chalk.bold('\nTokens:'));
         if (e.tokens.length === 0) console.log(chalk.gray('  (none)'));
-        else printTokens(e.tokens);
+        else await printTokens(e.tokens);
       } catch (err) {
         handleError(err);
       }
@@ -323,6 +325,40 @@ Examples:
           return;
         }
         console.log(chalk.green(`✓ Experiment "${updated.name}" updated`));
+      } catch (err) {
+        handleError(err);
+      }
+    });
+
+  // ── experiments clone ────────────────────────────────────────────────────────
+  cmd.command('clone <id>')
+    .description('Copy an experiment through the service; the copy gets its own variant ids and a new token shown once')
+    .addHelpText('after', `
+Examples:
+  routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31
+  routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --name "Cheap vs premium v2"
+  routerly experiments clone 8f2c1d64-2f1e-4c0a-9a1b-6b5c2d0e7f31 --json
+
+Description, rotation, sticky key, variants (routers and weights), judge and minimum samples are copied. Tokens, judge verdicts and metrics are not.
+`)
+    .option('--name <name>', 'Name of the copy (default: "<name> copy", numbered when taken)')
+    .option('--json', 'Print the copy (and its token, once) as JSON')
+    .action(async (id: string, opts: { name?: string; json?: boolean }) => {
+      try {
+        const body: Record<string, unknown> = { issueToken: true };
+        if (opts.name !== undefined) body.name = opts.name;
+        const created = await api<ExperimentConfig & { token?: string }>('POST', `/api/experiments/${encodeURIComponent(id)}/clone`, body);
+        if (opts.json) {
+          console.log(JSON.stringify(created, null, 2));
+          return;
+        }
+        console.log(chalk.green(`✓ Experiment "${created.name}" created as a copy of "${id}".`));
+        console.log(chalk.gray(`  ID: ${created.id}`));
+        if (created.token) {
+          console.log(chalk.bold('\nToken (shown once, point your client at it instead of a router token):'));
+          console.log(chalk.yellow(created.token));
+        }
+        console.log(chalk.gray('  Tokens, judge verdicts and metrics are not copied.'));
       } catch (err) {
         handleError(err);
       }
@@ -437,7 +473,7 @@ Examples:
           console.log(chalk.yellow('No tokens on this experiment.'));
           return;
         }
-        printTokens(experiment.tokens);
+        await printTokens(experiment.tokens);
       } catch (err) {
         handleError(err);
       }
@@ -445,6 +481,7 @@ Examples:
 
   addTokenValueOptions(token.command('create <id>')
     .description('Create another token for an experiment (generated, or the value given with --token / --token-stdin)')
+    .option('--user <user>', 'User (email or id) whose spend limits count the calls of this token')
     .option('--json', 'Output raw JSON'))
     .addHelpText('after', `
 Examples:
@@ -453,16 +490,38 @@ Examples:
 
 --token keeps the value in the shell history; --token-stdin does not.
 `)
-    .action(async (id: string, opts: { json?: boolean } & TokenValueOpts) => {
+    .action(async (id: string, opts: { user?: string; json?: boolean } & TokenValueOpts) => {
       try {
         const value = await readTokenValue(opts);
-        const result = await api<{ token: string; tokenInfo: RouterToken }>('POST', `/api/experiments/${encodeURIComponent(id)}/tokens`, value !== undefined ? { token: value } : {});
+        const result = await api<{ token: string; tokenInfo: RouterToken }>('POST', `/api/experiments/${encodeURIComponent(id)}/tokens`, {
+          ...(value !== undefined ? { token: value } : {}),
+          ...(opts.user !== undefined ? { userId: await resolveUserRef(opts.user) } : {}),
+        });
         if (opts.json) {
           console.log(JSON.stringify(result, null, 2));
           return;
         }
         console.log(chalk.green('✓ Token created. Copy it now, it will not be shown again:'));
         console.log(result.token);
+      } catch (err) {
+        handleError(err);
+      }
+    });
+
+  token.command('edit <id> <tokenId>')
+    .description('Assign a token to a user, or remove the assignment')
+    .option('--user <user>', 'User (email or id) whose spend limits count the calls of this token')
+    .option('--clear-user', 'Remove the user from the token')
+    .addHelpText('after', `
+Examples:
+  routerly experiments token edit 8f2c1d64 4d3b2a10-8c7e-4f21-9b0d-1e2f3a4b5c6d --user alice@example.com
+`)
+    .action(async (id: string, tokenId: string, opts: { user?: string; clearUser?: boolean }) => {
+      try {
+        if ((opts.user !== undefined) === Boolean(opts.clearUser)) fail('Error: give --user or --clear-user, not both.');
+        const userId = opts.clearUser ? null : await resolveUserRef(opts.user!);
+        await api('PUT', `/api/experiments/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`, { userId });
+        console.log(chalk.green(`✓ Token "${tokenId}" updated`));
       } catch (err) {
         handleError(err);
       }

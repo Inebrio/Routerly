@@ -1,8 +1,9 @@
 import { routerUsesModel } from '@routerly/shared';
 import i18n from './i18n';
 import type { ApiErrorField, CatalogErrorCause, UpdateErrorCode, CacheSwitchSummary, CacheSwitchStat, UsageStorage } from '@routerly/shared';
-import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
+import type { ModelKind, ModelUsage, ModelTestResult, QuotaWindowStatus, EffectiveQuotaWeights, CacheQuotaSummary, CatalogSyncSummary, CompactorCallStat, CompactorConfig, RewriteConfig, CallType, ConformanceResult, QuotaCost, ConnectionQuota, ConnectionPause, PrivacyMetadata, PrivacyRequirements, RouterPrivacyDiagnostics, PermissionCheckStatus, RankingAlgorithmId, TimelineGroup, TimelineEventKind, InFlightRequest, SpendGroupConfig, SpendLimitConfig, SpendLimitView, SpendGroupUsage, EffectiveReasoning, ThinkingLevel } from '@routerly/shared';
 export type { PermissionCheckStatus, UsageStorage } from '@routerly/shared';
+import type { ConfigExportDocument, ConfigExportRequest, ConfigImportPreview, ConfigImportPreviewRequest, ConfigImportRequest, ConfigImportResult } from '@routerly/shared';
 export type { PrivacyMetadata, PrivacyRequirements, PrivacyClaim, PrivacyReason, PrivacyClaimView, RouterPrivacyDiagnostics } from '@routerly/shared';
 
 const BASE = '/api';
@@ -135,7 +136,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 /** Thrown by request()/processResponse() on any non-2xx response. `status` lets
  * callers distinguish e.g. 404 (feature/module disabled) from other failures. */
-export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[] };
+export type ApiError = Error & { status?: number; code?: string; fields?: ApiErrorField[]; body?: unknown };
 
 /** `model_not_selectable` in the operator's language: which models and why. The service sentence stays for scripts. */
 function notSelectableText(fields: ApiErrorField[]): string {
@@ -184,7 +185,8 @@ async function processResponse<T>(res: Response, _path: string): Promise<T> {
     const message = code === 'model_not_selectable' && fields ? notSelectableText(fields)
       : code === 'api_key_required' || code === 'authorization_expired' || code === 'github_unreachable' || code === 'revision_conflict' ? i18n.t(`apiErrors.${code}`)
       : body.message ?? nested ?? code ?? `HTTP ${res.status}`;
-    throw httpError(message, res.status, code, fields);
+    // The whole answer too: a failed import says what it applied and what it undid.
+    throw Object.assign(httpError(message, res.status, code, fields), { body: data });
   }
   return data as T;
 }
@@ -280,6 +282,8 @@ export interface Limit {
   scope?: 'router' | 'global';
   /** Provider-reported window to read real data from (e.g. unified-5h) */
   providerWindow?: string;
+  /** With providerWindow: stop at this percentage of value */
+  providerMaxPercent?: number;
   /** Source of the value (limits declared by the provider catalog) */
   reference?: string;
   period?: LimitPeriod;
@@ -317,6 +321,8 @@ export interface ModelCapabilities {
 }
 
 export interface Model {
+  /** Spend limits naming this model, for a reader of spend limits; nothing is cascaded on delete. */
+  affectedSpendLimits?: number;
   /** 'subscription' when the model is included in a subscription (set by the service; absent = pay per use). */
   billing?: 'subscription';
   id: string; name: string; provider: string; endpoint: string;
@@ -389,7 +395,7 @@ export interface CatalogEntry {
 }
 
 /** Remaining quota of a model's limits (ROUT-683). source: 'estimated' = computed by Routerly, 'provider' = read from the provider. */
-export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; quotaSource?: 'header' | 'declared' | 'measured'; stale?: boolean; scope?: 'global'; reference?: string }
+export interface LimitStatus { metric: LimitMetric; window: string; value: number; current: number; remaining: number; resetsAt?: string; source: 'estimated' | 'provider'; quotaSource?: 'provider' | 'header' | 'declared' | 'measured'; stale?: boolean; scope?: 'global'; reference?: string }
 export const getModelLimits = (id: string) => request<LimitStatus[]>(`/models/${encodeURIComponent(id)}/limits`);
 export const getModelCatalog = () => request<CatalogEntry[]>('/models/catalog');
 /** Catalog of one connection's provider; `present` = already on THAT connection. 422 `connection_without_catalog` when the provider has none. */
@@ -496,7 +502,7 @@ export const testModels = (ids: string[]): Promise<TestModelsOutcome> =>
     .catch(e => ({ results: ids.map(id => ({ id, ...failedTest(e) })), marked: [], endpointSuspect: [] }));
 
 export interface RoutingPolicy {
-  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'quota-reserve' | 'decision' | 'inertia';
+  type: 'context' | 'cheapest' | 'health' | 'performance' | 'llm' | 'capability' | 'rate-limit' | 'fairness' | 'budget-remaining' | 'window-pacing' | 'semantic-intent' | 'model-preference' | 'quota-first' | 'quota-reserve' | 'decision' | 'inertia' | 'quota-throttle';
   enabled: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped provider/SDK payload
   config?: any;
@@ -670,9 +676,9 @@ export const previewRouterPrivacy = (id: string, privacyRequirements: PrivacyReq
   request<RouterPrivacyDiagnostics>(`/routers/${encodeURIComponent(id)}/privacy/preview`, { method: 'POST', body: JSON.stringify({ privacyRequirements }) });
 export const deleteRouter = (id: string) => request<void>(`/routers/${id}`, { method: 'DELETE' });
 /** `token` is a value typed by the user (ROUT-1313 rule); omitted, the service generates one. */
-export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[], token?: string) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}), ...(token ? { token } : {}) }) });
+export const createRouterToken = (id: string, labels?: string[], tags?: Record<string, string>, scopes?: string[], token?: string, userId?: string) => request<{ token: string; tokenInfo: RouterToken }>(`/routers/${id}/tokens`, { method: 'POST', body: JSON.stringify({ labels, ...(tags ? { tags } : {}), ...(scopes ? { scopes } : {}), ...(token ? { token } : {}), ...(userId ? { userId } : {}) }) });
 /** `revision` is the token's own (`token.revision`): a stale one is a 409 revision_conflict. */
-export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[]) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}) }) });
+export const updateRouterToken = (id: string, tokenId: string, revision: string, models?: Array<{ modelId: string; limitsMode?: LimitsMode; limits?: Limit[] }>, labels?: string[], tags?: Record<string, string>, scopes?: string[], userId?: string | null) => request<RouterToken>(`/routers/${id}/tokens/${tokenId}`, { method: 'PUT', body: JSON.stringify({ revision, models, labels, ...(tags !== undefined ? { tags } : {}), ...(scopes !== undefined ? { scopes } : {}), ...(userId !== undefined ? { userId } : {}) }) });
 export const deleteRouterToken = (id: string, tokenId: string) => request<void>(`/routers/${id}/tokens/${tokenId}`, { method: 'DELETE' });
 
 export const addRouterMember = (id: string, userId: string, role: string) => request<RouterMember>(`/routers/${id}/members`, { method: 'POST', body: JSON.stringify({ userId, role }) });
@@ -691,6 +697,8 @@ export interface User {
   ssoProviderId?: string;
   /** SSO login refused (no mapped group): every session answers 401 until the next successful SSO login. */
   suspendedAt?: string;
+  /** Spend limits naming this user, for a reader of spend limits; nothing is cascaded on delete. */
+  affectedSpendLimits?: number;
 }
 
 export const getUsers = () => request<User[]>('/users');
@@ -1665,7 +1673,7 @@ export interface CreateExperimentBody {
 export type UpdateExperimentBody = Partial<CreateExperimentBody>;
 
 // ── Spend groups (ROUT-625) ──
-export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[] };
+export type SpendGroup = SpendGroupConfig & { usage: SpendGroupUsage[]; affectedSpendLimits?: number };
 export interface SpendGroupBody { name?: string; description?: string; parentId?: string | null; routerIds?: string[]; limits?: Limit[] }
 export const getSpendGroups = () => request<SpendGroup[]>('/spend-groups');
 export const createSpendGroup = (data: SpendGroupBody) =>
@@ -1674,6 +1682,22 @@ export const updateSpendGroup = (id: string, data: SpendGroupBody) =>
   request<SpendGroupConfig>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
 export const deleteSpendGroup = (id: string) =>
   request<void>(`/spend-groups/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+// ── Spend limits on users and models ────────────────────────────────────────
+/** A null target removes it (update only). */
+export interface SpendLimitBody { userId?: string | null; modelId?: string | null; spendGroupId?: string | null; limits: Limit[] }
+/** Every ceiling with its consumption: spend limits, group ceilings and model limits on all routers. */
+export const getSpendLimits = () => request<SpendLimitView[]>('/spend-limits?view=all');
+/** The user and model limits naming one user or one model, with their consumption. */
+export const getSpendLimitsOf = (target: { userId: string } | { modelId: string }) =>
+  request<SpendLimitView[]>(`/spend-limits?${new URLSearchParams(target)}`);
+export const getSpendLimit = (id: string) => request<SpendLimitView>(`/spend-limits/${encodeURIComponent(id)}`);
+export const createSpendLimit = (data: SpendLimitBody) =>
+  request<SpendLimitConfig>('/spend-limits', { method: 'POST', body: JSON.stringify(data) });
+export const updateSpendLimit = (id: string, data: SpendLimitBody) =>
+  request<SpendLimitConfig>(`/spend-limits/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+export const deleteSpendLimit = (id: string) =>
+  request<void>(`/spend-limits/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export const getExperiments = () => request<MaskedExperiment[]>('/experiments');
 export const getExperiment = (id: string) => request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`);
@@ -1688,10 +1712,16 @@ export const getExperimentMetrics = (id: string, window?: { from?: string; to?: 
 /** The only response that carries the raw token: show it once, it is never readable again. */
 export const createExperiment = (data: CreateExperimentBody) =>
   request<MaskedExperiment & { token: string }>('/experiments', { method: 'POST', body: JSON.stringify(data) });
+/** A copy of an experiment: the service copies the stored configuration and issues a new token, returned once. */
+export const cloneExperiment = (id: string, body: { name: string }) =>
+  request<MaskedExperiment & { token?: string }>(`/experiments/${encodeURIComponent(id)}/clone`, { method: 'POST', body: JSON.stringify(body) });
 export const updateExperiment = (id: string, data: UpdateExperimentBody) =>
   request<MaskedExperiment>(`/experiments/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
-export const createExperimentToken = (id: string, token?: string) =>
-  request<{ token: string; tokenInfo: RouterToken }>(`/experiments/${encodeURIComponent(id)}/tokens`, { method: 'POST', ...(token ? { body: JSON.stringify({ token }) } : {}) });
+export const createExperimentToken = (id: string, token?: string, userId?: string) =>
+  request<{ token: string; tokenInfo: RouterToken }>(`/experiments/${encodeURIComponent(id)}/tokens`, { method: 'POST', ...(token || userId ? { body: JSON.stringify({ ...(token ? { token } : {}), ...(userId ? { userId } : {}) }) } : {}) });
+/** The user of an experiment token; `null` removes it. */
+export const updateExperimentToken = (id: string, tokenId: string, userId: string | null) =>
+  request<RouterToken>(`/experiments/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`, { method: 'PUT', body: JSON.stringify({ userId }) });
 export const deleteExperimentToken = (id: string, tokenId: string) =>
   request<void>(`/experiments/${encodeURIComponent(id)}/tokens/${encodeURIComponent(tokenId)}`, { method: 'DELETE' });
 export const deleteExperiment = (id: string) =>
@@ -1905,3 +1935,9 @@ export const updateMcpGatewaySecret = (id: string, secretId: string, body: Parti
 export const revokeMcpGatewaySecret = (id: string, secretId: string) =>
   request<void>(`${gw(id)}/secrets/${encodeURIComponent(secretId)}`, { method: 'DELETE' });
 export const getMcpCatalog = () => request<McpCatalogEntry[]>('/mcp-catalog');
+
+// ── Configuration export and import (ROUT-1311) ───────────────────────────
+const configPost = <T>(path: string, body: unknown) => request<T>(`/config/${path}`, { method: 'POST', body: JSON.stringify(body) });
+export const exportConfig = (body: ConfigExportRequest) => configPost<ConfigExportDocument>('export', body);
+export const previewConfigImport = (body: ConfigImportPreviewRequest) => configPost<ConfigImportPreview>('import/preview', body);
+export const importConfig = (body: ConfigImportRequest) => configPost<ConfigImportResult>('import', body);

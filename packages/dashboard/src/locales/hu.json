@@ -251,7 +251,8 @@
         "quota-first": "Quota-first szabály",
         "decision": "Döntési modell",
         "quota-reserve": "Kvóta tartalék politika",
-        "inertia": "Tehetetlenségi szabály"
+        "inertia": "Tehetetlenségi szabály",
+        "quota-throttle": "Kvótafékező politika"
       },
       "descriptions": {
         "context": "Modellek pontozása az elérhető kontextusablak alapján. 0-t rendel azokhoz a modellekhez, amelyek kontextusablaka kisebb az becsült kéréshossznál, megelőzve a csonkítási hibákat.",
@@ -269,7 +270,8 @@
         "quota-first": "Előnyben részesíti azokat a modelleket, amelyek kapcsolatának még van ingyenes kerete. Ha elfogy, a modell az alappontszámot kapja, vagy csak végső esetben próbálkozik vele.",
         "decision": "A döntési modell elbírálja a kérést. $t(common.routingPolicies.settings.modeModels) módban minden jelöltet pontoz; $t(common.routingPolicies.settings.modeIntents) módban felismeri a kategóriát, és kizárja az azon kívüli jelölteket. Ha bizonytalan vagy nem válaszol, a szabályzat nem lép működésbe.",
         "quota-reserve": "A szolgáltatói kvóta utolsó részét a prioritásos routereknek tartja fenn. A tartalék alatt a többi router először a pay-per-use modelleket próbálja, és csak utánuk a kvótás modellt; a modell sosem kerül kizárásra, és egyetlen kérés sem blokkolódik.",
-        "inertia": "A beszélgetést annál a modellnél tartja, amelynek a gyorsítótárában még ott van a kontextusa. Két mód: soha ne váltson modellt a beszélgetés közben, vagy csak akkor váltson, ha egy másik modell várható megtakarítása meghaladja a kontextus újraírásának költségét. Érvényes gyorsítótár nélkül nem tesz semmit."
+        "inertia": "A beszélgetést annál a modellnél tartja, amelynek a gyorsítótárában még ott van a kontextusa. Két mód: soha ne váltson modellt a beszélgetés közben, vagy csak akkor váltson, ha egy másik modell várható megtakarítása meghaladja a kontextus újraírásának költségét. Érvényes gyorsítótár nélkül nem tesz semmit.",
+        "quota-throttle": "Lassítja a szolgáltatói kvóta felhasználását, amikor a fogyasztás vagy annak üteme a plafonhoz közelít: a kéréseknek csak egy része használja elsőként a modellt, a többi utoljára próbálja. A modell soha nincs kizárva, és egyetlen kérés sincs blokkolva."
       },
       "selectModel": "Modell kiválasztása",
       "context": {
@@ -406,6 +408,45 @@
         "ttlMinutesHint": {
           "always": "Meddig marad meg a modell az utolsó hívás után.",
           "savings": "Meddig marad meg a modell az utolsó hívás után."
+        }
+      },
+      "quotaThrottle": {
+        "dayCap": "Munkamenet-ablakok, nap (%)",
+        "nightCap": "Munkamenet-ablakok, éjszaka (%)",
+        "weekendCap": "Munkamenet-ablakok, hétvége (%)",
+        "weeklyCap": "Heti és hosszabb ablakok (%)",
+        "capsHint": "Az ablak legnagyobb aránya, amit a használat elérhet. A 100 azt jelenti, hogy nincs korlátozás. Éjszaka és hétvége 100 marad, amíg le nem csökkented őket.",
+        "summary": "Lassul a plafon {{soft}}%-ától kezdve, és {{hard}}%-nál megáll.",
+        "summaryRate": "Lassulás a plafon {{soft}}%-ától kezdve, vagy amikor a tempó meghaladja a fenntarthatót (a tempó, amely a resetnél pontosan eléri a plafont), és {{hard}}%-nál megáll.",
+        "soft": "Lassulás kezdete (a plafon aránya, 0–1)",
+        "hard": "Lassulás vége (a plafon aránya, 0–1)",
+        "rateControl": "Kövesd a használat ütemét",
+        "rmax": "A kérések megszakítását okozó tempó (× fenntartható)",
+        "rateFloor": "Soha ne állítsd le pusztán az ütem alapján, amíg van mozgástér",
+        "floorMargin": "Figyelembe vett tartalék (a plafon alatt lévő pontok)",
+        "lookbackSession": "Mérési időszak, session ablakok (órák)",
+        "lookbackLong": "Mérési időszak, hosszabb ablakok (órák)",
+        "minSpan": "A méréshez szükséges legrövidebb sorozat (óra)",
+        "holdUp": "Várakozás a következő emelkedés előtt (másodperc)",
+        "nightStart": "Éjszaka kezdete (óra, 0–23)",
+        "nightEnd": "Éjszaka vége (óra, 0–23)",
+        "timezone": "Időzóna",
+        "timezonePlaceholder": "UTC",
+        "kinds": "Figyelembe vett ablakok",
+        "kindsPlaceholder": "Munkamenet, nap, hét és hónap",
+        "errors": {
+          "invalid": "A kvóta-korlátozás beállításai érvénytelenek.",
+          "outOfRange": "{{field}}-nek kell lennie {{min}} és {{max}} között.",
+          "notANumber": "{{field}}-nek számnak kell lennie.",
+          "notAnInteger": "{{field}}-nek egész órának kell lennie.",
+          "notABoolean": "{{field}}-nek be vagy ki értéket kell vennie.",
+          "softNotBelowHard": "A lassulás kezdetének alacsonyabbnak kell lennie a végénél.",
+          "invalidTimezone": "Ez az időzóna érvénytelen: használj például UTC formát.",
+          "unknownKey": "Ismeretlen beállítás “{{key}}”.",
+          "invalidKind": "Ez a ablakfajta nem érvényes.",
+          "duplicateKind": "Az ablakfajta kétszer szerepel.",
+          "emptyKinds": "Válassz legalább egy ablakfajtát.",
+          "notAnObject": "A beállításoknak objektumnak kell lenniük."
         }
       }
     },
@@ -749,7 +790,15 @@
           "no_connection": "nincs kapcsolat",
           "no_data": "nincs kvótaadat",
           "read_error": "A kvótát nem sikerült beolvasni",
-          "no_usable_window": "nincs összehasonlítható ablak"
+          "no_usable_window": "nincs összehasonlítható ablak",
+          "throttled": "lassítva",
+          "within_pace": "az ütemen belül",
+          "stale": "A kvótaérték lejárt.",
+          "no_reset": "reset időpontja ismeretlen",
+          "too_early": "ablak éppen most nyílt",
+          "unknown_length": "ablak hossza ismeretlen",
+          "no_limit": "nincs megadva korlát",
+          "inconsistent": "a kvóta adatai ellentmondásosak"
         },
         "score": "Pontszám",
         "confidence": "Megbízhatóság",
@@ -804,6 +853,7 @@
         "demoted": "utolsó helyre került",
         "priority": "Prioritás router",
         "sourceHeader": "Szolgáltató fejléc",
+        "sourceProvider": "Szolgáltató",
         "lastResortTitle": "Kvótás modellek a végére",
         "lastResortBy": "Kvótát használ: {{reason}}",
         "lastResortLabel": "kvótás modellek a végére",
@@ -998,6 +1048,18 @@
           "no_identity": "Nem sikerült beszélgetést felismerni: nincs megtartott modell.",
           "no_state": "Nincs megjegyzett előző fordulat (első fordulat, több mint 1 óra, vagy tömörített előzmények): nincs megtartott modell."
         }
+      },
+      "quotaThrottle": {
+        "share": "Engedélyezett kérések",
+        "used": "Használt",
+        "cap": "Korlát",
+        "level": "A korláton belül",
+        "pace": "Tempó",
+        "paceValue": "{{value}}× fenntartható",
+        "hoursLeft": "A visszaállításig",
+        "hours": "{{value}} h",
+        "held": "növekedésre vár",
+        "invalid": "mentett beállítások érvénytelenek: alapértelmezett beállítások kerültek használatra"
       }
     },
     "rankingAlgorithm": {
@@ -1006,7 +1068,7 @@
       "fromProfile": "a profilból",
       "options": {
         "default": {
-          "label": "Default",
+          "label": "Alapértelmezett",
           "description": "A szabályzatpontszámok súlyozott átlaga, a legjobb pontszám előrébb.",
           "orchestratorDescription": "A szabályzat minőségi pontszámainak súlyozott átlaga határozza meg a jelölt routerek sorrendjét."
         },
@@ -1087,7 +1149,9 @@
       "monthly": "Havi",
       "output-tokens": "Kimeneti token percenként",
       "input-tokens": "Bemeneti token percenként",
-      "unified-7d": "Heti (7 nap)"
+      "unified-7d": "Heti (7 nap)",
+      "balance": "Előre fizetett egyenleg",
+      "balance_cny": "Előre fizetett egyenleg (CNY)"
     },
     "responseView": {
       "title": "Összeállított válasz",
@@ -2071,7 +2135,131 @@
       "roles": "Szerepkörök",
       "audit": "Auditnaplózás",
       "about": "Névjegy",
-      "access": "Hozzáférés"
+      "access": "Hozzáférés",
+      "transfer": "Exportálás és importálás"
+    },
+    "transfer": {
+      "noPermission": "Nincs jogosultsága a konfiguráció exportálásához vagy importálásához.",
+      "export": {
+        "title": "Exportálás",
+        "intro": "Töltse le a példány konfigurációját fájlként, hogy egy másikba importálhassa.",
+        "sections": "Mit exportáljon",
+        "noSections": "A szerepköre a konfiguráció egyetlen részét sem olvashatja.",
+        "tokens": "Router- és kísérlettokenek",
+        "credentials": "Kapcsolatok hitelesítő adatai",
+        "secretsHint": "Kikapcsolva a fájl nem tartalmaz titkokat. Bekapcsolva a jelmondatával titkosítva kerülnek bele.",
+        "passphrase": "Jelmondat",
+        "passphraseHint": "Legalább {{min}} karakter. Nem tároljuk: nélküle a titkok nem importálhatók.",
+        "confirm": "Jelmondat megismétlése",
+        "mismatch": "A két jelmondat eltér.",
+        "tooShort": "Legalább {{min}} karaktert használjon.",
+        "download": "Fájl letöltése",
+        "done": "Letöltött fájl: {{name}}"
+      },
+      "import": {
+        "title": "Importálás",
+        "intro": "Töltsön be egy exportált fájlt, nézze meg, mi változna, majd alkalmazza.",
+        "open": "Fájl importálása"
+      },
+      "sections": {
+        "spendGroups": "$t(app.nav.spendGroups)",
+        "connections": "$t(app.nav.connections)",
+        "models": "$t(app.nav.models)",
+        "profiles": "$t(app.nav.profiles)",
+        "routers": "$t(app.nav.routers)",
+        "experiments": "$t(app.nav.experiments)"
+      },
+      "page": {
+        "title": "Konfiguráció importálása",
+        "subtitle": "Semmi nem íródik, amíg nem alkalmazza az előnézetet.",
+        "file": "Konfigurációs fájl",
+        "passphrase": "A fájl jelmondata",
+        "ignoreSecrets": "Importálás titkok nélkül",
+        "noSecretsPermission": "A fájl titkokat tartalmaz. A szerepköre nem importálhatja őket: a fájl többi része nélkülük kerül importálásra.",
+        "preview": "$t(callConfig.preview.title)",
+        "recompute": "Előnézet újraszámítása",
+        "apply": "$t(common.apply)",
+        "working": "Feldolgozás…",
+        "another": "Másik fájl importálása"
+      },
+      "columns": {
+        "item": "Elem",
+        "action": "$t(usage.record.fields.outcome)",
+        "details": "$t(audit.columns.details)",
+        "choice": "Választás",
+        "section": "Szakasz"
+      },
+      "action": {
+        "create": "Létrehozandó",
+        "update": "Eltérő",
+        "unchanged": "Változatlan",
+        "conflict": "Ütközés"
+      },
+      "choice": {
+        "keep": "Jelenlegi megtartása",
+        "replace": "Csere",
+        "label": "Választás ehhez: {{name}}",
+        "all": "Minden eltérő elemre"
+      },
+      "detail": {
+        "tokensAdd": "Hozzáadandó tokenek: {{count}}",
+        "tokensSkipped": "Kihagyott tokenek, mert már használatban vannak: {{count}}",
+        "credentials": "A hitelesítő adatok eltérnek (az értékek nem jelennek meg)",
+        "credentialsRequired": "Letiltva jön létre: adja meg a hitelesítő adatokat, majd engedélyezze.",
+        "notImportable": "Nem importálódik: {{fields}}"
+      },
+      "conflict": {
+        "invalid": "A fájlban lévő bejegyzés érvénytelen: {{fields}}",
+        "not_in_scope": "Ez a router nem tartozik az Ön routerei közé.",
+        "reference_missing": "Olyan elemeket használ, amelyek sem a fájlban, sem ezen a példányon nincsenek: {{items}}",
+        "reference_blocked": "A fájl nem importálható elemeit használja: {{items}}",
+        "name_exists": "Egy másik elem már ugyanezt az értéket használja: {{fields}}",
+        "router_in_other_group": "Már egy másik költési csoportban van: {{items}}"
+      },
+      "reason": {
+        "invalid": "Érvénytelen",
+        "not_in_scope": "Nem az Ön routere",
+        "reference_missing": "Hiányzó hivatkozás",
+        "name_exists": "A név már foglalt",
+        "router_in_other_group": "Router másik csoportban",
+        "update_needs_replace": "Változatlanul hagyva",
+        "not_selected": "Kihagyva"
+      },
+      "state": {
+        "invalidFile": "Ez nem Routerly konfigurációs fájl.",
+        "unsupported": "A fájl formátumát ez a példány nem tudja olvasni.",
+        "tooLarge": "A fájl nagyobb, mint {{size}} MB.",
+        "badPassphrase": "Hibás jelmondat, vagy a fájlt az exportálás után módosították.",
+        "busy": "Másik exportálás vagy importálás van folyamatban. Próbálja újra kicsit később.",
+        "forbidden": "A szerepköre a konfiguráció következő részeit nem olvashatja: {{sections}}",
+        "broken": "A fájl sérült: {{fields}}",
+        "noDifference": "Ez a példány már megegyezik a fájllal: nincs mit alkalmazni.",
+        "nothingToApply": "Nincs mit alkalmazni: válassza a $t(settings.transfer.choice.replace) lehetőséget egy eltérő elemnél, vagy oldja fel az ütközéseket.",
+        "stale": "A konfiguráció az előnézet óta megváltozott. Alkalmazás előtt számítsa újra.",
+        "backupFailed": "A konfiguráció biztonsági másolatát nem sikerült megírni. Semmi nem lett importálva.",
+        "credentialUnreadable": "A(z) {{id}} kapcsolat hitelesítő adata ezen a példányon nem olvasható. Adja meg újra, vagy exportáljon hitelesítő adatok nélkül."
+      },
+      "result": {
+        "success": "Az importálás kész",
+        "rolled_back": "Az importálás sikertelen: minden beírt módosítás visszavonásra került.",
+        "partial": "Az importálás sikertelen: néhány módosítást nem sikerült visszavonni.",
+        "failedAt": "Megállt itt: {{name}} (lépés: {{step}}, állapot: {{status}})",
+        "applied": "Alkalmazva ({{count}})",
+        "created": "Létrehozva",
+        "replaced": "Lecserélve",
+        "notCleared": "A korábbiak maradtak, a frissítés nem tudja kiüríteni őket: {{fields}}",
+        "skipped": "Kihagyva ({{count}})",
+        "unchanged": "Változatlan elemek: {{count}}",
+        "tokensSkipped": "Kihagyott tokenek ({{count}})",
+        "rolledBack": "Visszavonva ({{count}})",
+        "notRolledBack": "Nem vonható vissza ({{count}})",
+        "undo": {
+          "changed_since_import": "Időközben valaki más módosította",
+          "delete_failed": "Nem sikerült eltávolítani",
+          "restore_failed": "Nem sikerült visszaállítani"
+        },
+        "backups": "Biztonsági másolatok a szerveren"
+      }
     }
   },
   "routers": {
@@ -2426,7 +2614,8 @@
         "single": "A router összes modellje egyetlen {{provider}}-előfizetésen van. Ha kimerül, nem marad, ami válaszoljon.",
         "models": "Modellek",
         "suggested": "Másik szolgáltatónál hozzáadható tartalék",
-        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható."
+        "profile": "A szabályzat a hozzárendelt profilból jön: a profilban módosítható.",
+        "throttleLastResort": "Kvóta korlátozás be van kapcsolva, de ez a router a kvóta modelleket utolsó helyre teszi, ezért a szabályzat itt nem változtat semmit. Kapcsolja ki a “{{switch}}”-et, hogy fokozatosan lassítson."
       }
     },
     "optimizer": {
@@ -2778,9 +2967,9 @@
       "privacy": "Adatvédelem: a válasz szövege (amelyet a PII-szabályok már megtisztítottak) az átíró modellhez kerül. Távoli modell esetén elhagyja az infrastruktúrádat. Az átírt szöveg közzététele előtt ellenőrizd a szolgáltató használati feltételeit és az átláthatósági kötelezettségeidet (EU AI Act).",
       "intensity": "Intensity",
       "intensities": {
-        "light": "Light",
-        "medium": "Medium",
-        "strong": "Strong"
+        "light": "Enyhe",
+        "medium": "Közepes",
+        "strong": "Erős"
       },
       "timeout": "Időtúllépés (ms)",
       "maxInput": "Átírandó válasz maximális hossza (karakter)",
@@ -3336,7 +3525,11 @@
         "globalScope": "Minden router közösen használja (provider kvóta)",
         "global": "minden router",
         "providerWindow": "Provider ablak (valós adatok)",
-        "reference": "Source"
+        "reference": "Source",
+        "balanceFloor": "A korlát értéke a fiókon megtartandó legkisebb egyenleg USD-ben.",
+        "providerMaxPercent": "Plafon (az ablak %-a)",
+        "providerMaxPercentHint": "A modell a korlát ezen hányadánál leáll. Az üres mező 100-at jelent.",
+        "providerMaxPercentInvalid": "A plafonnak 1 és 100 között kell lennie."
       },
       "providerLabels": {
         "anthropicOauth": "Anthropic (Pro/Max előfizetés)",
@@ -3602,6 +3795,10 @@
     }
   },
   "experiments": {
+    "clone": {
+      "notice": "Minden másolódik: leírás, rotáció, változatok (routerek és súlyok), bíró és minimális mintaszám. Nem másolódnak: a meglévő tokenek, a bíró pontszámai és az eredmények. A másolat új tokent kap, amely csak egyszer jelenik meg.",
+      "goToExperiment": "Ugrás a kísérletre"
+    },
     "list": {
       "title": "Kísérletek",
       "subtitle": "A/B teszt útválasztókat egymás ellen",
@@ -3748,12 +3945,14 @@
       "errors": {
         "createFailed": "A token létrehozása sikertelen",
         "revokeFailed": "A token visszavonása sikertelen",
-        "copyFailed": "Másolás sikertelen: válassza ki és másolja a tokent manuálisan."
+        "copyFailed": "Másolás sikertelen: válassza ki és másolja a tokent manuálisan.",
+        "updateFailed": "A token frissítése sikertelen"
       },
       "columns": {
         "created": "Létrehozva",
         "lastUsed": "Utolsó használat"
-      }
+      },
+      "editTitle": "Token szerkesztése"
     },
     "tokenCreate": {
       "backToTokens": "Vissza a tokenekhez",
@@ -3761,6 +3960,10 @@
       "subtitle": "Az teljes token csak a létrehozás után egy alkalommal jelenik meg – tárold biztonságosan.",
       "createButton": "Token létrehozása",
       "done": "Kész"
+    },
+    "tokenEdit": {
+      "title": "Token szerkesztése",
+      "subtitle": "Válassza ki, ki használja ezt a tokent. A felhasználó korlátai beleszámítják a vele indított hívásokat."
     }
   },
   "overview": {
@@ -3994,6 +4197,27 @@
         "next-best": "Következő legjobb modell",
         "retry-after-cooldown": "Újrapróbálkozás lehűlés után",
         "abort": "Leállítás"
+      },
+      "configMode": {
+        "tier": "Csak a szint",
+        "values": "A modell által javasolt értékek"
+      },
+      "clientValue": {
+        "keep": "A kliens által küldött érték megtartása"
+      },
+      "target": {
+        "both": "Kérés és válasz"
+      },
+      "rotation": {
+        "sticky": "Munkamenetenként rögzített",
+        "weighted": "Súlyozott véletlenszerű",
+        "round-robin": "Körforgásos"
+      },
+      "stickyKey": {
+        "auto": "$t(connections.form.quotaBased.auto)",
+        "end-user": "$t(usage.page.filters.endUser)",
+        "conversation": "Beszélgetés",
+        "client": "Kliens"
       }
     },
     "fields": {
@@ -4088,7 +4312,216 @@
         "action": "Művelet",
         "pattern": "Minta",
         "entities": "Entitások",
-        "policiesEnabled": "Szabályzatok engedélyezve"
+        "policiesEnabled": "Szabályzatok engedélyezve",
+        "providerId": "$t(common.trace.provider)",
+        "endpoint": "$t(common.trace.endpoint)",
+        "privacy": "$t(privacy.title)",
+        "retention": "$t(privacy.property.retention)",
+        "value": "$t(privacy.field.value)",
+        "source": "$t(common.trace.source)",
+        "verifiedAt": "$t(privacy.field.verifiedAt)",
+        "expiresAt": "$t(privacy.field.expiresAt)",
+        "reference": "$t(privacy.field.reference)",
+        "training": "$t(privacy.property.training)",
+        "region": "$t(privacy.property.region)",
+        "catalogSync": "$t(connections.form.catalogSync.label)",
+        "quota": "$t(connections.quota.title)",
+        "header": "$t(connections.form.quota.header)",
+        "declared": "$t(connections.form.quota.declared)",
+        "window": "$t(connections.form.quota.window)",
+        "unit": "$t(connections.form.quota.unit)",
+        "used": "$t(connections.form.quota.used)",
+        "limit": "$t(connections.form.quota.limit)",
+        "resetsAt": "$t(resilience.trace.resetsAt)",
+        "freeWindow": "$t(connections.form.quota.freeWindow)",
+        "weights": "$t(connections.form.quota.weights.title)",
+        "input": "$t(connections.form.quota.weights.input)",
+        "output": "$t(connections.form.quota.weights.output)",
+        "cacheRead": "$t(connections.form.quota.weights.cacheRead)",
+        "cacheWrite": "$t(connections.form.quota.weights.cacheWrite)",
+        "alertAt": "$t(connections.form.quota.alerts.title)",
+        "quotaBased": "$t(connections.form.quotaBased.label)",
+        "quotaCost": "$t(connections.form.quotaCost.title)",
+        "inputPerMillion": "$t(models.form.pricing.inputPerMillion)",
+        "outputPerMillion": "$t(models.form.pricing.outputPerMillion)",
+        "cachePerMillion": "$t(models.form.pricing.cachePerMillion)",
+        "cacheWritePerMillion": "$t(models.form.pricing.cacheWritePerMillion)",
+        "connectionId": "$t(models.form.connection.connection)",
+        "upstreamModelId": "$t(common.trace.upstreamModel)",
+        "cost": "$t(common.limitRows.metric.cost)",
+        "pricingTiers": "$t(models.form.tiers.title)",
+        "metric": "$t(common.limitRows.metricLabel)",
+        "above": "$t(models.form.tiers.above)",
+        "from": "$t(common.dateRangePicker.from)",
+        "to": "$t(common.dateRangePicker.to)",
+        "contextWindow": "$t(models.form.pricing.contextWindow)",
+        "timeout": "$t(models.form.pricing.timeout)",
+        "sessionHours": "$t(models.form.limits.sessionHours)",
+        "periodDays": "$t(models.form.limits.periodDays)",
+        "anchorDate": "$t(models.form.limits.anchorDate)",
+        "period": "$t(common.limitRows.periodLabel)",
+        "unitsPerCall": "$t(models.form.limits.unitsPerCall)",
+        "scope": "$t(profile.tokens.table.scope)",
+        "providerWindow": "$t(models.form.limits.providerWindow)",
+        "providerMaxPercent": "$t(models.form.limits.providerMaxPercent)",
+        "capabilities": "$t(models.form.capabilities.title)",
+        "tools": "$t(models.form.capabilities.items.tools.label)",
+        "thinking": "$t(models.form.capabilities.items.thinking.label)",
+        "vision": "$t(models.form.capabilities.items.vision.label)",
+        "json": "$t(models.form.capabilities.items.json.label)",
+        "embedding": "$t(common.trace.embedding)",
+        "streaming": "$t(models.form.capabilities.items.streaming.label)",
+        "audio": "$t(models.form.capabilities.items.audio.label)",
+        "reasoningEffort": "$t(models.form.capabilities.items.reasoningEffort.label)",
+        "verbosity": "$t(models.form.capabilities.items.verbosity.label)",
+        "decision": "$t(models.form.kind.options.decision)",
+        "description": "$t(spendGroups.form.description)",
+        "parentId": "$t(spendGroups.form.parent)",
+        "kind": "$t(audit.fields.router.kind)",
+        "effort": "$t(callConfig.setting.effort)",
+        "maxOutputTokens": "$t(callConfig.setting.maxOutputTokens)",
+        "low": "$t(callConfig.tier.low)",
+        "medium": "$t(callConfig.tier.medium)",
+        "high": "$t(callConfig.tier.high)",
+        "thresholds": "$t(callConfig.trace.thresholds)",
+        "mediumFromTokens": "$t(callConfig.mediumFromTokens)",
+        "highFromTokens": "$t(callConfig.highFromTokens)",
+        "mediumFromOutputTokens": "$t(callConfig.mediumFromOutputTokens)",
+        "highFromOutputTokens": "$t(callConfig.highFromOutputTokens)",
+        "fixedEffortPerTask": "$t(callConfig.fixedEffort.label)",
+        "steps": "$t(common.trace.summary.steps)",
+        "target": "$t(common.securityRules.target)",
+        "patterns": "$t(common.securityRules.patternsLabel)",
+        "embeddingModelId": "$t(common.securityRules.embeddingModel)",
+        "allowedTopics": "$t(common.securityRules.allowedTopicsLabel)",
+        "systemPrompt": "$t(playground.systemPrompt)",
+        "inject": "$t(common.securityRules.side.inject)",
+        "customPatterns": "$t(common.securityRules.customPatterns)",
+        "outputBufferSize": "$t(common.securityRules.streamingBufferSize)",
+        "candidates": "$t(audit.fields.router.candidates)",
+        "models": "$t(app.nav.models)",
+        "daily": "$t(common.limitRows.period.daily)",
+        "weekly": "$t(common.limitRows.period.weekly)",
+        "monthly": "$t(common.limitRows.period.monthly)",
+        "notifications": "$t(common.notifications.title)",
+        "routingProfileId": "$t(audit.fields.router.routingProfileId)",
+        "optimizerProfileId": "$t(audit.fields.router.optimizerProfileId)",
+        "securityProfileId": "$t(audit.fields.router.securityProfileId)",
+        "securityEnabled": "$t(audit.fields.router.securityEnabled)",
+        "profileId": "$t(audit.fields.router.profileId)",
+        "optimizersEnabled": "$t(audit.fields.router.optimizersEnabled)",
+        "contextCheck": "$t(routers.compactor.contextCheck.label)",
+        "summaryModelId": "$t(routers.compactor.summaryModel)",
+        "keep": "$t(routers.compactor.policies.keep)",
+        "intensity": "Erősség",
+        "maxExtraCostUsd": "$t(routers.rewrite.maxCost)",
+        "streamBufferMaxChars": "$t(common.securityRules.streamingBufferSize)",
+        "reasoningOutput": "$t(routers.general.form.reasoningOutput)",
+        "tokensPerHour": "$t(routers.general.form.quotaAlertTokens)",
+        "usageAlerts": "$t(routers.general.form.usageAlerts.title)",
+        "quotaRate": "$t(routers.general.form.usageAlerts.rateToggle)",
+        "maxTokensPerHour": "$t(routers.general.form.usageAlerts.rateTokens)",
+        "cacheWrites": "$t(cacheQuota.table.cacheWrites)",
+        "maxTokensPerMessage": "$t(routers.general.form.usageAlerts.cacheTokens)",
+        "match": "$t(routers.routing.exceptions.match)",
+        "targetModelId": "$t(routers.routing.exceptions.target)",
+        "rotation": "$t(experiments.config.fields.rotation)",
+        "stickyKey": "$t(experiments.config.fields.stickyOn)",
+        "variants": "$t(experiments.config.variants.title)",
+        "weight": "$t(experiments.config.variants.weightPlaceholder)",
+        "judge": "$t(experiments.config.judge.title)",
+        "criteria": "$t(experiments.config.judge.criteria)",
+        "sampleRate": "$t(experiments.config.judge.sampleRate)",
+        "minSamplesPerVariant": "$t(experiments.config.fields.minSamples)",
+        "providerName": "Szolgáltató neve",
+        "headerMaxAgeSec": "Fejlécek érvényessége (másodperc)",
+        "declaredAt": "Megadva",
+        "ttlSec": "Érvényesség (másodperc)",
+        "pricingSchedule": "Napszak szerinti árak",
+        "days": "Napok",
+        "timezone": "Időzóna",
+        "windowType": "Ablak típusa",
+        "rollingAmount": "Gördülő ablak hossza",
+        "rollingUnit": "Gördülő ablak egysége",
+        "functionCalling": "Függvényhívás",
+        "thinkingLevel": "Gondolkodási szint",
+        "fieldOverrides": "Kézzel módosított mezők",
+        "catalogDefaults": "Katalógusértékek",
+        "stripParams": "Eltávolított paraméterek",
+        "capabilitySources": "Képességek forrása",
+        "routerIds": "A csoport routerei",
+        "clientValues": "Kliens értékei",
+        "tiers": "Összetettségi szintek",
+        "baseId": "Alapprofil",
+        "threshold": "Küszöbérték",
+        "examples": "Példák",
+        "block": "Tiltás",
+        "log": "Naplózás",
+        "blockMessage": "Tiltási üzenet",
+        "useJudgeResponse": "Az értékelő válaszának használata",
+        "slug": "Név a címben",
+        "backend": "Motor",
+        "targetPercent": "Célérték (%)",
+        "maxInputChars": "Bemeneti karakterek maximális száma",
+        "maxOutputChars": "Kimeneti karakterek maximális száma",
+        "summaryFallbackModelIds": "Tartalék modellek az összefoglaláshoz",
+        "streamBufferTimeoutMs": "Streaming puffer időkorlátja",
+        "provider": "$t(audit.fields.sub.providerId)",
+        "maxAgeSec": "$t(audit.fields.sub.ttlSec)",
+        "intervalSec": "Olvasási időköz (másodperc)",
+        "historyHours": "Megőrzött minták (óra)",
+        "messages": "$t(usage.summary.messages)",
+        "role": "$t(users.columns.role)",
+        "content": "Tartalom",
+        "baseScore": "$t(common.routingPolicies.quotaFirst.base)",
+        "nearLimit": "$t(common.routingPolicies.budgetRemaining.nearLimit)",
+        "penalty": "$t(common.routingPolicies.budgetRemaining.penalty)",
+        "memoryCount": "$t(common.routingPolicies.previousMessages)",
+        "onExhausted": "$t(common.routingPolicies.quotaFirst.onExhausted)",
+        "additionalPromptInfo": "$t(common.routingPolicies.additionalPromptInfoLabel)",
+        "intents": "$t(common.routingPolicies.intents)",
+        "absolute_threshold": "$t(common.routingPolicies.confidenceThreshold)",
+        "ambiguity_threshold": "$t(common.routingPolicies.ambiguityMargin)",
+        "maxCallsPerWindow": "$t(common.routingPolicies.maxCallsPerWindow)",
+        "maxCompletionTokens": "$t(common.routingPolicies.maxCompletionTokens)",
+        "maxUserMessageChars": "$t(common.routingPolicies.maxPromptChars)",
+        "required": "$t(common.routingPolicies.modelPreference.requiredSetting)",
+        "kinds": "$t(common.routingPolicies.windowPacing.kinds)",
+        "gain": "$t(common.routingPolicies.windowPacing.gain)",
+        "nearReset": "$t(common.routingPolicies.windowPacing.nearReset)",
+        "nearResetBoost": "$t(common.routingPolicies.windowPacing.nearResetBoost)",
+        "minElapsed": "$t(common.routingPolicies.windowPacing.minElapsed)",
+        "ttlMinutes": "$t(common.routingPolicies.inertia.ttlMinutes)",
+        "fullStrengthTokens": "$t(common.routingPolicies.inertia.fullStrengthTokens)",
+        "expectedCalls": "$t(common.routingPolicies.inertia.expectedCalls)",
+        "includeReason": "$t(common.routingPolicies.settings.includeReason)",
+        "memory": "$t(common.routingPolicies.settings.memory)",
+        "bonus": "$t(common.routingPolicies.settings.bonus)",
+        "windowMinutes": "$t(common.routingPolicies.settings.windowMinutes)",
+        "halfLifeMinutes": "$t(common.routingPolicies.settings.halfLifeMinutes)",
+        "minSamples": "$t(common.routingPolicies.settings.minSamples)",
+        "pseudoCounts": "$t(common.routingPolicies.settings.pseudoCounts)",
+        "circuitBreaker": "$t(common.routingPolicies.settings.circuitBreaker)",
+        "reservePercent": "$t(common.routingPolicies.settings.reservePercent)",
+        "compactScore": "$t(common.routingPolicies.context.compactScore)",
+        "feasibilityRatio": "$t(common.routingPolicies.context.feasibilityRatio)",
+        "allowCompaction": "$t(common.routingPolicies.context.allowCompaction)",
+        "dayCap": "$t(common.routingPolicies.quotaThrottle.dayCap)",
+        "nightCap": "$t(common.routingPolicies.quotaThrottle.nightCap)",
+        "weekendCap": "$t(common.routingPolicies.quotaThrottle.weekendCap)",
+        "weeklyCap": "$t(common.routingPolicies.quotaThrottle.weeklyCap)",
+        "soft": "$t(common.routingPolicies.quotaThrottle.soft)",
+        "hard": "$t(common.routingPolicies.quotaThrottle.hard)",
+        "rateControl": "$t(common.routingPolicies.quotaThrottle.rateControl)",
+        "rmax": "$t(common.routingPolicies.quotaThrottle.rmax)",
+        "rateFloor": "$t(common.routingPolicies.quotaThrottle.rateFloor)",
+        "floorMargin": "$t(common.routingPolicies.quotaThrottle.floorMargin)",
+        "lookbackSession": "$t(common.routingPolicies.quotaThrottle.lookbackSession)",
+        "lookbackLong": "$t(common.routingPolicies.quotaThrottle.lookbackLong)",
+        "minSpan": "$t(common.routingPolicies.quotaThrottle.minSpan)",
+        "holdUp": "$t(common.routingPolicies.quotaThrottle.holdUp)",
+        "nightStart": "$t(common.routingPolicies.quotaThrottle.nightStart)",
+        "nightEnd": "$t(common.routingPolicies.quotaThrottle.nightEnd)"
       }
     },
     "undo": {
@@ -5799,7 +6232,9 @@
           "watch": "Itt figyelje a költést, és nyissa meg a(z) <usageLink>Használat</usageLink> oldalt a kérések megtekintéséhez; a megtagadott kérés nyomán megnevezi a blokkoló csoportot."
         }
       },
-      "emptyAction": "Hozza létre az első csoportot"
+      "emptyAction": "Hozza létre az első csoportot",
+      "deleteOrphans": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli.",
+      "deleteOrphans_other": "{{count}} kiadáskorlát hatástalan marad, amíg nem törli."
     },
     "form": {
       "newTitle": "Új kiadási csoport",
@@ -6089,5 +6524,88 @@
       "token_taken": "Ez az érték már használatban van. Válasszon másikat.",
       "validation_failed": "Az érték érvénytelen. Ellenőrizze, és próbálja újra."
     }
+  },
+  "spendLimits": {
+    "tabs": {
+      "groups": "Csoportok",
+      "limits": "Limitek"
+    },
+    "list": {
+      "subtitle": "Minden kiadás és kérést korlátozó szabály: felhasználók, modellek és kiádási csoportok",
+      "noPermission": "Nincs jogosultsága a kiírási limitek megtekintésére.",
+      "count": "{{count}} limit",
+      "count_other": "{{count}} limit",
+      "newLimit": "Új limit",
+      "empty": "Még nincsenek limitek. Erősítsen fel egyet egy felhasználó vagy egy modell kiadásának korlátosításához.",
+      "noMatch": "Nincs limit, amely megfelel ezeknek a szűrőknek.",
+      "filterUser": "Szűrés felhasználó szerint",
+      "filterModel": "Szűrés modell szerint",
+      "columns": {
+        "target": "Cél",
+        "origin": "Forrás",
+        "limits": "Limitek"
+      },
+      "deleted": "törölve",
+      "deleteConfirm": "Törli a limitet a {{target}} esetén? Ez már nem fog alkalmazódni."
+    },
+    "origin": {
+      "limit": "Kiadási limit",
+      "group": "Csoporti korlát",
+      "model": "Modellimit, minden router"
+    },
+    "target": {
+      "user": "Felhasználó: {{name}}",
+      "userUnknown": "Törölt felhasználó",
+      "model": "Modell: {{name}}",
+      "modelUnknown": "Törölt modell",
+      "group": "Csoport: {{name}}",
+      "groupUnknown": "Törölt csoport"
+    },
+    "form": {
+      "newTitle": "Új kiírási limit",
+      "editTitle": "Kiadási limit szerkesztése",
+      "back": "Vissza a kiírási limitekhez",
+      "user": "Felhasználó",
+      "userNone": "Bármi felhasználó",
+      "userHint": "Számlázza a ezzel a felhasználóval társított tokenekkel végzett kéréseket.",
+      "model": "Modell",
+      "modelNone": "Összes modell",
+      "limits": "Limitek",
+      "limitsRequired": "Addítsa meg legalább egy limitet.",
+      "group": "Kiadási csoport",
+      "groupNone": "Minden router",
+      "groupHint": "Csak a csoport routereinek kéréseit számolja.",
+      "passthrough": "A limitek nem vonatkoznak a passthrough routerekre.",
+      "needsPermission": "Ez választás megköveti a {{permission}} jogosultságot.",
+      "notFound": "A kiadáskorlát nem található. Lehetőséges, hogy törölték.",
+      "noManage": "Nincs jogosultságod kiadáskorlátokat létrehozni."
+    },
+    "errors": {
+      "loadFailed": "A kiadáskorlátok betöltése sikertelen volt.",
+      "saveFailed": "A kiadáskorlát mentése sikertelen volt.",
+      "deleteFailed": "A kiadáskorlát törlése sikertelen volt.",
+      "duplicate": "Ezen felhasználó, modell és csoportra már létezik korlát.",
+      "scope": {
+        "none": "Válasszon felhasználót, vagy modellt egy kiadáscsoporttal együtt.",
+        "model": "A modell egyedi korlátát a modell oldalán állítható be. Válasszon felhasználót vagy kiadáscsoportot is.",
+        "group": "A csoport egyedi korlátát a csoport oldalán állítható be. Válasszon felhasználót vagy modellt is."
+      },
+      "userGone": "Ez a felhasználó már nem létezik.",
+      "modelGone": "Ez a modell már nem létezik.",
+      "groupGone": "Ez a kiadáscsoport már nem létezik."
+    },
+    "linked": {
+      "title": "Költési korlátok",
+      "userDesc": "A felhasználó költésének és kéréseinek korlátai minden routeren, az eddigi felhasználással.",
+      "modelDesc": "A modell korlátai egyetlen felhasználóra, minden routeren, az eddigi felhasználással.",
+      "empty": "Még nincsenek korlátok.",
+      "edit": "Korlátok szerkesztése"
+    }
+  },
+  "tokenUser": {
+    "label": "Felhasználó",
+    "none": "Nincs felhasználó",
+    "hint": "Ki használja ezt a tokent; a felhasználó korlátai minden routeren érvényesek.",
+    "loadFailed": "A felhasználók betöltése sikertelen"
   }
 }

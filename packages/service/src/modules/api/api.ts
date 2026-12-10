@@ -26,6 +26,7 @@ import { validateRoutingModels } from '../routing/validate-routing-models.js';
 import { modelNotSelectableBody } from './model-refs.js';
 import { mergeRouterModelRows } from './router-model-rows.js';
 import { parseRouterSwitches } from './router-switches.js';
+import { tokenUserSchema, unknownUserBody } from './token-user.js';
 import { toRouterResponse, routerResponseContext } from './router-response.js';
 import { routerNameTaken, nameTakenAbort, cloneRouterConfig } from './router-clone.js';
 import { validatePassthroughModels, validatePassthroughExceptions, normalizeExceptionIds, newExceptionId } from '../routing/validate-passthrough.js';
@@ -70,7 +71,8 @@ import { connectionsRoutes, buildConnectionCredentials, validateLimits, oauthTok
 import { limitSchema } from '../budget/limit-schema.js';
 import { profilesRoutes } from './profiles.js';
 import { experimentsRoutes } from './experiments.js';
-import { spendGroupsRoutes } from './spend-groups.js';
+import { spendGroupsRoutes, withAffectedSpendLimits } from './spend-groups.js';
+import { spendLimitsRoutes } from './spend-limits.js';
 import { configTransferRoutes } from '../config-transfer/routes.js';
 import { mcpServersRoutes } from './mcp-servers.js';
 import { mcpGatewaysRoutes } from './mcp-gateways.js';
@@ -809,6 +811,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(profilesRoutes);
   await fastify.register(experimentsRoutes);
   await fastify.register(spendGroupsRoutes);
+  await fastify.register(spendLimitsRoutes);
   await fastify.register(configTransferRoutes);
   await fastify.register(mcpServersRoutes);
   await fastify.register(mcpGatewaysRoutes);
@@ -1190,7 +1193,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     // Strip secrets before sending to client (use /api/models/:id/apikey to retrieve)
     const all = [...models, ...orphans];
     const stored = new Map((await readConfig('instances')).map(i => [i.id, i.capabilities]));
-    return reply.send((status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(m => redactModelSecrets(m, stored.get(m.id))));
+    const listed = (status === undefined ? all : all.filter(m => modelStatus(m) === status)).map(m => redactModelSecrets(m, stored.get(m.id)));
+    return reply.send(await withAffectedSpendLimits(req, 'modelId', listed));
   });
 
   // One model, same shape as the list entry (ROUT-1324). An orphan is shown too, like in the list.
@@ -1199,7 +1203,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     const model = (await loadEffectiveModel(req.params.id)) ?? (await listOrphanModels()).find(m => m.id === req.params.id);
     if (!model) return reply.status(404).send({ error: 'Not found' });
     const stored = (await readConfig('instances')).find(i => i.id === req.params.id)?.capabilities;
-    return reply.send(redactModelSecrets(model, stored));
+    return reply.send((await withAffectedSpendLimits(req, 'modelId', [redactModelSecrets(model, stored)]))[0]);
   });
 
   // Runs the Ollama reasoning probe again for one model (ROUT-1324). Writes `detectedDefaults` only, never the capabilities.
@@ -2906,6 +2910,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       v => new Date(v) > new Date(),
       { message: 'expiresAt must be in the future' }
     ).optional(),
+    userId: tokenUserSchema.optional(),
   });
 
   const updateTokenBodySchema = z.object({
@@ -2917,9 +2922,10 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     labels: z.array(z.string()).optional(),
     tags: tagsSchema,
     scopes: z.array(z.string()).optional(),
+    userId: tokenUserSchema.optional(),
   });
 
-  fastify.post<{ Params: { id: string }, Body: { token?: string; labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string } }>('/api/routers/:id/tokens', async (req, reply) => {
+  fastify.post<{ Params: { id: string }, Body: { token?: string; labels?: string[]; tags?: Record<string, string>; scopes?: string[]; expiresAt?: string; userId?: string | null } }>('/api/routers/:id/tokens', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     // The import adds a token with its own value and id to an existing router (replace, ROUT-1316).
@@ -2940,6 +2946,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
 
     const parsed = createTokenBodySchema.safeParse(req.body ?? {});
     if (!parsed.success) return reply.status(400).send(validationFailedBody('Invalid token request', parsed.error));
+    const noUser = await unknownUserBody(parsed.data.userId);
+    if (noUser) return reply.status(404).send(noUser);
 
     const issued = await issueRouterToken(parsed.data.token, async (rawToken) => {
       const newToken: RouterToken = {
@@ -2951,6 +2959,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
         ...(parsed.data.tags ? { tags: parsed.data.tags } : {}),
         ...(parsed.data.scopes ? { scopes: parsed.data.scopes } : {}),
         ...(parsed.data.expiresAt ? { expiresAt: parsed.data.expiresAt } : {}),
+        ...(parsed.data.userId ? { userId: parsed.data.userId } : {}),
       };
       await updateConfig('routers', (routers) => {
         const index = routers.findIndex(p => p.id === req.params.id);
@@ -2965,11 +2974,11 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
     });
     if (!issued.ok) return reply.status(issued.status).send(issued.body);
     const newToken = issued.saved;
-    audit(req, 'token:create', 'success', { routerId: req.params.id, source: parsed.data.token === undefined ? 'generated' : 'manual' });
+    audit(req, 'token:create', 'success', { routerId: req.params.id, source: parsed.data.token === undefined ? 'generated' : 'manual', ...(newToken.userId ? { userId: newToken.userId } : {}) });
     return reply.send({ token: issued.raw, tokenInfo: { ...newToken, token: undefined, revision: tokenRevision(newToken) } });
   });
 
-  fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[], revision?: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
+  fastify.put<{ Params: { id: string, tokenId: string }; Body: { models?: TokenModelRef[], labels?: string[], tags?: Record<string, string>, scopes?: string[], userId?: string | null, revision?: string } }>('/api/routers/:id/tokens/:tokenId', async (req, reply) => {
     if (!requirePerm(req, 'router:write', reply, ['token:write'])) return;
 
     const parsed = updateTokenBodySchema.safeParse(req.body);
@@ -2979,6 +2988,9 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       const notSelectable = stored && await modelNotSelectableBody({ models: parsed.data.models }, stored);
       if (notSelectable) return reply.status(400).send(notSelectable);
     }
+
+    const noUser = await unknownUserBody(parsed.data.userId);
+    if (noUser) return reply.status(404).send(noUser);
 
     const taken = takeRevision(req.body);
     if ('error' in taken) return reply.status(400).send(taken.error);
@@ -3000,6 +3012,8 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       if (parsed.data.labels !== undefined) token.labels = parsed.data.labels;
       if (parsed.data.tags !== undefined) token.tags = parsed.data.tags;
       if (parsed.data.scopes !== undefined) token.scopes = parsed.data.scopes;
+      if (parsed.data.userId === null) delete token.userId;
+      else if (parsed.data.userId !== undefined) token.userId = parsed.data.userId;
       updatedToken = token;
       const tokens = [...router.tokens];
       tokens[tokenIndex] = token;
@@ -3008,6 +3022,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
       return next;
     });
 
+    audit(req, 'token:update', 'success', { routerId: req.params.id, tokenId: req.params.tokenId, ...(parsed.data.userId !== undefined ? { userId: parsed.data.userId } : {}) });
     return reply.send({ ...updatedToken, token: undefined, revision: tokenRevision(updatedToken) });
   });
 
@@ -3225,7 +3240,7 @@ export const apiRoutes: FastifyPluginAsync = async (fastify) => {
   fastify.get('/api/users', async (req, reply) => {
     if (!requirePerm(req, 'user:read', reply)) return;
     const users = await readConfig('users');
-    return reply.send(users.map(publicUser));
+    return reply.send(await withAffectedSpendLimits(req, 'userId', users.map(publicUser)));
   });
 
   fastify.post<{
